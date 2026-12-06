@@ -2,56 +2,66 @@
  "rule-id": "1985-GR-XIII.3.10.10-3",
  "rule-digest": "c5260d105a4c",
  "read": {
-  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
-  "slice": "1985-pb2316-d",
+  "pin": "28058f8babb4b8b2f2f0ff6b4c26e995dccea04d",
+  "slice": "1985-pb6819-a",
   "sources": {
-   "reader": "a574394eeb6f675df0179fc7cdfd4462c80b4e19c5ddf91e6d69382c69817278",
-   "refuter": "bd49c0646240e4ba21ab0950bb235d678d4a25e1936e27b2a3347511ca6b942b"
+   "reader": "bd73764ac15d88a1f0f76894890f6d90343072ac84f3c6f1dce7c7edccde9ba4",
+   "refuter": "943f3f6e745597a5f7a192328c8f34abc880b434f17072e2cd4633e09ef812bb"
   },
   "imported": {
-   "reader": "a817feec598b9381c3cb8440164149dd29ddd776c54ef5cd5bd5c030b15ddc95",
-   "refuter": "8812adb1c40eaf4461293b686ac7249fab6fb24c14391f02757ccb81d00f1a9e"
+   "reader": "2be0a4a1fea848c1396342cbdbcc2c2ed2ed2ef50abbc1a1128804003e9b05c4",
+   "refuter": "e5f084068918ba5cf0d4d65d1b6aaf3454c41bc71c37f334f452b2e703a56379"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.10.10-3",
   "verdict": "CONFORMS",
-  "requirement": "The report footing's first print line is placed by Table 5: a) absolute at its integer; b) relative at the page footing's final LINE-COUNTER + integer when a page footing was presented on the current page, otherwise FOOTING + integer; c) LINE n ON NEXT PAGE on line n of a page holding no other report group; d) with no PAGE clause at LINE-COUNTER + integer; e) a footing with no LINE clause is not presented.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentClosingFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#Feed; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+  "requirement": "At TERMINATE the report footing's first print line goes: (a, A R with PAGE) on its absolute LINE integer; (b, R with PAGE) at the page footing's final LINE-COUNTER (NEXT GROUP included) plus the first relative integer when a page footing was presented on the current page, else at FOOTING integer-5 plus that integer; (c, NP R with PAGE) on its absolute integer on a page holding no other report group; (d, R without PAGE) at LINE-COUNTER plus the integer; (e, no LINE NUMBER clause) not presented; A R and NP R without a PAGE clause are illegal combinations.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentClosingFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#PageFootingOnThisPage; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#AnyGroupOnThisPage; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting",
+    "switches": "DialectBehavior.ReportFootingNextPageAlwaysAdvances (2002 on): at --std 85 a NEXT PAGE report footing takes a page feed only when some report group is already on the current page (GR3c, 'a page on which no other report group has been presented'); from 2002 it always advances",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine",
+    "switches": "nothing: the same placement arithmetic (absolute integer; PF final LINE-COUNTER + integer or FOOTING + integer; LINE-COUNTER + integer when not paged) at every edition",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
-    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (2002): at 85 the save location survives into TERMINATE's control footings",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (a body group's saved NEXT GROUP integer before the control footings); does not reach the report footing's placement",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior|CobolVersion|IsActive in ReportGroupPresentation.cs, ReportLinePlacement.cs, PageAdvance.cs and ReportWriter.cs#TerminateCore: the footing placement itself consults no edition; ReportLinePlacement.FirstLine / SubsequentLine, ReportGroupPresentation.PresentLine / PresentLines / FirstLineTarget / ApplyNextGroup and PageAdvance.Print consult no edition: grep of ReportLinePlacement.cs, ReportGroupPresentation.cs and PageAdvance.cs for Edition|DialectBehavior|CobolVersion finds only the PresentBody SavedNextGroupForcesPageAdvance test.",
-  "behaviour-differs-by-edition": "no for the placement arithmetic (FirstLine is edition-free); the bare ON NEXT PAGE form (placed at HEADING) exists only from 2002 and is refused at 85",
-  "witnesses-cover": "part: g85_bf35_06 covers one footing line per row a-e; not exercised: a footing of several lines (A R, NP R), the page footing's NEXT GROUP absolute feeding 3b, a page footing SUPPRESSed (3b 'Otherwise'), and a page heading present when the NP footing takes its own page",
+  "edition-search": "grep for DialectBehaviors.IsActive and _report.Edition in ReportGroupPresentation.cs, ReportLinePlacement.cs, ReportWriter.cs, PageAdvance.cs: the one switch on the report footing's path is ReportFootingNextPageAlwaysAdvances",
+  "behaviour-differs-by-edition": "yes: only rule c differs: at 85 a NEXT PAGE report footing stays on the current page when no report group has been presented on it (PAGE-COUNTER unchanged); from 2002 it always begins a new page. Rules a, b, d and e place the footing identically at 85 and 2023 (rf1 printed the same LINE-COUNTERs at both)",
+  "witnesses-cover": "part: the witnesses exercise rule c (NP, empty page and occupied page) and the g85_bf35_06 shape; rules a, b (both arms, and a page footing's NEXT GROUP), d, e and the illegal combinations are not exercised by them",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_rf.cob",
-    "printed": "A: PF L8 NEXT GROUP 9 -> RFA1 L10, RFA2 L12; B: RF LINE 9 + PLUS 1 -> L9, L10; C (PH + PF + RF LINE 3 ON NEXT PAGE + PLUS 2): P1 PHC L1, DC L3, PFC L8; P2 RFC1 L3, RFC2 L5 and no PH/PF on P2; U (no PAGE): DU L1, L2, RFU1 L4, RFU2 L5; G (PF SUPPRESSed): RFG1 L9 = FOOTING 7 + 2",
-    "expected": "3b 10 (9+1); 3a 9; 3c line 3 of a page with no other group; 3d 2+2=4; 3b 'Otherwise' 7+2=9"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/rf1.cob",
+    "printed": "RFA: DA 3, DA 4, PFA 14, RA1 17, RA2 18 (LC 18); RFB: PF 14 NEXT GROUP PLUS 2, RB1 17, RB2 18 (LC 18); RFG: PF 14 NEXT GROUP 18, RG1 19 (LC 19); RFC: no PF, RC1 14 (LC 14); RFD (no PAGE): DD 1, DD 2, RD1 5 (LC 5); PAGE-COUNTER 1 throughout",
+    "expected": "3a: 17,18. 3b with PF: PF final LINE-COUNTER 16 (+1) and 18 (+1) give 17 and 19. 3b without PF: FOOTING 12 + 2 = 14. 3d: LINE-COUNTER 2 + 3 = 5"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/rf2.cob",
+    "printed": "RFE: nonprintable page footing (no LINE clause), RE1 at 14, LC 14; RFN: nonprintable report footing, nothing after PFN 14, LC 14",
+    "expected": "3b 'otherwise' arm when the page footing was not presented: 12 + 2 = 14 (not LINE-COUNTER 4 + 2); 3e: footing not presented and LINE-COUNTER unaffected (GR4b)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/bad/c5_rf_bare_np.cob",
-    "printed": "COBOL0900 ... LINE operand of NEXT PAGE with no integer ... requires COBOL-2002",
-    "expected": "refused: §1985:XIII.3.15.2 has no NEXT PAGE without integer-1"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/rf3.cob",
+    "printed": "COBOL2199 for RF LINE 5 and for RF LINE 5 ON NEXT PAGE in reports with no PAGE clause (§1985:XIII.3.15.3 SR5)",
+    "expected": "A R and NP R with the PAGE clause omitted are illegal combinations: refused"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/p_rf.cob",
-    "printed": "RE: a nonprintable footing (no LINE clause) prints nothing, LINE-COUNTER after TERMINATE 9",
-    "expected": "3e not presented"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-d/runs (witness g85_bf35_06)",
-    "printed": "EXPECT: MATCH (g85_bf35_06.out)",
-    "expected": "the witness's six footing placements"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/rf1.cob",
+    "printed": "--std 2023: RA LC 18, RB LC 18, RG LC 19, RC LC 14, RX LC 5",
+    "expected": "rules a, b and d are the same at 2023"
    }
   ],
   "citations": [
@@ -60,15 +70,19 @@
     "check": "OK  §1985:XIII.3.10.10 GR3  (3.10.10 Report Footing Presentation Rules)  the text is in GR3"
    },
    {
-    "cite": "§1985:XIII.3.10.10 GR3",
-    "check": "OK  §1985:XIII.3.10.10 GR3  (3.10.10 Report Footing Presentation Rules)  the text is in GR3"
+    "cite": "§1985:XIII.3.10.10 GR4",
+    "check": "OK  §1985:XIII.3.10.10 GR4  (3.10.10 Report Footing Presentation Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.3.15.3 SR5",
+    "check": "OK  §1985:XIII.3.15.3 SR5  (3.15.3 Syntax Rules)  the text is in SR5"
    }
   ],
-  "notes": "PresentHeadingFooting feeds a page for a footing whose first line has NEXT PAGE (no page footing after it, no page heading before it) and FirstLineTarget asks FirstLine with the page footing's final LINE-COUNTER only when PageFootingOnThisPage is set, which PresentPageFooting sets only after a presented (not suppressed, not dummy) page footing. Classes a, d do not apply. The page feed is taken even when the current page is still empty of report groups; no 1985 program reaches that state with a GENERATE behind it except via SUPPRESS on every group, and GR5 says 'on a new page', so it is not counted against the rule.",
+  "notes": "TerminateCore presents the last page footing then the report footing (PresentClosingFootings); FirstLineTarget passes the page footing's final LINE-COUNTER only when PageAdvance records that a page footing was presented on the page, so a nonprintable page footing correctly leaves the FOOTING-plus-integer arm. Rule c's edition arm (no advance at 85 when the page holds no group) is the PB6778 behaviour and is exercised by the pb6778 witness, whose COBOL-85 expectation reads PAGE-COUNTER 1 / 2 / 2; every other arm was probed here and printed the line the 1985 text computes.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "rules a, b, d, e identical; rule c always advances at 2023",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -76,16 +90,10 @@
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.3.10.10-3",
-  "refutation": "DOUBTFUL",
-  "classes": "b,c,e,f",
-  "evidence": "src/q1.cob, report RS: a summary report (CONTROL IS FINAL, one detail, no RH, PH, PF or CF; GENERATE RS twice, so no report group is ever presented on page 1, §1985:XIII.4.3.4 GR1) whose RF is LINE 3 ON NEXT PAGE with SOURCE LINE-COUNTER and SOURCE PAGE-COUNTER. Run at --std 85 (runs/q1-001): 'S P 2 L  3 RFS1  3  2', 'S PAGES SEEN 02'. Page 1 is written blank and the footing goes to page 2 with PAGE-COUNTER 2. ReportGroupPresentation.cs#PresentHeadingFooting calls PageFeed whenever the first line has NEXT PAGE and never asks whether the current page already holds no report group. §1985:XIII.3.10.10 GR3c states a condition, not an advance: 'directs that the report footing report group is presented on a page on which no other report group has been presented' (OK  §1985:XIII.3.10.10 GR3  (3.10.10 Report Footing Presentation Rules)  the text is in GR3). Page 1 meets that condition, and the body-group counterpart §1985:XIII.3.10.8 GR3c presents an NP group on the current page when no body group is on it (OK  §1985:XIII.3.10.8 GR3  (3.10.8 Body Group Presentation Rules)  the text is in GR3). Each page advance increments PAGE-COUNTER (OK  §1985:XIII.3.5.5 GR5  (3.5.5 PAGE-COUNTER Rules)  the text is in GR5), so the extra advance shows in the output: PAGE-COUNTER 2 and a blank first page. The other reading: §1985:XIII.3.15.4 GR5 says 'on a new page' (OK  §1985:XIII.3.15.4 GR5  (3.15.4 General Rules)  the text is in GR5), and the code meets that too, since page 2 also holds no other group. The text does not say whether the advance is required, allowed or forbidden when the current page is empty, so the verdict rests on a reading. The ordinary arms (3a; 3b after the PF and from FOOTING; 3d unpaged; 3e) give the reader's results. src/z8_rf_np_nopluszero.cob: RF LINE 2 ON NEXT PAGE + LINE PLUS 0 -> R1 and R2 on P2 L2 (overprint), which is correct.",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "rf2.cob (refute-1985-pb6819-a/runs/rf2-001, --std 85). Report RA has a page heading, one detail, a page footing on LINE 14 whose USE BEFORE REPORTING runs SUPPRESS PRINTING, and a relative report footing (LINE PLUS 2, then PLUS 1). The footing printed on lines 14 and 15 (FOOTING 12 + 2), which is rule 3b's 'otherwise' arm, because the suppressed page footing was not presented (§1985:XIII.4.6.4 GR3); LINE-COUNTER 15, PAGE-COUNTER 1. Report RB has the same page heading and page footing (presented on line 14) and an NP R report footing (LINE 5 ON NEXT PAGE, then LINE PLUS 2). Page 1 carries PHB, DB and PFB, then a form feed. Page 2 holds RB1 on line 5 and RB2 on line 7, with no page heading and no page footing, as rule 3c requires ('a page on which no other report group has been presented') and as §1985:XIII.3.20.4 GR3a requires; PAGE-COUNTER 2, LINE-COUNTER 7. A reading is noted but does not overturn: §1985:XIII.3.15.4 GR5 says NEXT PAGE presents the group 'on a new page', while 3c (the rule under test) says a page that holds no other group. The 85 arm (PresentHeadingFooting with ReportFootingNextPageAlwaysAdvances off) follows 3c and its witness pb6778. cite.py: OK §1985:XIII.3.10.10 GR3 'Otherwise the sum of the integer of the first LINE NUMBER clause of the report footing report group, and the line number specified by the value of integer-5'; OK §1985:XIII.4.6.4 GR3 'The adjustment of LINE-COUNTER'; OK §1985:XIII.3.20.4 GR3 'A page heading report group is not processed on a page that is to contain only a report heading report group or only a report footing report group'.",
   "edition-sites-missed": [],
-  "corrected": "Not overturned. Under the reading that GR3c places an NP report footing on the current page when no report group has been presented on it (as §1985:XIII.3.10.8 GR3c does for NP body groups), a summary report whose groups never printed gets an unneeded blank page 1, and its footing shows PAGE-COUNTER 2. The expected output under that reading is P1 L3 with PAGE-COUNTER 1. This arises only when no group was ever presented on the page: summary processing with no presented group, or every group SUPPRESSed."
- },
- "adjudication": {
-  "verdict": "PARTIAL",
-  "reason": "At the pin, PresentHeadingFooting took the page feed for a report footing whose first line has NEXT PAGE whatever the current page held; §1985:XIII.3.10.10 GR3c presents it 'on a page on which no other report group has been presented', so a summary report that presented nothing put its footing on page 2 with PAGE-COUNTER 2 where 1985 requires page 1 and PAGE-COUNTER 1 (refuter probe q1, report RS). The other arms (absolute, relative after a page footing or not, unpaged, no LINE clause) conform as the reader found.",
-  "ref": "kb/Work/PB6778/2026-12-05-ruling.md"
- },
- "work": "PB6778"
+  "corrected": ""
+ }
 }

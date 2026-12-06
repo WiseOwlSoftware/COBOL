@@ -2,6 +2,6 @@
  "rule-id": "2002-GR-13.16.31.3-2",
  "rule-digest": "14d4d4272c11",
  "verdict": "DIVERGES",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause",
- "notes": "kb/Work PB5577: at --std 2002 (golden-2002-1 re-probe on main b15bb9088f) level 88 for validation criteria (VALUE ... IS VALID) is refused COBOL1708; the 77, 66 and condition-name arms match (draft g2-lvl-cd-special-levels, held)."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#OnValidationClause",
+ "notes": "kb/Work PB5577: at --std 2002 (golden-2002-1 re-probe on main b15bb9088f) level 88 for validation criteria (VALUE ... IS VALID) is refused COBOL1708; the 77, 66 and condition-name arms match (draft g2-lvl-cd-special-levels, held). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause (kb/Work PB6816 folded the screen into the one fused parse-tree walk (Binding/FusedRuleWalk.cs): the VisitXxx override became the registered OnXxx handler and the Run entry point became For; the same rule text, re-sited)"
 }
