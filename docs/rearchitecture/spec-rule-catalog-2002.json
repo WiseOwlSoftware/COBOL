@@ -3,6 +3,11 @@
  "rule_count": 4872,
  "blocks": 638,
  "parse_gaps": [],
+ "outside-denominator": {
+  "pending-clauses": [],
+  "untyped-headings": [],
+  "pending-units": 1
+ },
  "rules": [
   {
    "id": "2002-GR-3.1.8-1",
