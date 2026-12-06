@@ -373,6 +373,7 @@ public sealed class RegionLocksDriftTests
                 Thread.Sleep(1);   // a CLOSE and the next OPEN, not a spin: the spinners below are what preempt it
             }
         }));
+        // child-budget-exempt: in-process threads of a lock test, no child process.
         for (int i = 0; i < Environment.ProcessorCount; i++)
             threads.Add(new Thread(() => { while (!stop.IsCancellationRequested) Thread.SpinWait(100); }) { Priority = ThreadPriority.BelowNormal });
         foreach (var t in threads) t.Start();

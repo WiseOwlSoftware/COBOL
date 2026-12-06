@@ -443,7 +443,7 @@ internal static class FileControlKeyRules
 
     /// <summary>The key's window when it reaches past the file's minimum record size (§2023:12.4.5.12.3 SR4 /
     /// §2023:12.4.5.6.3 SR5 — "contained within the first n bytes of the record, where n equals the minimum record size
-    /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 the minimum is the format 3 clause's integer-4, §1985:VII.3.8.4 GR14, never the maximum-sized RecordSizeRange of GR15: FileModel.SpecifiedMinRecordSize), else null.
+    /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 the minimum is the smaller of the format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14 (kb/Work PB6770), never the maximum-sized RecordSizeRange of GR15: FileModel.SpecifiedMinRecordSize), else null.
     /// A key outside this file's records is SR2's to report, and is not measured here.</summary>
     private static RecordLayout.KeyWindow? BeyondMinimum(FileModel f, DataItem? key, IReadOnlyList<int> occurrence) =>
         RecordLayout.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.SpecifiedMinRecordSize ? w : null;
