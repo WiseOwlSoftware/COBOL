@@ -314,6 +314,7 @@ public sealed class CliParserTests
     [InlineData(CompilerDriver.Outcome.FrontendError, 65)]
     [InlineData(CompilerDriver.Outcome.BindError, 65)]
     [InlineData(CompilerDriver.Outcome.BackendError, 70)]
+    [InlineData(CompilerDriver.Outcome.BackendRefused, 69)]
     public void EveryCompileOutcome_HasItsSysexitsCode(CompilerDriver.Outcome outcome, int code)
         => Assert.Equal(code, Program.ExitCode(outcome));
 

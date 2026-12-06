@@ -179,7 +179,7 @@ internal sealed class ProgramEmitter
                 .Concat(comp.Interfaces.Select(i => i.ClrName))
                 .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
                 .Append(ModuleNamespace.RegistrarClass).Append("Program").Append(GroupAtomTable.ClassName), w);
-        ModuleRegistrarEmitter.EmitEntryWrapper(units, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
+        ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
         return w.ToString();
     }
