@@ -24,5 +24,8 @@ internal sealed class OoRouteMethodRedefinesBackingsPass : IBindPass
     public PassViews Views => PassViews.None;
 
     /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.MethodScopedRoots;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder) => binder.Oo.RouteMethodRedefinesBackings();
 }
