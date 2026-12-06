@@ -3,6 +3,7 @@
     "path": "WiseOwl.Cobol.sln",
     "projects": [
       "src\\WiseOwl.Cobol.Analyzers\\WiseOwl.Cobol.Analyzers.csproj",
+      "src\\WiseOwl.Cobol.Backend.CSharp\\WiseOwl.Cobol.Backend.CSharp.csproj",
       "src\\WiseOwl.Cobol.Cli\\WiseOwl.Cobol.Cli.csproj",
       "src\\WiseOwl.Cobol.Compiler.SourceGen\\WiseOwl.Cobol.Compiler.SourceGen.csproj",
       "src\\WiseOwl.Cobol.Compiler\\WiseOwl.Cobol.Compiler.csproj",

@@ -28,7 +28,7 @@
 
 ## Summary
 
-DESIGN FOR THE WiseOwl COBOL (greenfield COBOL→idiomatic-C#/Roslyn) target. The subsystem has TWO graded spines plus several smaller surfaces; everything is designed to fit the backend-neutral bound-tree pipeline (SSOT §1.1: ANTLR parse tree → binder → ONE bound tree → `ICodeGenBackend`, `--backend roslyn|cil`; Roslyn C#-source is the primary backend, Cecil/CIL is future-additive with its own private lowering — NO shared lowered IR). The binder resolves every FUNCTION call to a structured `BoundIntrinsicCall` (the resolved `IntrinsicSig` + typed bound arguments — never a pre-rendered C# fragment); backends only RENDER it, routing through the singular `CobolNum.Store(value,scale,profile)` and `CobolString.Store(value,width)` paths and the native substrate (fixed-point = `long` holding the UNSCALED value; float = `double`; alphanumeric = UTF-16 `string`; bool = `bool`; no byte[], no software `decimal`/`BigInteger` by default).
+DESIGN FOR THE WiseOwl COBOL (greenfield COBOL→idiomatic-C#/Roslyn) target. The subsystem has TWO graded spines plus several smaller surfaces; everything is designed to fit the backend-neutral bound-tree pipeline (SSOT §1.1: ANTLR parse tree → binder → ONE bound tree → `CodeGenBackend`, three back ends, each its own assembly (DESIGN-backend-abstraction §3); Roslyn C#-source is the primary backend, Cecil/CIL is future-additive with its own private lowering — NO shared lowered IR). The binder resolves every FUNCTION call to a structured `BoundIntrinsicCall` (the resolved `IntrinsicSig` + typed bound arguments — never a pre-rendered C# fragment); backends only RENDER it, routing through the singular `CobolNum.Store(value,scale,profile)` and `CobolString.Store(value,width)` paths and the native substrate (fixed-point = `long` holding the UNSCALED value; float = `double`; alphanumeric = UTF-16 `string`; bool = `bool`; no byte[], no software `decimal`/`BigInteger` by default).
 
 SPINE 1 — INTRINSIC CATALOG (the graded deliverable). Reject porting the legacy `decimal`-typed signatures. Instead build ONE declarative table `IntrinsicCatalog`: name → {ISO §2023:15.2 function-type, result category, arity model (fixed N / optional trailing / variadic), per-arg category, binding = compile-time-fold | runtime-method}. §2023:15.2 gives exactly six types — alphanumeric / boolean / national / numeric / INTEGER / index — and THAT classification IS the return-type column, mapped to the native substrate: integer-function→`long` (`Int128` past 18 digits, e.g. FACTORIAL); floating-point math (SQRT, SIN/COS/TAN/ASIN/ACOS/ATAN, LOG/LOG10/EXP/EXP10, PI, STANDARD-DEVIATION, VARIANCE, ANNUITY, PRESENT-VALUE, RANDOM)→`double`; exact numeric (SUM, MEAN, MEDIAN, MIDRANGE, RANGE, MAX/MIN-numeric, MOD, REM, INTEGER, INTEGER-PART, FRACTION-PART, ABS, SIGN, NUMVAL, NUMVAL-C, NUMVAL-F)→`NumX` (unscaled `long`+scale) so it flows straight into `CobolNum.Store` with the receiver's ROUNDED; alphanumeric/national (UPPER-CASE, LOWER-CASE, REVERSE, TRIM, CONCAT [§2023:15.18, 2023 — CONCATENATE is NOT an ISO function at any edition and is intentionally absent, PHASE-11 Step 7], SUBSTITUTE, CHAR, CHAR-NATIONAL, NATIONAL-OF, DISPLAY-OF, the date-string functions)→`string`; boolean→`bool` (BOOLEAN-OF-INTEGER on the D-B1 '0'/'1' substrate, PHASE-11 Step 2). Runtime home = `WiseOwl.Cobol.Runtime.CobolIntrinsics` (numeric/string/financial/conversion families) + `WiseOwl.Cobol.Runtime.CobolDate` (date/time). Mine the legacy `IntrinsicFunctions.cs` for BEHAVIOR only (NaN/out-of-domain→EC-ARGUMENT-FUNCTION default result; ORD-MAX/ORD-MIN tie = first; date algorithms; NUMVAL parsing), not for types. The catalog is consulted in the BINDER at the function-call operand cell (`IntrinsicBinder`, the `BindPrimary` hook) and at the DISPLAY/MOVE-source/condition-operand binding paths — it is the single source of result-category truth, replacing the legacy ad-hoc `AlphanumericFunctions` HashSet + special-cases. MAX/MIN are category-polymorphic (resolve by arg category at the call site); `table(ALL)` expansion and variadic `params` port from legacy; FUNCTION LENGTH folds at compile time from PIC metadata.
 
@@ -181,11 +181,11 @@ FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Com
   // MOVE LOW-VALUES  TO X → CobolString.Store(new string('\0', width), width)
   // MOVE ALL "AB" TO X(5) → CobolString.Store("ABABA", 5)              [§2023:8.3.3.6 repeat-to-width-then-trim]
 
-INITIALIZE — compile-time walk → typed stores (WiseOwl.Cobol.Compiler.CodeGen):
+INITIALIZE — compile-time walk → typed stores (WiseOwl.Cobol.Backend.CSharp):
   // INITIALIZE REC → for each elementary leaf: numeric→Store(0L,...); alphanumeric→Store(spaces,...)
   // INITIALIZE REC REPLACING NUMERIC BY 1 / TO VALUE → per-leaf override; OCCURS → emitted as a for-loop over the array.
 
-SET — dispatch by target kind (WiseOwl.Cobol.Compiler.CodeGen.EmitSet):
+SET — dispatch by target kind (WiseOwl.Cobol.Backend.CSharp.EmitSet):
   // SET IDX TO 3            → IDX = 3;                       (index = long)
   // SET P TO ADDRESS OF X   → P = ManagedPointer.Of(ref X);
   // SET SW TO ON/OFF        → SW = true/false;              (mnemonic switch = bool)
@@ -201,7 +201,7 @@ ACCEPT/DISPLAY SYSTEM SOURCES — WiseOwl.Cobol.Runtime.CobolSystem with an inje
   // DISPLAY A B UPON SYSERR → System.Console.Error.WriteLine(imageA + imageB)
 
 THE CARRIER-BODY TABLE (kb/Work PB6267). Which runtime body serves a numeric function on each EXACT carrier is one table,
-`CodeGen/Emit/IntrinsicCarrierBodies.cs`: a row per catalog function, a column per carrier — the SDIDI body in every arithmetic
+`Backend.CSharp/Emit/IntrinsicCarrierBodies.cs`: a row per catalog function, a column per carrier — the SDIDI body in every arithmetic
 mode or per mode (`Row.SdidiFor`, read by `IntrinsicRenderer.RenderDec`), the body over a run-time-scaled exact argument
 (`RenderExactUnary`), the body over the exact wide intermediate (`RenderWide`) and the native cross-aligning list's whole value
 (`RenderWholeAligned`). Each body carries its INTAKE (how its argument list is built) and its RESULT carrier or SHAPE, and the

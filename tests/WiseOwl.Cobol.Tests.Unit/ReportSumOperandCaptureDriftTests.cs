@@ -126,7 +126,7 @@ public sealed class ReportSumOperandCaptureDriftTests
     public void Emitter_RendersTheAddendExpression_NotAResolvedItem()
     {
         string emitter = File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ReportWriterEmitter.cs"));
+            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ReportWriterEmitter.cs"));
         Assert.Contains("AddSumTerm(", emitter);
         // The bound addend EXPRESSIONS go through the ONE numeric renderer's ADD fold (kb/Work PB1686 — the same
         // `Fold` ArithmeticEmitter.EmitInPlace evaluates an ADD's operands with), combined with the counter's content

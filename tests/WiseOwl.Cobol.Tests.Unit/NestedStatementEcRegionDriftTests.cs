@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -38,13 +38,13 @@ public sealed class NestedStatementEcRegionDriftTests
     [Fact]
     public void EmitStatementList_OpensTheNestedRegionScope()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "StatementEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "StatementEmitter.cs"));
         var body = Regex.Match(src, @"public bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(body.Success, "EmitStatementList not found in StatementEmitter.cs");
         Assert.Contains("_ecEmit.EnterNestedStatements()", body.Groups["b"].Value);
         // And the scope actually clears the region (not merely saves it).
-        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"));
+        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"));
         Assert.Contains("_saved = state.Info; state.Info = null;", ec);
     }
 

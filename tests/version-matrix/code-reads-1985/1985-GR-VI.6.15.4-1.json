@@ -76,5 +76,22 @@
   "evidence": "t2_goto.cob at --std 85: GO TO into a SECTION 60 (independent segment) and back, backward GO TO within it, GO TO a section with no qualifier, GO TO out of a PERFORMed section skipping SUB-2, GO TO qualified FIN OF S-END in SECTION 55: START SEG N=1 SEG N=2 BARE-P N=2 BARE-P N=3 SUB-3 K=1 FIN N=3. t6_seg.cob (85-only arm): an ALTERed GO TO in an independent segment returns to its initial state when a GO TO from the fixed segment re-enters it (P-A N=1, P-B N=1, P-A N=2), per §1985:XVI.1.4.3 (cite.py 'OK  §1985:XVI.1.4.3 ... it lies in GR3'). Refusals: GO TO a paragraph of the containing program from a nested program COBOL1639; duplicate unqualified paragraph COBOL2121; section-name equal to a paragraph-name COBOL2692. Sentences before a section's first paragraph are refused at 85 (COBOL0900), consistent with the 1985 Procedure Division format. cite.py: 'OK  §1985:VI.6.15.4 GR1  (6.15.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#ExplicitTransferOut",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#ExplicitTransferOut",
+   "digest": "a8b414f8d92e73c80a8c20d98a4eeb441e346e1d0963ae416537b523c0150168"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#TransferOut",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#TransferOut",
+   "digest": "6fece512e8ae39e16aa29d9edfd7f5f4db2e4d7bfaf543dbb5ab97ed4b7ca253"
+  }
+ ]
 }

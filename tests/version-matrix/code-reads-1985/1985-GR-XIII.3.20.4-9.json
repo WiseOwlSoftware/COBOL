@@ -89,5 +89,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#WithPageGroupControlValues: DialectBehavior.ControlFootingPageGroupsSeePriorControlValues: at 85 the USE procedures of a PH/PF processed inside a control-footing phase (AdvancePage via WithFootingPhasePageGroupValues, TerminateCore's closing PF) see current control values (GR13c); which values the USE reads, not whether it runs"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
+  }
+ ]
 }

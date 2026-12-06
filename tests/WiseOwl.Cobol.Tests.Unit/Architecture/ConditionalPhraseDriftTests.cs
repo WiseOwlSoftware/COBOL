@@ -22,7 +22,7 @@ public sealed class ConditionalPhraseDriftTests
     [Fact]
     public void NotPhraseBodies_AreEmittedOnlyByConditionalPhrase()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string root = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
         string owner = Path.Combine("Verbs", "ConditionalPhrase.cs");
         Assert.True(File.Exists(Path.Combine(root, owner)), "ConditionalPhrase moved: update this guard");
         var offenders = new List<string>();

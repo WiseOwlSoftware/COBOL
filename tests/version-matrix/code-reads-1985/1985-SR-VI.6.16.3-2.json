@@ -73,5 +73,17 @@
   "evidence": "Read §1985:VI.6.16.2 (Amendment 2 corrected format), SR1-SR3, GR1-GR3. Probe if1.cob at --std 85: a paragraph run under PERFORM VARYING with IF A = 1 IF B = 1 DISPLAY ... ELSE NEXT SENTENCE. (outer ELSE NEXT SENTENCE omitted), IF A = 0 IF B = 0 NEXT SENTENCE. (both omitted, statement-1 NEXT SENTENCE), IF A = 1 NEXT SENTENCE.; a conditional statement-1 (ADD ... ON SIZE ERROR) with the phrase omitted, true and false; and IF as the last sentence of a performed paragraph (false falls to the paragraph end and returns, P3 not reached). Printed 00 END, 01 END, 02 END, 03 AB, 03 END, SE1, N1, N2, P2, BACK: every false path continues at the next sentence, as GR2 with the written ELSE NEXT SENTENCE would. cite.py: OK §1985:VI.6.16.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#ContainsNextSentence",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#ContainsNextSentence",
+   "digest": "60a664014f529627edd954bd2d9368c319689a0eeb10a7166ac8b418c614013d"
+  }
+ ]
 }

@@ -94,5 +94,17 @@
   "evidence": "rsd1-002 (--std 85): two-dimensional ODO table DY(ALL ALL)/DY(1 ALL)/DY(ALL 1) -> 5.25/5.25/0 at N=1 and DY(ALL 1) -> 2 at N=2; 18-digit DISPLAY and COMP pair 100000000000000001/...003 -> 1 (no binary64 collapse); three-value list -> .942809041, and the same with a float-valued member A1 + FUNCTION SIN(0) -> .942809041; negative 18-digit DISPLAY/COMP-3 pair -> .5; literal list -2 -4 -6 -> 1.632993161. '- 2 - 4 - 6' is one arithmetic expression (one value) -> 0, correct parsing. rref1-001: floating literal argument refused at 85; rplace1-001: SUBTRACT FUNCTION STANDARD-DEVIATION(X 1) FROM R refused COBOL0900. The 1E18 narrowing of SD(999999999999999999 -999999999999999999) the reader noted is within the approximation the implementor defines (§1989:A.2.3 GR2). cite.py: 'OK  §1989:A.2.41.4 RV2  (2.41.4 Returned Values)  the text is in RV2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#FloatBody",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#FloatBody",
+   "digest": "b182a0e566fcc219b6bfb708e0950122ce15df6d1128f329f83b259eabc27817"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "digest": "7a6ac7e0b0f2b0bd1339960f4f8f0315c533af324943e641444d2daf3d465bee"
+  }
+ ]
 }

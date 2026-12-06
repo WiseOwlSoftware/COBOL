@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.22.3-7",
  "rule-digest": "ef1eeb4f0de8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitCobolInvokeCase; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#NameBoundParameterViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#ByReferenceArgumentReason",
+ "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs#EmitCobolInvokeCase; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#NameBoundParameterViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#ByReferenceArgumentReason",
  "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/pb5686_universal_name_binding; unit:TypedAndUniversalInvokeVerdictsAgreeDriftTests.AtCobol2002_TheTypedVerdict_IsTheNameBoundRelation",
  "notes": "kb/Work PB5686 (fixed): at --std 2002 an INVOKE through a universal reference binds the method found by name (§2002:9.3.5), so only a name found in no class sets EC-OO-METHOD (GR7b); the bound method's formal parameters owe §2002:14.7 conformance (GR7c), a violation being EC-OO-UNIVERSAL. DialectBehavior.MethodResolutionBySignatureMatch (VCR 7.134) gates the §2023:9.3.6 signature match to 2014 and later. The typed lane asks the same relation at compile time (§2002:14.8.22.2 SR5c)."
 }

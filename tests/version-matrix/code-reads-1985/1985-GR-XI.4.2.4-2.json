@@ -65,5 +65,22 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-201/src/r1.cob (run r1-002, --std 85): SAME RECORD AREA FOR S1 S2 IXF OUTF (two SDs, an INDEXED file and a sequential file, both open OUTPUT). After RELEASE S1-REC the second SD's record shows the bytes ('S2=[KKKABCD0123]'); the indexed record's COMP field equals a WORKING-STORAGE REDEFINES of the same four bytes ('BIN SAME'), its display numeric computes from them ('IX-NUM+1=00124'), and WRITE IX-REC / WRITE OUT-REC with no MOVE write the released record (read back: 'IX READ 00 NUM=0123', 'OUTF REC1=[JJJWXYZ0007]'); RELEASE FROM a WS item shows in OUT-REC ('FROM S2 -> OUT=[AAA2-------]', REC2). All three reach the sort in order. A first run (r1-001) showed 1985's AT END / INVALID KEY syntax rules enforced. LinkSameRecordArea's single redefinition holds for typed native fields too. cite.py: OK §1985:XI.4.2.4 GR2 'is no longer available in the record area unless'; OK §1985:XI.2.5.4 GR1 'The SAME RECORD AREA clause specifies that two or more files'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease",
+   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
+  }
+ ]
 }

@@ -50,7 +50,7 @@ public sealed class FunctionDeviceFormDriftTests
     [Fact]
     public void EveryArgumentRowHasACaseInTheRenderer_AndNoOtherHas()
     {
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "FunctionDeviceText.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "FunctionDeviceText.cs"));
         var cases = Regex.Matches(renderer, "case \\(_, \"(?<function>[\\w-]+)\"\\)").Select(m => m.Groups["function"].Value).Order(StringComparer.Ordinal).ToList();
         var declared = RowsDeclaring(FunctionDeviceForm.Argument).Order(StringComparer.Ordinal).ToList();
         Assert.Equal(declared, cases);
@@ -103,7 +103,7 @@ public sealed class FunctionDeviceFormDriftTests
         Assert.DoesNotContain("SendingValueTemp", body, StringComparison.Ordinal);   // no fixed returned-value width
         Assert.Contains("new BoundIntrinsicCall(sig, args, PicCategory.Numeric)", body, StringComparison.Ordinal);
 
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         int lengthArm = renderer.IndexOf("FunctionDeviceText.IsNumericFunctionResult(ic.Args[0])", StringComparison.Ordinal);
         Assert.True(lengthArm >= 0, "the renderer's LENGTH / BYTE-LENGTH arm asks the one predicate FunctionDeviceText.IsNumericFunctionResult");
         Assert.Contains("RuntimeApi.FunctionFieldLength(new FunctionDeviceText(num).Field(ic.Args[0]), bytes: sig.Name is \"BYTE-LENGTH\")", renderer[lengthArm..], StringComparison.Ordinal);

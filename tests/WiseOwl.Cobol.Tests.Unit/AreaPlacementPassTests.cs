@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -33,7 +34,7 @@ public sealed class AreaPlacementPassTests
             File.WriteAllText(src, source);
             foreach (var (name, text) in library) File.WriteAllText(Path.Combine(dir, name), text);
             return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CopyPaths: [dir],
-                CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

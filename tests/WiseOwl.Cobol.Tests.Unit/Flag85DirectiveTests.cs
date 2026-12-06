@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -153,7 +154,7 @@ public sealed class Flag85DirectiveTests
             string src = Path.Combine(dir, "flag85.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(dialect), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(dialect), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, string.Join("\n", r.Errors));
             return r.Warnings;
         }
@@ -178,7 +179,7 @@ public sealed class Flag85DirectiveTests
             string src = Path.Combine(dir, "flag85.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2002), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(2002), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.Equal(accepted, r.Success);
         }
         finally { ScratchDirectory.Remove(dir); }

@@ -2,47 +2,47 @@
  "rule-id": "1985-GR-IV.4.3.6-2",
  "rule-digest": "f1f1b738c910",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-187",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-c",
   "sources": {
-   "reader": "6a998a4b1e57a690f7e45cdec6fe86e3fd296177f87d26c4e5397bed4746166a",
-   "refuter": "d6a21439328cab15932be6b7a4e5f211c8acebc58be757ed8d33d358dae71686"
+   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
+   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
   },
   "imported": {
-   "reader": "f92aad487803bd667c08d9ec813a6b4e9670982221ef6d52e28883827383b22a",
-   "refuter": "d236fcae3395f8d575f89c05d81193bb91479d7511430e31fa9948c2e65a3c52"
+   "reader": "31cfba07f373897c39be8e2f6a0a23046846637522cde3550c184d69adbd64a0",
+   "refuter": "528a46ff9f99f6737c4200e0766af965bae926d54cad874f9e642ba347f45382"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.3.6-2",
   "verdict": "CONFORMS",
-  "requirement": "Data stored into a numeric edited receiver is aligned by decimal point with zero fill or truncation at either end within the receiver's character positions, except where editing (Z, *, floating $ + -, BLANK WHEN ZERO) replaces leading zeros, for every 1985 editing symbol including P, B, 0, CR/DB and a leading period.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#AllLiteralNumber; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#TransferWide; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#EditedLanding; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
+  "requirement": "Data moved to a numeric-edited receiver must be aligned by decimal point with zero fill or truncation at either end within the receiver's digit positions, leading zeros replaced only as the editing symbols (Z, *, floating $ + -, BLANK WHEN ZERO) require, for every 1985 picture form (B/0/. insertion, CR/DB, P scaling) and every sender category; the witness covers a few MOVE cases.",
+  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#EditedLanding; src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#TransferWide; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#AllLiteralNumber",
-    "switches": "DialectLevel < 2002: a digit-only ALL literal into a numeric-edited receiver is repeated to the picture's full length and taken as an integer (85) instead of the receiver's digit positions at its scale (2002+)",
+    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber",
+    "switches": "DialectBehavior.FillNumberSpansReceiverDigits: at 1985 an ALL literal sent to a numeric item fills the receiver's character positions and is an unsigned integer; from 2002 it spans the digit positions at the receiver's scale",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition/DialectLevel/DialectBehavior in MoveEmitter.cs, NumericRenderer.cs, CobolEdit.cs: only AllLiteralNumber consults the edition",
-  "behaviour-differs-by-edition": "yes: MOVE ALL \"12\" TO PIC ZZ9.99 edits the integer 121212 as 212.00 at 85; every other edited alignment is the same code",
-  "witnesses-cover": "part: g85_f04_01 covers 999.99, ZZ9.99, Z9.9 and ZZZ from literals; not exercised are CR, floating $, check protection, +, B insertion, P in an edited picture, BLANK WHEN ZERO, a leading period, signed and alphanumeric senders and ALL literals",
+  "edition-search": "grep DialectBehavior|DialectLevel over MoveEmitter.cs, NumericRenderer.cs and CobolEdit.cs (only AllLiteralNumber)",
+  "behaviour-differs-by-edition": "no for alignment; the 1985 ALL-literal fill width (every character position of the edited picture) is the 1985 arm",
+  "witnesses-cover": "part: floating insertion with high-order truncation, P in an edited picture, CR/DB, B and 0 insertion, BLANK WHEN ZERO, all-Z zero, scaled and alphanumeric senders and the ALL literal are probed here",
   "probes": [
    {
     "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-187/aln2.cob",
-    "printed": "E1 [123.45CR] / E2 [$123.4] / E3 [*123.45-] / E4 [-23] / E5 [12 34] / E6 [345] / E7 [     ] / E7b [     ] / E8 [2.345] / E9 [212.00] / EA [345.00] / E10 [.34] / E11 [    ] / E11b [    ]",
-    "expected": "-123.456 aligned and truncated into ZZ9.99CR, $$$9.9, ***9.99- and +ZZ; 1234.5 into 99B99 is 12 34; 1234567 into ZZ9PP keeps 345; zero and 0.004 into ZZ.ZZ BLANK WHEN ZERO blank; 12.3456 into 9.999 is 2.345; ALL \"12\" at 85 is 212.00; \"12345\" into ZZ9.99 is 345.00; 12.345 into .99 is .34; 0.9 into ZZZZ is blank"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p8edit.cob",
+    "printed": "P1 [234.56] P2 [  0.50] P3 [**5.00] P4 [  $5.00] P5 [- 12.30] P6 [-876] P7 [      ] P8 [   .07] P9 [1.23CR] Q1 [1.23  ] Q2 [23 45] Q3 [230] Q4 [234] Q5 [-2345.6] Q6 [000.50DB] Q7 [      ] Q8 [  0.00] Q9 [-  0.12] R1 [123.00] R2 [212.00] R3 [  $0.00] R4 [99999999999999999.0] R5 [-0.00] R6 [+  0.00]",
+    "expected": "decimal-point alignment with truncation or zero fill at both ends inside the edited digit positions; zero suppression only where the symbols require"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.6 GR2",
-    "check": "OK  §1985:IV.4.3.6 GR2  (4.3.6 Standard Alignment Rules)  the text is in GR2"
+    "check": "OK  §1985:IV.4.3.6 GR2  (4.3.6 Standard Alignment Rules)  the text is in GR2 -- \"except where editing requirements cause replacement of the leading zeros\""
    }
   ],
-  "notes": "ConvertSource's numeric-edited arm transfers the value to the mask's receiver scale (truncating the fraction) and CobolEdit.Format places the digits, dropping high-order digits and zero-filling or replacing leading zeros per the mask. All fourteen probe lines match the rule.",
+  "notes": "The value is rescaled to the edited picture's scale (EditedLanding) and CobolEdit.Format places the digits by position, applying suppression and insertion; truncation at both ends and zero fill were right in every probe at --std 85.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,8 +55,8 @@
  "refuter": {
   "rule-id": "1985-GR-IV.4.3.6-2",
   "refutation": "UPHELD",
-  "classes": "c,d,f",
-  "evidence": "Probe refute-1985-187/ra1.cob (runs/ra1-001, --std 85): edited sender into edited receiver -$1,234.50 -> ZZ9.99CR '234.50CR'; 12345 into $$$9 '$345' (floating digit positions truncate left); 1.5 into **,**9.99 '*****1.50'; 0.0012345 into PP99+ '12+' (P to the left of the digits); 123456 into ++++9 '+3456'; 12345 into 9909 '3405'; -12345.678 into Z,ZZ9.99DB '2,345.67DB'; COMP 7 into ZZ9.99 '  7.00'. All aligned by the point with truncation at both ends. cite.py: 'OK  §1985:IV.4.3.6 GR2  (4.3.6 Standard Alignment Rules)  the text is in GR2'.",
+  "classes": "d,f",
+  "evidence": "Probe runs/r3move-001 --std 85 over 1985 edited forms the reader did not try: Z,ZZ9.99 1234.5 -> 1,234.50 and 5 -> '    5.00' (suppressed comma blank); **,**9.99 5 -> *****5.00; 99/99/99 -> 12/34/56; ZZ9V99 (implied point) 1234.5 -> 23450; ZZ.ZZ zero -> all spaces, and 0.004 (truncated to zero) -> spaces; **.** zero -> **.**; ZZ9.99+ -1.5 -> '  1.50-'; $,$$$,$$9.99 -> '   $1,234.50'; 9BB9 1234 -> '3  4'; ---9 -1.5 -> '  -1'; +++.++ -1.5 -> ' -1.50', zero -> spaces; ZZ.99 .00456 -> '  .00'; 9(3)0 1234.5 -> 2340. Each is decimal-point aligned with truncation at both ends inside the edited digit positions. cite.py: OK  §1985:IV.4.3.6 GR2 'except where editing requirements cause replacement of the leading zeros'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

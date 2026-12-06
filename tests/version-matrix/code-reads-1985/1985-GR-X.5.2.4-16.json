@@ -101,5 +101,12 @@
   "evidence": "c7_nest2 (a CALL with END-CALL inside the ON EXCEPTION phrase of another CALL with END-CALL, where the call fails) printed E-OUT E-IN TAIL-OUT AFTER: the inner END-CALL closes the inner CALL, and TAIL-OUT stays in the outer phrase. c7_ifelse (a delimited CALL in the IF THEN branch, followed by ELSE) printed E1 THEN-TAIL AFTER. c7_evalwhen (the same inside an EVALUATE WHEN) printed E1 W1-TAIL AFTER. c7_callok (a successful CALL with NOT ON EXCEPTION ... END-CALL, then a DISPLAY on the same line) printed IN-SUBOK NOEXC AFTER. c7_disp_endcall (END-CALL after a DISPLAY) was refused with COBOL0306. c7_ovf_notexc (ON OVERFLOW beside NOT ON EXCEPTION) was refused with COBOL2269. cite.py: OK  §1985:X.5.2.4 GR16  (5.2.4 General Rules)  the text is in GR16",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitCall",
+   "digest": "7849950835b6ddf14dc5d26828e7edcd758766cc375fd1b7d7ffaa78d48bceb2"
+  }
+ ]
 }

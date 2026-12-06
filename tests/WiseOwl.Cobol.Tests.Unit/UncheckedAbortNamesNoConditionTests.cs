@@ -107,9 +107,9 @@ public sealed class UncheckedAbortNamesNoConditionTests
     /// own gate.</summary>
     private static readonly Dictionary<string, (int Count, string Why)> AllowedEmittedRaiseSites = new()
     {
-        ["CodeGen/EcEmitter.cs"] = (2, "FatalTermination and the fatal I-O status arm of __IoCheckEc (behind __en): both Dispatched = true, "
+        ["EcEmitter.cs"] = (2, "FatalTermination and the fatal I-O status arm of __IoCheckEc (behind __en): both Dispatched = true, "
             + "after the selection of an enabled condition (§2023:14.6.13.1.3 GR5/GR7)"),
-        ["CodeGen/Verbs/OoEmitter.cs"] = (1, "OoUnivThrow, behind the GR7c both-elements gate (§2023:14.9.23.4 GR7c)"),
+        ["Verbs/OoEmitter.cs"] = (1, "OoUnivThrow, behind the GR7c both-elements gate (§2023:14.9.23.4 GR7c)"),
     };
 
     private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
@@ -122,22 +122,23 @@ public sealed class UncheckedAbortNamesNoConditionTests
 
     [Fact]
     public void NoRuntimeSiteThrowsANamedCondition_ExceptThroughFatalIfEnabledOrAListedGate() =>
-        AssertConstructionCensus("WiseOwl.Cobol.Runtime", RuntimeConstruction, AllowedRaiseSites,
+        AssertConstructionCensus(["WiseOwl.Cobol.Runtime"], RuntimeConstruction, AllowedRaiseSites,
             "A runtime site constructs a named CobolFatalException outside ExceptionEngine.FatalIfEnabled (kb/Work PB6298):",
             "Raise through the engine's …Error / …Violation helper (its unchecked arm is the stop that names no condition), "
             + "or list the site with the rule that makes its condition exist without a checking gate.");
 
     [Fact]
     public void NoEmittedSiteThrowsANamedCondition_ExceptAfterSelectionOrBehindAListedGate() =>
-        AssertConstructionCensus("WiseOwl.Cobol.Compiler", Construction, AllowedEmittedRaiseSites,
+        AssertConstructionCensus(["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp"], Construction, AllowedEmittedRaiseSites,
             "The code generator emits a named CobolFatalException at an unlisted site (kb/Work PB6298):",
             "A condition whose checking is not enabled is not raised (ISO §2023:14.6.13.1.1): emit the runtime's unchecked abort "
             + "(ExceptionState.RaiseNotEnabled or a …Violation helper), or list the site with the gate that makes the condition exist.");
 
-    private static void AssertConstructionCensus(string project, Regex construction, Dictionary<string, (int Count, string Why)> allowedSites,
+    private static void AssertConstructionCensus(string[] projects, Regex construction, Dictionary<string, (int Count, string Why)> allowedSites,
         string headline, string remedy)
     {
         var found = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (string project in projects)
         foreach (string file in Directory.EnumerateFiles(TestRepo.Src(project), "*.cs", SearchOption.AllDirectories))
         {
             string full = Path.GetFullPath(file);

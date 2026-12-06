@@ -70,5 +70,12 @@
   "evidence": "Reader's p17rnd covered varying lengths; r1alt-001 reads back the released records under OUTPUT and EXTEND with their content. The only content change found is DOC-A.1-31's documented fold (a U+00FF that passes through the record medium returns as HIGH-VALUE), which is the coded-character-set decision, not GR7's release. cite.py: 'OK  §1985:IX.4.9.4 GR7  (4.9.4 General Rules)  the text is in GR7'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

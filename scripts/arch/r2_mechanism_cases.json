@@ -7,14 +7,14 @@
     "id": "bound-tree-1--duplication--f1#3",
     "wave_kind": "unify",
     "members": [
-     "WiseOwl.Cobol.Compiler.CodeGen.PlaceIdentification.Freeze",
-     "WiseOwl.Cobol.Compiler.CodeGen.PlaceIdentification.IdentifyInto",
-     "WiseOwl.Cobol.Compiler.CodeGen.PlaceIdentification.IdentifyAgain",
-     "WiseOwl.Cobol.Compiler.CodeGen.PlaceIdentification.SenderFirst",
-     "WiseOwl.Cobol.Compiler.CodeGen.PlaceIdentification.IdentifiesAtRunTime",
-     "WiseOwl.Cobol.Compiler.CodeGen.StringEmitter.IdentifyOperands",
-     "WiseOwl.Cobol.Compiler.CodeGen.DebugTriggerEmitter.IdentifiedAtStore",
-     "WiseOwl.Cobol.Compiler.CodeGen.DebugTriggerEmitter.IdentifyAgain",
+     "WiseOwl.Cobol.Backend.CSharp.Roslyn.PlaceIdentification.Freeze",
+     "WiseOwl.Cobol.Backend.CSharp.Roslyn.PlaceIdentification.IdentifyInto",
+     "WiseOwl.Cobol.Backend.CSharp.Roslyn.PlaceIdentification.IdentifyAgain",
+     "WiseOwl.Cobol.Backend.CSharp.Roslyn.PlaceIdentification.SenderFirst",
+     "WiseOwl.Cobol.Backend.CSharp.Roslyn.PlaceIdentification.IdentifiesAtRunTime",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.StringEmitter.IdentifyOperands",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.DebugTriggerEmitter.IdentifiedAtStore",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.DebugTriggerEmitter.IdentifyAgain",
      "WiseOwl.Cobol.Compiler.Binding.Bound.CorrespondingHoist",
      "WiseOwl.Cobol.Compiler.Binding.Bound.BoundCorresponding.PairIdentification",
      "WiseOwl.Cobol.Compiler.Binding.Bound.BoundUnstringReceiver"
@@ -23,12 +23,12 @@
      "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundCorresponding.cs:17-24 (CorrespondingHoist)",
      "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundCorresponding.cs:59-63 (BoundCorresponding.PairIdentification)",
      "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStringUnstring.cs:57-58 (BoundUnstringReceiver)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs:331-351 (StringEmitter.IdentifyOperands)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceIdentification.cs:148-178 (PlaceIdentification.IdentifyInto, IdentifyAgain)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/DebugTriggerEmitter.cs:196-208 (DebugTriggerEmitter.IdentifiedAtStore, IdentifyAgain)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs:293 (MoveEmitter, PlaceIdentification.SenderFirst)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs:133 (SetEmitter, PlaceIdentification.SenderFirst)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs:679 (ArithmeticEmitter, PlaceIdentification.IdentifiesAtRunTime)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs:331-351 (StringEmitter.IdentifyOperands)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs:148-178 (PlaceIdentification.IdentifyInto, IdentifyAgain)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/DebugTriggerEmitter.cs:196-208 (DebugTriggerEmitter.IdentifiedAtStore, IdentifyAgain)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs:293 (MoveEmitter, PlaceIdentification.SenderFirst)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs:133 (SetEmitter, PlaceIdentification.SenderFirst)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs:679 (ArithmeticEmitter, PlaceIdentification.IdentifiesAtRunTime)",
      "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs:300-408 (MoveBinder, PlaceIdentification.IdentifiesAtRunTime)"
     ],
     "rule": "One mechanism per job and no semantics in a renderer (DESIGN-architecture-review section 5.1); section 8.1 point (1): lowering-shaped computations are bound-tree and model types, and the bound tree is the model every backend reads",
@@ -38,27 +38,27 @@
     "id": "PB3238",
     "wave_kind": "unify",
     "members": [
-     "WiseOwl.Cobol.Compiler.CodeGen.StringEmitter.EmitOverflow",
-     "WiseOwl.Cobol.Compiler.CodeGen.ArithmeticEmitter.EmitArith",
-     "WiseOwl.Cobol.Compiler.CodeGen.SequentialIoEmitter.EmitInvalid",
-     "WiseOwl.Cobol.Compiler.CodeGen.SequentialIoEmitter.EmitNotPhrase",
-     "WiseOwl.Cobol.Compiler.CodeGen.KeyedIoEmitter.EmitDeleteFile",
-     "WiseOwl.Cobol.Compiler.CodeGen.CallEmitter.EmitCall",
-     "WiseOwl.Cobol.Compiler.CodeGen.CallEmitter.EmitNotOnException",
-     "WiseOwl.Cobol.Compiler.CodeGen.SortEmitter.EmitReturn"
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.StringEmitter.EmitOverflow",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.ArithmeticEmitter.EmitArith",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.SequentialIoEmitter.EmitInvalid",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.SequentialIoEmitter.EmitNotPhrase",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.KeyedIoEmitter.EmitDeleteFile",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.CallEmitter.EmitCall",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.CallEmitter.EmitNotOnException",
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.SortEmitter.EmitReturn"
     ],
     "sites": [
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs:320-333",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs:376-383",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs:560-572",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs:152-156",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs:391-399",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs:102-103,135-153",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs:685",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ConditionalPhrase.cs",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MessagingEmitter.cs",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs:320-333",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs:376-383",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs:560-572",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs:152-156",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs:391-399",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs:102-103,135-153",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs:685",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ConditionalPhrase.cs",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MessagingEmitter.cs",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs",
      "tests/WiseOwl.Cobol.Tests.Unit/Architecture/ConditionalPhraseDriftTests.cs"
     ],
     "rule": "one rule in one place; two mechanisms for one job (DESIGN-architecture-review section 5.2; dimensions.md 4). The rule each copy implements is the same: the exception imperative runs when the statement's condition holds, the NOT imperative when it does not AND no handled nonfatal condition interrupted the statement (§2023:14.6.13.1.4 GR2/GR3; kb/Work PB1120, PB606)",
@@ -184,7 +184,7 @@
      "WiseOwl.Cobol.Compiler.Binding.Bound.InitializeAction",
      "WiseOwl.Cobol.Compiler.Binding.Bound.ValidateStep",
      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageCollectionPass.Visitor.InitAct",
-     "WiseOwl.Cobol.Compiler.CodeGen.InitializeEmitter.EmitAction"
+     "WiseOwl.Cobol.Backend.CSharp.Verbs.InitializeEmitter.EmitAction"
     ],
     "sites": [
      "src/WiseOwl.Cobol.Compiler.SourceGen/BoundVisitorGenerator.cs:267-284 (BoundVisitorGenerator.IsValueBearing)",
@@ -193,7 +193,7 @@
      "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs:72 (InitializeAction)",
      "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStores.cs:286-304 (BoundStores.StoreKindVisitor.InitStores)",
      "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageCollectionPass.cs:371-391 (UsageCollectionPass InitAct)",
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InitializeEmitter.cs:35-110 (InitializeEmitter.EmitAction)",
+     "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InitializeEmitter.cs:35-110 (InitializeEmitter.EmitAction)",
      "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundValidate.cs:43-55 (ValidateStep, ValidateElement)"
     ],
     "rule": "DESIGN-architecture-review section 8.5: the structural walk (b) is generated from the type structure because a hand switch \"is total over CASES, not over a case FIELDS\" (kb/Work PB26); BoundVisitorGenerator.cs:157-163 names the same bug one level in (a container yielded and not walked through). One mechanism per job (dimensions.md 1); InitializeAction is a closed hierarchy that section 8.5 does not list.",
@@ -526,11 +526,11 @@
     "id": "data-binding-8--architecture--f1#1",
     "wave_kind": "unify",
     "members": [
-     "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
-     "WiseOwl.Cobol.Compiler.CodeGen.Emit.TierCIsland.Admits"
+     "WiseOwl.Cobol.Backend.CSharp.Emit.ConditionRenderer",
+     "WiseOwl.Cobol.Compiler.Binding.Model.TierCIsland.Admits"
     ],
     "sites": [
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs:100-400 (ConditionRenderer)"
+     "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs:100-400 (ConditionRenderer)"
     ],
     "rule": "The TierCIsland boundary is decided once, at bind time, never by fourteen emit-time guards (DESIGN-architecture-review section 5.2)",
     "target": "One bound TierCIsland fact that every emitter reads; the fourteen guards in the condition renderer are deleted"
@@ -539,11 +539,11 @@
     "id": "PB3214",
     "wave_kind": "unify",
     "members": [
-     "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer.RangeCollateArg",
+     "WiseOwl.Cobol.Backend.CSharp.Emit.ConditionRenderer.RangeCollateArg",
      "WiseOwl.Cobol.Compiler.Binding.DataBinder.RangeCollations"
     ],
     "sites": [
-     "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs:520-560"
+     "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs:520-560"
     ],
     "rule": "A range test with an alphabet collation is rewritten per renderer: the collating sequence lookup lives in the DataBinder and again in RangeCollateArg",
     "target": "RangeCollateArg reads the collation the DataBinder bound"

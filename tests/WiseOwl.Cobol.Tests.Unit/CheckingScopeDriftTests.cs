@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Backend.CSharp.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -31,14 +31,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CheckingScopeDriftTests
 {
     private static string CodeGenFile(params string[] parts) =>
-        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "CodeGen", .. parts]));
+        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Backend.CSharp", .. parts]));
 
     /// <summary>No emitter anywhere writes a flag back to <c>false</c>: "assume it was off" is the PB891 shape.
     /// The only way a guard's flags end is the scope's <c>RestoreChecking</c>.</summary>
     [Fact]
     public void NoEmitter_ResetsACheckingFlagToFalse()
     {
-        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"))!;
+        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"))!;
         var offenders = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
             // Matches both the literal form and the interpolated one the PB891 code used
             // (`$"ExceptionState.{g.Flag} = false;"` — two hits at the pre-fix tree, measured).
@@ -56,7 +56,7 @@ public sealed class CheckingScopeDriftTests
     [Fact]
     public void ProcedureRangeCalls_GoThroughEmitProcedureRange()
     {
-        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"))!;
+        string dir = Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"))!;
         var callers = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) is not "EmitterState.cs")
             .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"\.DispatchCall\(").Select(_ => Path.GetFileName(f)))

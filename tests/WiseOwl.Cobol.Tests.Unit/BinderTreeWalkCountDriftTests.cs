@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Validation;
@@ -39,7 +40,7 @@ public sealed class BinderTreeWalkCountDriftTests
             File.WriteAllText(src, Program);
             int before = FusedRuleWalk.WalksStarted;
             var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Fixed));
+                SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.Equal(2, FusedRuleWalk.WalksStarted - before);   // the pre-bind screens, then the post-bind screens of the one text
         }

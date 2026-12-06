@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Tests.Characterization;
 /// time. The Step-9-final sweep (DEVLOG 810) drove every Step-9 emitter to ZERO; Step 12 routed
 /// <c>IntrinsicRenderer</c> (the static-channel deletion); kb/Work PB2302 (step 1 of the RuntimeApi extract) routed the
 /// last three, <c>NumericRenderer</c>, <c>ConditionRenderer</c> and <c>OperandText</c>, and emptied the ratchet's table, so
-/// no CodeGen file outside the façade and the anchored writers holds a bare runtime access. kb/Work PB6373 widened the
+/// no file of the C# back end (src/WiseOwl.Cobol.Backend.CSharp) outside the façade and the anchored writers holds a bare runtime access. kb/Work PB6373 widened the
 /// guard past the <c>Cobol</c> prefix: the second test reads the runtime's public type names from its assembly and counts
-/// them in every CodeGen file's string literals.
+/// them in every back-end file's string literals.
 /// <para><b>Counting rule (the Step-9-final recorded refinement):</b> comment lines (<c>//</c>-led) are
 /// stripped before matching — a comment can never mis-emit text, and doc-comment <c>cref</c>s are already
 /// compile-validated. <c>CobolRounding.</c> and <c>CobolPassMode.</c> member accesses are excluded — in
-/// CodeGen those are always TYPED enum arguments (compile-checked); their EMITTED-text forms render
+/// the back end those are always TYPED enum arguments (compile-checked); their EMITTED-text forms render
 /// exclusively through the façade's <c>RoundingText</c>/<c>PassModeText</c> anchors, so a rename still breaks
 /// <c>RuntimeApi.cs</c> at compile time. Reads files with <c>File.ReadAllText</c>, NOT a grep subprocess —
 /// <c>ConditionRenderer.cs</c> historically carried a literal NUL that made it invisible to ripgrep
@@ -48,7 +48,7 @@ public sealed class RuntimeApiGuardTests
     [Fact]
     public void No_codegen_file_holds_a_bare_runtime_access()
     {
-        string codeGen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string codeGen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
         Assert.True(Directory.Exists(codeGen), codeGen);
         var over = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codeGen, "*.cs", SearchOption.AllDirectories))
@@ -75,7 +75,7 @@ public sealed class RuntimeApiGuardTests
     /// <summary>A runtime type name written as the head of a member access in emitted text: <c>Name.</c>.</summary>
     private static readonly Regex RuntimeAccess = new(@"\b([A-Z][A-Za-z0-9]*)\.(?=[A-Z_])", RegexOptions.Compiled);
 
-    /// <summary>Count the runtime type names one CodeGen file spells into EMITTED TEXT: the text of its string literals and
+    /// <summary>Count the runtime type names one back-end file spells into EMITTED TEXT: the text of its string literals and
     /// the literal parts of its interpolated strings, read through Roslyn's own tokens (so a comment, a <c>typeof</c>, a
     /// <c>nameof</c> or a typed call, each a compile error on a rename, never counts).</summary>
     private static int BareRuntimeNamesInEmittedText(string file)
@@ -94,13 +94,13 @@ public sealed class RuntimeApiGuardTests
 
     /// <summary>⛔ EVERY RUNTIME TYPE NAME, NOT ONLY THE <c>Cobol</c>-PREFIXED ONES, REACHES EMITTED TEXT THROUGH THE FAÇADE
     /// (kb/Work PB6373; DESIGN-architecture-review §8.3 (9)). Measured when this test was added: 236 spellings of 132 members
-    /// in 24 CodeGen files, <c>ExceptionState</c>, <c>DispatchResult</c>, <c>HostLanding</c>, <c>AcceptSource</c>,
+    /// in 24 files of the code generator (then the compiler's CodeGen folder), <c>ExceptionState</c>, <c>DispatchResult</c>, <c>HostLanding</c>, <c>AcceptSource</c>,
     /// <c>ProgramRegistry</c> and others, which <see cref="Bare"/> could not see; each now writes its
     /// <c>RuntimeApi.Access</c> anchor, so a runtime rename breaks <c>RuntimeApi.cs</c> at compile time.</summary>
     [Fact]
     public void No_codegen_file_spells_a_runtime_type_into_emitted_text()
     {
-        string codeGen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string codeGen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
         Assert.True(RuntimeTypeNames.Contains("ExceptionState") && RuntimeTypeNames.Contains("CobolBool"),
             "the runtime type set did not load from the runtime assembly");
         var over = new List<string>();

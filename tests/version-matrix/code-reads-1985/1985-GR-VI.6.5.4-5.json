@@ -59,5 +59,12 @@
   "evidence": "r2sysin-001 at --std 85 (SPECIAL-NAMES SYSIN IS IN-DEV; ACCEPT A1 FROM IN-DEV, ACCEPT B1 with no FROM, ACCEPT C1 FROM IN-DEV; input ONE/TWO/THREE): 'A[ONE   ] B[TWO   ] C[THREE ]': the omitted-FROM ACCEPT reads the same standard-input stream, in order, as the SYSIN mnemonic (the reader tried CONSOLE). DOC-A.1-2 names standard input as the implementor's standard device and AcceptDisplayBinder.BindAccept yields AcceptKind.Device with no edition test. Class c r2nosn-001: 'ACCEPT A1 FROM CONSOLE' with no SPECIAL-NAMES entry is refused at 85 (COBOL0817), so the 1985 path does not take an implementor-name as a FROM operand (§1985:VI.6.5.3 SR1: cite.py 'OK  §1985:VI.6.5.3 SR1 ... the text is in SR1'). cite.py 'OK  §1985:VI.6.5.4 GR5  (6.5.4 General Rules)  the text is in GR5' for 'the device that the implementor specifies as standard is used'. GR5 itself has no refusal half and no edition arm; the size defect found under GR4 (binary receivers) is GR4's, not GR5's. COBOL0817's text cites §2023 clause numbers at --std 85, a message matter.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
+  }
+ ]
 }

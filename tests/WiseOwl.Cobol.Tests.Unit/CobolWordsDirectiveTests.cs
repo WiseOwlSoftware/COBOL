@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -341,7 +342,7 @@ public sealed class CobolWordsDirectiveTests
             string src = Path.Combine(dir, "cw.cob");
             File.WriteAllText(src, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023, permissive), Path.Combine(dir, "cw.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023, permissive), Path.Combine(dir, "cw.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

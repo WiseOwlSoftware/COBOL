@@ -117,5 +117,22 @@
   "evidence": "f7zero.cob at --std 85 (exit 0): FACTORIAL of +0, -0, N-N, INTEGER-PART(-0.5), INTEGER(0.9), MOD(4 2), packed 0, packed 0*-1, SIGN LEADING SEPARATE 0, binary 0, 9PP 0, N*0, N**0-1, FACTORIAL(0)-1, LENGTH(N)-3 each returned 1; 0 - FACTORIAL(0) = -1. f8lit FACTORIAL(0.0) accepted and returned 1 (0.0 always results in integer value 0, §1989:A.2.2 AR4); f9div FACTORIAL(N / 2) refused COBOL1627. Runtime CobolIntrinsics.Exact.cs#Factorial starts r=1. cite.py: OK §1989:A.2.14.4 RV1; OK §1989:A.2.2 (AR4).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#IntArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#IntArg",
+   "digest": "6864c39ab36a9913d4c955f071d142367777e7ac7ee5c2243a5c88e73177a749"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AsInt",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AsInt",
+   "digest": "0e8ce1e3a7757a2beeaeffef2f625f24786f57ba63ddee8128ba255f0d1a3758"
+  }
+ ]
 }

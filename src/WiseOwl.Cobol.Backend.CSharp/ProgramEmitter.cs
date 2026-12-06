@@ -1,0 +1,200 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Backend.CSharp.Emit;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Backend.CSharp.DataDivision;
+using WiseOwl.Cobol.Backend.CSharp.Roslyn;
+using WiseOwl.Cobol.Backend.CSharp.Verbs;
+
+namespace WiseOwl.Cobol.Backend.CSharp;
+
+using static WiseOwl.Cobol.Backend.CSharp.Emit.EmitText;
+
+/// <summary>
+/// The RUN-UNIT emission orchestrator (P7 Step 9n — the inter-program half formerly on the
+/// <c>CSharpEmitter.Call</c> partial; INTERPROGRAM_DESIGN D1–D5; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.2 /
+/// §2023:8.4.6.3): the module preamble, the MULTI-UNIT unit loop (every top-level program unit and every contained
+/// program compiles — one instantiable C# class per program, nested programs as nested classes, ONE
+/// <c>.g.cs</c> / ONE assembly, the first unit as entry — design D3, SSOT §18 #8), the program-class plumbing
+/// (the <see cref="ICobolProgram"/> ABI, LINKAGE carrier mapping, GLOBAL bridges, EXTERNAL backings), and the
+/// run-unit entry wrapper. One instance per <c>EmitBound</c>; owns the run-unit-scoped emitter state (the
+/// <see cref="NameAllocator"/> + the three Step-9b state objects) and the CURRENT per-unit composition root:
+/// <see cref="BeginUnit"/> re-creates <see cref="Current"/> at every unit switch (program class, OO class
+/// half, interface unit) — consumers that span switches (OoEmitter) read through <see cref="Current"/> LIVE,
+/// never a captured copy (the Step-9m hazard).
+/// </summary>
+internal sealed class ProgramEmitter
+{
+    // The run-unit-scoped emitter state (Step 9b — EmitterState.cs): three cohesive per-scope objects the
+    // collaborator emitters receive explicitly. The per-unit/per-statement mutation discipline is documented
+    // on each; NameAllocator is ONE per run unit so unique-name sequences span units (Step 9a).
+    private readonly NameAllocator _names = new();
+    private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names (kb/Work PB2690)
+    private readonly DispatchState _dispatchState = new();
+    private readonly EcState _ecState = new();
+    private readonly CallUnitState _callState = new();
+    private OoEmitter _oo = null!;
+    private ProgramClassEmitter _programClasses = null!;
+
+    /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
+    /// of the compilation unit that contains this function"), captured once per <c>EmitBound</c> through the
+    /// injectable <see cref="Binding.Procedure.Verbs.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
+    /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
+    /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
+    /// each successive compilation its OWN capture.</summary>
+    private readonly Lazy<string> _whenCompiledStamp;
+
+    /// <param name="inputs">The compilation's ambient-input record (kb/Work PB985). The WHEN-COMPILED capture reads
+    /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
+    /// reads the clock, so its output is a function of its inputs alone.</param>
+    internal ProgramEmitter(WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null)
+    {
+        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs();
+        _whenCompiledStamp = new Lazy<string>(
+            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.Verbs.IntrinsicBinder.CompileClock)),
+            LazyThreadSafetyMode.None);
+    }
+
+    /// <summary>The CURRENT unit's collaborator set — re-created by <see cref="BeginUnit"/> at each unit
+    /// switch (the ONE unit-switch entry all three unit kinds share, Step 9m/9n).</summary>
+    internal UnitEmitters Current { get; private set; } = null!;
+
+    /// <summary>Begin one emitted unit: re-create the per-unit context/renderer quadruple and every
+    /// collaborator emitter over the fresh writer/data/resolver (the <see cref="UnitEmitters"/> ctor wires
+    /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
+    /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
+    /// containers' (<see cref="RangeCollationFields"/>).</summary>
+    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container)
+        => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
+            _whenCompiledStamp, RangeCollationFields.Of(data, container));
+
+    /// <summary>The EMIT half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): render the run unit's C# from an
+    /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
+    /// sink is clean, so codegen never runs on an errored tree (exit criterion 9). Reads the compilation
+    /// READ-ONLY — the storage-form decision and the file-connector qualification already ran inside Bind; the
+    /// OO class table and interface-data forests arrive ON the compilation (P6 Step 2), so emission no longer
+    /// touches the bind host's session state.</summary>
+    /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
+    /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>; DESIGN-external-repository
+    /// §2023:4.5).</param>
+    internal string Emit(BoundCompilation comp, string assemblySimpleName, string? documentRoot = null)
+    {
+        _ecState.Active = comp.EcActive;
+        _oo = new OoEmitter(_dispatchState, _ecState, _callState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
+            comp.Imported, comp.Expansions);
+        _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _callState, _oo,
+            new ActivatedFormalEmitter(_atoms, _callState, _oo));
+        var units = comp.Units;
+        var classes = comp.ClassUnits;
+        bool anyFiles = comp.AnyFiles;
+
+        var w = new CodeWriter();
+        w.Line("// <auto-generated>");
+        w.Line("//   Generated by WiseOwl COBOL — do not edit. A COBOL program compiled to typed-native C#.");
+        w.Line("// </auto-generated>");
+        // ANNOTATIONS only (kb/Work PB6808): the generated code uses `T?` and the emitted assembly keeps its nullable metadata, but the
+        // compiler's nullable WARNING context stays off, as RoslynBackend.Compile's NullableContextOptions.Disable intends. A bare
+        // `#nullable enable` overrode that option and ran Roslyn's whole nullable flow-analysis pass over every program, whose warnings
+        // the driver discards (it surfaces errors only): ~0.3 s of CPU on a cold compile.
+        w.Line("#nullable enable annotations");
+        w.Line("#pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to");
+        // DESIGN-listing.md section 6.9: every line but a statement's first line of code is hidden from a debugger and from the PDB, so
+        // the program's sequence points are its COBOL statements' (StatementEmitter.EmitStatement maps each).
+        w.HideUnmappedLines(documentRoot);
+        // The module's namespace and its record (DESIGN-external-repository §4.5, §6.2; kb/Work PB2097). Every emitted
+        // type lives in Cobol.<S>, and every name outside it is global::-rooted: the using directives sit INSIDE the
+        // namespace and name their namespaces from global::, so a simple name such as CobolNum finds the runtime's type
+        // before C# searches the enclosing Cobol namespace, and a qualified one is written global::System.… — an assembly
+        // named System, WiseOwl or CobolNum (whose namespace Cobol.System … is a member of Cobol) captures neither
+        // (CS0234 / CS0118 on legal source otherwise). The assembly attribute precedes the namespace (C# requires it).
+        var ns = CsNames.ModuleNamespaceOf(assemblySimpleName);
+        w.Line(RepositoryAttributeRenderer.ModuleRecord(ns.RegistrarClrName,
+            RepositoryAttributeRenderer.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition,
+            hasSignatures: comp.PublishesSignatures));
+        w.Line($"namespace {CsNames.CSharpNamespace(ns)};");
+        w.Line();
+        // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name
+        // generated from a COBOL word may spell (kb/Work PB3270); ImportedTypeNameDriftTests is red on a directive not listed.
+        w.Line("using global::System;                    // Int128 — the wide arithmetic carrier (numeric design D1)");
+        w.Line("using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrates + the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)");
+        if (anyFiles)
+            w.Line("using global::WiseOwl.Cobol.Runtime.IO;       // CobolFile — the sequential file-I/O facade (§8)");
+        if (_ecState.Active || classes.Count > 0)
+            // The EC model, OR any class (D10): every class's generated __CobolInvoke switch raises
+            // CobolFatalException (EC-OO-UNIVERSAL, GR7c). A class-less EC-free program keeps the
+            // zero-scaffolding invariant byte-exact (SSOT §18.16 — the test greps the namespace).
+            w.Line("using global::WiseOwl.Cobol.Runtime.Exceptions; // CobolFatalException — the EC signal type (ISO §2023:14.6.13) + the D10 universal-INVOKE raises (§2023:14.9.23.4 GR7c)");
+        if (UnitsOf(comp).Any(u => u.Data.Configuration.Classification is not null)
+            || classes.Any(c => c.Data.Configuration.Classification is not null || c.FactoryData.Configuration.Classification is not null))
+            // A CHARACTER CLASSIFICATION clause anywhere in the compilation group — a program, or a CLASS-ID whose methods
+            // carry it as an activation local: the Globalization types (kb/Work PB64 T5 / PB111). Zero-scaffolding otherwise.
+            w.Line("using global::WiseOwl.Cobol.Runtime.Globalization; // CharacterClassification / LocalePhraseKind — OBJECT-COMPUTER CHARACTER CLASSIFICATION (ISO §2023:12.3.6)");
+        // An expansion that lives in another assembly (imported, or written to one of its own; DESIGN-external-repository §10.5) is named
+        // here by its simple name, as one of this module's classes is, so the code bound against it needs no second spelling.
+        foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
+        {
+            string at = $"global::{CsNames.CSharpNamespace(new ModuleNamespace(placement.ClrNamespace!))}";
+            w.Line($"using {placement.LocalName} = {at}.{placement.TypeName};");
+            if (placement.LocalFactoryName is not null)
+                w.Line($"using {placement.LocalFactoryName} = {at}.{placement.FactoryTypeName};");
+        }
+        w.Line();
+
+        // Interfaces first (readability only — Roslyn needs no ordering), then classes (source order), then
+        // the program classes and the run-unit entry wrapper. A class-only/interface-only compilation unit is
+        // legal (§2023:10.6) — its module emits the types, a registrar with nothing to register (the record names it), and an
+        // empty Main.
+        foreach (var iface in comp.Interfaces)
+            if (comp.Expansions.EmittedHere(iface.ClrName)) _oo.EmitInterfaceUnit(iface, w);
+        foreach (var cls in classes)
+            if (comp.Expansions.EmittedHere(cls.Symbol.ClrName)) _oo.EmitClassUnit(cls, classes, w);
+        foreach (var skeleton in comp.Expansions.Skeletons)
+            _oo.EmitSkeletonUnit(skeleton, comp.PublishesSignatures, w);
+        if (units.Count == 0)
+        {
+            ModuleRegistrarEmitter.EmitModuleRegistrar(units, w, ns, call: null);
+            w.Line();
+            using (w.Block("internal static class Program"))
+            using (w.Block("private static void Main()")) { }
+            _atoms.Emit(w);
+            return w.ToString();
+        }
+
+        foreach (var unit in units)
+            if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
+                _programClasses.EmitProgramClass(unit, w);
+        // The .NET host surface (DESIGN-external-repository §4.3; kb/Work PB2099): one public class per outermost unit, named
+        // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
+        // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
+        // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
+        new HostEntryEmitter(comp.SignEncoding, _atoms,
+            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null))),
+            comp.Edition).Emit(comp.EntryUnits,
+            units.Where(u => u.Parent is null).Select(u => u.ClassName)
+                .Concat(classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames))
+                .Concat(comp.Interfaces.Select(i => i.ClrName))
+                .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
+                .Append(ModuleNamespace.RegistrarClass).Append("Program").Append(GroupAtomTable.ClassName), w);
+        ModuleRegistrarEmitter.EmitEntryWrapper(units, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
+        _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
+        return w.ToString();
+    }
+
+    /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
+    /// programs (the walk the usings header needs: a CHARACTER CLASSIFICATION clause on any unit, including an
+    /// inherited one, puts the Globalization types in the generated source).</summary>
+    private static IEnumerable<BoundUnit> UnitsOf(BoundCompilation comp)
+    {
+        var stack = new Stack<BoundUnit>(comp.Units);
+        while (stack.Count > 0)
+        {
+            var u = stack.Pop();
+            yield return u;
+            foreach (var c in u.Children) stack.Push(c);
+        }
+    }
+}

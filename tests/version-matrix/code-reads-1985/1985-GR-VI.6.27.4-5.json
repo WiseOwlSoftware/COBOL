@@ -53,5 +53,12 @@
   "evidence": "The operand screen change is equivalent (see the SR4 case). Count semantics probed beyond the reader's: gr5d.cob DELIMITED BY ALL ',' OR ';' over 'AB,,;CD;EF' into R1/R2/R3 COUNT IN S9(3) SIGN LEADING SEPARATE, 9(4) COMP, 9 COMP-3 -> 'A [AB  ] +002 [    ] 0000 [CD  ] 2' (ALL run is one delimiter, the following ';' a second, empty field counts 0 per GR12/GR9); pointer 11 > size 10 -> 'OVF 77 11' (COUNT IN unchanged, GR17a/GR18); ODO sender (LN=5 '12;34') into numeric N3 COUNT IN -> 'C 012 02 [34  ] 0002' (count is characters examined, not the receiver's digits); LN=3 -> 'D [12  ] 02 ...'. gr5e.cob pointer 3 at a delimiter -> 'A [    ] 00 [    ] 00 05' (two empty fields counted 0, pointer advanced over the two delimiters, GR15); two-character delimiter ',,' -> 'B [AB  ] 02 [X,  ] 02' (a lone trailing ',' is data, GR11); delimiter 'X' into a SIGN TRAILING SEPARATE receiver -> count 04 (GR13b's one-less rule applies only without DELIMITED BY). cite.py: OK §1985:VI.6.27.4 GR5; OK §1985:VI.6.27.4 GR13e.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "5c353a688d08900ef1416477a47198a581c3af4d361784661ee509eed204331f"
+  }
+ ]
 }

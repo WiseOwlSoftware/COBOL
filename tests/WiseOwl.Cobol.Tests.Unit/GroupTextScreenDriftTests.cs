@@ -33,7 +33,7 @@ public sealed class GroupTextScreenDriftTests
     public void EveryTextScreenWalksTheGroupsTexts()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name == "CursorFollowingVisitor.cs" || WrittenSourceOnly.ContainsKey(name)
@@ -153,7 +153,7 @@ public sealed class GroupTextScreenDriftTests
     {
         var offenders = new List<string>();
         int calls = 0;
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             string[] lines = File.ReadAllLines(file);
@@ -181,7 +181,7 @@ public sealed class GroupTextScreenDriftTests
     public void NoReporterPositionsASinkAtATokensLineAndColumnAlone()
     {
         var offenders = new List<string>();
-        foreach (string project in new[] { "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Compiler" })
+        foreach (string project in new[] { "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp" })
             foreach (string file in Directory.EnumerateFiles(TestRepo.Src(project), "*.cs", SearchOption.AllDirectories))
             {
                 if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
@@ -198,7 +198,7 @@ public sealed class GroupTextScreenDriftTests
     [Fact]
     public void TheWrittenSourceWalksStillExist()
     {
-        var present = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var present = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => File.ReadAllText(f).Contains(".VisitPositioned(", StringComparison.Ordinal))
             .Select(Path.GetFileName).ToHashSet(StringComparer.Ordinal);
         var stale = WrittenSourceOnly.Keys.Where(k => !present.Contains(k)).ToList();

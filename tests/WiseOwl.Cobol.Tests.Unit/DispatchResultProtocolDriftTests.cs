@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class DispatchResultProtocolDriftTests
 {
     private static string CodeGenDir =>
-        Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"))!;
+        Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"))!;
 
     /// <summary>A dispatch-result variable of the emitted text compared with, or assigned, a bare literal of the
     /// protocol. The variable spellings are the ones the emitters give a dispatch result (<c>__r&lt;n&gt;</c> the raise
@@ -63,7 +63,7 @@ public sealed class DispatchResultProtocolDriftTests
     public void TheProtocolHasOneDefinition()
     {
         var stale = new Regex(@"ResumeSignal\.(NextStatement|HandledNonfatal)|\b(DeclarativeCompleted|NoDeclarative)\b|PerformFrame\.NoMatch|RunTopFrame\([^)]*\bout\b");
-        var offenders = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Concat(Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime"), "*.cs", SearchOption.AllDirectories))
             .Where(f => stale.IsMatch(File.ReadAllText(f)))
             .Select(Path.GetFileName)

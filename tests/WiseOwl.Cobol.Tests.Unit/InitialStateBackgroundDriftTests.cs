@@ -25,8 +25,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class InitialStateBackgroundDriftTests : WiseOwlCobolTestBase
 {
     private static readonly Type Background =
-        typeof(WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer).Assembly
-            .GetType("WiseOwl.Cobol.Compiler.CodeGen.DataDivision.InitialStateBackground")
+        typeof(WiseOwl.Cobol.Backend.CSharp.DataDivision.ValueInitializer).Assembly
+            .GetType("WiseOwl.Cobol.Backend.CSharp.DataDivision.InitialStateBackground")
         ?? throw new InvalidOperationException("InitialStateBackground is gone — the §2023:14.6.2.3.2 action-1 choke "
             + "point was removed or renamed. Re-derive the rule before re-shaping this test.");
 

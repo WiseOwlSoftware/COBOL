@@ -4,10 +4,11 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -335,13 +336,14 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     }
 
     /// <summary>The compiler's own bits are keyed: flipping ONE byte of ONE closure assembly changes the
-    /// fingerprint, and the closure holds every product assembly and the code generators the compiler runs.</summary>
+    /// fingerprint, and the closure holds every product assembly and the code generators the compiler runs, the back end
+    /// among them though the compiler does not reference it (kb/Work PB6832).</summary>
     [Fact]
     public void TheCompilersOwnBits_AreKeyed()
     {
         var closure = CompiledProgramCache.CompilerClosure();
         var names = closure.Select(a => a.GetName().Name!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (string required in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions",
+        foreach (string required in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions",
                      "WiseOwl.Cobol.Runtime", "Microsoft.CodeAnalysis", "Microsoft.CodeAnalysis.CSharp"])
             Assert.Contains(required, names);
         Assert.Contains(names, n => n.StartsWith("Antlr4.Runtime", StringComparison.Ordinal));
@@ -471,7 +473,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
             + @"|\bDateTime(Offset)?\.(Now|UtcNow|Today)\b|\bCompileClock\s*\(\s*\)"
             + @"|\bAssembly\.Load\w*\s*\(|\bType\.GetType\s*\(|\bAppContext\.GetData\s*\(");
         var offenders = new List<string>();
-        foreach (string project in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions"])
+        foreach (string project in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions"])
         {
             foreach (string file in Directory.EnumerateFiles(TestRepo.Src(project), "*.cs", SearchOption.AllDirectories))
             {
@@ -500,7 +502,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     {
         var offenders = new List<string>();
         foreach (var asm in CompiledProgramCache.CompilerClosure()
-                     .Where(a => a.GetName().Name is "WiseOwl.Cobol.Compiler" or "WiseOwl.Cobol.Frontend" or "WiseOwl.Cobol.Editions"))
+                     .Where(a => a.GetName().Name is "WiseOwl.Cobol.Compiler" or "WiseOwl.Cobol.Backend.CSharp" or "WiseOwl.Cobol.Frontend" or "WiseOwl.Cobol.Editions"))
         {
             // The ANTLR tool's generated recognizers expose display-name tables (channelNames, modeNames) as
             // public static arrays; they are build output the compiler never assigns, not a settable input.

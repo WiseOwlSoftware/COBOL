@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -45,7 +46,7 @@ public sealed class AssignNameWrittenTextTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, Program.Replace("\\u10A0", "Ⴀ"));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
             string cs = File.ReadAllText(r.GeneratedCsPath!);
             Assert.Contains("OUTႠF", cs);

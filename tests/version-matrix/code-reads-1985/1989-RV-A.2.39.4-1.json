@@ -92,5 +92,17 @@
   "evidence": "rtrig1-003 (--std 85): (SIN(x) - 1) * 1E17 into S9(17)V9 COMP-3 is 0 (never positive) for 17-decimal arguments 1.57079632679489656/61/62/70 and -4.7123889803846, and (SIN(-H2) + 1) * 1E17 is 0 (never negative); IF SIN(H2) > 1 and IF SIN(-H2) < -1 never fire; SIN(S9(18) COMP -999999999999999999) = 0.63611020883537050 (mpmath 0.636110208835370488); SIN(3*H2) = -1.0; SIN(0) = 0; SIN(ACOS(-1)) = 1.2E-16 (correct for the binary64 pi); sweep -1000..1000 step 0.0013 (1.5 million arguments, in-condition values) found 0 outside [-1,+1]. FUNCTION PI refused COBOL1502 at 85 (a 2002 function) and floating literal 1.0E1 refused COBOL0900 (rref1-001). cite.py: 'OK  §1989:A.2.39.4 RV1  (2.39.4 Returned Values)  the text is in RV1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "digest": "699242cc5154bb67dc942996d21890c981e1df9b79c84cb51ad846ae619df5a0"
+  }
+ ]
 }

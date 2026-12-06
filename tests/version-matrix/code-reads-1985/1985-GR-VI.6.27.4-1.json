@@ -94,5 +94,12 @@
   "evidence": "Read §1985:VI.6.27.3 SR1/SR2, VI.6.27.4 GR1/GR8. Probes (run_case.py, --std 85) at the OR position: v1-001: X\"3B\" refused, COBOL0900 'hexadecimal alphanumeric literal requires COBOL-2002' (class c). v3-001: a USAGE NATIONAL item refused, COBOL0900 national data requires COBOL-2002 (class c). v2-001: a PIC XBX alphanumeric-edited item refused, COBOL1651 (SR2, which the reader's probes did not try). v7-001: OR ALL HIGH-VALUE is accepted and matches nothing. u1-001 4: QUOTE OR HIGH-VALUE split K|Z|ZZZZ, with DELIMITER IN receiving the OR operand '\"'. u1-001 2: ALL SPACE in the OR position collapses two spaces; u1-001 3: subscripted OR operand TD (K). v4-001: OR FUNCTION UPPER-CASE (W) is accepted and splits AB|CD|EF. That is a legal 1985 form under the 1989 amendment (alphanumeric function-identifier wherever an identifier is permitted). cite: OK  §1985:VI.6.27.4 GR1 (the text is in GR1); OK  §1985:VI.6.27.3 SR2  (║6.27.3 Syntax Rules║)  the text is in SR2; OK  §1985:IV.4.3.8.3.3 SR3  (4.3.8.3.3 Syntax Rules)  the text is in SR3; OK  §1985:VI.6.27.4 GR8 the text is in GR8",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

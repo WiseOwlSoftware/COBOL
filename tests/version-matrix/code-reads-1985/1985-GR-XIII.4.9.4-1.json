@@ -79,5 +79,17 @@
   "evidence": "Checked that USE GLOBAL BEFORE REPORTING, used by the pb369 witness, is 1985 text: §1985:X.5.6.2/X.5.6.4 GR1 a-c (cite.py OK) give the same own-program-first, then GLOBAL-outward precedence that ReportWriterEmitter.cs#EmitBeforeReportingSelectors implements, so it is not a later-edition form wrongly admitted. Probe r7_dummy_use.cob: the USE procedures of a non-printable RH, a dummy detail, a CF with no LINE and an RF all run, each just before its group is processed (XIII.3.20.4 GR9a/GR10c/GR11b). cite.py: OK §1985:XIII.4.9.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#RunUseCall",
+   "digest": "edd47380f4ce1ccb14596f9cfc069a29a92f41303b197724a35ab3967f9eeef6"
+  }
+ ]
 }

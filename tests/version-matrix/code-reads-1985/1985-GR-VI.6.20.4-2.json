@@ -76,5 +76,22 @@
   "evidence": "rmul1.cob at --std 85 (rmul1-001): MULTIPLY 25 BY 6 GIVING P1 ROUNDED P2 (PIC 9PP) gives N2=200 100 (rounding at the rightmost allocated integer position, §1985:VI.6.4.1); MULTIPLY F BY 5 GIVING NR ROUNDED NT with F=-0.5 gives N3=-3 -2 (absolute value increased); 10 BY 10 GIVING BN PIC 99 COMP takes the size error, BN unchanged N4 SIZE 00 (largest value is the PICTURE's, §1985:VI.6.4.2(3)); 20 BY 5 GIVING ED (Z9) ED2 (99) both unchanged N6 SIZE [ 7] 07. rmul2.cob --compile-only: GIVING a Z(17)9.99 receiver refused COBOL0805 composite 20 digits (and COBOL0802 for the item itself). cite.py: OK §1985:VI.6.20.4 GR2 'the result is stored in the data items referenced by each identifier-3'; OK §1985:VI.6.4.1 'rounding or truncation occurs relative to the rightmost integer position for which storage is allocated'; OK §1985:VI.6.4.2 'the maximum value implied by the associated decimal PICTURE character-string'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitMultiplyGiving",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitMultiplyGiving",
+   "digest": "16a0fab4ad623e3a2df7fce470bb084a600d25a33aac5c3ff515e25a562ac6f2"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Multiply",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Multiply",
+   "digest": "1ee01b8692f7f0057c15d6a563db264b84fe198be469318a1eb5408aad9c60cf"
+  }
+ ]
 }

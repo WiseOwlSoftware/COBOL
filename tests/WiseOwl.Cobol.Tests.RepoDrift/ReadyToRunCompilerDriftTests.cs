@@ -47,7 +47,8 @@ public sealed class ReadyToRunCompilerDriftTests
     {
         var closure = ClosureAssemblies();
         string[] expected = ["cobol.dll", "Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll", "Antlr4.Runtime.Standard.dll",
-            "System.CommandLine.dll", "WiseOwl.Cobol.Compiler.dll", "WiseOwl.Cobol.Frontend.dll", "WiseOwl.Cobol.Editions.dll"];
+            "System.CommandLine.dll", "WiseOwl.Cobol.Compiler.dll", "WiseOwl.Cobol.Backend.CSharp.dll", "WiseOwl.Cobol.Frontend.dll",
+            "WiseOwl.Cobol.Editions.dll", "WiseOwl.Cobol.Listing.dll", "WiseOwl.Cobol.Runtime.dll"];
         foreach (string name in expected)
             Assert.Contains(name, closure.Select(Path.GetFileName));
         string[] ilOnly = [.. closure.Where(p => !IsReadyToRun(p)).Select(p => Path.GetFileName(p)!)];
@@ -87,15 +88,22 @@ public sealed class ReadyToRunCompilerDriftTests
 
     private static (string Project, string OutputType, string IsRidAgnostic) Evaluate(string project)
     {
+        var p = Evaluate(project, "OutputType", "IsRidAgnostic");
+        return (project, p["OutputType"], p["IsRidAgnostic"]);
+    }
+
+    /// <summary>MSBuild's own evaluation of the properties <paramref name="names"/> of <paramref name="project"/> (unset is "").</summary>
+    private static Dictionary<string, string> Evaluate(string project, params string[] names)
+    {
         var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = TestRepo.Root };
         psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         psi.Environment["DOTNET_NOLOGO"] = "1";
-        foreach (string arg in (string[])["msbuild", TestRepo.At(project.Split('/')), "-nologo", "-getProperty:OutputType", "-getProperty:IsRidAgnostic"])
+        foreach (string arg in (string[])["msbuild", TestRepo.At(project.Split('/')), "-nologo", .. names.Select(n => "-getProperty:" + n)])
             psi.ArgumentList.Add(arg);
         var run = ProcessObserver.ObserveOrThrow(psi);   // a tool, not a compiled program: dotnet msbuild evaluating a project
         Assert.True(run.ExitCode == 0, $"MSBuild could not evaluate {project}: exit {run.ExitCode}\n{run.Stdout}\n{run.Stderr}");
         using var json = JsonDocument.Parse(run.Stdout);
         var properties = json.RootElement.GetProperty("Properties");
-        return (project, properties.GetProperty("OutputType").GetString() ?? "", properties.GetProperty("IsRidAgnostic").GetString() ?? "");
+        return names.ToDictionary(n => n, n => properties.GetProperty(n).GetString() ?? "", StringComparer.Ordinal);
     }
 }
