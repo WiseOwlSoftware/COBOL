@@ -23,24 +23,17 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// <item>the identity is DETERMINISTIC: the PDB id and the PE's content id are SHA-256 hashes of their content, and the
 /// module's MVID is the PE content id's GUID, so one module gives the same bytes on every run.</item>
 /// </list>
-/// A datum the metadata cannot hold where the seam puts it throws <see cref="IlModelException"/>; nothing is dropped.
+/// The module is checked first by <see cref="IlModuleValidator"/>, the one copy of what a writer may not write (the Cecil
+/// writer runs the same check), so this writer refuses exactly the modules the other refuses; System.Reflection.Metadata
+/// forces no refusal of its own. Past the check every seam datum has an encoding, and nothing is dropped.
 /// </summary>
 public sealed class SrmWriter : IIlWriter
 {
     /// <inheritdoc/>
     public void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)
     {
-        ArgumentNullException.ThrowIfNull(module);
         ArgumentNullException.ThrowIfNull(pe);
-        ArgumentNullException.ThrowIfNull(options);
-        if ((pdb is null) != (options.PdbFileName is null))
-            throw new IlModelException("a PDB stream and a PDB file name are given together or not at all");
-        if (options.PdbFileName is { } name && (name.Length == 0 || Path.GetFileName(name) != name))
-            throw new IlModelException($"the PDB is named '{name}', which is not a file name");
-        if ((module.Kind == IlModuleKind.ConsoleApplication) != (module.EntryPoint is not null))
-            throw new IlModelException(module.Kind == IlModuleKind.ConsoleApplication
-                ? $"the console application {module.AssemblyName} has no entry point"
-                : $"the library {module.AssemblyName} has an entry point");
+        IlModuleValidator.Validate(module, pdb is not null, options);
 
         var plan = new SrmRowPlan(module);
         var md = new MetadataBuilder();
@@ -69,14 +62,7 @@ public sealed class SrmWriter : IIlWriter
                 MethodDefinitionHandle handle = plan.MethodOf(method);
                 int bodyOffset = -1;
                 StandaloneSignatureHandle locals = default;
-                if (method.Body is { } body)
-                {
-                    if (!SrmRowPlan.NeedsBody(method))
-                        throw new IlModelException($"{method} has a body, and its flags state it has none");
-                    bodyOffset = SrmBodyEncoder.Write(bodies, method, body, references, md, out locals);
-                }
-                else if (SrmRowPlan.NeedsBody(method))
-                    throw new IlModelException($"{method} has no body, and its flags state an IL body");
+                if (method.Body is { } body) bodyOffset = SrmBodyEncoder.Write(bodies, body, references, md, out locals);
                 int firstParameter = plan.FirstParameter[methodIndex++];
                 md.AddMethodDefinition(method.Flags, method.ImplFlags, md.GetOrAddString(method.Name),
                     references.MethodSignature(method.Signature), bodyOffset, MetadataTokens.ParameterHandle(firstParameter));
@@ -92,7 +78,7 @@ public sealed class SrmWriter : IIlWriter
             if (type.DeclaringType is { } enclosing) md.AddNestedType(handle, plan.TypeOf(enclosing));
             foreach (IlType implemented in type.Interfaces) md.AddInterfaceImplementation(handle, references.Type(implemented));
             foreach (IlMethodOverride over in type.Overrides)
-                md.AddMethodImplementation(handle, plan.MethodOf(over.Body), references.MethodDefOrRef(over.Declaration));
+                md.AddMethodImplementation(handle, plan.MethodOf(over.Body), references.Method(over.Declaration));
         }
 
         foreach (IlAttribute attribute in module.AssemblyAttributes) AddAttribute(md, references, EntityHandle.AssemblyDefinition, attribute);
@@ -136,7 +122,7 @@ public sealed class SrmWriter : IIlWriter
     }
 
     private static void AddAttribute(MetadataBuilder md, SrmReferences references, EntityHandle parent, IlAttribute attribute) =>
-        md.AddCustomAttribute(parent, references.MethodDefOrRef(attribute.Constructor), SrmAttributeEncoder.Encode(md, attribute));
+        md.AddCustomAttribute(parent, references.Method(attribute.Constructor), SrmAttributeEncoder.Encode(md, attribute));
 
     private static byte[] Hash(IEnumerable<Blob> content)
     {
