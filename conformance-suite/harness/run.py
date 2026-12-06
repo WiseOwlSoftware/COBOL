@@ -5,6 +5,7 @@ adapter, and reports a verdict per test (DESIGN-conformance-suite.md §5).
     python conformance-suite/harness/run.py --compiler wiseowl --set cobol=<path to cobol>
     python conformance-suite/harness/run.py --compiler gnucobol [--editions 85,2014] [--test ID ...] [--jobs N]
         [--hang-guard SECONDS] [--out DIR] [--keep] [--record-baseline]
+    python conformance-suite/harness/run.py --compiler <name> --adapters <dir>   # the adapter (and its hook) from <dir>
     python conformance-suite/harness/run.py --self-test
 
 It executes `suites/<edition>/manifest.json`, which `generate.py` writes (run it first); it never reads a test's
@@ -399,9 +400,14 @@ class Run:
         hook = getattr(self.adapter.hook, op, None) if self.adapter.hook is not None else None
         if callable(hook):
             step = hook(ctx)
-            if not isinstance(step, Step):
-                raise HarnessError(f"the adapter's hook {op}() returned {type(step).__name__}, not a Step")
-            return step
+            # A hook that returns None declines this one operation: the adapter's own command performs it, as for an adapter
+            # with no hook (the replay adapter forwards a compile it holds no faithful answer for, kb/Work PB6829).
+            if step is not None:
+                if not isinstance(step, Step):
+                    raise HarnessError(f"the adapter's hook {op}() returned {type(step).__name__}, not a Step")
+                return step
+            if argv is None:
+                raise HarnessError(f"the adapter's hook {op}() declined the operation, and the adapter has no {op} command")
         assert argv is not None  # config.load_adapter refuses an operation with neither a template nor a hook
         if self.workers is not None and op in self.workers.server.operations:
             return self.workers.request(list(argv[1:]), work, ctx.environment, self.timeout)
@@ -721,6 +727,9 @@ class UsageError(Exception):
 def main(argv: list[str], root: Path = SUITE) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--compiler", help="the adapter: adapters/<compiler>.json")
+    ap.add_argument("--adapters", type=Path, metavar="DIR",
+                    help="the directory holding the adapter (and the hook it names) instead of conformance-suite/adapters: "
+                         "a run that replays recorded observations through an adapter's hook (kb/Work PB6829)")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
                     help="override one of the adapter's variables (repeatable)")
     ap.add_argument("--editions", help="comma-separated editions to run (default: every suite the generator wrote)")
@@ -749,7 +758,7 @@ def main(argv: list[str], root: Path = SUITE) -> int:
 def _run(args: argparse.Namespace, root: Path) -> int:
     if not args.compiler:
         raise UsageError("--compiler names the adapter (adapters/<compiler>.json)")
-    adapter, problems = config.load_adapter(root / "adapters" / f"{args.compiler}.json")
+    adapter, problems = config.load_adapter((args.adapters or root / "adapters") / f"{args.compiler}.json")
     if adapter is None:
         raise UsageError("; ".join(problems))
     profile, problems = config.load_profile(root / "profiles" / f"{adapter.profile}.json")
@@ -942,6 +951,9 @@ def run(ctx):
                           cwd=ctx.work, env=ctx.environment, input=ctx.stdin if ctx.stdin is not None else b"",
                           capture_output=True, timeout=ctx.timeout)
     return config.Step(done.returncode, done.stdout.upper(), done.stderr)
+def compile(ctx):
+    # Declines every compile (None): the adapter's own compile command performs it.
+    return None
 '''
 
 
@@ -1114,6 +1126,14 @@ def self_test() -> int:
                   (verdicts85.get(test_id), next((t["reason"] for t in doc.get("tests", [])
                                                   if t["id"] == test_id and t["edition"] == "85"), None)))
         reasons = {t["id"]: t["reason"] for t in doc.get("tests", []) if t["edition"] == "85"}
+        # --adapters: the adapter read from another directory is the same adapter (kb/Work PB6829: the replay adapter and its hook live in a test's scratch).
+        elsewhere = root / "elsewhere"
+        elsewhere.mkdir()
+        shutil.copyfile(root / "adapters" / "stub.json", elsewhere / "stub.json")
+        code2 = quiet(["--compiler", "stub", "--adapters", str(elsewhere), "--out", str(out / "e"), "--jobs", "4"])
+        doc2 = json.loads((out / "e" / "results.json").read_text(encoding="utf-8")) if (out / "e" / "results.json").is_file() else {}
+        check("arm: --adapters DIR reads the adapter from DIR and gives every test the same verdict",
+              {(t["edition"], t["id"]): t["verdict"] for t in doc2.get("tests", [])} == got and code2 == code, code2)
         check("arm: a FAIL names the line that differs", "at line 1: expected 'GOODBYE', got 'HELLO'"
               in reasons.get("differs", ""), reasons.get("differs"))
         check("arm: a run that floods its output is ended at the limit, the reason naming it",
@@ -1185,6 +1205,16 @@ def self_test() -> int:
         hv = {t["id"]: t["verdict"] for t in doc.get("tests", [])}
         check("arm: the hook's run() replaces the template (it upper-cases the output, so `lower` now PASSes)",
               hv == {"passes": PASS, "lower": PASS}, (hv, doc.get("tests")))
+        check("arm: a hook's compile() that returns None declines it, and the adapter's compile command compiles (both translated)",
+              all("translate" not in t["reason"] for t in doc.get("tests", [])), doc.get("tests"))
+        # A declined operation with no template of its own is a harness error, never a silent verdict.
+        (root / "adapters" / "declined.py").write_text("def run(ctx):\n    return None\n", encoding="utf-8", newline="\n")
+        declined = _stub_adapter("declined", stub, hook="declined.py")
+        del declined["run"]
+        (root / "adapters" / "declined.json").write_text(json.dumps(declined), encoding="utf-8", newline="\n")
+        code, doc = results_of(quiet(["--compiler", "declined", "--out", str(out), "--editions", "85", "--test", "passes"]))
+        check("arm: a hook that declines an operation the adapter has no command for is NO VERDICT, naming it",
+              [(t["verdict"], "declined" in t["reason"]) for t in doc.get("tests", [])] == [(NO_VERDICT, True)], doc.get("tests"))
 
         # The warm compile worker (kb/Work PB6808): the same verdicts as cold processes, a worker that dies ends only its request,
         # and a control is compiled once per run.
