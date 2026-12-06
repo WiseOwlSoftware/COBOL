@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </para>
 /// <para>
 /// The invariant below is DERIVED, not enumerated: it walks <see cref="PicCategory"/> itself and asserts that a
-/// category classified onto the character image is one whose <c>DataItem.ElementType</c> is literally
+/// category classified onto the character image is one whose <c>DataItem.Carrier</c> is literally
 /// <c>"string"</c>. A class the data model gives its own carrier and the crossing dispatch does not name is
 /// therefore RED on the day the category is added, rather than silently space-filled.
 /// </para>
@@ -76,9 +77,9 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
-            Assert.Equal("string", item.ElementType);
+            Assert.Equal("string", item.EmitElementType());
         else
-            Assert.Equal(item.ElementType, carrier);
+            Assert.Equal(item.EmitElementType(), carrier);
     }
 
     /// <summary>THE SAME INVARIANT on the ROUND-TRIP entry point — the OTHER arm of the same dispatch (a group
@@ -100,9 +101,9 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
-            Assert.Equal("string", item.ElementType);
+            Assert.Equal("string", item.EmitElementType());
         else if (crossing is CallCrossing.Native or CallCrossing.Managed)
-            Assert.Equal(item.ElementType, carrier);
+            Assert.Equal(item.EmitElementType(), carrier);
     }
 
     /// <summary>MEASURED, not deduced: the real compiler emits the formal's own carrier for each managed class,

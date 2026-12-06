@@ -597,7 +597,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         && a.Formal is { } f
         && NumericLandingPic(f) is { } fp
             ? RuntimeApi.ArgLandForFormal(built, fp.ProfileInitializer(ctx.SignEncoding), $"{fp.Scale}",
-                                          fp.ClrType, ecState.SizeTruncationChecking)
+                                          fp.EmitType(), ecState.SizeTruncationChecking)
             : built;
 
     /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the trailing
@@ -663,7 +663,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private string? FormalLanding(DataItem formal)
     {
         const string sending = "__s";
-        return NumericLandingPic(formal) is { } pic ? RuntimeApi.CarrierLanding(pic.ClrType)
+        return NumericLandingPic(formal) is { } pic ? RuntimeApi.CarrierLanding(pic.EmitType())
             : IsMovedFormal(formal) ? RuntimeApi.MoveLandingNew(sending, records.MovedRecord(formal, sending))
             : null;
     }
@@ -1397,7 +1397,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// managed item is its <c>PicInfo.ClrType</c> — <c>ManagedPointer</c>, <c>ProgramPointer</c>,
     /// <c>FunctionPointer</c> or the object reference's own class type. §2023:14.8.2.3.2 forces the two sides to the
     /// same category and the same object class, so the same <c>T</c> arrives on both ends by construction.</summary>
-    internal static string CallCellCarrier(Place p) => p.Item.ElementType;
+    internal static string CallCellCarrier(Place p) => p.Item.EmitElementType();
 
     /// <summary>The string image a place contributes ACROSS THE CALL BOUNDARY. An occurs-depending group reads
     /// its FULL maximum-allocation image here, never the ODO window: BY REFERENCE "operates as if the [formal]

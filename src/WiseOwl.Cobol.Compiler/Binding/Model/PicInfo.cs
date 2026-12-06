@@ -955,7 +955,7 @@ public sealed record PicInfo(
     /// separate, so the last digit carries the sign in the processor's overpunch convention — and the capacity is
     /// the PICTURE's digit count (<see cref="NumericTruncation.DigitCount"/>), as it was under BINARY.</para>
     /// <para>⛔ THE DIGIT COUNT IS THE PICTURE'S, NOT A CARRIER'S (kb/Work PB1666). The engine accumulates in an
-    /// <c>Int128</c> (<c>SumCounters.SumEntry</c>), the carrier <see cref="ClrType"/> gives any 19–38-digit
+    /// <c>Int128</c> (<c>SumCounters.SumEntry</c>), the carrier <see cref="Carrier"/> gives any 19–38-digit
     /// numeric item, so every counter a numeric or numeric-edited PICTURE can describe (≤ 31 digit positions,
     /// §2023:13.18.40.3 SR14) keeps its full GR1 digit count. This used to clamp at 18 — the old <c>long</c> carrier's
     /// ceiling — so a PIC 9(20) SUM entry reported a false size error past 9.2·10^18 and printed spaces. The only
@@ -971,7 +971,7 @@ public sealed record PicInfo(
 
     /// <summary>⛔ THE CATEGORY HALF OF THE ONE CARRIER DECISION (kb/Work PB3255): true when an item of this PICTURE/USAGE is
     /// held in a C# <see cref="string"/> — alphanumeric, numeric-edited, national (one UTF-16 char per position, D-N1) and
-    /// boolean (one '0'/'1' char per position, D-B1). <see cref="ClrType"/> answers <c>"string"</c> exactly for these, by
+    /// boolean (one '0'/'1' char per position, D-B1). <see cref="Carrier"/> answers <see cref="CarrierKind.String"/> exactly for these, by
     /// reading this predicate; the item half (a numeric leaf the binder stores as its character image) is
     /// <see cref="DataItem.IsStringCarrier"/>. Every consumer that asks "is this leaf string-carried" reads one of the two,
     /// never a category list of its own, so a change of carrier (a packed boolean, say) is made here and nowhere else
@@ -979,50 +979,51 @@ public sealed record PicInfo(
     public bool IsStringCarrier => Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
         or PicCategory.National or PicCategory.Boolean;
 
-    /// <summary>The C# type used to store this item's value.</summary>
-    public string ClrType => Category switch
+    /// <summary>The carrier this item's value is held in (kb/Work PB6849): the typed fact the printers spell and the type-identity
+    /// key reads through <see cref="Model.Carrier.KeyText"/>.</summary>
+    public Carrier Carrier => Category switch
     {
         // National (one UTF-16 char per national position, D-N1) and boolean (one '0'/'1' char per boolean
         // position, D-B1) ride the same fixed-width string substrate as alphanumeric: the ONE category list.
-        _ when IsStringCarrier => "string",
-        // A typed object reference is the class's emitted C# type (nullable — COBOL initial state is NULL,
+        _ when IsStringCarrier => Carrier.String,
+        // A typed object reference is the class's emitted type (nullable — COBOL initial state is NULL,
         // §2023:13.18.63); universal → CobolObject? (D-U1: CobolObject IS the runtime universal type — every
         // emitted class derives from it (D2), GR2b defers non-COBOL interop, dispatch sites need no cast,
         // and a non-CobolObject can never leak in). The name mapping matches the ClassUnit emission convention
         // (Sanitize + uppercase — COBOL class names are case-insensitive, §2023:8.3.2.2).
-        PicCategory.ObjectReference => (ObjectRef ?? ObjectRefDescriptor.Universal).ClrTypeName + "?",
+        PicCategory.ObjectReference => Carrier.ObjectReference(ObjectRef ?? ObjectRefDescriptor.Universal),
         // A data pointer is the runtime ManagedPointer carrier; its COBOL initial state is NULL (the Null
         // singleton), so the field is non-nullable and always at least Null.
-        PicCategory.Pointer => "ManagedPointer",
+        PicCategory.Pointer => Carrier.Pointer,
         // A program pointer is the runtime ProgramPointer carrier (§2023:13.18.60.4 GR24 — the address of an
         // outermost program; a readonly identity struct whose default IS the NULL program address).
-        PicCategory.ProgramPointer => "ProgramPointer",
+        PicCategory.ProgramPointer => Carrier.ProgramPointer,
         // A function pointer is the runtime FunctionPointer carrier (§2023:13.18.60.4 GR26 — the address of a
-        // function; the ProgramPointer twin, a SEPARATE readonly identity struct so the generated C# cannot
+        // function; the ProgramPointer twin, a SEPARATE readonly identity struct so the generated code cannot
         // make the two categories assignment-compatible behind the binder's screens).
-        PicCategory.FunctionPointer => "FunctionPointer",
+        PicCategory.FunctionPointer => Carrier.FunctionPointer,
         // A message tag is the runtime MessageTag carrier (§2023:13.18.60.4 GR9 — a readonly struct whose default IS the
         // null content, §2023:8.4.3.10.4 GR4; DOC-A.1-212).
-        PicCategory.MessageTag => "MessageTag",
+        PicCategory.MessageTag => Carrier.MessageTag,
         // Fixed-point numerics (DISPLAY/COMP/COMP-3/COMP-5) are stored as a native integer holding the UNSCALED
-        // value (all digits; the decimal point is implied by Scale, compile-time metadata) — long up to 18 digits,
+        // value (all digits; the decimal point is implied by Scale, compile-time metadata) — Int64 up to 18 digits,
         // Int128 for the 19–31-digit 2002+ tier. COMP-1/COMP-2 are hardware floats. (No decimal/BigInteger.)
         // ⛔ An UNSIGNED BinaryCapacity item owns its full container range (§2023:13.18.60.4 GR12 / DOC-A.1-208; kb/Work R10,
-        // owner decision 2026-08-07), so its carrier is the container's own unsigned CLR type wherever a signed
-        // carrier cannot hold that range: an 8-byte container holds [0, 2^64) → ulong (long tops out at 2^63−1 —
+        // owner decision 2026-08-07), so its carrier is the container's own unsigned type wherever a signed
+        // carrier cannot hold that range: an 8-byte container holds [0, 2^64) → UInt64 (Int64 tops out at 2^63−1 —
         // the F75 fold/storage disagreement), a 16-byte container holds [0, 2^128) → UInt128. Containers of
-        // 4 bytes and below fit long exactly and keep the common carrier.
+        // 4 bytes and below fit Int64 exactly and keep the common carrier.
         PicCategory.Numeric => Usage switch
         {
-            _ when IsBinaryFloat => IsSingle ? "float" : "double",   // binary32 / binary64 (IsBinaryFloat)
+            _ when IsBinaryFloat => IsSingle ? Carrier.Single : Carrier.Double,   // binary32 / binary64 (IsBinaryFloat)
             // FLOAT-DECIMAL-16/34 are processor-dependent NON-support (rejected at ParseUsage, COBOL1564) — this
             // fallback map is unreached in a valid compile (never emit a non-conforming decimal for a pinned IEEE format).
-            Usage.FloatDecimal16 or Usage.FloatDecimal34 => "decimal",
-            _ when IsUnsignedWideBinary => "UInt128",
-            _ when IsUnsignedLongBinary => "ulong",
-            _ => Digits > 18 ? "Int128" : "long",
+            Usage.FloatDecimal16 or Usage.FloatDecimal34 => Carrier.Decimal,
+            _ when IsUnsignedWideBinary => Carrier.UInt128,
+            _ when IsUnsignedLongBinary => Carrier.UInt64,
+            _ => Digits > 18 ? Carrier.Int128 : Carrier.Int64,
         },
-        _ => "object", // Group: never stored as a scalar (emitted as a record struct).
+        _ => Carrier.Unstored, // Group: never stored as a scalar (emitted as a record struct).
     };
 
     /// <summary>True for a floating-point usage (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED and the 2014
@@ -1200,7 +1201,7 @@ public sealed record PicInfo(
         // computer storage shall be allocated by the implementor to contain the maximum range of values implied
         // by the associated decimal picture character-string." 1-2-4-8 covers 1..18 digits exactly (a signed
         // 18-digit max 10^18−1 fits 2^63−1; a signed 19-digit 10^19−1 does NOT), so a 19–38-digit picture — legal
-        // at COBOL-2002+ and already stored as Int128 (IsWide/ClrType) — takes the 16-byte tier. Before this the
+        // at COBOL-2002+ and already stored as Int128 (IsWide/Carrier) — takes the 16-byte tier. Before this the
         // table answered 8 for every picture ≥ 10 digits, so PIC S9(31) COMP claimed a width that cannot hold it.
         // The ladder is SIGN-INDEPENDENT — an unsigned 19-digit value would fit 8 bytes, but GR12 pins SIGNED and
         // UNSIGNED to one width for the fixed-width binary usages and every surveyed compiler follows that, so
