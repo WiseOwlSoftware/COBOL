@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fuzz_pair.py — PAIR MODE of the differential fuzz (kb/Work PB6847, PB6838 plan r2 §4.1 row W1-7): two back ends of the ONE
+"""fuzz_pair.py — PAIR MODE of the differential fuzz (kb/Work PB6847, PB6838 plan r2 section 4.1 row W1-7): two back ends of the ONE
 WiseOwl compiler judge each other, so the Cecil back end's agreement with the C# back end is measured on programs, with no
 GnuCOBOL and no adjudication. It is a mode of scripts/differential_fuzz.py, reached by its flags:
 
