@@ -1,0 +1,20 @@
+{
+  "solution": {
+    "path": "WiseOwl.Cobol.sln",
+    "projects": [
+      "src\\WiseOwl.Cobol.Analyzers\\WiseOwl.Cobol.Analyzers.csproj",
+      "src\\WiseOwl.Cobol.Cli\\WiseOwl.Cobol.Cli.csproj",
+      "src\\WiseOwl.Cobol.Compiler.SourceGen\\WiseOwl.Cobol.Compiler.SourceGen.csproj",
+      "src\\WiseOwl.Cobol.Compiler\\WiseOwl.Cobol.Compiler.csproj",
+      "src\\WiseOwl.Cobol.Editions\\WiseOwl.Cobol.Editions.csproj",
+      "src\\WiseOwl.Cobol.Frontend\\WiseOwl.Cobol.Frontend.csproj",
+      "src\\WiseOwl.Cobol.Listing\\WiseOwl.Cobol.Listing.csproj",
+      "src\\WiseOwl.Cobol.Runtime\\WiseOwl.Cobol.Runtime.csproj",
+      "tests\\WiseOwl.Cobol.ArchOracle\\WiseOwl.Cobol.ArchOracle.csproj",
+      "tests\\WiseOwl.Cobol.Tests.Characterization\\WiseOwl.Cobol.Tests.Characterization.csproj",
+      "tests\\WiseOwl.Cobol.Tests.Conformance\\WiseOwl.Cobol.Tests.Conformance.csproj",
+      "tests\\WiseOwl.Cobol.Tests.RepoDrift\\WiseOwl.Cobol.Tests.RepoDrift.csproj",
+      "tests\\WiseOwl.Cobol.Tests.Unit\\WiseOwl.Cobol.Tests.Unit.csproj"
+    ]
+  }
+}

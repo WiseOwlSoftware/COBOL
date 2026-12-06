@@ -20,7 +20,7 @@
       *>   BAD    2  "1A  ": the A at position 2 is in error
       *> Refusals beside it: a PIC A item (class alphabetic), a PIC 9
       *> item and a PIC S9(3) USAGE NATIONAL item (class numeric in
-      *> 2002, §2002:8.5.2.9 item 1, kb/Work PB5625 reading B).
+      *> 2002, §2002:8.5.2.9 GR1, kb/Work PB5625 reading B).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2TNV01.
        DATA DIVISION.

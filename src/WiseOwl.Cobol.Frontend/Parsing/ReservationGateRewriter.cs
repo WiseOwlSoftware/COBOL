@@ -199,7 +199,7 @@ public static class ReservationGateRewriter
     internal static bool RuleSpells(int rule, int tokenType)
     {
         foreach (var state in ParserGrammarFacts.StatesOf(rule))
-            if (ParserGrammarFacts.TokenEdges(state).Any(t => t.Label.Contains(tokenType))) return true;
+            if (ParserGrammarFacts.TokenEdges(state).Any(t => !ParserGrammarFacts.IsNameSlot(t) && t.Label.Contains(tokenType))) return true;
         return false;
     }
 

@@ -51,9 +51,11 @@ budget, kb/Work PB6807): Windows, Linux and z/OS.
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import io
 import json
+import queue
 import os
 import shutil
 import subprocess
@@ -175,6 +177,142 @@ def _execute_holding_slot(argv: tuple[str, ...], work: Path, environment: dict[s
     return Step(proc.returncode, bytes(out), bytes(err))
 
 
+# ── the warm compile worker ─────────────────────────────────────────────────────────────────────────────────────────
+
+class CompileWorker:
+    """One warm compile process of the adapter's `compile-server` (config.CompileServer; kb/Work PB6808): it answers one
+    compile at a time, in lockstep, so a caller holds it for the length of one request (WorkerPool.request does).
+
+    ISOLATION: a request carries its own arguments, working directory and whole environment, and the worker restores
+    its own after it, so no request sees another's. THE CRASH AND HANG RULE: a worker that ends before it answers, or
+    does not answer within the hang guard, ends THAT request only: the request's Step says so (`died`, or `timed_out`),
+    the worker is killed, and the next request starts a fresh one. A program is never run in a worker."""
+
+    def __init__(self, command: tuple[str, ...]):
+        self.command = command
+        self.proc: subprocess.Popen[bytes] | None = None
+        self.answers: queue.Queue[bytes | None] = queue.Queue()
+        self.stderr = bytearray()
+
+    def _start(self) -> None:
+        # Its working directory is a request's own, set per request, so the worker starts where the harness is.
+        self.proc = subprocess.Popen(list(self.command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE)
+        self.answers, self.stderr = queue.Queue(), bytearray()
+        threading.Thread(target=self._read_answers, args=(self.proc.stdout, self.answers), daemon=True).start()
+        threading.Thread(target=self._keep_stderr, args=(self.proc.stderr, self.stderr), daemon=True).start()
+
+    @staticmethod
+    def _read_answers(stream, answers: "queue.Queue[bytes | None]") -> None:
+        for line in stream:
+            answers.put(line)
+        answers.put(None)   # the worker's output ended: it died, or was ended
+
+    @staticmethod
+    def _keep_stderr(stream, into: bytearray) -> None:
+        """What the worker itself says (a runtime crash's text), the last 4 KiB, for the request that it ended."""
+        while chunk := stream.read(4096):
+            into += chunk
+            del into[:-4096]
+
+    def stop(self, kill: bool = False) -> None:
+        """End the worker: close its input (it ends at end of input) and, if it does not, or `kill`, kill it. A worker that
+        did not answer is killed at once: it is not reading its input."""
+        proc, self.proc = self.proc, None
+        if proc is None:
+            return
+        try:
+            if kill:
+                raise OSError
+            proc.stdin.close()
+            proc.wait(timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            proc.kill()
+            proc.wait()
+
+    def request(self, args: list[str], cwd: Path, environment: dict[str, str], timeout: float) -> Step:
+        try:
+            if self.proc is not None and self.proc.poll() is not None:
+                self.proc = None   # it ended between requests: no request of this one's is to blame; a fresh worker serves it
+            if self.proc is None:
+                self._start()
+            assert self.proc is not None and self.proc.stdin is not None
+            # A Windows `=C:`-style entry is not a variable of a .NET process's environment.
+            env = {k: v for k, v in environment.items() if k and not k.startswith("=") and "=" not in k}
+            line = json.dumps({"args": args, "cwd": str(cwd), "env": env, "limit": OUTPUT_LIMIT}, ensure_ascii=True) + "\n"
+            self.proc.stdin.write(line.encode("ascii"))
+            self.proc.stdin.flush()
+        except OSError as e:
+            if self.proc is None:
+                return Step(None, error=f"{self.command[0]}: {e.strerror or e}")
+            return Step(None, died=self._died())
+        try:
+            answer = self.answers.get(timeout=timeout)
+        except queue.Empty:
+            self.stop(kill=True)
+            return Step(None, timed_out=True)
+        if answer is None:
+            return Step(None, died=self._died())
+        try:
+            reply = json.loads(answer)
+            if reply.get("refused"):
+                # Not a compile's verdict: the worker declined to serve the request, so nothing was compiled.
+                return Step(None, died=f"its compile worker refused the request: {reply['refused']}")
+            stdout, stderr = base64.b64decode(reply["stdout"], validate=True), base64.b64decode(reply["stderr"], validate=True)
+            if reply.get("overflowed"):
+                return Step(None, stdout, stderr, overflowed=True)
+            return Step(int(reply["exit"]), stdout, stderr)
+        except (ValueError, KeyError, TypeError) as e:
+            self.stop(kill=True)
+            return Step(None, died=f"its compile worker answered {answer[:80]!r}, which is no answer ({e!r})")
+
+    def _died(self) -> str:
+        """How the worker ended (reaping it), for the Step of the request it ended; the next request starts a new one."""
+        proc, self.proc = self.proc, None
+        code = None
+        if proc is not None:
+            try:
+                code = proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                code = proc.wait()
+        said = bytes(self.stderr).decode("utf-8", errors="replace").strip().splitlines()
+        return f"its compile worker ended (exit {code})" + (f": {said[-1][:160]}" if said else "")
+
+
+class WorkerPool:
+    """The run's compile workers: at most `size`, each started when first needed, each held by one request at a time
+    (a compile is CPU-bound, so more concurrent compiles than workers would only queue behind each other anyway)."""
+
+    def __init__(self, server: config.CompileServer, command: tuple[str, ...], size: int):
+        self.server = server
+        self._idle: queue.Queue[CompileWorker] = queue.Queue()
+        self._all = [CompileWorker(command) for _ in range(max(1, size))]
+        for w in self._all:
+            self._idle.put(w)
+        #: how many compile requests were served: what a drift test (and the self-test) counts instead of time.
+        self.requests = 0
+        self._guard = threading.Lock()
+
+    def request(self, args: list[str], cwd: Path, environment: dict[str, str], timeout: float) -> Step:
+        """Serve one compile on an idle worker. ⛔ The request holds ONE slot of the host-wide child budget while the worker
+        compiles it (`child_slots`, kb/Work PB6807), as `execute` holds one for a process's life, and its hang guard starts
+        when it holds the slot: a wait for a slot is never charged to the compile. An idle worker holds no slot: it uses no
+        processor between requests."""
+        worker = self._idle.get()
+        try:
+            with self._guard:
+                self.requests += 1
+            with child_slots().acquire(f"run.py compile worker (pid {os.getpid()})"):
+                return worker.request(args, cwd, environment, timeout)
+        finally:
+            self._idle.put(worker)
+
+    def close(self) -> None:
+        for w in self._all:
+            w.stop()
+
+
 # ── the run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
@@ -202,6 +340,12 @@ class Run:
     timeout: float
     keep: bool
     environment: dict[str, str] = field(default_factory=lambda: dict(os.environ))
+    #: the warm compile workers (kb/Work PB6808), or None: every compile is its own process.
+    workers: WorkerPool | None = None
+    #: a flagged test's control compile, once per (edition, control id): what is read of it is the same for every test naming it.
+    controls: dict[tuple[str, str], tuple[str | None, int | None]] = field(default_factory=dict)
+    control_locks: dict[tuple[str, str], threading.Lock] = field(default_factory=dict)
+    control_guard: threading.Lock = field(default_factory=threading.Lock)
 
     # ── the working directory ──
 
@@ -259,6 +403,8 @@ class Run:
                 raise HarnessError(f"the adapter's hook {op}() returned {type(step).__name__}, not a Step")
             return step
         assert argv is not None  # config.load_adapter refuses an operation with neither a template nor a hook
+        if self.workers is not None and op in self.workers.server.operations:
+            return self.workers.request(list(argv[1:]), work, ctx.environment, self.timeout)
         return execute(argv, work, ctx.environment, self.timeout, stdin)
 
     def crashed(self, step: Step) -> bool:
@@ -272,6 +418,8 @@ class Run:
             return f"{what} wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
         if step.error is not None:
             return f"{what} did not start: {step.error}"
+        if step.died is not None:
+            return f"{what} did not complete: {step.died}"
         if self.crashed(step):
             return f"{what} crashed (exit {step.returncode})"
         return None
@@ -368,6 +516,25 @@ class Run:
             return PASS, ""
         return FAIL, difference(expected, actual, expected_path, f"the output file {name}")
 
+    def control_compile(self, edition: str, control: dict[str, Any], work: Path, source: str,
+                        program: str) -> tuple[str | None, int | None]:
+        """Whether a flagged test's control compiles: (why it cannot be judged, or None; its exit status). Only those two
+        are read of the control's compile, and they depend on the control and the edition alone, so a judged compile is made
+        ONCE per run however many flagged tests name it (kb/Work PB6808)."""
+        key = (edition, control["id"])
+        with self.control_guard:
+            lock = self.control_locks.setdefault(key, threading.Lock())
+        with lock:
+            if key in self.controls:
+                return self.controls[key]
+            compiled = self.operation("compile", edition, control, work, source, program)
+            judged = (self.unjudgeable(compiled, f"the compiler, on its control {control['id']},"), compiled.returncode)
+            if judged[0] is None:
+                # Only a JUDGED compile is kept: a crash or a hang ends the one request it was in, so the next test naming this
+                # control compiles it again, as a cold run would.
+                self.controls[key] = judged
+            return judged
+
     def flagged(self, edition: str, entry: dict[str, Any], work: Path) -> tuple[str, str]:
         control = self.tests[edition].get(entry["control"])
         if control is None:
@@ -375,12 +542,11 @@ class Run:
         source, program = self.stage(entry, work)
         control_work = work / "control"
         c_source, c_program = self.stage(control, control_work)
-        compiled = self.operation("compile", edition, control, control_work, c_source, c_program)
-        why = self.unjudgeable(compiled, f"the compiler, on its control {control['id']},")
+        why, returncode = self.control_compile(edition, control, control_work, c_source, c_program)
         if why:
             return NO_VERDICT, why
-        if compiled.returncode != 0:
-            return NOT_APPLICABLE, (f"its control {control['id']} did not compile (exit {compiled.returncode}), so "
+        if returncode != 0:
+            return NOT_APPLICABLE, (f"its control {control['id']} did not compile (exit {returncode}), so "
                                     f"the compiler lacks what the test needs (§3.2)")
         step = self.operation("flag", edition, entry, work, source, program)
         why = self.unjudgeable(step, "the compiler")
@@ -562,6 +728,9 @@ def main(argv: list[str], root: Path = SUITE) -> int:
     ap.add_argument("--suites", type=Path, help="the generator's output (default: conformance-suite/suites)")
     ap.add_argument("--out", type=Path, help="where results go (default: conformance-suite/results/<compiler>)")
     ap.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 2) // 2)))
+    ap.add_argument("--compile-workers", type=int, metavar="N",
+                    help="how many warm compile workers the adapter's compile-server runs (default: a quarter of --jobs, "
+                         "at least 1); 0 starts one cold compiler process per compile")
     ap.add_argument("--hang-guard", type=float, default=HANG_GUARD, metavar="SECONDS",
                     help=f"the limit on any one process (default {HANG_GUARD} s; a guard, never an expectation)")
     ap.add_argument("--keep", action="store_true", help="keep each test's working directory")
@@ -615,8 +784,16 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         if args.keep:
             run.work = Path(tempfile.mkdtemp(prefix="conformance-kept-"))
         jobs = [(e, t) for e in tests for i, t in sorted(tests[e].items()) if only is None or i in only]
-        with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-            results = list(pool.map(lambda job: run.run_test(*job), jobs))
+        if adapter.compile_server is not None and args.compile_workers != 0:
+            size = args.compile_workers if args.compile_workers else max(1, args.jobs // 4)
+            command = tuple(fill(a, {**variables, "python": sys.executable}) for a in adapter.compile_server.command)
+            run.workers = WorkerPool(adapter.compile_server, command, size)
+        try:
+            with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+                results = list(pool.map(lambda job: run.run_test(*job), jobs))
+        finally:
+            if run.workers is not None:
+                run.workers.close()
         found = changes(results, baseline, whole=only is None)
         out = args.out or root / "results" / adapter.compiler
         write_results(out, run, results, found)
@@ -711,6 +888,49 @@ if op == "compile" and "no-program" not in directives:
     Path(program + ".prog").write_text("".join(d.partition(" ")[2] + chr(10) for d in directives if d.startswith("run ")),
                                        encoding="utf-8")
 sys.exit(0)
+'''
+
+#: A stub compile worker (the adapter's `compile-server`, kb/Work PB6808): the protocol of config.CompileServer over the stub
+#: compiler. It logs each request's arguments (so the self-test counts the compiles a run sent) and dies, unanswered, on a
+#: source that says `STUB worker-dies`.
+_SERVER = '''
+import base64, contextlib, io, json, os, runpy, sys
+from pathlib import Path
+log = Path(sys.argv[1] + "." + str(os.getpid()))   # a file per worker: two processes appending to one file can overwrite each other on Windows
+protocol = sys.stdout
+for line in sys.stdin:
+    request = json.loads(line)
+    args, cwd, env = request["args"], request["cwd"], request["env"]
+    with log.open("a", encoding="utf-8") as f:
+        f.write(" ".join(args[1:]) + "\\n")
+    text = "".join(Path(cwd, a).read_text(encoding="utf-8") for a in args if a.endswith(".cob") and Path(cwd, a).is_file())
+    if "STUB worker-dies" in text:
+        os._exit(9)
+    for word, answer in (("worker-refuses", {"exit": 64, "stdout": "", "stderr": "", "refused": "no"}),
+                         ("worker-floods", {"exit": 0, "stdout": "", "stderr": "", "overflowed": True})):
+        if "STUB " + word in text:
+            protocol.write(json.dumps(answer) + "\\n")
+            protocol.flush()
+            break
+    else:
+        answer = None
+    if answer is not None:
+        continue
+    # In-process, as the real worker is: the request's directory and environment are set for it, and its output is captured.
+    os.chdir(cwd)
+    os.environ.clear()
+    os.environ.update(env)
+    out, err, code = io.StringIO(), io.StringIO(), 0
+    sys.argv = args
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            runpy.run_path(args[0], run_name="__main__")
+        except SystemExit as e:
+            code = e.code or 0
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    protocol.write(json.dumps({"exit": code, "stdout": base64.b64encode(out.getvalue().encode()).decode(),
+                               "stderr": base64.b64encode(err.getvalue().encode()).decode()}) + "\\n")
+    protocol.flush()
 '''
 
 #: A hook that performs `run` itself (an adapter's Python hook, §5): it prints what the stub's program would, upper-cased.
@@ -965,6 +1185,98 @@ def self_test() -> int:
         hv = {t["id"]: t["verdict"] for t in doc.get("tests", [])}
         check("arm: the hook's run() replaces the template (it upper-cases the output, so `lower` now PASSes)",
               hv == {"passes": PASS, "lower": PASS}, (hv, doc.get("tests")))
+
+        # The warm compile worker (kb/Work PB6808): the same verdicts as cold processes, a worker that dies ends only its request,
+        # and a control is compiled once per run.
+        server = root / "stubserver.py"
+        server.write_text(_SERVER, encoding="utf-8", newline="\n")
+        requests = root / "requests.log"
+        served = _stub_adapter("served", stub, **{"name-limit": 12, "environment": {"STUB_NAME_LIMIT": "12"},
+                                                  "compile-server": {"command": ["{python}", "{server}", "{log}"],
+                                                                     "operations": ["compile", "flag"]}})
+        served["variables"].update({"server": str(server), "log": str(requests)})
+        (root / "adapters" / "served.json").write_text(json.dumps(served), encoding="utf-8", newline="\n")
+        (root / "profiles" / "served.json").write_text(json.dumps(profile), encoding="utf-8", newline="\n")
+        code, doc = results_of(quiet(["--compiler", "served", "--out", str(out), "--jobs", "4", "--compile-workers", "2"]))
+        servedv = {t["id"]: t["verdict"] for t in doc.get("tests", []) if t["edition"] == "85"}
+        check("arm: every verdict through the warm workers is the verdict of a cold process", servedv == verdicts85,
+              {i: (v, verdicts85.get(i)) for i, v in servedv.items() if v != verdicts85.get(i)})
+        sent = [l for f in sorted(root.glob("requests.log.*")) for l in f.read_text(encoding="utf-8").splitlines()]
+        check("arm: a flagged test's control is compiled once per run (the control's own test and its flagged tests' one)",
+              sum(1 for r in sent if r.startswith("compile control.cob")) == 2
+              and sum(1 for r in sent if r.startswith("compile weak-control.cob")) == 2,
+              [r for r in sent if "control.cob" in r])
+        check("arm: only compile and flag go to a worker (run never does)", not any(" run " in f" {r} " for r in sent), sent[:3])
+        for f in root.glob("requests.log.*"):
+            f.unlink()
+        code, doc = results_of(quiet(["--compiler", "served", "--out", str(out), "--jobs", "4", "--compile-workers", "0"]))
+        check("arm: --compile-workers 0 starts no worker and gives the same verdicts",
+              not list(root.glob("requests.log.*")) and {t["id"]: t["verdict"] for t in doc.get("tests", []) if t["edition"] == "85"} == verdicts85)
+        (root / "cases" / c / "worker-dies.cob").write_text("      * STUB worker-dies\n", encoding="utf-8", newline="\n")
+        (root / "cases" / c / "worker-dies.out").write_text("x\n", encoding="utf-8", newline="\n")
+        for word in ("worker-refuses", "worker-floods"):
+            (root / "cases" / c / f"{word}.cob").write_text(f"      * STUB {word}\n", encoding="utf-8", newline="\n")
+            (root / "cases" / c / f"{word}.out").write_text("x\n", encoding="utf-8", newline="\n")
+        dies = [_entry("worker-dies", c), _entry("worker-refuses", c), _entry("worker-floods", c), stub_tests["passes"][2],
+                stub_tests["flag-pass"][2], stub_tests["control"][2]]
+        (root / "served-suites" / "85").mkdir(parents=True)
+        (root / "served-suites" / "85" / "manifest.json").write_text(json.dumps({"edition": "85", "tests": dies}),
+                                                                       encoding="utf-8", newline="\n")
+        code, doc = results_of(quiet(["--compiler", "served", "--suites", str(root / "served-suites"), "--out", str(out),
+                                      "--jobs", "1", "--compile-workers", "1"]))
+        died = {t["id"]: (t["verdict"], t["reason"]) for t in doc.get("tests", [])}
+        check("arm: a compile that kills its worker is NO VERDICT, the reason saying so",
+              died.get("worker-dies", ("", ""))[0] == NO_VERDICT and "its compile worker ended (exit 9)" in died["worker-dies"][1],
+              died.get("worker-dies"))
+        check("arm: a request the worker refuses is NO VERDICT, never read as a compile's exit status",
+              died.get("worker-refuses", ("", ""))[0] == NO_VERDICT and "refused the request: no" in died["worker-refuses"][1],
+              died.get("worker-refuses"))
+        check("arm: a compile whose output passes the limit is NO VERDICT, the reason naming the runaway",
+              died.get("worker-floods", ("", ""))[0] == NO_VERDICT and "wrote more than 64 MiB (a runaway)" in died["worker-floods"][1],
+              died.get("worker-floods"))
+        check("arm: the tests after a dead worker get a fresh one and keep their verdicts",
+              [died.get(i, ("",))[0] for i in ("passes", "flag-pass", "control")] == [PASS, PASS, PASS], died)
+        hangs = [hang_tests["hangs"][2], stub_tests["passes"][2]]
+        (root / "served-hang-suites" / "85").mkdir(parents=True)
+        (root / "served-hang-suites" / "85" / "manifest.json").write_text(json.dumps({"edition": "85", "tests": hangs}),
+                                                                            encoding="utf-8", newline="\n")
+        code, doc = results_of(quiet(["--compiler", "served", "--suites", str(root / "served-hang-suites"), "--out", str(out),
+                                      "--jobs", "1", "--compile-workers", "1", "--hang-guard", "3"]))
+        hung = {t["id"]: (t["verdict"], t["reason"]) for t in doc.get("tests", [])}
+        check("arm: a worker that does not answer within the hang guard is ended, that compile NO VERDICT, the next test judged",
+              hung.get("hangs", ("", ""))[0] == NO_VERDICT and "exceeded the hang guard (3 s)" in hung["hangs"][1]
+              and hung.get("passes", ("",))[0] == PASS, hung)
+
+        # A compile request holds one slot of the host-wide child budget while its worker compiles it (kb/Work PB6807): with a
+        # pool of one slot, the slot is taken for the whole request and free again after it.
+        class _SlotProbe:
+            def __init__(self):
+                self.held_during: list[bool] = []
+
+            def request(self, args, cwd, environment, timeout) -> Step:
+                probe = _child_slots.try_acquire("self-test probe", 1)
+                self.held_during.append(probe is None)
+                if probe is not None:
+                    probe.release()
+                return Step(0)
+
+        global _child_slots
+        (root / "worker-slots").mkdir()
+        saved_slots, _child_slots = _child_slots, gate_slot.ChildSlots(root / "worker-slots", cap=1)
+        try:
+            probe_pool = WorkerPool(None, ("unused",), 1)   # type: ignore[arg-type]  (the server is only carried)
+            fake = _SlotProbe()
+            probe_pool._idle, probe_pool._all = queue.Queue(), []
+            probe_pool._idle.put(fake)   # type: ignore[arg-type]
+            for _ in range(2):
+                probe_pool.request(["x.cob"], root, {}, 5.0)
+            after = _child_slots.try_acquire("self-test probe", 1)
+            check("arm: a warm worker's compile request holds a slot of the host-wide child budget, and frees it after",
+                  fake.held_during == [True, True] and after is not None, (fake.held_during, after))
+            if after is not None:
+                after.release()
+        finally:
+            _child_slots = saved_slots
 
         # The baseline and the CHANGES (§5).
         whole = ["--compiler", "stub", "--out", str(out)]

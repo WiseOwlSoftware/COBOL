@@ -16,7 +16,7 @@ must show that rather than a zero (an input the tool cannot resolve fails loudly
     and a change to that walk reaches both (kb/Work PB5924 review R1-3). The units are `extract_rule_catalog.units_1985`.
   - 2002: the clauses `citation.iso_regions` walks, each body read by `extract_rule_catalog.iso_body`, the reading the
     ISO units (`iso_units`) take, so the measure and the segmentation agree on a clause's text. A clause's locator is its
-    number, the catalog rows' `section`. The units are the ISO reader's (`extract_rule_catalog.units_by_locator`).
+    number, the catalog rows' `section`. The units are the ISO reader's (`extract_rule_catalog.manifest_units`).
 `holes` refuses (SystemExit) when a committed catalog row's locator is no paragraph of the walk: the two have drifted.
 
 THE NORMATIVE REGION (kb/Work PB479, "Phase A, continued" of docs/rearchitecture/DESIGN-spec-conformance-review.md):
@@ -93,9 +93,6 @@ from standard_streams import ensure_utf8  # noqa: E402
 COVERS = ("row", text_units.RESTATES, text_units.NOT_A_RULE, "not-rules block")
 #: The printed section title a page repeats under the walk's own heading ("<u>SECTION VI: NUCLEUS MODULE</u>"): a heading.
 SECTION_TITLE = re.compile(r"^(?:<u>|\*\*)?SECTION (?:[IVX]+|[A-Z]):\s.*?(?:</u>|\*\*)?$")
-#: An ISO figure's caption ("Figure 1 — Fixed-form reference format"): a title on a line of its own, never a sentence
-#: (the prose that names a figure, "Figure E.2, Compilation group sample structure example, illustrates ...", is none).
-FIGURE_CAPTION = re.compile(r"^\s*(?:\*\*)?Figure\s+(?:[A-Z]\.)?\d+\s+[—–-]\s+[^.]*$")
 
 NORMATIVE = re.compile(
     r"\b(must|cannot|can ?not|shall|may only|may not|(is|are) required|required to|"
@@ -124,7 +121,7 @@ NO_PROSE: dict[str, Callable[[str], Any]] = {
     "tag": lambda t: re.fullmatch(r"<[^>]+>", t),
     "section title": SECTION_TITLE.match,
     "label": lambda t: rule_catalog_1985.RULE_LABEL.match(rule_catalog_1985.unboxed(t)),
-    "caption": lambda t: text_units.caption_number(t) is not None or FIGURE_CAPTION.match(t),
+    "caption": lambda t: text_units.caption_number(t) is not None or text_units.figure_caption(t),
 }
 
 
@@ -363,20 +360,21 @@ class Clause:
 def walk_iso(year: int) -> Callable[[list[str], list[dict], pathlib.Path], Walk]:
     """THE walk of the ISO transcription of `year` (extract_rule_catalog.ISO[year]): every clause of `citation.iso_regions`,
     its body read by `extract_rule_catalog.iso_body` (its no-text lines counted by class), and what covers its lines,
-    from the units the catalog's extraction segments (`units_by_locator`: the ISO reader's extraction of the text, its
-    margin paragraphs after a rule included, kb/Work PB5449 item 3) and the declared `not-rules` blocks whose record
-    stands (text_units.block_refusal, keyed as the ISO audit keys them: the clause's label)."""
+    read by `extract_rule_catalog.manifest_units`: the units the catalog's extraction segments (the ISO reader's
+    extraction of the text, its margin paragraphs after a rule included, kb/Work PB5449 item 3) and the declared
+    `not-rules` blocks whose record stands (text_units.block_refusal, keyed as the manifest and its records key a clause,
+    its bare number, and held to the block key the content-keyed scan reads now, kb/Work PB5456)."""
     def walk(lines: list[str], rows: list[dict], root: pathlib.Path) -> Walk:
         ed = extract_rule_catalog.ISO[year]
         raw = manifest(year, root)
         declared = raw.get("blocks", {})
-        units = extract_rule_catalog.units_by_locator(year, lines, root)
+        units, _row_id, measured = extract_rule_catalog.manifest_units(year, lines, root)
 
         def records(path: str):
             return extract_rule_catalog.refuter_records(path, root)
 
         blocks = frozenset(c for c, info in declared.items() if info.get("disposition") == "not-rules"
-                           and text_units.block_refusal(ed.label(c), info, records, None) is None)
+                           and text_units.block_refusal(c, info, records, measured.get(c, {}).get("digest")) is None)
         pages = extract_rule_catalog.page_of(lines)
         paragraphs, locators, excluded = [], set(), collections.Counter()
         for clause, title, start, end in citation.iso_regions(lines):

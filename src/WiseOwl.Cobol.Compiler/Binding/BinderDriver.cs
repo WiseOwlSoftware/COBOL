@@ -154,7 +154,13 @@ internal sealed class BinderDriver
         foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2; kb/Work PB1274), and every signature comparison below reads the marking.
-        OverrideResolver.ResolveOverrides(table, sources, edition);
+        // The checks over the group's class and interface DEFINITIONS are entered only when it has some: each is a loop over those
+        // rosters, and entering one costs the JIT of its whole body (kb/Work PB6817). Each step is gated on the rosters it READS:
+        // ResolveOverrides marks the class rosters and then names every method slot, an interface prototype's included
+        // (NameMethodSlots, CS0542), so an interface-only group enters it too.
+        bool hasClassDefinitions = table.ClassDefinitions.Any();
+        bool hasInterfaceDefinitions = table.InterfaceDefinitions.Any();
+        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.ResolveOverrides(table, sources, edition);
         // The checking slices of every class half and every method (kb/Work PB2296; CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader; kb/Work PB1381), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
@@ -214,14 +220,14 @@ internal sealed class BinderDriver
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact (kb/Work PB6252): the IMPLEMENTS check, the class bodies'
         // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all
         // (InheritedPrototypeOrderDriftTests pins this order); the validation after it only reports what it could not choose.
-        table.ResolveInheritedPrototypes();
-        OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits (kb/Work PB1502)
-        OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
-        OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7 (kb/Work PB5580)
-        OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
-        var ooAdapters = OoConformance.ValidateImplements(table, sources, edition);   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
+        if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes();
+        if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits (kb/Work PB1502)
+        if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)
+        if (hasClassDefinitions) OoConformance.ValidateMultipleInheritance(table, sources, edition);   // §2023:11.3.3 SR6, §2002:11.2.2 SR7 (kb/Work PB5580)
+        if (hasClassDefinitions) OoConformance.ValidatePropertyAccessorPairs(table, sources, edition);   // §2023:8.4.3.9.3 SR7 — get RETURNING = set USING, over the formals just resolved
+        var ooAdapters = hasClassDefinitions ? OoConformance.ValidateImplements(table, sources, edition) : [];   // §2023:9.3.11 via §2023:9.3.8.2.3 (D-I1 — the binder is the authority; returns the covariant adapters)
         foreach (var cls in classes) oo.BindClassBody(cls, units);
-        table.ResolveSuperCalls();   // every SUPER reaches its method, an unqualified one the runtime class's (kb/Work PB5580)
+        if (table.Classes.Any()) table.ResolveSuperCalls();   // every SUPER reaches its method, an unqualified one the runtime class's (kb/Work PB5580)
         // The method BODIES of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's (kb/Work PB2937; OO deep-dive D12 determination 6): every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits

@@ -21,7 +21,7 @@ emitter can make.
 **COBOL8989 is now narrow: the emitted base.** A class of several superclasses no longer has to derive from its first
 superclass. It derives from the first superclass whose lineage (a) holds every class this compilation cannot copy (BASE,
 an imported class) and (b) appears in the subclass's lineage in that superclass's own order. Condition (b) keeps C#
-dispatch below the copies in the §2002:9.3.5 item L2.2 order (`OoClassTableBuilder.ChooseEmittedBase`,
+dispatch below the copies in the §2002:9.3.5 GRL2.2 order (`OoClassTableBuilder.ChooseEmittedBase`,
 `OoClassSymbol.EmittedBase`). A copy renders a method unless an emitted-base class that the lineage inspects before it
 defines the same name (`CopyRenders`). The first superclass always meets (b), so single inheritance and the old
 multi-superclass output are unchanged. **Still refused (COBOL8989):** no superclass meets both conditions. Chiefly this is

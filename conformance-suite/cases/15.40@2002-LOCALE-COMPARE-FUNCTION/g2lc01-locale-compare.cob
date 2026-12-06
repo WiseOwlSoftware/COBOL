@@ -32,10 +32,10 @@
       *>   z, '>', where US-aa-z gives '<' for the same operands.
       *> §2002:15.40.3 RV3 - with locale-name-1 the named locale is used
       *>   (US-aa-z '<', DA-aa-z '>'); without it the current locale is
-      *>   used (§2002:14.5.6 rule 7): CUR-aa-z under the user default
+      *>   used (§2002:14.5.6 GR7): CUR-aa-z under the user default
       *>   locale (the harness's root; any non-Danish locale gives '<'),
       *>   and after SET LOCALE LC_COLLATE TO DAN (§2002:14.8.35.3 GR20,
-      *>   §2002:14.5.6 rule 3: the new locale becomes the current locale)
+      *>   §2002:14.5.6 GR3: the new locale becomes the current locale)
       *>   SET-aa-z gives '>' while SET-US-aa-z, naming USA, stays '<'.
       *>   XX's locale is not available: EC-LOCALE-MISSING is set to
       *>   exist; checking is on, so the declarative runs (§2002:14.5.12.1.2

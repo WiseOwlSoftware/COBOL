@@ -19,7 +19,7 @@
       *> ON and no declarative applies.
       *> 2023: item 2) hands the condition to the SORT, which terminates; the run unit continues, so
       *>       "AFTER BN-ST=30" is displayed.
-      *> 2014 and 2002: no applicable declarative, so §2014:14.6.12.1.2 item 4 and §2002:14.5.12.1.2 item 4 (cite.py
+      *> 2014 and 2002: no applicable declarative, so §2014:14.6.12.1.2 item 4 and §2002:14.5.12.1.2 GR4 (cite.py
       *>       --check): "If checking for the exception condition is enabled, execution of the run unit is
       *>       terminated abnormally" -- nothing is displayed.
       >>TURN EC-I-O CHECKING ON

@@ -32,7 +32,7 @@
 *> (2 1) is 1 / 3; ANNUITY (1 2) is 1 / (1 - 1 / (2 * 2)), 4 / 3 cut to
 *> 32 digits; EXP (2) is FUNCTION E ** 2, which is E * E,
 *> 7.3890560989306502272304274605746; EXP10 (.5) is 10 ** .5, whose value
-*> is the implementor's (§2002:8.8.1.3.6 r2e) stored in a standard
+*> is the implementor's (§2002:8.8.1.3.6 GR2e) stored in a standard
 *> intermediate data item: the square root of 10 truncated to 32 digits,
 *> 3.1622776601683793319988935444327; FACTORIAL (40) is 40 * 39 * ... * 1
 *> with each product cut to 32 digits, 8.1591528324789773434561126959604E+47
