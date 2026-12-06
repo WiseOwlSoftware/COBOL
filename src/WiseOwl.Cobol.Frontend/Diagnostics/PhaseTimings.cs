@@ -33,7 +33,9 @@ public enum CompilePhase
 
 /// <summary>Per-phase and per-bind-pass wall time of one compilation (<c>cobol --timings</c>; kb/Work PB6810). Off by default:
 /// <see cref="Span"/> then reads one thread-static field and returns an empty struct. A phase's time is EXCLUSIVE: a span opened
-/// inside another suspends it, so the rows sum to the total. The per-pass rows are INCLUSIVE and sit inside Bind or Validate.</summary>
+/// inside another suspends it, so no time is counted twice. The rows do NOT sum to the total: the total's wall time runs from
+/// <see cref="Start"/> and also holds the work outside every phase, and its JIT figures count from process start. The per-pass
+/// rows are INCLUSIVE and sit inside Bind or Validate.</summary>
 public sealed class PhaseTimings
 {
     [ThreadStatic] private static PhaseTimings? _current;
