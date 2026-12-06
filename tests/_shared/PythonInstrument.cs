@@ -54,7 +54,8 @@ internal static class PythonInstrument
     /// a missing script must fail as "this gate's subject is gone", not as a Python traceback.
     /// <para>⛔ The caller states the budget, because only it knows the work (kb/Work PB3108): a script that reads the
     /// tree and prints a verdict is <see cref="ObservationBudget.OneProcess"/>; one that runs a child per test
-    /// (<c>conformance-suite/harness/run.py</c>) states its children (<see cref="ObservationBudget.ForChildren"/>). The
+    /// (<c>conformance-suite/harness/run.py</c>) states its children (<see cref="ObservationBudget.ForSlotHolders"/>, whose children hold slots of the host-wide child
+    /// budget, kb/Work PB6807). The
     /// two-runner drift test went RED on load alone at least eight times when run.py ran under one program's
     /// budget.</para>
     /// </remarks>
