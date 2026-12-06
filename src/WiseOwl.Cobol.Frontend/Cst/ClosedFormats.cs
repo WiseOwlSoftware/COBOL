@@ -139,6 +139,25 @@ public static class ClosedFormats
     /// <summary>Whether <paramref name="ruleIndex"/> is one of the error production's two forms.</summary>
     public static bool IsErrorProduction(int ruleIndex) => ErrorProductionRules.Contains(ruleIndex);
 
+    /// <summary>⛔ THE REFUSAL OF ONE ERROR PRODUCTION NODE (either form) of a finished tree, for its two readers:
+    /// <c>ClosedFormatPass</c>, which walks a tree that parsed, and the missing-period report
+    /// (<see cref="Parsing.MissingPeriodStream.Violations"/>, kb/Work PB6811), which names the run a virtual period ends,
+    /// because a unit whose period is missing never reaches the pass (kb/Work PB4301). The code and the sentence: the run's
+    /// OPENING item as written (kb/Work PB3373), the computer-name refusal where the run fills that slot (kb/Work PB5920),
+    /// and the row's own refusal otherwise; a node whose list has no row is refused all the same, naming the gap
+    /// (<c>ClosedFormatDriftTests</c> makes it unreachable).</summary>
+    public static (DiagnosticDescriptor Diagnostic, string Message) RefusalOf(ParserRuleContext production, EditionInfo edition)
+    {
+        string word = production.GetChild(0) is ParserRuleContext opening ? Parsing.WrittenSource.Of(opening) : Parsing.WrittenSource.Of(production);
+        if (Of(production.Parent?.GetType()) is not { } format)
+            return (DiagnosticCatalog.ClosedFormatUnrecognizedClause,
+                $"'{word}' is not a clause of the general format it is written in — and that format has no row "
+                + "in ClosedFormats.ByContext, which ClosedFormatDriftTests exists to prevent");
+        if (production is Core.UnrecognizedClauseContext run && ComputerNameSlotOf(run) is { } paragraph)
+            return (DiagnosticCatalog.ComputerNameNotASystemName, ComputerNameRefusal(word, paragraph, edition));
+        return (format.Diagnostic, format.Refusal(word, OwnerName(production), edition));
+    }
+
     /// <summary>The name of the entry <paramref name="ctx"/> sits in, for a message that points at the user's own
     /// declaration rather than at a line number alone. Four of the formats have such a name (the data description
     /// entry's data-name, the FD's and SD's file-name, the file control entry's SELECT file-name; a report group

@@ -16,7 +16,7 @@
       *>     mode, the file position indicator is unchanged"
       *>   CLOSE WITH NO REWIND -> c,h: the file is closed, "as if
       *>     none of the optional phrases were present"
-      *> and each of the three reports 07 (§2002:9.1.12.1 item 5).
+      *> and each of the three reports 07 (§2002:9.1.12.1 GR5).
       *>   OUTPUT: O=00 W=00 R=07 W=00 U=07 W=00 N=07
       *>     (WRITE after REEL and after UNIT FOR REMOVAL is 00: open)
       *>   INPUT:  I=00 AAAA 00 U=07 BBBB 00 CCCC 00 E=10 C=00

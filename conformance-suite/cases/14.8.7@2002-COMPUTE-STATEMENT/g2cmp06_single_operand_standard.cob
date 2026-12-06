@@ -14,7 +14,7 @@
       *> alignment applicable for the COMPUTE statement and mode of
       *> arithmetic in effect": the rule names no mode, so the values
       *> are the native ones. The store is a MOVE and "The ROUNDED
-      *> phrase applies only to this move" (§2002:14.6.6 rule 3).
+      *> phrase applies only to this move" (§2002:14.6.6 GR3).
       *>  L1 X PIC 9V9 ROUNDED = 1.25                   -> L1 1.3
       *>  L2 X = 1.29, truncated                         -> L2 1.2
       *>  L3 X ROUNDED X2 = Y (1.25)                     -> L3 1.3 01.2

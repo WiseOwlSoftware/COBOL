@@ -2598,7 +2598,7 @@ conformance statement's section 3.13.
 **At COBOL-2002 and COBOL-2014 (kb/Work PB5900).** `§2002:9.1.12` lists every condition of the runtime but the four
 COBOL-2023 adds ('06' and '09', `§2023:9.1.13.2 GR5` and `GR7`; '62', `§2023:9.1.13.9 GR2`; '71', `§2023:9.1.13.10 GR1`),
 and `§2014:9.1.12` the same values; a condition the implementor adds is a 9x that "shall not duplicate any condition
-specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 item 1`). So `FileConnector.ProgramStatus` reports
+specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 GR1`). So `FileConnector.ProgramStatus` reports
 those four through `IoStatus2002.Report`, by the value COBOL-85 reports each by (`IoStatus1985.OwnValues`, the one table:
 '71' → '99', '62' → '98', '06' → '04', '09' → '00'), and every other condition as it is, through
 `DialectBehavior.IoStatusValuesOutside2002List` (VCR row 7.137); from COBOL-2023 the condition is reported unprojected. The

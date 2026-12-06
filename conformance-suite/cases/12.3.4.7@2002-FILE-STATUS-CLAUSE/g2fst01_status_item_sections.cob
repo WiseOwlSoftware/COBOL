@@ -13,7 +13,7 @@
       *> (working-storage), LFS (local-storage), KFS (linkage, the
       *> caller's WFS2 passed BY REFERENCE). Each file is absent and
       *> not OPTIONAL, so OPEN INPUT gives I-O status 35
-      *> (§2002:9.1.12.5 item 4, cite.py OK) and §2002:12.3.4.7.3 GR1
+      *> (§2002:9.1.12.5 GR4, cite.py OK) and §2002:12.3.4.7.3 GR1
       *> stores it in the entry's item.
       *> DERIVATION: WS=35 / LOCAL=35 / CALLER SEES 35 (the linkage item
       *> is the caller's).

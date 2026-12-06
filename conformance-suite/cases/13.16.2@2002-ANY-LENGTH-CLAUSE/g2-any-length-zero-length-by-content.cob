@@ -11,7 +11,7 @@
       *> repetitions of the picture symbol ... where n is the length of
       *> the corresponding argument".
       *> The argument is a 2002 zero-length item: G contains only the
-      *> variable-occurrence item T, and N = 0 (§2002:8.5.4 item 1).
+      *> variable-occurrence item T, and N = 0 (§2002:8.5.4 GR1).
       *> It is passed BY CONTENT through a format 3 CALL ... AS NESTED
       *> (§2002:14.8.4.3 GR6), so the allocated record is "a data item
       *> of the same category, usage, and length as the argument"

@@ -9,7 +9,7 @@
 *> not cause the execution of any MERGE, RELEASE, or the file format of the SORT statement"; violated, "the
 *> EC-SORT-MERGE-ACTIVE exception condition is set to exist". §2002:14.8.23.2 SR1 forbids a MERGE only in the
 *> declaratives, so this program compiles at 2002 (g2mrg01 witnesses that). EC-SORT-MERGE-ACTIVE is Fatal
-*> (Table 14), checking is on and no USE procedure applies: §2002:14.5.12.1.2 item 4 (cite.py --check): "If checking for
+*> (Table 14), checking is on and no USE procedure applies: §2002:14.5.12.1.2 GR4 (cite.py --check): "If checking for
 *> the exception condition is enabled, execution of the run unit is terminated abnormally". The 2002 text has no
 *> item for a SORT or MERGE statement. Expected: "IN OP 0001", then the run unit ends at the inner MERGE (stderr
 *> and exit status are not compared): "AFTER INNER MERGE" and "AFTER MERGE" are never displayed.

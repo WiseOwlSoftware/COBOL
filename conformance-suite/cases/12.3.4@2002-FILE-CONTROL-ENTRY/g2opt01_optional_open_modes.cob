@@ -10,16 +10,16 @@
       *> required for physical files that are not necessarily present
       *> each time the runtime element is executed."
       *>   cite.py --check "§2002:12.3.4.3 GR2" (both sentences) -> OK
-      *> §2002:9.1.12.1 item 4: "I-O status = 05. An OPEN statement is
+      *> §2002:9.1.12.1 GR4: "I-O status = 05. An OPEN statement is
       *> successfully executed but the file is described as optional
       *> and the physical file is not present at the time the OPEN
       *> statement is executed. If the open mode is I-O or extend, the
       *> physical file has been created."  -> cite.py OK §2002:9.1.12.1
-      *> §2002:9.1.12.3 item 1c: status 10 when "a sequential READ
+      *> §2002:9.1.12.3 GR1c: status 10 when "a sequential READ
       *> statement is attempted for the first time on a file described
       *> as optional and the physical file is not present"
       *>   -> cite.py OK §2002:9.1.12.3
-      *> §2002:9.1.12.5 item 4: status 35 when "an OPEN statement with
+      *> §2002:9.1.12.5 GR4: status 35 when "an OPEN statement with
       *> the INPUT, I-O, or EXTEND phrase is attempted on a file that is
       *> not described as optional and the physical file is not
       *> present"  -> cite.py OK §2002:9.1.12.5

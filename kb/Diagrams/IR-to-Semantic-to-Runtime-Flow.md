@@ -135,7 +135,7 @@ SizeErrorPhrase             --[ ON SIZE ERROR §2023:14.7.5 ]------->  try/catch
 BoundRelational       --[ relation §2023:8.8.4.2 ]-------------->  scaled ints / CobolDec.Compare / CobolString.Compare
 BoundLogical / Not    --[ combined §2023:8.8.4.13 ]------------->  ( a && b ) / ( a || b ) / ^ / !(a)   short-circuit
 BoundCondition88      --[ cond-name §2023:8.8.4.5.3 GR2 ]--------->  OR of membership compares (CobolString.Compare)
-BoundRangeMembership  --[ THRU range §2023:14.7.8 r2 ]---------->  CobolString.ThruMember  (sets EC-RANGE-INVALID)
+BoundRangeMembership  --[ THRU range §2023:14.7.8 GR2 ]---------->  CobolString.ThruMember  (sets EC-RANGE-INVALID)
 BoundClassCondition   --[ class §2023:8.8.4.4 ]--------------->  CobolClass.IsNumeric/IsAlphabetic[Upper|Lower]
 BoundUserClassCondition --[ class §2023:12.3.7 ]--------------->  CobolClass.IsInClass(operand, members)
 BoundSignCondition    --[ sign §2023:8.8.4.7 / .7.4 GR2 ]------>  v>0 / v<0 / v==0  |  double.IsNegative (Format-2)

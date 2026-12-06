@@ -1126,12 +1126,12 @@ definitions"):
 - **Lineage.** `OoClassSymbol.Lineage()` is the one linearization every walk uses (method lookup, conformance,
   roster marking, property screens, the RETURNING reach): the class, then each superclass depth-first in the order the
   INHERITS clause writes them, each class once (the diamond's shared class at its first reach). That is the reading of
-  §2002:9.3.5 item L2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
+  §2002:9.3.5 GRL2.2 ("each inherited class upward in the hierarchy of inheritance is inspected in left to right order
   as written in the INHERITS clause"), recorded in `docs/conformance/` (A.4.10).
 - **Emission.** The C# class derives from its EMITTED BASE (`OoClassSymbol.EmittedBase`): the first superclass, unless the
   lineage holds a class the compilation has no source for (the standard class BASE, an imported class) off that
   superclass's lineage; then the first superclass whose lineage holds every such class, in the order the subclass's
-  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 item L2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
+  lineage inspects them, so C# dispatch below the copies follows §2002:9.3.5 GRL2.2 (`OoClassTableBuilder.ChooseEmittedBase`).
   Single-inheritance output is unchanged. Every other class on the lineage (`CopiedSuperclasses()`) is re-emitted
   from its OWN bound unit as a copy type stacked above the base (`__COPY_{k}_<CLASS>`, factory
   `__FACTORY___COPY_{k}_<CLASS>`; `OoEmitter.EmitCopy`), so the subclass holds one copy of each inherited class's data
