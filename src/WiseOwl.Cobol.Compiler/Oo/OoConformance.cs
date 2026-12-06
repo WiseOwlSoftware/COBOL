@@ -80,7 +80,7 @@ public static class OoConformance
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
                             $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
                             + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
-                            + EditionInfo.Designated(edition.Edition.Cite("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2002: "§2002:11.2.2 SR6", y2014: "§2014:11.3.2 SR6"))
+                            + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
                             + ")");
                     if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
                     if (own is null)
@@ -90,7 +90,7 @@ public static class OoConformance
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                                 $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
                                 + "method with the same method-name shall be declared in this class ("
-                                + EditionInfo.Designated(edition.Edition.Cite("§2002:11.2.2 SR7", "§2023:9.3.9", y2002: "§2002:11.2.2 SR7", y2014: "§2014:9.3.9"))
+                                + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR7", "§2023:9.3.9", y2014: "§2014:9.3.9"))
                                 + ")");
                         continue;
                     }
