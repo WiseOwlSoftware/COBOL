@@ -258,7 +258,7 @@ internal sealed class ProgramClassEmitter
             // A COBOL-85 element's intrinsic argument that breaks its function's argument rules terminates the run unit
             // (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination; kb/Work PB6019). The activation
             // boundary installs this for the activation; a later edition emits nothing and raises EC-ARGUMENT-FUNCTION.
-            if (data.DialectLevel < 2002)
+            if (unit.IsCobol85Element)
                 w.Line($"bool {RuntimeApi.Access.ICobolProgramIsCobol85} => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)");
             if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
                 EmitRunGlobalUse(unit, w);

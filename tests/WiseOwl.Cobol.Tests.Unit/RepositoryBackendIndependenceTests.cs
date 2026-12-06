@@ -6,7 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
 
@@ -52,29 +52,29 @@ public sealed class RepositoryBackendIndependenceTests
     private static byte[] Write(IReadOnlyList<RepositoryRecord> records)
     {
         var w = new Writer();
-        w.Attribute(EntityHandle.AssemblyDefinition, RepositoryAttributeRenderer.ModuleAttribute("R",
+        w.Attribute(EntityHandle.AssemblyDefinition, RepositoryAttributes.ModuleAttribute("R",
             [.. records.Select(r => new RepositoryUnitRow(r.Kind, r.ExternalizedName, r.Name))], 2023, hasSignatures: true));
         for (int n = 0; n < records.Count; n++)
         {
             var r = records[n];
-            List<AttributeApplication> typeAttributes = [RepositoryAttributeRenderer.UnitAttribute(r.Kind, r.Name, r.ExternalizedName, r),
-                .. RepositoryAttributeRenderer.TableAttributes(r)];
+            List<AttributeApplication> typeAttributes = [RepositoryAttributes.UnitAttribute(r.Kind, r.Name, r.ExternalizedName, r),
+                .. RepositoryAttributes.TableAttributes(r)];
             if (r.Class is { } c)
             {
-                w.Type(c.ClrName, [.. typeAttributes, .. RepositoryAttributeRenderer.PropertyAttributes(c, factory: false)],
+                w.Type(c.ClrName, [.. typeAttributes, .. RepositoryAttributes.PropertyAttributes(c, factory: false)],
                     c.Methods.Where(m => !m.IsFactory).Select(Method));
                 if (c.FactoryType is { } factoryType)
-                    w.Type(factoryType, [.. RepositoryAttributeRenderer.PropertyAttributes(c, factory: true)], c.Methods.Where(m => m.IsFactory).Select(Method));
+                    w.Type(factoryType, [.. RepositoryAttributes.PropertyAttributes(c, factory: true)], c.Methods.Where(m => m.IsFactory).Select(Method));
                 continue;
             }
-            w.Type($"U{n}", typeAttributes, [new Writer.Method("Call", [], r.Formals.Select(RepositoryAttributeRenderer.FormalAttributes).ToList(),
-                r.Returning is { } returning ? [.. RepositoryAttributeRenderer.ReturningAttributes(returning)] : null)]);
+            w.Type($"U{n}", typeAttributes, [new Writer.Method("Call", [], r.Formals.Select(RepositoryAttributes.FormalAttributes).ToList(),
+                r.Returning is { } returning ? [.. RepositoryAttributes.ReturningAttributes(returning)] : null)]);
         }
         return w.Serialize();
 
-        static Writer.Method Method(MethodRecord m) => new(m.ClrName, [RepositoryAttributeRenderer.MethodAttribute(m)],
-            m.Formals.Select(RepositoryAttributeRenderer.FormalAttributes).ToList(),
-            m.Returning is { } returning ? [.. RepositoryAttributeRenderer.ReturningAttributes(returning)] : null);
+        static Writer.Method Method(MethodRecord m) => new(m.ClrName, [RepositoryAttributes.MethodAttribute(m)],
+            m.Formals.Select(RepositoryAttributes.FormalAttributes).ToList(),
+            m.Returning is { } returning ? [.. RepositoryAttributes.ReturningAttributes(returning)] : null);
     }
 
     /// <summary>The metadata writer: one module, a reference to the runtime assembly for the attribute types, and static

@@ -1317,6 +1317,7 @@
     "COBOL9098"
   ],
   "cliOptions": [
+    "--backend",
     "--conformance-checking",
     "--copy",
     "--flag-extensions",
@@ -1351,6 +1352,7 @@
     64,
     65,
     66,
+    69,
     70,
     73
   ],

@@ -2745,7 +2745,8 @@ the line's program id selects), so a method's CALL or CANCEL never prints `-`.
   is the moment kb/Work PB5925's lead `2026-11-18-schema-version-bump` names for the surface record. (PB5951:) its members
   (`ListingMethod.regions`, `ListingObjectRange.regions` and `depth`, and the three enums) join 1.0 by the same reasoning: `git tag
   --contains` of step 2's commit still lists no release, so no reader holds a 1.0 document a minor bump would protect, and a 1.1
-  would name a version no document of 1.0 was ever written at.
+  would name a version no document of 1.0 was ever written at. (PB6834:) the outcome
+  `BackendRefused` (a CIL back end refused the program by family) joins 1.0 by the same reasoning.
 
 **Versioning and compatibility policy.** The major version changes only when a property is removed, renamed, or changes
 meaning; the minor version changes when a property or an enum value is added. Within a major version every addition is

@@ -1225,21 +1225,39 @@ public sealed record PicInfo(
     /// arithmetic obeys the receiver's PICTURE+USAGE). Emitted once per numeric item as a static readonly field.
     /// <para>⛔ A METHOD, NOT A PROPERTY, BECAUSE THE PROFILE CARRIES A COMPILE OPTION (kb/Work PB803): the
     /// over-punch convention (<c>--sign-encoding</c>, Annex A.1 items 177/178) is a property of the COMPILED
-    /// PROGRAM, and this is the ONE place a <c>NumProfile</c> is written, so a required parameter here is what
+    /// PROGRAM, and <see cref="ProfileValues"/> is the ONE place a <c>NumProfile</c> is stated, so a required parameter here is what
     /// makes every emitted profile state the program's convention — a settable field on <c>PicInfo</c> would have
     /// to be remembered at every one of its construction sites instead.</para>
     /// </summary>
     /// <param name="signEncoding">The compilation's over-punch convention (<c>EmitContext.SignEncoding</c>).</param>
     public string ProfileInitializer(SignEncoding signEncoding) =>
-        $"new NumProfile {{ Digits = {Digits}, FractionDigits = {Scale}, " +
-        $"Signed = {(Signed ? "true" : "false")}, SignKind = NumericSign.{SignKind}, " +
-        $"Truncation = NumericTruncation.{Truncation}, ByteForm = NumericByteForm.{ByteForm}, " +
-        // HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) — stated only when set, so
-        // the emitted profile of every big-endian item (the documented default) is byte-identical to before.
-        $"StorageLength = {StorageWidth}{(FloatLittleEndian ? ", FloatLittleEndian = true" : "")}" +
-        // Likewise the over-punch convention: SignEncoding.Ibm is the documented default (kb/Work PB803), so an
-        // ordinary compile's emitted profiles are byte-identical to those from before the option existed.
-        $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = SignEncoding.{signEncoding}")} }}";
+        "new NumProfile { " + string.Join(", ", ProfileValues(signEncoding).Select(v => $"{v.Member} = {v.Value switch
+        {
+            bool flag => flag ? "true" : "false",
+            Enum member => $"{member.GetType().Name}.{member}",
+            var number => number.ToString(),
+        }}")) + " }";
+
+    /// <summary>⛔ THE ONE STATEMENT OF AN ITEM'S RUNTIME <c>NumProfile</c> (kb/Work PB6834, review R1-1): each member the
+    /// profile states and its value (an <see cref="int"/>, a <see cref="bool"/> or one of the runtime's enums), in the
+    /// order written. <see cref="ProfileInitializer"/> spells them as C#; a CIL back end calls each member's init setter
+    /// with the value. A member is absent when the runtime's default is the value:
+    /// HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8, kb/Work PB164 wave 2) is stated only when set, and the
+    /// over-punch convention only when it is not <c>SignEncoding.Ibm</c>, the documented default (kb/Work PB803), so an
+    /// ordinary compile's profiles are those from before either existed. <c>NumProfileStatementDriftTests</c> holds
+    /// every init member of <c>NumProfile</c> to this list.</summary>
+    public IEnumerable<(string Member, object Value)> ProfileValues(SignEncoding signEncoding)
+    {
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Digits), Digits);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FractionDigits), Scale);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Signed), Signed);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignKind), SignKind);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Truncation), Truncation);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.ByteForm), ByteForm);
+        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.StorageLength), StorageWidth);
+        if (FloatLittleEndian) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FloatLittleEndian), true);
+        if (signEncoding is not SignEncoding.Ibm) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignEncoding), signEncoding);
+    }
 
     /// <summary>The runtime <see cref="NumericSign"/> of a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under

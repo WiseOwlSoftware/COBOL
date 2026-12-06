@@ -25,6 +25,7 @@ public sealed class ThrowArmRatchetDriftTests
     /// <summary>The pins, measured when PB6169 landed. A file absent here is pinned at zero.</summary>
     private static readonly Dictionary<string, int> Pins = new(StringComparer.Ordinal)
     {
+        ["WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundAccept.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundExceptionSelector.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs"] = 1,

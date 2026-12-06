@@ -130,6 +130,7 @@ internal static class ListingBuilder
             ListingOutcome.FrontendError => "the source was not parsed",
             ListingOutcome.BindError => "the bind refused the program",
             ListingOutcome.BackendError => "the backend produced no assembly",
+            ListingOutcome.BackendRefused => "the selected back end does not compile the program",
             ListingOutcome.OutputNotWritable => "the assembly was not written",
             _ => "check-only compile: no code generated",
         }),

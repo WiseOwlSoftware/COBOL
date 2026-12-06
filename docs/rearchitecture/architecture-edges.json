@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "7f836cc6bc0f6cb784a1107e6bd55c044a85d647",
+  "census": "4a860501a38bb1442fecb61ccdef85bf753d84d0",
   "layers": [
     {
       "id": "listing",
@@ -107,6 +107,28 @@
       "namespaces": [
         "WiseOwl.Cobol.Backend.CSharp",
         "WiseOwl.Cobol.Backend.CSharp.*"
+      ]
+    },
+    {
+      "id": "backend.cil",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil",
+        "WiseOwl.Cobol.Backend.Cil.Catalog",
+        "WiseOwl.Cobol.Backend.Cil.Families",
+        "WiseOwl.Cobol.Backend.Cil.Lowering",
+        "WiseOwl.Cobol.Backend.Cil.Model"
+      ]
+    },
+    {
+      "id": "backend.cil.srm",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil.Srm"
+      ]
+    },
+    {
+      "id": "backend.cil.cecil",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil.Cecil"
       ]
     },
     {
@@ -486,6 +508,58 @@
     [
       "cli",
       "backend.csharp"
+    ],
+    [
+      "backend.cil",
+      "compiler.backend"
+    ],
+    [
+      "backend.cil",
+      "compiler.bound"
+    ],
+    [
+      "backend.cil",
+      "compiler.model"
+    ],
+    [
+      "backend.cil",
+      "frontend.common"
+    ],
+    [
+      "backend.cil",
+      "frontend.diagnostics"
+    ],
+    [
+      "backend.cil",
+      "runtime"
+    ],
+    [
+      "compiler.backend",
+      "runtime"
+    ],
+    [
+      "backend.cil.srm",
+      "backend.cil"
+    ],
+    [
+      "backend.cil.srm",
+      "compiler.backend"
+    ],
+    [
+      "backend.cil.cecil",
+      "backend.cil"
+    ],
+    [
+      "backend.cil.cecil",
+      "compiler.backend"
+    ],
+    [
+      "cli",
+      "backend.cil.srm"
+    ],
+    [
+      "cli",
+      "backend.cil.cecil"
     ]
   ],
   "tolerated": [
@@ -2441,23 +2515,118 @@
           ]
         }
       ]
+    },
+    {
+      "from": "WiseOwl.Cobol.Backend.Cil.Lowering",
+      "to": "WiseOwl.Cobol.Compiler.Binding",
+      "uses": 2,
+      "walkUses": 7,
+      "removedBy": [
+        "PB2399",
+        "PB2405",
+        "PB2420"
+      ],
+      "plan": "kb/Work PB6834: the CIL lowering reads the binder-namespace types the C# back end's rows (WiseOwl.Cobol.Backend.CSharp* -> WiseOwl.Cobol.Compiler.Binding) carry, and their moves end these pairs: PB2399 moves TurnState (the turn facts) and LinkageFormal to compiler.model, PB2405 moves ReportModel to compiler.bound, PB2420 moves the value types CallExternalBacking, RangeCollationCarrier and CellLifetime and, with ReportModel, ReportScope. the census at 4a860501a38b, the first to record the namespace, measured 2 uses.",
+      "pairs": [
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.CallExternalBacking",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.CellLifetime",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
+          "removedBy": [
+            "PB2399"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.RangeCollationCarrier",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
+          "removedBy": [
+            "PB2405"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.TurnState",
+          "removedBy": [
+            "PB2399"
+          ]
+        }
+      ]
     }
   ],
   "assemblies": {
-    "rule": "kb/Work PB6832: the compiler references no back end and no back end's toolchain; no back end references another; only a host composes the compiler with a back end; the compiler's InternalsVisibleTo grants are exactly compilerFriends (the back ends and the test hosts that read internals). Read from each built product assembly's AssemblyRef table and assembly attributes. Names are assembly names (the CLI project WiseOwl.Cobol.Cli builds the assembly cobol)",
+    "rule": "kb/Work PB6832, PB6834: the compiler references no back end, no back-end library and no back end's toolchain; no back end references another; a back-end library (the CIL lowering and writer seam) references no back end and is referenced only by a back end or a host; a toolchain is referenced only by its owners; an assembly of forbidden references none of its names; only a host composes the compiler with a back end; the compiler's InternalsVisibleTo grants are exactly compilerFriends (the back ends and back-end libraries that read the bound tree, and the test hosts that read internals). Read from each built product assembly's AssemblyRef table and assembly attributes. Names are assembly names (the CLI project WiseOwl.Cobol.Cli builds the assembly cobol)",
     "compiler": "WiseOwl.Cobol.Compiler",
     "backends": [
-      "WiseOwl.Cobol.Backend.CSharp"
+      "WiseOwl.Cobol.Backend.CSharp",
+      "WiseOwl.Cobol.Backend.Cil.Srm",
+      "WiseOwl.Cobol.Backend.Cil.Cecil"
     ],
-    "backendOnly": [
-      "Microsoft.CodeAnalysis",
-      "Microsoft.CodeAnalysis.*"
+    "backendLibraries": [
+      "WiseOwl.Cobol.Backend.Cil"
+    ],
+    "toolchains": [
+      {
+        "owners": [
+          "WiseOwl.Cobol.Backend.CSharp"
+        ],
+        "assemblies": [
+          "Microsoft.CodeAnalysis",
+          "Microsoft.CodeAnalysis.*"
+        ]
+      },
+      {
+        "owners": [
+          "WiseOwl.Cobol.Backend.Cil.Cecil"
+        ],
+        "assemblies": [
+          "Mono.Cecil",
+          "Mono.Cecil.*"
+        ]
+      }
+    ],
+    "forbidden": [
+      {
+        "assembly": "WiseOwl.Cobol.Backend.Cil",
+        "references": [
+          "System.Reflection.Metadata",
+          "System.Reflection.Metadata.*"
+        ],
+        "reason": "the CIL lowering and writer seam name no writer library (kb/Work PB6834): System.Reflection.Metadata is the SRM back end's"
+      }
     ],
     "hosts": [
       "cobol"
     ],
     "compilerFriends": [
       "WiseOwl.Cobol.Backend.CSharp",
+      "WiseOwl.Cobol.Backend.Cil",
       "WiseOwl.Cobol.Tests.RepoDrift",
       "WiseOwl.Cobol.Tests.Unit"
     ]
