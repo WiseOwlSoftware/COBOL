@@ -613,7 +613,7 @@ public sealed class FrontendDriver
         {
             var missingPeriods = new DiagnosticBag();
             var missingListener = new CobolErrorListener(missingPeriods, sourcePath, LineMap, areas, edition);
-            foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, parser.EditionInForce))
+            foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, edition))
                 missingListener.ParseError(parser, at, error);
             diagnostics.AddBeforeEffects(missingPeriods.Diagnostics, parseStart);
         }
