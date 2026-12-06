@@ -617,6 +617,24 @@ def case_21_a_key_says_the_units_symbols(expect):
            and [o for _, o in U.keyed(again)] == [0, 1])
 
 
+def case_22_a_note_after_a_table_is_a_unit_of_its_own(expect):
+    """kb/Work PB6831: a NOTE after a table stayed in no unit (a table row takes none). It is a paragraph, labelled after
+    every other paragraph so that no existing label shifts."""
+    text = ("The rule applies.\n\n| Color | Value |\n|---|---|\n| red | 1 |\n\nNOTE The colors above are a guide.\n"
+            "It runs on.\n\nAnother rule applies.")
+    u = _seg(text)
+    note = [x for x in u if "guide" in x.text]
+    expect("the NOTE and its continuation are one unit of their own, outside the table's rows",
+           len(note) == 1 and "runs on" in note[0].text and note[0].shape == "paragraph"
+           and not any("guide" in x.text for x in u if x.shape != "paragraph"), _shown(u))
+    expect("its label follows every other paragraph's, which keep theirs",
+           [x.label for x in u if x.shape == "paragraph"] == ["p1", "p3", "p2"] and note[0].label == "p3", _shown(u))
+    expect("a rule's text keeps its NOTE after a table: it is no candidate margin paragraph",
+           [x.text for x in U.after_rule(list(enumerate(text.split("\n"), start=1)))] == ["Another rule applies."])
+    expect("a NOTE after a paragraph still stays in it",
+           [x.label for x in _seg("The rule applies.\n\nNOTE informative.")] == ["p1"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
