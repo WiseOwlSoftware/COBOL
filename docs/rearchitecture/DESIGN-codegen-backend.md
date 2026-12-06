@@ -173,17 +173,25 @@ SyntaxFactory **nowhere**. Close the untyped-runtime-coupling smell with `Runtim
 
 ### 2.2 Decision B — `CodeGenBackend`
 
-```csharp
-namespace WiseOwl.Cobol.Backend.CSharp;
+The contract is the COMPILER's (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`; kb/Work PB6832,
+DESIGN-backend-abstraction §2.1). Each back end is an assembly of its own that derives it; the compiler references none.
 
-/// The one seam between the backend-neutral BoundCompilation and a target.
-public interface CodeGenBackend
+```csharp
+namespace WiseOwl.Cobol.Compiler.Backend;
+
+/// The one seam between the backend-neutral BoundCompilation and a target. An abstract class, not an interface:
+/// BoundCompilation is internal, so a public interface could not name it. Any host can hold and pass a back end;
+/// only an assembly the compiler grants its internals (InternalsVisibleTo) can be one.
+public abstract class CodeGenBackend
 {
+    public abstract BackendId Id { get; }
     /// Render + build. NEVER binds — receives a fully-bound, desugared BoundCompilation.
-    BackendArtifact Emit(BoundCompilation program, BackendOptions options);
+    internal abstract BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }
 
-public enum BackendId { Roslyn, Cil }
+/// The back ends planned: C# through Roslyn, and CIL through System.Reflection.Metadata and through Cecil.
+/// Only CSharp is built.
+public enum BackendId { CSharp, CilSrm, CilCecil }
 
 public sealed record BackendOptions(
     string OutputPath, string AssemblyName /* the output file's base name */, EditionInfo Edition,
@@ -200,13 +208,19 @@ public sealed record BackendOptions(
 public sealed record BackendArtifact(
     bool Success,
     IReadOnlyList<Diagnostic> Diagnostics,
-    string? GeneratedSourcePath,               // .g.cs for Roslyn (always written); null for Cil
-    string? AssemblyPath, IReadOnlyList<string> OutputFiles, bool Library);
+    string? GeneratedSourcePath,               // .g.cs for the C# back end (always written); null for a CIL one
+    string? AssemblyPath,
+    string? PdbPath,                           // the portable PDB the back end wrote, so the driver derives no name
+    IReadOnlyList<string> OutputFiles, bool Library);
 ```
 
-- `RoslynBackend` implements it: `PlaceRenderer`+renderers → `CodeWriter` text → `CSharpCompilation` → assembly, then
+- The driver takes the back end as an argument, `CompilerDriver.Compile(Options, CodeGenBackend)`: it is not an
+  `Options` property, because every public property of `Options` is a key of the compiled-program cache. The host
+  constructs it by name, `Backends.Create(BackendId)` (`src/WiseOwl.Cobol.Cli/Backends.cs`), with no reflection and no
+  factory in the compiler.
+- `RoslynBackend` (assembly `WiseOwl.Cobol.Backend.CSharp`, `Id` `CSharp`) derives it: `PlaceRenderer`+renderers → `CodeWriter` text → `CSharpCompilation` → assembly, then
   hands packaging to `AssemblyPackager`. It becomes the **only** owner of C# syntax knowledge.
-- The CIL back ends (`Backend.Cil.Srm`, `Backend.Cil.Cecil`) implement it, sharing one structure→branch lowering in
+- The CIL back ends (`Backend.Cil.Srm`, `Backend.Cil.Cecil`) derive it, sharing one structure→branch lowering in
   `Backend.Cil` (SSOT §1.1: no lowered IR shared with the C# back end). Not yet built; the seam and the neutral tree make
   them *possible* and let the differential harness cross-check the back ends. What a module PUBLISHES is backend-independent: the
   external repository's record of every unit (DESIGN-external-repository §6, kb/Work PB2100) is a value,
@@ -466,8 +480,8 @@ single-file ABI contract — the best of both without SyntaxFactory's verbosity.
 The battery (greenfield conformance + unit + 33 characterization + legacy guard NIST 353 MATCH) must stay green at **every** step. Sequence
 smallest-blast-radius first; each step is behavior-neutral and independently committable.
 
-- **M0 — `CodeGenBackend` wrap (no behavior change).** Introduce the interface; make the current `CSharpEmitter`+
-  `RoslynBackend` implement it verbatim behind `RoslynBackend : CodeGenBackend`. Driver selects `BackendId.Roslyn`.
+- **M0 — `CodeGenBackend` wrap (no behavior change).** The contract (§2.2) with `CSharpEmitter` behind
+  `RoslynBackend : CodeGenBackend`; the host passes `Backends.Create(BackendId.CSharp)` to the driver.
   Guard green — pure indirection.
 - **M1 — cache references + split packaging.** `Lazy` reference set; extract `AssemblyPackager`. Behavior-identical;
   large test-throughput win. Guard green.
