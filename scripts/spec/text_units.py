@@ -62,6 +62,7 @@ from collections.abc import Callable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation  # noqa: E402  — the one grammar of a table's printed number (TABLE_NUMBER)
+import cite  # noqa: E402  — the symbols and dashes `exact_form` reads
 from cite import norm  # noqa: E402  — ONE notion of "the same words" as the citation checker's
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -189,10 +190,12 @@ class Unit:
     #: Every 1-based line whose text the unit holds (its own lines, never a display or a held list among them): where a
     #: measure finds the unit a printed line is in (catalog_prose_holes, kb/Work PB6001). Not part of its identity.
     lines: tuple[int, ...] = dataclasses.field(default=(), compare=False)
+    #: Keyed on its `exact_form` (`mark_exact`: another unit of its clause has its words and not its symbols or case).
+    exact: bool = dataclasses.field(default=False, compare=False)
 
     @property
     def digest(self) -> str:
-        return digest(self.text)
+        return digest(self.text, self.exact)
 
     @property
     def ordinal(self) -> int:
@@ -206,10 +209,34 @@ class Unit:
         return int(m[1]) if (m := re.match(r"L(\d+)\.", self.label)) else 1
 
 
-def digest(text: str) -> str:
+def exact_form(text: str) -> str:
+    """A unit's text with its symbols and its case, only typography gone (kb/Work PB6830): the escaping backslash and the
+    underline markup dropped, a dash folded to `-`, spacing squashed. What `cite.norm` cannot say of a row of symbols
+    (§2002:13.16.38.5 Table 12 row 4, `+ | | | | |`) or of two rows that differ by a symbol or a letter's case."""
+    return re.sub(r"\s+", " ", cite._UNDERLINE.sub(" ", text.replace("\\", "")).translate(cite._DASHES)).strip()
+
+
+def digest(text: str, exact: bool = False) -> str:
     """The key of a unit's text: the digest of its `cite.norm` form, so typography and spacing never move it and any
-    change of words does (design point 3)."""
-    return hashlib.sha1(norm(text.replace("\\", "")).encode("utf-8")).hexdigest()[:12]
+    change of words does (design point 3). A unit whose text holds no word (`norm` is empty) is keyed on its
+    `exact_form` as is a unit flagged `exact` (`mark_exact`): the digest of the empty string said nothing about the
+    text (kb/Work PB6830)."""
+    form = norm(text.replace("\\", ""))
+    if exact or not form:
+        return hashlib.sha1(exact_form(text).encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(form.encode("utf-8")).hexdigest()[:12]
+
+
+def mark_exact(units: list[Unit]) -> list[Unit]:
+    """The units of one clause with `exact` set on each whose `cite.norm` digest another unit of the clause shares with a
+    DIFFERENT text (kb/Work PB6830): two table rows that differ by a symbol (§2002:8.7.1's `+` and `-` rows, whose words
+    are the same) or a letter's case (§2002:6.1.1's `D` and `d` indicators) took one key, told apart by their order alone.
+    A unit with no such partner keeps its `norm` digest, as does a text repeated verbatim (its order tells its copies
+    apart), so no other stored key moves."""
+    forms: dict[str, set[str]] = {}
+    for u in units:
+        forms.setdefault(digest(u.text), set()).add(exact_form(u.text))
+    return [dataclasses.replace(u, exact=True) if len(forms[digest(u.text)]) > 1 else u for u in units]
 
 
 def keyed(units: list[Unit]) -> list[tuple[Unit, int]]:
@@ -539,7 +566,7 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
         # Two units of one label would mint one row id twice (kb/Work PB5998): an unresolvable segmentation fails.
         raise ValueError(f"units of one clause share the labels {', '.join(twice)} (text from line {lines[0][0]}): "
                          "two tables of one number with different headers, or a list the segmentation cannot number")
-    return units
+    return mark_exact(units)
 
 
 def after_rule(lines: list[tuple[int, str]]) -> list[Unit]:
