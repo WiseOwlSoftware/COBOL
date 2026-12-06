@@ -1,4 +1,10 @@
-## The binder's raw-tree screens share two walks instead of eight (PB6816)
+## Entry 4446 — 2026-12-05 23:59 PST — Compiler phase timings: `cobol --timings` (PB6810); The binder's raw-tree screens share two walks instead of eight (PB6816)
+
+### Compiler phase timings: `cobol --timings` (PB6810)
+
+The compiler had no per-phase accounting, so every compile-cost split needed an external trace. `PhaseTimings` (Frontend, `Diagnostics/PhaseTimings.cs`) records exclusive wall time, JIT time and JIT-compiled method count per `CompilePhase` (Preprocess, LexParse, Bind, Validate, EmitCSharp, RoslynCompile, RoslynEmit, Write, Listing), plus inclusive wall time per bind pass. Spans sit where each phase runs: `FrontendDriver.Parse`, `CompilerDriver` (bind, listing), `BinderDriver.Bind`'s group-pass loop (the edition gate is Validate), `DataBinder.BindResolve`, `RoslynBackend`. The pass spans are at the two runners, so a new pass is covered automatically. Off, a span is one thread-static read and an empty struct. `--timings` prints the table to standard error. `PhaseTimingsTests` pins the phase list and asserts a full compile spans every phase and every declared pass; no wall-clock value is asserted. The measured table is in kb/Work/PB6810.md: JIT is 73% of a 40-line compile and 59% of IX113A, Roslyn emit alone is about 3 s and 15,000 JIT-compiled methods. Docs: `docs/manual/user-guide/command-line.md`. Targeted tests: PhaseTimingsTests, CliParser and UserManual tests, 51 passed.
+
+### The binder's raw-tree screens share two walks instead of eight (PB6816)
 
 **Problem.** The binder made at least seven whole parse-tree walks plus three partial ones per text, each paying a generic-virtual `Accept`, a base `VisitXxx` virtual and the diagnostic cursor's push and pop per rule node (PB6816; `middle.md` M4).
 
@@ -13,3 +19,4 @@
 **Self-review.** Architecture: one walker, each screen keeps its rule text; no C# in bound nodes. Code: the lane replay goes through the same `AddError` / `AddWarningOnce` paths (counting, once-keys, suppression); the deferral is set around each handler call only and cleared in a `finally`. Performance: dispatch per node is one array index; the handler delegates are built once per walk. Duplication: the five old `Run` entry points and the second area walk are deleted, not wrapped.
 
 **Layering and records.** The walk, its participant seam and its lanes live in the binding layer beside `EditionContext` (`Binding/FusedRuleWalk.cs`), so the binder driver and the screens both depend down on it and `architecture-edges.json` admits nothing new. The 142 traceability-inventory rows (67 of 2023, 64 of 1985, 11 of 2002) whose `code-location` named a removed `VisitXxx` override or `AreaPlacementPass.Run` are re-sited through `record_verdicts.py`: each names the handler that holds the rule now (`OnXxx`, `ClosedFormatPass.Refuse`, `AreaPlacementPass.OnEveryRule`, `AreaPlacementPass.For`) and retires the old member with its reason, and the 20 rows whose prose named the old member say the new one (WITNESS LOSS: 0 unexcused, 158 retired).
+
