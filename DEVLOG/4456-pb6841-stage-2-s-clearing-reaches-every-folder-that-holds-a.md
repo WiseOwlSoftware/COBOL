@@ -1,4 +1,4 @@
-## PB6841: Stage 2's clearing reaches every folder that holds a test accepted at 85
+## Entry 4456 — 2026-12-06 15:03 PST — PB6841: Stage 2's clearing reaches every folder that holds a test accepted at 85
 
 PB6562 ran `clear.py` and `rewrite.py` over `cases/*@1985-*`, which reaches 50 of the 172 tests that name the 338
 accepted-uncleared rows; the other 122 sit in 2023-numbered clause folders (`11.10-PROGRAM-ID`, ...) that accept at 85.
@@ -28,3 +28,4 @@ statement, and pseudo-text with it, which undid l1c17_separator_spaces's witness
 sentences on one line; it now moves only a DISPLAY it rewrites. The 65 tests either change reached were rewritten again
 from main and re-proved, the headers that quoted an old zero-padded image now quote the `.out`, and pb518 cleared with
 the lint fix: rows 782 (accepted-uncleared 85), NIST 6,660 (NC107A's VALUE tests, met by the cleared pb577).
+
