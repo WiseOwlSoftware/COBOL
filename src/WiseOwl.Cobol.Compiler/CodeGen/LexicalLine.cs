@@ -338,7 +338,7 @@ internal static class LexicalLine
     private static int NumberEnd(ReadOnlySpan<char> text)
     {
         int i = 0;
-        if (text.Length > 1 && text[0] == '0' && text[1] is 'x' or 'X' or 'b' or 'B')
+        if (text is ['0', 'x' or 'X' or 'b' or 'B', ..])
         {
             bool hex = text[1] is 'x' or 'X';
             i = 2;
