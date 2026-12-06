@@ -181,7 +181,7 @@ internal static class CilWitnesses
 
     /// <summary>MOVE to several receivers, in the order written (§2023:14.9.25.4 GR1), from a negative literal and from
     /// items, into narrow and wide (more than 18 digits) receivers. MOVE -42 TO U S W: U unsigned takes the absolute value
-    /// (§2023:14.9.25.4 GR6b), <c>042</c>; S signed keeps the sign (GR6 a), <c>-042</c>; W PIC S9(20),
+    /// (§2023:14.9.25.4 GR6d.2.b), <c>042</c>; S signed keeps the sign (§2023:14.9.25.4 GR6d.2.a), <c>-042</c>; W PIC S9(20),
     /// <c>-00000000000000000042</c>. MOVE S TO T, T PIC 9(2): the absolute value truncated to two low-order digits
     /// (§2023:14.6.8.2), <c>42</c>. MOVE W TO S2, S2 PIC S9(5): <c>-00042</c>. MOVE 98765432109876543210 TO W: twenty digits,
     /// the literal's positive sign, <c>+98765432109876543210</c>. MOVE W TO S: the three low-order digits, <c>+210</c>.</summary>

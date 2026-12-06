@@ -2526,7 +2526,7 @@
         "PB2405",
         "PB2420"
       ],
-      "plan": "kb/Work PB6834: the CIL lowering reads the binder-namespace types the C# back end's rows (WiseOwl.Cobol.Backend.CSharp* -> WiseOwl.Cobol.Compiler.Binding) carry, and their moves end these pairs: PB2399 moves TurnState (the turn facts) and LinkageFormal to compiler.model, PB2405 moves ReportModel to compiler.bound, PB2420 moves the value types CallExternalBacking, RangeCollationCarrier and CellLifetime and, with ReportModel, ReportScope. uses is 0 until the next census records the namespace.",
+      "plan": "kb/Work PB6834: the CIL lowering reads the binder-namespace types the C# back end's rows (WiseOwl.Cobol.Backend.CSharp* -> WiseOwl.Cobol.Compiler.Binding) carry, and their moves end these pairs: PB2399 moves TurnState (the turn facts) and LinkageFormal to compiler.model, PB2405 moves ReportModel to compiler.bound, PB2420 moves the value types CallExternalBacking, RangeCollationCarrier and CellLifetime and, with ReportModel, ReportScope. the census at 4a860501a38b, the first to record the namespace, measured 2 uses.",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
