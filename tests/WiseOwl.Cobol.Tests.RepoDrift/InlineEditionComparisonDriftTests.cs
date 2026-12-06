@@ -82,6 +82,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortKeyAdmission.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs"] = 1,
+        ["src/WiseOwl.Cobol.Compiler/Binding/Model/BoundUnit.cs"] = 1,   // IsCobol85Element, the one copy both back ends read (kb/Work PB6834; from ProgramClassEmitter.cs)
         ["src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs"] = 4,
@@ -95,7 +96,6 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ValueInitializer.cs"] = 1,
         ["src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs"] = 2,
-        ["src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Backend.CSharp/Verbs/CommunicationEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs"] = 6,

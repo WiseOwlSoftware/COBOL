@@ -20,9 +20,9 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 /// </summary>
 internal sealed class GroupAtomTable
 {
-    /// <summary>The emitted static class that holds the arrays. A name no COBOL word spells (a user word never begins with
-    /// an underscore followed by a letter, ISO §2023:8.3.2.1), like the module registrar's.</summary>
-    public const string ClassName = "__GroupAtoms";
+    /// <summary>The emitted static class that holds the arrays: the compiler's reserved name, so every back end keeps it
+    /// out of the names a program is published under.</summary>
+    public const string ClassName = WiseOwl.Cobol.Compiler.Binding.Model.ModuleNamespace.GroupAtomsClass;
 
     private readonly Dictionary<string, string> _fieldOfLiteral = new(StringComparer.Ordinal);
     private readonly List<(string Field, string Literal)> _fields = [];

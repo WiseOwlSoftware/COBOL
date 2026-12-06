@@ -229,7 +229,7 @@ public sealed record BackendArtifact(
   over the finished bound data for every unit the module publishes (programs, functions, prototypes, classes and
   interfaces), and the bound compilation carries the results (`BoundUnit.Record`, `OoClassUnit.Record`,
   `BoundCompilation.InterfaceRecords`), beside `BoundCompilation.PublishesSignatures` and `EntryUnits`, the units that
-  publish (kb/Work PB4319). No backend names the codec; `RepositoryAttributeRenderer` turns a record into `AttributeApplication` values (where every encoding rule
+  publish (kb/Work PB4319). No backend names the codec; the compiler's `RepositoryAttributes` (`Compiler/Backend`) turns a record into `AttributeApplication` values (where every encoding rule
   lives) and `RoslynBackend` writes those as attribute TEXT (`RepositoryAttributeRenderer.CSharp`, called through
   `HostEntryEmitter` and `OoEmitter`), while a `CilBackend` would encode the same values with `MetadataBuilder` and the
   ECMA-335 custom-attribute encoders; `RepositoryReader` reads either back to an equal record

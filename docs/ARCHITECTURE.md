@@ -26,7 +26,7 @@ The compiler translates COBOL to **idiomatic, readable C# source** and compiles 
 output is a feature: it is inspectable, debuggable, trustworthy, and optimized by the C# compiler + JIT. Codegen is
 behind a `CodeGenBackend` (three back ends, each its own assembly; DESIGN-backend-abstraction §3): a backend-neutral bound tree
 feeds the **Roslyn** back end (`WiseOwl.Cobol.Backend.CSharp`, idiomatic C# source — the v1 deliverable, built) or one of two
-**CIL** back ends not yet built (typed-native IL written with System.Reflection.Metadata or Mono.Cecil — no C#-compile step /
+**CIL** back ends, built, selected by `--backend srm|cecil` and refusing by name what they do not lower yet (typed-native IL written with System.Reflection.Metadata or Mono.Cecil — no C#-compile step /
 no Roslyn dependency, for AOT/direct-IL). See
 `DESIGN.md` §1.1/§18.
 

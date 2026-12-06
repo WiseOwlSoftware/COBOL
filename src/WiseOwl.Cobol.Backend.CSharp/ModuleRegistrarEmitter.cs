@@ -17,7 +17,7 @@ using static WiseOwl.Cobol.Backend.CSharp.Emit.EmitText;
 /// ⛔ THE MODULE'S REGISTRATION SURFACE AND ITS RUN-UNIT ENTRY (kb/Work PB6286; DESIGN-architecture-review §8.3, its ProgramEmitter row; deep-dive
 /// D2; DESIGN-external-repository §4.5, §11.2): <c>__CobolModule</c>, which registers every program unit of the module into
 /// the current run unit once, and <c>Program.Main</c>, which runs the group's main program, nothing for a library. The
-/// backend asks <see cref="MainUnit"/> for its output kind, so the entry and the output kind cannot disagree.
+/// backend asks <see cref="BoundCompilation.MainUnit"/> for its output kind, so the entry and the output kind cannot disagree.
 /// </summary>
 internal static class ModuleRegistrarEmitter
 {
@@ -30,12 +30,12 @@ internal static class ModuleRegistrarEmitter
     /// <c>Main</c>). <c>Main</c> runs the first program as main and performs the §2023:14.6.11 implicit CLOSE at run-unit
     /// termination; STOP RUN unwinds to here (§2023:14.9.42.4 GR1); a main-program GOBACK already returned normally through its
     /// activation entry.</summary>
-    internal static void EmitEntryWrapper(IReadOnlyList<BoundUnit> units, CodeWriter w, bool anyFiles, ModuleNamespace ns,
+    internal static void EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, CodeWriter w, bool anyFiles, ModuleNamespace ns,
         CallEmitter? call)
     {
         EmitModuleRegistrar(units, w, ns, call);
         w.Line();
-        EmitMain(units, w, anyFiles);
+        EmitMain(mainUnit, w, anyFiles);
     }
 
     /// <summary>Emit <c>__CobolModule</c>, the ONE public, well-known registration surface of a compiled module (deep-dive
@@ -119,22 +119,11 @@ internal static class ModuleRegistrarEmitter
     private static CallEmitter Call(CallEmitter? call) =>
         call ?? throw new InvalidOperationException("a program unit is registered with no unit emitter current");
 
-    /// <summary>⛔ THE RUN-UNIT MAIN of a compilation group: its first top-level PROGRAM definition (§2023:8.3.1), or null for a
-    /// group with none — a LIBRARY (DESIGN-external-repository §7.2), which the backend builds as
-    /// <c>OutputKind.DynamicallyLinkedLibrary</c> with no <c>Main</c> and no <c>runtimeconfig.json</c>, reached through its
-    /// host entries (§2023:4.3) and, by a COBOL CALL, through <c>EnsureRegistered()</c> from the sibling probe. A prototype
-    /// precedes every other unit (§2023:10.6.2 SR1), so units[0] may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2,
-    /// kb/Work PB894) is not a program definition and has no body (§2023:10.6.2 SR4f, so it is never the main — the same
-    /// exclusion the Register loop applies. One function, read by <see cref="EmitMain"/> and by the backend's output
-    /// kind, so the two cannot disagree.</summary>
-    internal static BoundUnit? MainUnit(IReadOnlyList<BoundUnit> units) =>
-        units.FirstOrDefault(u => u is { Parent: null, IsFunction: false, IsPrototype: false });
-
     /// <summary>Emit the run-unit entry, <c>Program.Main</c>: begin the run unit, register this module through its one
-    /// registration member, and run the main program — nothing for a library (<see cref="MainUnit"/> null).</summary>
-    private static void EmitMain(IReadOnlyList<BoundUnit> units, CodeWriter w, bool anyFiles)
+    /// registration member, and run the main program — nothing for a library (<paramref name="mainUnit"/> null).</summary>
+    private static void EmitMain(BoundUnit? mainUnit, CodeWriter w, bool anyFiles)
     {
-        if (MainUnit(units) is not { } mainUnit) return;   // a library: no Main (§2023:7.2)
+        if (mainUnit is null) return;   // a library: no Main (§2023:7.2)
         using (w.Block("internal static class Program"))
         using (w.Block("private static void Main()"))
         {
