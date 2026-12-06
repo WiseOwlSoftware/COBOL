@@ -1811,7 +1811,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
 
     /// <summary>⛔ THE ONE C# CROSSING TYPE of an OO boundary item — the dispatch every signature, property
     /// accessor, box lane and marshaling arm reads, so the three forms cannot drift (kb/Work PB204 replaced
-    /// SIX copies of the two-way ternary <c>ActivationCrossing.StringCarried(x) ? "string" : x.ElementType</c>; adding a form
+    /// SIX copies of the two-way ternary <c>ActivationCrossing.StringCarried(x) ? "string" : x.EmitElementType()</c>; adding a form
     /// to a ternary spelled six times is how the two-arm defect gets made).</summary>
     private static string OoCrossingType(DataItem item) =>
         OoVarGroupCarried(item) ? RuntimeApi.VarGroupType
@@ -2164,7 +2164,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                          // sending value is used, and no operational sign is generated for the receiving
                          // item." A signed argument whose description otherwise matches an UNSIGNED formal
                          // used to fall to the plain arm below, which copies the native value verbatim —
-                         // ClrType is `long` for every fixed-point usage, so −7 arrived as −7. The reverse
+                         // the carrier is `long` for every fixed-point usage, so −7 arrived as −7. The reverse
                          // (unsigned → signed) needs no conversion: GR6d2a makes the sign positive and the
                          // value is unchanged, so testing `!=` here would convert a provable identity.
                          || (cp.Item.Pic is { Signed: true } && !a.Formal.Pic!.Signed)))

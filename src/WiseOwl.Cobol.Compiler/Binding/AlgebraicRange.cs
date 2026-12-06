@@ -66,7 +66,7 @@ internal static class AlgebraicRanges
         if (pic.Category is not PicCategory.Numeric && !edited) return null;
 
         // ── Standard / native floating-point USAGES (§2023:13.18.60.4 GR13–GR18) ────────────────────────────────
-        // The extremes are properties of the CARRIER this implementation maps the usage onto (PicInfo.ClrType),
+        // The extremes are properties of the CARRIER this implementation maps the usage onto (PicInfo.Carrier),
         // which is what §2023:15.43.4 RV2's "represented in argument-1" and GR32 a)'s "permitted by the specifications
         // of identifier-14" both denote. Every float usage is signed, so FarthestNegative is always the mirror.
         if (pic.IsFloat)
