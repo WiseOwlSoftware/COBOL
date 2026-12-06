@@ -23,7 +23,7 @@ public sealed class IoStatusClassDriftTests
     [Fact]
     public void OnlyIoStatusClass_ClassifiesAnIoStatus()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         Assert.True(Directory.Exists(codegen), $"The C# back end moved: {codegen} is not a directory.");
         Assert.True(File.Exists(Path.Combine(codegen, "Verbs", TableHome)), "the status-class table moved");
 

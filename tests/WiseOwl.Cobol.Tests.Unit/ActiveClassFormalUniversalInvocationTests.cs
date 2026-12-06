@@ -93,7 +93,7 @@ public sealed class ActiveClassFormalUniversalInvocationTests
     [Fact]
     public void TheEmittedCase_AsksTheCheckForEachActiveClassFormal()
     {
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "OoEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
         Assert.Contains("RuntimeApi.ObjCheckActiveClassFormal(", emitter);
         Assert.Contains("RuntimeApi.ObjCheckActiveClassReturning(", emitter);
     }

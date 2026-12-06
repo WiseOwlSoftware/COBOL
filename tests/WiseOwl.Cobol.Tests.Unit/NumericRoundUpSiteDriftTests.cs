@@ -33,9 +33,9 @@ public sealed class NumericRoundUpSiteDriftTests
     /// that renders the clause's arithmetic-expression, and the clause itself.</summary>
     private static readonly (string File, string Method, string Clause)[] RoundUpSites =
     [
-        (Path.Combine("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SequentialIoEmitter.cs"), "RetryTimes",
+        (Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs"), "RetryTimes",
             "ISO 14.7.9.3 GR1 — RETRY arithmetic-expression-1"),
-        (Path.Combine("WiseOwl.Cobol.Backend.CSharp", "Verbs", "PtrEmitter.cs"), "EmitAllocate",
+        (Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "PtrEmitter.cs"), "EmitAllocate",
             "ISO 14.9.3.4 GR1 — ALLOCATE arithmetic-expression-1"),
     ];
 

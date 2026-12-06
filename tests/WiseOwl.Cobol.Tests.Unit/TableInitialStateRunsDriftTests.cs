@@ -58,7 +58,7 @@ public sealed class TableInitialStateRunsDriftTests
     public void NoDataDivisionEmitter_WritesAnArrayLiteralPerOccurrence()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "DataDivision"), "*.cs"))
+        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Lowering", "DataDivision"), "*.cs"))
         {
             string code = Regex.Replace(Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline),
                 @"//[^\r\n]*", "");

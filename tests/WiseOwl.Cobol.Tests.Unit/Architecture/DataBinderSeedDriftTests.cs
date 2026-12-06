@@ -27,7 +27,7 @@ public sealed class DataBinderSeedDriftTests
         string parameterScope = Path.Combine("WiseOwl.Cobol.Compiler", "Oo", "OoExpansion.cs");
         var offenders = new List<string>();
         int exempt = 0;
-        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }
                      .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string rel = Path.GetRelativePath(TestRepo.Src(), file);

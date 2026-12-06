@@ -314,7 +314,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     {
         // The emitter's code without its comments: every token's text, string literals included.
         string src = string.Concat(CSharpSyntaxTree.ParseText(File.ReadAllText(
-                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "HostEntryEmitter.cs"))).GetRoot()
+                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering", "HostEntryEmitter.cs"))).GetRoot()
             .DescendantTokens().Select(t => t.Text));
         Assert.Contains("CallEmitter.Described(", src);
         Assert.Contains("CallEmitter.ArgumentLength(", src);

@@ -67,7 +67,7 @@ public sealed class StorageChildrenDriftTests
     public void NoSourceRefilters_ChildrenByItsRedefinesClause()
     {
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => Bans(File.ReadAllText(f)))
             .Select(f => Path.GetRelativePath(TestRepo.Src(), f))

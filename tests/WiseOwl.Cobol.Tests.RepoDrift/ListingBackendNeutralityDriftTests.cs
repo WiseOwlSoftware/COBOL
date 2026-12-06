@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <item>the built <c>WiseOwl.Cobol.Listing</c> assembly (the model and its renderers) references no <c>Microsoft.CodeAnalysis</c>
 /// assembly;</item>
 /// <item>every symbol the documents of the builder's namespace (<c>WiseOwl.Cobol.Compiler.Listing</c>, in the Compiler) name is bound by
-/// Roslyn's semantic model, and none is declared in a <c>Microsoft.CodeAnalysis</c> assembly or in the backend's namespace
-/// (<c>WiseOwl.Cobol.Backend.CSharp</c>);</item>
+/// Roslyn's semantic model, and none is declared in a <c>Microsoft.CodeAnalysis</c> assembly or in the backend's namespaces
+/// (<c>WiseOwl.Cobol.Backend.CSharp</c>, <c>WiseOwl.Cobol.Lowering</c>);</item>
 /// <item>no document of either names a <c>.g.cs</c> file.</item>
 /// </list>
 /// Each rule is red on its planted counterexample (<see cref="TheChecks_SeeACounterexample"/>).
@@ -107,7 +107,8 @@ public sealed class ListingBackendNeutralityDriftTests
                 string? assembly = symbol.ContainingAssembly?.Name;
                 string ns = (symbol as INamespaceSymbol ?? symbol.ContainingNamespace)?.ToDisplayString() ?? "";
                 if (assembly?.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal) == true
-                    || ns == "WiseOwl.Cobol.Backend.CSharp" || ns.StartsWith("WiseOwl.Cobol.Backend.CSharp.", StringComparison.Ordinal))
+                    || ns == "WiseOwl.Cobol.Backend.CSharp" || ns.StartsWith("WiseOwl.Cobol.Backend.CSharp.", StringComparison.Ordinal)
+                    || ns == "WiseOwl.Cobol.Lowering" || ns.StartsWith("WiseOwl.Cobol.Lowering.", StringComparison.Ordinal))
                     offences.Add($"{tree.FilePath}({node.GetLocation().GetLineSpan().StartLinePosition}): names {symbol.ToDisplayString()} of {assembly} ({ns})");
             }
             foreach (Match name in GeneratedSourceName.Matches(tree.GetText().ToString()))

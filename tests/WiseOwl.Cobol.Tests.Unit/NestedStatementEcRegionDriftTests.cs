@@ -38,13 +38,13 @@ public sealed class NestedStatementEcRegionDriftTests
     [Fact]
     public void EmitStatementList_OpensTheNestedRegionScope()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "StatementEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "StatementEmitter.cs"));
         var body = Regex.Match(src, @"public bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(body.Success, "EmitStatementList not found in StatementEmitter.cs");
         Assert.Contains("_ecEmit.EnterNestedStatements()", body.Groups["b"].Value);
         // And the scope actually clears the region (not merely saves it).
-        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"));
+        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"));
         Assert.Contains("_saved = state.Info; state.Info = null;", ec);
     }
 

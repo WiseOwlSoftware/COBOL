@@ -26,7 +26,7 @@ public sealed class EndMarkerRuleDriftTests
         + @"|interfaceName\(\)\.Length - 1)", RegexOptions.Compiled);
 
     private static IEnumerable<string> CompilerSources() =>
-        new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+        new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
             .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));

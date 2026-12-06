@@ -59,7 +59,7 @@ public sealed class ImplicitMoveConstructionDriftTests
     public void NoFromOrIntoEmitter_ConstructsItsOwnBoundMove(string emitterFile)
     {
         string src = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", emitterFile)));
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", emitterFile)));
         Assert.False(Regex.IsMatch(src, $@"\bnew\s+{Node}\s*\("),
             $"{emitterFile} constructs a {Node}. The implicit MOVE of a FROM / INTO phrase is BOUND — "
             + "MoveBinder.BindFromPhrase / BindIntoPhrase — so that the §2023:14.9.25.3 syntax rules and the "
@@ -78,7 +78,7 @@ public sealed class ImplicitMoveConstructionDriftTests
     {
         var found = new SortedDictionary<string, int>(StringComparer.Ordinal);
         foreach (string file in Directory.EnumerateFiles(
-                     TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", SearchOption.AllDirectories))
+                     TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
                 continue;
@@ -154,7 +154,7 @@ public sealed class ImplicitMoveConstructionDriftTests
 
     /// <summary>Every compiler source, obj/ excluded — the corpus both PB337 shape tests read.</summary>
     private static IEnumerable<string> CompilerSources() =>
-        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",
                                     StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}",
