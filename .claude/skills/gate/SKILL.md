@@ -57,7 +57,7 @@ first step and its refusal is `=== SELF-TESTS: RED — layout: … ===`, and `py
 runs one by hand, DESIGN-orchestrator-loop.md §16.2, kb/Work PB5428) and
 fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/gate_slot.py`: at most N gates
 build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution, runs
-the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test --no-build` host each at once (Server GC,
+the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test` host each, started on the built dll (no MSBuild evaluation, kb/Work PB6824), at once (Server GC,
 kb/Work PB2526), each population then checked by name against its `--list-tests` (`scripts/test_population.py check`).
 
 - ⭐ **THE PREFLIGHT** (owner 2026-11-16, kb/Work PB5872; DESIGN-test-build-ci.md §3.14.15): after the build, inside the

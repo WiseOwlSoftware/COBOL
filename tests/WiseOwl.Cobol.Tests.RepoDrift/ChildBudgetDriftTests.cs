@@ -95,4 +95,22 @@ public sealed class ChildBudgetDriftTests
         Assert.Equal(1, Regex.Count(text, @"_execute_holding_slot\(", RegexOptions.NonBacktracking) - 1);   // its definition aside, one caller
         Assert.Equal(1, Regex.Count(text, @"subprocess\.Popen\(list\(argv\)", RegexOptions.NonBacktracking));
     }
+
+    /// <summary>A warm compile worker's request holds a slot too (kb/Work PB6808): <c>WorkerPool.request</c> acquires it and only
+    /// then hands the compile to its worker, whose hang guard starts inside it; an idle worker holds none. run.py's self-test
+    /// measures the hold; this pins its place.</summary>
+    [Fact]
+    public void RunPysWarmWorkerRequestHoldsASlotWhileItsWorkerCompiles()
+    {
+        string text = File.ReadAllText(TestRepo.At("conformance-suite", "harness", "run.py"));
+        int pool = text.IndexOf("class WorkerPool:", StringComparison.Ordinal);
+        int request = pool < 0 ? -1 : text.IndexOf("    def request(", pool, StringComparison.Ordinal);
+        int next = request < 0 ? -1 : text.IndexOf("    def ", request + 1, StringComparison.Ordinal);
+        Assert.True(pool > 0 && request > pool && next > request, "run.py has no WorkerPool.request");
+        string body = text[request..next];
+        int acquire = body.IndexOf("with child_slots().acquire(", StringComparison.Ordinal);
+        int compile = body.IndexOf("worker.request(", StringComparison.Ordinal);
+        Assert.True(acquire > 0 && compile > acquire,
+            "run.py's WorkerPool.request must `with child_slots().acquire(...)` before it hands the compile to `worker.request(`");
+    }
 }

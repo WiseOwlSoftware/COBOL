@@ -178,7 +178,7 @@ public static partial class CobolIntrinsics
         foreach (CobolDec x in xs)
         {
             CobolDec d = ar.Sub(x, mean);
-            // (argument-1 - mean) ** 2 is the integer power's equivalent expression, the one multiplication (§2002:8.8.1.3.6 r2b).
+            // (argument-1 - mean) ** 2 is the integer power's equivalent expression, the one multiplication (§2002:8.8.1.3.6 GR2b).
             acc = ar.Add(acc, ar.Mul(d, d));
         }
         return ar.Div(acc, CobolDec.From(xs.Length, 0));

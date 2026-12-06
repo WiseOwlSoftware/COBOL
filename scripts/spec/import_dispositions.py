@@ -19,19 +19,26 @@ failure of the run (nothing is written):
   - a unit of the tree with no record and no STANDING entry (every unit is disposed, decision PB5448 point 3): a unit
     an earlier import decided keeps the manifest's entry, with the refuter record that import committed, unless a slice
     of this one holds its key (then the slice decides it again); a pending unit no slice holds is refused;
-  - a `restates` naming an id that is neither a row of the committed catalog nor a unit this import (or a standing
-    entry) disposes a row of that kind: a reader may name a row minted in THE SAME import (85w-05's p170 restates
-    1985-GR-III.2-p173, a row of its own slice), and the import is where that id can first be verified;
+  - a `restates` naming an id that is neither a row of the committed catalog, nor a unit this import (or a standing
+    entry) disposes a row of that kind, nor an item of a one-list `rules` block (`block_row_ids`): a reader may name a
+    row minted in THE SAME import (85w-05's p170 restates 1985-GR-III.2-p173, a row of its own slice; 2002's 7.1 p1
+    restates 2002-GR-7.1-1, an item of the block 7.1), and the import is where that id can first be verified;
   - a `restates` or `not-a-rule` whose deciding slice holds no UPHELD refuter record of its digest: an OVERTURNED
     record correcting a row to `restates` is itself refuted in a later slice, or the unit stays out of nothing;
   - two refuter records of one unit in one slice that disagree.
 A `repair` or a `hold` leaves its unit pending (decided again on the repaired text or the corrected segmentation).
 
-THE BLOCKS (`--blocks <slice>`): the refuter's records of the manifest's `not-rules` blocks, keyed `unit` = the clause.
-An UPHELD one stands: the block takes `refuted` and the `digest` the content-keyed scan reads its body under now (the
-record's own `digest` is rewritten to it, the one it read kept as `digest_read`); an OVERTURNED one makes the block
-`pending`, outside the count until its rows are decided (`pending-clauses`). The run sets `not-rules-refuted`, so a
-`not-rules` block without its record is refused from then on.
+THE BLOCKS (`dispose_blocks`, every edition's; kb/Work PB5452, PB5456): a clause whose numbered list the manifest's
+`blocks` declares is decided whole, `rules` (with its `kind`: one row kind, or `{"items": {"1": "GR", ...}}`), `not-rules`
+or `units`. A slice's READER records of its blocks are `<slice>-blocks.json` (`{clause, disposition, kind?, reason, ...}`);
+their refuter records sit in the slice's refuter file, keyed `unit` = the clause; `--blocks <slice>` is a slice of
+refuter records alone, of the manifest's declared blocks (1985's 85b-01). The disposition is the latest reader record's,
+corrected by its slice's refuter as a unit's is; a `not-rules` stands only on an UPHELD record. Every block a record
+decides takes the BLOCK KEY, the `digest` the content-keyed scan reads its body under now (`manifest_units`; a record's
+own `digest` is rewritten to it, the one it read kept as `digest_read`), and `refuted`, its record's file; an OVERTURNED
+record that names no whole disposition makes the block `pending`, outside the count until its rows are decided
+(`pending-clauses`). A run that decides blocks sets `not-rules-refuted`, so a `not-rules` block without its record is
+refused from then on.
 
 The committed refuter files are `<--into>/<slice>-refute.jsonl`, one record per line, a record's `unit` the unit's label
 on the tree now (the label it was read under kept as `unit_read` when a re-segmentation relabelled it).
@@ -39,8 +46,7 @@ on the tree now (the label it was read under kept as `unit_read` when a re-segme
 EVERY EDITION, ONE READING (kb/Work PB5456): the tree's units, the row id a unit takes and the content-keyed scan's
 blocks come from `extract_rule_catalog.manifest_units(<edition>, ...)`: 1985's reader keyed as its manifest keys a
 clause (`§1985:IV.1`), an ISO edition's units (`units_by_locator`, 2002's margin paragraphs placed) by the bare clause
-number (`8.8.1.3.1.3`). The records key a unit the same way. `--blocks` needs the scan's block digest, which only the 1985
-reader keeps (2002 has no `not-rules` block); an ISO edition refuses it.
+number (`8.8.1.3.1.3`). The records key a unit the same way, and every edition's scan keeps the block key.
 
     python scripts/spec/import_dispositions.py --edition 1985 --records <dir> --slices 85u-01,...,85x-02 \\
         --skip <skip.json> --blocks 85b-01 [--write]
@@ -257,34 +263,169 @@ def _resolve_chains(out: Outcome, row_id, catalog_ids: set[str] | None = None) -
                 e["rules"], e["restated_via"] = rules, via
 
 
-def refute_blocks(declared: dict[str, dict], measured: dict[str, dict], records: list[dict], path: str
-                  ) -> tuple[dict[str, dict], list[dict], list[str]]:
-    """The `not-rules` blocks after their refuter's records (module docstring, THE BLOCKS): the new `blocks` map, the
-    records as committed, and the refusals (a record of no `not-rules` block, a block with no record or no measured
-    body)."""
+#: The dispositions a content-keyed block takes (decision PB5448 point 3; the manifest's `blocks`): its numbered list
+#: admitted whole as rows (`rules`, with its `kind`), kept out whole (`not-rules`, on an UPHELD refuter record), or its
+#: whole text segmented into units each disposed in `paragraph-blocks` (`units`, text_units.UNITS).
+BLOCK_DISPOSITIONS = ("rules", "not-rules", text_units.UNITS)
+#: The row kinds a block's rules take (an implementor-documentation item is a unit's, never a block's).
+BLOCK_KINDS = ("SR", "GR", "AR", "RV")
+
+
+def is_block_record(rec: dict) -> bool:
+    """Is refuter record `rec` a block's? A block's record names the block's clause as its `unit` (text_units.keyed_to);
+    a unit's names the unit's label beside its clause."""
+    return rec.get("clause", rec.get("unit")) == rec.get("unit")
+
+
+def block_kind_refusal(kind, ordinals: int, lists: int = 1) -> str | None:
+    """Why `kind`, a `rules` block's, is no kind the extraction can type its rules by (`extract_rule_catalog.rule_kind`'s
+    shapes: one kind, `{"items": {"1": "GR", ...}}` naming every item of a ONE-list block, or `{"sublists": {"1": ...,
+    ...}}` naming every list of a several-list block), or None. `ordinals` and `lists` are the content-keyed scan's
+    measure of the block (0 when unmeasured, as for a sub-list's own map). An `items` map of a several-list block is
+    refused: `rule_kind` reads it as the FIRST list's, so its items past that list would type no rule (§2002:8.3.1.1.1's
+    reader numbered its five lists' 15 items on, and the extraction stopped on sub-list 2)."""
+    if isinstance(kind, str):
+        return None if kind in BLOCK_KINDS else f"kind {kind!r} is not one of {', '.join(BLOCK_KINDS)}"
+    if not isinstance(kind, dict) or len(kind) != 1 or not {"items", "sublists"} >= kind.keys():
+        return f"kind {kind!r} is neither one kind nor an `items` or `sublists` map"
+    shape, of = next(iter(kind.items()))
+    if why := next((w for k in of.values() if (w := block_kind_refusal(k, 0, 0))), None):
+        return why
+    if shape == "items" and lists > 1:
+        return f"an items map of a block of {lists} lists: name each list's kind in a `sublists` map"
+    if shape == "items" and ordinals and set(of) != {str(n) for n in range(1, ordinals + 1)}:
+        return f"its items map names {', '.join(sorted(of, key=int))}, not the list's {ordinals} items"
+    if shape == "sublists" and lists and set(of) != {str(n) for n in range(1, lists + 1)}:
+        return f"its sublists map names {', '.join(sorted(of, key=int))}, not the block's {lists} lists"
+    return None
+
+
+def corrected_block(rec: dict) -> dict | None:
+    """The block disposition an OVERTURNED refuter record's `corrected` names in full ("rules GR", "rules" beside the
+    record's own `kind`, "not-rules", "units"), as manifest fields; None when it names none (a bare kind, "GR": the list
+    holds rows still to decide, so the block is pending until they are)."""
+    head, _, rest = str(rec.get("corrected", "")).strip().partition(" ")
+    if head == "rules" and (kind := rec.get("kind") or rest.strip()):
+        return {"disposition": "rules", "kind": kind}
+    if head in ("not-rules", text_units.UNITS) and not rest.strip():
+        return {"disposition": head}
+    return None
+
+
+def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
+                   slices: list[tuple[str, list[dict], list[dict]]], path_of
+                   ) -> tuple[dict[str, dict], dict[str, list[dict]], list[str]]:
+    """THE BLOCK DISPOSITIONS, every edition's (module docstring, THE BLOCKS; kb/Work PB5452, PB5456), pure: the new
+    `blocks` map, the block refuter records to commit by slice, and the refusals. `declared` is the manifest's `blocks`,
+    `measured` the content-keyed scan's reading of each (clause => {..., digest}: THE BLOCK KEY), `slices` the
+    campaign's in precedence order, each (name, its block reader records, its refuter records: a unit's are passed
+    over), `path_of(slice)` the committed refuter file's repository path.
+
+    A block's disposition is its latest reader record's, corrected by that slice's refuter (`corrected_block`); a block
+    no reader record holds keeps its declared disposition, which a slice's refuter record still refutes (1985's
+    `not-rules` blocks, slice 85b-01). Every block a record decides takes the `digest` its text has now (a record's
+    own, when it read other text, kept as `digest_read`). Refused: a record of no block of the manifest; a block the
+    scan does not measure; a `not-rules` with no UPHELD refuter record (one with a `refuted` record of an earlier run
+    stands); a `rules` with no kind the extraction can type its rules by (`block_kind_refusal`); a pending block no
+    record decides. An OVERTURNED record that names no whole disposition leaves its block pending, with the why."""
     blocks = {c: dict(v) for c, v in declared.items()}
-    committed, refusals = [], []
-    by_clause = {r["unit"]: r for r in records}
+    refusals: list[str] = []
+    final: dict[str, tuple[str, dict]] = {}
+    refuted: dict[str, tuple[str, dict]] = {}      # clause -> (slice, its block's last refuter record)
+    by_slice: dict[tuple[str, str], dict] = {}
+    for name, readers, refuters in slices:
+        for r in readers:
+            if r["clause"] not in declared:
+                refusals.append(f"{r['clause']} ({name}): a block record of no block of the manifest")
+                continue
+            final[r["clause"]] = (name, r)
+        for rec in filter(is_block_record, refuters):
+            if rec["unit"] not in declared:
+                refusals.append(f"{rec['unit']} ({name}): a refuter record of no block of the manifest")
+                continue
+            refuted[rec["unit"]] = by_slice[name, rec["unit"]] = (name, rec)
+    records: dict[str, list[dict]] = {}
     for clause, info in blocks.items():
-        if info.get("disposition") != "not-rules":
+        if clause.startswith("_"):
             continue
-        rec = by_clause.get(clause)
-        now = measured.get(clause, {}).get("digest")
-        if rec is None or now is None:
-            refusals.append(f"{clause}: a not-rules block " + ("with no refuter record" if rec is None
-                                                               else "the content-keyed scan does not measure"))
+        name, r = final.get(clause, (None, None))
+        # A reader record is refuted in its own slice; a declared disposition by any slice's record.
+        at, rec = by_slice.get((name, clause), (name, None)) if r is not None else refuted.get(clause, (None, None))
+        if r is None and rec is None:
+            if info.get("disposition") == "pending":
+                refusals.append(f"{clause}: a pending block no record decides")
+            elif info.get("disposition") == "not-rules" and not info.get("refuted"):
+                refusals.append(f"{clause}: a not-rules block with no refuter record")
             continue
-        committed.append({**rec, "digest": now, **({"digest_read": rec["digest"]} if rec["digest"] != now else {})})
-        if rec["outcome"] == text_units.UPHELD:
-            info |= {"digest": now, "refuted": path}
-        else:
-            info |= {"disposition": "pending", "digest": now, "refuted": path,
-                     "why": f"PENDING (kb/Work PB5452): its not-rules disposition was OVERTURNED by its refuter "
-                            f"({rec.get('refuter')}, {rec.get('date')}), corrected to {rec.get('corrected')}: "
-                            f"{rec.get('reason', '')}"}
-    refusals += [f"{c}: a refuter record of no not-rules block" for c in by_clause.keys() - {
-        c for c, v in declared.items() if v.get("disposition") == "not-rules"}]
-    return blocks, committed, refusals
+        if (now := measured.get(clause, {}).get("digest")) is None:
+            refusals.append(f"{clause}: a block the content-keyed scan does not measure")
+            continue
+        if rec is not None:
+            records.setdefault(at, []).append(
+                {**rec, "digest": now, **({"digest_read": rec["digest"]} if rec.get("digest") != now else {})})
+        read = {k: v for k, v in (r or info).items() if k in ("disposition", "kind")}
+        d = read if rec is None or rec.get("outcome") == text_units.UPHELD else corrected_block(rec)
+        if d is None:
+            info |= {"disposition": "pending", "digest": now, "refuted": path_of(at),
+                     "why": f"PENDING (kb/Work PB5452): its {read.get('disposition')} disposition was OVERTURNED by "
+                            f"its refuter ({rec.get('refuter')}, {rec.get('date')}), corrected to {rec.get('corrected')}"
+                            f": {rec.get('reason', '')}"}
+            continue
+        if d.get("disposition") not in BLOCK_DISPOSITIONS:
+            refusals.append(f"{clause}: disposition {d.get('disposition')!r} is not one of "
+                            f"{', '.join(BLOCK_DISPOSITIONS)}")
+            continue
+        if d["disposition"] == "not-rules" and (rec is None or rec.get("outcome") != text_units.UPHELD):
+            refusals.append(f"{clause}: a not-rules block with no UPHELD refuter record"
+                            + (" (its record OVERTURNED it: refute the correction in a later slice)" if rec else ""))
+            continue
+        if d["disposition"] == "rules" and (why := block_kind_refusal(d.get("kind"), info.get("ordinals", 0),
+                                                                    info.get("lists", 1))):
+            refusals.append(f"{clause}: rules refused: {why}")
+            continue
+        info.pop("kind", None)
+        info |= d | {"digest": now} | ({"refuted": path_of(at)} if rec is not None else {})
+        if r is not None:
+            info["why"] = (f"{d['disposition'].upper()} (kb/Work PB5456: the disposition campaign's record, slice {name}"
+                           + (f", its refuter {rec['outcome']}" if rec is not None else "") + f"): {r.get('reason', '')}")
+    return blocks, records, refusals
+
+
+def block_row_ids(blocks: dict[str, dict], measured: dict[str, dict], row_id) -> set[str]:
+    """The row ids the `rules` blocks of `blocks` mint (kb/Work PB5456): item n of a one-list block is the row
+    `row_id(<its kind>, clause, n)`, the id the extraction writes (`extract_rule_catalog.rule_kind`, `rule_id`), for n up
+    to the scan's `ordinals`. A `restates` may name such a row as it may a unit's of the same import (`decide`'s
+    `catalog_ids`): 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides `rules`. A list
+    of several sub-lists is left out: the scan does not measure each sub-list's length, so a row of one is not known
+    here and a `restates` naming it is refused, never guessed."""
+    import extract_rule_catalog as erc  # noqa: PLC0415
+    ids: set[str] = set()
+    for clause, info in blocks.items():
+        m = measured.get(clause) or {}
+        if clause.startswith("_") or info.get("disposition") != "rules" or m.get("lists") != 1:
+            continue
+        for n in range(1, int(m.get("ordinals") or 0) + 1):
+            if (kind := erc.rule_kind(info["kind"], 1, n)) is not None:
+                ids.add(row_id(kind, clause, str(n)))
+    return ids
+
+
+def clause_entries(clause: str, listed: list[dict], decided: dict[tuple[str, int], dict], skip: list[dict]) -> list[dict]:
+    """A clause's `paragraph-blocks` entries as the import writes them: each entry the manifest `listed`, in its order,
+    replaced by the entry `decided` gives its key (digest, order). An entry no unit of the tree has is dropped only
+    when a `--skip` key names it: a unit a rules block this import admits takes into a rule's text (a table a rule
+    prints, a list's closing tail: the 2002 mint's second pass, kb/Work PB5456) leaves the manifest with its record
+    skipped; any other is a stale entry, and the import fails on it loudly rather than writing a manifest that keeps it."""
+    retired = {(s["digest"], s.get("order", 0)) for s in skip if s["clause"] == clause}
+    out = []
+    for e in listed:
+        key = (e["digest"], e.get("order", 0))
+        if key in decided:
+            out.append(decided[key])
+        elif key not in retired:
+            raise SystemExit(f"\u26d4 {clause} {e.get('unit')}: an entry of the manifest no unit of the tree has (digest "
+                             f"{key[0]}, order {key[1]}) and no --skip key names: regenerate the catalog, or skip it")
+    return out
 
 
 def _write_jsonl(path: pathlib.Path, records: list[dict]) -> None:
@@ -299,17 +440,16 @@ def main() -> int:
                     help="a campaign's records directory (repeatable: a slice is read from the first holding it)")
     ap.add_argument("--slices", required=True, help="the slices, comma-separated, in precedence order (later wins)")
     ap.add_argument("--skip", type=pathlib.Path, help="JSON list of the record keys never imported")
-    ap.add_argument("--blocks", help="the slice of the not-rules blocks' refuter records")
+    ap.add_argument("--blocks", help="a slice of refuter records of the manifest's declared blocks alone (85b-01)")
     ap.add_argument("--write", action="store_true", help="write the manifest and the refuter files (else: report)")
     args = ap.parse_args()
     import extract_rule_catalog as erc  # noqa: PLC0415
     import spec_pdf  # noqa: PLC0415
     lines = spec_pdf.markdown(args.edition).read_text(encoding="utf-8").splitlines()
     units, row_id, measured = erc.manifest_units(args.edition, lines)
-    if args.blocks and measured is None:
-        sys.exit(f"--blocks: the {args.edition} reader keeps no digest of a not-rules block to refute it against")
     tree = {c: [(u.label, u.digest, o) for u, o in text_units.keyed(us)] for c, us in units.items()}
-    slices = []
+    slices: list[tuple[str, list[dict], list[dict]]] = []
+    block_slices: list[tuple[str, list[dict], list[dict]]] = []
     for name in args.slices.split(","):
         home = next((d for d in args.records if (d / f"{name}.json").exists()), None)
         if home is None:
@@ -322,7 +462,13 @@ def main() -> int:
                 if (sig := json.dumps(r, sort_keys=True)) not in seen:
                     seen.add(sig)
                     refuters.append(r)
-        slices.append((name, load(reader), refuters))
+        slices.append((name, load(reader), [r for r in refuters if not is_block_record(r)]))
+        # The slice's block records (`<slice>-blocks.json`), refuted in its own refuter file (THE BLOCKS).
+        blocks_file = home / f"{name}-blocks.json"
+        block_slices.append((name, load(blocks_file) if blocks_file.exists() else [],
+                             [r for r in refuters if is_block_record(r)]))
+    if args.blocks:
+        block_slices.append((args.blocks, [], load(args.records[0] / f"{args.blocks}-refute.jsonl")))
     skip = json.loads(args.skip.read_text(encoding="utf-8")) if args.skip else []
     home_of = into(args.edition)
     manifest = erc.UNHARVESTED_OF[args.edition]
@@ -330,13 +476,18 @@ def main() -> int:
     standing = {(c, e["digest"], e.get("order", 0)): e for c, es in text_units.entries_of(raw[erc.PARAGRAPH_BLOCKS]).items()
                 for e in es}
     catalog_ids = {r["id"] for r in json.loads(erc.catalog_path(args.edition).read_text(encoding="utf-8"))["rules"]}
-    outcome = decide(tree, slices, skip, lambda name: f"{home_of}/{name}-refute.jsonl", row_id, standing, catalog_ids)
-    block_records: list[dict] = []
-    if args.blocks:
-        raw["blocks"], block_records, refused = refute_blocks(
-            raw["blocks"], measured, load(args.records[0] / f"{args.blocks}-refute.jsonl"),
-            f"{home_of}/{args.blocks}-refute.jsonl")
-        outcome.refusals += refused
+
+    def path_of(name: str) -> str:
+        return f"{home_of}/{name}-refute.jsonl"
+    # The blocks are decided first: a unit's `restates` may name a row a `rules` block of this import mints.
+    block_records: dict[str, list[dict]] = {}
+    refused: list[str] = []
+    decides_blocks = any(readers or recs for _n, readers, recs in block_slices)
+    if decides_blocks:
+        raw["blocks"], block_records, refused = dispose_blocks(raw["blocks"], measured, block_slices, path_of)
+    outcome = decide(tree, slices, skip, path_of, row_id, standing,
+                     catalog_ids | block_row_ids(raw["blocks"], measured, row_id))
+    outcome.refusals += refused
     counts: dict[str, int] = {}
     for clause, es in outcome.entries.items():
         for (dg, order), e in es.items():
@@ -347,8 +498,13 @@ def main() -> int:
     print(f"{sum(len(es) for es in outcome.entries.values()) - len(outcome.standing)} units disposed "
           f"({len(outcome.standing)} earlier entries stand): "
           + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
-    print(f"blocks: {sum(r['outcome'] == text_units.UPHELD for r in block_records)} not-rules upheld, "
-          f"{sum(r['outcome'] != text_units.UPHELD for r in block_records)} overturned (pending)")
+    tally: dict[str, int] = {}
+    for clause, info in raw["blocks"].items():
+        if not clause.startswith("_"):
+            tally[info.get("disposition", "?")] = tally.get(info.get("disposition", "?"), 0) + 1
+    upheld = sum(r["outcome"] == text_units.UPHELD for rs in block_records.values() for r in rs)
+    print("blocks: " + ", ".join(f"{k} {v}" for k, v in sorted(tally.items()))
+          + f"; {upheld} refuter record(s) upheld, {sum(map(len, block_records.values())) - upheld} overturned")
     for why in outcome.refusals:
         print(f"  REFUSED {why}")
     if outcome.refusals:
@@ -358,15 +514,16 @@ def main() -> int:
         return 0
     pb = raw[erc.PARAGRAPH_BLOCKS]
     for clause, es in outcome.entries.items():
-        pb[clause]["units"] = [es[(e["digest"], e.get("order", 0))] for e in pb[clause]["units"]]
-    if args.blocks:
+        pb[clause]["units"] = clause_entries(clause, pb[clause]["units"], es, skip)
+    if decides_blocks:   # every not-rules block now stands on its record: one without is refused from now on
         raw[erc.NOT_RULES_REFUTED] = True
     manifest.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    for name, recs in outcome.records.items():
+    # A slice's refuter file holds its units' records and its blocks' (the path both name).
+    files = {name: outcome.records.get(name, []) + block_records.get(name, [])
+             for name in outcome.records.keys() | block_records.keys()}
+    for name, recs in files.items():
         _write_jsonl(REPO / home_of / f"{name}-refute.jsonl", recs)
-    if args.blocks:
-        _write_jsonl(REPO / home_of / f"{args.blocks}-refute.jsonl", block_records)
-    print(f"wrote {manifest.relative_to(REPO)} and {len(outcome.records) + bool(args.blocks)} refuter file(s) in {home_of}")
+    print(f"wrote {manifest.relative_to(REPO)} and {len(files)} refuter file(s) in {home_of}")
     return 0
 
 

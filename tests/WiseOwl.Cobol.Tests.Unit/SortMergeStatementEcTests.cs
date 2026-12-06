@@ -271,7 +271,7 @@ public sealed class SortMergeStatementEcTests
     }
 
     /// <summary>§2023:14.6.13.1.3 GR2 exists only from 2023 (kb/Work PB5612; VCR row 7.133): §2014:14.6.12.1.2 item 2 and
-    /// §2002:14.5.12.1.2 item 2 run the declarative and then terminate the run unit, so below 2023 no SORT or MERGE guard,
+    /// §2002:14.5.12.1.2 GR2 run the declarative and then terminate the run unit, so below 2023 no SORT or MERGE guard,
     /// and no implicit-transfer hook, hands a fatal condition to the verb.</summary>
     [Theory]
     [InlineData(2002, false)]
