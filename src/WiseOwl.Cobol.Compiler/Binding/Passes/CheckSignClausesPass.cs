@@ -29,6 +29,9 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>The group kinds §2023:13.18.52.3 SR1's third bullet admits.</summary>
     private const GroupKinds SignClauseGroupKinds =
         GroupKinds.Alphanumeric | GroupKinds.National | GroupKinds.StronglyTyped;

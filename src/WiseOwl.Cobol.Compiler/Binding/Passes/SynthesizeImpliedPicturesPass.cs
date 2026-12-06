@@ -27,6 +27,9 @@ internal sealed class SynthesizeImpliedPicturesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>§2023:13.16.3 SR9 — give every picture-less elementary item whose VALUE clause supplies an
     /// alphanumeric, boolean or national literal the PICTURE the rule implies.</summary>
     public void Run(DataBinder binder)
