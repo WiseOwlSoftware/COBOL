@@ -160,13 +160,13 @@ internal static class SrmBodyEncoder
             : throw new IlModelException($"{method}: instruction {index} ({ins.Op}) cannot hold the operand {ins.Value}");
 
     /// <summary>The operand a macro form states by its opcode (<c>ldloc.2</c> states 2, <c>ldc.i4.m1</c> states -1); null
-    /// for an instruction that states none.</summary>
+    /// for an instruction that states none. The difference is taken over int: an IlOp difference is the enum's unsigned underlying type, so ldc.i4.m1 would wrap to 65535.</summary>
     private static long? Implied(IlOp op) => op switch
     {
-        >= IlOp.Ldarg_0 and <= IlOp.Ldarg_3 => op - IlOp.Ldarg_0,
-        >= IlOp.Ldloc_0 and <= IlOp.Ldloc_3 => op - IlOp.Ldloc_0,
-        >= IlOp.Stloc_0 and <= IlOp.Stloc_3 => op - IlOp.Stloc_0,
-        >= IlOp.Ldc_I4_M1 and <= IlOp.Ldc_I4_8 => op - IlOp.Ldc_I4_0,
+        >= IlOp.Ldarg_0 and <= IlOp.Ldarg_3 => (int)op - (int)IlOp.Ldarg_0,
+        >= IlOp.Ldloc_0 and <= IlOp.Ldloc_3 => (int)op - (int)IlOp.Ldloc_0,
+        >= IlOp.Stloc_0 and <= IlOp.Stloc_3 => (int)op - (int)IlOp.Stloc_0,
+        >= IlOp.Ldc_I4_M1 and <= IlOp.Ldc_I4_8 => (int)op - (int)IlOp.Ldc_I4_0,
         _ => null,
     };
 }
