@@ -51,7 +51,7 @@ public sealed class FunctionValueLaneDriftTests
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
         var offenders = new List<string>();
-        foreach (string file in new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
+        foreach (string file in new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains(obj, StringComparison.Ordinal)) continue;
             string text = File.ReadAllText(file);
@@ -188,7 +188,7 @@ public sealed class FunctionValueLaneDriftTests
     public void BinderAndRenderer_AskTheSameApproximationPredicate()
     {
         string lane = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "Bound", "FunctionValueLane.cs"));
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", lane, StringComparison.Ordinal);
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", renderer, StringComparison.Ordinal);
         // No other site decides it: the renderer flags a binary64 Approximate only from the predicate's answer.

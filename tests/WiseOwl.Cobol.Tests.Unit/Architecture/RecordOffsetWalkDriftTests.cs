@@ -130,7 +130,7 @@ public sealed class RecordOffsetWalkDriftTests
         Assert.Matches(advance, "at += RecordLayout.OccupiedBytes(c);");
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string layout = Path.Combine(compiler, "Binding", "Model", "RecordLayout.cs");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(layout), StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f) is var text && (walk.IsMatch(text) || advance.IsMatch(text)))

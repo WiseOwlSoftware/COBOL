@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class DivideQuotientOneFormerDriftTests
 {
     private static string[] Code() =>
-        File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ArithmeticEmitter.cs"))
+        File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ArithmeticEmitter.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)).ToArray();
 
     private static string Between(string text, string from, string to)

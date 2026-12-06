@@ -3,7 +3,6 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
-using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -133,8 +132,8 @@ public sealed class FloatQuantizeHeadroomDriftTests
     /// </para>
     /// </summary>
     [Theory]
-    [InlineData("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs")]
-    [InlineData("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs")]
+    [InlineData("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs")]
+    [InlineData("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs")]
     public void EveryQuantizeSite_ConsumesTheOneWorkingScaleRule(string proj, string dir, string file)
     {
         string src = File.ReadAllText(TestRepo.Src(proj, dir, file));

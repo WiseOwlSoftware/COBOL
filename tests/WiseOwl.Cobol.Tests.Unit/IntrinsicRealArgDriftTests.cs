@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class IntrinsicRealArgDriftTests
 {
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     private static string RealArgsSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.RealArgs.cs"));

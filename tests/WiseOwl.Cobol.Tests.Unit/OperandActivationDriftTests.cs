@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class OperandActivationDriftTests
 {
     private static string CodeGenFile(params string[] parts) =>
-        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Backend.CSharp", .. parts]));
+        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Lowering", .. parts]));
 
     private static string MethodBody(string file, string signaturePrefix)
     {

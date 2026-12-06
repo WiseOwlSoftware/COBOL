@@ -49,7 +49,7 @@ public sealed class PlaceNamedItemDriftTests
     }
 
     private static IEnumerable<(string File, int Line, string Text)> CodeLines() =>
-        new[] { CompilerRoot, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        new[] { CompilerRoot, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.Combine("obj", ""), StringComparison.Ordinal)
                         && !f.Contains(Path.Combine("bin", ""), StringComparison.Ordinal)
                         && Path.GetFileName(f) != "Place.cs")

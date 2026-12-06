@@ -36,7 +36,7 @@ public sealed class ClassSpellingDriftTests
     public void NoDiagnostic_SpellsAClassFromTheEnumName()
     {
         string root = TestRepo.Src(["WiseOwl.Cobol.Compiler"]);
-        var offenders = new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
@@ -72,7 +72,7 @@ public sealed class ClassSpellingDriftTests
     public void AClassScreenOverAnItemOrOperand_NamesTheClassThroughClassNameOf()
     {
         string root = TestRepo.Src(["WiseOwl.Cobol.Compiler"]);
-        var offenders = new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
@@ -147,7 +147,7 @@ public sealed class ClassSpellingDriftTests
     private static System.Collections.Generic.List<string> EnumNameSpellings(Regex spelling)
     {
         string root = TestRepo.Src(["WiseOwl.Cobol.Compiler"]);
-        return new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        return new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f =>

@@ -26,7 +26,7 @@ public sealed class RecordAreaUseDriftTests
     [Fact]
     public void TheIntoSender_ReadsTheAreaWhole()
     {
-        string source = Code("WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs");
+        string source = Code("WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs");
         // The area arm (:) is the description-wide record area, read WHOLE; the other arm is the connector's current record
         // where the RECORD clause sizes the record larger than every description (kb/Work PB5785).
         Assert.Matches(@"CurrentRecordImage\s*\(\s*BoundCurrentRecord\s+n\s*\)\s*=>\s*RuntimeApi\.StrWindow\(\s*n\.File\.RecordClauseExceedsDescriptions[^;]*:\s*RecordAreaImage\(\s*n\.Area\s*,\s*use:\s*AreaUse\.Whole\s*\)", source);
@@ -35,14 +35,14 @@ public sealed class RecordAreaUseDriftTests
     [Fact]
     public void ReceiveInto_FillsTheAreaItReceivesInto()
     {
-        string source = Code("WiseOwl.Cobol.Backend.CSharp", "Verbs", "CommunicationEmitter.cs");
+        string source = Code("WiseOwl.Cobol.Lowering", "Verbs", "CommunicationEmitter.cs");
         Assert.Matches(@"McsReceive\([^;]*RecordAreaImage\(\s*into\s*,\s*use:\s*OperandText\.AreaUse\.Receiving\s*\)", source);
     }
 
     [Fact]
     public void Inspect_ReadsItsOperandsAsTheCharactersAnItemHolds()
     {
-        string source = Code("WiseOwl.Cobol.Backend.CSharp", "Verbs", "InspectEmitter.cs");
+        string source = Code("WiseOwl.Cobol.Lowering", "Verbs", "InspectEmitter.cs");
         Assert.DoesNotMatch(@"OperandText\.AsString\(", source);
         Assert.Equal(2, Regex.Matches(source, @"OperandText\.AsItemCharacters\(").Count);
     }

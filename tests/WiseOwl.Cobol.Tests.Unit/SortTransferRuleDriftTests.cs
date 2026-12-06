@@ -3,7 +3,6 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
-using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Lowering.Verbs.SortEmitter;
@@ -108,7 +107,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void SortEmitter_ReachesTheUseHookOnlyThroughTheDisposition()
     {
-        string path = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SortEmitter.cs");
+        string path = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
         Assert.True(File.Exists(path), $"SortEmitter moved: {path}");
         var code = File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
             && !l.TrimStart().StartsWith("///", StringComparison.Ordinal));
@@ -125,7 +124,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void UncoveredFatalTermination_HasOneRenderer_AndTheDispositionAsksIt()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var renderers = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
         {
@@ -137,7 +136,7 @@ public sealed class SortTransferRuleDriftTests
         Assert.True(renderers.Count == 1 && renderers[0].StartsWith(Path.Combine("Verbs", "SequentialIoEmitter.cs"), StringComparison.Ordinal),
             "TerminateOnUncoveredFatalStatus must be rendered only by SequentialIoEmitter.EmitUncoveredFatalTermination:\n" + string.Join("\n", renderers));
 
-        string sort = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SortEmitter.cs");
+        string sort = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
         var code = File.ReadAllLines(sort).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)).ToArray();
         Assert.Equal(1, code.Count(l => l.Contains("seqIo.EmitUncoveredFatalTermination(", StringComparison.Ordinal)));
     }
@@ -147,7 +146,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void FatalIoStatus_IsRenderedOnlyByIoStatusClass()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var offenders = new List<string>();
         var direct = new Regex(@"IsFatalIoStatus\(", RegexOptions.Compiled);
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))

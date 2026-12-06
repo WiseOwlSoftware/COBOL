@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class EcRaiseSelectionDriftTests
 {
     private static string CodeGenDir =>
-        Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"))!;
+        Path.GetDirectoryName(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"))!;
 
     /// <summary>The selector is rendered by <c>EmitSelection</c> alone, plus the two NONFATAL-selector bridges the
     /// runtime's own raise sites enter through (§2023:14.6.13.1.4 — a nonfatal condition has no fatal default to forget):

@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// <para>The rule: a character is written as itself unless it is a backslash or the quote that delimits the literal (a backslash before
 /// it), one of the characters C# has a letter escape for (<c>\0 \a \b \f \n \r \t \v</c>), or a character that is not printable (a
 /// control, an unassigned, a line or paragraph separator, or an unpaired surrogate), which is <c>\u</c> and four lower-case hexadecimal
-/// digits. A well-formed surrogate pair is written as the two characters it is.</para>
+/// digits. A well-formed surrogate pair is written as the two characters it is, or, when its code point is not printable, <c>\U</c> and
+/// eight lower-case hexadecimal digits.</para>
 /// </summary>
 internal static class CSharpLiteral
 {
@@ -31,10 +32,14 @@ internal static class CSharpLiteral
             char c = value[i];
             if (char.IsSurrogate(c))
             {
-                // A surrogate pair is one printable code point; a surrogate with no partner is escaped.
+                // A surrogate pair is one code point, written as itself when it is printable and as \U and eight digits when it is not (an
+                // unassigned one); a surrogate with no partner is escaped as a code unit.
                 if (char.IsHighSurrogate(c) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]))
                 {
-                    sb.Append(c).Append(value[++i]);
+                    int codePoint = char.ConvertToUtf32(c, value[i + 1]);
+                    if (IsPrintable(CharUnicodeInfo.GetUnicodeCategory(codePoint))) sb.Append(c).Append(value[i + 1]);
+                    else sb.Append("\\U").Append(codePoint.ToString("x8", CultureInfo.InvariantCulture));
+                    i++;
                     continue;
                 }
                 AppendUnicodeEscape(sb, c);
@@ -82,7 +87,9 @@ internal static class CSharpLiteral
     private static void AppendUnicodeEscape(StringBuilder sb, char c) =>
         sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
 
-    private static bool IsPrintable(char c) => CharUnicodeInfo.GetUnicodeCategory(c) switch
+    private static bool IsPrintable(char c) => IsPrintable(CharUnicodeInfo.GetUnicodeCategory(c));
+
+    private static bool IsPrintable(UnicodeCategory category) => category switch
     {
         UnicodeCategory.Control or UnicodeCategory.OtherNotAssigned or UnicodeCategory.ParagraphSeparator
             or UnicodeCategory.LineSeparator or UnicodeCategory.Surrogate => false,
