@@ -81,7 +81,7 @@ public sealed class DeclinedFacilityDriftTests
     }
 
     /// <summary>⛔ THE OBLIGATION. Every entry-point rule of the declined-facility grammar has a
-    /// <c>VisitXxx</c> override in <see cref="WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass"/>. Adding a declined
+    /// handler registered (<c>rules.On&lt;XxxContext&gt;(</c>) in <see cref="WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass"/>. Adding a declined
     /// construct's SYNTAX without adding its REFUSAL would make the compiler PARSE the construct and then
     /// silently ignore it — strictly worse than the generic parse error it replaced, because the program would
     /// compile and run with the declined semantics simply absent (the new-construct skill's "parsing something
@@ -342,12 +342,12 @@ public sealed class DeclinedFacilityDriftTests
     }
 
     /// <summary>Prove the guard above can FAIL (feedback_green_gates_arent_evidence): a rule name that is NOT
-    /// overridden must be reported. Run against a fabricated name rather than by mutating the real file.</summary>
+    /// registered must be reported. Run against a fabricated name rather than by mutating the real file.</summary>
     [Fact]
     public void TheRefusalObligation_CanFail()
     {
         string pass = File.ReadAllText(PassPath);
-        Assert.DoesNotContain("VisitNoSuchDeclinedClause(", pass, StringComparison.Ordinal);
+        Assert.DoesNotContain("rules.On<CobolParserCore.NoSuchDeclinedClauseContext>(", pass, StringComparison.Ordinal);
     }
 
     /// <summary>The declined-facility diagnostics are ERRORS, not warnings — the distinction that makes

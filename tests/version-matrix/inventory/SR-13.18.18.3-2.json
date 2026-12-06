@@ -2,7 +2,7 @@
  "rule-id": "SR-13.18.18.3-2",
  "rule-digest": "dd65faf96cce",
  "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#OnValidationClause",
  "test-ref": "conformance:wiseowl/cases/13.18.62-VALIDATE-STATUS/declined-validate-status",
  "editions": "2002,2014,2023",
  "notes": "docs/CONFORMANCE.md section 5 row A.4.14 (VALIDATE, Not claimed) + section 4 item 3: the VALIDATE facility is built in stages (kb/Work PB5577, docs/rearchitecture/DESIGN-validate-facility.md section 6) and the module stays Not claimed until the last stage lands. This rule belongs to stage S5: the VALIDATE-STATUS clause it names is still refused by name (COBOL1708, DeclinedFacilityPass), so no program it applies to compiles. The DESTINATION clause itself is built (stage S2). retired-witness: conformance:wiseowl/cases/13.18.18-DESTINATION/declined-validate-destination (the DEFAULT and DESTINATION clauses are implemented (kb/Work PB5577 stage S2): DeclinedFacilityPass no longer declines them and the declined goldens are deleted)"

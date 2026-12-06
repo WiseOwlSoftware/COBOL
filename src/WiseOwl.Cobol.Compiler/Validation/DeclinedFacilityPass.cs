@@ -31,9 +31,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// syntax whether or not anything binds it.</para>
 ///
 /// <para>⛔ ADDING A DECLINED CONSTRUCT: add its rule to <c>Grammar/Core/CobolDeclined.g4</c> and, if it is an
-/// ENTRY POINT there (a rule no other rule in that file references), a <c>VisitXxx</c> override here.
+/// ENTRY POINT there (a rule no other rule in that file references), an <c>OnXxx</c> handler registered here.
 /// <c>DeclinedFacilityDriftTests</c> derives that obligation FROM the grammar file, so a new entry-point rule
-/// with no override fails the build rather than parsing into silence — the failure mode a hand-maintained list
+/// with no handler fails the build rather than parsing into silence — the failure mode a hand-maintained list
 /// would have re-created. Alternatives added UNDER <c>validationClause</c> need no code at all: the message
 /// names the clause from its own leading keywords.</para>
 ///
@@ -67,14 +67,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
         return ConstructRegistry.IsAvailable(edition.Edition, Constructs.ValidationClauses2002) ? new DeclinedFacilityPass(edition) : null;
     }
 
-    public void Register(FusedRuleWalk.RuleSetBuilder rules)
-    {
-        rules.On<CobolParserCore.ProcedureDivisionContext>(_ => false);
-        rules.On<CobolParserCore.ValidationClauseContext>(OnValidationClause);
-        rules.On<CobolParserCore.ValidateValidPhraseContext>(OnValidateValidPhrase);
-    }
-
-    /// <summary>Do not descend into a PROCEDURE DIVISION: every declined construct this pass refuses is a DATA
+    /// <summary>The handlers of the fused post-bind walk. The PROCEDURE DIVISION handler prunes: every declined construct this pass refuses is a DATA
     /// DIVISION clause, so the procedure body — much the largest part of a real compilation unit — cannot contain
     /// one. The VALIDATE STATEMENT (§2023:14.9.50; kb/Work PB5577) and MCS SEND/RECEIVE (kb/Work PB4700) are implemented and bind to nodes
     /// of their own (<c>ValidateBinder</c>, <c>MessagingBinder</c>), so no statement is declined.
@@ -83,11 +76,17 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// <c>procedureDivision</c> in <c>programUnit</c>, not a child; a METHOD's <c>dataDivision?</c> is a
     /// sibling of its <c>procedureDivision?</c> inside <c>methodDefinition</c>; and the FACTORY / OBJECT
     /// paragraphs spell their method list with the LITERAL tokens <c>PROCEDURE DIVISION DOT
-    /// methodDefinition*</c> rather than the <c>procedureDivision</c> rule, so this override never fires
+    /// methodDefinition*</c> rather than the <c>procedureDivision</c> rule, so this handler never fires
     /// there. <c>conformance:wiseowl/cases/8.4.3.8-SELF-and-SUPER/oo-multi-base-super</c> and the OO corpus exercise the method path.</para></summary>
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
+    {
+        rules.On<CobolParserCore.ProcedureDivisionContext>(_ => false);
+        rules.On<CobolParserCore.ValidationClauseContext>(OnValidationClause);
+        rules.On<CobolParserCore.ValidateValidPhraseContext>(OnValidateValidPhrase);
+    }
 
     /// <summary>The rule contexts this pass REFUSES WHOLE — exactly the entry-point rules of
-    /// <c>Grammar/Core/CobolDeclined.g4</c>, each with its <c>VisitXxx</c> override below.
+    /// <c>Grammar/Core/CobolDeclined.g4</c>, each with its <c>OnXxx</c> handler below.
     /// <c>DeclinedFacilityDriftTests.TheDeclinedRoots_AreTheGrammarsEntryPoints</c> derives the same set from the
     /// grammar file, so a new declined construct cannot join the grammar without joining this set.</summary>
     internal static readonly IReadOnlySet<Type> DeclinedConstructRoots = new HashSet<Type>
@@ -103,7 +102,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// of each node it would descend into and does not enter one, so no word inside reaches the funnel; a caller handed a
     /// word from outside a walk asks <see cref="EnclosingDeclinedConstruct"/>. There is no syntax of OURS inside a declined
     /// A.4 construct to diagnose: §2023:4.2.7 makes the element one an implementation "may, but need not, implement", and
-    /// A.4.1 admits its syntax "only when support … is claimed" — so one diagnostic per declined construct (the override
+    /// A.4.1 admits its syntax "only when support … is claimed" — so one diagnostic per declined construct (the handler
     /// below, which does not descend) is the whole posture. The §2023:13.18.62.2 ON group's FORMAT / CONTENT / RELATION
     /// were the sharpest case: the funnel printed "'FORMAT' is a reserved word … cannot be used as a user-defined word"
     /// beside COBOL1708, a false statement next to the true one.
