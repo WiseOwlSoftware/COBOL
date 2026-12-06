@@ -932,6 +932,15 @@ internal sealed class VersionConformancePass
         // walked within the outer unit, so contained programs INHERIT the switch (the '85 rule).
         private bool _debuggingModeDeclared;
 
+        /// <summary>⛔ THIS WALK NEVER ENTERS A CONSTRUCT REFUSED WHOLE (kb/Work PB764, PB6819): a node that
+        /// <see cref="DeclinedFacilityPass.IsDeclined"/> answers for is not descended, so no word inside one reaches the
+        /// §2023:8.9 funnel in <see cref="VisitCobolWord"/> — the declining pass's one diagnostic is the whole posture there.
+        /// Asked of the node being entered, once per node, rather than of every word's ancestors up to the root; and keyed by
+        /// <see cref="DeclinedFacilityPass.DeclinedConstructRoots"/>, so a new declined grammar rule is skipped here with no
+        /// edit (<c>DeclinedFacilityDriftTests.ParseArm_SkipsEveryDeclinedRoot</c>).</summary>
+        public override object? VisitChildren(Antlr4.Runtime.Tree.IRuleNode node) =>
+            DeclinedFacilityPass.IsDeclined(node) ? DefaultResult : base.VisitChildren(node);
+
         /// <summary>Reset the per-source-unit state at each TOP-LEVEL unit (nested programs keep the outer's).</summary>
         public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx)
         {
@@ -3766,9 +3775,9 @@ internal sealed class VersionConformancePass
             // ⚠ The ladder was also WRONG in two slots: it exempted ENTRY-CONVENTION's entry-convention-name-1 and the
             // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1) — and §2023:8.3.2.1 SR1 forbids
             // a reserved word as a system-name exactly as it does as a user-defined word. They reach the funnel now.
-            // What remains below is not position-keyed: a DECLINED construct is refused whole, by the pass that owns it.
-            if (DeclinedFacilityPass.EnclosingDeclinedConstruct(ctx) is not null)
-                return base.VisitChildren(ctx);
+            // What remains below is not position-keyed. A DECLINED construct is refused whole by the pass that owns it, and THIS walk never
+            // enters one: VisitChildren above skips every node DeclinedFacilityPass.IsDeclined answers for, so a word inside a declined
+            // construct cannot reach this funnel and needs no per-word ancestor walk to the root (kb/Work PB6819).
             // EXCEPTION-OBJECT ANYWHERE INSIDE A STATEMENT is a reference to the PREDEFINED OBJECT REFERENCE
             // (§2023:8.4.3.6), never a user-defined word: §2023:8.4.3.6.3 SR2 declares the name ("implicitly described as
             // class object and category object reference, as an external data item, and as a universal object
