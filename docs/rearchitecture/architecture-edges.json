@@ -113,6 +113,7 @@
       "id": "backend.cil",
       "namespaces": [
         "WiseOwl.Cobol.Backend.Cil",
+        "WiseOwl.Cobol.Backend.Cil.Catalog",
         "WiseOwl.Cobol.Backend.Cil.Families",
         "WiseOwl.Cobol.Backend.Cil.Lowering",
         "WiseOwl.Cobol.Backend.Cil.Model"
@@ -527,6 +528,14 @@
     [
       "backend.cil",
       "frontend.diagnostics"
+    ],
+    [
+      "backend.cil",
+      "runtime"
+    ],
+    [
+      "compiler.backend",
+      "runtime"
     ],
     [
       "backend.cil.srm",
@@ -2503,6 +2512,80 @@
           "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
+          ]
+        }
+      ]
+    },
+    {
+      "from": "WiseOwl.Cobol.Backend.Cil.Lowering",
+      "to": "WiseOwl.Cobol.Compiler.Binding",
+      "uses": 0,
+      "walkUses": 7,
+      "removedBy": [
+        "PB2347",
+        "PB2399",
+        "PB2418",
+        "PB2420"
+      ],
+      "plan": "kb/Work PB6834: the CIL lowering reads the same binder-namespace value types the C# back end reads (the C# back end's rows WiseOwl.Cobol.Backend.CSharp* -> WiseOwl.Cobol.Compiler.Binding); each pair carries the removers of the identical C# back-end pair, whose moves of these types to compiler.model or compiler.bound end it. uses is 0 until the next census records the namespace.",
+      "pairs": [
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.CallExternalBacking",
+          "removedBy": [
+            "PB2399",
+            "PB2418",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.CellLifetime",
+          "removedBy": [
+            "PB2418",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
+          "removedBy": [
+            "PB2399",
+            "PB2418",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.RangeCollationCarrier",
+          "removedBy": [
+            "PB2399",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
+          "removedBy": [
+            "PB2347",
+            "PB2418",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
+          "removedBy": [
+            "PB2347",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.TurnState",
+          "removedBy": [
+            "PB2347",
+            "PB2399"
           ]
         }
       ]
