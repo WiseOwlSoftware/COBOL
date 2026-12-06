@@ -7585,8 +7585,14 @@
      "unit": "p3",
      "digest": "00fa15cb4613",
      "order": 0,
-     "disposition": "pending",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-42-refute.jsonl"
+     "disposition": "restates",
+     "rules": [
+      "2002-GR-9.2.3-L2.1",
+      "2002-GR-9.2.3-L2.2",
+      "2002-GR-9.2.3-L2.3",
+      "2002-GR-9.2.3-L2.4"
+     ],
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-46-refute.jsonl"
     }
    ]
   },
@@ -9959,8 +9965,8 @@
      "unit": "T12.4",
      "digest": "f76b857c6c69",
      "order": 0,
-     "disposition": "pending",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-43-refute.jsonl"
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-46-refute.jsonl"
     },
     {
      "unit": "T12.5",

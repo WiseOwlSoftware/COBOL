@@ -1,13 +1,8 @@
 {
  "generated_from": "specs/ISO_COBOL_2002.md",
- "rule_count": 4871,
+ "rule_count": 4872,
  "blocks": 638,
  "parse_gaps": [],
- "outside-denominator": {
-  "pending-clauses": [],
-  "untyped-headings": [],
-  "pending-units": 2
- },
  "rules": [
   {
    "id": "2002-GR-3.1.8-1",
@@ -8085,7 +8080,7 @@
    "ordinal": 4,
    "sublist": 1,
    "subject": "Screens",
-   "text": "Implementor-defined unsuccessful completion. The following is a list of the values placed in the CRT status for the conditions resulting from the execution of an input operation.",
+   "text": "Implementor-defined unsuccessful completion.",
    "page": 180,
    "status": "normal"
   },
@@ -50016,6 +50011,19 @@
    "subject": "PICTURE clause",
    "shape": "table-row",
    "text": ". | X | X | | X | X",
+   "page": 349,
+   "status": "normal"
+  },
+  {
+   "id": "2002-SR-13.16.38.5-T12.4",
+   "citation": "§2002:13.16.38.5 Table 12 row 4",
+   "section": "13.16.38.5",
+   "kind": "SR",
+   "ordinal": 4,
+   "sublist": 1,
+   "subject": "PICTURE clause",
+   "shape": "table-row",
+   "text": "+ | | | | |",
    "page": 349,
    "status": "normal"
   },
