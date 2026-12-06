@@ -336,7 +336,8 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     }
 
     /// <summary>The compiler's own bits are keyed: flipping ONE byte of ONE closure assembly changes the
-    /// fingerprint, and the closure holds every product assembly and the code generators the compiler runs.</summary>
+    /// fingerprint, and the closure holds every product assembly and the code generators the compiler runs, the back end
+    /// among them though the compiler does not reference it (kb/Work PB6832).</summary>
     [Fact]
     public void TheCompilersOwnBits_AreKeyed()
     {
