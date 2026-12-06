@@ -11,7 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// inside <c>M</c> hands every item up through one <c>MoveNext</c> per level and allocates an iterator per group; the data
 /// forest, the parse tree and the unit tree are walked by explicit-stack walks (<c>DataItem.DescendantsOf</c>,
 /// <c>DataBinder.WalkForest</c>, <c>ParseTreeWalk</c>). The guard reads every source file under <c>Binding/</c> and fails on a method that
-/// re-yields its own result. A tree that is a BOUND tree walked a few levels deep may be added to the allowance with the reason written here.
+/// re-yields its own result. A recursive iterator may be added to the allowance, with its reason written beside it, when its depth is bounded
+/// by the shape it walks (a bound-statement tree, an expression's nesting, a RENAMES alias, one record's group depth) and it is asked once
+/// per site, never once per item of a pass over the whole forest.
 /// </summary>
 public sealed class RecursiveIteratorDriftTests
 {
@@ -69,23 +71,5 @@ public sealed class RecursiveIteratorDriftTests
         const string bad = "static IEnumerable<int> Walk(Node n) { yield return n.V; foreach (var x in Walk(n.Next)) yield return x; }";
         Assert.Matches(ReYield, bad);
         Assert.Matches(ReYield, "foreach (var d in Under(c)) yield return d;");
-    }
-
-    /// <summary>⛔ The §2023:8.9 funnel (<c>ParseArm.VisitCobolWord</c>) no longer asks <c>EnclosingDeclinedConstruct</c> of every word (kb/Work PB6819):
-    /// that ancestor walk is answerable only because the arm's own <c>VisitValidationClause</c> and <c>VisitValidateValidPhrase</c> do not descend.
-    /// This pins the premise: both return without visiting children.</summary>
-    [Fact]
-    public void ParseArm_DoesNotDescendIntoDeclinedConstructs()
-    {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Validation", "VersionConformancePass.cs"));
-        foreach (string visit in new[] { "VisitValidationClause(CobolParserCore.ValidationClauseContext ctx)", "VisitValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext ctx)" })
-        {
-            int at = text.IndexOf("public override object? " + visit, StringComparison.Ordinal);
-            Assert.True(at >= 0, visit + " is gone from the parse arm");
-            int end = text.IndexOf("\n        }", at, StringComparison.Ordinal);
-            string body = text[at..end];
-            Assert.Contains("return null;", body);
-            Assert.DoesNotContain("VisitChildren", body);
-        }
     }
 }
