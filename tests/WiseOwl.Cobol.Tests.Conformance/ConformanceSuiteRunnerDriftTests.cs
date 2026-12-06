@@ -23,11 +23,18 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the profile its own way; a difference between them would make WiseOwl's own gate green on a suite a user's
 /// <c>run.py</c> run reports red. These tests run both on the same generated suites and name every test whose verdict
 /// differs, with both reasons.</para>
+/// <para><b>The verdict comparison is a REPLAY</b> (<see cref="RunnerReplay"/>; kb/Work PB6829): <c>run.py</c> judges the
+/// in-process runner's RECORDED observations (each compile's output and exit code, each program's output and output file)
+/// through the real adapter's templates, so the comparison needs no second compile and no second program run (it used to
+/// start a <c>cobol</c> process per compile and a <c>dotnet</c> process per run, 44 to 59 % of every gate's test time, red
+/// in none of 23 test-red gates). What the replay cannot see, it holds elsewhere: that <c>run.py</c> BUILDS the same command
+/// line, environment, input and files the in-process runner compiled with (<see cref="RunnerReplay.InputDifferences"/>, for
+/// every test), and that the real two-process path agrees on a sample that rotates with the git tree
+/// (<see cref="RotatingRealRuns"/>).</para>
 /// <para><b>The verdict comparison is PARTITIONED</b> (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>;
-/// <see cref="TestPartitioning"/>; kb/Work PB4325): <c>run.py</c> starts a <c>cobol</c> process per compile and one per
-/// run, so its cost grows with the suite, and as ONE test it was the longest case of every run (166 s local, 352 s on
-/// Windows CI) and set the floor of the Conformance leg's wall. Each partition runs its even share of the suite's
-/// tests; the class below holds the whole-population assertions that no partition can make.</para>
+/// <see cref="TestPartitioning"/>; kb/Work PB4325): the in-process judgement of each test (a compile and a program run,
+/// made once per host, <see cref="JudgedSuite"/>) is the cost that remains, and the partitions share it across the host's
+/// threads. The class below holds the whole-population assertions that no partition can make.</para>
 /// </remarks>
 public sealed class ConformanceSuiteRunnerDriftTests
 {
@@ -111,9 +118,10 @@ public sealed class ConformanceSuiteRunnerDriftTests
 }
 
 /// <summary>
-/// Both runners give THIS PARTITION'S share of the suite's tests the same verdict (kb/Work PB3176, PB4325): the
-/// in-process runner judges each test, <c>run.py</c> runs the same tests through the <c>cobol</c> command, and every
-/// test whose two verdicts differ, or that only one side ran, is named with both reasons.
+/// Both runners give THIS PARTITION'S share of the suite's tests the same verdict (kb/Work PB3176, PB4325, PB6829): the
+/// in-process runner judges each test, <c>run.py</c> judges what the in-process runner observed of it (the replay,
+/// <see cref="RunnerReplay"/>), and every test whose two verdicts differ, or that only one side ran, is named with both
+/// reasons. The same replay holds that <c>run.py</c> builds the in-process runner's compile options, environment, input and files.
 /// </summary>
 /// <remarks>
 /// <para>⛔ THIS FAMILY IS PARTITIONED (<see cref="TestPartitioning"/>; kb/Work PB4325, step 2 of PB4323). It was one
@@ -121,14 +129,16 @@ public sealed class ConformanceSuiteRunnerDriftTests
 /// series: 109 to 232 s on the local gate host, 352 s on Windows CI, the longest case of every run, which made CI's
 /// "rest" shard 2.2 times (Linux) to 1.4 times (Windows) longer than its other cases need. <see cref="Partitions"/>
 /// classes run in parallel, each holding its even share of the rows (<see cref="TestPartitionAudit"/> refuses a lost
-/// row); a partition runs <c>run.py</c> once per edition its share names, the edition's tests given by <c>--test</c>,
-/// each observation bounded by the work it does (<see cref="ObservationBudget.ForSlotHolders"/>, kb/Work PB3108, PB6807).</para>
+/// row); a partition replays <c>run.py</c> once per edition its share names, the edition's tests given by <c>--test</c>.
+/// What a partition spends is the in-process judgement of its share (<see cref="JudgedSuite"/>, once per test and host,
+/// shared with <c>ConformanceSuiteTests</c>): the replay itself starts one script and no compiler, and a partition that
+/// finds its tests already judged by <c>ConformanceSuiteTests</c> in the same host spends almost nothing.</para>
 /// <para>The row set is the wiseowl manifest's in-suite tests, <c>(edition, id)</c>. That it equals the set <c>run.py</c>
 /// runs is asserted ONCE, by <see cref="ConformanceSuiteRunnerDriftTests.BothRunners_RunExactlyTheSameTests"/> (an
 /// inherited <c>[Fact]</c> would run in every partition); each partition still asserts that <c>run.py</c> ran exactly
 /// the tests it was asked to: a test <c>run.py</c> was given and left out of its results reads "only in-process", and
 /// one the chosen suite does not hold at all fails <c>run.py</c> itself (<c>--test names X, which no chosen suite
-/// holds</c>, exit 2), which <c>RunPyHarness.Run</c> reports first.</para>
+/// holds</c>, exit 2), which <see cref="RunnerReplay.Run"/> reports first.</para>
 /// </remarks>
 /// <typeparam name="TSlot">This partition's slot.</typeparam>
 public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
@@ -136,15 +146,10 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
 {
     /// <summary>Partition count: 32, by the rule of DESIGN-test-build-ci.md section 3.11 (P ≥ T × the family's share of
     /// the leg), never by the row total: the stride gives each partition a 32nd of the rows whatever the suite's size, so
-    /// the suite grows with no edit here (kb/Work PB4146). At eight shares (89 tests in 2026-10, about 11 a partition)
-    /// the suite's growth to 1,696 in-suite tests (2026-12-01, suite 85 Stage 2) made each partition about 212 tests and
-    /// the wall of its CI shard's Conformance step (merge-group run 46596561547: Linux partitions 301-583 s, each
-    /// shard's step 305-591 s; Windows 653-748 s, steps 660-753 s; run 46596279186: a Windows shard holding two of them
-    /// ran its step 16.6 min against 8.5 for its neighbour), the merge group's critical path (kb/Work PB6581, PB6582).
-    /// At 32 a share is about 53 tests and 101 to 190 s, small enough for the weighted dealer to even the shards. The
-    /// family is a third of a CI shard's work and 44 % of the Conformance leg, so the floor is 15 on the 32-way gate
-    /// host and 11 on a 4-way CI runner of eight shards; <c>ConformancePartitioningDriftTests</c> holds it at 16. When
-    /// the suite outgrows 32 shares, the slot ladder grows, not this family's share.</summary>
+    /// the suite grows with no edit here (kb/Work PB4146). The family's cost is the in-process judgement of its tests (a
+    /// compile and a program run each), which the partitions spread across the host's threads exactly as
+    /// <c>ConformanceSuiteTests</c> spreads it; <c>ConformancePartitioningDriftTests</c> holds the count at its floor
+    /// of 16 (kb/Work PB6581, PB6582, PB6829).</summary>
     public const int Partitions = 32;
 
     [PartitionedRowSource(nameof(Tests))]
@@ -169,15 +174,15 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
         {
             var differentTests = new List<string>();
             var differing = new List<string>();
+            var inputs = new List<string>();
             foreach (var byEdition in share.GroupBy(t => t.Edition, StringComparer.Ordinal))
             {
                 string edition = byEdition.Key;
-                string[] ids = [.. byEdition.Select(t => t.Id)];
-                Dictionary<string, SuiteResult> theirs = RunPyHarness.Run(cli, SuiteManifest.Generated, edition, ids,
-                    Path.Combine(scratch, "results", edition));
-                var ours = ids.ToDictionary(id => id,
-                    id => ConformanceSuiteRunner.Judge(edition, SuiteManifest.Manifest.Editions[edition][id]),
-                    StringComparer.Ordinal);
+                (string Id, JudgedTest Judged)[] judged =
+                    [.. byEdition.Select(t => (t.Id, JudgedSuite.Of(edition, SuiteManifest.Manifest.Editions[edition][t.Id])))];
+                Replayed replayed = RunnerReplay.Run(cli, edition, judged, Path.Combine(scratch, edition));
+                Dictionary<string, SuiteResult> theirs = replayed.Theirs;
+                Dictionary<string, SuiteResult> ours = judged.ToDictionary(j => j.Id, j => j.Judged.Result, StringComparer.Ordinal);
 
                 var onlyOurs = ours.Keys.Except(theirs.Keys).Order(StringComparer.Ordinal).ToList();
                 var onlyTheirs = theirs.Keys.Except(ours.Keys).Order(StringComparer.Ordinal).ToList();
@@ -188,12 +193,15 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
                     .OrderBy(o => o.Key, StringComparer.Ordinal)
                     .Select(o => $"  {edition}/{o.Key}: in-process {o.Value.Verdict} ({o.Value.Reason}); "
                         + $"run.py {theirs[o.Key].Verdict} ({theirs[o.Key].Reason})"));
+                inputs.AddRange(RunnerReplay.InputDifferences(edition, judged, replayed.Log));
             }
             Assert.True(differentTests.Count == 0,
                 "the two runners ran different tests, though this partition asked run.py for the in-process side's:\n"
                 + string.Join("\n", differentTests));
             Assert.True(differing.Count == 0,
                 $"{differing.Count} test(s) of the suite have different verdicts in the two runners:\n{string.Join("\n", differing)}");
+            Assert.True(inputs.Count == 0,
+                $"run.py builds {inputs.Count} operation input(s) that differ from what the in-process runner used:\n{string.Join("\n", inputs)}");
         }
         finally { ScratchDirectory.Remove(scratch); }
     }
@@ -268,6 +276,12 @@ internal static class RunPyHarness
         // 0 GREEN, 1 RED (a FAIL: the in-process runner must then say FAIL too); 2 is a usage or configuration error.
         Assert.True(run.ExitCode is 0 or 1,
             $"run.py could not run the {edition} suite (exit {run.ExitCode}):\n{run.Stdout}\n{run.Stderr}");
+        return ReadResults(edition, results);
+    }
+
+    /// <summary>What run.py reported in <paramref name="results"/> for ONE edition's suite, by test id.</summary>
+    internal static Dictionary<string, SuiteResult> ReadResults(string edition, string results)
+    {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(results, "results.json")));
         var ran = doc.RootElement.GetProperty("tests").EnumerateArray()
             .Select(t => (Edition: t.GetProperty("edition").GetString()!, Id: t.GetProperty("id").GetString()!,
