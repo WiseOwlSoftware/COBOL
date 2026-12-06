@@ -5,5 +5,5 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246-level-number-three-digits; conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal",
  "editions": "85,2002,2014,2023",
- "notes": "(kb/Work PB1246) A level-number is a one-digit or two-digit number (8.3.2.2.13), 01-09 being the only leading-zero spelling (13.18.33.3 SR3): a three-or-more-digit spelling such as 001 is refused COBOL1746 at every arm."
+ "notes": "(kb/Work PB1246) A level-number is a one-digit or two-digit number (8.3.2.2.13), 01-09 being the only leading-zero spelling (13.18.33.3 SR3): a three-or-more-digit spelling such as 001 is refused COBOL1746 at every arm. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#VisitLevelNumber (kb/Work PB6816 folded the screen into the one fused parse-tree walk (Binding/FusedRuleWalk.cs): the VisitXxx override became the registered OnXxx handler and the Run entry point became For; the same rule text, re-sited)"
 }
