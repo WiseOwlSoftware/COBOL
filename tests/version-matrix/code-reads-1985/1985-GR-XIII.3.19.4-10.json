@@ -94,12 +94,12 @@
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#SumAddition",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#SumAddition",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#SumAddition",
    "digest": "aeaa20e9417e5597892e51bd7f7d688c773849f6b40f3c5117b7c66775e02f27"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
    "digest": "fdd4c7408bf1a609a70a4abf4018d6c4abbcc085ca1f1675bbb2ade0ae795799"
   }
  ]
