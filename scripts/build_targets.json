@@ -182,6 +182,7 @@
       },
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|var psi = new ProcessStartInfo(\"python\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of the python child (the repository root), never a read: the script it runs, scripts/gate_slot.py, is spelled through TestRepo.At beside it and declared above",
+        "tests/WiseOwl.Cobol.Tests.Conformance/RotatingRealRuns.cs|var psi = new ProcessStartInfo(\"git\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of `git rev-parse HEAD^{tree}`, which names the tree's hash from .git's metadata, never a tracked file; the hash seeds the rotating sample of real command runs, a function of the tree and nothing else (kb/Work PB6829)",
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|var psi = new ProcessStartInfo(\"git\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of `git rev-parse --git-common-dir`, which reads .git's metadata, never a tracked file",
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|string expected = Path.GetFullPath(said, TestRepo.Root);": "the root as the base of git's relative answer, a path computed and compared, never opened",
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|Assert.Equal(expected, ChildSlotPool.GitCommonDirectory(TestRepo.Root), StringComparer.OrdinalIgnoreCase);": "ChildSlotPool.GitCommonDirectory reads .git (a directory or the gitdir/commondir files git keeps), never a tracked file",
