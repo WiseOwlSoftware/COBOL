@@ -25,6 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// read and written by it alone among the three, so the two faces and the run packing cannot each place it.</item>
 /// </list>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class GroupImageCodecBoundaryDriftTests
 {
     private const BindingFlags Everything =

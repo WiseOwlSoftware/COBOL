@@ -334,6 +334,18 @@ def norm(s: str) -> str:
 
 #: The transcription's underline markup (`<u>`, `</u>`): typography, never words.
 _UNDERLINE = re.compile(r"</?u>")
+#: The dashes the transcriptions print for one minus sign (§2002:8.7.1's en dash where §2023's is `-`).
+_DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2010": "-"})
+
+
+def symbol_form(s: str) -> str:
+    """THE SYMBOLS OF A TEXT (kb/Work PB6830): what `norm` drops, cell by cell. `norm` keeps words only, so a table row of
+    symbols (§2002:13.16.38.5 Table 12 row 4, `| + |  |  |  |  |  |`) normalizes to nothing and no quotation of it could
+    be checked. Its symbol form keeps each cell's punctuation and symbols (a dash folded to `-`; the escaping backslash,
+    the underline markup and spacing dropped), the cells that hold any joined by one space: "+" for that row."""
+    cells = ("".join(c for c in _UNDERLINE.sub(" ", cell).replace("\\", "").translate(_DASHES)
+                     if not c.isalnum() and c != "_" and not c.isspace()) for cell in s.split("|"))
+    return " ".join(c for c in cells if c)
 
 
 def _indent(line: str) -> int:
@@ -920,7 +932,10 @@ def resolve(cited: citation.Citation, text: str | None = None, repo: pathlib.Pat
     if text is not None:
         needle = norm(text)
         if not needle:
-            return Verdict("quote-too-short", EMPTY_NEEDLE)
+            if not (sym := symbol_form(text)):
+                return Verdict("quote-too-short", EMPTY_NEEDLE)
+            mode = "" if book.catalog is not None else f" {LABEL_MODE_MARK}"
+            return _resolve_symbols(book, cited, text, sym, regions[0][1], repo, mode)
         short = len(real_words(needle)) < MIN_WORDS
         if short and not _names_one_unit(book, cited):
             return _too_short(text, needle)
@@ -1160,6 +1175,36 @@ def _resolve_unit(book: RuleBook, cited, needle, text, title, regions, repo, mod
         return Verdict("ok", f"{shown}  ({title})  the text is in the clause{state}{mode}",
                        excerpt=book.lines[at].strip()[:220])
     return _elsewhere(book, cited, needle, text)
+
+
+def _resolve_symbols(book: RuleBook, cited, text: str, sym: str, title, repo, mode) -> Verdict:
+    """A quotation of symbols alone (`+ | | | | |`, kb/Work PB6830): it passes exactly as the WHOLE text of the one unit
+    of unnumbered text the designator names, a row whose own text holds no word either and whose symbols (`symbol_form`)
+    are the quotation's: nothing else can be compared, for `norm` keeps no word of either. A unit with words, a
+    rule, a clause, a format or a captioned table fails `quote-too-short`: a symbol occurs in every clause."""
+    shown, loc = citation.render(cited), cited.locator
+    named = cited.rule is not None and bool(UNIT_DESIGNATOR.fullmatch(cited.rule) or any(
+        r.unit and r.designator == cited.rule for r in book.rules.get(loc, ())))
+    if not named:
+        return _too_short(text, sym)
+    row = next((r for r in book.rules.get(loc, ()) if r.designator == cited.rule), None)
+    if row is not None:
+        whole, at = row.text, (row.lines[0] if row.lines else None)
+    else:
+        label = unit_label(cited.rule)
+        units = pending_units(cited.edition, repo).get(loc, {})
+        if label not in units:
+            have = ", ".join(unit_designator(u) for u in units) or "none"
+            return Verdict("no-unit", f"{citation.render(dataclasses.replace(cited, rule=None))} has no unit {cited.rule} "
+                                      f"of unnumbered text (its units: {have}){mode}")
+        extent = book.units.get(loc, {}).get(label)
+        if extent is None:
+            return _too_short(text, sym, cited.rule)
+        whole, at = " ".join(book.lines[i] for i in extent), extent[0]
+    if not norm(whole) and symbol_form(whole) == sym:
+        return Verdict("ok", f"{shown}  ({title})  {_held_by(True, cited.rule)}{mode}",
+                       excerpt=book.lines[at].strip()[:220] if at is not None else whole[:220])
+    return _too_short(text, sym, cited.rule)
 
 
 def _not_in_unit(book: RuleBook, cited, needle, text, regions, mode) -> Verdict:
@@ -1613,7 +1658,15 @@ def self_test() -> int:
          (got := v("§1985:VII.1.3.5 GR4", q85l)).kind == "text-not-in-rule" and got.suggestion is not None
          and (s := got.suggestion.split(" ", 1)[1]).startswith("GRL2.4") and len(s) > len("GRL2.4")
          and v(got.suggestion, q85l).ok and fails(got.suggestion.split(" ")[0] + " GRL2.4z", q85l, "no-sub-item")),  # citation-audit: example
-        ("fires EMPTY-NEEDLE (check)", fails("§2023:7.1", "| + | + | - |", "quote-too-short", EMPTY_NEEDLE)),
+        ("fires EMPTY-NEEDLE (check)", fails("§2023:7.1", "| | |", "quote-too-short", EMPTY_NEEDLE)),
+        # kb/Work PB6830: a quotation of symbols alone is the whole text of one symbol-only unit, and nothing else.
+        ("a whole row of symbols passes as that row, in 2002 and 2023, whole or as its symbols alone (kb/Work PB6830)",
+         v("§2002:13.16.38.5 Table 12 row 4", "+ | | | | |").ok and v("§2002:13.16.38.5 Table 12 row 4", "+").ok
+         and v("§2023:13.18.40.6 Table 11 row 4", "| + |  |  |  |  |  |").ok),
+        ("a quotation of symbols fails against another row, a clause or a captioned table (kb/Work PB6830)",
+         fails("§2002:13.16.38.5 Table 12 row 3", "+", "quote-too-short")
+         and fails("§2002:13.16.38.5", "+", "quote-too-short")
+         and fails("§2002:13.16.38.5 Table 12", "+", "quote-too-short")),
         ("fires EMPTY-NEEDLE (find)", find(lines, cls, "| + | - |", 2023)[0] == 1),
         ("fires on a table row of two real words", fails("§2023:15.43.4", "| S999 | +999 |", "quote-too-short")),
         # kb/Work PB6803: a quotation shorter than MIN_WORDS passes only as the WHOLE text of the one unit it cites.

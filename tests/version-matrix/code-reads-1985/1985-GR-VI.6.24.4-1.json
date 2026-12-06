@@ -77,5 +77,17 @@
   "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/r1.cob + r1chk.cob (runs r1-003, r1chk-003): STOP RUN inside a SORT INPUT PROCEDURE of a separately compiled callee CALLed with ON OVERFLOW: printed MAIN-START, AFTER-SUBB, SUBA-START, IN-INPUT-PROC STOP RUN, exit 0; neither CALL-OVERFLOW, AFTER-SORT nor AFTER-SUBA printed (the StopRun unwind is not caught by the CALL's exception arm: ProgramTable catches only CobolCallException/EndsRunUnitAbnormally there). Class c (refusal of the 2002 status phrase) left to the reader's stop3. Edition: no site on the throw/RunOnThisThread path; ProgramClassEmitter ICobolProgramIsCobol85 (<2002) concerns intrinsic arguments only. cite: OK  §1985:VI.6.24.4 GR1. All 28 reader code-location/edition-consulted sites are declared at HEAD c6a98bb773 (FileConnector.cs#OpenModeView is a property, line 659; the rest are methods/types/grammar rules).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "d0f0f8785b17e17453c648555f46e1c5063e15827f7a77f3a3e30be8822c1ddf"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ModuleRegistrarEmitter.cs#EmitMain",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ModuleRegistrarEmitter.cs#EmitMain",
+   "digest": "895b834956b776775500d70991f1bc6150d8facf75a074c3b860d708cc640c87"
+  }
+ ]
 }

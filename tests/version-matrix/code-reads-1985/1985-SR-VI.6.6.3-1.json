@@ -73,5 +73,12 @@
   "evidence": "q2ref.cob (--compile-only, --std 85): ADD 1 TO alphabetic A(3) and to alphanumeric-edited XBX -> COBOL1675; ADD .. GIVING XBX -> COBOL1675 (GIVING admits only numeric or numeric edited); ADD 1 TO USAGE INDEX item -> COBOL1675, ADD index-data-item TO N -> COBOL0844; ADD 1 TO index-name -> COBOL1637; condition-name as sender and receiver -> COBOL1639; ADD FUNCTION LENGTH(AX) TO N1 -> COBOL0900 (an integer function where an identifier is written needs 2002, matching §1985:IV.4.3.8.3.3 SR4); level-66 RENAMES of a range (a group) as receiver -> COBOL1675; alphanumeric literal sender -> COBOL0844 (SR2); 2014 ROUNDED MODE phrase -> COBOL0803. q2ok.cob (run): level-66 RENAMES of a single elementary numeric item is an elementary numeric item and is admitted (10+5 = 015); SIGN SEPARATE and COMP signed senders with GIVING 9(3) -> 090; 9PP receiver 100+200 -> 300; GIVING $$$9.99- -> ' $10.00-'; literal-only format 2 ADD 1 2 GIVING -> 003. The reader's probes plus these cover every operand class 1985 has. cite.py: OK §1985:VI.6.6.3 SR1 [each identifier must refer to an elementary numeric item].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
+  }
+ ]
 }

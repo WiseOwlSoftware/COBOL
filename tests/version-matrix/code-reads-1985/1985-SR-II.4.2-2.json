@@ -5,11 +5,11 @@
   "pin": "28058f8babb4b8b2f2f0ff6b4c26e995dccea04d",
   "slice": "1985-pb6819-a",
   "sources": {
-   "reader": "c164bb4ccce1543606538c26cfb42d2a314a483288822e9eb2d81d7879a3d9c9",
-   "refuter": "67b4a5133d0564f2e347c6de144307b9cd2a37050b5efc9287168bc61229ece7"
+   "reader": "bd73764ac15d88a1f0f76894890f6d90343072ac84f3c6f1dce7c7edccde9ba4",
+   "refuter": "943f3f6e745597a5f7a192328c8f34abc880b434f17072e2cd4633e09ef812bb"
   },
   "imported": {
-   "reader": "557f5ad5aa5a0c8ec84b5389f5860f9bc77c3234e78904440c87291be7d97bca",
+   "reader": "1b09c6985c14efc12d42dc64d456632caa2603a98d855fc87093423f8b089bb5",
    "refuter": "608e10787d9f9a78abfbfe334dd171d2f3145761bdeac6a47bbd4efeffea9b48"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-II.4.2-2",
   "verdict": "CONFORMS",
   "requirement": "A VALUE clause on the entry that defines a whole table (the group containing it, or the OCCURS group entry itself) initializes every dimension of the table as one area, and any data description entry below that entry that contains a VALUE clause must be refused (§1985:VI.5.15.6 GR3 states the same restriction in the Nucleus); a condition-name entry below it is not such an entry (VI.5.15.6 is headed 'Other Than Condition-Names').",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#AncestorIsGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#GroupSubjectPic; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#AncestorIsGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#GroupSubjectPic; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DescendantsOf",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run",
@@ -106,5 +106,12 @@
   "evidence": "t1.cob (refute-1985-pb6819-a/runs/t1-001, --std 85) was accepted and printed 'GD 12 T ABCDEF U Z W QQ / E23 F S2 QR N4 3 / E-A YES': every dimension is laid from the group literal. It holds: a table VALUE on an intermediate 03 group over a two-dimensional table with an 88 under the elements; a non-table sibling VALUE after that group; an OCCURS elementary VALUE in a sibling group with no group VALUE; a group VALUE on an 01 over OCCURS groups; a group VALUE over PIC 9 OCCURS; USAGE DISPLAY written on a VALUE group. t2.cob (t2-001) gave four COBOL1702 errors citing §1985:VI.5.15.6 GR3, for a VALUE on each of: an OCCURS group under an 01 VALUE; an OCCURS elementary two levels under a group VALUE; an item two levels under an OCCURS group entry that carries VALUE ALL; an OCCURS elementary under a group VALUE. The reader reads a condition-name entry as not a 'lower level entry' with a VALUE clause. That reading rests on VI.5.15.6's heading and GR2's condition-name carve-out, and it is the only reading under which §1985:II.4.3's 'condition-name associated with a table element' works for an initialized table, so I accept it. cite.py: OK §1985:II.4.2 'lower level entries must not contain VALUE clauses' (lies in SR2); OK §1985:VI.5.15.6 GR3 'The VALUE clause cannot be stated at the subordinate levels within this group'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupValueSlicer.cs#SliceInit",
+   "digest": "994f8a91148c830a9b226fe41e7e92e9a4dddc622fefd82b95d3c5ff4d572427"
+  }
+ ]
 }

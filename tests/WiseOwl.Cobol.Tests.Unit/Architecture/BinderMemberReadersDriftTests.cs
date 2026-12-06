@@ -51,8 +51,7 @@ public sealed class BinderMemberReadersDriftTests
         BinderMemberReaders file = Load();
         Assert.NotEmpty(file.Owners);
         // The compiler and its C# back end (kb/Work PB6832): an emitter that reads a binder member is a reader too.
-        var walk = TypeReferenceWalk.Read(
-            [Path.Combine(AppContext.BaseDirectory, "WiseOwl.Cobol.Compiler.dll"), Path.Combine(AppContext.BaseDirectory, "WiseOwl.Cobol.Backend.CSharp.dll")],
+        var walk = TypeReferenceWalk.Read([Path.Combine(AppContext.BaseDirectory, "WiseOwl.Cobol.Compiler.dll"), Path.Combine(AppContext.BaseDirectory, "WiseOwl.Cobol.Backend.CSharp.dll")],
             assembly => assembly == "WiseOwl.Cobol.Backend.CSharp" ? TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") : TestRepo.Src("WiseOwl.Cobol.Compiler"),
             file.Owners.ToHashSet(StringComparer.Ordinal));
         SortedDictionary<string, string[]> measured = Measured(walk);

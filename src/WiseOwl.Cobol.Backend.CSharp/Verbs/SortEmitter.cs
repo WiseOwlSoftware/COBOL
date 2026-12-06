@@ -512,7 +512,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             }
             else
             {
-                w.Line($"{RuntimeApi.FileOpen(f, mode, Compiler.Binding.Bound.BoundOpenTapePhrase.None, elementArgs)};   // {ruleComment}");
+                w.Line($"{RuntimeApi.FileOpen(f, mode, Binding.Bound.BoundOpenTapePhrase.None, elementArgs)};   // {ruleComment}");
             }
             seqIo.EmitStoreFileStatus(file);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
             // A failed implicit OPEN reaches a USE declarative (GR12a / GR15a); one that does not complete normally

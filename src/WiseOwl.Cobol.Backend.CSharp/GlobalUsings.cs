@@ -5,3 +5,5 @@
 // assembly sees the compiler's root namespace and the contract's.
 global using WiseOwl.Cobol.Compiler;
 global using WiseOwl.Cobol.Compiler.Backend;
+// The moved files name the binder as they did inside the compiler, `Binding.Model.X`: the alias keeps that spelling.
+global using Binding = WiseOwl.Cobol.Compiler.Binding;

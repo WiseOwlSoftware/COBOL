@@ -81,5 +81,12 @@
   "evidence": "Argument class alphanumeric in 1985 includes numeric-edited items (class alphanumeric), which the reader's requirement omitted; probe rlc1.cob at --std 85 (runs/rlc1-001): ZZ9.99CR with -12.5 -> ' 12.50cr' length 8, ZZ9.99DB -> '  3.00db'; PIC A(6) 'AB CD ' -> 'ab cd '; JUSTIFIED RIGHT -> '    xy'; 66 RENAMES -> 'abcd'; reference-modified R2B(2:) -> 'fghij'. Probe rlc2.cob (runs/rlc2-001): a group holding S9(4) COMP and PACKED-DECIMAL fields whose bytes are uppercase letters: 'ABCD' -> 'abcd', 'XYZ' -> 'xyz', so the group's character image (not the numeric value) is lowered and its length kept. Class c: LOWER-CASE(X\"4142\") refused COBOL0900 (rc1-001). cite.py: OK  §1989:A.2.22.4 RV1  (2.22.4 Returned Values)  the text is in RV1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "c1bc4c349c8b8e3f57d521f0b2590eec0cfe4b3602f03c2a776cb47cd3f2c4d8"
+  }
+ ]
 }

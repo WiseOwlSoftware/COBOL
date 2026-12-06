@@ -81,5 +81,12 @@
   "evidence": "Read §1985:VIII.4.4.3 SR1/SR2, GR1 Table 1, GR17 (separate OPEN per file in order) and the Sequential I-O OPEN format §1985:VII.4.3.2 (REVERSED, WITH NO REWIND beside other files). Probes at --std 85 under refute-1985-163/runs: r1ext-002 (OPEN OUTPUT FQ WITH NO REWIND FR FX; one EXTEND phrase over sequential, relative-sequential and indexed-sequential files; OPEN INPUT FQ WITH NO REWIND FR FX) printed OUT 07 00 00 / EXT 00 00 00 / RK=0002 / WR 00 00 00 / INP 07 00 00 / Q=BBBBBB / R=R2R2R2 RK=0002 / X=X02YYY, each file run on its own; r1order-001 (USE ERROR ON INPUT, OPEN INPUT FQ FM(missing relative random) FX(indexed dynamic)) printed DA Q=00 M=35 X=ZZ / AFTER Q=00 M=35 X=00, so the files open one by one in the written order with the declarative between them (GR17); r1rev-001 (OPEN INPUT FQ REVERSED FM FX) gives the same output, the 1985 sequential-only REVERSED phrase admitted beside relative and indexed files. Without INVALID KEY/AT END the first r1ext run was refused per file by COBOL6826 (VIII.4.9.3 SR3, IX.4.9.3 SR3, VII.4.4.3 SR2), unrelated to mixing. cite.py: OK §1985:VIII.4.4.3 SR2 the text is in SR2; OK §1985:VIII.4.4.4 GR17 the text is in GR17; OK §1985:VII.4.3.3 SR4 the text is in SR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  }
+ ]
 }

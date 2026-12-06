@@ -18,6 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>CobolDec.From(</c> itself puts an unrounded significand past the 34-digit invariant of every CobolDec
 /// operation back into the intermediate, which is the defect.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class SdidiOperandLiftDriftTests
 {
     private static string[] CodeGenFiles() =>

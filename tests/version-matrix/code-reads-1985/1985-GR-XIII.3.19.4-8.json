@@ -98,5 +98,12 @@
   "evidence": "Probe rfc.cob (runs/rfc-001, --std 85): R1 and R2 both declare a detail DEA; SUM WS-V UPON DEA IN R1 / UPON DEB OF R1 (the report-name qualifier §1985:XIII.3.19.3 SR2 permits) compile; GENERATE DEA IN R1 (1, 8), DEB (2), DEA OF R2 (4, 16): R1's CF prints U1 9, U2 2, U3 (no UPON) 11; R2's W1 UPON DEA IN R2 prints 20, so a same-named detail of the other report never fires R1's counter. Refusal side: gsc.cob GENERATE of a sum counter -> COBOL1757. SumCounters.cs#Fires matches by name inside the report's own counter list; cross-report triggers exist only from 2002 (ReportSectionBinder.cs#ResolveUponDetail). cite.py: OK §1985:XIII.3.19.3 SR2; OK §1985:XIII.3.19.4 GR9.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "8bb725a1b1777f7c0585870b4d4f76f22be553880e031619efc7bdbc79f36074"
+  }
+ ]
 }

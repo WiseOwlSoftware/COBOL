@@ -16,6 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// file ran the declarative again for every record's WRITE against the unopened file and the SORT "completed". These
 /// tests pin (1) every cell of the table to the rule that decides it and (2) that no as-if statement in the emitter
 /// reaches the USE hook except through the disposition, so a new as-if statement cannot skip it.</summary>
+[Trait("Sweep", "tree")]
 public sealed class SortTransferRuleDriftTests
 {
     /// <summary>Each cell, as four letters (C continue · T terminate · B bypass): (fatal, USE completed) · (fatal,

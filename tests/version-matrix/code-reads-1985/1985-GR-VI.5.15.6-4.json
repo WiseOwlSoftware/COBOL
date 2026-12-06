@@ -5,11 +5,11 @@
   "pin": "28058f8babb4b8b2f2f0ff6b4c26e995dccea04d",
   "slice": "1985-pb6819-a",
   "sources": {
-   "reader": "c164bb4ccce1543606538c26cfb42d2a314a483288822e9eb2d81d7879a3d9c9",
-   "refuter": "67b4a5133d0564f2e347c6de144307b9cd2a37050b5efc9287168bc61229ece7"
+   "reader": "bd73764ac15d88a1f0f76894890f6d90343072ac84f3c6f1dce7c7edccde9ba4",
+   "refuter": "943f3f6e745597a5f7a192328c8f34abc880b434f17072e2cd4633e09ef812bb"
   },
   "imported": {
-   "reader": "d56b38355b2e81492b30cb83ff240b7e8270c6f9e25f04cec0cff09a8f3fb81e",
+   "reader": "f11cdb1654c760fee342df4ac7367faf970cc45e00c114f6e87e70ddda8a36fb",
    "refuter": "8d56bba4d9e19b4914aca273a3120fdfe7902a831fe3f2fea594140e216f51b4"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.5.15.6-4",
   "verdict": "CONFORMS",
   "requirement": "A VALUE clause on a group item must be refused when any item subordinate to it, at any level, is described with JUSTIFIED, SYNCHRONIZED, or a USAGE other than DISPLAY (at 1985: COMPUTATIONAL or INDEX, written or inherited from a subordinate group's USAGE); subordinates with USAGE IS DISPLAY, SIGN, BLANK WHEN ZERO or no such clause are accepted.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#SubordinateUsageOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#AncestorIsGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasGroupValue",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#SubordinateUsageOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#AncestorIsGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasGroupValue; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DescendantsOf",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run",

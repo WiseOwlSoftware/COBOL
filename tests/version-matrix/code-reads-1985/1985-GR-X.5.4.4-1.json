@@ -70,5 +70,17 @@
   "evidence": "epi-002 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/epi-002): the main program is itself IS INITIAL. EXIT PROGRAM in the main continues (AFTER EP W 5); the WRITE that follows gives 00, so the file is not closed; the contained CN keeps its state (CN 1, then CN 2), so there is no implicit CANCEL. EXIT PROGRAM as the last statement of an inline PERFORM printed INLINE twice. EXIT PROGRAM in a USE procedure continued to the next sentence. Class c: epi-001 shows an EXIT PROGRAM followed by another statement in its sequence refused at 85 with COBOL0900 (§1985:X.5.4.3 SR1). cite: OK §1985:X.5.4.4 GR1 \"causes execution of the program to continue with the next executable statement\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitExitProgram",
+   "digest": "87a91da5ccbdba39d9dd0d1ededd4590e5d52f30dc84fcdd1ce06f6ce8db8b90"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  }
+ ]
 }

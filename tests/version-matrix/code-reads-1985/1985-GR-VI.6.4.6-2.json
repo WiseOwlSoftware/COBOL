@@ -103,5 +103,32 @@
   "evidence": "Probes aimed at a resultant that is also an initial-evaluation operand, which the reader's probes touched only through subscripts. rmr1 at --std 85 (runs/rmr1-001), the same at 2023 (rmr1-002): ADD A TO A, B gives A=+002 B=+011 (the temp is the original A); ADD A B TO B, C gives B=+023 C=+113; SUBTRACT A FROM A, B gives A=+000 B=+006; MULTIPLY A BY A, B gives A=+009 B=+030; DIVIDE A INTO A, B gives A=+001 B=+020; ADD A B GIVING A, C and MULTIPLY A BY B GIVING A, C store one temp into both (5,5 and 6,6); COMPUTE X, Y = X + 1 gives X=Y=+008; DIVIDE A BY B GIVING A, C gives 5,5; ADD 1 TO A, A applies twice (A=+007); ADD 50 TO P, P ON SIZE ERROR stores 60, then the second store overflows and P keeps 60 with SE shown; COMPUTE I, T (I) = T (I) + 1 reads T(2) initially and stores into T(6); ADD T (I) TO I, T (I) stores 4 into T(7); SUBTRACT T (I) FROM 9 GIVING I, T (I) ROUNDED stores 9 into T(9). Each matches the per-verb initial evaluation rules (VI.6.6.4 GR1/GR2, VI.6.26.4 GR1/GR2, VI.6.20.4 GR1, VI.6.11.4 GR1/GR2) and the GR2 sequence. rmrr1: the 2002 COMPUTE ... EQUAL form is refused at 85 (COBOL0001 near EQUAL; the 1985 format prints only =). Edition sites: ArithmeticEmitter.cs#EmitArith (DialectBehavior.UnphrasedSizeErrorIsFatal) is the only behavioural switch, already in the reader's list; ArithmeticBinder.cs consults the edition only for citation text. cite.py: OK §1985:VI.6.4.6 GR2; OK §1985:VI.6.4.6 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitGiving",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitGiving",
+   "digest": "665a372495be6b6adf9334723cb72d225f30efac666db951b136f29422be724c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#GuardedStore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#GuardedStore",
+   "digest": "a67c446a9b60989672580d87dc428fd6c281c7d329c8fd2a70834b3db54f1f8e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceiverBracketEmitter.cs#Receive",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceiverBracketEmitter.cs#Receive",
+   "digest": "16d120bcbf3c26ad9af6b1af11b2dd9d1628225208dc603e7c4bacbaa3750cb4"
+  }
+ ]
 }
