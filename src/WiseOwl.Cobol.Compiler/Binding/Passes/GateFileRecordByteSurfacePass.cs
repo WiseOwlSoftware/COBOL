@@ -23,6 +23,9 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Files;
+
     /// <summary>The byte-surface gate for FILE records — the THIRD caller of <see cref="DataBinder.ByteWindowResidueOf"/>
     /// (kb/Work PB327, folding in the instruction PB231 left on that predicate). An FD/SD record area is written
     /// to and read from a physical file as a run of BYTES (ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record

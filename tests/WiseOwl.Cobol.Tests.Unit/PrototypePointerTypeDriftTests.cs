@@ -245,6 +245,10 @@ public sealed class PrototypePointerTypeDriftTests
                 return $"'{method}' is invoked {calls.Count} times in the compiler; the pin needs it exactly once, in BinderDriver.Bind";
             var call = calls[0];
             var statement = call.Ancestors().OfType<StatementSyntax>().FirstOrDefault();
+            // A guard `if (facilityPresent) Check(...);` with no else runs the check at the statement's place or not at all, so
+            // the guard's place is the check's (kb/Work PB6817: a group without classes does not enter the class checks).
+            if (statement is { Parent: IfStatementSyntax { Else: null } guard } && guard.Statement == statement && guard.Parent == body)
+                statement = guard;
             if (statement?.Parent != body
                 || call.Ancestors().TakeWhile(a => a != statement).Any(a => a is AnonymousFunctionExpressionSyntax))
             {

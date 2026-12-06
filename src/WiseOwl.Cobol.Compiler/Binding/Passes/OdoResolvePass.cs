@@ -23,6 +23,9 @@ internal sealed class OdoResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Occurs;
+
     /// <summary>
     /// Post-build OCCURS DEPENDING ON pass (runs once the whole forest and the redefines classes exist): resolve
     /// each Format-2 table's data-name-1 and enforce the structural syntax rules the GR8 character-prefix model
