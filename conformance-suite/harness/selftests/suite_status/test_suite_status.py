@@ -141,12 +141,13 @@ def case_06_a_term_whose_tool_does_not_exist_is_unmeasured_never_zero(expect):
         w.close()
 
 
-def _fails_loudly(expect, name, run, needle):
+def _refusal(run):
+    """The StatusError the transcription term raises on `run`, or None when it answers."""
     try:
         T.transcription_term(run)
-        expect(name, False, "no error")
     except T.StatusError as e:
-        expect(name, needle in str(e), str(e))
+        return str(e)
+    return None
 
 
 def case_07_a_stale_or_missing_text_layer_result_fails_loudly(expect):
@@ -155,13 +156,15 @@ def case_07_a_stale_or_missing_text_layer_result_fails_loudly(expect):
         try:
             path = getattr(w.run, changed)
             path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8", newline="\n")
-            _fails_loudly(expect, f"a changed {changed} makes the result STALE", w.run, f"STALE ({changed} changed")
+            why = _refusal(w.run)
+            expect(f"a changed {changed} makes the result STALE", why is not None and f"STALE ({changed} changed" in why, str(why))
         finally:
             w.close()
     w = World()
     try:
         w.run.result.unlink()
-        _fails_loudly(expect, "an uncommitted result fails loudly", w.run, "is not committed")
+        why = _refusal(w.run)
+        expect("an uncommitted result fails loudly", why is not None and "is not committed" in why, str(why))
         expect.equal("an edition the diff does not measure is UNMEASURED", T.transcription_term(T.transcription_run("74")),
                      T.UNMEASURED)
         expect("85 reads the 1985 diff", T.transcription_run("85") is text_layer_diff.RUNS[1985])
