@@ -597,7 +597,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// joins by construction; <c>ExceptionRaiseHelperDriftTests</c> exempts exactly these from the helper census and
     /// asserts the EC-EXTERNAL flags' boundary reader instead (kb/Work PB1138).</summary>
     internal static readonly IReadOnlySet<string> ActivatingHalfGates =
-        new HashSet<string>([.. Compiler.Binding.Procedure.Verbs.EcBinder.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
+        new HashSet<string>([.. Binding.Procedure.Verbs.EcBinder.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
 
     /// <summary>The inner EC dispatch of a checked statement: the fatal ambient gates enabled at it (with USE F3
     /// dispatch on the raise) or, when none is enabled, a plain statement emission. Wrapped by

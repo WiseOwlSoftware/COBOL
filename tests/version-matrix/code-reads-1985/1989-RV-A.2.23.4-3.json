@@ -106,5 +106,17 @@
    "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#DomainRuleCited: EditionInfo.Of(DialectLevel) picks the cited clause text only"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "35af8c75211501547bcc8e7390407075a464a85c1747f0d42e7486011d2c5077"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StrArgList",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#StrArgList",
+   "digest": "1cee2556a89803875f40cfc26cbb89d559404e75889dbcd93e9e1f50d760df1a"
+  }
+ ]
 }

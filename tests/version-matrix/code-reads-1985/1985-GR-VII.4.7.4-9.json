@@ -63,5 +63,12 @@
   "evidence": "reop1-001 (--std 85): LINAGE 3 with NO FOOTING -> A1 NOT (LC2), A2 NOT (LC3, last body line, no footing EOP per §1985:VII.3.7.4 GR1), A3 overflow EOP (LC1), A4 NOT; LINAGE DN1 FOOTING DN2 (DN2 4 at OPEN, set to 2 after) with LINES AT TOP/BOTTOM -> page 1 EOP from LC4 (footing fixed at OPEN), after overflow page 2 EOP from LC2 (DN2 re-read at page change, GR8); NOT-only WRITE AFTER 3 reaching the footing line -> silent; AFTER 0 LINES on the footing line LC5 -> EOP, NOT suppressed; AFTER 3 from LC5 -> overflow EOP; RECORD VARYING violation (44) on a LINAGE file -> DECL 44, neither phrase. reop2-002: WRITE AFTER ADVANCING PAGE NOT AT END-OF-PAGE compiles at 85 (SR7 bars only END-OF-PAGE) and the NOT phrase does NOT run: the compiler treats ADVANCING PAGE as page overflow (SequentialConnector#PositionOnLogicalPage, lines<0 arm). That reading holds in the 1985 text: §1985:VII.3.7.4 GR9c says during the reset 'LINAGE-COUNTER is implicitly incremented to exceed the value specified by integer-1', which is GR18's page overflow ('simultaneously exceed the value of both integer-2 ... and integer-1'), so the end-of-page condition occurs and imperative-statement-2 is not executed; the reader's requirement already names ADVANCING PAGE. cite.py: OK §1985:VII.4.7.4 GR9; OK GR18; OK §1985:VII.3.7.4 GR9c, GR1, GR8; OK §1985:VII.4.7.3 SR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "digest": "a87e8596cf6e7c9f4f244e33a5663a05b69e54a7bf1bcb41a9e21601993de56d"
+  }
+ ]
 }

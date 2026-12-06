@@ -67,5 +67,22 @@
   "evidence": "u_92e82b: DELIMITED BY \"\" refused at 85 (COBOL1651 + COBOL0900 zero-length literal requires 2014); u_70e954: X\"2C\" refused COBOL0900 (2002); u_b454a3: N\",\" refused COBOL0900. k_6: USAGE INDEX delimiter refused; k_7: alphanumeric-edited PIC X/X delimiter refused (SR2: category alphanumeric); k_3 FUNCTION TRIM delimiter refused; k_4 FUNCTION LOWER-CASE delimiter \", \" honoured as a two-character delimiter (no match, [AB,C]). u2 D1: a group delimiter \"*7\" with a numeric display leaf splits \"AB*7CD*7EF\" into AB/CD/EF 02 02 02. u3 T4/T5: a delimiter cut by the end of the sender (\",,\" on \"AB,\") and one longer than the sender never match (GR11). u3 T1/T2: ALL \"*\" OR \"**\" vs \"**\" OR ALL \"*\" on \"AB***CD\" give [AB][*][CD] and [AB][**][][*][CD], the listed order of GR12. u4 Q1: DELIMITER IN DT(I) with I stored by the first receiver lands in DT(1) (subscript evaluated once, §1985 substantive change 34). cite.py: OK §1985:VI.6.27.4 GR4 (\"Literal-1 or the data item referenced by identifier-2 specifies a delimiter\"); OK GR11; OK GR12 (\"Each delimiter is applied to the sending field in the sequence specified\").",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#DelimiterText",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#DelimiterText",
+   "digest": "8459247e4e1d442dec94aa6b931af5a46a7b488fb2dcd6a92e40f1d6f2f3c46d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#IdentifyOperands",
+   "digest": "06f165490168ec735b7c606c275d4f003b719d4a8aa3436a50cbdc295ffcfb3c"
+  }
+ ]
 }

@@ -93,5 +93,27 @@
   "evidence": "refute-1985-011/c3/r1.cob (--std 85, indexed DYNAMIC, group alphanumeric key): WRITE R1 FROM WS-T(K1) with K1 inside the record area: record gets WS-T(2) (subscript evaluated once before the MOVE), table unchanged; WRITE R1 FROM R9 (record of another open indexed file, no SAME RECORD AREA) -> R9 still XQRSTU; WRITE R1 FROM FUNCTION REVERSE(R1) writes edcba3; WRITE R1 FROM WS-N (S9(4) COMP-3 -42, a group move) -> WS-N still -0042, record carries its bytes; reread all four. r2.cob: FROM FUNCTION LENGTH(R9) refused at 85 (COBOL1914 citing §1985:IX.4.9.3 SR1, COBOL0900). OK  §1985:IX.4.9.4 GR4 the text is in GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#SentRecordImage",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#SentRecordImage",
+   "digest": "0685078c54b6686be19dc4a277ad212618650854df6d8b48626b35fef654c103"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  }
+ ]
 }

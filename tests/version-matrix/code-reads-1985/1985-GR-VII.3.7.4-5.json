@@ -77,5 +77,12 @@
   "evidence": "Probe src/lnr1.cob (lnr1-001) at --std 85: LINAGE 3 TOP 1 BOTTOM BM, BM=2 at OPEN, 0 before WRITE BEFORE ADVANCING PAGE, 4 before an overflowing AFTER ADVANCING 5 LINES, then AFTER ADVANCING PAGE: printed X@=0002 Y@=0009 Z@=0012 W@=0020 LC-Z=0001, exactly the expected layout (page1 bottom 2 from OPEN, page2 bottom 0 taken at ADVANCING PAGE, page3 bottom 4 taken at overflow, GR5 + GR7 a/b). lnr2 (lnr2-001): data-name-4 qualified (BM OF LG) and COMP, same output (SR2). lnr3 (class c): TOP/BOTTOM phrases out of order refused COBOL1970 at 85. cite.py: OK §1985:VII.3.7.4 GR5; OK §1985:VII.3.7.4 GR7b; OK §1985:VII.3.7.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  }
+ ]
 }

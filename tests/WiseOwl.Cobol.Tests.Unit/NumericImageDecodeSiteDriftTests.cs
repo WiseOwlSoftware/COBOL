@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it
 /// was in no index, so a change it governs met it late: kb/Work PB2099 part 4 at a whole gate, PB1910
 /// only in its landing's Linux legs.</para></summary>
+[Trait("Sweep", "tree")]
 public sealed class NumericImageDecodeSiteDriftTests
 {
     /// <summary>The files allowed to call a runtime image-decode lane, each for the job the class summary names.</summary>

@@ -143,11 +143,11 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// <para>⛔ EACH WINDOW IS IN BYTES (kb/Work PB327): §2023:12.4.5.12.4 GR4 states key correspondence over "the
     /// identical BYTE POSITIONS", and <see cref="KeyWindow"/>'s offset is a byte offset — so the WIDTH is the item's
     /// byte extent too, which for a national item (PIC N(n)) is 2n, not n (§2023:13.18.60.4 GR8; D-N1).</para></summary>
-    private string? KeySegments(Compiler.Binding.Model.RecordKey key, bool fixedForm) =>
+    private string? KeySegments(Binding.Model.RecordKey key, bool fixedForm) =>
         KeyWindows(key, fixedForm) is { } windows ? RuntimeApi.KeySegments(windows) : null;
 
     /// <summary>The byte windows <see cref="KeySegments"/> renders; null when any segment has no locatable window.</summary>
-    private List<(int Offset, int Width, string Layout)>? KeyWindows(Compiler.Binding.Model.RecordKey key, bool fixedForm)
+    private List<(int Offset, int Width, string Layout)>? KeyWindows(Binding.Model.RecordKey key, bool fixedForm)
     {
         var windows = new List<(int Offset, int Width, string Layout)>(key.Segments.Count);
         for (int i = 0; i < key.Segments.Count; i++)
@@ -164,11 +164,11 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// the key's FIXED-run offset and the connector locates the key per record (kb/Work PB1025; docs/CONFORMANCE.md
     /// §3 D-KWV). ONE reader, <see cref="Binding.Model.RecordLayout.KeyWindowOf"/>, the same one the SORT/MERGE
     /// key and the §2023:12.4.5.12.3 SR4 / §2023:12.4.5.6.3 SR5 screens read. Null when the key has no locatable window.</summary>
-    private (int Offset, string Layout)? KeyWindow(Compiler.Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
+    private (int Offset, string Layout)? KeyWindow(Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
     {
         var root = key;
         while (root.Parent is { } p) root = p;
-        if (Compiler.Binding.Model.RecordLayout.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
+        if (Binding.Model.RecordLayout.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
             && places.Of(root) is { } place)
             // ⛔ In a file of FIXED-length records (D-FRA (vi)) every record has the one fixed form, so the key sits at
             // ONE position — the fixed-run offset plus the MAXIMUM extent of every member that precedes it
@@ -177,7 +177,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             return fixedForm ? ((int)(win.MaxEnd - key.ByteWidth), "null")
                 : (win.Offset, RuntimeApi.ContiguousLayoutOf(PlaceRenderer.Read(place)));
         // Every other key keeps the area offset it has always registered (§2023:12.4.5.12.4 GR4's byte positions).
-        return Compiler.Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, "null") : null;
+        return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, "null") : null;
     }
 
     /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> expression — the program's

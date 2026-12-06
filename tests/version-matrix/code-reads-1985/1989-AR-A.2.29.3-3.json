@@ -86,5 +86,17 @@
    "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ArgPredicate.AppliesAt: NUMVAL's CharacterCategory predicate is Since 85, so the 2023 category screen runs at --std 85 (bears on AR1, not AR3)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#CommaFlag",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#CommaFlag",
+   "digest": "8560cd69876c800e0fd97f9a3408726c75c848cdf55635c1f99fa0f30e214ae3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "7d946496174320dc67987b55f78ea161209b083999992bdb6a8388edc5924f16"
+  }
+ ]
 }

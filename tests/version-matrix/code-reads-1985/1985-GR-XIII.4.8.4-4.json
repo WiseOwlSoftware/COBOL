@@ -89,5 +89,17 @@
   "evidence": "Attack: container USE GLOBAL ... ON RPT (a GLOBAL report file) against the contained program's own USE ON OUTPUT and ON EXTEND. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r2_rw_gr4_global.cob at --std 85 prints 'B-OUTPUT 41' and 'B-EXTEND 41' (same at 2023). Within one program a named report file never reaches a mode USE (reader's p4, g85_bf28_04). Across programs the same reading as IX GR4 holds: this module's SR3 ('must not cause the simultaneous request for execution of more than one USE procedure') does not forbid A and B both naming RPT, because X.5.5.4 GR1 selects only one; read across programs GR4 would make the two named USEs exclude each other, contradicting GR5a. So GR4 speaks of one Procedure Division and X.5.5.4 GR1a selects the contained program's own declarative. kb/Work PB5812 records this ruling for the I-O modules. cite.py: OK §1985:XIII.4.8.4 GR4 'When file-name-1 is specified explicitly, no other USE statement applies to file-name-1'; OK §1985:XIII.4.8.4 GR5 'If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode'; OK §1985:XIII.4.8.3 SR3 'must not cause the simultaneous request for execution of more than one USE procedure'; OK §1985:X.5.5.4 GR1 'The declarative which is selected for execution must satisfy the rules for execution of that declarative'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

@@ -69,5 +69,12 @@
   "evidence": "The size is the implementor's (DOC-A.1-5: one 80-character record for every input device; output-only devices are refused for ACCEPT, so they need no input size). Probe acc_lines (CRLF input, runs/acc_lines-001, run with acc_lines.in redirected): a 100-character line into X(10) keeps 0123456789 and the next ACCEPT Y(10) starts at the NEXT line (NEXTLINE01), as DOC-A.1-5 says; a 100-character line into X(100) takes record 1 (80) plus 20 characters of record 2; CRLF terminators never reach the receiver; '42' into PIC 9(3) is 042. The behaviour matches the documented size at every case tried. cite.py: 'OK  §1985:VI.6.5.4 GR2  (6.5.4 General Rules)  the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
+  }
+ ]
 }

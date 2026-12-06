@@ -70,5 +70,22 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/MRGOUT.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/runs/MRGOUT-001, EXPECT MATCH): output procedure section OUT-S whose last paragraph O-LAST is also PERFORMed from inside the range: GOT 1F1A/2F2A/3F1B, O-LAST 01 (PERFORM returns first), O-LAST 02 (fall-through ends the merge), AFTER MERGE 01; then control falls into OUT-S again after the MERGE has ended: FALL INTO O-1, O-LAST 03, O-LAST 04, FIN 01 04 -- the return mechanism does not fire outside the MERGE (no second AFTER MERGE). cite.py --check: OK §1985:XI.4.1.4 GR9 (the text is in GR9).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitMerge",
+   "digest": "9af1a0b19e1a56ebf46ae19c8ef0b7a3e2e76dcd42a45e5691fbbea312be9d94"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#EmitProcedureRange",
+   "digest": "7c723a311888682eb565f1b378f268e9a69639aef60e0115bf863f6985bebd87"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#DispatchCall",
+   "digest": "5f9927e0485519fbd367474b96d53c683ad9ce4b3c5f192822ce1f228f639a58"
+  }
+ ]
 }

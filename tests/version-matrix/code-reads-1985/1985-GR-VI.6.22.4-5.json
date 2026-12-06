@@ -53,5 +53,22 @@
   "evidence": "Attack: an arm whose last statement is a transfer verb that may not transfer. §1985:VI.6.15.4 GR3 (GO TO DEPENDING with identifier out of range passes to the next statement) and §1985:X.5.4.4 GR1 (EXIT PROGRAM in a program not under a calling program continues with the next executable statement). Probe r5a MATCH: GO TO P-Z DEPENDING ON D (D=7) ending the WHEN arm and the AT END arm of format 1 and of format 2, and EXIT PROGRAM ending a WHEN arm and an AT END arm, in a main program: each reaches the end of the SEARCH ('A-W1 / A-AFTER / B-END / B-AFTER / C-HIT / C-AFTER / D-END / D-AFTER / E-W1 / E-AFTER / F-END / F-AFTER'), the second true WHEN is not entered and P-Z is never reached. cite.py: 'OK  §1985:VI.6.22.4 GR5 ... the text is in GR5'; 'OK  §1985:VI.6.15.4 GR3 ... the text is in GR3'; 'OK  §1985:X.5.4.4 GR1 ... the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "digest": "ac4f74a6847b28c85d6d408e2c13f03ee392d6a46a51dd8dbe915ec596913750"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
+   "digest": "6cb0fad03519a15ca27b5494b56ee450e354a2d41a6ba3b82f97578fe7038cd6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitStatementList",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#EmitStatementList",
+   "digest": "d58fa2f24e10638baef927afaf3a91e369bccf3ca5c430356694ba9576558f73"
+  }
+ ]
 }

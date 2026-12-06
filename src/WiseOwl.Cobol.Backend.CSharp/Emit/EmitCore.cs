@@ -64,7 +64,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 
     /// <summary>⛔ THE LOCAL-STORAGE ROOTS OF THE ACTIVATION BEING INITIALIZED, when it is not the unit's own — an OO
     /// METHOD's (kb/Work PB1215). <see cref="Data"/> is the CLASS half's data model, whose <c>LocalStorageRoots</c>
-    /// never list a method's LOCAL-STORAGE (it binds into the method's own <c>Compiler.Binding.LocalRoots</c>), so the §2023:11.9.10.4
+    /// never list a method's LOCAL-STORAGE (it binds into the method's own <c>Binding.LocalRoots</c>), so the §2023:11.9.10.4
     /// GR2 section selection of OPTIONS INITIALIZE could never select one. <c>OoEmitter.EmitMethod</c> sets this
     /// around the method's LOCAL-STORAGE initializers and restores it; null everywhere else.</summary>
     public IReadOnlyList<DataItem>? ActivationLocalRoots { get; set; }
@@ -87,7 +87,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// sender then poisons every store after it.
     /// <para>Returns the expression unchanged when there is at most one receiver — the text is emitted once
     /// anyway, so the local would be pure noise. The arithmetic family's <c>ArithmeticEmitter.Snapshot</c> is
-    /// the same rule for a §2023:14.7.7 GR4 intermediate, and <c>Compiler.Binding.Procedure.SendingValueTemp</c> is the same
+    /// the same rule for a §2023:14.7.7 GR4 intermediate, and <c>Binding.Procedure.SendingValueTemp</c> is the same
     /// rule for §2023:14.9.25.4 GR1's intermediate result item, which needs a COBOL description rather than a C#
     /// local because a MOVE's receivers each CONVERT from it.</para></summary>
     /// <param name="expr">The sender's C# expression. It must be a well-typed initializer (never the bare

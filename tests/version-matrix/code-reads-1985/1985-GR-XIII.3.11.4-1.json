@@ -83,5 +83,22 @@
   "evidence": "Probe q6_col.cob (runs/q6_col-001, --std 85; unpaged RD with CONTROL IS FINAL): a detail line with COLUMN NUMBER IS 1 PIC X(4) SOURCE of a group (GH42), a signed S9(3) SOURCE with no COLUMN (absent), COLUMN 6 ZZ9 BLANK WHEN ZERO (spaces, then ' 12'), COLUMN 10 PIC X(3) VALUE ZERO (000), COLUMN 14 X(3) JUSTIFIED RIGHT (' GH'), COLUMN 18 VALUE 7: printed '[GH42     000  GH 7  ]' and '[GH42  12 000  GH 7  ]'; a CF FINAL with a SUM counter at COLUMN 3, a second SUM counter TOT2 with no COLUMN (absent, still accumulates) shown through COLUMN 9 SOURCE TOT2: '[T=- 10  - 10        ]'. Class c: q4_col_abbrev.cob (the 2002 COL spelling) refused at 85, COBOL0900. cite.py: 'OK  §1985:XIII.3.11.4 GR1  (3.11.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitCompose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitCompose",
+   "digest": "b2113730a49829fc152bbb738488d1a8d952dcc5fc7b32248d81054cf2c7ea4b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "digest": "4b6b09f4471a2da63d78889b110f42665f12ab5e67804ff3449eac4789d16989"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
+  }
+ ]
 }

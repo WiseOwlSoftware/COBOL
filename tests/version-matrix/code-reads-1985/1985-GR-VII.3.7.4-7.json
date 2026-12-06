@@ -75,5 +75,17 @@
   "evidence": "BeginNextLogicalPage travels the rest of the OLD page (old body, old bottom) before EvaluateLinage adopts the new values; the overflow decision in PositionOnLogicalPage uses the old _pageBody. Probe rl1.cob at --std 85: shrinking data-name-1 from 6 to 2 while the counter is at 6 does not overflow the current page (A5 ADVANCING 0 stays LC=6), the next overflow adopts body 2 (A7 LC=2, A8 overflows to LC=1). rl2.cob: data-name-3 top 2 at OPEN, changed to 0 before the first WRITE, still gives page 1 two top lines and later pages none (GR7a/GR7b). cite.py: OK §1985:VII.3.7.4 GR7b.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "digest": "9ee37efe8a7732ec85f62e0f0777693f76df9ab84e812ad54027460d92135ece"
+  }
+ ]
 }

@@ -66,7 +66,7 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
 
     /// <summary>How many occurrences of a <paramref name="stride"/>-position element it takes the repeated part to
     /// come back to the same phase — the period a table's windows repeat with there.</summary>
-    public int PeriodFor(int stride) => Unit.Length / (int)Compiler.Binding.Model.TableValuePlan.Gcd(Unit.Length, stride);
+    public int PeriodFor(int stride) => Unit.Length / (int)Binding.Model.TableValuePlan.Gcd(Unit.Length, stride);
 
     /// <summary>The positions, materialized — for a LEAF's window, whose width its PICTURE bounds.</summary>
     public string Text

@@ -59,5 +59,12 @@
   "evidence": "ini3-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/ini3-001): INITIAL program INI contains CC and calls separately compiled KSUB. Over three CALLs of INI: CC 1 each time (re-initialized per container call), KSUB 1 2 3 (not contained, so kept, which is correct), INI W 1 each time. No edition consultation in ProgramTable.Activate, CancelContained or EndInitialActivation for INITIAL. cite: OK §1985:X.2.4.2 GR4 \"that directly or indirectly contains the program\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ModuleRegistrarEmitter.cs#EmitModuleRegistrar",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ModuleRegistrarEmitter.cs#EmitModuleRegistrar",
+   "digest": "f3425fbe4053bbab3ab1333ad72deaf81704b05487071d0379d5ca620651a066"
+  }
+ ]
 }

@@ -100,5 +100,27 @@
   "evidence": "refute-1985-020/r1.cob, r2.cob at --std 85. 1985-only arms: ZZ9 '  5' = 5 F and < 5 T (the literal imaged as '5', size 1, a 1985 nonnumeric comparison); S999 SIGN LEADING SEPARATE -12 vs X(4) '012 ' T (sign not moved) but vs a group '-012' T (group move keeps the sign), identical output at 2023 differs (8 F), so the 1985 arm is real and right; 99PP 1200 vs '12' T, vs '1200' F (temp sized 2, P not counted in the size, per §1985:VI.6.3.1.1.2 GR1 'same size as the numeric data item'). Collating: ALPHABET Y IS 'B' 'A' ALSO 'a' 'D' THROUGH 'F' ' ' as PCS: 'A' = 'a' T and neither < nor > (ALSO same ordinal, cite.py OK §1985:VI.4.5.4 GR4d 'assigned to the same ordinal position in the collating sequence'); E > A T; E < C (unlisted) T; B = LOW-VALUE T; MOVE LOW-VALUE gives 'BB'; numeric 1 > 'A' T. cite.py: OK §1985:VI.6.3.1.1.2 GRL2.1. Side note, not this rule: COBOL3146 cites §2023:8.8.4.2.1 at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderRelationalCore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#RenderRelationalCore",
+   "digest": "17d1ff0468c91ffef5eea0120ba1ad143b4e040fe7db40cb27d57f20aa4de227"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderFigurativeRelational",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#RenderFigurativeRelational",
+   "digest": "01b6180aa04911318f62e8a9715cabdabe6a7a39ea510308c06ec99916338d74"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#ComparisonText",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#ComparisonText",
+   "digest": "778dae8b929c9ea636dce5908f26f900e448e7800682bb5786c92d72f638024f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#CollateArgFor",
+   "digest": "24a633691d60434e195cb6af4a7e2c6299466672061b803907edfd85e7f23373"
+  }
+ ]
 }

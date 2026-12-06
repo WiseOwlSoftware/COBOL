@@ -357,7 +357,7 @@ internal sealed class DispatchState
     /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8; kb/Work PB369) — the reports the unit emitted a selector
     /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
     /// of the unit is emitted; cleared by the OO class-unit emission.</summary>
-    public HashSet<Compiler.Binding.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
+    public HashSet<Binding.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The program being emitted has an ACTIVE X3.23-1985 USE FOR DEBUGGING procedure-trigger facility
     /// (WITH DEBUGGING MODE + a procedure-subject, data-name or cd-name debugging declarative; VCR Table 7 row 7.17). Gates the debug
@@ -472,7 +472,7 @@ internal sealed class EcState
     /// <summary>Build <see cref="PdRaisingObjectCsTypes"/> for an element whose header RAISING phrase's classes and
     /// interfaces the binder resolved to <paramref name="raising"/> (<see cref="Binding.Model.RaisingObject"/>; kb/Work
     /// PB2403).</summary>
-    public static IReadOnlyList<string> RaisingObjectCsTypes(IEnumerable<Compiler.Binding.Model.RaisingObject> raising) =>
+    public static IReadOnlyList<string> RaisingObjectCsTypes(IEnumerable<Binding.Model.RaisingObject> raising) =>
         [.. raising.SelectMany(r => r switch
         {
             { Class: { } c } => (IEnumerable<string>)[r.Factory ? c.FactoryClrName : c.ClrName],

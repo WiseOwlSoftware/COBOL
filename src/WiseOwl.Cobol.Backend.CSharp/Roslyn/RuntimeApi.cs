@@ -532,7 +532,7 @@ internal static class RuntimeApi
     /// <summary>A locale-name reference rendered for a runtime call: the L1-normalized tag as a string literal,
     /// or <c>null</c> for the current-locale form (the runtime resolves the category's current locale at use —
     /// §2023:13.18.40.5 GR11 / §2023:14.6.6 GR6). The ONE renderer of a <see cref="Binding.Model.LocaleRef"/> argument.</summary>
-    public static string LocaleTagArg(Compiler.Binding.Model.LocaleRef locale) =>
+    public static string LocaleTagArg(Binding.Model.LocaleRef locale) =>
         locale.Tag is { } t ? Emit.EmitText.CsLiteral(t) : "null";
 
     /// <summary>The format-2 (LOCALE) receiver's ARITHMETIC store (§2023:14.7.5 — false = the size error condition,
@@ -1427,19 +1427,19 @@ internal static class RuntimeApi
         + BeforeFromLeftmostArgument(beforeFromLeftmost) + ")";
 
     /// <summary>Compile-time anchor for the tally-kind discriminators the emitter selects.</summary>
-    public static string InspectTallyKindText(Compiler.Binding.Bound.InspectTallyKind k) => k switch
+    public static string InspectTallyKindText(Binding.Bound.InspectTallyKind k) => k switch
     {
-        Compiler.Binding.Bound.InspectTallyKind.All => $"{nameof(CobolInspect)}.{nameof(CobolInspect.TallyAll)}",
-        Compiler.Binding.Bound.InspectTallyKind.Leading => $"{nameof(CobolInspect)}.{nameof(CobolInspect.TallyLeading)}",
+        Binding.Bound.InspectTallyKind.All => $"{nameof(CobolInspect)}.{nameof(CobolInspect.TallyAll)}",
+        Binding.Bound.InspectTallyKind.Leading => $"{nameof(CobolInspect)}.{nameof(CobolInspect.TallyLeading)}",
         _ => $"{nameof(CobolInspect)}.{nameof(CobolInspect.TallyCharacters)}",
     };
 
     /// <summary>Compile-time anchor for the replace-kind discriminators the emitter selects.</summary>
-    public static string InspectReplaceKindText(Compiler.Binding.Bound.InspectReplaceKind k) => k switch
+    public static string InspectReplaceKindText(Binding.Bound.InspectReplaceKind k) => k switch
     {
-        Compiler.Binding.Bound.InspectReplaceKind.All => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceAll)}",
-        Compiler.Binding.Bound.InspectReplaceKind.First => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceFirst)}",
-        Compiler.Binding.Bound.InspectReplaceKind.Leading => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceLeading)}",
+        Binding.Bound.InspectReplaceKind.All => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceAll)}",
+        Binding.Bound.InspectReplaceKind.First => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceFirst)}",
+        Binding.Bound.InspectReplaceKind.Leading => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceLeading)}",
         _ => $"{nameof(CobolInspect)}.{nameof(CobolInspect.ReplaceCharacters)}",
     };
 
@@ -2044,7 +2044,7 @@ internal static class RuntimeApi
     // COMPILE-ENFORCED: there is no phrase-less implicit-open renderer left for a new call site to reach.
 
     /// <summary>The guard of a program's IMPLICIT CLOSE (§2023:14.9.5.4 GR9 — only a connector "that is open") —
-    /// <c>CobolFile.IsOpen</c>; the CLOSE behind it is <see cref="FileClose(string, Compiler.Binding.Bound.BoundCloseKind)"/>.</summary>
+    /// <c>CobolFile.IsOpen</c>; the CLOSE behind it is <see cref="FileClose(string, Binding.Bound.BoundCloseKind)"/>.</summary>
     public static string FileIsOpen(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.IsOpen)}({name})";
 
@@ -2083,7 +2083,7 @@ internal static class RuntimeApi
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterSharing)}({name}, {argsFragment})";
 
     /// <summary>An OPEN statement's being-opened scope (§2023:14.9.49.4 GR6 b)–e)) — <c>CobolFile.BeginOpen</c>.</summary>
-    public static string FileBeginOpen(string name, Compiler.Binding.Bound.BoundOpenMode mode) =>
+    public static string FileBeginOpen(string name, Binding.Bound.BoundOpenMode mode) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.BeginOpen)}({name}, {FileOpenModeExpr(mode)})";
 
     /// <summary>A CLOSE statement's scope (§2023:14.9.49.4 GR6 b)–e); kb/Work PB5261) — <c>CobolFile.BeginClose</c>.</summary>
@@ -2104,16 +2104,16 @@ internal static class RuntimeApi
     /// backward retrieval for REVERSED — the runtime owns the medium test and the positioning, exactly as it
     /// owns Table 14's for CLOSE). The mode still travels, so the runtime never has to re-derive it
     /// (kb/Work PB317, kb/Work PB668).</para></summary>
-    public static string FileOpen(string name, Compiler.Binding.Bound.BoundOpenMode mode,
-        Compiler.Binding.Bound.BoundOpenTapePhrase tape, string elementArgs)
+    public static string FileOpen(string name, Binding.Bound.BoundOpenMode mode,
+        Binding.Bound.BoundOpenTapePhrase tape, string elementArgs)
     {
-        if (tape is not Compiler.Binding.Bound.BoundOpenTapePhrase.None)
+        if (tape is not Binding.Bound.BoundOpenTapePhrase.None)
             return $"{nameof(CobolFile)}.{nameof(CobolFile.OpenTape)}({name}, {FileOpenModeExpr(mode)}, {OpenTapePhraseExpr(tape)}, {elementArgs})";
         return $"{nameof(CobolFile)}.{mode switch
         {
-            Compiler.Binding.Bound.BoundOpenMode.Output => nameof(CobolFile.OpenOutput),
-            Compiler.Binding.Bound.BoundOpenMode.Extend => nameof(CobolFile.OpenExtend),
-            Compiler.Binding.Bound.BoundOpenMode.IO => nameof(CobolFile.OpenIO),
+            Binding.Bound.BoundOpenMode.Output => nameof(CobolFile.OpenOutput),
+            Binding.Bound.BoundOpenMode.Extend => nameof(CobolFile.OpenExtend),
+            Binding.Bound.BoundOpenMode.IO => nameof(CobolFile.OpenIO),
             _ => nameof(CobolFile.OpenInput),
         }}({name}, {elementArgs})";
     }
@@ -2123,37 +2123,37 @@ internal static class RuntimeApi
     /// per-file-name tape phrase in one general format and a statement may write both (kb/Work PB317/PB668).
     /// The two enums are deliberately separate types — the bound tree is backend-neutral — and this is the ONE
     /// seam between them, so a new tape phrase is a member on each side and one arm here.</summary>
-    public static string OpenTapePhraseExpr(Compiler.Binding.Bound.BoundOpenTapePhrase tape) =>
+    public static string OpenTapePhraseExpr(Binding.Bound.BoundOpenTapePhrase tape) =>
         $"{nameof(OpenTapePhrase)}.{tape switch
         {
-            Compiler.Binding.Bound.BoundOpenTapePhrase.NoRewind => nameof(OpenTapePhrase.NoRewind),
-            Compiler.Binding.Bound.BoundOpenTapePhrase.Reversed => nameof(OpenTapePhrase.Reversed),
+            Binding.Bound.BoundOpenTapePhrase.NoRewind => nameof(OpenTapePhrase.NoRewind),
+            Binding.Bound.BoundOpenTapePhrase.Reversed => nameof(OpenTapePhrase.Reversed),
             _ => nameof(OpenTapePhrase.None),
         }}";
 
     /// <summary>⛔ THE ONE rendering of a bound open mode as the runtime <c>FileOpenMode</c> member — the
     /// sharing entry, the tape-phrase entry and any future one share it, so a new mode cannot reach one caller
     /// and miss another (the emitter used to carry its own copy of this switch inline).</summary>
-    public static string FileOpenModeExpr(Compiler.Binding.Bound.BoundOpenMode mode) =>
+    public static string FileOpenModeExpr(Binding.Bound.BoundOpenMode mode) =>
         $"{nameof(FileOpenMode)}.{mode switch
         {
-            Compiler.Binding.Bound.BoundOpenMode.Output => nameof(FileOpenMode.Output),
-            Compiler.Binding.Bound.BoundOpenMode.Extend => nameof(FileOpenMode.Extend),
-            Compiler.Binding.Bound.BoundOpenMode.IO => nameof(FileOpenMode.IO),
+            Binding.Bound.BoundOpenMode.Output => nameof(FileOpenMode.Output),
+            Binding.Bound.BoundOpenMode.Extend => nameof(FileOpenMode.Extend),
+            Binding.Bound.BoundOpenMode.IO => nameof(FileOpenMode.IO),
             _ => nameof(FileOpenMode.Input),
         }}";
 
     /// <summary>The written-form CLOSE entry — one per Table 14 row (§2023:14.9.6.4 GR3) plus WITH LOCK, anchored
     /// over <c>CobolFile.Close{,WithLock,ReelUnit,ReelUnitForRemoval,NoRewind}</c>. The runtime resolves the
     /// row against the file's §2023:14.9.6.4 GR2 category; the emitter names the FORM the program wrote.</summary>
-    public static string FileClose(string name, Compiler.Binding.Bound.BoundCloseKind kind) =>
+    public static string FileClose(string name, Binding.Bound.BoundCloseKind kind) =>
         $"{nameof(CobolFile)}.{kind switch
         {
-            Compiler.Binding.Bound.BoundCloseKind.WithLock => nameof(CobolFile.CloseWithLock),
-            Compiler.Binding.Bound.BoundCloseKind.ReelUnit => nameof(CobolFile.CloseReelUnit),
-            Compiler.Binding.Bound.BoundCloseKind.ReelUnitForRemoval => nameof(CobolFile.CloseReelUnitForRemoval),
-            Compiler.Binding.Bound.BoundCloseKind.NoRewind => nameof(CobolFile.CloseNoRewind),
-            Compiler.Binding.Bound.BoundCloseKind.Normal => nameof(CobolFile.Close),
+            Binding.Bound.BoundCloseKind.WithLock => nameof(CobolFile.CloseWithLock),
+            Binding.Bound.BoundCloseKind.ReelUnit => nameof(CobolFile.CloseReelUnit),
+            Binding.Bound.BoundCloseKind.ReelUnitForRemoval => nameof(CobolFile.CloseReelUnitForRemoval),
+            Binding.Bound.BoundCloseKind.NoRewind => nameof(CobolFile.CloseNoRewind),
+            Binding.Bound.BoundCloseKind.Normal => nameof(CobolFile.Close),
             // ⛔ NOT a silent fall-through to the plain CLOSE. A written form with no entry here would emit a
             // Table 14 row the program did not write — the exact shape that let REEL/UNIT FOR REMOVAL ride
             // REEL/UNIT's entry for two waves (kb/Work PB235). Only an out-of-range cast reaches this.
@@ -2454,14 +2454,14 @@ internal static class RuntimeApi
     /// select a key's comparator by the key's class) on the two sides of the emitted-text boundary, and this
     /// exhaustive switch is what makes a member added to one and not the other a COMPILE error here rather than a
     /// silently mis-emitted comparator.</summary>
-    public static string SortKeyClass(Compiler.Binding.CollatingClass cls)
+    public static string SortKeyClass(Binding.CollatingClass cls)
     {
         string member = cls switch
         {
-            Compiler.Binding.CollatingClass.Alphanumeric => nameof(CobolSort.KeyClass.Alphanumeric),
-            Compiler.Binding.CollatingClass.National => nameof(CobolSort.KeyClass.National),
-            Compiler.Binding.CollatingClass.Boolean => nameof(CobolSort.KeyClass.Boolean),
-            Compiler.Binding.CollatingClass.Numeric => nameof(CobolSort.KeyClass.Numeric),
+            Binding.CollatingClass.Alphanumeric => nameof(CobolSort.KeyClass.Alphanumeric),
+            Binding.CollatingClass.National => nameof(CobolSort.KeyClass.National),
+            Binding.CollatingClass.Boolean => nameof(CobolSort.KeyClass.Boolean),
+            Binding.CollatingClass.Numeric => nameof(CobolSort.KeyClass.Numeric),
             _ => throw new ArgumentOutOfRangeException(nameof(cls), cls, "unmapped collating class"),
         };
         return $"{nameof(CobolSort)}.{nameof(CobolSort.KeyClass)}.{member}";
@@ -3037,11 +3037,11 @@ internal static class RuntimeApi
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.Deref)}({ptr}, {classWidth})";
 
     /// <summary>The character offset a data-address pointer currently points at in its storage cell — the run-time
-    /// displacement of a BASED item's window (<c>CobolPtr.OffsetOf</c>; <c>Compiler.Binding.Model.PositionPointerOffset</c>).</summary>
+    /// displacement of a BASED item's window (<c>CobolPtr.OffsetOf</c>; <c>Binding.Model.PositionPointerOffset</c>).</summary>
     public static string PtrOffsetOf(string ptr) => $"{nameof(CobolPtr)}.{nameof(CobolPtr.OffsetOf)}({ptr})";
 
     /// <summary>The first cell component a data-address pointer currently addresses — the run-time base of a BASED or
-    /// area-formal class's component ordinals (<c>CobolPtr.DynBaseOf</c>; <c>Compiler.Binding.Model.PositionPointerDynBase</c>,
+    /// area-formal class's component ordinals (<c>CobolPtr.DynBaseOf</c>; <c>Binding.Model.PositionPointerDynBase</c>,
     /// kb/Work PB2094).</summary>
     public static string PtrDynBaseOf(string ptr) => $"{nameof(CobolPtr)}.{nameof(CobolPtr.DynBaseOf)}({ptr})";
 

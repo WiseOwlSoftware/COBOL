@@ -67,5 +67,17 @@
   "evidence": "run_probe.py runs every program with stdin = DEVNULL (read in scripts/orchestrator/run_probe.py#main) and the CLI has no input option, so the data path cannot be probed through the one permitted helper; the verdict rests on reading AcceptSource.cs#Device and on the witness golden. Device loops on 80-character records until the requested width is filled (GR4a, left-aligned, each further record into the unoccupied positions) and returns the leftmost `width` characters (GR4b). Checked the witness conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08.in against g85_z08.out by hand: R170 from a 90-character line then 'C' -> 80 A, 10 B, 70 spaces, C, 9 spaces (GR4a over three transfers); R100 from 'WXYZ' then 'XY' -> WXYZ padded to 80 then XY (GR4a/b); R5 from a 100-character line -> ABCDE (GR4b). The one reading beyond the text: the second record of a line longer than 80 characters is discarded when the receiver took only the first (g85_z08 line 6 prints LAST). §1985:VI.6.5.4 GR4 governs one ACCEPT only and is silent on where the next ACCEPT's data begins; DOC-A.1-5 documents 'every ACCEPT begins at a new line', so it is an implementor choice outside this rule. cite.py: OK §1985:VI.6.5.4 GR4 (\"the transferred data is stored aligned to the left\").",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#CharacterPositions",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceivingStore.cs#CharacterPositions",
+   "digest": "ff76c44decfed452f72288ec21e39af69ce769d6d2628230a91a24a78618fd08"
+  }
+ ]
 }

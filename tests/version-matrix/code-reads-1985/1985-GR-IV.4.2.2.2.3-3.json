@@ -103,5 +103,12 @@
   "evidence": "Attacked the SPECIAL-NAMES exception beyond the ALPHABET slot the reader probed: refute-1985-r75-g/src/r1.cob (run runs/r1-003, --std 85) has PCS AL IS HIGH-VALUE \"A\" (native U+FFFF first, so program HIGH-VALUE is U+FFFE, the highest unspecified native char) with CLASS CHI IS HIGH-VALUE and SYMBOLIC CHARACTERS NHI IS 65536. Printed HV-NOT-CHI HV-NE-NHI LV-IS-CHI LV-EQ-NHI NHI-LT-A HV-GT-A: the CLASS-clause HIGH-VALUE is the NATIVE highest (GR7) while the program HIGH-VALUE follows the PCS; a group receiver and a contained program (INNER, no Configuration Section, inherits the PCS per VI.4.5.4 GR1 / VI.4.4.4 GR2) give IN-LV-LT-A IN-OK IN-OK2. SpecialNamesBinder.Literals.cs#SpecialNamesFigurative routes every SPECIAL-NAMES literal slot (ALPHABET and CLASS) through AlphabetFigurative (native extremes), consulting no edition. cite.py: OK §1985:IV.4.2.2.2.3 (lies in GR3) 'Except in the SPECIAL-NAMES paragraph, represents one or more of the character that has the highest ordinal position in the program collating sequence'; OK §1985:VI.4.5.4 GR7 'When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and LOW-VALUE are associated with those characters having the highest and lowest positions'. STANDARD-1/STANDARD-2/implementor-name sequences place non-repertoire native characters by implementor definition (VI.4.5.4 GR4a/4c), so no refutation lies there.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+   "digest": "52183bfc834db75f333a078747c81f26b8f596126e8396ac8aa8b3ef0df9b79e"
+  }
+ ]
 }
