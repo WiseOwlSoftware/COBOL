@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using WiseOwl.Cobol.Backend.Cil.Model;
@@ -12,7 +11,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// names the first rows of its field and method lists (ECMA-335 II.22.37), so every definition's row is assigned before
 /// anything is written, from the seam's order alone: row 1 is <c>&lt;Module&gt;</c>, then each top-level type in
 /// <see cref="IlModule.Types"/> order followed by the types nested in it, depth first (a type, then its nested types, in
-/// declaration order); fields, methods and parameters follow their types' rows in declaration order. Nothing is reordered.
+/// declaration order); fields, methods and parameters follow their types' rows in declaration order. Nothing is reordered,
+/// and every definition the module names is one of its own (<see cref="IlModuleValidator"/>).
 /// </summary>
 internal sealed class SrmRowPlan
 {
@@ -33,8 +33,6 @@ internal sealed class SrmRowPlan
             foreach (IlFieldDef f in type.Fields) _fieldRows.Add(f, field++);
             foreach (IlMethodDef m in type.Methods)
             {
-                if (m.Signature.GenericArity != 0)
-                    throw new IlModelException($"{m} is a generic method definition, and the seam names no generic parameter (GenericParam rows need names)");
                 FirstParameter.Add(parameter);
                 _methodRows.Add(m, method++);
                 parameter += m.ParameterNames.Length;
@@ -47,7 +45,7 @@ internal sealed class SrmRowPlan
 
     private void Visit(IlTypeDef type)
     {
-        if (!_typeRows.TryAdd(type, _types.Count + 2)) throw new IlModelException($"the type {type} is defined twice");
+        _typeRows.Add(type, _types.Count + 2);
         _types.Add(type);
         foreach (IlTypeDef nested in type.NestedTypes) Visit(nested);
     }
@@ -74,24 +72,11 @@ internal sealed class SrmRowPlan
     public int NextParameter { get; }
 
     /// <summary>The TypeDef of <paramref name="type"/>.</summary>
-    public TypeDefinitionHandle TypeOf(IlTypeDef type) => _typeRows.TryGetValue(type, out int row)
-        ? MetadataTokens.TypeDefinitionHandle(row)
-        : throw new IlModelException($"the type {type} is not a type of this module");
+    public TypeDefinitionHandle TypeOf(IlTypeDef type) => MetadataTokens.TypeDefinitionHandle(_typeRows[type]);
 
     /// <summary>The MethodDef of <paramref name="method"/>.</summary>
-    public MethodDefinitionHandle MethodOf(IlMethodDef method) => _methodRows.TryGetValue(method, out int row)
-        ? MetadataTokens.MethodDefinitionHandle(row)
-        : throw new IlModelException($"the method {method} is not a method of this module");
+    public MethodDefinitionHandle MethodOf(IlMethodDef method) => MetadataTokens.MethodDefinitionHandle(_methodRows[method]);
 
     /// <summary>The FieldDef of <paramref name="field"/>.</summary>
-    public FieldDefinitionHandle FieldOf(IlFieldDef field) => _fieldRows.TryGetValue(field, out int row)
-        ? MetadataTokens.FieldDefinitionHandle(row)
-        : throw new IlModelException($"the field {field} is not a field of this module");
-
-    /// <summary>Whether a method has an IL body by its flags: not abstract, IL code, managed, not P/Invoke or an
-    /// internal call (ECMA-335 II.22.26).</summary>
-    public static bool NeedsBody(IlMethodDef method) =>
-        !method.Flags.HasFlag(MethodAttributes.Abstract) && !method.Flags.HasFlag(MethodAttributes.PinvokeImpl)
-        && (method.ImplFlags & MethodImplAttributes.CodeTypeMask) == MethodImplAttributes.IL
-        && !method.ImplFlags.HasFlag(MethodImplAttributes.InternalCall);
+    public FieldDefinitionHandle FieldOf(IlFieldDef field) => MetadataTokens.FieldDefinitionHandle(_fieldRows[field]);
 }

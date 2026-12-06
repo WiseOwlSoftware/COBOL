@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Text;
 using WiseOwl.Cobol.Backend.Cil.Model;
 
@@ -29,17 +30,8 @@ internal static class CecilAttributeBlob
         ImmutableArray<IlType> parameters = attribute.Constructor.Signature.Parameters;
         ImmutableArray<IlAttributeValue> fixedArguments = attribute.FixedArguments.IsDefault ? [] : attribute.FixedArguments;
         ImmutableArray<IlAttributeNamedArgument> named = attribute.NamedArguments.IsDefault ? [] : attribute.NamedArguments;
-        if (fixedArguments.Length != parameters.Length)
-            throw new IlModelException($"the attribute {attribute.Constructor} takes {parameters.Length} arguments and is given {fixedArguments.Length}");
-        if (named.Length > ushort.MaxValue)
-            throw new IlModelException($"the attribute {attribute.Constructor} has {named.Length} named arguments; a blob holds at most 65,535");
-
         var blob = new List<byte>(64) { 0x01, 0x00 };
-        for (int i = 0; i < parameters.Length; i++)
-        {
-            CheckFixed(attribute, i, parameters[i], fixedArguments[i]);
-            WriteValue(blob, fixedArguments[i]);
-        }
+        for (int i = 0; i < parameters.Length; i++) WriteValue(blob, fixedArguments[i]);
         WriteUInt16(blob, (ushort)named.Length);
         foreach (IlAttributeNamedArgument argument in named)
         {
@@ -50,30 +42,6 @@ internal static class CecilAttributeBlob
         }
         return [.. blob];
     }
-
-    /// <summary>A fixed argument is encoded by the PARAMETER's type, which its value must state: an <c>object</c>
-    /// parameter would need a boxed value with a type tag, which the seam cannot state, so it throws.</summary>
-    private static void CheckFixed(IlAttribute attribute, int index, IlType parameter, IlAttributeValue value)
-    {
-        bool agrees = (parameter, value) switch
-        {
-            (IlPrimitiveType { Kind: IlPrimitive.Object }, _) => throw new IlModelException(
-                $"argument {index} of the attribute {attribute.Constructor} is an object parameter; the seam states no boxed value"),
-            (IlPrimitiveType p, IlAttributePrimitive v) => p.Kind == v.Kind,
-            (IlNamedType p, IlAttributeEnum v) => ReferenceEquals(p, v.EnumType),
-            (IlArrayType p, IlAttributeArray v) => ElementAgrees(p.Element, v.Element),
-            _ => false,
-        };
-        if (!agrees)
-            throw new IlModelException($"argument {index} of the attribute {attribute.Constructor} is a {value} for a parameter of type {parameter}");
-    }
-
-    private static bool ElementAgrees(IlType element, IlAttributeValue prototype) => (element, prototype) switch
-    {
-        (IlPrimitiveType p, IlAttributePrimitive v) => p.Kind == v.Kind && p.Kind != IlPrimitive.Object,
-        (IlNamedType p, IlAttributeEnum v) => ReferenceEquals(p, v.EnumType),
-        _ => false,
-    };
 
     private static void WriteFieldOrPropType(List<byte> blob, IlAttributeValue value)
     {
@@ -87,13 +55,11 @@ internal static class CecilAttributeBlob
                 WriteSerString(blob, e.SerializedTypeName);
                 break;
             case IlAttributeArray a:
-                if (a.Element is IlAttributeArray)
-                    throw new IlModelException("an attribute argument is an array of arrays, which ECMA-335 II.23.3 cannot state");
                 blob.Add(SzArray);
                 WriteFieldOrPropType(blob, a.Element);
                 break;
             default:
-                throw new IlModelException($"the Cecil writer cannot encode the attribute value {value}");
+                throw new UnreachableException($"IlModuleValidator admits no attribute value {value}");
         }
     }
 
@@ -105,35 +71,21 @@ internal static class CecilAttributeBlob
                 WritePrimitive(blob, p);
                 break;
             case IlAttributeEnum e:
-                WriteInteger(blob, e.Underlying, e.Value, e);
+                WriteInteger(blob, e.Underlying, e.Value);
                 break;
             case IlAttributeArray a:
-                if (a.Element is IlAttributeArray)
-                    throw new IlModelException("an attribute argument is an array of arrays, which ECMA-335 II.23.3 cannot state");
                 if (a.Elements.IsDefault)
                 {
                     WriteUInt32(blob, uint.MaxValue);
                     break;
                 }
                 WriteUInt32(blob, (uint)a.Elements.Length);
-                foreach (IlAttributeValue element in a.Elements)
-                {
-                    if (!SameKind(a.Element, element))
-                        throw new IlModelException($"the attribute array of {a.Element} holds the element {element}");
-                    WriteValue(blob, element);
-                }
+                foreach (IlAttributeValue element in a.Elements) WriteValue(blob, element);
                 break;
             default:
-                throw new IlModelException($"the Cecil writer cannot encode the attribute value {value}");
+                throw new UnreachableException($"IlModuleValidator admits no attribute value {value}");
         }
     }
-
-    private static bool SameKind(IlAttributeValue prototype, IlAttributeValue element) => (prototype, element) switch
-    {
-        (IlAttributePrimitive p, IlAttributePrimitive e) => p.Kind == e.Kind,
-        (IlAttributeEnum p, IlAttributeEnum e) => ReferenceEquals(p.EnumType, e.EnumType) && p.Underlying == e.Underlying,
-        _ => false,
-    };
 
     private static void WritePrimitive(List<byte> blob, IlAttributePrimitive p)
     {
@@ -154,25 +106,13 @@ internal static class CecilAttributeBlob
             case (IlPrimitive.Single, float v): WriteUInt32(blob, unchecked((uint)BitConverter.SingleToInt32Bits(v))); break;
             case (IlPrimitive.Double, double v): WriteUInt64(blob, unchecked((ulong)BitConverter.DoubleToInt64Bits(v))); break;
             default:
-                throw new IlModelException($"the attribute value {p.Value ?? "null"} is not a {p.Kind}, or a {p.Kind} is not an attribute argument type");
+                throw new UnreachableException($"IlModuleValidator admits no {p.Kind} attribute value boxed as {p.Value?.GetType().Name ?? "null"}");
         }
     }
 
-    /// <summary>An enumeration's value in its underlying type's width; a value that does not fit is a seam defect.</summary>
-    private static void WriteInteger(List<byte> blob, IlPrimitive underlying, long value, IlAttributeEnum owner)
+    /// <summary>An enumeration's value in its underlying type's width (the validator has checked that it fits).</summary>
+    private static void WriteInteger(List<byte> blob, IlPrimitive underlying, long value)
     {
-        bool fits = underlying switch
-        {
-            IlPrimitive.SByte => value is >= sbyte.MinValue and <= sbyte.MaxValue,
-            IlPrimitive.Byte => value is >= byte.MinValue and <= byte.MaxValue,
-            IlPrimitive.Int16 => value is >= short.MinValue and <= short.MaxValue,
-            IlPrimitive.UInt16 => value is >= ushort.MinValue and <= ushort.MaxValue,
-            IlPrimitive.Int32 => value is >= int.MinValue and <= int.MaxValue,
-            IlPrimitive.UInt32 => value is >= uint.MinValue and <= uint.MaxValue,
-            IlPrimitive.Int64 or IlPrimitive.UInt64 => true,
-            _ => throw new IlModelException($"{owner.EnumType} states the underlying type {underlying}, which is not an integer type"),
-        };
-        if (!fits) throw new IlModelException($"the {owner.EnumType} value {value} does not fit its underlying type {underlying}");
         switch (underlying)
         {
             case IlPrimitive.SByte or IlPrimitive.Byte: blob.Add(unchecked((byte)value)); break;
@@ -198,7 +138,7 @@ internal static class CecilAttributeBlob
         IlPrimitive.Single => 0x0C,
         IlPrimitive.Double => 0x0D,
         IlPrimitive.String => 0x0E,
-        _ => throw new IlModelException($"{kind} is not a custom-attribute argument type (ECMA-335 II.23.3)"),
+        _ => throw new UnreachableException($"IlModuleValidator admits no attribute value of {kind}"),
     };
 
     /// <summary>A SerString: 0xFF for null, else the UTF-8 byte count compressed (ECMA-335 II.23.2) and the bytes.</summary>
@@ -232,7 +172,7 @@ internal static class CecilAttributeBlob
                 blob.Add((byte)value);
                 break;
             default:
-                throw new IlModelException($"a length of {value} bytes exceeds what ECMA-335 II.23.2 can compress");
+                throw new UnreachableException($"IlModuleValidator admits no attribute string of {value} bytes");
         }
     }
 
