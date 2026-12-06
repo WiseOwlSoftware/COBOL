@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -241,7 +243,10 @@ internal sealed class BinderDriver
         foreach (var pass in BindPipeline.GroupTail())
         {
             RequireAll(ctx, pass);      // watermark gate: the prerequisite RAN on every binder (P6 Step 6)
-            pass.Run(ctx);
+            // kb/Work PB6810: the one span of a group pass; the edition gate is the Validate phase, the rest Bind.
+            using (PhaseTimings.Begin(pass.Produces == PassPhase.EditionConformanceChecked ? CompilePhase.Validate : CompilePhase.Bind))
+            using (PhaseTimings.BeginPass(pass.Name))
+                pass.Run(ctx);
             foreach (var d in ctx.AllBinders()) d.State.MarkProduced(pass.Produces);
         }
 

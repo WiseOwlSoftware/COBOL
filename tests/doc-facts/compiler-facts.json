@@ -1343,6 +1343,7 @@
     "--source-format",
     "--std",
     "--suppress",
+    "--timings",
     "--version"
   ],
   "cliExitStatuses": [
