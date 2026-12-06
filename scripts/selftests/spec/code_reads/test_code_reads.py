@@ -1186,9 +1186,12 @@ def case_37_a_renamed_file_whose_member_changed_and_a_namesake_elsewhere_are_nev
 
 
 WRITER_FILE = "src/WiseOwl.Cobol.Backend.CSharp/Writer.cs"
-WRITER = "namespace WiseOwl.Cobol.Binding;\npublic sealed class Writer { }\n"
+_TYPE_BODY = "".join(f"    internal int Part{i}() {{ return {i}; }}\n" for i in range(8))
+WRITER = "namespace WiseOwl.Cobol.Binding;\npublic sealed class Writer\n{\n" + _TYPE_BODY + "}\n"
 RECORDER_FILE = "src/WiseOwl.Cobol.Lowering/Recorder.cs"
-RECORDER = "namespace WiseOwl.Cobol.Binding;\npublic sealed class Recorder { }\n"
+RECORDER = WRITER.replace("Writer", "Recorder")   # git records Writer.cs renamed to Recorder.cs: the new name in its place
+ELSEWHERE_FILE = "src/WiseOwl.Cobol.Lowering/Elsewhere.cs"
+ELSEWHERE = "namespace Elsewhere;\npublic sealed class Recorder { }\n"   # a type added in no place of the old one
 WRITER_PIN = "internal void BindEntry(Writer w) { }"
 WRITER_MAIN = "internal void BindEntry(Writer w) { Step1(1); }"   # edited on main after the read's pin, in place
 RECORDER_MAIN = "internal void BindEntry(Recorder rec) { Step1(1); }"
@@ -1239,22 +1242,24 @@ def case_38_a_member_whose_text_differs_only_by_declarations_the_change_renamed_
     expect("the landing passes: the recorded re-sites hold by the change's own renames", rc == 0, text)
 
     repo2, ctx2, store2, base2 = _writer_reads(WRITER_PIN)
-    moved = "namespace WiseOwl.Cobol.Lowering;\npublic sealed class Moved\n{\n    internal void BindEntry(Recorder rec) { }\n}\n"
+    moved = "namespace WiseOwl.Cobol.Lowering;\npublic sealed class Moved\n{\n    internal void BindEntry(Recorder w) { }\n}\n"
     repo2.commit("the member moves to a new file and its type is renamed",
                  {F.CODE_FILE: _big("WiseOwl.Cobol.Binding", "// moved"), MOVED_FILE: moved, WRITER_FILE: None,
                   RECORDER_FILE: RECORDER})
     _, made, renamed = C.resite(ctx2, store2, F.GR8, base2)
     expect.equal("a member moved to a file git records no rename to is found by its text, renames aside",
                  ([(m["from"], m["to"]) for m in made], renamed),
-                 ([(F.LOCATION, f"{MOVED_FILE}#BindEntry")], {F.LOCATION: (("Writer", "Recorder"), ("w", "rec"))}))
+                 ([(F.LOCATION, f"{MOVED_FILE}#BindEntry")], {F.LOCATION: (("Writer", "Recorder"),)}))
 
 
 def case_39_a_rename_the_change_did_not_make_at_a_declaration_is_never_resited(expect):
     """kb/Work PB6839: the member's `Writer` became `Recorder`, but the head still declares `Writer` (the change added a type,
-    it renamed none); and, in a second tree, `Recorder` is declared nowhere at the head. Neither is a declared rename, so
-    both reads are re-read."""
+    it renamed none: a type split in two whose one half keeps the old name is this); in a second tree `Recorder` is declared
+    nowhere at the head; in a third `Writer` is deleted and a `Recorder` added in no place of it (a file git does not record as
+    Writer.cs renamed). None is a declared rename, so every read is re-read."""
     for label, files in (("the old name still declared at the head", {RECORDER_FILE: RECORDER}),
-                         ("the new name declared nowhere", {WRITER_FILE: None})):
+                         ("the new name declared nowhere", {WRITER_FILE: None}),
+                         ("the new name declared in no place of the old", {WRITER_FILE: None, ELSEWHERE_FILE: ELSEWHERE})):
         repo, ctx, store, base = _writer_reads()
         _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", RECORDER_MAIN))
         repo.commit("the other half of the change", files)
