@@ -8,7 +8,7 @@
 > overview) and supersedes any contradicting statement in it (notably the §3 `decimal` rows — see §3.1 below).
 >
 > **Project:** WiseOwl COBOL — a greenfield compiler translating COBOL → idiomatic, typed-native **C# source**, compiled
-> by **Roslyn**. New compiler in `src/WiseOwl.Cobol.Compiler` + the C# back end in `src/WiseOwl.Cobol.Backend.CSharp` + `src/WiseOwl.Cobol.Cli` (exe `cobol`) + `src/WiseOwl.Cobol.Runtime`;
+> by **Roslyn**. New compiler in `src/WiseOwl.Cobol.Compiler` + the lowering of the bound tree to emit text in `src/WiseOwl.Cobol.Lowering` + the C# back end in `src/WiseOwl.Cobol.Backend.CSharp` + `src/WiseOwl.Cobol.Cli` (exe `cobol`) + `src/WiseOwl.Cobol.Runtime`;
 > the reused front-end (ANTLR lexer/parser/preprocessor) is extracted into `src/WiseOwl.Cobol.Frontend` (§17/G0 — DONE;
 > front-end namespaces are `WiseOwl.Cobol.Frontend.*`; the legacy tree is deleted, P15 Cut 2). The legacy byte-array
 > implementation was rejected and is deleted from `main` (preserved at a git tag: `docs/rearchitecture/LEGACY-ARCHIVE.md`).
@@ -87,7 +87,7 @@ source.cob
   → Desugar   (bound→bound passes: MOVE CORRESPONDING, PERFORM VARYING…AFTER, condition-name lowering)
        → BoundProgram (same tree type)
   → Backend   (CodeGenBackend, handed to CompilerDriver.Compile by the host; reached ONLY on a clean tree):
-       ├─ C# (built, WiseOwl.Cobol.Backend.CSharp): decomposed emitter → idiomatic C# (.g.cs) → CSharpCompilation → assembly + PDB
+       ├─ C# (built, WiseOwl.Cobol.Lowering + WiseOwl.Cobol.Backend.CSharp): decomposed emitters (Lowering: bound tree → an `EmitModule` the `CSharpRecorder` recorded) → `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
        ├─ CIL via System.Reflection.Metadata (built, Backend.Cil.Srm) ┐ two writers under ONE CIL lowering
        └─ CIL via Mono.Cecil (built, Backend.Cil.Cecil)               ┘ (Backend.Cil): bound tree → typed-native CIL → assembly
 ```
@@ -124,7 +124,7 @@ end and no Roslyn, Cecil or writer package. The host composes the one a compilat
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
 (a direct `switch`, no reflection). `BackendId` is `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
 `--backend csharp|srm|cecil` (default `csharp`). Each back end is a DLL of its own, separate from the compiler and from the others:
-- **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`):** maps the bound tree's COBOL structure ~1:1 to idiomatic, readable **C# source**
+- **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`, over the emitters of `WiseOwl.Cobol.Lowering`, kb/Work PB6839):** maps the bound tree's COBOL structure ~1:1 to idiomatic, readable **C# source**
   (`IF`→`if/else`, `EVALUATE`→if-chain, inline `PERFORM`→loops, the PC-dispatcher→`while(true)switch`), then compiles
   it with Roslyn. This is the "best native .NET implementation" output and the v1 deliverable.
 - **The CIL back ends (built; each refuses by name the construct families it does not lower yet, CIL0001, exit 69):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
@@ -232,14 +232,16 @@ error. This is the structural enforcement of the project's "fail LOUD" culture.
 - **Bound tree, not IR** (§1.1). The bound tree resolves qualified names (OF/IN), subscripts, ref-mod, and
   condition-names ONCE and stores them on the node — the single place to hang semantic diagnostics.
 - **Single PC dispatcher per program unit** (§5 has the full design). `int Dispatch(int startPc, int exitPc)`.
-- **Decomposed emitter over an immutable `EmitContext`** (CodeWriter + bound model + `NameAllocator` + EditionInfo +
+- **Decomposed emitter over an immutable `EmitContext`** (the `CSharpRecorder` + bound model + `NameAllocator` + EditionInfo +
   DiagnosticBag + EmitConfig; the receiver travels via a `ReceiverContext` parameter, not mutable `Target*` fields):
   `ProgramEmitter` (run-unit) → the `UnitEmitters` per-unit composition root → `DispatchEmitter`/`StatementEmitter`
   (the generated exhaustive `IBoundStatementVisitor<bool>`) + 18 `Verbs/*Emitter` + `EcEmitter` + the `DataDivision/`
   emitters behind `DataEmitter`, plus the `Emit/` renderers (`NumericRenderer`/`ConditionRenderer`/`BooleanRenderer`/
   `IntrinsicRenderer` [single channel since P7 Step 12 — the static string twin is deleted; instance renders via the
-  ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); `CSharpEmitter` is the bind-host
-  facade only until P9. Mirrors the
+  ONE `NumericRenderer` under `ReceiverContext.None`]/`OperandText`/`EmitCore`); all of it lives in the `WiseOwl.Cobol.Lowering`
+  assembly (`Lowerer.Lower` answers an `EmitModule`; no emitter names Roslyn, and literals go through `CSharpLiteral`), and the
+  `CSharpPrinter` of `WiseOwl.Cobol.Backend.CSharp` replays the module's recorded writer calls into the directive-writing
+  `CodeWriter` that places each statement's sequence point (kb/Work PB6838, PB6839). Mirrors the
   legacy `Emission/` split (the legacy `CilEmitter` hit 2458 lines before it was split — direct evidence).
   *(Rejected: one growing `CSharpEmitter` god class.)*
 - **One `NameAllocator`** owns C#-identifier generation: case-insensitive normalization (COBOL `FOO`==`foo`);
@@ -1888,14 +1890,15 @@ follows §16.*
 |---|---|---|---|---|---|
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
 | P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` | Bind → lower, the back-end contract (`CodeGenBackend`, `Compiler/Backend/`) and the driver. The compiler proper, minus the CLI shell and every back end; it references no Roslyn, Cecil or writer package (kb/Work PB6832). |
-| P2a | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: the emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Compiler and Microsoft.CodeAnalysis; reads the compiler's internals by `InternalsVisibleTo`. |
+| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the `CSharpRecorder` they write through, `CSharpLiteral`, and `Lowerer.Lower`, which answers the `EmitModule`. References the Compiler only (no Microsoft.CodeAnalysis); reads the compiler's internals by `InternalsVisibleTo`. |
+| P2b | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: `CSharpPrinter` (replays an `EmitModule` into `CodeWriter`, the sequence-point directives), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Compiler, Lowering and Microsoft.CodeAnalysis. |
 | P2b | **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared CIL lowering and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
 | P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver and the host that composes a back end (`Backends.Create(BackendId)`) (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
 | P4 | **`WiseOwl.Cobol.Runtime`** | library | `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` | The typed-native runtime the *generated* programs call (`CobolNum`, `CobolString`, `NumProfile`, `ManagedPointer`, file/format helpers). |
 | T1 | **`WiseOwl.Cobol.Tests.Unit`** | xUnit | `WiseOwl.Cobol.Tests.Unit` | — | Unit tests for the new compiler + runtime. |
 | T2 | **`WiseOwl.Cobol.Tests.Conformance`** | xUnit | `WiseOwl.Cobol.Tests.Conformance` | — | NIST + post-85 conformance corpus, run against the new compiler. |
 
-**Decision — name form (owner, kb/Work PB3837, 2026-10-26).** The code takes the product's name. Assemblies, projects, folders and the solution are **`WiseOwl.Cobol.*`** (`WiseOwl.Cobol.sln`), and so are the namespaces: every project's root namespace IS its project name (`WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Cli`, `WiseOwl.Cobol.Runtime`; the compiler's flip was kb/Work PB2415, owner 2026-10-07), and a namespace is its root plus its folder path (e.g. `WiseOwl.Cobol.Backend.CSharp.Verbs`). The NuGet id stays `WiseOwl.COBOL` and the executable `cobol`; the implementor's environment variables are `WISEOWL_COBOL_*` (never `COBOL_*`, the external-switch family `SwitchStore.Prefix` names, §2023:12.3.7.4 GR2 "Switch-name-1 identifies an implementor-defined external switch"). The product's earlier names are retired outside history: `scripts/rename_retired_names.py` is both the one rename and the RETIRED NAMES audit that keeps them out. **Named loser:** `WiseOwl.COBOL` as the code's root (the NuGet id's casing), against .NET's casing of an acronym of three letters or more.
+**Decision — name form (owner, kb/Work PB3837, 2026-10-26).** The code takes the product's name. Assemblies, projects, folders and the solution are **`WiseOwl.Cobol.*`** (`WiseOwl.Cobol.sln`), and so are the namespaces: every project's root namespace IS its project name (`WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Cli`, `WiseOwl.Cobol.Runtime`; the compiler's flip was kb/Work PB2415, owner 2026-10-07), and a namespace is its root plus its folder path (e.g. `WiseOwl.Cobol.Lowering.Verbs`). The NuGet id stays `WiseOwl.COBOL` and the executable `cobol`; the implementor's environment variables are `WISEOWL_COBOL_*` (never `COBOL_*`, the external-switch family `SwitchStore.Prefix` names, §2023:12.3.7.4 GR2 "Switch-name-1 identifies an implementor-defined external switch"). The product's earlier names are retired outside history: `scripts/rename_retired_names.py` is both the one rename and the RETIRED NAMES audit that keeps them out. **Named loser:** `WiseOwl.COBOL` as the code's root (the NuGet id's casing), against .NET's casing of an acronym of three letters or more.
 
 **Decision — CLI split (P2/P3).** Today `Program.cs` lives *inside* the exe project, so tests cannot reference the compiler without referencing an exe. Split it: `WiseOwl.Cobol.Compiler` (library, everything except the CLI shell) + `WiseOwl.Cobol.Cli` (exe, `<AssemblyName>cobol</AssemblyName>`, ~120-line driver). This lets the test projects reference a library.
 
@@ -1926,7 +1929,8 @@ src/WiseOwl.Cobol.Compiler/
   Emit/            EmissionContext.cs, CSharpProgramEmitter.cs, + one emitter per statement-family (see §2)
     Numerics/      NumericExprRenderer.cs (the NumX machinery), ScaleMath.cs
     Conditions/    ConditionRenderer.cs, ComparisonRenderer.cs
-  Backend.CSharp/         CodeWriter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
+  Lowering/               (the emitters and the CSharpRecorder, src/WiseOwl.Cobol.Lowering)
+  Backend.CSharp/         CodeWriter.cs, CSharpPrinter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
 
 src/WiseOwl.Cobol.Cli/

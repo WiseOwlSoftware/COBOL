@@ -9,10 +9,10 @@ how `CSharpEmitter` stops being a god class.
 `EmitContext` + `ReceiverContext` parameter (save/restore re-entrant public render entries), the typed `RuntimeApi`
 façade, cached framework references, the `AssemblyPackager` split, the dissolved emitter god class (`CSharpEmitter`
 is a thin bind-host facade until P9), the backend-neutral **structural `Place`** (§2.3 — rendered by
-`Backend.CSharp/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
+`Lowering/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
 the SINGLE-channel `IntrinsicRenderer` (§2.5 — the static evaluator is deleted; FUNCTION args parse as real expressions and render through the ONE
 expression renderer). OUTSTANDING: the `Emit/`→`Roslyn/` renderer consolidation + the `NumericRenderer`→
-`ExpressionRenderer` rename (ride P9), and the CIL back ends (DESIGN-backend-abstraction §3, not yet built). The C# back end lives in `src/WiseOwl.Cobol.Backend.CSharp`.
+`ExpressionRenderer` rename (ride P9), and the CIL back ends (DESIGN-backend-abstraction §3, not yet built). The C# back end's emitters live in `src/WiseOwl.Cobol.Lowering` (kb/Work PB6839) and its printer and Roslyn compile in `src/WiseOwl.Cobol.Backend.CSharp`.
 
 **Upholds the four owner-locked invariants** (DESIGN §1.2): typed-native data only; native numerics;
 single PC dispatcher; idiomatic/readable C# where the construct allows. **Upholds the multi-back-end goal**
@@ -109,7 +109,7 @@ H1 staleness class is closed by construction rather than by discipline.
 - **Figurative-fill quadruplicated** with divergent return types (`EmitText.FigurativeFill`,
   `FieldEmitter.FillCharFor`, `ConditionRenderer.FigurativeFillChar`, `EmissionContext.FigFill`) — a real HIGH/LOW-VALUE
   divergence risk.
-- **`FieldEmitter` is miscategorized:** a ~484-LOC DATA-DIVISION emitter parked in `Backend.CSharp/Emit/` and re-`new`'d ad
+- **`FieldEmitter` is miscategorized:** a ~484-LOC DATA-DIVISION emitter parked in `Lowering/Emit/` and re-`new`'d ad
   hoc (`Call.cs:563,573`; `Oo.cs:331,647`), bundling ≥4 concerns.
 - **Apostrophe-VALUE silent miscompile** (latent-bugs critique, HIGH): `EmitText.AllLiteralText` and
   `FieldEmitter.GroupValueText` hard-code the `"` delimiter while `DecodeCobolString` handles both — a singular-pattern
@@ -393,7 +393,7 @@ call is re-entrant), and `NumStatic/NumStaticExpr/StaticAdditive/StaticMul` are 
 |---|---|
 | `RoslynBackend` | `CodeGenBackend` impl: drives `ProgramEmitter` per unit, packaging, `.g.cs` write |
 | `ProgramEmitter` | one program/class/interface unit → its C# type + `__Dispatch` + entry wrapper |
-| `DataEmitter` | DATA DIVISION facade in `Backend.CSharp/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
+| `DataEmitter` | DATA DIVISION facade in `Lowering/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
 | `DispatchEmitter` | the PC dispatcher (`__Dispatch`, pc cases, ALTER fields) |
 | `StatementEmitter` | the `IBoundStatementVisitor<bool>` core + shared helpers |
 | per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `OoEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
@@ -459,13 +459,13 @@ single-file ABI contract — the best of both without SyntaxFactory's verbosity.
 | move/split | `CSharpEmitter.*` (15 partials, one god class) → `ProgramEmitter` + `StatementEmitter` + per-verb emitter classes + `DispatchEmitter` over `EmitContext` | Kill the god class; real class boundaries (understandability HIGH) |
 | move | `CallEmitRunUnit` bind orchestration (`CSharpEmitter.Call.cs`) → `Binding/BindPipeline` returning `BoundCompilation` | No binding in the codegen layer; a real Bind phase (driver dim dependency) |
 | refactor | `Binding/Model/Place.cs` `Read()/Write()` strings → structural `Place` + `AccessSegment`/`AccessPath` | Backend-neutral bound tree (G4); the blocking enabler for CIL |
-| create | `Backend.CSharp/Roslyn/PlaceRenderer.cs` | Sole owner of Place→C# rendering (moved out of `Place`) |
+| create | `Lowering/Roslyn/PlaceRenderer.cs` | Sole owner of Place→C# rendering (moved out of `Place`) |
 | rename | `EmissionContext` → `EmitContext`; drop `TargetScale/TargetReal/TargetRounding/InSizeErrorContext` | End name collision (SSOT §17); kill H1 mutable state |
-| create | `Backend.CSharp/Roslyn/ReceiverContext.cs` (readonly record struct) | Replace ambient receiver state with a parameter |
-| create | `Backend.CSharp/Roslyn/RuntimeApi.cs` | Typed façade over the ~60 runtime members (closes untyped coupling) |
-| create | `Backend.CSharp/Roslyn/FigurativeConstants.cs` | ONE figurative service; delete the 4 divergent copies |
-| rename/move | `Emit/NumericRenderer` → `ExpressionRenderer`; `Emit/*` → `Backend.CSharp/Roslyn/*` | Names match role; folder matches layer |
-| move/split | `Emit/FieldEmitter.cs` → `Backend.CSharp/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}` | Miscategorized 484-LOC DATA emitter; 4 concerns |
+| create | `Lowering/Roslyn/ReceiverContext.cs` (readonly record struct) | Replace ambient receiver state with a parameter |
+| create | `Lowering/Roslyn/RuntimeApi.cs` | Typed façade over the ~60 runtime members (closes untyped coupling) |
+| create | `Lowering/Roslyn/FigurativeConstants.cs` | ONE figurative service; delete the 4 divergent copies |
+| rename/move | `Emit/NumericRenderer` → `ExpressionRenderer`; `Emit/*` → `Lowering/Roslyn/*` | Names match role; folder matches layer |
+| move/split | `Emit/FieldEmitter.cs` → `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}` | Miscategorized 484-LOC DATA emitter; 4 concerns |
 | create | source generator `Backend.CSharp/BoundVisitorGenerator` + `[BoundNode]` on the sealed roots | Exhaustive dispatch; missing arm = compile error |
 | delete ✅ P7.12 | `IntrinsicRenderer` static channel (`NumStatic/NumStaticExpr/StaticAdditive/StaticMul`) | Duplicate evaluator; routes through the one expression renderer via `ReceiverContext.None` |
 | merge | `EmitText`/`CsLiteral`/`DecodeCobolString`/`AllLiteralText` → one `CsLiteralCodec` recognizing both delimiters | Fix apostrophe-VALUE miscompile; singular pattern |
@@ -495,7 +495,7 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   IBoundStatementVisitor<bool>` and the renderer switches to visitors. Same output; the loud `_ =>` defaults become one
   `IBoundError` arm. Guard green; now a missing node is a compile error.
 - **M5 — decompose the emitter.** Split the 15 partials into `ProgramEmitter` + per-verb emitter classes over
-  `EmitContext`. Move `FieldEmitter`→`Backend.CSharp/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
+  `EmitContext`. Move `FieldEmitter`→`Lowering/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
   green after each verb group.
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `Backend.CSharp/` root) +
   `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState`/
