@@ -374,7 +374,7 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     [InlineData("DB101A")]
     [InlineData("RW101A")]
     [InlineData("CM101M")]
-    [InlineData("OBNC1M")]
+    [InlineData("IC222A")]
     public void OnAProgramsGeneratedSource_TheLexicalReadingAgreesWithTheParse(string program)
     {
         string dll = Path.Combine(TempDir, program + ".dll");
