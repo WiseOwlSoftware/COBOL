@@ -15,6 +15,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// from one another and whose death ends one request only. These tests hold the three places the rule lives: the adapter declares the worker, the
 /// harness routes the served operations to it by default, and no other test source starts the command without being named here.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class CompileWorkerDriftTests
 {
     private static JsonElement WiseOwlAdapter()
