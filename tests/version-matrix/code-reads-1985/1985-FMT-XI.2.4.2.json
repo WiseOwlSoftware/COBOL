@@ -2,135 +2,114 @@
  "rule-id": "1985-FMT-XI.2.4.2",
  "rule-digest": "71532d375b6b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-003",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-a",
   "sources": {
-   "reader": "73584da0799ab42f3edfc4b3993b3fa5a0a666c6471569a40b01e7bf727d4a7f",
-   "refuter": "4b70dd01aa64b402015783da02daecdc5f13dd314ec9021380b25f8599d5fe05"
+   "reader": "28d3dcc59b0a8317dc69a8d5ad56767aa67be8bf3e07b8d8a7d63e4863d7861a",
+   "refuter": "53fbabb57d97b7b50f7ceaaa337609d3c22db9c4ab52e6406fee6aa20d086db8"
   },
   "imported": {
-   "reader": "eaa534cd4a6c3d2b80bca428af81a6c168416ef87c58f6322164e5c5528e1cb3",
-   "refuter": "195db16ed658340ff5ab2f14d633fc76c3268327e2a238f3ae085ed668b5a4fe"
+   "reader": "cb2f925854d6df686c6c955c0cb3839955d007b39e7af4bf4e80f2e961f00ccd",
+   "refuter": "4c73e43547825792d45e0a56e27f2f53f3a6ee74b7fba268b8cbf7c45893bfcd"
   }
  },
  "reader": {
   "rule-id": "1985-FMT-XI.2.4.2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the I-O-CONTROL paragraph must accept the header alone, or the header followed by one or more SAME {RECORD|SORT|SORT-MERGE} [AREA] [FOR] file-name-1 {file-name-2}... clauses written as one run closed by a single separator period, and run the sorts it names; it must refuse a run with no closing period, a period inside the run, a clause naming fewer than two files, a misspelled phrase word, an undeclared file, and the 2023 APPLY COMMIT clause. The witnesses cover the period rules, the closed clause list, the two-file minimum (RECORD) and SORT/SORT-MERGE use.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#ioControlParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#ioControlClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenParagraphPeriods; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#VisitUnrecognizedClause",
+  "requirement": "At COBOL-85 the Sort-Merge I-O-CONTROL paragraph must accept 'I-O-CONTROL.' alone or followed by one or more 'SAME {RECORD | SORT | SORT-MERGE} [AREA] [FOR] file-name-1 {file-name-2}...' clauses ended by one separator period (combined with the Sequential I-O clauses), and refuse a missing final period, a period between clauses, a clause with one file-name, an unknown clause and a later edition's clause (APPLY COMMIT); the witnesses cover the period shapes, one-file and unknown-clause refusals and SORT/SORT-MERGE AREA FOR, not the bare header, the omitted optional words, RECORD with a sort file, or the later-edition refusal.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#ioControlParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#ioControlClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenParagraphPeriods; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#OnRule; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitApplyCommitClause",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitApplyCommitClause",
-    "switches": "refuses the 2023 APPLY COMMIT clause below 2023 (COBOL0900)",
-    "same-arm-as-latest": false
-   },
-   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#SameOccurrenceRule",
-    "switches": "below 2002 a report file may be named in SAME SORT/SORT-MERGE AREA clauses (§1985:XIII.2.4.3 SR2); the sort-merge and other-file rows are the same at every edition",
+    "switches": "Edition.Year < 2002: the 1985 occurrence limits per file kind (report files allowed in SAME SORT AREA; a non-sort file in any number of SAME SORT clauses; SR4/SR5a/SR5b for sort files) and their 1985 citations",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitMultipleFileClause",
-    "switches": "the sequential-module MULTIPLE FILE TAPE clause (obsolete from 2002), a sibling clause of the paragraph outside this format",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitApplyCommitClause",
+    "switches": "ApplyCommitClause2023: APPLY COMMIT refused below 2023 (COBOL0900)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRerunClause",
-    "switches": "the sequential-module RERUN clause (obsolete), a sibling clause outside this format",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameOperands",
+    "switches": "citation text only (Edition.Edition.CiteRule §1985:XI.2.5.x vs §2023:12.4.6.4)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition.Edition.Year/DialectLevel/Constructs in FileControlBinder.IoControl.cs (one hit, SameOccurrenceRule) and Visit*Clause of the I-O-CONTROL rules in VersionConformancePass.cs (no VisitSameClause); ScreenParagraphPeriods consults no edition",
-  "behaviour-differs-by-edition": "no for the format: the SAME clause spellings, the single closing period and the two-file minimum are the same code at 85 and 2023 (p4a prints the same at both; p4g is COBOL3407 at both); only APPLY COMMIT (2023) and a report file's SAME SORT occurrence limit differ",
-  "witnesses-cover": "part: not exercised are the empty paragraph (I-O-CONTROL. alone), SAME SORT with AREA/FOR omitted, several SAME clauses in one sentence, SAME SORT naming one file, and APPLY COMMIT at 85",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: APPLY COMMIT is refused at 85 and accepted at 2023; the SAME occurrence limits for report files follow 1985's own rows. The SAME shapes themselves are the same grammar at every edition.",
+  "witnesses-cover": "part: the bare header, AREA and FOR omitted, SAME RECORD naming a sort file, SR4's SAME AREA with a sort file, a later edition's clause, and an unknown file-name are not witnessed",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4a.cob",
-    "printed": "S1 AAAA / S1 BBBB / S1 CCCC / S2 0003 / S2 0002 / S2 0001 / F1 FONE",
-    "expected": "SAME SORT AREA FOR S1 S2 SAME RECORD AREA FOR S1 F1. one sentence: accepted, both sorts correct, F1 keeps its own record"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4b.cob",
-    "printed": "same sorted output",
-    "expected": "SAME SORT-MERGE AREA FOR S1 S2 F1 accepted (SR3: SORT and SORT-MERGE equivalent)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4c.cob",
-    "printed": "same sorted output",
-    "expected": "SAME SORT S1, S2. with optional AREA FOR omitted and a comma separator: accepted"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4d.cob",
-    "printed": "same sorted output",
-    "expected": "I-O-CONTROL. with no clause (the outer bracket omitted): accepted"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4l.cob",
-    "printed": "same sorted output",
-    "expected": "two SAME clauses in one sentence without FOR: accepted"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4f.cob",
-    "printed": "error COBOL2738: SAME SORT AREA names only one file",
-    "expected": "file-name-1 {file-name-2}...: a second file is required: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4g.cob",
-    "printed": "error COBOL3407: a separator period follows 'SAME SORT AREA FOR S1 S2' and the paragraph goes on",
-    "expected": "one period closes the run: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4j.cob",
-    "printed": "error COBOL3408: it ends after 'SAME SORT AREA FOR S1 S2' without a separator period",
-    "expected": "the closing period is required: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4h.cob",
-    "printed": "error COBOL0901: 'MERGE' is a reserved word in COBOL-85 and cannot be used as a user-defined word",
-    "expected": "SAME MERGE is not a phrase of the format: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4k.cob",
-    "printed": "error COBOL2738: 'S9' is not a file specified in the FILE-CONTROL paragraph",
-    "expected": "XI.2.5.3 SR1: refused"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4i.cob",
-    "printed": "error COBOL2738: SAME AREA: sort or merge file 'S1' is named in a file-area format clause",
-    "expected": "XI.2.5.3 SR4: a sort file only with SORT, SORT-MERGE or RECORD: refused"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_legal.cob",
+    "printed": "FIRST AAA (SORT ran)",
+    "expected": "'SAME SORT S1 F3' (AREA, FOR omitted) and 'SAME RECORD AREA FOR S1, F3.' accepted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4m.cob",
-    "printed": "error COBOL0900: APPLY COMMIT clause (commit and rollback) requires COBOL-2023 (targeting COBOL-85)",
-    "expected": "a 2023 clause outside the 1985 format: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_legal_sm.cob",
+    "printed": "FIRST AAA",
+    "expected": "'SAME SORT-MERGE FOR S1 F3' accepted (SORT and SORT-MERGE equivalent)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_header_only.cob",
+    "printed": "FIRST AAA",
+    "expected": "'I-O-CONTROL.' with no clause accepted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-003/p4a.cob",
-    "printed": "at --std 2023: identical output",
-    "expected": "same at the latest edition"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_apply_commit.cob",
+    "printed": "85: error COBOL0900 APPLY COMMIT clause requires COBOL-2023; 2023: runs",
+    "expected": "85: refused, no such clause in the 1985 format"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_onefile.cob",
+    "printed": "error COBOL2738 SAME SORT AREA names only one file (§1985:XI.2.5.2)",
+    "expected": "refused: file-name-1 {file-name-2}"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_plain_sort.cob",
+    "printed": "error COBOL2738 sort file 'S1' in a file-area format clause (§1985:XI.2.5.3 SR4)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_merge_word.cob",
+    "printed": "error COBOL0901 'MERGE' is a reserved word",
+    "expected": "refused: MERGE is not one of RECORD | SORT | SORT-MERGE"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_nofile.cob",
+    "printed": "error COBOL2738 'F9' is not a file specified in the FILE-CONTROL paragraph (§1985:XI.2.5.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_sort_twice.cob",
+    "printed": "error COBOL2738 (§1985:XI.2.5.3 SR5b) plus COBOL1757 (SORT SR9)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_nosortfile.cob",
+    "printed": "error COBOL2738 SAME SORT AREA names no sort or merge file (§1985:XI.2.5.4 GR2)",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c8_other_twice.cob",
+    "printed": "85 and 2023: FIRST AAA",
+    "expected": "a non-sort file in two SAME SORT AREA clauses with different sort files accepted at 85"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:XI.2.4.1",
-    "check": "OK  §1985:XI.2.4.1  (2.4.1 Function)  the text is in the clause"
-   },
-   {
-    "cite": "§1985:XI.2.5.3 SR1",
-    "check": "OK  §1985:XI.2.5.3 SR1  (2.5.3 Syntax Rules)  the text is in SR1"
+    "cite": "§1985:XI.2.4.2",
+    "check": "OK  §1985:XI.2.4.2  (2.4.2 General Format)  the text is in the clause"
    },
    {
     "cite": "§1985:XI.2.5.3 SR3",
@@ -141,11 +120,11 @@
     "check": "OK  §1985:XI.2.5.3 SR4  (2.5.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "The union grammar I_O_CONTROL DOT (ioControlClause DOT?)* with sameClause and ClosedFormatPass's period screen implements the Sort-Merge I-O-CONTROL format at 85 exactly; ScreenSameOperands enforces the two-file minimum and FILE-CONTROL membership. Diagnostics at 85 cite ISO 2023 numbers (presentation only).",
+  "notes": "sameClause spells SAME [RECORD|SORT|SORT-MERGE] [AREA] [FOR] with a file list whose arity ScreenSameOperands enforces; ClosedFormatPass screens the paragraph's periods and unknown clauses (witnessed), and VersionConformancePass refuses APPLY COMMIT below 2023. The SAME clause's operand rules use 1985's own arms (SameOccurrenceRule).",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "p4a identical; p4g COBOL3407 identical",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -154,8 +133,8 @@
  "refuter": {
   "rule-id": "1985-FMT-XI.2.4.2",
   "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "At --std 85, against the rules of the format's SAME clause the reader did not probe: s1 SAME SORT AREA naming an EXTERNAL FD -> COBOL2738 external file connector (SR2); s2 sort file S1 in two SAME SORT AREA clauses -> COBOL2738 (SR5b); s3 F2 in two SAME RECORD AREA clauses -> COBOL2738 (SR5a); s4 SAME AREA FOR F1 F2 + SAME SORT AREA FOR S1 F1 -> COBOL2738 omits F2 (SR5c), and s6 with F2 added compiles and sorts; s5 SAME SORT AREA FOR F1 F2 with no sort file -> COBOL2738 (GR2). Class d/GR1 sharing: s0 SAME RECORD AREA FOR F1 (PIC X(6)) F2 (group X(2)+X(2)): MOVE 'ABCDEF' TO F1R -> 'F2R=ABCD F2B=CD', MOVE 'WXYZ' TO F2R -> 'F1R=WXYZEF' (implicit redefinition, leftmost aligned); s7 'SAME SORT-MERGE FOR S1 S2 SAME RECORD F1 F2.' (AREA and/or FOR omitted) -> runs, same output. Class c (a 1985-only sibling in the same paragraph): s8 RERUN ON F1 EVERY END OF REEL OF F2 + SAME SORT AREA + MULTIPLE FILE TAPE CONTAINS F1 F2 -> runs at 85; at 2023 -> COBOL0902 RERUN and MULTIPLE FILE removed in 2002. cite.py: OK §1985:XI.2.5.3 SR2, SR5a, SR5b, SR5c; OK §1985:XI.2.5.4 GR1, GR2.",
+  "classes": "b,c",
+  "evidence": "Probed the format combined with the Sequential I-O clauses. c8_rerun_mid (SAME SORT-MERGE AREA ... MULTIPLE FILE TAPE ... SAME RECORD FOR ..., with one period) RAN with the 1985 obsolete warning. c8_semicolon (S1; F3) RAN. Refused: c8_twoperiod with COBOL3407; c8_noperiod with COBOL3408; c8_sortsort with COBOL0901; c8_samesame with COBOL0001; c8_samearea_dup with COBOL2738 under XI.2.5.3 SR5c; c8_twosort with COBOL1757 (SORT SR9, a different rule). c8_rerun (RERUN ON a literal) and c8_rerun2 (RERUN ON a file-name with RECORDS) were refused under RERUN's own 1985 rules, not under this format. cite.py: OK  §1985:XI.2.4.2  (2.4.2 General Format)  the text is in the clause; OK  §1985:XI.2.5.3 SR4  (2.5.3 Syntax Rules)  the text is in SR4; OK  §1985:XI.2.5.3 SR5  (2.5.3 Syntax Rules)  the text is in SR5",
   "edition-sites-missed": [],
   "corrected": ""
  }
