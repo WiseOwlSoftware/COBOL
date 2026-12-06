@@ -1,0 +1,263 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
+
+/// <summary>
+/// THE ACCEPTED WITNESSES OF THE CIL LOWERING (kb/Work PB6834 P6): the lead's probes, and one program per shape an arm of
+/// <c>StatementLowering</c> and <c>ProgramLowering</c> lowers. Each expected output is COMPUTED FROM THE RULE ITS
+/// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
+/// was checked with <c>scripts/spec/cite.py --check</c>.
+/// <para>The decimal device form of a numeric item is the implementor-defined conversion of §2023:14.9.11.4 GR1, as
+/// docs/conformance/7/DOC-A.1-56.md states it for the default <c>--numeric-display decimal</c>: the PICTURE's digit
+/// positions zero-padded, an unsigned item with no sign, a signed item with a leading <c>+</c> or <c>-</c> (<c>+</c> for
+/// zero).</para>
+/// </summary>
+internal static class CilWitnesses
+{
+    /// <summary>A fixed-form program from <paramref name="body"/>: each line is moved to column 8 (area A), so a line the
+    /// body indents four places is in area B.</summary>
+    public static string Fixed(string body) =>
+        string.Join("\n", body.Replace("\r\n", "\n").Split('\n').Select(line => line.Length == 0 ? "" : "       " + line)) + "\n";
+
+    // ── The lead's probes (E:\COBOL-coord\scratch\w20262349-PB6834\src), verbatim ───────────────────────────────────────
+
+    /// <summary>cil2: P1 displays three literals as one line (§2023:14.9.11.4 GR1, GR6, GR10): <c>HELLO WORLD</c>. MOVE 5
+    /// TO A makes A +5, and MOVE A TO B, B unsigned, gives B the absolute value 5 (§2023:14.9.25.4 GR6). P2 is reached by
+    /// fall-through (§2023:14.6.3). ADD A 3 TO B: the initial evaluation is 5 + 3 = 8, and B becomes 5 + 8 = 13
+    /// (§2023:14.9.2.4 GR1). ADD 1 TO A B: A becomes 6, B 14. DISPLAY B A: B's 18 digit positions, then A as a signed
+    /// four-digit item: <c>000000000000000014+0006</c>; DISPLAY A: <c>+0006</c>. GOBACK in the main program operates as STOP
+    /// RUN (§2023:14.9.18.4 GR3), a normal termination (§2023:14.9.42.4 GR4): exit status 0.</summary>
+    public static readonly CilWitnessProgram Cil2 = new("cil2", 2023, """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. CIL2.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC S9(4) VALUE -12.
+               77 B PIC 9(18) VALUE 30.
+               01 C PIC 9(20).
+               PROCEDURE DIVISION.
+               P1.
+                   DISPLAY "HELLO" " " "WORLD".
+                   MOVE 5 TO A.
+                   MOVE A TO B.
+               P2.
+                   ADD A 3 TO B.
+                   ADD 1 TO A B.
+                   DISPLAY B A.
+                   DISPLAY A.
+                   GOBACK.
+
+        """, "§2023:14.9.11.4 GR1, §2023:14.9.25.4 GR6, §2023:14.9.2.4 GR1, §2023:14.9.18.4 GR3",
+        "HELLO WORLD\n000000000000000014+0006\n+0006\n");
+
+    /// <summary>cil3: ADD 5 TO N forms 1003, further from zero than N's three digits permit: EC-SIZE-TRUNCATION
+    /// (§2023:14.7.5), fatal, with checking not enabled, so the implementor defines the disposition (§2023:14.6.13.1.3 GR8):
+    /// docs/conformance/7/DOC-A.1-70.md, execution continues and N receives the low-order digits, 003. DISPLAY of seven
+    /// operands, one transfer: <c>N=003 W=-12345678901234567890 x y</c>. DISPLAY ... WITH NO ADVANCING leaves the device
+    /// on the line (§2023:14.9.11.4 GR9), so the next DISPLAY continues it: <c>NOADV!</c>. MOVE W TO N: the absolute
+    /// value (§2023:14.9.25.4 GR6) truncated to N's three low-order digits (§2023:14.6.8.2): 890. STOP RUN ends the run
+    /// unit (§2023:14.9.42.4 GR6) before P2, a normal termination (GR4).</summary>
+    public static readonly CilWitnessProgram Cil3 = new("cil3", 2023, """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. CIL3.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N PIC 9(3) VALUE 998.
+               01 W PIC S9(20) VALUE -12345678901234567890.
+               PROCEDURE DIVISION.
+               P1.
+                   ADD 5 TO N.
+                   DISPLAY "N=" N " W=" W " " "x" " " "y".
+                   DISPLAY "NOADV" WITH NO ADVANCING.
+                   DISPLAY "!".
+                   MOVE W TO N.
+                   DISPLAY N.
+                   STOP RUN.
+               P2.
+                   DISPLAY "NOT REACHED".
+
+        """, "§2023:14.7.5, §2023:14.6.13.1.3 GR8 (DOC-A.1-70), §2023:14.9.11.4 GR9, §2023:14.6.8.2, §2023:14.9.42.4 GR6",
+        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n");
+
+    private const string Cil5Source = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. CIL5.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               77 N PIC S9(3) VALUE -7.
+               PROCEDURE DIVISION.
+               P1.
+                   MOVE 123456 TO N.
+                   DISPLAY "N=" N.
+               P2.
+                   DISPLAY "END".
+
+        """;
+
+    /// <summary>cil5: MOVE 123456 TO N keeps the three low-order digits (§2023:14.6.8.2) with the positive sign of the
+    /// literal (§2023:14.9.25.4 GR6): <c>N=+456</c>. P1 falls through to P2 (§2023:14.6.3): <c>END</c>. Past the last
+    /// statement an implicit GOBACK is executed (§2023:14.6.3), which in a main program operates as STOP RUN: exit 0.</summary>
+    public static readonly CilWitnessProgram Cil5 = new("cil5", 2023, Cil5Source,
+        "§2023:14.6.8.2, §2023:14.9.25.4 GR6, §2023:14.6.3", "N=+456\nEND\n");
+
+    /// <summary>cil5 under COBOL-85: the same output; DOC-A.1-56's decimal form is the default at every <c>--std</c>.</summary>
+    public static readonly CilWitnessProgram Cil5At85 = Cil5 with { Name = "cil5x85", Edition = 85 };
+
+    // ── DISPLAY (StatementLowering.Visit(BoundDisplay)) ─────────────────────────────────────────────────────────────────
+
+    /// <summary>The operand-count arms (one operand; two to four, one <c>string.Concat</c>; five and more, the array form)
+    /// and each numeric device form. One operand: <c>ONE</c>. Four: <c>abcd</c>. Six: <c>123456</c> (§2023:14.9.11.4 GR6:
+    /// the operands' values transferred in sequence). U PIC 9(5) holding 42: <c>00042</c>; S PIC S9(3) holding -5:
+    /// <c>-005</c>; Z PIC S9(2) holding 0: <c>+00</c> (DOC-A.1-56 (c): <c>+</c> for zero); W PIC 9(25) holding 1: 24 zeros
+    /// and 1; V PIC S9(19) holding -1: <c>-</c>, 18 zeros and 1. Mixed literal and items, three operands:
+    /// <c>[00042|-005]</c>.</summary>
+    public static readonly CilWitnessProgram DisplayForms = new("dispforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DISPFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 U PIC 9(5) VALUE 42.
+        01 S PIC S9(3) VALUE -5.
+        01 Z PIC S9(2) VALUE 0.
+        01 W PIC 9(25) VALUE 1.
+        01 V PIC S9(19) VALUE -1.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DISPLAY "ONE".
+            DISPLAY "a" "b" "c" "d".
+            DISPLAY "1" "2" "3" "4" "5" "6".
+            DISPLAY U.
+            DISPLAY S.
+            DISPLAY Z.
+            DISPLAY W.
+            DISPLAY V.
+            DISPLAY "[" U "|" S "]".
+            STOP RUN.
+        """), "§2023:14.9.11.4 GR1, GR6, GR10 (DOC-A.1-56)",
+        "ONE\nabcd\n123456\n00042\n-005\n+00\n0000000000000000000000001\n-0000000000000000001\n[00042|-005]\n");
+
+    /// <summary>WITH NO ADVANCING (§2023:14.9.11.4 GR9): the device is not reset to the next line, so three displays
+    /// make one line, <c>abc</c>, and the fourth, which advances (GR10), ends it: <c>abcd</c>. A numeric item WITH NO
+    /// ADVANCING: <c>007</c> and then <c>!</c> on the same line.</summary>
+    public static readonly CilWitnessProgram DisplayNoAdvancing = new("dispnoadv", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DISPNOADV.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9(3) VALUE 7.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DISPLAY "a" WITH NO ADVANCING.
+            DISPLAY "b" WITH NO ADVANCING.
+            DISPLAY "c" WITH NO ADVANCING.
+            DISPLAY "d".
+            DISPLAY N WITH NO ADVANCING.
+            DISPLAY "!".
+            STOP RUN.
+        """), "§2023:14.9.11.4 GR9, GR10", "abcd\n007!\n");
+
+    /// <summary>DISPLAY UPON the error device: the operand goes to the device SYSERR names (§2023:14.9.11.4 GR1), standard
+    /// error, so standard output carries only the lines displayed on the standard display device (GR8):
+    /// <c>before</c> and <c>after</c>.</summary>
+    public static readonly CilWitnessProgram DisplayUponSyserr = new("dispsyserr", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DISPSYSERR.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        SPECIAL-NAMES.
+            SYSERR IS ERR-DEV.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC S9(3) VALUE -12.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DISPLAY "before".
+            DISPLAY "to-err " N UPON ERR-DEV.
+            DISPLAY "after".
+            STOP RUN.
+        """), "§2023:14.9.11.4 GR1, GR8", "before\nafter\n") { Stderr = "to-err -012\n" };
+
+    // ── MOVE (StatementLowering.Visit(BoundMove)) ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>MOVE to several receivers, in the order written (§2023:14.9.25.4 GR1), from a negative literal and from
+    /// items, into narrow and wide (more than 18 digits) receivers. MOVE -42 TO U S W: U unsigned takes the absolute value
+    /// (§2023:14.9.25.4 GR6 b), <c>042</c>; S signed keeps the sign (GR6 a), <c>-042</c>; W PIC S9(20),
+    /// <c>-00000000000000000042</c>. MOVE S TO T, T PIC 9(2): the absolute value truncated to two low-order digits
+    /// (§2023:14.6.8.2), <c>42</c>. MOVE W TO S2, S2 PIC S9(5): <c>-00042</c>. MOVE 98765432109876543210 TO W: twenty digits,
+    /// the literal's positive sign, <c>+98765432109876543210</c>. MOVE W TO S: the three low-order digits, <c>+210</c>.</summary>
+    public static readonly CilWitnessProgram MoveForms = new("moveforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. MOVEFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 U PIC 9(3) VALUE 1.
+        01 S PIC S9(3) VALUE 1.
+        01 W PIC S9(20) VALUE 1.
+        01 T PIC 9(2) VALUE 1.
+        01 S2 PIC S9(5) VALUE 1.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE -42 TO U S W.
+            DISPLAY U " " S " " W.
+            MOVE S TO T.
+            MOVE W TO S2.
+            DISPLAY T " " S2.
+            MOVE 98765432109876543210 TO W.
+            DISPLAY W.
+            MOVE W TO S.
+            DISPLAY S.
+            STOP RUN.
+        """), "§2023:14.9.25.4 GR1, GR6; §2023:14.6.8.2",
+        "042 -042 -00000000000000000042\n42 -00042\n+98765432109876543210\n+210\n");
+
+    /// <summary>MOVE and DISPLAY under COBOL-85, ended by STOP RUN, by the 1985 text: MOVE -7 TO S U places the sending
+    /// sign in the signed receiver and moves the absolute value to the unsigned one (§1985:VI.6.19.4 GR4b): <c>-007</c>,
+    /// <c>007</c> in DOC-A.1-56's decimal form, the default at every edition. STOP RUN ends the run unit before the next
+    /// sentence (§1985:VI.6.24.4 GR1).</summary>
+    public static readonly CilWitnessProgram MoveAt85 = new("move85", 85, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. MOVE85.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 S PIC S9(3) VALUE 1.
+        01 U PIC 9(3) VALUE 1.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE -7 TO S U.
+            DISPLAY S " " U.
+            STOP RUN.
+            DISPLAY "NOT REACHED".
+        """), "§1985:VI.6.19.4 GR4b, §1985:VI.6.24.4 GR1", "-007 007\n");
+
+    // ── ADD (StatementLowering.Visit(BoundAddTo)) ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>ADD with a receiver that is also an operand: the initial evaluation is done once, before any receiver is
+    /// stored (§2023:14.7.7 GR4), so ADD A A TO A B with A 1 and B 10 sums 1 + 1 = 2 (§2023:14.9.2.4 GR1), A becomes 3 and
+    /// B 12 (not 16, which re-reading A after its store would give). ADD -50 TO S, S -42: <c>-092</c>. ADD 7 TO R ROUNDED,
+    /// an integer result, is exact: R 7 becomes <c>14</c>. ADD 1 2 3 TO A: 3 + 6 = <c>09</c>.</summary>
+    public static readonly CilWitnessProgram AddForms = new("addforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ADDFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC 9(2) VALUE 1.
+        01 B PIC 9(2) VALUE 10.
+        01 S PIC S9(3) VALUE -42.
+        01 R PIC 9(2) VALUE 7.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            ADD A A TO A B.
+            DISPLAY A " " B.
+            ADD -50 TO S.
+            DISPLAY S.
+            ADD 7 TO R ROUNDED.
+            DISPLAY R.
+            ADD 1 2 3 TO A.
+            DISPLAY A.
+            STOP RUN.
+        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n");
+
+    /// <summary>Every accepted witness.</summary>
+    public static IReadOnlyList<CilWitnessProgram> All { get; } =
+        [Cil2, Cil3, Cil5, Cil5At85, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms];
+}
