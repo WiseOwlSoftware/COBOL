@@ -1109,7 +1109,7 @@
      "program": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-t-distant/p20_set_to_out_of_range.cob",
      "expected": "S1=03 S2=03 S3=03 S4=02 S5=10 per §2002:14.8.35.3 GR2 a)1 and §2002:8.4.1.2.3 GR2",
      "observed": "S1=03 S2=11 S3=00 S4=02 S5=10 (same at --std 2023)",
-     "code-site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSetTo; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#TryAmount (no 2002 edition arm)"
+     "code-site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSetTo; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#TryAmount (no 2002 edition arm)"
     },
     "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-t-distant/p20_set_to_out_of_range.cob",
     "widening": null
@@ -1166,7 +1166,7 @@
      "program": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-t-distant/p21_set_up_down_out_of_range.cob",
      "expected": "U1=10 U2=10 U3=10 U4=01 per §2002:14.8.35.3 GR3 b)",
      "observed": "U1=10 U2=15 U3=05 U4=04 (same at --std 2023)",
-     "code-site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSetUpDown; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#TryAmount"
+     "code-site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSetUpDown; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolIndex.cs#TryAmount"
     },
     "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-t-distant/p21_set_up_down_out_of_range.cob",
     "widening": null
