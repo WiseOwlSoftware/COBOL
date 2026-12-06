@@ -236,8 +236,8 @@ Process: grammar change → regen both OSes, guard-fast after the grammar commit
 6. src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:609 — FACTORY OF → 0899 stage.
 7. src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Oo.cs — NO change (OoBindMethodData reused on the factory binder instance).
 8. src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.Oo.cs — InvokeForm.Factory/NewSelf, OoInFactory, OoBindClassInvoke non-NEW branch, SELF/SUPER roster switch + NEW special-case, instance-miss hint, BindClassBody → BindMethodRoster refactor.
-9. src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Oo.cs — OoClassUnit fields; OoBindClassData factory half + OoReparentFactoryData; OoBindClassBody factory half; OoEmitTypeHalf refactor + factory class/__Instance/__New emission; OoEmitInvoke Factory/NewSelf cases.
-10. src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Call.cs — CallEmitRunUnit: MarkStoreAsImage(FactoryData) (~:93), _ecActive += FactoryBound (~:99).
+9. src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Oo.cs — OoClassUnit fields; OoBindClassData factory half + OoReparentFactoryData; OoBindClassBody factory half; OoEmitTypeHalf refactor + factory class/__Instance/__New emission; OoEmitInvoke Factory/NewSelf cases.
+10. src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Call.cs — CallEmitRunUnit: MarkStoreAsImage(FactoryData) (~:93), _ecActive += FactoryBound (~:99).
 11. src/WiseOwl.Cobol.Runtime — none.
 12. docs/OO_DESIGN.md — D11/D12/D13 added; CORRECTION notes on Summary :37, D7 :115, edge case :232 (static-fields sketch superseded — cite §2023:8.6.4/:8765, SR4f, §2023:9.3.6); STATUS banner + Greenfield seams; same change set.
 13. tests/conformance/2002/ — oo_factory_basic|oo_factory_inherit|oo_factory_self .cob/.out + manifest.json enabled entries.
@@ -367,7 +367,7 @@ context-sensitive keyword — FOUR mirrored touch points (the pattern documented
   introduction, deep-dive "Version gating" item 3).
 
 ### D-D. Emission: FINAL class → `sealed` class; FINAL method → `sealed override` / non-virtual root; beware CS0549
-`src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Oo.cs`:
+`src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Oo.cs`:
 
 - `OoEmitClassUnit` :117 — `public class {cls.CsName}` becomes
   `public {(cls.Symbol.IsFinal ? "sealed " : "")}class {cls.CsName} : {…}`.
@@ -421,7 +421,7 @@ These files are greenfield-only (2002 manifest); the legacy NIST guard never com
 | 4 | `src/WiseOwl.Cobol.Compiler/Validation/EditionValidator.cs` :268 | `CheckedTokenTypes` += `CobolLexer.OVERRIDE` |
 | 5 | `src/WiseOwl.Cobol.Compiler/Binding/OoClassTable.cs` :135–141, :158–178, :181–192, :210–224, :280–282 | D-C capture + SR checks; delete the leniency comment |
 | 6 | `src/WiseOwl.Cobol.Compiler/Binding/EditionContext.cs` :58–61 | widen `Removed` XML doc (leniency seam) |
-| 7 | `src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Oo.cs` :117, :142–150 | D-D `sealed`/modifier table + comment refresh (drop "documented grammar gap") |
+| 7 | `src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Oo.cs` :117, :142–150 | D-D `sealed`/modifier table + comment refresh (drop "documented grammar gap") |
 | 8 | `conformance-suite/cases/9.3.6-Method-invocation/oo_inherit.cob`, `oo_super.cob`, `oo_self_polymorphic.cob` | add OVERRIDE (goldens unchanged) |
 | 9 | `conformance-suite/cases/11.7-METHOD-ID/oo_override_final.cob` + `.out` + `manifest.json` | new golden (below) |
 | 10 | `tests/WiseOwl.Cobol.Tests.Conformance/OoAttributeTests.cs` (new) | negative/positive suite (below) |
@@ -545,7 +545,7 @@ Add `public static string ConformanceDescriptor(DataItem item)` to **src/WiseOwl
 **Locked invariant (unit-tested)**: for every category the typed path carries, `ConformanceDescriptor(a) == ConformanceDescriptor(b)` ⇔ `DescriptionMismatch(a,b) is null`. The two rules can never drift because the descriptor is derived next to (and tested against) the one mismatch function. **Rejected**: carrying .NET types only (lossy — PIC 9(4) and 9(8) are both `long`; scale/sign invisible ⇒ GR7c undetectable); reflection (D10 rejection, not AOT-safe); a runtime re-implementation of the conformance rules (two mechanisms for one job).
 
 ### D-U4. Callee-side generated switch (boxing/unboxing + GR7c enforcement).
-Emitted at the end of `OoEmitClassUnit` (src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Oo.cs — after the methods loop at :124-125), new `OoEmitCobolInvoke(OoClassUnit cls, CodeWriter w)`:
+Emitted at the end of `OoEmitClassUnit` (src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Oo.cs — after the methods loop at :124-125), new `OoEmitCobolInvoke(OoClassUnit cls, CodeWriter w)`:
 ```csharp
 public override void __CobolInvoke(string name, CobolInvokeArg[] a, CobolInvokeArg? ret)
 {
@@ -594,7 +594,7 @@ Boxing per the ARG's crossing form (the callee's is identical by descriptor equa
 
 ### D-U8. Object relation conditions ride BoundRelational; "IS class" is struck as non-ISO.
 - Binder (`BindComparison`, StatementBinder.cs:1170; figurative NULL already binds as `BoundFigurative('N')`, :866): when either resolved operand is an ObjectReference item ⇒ Format 3. Enforce: operator `=`/`<>` only (Format 3 :9591-9598) else **0838**; the other operand must be an ObjectReference item or figurative NULL (SR5 :9614 — both class object) else **0838**; typed-vs-typed of UNRELATED classes is LEGAL (SR5 requires same category only — reference identity may simply be false). SELF/SUPER as relation operands: stage `BoundUnsupported` (loud, rare; note in doc).
-- Renderer (`RenderRelational`, src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs:38-53): add the object branch BEFORE the figurative branch at :42 (otherwise `'N'` falls into the width-materializing path and mis-renders): `object.ReferenceEquals(l.Read(), r.Read())` (§2023:8.8.4.2.15 :9769 — same-object identity), `({x.Read()}) is null` for NULL, `!(…)` for NOT. C# implicit upcast covers typed-vs-universal (`CobolObject?`) mixes.
+- Renderer (`RenderRelational`, src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs:38-53): add the object branch BEFORE the figurative branch at :42 (otherwise `'N'` falls into the width-materializing path and mis-renders): `object.ReferenceEquals(l.Read(), r.Read())` (§2023:8.8.4.2.15 :9769 — same-object identity), `({x.Read()}) is null` for NULL, `!(…)` for NOT. C# implicit upcast covers typed-vs-universal (`CobolObject?`) mixes.
 - **"IS class" disposition (spec-verified)**: NOT ISO — no spec surface, no grammar surface. Do NOT add it. STRIKE the deep-dive C# mapping/edge-case lines claiming `IF G IS GREETER → G is GREETER` (docs/OO_DESIGN.md :191 and the "`o IS Class`" edge-case bullet :241) in the same change set (process rule 4), replacing them with: Format-3 relations (this slice) + object views §2023:8.4.3.5 (:6760, EC-OO-CONFORMANCE :24750, deferred to the EC-OO/object-view wave); a vendor IS-class test would be dialect-gated extension surface, never default.
 
 ## 3. Diagnostics (new; the OO band 0813/0820-0829 is full — 0836-0838 are unused repo-wide, verified)
@@ -610,8 +610,8 @@ Boxing per the ARG's crossing form (the callee's is identical by descriptor equa
 4. `src/WiseOwl.Cobol.Compiler/Binding/OoClassTable.cs` — `ConformanceDescriptor` beside `DescriptionMismatch` (D-U3).
 5. `src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.Oo.cs` — `BoundInvokeUniversal`/`BoundUniversalArg`, `OoBindUniversalInvoke`, delete BoundUnsupporteds :174-176/:295-297, `OoBindSetObjectReference`, `BoundSetObjectRef` (D-U5/D-U7).
 6. `src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs:715` (SET routing), `:1170` BindComparison object branch (D-U7/D-U8).
-7. `src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Oo.cs` — `OoEmitCobolInvoke` (hook: end of `OoEmitClassUnit`, after :124-125 loop), `OoEmitUniversalInvoke`, `OoEmitSetObjectRef` (D-U4/D-U6/D-U7); EmitStatement switch cases in `CSharpEmitter.cs` beside the BoundInvoke case.
-8. `src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs:38-42` — object branch before the figurative branch (D-U8).
+7. `src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Oo.cs` — `OoEmitCobolInvoke` (hook: end of `OoEmitClassUnit`, after :124-125 loop), `OoEmitUniversalInvoke`, `OoEmitSetObjectRef` (D-U4/D-U6/D-U7); EmitStatement switch cases in `CSharpEmitter.cs` beside the BoundInvoke case.
+8. `src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs:38-42` — object branch before the figurative branch (D-U8).
 9. `src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4:1049-1051` — `dataReference+` (D-U7; guard-fast after regen). NO INVOKE grammar change (identifier-2 alt already at `Core/CobolOO.g4:71-74`).
 10. `src/WiseOwl.Cobol.Compiler/Validation/ConstructDialectStatus.cs` — `set-object-reference-2002` row.
 
@@ -908,10 +908,10 @@ methods; RAISING LAST inside a method (needs method declaratives); EXCEPTION-OBJ
 | `Binding/Bound/BoundTree.cs:59-68` | BoundDeclarative + EoClassCsName |
 | `Binding/DataBinder.Oo.cs:146-148` | method header RAISING resolution (D-EO8) |
 | `Binding/OoClassTable.cs` | OoMethodSymbol.RaisingEcNames/RaisingClasses |
-| `CodeGen/CSharpEmitter.Exceptions.cs` | EcEmitRaiseObject; _ecUnitHasF4 + EcObjDispatchExpr + the __EcObjDispatch selector (D-EO7) |
-| `CodeGen/CSharpEmitter.Call.cs:696-709, 863-883` | pickup object branch; CallEmitRaisingStage object leg |
-| `CodeGen/CSharpEmitter.cs:346+, 421-423` | BoundRaiseObject/BoundSetObjectRef dispatch cases; BoundMethodReturn stages Raising before the throw; F4 selector emission beside EcEmitDispatchSelector |
-| `CodeGen/CSharpEmitter.Oo.cs:237-330` | OoEmitInstanceInvoke tail calls CallEmitPropagationPickup (Instance/Self/Super; _ecActive-gated) |
+| `Backend.CSharp/CSharpEmitter.Exceptions.cs` | EcEmitRaiseObject; _ecUnitHasF4 + EcObjDispatchExpr + the __EcObjDispatch selector (D-EO7) |
+| `Backend.CSharp/CSharpEmitter.Call.cs:696-709, 863-883` | pickup object branch; CallEmitRaisingStage object leg |
+| `Backend.CSharp/CSharpEmitter.cs:346+, 421-423` | BoundRaiseObject/BoundSetObjectRef dispatch cases; BoundMethodReturn stages Raising before the throw; F4 selector emission beside EcEmitDispatchSelector |
+| `Backend.CSharp/CSharpEmitter.Oo.cs:237-330` | OoEmitInstanceInvoke tail calls CallEmitPropagationPickup (Instance/Self/Super; _ecActive-gated) |
 | `docs/OO_DESIGN.md`, `docs/CONDITIONS_EXCEPTIONS_DESIGN*` | slice-6 AS-BUILT + this brief's decisions; close the "Open questions" EC-OO bullet; DEVLOG entry; the plan §0 |
 
 ## 4. Diagnostics (new band; all COBOL-worded, never a Roslyn CS on user source — the G4 rule)
@@ -1265,11 +1265,11 @@ deferred like the CLASS entry's).
 3. `Binding/Bound/StatementBinder.Oo.cs` — `OoBindInstanceInvoke` accepts an interface-declared receiver
    (roster lookup over the interface + its INHERITS closure — SR4e :28417); property-reference fallback +
    `BoundSequence` desugar (D-P2); `InvokeForm` unchanged (interface dispatch IS the Instance form).
-4. `CodeGen/CSharpEmitter.Oo.cs` — extract the signature builder from `OoEmitMethod` (:142-150) into a shared
+4. `Backend.CSharp/CSharpEmitter.Oo.cs` — extract the signature builder from `OoEmitMethod` (:142-150) into a shared
    helper; `OoEmitInterfaceUnit` (members = signatures only); class header base-list append; synthesized
    accessor bodies (D-P1); explicit-interface adapters for `NeedsAdapter` pairs; `sealed`/`override` for
    FINAL/OVERRIDE attributes now that they parse (D7 mapping table, deep-dive :109-115).
-5. `CodeGen/CSharpEmitter.Call.cs` — `CallCollectUnits` (:163-188) also collects
+5. `Backend.CSharp/CSharpEmitter.Call.cs` — `CallCollectUnits` (:163-188) also collects
    `group.interfaceDefinition()`; `CallEmitRunUnit` emits interfaces before classes (:140).
 6. `Validation/EditionValidator.cs` + `ConstructDialectStatus.cs` + `tests/version-matrix/constructs/` —
    rows (all `IntroducedIn: 2002, EditionCodes.Introduction`): `interface-id-2002` (§2023:11.6), `implements-2002`

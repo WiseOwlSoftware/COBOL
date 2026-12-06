@@ -1,6 +1,6 @@
 # SURVEY — CSharpEmitter codegen subsystem
 
-**Subsystem:** `src/WiseOwl.Cobol.Compiler/CodeGen/` — the Roslyn (C#) backend: `CSharpEmitter` (15 partials) +
+**Subsystem:** `src/WiseOwl.Cobol.Backend.CSharp/` — the Roslyn (C#) backend: `CSharpEmitter` (15 partials) +
 `CodeWriter` + `RoslynBackend` + the `Emit/` renderer sub-package.
 **Reviewer:** codegen-emitter survey agent. **Date:** 2026-07-07. **Method:** full read of `CSharpEmitter.cs`
 (1813 LOC) + all 14 partials + `CodeWriter.cs` + `RoslynBackend.cs` + `Emit/EmitCore.cs` + `Emit/NumericRenderer.cs`
@@ -75,7 +75,7 @@ second-backend problem** (§3, §5).
   single worst coupling in the subsystem.
 
 ### 3.2 CRITICAL (blocks a second backend) — the bound tree carries pre-rendered C# text
-The owner goal is a backend-neutral bound tree feeding a selectable `ICodeGenBackend`. Reality:
+The owner goal is a backend-neutral bound tree feeding a selectable `CodeGenBackend`. Reality:
 - `Place.Read()`/`Place.Write(rhs)` return **C# strings** (`Binding/Place.cs:22-25`). Every subtype hard-codes
   runtime call syntax: `MemberPlace.Write` → `"{Path} = {rhs};"` (`:45`); `RedefViewPlace` →
   `"CobolString.RefMod(...)"` / `"CobolString.SpliceInto(...)"` (`:94,100-101`); `NumericImagePlace` →
@@ -100,7 +100,7 @@ The owner goal is a backend-neutral bound tree feeding a selectable `ICodeGenBac
 
 ### 3.4 HIGH — the "triple-maintenance" per-verb parallel structure
 The per-verb split is mirrored in **three** places, wired only by naming convention:
-`Binding/Bound/StatementBinder.{X}.cs` (21 partials) **↔** `CodeGen/CSharpEmitter.{X}.cs` (15 partials) **↔** a
+`Binding/Bound/StatementBinder.{X}.cs` (21 partials) **↔** `Backend.CSharp/CSharpEmitter.{X}.cs` (15 partials) **↔** a
 renderer. Confirmed parallel sets: `Accept, AlterSwitches, Call, Corresponding, Evaluate, Exceptions, Initialize,
 Inspect, KeyedIo, Oo, Ptr, ReportWriter, Sort, StringUnstring` exist on **both** sides. Adding/altering a verb means
 editing the binder partial, the emitter partial, and often a renderer — with no type that forces the three to agree.
@@ -109,14 +109,14 @@ editing the binder partial, the emitter partial, and often a renderer — with n
 - `EmitMove` (`CSharpEmitter.cs:479-502`) and `ConvertSource` (`:714-807`) **re-classify MOVE category at emit time**
   — group vs elementary, numeric-edited, alpha-edited, figurative-fill — logic the binder already had. `ConvertSource`
   is a 90-line receiver-category `switch`.
-- The emitter reads the binder-set mutable flag `DataItem.StoreAsImage` at **~49 sites across `CodeGen/`**
+- The emitter reads the binder-set mutable flag `DataItem.StoreAsImage` at **~49 sites across `Backend.CSharp/`**
   (`grep` census: `CSharpEmitter.cs`×13, `Call.cs`×7, `Oo.cs`×6, `FieldEmitter.cs`×7, plus Accept/Inspect/Sort/
   StringUnstring/ReportWriter/ConditionRenderer/NumericRenderer/OperandText). This flag is *mutated during emit*
   by `MarkStoreAsImage` (`CSharpEmitter.cs:50-68`) and re-synced (`Call.cs:115-120`, `Oo.cs`) — a binder→emitter
   channel **outside the bound tree**, and a mutable-shared-state latent-bug surface.
 
 ### 3.6 HIGH — untyped runtime coupling (the ABI is a pile of string literals)
-Codegen names the runtime API entirely **by bare string**: grep census over `CodeGen/` — `CobolNum.`×83,
+Codegen names the runtime API entirely **by bare string**: grep census over `Backend.CSharp/` — `CobolNum.`×83,
 `CobolFile.`×61, `CobolString.`×40, `CobolRounding.`×38, `CobolIntrinsics.`×34, `CobolEdit.`×19, `CobolSort.`×18,
 `CobolDate.`×12, plus `CobolFloat/Inspect/Ptr/ArgAdapt/Dec/Bool/Table/Object` — **~60 runtime members, hundreds of
 occurrences.** A runtime rename or signature change is invisible until the *generated* C# fails to Roslyn-compile at
@@ -135,7 +135,7 @@ float-promotes.
 - **Figurative-fill ×4** with divergent return types: `EmitText.FigurativeFill` (`EmitCore.cs:119`),
   `FieldEmitter.FillCharFor`, `ConditionRenderer.FigurativeFillChar`, `EmissionContext.FigFill` (`EmitCore.cs:42-57`)
   — a real HIGH/LOW-VALUE divergence risk.
-- `FieldEmitter` (484 LOC, a DATA-DIVISION emitter) is parked under `CodeGen/Emit/` and `new`'d ad hoc bundling ≥4
+- `FieldEmitter` (484 LOC, a DATA-DIVISION emitter) is parked under `Backend.CSharp/Emit/` and `new`'d ad hoc bundling ≥4
   concerns (record struct, group image codec, VALUE slicing, initializers).
 
 ### 3.9 MEDIUM — `RoslynBackend` throughput + packaging
@@ -205,11 +205,11 @@ dominates in-process test/batch cost; and mixes pure compilation with side-effec
    parallel type-switches to one dispatch per family per backend, and dissolves the triple-maintenance risk (§3.4) —
    the binder side stays a *parse-context* switch, but the emit/analysis lockstep is compiler-enforced.
 6. **`RuntimeApi` typed façade** (`nameof`-anchored) over the ~60 runtime members; forbid bare `Cobol*.` literals in
-   `CodeGen/` by an analyzer test — a runtime rename then breaks one file at author time.
+   `Backend.CSharp/` by an analyzer test — a runtime rename then breaks one file at author time.
 
 **The backend seam (the owner's dual-backend goal):**
-7. **Create `ICodeGenBackend { BackendId Id; BackendArtifact Emit(BoundCompilation, BackendOptions); }`** and make
-   `RoslynBackend : ICodeGenBackend`. Split `AssemblyPackager` (runtimeconfig + dll deploy) out of it; cache the
+7. **Create `CodeGenBackend { BackendId Id; BackendArtifact Emit(BoundCompilation, BackendOptions); }`** and make
+   `RoslynBackend : CodeGenBackend`. Split `AssemblyPackager` (runtimeconfig + dll deploy) out of it; cache the
    framework `MetadataReference` set in a `static readonly Lazy<…>`.
 8. **Backend-neutralize `Place` and the bound nodes.** `Place` becomes structural — an `AccessPath` of
    `AccessSegment`s + `BoundExpr` subscripts + a ref-mod span, with **no `Read()/Write()`**. A Roslyn-side
@@ -222,7 +222,7 @@ dominates in-process test/batch cost; and mixes pure compilation with side-effec
 
 I read `DESIGN-codegen-backend.md` and `PHASE-07-visitor-dispatch-emitter-decomposition.md`. **Both are unusually
 strong and already name essentially every smell above with matching file:line anchors.** They correctly decide:
-keep string emit / reject SyntaxFactory (DESIGN §2.1); materialize `ICodeGenBackend` (§2.2 / P7 Step 1); structural
+keep string emit / reject SyntaxFactory (DESIGN §2.1); materialize `CodeGenBackend` (§2.2 / P7 Step 1); structural
 `Place` + `PlaceRenderer` (§2.3 / Step 11); generated exhaustive visitor (§2.4 / Step 6); immutable `EmitContext` +
 `ReceiverContext` (§2.5 / Step 3); `RuntimeApi` façade (§3 / Step 4); split `FieldEmitter`, `AssemblyPackager`, cache
 refs, unify figurative-fill; and push MOVE-kind/storage-form onto the node killing `ConvertSource`/`StoreAsImage`
