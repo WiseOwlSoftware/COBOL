@@ -3,6 +3,7 @@
 using System.CommandLine;
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -201,6 +202,22 @@ internal static class Program
                     + $"{string.Join(", ", InitialReferenceFormatOption.OptionSpellings)} (got {v}).");
         });
 
+        // kb/Work PB6834: the code generator a compilation uses (Backends.Create). Its spellings are BackendNames', the one set a
+        // refusal diagnostic and the manual name; an unknown value is a CLI argument error naming every shipped back end.
+        var backendOption = new Option<string?>("--backend")
+        {
+            Description = $"The back end that generates the assembly, one of {string.Join(", ", BackendNames.All)} (default: "
+                + $"{BackendNames.Of(Backends.Default)}, C# compiled by Roslyn; the others write CIL directly). A back end refuses, "
+                + "by name, a program it does not compile yet (exit "
+                + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",
+            HelpName = string.Join("|", BackendNames.All),
+        };
+        backendOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string?>() is { } v && !BackendNames.TryParse(v, out _))
+                result.AddError($"--backend must be one of {string.Join(", ", BackendNames.All)} (got {v}).");
+        });
+
         // kb/Work PB1525: ISO §2023:4.2.10 — "An implementation shall provide a warning mechanism that optionally may be
         // invoked by the user at compile time to indicate use of a nonstandard extension in a compilation group."
         // This is that mechanism. It is a pure opt-in: without it a compile prints exactly what it printed before.
@@ -355,11 +372,11 @@ internal static class Program
         });
 
         // The batch check is a separate tree (Parse), so this description is where the compile's help names it.
-        var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (the Roslyn backend). "
+        var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (by default C# compiled by Roslyn; --backend selects another). "
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -401,6 +418,8 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
             // Likewise: on, the documented default (kb/Work PB6127).
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
+            // Likewise: false can only be the absent option, the default back end (kb/Work PB6834).
+            BackendId backend = BackendNames.TryParse(parse.GetValue(backendOption) ?? "", out var namedBackend) ? namedBackend : Backends.Default;
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
@@ -429,7 +448,7 @@ internal static class Program
                 parse.GetValue(copyOption) ?? [], parse.GetValue(runOption),
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
-                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking);
+                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking, backend);
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -652,7 +671,7 @@ internal static class Program
             FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
             RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
             ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking), Backends.Create(Backends.Default));
+            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking), Backends.Create(options.Backend));
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)
