@@ -259,6 +259,36 @@ def case_09_a_real_2002_block_record_is_written(expect):
     expect("each why names its slice", "02u-10" in nr["why"] and "02u-01" in rules["why"], (nr["why"], rules["why"]))
 
 
+def case_10_a_restates_may_name_an_item_of_a_rules_block(expect):
+    # kb/Work PB5456: 2002's 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides
+    # `rules`; an item past the scan's ordinals, an item the kind map does not type and a row of a several-list block
+    # (whose sub-list lengths the scan does not measure) are not ids the block mints.
+    import extract_rule_catalog as E  # noqa: PLC0415
+    ed = E.ISO[2002]
+
+    def row_id(kind, clause, label):
+        return ed.rule_id(kind, clause, label)
+    blocks = {"7.1": {"disposition": "rules", "kind": "GR"},
+              "6": {"disposition": "rules", "kind": {"items": {"1": "GR", "3": "SR"}}},
+              "3.3": {"disposition": "rules", "kind": "GR"},
+              "8.5.1.2.1": {"disposition": "not-rules"}, "_doc": {"disposition": "rules", "kind": "GR"}}
+    measured = {"7.1": {"ordinals": 3, "lists": 1}, "6": {"ordinals": 3, "lists": 1},
+                "3.3": {"ordinals": 4, "lists": 2}, "8.5.1.2.1": {"ordinals": 2, "lists": 1}}
+    expect.equal("each item of a one-list rules block, typed by its kind map",
+                 sorted(M.block_row_ids(blocks, measured, row_id)),
+                 ["2002-GR-6-1", "2002-GR-7.1-1", "2002-GR-7.1-2", "2002-GR-7.1-3", "2002-SR-6-3"])
+    tree = {"7.1": [("p1", "aaa", 0)]}
+    slices = [("02u-03", [_r("7.1", "p1", "aaa", "restates", rules=["2002-GR-7.1-1", "2002-GR-7.1-3"])],
+               [_ref("7.1", "p1", "aaa", "UPHELD")])]
+    ids = M.block_row_ids(blocks, measured, row_id)
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, ids)
+    expect.equal("a restates of the block's items stands", out.refusals, [])
+    slices[0][1][0]["rules"] = ["2002-GR-7.1-4"]
+    out = M.decide(tree, slices, [], lambda n: f"{M.into(2002)}/{n}-refute.jsonl", row_id, None, ids)
+    expect("an item past the list's ordinals is refused", any(
+        "restates 2002-GR-7.1-4, which is no row of the catalog" in f for f in out.refusals), out.refusals)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

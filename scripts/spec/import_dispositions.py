@@ -19,9 +19,10 @@ failure of the run (nothing is written):
   - a unit of the tree with no record and no STANDING entry (every unit is disposed, decision PB5448 point 3): a unit
     an earlier import decided keeps the manifest's entry, with the refuter record that import committed, unless a slice
     of this one holds its key (then the slice decides it again); a pending unit no slice holds is refused;
-  - a `restates` naming an id that is neither a row of the committed catalog nor a unit this import (or a standing
-    entry) disposes a row of that kind: a reader may name a row minted in THE SAME import (85w-05's p170 restates
-    1985-GR-III.2-p173, a row of its own slice), and the import is where that id can first be verified;
+  - a `restates` naming an id that is neither a row of the committed catalog, nor a unit this import (or a standing
+    entry) disposes a row of that kind, nor an item of a one-list `rules` block (`block_row_ids`): a reader may name a
+    row minted in THE SAME import (85w-05's p170 restates 1985-GR-III.2-p173, a row of its own slice; 2002's 7.1 p1
+    restates 2002-GR-7.1-1, an item of the block 7.1), and the import is where that id can first be verified;
   - a `restates` or `not-a-rule` whose deciding slice holds no UPHELD refuter record of its digest: an OVERTURNED
     record correcting a row to `restates` is itself refuted in a later slice, or the unit stays out of nothing;
   - two refuter records of one unit in one slice that disagree.
@@ -382,6 +383,25 @@ def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
     return blocks, records, refusals
 
 
+def block_row_ids(blocks: dict[str, dict], measured: dict[str, dict], row_id) -> set[str]:
+    """The row ids the `rules` blocks of `blocks` mint (kb/Work PB5456): item n of a one-list block is the row
+    `row_id(<its kind>, clause, n)`, the id the extraction writes (`extract_rule_catalog.rule_kind`, `rule_id`), for n up
+    to the scan's `ordinals`. A `restates` may name such a row as it may a unit's of the same import (`decide`'s
+    `catalog_ids`): 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides `rules`. A list
+    of several sub-lists is left out: the scan does not measure each sub-list's length, so a row of one is not known
+    here and a `restates` naming it is refused, never guessed."""
+    import extract_rule_catalog as erc  # noqa: PLC0415
+    ids: set[str] = set()
+    for clause, info in blocks.items():
+        m = measured.get(clause) or {}
+        if clause.startswith("_") or info.get("disposition") != "rules" or m.get("lists") != 1:
+            continue
+        for n in range(1, int(m.get("ordinals") or 0) + 1):
+            if (kind := erc.rule_kind(info["kind"], 1, n)) is not None:
+                ids.add(row_id(kind, clause, str(n)))
+    return ids
+
+
 def _write_jsonl(path: pathlib.Path, records: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8", newline="\n")
@@ -433,12 +453,15 @@ def main() -> int:
 
     def path_of(name: str) -> str:
         return f"{home_of}/{name}-refute.jsonl"
-    outcome = decide(tree, slices, skip, path_of, row_id, standing, catalog_ids)
+    # The blocks are decided first: a unit's `restates` may name a row a `rules` block of this import mints.
     block_records: dict[str, list[dict]] = {}
+    refused: list[str] = []
     decides_blocks = any(readers or recs for _n, readers, recs in block_slices)
     if decides_blocks:
         raw["blocks"], block_records, refused = dispose_blocks(raw["blocks"], measured, block_slices, path_of)
-        outcome.refusals += refused
+    outcome = decide(tree, slices, skip, path_of, row_id, standing,
+                     catalog_ids | block_row_ids(raw["blocks"], measured, row_id))
+    outcome.refusals += refused
     counts: dict[str, int] = {}
     for clause, es in outcome.entries.items():
         for (dg, order), e in es.items():
