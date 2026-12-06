@@ -659,10 +659,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void BindResolve(Core.ProgramUnitContext program)
     {
         BindPipeline.ValidateFullChainOnce();
+        var presence = new FacilityPresence();
         foreach (var pass in BindPipeline.Build(program))
         {
             State.Require(pass.Requires, pass.Name);   // watermark gate: the declared prerequisite actually RAN (P6 Step 6)
-            using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
+            // A pass whose facility the unit lacks would visit nothing, and entering it JIT-compiles its whole body (kb/Work PB6817).
+            if (presence.Serves(this, pass.Serves))
+                using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
             State.MarkProduced(pass.Produces);
         }
     }

@@ -26,5 +26,8 @@ internal sealed class ResolveReportsPass : IBindPass
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
 
     /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Reports;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder) => binder.ReportSection.ResolveReports();
 }
