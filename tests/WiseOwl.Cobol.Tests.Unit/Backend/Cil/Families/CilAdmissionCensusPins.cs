@@ -41,6 +41,7 @@ internal static class CilAdmissionCensusPins
             "FormalsOfOneDescription: IReadOnlySet<ValueTuple<Int32, Int32>>",
             "InheritedFormals: IEnumerable<LinkageFormal>",
             "Initial: Boolean",
+            "IsCobol85Element: Boolean",
             "IsFunction: Boolean",
             "IsPrototype: Boolean",
             "Name: String",

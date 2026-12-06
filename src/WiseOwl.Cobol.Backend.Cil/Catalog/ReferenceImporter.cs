@@ -33,7 +33,7 @@ internal sealed class ReferenceImporter
     public ReferenceImporter(IlModule module)
     {
         _module = module;
-        _referencePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        _referencePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: an assembly's simple name
         foreach (string path in AssemblyPackager.ReferenceAssemblyPaths)
             _referencePaths[Path.GetFileNameWithoutExtension(path)] = path;
         _referencePaths[Path.GetFileNameWithoutExtension(AssemblyPackager.RuntimePath)] = AssemblyPackager.RuntimePath;
