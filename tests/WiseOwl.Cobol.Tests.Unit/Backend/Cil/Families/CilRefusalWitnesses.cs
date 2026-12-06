@@ -78,6 +78,18 @@ internal static class CilRefusalWitnesses
         R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF", (ControlFlow, null)),
         R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE", (InitializeAndValidate, null)),
         R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", (InterProgramCommunication, null)),
+        R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
+            "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
+            "SET of a switch", (Set, null)),
+        R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT",
+            (StringHandling, null)),
+        R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer",
+            (OtherData, $"{NotZoned} (P)"), (PointersAndAllocation, null)),
+        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", (ExceptionMachinery, null)),
+        R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE", (Locale, null)),
+        R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE",
+            (OtherData, $"{NotZoned} (O)"), (ObjectOrientedStatements, null)),
+        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", (MessagingAndTransactions, null)),
         R("rmovecorr", 2023, Program("RMOVECORR", "01 G1.\n    05 A PIC 9.\n01 G2.\n    05 A PIC 9.", "    MOVE CORRESPONDING G1 TO G2."),
             "MOVE CORRESPONDING", (OtherData, "a group item (G1)"), (OtherData, "a group item (G2)"), (Move, null)),
 
@@ -243,6 +255,11 @@ internal static class CilRefusalWitnesses
             MAIN-PARA.
                 STOP RUN.
             """), "a PROGRAM COLLATING SEQUENCE", (ProgramShell, "an OBJECT-COMPUTER classification or collating sequence")),
+        R("rclass", 2023, CilWitnesses.Fixed("""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. RCLASS.
+            END CLASS RCLASS.
+            """), "a CLASS-ID", (ObjectOrientedUnits, null), (ProgramShell, "a compilation group that defines no program")),
         R("rdigits", 2023, Program("RDIGITS", "", ""), "--numeric-display digits",
             (Display, "the digit-image form of a numeric item (--numeric-display digits)")) with { NumericDisplay = NumericDisplayForm.Digits },
     ];
