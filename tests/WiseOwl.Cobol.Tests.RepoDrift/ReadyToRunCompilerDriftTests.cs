@@ -47,7 +47,8 @@ public sealed class ReadyToRunCompilerDriftTests
     {
         var closure = ClosureAssemblies();
         string[] expected = ["cobol.dll", "Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll", "Antlr4.Runtime.Standard.dll",
-            "System.CommandLine.dll", "WiseOwl.Cobol.Compiler.dll", "WiseOwl.Cobol.Frontend.dll", "WiseOwl.Cobol.Editions.dll"];
+            "System.CommandLine.dll", "WiseOwl.Cobol.Compiler.dll", "WiseOwl.Cobol.Backend.CSharp.dll", "WiseOwl.Cobol.Frontend.dll",
+            "WiseOwl.Cobol.Editions.dll", "WiseOwl.Cobol.Listing.dll", "WiseOwl.Cobol.Runtime.dll"];
         foreach (string name in expected)
             Assert.Contains(name, closure.Select(Path.GetFileName));
         string[] ilOnly = [.. closure.Where(p => !IsReadyToRun(p)).Select(p => Path.GetFileName(p)!)];
@@ -85,17 +86,42 @@ public sealed class ReadyToRunCompilerDriftTests
             + "RuntimeIdentifier, looking for a RID-specific reference assembly no build makes; set <IsRidAgnostic>true</IsRidAgnostic> (kb/Work PB6808).");
     }
 
+    /// <summary>Arm 4: the CLI packs as the <c>WiseOwl.COBOL</c> tool whose command is <c>cobol</c> (kb/Work PB5532;
+    /// DESIGN-USER-DOCUMENTATION §6), one RID-specific tool package per platform the compiler and the runtime are precompiled for.
+    /// <c>PackAsTool</c> packs the publish, so each package carries the closure arm 1 lists (the C# back end
+    /// <c>WiseOwl.Cobol.Backend.CSharp</c> among it, kb/Work PB6832) ReadyToRun for its platform, once, and depends on no other
+    /// package. The SDK makes the RID-specific packages from <c>RuntimeIdentifiers</c> unless <c>ToolPackageRuntimeIdentifiers</c>
+    /// names others; a list of its own would ship a platform whose runtime image the build never made.</summary>
+    [Fact]
+    public void TheCompilerCommand_PacksAsTheToolPackage_PerReadyToRunPlatform()
+    {
+        var p = Evaluate("src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj",
+            "PackAsTool", "PackageId", "ToolCommandName", "ToolPackageRuntimeIdentifiers", "RuntimeIdentifiers", "CobolRuntimeReadyToRunIdentifiers");
+        Assert.Equal("true", p["PackAsTool"], ignoreCase: true);   // an MSBuild boolean, not a COBOL word
+        Assert.Equal("WiseOwl.COBOL", p["PackageId"]);
+        Assert.Equal("cobol", p["ToolCommandName"]);
+        Assert.Equal("", p["ToolPackageRuntimeIdentifiers"]);
+        Assert.Equal(p["CobolRuntimeReadyToRunIdentifiers"], p["RuntimeIdentifiers"]);
+    }
+
     private static (string Project, string OutputType, string IsRidAgnostic) Evaluate(string project)
+    {
+        var p = Evaluate(project, "OutputType", "IsRidAgnostic");
+        return (project, p["OutputType"], p["IsRidAgnostic"]);
+    }
+
+    /// <summary>MSBuild's own evaluation of the properties <paramref name="names"/> of <paramref name="project"/> (unset is "").</summary>
+    private static Dictionary<string, string> Evaluate(string project, params string[] names)
     {
         var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = TestRepo.Root };
         psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         psi.Environment["DOTNET_NOLOGO"] = "1";
-        foreach (string arg in (string[])["msbuild", TestRepo.At(project.Split('/')), "-nologo", "-getProperty:OutputType", "-getProperty:IsRidAgnostic"])
+        foreach (string arg in (string[])["msbuild", TestRepo.At(project.Split('/')), "-nologo", .. names.Select(n => "-getProperty:" + n)])
             psi.ArgumentList.Add(arg);
         var run = ProcessObserver.ObserveOrThrow(psi);   // a tool, not a compiled program: dotnet msbuild evaluating a project
         Assert.True(run.ExitCode == 0, $"MSBuild could not evaluate {project}: exit {run.ExitCode}\n{run.Stdout}\n{run.Stderr}");
         using var json = JsonDocument.Parse(run.Stdout);
         var properties = json.RootElement.GetProperty("Properties");
-        return (project, properties.GetProperty("OutputType").GetString() ?? "", properties.GetProperty("IsRidAgnostic").GetString() ?? "");
+        return names.ToDictionary(n => n, n => properties.GetProperty(n).GetString() ?? "", StringComparer.Ordinal);
     }
 }
