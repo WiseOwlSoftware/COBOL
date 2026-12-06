@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.38.3-3, SR-14.9.37.3-8]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
       *> kb/Work PB1018 - an OCCURS KEY data-name is resolved WITH its
@@ -24,21 +23,26 @@
              10 B.
                 15 K PIC 9.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P0.
            MOVE 9 TO K OF A (1). MOVE 1 TO K OF B (1).
            MOVE 8 TO K OF A (2). MOVE 2 TO K OF B (2).
            MOVE 7 TO K OF A (3). MOVE 3 TO K OF B (3).
            SEARCH ALL E
-               AT END DISPLAY "K OF B = 2 NOT-FOUND"
+               AT END
+               DISPLAY "K OF B = 2 NOT-FOUND"
                WHEN K OF B (IX) = 2
                    SET N TO IX
-                   DISPLAY "K OF B = 2 FOUND-AT " N
+                   MOVE N TO N-E
+                   DISPLAY "K OF B = 2 FOUND-AT " N-E
            END-SEARCH.
            SEARCH ALL E
-               AT END DISPLAY "K OF B = 8 NOT-FOUND"
+               AT END
+               DISPLAY "K OF B = 8 NOT-FOUND"
                WHEN K OF B (IX) = 8
                    SET N TO IX
-                   DISPLAY "K OF B = 8 FOUND-AT " N
+                   MOVE N TO N-E
+                   DISPLAY "K OF B = 8 FOUND-AT " N-E
            END-SEARCH.
            STOP RUN.

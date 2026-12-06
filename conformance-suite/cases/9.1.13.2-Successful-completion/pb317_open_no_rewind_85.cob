@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.2-6, GR-14.9.27.4-11]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB317N8.

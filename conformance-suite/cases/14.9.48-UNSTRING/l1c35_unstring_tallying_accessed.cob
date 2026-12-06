@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-6, GR-14.9.48.4-14]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.4 GR6 + GR14 — TALLYING counts receivers accessed
       *> GR6: "The data item referenced by identifier-8 is a counter
@@ -72,41 +71,50 @@
        01 Y3 PIC X(3).
        01 T  PIC 99.
        01 P  PIC 99.
+       01  T-E PIC Z9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 5 TO T
            PERFORM PRESET
            UNSTRING S8 DELIMITED BY "," INTO X1 X2 X3 TALLYING IN T
            END-UNSTRING
-           DISPLAY "T1 T=" T " [" X1 X2 X3 "]"
+           MOVE T TO T-E
+           DISPLAY "T1 T=" T-E " [" X1 X2 X3 "]"
            MOVE 0 TO T
            PERFORM PRESET
            UNSTRING S5 DELIMITED BY "," INTO X1 X2 X3 X4 TALLYING IN T
            END-UNSTRING
-           DISPLAY "T2 T=" T " [" X1 X2 X3 X4 "]"
+           MOVE T TO T-E
+           DISPLAY "T2 T=" T-E " [" X1 X2 X3 X4 "]"
            MOVE 7 TO T
            PERFORM PRESET
            UNSTRING S6 DELIMITED BY "," INTO X1 X2 X3 TALLYING IN T
            END-UNSTRING
-           DISPLAY "T3 T=" T " [" X1 X2 X3 "]"
+           MOVE T TO T-E
+           DISPLAY "T3 T=" T-E " [" X1 X2 X3 "]"
            MOVE 4 TO T
            MOVE 0 TO P
            PERFORM PRESET
            UNSTRING S8 DELIMITED BY "," INTO X1 X2
                WITH POINTER P TALLYING IN T
-               ON OVERFLOW DISPLAY "T4 OVF"
+               ON OVERFLOW
+               DISPLAY "T4 OVF"
            END-UNSTRING
-           DISPLAY "T4 T=" T " [" X1 X2 "]"
+           MOVE T TO T-E
+           DISPLAY "T4 T=" T-E " [" X1 X2 "]"
            MOVE 0 TO T
            PERFORM PRESET
            UNSTRING S5B DELIMITED BY "," INTO X1 X2 TALLYING IN T
-               ON OVERFLOW DISPLAY "T5 OVF"
+               ON OVERFLOW
+               DISPLAY "T5 OVF"
            END-UNSTRING
-           DISPLAY "T5 T=" T " [" X1 X2 "]"
+           MOVE T TO T-E
+           DISPLAY "T5 T=" T-E " [" X1 X2 "]"
            MOVE 0 TO T
            UNSTRING S7 INTO Y1 Y2 Y3 TALLYING IN T
            END-UNSTRING
-           DISPLAY "T6 T=" T " [" Y1 Y2 Y3 "]"
+           MOVE T TO T-E
+           DISPLAY "T6 T=" T-E " [" Y1 Y2 Y3 "]"
            STOP RUN.
        PRESET.
            MOVE "zz" TO X1 X2 X3 X4.

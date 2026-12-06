@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.2.3-2, SR-14.9.8.3-1, SR-14.9.12.3-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB128 — the arithmetic resultant categories the syntax rules ADMIT, pinned from the legal
       *> side: DIVIDE's REMAINDER identifier-4 admits a NUMERIC-EDITED item (ISO 14.9.12.3 SR2 — the same
@@ -18,10 +17,12 @@
        01 Q PIC 9(4).
        01 RE PIC ZZZ9.
        01 GE PIC ZZ9.
+       01  Q-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE D BY 3 GIVING Q REMAINDER RE
-           DISPLAY "Q=" Q " R=" RE
+           MOVE Q TO Q-E
+           DISPLAY "Q=" Q-E " R=" RE
            ADD 1 2 GIVING GE
            DISPLAY "G=" GE
            STOP RUN.

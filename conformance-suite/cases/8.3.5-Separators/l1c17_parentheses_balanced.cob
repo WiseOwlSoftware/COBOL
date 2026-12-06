@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.5 SR4 — parentheses: separators, balanced, delimiting
       *> "Except when appearing in a picture character-string, the
@@ -51,22 +50,29 @@
        01 W-U  PIC XX.
        01 N-F  PIC 999.
        01 N-A  PIC 999.
+       01  P-N-E PIC ZZ9.99.
+       01  N-F-E PIC ZZ9.
+       01  N-A-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "PIC=" P-N.
+           MOVE P-N TO P-N-E
+           DISPLAY "PIC=" P-N-E.
            DISPLAY "SUB=" W-E (2) " " W-E (W-I).
            COMPUTE N-F = FUNCTION MAX (3 7 5).
            MOVE FUNCTION UPPER-CASE ("ab") TO W-U.
-           DISPLAY "FN=" N-F " " W-U.
+           MOVE N-F TO N-F-E
+           DISPLAY "FN=" N-F-E " " W-U.
            DISPLAY "RM=" W-S (2:3).
            COMPUTE N-A = ((2 + 3) * (4 - 1)).
-           DISPLAY "AR=" N-A.
+           MOVE N-A TO N-A-E
+           DISPLAY "AR=" N-A-E.
            IF (N-A > 10) AND (NOT (N-A = 20))
                DISPLAY "COND=T"
            ELSE
                DISPLAY "COND=F"
            END-IF.
-           REPLACE ==ZZ(== BY ==DISPLAY ==.
+           REPLACE ==ZZ(== BY ==
+           DISPLAY ==.
            ZZ( "PT=OK".
            REPLACE OFF.
            STOP RUN.

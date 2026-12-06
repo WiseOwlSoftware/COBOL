@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> AN OCCURS ... DEPENDING ON OPERAND IS A QUALIFIED-DATA-NAME (kb/Work PB885, the data-division arm).
       *> ISO/IEC 1989:2023 §2023:13.18.38.2 Format 2 prints DEPENDING ON data-name-1, and a data-name may be

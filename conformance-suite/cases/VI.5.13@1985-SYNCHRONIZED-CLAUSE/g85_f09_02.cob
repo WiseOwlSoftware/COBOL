@@ -111,6 +111,9 @@
        01  D4B               PIC 9(4).
        01  D3                PIC 9(3).
        01  EOF-SW            PIC X VALUE "N".
+       01  D4-E PIC ZZZ9.
+       01  D3-E PIC ZZ9.
+       01  D4B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "A" TO GA.
@@ -118,21 +121,26 @@
            MOVE "C" TO GC.
            MOVE "TTT" TO GT.
            MOVE GN TO D4.
-           DISPLAY "G1-GN=" D4 " GRA=" GRA " GRC=" GRC.
+           MOVE D4 TO D4-E
+           DISPLAY "G1-GN=" D4-E " GRA=" GRA " GRC=" GRC.
            DISPLAY "W-A=" WRA " C=" WRC " T=" WRT.
            MOVE "MN" TO ENR.
            DISPLAY "L-WL2=" WL2 " WL1=" WL1 " WL3=" WL3 " EZ=" EZ.
            MOVE 12 TO EN.
            MOVE EN TO D4.
-           DISPLAY "L-EN=" D4 " EA=" EA " EZ=" EZ.
+           MOVE D4 TO D4-E
+           DISPLAY "L-EN=" D4-E " EA=" EA " EZ=" EZ.
            MOVE 789 TO RN.
            MOVE RN TO D3.
-           DISPLAY "R-RN=" D3 " RRA=" RRA " RRZ=" RRZ.
+           MOVE D3 TO D3-E
+           DISPLAY "R-RN=" D3-E " RRA=" RRA " RRZ=" RRZ.
            MOVE 1 TO FL.
            MOVE 2 TO FR.
            MOVE FL TO D4.
            MOVE FR TO D4B.
-           DISPLAY "FMT-FL=" D4 " FR=" D4B " FA=" FA " FZ=" FZ.
+           MOVE D4 TO D4-E
+           MOVE D4B TO D4B-E
+           DISPLAY "FMT-FL=" D4-E " FR=" D4B-E " FA=" FA " FZ=" FZ.
            OPEN OUTPUT SF.
            MOVE "A" TO SA.
            MOVE 1234 TO SN.
@@ -146,7 +154,8 @@
            OPEN INPUT SF.
            READ SF AT END MOVE "Y" TO EOF-SW.
            MOVE SN TO D4.
-           DISPLAY "F-EOF=" EOF-SW " A=" SXA " C=" SXC " SN=" D4.
+           MOVE D4 TO D4-E
+           DISPLAY "F-EOF=" EOF-SW " A=" SXA " C=" SXC " SN=" D4-E.
            CLOSE SF.
            OPEN INPUT SF2.
            READ SF2 AT END MOVE "Y" TO EOF-SW.

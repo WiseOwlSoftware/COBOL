@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-8]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR8 — "The search index is the index referenced
       *> by the first (or only) index-name specified in the INDEXED
@@ -36,6 +35,8 @@
              10 WS-K PIC 9(2).
        01 WS-A PIC 9 VALUE 0.
        01 WS-B PIC 9 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-B-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO WS-K (1).
@@ -46,12 +47,15 @@
            SET KX TO 5.
            SET KY TO 2.
            SEARCH ALL WS-KE
-               AT END DISPLAY "G8=ATEND"
+               AT END
+               DISPLAY "G8=ATEND"
                WHEN WS-K(KX) = 7
                    SET WS-A TO KX
                    DISPLAY "G8=FOUND"
            END-SEARCH.
            SET WS-B TO KY.
-           DISPLAY "G8-KX=" WS-A.
-           DISPLAY "G8-KY=" WS-B.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "G8-KX=" WS-A-E.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "G8-KY=" WS-B-E.
            STOP RUN.

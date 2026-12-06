@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R3-1 - an exponent that is a product
       *> of a scaled and a P-scaled item has scale 0, so it is an
@@ -22,10 +21,13 @@
        01  K   PIC 9V9 VALUE 0.5.
        01  PZ  PIC 9P VALUE 20.
        01  R   PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = 1 ** (K * PZ).
-           DISPLAY "Z " R.
+           MOVE R TO R-E
+           DISPLAY "Z " R-E.
            COMPUTE R = FUNCTION MOD (1 ** (K * PZ) + 4, 10).
-           DISPLAY "Y " R.
+           MOVE R TO R-E
+           DISPLAY "Y " R-E.
            STOP RUN.

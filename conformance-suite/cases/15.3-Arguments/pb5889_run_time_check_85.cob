@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5889 - at COBOL-85 an integer argument the screen
       *> neither proves nor refutes is accepted, and a value that is
@@ -33,12 +32,15 @@
        WORKING-STORAGE SECTION.
        01  A  PIC X VALUE "A".
        01  R  PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) / 2, 7).
-           DISPLAY "INTEGER " R.
+           MOVE R TO R-E
+           DISPLAY "INTEGER " R-E.
            MOVE "B" TO A.
            DISPLAY "BEFORE".
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) / 2, 7).
-           DISPLAY "AFTER " R.
+           MOVE R TO R-E
+           DISPLAY "AFTER " R-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB301 - THE SCREEN SURFACE MUST NOT COST THE USER A WORD. Annex A.4.2 (screen handling) is a
       *> DECLINED optional module (docs/CONFORMANCE.md 5), and this compiler declines it by tokenizing the

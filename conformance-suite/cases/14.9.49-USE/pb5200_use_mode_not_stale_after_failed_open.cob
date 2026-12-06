@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.49.4-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5200 -- the open-mode USE procedures apply to a file "open in the <mode> mode or in the process of
       *> being opened in the <mode> mode" (§2023:14.9.49.4 GR6 b)-e); §1985:VII.4.6.4 GR5 b)-e)), and to no file

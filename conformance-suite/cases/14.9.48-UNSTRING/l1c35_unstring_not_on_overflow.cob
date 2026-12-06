@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-17]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.4 GR17 — no overflow: ON OVERFLOW ignored, NOT ON
       *>   runs
@@ -59,39 +58,51 @@
        01 R3 PIC XX.
        01 P  PIC 99.
        01 T  PIC 9.
+       01  P-E PIC Z9.
+       01  T-E PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1 R2
                WITH POINTER P TALLYING IN T
-               ON OVERFLOW DISPLAY "V1 OVF"
+               ON OVERFLOW
+               DISPLAY "V1 OVF"
                NOT ON OVERFLOW
-                   DISPLAY "V1 NOT P=" P " T=" T " [" R1 "][" R2 "]"
+                   MOVE P TO P-E
+                   MOVE T TO T-E
+                   DISPLAY "V1 NOT P=" P-E " T=" T-E " [" R1 "][" R2 "]"
            END-UNSTRING
            DISPLAY "V1 END"
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1 R2 R3
-               ON OVERFLOW DISPLAY "V2 OVF"
+               ON OVERFLOW
+               DISPLAY "V2 OVF"
                NOT ON OVERFLOW
                    DISPLAY "V2 NOT [" R1 "][" R2 "][" R3 "]"
            END-UNSTRING
            DISPLAY "V2 END"
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1 R2
-               ON OVERFLOW DISPLAY "V3 OVF"
+               ON OVERFLOW
+               DISPLAY "V3 OVF"
            END-UNSTRING
            DISPLAY "V3 END"
            PERFORM PRESET
            MOVE 5 TO P
            UNSTRING S DELIMITED BY "," INTO R1 WITH POINTER P
-               ON OVERFLOW DISPLAY "V4 OVF"
-               NOT ON OVERFLOW DISPLAY "V4 NOT [" R1 "] P=" P
+               ON OVERFLOW
+               DISPLAY "V4 OVF"
+               NOT ON OVERFLOW
+               MOVE P TO P-E
+               DISPLAY "V4 NOT [" R1 "] P=" P-E
            END-UNSTRING
            DISPLAY "V4 END"
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1
-               ON OVERFLOW DISPLAY "V5 OVF"
-               NOT ON OVERFLOW DISPLAY "V5 NOT"
+               ON OVERFLOW
+               DISPLAY "V5 OVF"
+               NOT ON OVERFLOW
+               DISPLAY "V5 NOT"
            END-UNSTRING
            DISPLAY "V5 END"
            STOP RUN.

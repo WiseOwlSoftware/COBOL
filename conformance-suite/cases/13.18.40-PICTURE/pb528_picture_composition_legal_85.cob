@@ -75,6 +75,8 @@
        01 L19 PIC 9V9.
        01 L20 PIC $$$$PP.
        01 L21 PIC S9(5).
+       01  L04-E PIC +999.
+       01  L19-E PIC Z9.9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 12 TO L01
@@ -98,7 +100,8 @@
            DISPLAY "L01=[" L01 "]"
            DISPLAY "L02=[" L02 "]"
            DISPLAY "L03=[" L03 "]"
-           DISPLAY "L04=[" L04 "]"
+           MOVE L04 TO L04-E
+           DISPLAY "L04=[" L04-E "]"
            DISPLAY "L05=[" L05 "]"
            DISPLAY "L06=[" L06 "]"
            DISPLAY "L07=[" L07 "]"
@@ -112,5 +115,6 @@
            DISPLAY "L16=[" L16 "]"
            DISPLAY "L17=[" L17 "]"
            DISPLAY "L18=[" L18 "]"
-           DISPLAY "L19=[" L19 "]"
+           MOVE L19 TO L19-E
+           DISPLAY "L19=[" L19-E "]"
            STOP RUN.

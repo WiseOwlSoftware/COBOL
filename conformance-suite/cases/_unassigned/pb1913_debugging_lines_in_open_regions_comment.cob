@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1913, owner decisions R56 and R61 - the twin of
       *> pb1913_debugging_lines_in_open_regions WITHOUT the

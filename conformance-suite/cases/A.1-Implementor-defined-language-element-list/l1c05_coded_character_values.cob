@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-32]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.1.2 (A.1 item 32) — the alphanumeric coded character
       *>   values of COBOL items
@@ -61,6 +60,7 @@
        01 E-CM   PIC 9,999.
        01 E-PT   PIC 9.9.
        01 E-CUR  PIC $99.
+       01  W-O-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE SPACE TO W-C.  MOVE "SPACE" TO W-L. PERFORM SHOW.
@@ -98,4 +98,5 @@
            STOP RUN.
        SHOW.
            COMPUTE W-O = FUNCTION ORD(W-C).
-           DISPLAY W-L "=" W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-L "=" W-O-E.

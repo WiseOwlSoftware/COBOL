@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-3, SR-8.4.2.2.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4196, the limit of its rule. OUTERP declares ONE data item PV, under the GLOBAL record G1 (value 5); the
       *> contained INNER declares a report entry PV in its REPORT SECTION. 8.4.6.2.1 rule 1 applies "the normal rules for
@@ -34,6 +33,7 @@
        FD  RPT REPORT IS R-1.
        WORKING-STORAGE SECTION.
        01  W PIC 99 VALUE 1.
+       01  W-E PIC Z9.
        REPORT SECTION.
        RD  R-1 PAGE LIMIT IS 10 LINES.
        01  DET-1 TYPE DE LINE PLUS 1.
@@ -41,7 +41,8 @@
        PROCEDURE DIVISION.
        SHOW.
            MOVE PV OF G1 TO W.
-           DISPLAY W.
+           MOVE W TO W-E
+           DISPLAY W-E.
            EXIT PROGRAM.
        END PROGRAM INNER.
        END PROGRAM PB4196F.

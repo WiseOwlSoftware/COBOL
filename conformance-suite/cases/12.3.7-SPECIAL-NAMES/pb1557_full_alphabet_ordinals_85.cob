@@ -4,7 +4,6 @@
       *>    1985-SR-VI.4.5.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1557 - an ALPHABET literal phrase that names EVERY
       *> native character, used as the program collating sequence.
@@ -59,17 +58,21 @@
        01 W    PIC X.
        01 W-A  PIC X VALUE "A".
        01 W-B  PIC X VALUE "B".
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ORD("A")
-           DISPLAY "ORD-A=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-A=" R-E
            MOVE FUNCTION CHAR(65471) TO W
            DISPLAY "CHAR-65471=" W
            COMPUTE R = FUNCTION ORD(FUNCTION CHAR(66))
-           DISPLAY "RT66=" R
+           MOVE R TO R-E
+           DISPLAY "RT66=" R-E
            MOVE S66 TO W
            COMPUTE R = FUNCTION ORD(W)
-           DISPLAY "ORD-S66=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-S66=" R-E
            IF W-B < W-A
                DISPLAY "B-LT-A=Y"
            ELSE
@@ -77,8 +80,10 @@
            END-IF
            MOVE HIGH-VALUE TO W
            COMPUTE R = FUNCTION ORD(W)
-           DISPLAY "ORD-HV=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-HV=" R-E
            MOVE LOW-VALUE TO W
            COMPUTE R = FUNCTION ORD(W)
-           DISPLAY "ORD-LV=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-LV=" R-E
            STOP RUN.

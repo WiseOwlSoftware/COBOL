@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table
       *> OCCURS 1 TO 10 DEPENDING ON N) and R2 (60, the prime key FK at
@@ -46,6 +45,7 @@
            05  FILLER PIC X(36).
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -54,39 +54,49 @@
            MOVE "AAAAA" TO XX.
            MOVE 1 TO N.
            MOVE "XXXXX" TO T (1).
-           WRITE R1 INVALID KEY DISPLAY "W1 INVALID".
+           WRITE R1 INVALID KEY
+           DISPLAY "W1 INVALID".
            DISPLAY "W1 " FS.
            MOVE SPACES TO R2.
            MOVE "KEY02" TO FK.
            MOVE "BBBBB" TO XX.
            MOVE 1 TO N.
            MOVE "YYYYY" TO T (1).
-           WRITE R1 INVALID KEY DISPLAY "W2 INVALID".
+           WRITE R1 INVALID KEY
+           DISPLAY "W2 INVALID".
            DISPLAY "W2 " FS.
            MOVE SPACES TO R2.
            MOVE "KEY01" TO FK.
            MOVE "CCCCC" TO XX.
            MOVE 1 TO N.
            MOVE "ZZZZZ" TO T (1).
-           WRITE R1 INVALID KEY DISPLAY "W3 INVALID " FS.
+           WRITE R1 INVALID KEY
+           DISPLAY "W3 INVALID " FS.
            CLOSE F.
            OPEN I-O F.
            MOVE "KEY02" TO FK.
-           READ F INVALID KEY DISPLAY "R1 INVALID".
-           DISPLAY "R1 " FS " " XX " " N " " T (1) " " FK.
+           READ F INVALID KEY
+           DISPLAY "R1 INVALID".
+           MOVE N TO N-E
+           DISPLAY "R1 " FS " " XX " " N-E " " T (1) " " FK.
            MOVE "DDDDD" TO XX.
            MOVE 1 TO N.
-           REWRITE R1 INVALID KEY DISPLAY "RW1 INVALID".
+           REWRITE R1 INVALID KEY
+           DISPLAY "RW1 INVALID".
            DISPLAY "RW1 " FS.
            MOVE "KEY09" TO FK.
-           REWRITE R1 INVALID KEY DISPLAY "RW2 INVALID " FS.
+           REWRITE R1 INVALID KEY
+           DISPLAY "RW2 INVALID " FS.
            MOVE "KEY09" TO FK.
-           READ F INVALID KEY DISPLAY "R2 INVALID " FS.
+           READ F INVALID KEY
+           DISPLAY "R2 INVALID " FS.
            MOVE "KEY01" TO FK.
-           READ F INVALID KEY DISPLAY "R3 INVALID".
+           READ F INVALID KEY
+           DISPLAY "R3 INVALID".
            DISPLAY "R3 " FS " " XX " " T (1) " " FK.
            MOVE "KEY02" TO FK.
-           READ F INVALID KEY DISPLAY "R4 INVALID".
+           READ F INVALID KEY
+           DISPLAY "R4 INVALID".
            DISPLAY "R4 " FS " " XX " " T (1) " " FK.
            CLOSE F.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB461 - ONE reading of a level-88 VALUE operand, proved by the ROUND TRIP. ISO 14.9.39.4 GR6:
       *> "the literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable
@@ -46,30 +45,50 @@
           88 H-STAR VALUE ALL "*".
           05 H-1 PIC X(2) VALUE "ZZ".
           05 H-2 PIC X(2) VALUE "ZZ".
+       01  WS-F-E PIC ZZZ9.
+       01  WS-G-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            SET A-STAR TO TRUE
            DISPLAY "A=[" WS-A "]"
-           IF A-STAR DISPLAY "A-TRUE" ELSE DISPLAY "A-FALSE" END-IF
+           IF A-STAR
+           DISPLAY "A-TRUE" ELSE
+           DISPLAY "A-FALSE" END-IF
            SET B-AB TO TRUE
            DISPLAY "B=[" WS-B "]"
-           IF B-AB DISPLAY "B-TRUE" ELSE DISPLAY "B-FALSE" END-IF
+           IF B-AB
+           DISPLAY "B-TRUE" ELSE
+           DISPLAY "B-FALSE" END-IF
            SET C-AB TO TRUE
            DISPLAY "C=[" WS-C "]"
-           IF C-AB DISPLAY "C-TRUE" ELSE DISPLAY "C-FALSE" END-IF
+           IF C-AB
+           DISPLAY "C-TRUE" ELSE
+           DISPLAY "C-FALSE" END-IF
            SET D-SP TO TRUE
            DISPLAY "D=[" WS-D "]"
-           IF D-SP DISPLAY "D-TRUE" ELSE DISPLAY "D-FALSE" END-IF
+           IF D-SP
+           DISPLAY "D-TRUE" ELSE
+           DISPLAY "D-FALSE" END-IF
            SET E-QU TO TRUE
            DISPLAY "E=[" WS-E "]"
-           IF E-QU DISPLAY "E-TRUE" ELSE DISPLAY "E-FALSE" END-IF
+           IF E-QU
+           DISPLAY "E-TRUE" ELSE
+           DISPLAY "E-FALSE" END-IF
            SET F-ZE TO TRUE
-           DISPLAY "F=[" WS-F "]"
-           IF F-ZE DISPLAY "F-TRUE" ELSE DISPLAY "F-FALSE" END-IF
+           MOVE WS-F TO WS-F-E
+           DISPLAY "F=[" WS-F-E "]"
+           IF F-ZE
+           DISPLAY "F-TRUE" ELSE
+           DISPLAY "F-FALSE" END-IF
            SET G-ZE TO TRUE
-           DISPLAY "G=[" WS-G "]"
-           IF G-ZE DISPLAY "G-TRUE" ELSE DISPLAY "G-FALSE" END-IF
+           MOVE WS-G TO WS-G-E
+           DISPLAY "G=[" WS-G-E "]"
+           IF G-ZE
+           DISPLAY "G-TRUE" ELSE
+           DISPLAY "G-FALSE" END-IF
            SET H-STAR TO TRUE
            DISPLAY "H=[" WS-H "]"
-           IF H-STAR DISPLAY "H-TRUE" ELSE DISPLAY "H-FALSE" END-IF
+           IF H-STAR
+           DISPLAY "H-TRUE" ELSE
+           DISPLAY "H-FALSE" END-IF
            STOP RUN.

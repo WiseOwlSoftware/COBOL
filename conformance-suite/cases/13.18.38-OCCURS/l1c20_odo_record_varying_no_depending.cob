@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-9]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR9 — a format 2 OCCURS record under RECORD
       *> VARYING without DEPENDING: WRITE, REWRITE and RELEASE size the
@@ -89,6 +88,7 @@
        01 RL  PIC 99.
        01 K   PIC 9.
        01 EOF PIC X.
+       01  RL-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        FO-ERR SECTION.
@@ -129,7 +129,9 @@
            PERFORM UNTIL EOF = "Y"
                READ FI
                    AT END MOVE "Y" TO EOF
-                   NOT AT END DISPLAY "W " RL " [" IR (1:RL) "]"
+                   NOT AT END
+                   MOVE RL TO RL-E
+                   DISPLAY "W " RL-E " [" IR (1:RL) "]"
                END-READ
            END-PERFORM.
            CLOSE FI.
@@ -141,7 +143,9 @@
            PERFORM UNTIL EOF = "Y"
                READ FJ
                    AT END MOVE "Y" TO EOF
-                   NOT AT END DISPLAY "G " RL " [" JR (1:RL) "]"
+                   NOT AT END
+                   MOVE RL TO RL-E
+                   DISPLAY "G " RL-E " [" JR (1:RL) "]"
                END-READ
            END-PERFORM.
            CLOSE FJ.

@@ -4,7 +4,6 @@
       *>    1985-GR-VIII.4.9.4-5, 1985-GR-IX.4.9.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR2 — WRITE does not affect the file position
       *>   indicator (relative file, dynamic access, I-O mode)
@@ -51,6 +50,7 @@
        01 RK PIC 9(4).
        01 RFS PIC XX.
        01 N PIC 9.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        M1.
            OPEN OUTPUT RELF
@@ -66,13 +66,17 @@
            READ RELF INVALID KEY CONTINUE END-READ
            MOVE 10 TO RK
            MOVE "R10" TO RDATA
-           WRITE RREC INVALID KEY DISPLAY "REL W INVALID"
+           WRITE RREC INVALID KEY
+           DISPLAY "REL W INVALID"
            END-WRITE
            DISPLAY "REL W " RFS
            PERFORM 4 TIMES
                READ RELF NEXT RECORD
-                   AT END DISPLAY "REL END"
-                   NOT AT END DISPLAY "REL N " RK " " RDATA
+                   AT END
+                   DISPLAY "REL END"
+                   NOT AT END
+                   MOVE RK TO RK-E
+                   DISPLAY "REL N " RK-E " " RDATA
                END-READ
            END-PERFORM
            CLOSE RELF

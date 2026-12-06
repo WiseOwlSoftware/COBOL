@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.12.4 GR1 — "When native arithmetic is in effect, the quotient is the result of dividing
       *> the dividend by the divisor."
@@ -56,19 +55,38 @@
        01 W-RE PIC 9V99.
        01 W-QF PIC 9(3) VALUE 777.
        01 W-ZZ PIC 9 VALUE 0.
+       01  W-QA-E PIC Z9.999.
+       01  W-QB-E PIC Z9.
+       01  W-QC-E PIC ZZ9.
+       01  W-RC-E PIC ZZ9.
+       01  W-QD-E PIC Z9.99.
+       01  W-RD-E PIC Z9.99.
+       01  W-QE-E PIC Z9.9.
+       01  W-RE-E PIC Z9.99.
+       01  W-QF-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE 3 INTO 10 GIVING W-QA
-           DISPLAY "A=" W-QA
+           MOVE W-QA TO W-QA-E
+           DISPLAY "A=" W-QA-E
            DIVIDE 8 INTO 100 GIVING W-QB ROUNDED
-           DISPLAY "B=" W-QB
+           MOVE W-QB TO W-QB-E
+           DISPLAY "B=" W-QB-E
            DIVIDE 7 INTO 100 GIVING W-QC REMAINDER W-RC
-           DISPLAY "C=" W-QC " " W-RC
+           MOVE W-QC TO W-QC-E
+           MOVE W-RC TO W-RC-E
+           DISPLAY "C=" W-QC-E " " W-RC-E
            DIVIDE 3 INTO 10 GIVING W-QD REMAINDER W-RD
-           DISPLAY "D=" W-QD " " W-RD
+           MOVE W-QD TO W-QD-E
+           MOVE W-RD TO W-RD-E
+           DISPLAY "D=" W-QD-E " " W-RD-E
            DIVIDE 3 INTO 20 GIVING W-QE ROUNDED REMAINDER W-RE
-           DISPLAY "E=" W-QE " " W-RE
+           MOVE W-QE TO W-QE-E
+           MOVE W-RE TO W-RE-E
+           DISPLAY "E=" W-QE-E " " W-RE-E
            DIVIDE W-ZZ INTO 5 GIVING W-QF
-               ON SIZE ERROR DISPLAY "F=SIZEERR " W-QF
+               ON SIZE ERROR
+               MOVE W-QF TO W-QF-E
+               DISPLAY "F=SIZEERR " W-QF-E
            END-DIVIDE
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.35.4-18, 1985-GR-VIII.4.6.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.35.4 GR18 — a REWRITE of a relative or indexed file
       *> may replace a record with one of a different length.
@@ -64,6 +63,8 @@
        01 R-KEY PIC 9(4).
        01 R-LN  PIC 9(4).
        01 X-LN  PIC 9(4).
+       01  R-LN-E PIC ZZZ9.
+       01  X-LN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT R-FILE X-FILE.
@@ -110,18 +111,22 @@
            MOVE 1 TO R-KEY. MOVE 0 TO R-LN. READ R-FILE
                INVALID KEY CONTINUE END-READ
            .
-           DISPLAY "REL1 LN=" R-LN " " R-REC(1:R-LN).
+           MOVE R-LN TO R-LN-E
+           DISPLAY "REL1 LN=" R-LN-E " " R-REC(1:R-LN).
            MOVE 2 TO R-KEY. MOVE 0 TO R-LN. READ R-FILE
                INVALID KEY CONTINUE END-READ
            .
-           DISPLAY "REL2 LN=" R-LN " " R-REC(1:R-LN).
+           MOVE R-LN TO R-LN-E
+           DISPLAY "REL2 LN=" R-LN-E " " R-REC(1:R-LN).
            MOVE "K001" TO X-KEY. MOVE 0 TO X-LN. READ X-FILE
                INVALID KEY CONTINUE END-READ
            .
-           DISPLAY "IDX1 LN=" X-LN " " X-REC(1:X-LN).
+           MOVE X-LN TO X-LN-E
+           DISPLAY "IDX1 LN=" X-LN-E " " X-REC(1:X-LN).
            MOVE "K002" TO X-KEY. MOVE 0 TO X-LN. READ X-FILE
                INVALID KEY CONTINUE END-READ
            .
-           DISPLAY "IDX2 LN=" X-LN " " X-REC(1:X-LN).
+           MOVE X-LN TO X-LN-E
+           DISPLAY "IDX2 LN=" X-LN-E " " X-REC(1:X-LN).
            CLOSE R-FILE X-FILE.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.12-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.5.2.12 GR1 — numeric PICTURE is category numeric only
       *>   WITHOUT BLANK WHEN ZERO; with it the item is numeric-edited.
@@ -40,14 +39,21 @@
        01 G.
           05 N PIC 9(3).
           05 B PIC 9(3) BLANK WHEN ZERO.
+       01  N-E PIC ZZ9.
+       01  B-E PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 42 TO N.
            MOVE 42 TO B.
            INITIALIZE G REPLACING NUMERIC DATA BY 7.
-           DISPLAY "1 N=" N " B=" B.
+           MOVE N TO N-E
+           MOVE B TO B-E
+           DISPLAY "1 N=" N-E " B=" B-E.
            INITIALIZE G REPLACING NUMERIC-EDITED DATA BY 5.
-           DISPLAY "2 N=" N " B=" B.
+           MOVE N TO N-E
+           MOVE B TO B-E
+           DISPLAY "2 N=" N-E " B=" B-E.
            ADD 1 TO N.
-           DISPLAY "3 N=" N.
+           MOVE N TO N-E
+           DISPLAY "3 N=" N-E.
            STOP RUN.

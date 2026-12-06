@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-28]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB578 -- WRITE ADVANCING PAGE on a logical page IS A
       *> PAGE OVERFLOW, so the end-of-page condition occurs and a NOT
@@ -58,32 +57,41 @@
        01 P-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01 LC PIC 9(3).
+       01  LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LPF.
            MOVE "AAAA" TO P-REC.
            WRITE P-REC AFTER ADVANCING 1 LINE
-               NOT AT END-OF-PAGE DISPLAY "W1 NOT-EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "W1 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W1 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W1 " LC-E.
            MOVE "BBBB" TO P-REC.
            WRITE P-REC AFTER ADVANCING PAGE
-               NOT AT END-OF-PAGE DISPLAY "W2 NOT-EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "W2 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W2 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W2 " LC-E.
            MOVE "CCCC" TO P-REC.
            WRITE P-REC BEFORE ADVANCING PAGE
-               NOT AT EOP DISPLAY "W3 NOT-EOP"
+               NOT AT EOP
+               DISPLAY "W3 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W3 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W3 " LC-E.
            MOVE "DDDD" TO P-REC.
            WRITE P-REC
-               NOT AT END-OF-PAGE DISPLAY "W4 NOT-EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "W4 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W4 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W4 " LC-E.
            CLOSE LPF.
            STOP RUN.

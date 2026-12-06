@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.13.4-5, FMT-14.9.13.2, 1985-GR-VI.6.13.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB396 - THE POSITIVE CONTROL for the required imperative-statement operand, at the edition
       *> that INTRODUCED every one of these formats (COBOL-85). The rule is edition-independent, so this is the
@@ -46,6 +45,7 @@
        01 N    PIC 9 VALUE 0.
        01 T.
           05 R PIC 9 OCCURS 3 TIMES INDEXED BY I.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            IF X = 1
@@ -79,15 +79,18 @@
            PERFORM UNTIL N >= 3
                ADD 1 TO N
            END-PERFORM
-           DISPLAY "PERFORM-N=" N
+           MOVE N TO N-E
+           DISPLAY "PERFORM-N=" N-E
            MOVE 0 TO R (1)
            MOVE 7 TO R (2)
            MOVE 0 TO R (3)
            SET I TO 1
            SEARCH R
-               AT END DISPLAY "SEARCH-NOTFOUND"
+               AT END
+               DISPLAY "SEARCH-NOTFOUND"
                WHEN R (I) = 7
                    SET N TO I
-                   DISPLAY "SEARCH-N=" N
+                   MOVE N TO N-E
+                   DISPLAY "SEARCH-N=" N-E
            END-SEARCH
            STOP RUN.

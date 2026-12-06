@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.6.4.3-1, GR-12.4.6.4.4-4, GR-12.4.6.4.4-5]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.6.4.3 SR1 / §2023:12.4.6.4.4 GR4 — sort-merge-area SAME
       *> clauses, in both spellings, over sort files and non-sort files.
@@ -72,6 +71,7 @@
        01 F4-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01 WS-EOF PIC 9.
+       01  S2-K-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        M-1.
@@ -111,7 +111,8 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S1
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END DISPLAY "S1 " S1-REC
+                   NOT AT END
+                   DISPLAY "S1 " S1-REC
                END-RETURN
            END-PERFORM.
        IN-2 SECTION.
@@ -128,7 +129,9 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S2
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END DISPLAY "S2 " S2-K
+                   NOT AT END
+                   MOVE S2-K TO S2-K-E
+                   DISPLAY "S2 " S2-K-E
                END-RETURN
            END-PERFORM.
        IN-3 SECTION.
@@ -145,6 +148,7 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S3
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END DISPLAY "S3 " S3-REC
+                   NOT AT END
+                   DISPLAY "S3 " S3-REC
                END-RETURN
            END-PERFORM.

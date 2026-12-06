@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.5.1.6.1 — an alphanumeric group starts at its first
       *> item, with no slack bytes (A.1 item 6)
@@ -39,10 +38,13 @@
           05 D1 PIC X(2).
           05 D2 PIC 9(3).
        01 N PIC 99.
+       01  N-E PIC Z9.
+       01  D2-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE N = FUNCTION LENGTH(G)
-           DISPLAY "LEN-G=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-G=" N-E
            MOVE 0 TO G1
            MOVE "Z" TO G2
            IF T(1:2) = LOW-VALUES
@@ -57,5 +59,7 @@
            END-IF
            MOVE "XY123" TO D
            COMPUTE N = FUNCTION LENGTH(D)
-           DISPLAY "D1=" D1 " D2=" D2 " LEN-D=" N
+           MOVE D2 TO D2-E
+           MOVE N TO N-E
+           DISPLAY "D1=" D1 " D2=" D2-E " LEN-D=" N-E
            STOP RUN.

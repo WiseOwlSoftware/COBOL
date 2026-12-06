@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.12.2, GR-14.9.12.4-1, GR-14.9.12.4-7, GR-14.9.12.4-2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2144 - the INTO and BY operand of every DIVIDE GIVING format is ONE sending
       *> {identifier | literal} (ISO 14.9.12.2 Formats 2-5), parsed by the one arithmeticPhraseOperand
@@ -35,18 +34,30 @@
        01 R PIC 9(4).
        01 X PIC 9(4) VALUE 23.
        01 Y PIC 9(4) VALUE 5.
+       01  Q-E PIC ZZZ9.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            DIVIDE 7 INTO 23 GIVING Q REMAINDER R
-           DISPLAY Q " " R
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY Q-E " " R-E
            DIVIDE 23 BY 7 GIVING Q REMAINDER R
-           DISPLAY Q " " R
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY Q-E " " R-E
            DIVIDE Y INTO X GIVING Q REMAINDER R
-           DISPLAY Q " " R
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY Q-E " " R-E
            DIVIDE X BY Y GIVING Q REMAINDER R
-           DISPLAY Q " " R
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY Q-E " " R-E
            DIVIDE 4 INTO X GIVING Q
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            DIVIDE X BY 2 GIVING Q
-           DISPLAY Q
+           MOVE Q TO Q-E
+           DISPLAY Q-E
            STOP RUN.

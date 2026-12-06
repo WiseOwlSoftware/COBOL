@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-25]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1840 -- a line presented while an earlier write's
       *> line is still open is presented at the SAME vertical position
@@ -115,6 +114,7 @@
        01 WS-CR    PIC X.
        01 WS-FOLD  PIC X VALUE "N".
        01 ZN       PIC 9 VALUE 0.
+       01  LINAGE-COUNTER-E1 PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT P
@@ -173,7 +173,8 @@
            WRITE PL-REC AFTER ADVANCING 1 LINE
            MOVE "BBB" TO PL-REC
            WRITE PL-REC BEFORE ADVANCING 1 LINE
-           DISPLAY "F1=" LINAGE-COUNTER OF PL
+           MOVE LINAGE-COUNTER OF PL TO LINAGE-COUNTER-E1
+           DISPLAY "F1=" LINAGE-COUNTER-E1
            CLOSE PL
            PERFORM SHOW-L
            DISPLAY "F=" WS-LINE
@@ -182,7 +183,8 @@
            WRITE PL-REC AFTER ADVANCING 1 LINE
            MOVE "BBB" TO PL-REC
            WRITE PL-REC BEFORE ADVANCING PAGE
-           DISPLAY "G1=" LINAGE-COUNTER OF PL
+           MOVE LINAGE-COUNTER OF PL TO LINAGE-COUNTER-E1
+           DISPLAY "G1=" LINAGE-COUNTER-E1
            CLOSE PL
            PERFORM SHOW-L
            DISPLAY "G=" WS-LINE

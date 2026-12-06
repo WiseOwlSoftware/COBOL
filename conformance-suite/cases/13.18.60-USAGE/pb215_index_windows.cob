@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.60.3-10, DOC-A.1-194]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE TWO INDEX CLAUSES LIST DIFFERENT CONTEXTS (kb/Work PB215), and this
       *> program uses every legal side of the difference at once.
@@ -31,6 +30,7 @@
        01 V PIC 99.
        01 T.
           05 E PIC X OCCURS 5 TIMES INDEXED BY IX.
+       01  V-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "ABCDE" TO T
@@ -45,6 +45,7 @@
            END-IF
            DISPLAY "SUB=" E(IX + 1)
            PERFORM VARYING V FROM IX BY 1 UNTIL V > 4
-               DISPLAY "V=" V
+               MOVE V TO V-E
+               DISPLAY "V=" V-E
            END-PERFORM
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.15.4-5]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.3.15.4 GR5 — PAGE-COUNTER/LINE-COUNTER unaffected by a
       *> dummy report group and by a SUPPRESSed report group
@@ -78,6 +77,8 @@
        01 W-PC    PIC 99.
        01 W-TAG   PIC X(3).
        01 I       PIC 9.
+       01  W-LC-E PIC Z9.
+       01  W-PC-E PIC Z9.
        REPORT SECTION.
        RD R-CNT
            PAGE LIMIT IS 12 LINES HEADING 1 FIRST DETAIL 2
@@ -135,4 +136,6 @@
        SHOW.
            MOVE LINE-COUNTER TO W-LC.
            MOVE PAGE-COUNTER TO W-PC.
-           DISPLAY W-TAG " LC=" W-LC " PC=" W-PC.
+           MOVE W-LC TO W-LC-E
+           MOVE W-PC TO W-PC-E
+           DISPLAY W-TAG " LC=" W-LC-E " PC=" W-PC-E.

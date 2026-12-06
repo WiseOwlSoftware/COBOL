@@ -3,7 +3,6 @@
       *> rules: [SR-5.5-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 §2023:5.5 SR1 (kb/Work PB859): "When the term 'integer-n' (n = 1, 2, ...) is used in a
       *> general format and associated rules, it refers to a fixed-point integer literal that shall be unsigned
@@ -45,23 +44,29 @@
        01  LC                 PIC 99.
        01  T.
            05 E               PIC X OCCURS 0 TO 3 TIMES DEPENDING ON N.
+       01  N-E PIC X.
+       01  LC-E PIC Z9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
-           DISPLAY "N=" N
+           MOVE N TO N-E
+           DISPLAY "N=" N-E
            MOVE 2 TO N
            MOVE "A" TO E (1)
            MOVE "B" TO E (2)
            DISPLAY "T=" T
            OPEN OUTPUT PRTF
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "LC-OPEN=" LC
+           MOVE LC TO LC-E
+           DISPLAY "LC-OPEN=" LC-E
            MOVE "LINE" TO PR
            WRITE PR AFTER ADVANCING 0 LINES
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "LC-ADV0=" LC
+           MOVE LC TO LC-E
+           DISPLAY "LC-ADV0=" LC-E
            WRITE PR AFTER ADVANCING 2 LINES
            MOVE LINAGE-COUNTER TO LC
-           DISPLAY "LC-ADV2=" LC
+           MOVE LC TO LC-E
+           DISPLAY "LC-ADV2=" LC-E
            CLOSE PRTF
            OPEN OUTPUT VARF
            MOVE "V" TO VR

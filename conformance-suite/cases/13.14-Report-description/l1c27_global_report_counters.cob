@@ -3,7 +3,6 @@
       *> rules: [GR-13.14.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.14.4 GR1 — a GLOBAL report's groups and counters are
       *> global
@@ -69,6 +68,9 @@
        01 WS-PC  PIC 99  VALUE 0 GLOBAL.
        01 WS-LC  PIC 99  VALUE 0 GLOBAL.
        01 WS-T   PIC 999 VALUE 0 GLOBAL.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
+       01  WS-T-E PIC ZZ9.
        REPORT SECTION.
        RD R-1 IS GLOBAL CONTROL IS FINAL
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 3
@@ -86,22 +88,36 @@
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A1 PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A1 PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            CALL "L1C27C".
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A2 PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A2 PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            GENERATE DET-1.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A3 PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A3 PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            TERMINATE R-1.
            CLOSE R-FL.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C27C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
+       01  WS-T-E PIC ZZ9.
        PROCEDURE DIVISION.
        C-1.
            MOVE 7 TO WS-N.
@@ -110,7 +126,10 @@
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER OF R-1 TO WS-LC.
            MOVE TOT-N TO WS-T.
-           DISPLAY "C  PC=" WS-PC " LC=" WS-LC " SUM=" WS-T.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           MOVE WS-T TO WS-T-E
+           DISPLAY "C  PC=" WS-PC-E " LC=" WS-LC-E " SUM=" WS-T-E.
            MOVE 100 TO TOT-N.
            EXIT PROGRAM.
        END PROGRAM L1C27C.

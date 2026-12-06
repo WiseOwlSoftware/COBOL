@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.8.4-1, 1985-GR-VI.5.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB566 - BLANK WHEN ZERO blanks on THE VALUE BEING STORED, not on the sending value.
       *> ISO/IEC 1989:2023 13.18.8.4 GR1: "When the BLANK WHEN ZERO clause is specified for a data item, the
@@ -51,20 +50,28 @@
        01 WS-NSRC   PIC S9V9    VALUE -0.4.
        01 WS-BIG    PIC 9(3)    VALUE 100.
        01 WS-BACK   PIC 9(3)V99 VALUE 55.
+       01  WS-P-E PIC ZZ9 BLANK WHEN ZERO.
+       01  WS-HI-E PIC Z9 BLANK WHEN ZERO.
+       01  WS-VZ-E PIC ZZ9 BLANK WHEN ZERO.
+       01  WS-BACK-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE WS-SRC TO WS-E
            DISPLAY "MOVE-LOW-E[" WS-E "]"
            MOVE WS-SRC TO WS-P
-           DISPLAY "MOVE-LOW-P[" WS-P "]"
+           MOVE WS-P TO WS-P-E
+           DISPLAY "MOVE-LOW-P[" WS-P-E "]"
            COMPUTE WS-E = WS-SRC
            DISPLAY "COMP-E[" WS-E "]"
            MULTIPLY WS-SRC BY 1 GIVING WS-P
-           DISPLAY "MULG-P[" WS-P "]"
+           MOVE WS-P TO WS-P-E
+           DISPLAY "MULG-P[" WS-P-E "]"
            MOVE WS-BIG TO WS-HI
-           DISPLAY "MOVE-HIGH[" WS-HI "]"
+           MOVE WS-HI TO WS-HI-E
+           DISPLAY "MOVE-HIGH[" WS-HI-E "]"
            MOVE 101 TO WS-HI
-           DISPLAY "MOVE-HIGH-NZ[" WS-HI "]"
+           MOVE WS-HI TO WS-HI-E
+           DISPLAY "MOVE-HIGH-NZ[" WS-HI-E "]"
            MOVE WS-NSRC TO WS-E
            DISPLAY "MOVE-NEG[" WS-E "]"
            MOVE 0.001 TO WS-CS
@@ -73,8 +80,10 @@
            DISPLAY "MOVE-CS-NZ[" WS-CS "]"
            MOVE 9 TO WS-VZ
            INITIALIZE WS-VZ
-           DISPLAY "INIT-VERB[" WS-VZ "]"
+           MOVE WS-VZ TO WS-VZ-E
+           DISPLAY "INIT-VERB[" WS-VZ-E "]"
            MOVE WS-SRC TO WS-P
            MOVE WS-P TO WS-BACK
-           DISPLAY "DEEDIT-BACK[" WS-BACK "]"
+           MOVE WS-BACK TO WS-BACK-E
+           DISPLAY "DEEDIT-BACK[" WS-BACK-E "]"
            STOP RUN.

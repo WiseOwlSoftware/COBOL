@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-3, SR-13.8.6.2.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4196, the counterpart of pb4196-contained-reference-nearer-report-entry-hides-global-data-item. OUTERP
       *> declares its report R-1 GLOBAL (13.18.27.3 SR1 e), so the report entry PV under DET-1 is a global name of the
@@ -39,10 +38,12 @@
        WORKING-STORAGE SECTION.
        01  PV PIC 99 VALUE 7.
        01  W2 PIC 99 VALUE 1.
+       01  W2-E PIC Z9.
        PROCEDURE DIVISION.
        SHOW.
            MOVE PV TO W2.
-           DISPLAY W2.
+           MOVE W2 TO W2-E
+           DISPLAY W2-E.
            EXIT PROGRAM.
        END PROGRAM INNER.
        END PROGRAM PB4196E.

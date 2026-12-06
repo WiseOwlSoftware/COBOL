@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.43.3-6, GR-13.18.43.4-7, GR-13.18.43.4-12]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.43.4 7) and 12) — VARYING min/max bounds; DEPENDING item untouched by I-O verbs
       *> GR7: "Format 2 is used to specify variable-length records. Integer-2 specifies the minimum
@@ -87,6 +86,9 @@
        01  L2 PIC 99.
        01  LS PIC 99.
        01  EOF-S PIC X VALUE "N".
+       01  L1-E PIC Z9.
+       01  L2-E PIC Z9.
+       01  LS-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -94,27 +96,34 @@
            MOVE "ABCDEFGHIJKLMNOPQRST" TO R1
            MOVE 4 TO L1
            WRITE R1
-           DISPLAY "W4 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W4 " FS1 " L=" L1-E
            MOVE 5 TO L1
            WRITE R1
-           DISPLAY "W5 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W5 " FS1 " L=" L1-E
            MOVE 20 TO L1
            WRITE R1
-           DISPLAY "W20 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W20 " FS1 " L=" L1-E
            MOVE 21 TO L1
            WRITE R1
-           DISPLAY "W21 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W21 " FS1 " L=" L1-E
            CLOSE F1
            OPEN INPUT F1
            READ F1 AT END CONTINUE END-READ
-           DISPLAY "R " FS1 " L=" L1 " [" R1 (1:L1) "]"
+           MOVE L1 TO L1-E
+           DISPLAY "R " FS1 " L=" L1-E " [" R1 (1:L1) "]"
            READ F1 AT END CONTINUE END-READ
-           DISPLAY "R " FS1 " L=" L1 " [" R1 (1:L1) "]"
+           MOVE L1 TO L1-E
+           DISPLAY "R " FS1 " L=" L1-E " [" R1 (1:L1) "]"
            MOVE 99 TO L1
            READ F1 AT END
                CONTINUE
            END-READ
-           DISPLAY "E " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "E " FS1 " L=" L1-E
            CLOSE F1.
        M2.
            OPEN OUTPUT F2
@@ -129,29 +138,36 @@
            MOVE "AAA" TO K2
            MOVE 77 TO L2
            START F2 KEY IS EQUAL TO K2 INVALID KEY CONTINUE END-START
-           DISPLAY "S " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "S " FS2 " L=" L2-E
            MOVE "ZZZ" TO K2
            MOVE 66 TO L2
            READ F2 KEY IS K2 INVALID KEY
                CONTINUE
            END-READ
-           DISPLAY "RF " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RF " FS2 " L=" L2-E
            MOVE "AAA" TO K2
            READ F2 KEY IS K2 INVALID KEY CONTINUE END-READ
-           DISPLAY "RK " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RK " FS2 " L=" L2-E
            MOVE 15 TO L2
            REWRITE R2 INVALID KEY CONTINUE END-REWRITE
-           DISPLAY "RW " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RW " FS2 " L=" L2-E
            MOVE 25 TO L2
            REWRITE R2 INVALID KEY CONTINUE END-REWRITE
-           DISPLAY "RW " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RW " FS2 " L=" L2-E
            MOVE "BBB" TO K2
            MOVE 55 TO L2
            DELETE F2 INVALID KEY CONTINUE END-DELETE
-           DISPLAY "D " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "D " FS2 " L=" L2-E
            MOVE "AAA" TO K2
            READ F2 KEY IS K2 INVALID KEY CONTINUE END-READ
-           DISPLAY "RK " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RK " FS2 " L=" L2-E
            CLOSE F2.
        M3.
            SORT S1 ON ASCENDING KEY SK
@@ -163,23 +179,28 @@
            MOVE "BBBBBBBBBBBBBBBBBBBB" TO SR
            MOVE 5 TO LS
            RELEASE SR
-           DISPLAY "RL " LS
+           MOVE LS TO LS-E
+           DISPLAY "RL " LS-E
            MOVE "AAAAAAAAAAAAAAAAAAAA" TO SR
            MOVE 7 TO LS
            RELEASE SR
-           DISPLAY "RL " LS.
+           MOVE LS TO LS-E
+           DISPLAY "RL " LS-E.
        OUT-P SECTION.
        O1.
            RETURN S1 AT END
                MOVE "Y" TO EOF-S
            END-RETURN
-           DISPLAY "RT " LS " " SK
+           MOVE LS TO LS-E
+           DISPLAY "RT " LS-E " " SK
            RETURN S1 AT END
                MOVE "Y" TO EOF-S
            END-RETURN
-           DISPLAY "RT " LS " " SK
+           MOVE LS TO LS-E
+           DISPLAY "RT " LS-E " " SK
            MOVE 88 TO LS
            RETURN S1 AT END
                MOVE "Y" TO EOF-S
            END-RETURN
-           DISPLAY "RE " LS.
+           MOVE LS TO LS-E
+           DISPLAY "RE " LS-E.

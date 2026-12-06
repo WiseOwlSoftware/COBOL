@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5083. X3.23-1985 USE FOR DEBUGGING general rule 21: "If
       *> procedure-name-1 is a USE procedure that is to be executed":

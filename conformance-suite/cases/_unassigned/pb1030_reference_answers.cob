@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1030 - the LEGAL neighbours of the reference shapes the resolver now refuses by
       *> name. ISO 8.4.2.3.2: a subscript is ALL, an arithmetic expression or an index-name

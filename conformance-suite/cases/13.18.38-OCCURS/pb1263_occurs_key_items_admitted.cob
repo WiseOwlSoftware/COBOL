@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.38.3-4, SR-13.18.38.3-6, 1985-SR-VI.5.8.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1263 - the KEY data-names ISO 13.18.38.3 ADMITS, beside the four it refuses
       *> (SR4 / SR6 / SR8 / SR9; the negatives pb1263-occurs-key-*). Admitted here: a group key
@@ -25,14 +24,20 @@
                10 W  PIC X OCCURS 2.
        01 S.
            05 E PIC 9 OCCURS 3 DESCENDING KEY E INDEXED BY EX.
+       01  E-E1 PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE "1A..2B..3C.." TO R
-           SEARCH ALL T AT END DISPLAY "NONE"
-               WHEN G (IX) = "2" DISPLAY "FOUND " K2 (IX)
+           SEARCH ALL T AT END
+           DISPLAY "NONE"
+               WHEN G (IX) = "2"
+               DISPLAY "FOUND " K2 (IX)
            END-SEARCH
            MOVE 9 TO E (1) MOVE 5 TO E (2) MOVE 1 TO E (3)
-           SEARCH ALL E AT END DISPLAY "NONE"
-               WHEN E (EX) = 1 DISPLAY "FOUND " E (EX)
+           SEARCH ALL E AT END
+           DISPLAY "NONE"
+               WHEN E (EX) = 1
+               MOVE E (EX) TO E-E1
+               DISPLAY "FOUND " E-E1
            END-SEARCH
            STOP RUN.

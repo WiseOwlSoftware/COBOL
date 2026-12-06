@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A currency symbol that is not a COBOL character, at COBOL-85,
       *> written in the PICTURE exactly as the CURRENCY SIGN clause

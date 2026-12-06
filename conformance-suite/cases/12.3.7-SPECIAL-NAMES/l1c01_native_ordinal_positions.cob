@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-6, DOC-A.1-8, 1985-GR-III.2-p179]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.7.4 GR6 (SPECIAL-NAMES) — native ordinal positions
       *> THE RULE (A.1 item 8; documented choice: docs/CONFORMANCE.md
@@ -44,22 +43,29 @@
        WORKING-STORAGE SECTION.
        01 R  PIC 9(5).
        01 C  PIC X.
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ORD(" ")
-           DISPLAY "ORD-SPACE=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-SPACE=" R-E
            COMPUTE R = FUNCTION ORD("0")
-           DISPLAY "ORD-ZERO=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-ZERO=" R-E
            COMPUTE R = FUNCTION ORD("A")
-           DISPLAY "ORD-A=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-A=" R-E
            COMPUTE R = FUNCTION ORD("a")
-           DISPLAY "ORD-LC-A=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-LC-A=" R-E
            COMPUTE R = FUNCTION ORD("~")
-           DISPLAY "ORD-TILDE=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-TILDE=" R-E
            MOVE FUNCTION CHAR(66) TO C
            DISPLAY "C-66=[" C "]"
            MOVE FUNCTION CHAR(49) TO C
            DISPLAY "C-49=[" C "]"
            COMPUTE R = FUNCTION ORD(FUNCTION CHAR(98))
-           DISPLAY "ROUND-98=" R
+           MOVE R TO R-E
+           DISPLAY "ROUND-98=" R-E
            STOP RUN.

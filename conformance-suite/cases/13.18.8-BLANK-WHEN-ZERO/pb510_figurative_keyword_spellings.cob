@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.8.2, 1985-FMT-VI.5.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB510 - ZERO, ZEROS and ZEROES (and SPACE/SPACES, QUOTE/QUOTES ...) are DISTINCT
       *> reserved words (ISO 8.9), interchangeable only where the figurative constant itself is written:
@@ -30,12 +29,17 @@
        01 N1 PIC S9(3) VALUE ZEROES.
        01 X1 PIC X(3) VALUE SPACES.
        01 X2 PIC X(3).
+       01  B1-E PIC ZZ9 BLANK WHEN ZERO.
+       01  B2-E PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO B1 B2
-           DISPLAY "B1=[" B1 "] B2=[" B2 "]"
+           MOVE B1 TO B1-E
+           MOVE B2 TO B2-E
+           DISPLAY "B1=[" B1-E "] B2=[" B2-E "]"
            MOVE 7 TO B1
-           DISPLAY "B1=[" B1 "]"
+           MOVE B1 TO B1-E
+           DISPLAY "B1=[" B1-E "]"
            IF N1 IS ZERO
                DISPLAY "N1 IS ZERO"
            END-IF

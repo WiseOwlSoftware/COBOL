@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.2-2, SR-12.4.5.2-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1077 - ISO 12.4.5.2 SR2 and SR3 are scoped to ONE
       *> program: "A given file-name may be specified in only one SELECT

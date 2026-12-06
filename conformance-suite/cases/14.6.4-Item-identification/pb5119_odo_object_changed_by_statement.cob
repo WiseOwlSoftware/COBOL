@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.4-6, GR-14.9.25.4-1, GR-14.9.43.4-8, GR-14.9.48.4-11, GR-14.9.37.4-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5119 review R1-1, the sibling sweep - a statement that stores into the OCCURS DEPENDING ON object of
       *> one of its own operands.  Every answer below is the same at every edition.
@@ -44,27 +43,38 @@
        01  T.
            05  TE PIC X OCCURS 1 TO 6 TIMES DEPENDING ON N
                   INDEXED BY IX.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 6 TO N. MOVE "H......" TO R. MOVE 1 TO N.
            STRING "XYZ" DELIMITED SIZE INTO G WITH POINTER N
-               ON OVERFLOW DISPLAY "L1 OVERFLOW"
+               ON OVERFLOW
+               DISPLAY "L1 OVERFLOW"
            END-STRING.
-           DISPLAY "L1 " N.
-           MOVE 6 TO N. DISPLAY "L1 " R.
+           MOVE N TO N-E
+           DISPLAY "L1 " N-E.
+           MOVE 6 TO N.
+           DISPLAY "L1 " R.
            MOVE "H2,XYZW" TO R. MOVE SPACES TO W.
            UNSTRING G DELIMITED "," INTO N W.
-           DISPLAY "L2 " N " " W.
+           MOVE N TO N-E
+           DISPLAY "L2 " N-E " " W.
            MOVE 6 TO N. MOVE "H2ABCDE" TO R.
            MOVE G TO N W.
-           DISPLAY "L3 " N " " W.
+           MOVE N TO N-E
+           DISPLAY "L3 " N-E " " W.
            MOVE 6 TO N. MOVE "H......" TO R. MOVE "000003" TO S.
            MOVE S TO N G.
-           MOVE 6 TO N. DISPLAY "L4 " R.
+           MOVE 6 TO N.
+           DISPLAY "L4 " R.
            MOVE "ABCDEF" TO T. MOVE 2 TO N.
            SET IX TO 1.
            SEARCH TE VARYING N
-               AT END DISPLAY "L5 END N " N
-               WHEN TE (IX) = "E" DISPLAY "L5 FOUND N " N
+               AT END
+               MOVE N TO N-E
+               DISPLAY "L5 END N " N-E
+               WHEN TE (IX) = "E"
+               MOVE N TO N-E
+               DISPLAY "L5 FOUND N " N-E
            END-SEARCH.
            STOP RUN.

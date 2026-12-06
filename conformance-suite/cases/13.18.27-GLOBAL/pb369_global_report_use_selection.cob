@@ -4,7 +4,6 @@
       *>    GR-14.9.49.4-8, FMT-14.9.49.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.27.3 SR1e permits GLOBAL on a report description
       *> entry; §2023:13.18.27.4 GR1 makes the report-name and every data-name
@@ -49,6 +48,8 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0 GLOBAL.
        01 WS-T PIC 99 VALUE 0 GLOBAL.
+       01  WS-N-E PIC X.
+       01  WS-T-E PIC Z9.
        REPORT SECTION.
        RD R-1 IS GLOBAL CONTROL IS FINAL
            PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 3
@@ -64,16 +65,19 @@
        A-D1 SECTION.
            USE GLOBAL BEFORE REPORTING DET-1.
        A-D1-P.
-           DISPLAY "A-GLOBAL DET-1 N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "A-GLOBAL DET-1 N=" WS-N-E.
        A-D2 SECTION.
            USE BEFORE REPORTING DET-2.
        A-D2-P.
-           DISPLAY "A-LOCAL  DET-2 N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "A-LOCAL  DET-2 N=" WS-N-E.
        A-D3 SECTION.
            USE GLOBAL BEFORE REPORTING TOT.
        A-D3-P.
            MOVE TOT-N TO WS-T.
-           DISPLAY "A-GLOBAL TOT   T=" WS-T.
+           MOVE WS-T TO WS-T-E
+           DISPLAY "A-GLOBAL TOT   T=" WS-T-E.
        END DECLARATIVES.
        A-MAIN SECTION.
        A-1.
@@ -88,12 +92,16 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB369GRB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        B-D1 SECTION.
            USE BEFORE REPORTING DET-1.
        B-D1-P.
-           DISPLAY "B-OWN    DET-1 N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "B-OWN    DET-1 N=" WS-N-E.
        END DECLARATIVES.
        B-MAIN SECTION.
        B-1.
@@ -105,14 +113,19 @@
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB369GRC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-T-E PIC Z9.
        PROCEDURE DIVISION.
        C-1.
            MOVE 3 TO WS-N.
            GENERATE DET-1.
            MOVE TOT-N TO WS-T.
-           DISPLAY "C TOT-N=" WS-T.
+           MOVE WS-T TO WS-T-E
+           DISPLAY "C TOT-N=" WS-T-E.
            MOVE PAGE-COUNTER OF R-1 TO WS-T.
-           DISPLAY "C PAGE-COUNTER=" WS-T.
+           MOVE WS-T TO WS-T-E
+           DISPLAY "C PAGE-COUNTER=" WS-T-E.
            TERMINATE R-1.
            EXIT PROGRAM.
        END PROGRAM PB369GRC.

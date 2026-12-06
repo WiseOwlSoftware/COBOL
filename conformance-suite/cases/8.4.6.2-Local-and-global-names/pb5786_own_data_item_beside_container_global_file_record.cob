@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5786 review R1-1, the legal reverse side of pb5786_own_data_item_hides_container_global_file_name - ISO
       *> 8.4.6.2.1 3) a) hides the WORD GX in PB5786H (its own data item is what GX names there), not the container's other global

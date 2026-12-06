@@ -4,7 +4,6 @@
       *>    DOC-A.1-146]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1276 -- a Format 1 RECORD CONTAINS integer-1 SIZES THE FILE, on an
       *> FD and on an SD alike. Until PB1276 integer-1 was stored only for a report
@@ -68,6 +67,7 @@
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
        01  N PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -85,7 +85,8 @@
                DISPLAY "R2=[" R2 (1:10) "]"
                READ F2 AT END CONTINUE END-READ
            END-PERFORM
-           DISPLAY "RECORDS=" N " FS=" FS
+           MOVE N TO N-E
+           DISPLAY "RECORDS=" N-E " FS=" FS
            CLOSE F2
            OPEN INPUT F1
            READ F1 AT END CONTINUE END-READ

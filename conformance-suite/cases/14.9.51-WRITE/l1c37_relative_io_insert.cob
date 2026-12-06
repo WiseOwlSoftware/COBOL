@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-32, 1985-GR-VIII.4.9.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR32 — relative file, I-O mode, random/dynamic
       *>   access: WRITE inserts the record at the relative key value
@@ -57,6 +56,7 @@
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4).
        01 FS PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        M1.
            OPEN OUTPUT RELF
@@ -64,22 +64,30 @@
            OPEN I-O RELF
            MOVE 5 TO RK
            MOVE "R005" TO RDATA
-           WRITE RREC INVALID KEY DISPLAY "W5 INVALID"
+           WRITE RREC INVALID KEY
+           DISPLAY "W5 INVALID"
            END-WRITE
-           DISPLAY "W5 " FS " " RK
+           MOVE RK TO RK-E
+           DISPLAY "W5 " FS " " RK-E
            MOVE 2 TO RK
            MOVE "R002" TO RDATA
-           WRITE RREC INVALID KEY DISPLAY "W2 INVALID"
+           WRITE RREC INVALID KEY
+           DISPLAY "W2 INVALID"
            END-WRITE
-           DISPLAY "W2 " FS " " RK
+           MOVE RK TO RK-E
+           DISPLAY "W2 " FS " " RK-E
            MOVE 1 TO RK
            START RELF KEY IS NOT LESS THAN RK
-               INVALID KEY DISPLAY "START INVALID"
+               INVALID KEY
+               DISPLAY "START INVALID"
            END-START
            PERFORM 3 TIMES
                READ RELF NEXT RECORD
-                   AT END DISPLAY "END"
-                   NOT AT END DISPLAY "N " RK " " RDATA
+                   AT END
+                   DISPLAY "END"
+                   NOT AT END
+                   MOVE RK TO RK-E
+                   DISPLAY "N " RK-E " " RDATA
                END-READ
            END-PERFORM
            CLOSE RELF

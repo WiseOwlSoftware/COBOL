@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-1]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR1 — "If neither the TEST BEFORE nor the TEST
       *> AFTER phrase is specified, the TEST BEFORE phrase is assumed."
@@ -61,6 +60,18 @@
        01 I1      PIC 9(3) VALUE 0.
        01 I2      PIC 9(3) VALUE 0.
        01 I3      PIC 9(3) VALUE 0.
+       01  CA-DEF-E PIC X.
+       01  CA-BEF-E PIC X.
+       01  CA-AFT-E PIC X.
+       01  CB-DEF-E PIC X.
+       01  CB-BEF-E PIC X.
+       01  CB-AFT-E PIC X.
+       01  CC-DEF-E PIC X.
+       01  CC-BEF-E PIC X.
+       01  CC-AFT-E PIC X.
+       01  I1-E PIC ZZ9.
+       01  I2-E PIC ZZ9.
+       01  I3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> Carrier A — the INLINE until-phrase (§2023:14.9.28.2 Format 2).
@@ -74,16 +85,22 @@
            PERFORM WITH TEST AFTER UNTIL G = 1
                ADD 1 TO CA-AFT
            END-PERFORM.
-           DISPLAY "SR1-INLINE DEF=" CA-DEF " BEF=" CA-BEF
-               " AFT=" CA-AFT.
+           MOVE CA-DEF TO CA-DEF-E
+           MOVE CA-BEF TO CA-BEF-E
+           MOVE CA-AFT TO CA-AFT-E
+           DISPLAY "SR1-INLINE DEF=" CA-DEF-E " BEF=" CA-BEF-E
+               " AFT=" CA-AFT-E.
       *> Carrier B — the OUT-OF-LINE until-phrase (§2023:14.9.28.2
       *> Format 1). Each target is a paragraph of its own, so
       *> §2023:14.9.28.4 GR5a returns after its single statement.
            PERFORM BUMP-B-DEF UNTIL G = 1.
            PERFORM BUMP-B-BEF WITH TEST BEFORE UNTIL G = 1.
            PERFORM BUMP-B-AFT WITH TEST AFTER UNTIL G = 1.
-           DISPLAY "SR1-OUTLIN DEF=" CB-DEF " BEF=" CB-BEF
-               " AFT=" CB-AFT.
+           MOVE CB-DEF TO CB-DEF-E
+           MOVE CB-BEF TO CB-BEF-E
+           MOVE CB-AFT TO CB-AFT-E
+           DISPLAY "SR1-OUTLIN DEF=" CB-DEF-E " BEF=" CB-BEF-E
+               " AFT=" CB-AFT-E.
       *> Carrier C — the varying-phrase. The induction variable starts
       *> at 9 and 9 > 5 is already true at entry, so the same
       *> 0 / 0 / 1 split applies.
@@ -98,9 +115,15 @@
                    UNTIL I3 > 5
                ADD 1 TO CC-AFT
            END-PERFORM.
-           DISPLAY "SR1-VARYNG DEF=" CC-DEF " BEF=" CC-BEF
-               " AFT=" CC-AFT.
-           DISPLAY "SR1-VARY-I DEF=" I1 " BEF=" I2 " AFT=" I3.
+           MOVE CC-DEF TO CC-DEF-E
+           MOVE CC-BEF TO CC-BEF-E
+           MOVE CC-AFT TO CC-AFT-E
+           DISPLAY "SR1-VARYNG DEF=" CC-DEF-E " BEF=" CC-BEF-E
+               " AFT=" CC-AFT-E.
+           MOVE I1 TO I1-E
+           MOVE I2 TO I2-E
+           MOVE I3 TO I3-E
+           DISPLAY "SR1-VARY-I DEF=" I1-E " BEF=" I2-E " AFT=" I3-E.
            STOP RUN.
 
        BUMP-B-DEF.

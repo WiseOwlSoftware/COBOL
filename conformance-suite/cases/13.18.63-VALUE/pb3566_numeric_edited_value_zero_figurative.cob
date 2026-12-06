@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3566 - the complement of
       *> pb3566-numeric-edited-value-zero-below-2023: the FIGURATIVE

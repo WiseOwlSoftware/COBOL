@@ -53,6 +53,8 @@
           02 WS-AMT PIC 9 VALUE 3.
        01 WS-OTHER.
           02 WS-AMT PIC 9 VALUE 7.
+       01  WS-KEY-E PIC X.
+       01  WS-SUB-E PIC X.
        REPORT SECTION.
        RD R1 CONTROLS ARE WS-KEY OF WS-REC WS-SUB.
        01 D1 TYPE DE LINE PLUS 1.
@@ -65,7 +67,9 @@
        CF-USE SECTION.
            USE BEFORE REPORTING CF1.
        CF-USE-P.
-           DISPLAY "CF " WS-KEY " " WS-SUB " " S1.
+           MOVE WS-KEY TO WS-KEY-E
+           MOVE WS-SUB TO WS-SUB-E
+           DISPLAY "CF " WS-KEY-E " " WS-SUB-E " " S1.
        END DECLARATIVES.
        MAIN SECTION.
        P0.
