@@ -51,15 +51,19 @@ public sealed record IlExceptionRegion(IlRegionKind Kind, int TryStart, int TryE
 /// (<paramref name="Document"/> null: code a debugger steps through without stopping). Lines and columns are 1-based,
 /// the end column exclusive, as the portable PDB records them.</summary>
 /// <param name="Instruction">The instruction's index.</param>
-/// <param name="Document">The document; null for a hidden point.</param>
+/// <param name="Document">The document. A hidden point names one too: the portable PDB gives a body a document, and
+/// a body whose every point is hidden has no other.</param>
 /// <param name="StartLine">The first line.</param>
 /// <param name="StartColumn">The first column.</param>
 /// <param name="EndLine">The last line.</param>
 /// <param name="EndColumn">One past the last column.</param>
-public readonly record struct IlSequencePoint(int Instruction, IlDocument? Document, int StartLine, int StartColumn, int EndLine, int EndColumn)
+public readonly record struct IlSequencePoint(int Instruction, IlDocument Document, int StartLine, int StartColumn, int EndLine, int EndColumn)
 {
-    /// <summary>Whether this is a hidden point.</summary>
-    public bool IsHidden => Document is null;
+    /// <summary>The line a hidden point records (portable PDB: start and end line 0xFEEFEE, columns 0).</summary>
+    public const int HiddenLine = 0xFEEFEE;
+
+    /// <summary>Whether this is a hidden point: code with no source text.</summary>
+    public bool IsHidden => StartLine == HiddenLine;
 }
 
 /// <summary>A local scope: the instructions over which its named locals are visible. A body lists its scopes in portable

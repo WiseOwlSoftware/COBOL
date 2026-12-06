@@ -140,6 +140,34 @@ public sealed class IlByRefType : IlType
     public override string ToString() => $"{Element}&";
 }
 
+/// <summary>A type with a custom modifier (ECMA-335 II.7.1.1, II.23.2.7): <c>modreq(M) T</c> or <c>modopt(M) T</c>. An
+/// init-only setter returns <c>modreq(IsExternalInit) void</c>, and a member reference must repeat the modifier to
+/// bind. Made by <see cref="IlModule.Modified"/>.</summary>
+public sealed class IlModifiedType : IlType
+{
+    internal IlModifiedType(IlType element, IlNamedType modifier, bool required)
+    {
+        Element = element;
+        Modifier = modifier;
+        Required = required;
+    }
+
+    /// <summary>The type modified.</summary>
+    public IlType Element { get; }
+
+    /// <summary>The modifier type.</summary>
+    public IlNamedType Modifier { get; }
+
+    /// <summary>A required modifier (<c>modreq</c>); false for an optional one (<c>modopt</c>).</summary>
+    public bool Required { get; }
+
+    /// <inheritdoc/>
+    public override bool IsValueType => Element.IsValueType;
+
+    /// <inheritdoc/>
+    public override string ToString() => $"{Element} {(Required ? "modreq" : "modopt")}({Modifier})";
+}
+
 /// <summary>A generic type instantiated (<c>Func&lt;object, ICobolProgram&gt;</c>). Made by <see cref="IlModule.Generic"/>.</summary>
 public sealed class IlGenericInstanceType : IlType
 {
@@ -197,7 +225,13 @@ public sealed class IlGenericParameterType : IlType
 public sealed record IlMethodSignature(bool HasThis, IlType ReturnType, ImmutableArray<IlType> Parameters, int GenericArity = 0)
 {
     /// <summary>Whether the method returns a value.</summary>
-    public bool ReturnsValue => ReturnType is not IlPrimitiveType { Kind: IlPrimitive.Void };
+    public bool ReturnsValue => Unmodified(ReturnType) is not IlPrimitiveType { Kind: IlPrimitive.Void };
+
+    private static IlType Unmodified(IlType type)
+    {
+        while (type is IlModifiedType modified) type = modified.Element;
+        return type;
+    }
 }
 
 /// <summary>A method an instruction or an attribute names: a definition of this module (<see cref="IlMethodDef"/>), a

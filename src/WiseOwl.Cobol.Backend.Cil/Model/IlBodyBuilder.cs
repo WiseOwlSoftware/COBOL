@@ -101,13 +101,14 @@ public sealed class IlBodyBuilder
     /// A second point for one instruction replaces the first: an instruction has one.</summary>
     public void MarkSequencePoint(IlDocument document, int startLine, int startColumn, int endLine, int endColumn)
     {
-        if (startLine < 1 || startColumn < 1 || endLine < startLine || (endLine == startLine && endColumn <= startColumn))
+        if (startLine < 1 || startLine >= IlSequencePoint.HiddenLine || startColumn < 1 || endLine < startLine || (endLine == startLine && endColumn <= startColumn))
             throw new IlModelException($"a sequence point ({startLine},{startColumn})-({endLine},{endColumn}) is not a source span");
         AddPoint(new IlSequencePoint(_code.Count, document, startLine, startColumn, endLine, endColumn));
     }
 
-    /// <summary>The next instruction begins code with no source text: a hidden sequence point.</summary>
-    public void MarkHiddenSequencePoint() => AddPoint(new IlSequencePoint(_code.Count, null, 0, 0, 0, 0));
+    /// <summary>The next instruction begins code with no source text: a hidden sequence point, in <paramref name="document"/>.</summary>
+    public void MarkHiddenSequencePoint(IlDocument document) =>
+        AddPoint(new IlSequencePoint(_code.Count, document, IlSequencePoint.HiddenLine, 0, IlSequencePoint.HiddenLine, 0));
 
     private void AddPoint(IlSequencePoint point)
     {
