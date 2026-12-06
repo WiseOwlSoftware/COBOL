@@ -262,7 +262,7 @@ internal sealed class ProgramLowering
     private static BigInteger InitialValue(DataItem item) =>
         item.RawValue is not { } raw ? BigInteger.Zero
         : IntegerLiteral(raw, out BigInteger value) ? value
-        : throw new IlModelException($"{item.Name}: the VALUE {raw} was admitted but is not an integer literal");
+        : throw new IlModelException($"{item.CobolName}: the VALUE {raw} was admitted but is not an integer literal");
 
     /// <summary>Push the integer <paramref name="value"/> as an <see cref="Int128"/> (<paramref name="wide"/>) or a
     /// <see cref="long"/>.</summary>
