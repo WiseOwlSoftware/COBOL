@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Verbs;
 /// <para>A REFERENCE-MODIFIED dynamic-length item is §2023:8.5.1.10.4's other case — "treated as a fixed-length data
 /// item whose length is the dynamic-length elementary item's current length" — and never reaches here: every
 /// caller routes a <c>RefModPlace</c> through <c>PlaceRenderer.Write</c>'s splice first.</para>
-/// <para><c>ReceivingStoreDriftTests</c> fails if an emitter under <c>CodeGen/Verbs</c> builds either store
+/// <para><c>ReceivingStoreDriftTests</c> fails if an emitter under <c>WiseOwl.Cobol.Backend.CSharp/Verbs</c> builds either store
 /// itself, so the next MOVE-rules verb inherits the dynamic arm instead of re-deriving the fixed one.</para>
 /// </summary>
 internal static class ReceivingStore

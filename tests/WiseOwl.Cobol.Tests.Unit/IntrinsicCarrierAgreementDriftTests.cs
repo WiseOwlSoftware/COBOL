@@ -442,7 +442,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
         var examined = new HashSet<string>(StringComparer.Ordinal);
         var offenders = IntakeWidthOffenders(
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")), wide, examined);
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs")), wide, examined);
         // ... and the guard is worthless for an arm it never JUDGED: the four total arms must each have been examined
         // (FIND-STRING's was not, while a mid-line "true" : "false" passed for an arm head).
         foreach (string arm in new[] { "TestDateYyyymmdd", "TestDayYyyyddd", "FindString", "Random" })
@@ -497,7 +497,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void EveryRawArgBinding_EntersTheUnsignedWideFunnel_OrTakesEveryCarrier()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("NumericRenderer.DeU(RawArg(ic, 1))", source);   // the arm this guard exists for is in the file it reads
         var offenders = UnfunnelledRawArgBindings(source);
         Assert.True(offenders.Count == 0,
@@ -553,7 +553,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     {
         var examined = new HashSet<string>(StringComparer.Ordinal);
         var offenders = SdidiIntegerOffenders(
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")), examined);
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs")), examined);
         foreach (string arm in SdidiIntegerArms)
             Assert.True(examined.Contains(arm), $"the {arm} arm was not examined — the arm splitter lost it");
         Assert.True(offenders.Count == 0, "kb/Work PB637: " + string.Join("; ", offenders));
@@ -580,7 +580,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void OnlyAnArgumentWhoseAnswerIsConstantPastABound_Saturates()
     {
-        string raw = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string raw = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         // A CALL passes the bound call (`ic`); the member's own declaration does not, so it is never counted as an arm's.
         var clamping = new SortedSet<string>(
             Arms(raw).Where(a => a.Arm.Contains("IntArgWideSaturating(ic", StringComparison.Ordinal)).Select(a => a.Name),

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>⛔ ONE TABLE FROM AN I-O STATUS TO ITS CONDITION (kb/Work PB810). Every emitted phrase branch and both
 /// generated after-verb hooks decide "is this the at end condition / the invalid key condition / a successful
 /// completion" from the status's first character, and that decision is §2023:9.1.13.1's table, written ONCE in
-/// <c>CodeGen/Verbs/IoStatusClass.cs</c>. PB810 found the READ arms justifying the same comparison from two
+/// the C# back end's <c>Verbs/IoStatusClass.cs</c>. PB810 found the READ arms justifying the same comparison from two
 /// different clauses — one of them a rule about a DIFFERENT condition (§2023:9.1.14, invalid key) — because each site
 /// wrote its own; this guard makes a new site ask the table instead.</summary>
 public sealed class IoStatusClassDriftTests
@@ -22,8 +22,8 @@ public sealed class IoStatusClassDriftTests
     [Fact]
     public void OnlyIoStatusClass_ClassifiesAnIoStatus()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
-        Assert.True(Directory.Exists(codegen), $"CodeGen moved: {codegen} is not a directory.");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        Assert.True(Directory.Exists(codegen), $"The C# back end moved: {codegen} is not a directory.");
         Assert.True(File.Exists(Path.Combine(codegen, "Verbs", TableHome)), "the status-class table moved");
 
         var offenders = new List<string>();

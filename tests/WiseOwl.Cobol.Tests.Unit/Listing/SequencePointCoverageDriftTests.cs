@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// and what the listing's object-code map reads; every other line of the backend's code is hidden. The test holds that by readings none of
 /// which is the backend's or the listing's: the statements are the ones the PARSE built (each <c>statement</c> node of the tree the front
 /// end the driver builds returns, <see cref="CompilerDriver.NewFrontend"/>), placed through the parse's own line map; the sequence points
-/// are read from the PDB here with <c>System.Reflection.Metadata</c>. It runs against the backend the driver compiles with, the only one
-/// the backend factory offers (<c>BackendFactory.For</c>); a second backend joins the same corpus.
+/// are read from the PDB here with <c>System.Reflection.Metadata</c>. It runs against the one backend there is, the C# back end
+/// (<c>RoslynBackend</c>, handed to <c>CompilerDriver.Compile</c>); a second backend joins the same corpus.
 /// </summary>
 /// <remarks>
 /// <para><b>What compiles to no code.</b> A statement has no sequence point when it has no object code, for one of four reasons, each

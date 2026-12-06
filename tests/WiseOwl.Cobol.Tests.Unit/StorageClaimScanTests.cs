@@ -206,7 +206,7 @@ public sealed class StorageClaimScanTests
     [Trait("Sweep", "tree")]
     public void TheScanIsConstructedOncePerCompilation_AndHandedToEveryUnitsBinder()
     {
-        var sites = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var sites = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Select(f => (File: Path.GetFileName(f), Src: StripComments(File.ReadAllText(f))))
             .SelectMany(s => Regex.Matches(s.Src, @"new\s+StorageClaimScan\s*\(\s*\)|StorageClaimScan\s+\w+\s*\{[^}]*\}\s*=\s*new\s*\(\s*\)")

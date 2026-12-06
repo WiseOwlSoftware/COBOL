@@ -44,7 +44,7 @@ public sealed class ImportedTypeNameDriftTests
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');

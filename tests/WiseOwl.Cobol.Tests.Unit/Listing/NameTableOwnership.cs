@@ -94,8 +94,8 @@ internal sealed record NameFinding(int Rule, string Key, string Where, string Wh
 /// </summary>
 internal static class NameTableOwnership
 {
-    /// <summary>The compiler's own sources (<paramref name="sources"/>: each file's path relative to the project and its
-    /// text, read by the caller), compiled by Roslyn against the framework's reference set and every assembly the compiler
+    /// <summary>The compiler's own sources and its C# back end's (<paramref name="sources"/>: each file's path relative to its
+    /// project and its text, read by the caller), as one compilation, compiled by Roslyn against the framework's reference set and every assembly the compiler
     /// references (resolved through the ones this host has loaded), with the implicit usings the SDK adds and the compiler's
     /// own source generator (<paramref name="generatorDll"/>) run over them, as the build runs it. The caller lists the
     /// files, so the test class names the tree it sweeps (the tests tree's walk guard, <c>TrackedTreeScopeDriftTests</c>,
@@ -139,12 +139,13 @@ internal static class NameTableOwnership
     public static IEnumerable<MetadataReference> FrameworkReferences() =>
         AssemblyPackager.ReferenceAssemblyPaths.Order(StringComparer.Ordinal).Select(p => (MetadataReference)MetadataReference.CreateFromFile(p));
 
-    /// <summary>Every assembly the compiler references, directly or through another, that is not the framework's: the
-    /// product's own (front end, editions, listing, runtime), Roslyn and ANTLR, each as this host loaded it.</summary>
+    /// <summary>Every assembly the compiler or its C# back end references, directly or through another, that is not the
+    /// framework's and is not one of the two whose sources are compiled here: the product's own (front end, editions, listing,
+    /// runtime), Roslyn (the back end's, kb/Work PB6832) and ANTLR, each as this host loaded it.</summary>
     private static IEnumerable<MetadataReference> CompilerReferences()
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Stack<System.Reflection.Assembly>([typeof(SymbolTable).Assembly]);
+        var seen = new HashSet<string>(StringComparer.Ordinal) { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp" };
+        var pending = new Stack<System.Reflection.Assembly>([typeof(SymbolTable).Assembly, typeof(RoslynBackend).Assembly]);
         var found = new List<string>();
         while (pending.Count > 0)
         {

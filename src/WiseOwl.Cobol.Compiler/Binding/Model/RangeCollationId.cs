@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// list names a different carrier or none (kb/Work PB5932, review round 1 of step 6b slice 4: a contained program answered a
 /// container's GLOBAL <c>88 OK VALUE "B" THRU "A" IN AL</c> in the wrong sequence, or the compiler failed). The backend finds the
 /// carrier by this object's identity in the rendering unit's own carriers and then in its containers'
-/// (<c>CodeGen.Emit.RangeCollationFields</c>).</para>
+/// (<c>Backend.CSharp.Emit.RangeCollationFields</c>).</para>
 /// <para>It states the carrier as STRUCTURE (which sequence it is, and its ordinal) and the backend spells the field
 /// (<c>ObjectComputerEmit.RangeCollationField</c>), so no C# name rides the model (DESIGN-backend-abstraction section 1.2).</para>
 /// </summary>

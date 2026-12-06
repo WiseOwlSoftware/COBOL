@@ -65,7 +65,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
 
     /// <summary>The declared PROGRAM COLLATING SEQUENCE tables (§2023:12.3.7) — exposed so a bare figurative in a value
     /// context materializes the runtime-collating extreme (§2023:8.3.3.6.4 GR6/GR7), not the native pin. Null when no
-    /// non-native sequence is declared, in which case <c>FigurativeConstants.Fill</c> returns the native pin
+    /// non-native sequence is declared, in which case <c>FigurativeLiterals.Fill</c> returns the native pin
     /// (the byte-stable common case). The MOVE and relation paths already thread the same tables.</summary>
     internal AlphabetDef? Collating => ctx.Data.Configuration.Collating;
     internal AlphabetDef? NationalCollating => ctx.Data.Configuration.NationalCollating;
