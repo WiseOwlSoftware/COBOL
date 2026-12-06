@@ -125,5 +125,17 @@
   "evidence": "Attack on the operand (identifier-1 must be a report group, an 01 entry). E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5_rg_sub.cob (USE BEFORE REPORTING LN1, a 05 LINE group inside DTL) and E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5c_rg_elem.cob (an elementary COLUMN item) are refused 'COBOL0897 ... does not name a report group'; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5b_rg_subscript.cob (DTL(1)) and E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5d_rg_refmod.cob (DTL (1:2)) are refused \"COBOL2269: unexpected '('. The USE statement ends before this token\". The reader's p7 set covers word order, a missing REPORTING or operand, and an operand list; p7_6 and pb369 cover GLOBAL. No 85-only form; the 2002 Formats 3 and 4 are refused by VersionConformancePass.VisitUseStatement. Side note outside this rule: the not-a-report-group message cites §2023:14.9.49.3 SR9 at --std 85 (text only). cite.py: OK §1985:X.5.6.2 'USE [ GLOBAL ] BEFORE REPORTING identifier-1'; OK §1985:XIII.4.9.3 SR2 'Identifier-1 must reference a report group'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSelectors",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitSelectors",
+   "digest": "5769477ca0945c1efa50d0bbd35a4e548b17869005b90d9fc6a65b1fd5c4c175"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
+  }
+ ]
 }

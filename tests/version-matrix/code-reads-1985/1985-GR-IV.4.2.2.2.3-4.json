@@ -99,5 +99,17 @@
   "evidence": "refute-1985-r75-g/src/r1.cob (run runs/r1-003, --std 85): PCS AL IS HIGH-VALUE \"A\" makes native U+FFFF the first specified character, so program LOW-VALUE must be U+FFFF (VI.4.5.4 GR6) while CLASS CLO IS LOW-VALUE, a SPECIAL-NAMES literal, must be native U+0000 (GR7). Printed LV-IS-CHI LV-EQ-NHI (MOVE LOW-VALUE gives U+FFFF), NLO-IS-CLO (SYMBOLIC CHARACTERS NLO IS 1, native U+0000, is in class CLO), NLO-GE-LV; the contained program INNER (inherits the PCS) prints IN-LV-LT-A and IN-OK2 for MOVE [ALL] LOW-VALUE. The CLASS-clause slot, which the reader did not probe, shares SpecialNamesBinder.Literals.cs#SpecialNamesFigurative with the ALPHABET slot. cite.py: OK §1985:VI.4.5.4 GR6 'the first character specified is associated with the figurative constant LOW-VALUE'; OK §1985:VI.4.5.4 GR7 (as case 1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+   "digest": "52183bfc834db75f333a078747c81f26b8f596126e8396ac8aa8b3ef0df9b79e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  }
+ ]
 }
