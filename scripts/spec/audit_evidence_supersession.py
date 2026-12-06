@@ -100,9 +100,17 @@ import rendered_views  # noqa: E402  (scripts/: the ONE registry of documents re
 MOVED = {"specs/ISO_COBOL.md": "specs/ISO_COBOL_2023.md"}  # spec_pdf: names-the-file
 
 
+#: Files moved whole AFTER the product rename, keyed by the name the product rename gave them (PB6832: the C# back end
+#: left src/WiseOwl.Cobol.Compiler/CodeGen for its own assembly).
+MOVED_AFTER_RENAME = {"src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs": "src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs"}
+
+
 def present_path(path: str) -> str:
     """The present name of a path a frozen record cites: a whole-file move, else the product rename's rules."""
-    return MOVED.get(path, retired_names.renamed_path(path))
+    if path in MOVED:
+        return MOVED[path]
+    renamed = retired_names.renamed_path(path)
+    return MOVED_AFTER_RENAME.get(renamed, renamed)
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
