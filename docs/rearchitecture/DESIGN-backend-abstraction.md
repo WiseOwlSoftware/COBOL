@@ -6,8 +6,8 @@ droppable in **without touching the frontend, binder, or bound tree**; the type 
 back end calls the ONE `WiseOwl.Cobol.Runtime`; the concrete additions each of PHASE-05/06/07 needs; and the
 executable **backend-contract test** that fails the build if a bound node ever exposes C#.
 
-**Status:** the seam and the C# back end are BUILT, in assemblies of their own (kb/Work PB6832); the two CIL back ends
-are DESIGN and NOT YET BUILT (§3.2). Author: backend-abstraction elevation pass. Date: 2026-07-07; assembly split 2026-12-05.
+**Status:** the seam and all three back ends are BUILT, in assemblies of their own (kb/Work PB6832, PB6834); the two CIL back ends
+are BUILT as well (kb/Work PB6834, §3.5 and §3.6): the seam is a data model, and the lowering compiles the construct families its coverage table lists as Lowered or Partial and refuses the rest by name. Author: backend-abstraction elevation pass. Date: 2026-07-07; assembly split 2026-12-05.
 
 **Relationship to the existing plan — BUILD ON, do not contradict.** This document is the decision-complete
 elaboration of the dual-backend goal the plan already names but under-weights. It **extends**:
@@ -45,7 +45,7 @@ neutrality is enforced by a test, not by convention.*
 4. **Three back ends, each a DLL of its own, separate from the compiler and from each other** (owner, kb/Work PB6832;
    §3): `WiseOwl.Cobol.Backend.CSharp` (built: C# source compiled by Roslyn), and two CIL writers under ONE shared
    lowering, `WiseOwl.Cobol.Backend.Cil.Srm` (System.Reflection.Metadata) and `WiseOwl.Cobol.Backend.Cil.Cecil`
-   (Mono.Cecil), over `WiseOwl.Cobol.Backend.Cil` (the lowering; not yet built). The compiler references none of them
+   (Mono.Cecil), over `WiseOwl.Cobol.Backend.Cil` (the lowering and the writer seam; built). The compiler references none of them
    and carries no Roslyn, Cecil or writer package; the host composes the one a compilation uses.
 5. **PHASE-05/06/07 each gain one concrete guarantee** (§5) so the IR is neutral and the seam is executably proven
    the moment `Place` goes structural — the neutrality can then never silently rot across phases 08–15.
@@ -215,12 +215,12 @@ public sealed record BackendArtifact(
 source-generated from `[BoundNode]`. Those interfaces + the generated `Accept<T>` + the sealed hierarchy are the
 **shared model walk**. Each back end implements them once (the two CIL writers share one implementation, in `Backend.Cil`):
 
-| Concern | C# back end (built) | CIL back ends (not yet built; the lowering is shared, the writers are not) |
+| Concern | C# back end | CIL back ends (the lowering is shared by the two writers; the writers read only the finished `IlModule`) |
 |---|---|---|
-| statement dispatch | `StatementEmitter : IBoundStatementVisitor<bool>` | `CilStatementEmitter : IBoundStatementVisitor<CilFlow>` |
-| numeric expr | `ExpressionRenderer : IBoundExprVisitor<NumX>` (C# text) | `CilExpressionEmitter : IBoundExprVisitor<CilVal>` (IL stack) |
-| condition | `ConditionRenderer : IBoundConditionVisitor<string>` | `CilConditionEmitter : IBoundConditionVisitor<CilBranch>` |
-| lvalue | `PlaceRenderer` (structure → C# read/write) | `CilPlaceLower` (structure → ldfld/stfld/ldelema…) |
+| statement dispatch | `StatementEmitter : IBoundStatementVisitor<bool>` | `StatementLowering` (`Backend.Cil/Lowering/`), over the bound statements |
+| numeric expr | `ExpressionRenderer : IBoundExprVisitor<NumX>` (C# text) | the lowering's own arms, emitting onto an `IlBodyBuilder` (IL stack) |
+| condition | `ConditionRenderer : IBoundConditionVisitor<string>` | the same, a branch by kind to a label |
+| lvalue | `PlaceRenderer` (structure → C# read/write) | the place lowering (structure → `ldfld`/`stfld`/`ldelema`…) |
 | control flow | preserves structure (`if`/`while`/`switch`) | structure→branch lowering in `Backend.Cil`, shared by the two CIL writers and by no other back end (SSOT §1.1) |
 
 The **exhaustiveness guarantee is inherited for free**: a new `BoundStatement` leaf is a compile error in *both*
@@ -308,27 +308,31 @@ backend's `LocalNames.Of` spells each `MethodLocal`) and the access text a rende
 ## 3. The three back ends
 
 The owner's decision (kb/Work PB6832, 2026-12-05): three back ends, each in a DLL of its own, separate from each other
-and from the compiler. One is built; the other two are designed here and are NOT YET BUILT.
+and from the compiler. All three are built (kb/Work PB6834 built the two CIL back ends). The C# back end is the default
+and compiles every program; each CIL back end compiles the construct families §3.6 lists and REFUSES the rest by name.
 
 ### 3.1 The assemblies
 
-| Assembly | Status | Holds | References |
-|---|---|---|---|
-| `WiseOwl.Cobol.Compiler` | built | Front end, binder, validation, and the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`, `BackendId`, `AssemblyPackager`, `OutputFileProtocol` in `Compiler/Backend/`) | No Roslyn, Cecil or writer package, and no back-end assembly |
-| `WiseOwl.Cobol.Backend.CSharp` | built | The C# printer and the Roslyn compile: `RoslynBackend : CodeGenBackend` (`src/WiseOwl.Cobol.Backend.CSharp/`) | Compiler, Microsoft.CodeAnalysis* |
-| `WiseOwl.Cobol.Backend.Cil` | NOT YET BUILT | The shared CIL lowering: the emit tree to a writer-neutral IL model, the runtime catalogue, branch sizing, max stack, exception-clause ordering, reference interning, and the writer seam's interfaces (`IIlWriter` and its model types) | Compiler only; no writer library, not even SRM |
-| `WiseOwl.Cobol.Backend.Cil.Srm` | NOT YET BUILT | The System.Reflection.Metadata writer: implements `IIlWriter`, and implements `CodeGenBackend` (`BackendId.CilSrm`) by composing the lowering with this writer | Backend.Cil, System.Reflection.Metadata (shared framework) |
-| `WiseOwl.Cobol.Backend.Cil.Cecil` | NOT YET BUILT | The Mono.Cecil writer, the same shape (`BackendId.CilCecil`) | Backend.Cil, Mono.Cecil |
-| `WiseOwl.Cobol.Cli` (the host) | built | Selection and construction (`Backends.Create`, §2.1) | Compiler, and the back-end assemblies it ships |
+| Assembly | Holds | References |
+|---|---|---|
+| `WiseOwl.Cobol.Compiler` | Front end, binder, validation, and the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`, `BackendId`, `BackendNames`, `AssemblyPackager`, `OutputFileProtocol`, `RepositoryAttributes` in `Compiler/Backend/`) | No Roslyn, Cecil or writer package, and no back-end assembly |
+| `WiseOwl.Cobol.Backend.CSharp` | The C# printer and the Roslyn compile: `RoslynBackend : CodeGenBackend` (`src/WiseOwl.Cobol.Backend.CSharp/`) | Compiler, Microsoft.CodeAnalysis* |
+| `WiseOwl.Cobol.Backend.Cil` | The shared CIL half: the IL data model and the writer seam (`IlModule`, `IlBodyBuilder`, `IIlWriter`, `Model/`), the runtime catalogue (`Catalog/`), the lowering of the bound tree (`Lowering/`), the construct-family coverage table and the refusal (`Families/`), and `CilBackend : CodeGenBackend` with a sealed `Emit` | Compiler only (by the compiler's friend grant); no writer library, not even SRM |
+| `WiseOwl.Cobol.Backend.Cil.Srm` | The System.Reflection.Metadata writer: `SrmWriter : IIlWriter`, and `SrmBackend : CilBackend` (`BackendId.CilSrm`) | Backend.Cil, System.Reflection.Metadata (shared framework) |
+| `WiseOwl.Cobol.Backend.Cil.Cecil` | The Mono.Cecil writer, the same shape: `CecilWriter`, `CecilBackend` (`BackendId.CilCecil`) | Backend.Cil, Mono.Cecil |
+| `WiseOwl.Cobol.Cli` (the host) | Selection and construction (`Backends.Create`, §2.1; `--backend`) | Compiler, and the back-end assemblies it ships |
 
 - The two CIL back ends depend on the shared lowering and never on each other. The lowering depends on neither writer
   library. The seam's interfaces live in the lowering assembly because only IL writers implement them.
 - No back end references another back end, and only the host and the test hosts reference a back end. The compiler
   names none: it declares `BackendId` as the set a host speaks of, and nothing more.
+- `CodeGenBackend.Emit` is `internal abstract`, so a back end that reads the bound tree needs the compiler's friend
+  grant. `Backend.Cil` takes it and seals `CilBackend.Emit`; the two writer assemblies derive from `CilBackend` through
+  its public surface and take no grant, so a writer never sees the bound tree.
 - The compiler stays free of Roslyn, so a deployment that ships only the IL back ends ships without Roslyn's images.
 - A product that ships fewer back ends builds its host with fewer references. No plug-in directory is scanned.
 
-### 3.2 `RoslynBackend` (built) and the two CIL back ends (not yet built)
+### 3.2 `RoslynBackend` and the CIL back ends
 
 **`RoslynBackend`** is reconciled with `DESIGN-codegen-backend.md`: **string emit stays; SyntaxFactory rejected** (§2.1
 there) — readable `.g.cs` is owner-locked (SSOT §1.2 #4). `RoslynBackend : CodeGenBackend` drives `ProgramEmitter` per
@@ -337,22 +341,33 @@ to a `CodeWriter` text sink, compiles with `CSharpCompilation` (cached framework
 `AssemblyPackager`. It is the **only** owner of C# syntax knowledge.
 
 **The CIL back ends: two writers under one lowering.** Both are direct CIL writers that emit no C# and need no Roslyn.
-The structure→branch lowering of the bound tree is done ONCE, in `Backend.Cil`, and handed to a writer through a
-writer-neutral vocabulary; no library's types cross that seam. Branches arrive from the lowering by kind, without a
-size: the shared layer fixes each form, computes max stack and orders exception clauses inner before outer, so no
-writer and not the lowering chooses a form. Writers receive final forms. The lowering is shared by the two CIL writers
-and by no other back end, so the "no shared lowered IR" rule of DESIGN.md §1.1 holds: the C# back end preserves
-structure and has no lowered form.
+There is no emit tree between the bound tree and the lowering: the lowering reads the bound program, as §2.2
+specifies (a visitor implementation per back end), once, in `Backend.Cil`, and hands a writer one `IlModule`. No
+library's types cross that seam (§3.5). The lowering is shared by the two CIL writers and by no other back end, so the
+"no shared lowered IR" rule of DESIGN.md §1.1 holds: the C# back end preserves structure and has no lowered form.
 
-- **`Backend.Cil.Srm`** appends to SRM's builders and blobs (an append-only model) and carries no third-party
-  dependency, because System.Reflection.Metadata ships in the shared framework.
-- **`Backend.Cil.Cecil`** builds through Cecil's mutable object graph and takes the `Mono.Cecil` package. Cecil resolves
-  referenced assemblies on read, and on write when an attribute has an enum-typed argument, so its writer configures a
-  resolver with the runtime and reference directories for every compile.
+- **`Backend.Cil.Srm`** appends to SRM's builders and blobs (an append-only model: a row-order planning pass, then the
+  body, attribute, reference and PDB encoders) and carries no third-party dependency, because
+  System.Reflection.Metadata ships in the shared framework.
+- **`Backend.Cil.Cecil`** builds through Cecil's mutable object graph (`CecilModuleBuilder`) and takes the `Mono.Cecil`
+  package. Cecil resolves referenced assemblies on read, and on write when an attribute has an enum-typed argument, so
+  its writer installs `NoLoadAssemblyResolver`, which never loads from disk: references are built by hand from the
+  seam's data.
+- **`CilBackend`** is the common half of both: it lowers (`CilLowering.Lower`), and when the lowering returns a module
+  it writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
+  (`OutputFileProtocol.Replace`, the PDB after the assembly), then `AssemblyPackager.Package`. A back end is
+  `CilBackend` plus an `IIlWriter`.
 - **An architecture test pins the reference graph** (kb/Work PB6832 W3): it runs `MetadataReader` over each built
   assembly's AssemblyRef table, the way the PB6808 drift tests pin the ReadyToRun shape.
-- **Each CIL back end refuses loudly what it does not lower yet**, by a recorded decision note (rule 3), and is
-  additive: the C# back end stays the default until a CIL back end reaches parity.
+- **The repository attributes are the compiler's, not a back end's.** `RepositoryAttributes`
+  (`Compiler/Backend/RepositoryAttributes.cs`) is the ONE place a repository attribute is decided (DESIGN-external-repository
+  §3.9, §6.2): it yields each attribute as values (type, constructor arguments, named arguments). The C# back end
+  spells those values as attribute text (`RepositoryAttributeRenderer`); `Backend.Cil` encodes the same values as
+  custom-attribute blobs. A rule of §2023:6.2 therefore lives once for every back end.
+- **Selection:** `--backend csharp|srm|cecil` (default `csharp`) through the host's `Backends.Create(BackendId)`, one
+  direct construction per back end, no reflection. The names are `BackendNames`, the one set the option, the refusal
+  diagnostic and the manual use.
+- The C# back end stays the default; a CIL back end is additive and never silently falls back to it (§3.6).
 
 Design sources (coordinator scratch, not part of the repository): `D1-cecil-vs-srm-rerun.md` §3a "Two writers under one
 lowering" and `D1-compiler-backend.md`. Their measurements are not restated here.
@@ -370,11 +385,79 @@ dependency-free seam-proof (PHASE-16 Milestone 0), not a shipped back end.
   sealed bound hierarchy, the structural `Place`/`AccessSegment`, the source-generated `IBound*Visitor<T>` interfaces +
   the exhaustive `Accept<T>`, the `RuntimeMembers` catalogue, the ONE CLR name allocator (`CsNames.Allocate`, §2.4),
   `AssemblyPackager` and `OutputFileProtocol`, the ONE `WiseOwl.Cobol.Runtime`.
-- **Shared by the two CIL back ends only** (`Backend.Cil`, not yet built): the structure→branch lowering, branch
-  sizing, max stack, clause ordering, reference interning and the writer seam.
+- **Shared by the two CIL back ends only** (`Backend.Cil`): the structure→branch lowering, branch sizing and every
+  final instruction form, max stack, clause and scope ordering, reference interning, the runtime catalogue, the
+  coverage table and the writer seam.
 - **Per back end**: the visitor *implementations* (text vs IL), `PlaceRenderer` vs the IL place lowering, the
   runtime-call renderer, the assembly writer (`CSharpCompilation` vs SRM builders vs Cecil `ModuleDefinition`, each with
   its PDB writer), and `.g.cs` (the C# back end only).
+
+### 3.5 The writer seam: a data model, not a call protocol
+
+`Backend.Cil` lowers the bound tree to an `IlModule` (`Model/IlModule.cs`): the definitions in the order they are to be
+written, every reference interned (one object per type, method, field, array, by-ref and modified type, so a writer
+caches its handle per object), the assembly attributes, the documents the PDB names, and every method body finished.
+A writer implements one method:
+
+`IIlWriter.Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)`
+
+It writes exactly what the module states and chooses nothing: every instruction in the form given, every definition in
+the given order, the max stack given. A datum it cannot encode is an `IlModelException`, never an omission. One module
+object goes to both writers in the differential (`CilWriterDifferentialTests`), so any difference in what they write is
+a writer's doing; only heap order and identifiers may differ, and one module gives the same bytes on every run.
+
+- **A body is built and finished once, below the seam.** The lowering emits onto an `IlBodyBuilder` in the long forms
+  with labels for targets and branches by kind. `IlBodyBuilder.Build` then picks every final form (the shortest
+  `ldloc`/`stloc`/`ldarg`/`ldc.i4` macros by operand; the branches and `leave` by a grow-only sizing pass that reaches
+  the least fixed point), computes every byte offset and the max stack by walking control flow from the entry and every
+  handler (ECMA-335 III.1.7.4), orders the exception clauses inner before outer (I.12.4.2.5) and the local scopes as the
+  portable PDB requires (start ascending, length descending). No writer and not the lowering chooses a form, so Cecil's
+  silent over-long `br.s` and SRM's silent unsorted scopes cannot be reached.
+- **It fails loudly there.** An unmarked label, a stack underflow, two paths that meet at different depths, a `ret` at
+  the wrong depth, control that falls off the end, and a region whose labels are out of order each throw
+  `IlModelException` in `Build`, before any writer runs.
+- **Opcodes are the seam's own enum `IlOp`**, whose values are the ECMA-335 encodings; each writer maps by value. No
+  library type (`OpCodes`, `Mono.Cecil.Cil.OpCode`, a `MetadataBuilder` handle) crosses the seam.
+- **Runtime and framework members come from one catalogue.** `RuntimeCatalog` names each member once, by `typeof` and
+  `nameof`, with its exact parameter types, and `ReferenceImporter` turns it into the module's interned references. A
+  renamed or re-shaped runtime member stops the compiler's build or the lowering, never a compiled program at run time.
+- **The PDB data is in the module**: documents, one sequence point per COBOL statement (hidden points as the portable
+  PDB records them), the local scopes and local names, and one import scope. Each writer writes a portable PDB and the
+  debug directory entry that names it by file name.
+
+### 3.6 Construct families, coverage as data, and refusal
+
+`CilFamilies.All` (`Families/CilFamilies.cs`) is the coverage of the lowering as data: one row per `CilFamily`, with its
+`Title` (how a diagnostic names it), its `CilFamilyStatus` (`Lowered`, `Partial` or `Refused`) and the bound-statement
+types it owns. A family is a set of bound-statement kinds (DISPLAY, MOVE, the arithmetic statements, STOP and GOBACK,
+control flow, SET, the file statements, and so on) or a property of a unit that no statement states (the program shell,
+contained and attributed programs, functions and prototypes, parameters and linkage, zoned integer data, other data,
+files and declaratives, the exception machinery, the report, screen and communication sections, debugging, the
+repository). The table is the one place that says what is lowered; the refusal a user reads and a report's count come
+from it.
+
+**Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
+
+- Admission is a whitelist (`CilLowering.Admit`, `ProgramLowering`, `StatementLowering`): a program is lowered only when
+  every fact of it that the C# back end reads to decide what to emit is one the lowering states a rule for. A fact no
+  rule names is a refusal, so a construct a later binder adds is refused until its family is lowered. There is no
+  separate predicate that could drift from the lowering: the arm that cannot lower is the arm that refuses.
+- The lowering collects every refusal of the compilation (each family and shape once, with the source position when
+  there is one), discards the module and returns no file. `CilBackend` returns a `BackendArtifact` with
+  `Refused = true` and one error diagnostic per refusal.
+- The diagnostic code is `CIL0001` (`CilRefusal.Code`), the CIL back ends' own identifier as Roslyn's `CS` codes are the
+  C# back end's: it says nothing against the source. The message names the back end, the family and shape, and the
+  back end that compiles the program: "the srm back end does not compile *the MOVE statement: ...* yet; compile this
+  program with --backend csharp".
+- `CompilerDriver` maps a refused artifact to `Outcome.BackendRefused`, distinct from `Outcome.BackendError` (a back end
+  failed on a program it should compile: the compiler is wrong, exit 70). The command line returns exit status **69**
+  (POSIX sysexits `EX_UNAVAILABLE`) for `BackendRefused`: the program is legal and another back end compiles it. The
+  listing's outcome is `ListingOutcome.BackendRefused`.
+
+**Drift tests.** Every concrete bound statement type belongs to exactly one family; every family that is `Lowered` or
+`Partial` has a witness program that compiles under both writers, runs, and gives the C# back end's output; every
+family that is `Refused` or `Partial` has a witness that is refused by its title. Lowering the next family is: write its
+arms, change its status in `CilFamilies.All`, and the tests demand its witnesses.
 
 ---
 
@@ -393,9 +476,9 @@ describe the tree as it is; the rest are design.
 | refactor | `Binding/Model/Place.cs` `Read()/Write()` strings → structural `Place` + `AccessSegment` | L1/L2 removal (also P7 Step 11 / `DESIGN-codegen-backend.md §2.3`). |
 | refactor | `BoundTree.cs` C#-text node fields (`BoundSearch.IndexField`; `BoundIndexRef.IndexField`; `SetIndexTarget.IndexField`) → symbol/`Place` references; the binder's C# access text (§1.3 L7) → structure (DONE, kb/Work PB4320); the model's C# locals (§1.3 L8) → `MethodLocal` identities (DONE, kb/Work PB4321, PB4380, PB4416) | **L3/L4 removal — NEW; not in P7.** (§5, addition to P6.) |
 | built | `tests/WiseOwl.Cobol.Tests.RepoDrift/Architecture/BackendContractDriftTests.cs` (reflection + a scan of the back-end assembly) | Enforce §1: no `string`-returning render member / no raw-C#-identifier field on any `Place`/`Bound*` (§6). Generalizes `DESIGN-codegen-backend.md §6 R5`. |
-| create *(not yet built)* | assemblies `WiseOwl.Cobol.Backend.Cil` (the lowering: `CilStatementEmitter`, `CilExpressionEmitter`, `CilConditionEmitter`, the place lowering, `CilRuntimeApi`, `CilDispatcher`, `IIlWriter` and its model types), `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (one `CodeGenBackend` each, `BackendId.CilSrm` / `CilCecil`) | The two CIL back ends, each writer isolated with its own dependency (§3). Answers topology Open Q4. |
+| built | assemblies `WiseOwl.Cobol.Backend.Cil` (`CilBackend`, `Lowering/`, `Model/` with `IlModule`, `IlBodyBuilder` and `IIlWriter`, `Catalog/`, `Families/`), `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (one `CodeGenBackend` each, `BackendId.CilSrm` / `CilCecil`) | The two CIL back ends, each writer isolated with its own dependency (§3). Answers topology Open Q4. |
 | create *(PHASE-16 M0, optional)* | a `NullBackend` and an in-box `System.Reflection.Emit` `DisplayBackend` | Dependency-free seam-proof (§3.3). |
-| edit *(with the second back end)* | `Cli/Program.cs` — add `--backend csharp|cil-srm|cil-cecil` (default `csharp`) that selects the `BackendId` handed to `Backends.Create`; an unknown or unshipped id is a loud error naming the shipped ones | CLI selection. Not built: one back end ships. |
+| built | `Cli/Program.cs` — `--backend csharp\|srm\|cecil` (default `csharp`) selects the `BackendId` handed to `Backends.Create`; an unknown id is a loud error naming the shipped ones | CLI selection (§3.2). |
 | create *(PHASE-16)* | `tests/WiseOwl.Cobol.Tests.BackendEquivalence/` | Byte-compare Roslyn vs Cil stdout on the corpus (§ PHASE-16). |
 
 ---
