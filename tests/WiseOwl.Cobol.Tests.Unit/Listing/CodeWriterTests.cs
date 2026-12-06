@@ -10,32 +10,107 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
 /// The Roslyn backend's reading of where a line's first sequence point lies (DESIGN-listing.md section 6.9;
-/// <see cref="CodeWriter.FirstSequencePoint(string)"/>): the fast reading of a simple statement (<see cref="CodeWriter.SimpleStatement"/>)
+/// <see cref="CodeWriter.FirstSequencePoint(string)"/>): the lexical reading of a line (<see cref="LexicalLine.TryRead"/>)
 /// is held equal to Roslyn's parse (<see cref="CodeWriter.ParsedSequencePoint"/>) on every line of a real program's generated source and on
 /// hand-written shapes, so the fast path can never place a point the parser would not.
 /// </summary>
 public sealed class CodeWriterTests : WiseOwlCobolTestBase
 {
+    /// <summary>The shapes the writer reads without a parse (<see cref="LexicalLine"/>; kb/Work PB6822): each is the parser's answer, point
+    /// and droppable locals alike. A shape the reading answers differently from Roslyn would place a point the build never keeps.</summary>
     [Theory]
-    [InlineData("    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));", 4, 69)]
-    [InlineData("Foo(a, b);", 0, 10)]
-    [InlineData("    X.Y[3] = Z == W;  ", 4, 20)]
-    public void ASimpleStatement_IsTheWholeLine_AsTheParserReadsIt(string line, int start, int end)
+    [InlineData("    B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation));")]
+    [InlineData("Foo(a, b);")]
+    [InlineData("    X.Y[3] = Z == W;  ")]
+    [InlineData("s = \"a;b\";")]                         // a string holding a semicolon
+    [InlineData("c = ';'; d = 2;")]                      // two statements: the first is the point
+    [InlineData("__pc = 5; __atExit = false; goto __xfer;")]
+    [InlineData("x.y.Z(\"q\\\"r\");")]                    // an escaped quote
+    [InlineData("global::Cobol.X.Y(1, 2);")]
+    [InlineData("i++;")]
+    [InlineData("n += 3;")]
+    [InlineData("a[1] = 2;")]
+    [InlineData("return;")]
+    [InlineData("return Foo(1, \"x;y\");")]
+    [InlineData("throw new StopRun();")]
+    [InlineData("goto __xfer;")]
+    [InlineData("break;")]
+    [InlineData("continue;")]
+    [InlineData("if (A > 1L)")]
+    [InlineData("if (__Dispatch(8, 8, __direct) == ElementReturn.Returned) return ElementReturn.Returned;")]
+    [InlineData("if (f(\"a)b\")) x = 1;")]               // a parenthesis inside a string
+    [InlineData("    while (i < n)")]
+    [InlineData("switch (__name)")]
+    [InlineData("lock (typeof(C))")]
+    [InlineData("using (var d = new System.IO.MemoryStream())")]
+    [InlineData("try")]
+    [InlineData("    else")]
+    [InlineData("finally")]
+    [InlineData("do")]
+    [InlineData("{")]
+    [InlineData("    }")]
+    [InlineData("bool __sizeErr0 = false;")]            // a constant local: droppable
+    [InlineData("long __n3 = 2L;")]
+    [InlineData("string s = \"a;b\";")]
+    [InlineData("var x = default(long);")]
+    [InlineData("var x = default;")]
+    [InlineData("object o = null;")]
+    [InlineData("double d = 1e3;")]
+    [InlineData("long m = -1;")]                        // a negation: not a literal
+    [InlineData("long n = 2 * k;")]
+    [InlineData("bool earlier = flag; flag = false;")]
+    [InlineData("var __kst0 = CobolFile.ReadShared(\"IX::A\", false, out var __kim0);")]
+    [InlineData("x = 1; // trailing")]                   // the comment follows the point
+    [InlineData("long k;")]                              // no initializer
+    [InlineData("global::System.Int64 w = 4;")]
+    public void ALineTheWriterReadsLexically_IsAsTheParserReadsIt(string line)
     {
-        Assert.Equal((start, end), CodeWriter.SimpleStatement(line));
-        Assert.Equal((start, end), CodeWriter.ParsedSequencePoint(line));
+        Assert.True(LexicalLine.TryRead(line, out var lexical), line);
+        var parsed = CodeWriter.ParsedPoint(line);
+        Assert.Equal(parsed?.Start, lexical?.Start);
+        Assert.Equal(parsed?.End, lexical?.End);
+        Assert.Equal(parsed?.Droppable ?? [], lexical?.Droppable ?? []);
     }
 
     [Theory]
-    [InlineData("bool __sizeErr0 = false;")]          // a declaration: the parser decides (a constant initializer's point is droppable)
-    [InlineData("__pc = 5; goto __xfer;")]           // two statements
     [InlineData("x = F(() => { y = 2; return y; });")] // a lambda
-    [InlineData("s = \"a;b\";")]                    // a string
-    [InlineData("Foo<int, long>(x);")]               // a generic call with a space before its parenthesis
-    [InlineData("if (A > 1L)")]                      // a header
-    [InlineData("x++;")]                             // neither an assignment nor a call
-    [InlineData("return;")]
-    public void AnythingElse_IsLeftToTheParser(string line) => Assert.Null(CodeWriter.SimpleStatement(line));
+    [InlineData("s = $\"a{b}\";")]                    // an interpolated string
+    [InlineData("s = @\"a\";")]                       // a verbatim string
+    [InlineData("Foo<int, long>(x);")]               // a generic call
+    [InlineData("List<int> x = new();")]             // a generic type
+    [InlineData("int[] a = null;")]                  // an array type
+    [InlineData("string? s = null;")]                // a nullable type
+    [InlineData("long a = 1, b = 2;")]               // two variables
+    [InlineData("long d = 1 - x;")]                  // a sign inside a number: the parser tells 1e-3 from 1 - x
+    [InlineData("while (true)")]                     // no point of its own: the parser says so
+    [InlineData("else if (a == 2)")]                 // a continuation
+    [InlineData("} else {")]
+    [InlineData("for (long i = 0; i < n; i++)")]
+    [InlineData("foreach (var c in s)")]
+    [InlineData("case 1: x = 2; break;")]
+    [InlineData("__xfer:")]                          // a label
+    [InlineData("new Foo();")]
+    [InlineData("x = y // no semicolon")]
+    [InlineData("x = 1")]
+    [InlineData("return Foo(x")]
+    [InlineData("if (x switch { 1 => true, _ => false })")]
+    public void AnythingElse_IsLeftToTheParser(string line) => Assert.False(LexicalLine.TryRead(line, out _), line);
+
+    /// <summary>A constant local no line reads is settled without a parse; any other mention of the name leaves the decision to the
+    /// parser, and where the reading answers, it is the parser's answer (<c>CodeWriter.Kept</c>).</summary>
+    [Theory]
+    [InlineData("bool f = false;\ntry\n{\nf = true;\n}", false)]
+    [InlineData("bool f = false;\nif (f) x = 1;", true)]
+    [InlineData("bool f = false;\nf += 1;", true)]
+    [InlineData("bool f = false;\nG(out f);", true)]
+    [InlineData("bool f = false;\ny = o.f;", true)]
+    [InlineData("bool f = false;\nbool ff = false;\nff = true;", false)]
+    [InlineData("bool f = false;\nif (f == g) { }", true)]
+    public void ALocalNoLineReads_NeedsNoParse(string text, bool mayBeRead)
+    {
+        Assert.Equal(mayBeRead, LexicalLine.MayBeRead(text, ["f"]));
+        if (!mayBeRead) Assert.False(CodeWriter.KeptByParse(text, ["f"]));
+    }
 
     /// <summary>A line that continues a statement an earlier line began (kb/Work PB5925 review R1-1: an EVALUATE's second WHEN compiles to
     /// an <c>else if (...)</c> line, which a parse of the line alone reads as no statement) is read as Roslyn compiles it: the expected point
@@ -228,19 +303,24 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
         Assert.Equal(expected, string.Join(" ", WiseOwl.Cobol.Compiler.Listing.ObjectCodeMapBuilder.Copies(ends, lines)));
     }
 
-    [Fact]
-    public void OnAProgramsGeneratedSource_TheFastReadingAgreesWithTheParse()
+    [Theory]
+    [InlineData("NC101A", 85)]
+    [InlineData("IX101A", 85)]
+    [InlineData("NC201A", 85)]
+    public void OnAProgramsGeneratedSource_TheLexicalReadingAgreesWithTheParse(string program, int edition)
     {
-        string dll = Path.Combine(TempDir, "NC101A.dll");
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", "NC101A.cob"), EditionInfo.Of(85), dll, NistTestName: "NC101A"));
+        string dll = Path.Combine(TempDir, program + ".dll");
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", program + ".cob"), EditionInfo.Of(edition), dll, NistTestName: program));
         Assert.True(result.Success);
-        int simple = 0;
+        int read = 0;
         foreach (string line in File.ReadLines(result.GeneratedCsPath!))
         {
-            if (line.TrimStart().StartsWith('#') || CodeWriter.SimpleStatement(line) is not { } fast) continue;
-            simple++;
-            Assert.True(CodeWriter.ParsedSequencePoint(line) == fast, line);
+            if (line.TrimStart().StartsWith('#') || !LexicalLine.TryRead(line, out var lexical)) continue;
+            read++;
+            var parsed = CodeWriter.ParsedPoint(line);
+            Assert.True(parsed?.Start == lexical?.Start && parsed?.End == lexical?.End
+                && (parsed?.Droppable ?? []).SequenceEqual(lexical?.Droppable ?? []), line);
         }
-        Assert.True(simple > 500, $"only {simple} simple lines were compared");
+        Assert.True(read > 500, $"only {read} lines were compared");
     }
 }
