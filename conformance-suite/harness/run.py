@@ -565,6 +565,8 @@ class Run:
         return FAIL, f"no diagnostic at the marked line {entry['line']} ({where})"
 
 
+
+
 class HarnessError(Exception):
     """The harness could not run a test (a manifest or file problem): the test's verdict is NO VERDICT."""
 
@@ -1004,6 +1006,42 @@ def self_test() -> int:
           "trailing spaces and trailing line ends go; inner spaces stay)",
           normalize("a  \r\nb\rc\u0085d \u000ce \n\n") == "a\nb\rc\u0085d \u000ce"
           and normalize(" x ] \n") == " x ]", normalize("a  \r\nb\rc\u0085d \u000ce \n\n"))
+    # kb/Work PB6825: the control a flag test names compiles once per (edition, control) for the whole run, from any thread, and a
+    # control that does not compile refuses every flag test naming it alike from that one compile.
+    class CountingRun(Run):
+        def __init__(self, control_exit: int) -> None:
+            super().__init__(root=Path("."), adapter=None, profile=None, variables={},  # type: ignore[arg-type]
+                             tests={}, work=Path("."), timeout=1.0, keep=False)
+            self.control_exit = control_exit
+            self.operations: list[tuple[str, str]] = []
+
+        def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
+            return entry["id"] + ".cob", entry["id"]
+
+        def crashed(self, step: Step) -> bool:
+            return False
+
+        def operation(self, op: str, edition: str, entry: dict[str, Any], work: Path, source: str, program: str) -> Step:
+            self.operations.append((op, entry["id"]))   # list.append is atomic under the GIL
+            return Step(self.control_exit if op == "compile" else 0)
+
+    counting = CountingRun(control_exit=0)
+    with ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(lambda _: counting.control_compile("85", {"id": "ctl"}, Path("control"), "ctl.cob", "ctl"),
+                                range(40)))
+    check("arm: a control that compiles is compiled once for forty flag tests on eight threads",
+          set(answers) == {(None, 0)} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
+    for edition, ident in [("85", "b"), ("2002", "ctl"), ("85", "ctl"), ("85", "b")]:
+        counting.control_compile(edition, {"id": ident}, Path("control"), ident + ".cob", ident)
+    check("arm: each distinct (edition, control) is compiled once",
+          sorted(counting.operations) == [("compile", "b"), ("compile", "ctl"), ("compile", "ctl")], counting.operations)
+    broken = CountingRun(control_exit=1)
+    first = broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad")
+    check("arm: a control that does not compile answers every flag test alike from one compile",
+          first == (None, 1)
+          and broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad") == first
+          and broken.operations == [("compile", "bad")],
+          (first, broken.operations))
     c = "1.1.1-Rule"
     stub_tests: dict[str, tuple[list[str], str | None, dict[str, Any]]] = {
         # id: (STUB directives, expected .out text or None, manifest entry)
