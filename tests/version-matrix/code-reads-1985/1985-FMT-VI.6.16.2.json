@@ -2,80 +2,106 @@
  "rule-id": "1985-FMT-VI.6.16.2",
  "rule-digest": "f8032a15b182",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-002",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-d",
   "sources": {
-   "reader": "b0e6d8ba59e5e93a5a02cf4c1257b21348190cb94cafef1c08994c368f793594",
-   "refuter": "1b8643170d13b1e11aaae7e09151deeab16da3bcb67e4f2b7fcb310ee921d082"
+   "reader": "ac2a6ddcc43756a40a93b69b70a3be4708cf832417168436fa410262ad5cd357",
+   "refuter": "16e9b3427db87c7df746dca5d122ba2aaf12e9495d1e9172b76bf3f52f02d3e2"
   },
   "imported": {
-   "reader": "b611563402b3b7393904a962653e6275fc121a8068748ed599cf1c1a4aef148c",
-   "refuter": "5aa3885ec5f6488e04727cf287fcdfb1ce63ce0090d642a393db1bfe7fa99c2d"
+   "reader": "1efcd67c0a43e598ddcb94b554438e18acbc155222cd1c6dcc09482037ec3cc0",
+   "refuter": "55eb1bc0747462bffca9f60a4064ade9b3aa73307c85939cf6e6eb5fb75f5261"
   }
  },
  "reader": {
   "rule-id": "1985-FMT-VI.6.16.2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the compiler must accept IF condition-1 [THEN] {statement-1 | NEXT SENTENCE} followed by ELSE statement-2 [END-IF], ELSE NEXT SENTENCE, or END-IF (or nothing before the terminal period, SR2), with statement-1/statement-2 each REQUIRED (Amendment 2 removed the ellipsis, statement being an imperative or a conditional optionally preceded by an imperative per SR1), and must refuse a form with an empty consequent or an empty ELSE; the witness covers only the empty-consequent refusal.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindIf; src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs#IsNextSentenceArm; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#VisitStatementBlock",
+  "requirement": "At COBOL-85 the compiler must accept IF condition-1 [THEN] { statement-1 | NEXT SENTENCE } { ELSE statement-2 [END-IF] | ELSE NEXT SENTENCE | END-IF } (statement-1/2 one or more imperatives optionally followed by a conditional, per SR1 as amended; ELSE NEXT SENTENCE omissible before the period per SR2), and refuse an empty THEN or ELSE arm, NEXT SENTENCE beside another statement, ELSE NEXT SENTENCE followed by END-IF, and (SR3) NEXT SENTENCE with END-IF.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#EmptyImperativeBlock; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#EmptyBlockMessage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindIf; src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs#BindStatementCore; src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs#IsNextSentenceArm; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitIfStatement",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNextSentenceStatement",
-    "switches": "Constructs.NextSentenceArchaic2023: COBOL0903 archaic warning on NEXT SENTENCE at 2023 only; silent at 85",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitIfStatement",
+    "switches": "_edition.Year < 2002: refuses NEXT SENTENCE in either arm of an IF that has END-IF (COBOL7486, §1985:VI.6.16.3 SR3); later editions print no such rule",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNextSentenceStatement",
+    "switches": "Constructs.NextSentenceArchaic2002: an archaic warning from 2002 on, silent at 85",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs#BindStatementCore",
+    "switches": "EditionInfo.Cite: only the wording of the misplaced-NEXT-SENTENCE refusal (1985 names VI.6.16.2 and VI.6.22.2)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#EmptyBlockMessage",
+    "switches": "EditionInfo.CiteRule: only the citation in COBOL2072 (§1985:IV.2.1.4)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
+    "switches": "nothing for IF: the IF-parent exemption from the imperative-operand screen is edition-neutral; Cite affects other messages only",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of ifStatement grammar (no edition predicate), ControlFlowBinder.BindIf (none), StatementBinder.IsNextSentenceArm (none), VersionConformancePass for IfStatement/NextSentence (only VisitNextSentenceStatement).",
-  "behaviour-differs-by-edition": "yes: at 2023 NEXT SENTENCE draws the COBOL0903 archaic warning; at 85 it is silent. The format shape itself is parsed by one edition-free rule.",
-  "witnesses-cover": "part: the witness exercises only the empty-consequent refusal; the THEN/ELSE/END-IF/NEXT SENTENCE arms, the SR2 omission and nesting are not exercised at 85 by it",
+  "edition-search": "grep VI.6.16 and 'END-IF phrase is specified' over src; read the IF visitor in VersionConformancePass and the NEXT SENTENCE arm in StatementBinder.",
+  "behaviour-differs-by-edition": "yes: at 85 NEXT SENTENCE under END-IF is refused (SR3, COBOL7486) and NEXT SENTENCE draws no archaic warning; from 2002 on the END-IF combination is accepted and NEXT SENTENCE warns as archaic",
+  "witnesses-cover": "part: the witnesses cover the empty consequent and a basic format probe; THEN, multi-statement arms, imperative-then-conditional statement-1, ELSE NEXT SENTENCE omission, NEXT SENTENCE beside a statement and the END-IF/NEXT SENTENCE combinations are not all exercised",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_arms.cob",
-    "printed": "A1 B2 C-NEXT D2 E-NEXT F1 G1 H-AFTER I1 J-NEXT K 4 L2 M1 M2 (no diagnostics; N arm correctly prints nothing)",
-    "expected": "every arm of the format (THEN optional, ELSE stmt END-IF, NEXT SENTENCE ELSE stmt, stmt ELSE NEXT SENTENCE, bare stmt before period, stmt END-IF, NEXT SENTENCE ELSE NEXT SENTENCE, imperative followed by conditional, nested IF matching per GR3) compiles and runs per GR2"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-legal.cob",
+    "printed": "EXIT 0: T1 T1B AFTER1 E2 E2B S4 S7 T8 T9 T10 E11 T11",
+    "expected": "THEN optional, multi-statement arms, NEXT SENTENCE in THEN and ELSE arms transfer past the period (BAD3/SKIPPED3/BAD5/BAD6 not shown), nested IF with imperative before it, inner END-IF"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_r_empty.cob",
-    "printed": "error COBOL2072: unexpected 'END-IF' ... at least one statement shall be specified",
-    "expected": "refused: statement-1 is unbracketed"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r1.cob",
+    "printed": "COBOL2072 unexpected 'END-IF' ... imperative-statement here that is not bracketed (§1985:IV.2.1.4)",
+    "expected": "refused: statement-1 or NEXT SENTENCE required"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_r_emptythen_else.cob",
-    "printed": "error COBOL2072: unexpected 'ELSE'",
-    "expected": "refused: empty statement-1"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_r_emptyelse.cob",
-    "printed": "error COBOL2072: unexpected 'END-IF'",
-    "expected": "refused: ELSE without statement-2"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_r_then_only.cob",
-    "printed": "error COBOL2072: unexpected '.'",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r2.cob",
+    "printed": "COBOL2072 unexpected 'ELSE'",
     "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_r_nocond.cob",
-    "printed": "error COBOL0001: unexpected 'DISPLAY'",
-    "expected": "refused: condition-1 required"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r3.cob",
+    "printed": "COBOL2072 unexpected '.' (ELSE with no statement-2)",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r4.cob",
+    "printed": "COBOL7486 ... §1985:VI.6.16.3 SR3 (ELSE NEXT SENTENCE END-IF)",
+    "expected": "refused: no format alternative prints ELSE NEXT SENTENCE END-IF"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r5.cob",
+    "printed": "COBOL7486 ... §1985:VI.6.16.3 SR3 (NEXT SENTENCE END-IF)",
+    "expected": "refused at 85 by SR3"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_r_ns_plus.cob",
-    "printed": "error COBOL2269: NEXT SENTENCE ... never beside another statement",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r6.cob",
+    "printed": "COBOL2269 NEXT SENTENCE ... never beside another statement in the same phrase",
     "expected": "refused: NEXT SENTENCE is a whole brace alternative"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-002/if_ns_endif_run.cob",
-    "printed": "85: NEXT-SENTENCE, no diagnostic; 2002 same; 2023: COBOL0903 warning then NEXT-SENTENCE",
-    "expected": "format-legal (third alternative END-IF after NEXT SENTENCE) but refused by SR3, a separate rule: 'If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified'"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r7.cob",
+    "printed": "COBOL2072 unexpected '.' (IF A = 1 THEN.)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-d/src/c2-r8.cob",
+    "printed": "COBOL0306 END-IF appears without a matching IF statement",
+    "expected": "refused: a second END-IF"
    }
   ],
   "citations": [
@@ -96,7 +122,7 @@
     "check": "OK  §1985:VI.6.16.3 SR3  (6.16.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "The format's shape is implemented by one edition-free grammar rule with statementBlock = statement+, and every arm and refusal probed behaves per the 1985 format and GR2/GR3. LEAD for the separate rule §1985:VI.6.16.3 SR3: IF c NEXT SENTENCE END-IF and IF c NEXT SENTENCE ELSE s END-IF compile silently at 85 (and 2002); the grammar comment on ifStatement records this as the PB396 'DETERMINATION' to accept, which contradicts 1985 SR3's explicit prohibition.",
+  "notes": "The grammar admits the union (statementBlock (ELSE statementBlock)? END_IF?), so the required arms are carried by statementBlock = statement+ and reported as COBOL2072; NEXT SENTENCE as a whole arm is decided by IsNextSentenceArm. The one format combination outside the printed alternatives (ELSE NEXT SENTENCE END-IF) is refused at 85 by the SR3 arm of VersionConformancePass rather than by a format screen, which is a correct refusal under this edition's text. The seed site ProcedureFormatPass#VisitStatementBlock no longer exists; its body is OnStatementBlock.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -109,8 +135,8 @@
  "refuter": {
   "rule-id": "1985-FMT-VI.6.16.2",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Read §1985:VI.6.16.2-4 and the scope rules §1985:IV.4.4.4, §1985:IV.6.4.2.3.1, §1985:IV.6.4.3. Attack: an IF with neither ELSE nor END-IF that does NOT immediately precede the terminal period (SR2 only excuses that position). Probes at --std 85: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_perf.cob (IF c DISPLAY inside inline PERFORM ... END-PERFORM) and E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_eval.cob (unterminated IF inside EVALUATE WHEN) are both refused COBOL2796; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_read.cob (a conditional READ AT END / ADD ON SIZE ERROR as statement-1 implicitly terminated by the IF's ELSE, multi-statement imperative statement-1 and statement-2) printed EOF1 ELSE2 SE Q1 Q2 R1 R2 as GR2 requires; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-002/if_ns2.cob (IF c THEN NEXT SENTENCE., IF c NEXT SENTENCE., ELSE IF ... NEXT SENTENCE ELSE, stmt ELSE NEXT SENTENCE.) printed A B C D E F; a stray second END-IF is refused COBOL0306. cite.py: OK §1985:VI.6.16.2 'IF condition-1 THEN NEXT SENTENCE'; OK §1985:VI.6.16.3 SR2; OK §1985:IV.6.4.3; OK §1985:IV.6.4.2.3.1. Side note (not this rule): the COBOL2796 text at --std 85 cites §2023:14.5.1 instead of the 1985 definition (message only).",
+  "classes": "b,c,d",
+  "evidence": "Read VersionConformancePass.cs#VisitIfStatement: the 85-only SR3 screen inspects only the statements directly in THIS IF's two statementBlocks, so a nested IF's NEXT SENTENCE does not count against an outer END-IF. Probe E:/COBOL-coord/scratch/reread-1985-pb6816/out/refute-1985-pb6816-d/src/i2.cob at --std 85 (EXIT 0, T1 T2 T3): IF ... NEXT SENTENCE ELSE NEXT SENTENCE. (both arms NEXT SENTENCE) accepted; IF ... NEXT SENTENCE. (ELSE NEXT SENTENCE omitted before the period, SR2) accepted; an outer IF with END-IF whose statement-1 is a conditional inner IF B NEXT SENTENCE ELSE ... (ended by the outer ELSE) accepted, and NEXT SENTENCE skipped BAD3C past the period. SR1 as amended allows that conditional statement-1, and SR3 governs only the outer IF's own phrase. Probe i1.cob: an inner IF ... ELSE NEXT SENTENCE followed by END-IF is COBOL7486; GR3 matches that END-IF to the inner IF, so the refusal is correct. Reader probes covered empty arms, NEXT SENTENCE beside a statement, the END-IF combinations, THEN and multi-statement arms. cite.py: 'OK  §1985:VI.6.16.3 SR1 ... the text is in SR1'; 'OK  §1985:VI.6.16.3 SR2 ... the text is in SR2'; 'OK  §1985:VI.6.16.3 SR3 ... the text is in SR3'; 'OK  §1985:VI.6.16.2  (6.16.2 General Format)  the text is in the clause'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
