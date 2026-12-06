@@ -488,7 +488,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         string where = $"class '{cls.Name}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
-        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(Flatten).ToList();
+        var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
         foreach (var subject in objectItems)
         {
             if (subject.Property is not { } pc || subject.Section is not EntrySection.WorkingStorage) continue;
@@ -575,14 +575,6 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                         $"{where}: PROPERTY accessor '{csName}' is already on the roster — §2023:11.7.3 SR5 and §2023:13.18.42.3 SR3 "
                         + "were to make that impossible");
             }
-        }
-
-        static IEnumerable<DataItem> Flatten(DataItem i)
-        {
-            yield return i;
-            foreach (var c in i.Children)
-                foreach (var d in Flatten(c))
-                    yield return d;
         }
     }
 
