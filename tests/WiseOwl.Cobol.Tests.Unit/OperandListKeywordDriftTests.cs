@@ -18,8 +18,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>01 G VALUE N"AB" GROUP-USAGE NATIONAL.</c> lost its §2023:13.18.29 GROUP-USAGE clause to the VALUE list while
 /// the strict compile accepted it. The answer used to be written per word and per list — PROPERTY in two VALUE
 /// loops, DEFAULT in INITIALIZE, five phrase words in DELETE FILE — and left to ALL(*) lookahead luck for the
-/// rest. It is now ONE generated predicate, <c>{!keywordContinuesHere()}?</c> on every keyword-token
-/// alternative of <c>cobolWord</c>, whose follow set is computed from the ATN (CobolParserCoreBase).</para>
+/// rest. It is now ONE predicate, <c>{!keywordContinuesHere()}?</c> at the body of every loop that can take a name and end
+/// at a keyword (kb/Work PB6811 moved it off the alternatives of <c>cobolWord</c>), whose follow set is computed from the ATN
+/// (CobolParserCoreBase).</para>
 /// <para>These tests are DERIVED: the words from <c>reserved-words.json</c>, the clause-initial tokens from the
 /// parser's own ATN, the predicate's presence from the generated grammar — so the next restored word, the next
 /// clause and the next list are covered with no edit here (CLAUDE.md rule 5).</para>
@@ -28,30 +29,77 @@ public sealed class OperandListKeywordDriftTests
 {
     private static readonly int[] Editions = [85, 2002, 2014, 2023];
 
-    /// <summary>Every keyword-token <c>cobolWord</c> alternative carries the predicate, and IDENTIFIER does not.
-    /// A keyword alternative without it is a word some operand list can swallow again.</summary>
+    /// <summary>⛔ THE LOOPS THAT CAN END AT A KEYWORD CARRY THE LIST-END PREDICATE, AND NO ALTERNATIVE OF <c>cobolWord</c> DOES
+    /// (kb/Work PB6811). ANTLR's LL(1) analysis gives up on a decision as soon as an alternative's left edge reaches a predicate, and
+    /// every decision whose alternatives can begin with a name reaches <c>cobolWord</c>: the predicate on its 67 keyword alternatives
+    /// made about a quarter of the parser's decisions adaptive. The question is asked where it can matter, the loops. Derived from
+    /// the ATN: a loop needs <c>{!keywordContinuesHere()}?</c> at its body's left edge exactly when the body can begin with a
+    /// <c>cobolWord</c> and what follows the loop (a conservative whole-grammar FOLLOW, a superset of the live follow the predicate
+    /// walks) can hold one of the words <c>cobolWord</c> offers as names. The four loops whose body begins with those words as
+    /// KEYWORD TOKENS of its own, not through <c>cobolWord</c>, are exempt by rule: a predicate that asked there would refuse the
+    /// body's own keyword.</summary>
     [Fact]
-    public void EveryKeywordAlternativeOfCobolWord_CarriesTheListEndPredicate()
+    public void EveryLoopThatCanTakeAWordAndEndAtAKeyword_CarriesTheListEndPredicate()
     {
-        string path = TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolWords.g4");
-        int keywordAlts = 0;
-        var bare = new List<string>();
-        bool inRule = false;
-        foreach (var raw in File.ReadAllLines(path))
+        var atn = CobolParserCore._ATN;
+        var names = ParserGrammarFacts.FirstOf(CobolParserCore.RULE_cobolWord);
+        var words = Enumerable.Range(1, atn.maxTokenType).Where(t => t != CobolLexer.IDENTIFIER && names.Contains(t)).ToList();
+        Assert.True(words.Count > 40, $"only {words.Count} keyword names read from cobolWord — the ATN reading broke");
+
+        // Conservative FOLLOW of every rule: what any invocation of it can be followed by.
+        var follow = new HashSet<int>[atn.ruleToStartState.Length];
+        for (int i = 0; i < follow.Length; i++) follow[i] = [];
+        for (bool changed = true; changed;)
         {
-            string line = raw.Trim();
-            if (line == "cobolWord") { inRule = true; continue; }
-            if (!inRule) continue;
-            if (line == ";") break;
-            var m = Regex.Match(line, @"^[:|]\s*(\{[^}]*\}\?)?\s*([A-Z][A-Z0-9_]*)\s*$");
-            if (!m.Success || m.Groups[2].Value == "IDENTIFIER") continue;
-            keywordAlts++;
-            if (!m.Groups[1].Value.Contains("!keywordContinuesHere()", StringComparison.Ordinal)) bare.Add(m.Groups[2].Value);
+            changed = false;
+            foreach (var state in atn.states)
+                for (int i = 0; i < state.NumberOfTransitions; i++)
+                {
+                    if (state.Transition(i) is not Antlr4.Runtime.Atn.RuleTransition call) continue;
+                    var next = atn.NextTokens(call.followState);
+                    int callee = call.target.ruleIndex;
+                    foreach (int t in next.ToList().Where(t => t > 0)) changed |= follow[callee].Add(t);
+                    if (next.Contains(TokenConstants.EPSILON))
+                        foreach (int t in follow[state.ruleIndex].ToList()) changed |= follow[callee].Add(t);
+                }
         }
-        Assert.True(keywordAlts > 40, $"only {keywordAlts} keyword alternatives read — the parse of {path} broke");
-        Assert.True(bare.Count == 0,
-            $"{bare.Count} cobolWord keyword alternative(s) lack {{!keywordContinuesHere()}}?: [{string.Join(",", bare.Take(8))}] "
-            + "— re-run scripts/gen-cobol-words.ps1 (kb/Work PB805)");
+
+        string[] bodyBeginsWithTheKeywords = ["dynamicLengthLayout", "floatDecimalClause", "occursClause", "usageClause"];
+        var exemptSeen = new HashSet<string>();
+        var missing = new List<string>();
+        int needing = 0;
+        var analyzer = new Antlr4.Runtime.Atn.LL1Analyzer(atn);
+        foreach (var state in atn.states)
+        {
+            if (state is not Antlr4.Runtime.Atn.DecisionState decision) continue;
+            Antlr4.Runtime.Atn.ATNState? exit = null, body = null;
+            for (int i = 0; i < decision.NumberOfTransitions; i++)
+                if (decision.Transition(i).target is Antlr4.Runtime.Atn.LoopEndState end) exit = end; else body = decision.Transition(i).target;
+            if (exit is null || body is null) continue;
+            var first = atn.NextTokens(body);
+            var after = atn.NextTokens(exit);
+            var following = new HashSet<int>(after.ToList().Where(t => t > 0));
+            if (after.Contains(TokenConstants.EPSILON)) following.UnionWith(follow[state.ruleIndex]);
+            if (!words.Any(first.Contains) || !words.Any(following.Contains)) continue;
+            string rule = CobolParserCore.ruleNames[state.ruleIndex];
+            if (bodyBeginsWithTheKeywords.Contains(rule)) { exemptSeen.Add(rule); continue; }
+            needing++;
+            // The predicate is at the body's left edge exactly when the body's lookahead hits a predicate (LL1Analyzer's HIT_PRED).
+            var look = analyzer.GetDecisionLookahead(decision);
+            int bodyAlt = decision.Transition(0).target is Antlr4.Runtime.Atn.LoopEndState ? 1 : 0;
+            if (look is null || look[bodyAlt] is not null) missing.Add($"{rule} (state {state.stateNumber})");
+        }
+        Assert.Equal(bodyBeginsWithTheKeywords.Order(StringComparer.Ordinal), exemptSeen.Order(StringComparer.Ordinal));
+        Assert.True(needing >= 20, $"only {needing} loops need the list-end predicate — the ATN reading broke");
+        Assert.True(missing.Count == 0, $"{missing.Count} loop(s) can take a name and end at a keyword but carry no "
+            + $"{{!keywordContinuesHere()}}? at the body's left edge: {string.Join(", ", missing)} (kb/Work PB805, PB6811)");
+
+        // And cobolWord itself carries no predicate, so every decision that reaches it stays LL(1)-able.
+        string path = TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolWords.g4");
+        var text = Regex.Replace(File.ReadAllText(path), @"//[^\r\n]*", string.Empty);
+        var rule2 = Regex.Match(text, @"^cobolWord\s*:(?<body>.*?)^\s*;", RegexOptions.Multiline | RegexOptions.Singleline);
+        Assert.True(rule2.Success, "the cobolWord rule is gone from Core/CobolWords.g4 — this guard is blind");
+        Assert.DoesNotContain("}?", rule2.Groups["body"].Value, StringComparison.Ordinal);
     }
 
     /// <summary>No hand-written lookahead predicate survives in the grammar: <c>TokenStream.LA(</c> in a

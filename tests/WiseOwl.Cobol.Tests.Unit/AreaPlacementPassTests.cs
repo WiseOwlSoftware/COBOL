@@ -246,8 +246,36 @@ public sealed class AreaPlacementPassTests
         var at85 = Check(85, source);
         Assert.False(at85.Success);
         string only = Assert.Single(at85.Errors);
-        Assert.Contains($"(6,8): error COBOL0307: cannot parse construct near '{next[..2]}'. A period may be missing", only);
+        Assert.Contains($"(6,8): error COBOL0307: missing token before '{next[..2]}'. A period may be missing", only);
         Assert.False(Check(2002, source).Success);
+    }
+
+    /// <summary>⛔ THE MISSING PERIOD DOES NOT HIDE THE FOREIGN RUN IT ENDS (kb/Work PB4301, PB6811 review R1-1). The entry
+    /// before the virtual period parses whole with its run in the error production, but the missing period keeps the unit
+    /// from ClosedFormatPass, so the run is refused by name beside it (§1985:VI.5.3.2 lists the clauses of the data description
+    /// entry, and BAR is none whichever way the period goes), at 85 as at 2023 where the parse dies at the level-number. A run
+    /// in an entry whose period is written is not this report's: that unit's missing period hides it as before.</summary>
+    [Theory]
+    [InlineData(85, "§1985:VI.5.3.2")]
+    [InlineData(2023, "ISO §2023:13.16.2")]
+    public void AForeignRunBeforeAMissingAreaAPeriod_IsRefusedByName_BesideIt(int edition, string format)
+    {
+        string source = Source(
+            L("IDENTIFICATION DIVISION."),
+            L("PROGRAM-ID. ARRUN."),
+            L("DATA DIVISION."),
+            L("WORKING-STORAGE SECTION."),
+            L("01 W-A PIC X FOO."),
+            L("01 W-X PIC X BAR"),
+            L("01 W-Y PIC X."),
+            L("PROCEDURE DIVISION."),
+            L("MAIN-P."),
+            L("    STOP RUN."));
+        var result = Check(edition, source);
+        Assert.False(result.Success);
+        Assert.Collection(result.Errors,
+            e => Assert.Contains($"(6,21): error COBOL1941: unexpected 'BAR'. 'BAR' is not a clause of the data description entry for 'W-X' — the {format} Format 1", e),
+            e => Assert.Contains("(7,8): error COBOL0307: missing token before '01'. A period may be missing", e));
     }
 
     /// <summary>⛔ THE PROCEDURE DIVISION'S TWIN (kb/Work PB6018). "The paragraph header or paragraph-name starts in area A"
