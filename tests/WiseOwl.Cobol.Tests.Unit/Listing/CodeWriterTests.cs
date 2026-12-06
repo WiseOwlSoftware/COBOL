@@ -61,6 +61,9 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     [InlineData("bool earlier = flag; flag = false;")]
     [InlineData("var __kst0 = CobolFile.ReadShared(\"IX::A\", false, out var __kim0);")]
     [InlineData("x = 1; // trailing")]                   // the comment follows the point
+    [InlineData("for (long __i3 = 0; __i3 < __n3; __i3++)")]
+    [InlineData("for (i = 0; i < n; i++)")]
+    [InlineData("    for (int i = 0 ; i < n; i++)")]
     [InlineData("long k;")]                              // no initializer
     [InlineData("global::System.Int64 w = 4;")]
     public void ALineTheWriterReadsLexically_IsAsTheParserReadsIt(string line)
@@ -85,7 +88,8 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     [InlineData("while (true)")]                     // no point of its own: the parser says so
     [InlineData("else if (a == 2)")]                 // a continuation
     [InlineData("} else {")]
-    [InlineData("for (long i = 0; i < n; i++)")]
+    [InlineData("for (;;)")]                         // no initializer: the parser decides
+    [InlineData("for (int i = 0, j = 1; i < j; i++)")]
     [InlineData("foreach (var c in s)")]
     [InlineData("case 1: x = 2; break;")]
     [InlineData("__xfer:")]                          // a label
