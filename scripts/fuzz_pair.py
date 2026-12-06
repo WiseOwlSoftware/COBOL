@@ -62,6 +62,7 @@ THEY_CRASH = "THEY_CRASH"
 LEADS = (*df.LEAD_CLASSES, THEY_CRASH)
 #: One reason a back end gives for not compiling a program yet (src/WiseOwl.Cobol.Backend.Cil/Families/CilRefusal.cs): `error CIL0001:
 #: the cecil back end does not compile the MOVE statement: a receiving operand ... yet; ...`. The reason is the text up to the second colon.
+ERROR_CODE = re.compile(r"\berror ((?:COBOL|CBL|CIL)\d{4})\b")     # an error's code; a warning's is not a refusal's (COBOL1662 warns on both sides)
 CIL_REASON = re.compile(r"error CIL\d{4}: (the \w+ back end does not compile [^:\n]*)")
 
 
@@ -121,13 +122,14 @@ class PairMode:
     def refusals(diagnostics: str) -> list[str]:
         """The distinct reasons B's diagnostics give for not compiling the program yet, with the parenthesised item name taken out
         so one reason is one entry however many items it names."""
-        return sorted({re.sub(r"\s*\([^)]*\)", "", m.group(1)).strip() for m in CIL_REASON.finditer(diagnostics)})
+        return sorted({re.sub(r"\s+yet\b.*$", "", re.sub(r"\s*\([^)]*\)", "", m.group(1))).strip() for m in CIL_REASON.finditer(diagnostics)})
 
     def annotate(self, row: dict[str, Any], they: Observation) -> None:
         """What a pair row records beyond a GnuCOBOL row: the pair, and about side B its codes, whether it crashed and the reasons
         it refused the program."""
         row["pair"] = self.names()
-        row["they"].update(codes=they.codes, crashed=they.crashed, refusals=self.refusals(they.diagnostics))
+        row["they"].update(error_codes=sorted(set(ERROR_CODE.findall(they.diagnostics))), crashed=they.crashed,
+                           refusals=self.refusals(they.diagnostics))
 
     def repair_request(self, we: Observation, program: str) -> str:
         """The correction asked when both sides refuse a program: side A's first errors beside their source lines."""
@@ -233,8 +235,8 @@ def tree_families(cobol: str, source: Path, run: Callable[..., Any] = subprocess
 
 def is_admission_gap(row: dict[str, Any]) -> bool:
     """A THEY_REJECT that is the back end saying it does not compile this program YET, not a disagreement: every error code B gave
-    is a CIL code. A refusal that also carries a front-end code (COBOLnnnn, CBLnnnn) is a lead."""
-    codes = row["they"].get("codes") or []
+    is a CIL code (a warning's code is not an error's). A refusal that also carries a front-end code (COBOLnnnn, CBLnnnn) is a lead."""
+    codes = row["they"].get("error_codes") or []
     return row["verdict"] == "THEY_REJECT" and bool(codes) and all(c.startswith("CIL") for c in codes)
 
 
