@@ -1,0 +1,7 @@
+## The gate's fixed overhead: test hosts on the built dll and a build without the Benchmarks project (PB6824)
+
+Measured first, on an unchanged Debug tree. Solution build with the compiler server off: 121 to 131 s; a per-gate private server: 115 s cold (8 %), so it was not adopted (a 1 GB server left behind the build, its lifetime unbounded on Linux). Conformance `--list-tests`: 62 and 69 s by project, 44 and 54 s by built dll. A filtered 13-case RepoDrift run: 5.7 s by project, 3.3 s by dll.
+
+Fix: `Host.test_dll` gives each assembly's built dll, and the listing (`list_population(built=...)`) and every test host (`Host.run_host`) start on it, so no MSBuild evaluation of the project runs at the up to three starts of an assembly. `Host.build` builds `WiseOwl.Cobol.Gate.slnf`, the solution less the Benchmarks project (10 s, read by no gated target). Every verdict and record is unchanged. Drift case `case_03` in `scripts/selftests/gate/test_host.py` pins the command shapes, the filter against the solution and `HOST_STARTS_PER_ASSEMBLY = 3`. All 12 gate self-tests GREEN; a real Conformance preflight host on the dll passed its 5 cases.
+
+Not done, filed as a lead under kb/Work/PB6824/: Conformance discovery (45 to 65 s a start, three starts) and the folded preflight. The two PB6808 csproj leads were not touched: PB6808 is not on main. The full gate was not run, held by the coordinator until PB6807 lands.
