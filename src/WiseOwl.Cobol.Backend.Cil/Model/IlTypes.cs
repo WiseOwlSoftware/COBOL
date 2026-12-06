@@ -54,6 +54,17 @@ public sealed class IlPrimitiveType : IlType
     /// <inheritdoc/>
     public override bool IsValueType => Kind is not (IlPrimitive.String or IlPrimitive.Object or IlPrimitive.Void);
 
+    /// <summary>The type's name in namespace <c>System</c> of the core library (<c>Int32</c>, <c>String</c>): what a TypeRef
+    /// names when an instruction, a clause or a member's parent names the built-in type as a token
+    /// (<see cref="IlModule.CoreLibrary"/>). The one spelling both writers write.</summary>
+    public string ClrName => Kind.ToString();
+
+    /// <summary>The namespace of every built-in type.</summary>
+    public const string ClrNamespace = "System";
+
+    /// <summary>Whether <paramref name="name"/> is a built-in type's <see cref="ClrName"/>.</summary>
+    public static bool IsClrName(string name) => Enum.TryParse(name, ignoreCase: false, out IlPrimitive kind) && Enum.IsDefined(kind) && kind.ToString() == name;
+
     /// <summary>The one instance for <paramref name="kind"/>.</summary>
     public static IlPrimitiveType Of(IlPrimitive kind) => s_all[(int)kind];
 
@@ -344,8 +355,9 @@ public sealed class IlTypeDef : IlNamedType
     private readonly List<IlAttribute> _attributes = [];
     private readonly List<IlMethodOverride> _overrides = [];
 
-    internal IlTypeDef(IlTypeDef? declaringType, string @namespace, string name, TypeAttributes flags, IlType? baseType, bool isValueType)
+    internal IlTypeDef(IlModule module, IlTypeDef? declaringType, string @namespace, string name, TypeAttributes flags, IlType? baseType, bool isValueType)
     {
+        Module = module;
         DeclaringType = declaringType;
         Namespace = @namespace;
         Name = name;
@@ -353,6 +365,9 @@ public sealed class IlTypeDef : IlNamedType
         BaseType = baseType;
         IsValueType = isValueType;
     }
+
+    /// <summary>The module that defines it; its changes stop when that module is finished (<see cref="IlModule.Finish"/>).</summary>
+    internal IlModule Module { get; }
 
     /// <summary>For a nested type, the type that encloses it; else null.</summary>
     public IlTypeDef? DeclaringType { get; }
@@ -394,14 +409,23 @@ public sealed class IlTypeDef : IlNamedType
     public IReadOnlyList<IlMethodOverride> Overrides => _overrides;
 
     /// <summary>Declare that it implements <paramref name="interfaceType"/>.</summary>
-    public void AddInterface(IlType interfaceType) => _interfaces.Add(interfaceType);
+    public void AddInterface(IlType interfaceType)
+    {
+        Module.ThrowIfFinished();
+        _interfaces.Add(interfaceType);
+    }
 
     /// <summary>Attach a custom attribute.</summary>
-    public void AddAttribute(IlAttribute attribute) => _attributes.Add(attribute);
+    public void AddAttribute(IlAttribute attribute)
+    {
+        Module.ThrowIfFinished();
+        _attributes.Add(attribute);
+    }
 
     /// <summary>Define a field.</summary>
     public IlFieldDef DefineField(string name, FieldAttributes flags, IlType fieldType)
     {
+        Module.ThrowIfFinished();
         var field = new IlFieldDef(this, name, flags, fieldType);
         _fields.Add(field);
         return field;
@@ -417,6 +441,7 @@ public sealed class IlTypeDef : IlNamedType
     public IlMethodDef DefineMethod(string name, MethodAttributes flags, IlMethodSignature signature,
         ImmutableArray<string> parameterNames, MethodImplAttributes implFlags = MethodImplAttributes.IL)
     {
+        Module.ThrowIfFinished();
         if (parameterNames.Length != signature.Parameters.Length)
             throw new IlModelException($"{FullName}::{name} declares {signature.Parameters.Length} parameters and {parameterNames.Length} names");
         if (signature.HasThis == flags.HasFlag(MethodAttributes.Static))
@@ -429,7 +454,8 @@ public sealed class IlTypeDef : IlNamedType
     /// <summary>Define a type nested in this one.</summary>
     public IlTypeDef DefineNestedType(string name, TypeAttributes flags, IlType? baseType, bool isValueType = false)
     {
-        var nested = new IlTypeDef(this, "", name, flags, baseType, isValueType);
+        Module.ThrowIfFinished();
+        var nested = new IlTypeDef(Module, this, "", name, flags, baseType, isValueType);
         _nested.Add(nested);
         return nested;
     }
@@ -438,6 +464,7 @@ public sealed class IlTypeDef : IlNamedType
     /// (an explicit interface implementation).</summary>
     public void AddOverride(IlMethodDef body, IlMethod declaration)
     {
+        Module.ThrowIfFinished();
         if (!ReferenceEquals(body.DeclaringType, this))
             throw new IlModelException($"{body} is not a method of {FullName}");
         _overrides.Add(new IlMethodOverride(body, declaration));
@@ -479,7 +506,11 @@ public sealed class IlFieldDef : IlField
     public IReadOnlyList<IlAttribute> Attributes => _attributes;
 
     /// <summary>Attach a custom attribute.</summary>
-    public void AddAttribute(IlAttribute attribute) => _attributes.Add(attribute);
+    public void AddAttribute(IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _attributes.Add(attribute);
+    }
 
     /// <inheritdoc/>
     public override string ToString() => $"{DeclaringType}::{Name}";
@@ -529,6 +560,7 @@ public sealed class IlMethodDef : IlMethod
         get => _body;
         set
         {
+            DeclaringType.Module.ThrowIfFinished();
             if (_body is not null) throw new IlModelException($"{this} already has a body");
             if (value is not null && Flags.HasFlag(MethodAttributes.Abstract)) throw new IlModelException($"{this} is abstract and takes no body");
             _body = value;
@@ -536,7 +568,11 @@ public sealed class IlMethodDef : IlMethod
     }
 
     /// <summary>Attach a custom attribute.</summary>
-    public void AddAttribute(IlAttribute attribute) => _attributes.Add(attribute);
+    public void AddAttribute(IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _attributes.Add(attribute);
+    }
 
     /// <inheritdoc/>
     public override string ToString() => $"{DeclaringType}::{Name}";

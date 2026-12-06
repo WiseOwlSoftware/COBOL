@@ -8,13 +8,16 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// <summary>
 /// THE ONE COPY OF WHAT A WRITER MAY NOT WRITE (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). A model the
 /// writers must refuse is a fact about the <see cref="IlModule"/>, not about a library, so every rule that can be
-/// decided from the model lives here, and each <see cref="IIlWriter"/> calls <see cref="Validate"/> as the first
-/// statement of <see cref="IIlWriter.Write"/>: the two writers refuse the same modules with the same message. A writer
-/// keeps only a refusal its own library forces (a fact about that library), and names why.
-/// <para>The rules: the write's arguments; the module's entry point and core library; every definition, reference and
-/// signature the module names (each from this module, each type where the metadata can state it: <c>void</c> only as a
-/// return, a managed pointer only at the top of a parameter, return, local or field, a token never a managed pointer or a
-/// modified type); every body (ECMA-335 II.25.4, III.1.2: offsets that are the forms' sizes, operands that fit their
+/// decided from the model lives here, and it runs in exactly one place: <see cref="IlModule.Finish"/>, the only way to the
+/// <see cref="IlFinishedModule"/> an <see cref="IIlWriter"/> accepts. The two writers therefore refuse the same modules
+/// with the same message; a writer keeps only a refusal its own library forces (a fact about that library), and names why.
+/// <para>The rules: the module's entry point and core library; every definition, reference and signature the module names
+/// (each from this module, each type where the metadata can state it: <c>void</c> only as a return, a managed pointer
+/// only at the top of a parameter, return, local or field, a token never a managed pointer or a modified type, a built-in
+/// type never spelled as a TypeRef into the core library, a generic parameter only inside a reference whose parent type or
+/// method binds it, a generic method named by an instruction only as an instance); every type definition (a base type
+/// exactly when it is no interface, a value type exactly when its base is the core library's <c>System.ValueType</c> or
+/// <c>System.Enum</c>); every body (ECMA-335 II.25.4, III.1.2: offsets that are the forms' sizes, operands that fit their
 /// forms, branch and switch targets in the body, macro forms that state their own operand, clauses in bounds and ordered
 /// inner first, max stack); every body's debug data (the portable PDB's limits on sequence points; local scopes in its
 /// order, root first, each inside its parent, naming named locals of the body); every custom attribute (ECMA-335 II.23.3).
@@ -24,18 +27,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// </summary>
 public static class IlModuleValidator
 {
-    /// <summary>Throw <see cref="IlModelException"/> naming the first rule <paramref name="module"/> breaks, for a write
-    /// with or without a PDB stream (<paramref name="writesPdb"/>) under <paramref name="options"/>.</summary>
-    public static void Validate(IlModule module, bool writesPdb, IlWriteOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(module);
-        ArgumentNullException.ThrowIfNull(options);
-        if (writesPdb != (options.PdbFileName is not null))
-            throw new IlModelException("a PDB stream and a PDB file name are given together or not at all");
-        if (options.PdbFileName is { } name && (name.Length == 0 || Path.GetFileName(name) != name))
-            throw new IlModelException($"the PDB is named '{name}', which is not a file name");
-        new Walk(module).Run();
-    }
+    /// <summary>Throw <see cref="IlModelException"/> naming the first rule <paramref name="module"/> breaks.
+    /// <see cref="IlModule.Finish"/> is its one caller.</summary>
+    internal static void Validate(IlModule module) => new Walk(module).Run();
 
     private sealed class Walk(IlModule module)
     {
@@ -45,6 +39,10 @@ public static class IlModuleValidator
         private readonly HashSet<IlAssemblyRef> _assemblies = new(module.AssemblyReferences, ReferenceEqualityComparer.Instance);
         private readonly HashSet<IlDocument> _documents = new(module.Documents, ReferenceEqualityComparer.Instance);
         private readonly HashSet<IlDocument> _pointed = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The generic parameters bound where a type is being checked: none in a definition (the module defines no
+        /// generic), and inside a reference's signature those of its parent type (<c>!n</c>) and its method (<c>!!n</c>).</summary>
+        private (int Type, int Method) _bound;
 
         public void Run()
         {
@@ -79,10 +77,20 @@ public static class IlModuleValidator
 
         private void TypeDefinition(IlTypeDef type)
         {
+            bool isInterface = type.Flags.HasFlag(TypeAttributes.Interface);
+            if ((type.BaseType is null) != isInterface)
+                throw new IlModelException(isInterface
+                    ? $"the interface {type} has the base type {type.BaseType}; an interface has none (ECMA-335 II.22.37)"
+                    : $"{type} has no base type, and only an interface has none (ECMA-335 II.22.37)");
             if (type.BaseType is { } baseType) Token(baseType, $"the base type of {type}");
-            bool valueTypeByBase = type.BaseType is IlNamedType { FullName: "System.Enum" }
-                || (type.BaseType is IlNamedType { FullName: "System.ValueType" } && type.FullName != "System.Enum");
-            if (type.IsValueType != valueTypeByBase)
+            // A value type's base is the core library's System.ValueType or System.Enum (ECMA-335 II.13): the base is
+            // compared by reference against the core library, never by its spelling, and a base spelled so in another
+            // assembly is refused (Mono.Cecil would take it for a value type by the spelling).
+            bool coreValueBase = type.BaseType is IlTypeRef { Enclosing: null, Namespace: "System", Name: "ValueType" or "Enum" } core
+                && module.CoreLibrary is { } coreLibrary && ReferenceEquals(core.Assembly, coreLibrary);
+            if (!coreValueBase && type.BaseType is IlNamedType { FullName: "System.ValueType" or "System.Enum" } spelled)
+                throw new IlModelException($"the base type of {type} is {spelled}, spelled as the core library's and not the core library's own");
+            if (type.IsValueType != coreValueBase)
                 throw new IlModelException($"{type} is stated {(type.IsValueType ? "a value type" : "a reference type")} and its base type {type.BaseType?.ToString() ?? "(none)"} says otherwise");
             foreach (IlType face in type.Interfaces) Token(face, $"an interface of {type}");
             foreach (IlAttribute attribute in type.Attributes) Attribute(attribute);
@@ -181,21 +189,24 @@ public static class IlModuleValidator
             {
                 case IlPrimitiveType { Kind: IlPrimitive.Void }:
                     throw new IlModelException($"void stands inside a type in {where}; only a return type may be void");
-                case IlPrimitiveType or IlGenericParameterType:
+                case IlPrimitiveType:
+                    break;
+                case IlGenericParameterType parameter:
+                    int bound = parameter.OfMethodDefinition ? _bound.Method : _bound.Type;
+                    if (parameter.Index >= bound)
+                        throw new IlModelException($"{where} names the generic parameter {parameter}, which {(bound == 0 ? "nothing binds there: the module defines no generic" : $"is beyond the {bound} bound there")}");
                     break;
                 case IlTypeDef def:
                     Definition(def, where);
                     break;
                 case IlTypeRef reference:
-                    for (IlTypeRef r = reference; ; r = r.Enclosing)
-                    {
-                        if (r.Enclosing is null)
-                        {
-                            if (!_assemblies.Contains(r.Assembly))
-                                throw new IlModelException($"{reference} in {where} names the assembly {r.Assembly.Name}, which is not a reference of this module");
-                            break;
-                        }
-                    }
+                    IlTypeRef top = reference;
+                    while (top.Enclosing is { } enclosing) top = enclosing;
+                    if (!_assemblies.Contains(top.Assembly))
+                        throw new IlModelException($"{reference} in {where} names the assembly {top.Assembly.Name}, which is not a reference of this module");
+                    if (reference is { Enclosing: null, Namespace: IlPrimitiveType.ClrNamespace } && IlPrimitiveType.IsClrName(reference.Name)
+                        && module.CoreLibrary is { } coreLibrary && ReferenceEquals(reference.Assembly, coreLibrary))
+                        throw new IlModelException($"{reference} in {where} spells a built-in type as a TypeRef into the core library; a signature states it by its element type and a token by IlPrimitiveType");
                     break;
                 case IlArrayType array:
                     Inner(array.Element, where);
@@ -229,7 +240,7 @@ public static class IlModuleValidator
                     break;
                 case IlMethodRef reference:
                     Token(reference.DeclaringType, $"the parent of {reference}");
-                    Signature(reference.Signature, $"the method {reference}");
+                    Bound(ArityOf(reference.DeclaringType), reference.Signature.GenericArity, () => Signature(reference.Signature, $"the method {reference}"));
                     break;
                 case IlMethodInstance instance:
                     Method(instance.Definition, where);
@@ -238,6 +249,26 @@ public static class IlModuleValidator
                 default:
                     throw new IlModelException($"{where} names {method} ({method.GetType().Name}), a method the IL model does not define");
             }
+        }
+
+        /// <summary>Check under the generic parameters a reference binds, then restore the definition's none.</summary>
+        private void Bound(int typeArity, int methodArity, Action check)
+        {
+            (int, int) saved = _bound;
+            _bound = (typeArity, methodArity);
+            try { check(); }
+            finally { _bound = saved; }
+        }
+
+        /// <summary>The generic parameters a member's parent binds: its type arguments when it is an instance.</summary>
+        private static int ArityOf(IlType parent) => parent is IlGenericInstanceType instance ? instance.Arguments.Length : 0;
+
+        /// <summary>A method an instruction or an attribute calls: a generic one only as an instance (ECMA-335 II.22.29).</summary>
+        private void Callable(IlMethod method, string where)
+        {
+            if (method is IlMethodRef { Signature.GenericArity: > 0 })
+                throw new IlModelException($"{where} names the generic method {method} without its type arguments; it calls an instance (IlModule.MethodInstance)");
+            Method(method, where);
         }
 
         private void Field(IlField field, string where)
@@ -249,7 +280,7 @@ public static class IlModuleValidator
                     break;
                 case IlFieldRef reference:
                     Token(reference.DeclaringType, $"the parent of {reference}");
-                    Slot(reference.FieldType, $"the field {reference}");
+                    Bound(ArityOf(reference.DeclaringType), 0, () => Slot(reference.FieldType, $"the field {reference}"));
                     break;
                 default:
                     throw new IlModelException($"{where} names {field} ({field.GetType().Name}), a field the IL model does not define");
@@ -324,7 +355,7 @@ public static class IlModuleValidator
                     Token(ins.Reference as IlType ?? throw new IlModelException($"{at} names no type"), at);
                     break;
                 case IlOperandKind.Method:
-                    Method(ins.Reference as IlMethod ?? throw new IlModelException($"{at} names no method"), at);
+                    Callable(ins.Reference as IlMethod ?? throw new IlModelException($"{at} names no method"), at);
                     break;
                 case IlOperandKind.Field:
                     Field(ins.Reference as IlField ?? throw new IlModelException($"{at} names no field"), at);
@@ -333,7 +364,7 @@ public static class IlModuleValidator
                     switch (ins.Reference)
                     {
                         case IlType type: Token(type, at); break;
-                        case IlMethod m: Method(m, at); break;
+                        case IlMethod m: Callable(m, at); break;
                         case IlField f: Field(f, at); break;
                         default: throw new IlModelException($"{at} names no type, method or field");
                     }
@@ -471,7 +502,7 @@ public static class IlModuleValidator
             IlMethod constructor = attribute.Constructor;
             if (constructor is IlMethodInstance)
                 throw new IlModelException($"the attribute constructor {constructor} is a generic method instance (ECMA-335 II.22.10)");
-            Method(constructor, $"the attribute {constructor}");
+            Callable(constructor, $"the attribute {constructor}");
             ImmutableArray<IlType> parameters = constructor.Signature.Parameters;
             int given = attribute.FixedArguments.IsDefault ? 0 : attribute.FixedArguments.Length;
             if (given != parameters.Length)

@@ -399,7 +399,17 @@ written, every reference interned (one object per type, method, field, array, by
 caches its handle per object), the assembly attributes, the documents the PDB names, and every method body finished.
 A writer implements one method:
 
-`IIlWriter.Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)`
+`IIlWriter.Write(IlFinishedModule module, Stream pe, Stream? pdb)`
+
+An `IlFinishedModule` comes only from `IlModule.Finish()`, which runs `IlModuleValidator` (the one copy of every rule a
+writer would otherwise refuse: generic parameters bound only where a reference binds them, a base type exactly when the
+type is no interface, value-ness by the core library's own `System.ValueType`/`System.Enum`, no built-in type spelled as
+a TypeRef, a generic method called only as an instance, the body and debug-data rules) and then freezes the module:
+every mutator of it and of what it defines throws. Validation therefore runs in exactly one place, and the module a
+writer reads is the one that was checked. The PDB's name in the debug directory is the model's
+(`IlModule.PdbFileName`, the assembly name with `.pdb`), and so is each body's header form (`IlBody.TinyHeader`,
+ECMA-335 II.25.4.2); a writer whose library chose another header form throws (Mono.Cecil recomputes max stack and picks
+the form from it, so the Cecil writer can only check it, and patches a fat header's max stack to the model's).
 
 It writes exactly what the module states and chooses nothing: every instruction in the form given, every definition in
 the given order, the max stack given. A datum it cannot encode is an `IlModelException`, never an omission. One module

@@ -107,6 +107,12 @@ public sealed class IlBody
     /// (Mono.Cecil) must arrive at the same one, which the differential checks.</summary>
     public int MaxStack { get; }
 
+    /// <summary>The body's header is TINY (ECMA-335 II.25.4.2: one byte, no flags, a max stack of 8 implied) exactly when
+    /// its code is under 64 bytes, its max stack is at most 8, and it has no local and no exception clause; else FAT
+    /// (II.25.4.3). The model states the form so no library picks it: the System.Reflection.Metadata writer writes it,
+    /// and the Mono.Cecil writer refuses an image whose header Cecil chose otherwise.</summary>
+    public bool TinyHeader => CodeSize < 64 && MaxStack <= 8 && Locals.IsEmpty && Regions.IsEmpty;
+
     /// <summary>Locals are zero-initialized (the <c>init</c> flag): always, as every compiler that emits verifiable code sets it.</summary>
     public bool InitLocals => !Locals.IsEmpty;
 
