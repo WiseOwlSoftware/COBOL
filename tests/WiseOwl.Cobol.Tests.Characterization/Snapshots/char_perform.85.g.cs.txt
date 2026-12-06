@@ -54,22 +54,14 @@ internal sealed class _PRG_CHAR_PERFORM : ICobolProgram
 #line hidden
                     ; __i1 < __n1; __i1++)
                     {
-#line (10, 16) - (10, 25) 25 "char_perform.cob"
-                        bool __sizeErr0 = false;
-#line hidden
                         try
                         {
-                            try
-                            {
-#line (10, 16) - (10, 25) 33 "char_perform.cob"
-                                T = (long)(CobolNum.Store(((Int128)(T) + (1L)), 0, _P_1, CobolRounding.Truncation));
+#line (10, 16) - (10, 25) 29 "char_perform.cob"
+                            T = (long)(CobolNum.Store(((Int128)(T) + (1L)), 0, _P_1, CobolRounding.Truncation));
 #line hidden
-                            }
-                            catch (CobolSizeError) { __sizeErr0 = true; }
-                            catch (global::System.OverflowException) { __sizeErr0 = true; }
                         }
-                        catch (CobolSizeError) { __sizeErr0 = true; }
-                        catch (global::System.OverflowException) { __sizeErr0 = true; }
+                        catch (CobolSizeError) { }
+                        catch (global::System.OverflowException) { }
                         __pcont0: ;
                     }
                     __pexit0: ;
@@ -78,22 +70,14 @@ internal sealed class _PRG_CHAR_PERFORM : ICobolProgram
 #line hidden
                     while (!(I > 5L))
                     {
-#line (13, 16) - (13, 25) 25 "char_perform.cob"
-                        bool __sizeErr1 = false;
-#line hidden
                         try
                         {
-                            try
-                            {
-#line (13, 16) - (13, 25) 33 "char_perform.cob"
-                                T = (long)(CobolNum.Store(((Int128)(T) + (I)), 0, _P_1, CobolRounding.Truncation));
+#line (13, 16) - (13, 25) 29 "char_perform.cob"
+                            T = (long)(CobolNum.Store(((Int128)(T) + (I)), 0, _P_1, CobolRounding.Truncation));
 #line hidden
-                            }
-                            catch (CobolSizeError) { __sizeErr1 = true; }
-                            catch (global::System.OverflowException) { __sizeErr1 = true; }
                         }
-                        catch (CobolSizeError) { __sizeErr1 = true; }
-                        catch (global::System.OverflowException) { __sizeErr1 = true; }
+                        catch (CobolSizeError) { }
+                        catch (global::System.OverflowException) { }
                         __pcont2: ;
 #line (12, 12) - (12, 18) 25 "char_perform.cob"
                         I = (long)(CobolNum.Store(((Int128)(I) + (1L)), 0, _P_0, CobolRounding.Truncation));
@@ -112,22 +96,14 @@ internal sealed class _PRG_CHAR_PERFORM : ICobolProgram
                 }
                 case 1:   // SUB-PARA
                 {
-#line (19, 12) - (19, 23) 21 "char_perform.cob"
-                    bool __sizeErr2 = false;
-#line hidden
                     try
                     {
-                        try
-                        {
-#line (19, 12) - (19, 23) 29 "char_perform.cob"
-                            T = (long)(CobolNum.Store(((Int128)(T) + (100L)), 0, _P_1, CobolRounding.Truncation));
+#line (19, 12) - (19, 23) 25 "char_perform.cob"
+                        T = (long)(CobolNum.Store(((Int128)(T) + (100L)), 0, _P_1, CobolRounding.Truncation));
 #line hidden
-                        }
-                        catch (CobolSizeError) { __sizeErr2 = true; }
-                        catch (global::System.OverflowException) { __sizeErr2 = true; }
                     }
-                    catch (CobolSizeError) { __sizeErr2 = true; }
-                    catch (global::System.OverflowException) { __sizeErr2 = true; }
+                    catch (CobolSizeError) { }
+                    catch (global::System.OverflowException) { }
                     __pc = 2;
                     break;
                 }
