@@ -396,9 +396,75 @@ public sealed class ArchitectureEdgesDriftTests
         return Enumerable.Range(0, blob.Length - needle.Length + 1).Any(i => blob.AsSpan(i, needle.Length).SequenceEqual(needle));
     }
 
-    private static Measurement Measure()
+    /// <summary>
+    /// ⛔ THE BACK ENDS STAY APART, AT THE ASSEMBLY LEVEL (kb/Work PB6832; docs/rearchitecture/DESIGN-backend-abstraction.md):
+    /// every built product assembly's AssemblyRef table and the compiler's <c>InternalsVisibleTo</c> grants are read from
+    /// metadata and held to the edges file's <c>assemblies</c> object (<see cref="EdgesAssemblies"/>): the compiler references
+    /// no back end and no Roslyn, no back end references another, only the host composes the compiler with a back end, and
+    /// the compiler's friends are exactly the pinned list. The namespace walk cannot state these: a back end is a whole
+    /// assembly, and a reference to Roslyn crosses no product namespace.
+    /// </summary>
+    [Fact]
+    public void EveryProductAssemblyReference_KeepsTheCompilerFreeOfEveryBackEnd()
     {
         var edges = ArchitectureEdges.Load(EdgesFile);
+        Assert.True(edges.Assemblies is not null, $"{EdgesFile} carries no assemblies object: the assembly edges are unstated");
+        var product = ProductProjects(edges).ToDictionary(p => p.Assembly,
+            p => AssemblyFacts.Read(Path.Combine(AppContext.BaseDirectory, p.Assembly + ".dll")), StringComparer.Ordinal);
+        Assert.Contains(edges.Assemblies.Compiler, product.Keys);
+        var failures = edges.Assemblies.Check(product);
+        Assert.True(failures.Count == 0,
+            $"the built assemblies disagree with the assemblies object of docs/rearchitecture/architecture-edges.json ({failures.Count}):\n  "
+            + string.Join("\n  ", failures));
+    }
+
+    /// <summary>The assembly checker fails on each planted violation (the compiler referencing a back end or Roslyn, a back
+    /// end referencing another, a non-host composing, an unlisted <c>WiseOwl.Cobol.Backend.*</c> assembly, a friend the
+    /// file does not pin) and passes the clean input, so a green run is evidence.</summary>
+    [Fact]
+    public void TheAssemblyChecker_FailsOnEveryPlantedViolation_AndPassesTheCleanInput()
+    {
+        var rules = new EdgesAssemblies("planted", "C", ["WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B"],
+            ["Roslyn", "Roslyn.*"], ["Host"], ["WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B", "Tests"]);
+        static AssemblyFacts Facts(string[] references, string[]? friends = null) =>
+            new(references.ToHashSet(StringComparer.Ordinal), friends ?? []);
+        var clean = new Dictionary<string, AssemblyFacts>(StringComparer.Ordinal)
+        {
+            ["C"] = Facts(["Lower"], ["WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B", "Tests"]),
+            ["Lower"] = Facts([]),
+            ["WiseOwl.Cobol.Backend.A"] = Facts(["C", "Roslyn.CSharp"]),
+            ["WiseOwl.Cobol.Backend.B"] = Facts(["C"]),
+            ["Host"] = Facts(["C", "WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B"]),
+        };
+        Assert.Empty(rules.Check(clean));
+
+        Dictionary<string, AssemblyFacts> With(string name, AssemblyFacts facts) =>
+            new(clean, StringComparer.Ordinal) { [name] = facts };
+        Assert.Contains(rules.Check(With("C", Facts(["Lower", "WiseOwl.Cobol.Backend.A"], [.. rules.CompilerFriends]))),
+            f => f.Contains("C references back end WiseOwl.Cobol.Backend.A: only a host", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("C", Facts(["Lower", "Roslyn"], [.. rules.CompilerFriends]))),
+            f => f.Contains("C references Roslyn, a back end's toolchain", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("Lower", Facts(["Roslyn.CSharp"]))),
+            f => f.Contains("Lower references Roslyn.CSharp", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("WiseOwl.Cobol.Backend.B", Facts(["C", "WiseOwl.Cobol.Backend.A"]))),
+            f => f.Contains("no back end references another", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("Lower", Facts(["WiseOwl.Cobol.Backend.B"]))),
+            f => f.Contains("Lower references back end WiseOwl.Cobol.Backend.B: only a host", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("WiseOwl.Cobol.Backend.C", Facts(["C"]))),
+            f => f.Contains("WiseOwl.Cobol.Backend.C is named as a back end", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("C", Facts(["Lower"], [.. rules.CompilerFriends, "Host"]))),
+            f => f.Contains("but the assemblies' compilerFriends pin", StringComparison.Ordinal));
+        Assert.Contains((rules with { CompilerFriends = [.. rules.CompilerFriends, "Host"] })
+                .Check(With("C", Facts(["Lower"], [.. rules.CompilerFriends, "Host"]))),
+            f => f.Contains("to product assembly Host, which is no back end", StringComparison.Ordinal));
+        Assert.Contains((rules with { Backends = [.. rules.Backends, "Gone"] }).Check(clean),
+            f => f.Contains("back end Gone is no product assembly", StringComparison.Ordinal));
+    }
+
+    /// <summary>The product projects of WiseOwl.Cobol.sln the edges file does not exclude, each with its source directory
+    /// and the assembly it builds.</summary>
+    private static List<(string Name, string Directory, string Assembly)> ProductProjects(ArchitectureEdges edges)
+    {
         var excluded = edges.Excluded.Select(e => e.Assembly).ToHashSet(StringComparer.Ordinal);
         var projects = SolutionProject.Matches(File.ReadAllText(TestRepo.At("WiseOwl.Cobol.sln")))
             .Select(m => (Name: m.Groups["name"].Value, Path: TestRepo.At(m.Groups["path"].Value.Replace('\\', '/')),
@@ -408,6 +474,12 @@ public sealed class ArchitectureEdgesDriftTests
                 Assembly: AssemblyNameElement.Match(File.ReadAllText(p.Path)) is { Success: true } a ? a.Groups["name"].Value : p.Name))
             .ToList();
         Assert.NotEmpty(projects);
+        return projects;
+    }
+
+    private static Measurement Measure()
+    {
+        var projects = ProductProjects(ArchitectureEdges.Load(EdgesFile));
         var directoryOf = projects.ToDictionary(p => p.Assembly, p => p.Directory, StringComparer.Ordinal);
         var walk = TypeReferenceWalk.Read([.. projects.Select(p => Path.Combine(AppContext.BaseDirectory, p.Assembly + ".dll"))],
             assembly => directoryOf[assembly]);
