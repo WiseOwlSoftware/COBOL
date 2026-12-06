@@ -76,7 +76,7 @@
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
    "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs#EmitMembers",
-   "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
+   "digest": "26481fdce3057cba2ee09dd999e0cc4f3772c5b99b4f0eb54b83a13cbc9df21b"
   }
  ]
 }

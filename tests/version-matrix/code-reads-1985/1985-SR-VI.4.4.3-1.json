@@ -160,5 +160,17 @@
   "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-pb6816/out/refute-1985-pb6816-a/src/: c1_370x (a word that starts with digits and has a letter) RAN; c1_object, c1_property, c1_format and c1_typedef (words reserved only in later editions) RAN; c1_lower (ibm-pc) RAN; c1_dup (same spelling as the data-name W) RAN; c1_numlast (ABC-1) RAN. c1_function, c1_true and c1_pointer (1985 reserved words; FUNCTION through the applied amendment) were refused with COBOL7654. c1_lit (\"IBM\") was refused with COBOL7654, 'never a literal'. c1_hyphlead (-ABC) was refused with COBOL2773. c1_sysout, c1_switch (SWITCH-1) and c1_c01 (implementor-names) were refused with COBOL7624 under the IV.4.2.2.1.2 disjoint-sets rule. No form was found that the rule admits and the compiler refuses, or the reverse. cite.py: OK  §1985:VI.4.4.3 SR1  (4.4.3 Syntax Rules)  the text is in SR1",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#computerName",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName",
+   "digest": "505c55223c2ab9a0442f1387a8d83cd6c7b326c5814a6a4093df020bc2206d7d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#objectComputerParagraph",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+   "digest": "2e537d6ec18ec349bc4c81d56c4bfba1b9b518f4cd5e46c58304a57380dc02cf"
+  }
+ ]
 }

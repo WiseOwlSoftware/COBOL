@@ -70,17 +70,17 @@
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
    "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
-   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+   "digest": "69a2b68fe87dd30682b2008cd4141bde2c19797a515ec23003fb3accf811a970"
   },
   {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
-   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/DisplayDeviceText.cs#Of",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/DisplayDeviceText.cs#Of",
+   "digest": "9443827393bb1eb4d2dbd1b20fb6a99b87f17263292ae9c74d7ebd9e5b98780d"
   },
   {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#FieldAsString",
-   "digest": "cdc2f4f7212edd1df90d8da8793c8a52e18f8f74e3e42a2736d8c58f5ce0b8e2"
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsTransferString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsTransferString",
+   "digest": "ffd51cbc8e0da83fa6a084117cd66bca8d7181c6f203917d5bf5b67f11cf05ee"
   }
  ]
 }
