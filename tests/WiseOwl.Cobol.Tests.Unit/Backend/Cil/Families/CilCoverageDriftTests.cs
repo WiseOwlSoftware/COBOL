@@ -36,24 +36,16 @@ public sealed class CilCoverageDriftTests
             "the one unit of a group is its host entry and main program unless it is a function, a prototype or a contained or attributed program, and each of those is refused first, so the shape is named only when nothing else explains it",
         [(ProgramShell, "a unit whose sign encoding is not the compilation's")] =
             "a group of one unit: the unit's sign encoding is the compilation's",
-        [(InterProgramCommunication, "program specifiers")] =
-            "a REPOSITORY program specifier must name a program of the group (COBOL5962) or of the external repository, and a second unit of the group is refused at the compilation's admission first",
-        [(Repository, null)] =
-            "an expansion or an imported assembly needs a second compilation or a published module; no single-source witness reaches it",
-        [(OtherData, "a data description outside the WORKING-STORAGE section")] =
-            "every other section (FILE, LINKAGE, LOCAL-STORAGE, REPORT, SCREEN, COMMUNICATION) is refused by admission before the data is lowered",
-        [(OtherData, "an item that is not a level 01 or 77 WORKING-STORAGE entry")] =
-            "the items lowered are the WORKING-STORAGE roots, each level 01 or 77",
         [(OtherData, "a table")] =
-            "a root is level 01 or 77, where OCCURS is not admitted (COBOL2404, ISO §2023:13.18.38.3 SR1)",
+            "a root the source writes is level 01 or 77, where OCCURS is not admitted (probe: COBOL2404, ISO §2023:13.18.38.3 SR1), and the one compiler temporary the lowered statements make (the sending value of a MOVE to several receivers) is elementary and is refused by the level check first (rmovesendval)",
         [(OtherData, "an item the compiler synthesized or carries for another unit")] =
-            "no single-unit program gives a WORKING-STORAGE root any of these facts",
+            "the level check precedes it, and the compiler temporaries a lowered statement makes are at no level 01 or 77 (rmovesendval draws the level shape for __SENDVAL); no item the source writes carries these facts",
         [(Move, "a MOVE another statement implies, or one that owes table element moves")] =
-            "an implied MOVE is bound inside a statement of a refused family, and element moves need a variable-length group, whose MOVE is refused first by its receiver",
-        [(FileInputOutput, null)] = "an input-output statement needs a file, which admission refuses before any statement",
-        [(SortAndMerge, null)] = "SORT, MERGE, RELEASE and RETURN need a sort file, which admission refuses before any statement",
-        [(ReportWriter, null)] = "the report writer statements need a report file, which admission refuses before any statement",
-        [(ExceptionStatements, null)] = "RAISE, RESUME and the exception-checked statements make the unit's exception machinery, which admission refuses before any statement",
+            "an implied MOVE is bound inside a statement of a refused family; element moves are bound only for a variable-length group sender whose table elements convert (MoveBinder.ElementMovesOf), and the probe (OCCURS DEPENDING groups, PIC 9 elements to PIC X) drew none: its MOVE reached the receiver shape",
+        [(FileInputOutput, null)] = "an input-output statement needs a file; a file refuses the unit's admission, and statements are lowered only for an admitted unit",
+        [(SortAndMerge, null)] = "SORT, MERGE, RELEASE and RETURN need a sort file; a file refuses the unit's admission, and statements are lowered only for an admitted unit",
+        [(ReportWriter, null)] = "the report writer statements need a report file; a file refuses the unit's admission, and statements are lowered only for an admitted unit",
+        [(ExceptionStatements, null)] = "RAISE, RESUME and the exception-checked statements give the unit exception machinery, which refuses its admission (probe: rraise), and statements are lowered only for an admitted unit",
         [(BinderResidue, null)] = "a refused, unsupported or deferred statement fails the compilation before any back end runs",
     }.Where(pair => pair.Value.Length > 0).ToDictionary();
 
@@ -120,7 +112,18 @@ public sealed class CilCoverageDriftTests
         List<string> missing = [.. stated.Where(s => !Drawn(s) && !Unreachable.ContainsKey(s)).Select(s => $"{s.Family}: {s.Shape ?? "(the whole family)"}")];
         List<string> stale = [.. Unreachable.Keys.Where(u => !stated.Contains(u)).Select(u => $"{u.Family}: {u.Shape ?? "(the whole family)"} is listed unreachable and the source states no such refusal")];
         List<string> witnessed = [.. Unreachable.Keys.Where(Drawn).Select(u => $"{u.Family}: {u.Shape ?? "(the whole family)"} is listed unreachable and a witness draws it")];
+        // A shape refused under the family of the statement a node wraps (StatementLowering.Visit(BoundActivationSite)) is
+        // drawn under whichever family its witness's wrapped statement has.
+        missing.AddRange(WrappedShapes().Where(w => !drawn.Any(d => d.Shape == w)).Select(w => $"(the wrapped statement's family): {w}"));
         Assert.True(missing.Count + stale.Count + witnessed.Count == 0, string.Join("\n", [.. missing, .. stale, .. witnessed]));
+    }
+
+    /// <summary>The shapes <c>StatementLowering.cs</c> refuses under the family of a statement another node wraps
+    /// (<c>_refusals.Refuse(CilFamilies.Of(n.Inner).Family, "...")</c>).</summary>
+    internal static IReadOnlyList<string> WrappedShapes()
+    {
+        string statements = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.Cil", "Lowering", "StatementLowering.cs"));
+        return [.. Regex.Matches(statements, @"_refusals\.Refuse\(CilFamilies\.Of\(n\.Inner\)\.Family,\s*""([^""]+)""").Select(m => m.Groups[1].Value)];
     }
 
     /// <summary>The families <paramref name="witness"/> exercises, read from its bound tree.</summary>

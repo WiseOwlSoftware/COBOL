@@ -39,8 +39,14 @@ public sealed class CilRefusalTests
                     .Select(d => d.Code == CilRefusal.Code ? d.Message : $"{d.Code}: {d.Message}")];
                 Assert.True(expected.SequenceEqual(actual),
                     $"{who}\nexpected:\n  {string.Join("\n  ", expected)}\nactual:\n  {string.Join("\n  ", actual)}");
-                Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.dll"));
-                Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.pdb"));
+                // Nothing of the witness's own is written (a repository module the witness reads was published before it).
+                Assert.False(File.Exists(c.Dll), $"{who}: the refused compilation wrote {c.Dll}");
+                Assert.False(File.Exists(c.Pdb), $"{who}: the refused compilation wrote {c.Pdb}");
+                if (witness.Repository is null)
+                {
+                    Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.dll"));
+                    Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.pdb"));
+                }
             }
         });
     }
