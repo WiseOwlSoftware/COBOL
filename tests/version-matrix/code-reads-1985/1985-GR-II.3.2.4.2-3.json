@@ -74,5 +74,12 @@
   "evidence": "Probe r1brk.cob, run r1brk-002 at 85: two RDs on one file both declare a detail DX. GENERATE DX OF R1 and GENERATE DX IN R1 present only 'DX1 nn'. GENERATE DX IN R2 presents only 'DX2 03' and does no break processing for R1. After each break the detail follows the headings ('CHG 1b' then 'DX1 04'). GenerateCore -> TryDetail -> PresentBody runs after the break processing. cite.py: 'OK  §1985:II.3.2.4.2 GR3  (3.2.4.2 Logical Subdivisions of a Report)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

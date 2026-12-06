@@ -75,5 +75,22 @@
   "evidence": "dmain-002: the CANCEL of the separately compiled DUP, issued in another assembly, closed its file: the main OPEN INPUT got 00 and read S1 S2 EOF with the data flushed. ini3-001: the implicit CANCEL, from an EXIT PROGRAM executed inside the INITIAL program's own USE procedure, closed the relative file (the next call's OPEN OUTPUT got 00) and ran no second USE. cite: OK §1985:X.5.3.4 GR10 \"Any USE procedures associated with any of these files are not executed\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "digest": "06e9ce9cca5fca25323407dca03f545b322b5dcc0b6d3269a0891e9550d460c4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "digest": "f4401a37dcd4d365247ff10738903ef63dd0d84fb0f722806256ed2df77ff80a"
+  }
+ ]
 }

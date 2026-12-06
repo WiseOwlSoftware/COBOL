@@ -1317,6 +1317,7 @@
     "COBOL9098"
   ],
   "cliOptions": [
+    "--backend",
     "--conformance-checking",
     "--copy",
     "--flag-extensions",
@@ -1343,6 +1344,7 @@
     "--source-format",
     "--std",
     "--suppress",
+    "--timings",
     "--version"
   ],
   "cliExitStatuses": [
@@ -1350,6 +1352,7 @@
     64,
     65,
     66,
+    69,
     70,
     73
   ],

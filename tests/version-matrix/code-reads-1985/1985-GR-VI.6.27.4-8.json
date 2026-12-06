@@ -2,61 +2,74 @@
  "rule-id": "1985-GR-VI.6.27.4-8",
  "rule-digest": "b2d18d48a9e9",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-115",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-b",
   "sources": {
-   "reader": "69c771359a168cf7d7cc8744a6c562d623513d60aa5edacc3cf3ab03cbabd784",
-   "refuter": "03f03007c1fc0a432010088b88914ea4e7c24ae81d905af2465248e3baa89d09"
+   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
+   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
   },
   "imported": {
-   "reader": "c5d68cad9d4b54670a2e953d0f48cd4b8bf4e8f52609c43c0ae71a9265083a1b",
-   "refuter": "ee2fbc913365ed805240e2a5319962d7e2b036d0657ab0f232ad1067ce8c3afe"
+   "reader": "174bd07884dc6f3f0755db0b37368ab2b67676bc4c9b3b447457e9e4b70e8559",
+   "refuter": "b5ee1d1ab6944abded62cea8ec5198e17a23b5d23680d51f23b8d8f218e295c3"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.27.4-8",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a figurative constant delimiter (SPACE/SPACES, ZERO/ZEROS/ZEROES, QUOTE/QUOTES, HIGH-VALUE, LOW-VALUE, a symbolic-character) is one character; under the ALL phrase one or more contiguous occurrences of the literal (figurative or not, of any length) or of identifier-2's content count as one, and one occurrence goes to DELIMITER IN.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#DelimiterText; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitAllRun; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringSkipRun; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsString",
-  "edition-consulted": [],
-  "edition-search": "grep -i 'edition|version|dialect|DialectLevel' over StringUnstringBinder.cs, StringEmitter.cs, CobolStringOps.cs, OperandText.cs, FigurativeConstants.cs; grep -i 'unstring|delimit' over ConstructRegistry.g.cs and VersionConformancePass.cs. The binder's ctx.Edition uses are BoundRejected.Report/BoundOperandError.Report (the diagnostic channel, fixed EditionSeverity.Error) and ctx.Edition.At (the diagnostic cursor); neither switches behaviour. The only UNSTRING construct gate is unstring-sender-reference-modified-2002 (the sender, not this rule).",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf02_05 covers SPACE, ZERO and ALL \"*\"; ALL over a multi-character literal and over an identifier, QUOTE, HIGH-VALUE, LOW-VALUE, plural figuratives after ALL, a symbolic-character with and without ALL, and an ALL run ending the sender are not exercised",
+  "requirement": "At 1985 a figurative constant used as an UNSTRING delimiter (ZERO(S/ES), SPACE(S), HIGH-/LOW-VALUE(S), QUOTE(S), symbolic-character) is one character; with the ALL phrase one or more contiguous occurrences of literal-1 (figurative or not) or of identifier-2's content are treated as one occurrence and exactly one occurrence goes to DELIMITER IN identifier-5 (GR13d), the pointer and examination continuing past the whole run.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#DelimiterText; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitAllRun; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringSkipRun",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+    "switches": "DialectBehavior.UnstringZeroLengthSenderTerminates (2002+ zero-length-sender guard); not on the delimiter or ALL-run path",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
+    "switches": "diagnostic citation text only (CiteRuleByChain / Cite) for the SR1 refusals",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|Version|Dialect in StringEmitter.cs and CobolStringOps.cs: only the zero-length-sender DialectBehavior guard in EmitUnstring; the figurative fill (FigurativeConstants.FillChar) and the ALL-run skip (CobolStringOps.UnstringSkipRun) consult no edition.",
+  "behaviour-differs-by-edition": "no for this rule; the only edition arm on the path (zero-length sender) is outside the rule",
+  "witnesses-cover": "part: the witness exercises a figurative delimiter; not exercised are ALL over a figurative, a symbolic-character, a multi-character literal and an identifier-2, the one-occurrence DELIMITER IN image, COUNT IN/POINTER/TALLYING across an ALL run, and the ALL ALL refusals",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/gr8a.cob",
-    "printed": "A1 [x   ][ab ] 01 [y   ][ab ] P=11 / A2 [x   ][y   ][    ] P=11 / A3 [x   ][    ][    ] / Q1 [AB  ][    ][CD] / Q2 [AB  ][CD  ][EF  ] / W1 [ABC ][EFGH] / NOVF / SP [AB  ][   ][CD  ][    ] 02 / Z1 [1   ][2   ][3   ] / Z2 [1   ][    ][2   ] (MATCH)",
-    "expected": "GR8: ALL \"ab\" collapses \"ababab\" to one, DELIMITER IN gets one \"ab\", and the pointer passes the whole run; without ALL, contiguous occurrences leave empty fields; QUOTE, HIGH-VALUE, LOW-VALUE and ZERO are single characters; an ALL SPACES run at the end exhausts the sender (no overflow, R3 untouched)"
-   },
-   {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/gr8b.cob",
-    "printed": "Y1 [AB  ][    ][CD  ] / Y2 [AB  ][* ][CD  ][E   ] (MATCH)",
-    "expected": "a symbolic-character (SYMBOLIC CHARACTERS STAR IS 43) is a one-character figurative; ALL STAR collapses the run"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c2uns.cob",
+    "printed": "1 [AB  ][   ]02 [CD  ][   ]02 P=09 T=02 / 2 [AB  ][    ][    ] P=06 / 3 [A   ][** ][B   ][** ][C   ] / 4 [A   ][*  ][B   ][*  ][C   ] / 5 [12  ][0  ][34  ][0  ][0056] / 6 [12  ][    ][0000] / 7 [P   ][-  ][Q   ][-  ][R   ] / 8 [P   ][-- ][Q   ][-  ][R   ] / 9 [AB  ][\"  ][CD  ][\"  ][EF  ] / 10 [AB  ][   ][CD  ][   ][EF  ] / 11 [A   ][    ][    ]",
+    "expected": "ALL SPACE collapses the 3-space run, pointer 9 (8 characters examined), counts exclude delimiters; without ALL each contiguous figurative delimiter yields a space-filled (alphanumeric) or zero-filled (numeric, line 6) receiver per GR9; ALL \"**\", ALL symbolic STAR, ALL ZERO, ALL identifier DS, ALL QUOTE, ALL SPACES each move ONE occurrence to DELIMITER IN (\"** \", \"*  \", \"0  \", \"-  \", '\"  '); ALL DH OR DS applies delimiters in order (\"-- \" then \"-  \")"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/d_allall.cob",
-    "printed": "COBOL1651 the delimiter 'ALL \",\"' is a figurative constant that begins with the word ALL",
-    "expected": "§1985:VI.6.27.3 SR1"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c2bad1.cob",
+    "printed": "error COBOL1651: UNSTRING DELIMITED BY ALL: the delimiter 'ALL \"*\"' is a figurative constant that begins with the word ALL ... (§1985:VI.6.27.3 SR1)",
+    "expected": "refused (SR1)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c2bad2.cob",
+    "printed": "error COBOL1651: UNSTRING DELIMITED BY ALL: the delimiter 'ALL SPACES' is a figurative constant that begins with the word ALL ... (§1985:VI.6.27.3 SR1)",
+    "expected": "refused (SR1)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c2bad3.cob",
+    "printed": "error COBOL1651: UNSTRING delimiter '5' is a numeric literal (literal-1 and literal-2 shall be literals of the category alphanumeric or national, §1985:VI.6.27.3 SR1)",
+    "expected": "refused (SR1: nonnumeric literals)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.27.4 GR8",
-    "check": "OK  §1985:VI.6.27.4 GR8  the text is in GR8 (quoted: \"it stands for a single character nonnumeric literal\")"
-   },
-   {
-    "cite": "§1985:VI.6.27.4 GR8",
-    "check": "OK  §1985:VI.6.27.4 GR8  the text is in GR8 (quoted: \"are treated as if they were only one occurrence\")"
+    "check": "OK  §1985:VI.6.27.4 GR8  (║6.27.4 General Rules║)  the text is in GR8"
    },
    {
     "cite": "§1985:VI.6.27.3 SR1",
-    "check": "OK  §1985:VI.6.27.3 SR1  the text is in SR1 (quoted: \"must be nonnumeric literals\")"
+    "check": "OK  §1985:VI.6.27.3 SR1  (║6.27.3 Syntax Rules║)  the text is in SR1"
    }
   ],
-  "notes": "When the grammar reads an ALL figurative in a delimiter, the binder turns it into the ALL phrase over the plain literal. OperandText.AsString renders a figurative as its one character in identifier-1's category, and UnstringSkipRun consumes the contiguous repeats after the single occurrence UnstringExtract matched. No edition arm on this path.",
+  "notes": "The binder folds the grammar's ambiguous 'ALL <figurative>' parse into the ALL phrase over a one-character delimiter and refuses ALL ALL; the emitter renders a figurative delimiter as one character and EmitAllRun/UnstringSkipRun consume the contiguous repeats after the INTO store, with DELIMITER IN receiving one occurrence. Every probed form matched. Side remark outside this rule: the 1985 numeric-literal refusal text says 'alphanumeric or national', a 2002+ wording.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -70,7 +83,7 @@
   "rule-id": "1985-GR-VI.6.27.4-8",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "hv1.cob/hv3.cob: PROGRAM COLLATING SEQUENCE IS REV, ALPHABET REV IS 256 THRU 1, SYMBOLIC CHARACTERS CNUL CFF ARE 1 256. LOW-VALUE resolves to CFF (ORD 001) and UNSTRING ... DELIMITED BY LOW-VALUE finds it at position 6 (C1=05 C2=02), as §1985:IV.4.2.2.2.3 requires. HIGH-VALUE resolves to a character of ordinal 536 (the implementation's native set extends past 256, and unlisted characters follow the listed ones), so DELIMITED BY HIGH-VALUE and ALL HIGH-VALUES match nothing in the sender (C1=08). That agrees with MOVE HIGH-VALUE and with the alphabet rule, so UNSTRING uses the one figurative value. u_b62ca0/u_2e3108: \"OR ALL HIGH-VALUES\" and \"ALL ZEROES OR ALL QUOTES\" are accepted at 85. u3 T1/T2: ALL \"*\" collapses a run and puts one \"*\" into DELIMITER IN. cite.py: OK §1985:VI.6.27.4 GR8 (\"it stands for a single character nonnumeric literal\"); OK §1985:IV.4.2.2.2.3 (\"the actual characters associated with each figurative constant depend upon the program collating sequence\").",
+  "evidence": "r2uns.cob (run r2uns-002): DELIMITED BY ALL HIGH-VALUE OR ALL LOW-VALUE over runs of 3 and 2 -> [AB][CD][EF] counts 02 02. ALL \"AA\" over XAAAYAAAAZ -> [X][AA ][AY][AA ][Z] P=13 T=03: a 3-A run is one AA plus a leftover A, and a 4-A run is one occurrence (GR11/GR12). ALL SPACE OR \",\" over 'A , B' -> [A][ ][ ]: an ALL run does not swallow a different delimiter. ALL SPACES running to the end of the sender -> DELIMITER IN gets one space, the next receiver is untouched, P=06 T=01. ALL ZEROES with a leading run -> the first receiver is space-filled, the numeric receiver gets 0012, then [34]. Class c: a reference-modified UNSTRING sender is refused at 85 (COBOL0900, §1985:VI.6.27.3 SR7). cite.py: OK §1985:VI.6.27.4 GR8 'are treated as if they were only one occurrence'; OK §1985:VI.6.27.4 GR12 'No character(s) in the sending field can be considered a part of more than one delimiter'; OK §1985:VI.6.27.3 SR7 'Identifier-1 must not be reference modified'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

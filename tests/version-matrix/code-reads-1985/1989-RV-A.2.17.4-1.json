@@ -92,5 +92,12 @@
   "evidence": "Read CobolDate.DateOfInteger/DayOfInteger/IntegerOfDate/IntegerOfDay and IntegerDateForm.YearAndDayOf/DaysBeforeYear (own 400-year-cycle arithmetic, short-century and leap-group arms checked by hand), IntrinsicRenderer date arm (IntArg, unbounded flag) and IntrinsicBinder line 1040 (IntegerDateFormBounded). Probe E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/src/DATEBIG.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-b/runs/DATEBIG-001) against an independent proleptic-Gregorian formula: INTEGER-OF-DATE(99999991231)=3651840246, DATE-OF-INTEGER back=99999991231, INTEGER-OF-DAY(100000366)=35939862, DAY-OF-INTEGER back=100000366, INTEGER-OF-DATE(24000229)=291888, DATE-OF-INTEGER(INTEGER-OF-DATE(25000301)-1)=25000228 (2500 not leap), INTEGER-OF-DATE(100000229)=3067731 and +1 -> 100000301 / 10000061, INTEGER-OF-DAY(2400366)-INTEGER-OF-DAY(2400001)=365: all match (the one diff was my own expected-file typo for H3, YYYYDDD of 10000-061 is 10000061). The 85 unbounded arm rests on AR1 bounding the year only below (OK §1989:A.2.16.3 AR1 'It must be an integer greater than 1600'; OK §1989:A.2.17.3 AR1); for a year past 9999 RV2's YYYYMMDD has no four-digit form, but under either reading no other conforming answer exists (A.2.2 p3 'then the result of such a reference is undefined' for out-of-range arguments, cite OK), so the verdict does not depend on it. cite.py --check: OK §1989:A.2.17.4 RV1 (the text is in RV1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "dce5f726096cea810ec9af37793df76d7708ddb8de74ed257f7ce99f6bfe597c"
+  }
+ ]
 }

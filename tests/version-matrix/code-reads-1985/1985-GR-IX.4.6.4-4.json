@@ -71,5 +71,27 @@
   "evidence": "q3sra.cob (q3sra-001): RANDOM-access indexed file in SAME RECORD AREA with a RECORD VARYING / OCCURS 1 TO 6 DEPENDING ON peer: successful REWRITE FROM -> ST=00, XA=K013NEWAB1, SC=K01/3/NW (the record is available as the peer's record); failed REWRITE (23) leaves the shared area as the FROM move made it. q2alt.cob: sequential access with a fixed peer, success A5 PEER K002U02D02. 'No longer available' without SAME RECORD AREA leaves content undefined, so keeping it does not contradict the rule. cite.py: 'OK  §1985:IX.4.6.4 GR4  (4.6.4 General Rules)  the text is in GR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
+  }
+ ]
 }

@@ -79,5 +79,32 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/c/rw02.cob at --std 85 (random access, USE procedure present): a REWRITE that creates an allowed alternate duplicate gives 02 and runs NOT INVALID KEY with no USE (successful completion, IX.1.3.5 second list item 2); the same without an INVALID KEY phrase runs NOT INVALID KEY; a duplicate on a unique alternate key without INVALID KEY runs the USE procedure (22) and not NOT INVALID KEY. Later-edition REWRITE phrases refused (E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/f/l1-l3,l11: FILE phrase, lock phrases, RETRY, FROM literal). cite.py: 'OK  §1985:IX.4.6.4 GR10  (4.6.4 General Rules)  the text is in GR10'; 'OK  §1985:IX.1.3.5  (1.3.5 The Invalid Key Condition)  the text is in the clause; it lies in GRL2.2'. Side note (not this rule): a REWRITE leaving an already-duplicated AK unchanged answers 00, a reading of 'created a duplicate' in IX.1.3.4 1b2 that GR10's control transfer does not depend on.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "digest": "caadb7e7f1a625d289986914ab53f4e5f545aa264a1170190c8d825987d05956"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#InvalidKey",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#InvalidKey",
+   "digest": "f71e432575c2b728480b1697a46f699047bba43bc1fd1df0d0b7ac28902fc9ab"
+  }
+ ]
 }

@@ -12,6 +12,7 @@ using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -286,7 +287,7 @@ public sealed class StandardCompareTests
                 + "       MAIN.\n" + body
                 + "           STOP RUN.\n");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "sc.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return (r.Success, r.Errors, r.Warnings);
         }
         finally { ScratchDirectory.Remove(dir); }

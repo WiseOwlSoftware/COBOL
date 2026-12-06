@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -66,7 +67,7 @@ public sealed class ExternalRecordNameKindWordTests
             string path = Path.Combine(dir, name + ".cob");
             File.WriteAllText(path, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Fixed));
+                SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             return Assert.Single(r.Errors, e => e.Contains("COBOL7282"));
         }
         finally { ScratchDirectory.Remove(dir); }

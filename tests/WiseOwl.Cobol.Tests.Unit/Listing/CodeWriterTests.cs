@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -379,7 +379,7 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     {
         string dll = Path.Combine(TempDir, program + ".dll");
         var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", program + ".cob"), EditionInfo.Of(85), dll,
-            NistTestName: program, CopyPaths: [TestRepo.Nist("copylib")]));
+            NistTestName: program, CopyPaths: [TestRepo.Nist("copylib")]), new RoslynBackend());
         Assert.True(result.GeneratedCsPath is { } cs && File.Exists(cs), program + " generated no C#");
         int read = 0;
         foreach (string line in File.ReadLines(result.GeneratedCsPath!))

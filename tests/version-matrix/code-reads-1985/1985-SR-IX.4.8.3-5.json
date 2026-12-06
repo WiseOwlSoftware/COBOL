@@ -90,5 +90,17 @@
   "evidence": "SR5 is a permission over organization and access; nothing on UseStatementBinder.DeclBindUse/ResolveUseFile or UseTierEmitter.EmitScopeTiers tests organization or access at any edition (read). The reader's p2 (relative random and sequential, sequential, indexed dynamic, a failed OPEN of a relative file, all in one USE) runs every exception into the one procedure; no 85-only form exists for a permission. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1b_control.cob adds a container's GLOBAL file served by a GLOBAL file-name USE across programs. cite.py: OK §1985:IX.4.8.3 SR5 'need not all have the same organization or access'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

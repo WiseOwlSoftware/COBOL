@@ -90,6 +90,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel",
    "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
    "digest": "d36bb1f971ec1e275bbb946beb458fb1843bc893d93e12732a39dcba515b7189"

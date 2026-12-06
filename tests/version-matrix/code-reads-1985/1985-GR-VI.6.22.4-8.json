@@ -80,5 +80,12 @@
   "evidence": "refute-1985-112/src/srch2d.cob at 85 and 2023: P4 SEARCH C3 VARYING RX (RX is the index of the CONTAINING table R3, i.e. 'another table entry'): CX used as the search index, found 'c' at CX=3, RX advanced in step 1->3 (twice), CY=3 unchanged (GR8a); P5 VARYING N5 with the first test true: N5 stays 0, IB unchanged (no increment before a satisfied condition); P6 VARYING IB (second index of identifier-1) started at 6 > 5: immediate AT END, IA=1 untouched, IB=6. cite.py: OK  §1985:VI.6.22.4 GR8a  the text is in GR8a.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
+   "digest": "76f2a87d328c488210ab315ec31c4910da7ec54fe3f07a663ea1ac33e838517f"
+  }
+ ]
 }

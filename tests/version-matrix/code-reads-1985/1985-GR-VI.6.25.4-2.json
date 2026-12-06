@@ -2,50 +2,61 @@
  "rule-id": "1985-GR-VI.6.25.4-2",
  "rule-digest": "ef6625507f03",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-113",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-a",
   "sources": {
-   "reader": "9e16c1aa971425a4b8a397cba94309dde729a8b6a0436fab764dd51d99307d99",
-   "refuter": "8cba34c317369f509ca7b93c39d2ca658455da6c1854a7605b3d5c2f7ae4b531"
+   "reader": "b1708edd2a544e7e0bf14eb16729c61d818ec7a48d17792fc73f2503fc099e9f",
+   "refuter": "ad70480ebe1b14735a6b6829a56049b3c65f8f4a3b2589a3613cf97dc1f50b72"
   },
   "imported": {
-   "reader": "cc8738e20035c3d59f96c5737e2cc3dc31d20d67ee461e8ca43bec8c2ee221a9",
-   "refuter": "8766b1a7a83864c36ce02fc6eb28691bed0acedf486873cf601c4c0a9484ea52"
+   "reader": "db68b42ec85ac39b860be66944ec1565774fc85d04a9329a1d044ed57bfee1fc",
+   "refuter": "d8aca01cd51b75d403ec0e9c7bf43abef4c4f68855057596a83af4e760b074a3"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.25.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At 85 literal-2 or identifier-2's content (any USAGE DISPLAY item: alphanumeric, group, integer numeric, reference-modified) is the delimiter character string; with SIZE the complete sending item is moved; a figurative constant delimiter (any spelling, singular or plural, a symbolic character, HIGH-/LOW-VALUE) is a one-character nonnumeric literal, while ALL figuratives and numeric literals are refused (SR1, SR2).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#Fill; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer",
+  "requirement": "At 1985 each STRING sending item's transfer stops at (and excludes) the first occurrence of literal-2 or of identifier-2's whole content (any length, trailing spaces included, a numeric integer delimiter by its content), a figurative constant delimiter being one character (SPACE, ZERO, QUOTE, HIGH-VALUE, LOW-VALUE), and DELIMITED BY SIZE transfers the complete sending item (a group or an OCCURS DEPENDING group at its current length, a literal whole); the witness covers literal, identifier and SIZE delimiters, not multi-character identifier delimiters with trailing spaces, numeric delimiters, every figurative constant, subscripted or reference-modified delimiters, or a variable-length sender.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#ReadOperand; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement",
-    "switches": "string-delimited-omitted-2002: at 85 a last sending phrase without DELIMITED is refused COBOL0900 (2002+ implies SIZE)",
+    "switches": "ConstructRegistry string-delimited-omitted-2002: a sending item with no DELIMITED phrase is refused at 1985 (COBOL0900)",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+    "switches": "Edition.Cite and CiteRuleByChain pick the 1985 or 2023 rule text in the SR1/SR2/SR6 refusals only",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|CobolVersion|ConstructRegistry|DialectBehavior over StringEmitter.cs, CobolStringOps.cs, FigurativeConstants.cs: none; StringUnstringBinder uses ctx.Edition only as the diagnostic sink of its reports, no edition comparison.",
-  "behaviour-differs-by-edition": "yes: an omitted trailing DELIMITED phrase is refused at 85 and implies SIZE at 2002+; delimiter semantics are the same code",
-  "witnesses-cover": "part: g85_bf02_03 covers SIZE, a literal and a two-character identifier delimiter, SPACE and ZERO delimiters; not exercised: plural figuratives, symbolic characters, HIGH/LOW-VALUE, group SIZE, numeric identifier-2, reference-modified identifier-2, ALL/numeric refusals",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the delimiter search (first ordinal occurrence, excluded), the one-character figurative delimiter and the SIZE whole-item transfer are the same StringTransfer at every edition; 1985 only refuses the 2002 omitted-DELIMITED form.",
+  "witnesses-cover": "part: g85_bf02_03 covers literal, identifier and SIZE delimiters; SPACES, ZERO, QUOTE, HIGH-VALUE and LOW-VALUE delimiters, a two-character identifier delimiter ending in a space, a numeric identifier delimiter, subscripted and reference-modified delimiters, a delimiter at the first character, a partial delimiter at the sender's end, a group and an ODO group sent BY SIZE were probed here.",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-113/gr234.cob",
-    "printed": "A [A-B012******] B [10**********] C [AB12X\"Y*****] E [AB**********] F OK K [ABC*********] (MATCH)",
-    "expected": "group SIZE moves all 6 chars; numeric DN '2' delimits; SPACES/ZEROES one char; symbolic char delimiter; HIGH/LOW one char; S5(4:1) delimits"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c11str.cob",
+    "printed": "1 [ABC12...............] / 2 [ABCXYZ   LIT........] / 3 [ABC DEF AB..........] / 4 [1212RS..............]",
+    "expected": "DELIMITED BY SPACE and BY SPACES each stop at the first space (one character); \"AB\" stops 12AB34AB at 12; SIZE moves XYZ and its three spaces; D2 = \"B \" is not in ABC DEF (B is followed by C) so all 8 move, D1 = C stops at AB; ZERO and a PIC 9 holding 0 stop 1203 at 12; \"PQ\" BY \"PQ\" moves nothing; \"RS\" BY \"SX\" moves RS"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c11str.cob",
+    "printed": "5 [ABGH12V  ...........] / 6 [12AABC12AB..........] / 7 [XYZ   ABC DEF ......] P=15",
+    "expected": "QUOTE stops AB\"CD\" at AB; a group BY SIZE moves GH12; an ODO group with N=2 moves its 3 current characters; TE (I) = B and S1 (4:1) = space as delimiters; HIGH-VALUE and LOW-VALUE absent from the senders, so both move whole and the pointer ends at 15"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-113/refall2.cob",
-    "printed": "COBOL1757 DELIMITED BY 'ALL SPACES' refused; refallq.cob COBOL1757 ALL \"B\"; refnum2.cob COBOL1626 numeric literal delimiter",
-    "expected": "SR1 ALL figurative and SR2 numeric literal refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/r_str1.cob",
+    "printed": "COBOL1757 ALL SPACE delimiter (§1985:VI.6.25.3 SR1); COBOL1626 numeric literal and USAGE BINARY delimiter (SR2); COBOL1651 PIC 9V9 delimiter (§1985:VI.6.25.3 SR6)",
+    "expected": "refused per SR1, SR2 and SR6"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-113/omitdl.cob",
-    "printed": "--std 85 COBOL0900 'DELIMITED phrase omitted requires COBOL-2002'; --std 2023 [ACD***]",
-    "expected": "85 format requires DELIMITED after each sending run"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/r_str2.cob",
+    "printed": "COBOL0900: a STRING statement with the DELIMITED phrase omitted requires COBOL-2002",
+    "expected": "the 1985 format requires DELIMITED BY for each sending group: the 2002 omitted form is refused"
    }
   ],
   "citations": [
@@ -54,11 +65,15 @@
     "check": "OK  §1985:VI.6.25.4 GR2  (║6.25.4 General Rules║)  the text is in GR2"
    },
    {
-    "cite": "§1985:VI.6.25.3 SR1",
-    "check": "OK  §1985:VI.6.25.3 SR1  (║6.25.3 Syntax Rules║)  the text is in SR1"
+    "cite": "§1985:VI.6.25.4 GR4",
+    "check": "OK  §1985:VI.6.25.4 GR4  (║6.25.4 General Rules║)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:VI.6.25.3 SR6",
+    "check": "OK  §1985:VI.6.25.3 SR6  (║6.25.3 Syntax Rules║)  the text is in SR6"
    }
   ],
-  "notes": "A figurative delimiter renders as new string(Fill(kind), 1), one character in the program collating sequence; SIZE passes a null delimiter so the kernel moves the whole image. Diagnostic texts cite 2023 clause numbers.",
+  "notes": "EmitString reads each sender and delimiter as its full character image (AsString; a figurative constant materializes as a one-character string through FigurativeLiterals.Fill in identifier-3's collating sequence) and StringTransfer cuts the sender at the first ordinal occurrence of the delimiter, or takes it whole for SIZE. Aside, outside this rule: the COBOL1651 text for a non-integer numeric delimiter says 'SR8 requires an integer' (the 2023 rule number) while citing §1985:VI.6.25.3 SR6; the citation is right, only the prose number is the 2023 one.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -71,8 +86,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.25.4-2",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "cite.py 'OK §1985:VI.6.25.4 GR2 the text is in GR2', 'OK §1985:VI.4.5.4 GR5' (HIGH-VALUE = highest in program collating sequence). Probes at 85: sp1.cob signed S9 identifier-2 delimiter matches its overpunched content ('3 [AB******]'); FUNCTION UPPER-CASE sender (amendment 1) admitted '2 [AB******]'; hv4.cob under PROGRAM COLLATING SEQUENCE ALPHABET 256 THRU 1, HIGH-VALUES and LOW-VALUE delimiters stop at a character MOVEd from the same figurative ('1 [AB**]','2 [A***]'); subp.cob subscripted delimiter D(P) evaluated once (§1985:IV.4.3.8 OK) '2 [A*******] 02'; n85.cob N\"AB\" refused COBOL0900 at 85. hv2/hv3 first looked like HIGH-VALUE was wrong under the reversed alphabet (ORD 65536, U+FFFF), but docs/conformance/7/DOC-A.1-31.md makes the native set the 65,536 BMP code units, so the unspecified characters follow and U+FFFF is the highest: consistent, not a defect.",
+  "classes": "d,f",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x10str.cob at --std 85, delimiters whose content differs from their value: PIC S9 SIGN LEADING SEPARATE VALUE -1 (content '-1') on AB-1CD printed '1 [AB........]'; PIC 99 VALUE 5 (content '05') on 1505 printed '2 [15........]'; numeric-edited PIC Z9 holding ' 5' on 'A 5B' printed '3 [A.........]'; PIC X(3) 'AB ' (the trailing space part of the delimiter) on 'XAB Y', then \"Q\" BY SIZE, printed '4 [XQ........]'; a 12-character literal BY SIZE into X(10) printed '5 [ABCDEFGHIJ]'. cite.py: 'OK  §1985:VI.6.25.4 GR2  (6.25.4 General Rules)  the text is in GR2'; 'OK  §1985:VI.6.25.3 SR6  (6.25.3 Syntax Rules)  the text is in SR6' (signed integer and edited delimiters are not barred at 1985). StringEmitter's only edition site (UnstringZeroLengthSenderTerminates) is in EmitUnstring, off this path.",
   "edition-sites-missed": [],
   "corrected": ""
  }

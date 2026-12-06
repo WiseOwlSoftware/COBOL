@@ -85,5 +85,12 @@
   "evidence": "Probe runs/sizes-001 (--std 85): the sizes the SR2 diagnostic reports match GR5 for a zero-minimum ODO (2 to 22), an ODO group element containing a fixed sub-table inside a subgroup (10 to 25, so MinExtent multiplies the per-occurrence width of a group element by its minimum), P-scaled, sign-separate, edited and justified items (20: P positions not counted, separate sign counted), and a record with REDEFINES and a 66 RENAMES THRU (6: both excluded). Probe runs/gr67z-001: the same records as connector bounds: zero-minimum ODO WRITE at L=1 status 44, L=2 00; nested ODO record of 10 written and read back '01HHHA1234'. SYNC adds no slack bytes (docs/conformance/7/DOC-A.1-197.md), so 'plus any implicit FILLER due to synchronization' adds zero. Cites OK: §1985:VII.3.8.4 GR5, §1985:VI.5.8.3 SR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

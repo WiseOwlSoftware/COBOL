@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -139,7 +140,7 @@ public sealed class ArgumentLaneSweepTests : WiseOwlCobolTestBase
         File.WriteAllText(path, source);
         try
         {
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), Path.Combine(TempDir, name + ".dll"), SourceFormat: InitialReferenceFormat.Free));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), Path.Combine(TempDir, name + ".dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
             return result.Errors.Count == 0 ? null : string.Join("; ", result.Errors);
         }
         catch (InvalidOperationException e)

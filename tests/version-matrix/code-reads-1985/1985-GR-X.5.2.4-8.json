@@ -70,5 +70,22 @@
   "evidence": "xmain-001 and xmainl-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xmain-001): the EXTERNAL file was opened by a callee in another assembly. A CALL, an exit, and a CANCEL of that callee from the main left it open and positioned (MAIN WRITE2 00 after CANCEL; records S001 M001 S002 M002 in order). cite: OK §1985:X.5.2.4 GR8 \"does not alter the status or positioning of a file associated with any external file connector\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "digest": "06e9ce9cca5fca25323407dca03f545b322b5dcc0b6d3269a0891e9550d460c4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitExitProgram",
+   "digest": "87a91da5ccbdba39d9dd0d1ededd4590e5d52f30dc84fcdd1ce06f6ce8db8b90"
+  }
+ ]
 }

@@ -100,5 +100,17 @@
   "evidence": "r5a-001: ALPHABET REV IS \"ZYX\" 67 \"A\" (multi-character literal without THRU/ALSO, numeric ordinal 67 = B) as PROGRAM COLLATING SEQUENCE: Z<Y<X<B<A<space all YES, and LOW-VALUE becomes 'Z' (LOW=Z YES, Z=LOWV YES). r5b-001: ALPHABET EB IS EBCDIC (implementor-name-2): '1'>'A' YES, 'a'<'Z' YES (EBCDIC order). r5c-001: ALPHABET IS STANDARD-2 with a NATIVE alphabet beside it: '1'<'A', 'a'>'Z' (ISO 646 order). Edition sites: SpecialNamesBinder.Alphabets gates (RangeInAlphabet2002, alphabet LOCALE <2002) are 2002-form refusals off the 1985 single-name path. cite.py: OK  §1985:VI.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#CollateArgFor",
+   "digest": "24a633691d60434e195cb6af4a7e2c6299466672061b803907edfd85e7f23373"
+  }
+ ]
 }

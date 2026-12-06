@@ -74,5 +74,12 @@
   "evidence": "racos2.cob runs at --std 85: ACOS(SV9(18) -0.999999999999999999)=3.141592652 (pi - 1.414E-9, right), +0.999999999999999999 -> 0.000000001, COMP-3 -0.5 -> 2.094395102, COMP -1 * 1 -> pi, SPPP9 -0.0001 -> 1.570896326, ZERO -> 1.570796326, ACOS(FUNCTION COS(1)) -> 1.000000000, -0.5 - 0.5 -> pi, +1.00000000000000000 -> 0. Edition arm: racos.cob's 19-digit literal +1.000000000000000000 is refused COBOL0802 (1985's 18-digit limit), right at 85. cite.py: OK §1989:A.2.5.3 AR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#DomainArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#DomainArg",
+   "digest": "8cf5e68ab18d15e134e12b1526424811feb349a5b761f65af0dd95c94d018685"
+  }
+ ]
 }

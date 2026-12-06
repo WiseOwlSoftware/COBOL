@@ -112,6 +112,10 @@ internal static class BackendContract
             // parameter initializes, CLR names a metadata reader and the renderer key the positional half by (kb/Work PB6295)
             "Model.SchemaConstructor.PropertyName()", "Model.SchemaConstructor._positions", "Model.SchemaConstructor.s_byName",
             "Model.BitLayout.FillerClrNameStem", "Model.ModuleNamespace.RegistrarClass",
+            // the type names every back end reserves in a module, and the NumProfile member names of an item's profile with
+            // their values as structure, which each back end spells (kb/Work PB6834, review R1-1 and R1-2)
+            "Model.ModuleNamespace.MainClass", "Model.ModuleNamespace.GroupAtomsClass", "Model.ModuleNamespace.ReservedTypeNames",
+            "Model.PicInfo.ProfileValues()",
             "Model.CsNameScope._claimed", "Model.CsNameScope._reserved", "Model.CsNameScope.EveryScopeReserved",
             "Model.CsNameScope.HostEntryReserved", "Model.CsNameScope.ProgramClassReserved",
             "Model.CsNameScope.RecordStructReserved",

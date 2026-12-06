@@ -59,5 +59,12 @@
   "evidence": "q1keyref-002: a successful READ with status 02 (85's GRL2.1 duplicate status) still runs imperative-statement-4 with the record and the INTO receiver in place: I1 NIK 02 [05BBu5chg1]. Imperative-statement-2 does the same: I2 NAE 02 [02BBu2w2nd]. The reader's F1/H2 stand. cite.py: OK §1985:IX.4.5.4 GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

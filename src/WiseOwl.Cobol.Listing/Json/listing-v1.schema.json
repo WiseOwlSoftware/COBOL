@@ -39,13 +39,14 @@
           "type": "string"
         },
         "outcome": {
-          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly.",
+          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly. BackendRefused: The selected back end does not compile a construct the program uses, and refused it by name.",
           "enum": [
             "Success",
             "FrontendError",
             "BindError",
             "BackendError",
-            "OutputNotWritable"
+            "OutputNotWritable",
+            "BackendRefused"
           ]
         },
         "parse": {

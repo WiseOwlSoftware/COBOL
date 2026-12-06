@@ -24,6 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Validation;
 internal static class RecordAreaRule
 {
     /// <summary>Whether the edition carries the rule: COBOL-85 and COBOL-2002 (§2014:E.3 drops it).</summary>
+    [WiseOwl.Cobol.Runtime.EditionDerived]
     public static bool InForce(int editionYear) => editionYear < 2014;
 
     /// <summary>The syntax rule that forbids the operand for <paramref name="verb"/> on a file of <paramref name="organization"/>

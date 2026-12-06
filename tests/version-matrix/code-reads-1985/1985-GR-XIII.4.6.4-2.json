@@ -81,5 +81,12 @@
   "evidence": "Read ReportGroupPresentation.cs#SuppressPrinting/#RunBeforeReporting. Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-h/r6_suppress_save.cob: the D3 USE procedure PERFORMs the D2 USE paragraph, which executes SUPPRESS while D3's hook runs. D3 still prints (GR1: only the group named in the USE procedure that holds the SUPPRESS). The next D2, whose own hook does not execute SUPPRESS, prints ([D2 5]), so no suppression carries into a later instance (GR2). cite.py: OK §1985:XIII.4.6.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "digest": "21435a4f17e2932ec122e063fc9f0b23c515655f1dfa02264c1fca43d8986695"
+  }
+ ]
 }

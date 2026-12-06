@@ -84,5 +84,12 @@
   "evidence": "c1.cob (runs/c1-001): CLOSE SQ RL WITH LOCK IX with RL never opened printed 'USE 00 42 99' then 'CLOSE-1 00 42 00' (SQ closed first, RL 42 fires the USE before IX is closed, IX then closed: written order, separate statements); IX and SQ reopen 00 and SQ reads AAAA (the failed CLOSE WITH LOCK locked nothing); CLOSE IX RL SQ printed 'USE 99 42 00' then 'CLOSE-2 00 42 00'; OPEN INPUT RL then 35. o2.cob: an SD file in the CLOSE list refused COBOL1692. cite.py: OK §1985:VII.4.2.3 SR1 'need not all have the same organization or access'; OK §1985:VII.4.2.4 GR8 'as if a separate CLOSE statement had been written'. SequentialIoBinder.cs edition reads (lines 324, 428) are READ/FORMAT screens, not on the CLOSE path.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

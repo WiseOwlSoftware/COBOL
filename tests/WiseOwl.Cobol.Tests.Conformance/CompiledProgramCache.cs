@@ -10,10 +10,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Cli;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -27,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para><b>Correctness never depends on the cache.</b> The key is everything the compiler's output depends on,
 /// in three parts: (1) the COMPILER'S OWN BITS — a hash of every non-framework assembly in the compiler's reference
 /// closure, plus the exact shared-framework build, the current culture and the working directory
-/// (<see cref="ToolFingerprint"/>); (2) EVERY <see cref="CompilerDriver.Options"/> property, rendered by
+/// (<see cref="ToolFingerprintOf"/>, over the selected back end's closure); (2) the selected back end and EVERY <see cref="CompilerDriver.Options"/> property, rendered by
 /// reflection so a new option is keyed the day it is added (<see cref="PrimaryKey"/>); (3) the compilation's
 /// AMBIENT inputs as the compiler itself recorded them (<see cref="CompilerDriver.Result.Inputs"/> — each file it
 /// read with its content hash, each path it probed and the answer, each environment variable a directive read),
@@ -98,22 +99,26 @@ internal static class CompiledProgramCache
     /// have written them and returns the stored result; anything else compiles for real (and stores what it may).
     /// Result-equivalent to <see cref="CompilerDriver.Compile"/> for every caller, except that a hit's
     /// <see cref="CompilerDriver.Result.Inputs"/> is empty (the inputs were verified, not re-read).</summary>
-    public static CompilerDriver.Result Compile(CompilerDriver.Options options)
+    /// <para>The program is compiled by the back end <paramref name="backend"/> names (kb/Work PB6834), constructed as the
+    /// command line constructs it (<see cref="Backends.Create"/>); the key carries it, so one source compiled by two back ends
+    /// is two entries.</para>
+    public static CompilerDriver.Result Compile(CompilerDriver.Options options, BackendId backend = BackendId.CSharp)
     {
-        if (!Enabled || s_cold.Value) return CompileCold(options);
+        if (!Enabled || s_cold.Value) return CompileCold(options, backend);
         EnsureMaintained();
-        return CompileThrough(options, Root).Result;
+        return CompileThrough(options, Root, backend).Result;
     }
 
     /// <summary>The cache proper, over an explicit store <paramref name="root"/> — <see cref="Compile"/> passes
     /// <see cref="Root"/>; the drift tests pass a private one, so they exercise the cache even where it is OFF.
     /// <c>Hit</c> says whether the result came from the store.</summary>
-    internal static (CompilerDriver.Result Result, bool Hit) CompileThrough(CompilerDriver.Options options, string root)
+    internal static (CompilerDriver.Result Result, bool Hit) CompileThrough(CompilerDriver.Options options, string root,
+        BackendId backend = BackendId.CSharp)
     {
-        if (!File.Exists(options.SourcePath)) return (CompileCold(options), false);
+        if (!File.Exists(options.SourcePath)) return (CompileCold(options, backend), false);
         string key;
-        try { key = PrimaryKey(options); }
-        catch (IOException) { return (CompileCold(options), false); }
+        try { key = PrimaryKey(options, backend); }
+        catch (IOException) { return (CompileCold(options, backend), false); }
 
         if (TryHit(root, key, options) is { } hit)
         {
@@ -123,16 +128,25 @@ internal static class CompiledProgramCache
 
         Interlocked.Increment(ref s_misses);
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
-        var result = CompileCold(options);
+        var result = CompileCold(options, backend);
         Interlocked.Add(ref s_compileTicks, System.Diagnostics.Stopwatch.GetTimestamp() - start);
-        if (Cacheability(result, options) is null) TryStore(root, key, options, result);
+        if (Cacheability(result, options, backend) is null) TryStore(root, key, options, result);
         else Interlocked.Increment(ref s_uncacheable);
         return (result, false);
     }
 
     /// <summary>The real compiler, never the cache — for a test that must observe a fresh compilation (the cache's
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
-    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options) => CompilerDriver.Compile(options);
+    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId backend = BackendId.CSharp) =>
+        CompilerDriver.Compile(options, Backends.Create(backend));
+
+    /// <summary>The assemblies <see cref="CompilerClosure"/> walks from: the compiler (the front end, the binder, the driver) and
+    /// the back end <see cref="CompileCold"/> hands it for <paramref name="backend"/>. The compiler references no back end
+    /// (kb/Work PB6832, PB6834: each back end, with its toolchain, is an assembly of its own), so a walk from the compiler alone
+    /// would leave the back end unkeyed, and a back-end change would replay programs it no longer emits. Only the SELECTED back
+    /// end is walked: a change to another back end does not reach this one's output, so it does not miss here.</summary>
+    private static Assembly[] ClosureRoots(BackendId backend) =>
+        [typeof(CompilerDriver).Assembly, Backends.Create(backend).GetType().Assembly];
 
     /// <summary>Place an in-memory program at a path that is STABLE across runs, so its compilation can hit. A
     /// harness that writes its source into a fresh random directory gets a different <c>SourcePath</c> — a
@@ -196,22 +210,23 @@ internal static class CompiledProgramCache
     // ───────────────────────────── the key ─────────────────────────────
 
     /// <summary>The COMPILER'S OWN BITS: a SHA-256 over every non-framework assembly in the compiler's reference
-    /// closure (<see cref="CompilerClosure"/> — the compiler, the front end, the editions table, the runtime the
+    /// closure (<see cref="CompilerClosure"/> — the compiler, the C# back end, the front end, the editions table, the runtime the
     /// generated program is compiled against and deployed with, Roslyn, ANTLR), the exact shared-framework build
     /// the compiler runs on (it is also the reference set Roslyn compiles against and the version the packaged
-    /// runtimeconfig names), the current culture and the working directory. Computed once per process.</summary>
-    internal static string ToolFingerprint => s_tool.Value;
+    /// runtimeconfig names), the current culture and the working directory. Computed once per process and back end
+    /// (<paramref name="backend"/>, whose own closure is walked: <see cref="ClosureRoots"/>).</summary>
+    internal static string ToolFingerprintOf(BackendId backend) => s_tool[backend].Value;
 
-    private static readonly Lazy<string> s_tool =
-        new(() => FingerprintOf(ToolFiles()), LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly IReadOnlyDictionary<BackendId, Lazy<string>> s_tool = Enum.GetValues<BackendId>().ToDictionary(
+        b => b, b => new Lazy<string>(() => FingerprintOf(ToolFiles(b)), LazyThreadSafetyMode.ExecutionAndPublication));
 
-    /// <summary>The files <see cref="ToolFingerprint"/> hashes: every assembly of <see cref="CompilerClosure"/> and
+    /// <summary>The files <see cref="ToolFingerprintOf"/> hashes: every assembly of <see cref="CompilerClosure"/> and
     /// the runtime the compiler compiles every program against and deploys beside it
     /// (<see cref="AssemblyPackager.RuntimePath"/>). That file is not the runtime loaded into this process: it is the
     /// ReadyToRun image for this platform (kb/Work PB2528), built from the same sources in Release, so a change that
     /// reaches only the image (a crossgen or Release-only build setting) would otherwise replay a stale one.</summary>
-    internal static IReadOnlyList<string> ToolFiles() =>
-        [.. CompilerClosure().Select(a => a.Location).Append(AssemblyPackager.RuntimePath)
+    internal static IReadOnlyList<string> ToolFiles(BackendId backend = BackendId.CSharp) =>
+        [.. CompilerClosure(backend).Select(a => a.Location).Append(AssemblyPackager.RuntimePath)
             .Concat(AssemblyPackager.ReferenceAssemblyPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)];
 
@@ -228,14 +243,14 @@ internal static class CompiledProgramCache
         return Sha256Hex(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
-    /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c> and every
-    /// assembly it transitively references that is not a framework assembly. Anything the compiler can execute is
+    /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c>, the back end
+    /// <paramref name="backend"/> names (<see cref="ClosureRoots"/>) and every assembly they transitively reference that is not a framework assembly. Anything the compiler can execute is
     /// in here — <c>CompilationInputsDriftTests</c> forbids it loading code by name (<c>Assembly.Load*</c>).</summary>
-    internal static IReadOnlyList<Assembly> CompilerClosure()
+    internal static IReadOnlyList<Assembly> CompilerClosure(BackendId backend = BackendId.CSharp)
     {
         string framework = Path.GetFullPath(RuntimeEnvironment.GetRuntimeDirectory());
         var seen = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
-        var queue = new Queue<Assembly>([typeof(CompilerDriver).Assembly]);
+        var queue = new Queue<Assembly>(ClosureRoots(backend));
         while (queue.Count > 0)
         {
             var asm = queue.Dequeue();
@@ -254,13 +269,15 @@ internal static class CompiledProgramCache
     }
 
     /// <summary>Everything the compiler's output depends on that is known BEFORE compiling: the format, the tool,
-    /// every option (reflected — see <see cref="KeyValue"/>) and the source's content hash. The ambient inputs
+    /// the back end that compiles it (<paramref name="backend"/>, kb/Work PB6834), every option (reflected — see
+    /// <see cref="KeyValue"/>) and the source's content hash. The ambient inputs
     /// only the compiler can name (copybooks, probes, environment) are recorded in the entry and verified on hit.</summary>
-    internal static string PrimaryKey(CompilerDriver.Options options)
+    internal static string PrimaryKey(CompilerDriver.Options options, BackendId backend = BackendId.CSharp)
     {
         var sb = new StringBuilder();
         sb.Append("format ").Append(FormatVersion).Append('\n');
-        sb.Append("tool ").Append(ToolFingerprint).Append('\n');
+        sb.Append("backend ").Append(BackendNames.Of(backend)).Append('\n');
+        sb.Append("tool ").Append(ToolFingerprintOf(backend)).Append('\n');
         foreach (var property in OptionProperties)
             sb.Append(property.Name).Append(' ').Append(KeyValue(property.Name, property.GetValue(options))).Append('\n');
         sb.Append("source ").Append(Sha256Hex(CompilationInputs.ReadShared(options.SourcePath))).Append('\n');
@@ -299,7 +316,7 @@ internal static class CompiledProgramCache
     // ───────────────────────────── cacheability ─────────────────────────────
 
     /// <summary>Why <paramref name="result"/> must NOT be stored, or null when it may be.</summary>
-    internal static string? Cacheability(CompilerDriver.Result result, CompilerDriver.Options options)
+    internal static string? Cacheability(CompilerDriver.Result result, CompilerDriver.Options options, BackendId backend = BackendId.CSharp)
     {
         if (result.Status is not (CompilerDriver.Outcome.Success or CompilerDriver.Outcome.FrontendError
                 or CompilerDriver.Outcome.BindError))
@@ -313,7 +330,7 @@ internal static class CompiledProgramCache
         foreach (string file in result.OutputFiles)
             if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(file)), outDir, StringComparison.OrdinalIgnoreCase))
                 return $"output {file} is outside the output directory";
-        if (result.Success && !options.CheckOnly && ForeignReference(options.OutputDll()) is { } foreign)
+        if (result.Success && !options.CheckOnly && ForeignReference(options.OutputDll(), backend) is { } foreign)
             return $"the program references {foreign}, an assembly outside the keyed compiler closure";
         return null;
     }
@@ -322,9 +339,9 @@ internal static class CompiledProgramCache
     /// compiles the program against every trusted-platform assembly of the test host — which includes the TEST
     /// assemblies, whose bits are deliberately not keyed (a test-only fix must hit). Binding to one of them would be
     /// the only way they could shape the output, and it would show up here as an assembly reference.</summary>
-    internal static string? ForeignReference(string dllPath)
+    internal static string? ForeignReference(string dllPath, BackendId backend = BackendId.CSharp)
     {
-        var allowed = s_closureNames.Value;
+        var allowed = s_closureNames[backend].Value;
         string framework = RuntimeEnvironment.GetRuntimeDirectory();
         using var stream = File.OpenRead(dllPath);
         using var pe = new PEReader(stream);
@@ -338,9 +355,10 @@ internal static class CompiledProgramCache
         return null;
     }
 
-    private static readonly Lazy<HashSet<string>> s_closureNames = new(
-        () => new HashSet<string>(CompilerClosure().Select(a => a.GetName().Name!), StringComparer.OrdinalIgnoreCase),
-        LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly IReadOnlyDictionary<BackendId, Lazy<HashSet<string>>> s_closureNames = Enum.GetValues<BackendId>().ToDictionary(
+        b => b, b => new Lazy<HashSet<string>>(
+            () => new HashSet<string>(CompilerClosure(b).Select(a => a.GetName().Name!), StringComparer.OrdinalIgnoreCase),
+            LazyThreadSafetyMode.ExecutionAndPublication));
 
 
     // ───────────────────────────── the store ─────────────────────────────

@@ -55,6 +55,11 @@ internal sealed class BoundUnit
     /// run (<c>ElementBinders.Freeze</c>; kb/Work PB2361). The binding phases read the unit's binders through
     /// <c>BindSession.Binders</c>, never through the bound unit.</summary>
     public DataBindResult Data = null!;
+    /// <summary>Whether the unit is compiled under an edition before 2002, which it says at the activation boundary
+    /// (<c>ICobolProgram.IsCobol85</c>): its intrinsic argument that breaks the function's argument rules terminates the
+    /// run unit (§1989:A.2.2 p3; kb/Work PB6019). Every back end emits the member from this one test.</summary>
+    [WiseOwl.Cobol.Runtime.EditionDerived]
+    public bool IsCobol85Element => Data.DialectLevel < 2002;
     /// <summary>The Places of this unit's data items, built once binding is done (<c>PlaceTablePass</c>) - what the code
     /// generator reads in place of asking the resolver (kb/Work PB2375).</summary>
     public PlaceTable Places = null!;

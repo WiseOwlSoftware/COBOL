@@ -87,5 +87,32 @@
   "evidence": "Exponentiation violations of §1985:VI.6.4.2 (1) the reader did not try beyond 0 ** 0: rcomp.cob X1 COMPUTE R1 = NB ** 0.5 with NB = -4 -> SIZE, R1 unchanged +11.00; X2 ZB ** -1 with ZB = 0 -> SIZE unchanged; X12 (NB + 4) ** 0 -> SIZE unchanged. X13 -0.005 ROUNDED into S99V99 -> -00.01 (absolute value increased). X14: COMPUTE R3 = 1000 with no phrase -> control continues (the 1985 arm). rcnot.cob: Y1 NOT ON SIZE ERROR ignored when a receiver overflows; Y2 ADD 900 TO A B C with only NOT ON SIZE ERROR -> C 0900 stored, NOT phrase ignored; Y3 COMPUTE B C = 7 / Q with Q = 0 and no phrase -> continues (Y3 CONT); Y4 printed the ON SIZE ERROR arm because B PIC 999 cannot hold 2000 (my probe's label, the size error is correct). I also read ConditionRenderer#SizeErrorGuarded, a second UnphrasedSizeErrorIsFatal site, but it guards arithmetic inside conditions, not COMPUTE, so it is not a missed site for this rule. cite.py: OK §1985:VI.6.8.4 GR4 the text is in GR4; OK §1985:VI.6.4.2 the text is in the clause; it lies in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitCompute",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitCompute",
+   "digest": "bf11c34f15df2066e1be45d800546582b4cf938b73f5f9395e8aa21d591e40f8"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#GuardedStore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#GuardedStore",
+   "digest": "a67c446a9b60989672580d87dc428fd6c281c7d329c8fd2a70834b3db54f1f8e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#Snapshot",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#Snapshot",
+   "digest": "307aa2af0bd5cafa92dc16ce5d4c4c9a836e41b7774d1a33ab5a3f5c4dc69a59"
+  }
+ ]
 }

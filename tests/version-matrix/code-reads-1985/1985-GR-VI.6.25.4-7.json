@@ -106,5 +106,17 @@
   "evidence": "CobolStringOps.StringTransfer checks 1<=pointer<=size before each move and increments after it; EmitString stores the pointer back only when it moved, and does so BEFORE EmitOverflow. Probes (run_case.py, --std 85), t1-001: A: P=8 with '12345' prints 'A OVF P=11' from INSIDE ON OVERFLOW (the value is visible to imperative-statement-1), and [.......123]. B: a COMP S9(4) pointer goes 3 to +0006. C: a PIC 9 pointer, 8 characters into X(8), gives 9 with no overflow. D: receiver TE (I) with POINTER I, I=2: TBL [----QQ---------], I=4, so the receiver subscript stays frozen while the pointer changes. E: sender SRC (I:3) with POINTER I, I=2: [.BCD......], I=5 (the reference modifier is frozen). F: P=9 with 'AB' 'CD': overflow on the second sender, P=11. cite: OK  §1985:VI.6.25.4 GR7  (║6.25.4 General Rules║)  the text is in GR7",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString",
+   "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#IdentifyOperands",
+   "digest": "06f165490168ec735b7c606c275d4f003b719d4a8aa3436a50cbdc295ffcfb3c"
+  }
+ ]
 }

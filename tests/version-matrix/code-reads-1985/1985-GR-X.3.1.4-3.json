@@ -2,50 +2,44 @@
  "rule-id": "1985-GR-X.3.1.4-3",
  "rule-digest": "84b2bf61a47d",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-032",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-b",
   "sources": {
-   "reader": "0741a30d6c8dce394214e0128a80d0a2654d02fccc0ac1e76ea71c08aa785306",
-   "refuter": "fda5287409efc2a8402ec89359889f9a251930817caddc5e6d453480d939aa2e"
+   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
+   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
   },
   "imported": {
-   "reader": "516a1cc4e26491ee9d6f8dd7fc6bf150a3509b7cf3dd5254067282645bb1206e",
-   "refuter": "7c81b7d6b944e0debb1556a0b83aac41d5f03198a2ed5fc5ed180d4dd3651d6a"
+   "reader": "2221a61f34561987a46476717b5e693feb7474581be1386e07eac8fcbc8e4838",
+   "refuter": "c0e9e286dc8242a6478956e4357bcfdf844847b1cd44a6d37a2c59b84879694d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.3.1.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, every CALL of a program whose PROGRAM-ID carries IS [COMMON] INITIAL PROGRAM must place it and every program it directly or indirectly contains in the initial state of §1985:X.2.4.1: Working-Storage re-initialized to its VALUEs, internal files not open, PERFORM control mechanisms reset and ALTERed GO TOs reset.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#__ResetStatics",
+  "requirement": "At 1985 a program whose PROGRAM-ID carries INITIAL (alone or with COMMON, in either order) is placed in its initial state on every CALL, as are all programs contained in it: Working-Storage back to its VALUE clauses, internal files not in open mode, PERFORM control mechanisms and ALTERed GO TOs in their initial state (§1985:X.2.4.1, X.2.4.2 items 3 and 4); a non-initial program keeps its last-used state.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitProgramIdAttributes",
-    "switches": "construct program-id-recursive-2002: refuses PROGRAM-ID ... RECURSIVE below 2002 (COBOL0885); the INITIAL attribute is not gated and is read the same way at every edition (BinderDriver.MakeUnit)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+    "switches": "edition-gated attribute legality only: RECURSIVE refused at 85 (COBOL0885), INITIAL/RECURSIVE exclusivity and COMMON-on-outermost diagnostics with edition citations; the Initial flag itself is edition-blind",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Initial/IsInitial/__ResetStatics over src; read ProgramTable.CallProgram/EndInitialActivation/CancelContained/CancelNode and BinderDriver.MakeUnit's PROGRAM-ID attribute reading. The INITIAL runtime path (fresh instance per activation + CancelContained) consults no edition: CancelContained passes refusesEveryActiveProgram: true at every edition (DialectBehavior.CancelRefusesEveryActiveProgram is folded only for an explicit CANCEL statement), and no containee can be active when its INITIAL container is entered or returns, so the arms would agree anyway.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses cover WS re-initialization and internal files not open for the program and its direct and indirect containees; not exercised: the ALTERed GO TO reset (X.2.4.1(4)), the PERFORM control mechanism reset (X.2.4.1(3)), CALL identifier, and COMMON INITIAL. All of these were probed here.",
+  "edition-search": "grep Edition|Dialect|Version in ProgramTable.cs (only runtimeVersion of module registration and DialectBehavior.CancelRefusesEveryActiveProgram, a CANCEL rule not on this path) and in the INITIAL arms of CallProgram/EndInitialActivation/CancelContained: none; a fresh instance per activation is the initial state at every edition.",
+  "behaviour-differs-by-edition": "no for the INITIAL behaviour; the 2002+ RECURSIVE attribute beside it is refused at 85",
+  "witnesses-cover": "part: the witnesses cover Working-Storage reset of an initial program and its contained program; not exercised are the internal file's open mode on re-entry, the PERFORM-control and ALTER reset, an initial program nested in a non-initial one, and the COMMON INITIAL/INITIAL COMMON spellings",
   "probes": [
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-032/init1.cob",
-    "printed": "E CNT=1 G1=ABC G2=-005 / E ALTERED PATH / E PA / F FCNT=1 / E CNT=1 G1=ABC G2=-005 / E ORIGINAL PATH / E PA / E PB / F FCNT=1 / --- CONTROL / N CNT=1 / N ALTERED PATH / N CNT=2 / N ALTERED PATH",
-    "expected": "INITIAL E (first call by CALL identifier, ALTERs a GO TO, exits from inside an active PERFORM after changing a group and a signed COMP item): the second call finds CNT=1, G1=ABC, G2=-5, the GO TO unaltered (ORIGINAL PATH), the PERFORM control reset (falls through PA into PB), contained F reset (FCNT=1); the non-initial control N keeps last-used state (CNT=2, still ALTERED)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c7init.cob",
+    "printed": "call 1: INI call 1 CNT=11 FS-before=-- / INI open FS=00 / NEST NC=51 / INI ALT-A / INI PX / PLAIN call 1 PC=21 / PN QC=31; calls 2 and 3: INI call n CNT=11 FS-before=-- / INI open FS=00 / NEST NC=51 / INI ALT-A / INI after-perform 1 / INI PX / INI PY / PLAIN call n PC=22,23 / PN QC=31",
+    "expected": "the INITIAL program's WS (CNT, FS) restart from VALUE each call; OPEN OUTPUT on a file left open by the previous activation succeeds (00: not in open mode); the contained program's NC restarts at 50; the GO TO altered on call 1 goes to ALT-A again; the PERFORM left by EXIT PROGRAM on call 1 is not armed on call 2 (no 'STALE', PX falls into PY); the non-initial C7PLAIN keeps PC (21,22,23) and its INITIAL contained C7PN restarts each call (31)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-032/init2.cob",
-    "printed": "C CNT=01 / C CNT=01",
-    "expected": "IS COMMON INITIAL PROGRAM (the 1985 combined form) called twice by a sibling: initial each time, 01 twice"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-032/init3.cob",
-    "printed": "error COBOL0885: PROGRAM-ID RECURSIVE requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "the 2002 RECURSIVE attribute is not in the 1985 PROGRAM-ID format: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c7fmt1.cob .. c7fmt5.cob",
+    "printed": "IS COMMON INITIAL PROGRAM, IS INITIAL COMMON, INITIAL: each prints IN X=1 twice; IS RECURSIVE PROGRAM: error COBOL0885: PROGRAM-ID RECURSIVE requires COBOL-2002; outermost IS COMMON PROGRAM: error COBOL0887 (§1985:X.3.1.3 SR3)",
+    "expected": "both attribute orders accepted and the program re-initialized; the 2002 RECURSIVE attribute and an outermost COMMON refused at 85"
    }
   ],
   "citations": [
@@ -54,15 +48,19 @@
     "check": "OK  §1985:X.3.1.4 GR3  (║3.1.4 General Rules║)  the text is in GR3"
    },
    {
-    "cite": "§1985:X.2.4.1",
-    "check": "OK  §1985:X.2.4.1  (2.4.1 Characteristics of a Program)  the text is in the clause; it lies in GR4"
-   },
-   {
     "cite": "§1985:X.2.4.2",
     "check": "OK  §1985:X.2.4.2  (2.4.2 Programs in the Initial State)  the text is in the clause; it lies in GR3"
+   },
+   {
+    "cite": "§1985:X.2.4.1",
+    "check": "OK  §1985:X.2.4.1  (2.4.1 Characteristics of a Program)  the text is in the clause; it lies in GR2"
+   },
+   {
+    "cite": "§1985:X.3.1.3 SR3",
+    "check": "OK  §1985:X.3.1.3 SR3  (║3.1.3 Syntax Rules║)  the text is in SR3"
    }
   ],
-  "notes": "An INITIAL program gets a fresh instance on every CALL (its WS, PERFORM and ALTER state are instance fields) and CancelContained cancels its containees on entry and on return. The path consults no edition. Probes show all four characteristics of X.2.4.1 that are observable are reset; the Communication Section half of X.2.4.1(1) was not probed.",
+  "notes": "ProgramTable.CallProgram creates a fresh instance for an INITIAL program on every activation (WS, PERFORM and ALTER state live on the instance) and cancels its contained programs; EndInitialActivation closes its files on return. Every characteristic of the 1985 initial state was observed reset on re-entry. The seed RecordStructEmitter __ResetStatics (emitted by EmitStaticReset) serves STATIC working-storage of RECURSIVE programs and functions, not the 1985 INITIAL path, so it is not listed.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -75,8 +73,8 @@
  "refuter": {
   "rule-id": "1985-GR-X.3.1.4-3",
   "refutation": "UPHELD",
-  "classes": "c,d,e",
-  "evidence": "ini1.cob (run ini1-001, --std 85): INITIAL I with an EXTERNAL WS item and an EXTERNAL FD, calling its containee F twice per activation, called twice by main: printed 'I ICNT=1 EXN=06 / I OPEN 00 / I WRITE 00 / F FCNT=1 / F FCNT=2 / I ICNT=1 EXN=07 / I WRITE 00 / F FCNT=1 / F FCNT=2 / M EXN=07 / M CLOSE 00 / M R1 REC06 / M R2 REC07'. That is right on every point: within one activation F is not re-initialized (X.2.4.2(4) says only the first call after the INITIAL CALL), F is reset on the next activation, EXTERNAL data keeps its value (X.2.4.1(1) covers internal data only), and the EXTERNAL file stays open across the INITIAL program's activations (X.2.4.1(2) covers internal file connectors only). ini2.cob (ini2-001): 'IS INITIAL COMMON PROGRAM' (the choice indicators in the reverse order) is accepted, and called twice from a sibling and once from the container it prints CNT=01 three times. cite.py: 'OK  §1985:X.3.1.4 GR3 ... the text is in GR3'; 'OK  §1985:X.2.4.1 ... it lies in GR2' (internal file connectors); 'OK  §1985:X.2.4.2 ... it lies in GR4'.",
+  "classes": "c,e",
+  "evidence": "r7ext.cob (r7ext-001) calls an INITIAL program 3 times. EXTERNAL working-storage EX-CNT keeps counting (11, 12, 13; main sees 13), while the internal LC restarts at 01 each call. An EXTERNAL file opened on call 1 is still open on calls 2 and 3 (OPEN OUTPUT -> 41), so only INTERNAL file connectors are reset. A non-initial program contained in the initial one keeps its state across two calls within one activation (NC 51, 52) and restarts on the next call of its container (51, 52 again). cite.py: OK §1985:X.3.1.4 GR3 'it and any programs contained within it are placed in their initial state'; OK §1985:X.2.4.1 (GR1) \"The program's internal data contained in the Working-Storage Section\"; OK §1985:X.2.4.1 (GR2) 'Files with internal file connectors associated with the program are not in the open mode'; OK §1985:X.2.4.2 (GR4) 'The first time the program is called after the execution of a CALL statement referencing a program that possesses the initial attribute'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -71,5 +71,22 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-017/p3.cbl at --std 85, identical at --std 2023 apart from COBOL0903 warnings. A NEXT SENTENCE executed in the last sentence of a performed paragraph PA returns to the PERFORM (RET T=+001, without falling into PB). The ELSE arm returns as well (RET2). PERFORM SX, a section whose last paragraph is empty, returns after SX-1 (RET3). PERFORM PA THRU PB, where PB's last sentence is IF ... NEXT SENTENCE, returns (RET4). cite.py: 'OK  §1985:VI.6.21.4 GR7  (6.21.4 General Rules)  the text is in GR7'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "digest": "1e60b06a2c6f8dfdfd7e61f8c0edc3a3b5a7faad1136946edb83c8e01e5e7e16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
+   "digest": "ec47155dafc8094cf9b5858a1f5939a669bb70ad69cfc68c9181e778d03eff54"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#DispatchCall",
+   "digest": "45b76a30b45e3495c54f1a53284c509d79b6ba954be37ff76e4d90593bbb78ce"
+  }
+ ]
 }

@@ -226,7 +226,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // validator, the VALUE initializer, the SET store and the condition test all part the same text the same
         // way. NULL/NULLS stays out (includeNull: false) — it is not a character figurative and this rule's
         // national/alphanumeric allowance never covered it.
-        var figOp = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw, includeNull: false);
+        var figOp = FigurativeConstants.Classify(raw, includeNull: false);
         string? allRaw = figOp.AllLiteral;
         LiteralClass? allLit = allRaw is null ? null : CobolLiteral.ClassOf(allRaw);
         bool isNatLit = lit is LiteralClass.National || allLit is LiteralClass.National;
@@ -350,7 +350,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     // fold (EmitText.RepeatToWidth → the runtime's CobolString.FigToWidth), which is where
                     // MoveEmitter.AllDigitFill takes the same rule from. It was open-coded here (kb/Work PB461):
                     // a second copy of GR2 that could drift from the runtime the emitted code measures against.
-                    content = WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText.RepeatToWidth(content, Math.Max(pic.Digits, 1));
+                    content = WiseOwl.Cobol.Runtime.CobolString.FigToWidth(content, Math.Max(pic.Digits, 1));
                 if (IsNumericLiteralForm(content))
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "

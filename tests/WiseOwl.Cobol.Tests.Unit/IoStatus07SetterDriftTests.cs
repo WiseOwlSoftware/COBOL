@@ -32,7 +32,7 @@ public sealed class IoStatus07SetterDriftTests
     private static readonly string[] ScannedRoots =
     [
         TestRepo.Src("WiseOwl.Cobol.Runtime"),
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"),
+        TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"),
     ];
 
     private static IEnumerable<(string File, SyntaxNode Root)> Sources() =>

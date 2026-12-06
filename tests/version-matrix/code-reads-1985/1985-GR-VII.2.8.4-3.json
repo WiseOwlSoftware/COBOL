@@ -80,5 +80,12 @@
   "verdict": "CONFORMS",
   "reason": "The doubt is rejected: the rule leaves the method to the implementor. The I-O status 71 the method returns at --std 85 is a separate defect against the 1985 status values (kb/Work PB5882), not against this rule.",
   "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-17.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  }
+ ]
 }

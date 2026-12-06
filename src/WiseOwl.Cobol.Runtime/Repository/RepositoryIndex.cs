@@ -62,7 +62,7 @@ public readonly record struct RepositoryIndexOutcome(RepositoryIndex? Index, Rep
 /// <c>RepositoryReader</c> opens the SAME reader here (the header is never decoded twice) and decodes the unit and
 /// description attributes through <see cref="Metadata"/>; and the run-time probe (slice 5) reads the same header. It is the
 /// compiler's and the probe's ABI, not an API for a hand-written caller. <see cref="CobolRepositoryAttribute.Units"/> is
-/// written by the compiler's <c>RepositoryAttributeRenderer</c> through <see cref="EncodeUnit"/>, and this class is the
+/// written by the compiler's <c>RepositoryAttributes</c> through <see cref="EncodeUnit"/>, and this class is the
 /// one reader of that encoding (<see cref="TryDecodeUnit"/>).</para>
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
