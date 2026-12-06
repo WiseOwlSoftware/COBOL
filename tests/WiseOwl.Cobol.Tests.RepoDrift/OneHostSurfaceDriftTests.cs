@@ -39,7 +39,7 @@ public sealed class OneHostSurfaceDriftTests
     {
         ["HostEntryShapeDriftTests.cs"] = "asserts that a generated host entry's body makes exactly one boundary call and that its Cancel is one boundary cancel",
         ["RuntimeAbiPinDriftTests.cs"] = "pins the generated boundary's CallProgram and Register calls of the ABI fixture",
-        ["CilCalleeTests.cs"] = "maps every method a CIL back end emits, the explicit ICobolProgram.Activate among them, to the test that runs it; it activates programs only through CALL and the host entry",
+        ["CilCalleeTests.cs"] = "maps every method a CIL back end emits, the explicit Activate implementation among them, to the test that runs it; it activates programs only through CALL and the host entry",
         ["OperandActivationDriftTests.cs"] = "asserts which generated statements activate a program through the boundary",
     };
 

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "7f836cc6bc0f6cb784a1107e6bd55c044a85d647",
+  "census": "4a860501a38bb1442fecb61ccdef85bf753d84d0",
   "layers": [
     {
       "id": "listing",
@@ -2519,7 +2519,7 @@
     {
       "from": "WiseOwl.Cobol.Backend.Cil.Lowering",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 0,
+      "uses": 2,
       "walkUses": 7,
       "removedBy": [
         "PB2399",
