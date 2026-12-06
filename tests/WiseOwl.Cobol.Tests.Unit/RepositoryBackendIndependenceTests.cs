@@ -6,7 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
 

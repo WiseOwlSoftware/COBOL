@@ -306,7 +306,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         bool receiverEvaluationOvertakesSender = senderPreOpsEnd is { } end
             && (ctx.Data.Procedure.PendingPreOps.AnyAfter(end)
                 || targets.Any(t => ReceiverOpensAtRunTime(ctx.Data.Procedure, t, BoundStores.WholeReceiverStore(t))))
-            && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(source);
+            && Bound.ItemIdentification.IdentifiesAtRunTime(source);
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
             && host.SendingValue.Materialize(source, "move", senderPreOpsEnd, SendingValueTemp.ValueUse.MovedTo(targets)) is { } frozen)
             source = new BoundFieldOperand(frozen);
@@ -414,7 +414,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             if (ReferenceEquals(op.Temp, receiver.Item))
                 return op.Interleaved
                     && (op.Prelude.Count > 0
-                        || op.IdentifiedReceiver is { } identified && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(identified)
+                        || op.IdentifiedReceiver is { } identified && Bound.ItemIdentification.IdentifiesAtRunTime(identified)
                         || op.GetsBefore(kind));
         return false;
     }

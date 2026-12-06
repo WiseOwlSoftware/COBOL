@@ -13,6 +13,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
@@ -75,7 +76,7 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
         var tree = frontend.Parse(options.SourcePath, new DiagnosticBag());
         Assert.NotNull(tree);
 
-        var result = CompilerDriver.Compile(options);
+        var result = CompilerDriver.Compile(options, new RoslynBackend());
         Assert.True(result.Success, string.Join("\n", result.Errors));
         var points = SequencePoints(Path.ChangeExtension(options.OutputDll(), ".pdb"), SourceDocuments.RootOf(options.SourcePath));
         var folded = Header.Matches(File.ReadAllText(result.GeneratedCsPath!)).Where(m => Folded(m.Groups[3].Value))
