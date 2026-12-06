@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ILVERIFY OVER EVERY IMAGE THE CIL BACK ENDS WRITE (kb/Work PB6846, plan r2 §4.1 W1-4). <see cref="IlVerifier"/> checks
+/// ILVERIFY OVER EVERY IMAGE THE CIL BACK ENDS WRITE (kb/Work PB6846, plan r2 section 4.1 W1-4). <see cref="IlVerifier"/> checks
 /// each method body of an image against ECMA-335 III.1.8, an authority that is neither writer and that checks the methods
 /// CoreCLR never runs. Three populations, each through both writers:
 /// <list type="bullet">
