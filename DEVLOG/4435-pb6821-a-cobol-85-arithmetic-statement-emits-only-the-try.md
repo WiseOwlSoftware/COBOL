@@ -1,4 +1,4 @@
-## PB6821: a COBOL-85 arithmetic statement emits only the try, catches and flag its dispositions need
+## Entry 4435 — 2026-12-05 18:43 PST — PB6821: a COBOL-85 arithmetic statement emits only the try, catches and flag its dispositions need
 
 **Measure first.** A scratch host over the built compiler ran the full compile of SQ146A (510 COBOL lines, 1,486 emitted C# lines), NC211A (1,896 / 5,635) and IX113A (5,816 / 18,072) with eight warm repetitions: about 0.3 s, 1.0 s and 1.6 s of wall time, so 0.2, 0.18 and 0.09 ms per emitted line. Cost per line falls as the program grows, so the one `__Dispatch` method carries no superlinear Roslyn pass, and paragraph-per-method (F9) was not built; `docs/CONTROL_FLOW_DESIGN.md` D1 records the measurement. The cost that remains is lines emitted.
 
@@ -7,3 +7,4 @@
 **Not done.** F11 (interning `NumProfile` fields): 65 and 233 one-line fields in NC211A and IX113A, about 1 percent of the lines, and `DataItem.ProfileName` is read at more than 30 emitter sites; recorded in `kb/Work/PB6821/2026-12-05-measured-size-sweep.md`.
 
 **Tests.** `ArithmeticEmittedShapeDriftTests` (four facts, both arms of each choice: one receiver no flag and one try; several receivers keep the outer try around the materialized evaluation; a phrase and REMAINDER keep the flag). Characterization snapshots `char_arithmetic.85`, `char_intrinsics.85` and `char_perform.85` re-baselined (diff is exactly the removed flag, outer try and flag writes). Targeted runs: Characterization 38 passed; Unit filter (new test, CodeWriter, NestedStatementEcRegion, Listing, ReceiverBracket, EcSizeGuard, OneInitialEvaluation) 1,119 passed; Conformance filter (NIST differential partition 0, conformance suite partition 0, Ansi85Acceptance, Arithmetic*, SpecPinnedNist) 825 passed. The whole-population gate waits on PB6807.
+
