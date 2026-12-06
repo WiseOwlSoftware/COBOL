@@ -92,5 +92,27 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-016/ri3b.cob at --std 85: G1 group holding S9(2) TRAILING SEPARATE -12 TALLYING FOR ALL \"-\" -> 01 (a group is alphanumeric, 3a: its sign is a character); G2 S999 SIGN LEADING (overpunch) -123 REPLACING ALL \"1\" BY \"7\" -> -723 (leading overpunched digit read and the sign retained, 3c); G3 -> 01; G4 signed identifier-6 (S9 -2) as from-set -> 1Z34; G5 signed identifier-7 (S9 -8) as to-set -> 8234; G6 numeric edited identifier-7 (Z9 = \" 5\") -> \" 534\" (3b); G8/G9 S9(3) LEADING SEPARATE -101: CHARACTERS -> 03, CONVERTING \"01\" TO \"98\" -> -898 (sign kept); G10/G11 9PP and S9PP: CHARACTERS -> 01 (the item's character positions, not its scaled digits); G12 S9PP -200 REPLACING \"2\" BY \"3\" -> -300; G13 9V99 FOR ALL \".\" CHARACTERS -> 03; G14/G15 S9(18) LEADING SEPARATE (85's largest): REPLACING -> -923456789092345678 (both 1s, sign kept), CHARACTERS -> 18; G16 alphanumeric-edited XBX as identifier-3 -> 1ZZZ. All per 3a-3c; 2023 prints the same. A side finding, not a GR3 defect: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-016/ri3.cob with REPLACING ALL \"1\" BY L5 (S9 SIGN LEADING SEPARATE) is refused at 85 with COBOL0846 citing SR7 (L5 is 2 characters); SR7 measures the data item's size, which counts a separate sign, so the refusal follows SR7's text (§1985:VI.6.18.3 SR7: 'OK  §1985:VI.6.18.3 SR7  (6.18.3 Syntax Rules)  the text is in SR7'); 2023 accepts it. cite.py: 'OK  §1985:VI.6.18.4 GR3c  (6.18.4 General Rules)  the text is in GR3c'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#OperandTextOf",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#OperandTextOf",
+   "digest": "a9350931671b6b798497843e21c0dacbdab64373128c68364988830340c847be"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsItemCharacters",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsItemCharacters",
+   "digest": "3f769273deb1900dab9b1dcc829afc5e1b003b6690121d269d2e2ca4e5ed1fd9"
+  }
+ ]
 }

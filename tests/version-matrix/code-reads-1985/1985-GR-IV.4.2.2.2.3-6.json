@@ -156,5 +156,12 @@
   "evidence": "Attack on the 85-only obsolete arm beyond MOVE (the reader probed MOVE only): src/al_cmp.cob at 85 -> exit 0: IF N4(1212) = ALL \"12\" EQ and ALL \"1\" = N4 NE (comparison of a numeric integer with a multi-character ALL literal admitted at 85, numeric moved to alphanumeric of its size); VALUE ALL \"12\" on ZZZ9 -> [1212] (VALUE on a numeric-edited item, admitted and unedited); VALUE ALL \"AB\" on XBXB [ABAB]; X(7) VALUE ALL \"ABC\" [ABCABCA]; MOVE ALL \"XY\" to a group with a COMP child -> G1 [XY]; X7(2:3) = ALL \"BC\" NE ('BCA' vs 'BCB', sized to the reference-modified operand). cite.py: OK §1985:IV.4.2.2.2.3 GR6 'The literal must be a nonnumeric literal'; OK §1985:IV.4.2.2.2.3 (SRL3.2) 'is an obsolete feature in Standard COBOL'; OK §1985:VI.5.15.4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#Classify",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify",
+   "digest": "4f62362bf18fbfc5fd12219abf5ff50406699e804859fbbd9bc4867e3cca7c7a"
+  }
+ ]
 }

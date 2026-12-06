@@ -70,5 +70,17 @@
   "evidence": "Probe rc_multi.cob: the alternate key was declared only in REC-B and the record was written through REC-A. The key was maintained, READ KEY IS IX-ALT found it, and REWRITE through REC-B created a duplicate, 02 (OK §1985:IX.2.5.4 GR4 'implicitly referenced in keys for all other record description entries'). Class c compile-only probes (rf_*.cob): SUPPRESS WHEN gave COBOL0900 'requires COBOL-2023', SOURCE IS gave COBOL0900 'requires COBOL-2002', a PIC 9 alternate key gave COBOL0863 (OK §1985:IX.2.5.3 SR2 'must be defined as a data item of the category alphanumeric'), an alternate key at the prime key's leftmost position gave COBOL0863, and ALTERNATE KEY with no RECORD gave COBOL5506.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#AlternateRegistrations",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#AlternateRegistrations",
+   "digest": "a3d4ad27eaeaf08b41323660dedd04c5449b72d2388cba47c3e40e790d5dbd0a"
+  }
+ ]
 }
