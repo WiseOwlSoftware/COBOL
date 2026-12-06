@@ -2,47 +2,66 @@
  "rule-id": "1985-GR-IV.4.3.8.4.4-3",
  "rule-digest": "811c163e86c3",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-088",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-b",
   "sources": {
-   "reader": "39110929ecfc0dd99ae45321e31f75511cd828c0db0cb06751c3ae1f00ff5afc",
-   "refuter": "aef7968fb202f68c58a66835384d08e702f15bfa628f711628a49ef1fd10d2ae"
+   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
+   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
   },
   "imported": {
-   "reader": "804848b1f98ad743518e5898a19564ae953eb70787991041c52739ad97fc69d7",
-   "refuter": "9081628f2e0d4f38636129b3f6ddc67bd56559183fce0634f81687540ffecd46"
+   "reader": "39435603c08086231e1005f9c850bb10513ce19a3ad5cc544af1926e7ec2daff",
+   "refuter": "3e22f9fd78cef8b8a412c737ab9e4930644ecf730ea2bc5b064e15d193bd4b6e"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.3.8.4.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a reference modifier must be evaluated immediately after the operand's subscripts (applied per element for an ALL subscript), at the time subscripting would be evaluated for an unsubscripted operand (so under each statement's own timing: once at statement start by default, before the first receiver for a MOVE sender, before each receiver for a MOVE receiver, before the examination for UNSTRING receivers), and immediately after the function is evaluated in a function reference.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadScreenedRefMod; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModView; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceIdentification.cs#Freeze; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#Read; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
-  "edition-consulted": [],
-  "edition-search": "grep of Edition|CobolVersion|Dialect in RefModBinder.cs and PlaceRenderer.cs (diagnostic sinks only); the RefModPlace start/length are frozen with the operand's identification by the same emitter path at every --std. The only edition-dependent behaviour met was the §1985:VI.6.25.3 SR3 refusal of a reference-modified STRING INTO item, which is another rule.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf05_01 and pb5209 cover a (subscripted, ALL), b for a MOVE receiver, c (REVERSE); not exercised: a MOVE sender whose modifier's start is a receiver, UNSTRING INTO receivers whose modifier depends on an earlier receiver, STRING senders with the POINTER item as the start, a function argument itself reference-modified",
+  "requirement": "At 1985 (with Amendment 1) a reference modifier is evaluated immediately after its operand's subscripts, or, unsubscripted, at the moment the statement's rules would evaluate subscripts (once at the start by default, §1985:IV.4.3.8; immediately before each MOVE receiver's store; at each test of a PERFORM UNTIL condition; once at the start of INSPECT); with an ALL subscript it is applied to every element; on a function reference it is evaluated right after the function.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModView; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadScreenedRefMod; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs#Freeze; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs#SenderFirst; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs#Hoister; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#Read; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModExclusion",
+    "switches": "which items may be reference-modified at the edition (a bind-time legality screen), not the evaluation timing",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ReadScreenedRefMod",
+    "switches": "literal-bound range rule and its citation (LengthRule / CiteRule); not the evaluation timing",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|Version|Dialect in PlaceIdentification.cs and PlaceRenderer.cs: none; the timing (freeze at statement head, sender before receiver, per-receiver identification for MOVE) is edition-blind; RefModBinder consults the edition only for legality screens and citations.",
+  "behaviour-differs-by-edition": "no for the timing probed; the 2023 text states the same orders (§2023:14.6.4 GR7 / MOVE GR1)",
+  "witnesses-cover": "part: the witness exercises a basic reference modification; not exercised are the timing against a modifier the statement itself changes (MOVE receivers, STRING POINTER, INSPECT TALLYING, PERFORM UNTIL), the ALL subscript, a function reference, and an ODO group",
   "probes": [
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-088/rm3a.cob",
-    "printed": "M1 K=3 Y=3 | U1 K=4 Y=Q.... | S1 K=5 Z=.bcb. | T1 ABCD2FGHI | F1=[C] | F2=[cb]",
-    "expected": "MOVE X(K:1) TO K Y: sender evaluated once before the first receiver (Y=3); UNSTRING INTO K Y(K:1): evaluated once before examination, so Y(1:1)=Q; STRING X(K:2) X(K:1) ... POINTER K: evaluated at statement start (.bcb., K=5); MOVE 2 TO J TE(J)(J:1): subscript then modifier after J=2 (ABCD2FGHI); UPPER-CASE(X(2:3))(2:1)=C; REVERSE(X(2:3))(2:2)=cb"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c4rm.cob",
+    "printed": "1 [..3...] / 1b [....05] P=05 / 2 [ABAB..] P=05 / 3 P=04 / 4 [XY      ] / 5 [BC      ] / 6 [b       ] / 7 [21      ] / 8 P=04 K=3 / 9 P=04 Q=04 [4     ] / 10 [....5.] P=05 / 11 [      ] P=02",
+    "expected": "MOVE 3 TO P B(P:1): B's modifier evaluated before its own store, after P is set (§1985:VI.6.19.4 GR2) -> '..3...'; STRING S(P:2) S(P:2) ... POINTER P: both modifiers evaluated once at the start (§1985:IV.4.3.8 default) -> 'ABAB'; INSPECT X(P:3) TALLYING P: modifier fixed at the start -> 3 tallied, P=4; TE(Q)(P:2) after the subscript -> 'XY'; FUNCTION UPPER-CASE(TE(2))(2:2) after the function -> 'BC'; FUNCTION MAX(TE(ALL)(2:1)) applies to each element -> 'b'; MIN(TE(ALL)(3:2)) -> '21'; PERFORM UNTIL S(P:1) re-evaluated at each test -> P=4,K=3; MOVE TE(Q)(P:1) TO P Q B: sender evaluated once -> '4' to all three"
    },
    {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-088/rm3a.cob (first version, run rm3a-001)",
-    "printed": "error COBOL1651: STRING INTO 'Z (K:4)': identifier-3 shall not be reference-modified",
-    "expected": "refused at 1985 by §1985:VI.6.25.3 SR3 (Identifier-3 must not be reference modified)"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c4rma.cob",
+    "printed": "1 [AABBCC] / 2 [ABBCC     ] / 3 [ABBCC  QQ ] / 4 [F         ] / 5 [ABCDEF    ] / 6 [EF        ] / 7 [----------3-]",
+    "expected": "an ODO group's (2:) runs to its current end (6 then 10 characters after D=5); bounds (6:1) and (1:6); (D:) with D=5; MOVE \"3\" TO P TE(P)(P:1): subscript then modifier evaluated before that receiver's store -> TE(3)(3:1)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.4.4 GR3",
     "check": "OK  §1985:IV.4.3.8.4.4 GR3  (4.3.8.4.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:IV.4.3.8",
+    "check": "OK  §1985:IV.4.3.8  (4.3.8 Uniqueness of Reference)  the text is in the clause; it lies in p4"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR2",
+    "check": "OK  §1985:VI.6.19.4 GR2  (6.19.4 General Rules)  the text is in GR2"
    }
   ],
-  "notes": "Every timing arm GR3 names, combined with the statement timings of §1985:IV.4.3.8 (evaluated once as the first operation), MOVE GR2 and the UNSTRING change, gave the expected result. The modifier is part of the frozen place identification, so it is evaluated with the subscripts and never re-read mid-statement.",
+  "notes": "PlaceIdentification.Freeze hoists every run-time subscript/modifier fragment to the head of the statement, SenderFirst orders the sender before each receiver's identification, and the MOVE path identifies each receiver just before its store; the probes show each timing the 1985 statement rules ask for, including the ALL-subscript and function-reference forms Amendment 1 adds.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,8 +74,8 @@
  "refuter": {
   "rule-id": "1985-GR-IV.4.3.8.4.4-3",
   "refutation": "UPHELD",
-  "classes": "c,f",
-  "evidence": "Probe refute-1985-088/src/p2.cob at --std 85 (run p2-001), aimed at timings the reader did not try. MOVE '3' TO K Y(K:1) gave Y=..3.. (the receiver's modifier is evaluated before its own move, after K, §1985:VI.6.19.4 GR2). INSPECT X(K:3) TALLYING K FOR ALL 'A' gave K=3 (evaluated once at the start, not re-read as K grows). Format 3 INSPECT X(K:6) TALLYING K ... REPLACING ALL 'A' BY Y(K:1) gave X=ppbppc with K=5 (the BY operand is evaluated with K=1 before the tally, §1985:VI.6.18.4 GR17). UNSTRING ... INTO K Y DELIMITER IN D(K:1) COUNT IN CT gave D=,.... (the DELIMITER IN modifier is evaluated once, before examination, with K=1). FUNCTION MAX(TE(ALL)(2:1)) gave 9 (the modifier is applied to each ALL element). FUNCTION REVERSE(TE(K))(K:1) gave 1 (the modifier is applied after the function). Every result is what the text gives. cite.py: OK §1985:IV.4.3.8.4.4 GR3 the text is in GR3; OK §1985:VI.6.19.4 GR2 the text is in GR2; OK §1985:VI.6.18.4 GR17 the text is in GR17.",
+  "classes": "a,e,f",
+  "evidence": "I attacked the statement-specific timings the reader did not try. r4read.cob (r4read-003): READ F INTO W (RP:6), where RP is a field of the record. On the second read (RP 01 -> 04) the record landed at W(4:6) '...04BBBB...', so the modifier was evaluated after the record was read (§1985:VII.4.4.4 GR8b, applied through IV.4.3.8.4.4 GR3b). READ F INTO TE (RP) used the new RP (02). r4srch.cob: SEARCH WHEN TE (IX) (2:1) is re-evaluated at each index step (found at IX=3). PERFORM VARYING P UNTIL S (P:1) = 'E' -> P=05 K=04. PERFORM WITH TEST AFTER UNTIL S (P:2) -> P=03 K=02. SEARCH ... VARYING P WHEN TE (IX) (P:1) re-evaluates P at each step and prints NOTFOUND, which is correct (a P frozen at 1 would have matched TE(4)). EVALUATE S (P:1) is evaluated once at the start. cite.py: OK §1985:IV.4.3.8.4.4 GR3 'evaluated at the time subscripting would be evaluated if subscripts had been specified'; OK §1985:VII.4.4.4 GR8b 'evaluated after the record has been read'; OK §1985:VI.6.21.4 GR10c 'evaluated each time the condition is tested'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
