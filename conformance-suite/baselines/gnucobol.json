@@ -1907,6 +1907,7 @@
       "pb5184_replacing_function_once": "FAIL",
       "pb5185_move_corresponding_subscript_per_pair": "PASS",
       "pb5186_negative_base_real_root_85": "FAIL",
+      "pb518_clause_placement_legal": "PASS",
       "pb5190_condition_name_value_fits": "PASS",
       "pb5196_record_contains_equal_bounds": "FAIL",
       "pb5197_record_contains_range_documents_1985": "FAIL",

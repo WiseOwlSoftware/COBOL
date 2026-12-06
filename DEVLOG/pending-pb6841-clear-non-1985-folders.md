@@ -20,3 +20,11 @@ The 87 tests that stay marked are the lint's residue: 55 numeric DISPLAY forms t
 it cannot place, 16 signed with the sign not separate, 9 computational usage), 10 text past column 72, 8 DISPLAY UPON a
 device, 7 symbolic-character or national items, and 7 others, each with its reason in the addendum. Design §8 Stage 2 now
 says the tools run over every folder holding a test accepted at 85.
+
+The review (round 1) found the rewrite routing a numeric item with BLANK WHEN ZERO through a second BLANK WHEN ZERO
+edited item, which hid the clause pb566, pb510 and l1c04 test; such an item is numeric edited (§1985:VI.5.4.4 GR2), so
+the lint now passes it as written and the rewrite never touches it. The rewrite also moved every DISPLAY that followed a
+statement, and pseudo-text with it, which undid l1c17_separator_spaces's witness of a period and spaces between two
+sentences on one line; it now moves only a DISPLAY it rewrites. The 65 tests either change reached were rewritten again
+from main and re-proved, the headers that quoted an old zero-padded image now quote the `.out`, and pb518 cleared with
+the lint fix: rows 782 (accepted-uncleared 85), NIST 6,660 (NC107A's VALUE tests, met by the cleared pb577).
