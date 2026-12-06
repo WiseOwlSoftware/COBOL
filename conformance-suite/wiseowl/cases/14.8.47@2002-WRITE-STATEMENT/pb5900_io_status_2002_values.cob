@@ -13,7 +13,7 @@
       *> implementor-defined character set". A condition the
       *> implementor adds is a 9x: "This condition shall not duplicate
       *> any condition specified by the I-O status values 00 through
-      *> 61" (§2002:9.1.12.9 item 1). LSF is a sequential file framed
+      *> 61" (§2002:9.1.12.9 GR1). LSF is a sequential file framed
       *> by the implementor-name LINE-SEQUENTIAL (kb/Work PB5844,
       *> DOC-A.1-150), whose record may not hold the line delimiter.
       *> This implementation reports that refusal by its documented 9x,
@@ -29,7 +29,7 @@
       *> - RW1: a REWRITE of a record of the same size holding the line
       *>   delimiter is refused the same way: 99, and its USE runs.
       *> - RW2: the next REWRITE follows an unsuccessful REWRITE, not a
-      *>   successful READ: §2002:9.1.12.6 item 3's '43'.
+      *>   successful READ: §2002:9.1.12.6 GR3's '43'.
       *> - R2: the file still holds GOOD (neither REWRITE replaced it),
       *>   00, and the next READ is at end.
        IDENTIFICATION DIVISION.

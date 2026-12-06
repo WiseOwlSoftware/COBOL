@@ -9,7 +9,7 @@
       *> data-name with which it is associated." Two condition-names
       *> spelled B1-ONE, one under B1 and one under B2, in a record
       *> after a CD. Being subordinate, each is made unique by naming
-      *> its conditional variable as qualifier (§2002:8.4.1.1 rule 6).
+      *> its conditional variable as qualifier (§2002:8.4.1.1 SR6).
       *> A condition-name not subordinate to its variable would refuse
       *> the qualified references or resolve one to the wrong variable,
       *> which the B2 NOT line and the SET line (B2 set to 1) show.

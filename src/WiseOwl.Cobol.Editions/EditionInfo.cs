@@ -78,7 +78,7 @@ public readonly record struct EditionInfo
     public int MaxTextWordLength => Year == 2002 ? 322 : 65_535;
 
     /// <summary>Whether a text-word is a sequence of contiguous COBOL CHARACTERS (§1985:III.2 GRL4.3 "Any other sequence of contiguous COBOL
-    /// characters"; §2002:7.1.1.4 item 3 "any other sequence of contiguous COBOL characters bounded by separators") rather than, from 2014,
+    /// characters"; §2002:7.1.1.4 GR3 "any other sequence of contiguous COBOL characters bounded by separators") rather than, from 2014,
     /// "any other character or sequence of contiguous characters from the compile-time coded character set" (§2014:7.2.1.4 item 3): below
     /// 2014 a character outside the edition's COBOL character repertoire is in no text-word (kb/Work PB5608).</summary>
     public bool TextWordsAreCobolCharacters => Year < 2014;

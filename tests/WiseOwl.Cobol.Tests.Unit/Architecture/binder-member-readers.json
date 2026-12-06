@@ -167,6 +167,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckStrongTypeDeclarationsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.FacilityPresence",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OccursKeyResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass"
     ],
@@ -207,6 +208,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckGroupValueDeclarationsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckPictureRequiredPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckUsageDeclarationsPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.FacilityPresence",
       "WiseOwl.Cobol.Compiler.Binding.Passes.LinkRedefinitionsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveRedefinesPass",
@@ -426,6 +428,7 @@
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.FacilityPresence",
       "WiseOwl.Cobol.Compiler.Binding.Passes.LinkRedefinitionsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OoRouteMethodRedefinesBackingsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
@@ -651,6 +654,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckStorageLimitsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ClassifyRedefinesClassesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.FacilityPresence",
       "WiseOwl.Cobol.Compiler.Binding.Passes.GateFileRecordByteSurfacePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.InheritSignClausesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.LinkRedefinitionsPass",
@@ -995,6 +999,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::MethodScopedRoots": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.FacilityPresence",
       "WiseOwl.Cobol.Compiler.Binding.Passes.StorageFormPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::ReserveClassMemberNames": [

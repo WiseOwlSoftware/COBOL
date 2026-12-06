@@ -222,25 +222,10 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// division's holding no unsigned integer (kb/Work PB3390); both are refused here, the same way.</summary>
     private bool Refuse(ParserRuleContext ctx)
     {
-        var format = ClosedFormats.Of(ctx.Parent?.GetType());
-        // The drift test makes a missing row impossible; refuse anyway rather than return silently, because a
-        // silent return here is precisely the defect this pass exists to end.
-        string word = ctx.GetChild(0) is ParserRuleContext opening ? WrittenSource.Of(opening) : WrittenSource.Of(ctx);
-        if (format is null)
-        {
-            _edition.Error(DiagnosticCatalog.ClosedFormatUnrecognizedClause,
-                $"'{word}' is not a clause of the general format it is written in — and that format has no row "
-                + "in ClosedFormats.ByContext, which ClosedFormatDriftTests exists to prevent");
-            return false;
-        }
-        // A run written where a paragraph's computer-name stands is the NAME written as something that is none, and the
-        // refusal says so (COBOL7654, kb/Work PB5920) rather than calling it a stray paragraph or clause.
-        if (ctx is CobolParserCore.UnrecognizedClauseContext run && ClosedFormats.ComputerNameSlotOf(run) is { } paragraph)
-        {
-            _edition.Error(DiagnosticCatalog.ComputerNameNotASystemName, ClosedFormats.ComputerNameRefusal(word, paragraph, _edition.Edition));
-            return false;
-        }
-        _edition.Error(format.Diagnostic, format.Refusal(word, ClosedFormats.OwnerName(ctx), _edition.Edition));
+        // The one refusal of the node, shared with the missing-period report (ClosedFormats.RefusalOf, kb/Work PB6811): a
+        // row-less list, the computer-name slot (COBOL7654, kb/Work PB5920) and the row's own sentence.
+        var (diagnostic, message) = ClosedFormats.RefusalOf(ctx, _edition.Edition);
+        _edition.Error(diagnostic, message);
         return false;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 

@@ -24,5 +24,8 @@ internal sealed class ResolveFilesPass : IBindPass
     public PassViews Views => PassViews.None;
 
     /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder) => binder.FileControl.ResolveFiles();
 }

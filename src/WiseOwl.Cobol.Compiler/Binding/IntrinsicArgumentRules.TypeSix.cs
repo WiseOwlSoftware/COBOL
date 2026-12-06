@@ -359,7 +359,7 @@ internal static partial class IntrinsicArgumentRules
     /// kb/Work PB5886 rounds 3 to 5; PB5891 review R1-3): the intermediate <paramref name="e"/>, whose exact value is
     /// <paramref name="value"/>, as <paramref name="lane"/> (<see cref="NumericLanes.Combine"/>, the rule <c>NumericRenderer.CombineCore</c>
     /// dispatches on) computes it. (a) A real monomial is not shown exact. (b) A quotient's value keeps within the
-    /// <see cref="ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
+    /// <see cref="Tables.ExactFractionDigits"/> guard digits every nested quotient keeps. (c) On binary64 the value is an integer (binary64
     /// holds an integer below 10^15 exactly, and rounds a larger one to an integer). (d) On the SDIDI (every operation under a decimal
     /// engine; natively, an operation beside a floating-point literal, a numeric function's value or another SDIDI value) a value with
     /// fraction digits fits the lane's significant digits (<see cref="NumericLanes.SignificantDigits"/>), and an integer that does not
@@ -373,7 +373,7 @@ internal static partial class IntrinsicArgumentRules
         var caps = lanes.Select(lane => NumericLanes.SignificantDigits(lane, ctx.Cap)).OfType<int>().Distinct().Order().ToList();
         if (!quotient && !binary64 && caps.Count == 0) return value;
         int? digits = value.FractionDigits(out _);
-        if (quotient && (digits is null || digits > ExactFractionDigits)) return null;
+        if (quotient && (digits is null || digits > Tables.ExactFractionDigits)) return null;
         bool rounded = false;
         int? high = value.DigitHigh(ctx.DigitsOf);
         if (binary64)

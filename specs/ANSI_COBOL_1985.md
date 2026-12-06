@@ -23072,20 +23072,20 @@ Table 2 shown below points to the appropriate presentation rules for all permiss
 
 <table>
 <tr>
-<td colspan="2" rowspan="2">**</td>
-<td colspan="5">Applicable Rules ***</td>
+<th colspan="2" rowspan="2">**</th>
+<th colspan="5">Applicable Rules ***</th>
 </tr>
 <tr>
-<td colspan="5">If the PAGE clause is specified ****</td>
+<th colspan="5">If the PAGE clause is specified ****</th>
 </tr>
 <tr>
-<td>Sequence of LINE NUMBER clauses*</td>
-<td>NEXT GROUP clause</td>
-<td>Upper Limit</td>
-<td>Lower Limit</td>
-<td>First Print Line Position</td>
-<td>Next Group</td>
-<td>Final LINE-COUNTER Setting</td>
+<th>Sequence of LINE NUMBER clauses*</th>
+<th>NEXT GROUP clause</th>
+<th>Upper Limit</th>
+<th>Lower Limit</th>
+<th>First Print Line Position</th>
+<th>Next Group</th>
+<th>Final LINE-COUNTER Setting</th>
 </tr>
 <tr><td>A R</td><td></td><td>1</td><td>2</td><td>3a</td><td></td><td>4a</td></tr>
 <tr><td>R</td><td></td><td>1</td><td>2</td><td>3b</td><td></td><td>4a</td></tr>
@@ -23283,20 +23283,20 @@ Table 4 shown below points to the appropriate presentation rules for all permiss
 
 <table>
 <tr>
-<td colspan="2" rowspan="2">**</td>
-<td colspan="5">Applicable Rules ***</td>
+<th colspan="2" rowspan="2">**</th>
+<th colspan="5">Applicable Rules ***</th>
 </tr>
 <tr>
-<td colspan="5">If the PAGE clause is specified ****</td>
+<th colspan="5">If the PAGE clause is specified ****</th>
 </tr>
 <tr>
-<td>Sequence of LINE NUMBER clauses*</td>
-<td>NEXT GROUP clause</td>
-<td>Upper Limit</td>
-<td>Lower Limit</td>
-<td>First Print Line Position</td>
-<td>Next Group</td>
-<td>Final LINE-COUNTER Setting</td>
+<th>Sequence of LINE NUMBER clauses*</th>
+<th>NEXT GROUP clause</th>
+<th>Upper Limit</th>
+<th>Lower Limit</th>
+<th>First Print Line Position</th>
+<th>Next Group</th>
+<th>Final LINE-COUNTER Setting</th>
 </tr>
 <tr><td>A R</td><td>Absolute</td><td>1</td><td>2</td><td>3a</td><td>4a</td><td>5a</td></tr>
 <tr><td>A R</td><td>Relative</td><td>1</td><td>2</td><td>3a</td><td>4b</td><td>5b</td></tr>
@@ -27366,13 +27366,13 @@ Data Division Difference Summary
 
 | ELEMENT | 2ND STD | 3RD STD |
 |---|---|---|
-| RECORD clause (continued) | | |
+| &nbsp;RECORD clause (continued) | | |
 | &nbsp;&nbsp;Integer-4 TO integer-5 CHARACTERS | 1 SEQ | 1 SEQ |
 | | 1 REL | 1 REL |
 | | 1 INX | 1 INX |
 | | 1 RPW | 1 RPW |
-| REPORT clause | 1 RPW | 1 RPW |
-| VALUE OF clause | | |
+| &nbsp;REPORT clause | 1 RPW | 1 RPW |
+| &nbsp;VALUE OF clause | | |
 | &nbsp;&nbsp;Implementor-name IS literal | 1 SEQ | 1 SEQ Z |
 | | 1 REL | 1 REL Z |
 | | 1 INX | 1 INX Z |

@@ -659,10 +659,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void BindResolve(Core.ProgramUnitContext program)
     {
         BindPipeline.ValidateFullChainOnce();
+        var presence = new FacilityPresence();
         foreach (var pass in BindPipeline.Build(program))
         {
             State.Require(pass.Requires, pass.Name);   // watermark gate: the declared prerequisite actually RAN (P6 Step 6)
-            using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
+            // A pass whose facility the unit lacks would visit nothing, and entering it JIT-compiles its whole body (kb/Work PB6817).
+            // Under the drift witness (PassFacilityDriftTests) the skipped pass is entered anyway and what it did is recorded.
+            if (presence.Serves(this, pass.Serves))
+                using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
+            else if (FacilityWitness.Current is { } witness)
+            {
+                int records = Edition.Records.Count, appends = State.Gate.Appends;
+                using (State.Gate.Running(pass)) pass.Run(this);
+                witness.Add(pass.Name, [.. Edition.Records.Skip(records).Select(d => d.ToString())], State.Gate.Appends - appends);
+            }
             State.MarkProduced(pass.Produces);
         }
     }
@@ -4564,7 +4574,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// takes <see cref="CompositionForest"/> instead; that distinction is why the §2023:13.18.63.3 SR13/SR14 screen
     /// missed the whole TYPE population on its first landing.</para>
     /// </summary>
-    public IEnumerable<DataItem> ConformanceForest() => DeclaredForest().Where(IsWrittenEntry);
+    public IEnumerable<DataItem> ConformanceForest() => WalkForest(writtenOnly: true);
 
     /// <summary>Is <paramref name="item"/> an entry the programmer WROTE — no TYPE clone (its <c>TypeAnchor</c> is
     /// null)? The one filter <see cref="ConformanceForest"/> applies, asked of a single subtree by
@@ -4595,21 +4605,41 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <see cref="ForestSlice.Roots"/> as well (LinkageBinder.cs: "LINKAGE 01/77 items bind into the ordinary storage
     /// forest"), so walking both yielded every linkage item TWICE to every per-item pass (measured on a two-root
     /// LINKAGE SECTION: four items; found by kb/Work PB516's drift test).</summary>
-    internal IEnumerable<DataItem> DeclaredForest()
+    internal IEnumerable<DataItem> DeclaredForest() => WalkForest(writtenOnly: false);
+
+    /// <summary>The ONE walk of both forests (kb/Work PB6820): an explicit stack, one iterator for the whole forest, never a recursive
+    /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: kb/Work PB4302, <see cref="DataItem.DescendantsOf"/>).
+    /// <paramref name="writtenOnly"/> is <see cref="ConformanceForest"/>'s filter, <see cref="IsWrittenEntry"/> (no TYPE anchor among the item and
+    /// its ancestors) answered by carrying the anchor DOWN the walk instead of walking up from every item: a typed item and everything below it
+    /// is skipped whole. Children are read after the consumer has resumed from their parent, so a pass that composes children under an item it was
+    /// just handed (ExpandTypes) still has them walked.</summary>
+    private IEnumerable<DataItem> WalkForest(bool writtenOnly)
     {
         var temps = Temps.Clones.Count == 0 ? null
             : new HashSet<DataItem>(Temps.Clones.Select(t => t.Temp));
-        IEnumerable<DataItem> Walk(DataItem d)
+        var pending = new Stack<DataItem>();
+        // The roots first, then the TYPE declarations, read when the roots are done (a declaration registered during the root walk is seen).
+        bool rootsDone = false;
+        foreach (var root in State.Forest.Roots.Reverse()) pending.Push(root);
+        while (true)
         {
+            if (pending.Count == 0)
+            {
+                if (rootsDone) yield break;
+                rootsDone = true;
+                foreach (var decl in AllTypeDecls().Reverse()) pending.Push(decl);
+                continue;
+            }
+            var d = pending.Pop();
             // Prune a synthesized compiler temp's WHOLE subtree: a group temp (a UDF group-RETURNING result)
             // clones the callee's already-gated children — re-yielding them would double-fire the per-item
             // data-attribute gates in the CALLER's unit (the same exclusion the elementary temp always had).
-            if (temps is not null && temps.Contains(d)) yield break;
+            if (temps is not null && temps.Contains(d)) continue;
+            if (writtenOnly && d.TypeName is not null) continue;   // a TYPE clone: this item and every descendant has a TypeAnchor
             yield return d;
-            foreach (var c in d.Children)
-                foreach (var x in Walk(c)) yield return x;
+            var children = d.Children;
+            for (int i = children.Count - 1; i >= 0; i--) pending.Push(children[i]);
         }
-        return State.Forest.Roots.SelectMany(Walk).Concat(AllTypeDecls().SelectMany(Walk));
     }
 
     /// <summary>Whether a candidate condition-name is a TYPE DECLARATION's own member — one that §2023:8.4.2.2.1 SR4
