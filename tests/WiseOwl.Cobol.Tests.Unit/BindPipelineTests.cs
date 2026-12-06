@@ -94,8 +94,8 @@ public sealed class BindPipelineTests
     {
         var passes = new IPassInfo[]
         {
-            new GroupBindPass("storage", PassPhase.UsageCollected, PassPhase.StorageComputed, _ => { }),
-            new GroupBindPass("usage", PassPhase.ProcedureBound, PassPhase.UsageCollected, _ => { }),
+            new GroupBindPass("storage", PassPhase.UsageCollected, PassPhase.StorageComputed, PassFacility.Always, _ => { }),
+            new GroupBindPass("usage", PassPhase.ProcedureBound, PassPhase.UsageCollected, PassFacility.Always, _ => { }),
         };
         var ex = Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDag(passes));
         Assert.Contains("storage", ex.Message);
@@ -165,5 +165,8 @@ public sealed class BindPipelineTests
         BindPipeline.ValidateDag(passes);   // must not throw
     }
 
-    private sealed record TestPass(string Name, PassPhase Requires, PassPhase Produces, PassViews Views = default) : IPassInfo;
+    private sealed record TestPass(string Name, PassPhase Requires, PassPhase Produces, PassViews Views = default) : IPassInfo
+    {
+        public PassFacility Serves => PassFacility.Always;
+    }
 }
