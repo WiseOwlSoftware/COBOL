@@ -91,7 +91,7 @@ internal sealed class ProgramLowering
         LowerData(type);
 
         // The static constructor builds each profile; the instance constructor gives each item its initial value
-        // (§2023:14.6.2.3.2: working-storage is placed in its initial state when the program is first activated, and the
+        // (§2023:14.6.2.3.2: static data is placed in the initial state the first time the program is activated, and the
         // runtime makes one instance per such state).
         IlMethodDef constructor = type.DefineMethod(".ctor",
             MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
@@ -112,7 +112,7 @@ internal sealed class ProgramLowering
 
         IlMethodDef activate = LowerActivate(type);
 
-        // Call (§2023:14.9.4.4: the activation of a called program): the activation runs with the called flag set, and
+        // Call (§2023:14.9.4.4 GR1: the caller is the activating runtime element): the activation runs with the called flag set, and
         // the flag is cleared however the activation ends.
         MethodInfo interfaceCall = _catalog.Method(typeof(ICobolProgram), nameof(ICobolProgram.Call), typeof(CobolArg[]), typeof(CobolArg?));
         IlMethodDef call = type.DefineMethod(interfaceCall.Name,
@@ -521,7 +521,7 @@ internal sealed class ProgramLowering
             foreach (AttributeApplication table in RepositoryAttributes.TableAttributes(record))
                 entry.AddAttribute(Attribute(table));
 
-        // Call(): activate the program through the run unit's activation boundary, as a CALL naming it does (§2023:14.9.4.4).
+        // Call(): activate the program through the run unit's activation boundary, as a CALL naming it does (§2023:14.9.4.4 GR1).
         IlMethodDef call = entry.DefineMethod("Call", MethodAttributes.Public | MethodAttributes.Static | MethodAttributes.HideBySig,
             new IlMethodSignature(false, Void, []), []);
         var il = new IlBodyBuilder();
@@ -538,7 +538,7 @@ internal sealed class ProgramLowering
         il.Emit(IlOp.Ret);
         call.Body = il.Build(call.Signature);
 
-        // Cancel(): CANCEL the program in the current run unit (§2023:14.9.5).
+        // Cancel(): CANCEL the program in the current run unit (§2023:14.9.5.1).
         IlMethodDef cancel = entry.DefineMethod("Cancel", MethodAttributes.Public | MethodAttributes.Static | MethodAttributes.HideBySig,
             new IlMethodSignature(false, Void, []), []);
         il = new IlBodyBuilder();
@@ -572,7 +572,7 @@ internal sealed class ProgramLowering
         il.Emit(IlOp.Call, _catalog.Ref(_catalog.RunModule));
         IlLabel end = il.DefineLabel();
         il.Branch(IlOp.Leave, end);
-        IlLabel handlerStart = il.MarkNewLabel();   // STOP RUN ends the run unit here (§2023:14.9.42.4)
+        IlLabel handlerStart = il.MarkNewLabel();   // STOP RUN ends the run unit here (§2023:14.9.42.4 GR6)
         il.Emit(IlOp.Pop);
         il.Branch(IlOp.Leave, end);
         il.MarkLabel(end);

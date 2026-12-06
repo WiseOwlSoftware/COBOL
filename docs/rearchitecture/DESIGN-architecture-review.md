@@ -153,7 +153,8 @@ is tracked tooling with a self-test, so the next batch is a command, never a bri
 | reference resolution (`reference-resolution`) | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/NameTables/**` | — |
 | validation and edition gating (`validation`) | `src/WiseOwl.Cobol.Compiler/Validation/**` `src/WiseOwl.Cobol.Compiler/Binding/Validation/**` | — |
 | lowering and the bound tree (`bound-tree`) | `src/WiseOwl.Cobol.Compiler/Binding/Bound/**` `src/WiseOwl.Cobol.Compiler.SourceGen/**` | — |
-| Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Backend.CSharp/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
+| the back-end contract and Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Compiler/CodeGen/**` `src/WiseOwl.Cobol.Compiler/Backend/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` `src/WiseOwl.Cobol.Backend.CSharp/**` | — |
+| CIL code generation (the lowering, the SRM and Cecil writers) (`cil-codegen`) | `src/WiseOwl.Cobol.Backend.Cil/**` `src/WiseOwl.Cobol.Backend.Cil.Srm/**` `src/WiseOwl.Cobol.Backend.Cil.Cecil/**` | — |
 | OO (`oo`) | `src/WiseOwl.Cobol.Compiler/Oo/**` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` | — |
 | runtime values and numerics (`runtime-values`) | `src/WiseOwl.Cobol.Runtime/{Values,Intrinsics,Verbs}/**` `src/WiseOwl.Cobol.Runtime/*.{cs,csproj}` | — |
 | runtime collation, Unicode and globalization (`runtime-text`) | `src/WiseOwl.Cobol.Runtime/{Collation,Unicode,Globalization}/**` | — |
@@ -660,12 +661,16 @@ layer 9 binds ("A source unit begins with an identification division and ends wi
 compilation group"); §2023:14.1's statements are what layer 11 renders ("The procedure division in a function, a method,
 or a program contains statements that are to be executed").
 
-**The assembly rules (kb/Work PB6832).** The back ends are assemblies of their own, so the file also carries an `assemblies` object, and
+**The assembly rules (kb/Work PB6832, PB6834).** The back ends are assemblies of their own, so the file also carries an `assemblies` object, and
 `ArchitectureEdgesDriftTests.EveryProductAssemblyReference_KeepsTheCompilerFreeOfEveryBackEnd` reads each built product assembly's
 AssemblyRef table and `InternalsVisibleTo` attributes against it (`Architecture/EdgesAssemblies.cs`): the compiler (`compiler`) references
-no assembly of `backends` and none of `backendOnly` (a back end's toolchain: `Microsoft.CodeAnalysis*`); no back end references another;
+no assembly of `backends` or `backendLibraries`; no back end references another; a back-end library (`WiseOwl.Cobol.Backend.Cil`, the CIL
+lowering and writer seam the SRM and Cecil back ends share) references no back end and is referenced only by a back end or a host; each
+`toolchains` entry's assemblies (`Microsoft.CodeAnalysis*`, `Mono.Cecil*`) are referenced by its `owners` alone; an assembly of `forbidden`
+references none of the names listed for it (the CIL seam no `System.Reflection.Metadata`, which the compiler and the runtime also use);
 only an assembly of `hosts` (the command line, `cobol`) references both the compiler and a back end; and the compiler's friend grants are
-exactly `compilerFriends`. A new back end is a new entry of `backends` and, while the bound tree is internal, of `compilerFriends`.
+exactly `compilerFriends`. A new back end is a new entry of `backends` and, while the bound tree is internal, of `compilerFriends` when it
+reads the tree itself (the CIL back ends read it through their library, the one friend among them).
 
 **The allowed edges — the whole list, and the file that holds it.** The rule lives in ONE place,
 `docs/rearchitecture/architecture-edges.json`, which the drift test reads and this section only explains; an edge

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.Cil.Cecil;
+using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler.Backend;
 
@@ -16,11 +18,14 @@ internal static class Backends
     /// <summary>The back end a compilation uses when the command line names none.</summary>
     public static BackendId Default => BackendId.CSharp;
 
-    /// <summary>The back end <paramref name="id"/> names. One this host does not ship is refused by name, never replaced by
-    /// another.</summary>
+    /// <summary>The back end <paramref name="id"/> names (<c>--backend</c>, spelled by <see cref="BackendNames"/>): one direct
+    /// construction per back end. An id with no arm is refused by name, never replaced by another back end.</summary>
     public static CodeGenBackend Create(BackendId id) => id switch
     {
         BackendId.CSharp => new RoslynBackend(),
-        _ => throw new NotSupportedException($"this cobol does not ship the back end {id}; it ships {BackendId.CSharp}"),
+        BackendId.CilSrm => new SrmBackend(),
+        BackendId.CilCecil => new CecilBackend(),
+        _ => throw new ArgumentOutOfRangeException(nameof(id), id,
+            $"this cobol ships no back end {id}; it ships {string.Join(", ", BackendNames.All)}"),
     };
 }

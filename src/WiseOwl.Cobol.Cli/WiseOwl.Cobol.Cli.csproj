@@ -14,13 +14,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
-    <!-- The back end this host ships and composes (Backends.cs; kb/Work PB6832). -->
+    <!-- The back ends this host ships and composes (Backends.cs, selected by the backend option; kb/Work PB6832, PB6834). -->
     <ProjectReference Include="..\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil.Srm\WiseOwl.Cobol.Backend.Cil.Srm.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil.Cecil\WiseOwl.Cobol.Backend.Cil.Cecil.csproj" />
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <!-- CompiledProgramCache compiles with the back end Backends.Create constructs (kb/Work PB6834). -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
   <!-- THE PACKAGE SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish

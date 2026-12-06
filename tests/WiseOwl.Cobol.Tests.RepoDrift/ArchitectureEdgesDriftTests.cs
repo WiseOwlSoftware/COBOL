@@ -397,10 +397,12 @@ public sealed class ArchitectureEdgesDriftTests
     }
 
     /// <summary>
-    /// ⛔ THE BACK ENDS STAY APART, AT THE ASSEMBLY LEVEL (kb/Work PB6832; docs/rearchitecture/DESIGN-backend-abstraction.md):
+    /// ⛔ THE BACK ENDS STAY APART, AT THE ASSEMBLY LEVEL (kb/Work PB6832, PB6834; docs/rearchitecture/DESIGN-backend-abstraction.md):
     /// every built product assembly's AssemblyRef table and the compiler's <c>InternalsVisibleTo</c> grants are read from
     /// metadata and held to the edges file's <c>assemblies</c> object (<see cref="EdgesAssemblies"/>): the compiler references
-    /// no back end and no Roslyn, no back end references another, only the host composes the compiler with a back end, and
+    /// no back end, no back-end library and no toolchain; no back end references another (the SRM and Cecil back ends never
+    /// each other); Roslyn is the C# back end's alone and Mono.Cecil the Cecil back end's; the CIL lowering references no
+    /// back end and no writer library (System.Reflection.Metadata); only the host composes the compiler with a back end; and
     /// the compiler's friends are exactly the pinned list. The namespace walk cannot state these: a back end is a whole
     /// assembly, and a reference to Roslyn crosses no product namespace.
     /// </summary>
@@ -418,47 +420,76 @@ public sealed class ArchitectureEdgesDriftTests
             + string.Join("\n  ", failures));
     }
 
-    /// <summary>The assembly checker fails on each planted violation (the compiler referencing a back end or Roslyn, a back
-    /// end referencing another, a non-host composing, an unlisted <c>WiseOwl.Cobol.Backend.*</c> assembly, a friend the
-    /// file does not pin) and passes the clean input, so a green run is evidence.</summary>
+    /// <summary>The assembly checker fails on each planted violation (the compiler referencing a back end or a toolchain, a
+    /// back end referencing another, a non-host composing, a back-end library referencing a back end or referenced by an
+    /// assembly that is neither a back end nor a host, a toolchain referenced by a back end that does not own it, a forbidden
+    /// reference, an unlisted <c>WiseOwl.Cobol.Backend.*</c> assembly, a friend the file does not pin) and passes the clean
+    /// input, so a green run is evidence.</summary>
     [Fact]
     public void TheAssemblyChecker_FailsOnEveryPlantedViolation_AndPassesTheCleanInput()
     {
-        var rules = new EdgesAssemblies("planted", "C", ["WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B"],
-            ["Roslyn", "Roslyn.*"], ["Host"], ["WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B", "Tests"]);
+        const string A = "WiseOwl.Cobol.Backend.A", B = "WiseOwl.Cobol.Backend.B", D = "WiseOwl.Cobol.Backend.D", L = "WiseOwl.Cobol.Backend.L";
+        var rules = new EdgesAssemblies("planted", "C", [A, B, D], [L],
+            [new EdgesToolchain([A], ["Roslyn", "Roslyn.*"]), new EdgesToolchain([D], ["Cecil", "Cecil.*"])],
+            [new EdgesForbidden(L, ["Meta", "Meta.*"], "the seam names no writer library")],
+            ["Host"], [A, L, "Tests"]);
         static AssemblyFacts Facts(string[] references, string[]? friends = null) =>
             new(references.ToHashSet(StringComparer.Ordinal), friends ?? []);
         var clean = new Dictionary<string, AssemblyFacts>(StringComparer.Ordinal)
         {
-            ["C"] = Facts(["Lower"], ["WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B", "Tests"]),
+            ["C"] = Facts(["Lower", "Meta"], [A, L, "Tests"]),
             ["Lower"] = Facts([]),
-            ["WiseOwl.Cobol.Backend.A"] = Facts(["C", "Roslyn.CSharp"]),
-            ["WiseOwl.Cobol.Backend.B"] = Facts(["C"]),
-            ["Host"] = Facts(["C", "WiseOwl.Cobol.Backend.A", "WiseOwl.Cobol.Backend.B"]),
+            [A] = Facts(["C", "Roslyn.CSharp"]),
+            [L] = Facts(["C"]),
+            [B] = Facts(["C", L, "Meta"]),
+            [D] = Facts(["C", L, "Cecil"]),
+            ["Host"] = Facts(["C", A, B, D, L]),
         };
         Assert.Empty(rules.Check(clean));
 
         Dictionary<string, AssemblyFacts> With(string name, AssemblyFacts facts) =>
             new(clean, StringComparer.Ordinal) { [name] = facts };
-        Assert.Contains(rules.Check(With("C", Facts(["Lower", "WiseOwl.Cobol.Backend.A"], [.. rules.CompilerFriends]))),
-            f => f.Contains("C references back end WiseOwl.Cobol.Backend.A: only a host", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("C", Facts(["Lower", A], [.. rules.CompilerFriends]))),
+            f => f.Contains($"C references back end {A}: only a host", StringComparison.Ordinal));
         Assert.Contains(rules.Check(With("C", Facts(["Lower", "Roslyn"], [.. rules.CompilerFriends]))),
-            f => f.Contains("C references Roslyn, a back end's toolchain", StringComparison.Ordinal));
+            f => f.Contains($"C references Roslyn, a back end's toolchain: only {A}", StringComparison.Ordinal));
         Assert.Contains(rules.Check(With("Lower", Facts(["Roslyn.CSharp"]))),
             f => f.Contains("Lower references Roslyn.CSharp", StringComparison.Ordinal));
-        Assert.Contains(rules.Check(With("WiseOwl.Cobol.Backend.B", Facts(["C", "WiseOwl.Cobol.Backend.A"]))),
-            f => f.Contains("no back end references another", StringComparison.Ordinal));
-        Assert.Contains(rules.Check(With("Lower", Facts(["WiseOwl.Cobol.Backend.B"]))),
-            f => f.Contains("Lower references back end WiseOwl.Cobol.Backend.B: only a host", StringComparison.Ordinal));
-        Assert.Contains(rules.Check(With("WiseOwl.Cobol.Backend.C", Facts(["C"]))),
-            f => f.Contains("WiseOwl.Cobol.Backend.C is named as a back end", StringComparison.Ordinal));
-        Assert.Contains(rules.Check(With("C", Facts(["Lower"], [.. rules.CompilerFriends, "Host"]))),
+        Assert.Contains(rules.Check(With(B, Facts(["C", L, A]))),
+            f => f.Contains($"back end {B} references back end {A}: no back end references another", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(B, Facts(["C", L, D]))),
+            f => f.Contains($"back end {B} references back end {D}: no back end references another", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(D, Facts(["C", L, "Cecil", B]))),
+            f => f.Contains($"back end {D} references back end {B}: no back end references another", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(B, Facts(["C", L, "Cecil.Rocks"]))),
+            f => f.Contains($"{B} references Cecil.Rocks, a back end's toolchain: only {D}", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(D, Facts(["C", L, "Cecil", "Roslyn"]))),
+            f => f.Contains($"{D} references Roslyn, a back end's toolchain: only {A}", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(L, Facts(["C", "Cecil"]))),
+            f => f.Contains($"{L} references Cecil, a back end's toolchain: only {D}", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(L, Facts(["C", "Meta"]))),
+            f => f.Contains($"{L} references Meta, which the assemblies' forbidden list denies it: the seam names no writer library",
+                StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With(L, Facts(["C", B]))),
+            f => f.Contains($"back-end library {L} references back end {B}: a library the back ends share references none",
+                StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("C", Facts(["Lower", L], [.. rules.CompilerFriends]))),
+            f => f.Contains($"C references back-end library {L}: only a back end or a host", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("Lower", Facts([B]))),
+            f => f.Contains($"Lower references back end {B}: only a host", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("WiseOwl.Cobol.Backend.E", Facts(["C"]))),
+            f => f.Contains("WiseOwl.Cobol.Backend.E is named as a back end", StringComparison.Ordinal));
+        Assert.Contains(rules.Check(With("C", Facts(["Lower"], [.. rules.CompilerFriends, B]))),
             f => f.Contains("but the assemblies' compilerFriends pin", StringComparison.Ordinal));
         Assert.Contains((rules with { CompilerFriends = [.. rules.CompilerFriends, "Host"] })
                 .Check(With("C", Facts(["Lower"], [.. rules.CompilerFriends, "Host"]))),
-            f => f.Contains("to product assembly Host, which is no back end", StringComparison.Ordinal));
+            f => f.Contains("to product assembly Host, which is no back end and no back-end library", StringComparison.Ordinal));
         Assert.Contains((rules with { Backends = [.. rules.Backends, "Gone"] }).Check(clean),
             f => f.Contains("back end Gone is no product assembly", StringComparison.Ordinal));
+        Assert.Contains((rules with { BackendLibraries = [.. rules.BackendLibraries, "Gone"] }).Check(clean),
+            f => f.Contains("back-end library Gone is no product assembly", StringComparison.Ordinal));
+        Assert.Contains((rules with { Forbidden = [.. rules.Forbidden, new EdgesForbidden("Gone", ["X"], "r")] }).Check(clean),
+            f => f.Contains("the forbidden references of Gone", StringComparison.Ordinal));
     }
 
     /// <summary>The product projects of WiseOwl.Cobol.sln the edges file does not exclude, each with its source directory
