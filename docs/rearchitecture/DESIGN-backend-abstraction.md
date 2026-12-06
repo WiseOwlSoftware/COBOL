@@ -395,7 +395,7 @@ describe the tree as it is; the rest are design.
 | built | `tests/WiseOwl.Cobol.Tests.RepoDrift/Architecture/BackendContractDriftTests.cs` (reflection + a scan of the back-end assembly) | Enforce §1: no `string`-returning render member / no raw-C#-identifier field on any `Place`/`Bound*` (§6). Generalizes `DESIGN-codegen-backend.md §6 R5`. |
 | create *(not yet built)* | assemblies `WiseOwl.Cobol.Backend.Cil` (the lowering: `CilStatementEmitter`, `CilExpressionEmitter`, `CilConditionEmitter`, the place lowering, `CilRuntimeApi`, `CilDispatcher`, `IIlWriter` and its model types), `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (one `CodeGenBackend` each, `BackendId.CilSrm` / `CilCecil`) | The two CIL back ends, each writer isolated with its own dependency (§3). Answers topology Open Q4. |
 | create *(PHASE-16 M0, optional)* | a `NullBackend` and an in-box `System.Reflection.Emit` `DisplayBackend` | Dependency-free seam-proof (§3.3). |
-| edit *(with the second back end)* | `Cli/Program.cs` — add `--backend csharp|cil-srm|cil-cecil` (default `csharp`) that selects the `BackendId` handed to `Backends.Create`; an unknown or unshipped id is a loud error naming the shipped ones | CLI selection. Not built: one back end ships. |
+| edit *(with the second back end)* | `Cli/Program.cs` — add `--backend csharp|srm|cecil` (default `csharp`) that selects the `BackendId` handed to `Backends.Create`; an unknown or unshipped id is a loud error naming the shipped ones | CLI selection. Not built: one back end ships. |
 | create *(PHASE-16)* | `tests/WiseOwl.Cobol.Tests.BackendEquivalence/` | Byte-compare Roslyn vs Cil stdout on the corpus (§ PHASE-16). |
 
 ---
