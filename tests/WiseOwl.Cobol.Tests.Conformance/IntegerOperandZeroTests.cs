@@ -76,7 +76,7 @@ public sealed class IntegerOperandZeroTests
     [InlineData("PB6021R7", "\n    RECORD CONTAINS -20 CHARACTERS", "", "DISPLAY N", "RECORD CONTAINS -20 CHARACTERS: the integer operand -20 shall be unsigned")]
     public void SignWhereNoRulePermitsIt_IsCOBOL7737_Once(string pid, string fd, string ws, string proc, string expected)
     {
-        foreach (var (std, rule) in new[] { (85, "§1985:III.2 p142"), (2002, "ISO §2002:5.4 item 1"), (2014, "ISO §2014:5.5 item 1"), (2023, "ISO §2023:5.5 SR1") })
+        foreach (var (std, rule) in new[] { (85, "§1985:III.2 p142"), (2002, "ISO §2002:5.4 SR1"), (2014, "ISO §2014:5.5 item 1"), (2023, "ISO §2023:5.5 SR1") })
         {
             var (ok, errors, _) = EditionHarness.CompileFull(Prog(pid, "", fd, ws, "\nMAIN-P.\n    " + proc), std);
             Assert.False(ok, $"[{pid} @ {std}] must be REJECTED");
