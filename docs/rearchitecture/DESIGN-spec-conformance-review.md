@@ -2649,6 +2649,23 @@ the reader's own path, so the audit verifies it at the pin as before. A member t
 a member the base declares more than once, a bare path and a namesake in a file git does not record as the renamed one are
 re-read. PB6832 moved the C# back end's 83 files to an assembly of their own: 566 reads named them, 528 re-sited (`resite --all`),
 38 were re-read.
+(2b) THE THIRD LAWFUL MOVE, A DECLARED RENAME (kb/Work PB6839; `code_reads.DeclaredRenames`, `code_reads.text_renames`): the
+member's text differs from the text (1) or (2a) compares (the pin's; the base's, in a file the change renamed) ONLY by
+identifiers the same change renamed at their DECLARATION. The comparison is of token lists (`CSharpSymbols.member_tokens`, the
+tokens `member_digest` hashes), never of strings: one length, every differing token an identifier (no keyword), one old name
+always to the same new one and no two old names to one, no old name left standing in the new text and no new name already
+standing in the old. Each pair must be a declaration the change renamed: the base declares the old name in some C# file and the
+head in none, the head declares the new name and the base in none (`git grep -w` finds the files that mention it,
+`CSharpSymbols.declares` decides which declare it: a type, member, field, enum member, local function or parameter; a local
+variable is no declaration, so renaming one is an edit). Any other token difference (a changed call, an argument, a literal, a
+name the change did not rename at its declaration, a name inside an interpolated string, which the lexer keeps as one token) is
+an edit, and the read is re-read. The search of (3) asks it too: when no member of the touched files has the pin's text, the
+members whose text differs from it only so are searched (`renamed_twins`, the member's own name included). The refusal's
+RE-SITE lines and `resite` name the renames (`renamed declarations: CodeWriter -> CSharpRecorder`); the record is the same
+`{from, to, digest}`, and the landing asks the move of a newly recorded re-site again with the change's own renames. Why: a
+rename changes the name a reader saw, not what the code computes; PB6839 renamed the emitters' writer `CodeWriter` to
+`CSharpRecorder`, and 144 reads of the members that take it were otherwise owed a re-read of code that differed by that one
+name. Self-tests: `case_38` to `case_40`.
 These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
 ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
 `moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited
@@ -2665,7 +2682,7 @@ resolver of `resite` itself), so `code_location` stays the one resolver and `cod
 what depends on the record and the pin alone (`resite_record_problems`): a wrong shape, a `from` that is no entry of the read, a
 `to` of no location shape, a digest that is not the member's text at the pin. The landing also asks the move conditions of (2) of
 each re-site the change records (an item the base's record does not hold), at the head it judges. (6) THE REFUSAL of `code_read_landing.py` splits the moved rows: those every one of
-whose moved entries is one member with the same text among the files the change touched (RE-SITE, each entry with its new site and
+whose moved entries is a lawful move of (1), (2a) or (2b) (RE-SITE, each entry with its new site, the renames it carried and
 the command) and the rest (RE-READ, each entry with why); the staled rows keep only the re-read. Self-tests: `case_29` to `case_31`
 of `scripts/selftests/spec/code_reads/test_code_reads.py`.
 
