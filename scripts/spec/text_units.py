@@ -12,8 +12,8 @@ what it returns. Design: "Phase A, continued", section 3 of docs/rearchitecture/
 THE SEGMENTATION (design point 1):
   - Blank lines separate candidate paragraphs. A sentence ends in `.`, `?` or `!`, optionally followed by closing
     brackets or quotes (§2023:8.4.2.1's second paragraph ends "(See 8.4.6, Scope of names.)"). A candidate CONTINUES the
-    unit before it when that unit ends no sentence and the candidate opens in lowercase or with a continuation word
-    (`CONTINUATION_WORDS`): the 2023 text breaks 42 sentences across a blank line that way
+    unit before it when that unit ends no sentence and the candidate opens in lowercase (`CONTINUES`; a capital opens a
+    sentence, a continuation word's included): the 2023 text breaks 42 sentences across a blank line that way
     (`data/paragraph-joins-2023.json`, the join's self-test population).
   - A dash or lettered list item belongs to the unit before it (a unit ending in a colon owns its list); a candidate
     after the list that continues by the rule above is that unit's closing tail (§2023:14.7.5).
@@ -70,9 +70,12 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 SENTENCE_END = re.compile(r"[.?!][)\]\"'’”*]*\s*$")
 #: A unit that leads a list: it ends in a colon (closing emphasis allowed).
 LEADS = re.compile(r":[*\s]*$")
-#: The closed list of words a continuation may open with, besides any lowercase opening (design point 1).
-CONTINUATION_WORDS = ("and", "or", "nor", "but", "then", "where", "unless", "otherwise")
-CONTINUES = re.compile(rf"^(?:[a-z]|(?i:{'|'.join(CONTINUATION_WORDS)})\b)")
+#: A continuation opens in lowercase (design point 1): `and`, `or`, `unless`, `where` and every other word that carries
+#: a broken sentence on. A capital opens a sentence, even a continuation word's ("Unless otherwise specified, item
+#: identification is done ..." after the list item "reference modification", §2002:14.5.4: a paragraph the page prints
+#: at the block's margin, which a case-blind test joined to the item and so hid from the margin measurement; kb/Work
+#: PB5456).
+CONTINUES = re.compile(r"^[a-z]")
 #: A dash list item ("— a STOP statement"), and a lettered item ("a)", "a.", "b\\)").
 DASH_ITEM = re.compile(r"^\s*[—–-]\s+\S")
 LETTERED_ITEM = re.compile(r"^\s*[a-z]\\?[.)]\s")
@@ -264,8 +267,8 @@ def open_at_end(text: str) -> bool:
 
 def continues(prev: str, line: str) -> bool:
     """Does a candidate opening with `line` continue a unit whose text is `prev` (design point 1)? It does when `prev`
-    ends no sentence and leads no list, and the candidate opens in lowercase or with a continuation word, or `prev`
-    stops where no paragraph can (`open_at_end`), whatever the candidate opens with."""
+    ends no sentence and leads no list, and the candidate opens in lowercase (`CONTINUES`), or `prev` stops where no
+    paragraph can (`open_at_end`), whatever the candidate opens with."""
     return (not ends_sentence(prev) and not LEADS.search(prev)
             and (bool(CONTINUES.match(line.strip())) or open_at_end(prev)))
 

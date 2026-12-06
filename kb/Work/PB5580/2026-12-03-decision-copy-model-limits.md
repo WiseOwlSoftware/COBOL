@@ -5,7 +5,7 @@ edition that has classes and retired COBOL0849; the design is `docs/OO_DESIGN.md
 class inheritance".
 
 **Decision 1, the linearization.** `OoClassSymbol.Lineage()` is depth-first, left to right as the INHERITS clause writes the
-superclasses, each class once at its first reach. That is the reading of §2002:9.3.5 item L2.2 ("each inherited class upward in
+superclasses, each class once at its first reach. That is the reading of §2002:9.3.5 GRL2.2 ("each inherited class upward in
 the hierarchy of inheritance is inspected in left to right order as written in the INHERITS clause"); §2023:9.3.6 says "in the order in which the
 hierarchy is specified in the INHERITS clause". A C3 order would bind a later superclass's override of a shared ancestor's method before the ancestor; the
 standard's sentence names no such merge, so the plain reading is taken, and docs/conformance/5/A.4.10.md says so.

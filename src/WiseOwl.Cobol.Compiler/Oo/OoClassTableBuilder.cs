@@ -549,7 +549,7 @@ internal static class OoClassTableBuilder
     /// superclass, in the order written, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE,
     /// which the runtime implements, and a class imported from the external repository, whose record carries no method bodies),
     /// and (b) appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes
-    /// in the order method resolution does (§2002:9.3.5 item L2.2). The first superclass always meets (b); null when none meets
+    /// in the order method resolution does (§2002:9.3.5 GRL2.2). The first superclass always meets (b); null when none meets
     /// both (COBOL8989).</summary>
     private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym)
     {

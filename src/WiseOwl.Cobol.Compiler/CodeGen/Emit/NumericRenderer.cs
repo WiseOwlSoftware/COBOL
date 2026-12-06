@@ -1104,7 +1104,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         : RuntimeApi.DecLiftRounded(x.Expr, x.Scale, IntermediateMode));
 
     /// <summary>An operand "not already contained in a standard intermediate data item" is "converted into" one
-    /// (§2002:8.8.1.3.1 r1): a fixed-point operand of more than 32 digits, or of a bound the compiler cannot prove, is cut to its 32
+    /// (§2002:8.8.1.3.1 GR1): a fixed-point operand of more than 32 digits, or of a bound the compiler cannot prove, is cut to its 32
     /// digits. An operand already a decimal intermediate (an operation's result), a float (native arithmetic's, §2014:8.8.1.3) and
     /// one of at most 32 digits pass as they are.</summary>
     private string SidiOperand(NumX x, string dec) =>
