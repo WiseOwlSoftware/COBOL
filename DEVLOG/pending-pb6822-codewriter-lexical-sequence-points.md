@@ -18,8 +18,13 @@ are a subset of the lexical reading. The remaining parses are the PERFORM n TIME
 the parser decides) and unusual shapes.
 
 Proof: output is byte-identical (a differential of the emitted C# of two builds over 213 + 463 sampled conformance cases and NIST
-programs, 120 + 227 of which reach C#: 0 differ), `CodeWriterTests` holds `LexicalLine` equal to the parser on 47 hand-written shapes, refuses 24 others, and
-equals it on every lexically read line of NC101A, IX101A and NC201A's generated source.
+programs, 120 + 227 of which reach C#: 0 differ), `CodeWriterTests` holds `LexicalLine` equal to the parser on 52 hand-written shapes, refuses 27 others,
+refuses or equals it on the review's 318 adversarial lines and 18 statement probes (`Listing/Fixtures/LexicalLines.txt`, `LexicalKept.txt`), and equals
+it on every lexically read line of 21 NIST programs' generated source, programs of every module. Review R1-1 found four shapes the first reading
+answered otherwise (`default (long)` with a space, the range `1..2`, `T[ ] x`, and `p->f` read as an assignment of a local `f`): a number is now read
+as C#'s lexer takes its token, `default (T)` as a default expression, `[ ]` as an array rank, and a name counts as assigned only where a statement,
+an argument or a declared variable begins. Over the 112247 distinct lines of the differential's C# the reading answers 30878 (30873 before) and
+differs from the parser on none.
 
 Overlap: PB6821 (pb6821-perf) edits `CodeWriter.cs` (a `DeferBlock` added beside `Block`, one line in `Line`); this change edits
 `PointOf`, `Kept` and deletes `SimpleStatement`, so the two merge cleanly except for neighbouring hunks.

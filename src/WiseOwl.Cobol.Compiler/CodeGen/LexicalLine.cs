@@ -176,25 +176,40 @@ internal static class LexicalLine
 
     // A lambda, an anonymous method or a switch expression arm inside [start, end) takes a sequence point of its own in another method,
     // and the point ends before it: the parser decides where.
-    // A pattern combinator (`and`, `or`, `not`) also refuses the line: the parser reads whether it is a pattern or a malformed
-    // expression, which the reading cannot.
+    // A pattern combinator (`and`, `or`, `not` outside a literal; `is not` aside) also refuses the line: the parser reads whether it
+    // is a pattern or a malformed expression, which the reading cannot.
     private static bool LambdaIn(string text, int start, int end) =>
         text.AsSpan(start, end - start).Contains("=>", StringComparison.Ordinal)
         || text.AsSpan(start, end - start).Contains("delegate", StringComparison.Ordinal)
-        || HasWord(text, start, end, "and") || HasWord(text, start, end, "or") || HasWord(text, start, end, "not");
+        || CombinatorIn(text, start, end);
 
-    // Whether `word` stands as a whole word in [start, end); a word inside a string or character literal counts too (a refusal).
-    private static bool HasWord(string text, int start, int end, string word)
+    // Whether `and`, `or` or `not` stands as a whole word in [start, end) outside a string or character literal, other than the `not`
+    // of `is not`; an unterminated literal counts as one (a refusal).
+    private static bool CombinatorIn(string text, int start, int end)
     {
-        for (int at = text.IndexOf(word, start, end - start, StringComparison.Ordinal); at >= 0;
-             at = at + word.Length >= end ? -1 : text.IndexOf(word, at + word.Length, end - at - word.Length, StringComparison.Ordinal))
+        for (int i = start; i < end; i++)
         {
-            bool before = at > 0 && (char.IsAsciiLetterOrDigit(text[at - 1]) || text[at - 1] == '_');
-            int after = at + word.Length;
-            bool beyond = after < text.Length && (char.IsAsciiLetterOrDigit(text[after]) || text[after] == '_');
-            if (!before && !beyond) return true;
+            char c = text[i];
+            if (c is '"' or '\'')
+            {
+                i = SkipLiteral(text, i);
+                if (i < 0) return true;
+                continue;
+            }
+            if (!IsIdentifierStart(c) || (i > 0 && (char.IsAsciiLetterOrDigit(text[i - 1]) || text[i - 1] == '_'))) continue;
+            int wordEnd = IdentifierEnd(text, i);
+            var word = text.AsSpan(i, wordEnd - i);
+            if (word is "and" or "or" || (word is "not" && KeywordBefore(text, SkipSpacesBack(text, i)) is not "is")) return true;
+            i = wordEnd - 1;
         }
         return false;
+    }
+
+    // The index after the last non-space character before `at`.
+    private static int SkipSpacesBack(string text, int at)
+    {
+        while (at > 0 && text[at - 1] == ' ') at--;
+        return at;
     }
 
     // The index after the first semicolon at nesting depth 0, outside strings and characters, from `from`; -1 when the statement has
@@ -388,9 +403,9 @@ internal static class LexicalLine
         return false;
     }
 
-    // Whether the code before `at` (spaces aside) ends where an expression statement or an argument begins: the start of the text, a
-    // line break, a semicolon, a brace, an opening parenthesis, a comma, `else` or `do`; or the closing parenthesis of an if, while, for, foreach,
-    // lock, using or fixed header.
+    // Whether the code before `at` (spaces aside) ends where an expression statement, an argument or a declared variable begins: the
+    // start of the text, a line break, a semicolon, a brace, an opening parenthesis, a comma, `else`, `do`, a declaration's type name, or
+    // the closing parenthesis of an if, while, for, foreach, lock, using or fixed header.
     private static bool BeginsOperand(string text, int at)
     {
         int i = at - 1;
@@ -398,10 +413,10 @@ internal static class LexicalLine
         if (i < 0 || text[i] is '\n' or ';' or '{' or '}' or '(' or ',') return true;
         if (char.IsAsciiLetter(text[i]))
         {
-            int wordStart = i;
-            while (wordStart > 0 && char.IsAsciiLetter(text[wordStart - 1])) wordStart--;
-            if (wordStart > 0 && (char.IsAsciiDigit(text[wordStart - 1]) || text[wordStart - 1] is '_' or '.' or '>' or ':')) return false;
-            return text.AsSpan(wordStart, i + 1 - wordStart) is "else" or "do";
+            // After `else` or `do` a statement begins; after a type name (a word no keyword) the name is the variable a declaration
+            // declares, which Roslyn reads as no name at all.
+            string word = KeywordBefore(text, i + 1);
+            return word is "else" or "do" || (word.Length > 0 && !Reserved.Contains(word));
         }
         if (text[i] != ')') return false;
         int depth = 0;
@@ -411,13 +426,17 @@ internal static class LexicalLine
             else if (text[i] == '(' && --depth == 0) break;
             else if (text[i] is '"' or '\'' or '\n') return false;   // a literal or another line inside: the parser decides
         }
-        if (i < 0) return false;
-        int wordEnd = i;
-        while (wordEnd > 0 && text[wordEnd - 1] == ' ') wordEnd--;
-        int wordStart = wordEnd;
-        while (wordStart > 0 && char.IsAsciiLetter(text[wordStart - 1])) wordStart--;
-        if (wordStart > 0 && (char.IsAsciiDigit(text[wordStart - 1]) || text[wordStart - 1] is '_' or '.')) return false;
-        return text.AsSpan(wordStart, wordEnd - wordStart) is "if" or "while" or "for" or "foreach" or "lock" or "using" or "fixed";
+        while (i > 0 && text[i - 1] == ' ') i--;
+        return i > 0 && KeywordBefore(text, i) is "if" or "while" or "for" or "foreach" or "lock" or "using" or "fixed";
+    }
+
+    // The whole word of letters that ends at `end`; empty when it is part of a longer name or a member (`x.if`, `p->do`, `a::else`).
+    private static string KeywordBefore(string text, int end)
+    {
+        int start = end;
+        while (start > 0 && char.IsAsciiLetter(text[start - 1])) start--;
+        if (start > 0 && (char.IsAsciiDigit(text[start - 1]) || text[start - 1] is '_' or '.' or '>' or ':')) return "";
+        return text[start..end];
     }
 
     private static bool IsIdentifierStart(char c) => char.IsAsciiLetter(c) || c == '_';
