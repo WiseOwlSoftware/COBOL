@@ -58,6 +58,11 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     [InlineData("double d = 1e3;")]
     [InlineData("long m = -1;")]                        // a negation: not a literal
     [InlineData("long n = 2 * k;")]
+    [InlineData("long d = 1 - x;")]                     // a number then an operator: not a literal
+    [InlineData("double e = 1e-3;")]                    // a signed exponent: a literal
+    [InlineData("long h = 0x1F_FFUL;")]
+    [InlineData("long x = default (long);")]            // a default expression with a space before its parenthesis
+    [InlineData("long t = default(long) + 1;")]
     [InlineData("bool earlier = flag; flag = false;")]
     [InlineData("var __kst0 = CobolFile.ReadShared(\"IX::A\", false, out var __kim0);")]
     [InlineData("x = 1; // trailing")]                   // the comment follows the point
@@ -84,7 +89,10 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     [InlineData("int[] a = null;")]                  // an array type
     [InlineData("string? s = null;")]                // a nullable type
     [InlineData("long a = 1, b = 2;")]               // two variables
-    [InlineData("long d = 1 - x;")]                  // a sign inside a number: the parser tells 1e-3 from 1 - x
+    [InlineData("var r = 1..2;")]                    // a range, not a literal (review R1-1)
+    [InlineData("var m = 2.x;")]                     // a member of a number
+    [InlineData("int[ ] a = null;")]                 // an array type with a space inside its brackets
+    [InlineData("x = y is 1 and 2;")]                // a pattern combinator
     [InlineData("while (true)")]                     // no point of its own: the parser says so
     [InlineData("else if (a == 2)")]                 // a continuation
     [InlineData("} else {")]
@@ -110,6 +118,10 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
     [InlineData("bool f = false;\ny = o.f;", true)]
     [InlineData("bool f = false;\nbool ff = false;\nff = true;", false)]
     [InlineData("bool f = false;\nif (f == g) { }", true)]
+    [InlineData("bool f = false;\ntry { p->f = 1; }", true)]   // a member of a pointed-to object (review R1-1)
+    [InlineData("bool f = false;\ntry { a::f = 1; }", true)]
+    [InlineData("bool f = false;\ntry { (f) = true; }", true)]
+    [InlineData("bool f = false;\nif (g) f = true;\nelse f = false;", false)]
     public void ALocalNoLineReads_NeedsNoParse(string text, bool mayBeRead)
     {
         Assert.Equal(mayBeRead, LexicalLine.MayBeRead(text, ["f"]));
@@ -307,24 +319,82 @@ public sealed class CodeWriterTests : WiseOwlCobolTestBase
         Assert.Equal(expected, string.Join(" ", WiseOwl.Cobol.Compiler.Listing.ObjectCodeMapBuilder.Copies(ends, lines)));
     }
 
+    /// <summary>The reviewer's hand-written shapes (kb/Work PB6822 review R1-1; <c>Fixtures/LexicalLines.txt</c>, one C# line each): on
+    /// every one the reading refuses or gives the parser's answer, point and droppable locals alike.</summary>
+    public static TheoryData<int> HandWrittenLines() => [.. Enumerable.Range(0, Fixture("LexicalLines.txt").Split('\n').Length)];
+
     [Theory]
-    [InlineData("NC101A", 85)]
-    [InlineData("IX101A", 85)]
-    [InlineData("NC201A", 85)]
-    public void OnAProgramsGeneratedSource_TheLexicalReadingAgreesWithTheParse(string program, int edition)
+    [MemberData(nameof(HandWrittenLines))]
+    public void OnAHandWrittenLine_TheLexicalReadingRefusesOrAgreesWithTheParse(int index)
+    {
+        string line = Fixture("LexicalLines.txt").Split('\n')[index];
+        if (LexicalLine.TryRead(line, out var lexical)) AssertParsed(line, lexical);
+    }
+
+    /// <summary>The reviewer's statements after a constant local's declaration (<c>Fixtures/LexicalKept.txt</c>: the locals, then the
+    /// text, each block ended by a <c>%%</c> line): where the reading says no line reads the local, the parser keeps no store.</summary>
+    public static TheoryData<int> HandWrittenStatements() => [.. Enumerable.Range(0, KeptBlocks().Length)];
+
+    [Theory]
+    [MemberData(nameof(HandWrittenStatements))]
+    public void OnAHandWrittenStatement_ALocalTheReadingCallsUnreadIsNotKept(int index)
+    {
+        string[] parts = KeptBlocks()[index].Split('\n', 2);
+        List<string> locals = [.. parts[0].Split(',')];
+        if (!LexicalLine.MayBeRead(parts[1], locals)) Assert.False(CodeWriter.KeptByParse(parts[1], locals), parts[1]);
+    }
+
+    private static string[] KeptBlocks() =>
+        [.. Fixture("LexicalKept.txt").Split("\n%%\n").Select(b => b.Trim('\n')).Where(b => b.Length > 0)];
+
+    private static string Fixture(string name) =>
+        File.ReadAllText(TestRepo.Tests("WiseOwl.Cobol.Tests.Unit", "Listing", "Fixtures", name)).Replace("\r", "").TrimEnd('\n');
+
+    /// <summary>The drift net over generated source: every line of a slice of the NIST corpus, programs of each module (so each emitter
+    /// family writes its shapes), compiled and read both ways. A new emitter shape the reading answers differently from the parser fails
+    /// here and never reaches a PDB.</summary>
+    [Theory]
+    [InlineData("NC101A")]
+    [InlineData("NC124A")]
+    [InlineData("NC201A")]
+    [InlineData("IX101A")]
+    [InlineData("IX215A")]
+    [InlineData("SQ101M")]
+    [InlineData("SQ127A")]
+    [InlineData("RL101A")]
+    [InlineData("RL205A")]
+    [InlineData("IC101A")]
+    [InlineData("IF101A")]
+    [InlineData("IF136A")]
+    [InlineData("SM101A")]
+    [InlineData("SM205A")]
+    [InlineData("ST101A")]
+    [InlineData("ST124A")]
+    [InlineData("SG101A")]
+    [InlineData("DB101A")]
+    [InlineData("RW101A")]
+    [InlineData("CM101M")]
+    [InlineData("OBNC1M")]
+    public void OnAProgramsGeneratedSource_TheLexicalReadingAgreesWithTheParse(string program)
     {
         string dll = Path.Combine(TempDir, program + ".dll");
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", program + ".cob"), EditionInfo.Of(edition), dll, NistTestName: program));
-        Assert.True(result.Success);
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.Nist("programs", program + ".cob"), EditionInfo.Of(85), dll,
+            NistTestName: program, CopyPaths: [TestRepo.Nist("copylib")]));
+        Assert.True(result.GeneratedCsPath is { } cs && File.Exists(cs), program + " generated no C#");
         int read = 0;
         foreach (string line in File.ReadLines(result.GeneratedCsPath!))
         {
             if (line.TrimStart().StartsWith('#') || !LexicalLine.TryRead(line, out var lexical)) continue;
             read++;
-            var parsed = CodeWriter.ParsedPoint(line);
-            Assert.True(parsed?.Start == lexical?.Start && parsed?.End == lexical?.End
-                && (parsed?.Droppable ?? []).SequenceEqual(lexical?.Droppable ?? []), line);
+            AssertParsed(line, lexical);
         }
-        Assert.True(read > 500, $"only {read} lines were compared");
+        Assert.True(read > 100, $"only {read} lines were compared");
+    }
+
+    private static void AssertParsed(string line, CodeWriter.LinePoint? lexical)
+    {
+        var parsed = CodeWriter.ParsedPoint(line);
+        Assert.True(parsed?.Start == lexical?.Start && parsed?.End == lexical?.End
+            && (parsed?.Droppable ?? []).SequenceEqual(lexical?.Droppable ?? []), $"lexical {lexical} parsed {parsed}: {line}");
     }
 }

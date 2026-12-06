@@ -154,7 +154,9 @@ internal static class LexicalLine
         // An expression statement: the name is followed by what continues an expression, never by what makes the line a label, a
         // generic or array or nullable or pointer declaration, or a comparison.
         char c = text[next];
-        char after1 = next + 1 < text.Length ? text[next + 1] : '\0';
+        int second = next + 1;
+        if (c == '[') while (second < text.Length && text[second] == ' ') second++;   // `T[ ] x` is an array type like `T[] x`
+        char after1 = second < text.Length ? text[second] : '\0';
         bool continues = c switch
         {
             '(' => true,
@@ -174,9 +176,26 @@ internal static class LexicalLine
 
     // A lambda, an anonymous method or a switch expression arm inside [start, end) takes a sequence point of its own in another method,
     // and the point ends before it: the parser decides where.
+    // A pattern combinator (`and`, `or`, `not`) also refuses the line: the parser reads whether it is a pattern or a malformed
+    // expression, which the reading cannot.
     private static bool LambdaIn(string text, int start, int end) =>
         text.AsSpan(start, end - start).Contains("=>", StringComparison.Ordinal)
-        || text.AsSpan(start, end - start).Contains("delegate", StringComparison.Ordinal);
+        || text.AsSpan(start, end - start).Contains("delegate", StringComparison.Ordinal)
+        || HasWord(text, start, end, "and") || HasWord(text, start, end, "or") || HasWord(text, start, end, "not");
+
+    // Whether `word` stands as a whole word in [start, end); a word inside a string or character literal counts too (a refusal).
+    private static bool HasWord(string text, int start, int end, string word)
+    {
+        for (int at = text.IndexOf(word, start, end - start, StringComparison.Ordinal); at >= 0;
+             at = at + word.Length >= end ? -1 : text.IndexOf(word, at + word.Length, end - at - word.Length, StringComparison.Ordinal))
+        {
+            bool before = at > 0 && (char.IsAsciiLetterOrDigit(text[at - 1]) || text[at - 1] == '_');
+            int after = at + word.Length;
+            bool beyond = after < text.Length && (char.IsAsciiLetterOrDigit(text[after]) || text[after] == '_');
+            if (!before && !beyond) return true;
+        }
+        return false;
+    }
 
     // The index after the first semicolon at nesting depth 0, outside strings and characters, from `from`; -1 when the statement has
     // none, holds a brace or a comment before it, or a literal is not terminated. `comma` is set when a comma stands at depth 0 before it
@@ -254,7 +273,8 @@ internal static class LexicalLine
 
     /// <summary>Whether <paramref name="initializer"/> is a literal expression (or <c>default</c>), the kind of initializer whose store
     /// an optimized build drops when nothing reads the local. <paramref name="known"/> is false when the reading cannot tell (a number
-    /// with a sign inside it); the parser decides.</summary>
+    /// followed by what continues neither a literal nor an operator, such as the range <c>1..2</c> or the member access <c>2.x</c>); the
+    /// parser decides.</summary>
     private static bool IsLiteral(ReadOnlySpan<char> initializer, out bool known)
     {
         known = true;
@@ -266,19 +286,80 @@ internal static class LexicalLine
             int close = SkipLiteral(initializer.ToString(), 0);
             if (close < 0) { known = false; return false; }
             var tail = initializer[(close + 1)..];
-            return tail.IsEmpty || (first == '"' && (tail is "u8" or "U8"));
+            if (tail.IsEmpty || (first == '"' && (tail is "u8" or "U8"))) return true;
+            known = !(char.IsAsciiLetterOrDigit(tail[0]) || tail[0] is '_' or '.');   // "a"x, "a".Length: the parser decides
+            return false;
         }
         if (char.IsAsciiDigit(first) || (first == '.' && initializer.Length > 1 && char.IsAsciiDigit(initializer[1])))
         {
-            // 1e-3 is a literal, 1 - x is not: the parser tells them apart.
-            if (initializer.IndexOfAny('+', '-') >= 0) { known = false; return false; }
-            foreach (char c in initializer)
-                if (!(char.IsAsciiLetterOrDigit(c) || c is '_' or '.')) return false;
-            return true;
+            // The number token as C#'s lexer takes it: the initializer is a literal when the token is all of it, and an expression of
+            // which the number is an operand when an operator or a space follows it (1 - x, 2 * k). Anything else after it (1..2, 2.x,
+            // 1Lx) is a range, a member access or a malformed token: the parser decides.
+            int end = NumberEnd(initializer);
+            if (end == initializer.Length) return true;
+            known = end > 0 && !(char.IsAsciiLetterOrDigit(initializer[end]) || initializer[end] is '_' or '.' or '"' or '\'');
+            return false;
         }
-        if (initializer.StartsWith("default(", StringComparison.Ordinal))
-            return MatchClose(initializer.ToString(), 7) == initializer.Length - 1;
+        if (initializer.StartsWith("default", StringComparison.Ordinal))
+        {
+            // default(T) and default (T) are both a default expression; defaultValue is a name; default(T).X is not a literal.
+            int open = 7;
+            while (open < initializer.Length && initializer[open] == ' ') open++;
+            if (open < initializer.Length && initializer[open] == '(')
+            {
+                int close = MatchClose(initializer.ToString(), open);
+                if (close == initializer.Length - 1) return true;
+                known = close > 0;
+                return false;
+            }
+            known = open == 7 && (char.IsAsciiLetterOrDigit(initializer[7]) || initializer[7] == '_');   // a name that begins `default`
+            return false;
+        }
         return false;
+    }
+
+    // The end of the numeric literal token at the start of `text` (an integer, real, hexadecimal or binary literal with its suffix), as
+    // C#'s lexer reads it; 0 when the token is not well formed (an exponent with no digits, a hexadecimal prefix with none).
+    private static int NumberEnd(ReadOnlySpan<char> text)
+    {
+        int i = 0;
+        if (text.Length > 1 && text[0] == '0' && text[1] is 'x' or 'X' or 'b' or 'B')
+        {
+            bool hex = text[1] is 'x' or 'X';
+            i = 2;
+            int digits = i;
+            while (i < text.Length && (hex ? char.IsAsciiHexDigit(text[i]) || text[i] == '_' : text[i] is '0' or '1' or '_')) i++;
+            return i == digits ? 0 : IntegerSuffixEnd(text, i);
+        }
+        while (i < text.Length && (char.IsAsciiDigit(text[i]) || text[i] == '_')) i++;
+        bool real = false;
+        if (i + 1 < text.Length && text[i] == '.' && char.IsAsciiDigit(text[i + 1]))
+        {
+            real = true;
+            i++;
+            while (i < text.Length && (char.IsAsciiDigit(text[i]) || text[i] == '_')) i++;
+        }
+        if (i < text.Length && text[i] is 'e' or 'E')
+        {
+            real = true;
+            i++;
+            if (i < text.Length && text[i] is '+' or '-') i++;
+            int digits = i;
+            while (i < text.Length && (char.IsAsciiDigit(text[i]) || text[i] == '_')) i++;
+            if (i == digits) return 0;
+        }
+        if (i < text.Length && text[i] is 'f' or 'F' or 'd' or 'D' or 'm' or 'M') return i + 1;
+        return real ? i : IntegerSuffixEnd(text, i);
+    }
+
+    // The end of an integer literal's suffix (u, l, ul or lu, in either case) at `at`.
+    private static int IntegerSuffixEnd(ReadOnlySpan<char> text, int at)
+    {
+        if (at < text.Length && text[at] is 'u' or 'U')
+            return at + 1 < text.Length && text[at + 1] is 'l' or 'L' ? at + 2 : at + 1;
+        if (at < text.Length && text[at] is 'l' or 'L')
+            return at + 1 < text.Length && text[at + 1] is 'u' or 'U' ? at + 2 : at + 1;
+        return at;
     }
 
     /// <summary>Whether any of <paramref name="locals"/> may be read in <paramref name="text"/>, a statement's C# from the declaration of
@@ -294,8 +375,10 @@ internal static class LexicalLine
             {
                 int end = at + local.Length;
                 if (at > 0 && (IsIdentifierStart(text[at - 1]) || char.IsAsciiDigit(text[at - 1]))) continue;   // the end of another name
-                if (at > 0 && text[at - 1] == '.') return true;   // a member of another object, whose name Roslyn also reads: the parser's
                 if (end < text.Length && (IsIdentifierStart(text[end]) || char.IsAsciiDigit(text[end]))) continue;   // a longer name
+                // The name stands where a statement or an argument begins, or the reading does not answer: after `.`, `->` or `::` it is a
+                // member of another object (whose name Roslyn also reads), after a cast or an operator an operand; the parser decides.
+                if (!BeginsOperand(text, at)) return true;
                 int next = end;
                 while (next < text.Length && text[next] == ' ') next++;
                 bool assigned = next < text.Length && text[next] == '=' && !(next + 1 < text.Length && text[next + 1] is '=' or '>');
@@ -303,6 +386,38 @@ internal static class LexicalLine
             }
         }
         return false;
+    }
+
+    // Whether the code before `at` (spaces aside) ends where an expression statement or an argument begins: the start of the text, a
+    // line break, a semicolon, a brace, an opening parenthesis, a comma, `else` or `do`; or the closing parenthesis of an if, while, for, foreach,
+    // lock, using or fixed header.
+    private static bool BeginsOperand(string text, int at)
+    {
+        int i = at - 1;
+        while (i >= 0 && text[i] == ' ') i--;
+        if (i < 0 || text[i] is '\n' or ';' or '{' or '}' or '(' or ',') return true;
+        if (char.IsAsciiLetter(text[i]))
+        {
+            int wordStart = i;
+            while (wordStart > 0 && char.IsAsciiLetter(text[wordStart - 1])) wordStart--;
+            if (wordStart > 0 && (char.IsAsciiDigit(text[wordStart - 1]) || text[wordStart - 1] is '_' or '.' or '>' or ':')) return false;
+            return text.AsSpan(wordStart, i + 1 - wordStart) is "else" or "do";
+        }
+        if (text[i] != ')') return false;
+        int depth = 0;
+        for (; i >= 0; i--)
+        {
+            if (text[i] == ')') depth++;
+            else if (text[i] == '(' && --depth == 0) break;
+            else if (text[i] is '"' or '\'' or '\n') return false;   // a literal or another line inside: the parser decides
+        }
+        if (i < 0) return false;
+        int wordEnd = i;
+        while (wordEnd > 0 && text[wordEnd - 1] == ' ') wordEnd--;
+        int wordStart = wordEnd;
+        while (wordStart > 0 && char.IsAsciiLetter(text[wordStart - 1])) wordStart--;
+        if (wordStart > 0 && (char.IsAsciiDigit(text[wordStart - 1]) || text[wordStart - 1] is '_' or '.')) return false;
+        return text.AsSpan(wordStart, wordEnd - wordStart) is "if" or "while" or "for" or "foreach" or "lock" or "using" or "fixed";
     }
 
     private static bool IsIdentifierStart(char c) => char.IsAsciiLetter(c) || c == '_';
