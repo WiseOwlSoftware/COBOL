@@ -33,6 +33,11 @@ internal sealed class CecilModuleBuilder
     private readonly TypeReference _typeParameterOwner;
     private readonly MethodReference _methodParameterOwner;
 
+    /// <summary>The module's one import scope: no parent and no imports (COBOL has none). Every method's root local scope
+    /// names it, as the System.Reflection.Metadata writer's do, so the PDB holds one ImportScope row; Cecil writes one row
+    /// per distinct (parent, imports), and every root shares this object.</summary>
+    private readonly ImportDebugInformation _rootImport = new();
+
     private CecilModuleBuilder(IlModule source)
     {
         _source = source;
@@ -395,12 +400,13 @@ internal sealed class CecilModuleBuilder
             });
         }
 
-        if (!body.Scopes.IsEmpty) method.DebugInformation.Scope = Scopes(seam, body, instructions, variables);
+        if (!body.Scopes.IsEmpty) method.DebugInformation.Scope = Scopes(seam, body, instructions, variables, _rootImport);
     }
 
     /// <summary>The body's local scopes as Cecil's tree. Cecil writes the tree in pre-order with children in the order
     /// added, which is the seam's list order (start ascending, then length descending): each scope's parent precedes it.</summary>
-    private static ScopeDebugInformation Scopes(IlMethodDef seam, IlBody body, Instruction[] instructions, VariableDefinition[] variables)
+    private static ScopeDebugInformation Scopes(IlMethodDef seam, IlBody body, Instruction[] instructions, VariableDefinition[] variables,
+        ImportDebugInformation import)
     {
         var scopes = new ScopeDebugInformation[body.Scopes.Length];
         for (int i = 0; i < body.Scopes.Length; i++)
@@ -420,6 +426,7 @@ internal sealed class CecilModuleBuilder
             scopes[i] = cecil;
             if (i > 0) scopes[scope.Parent].Scopes.Add(cecil);
         }
+        scopes[0].Import = import;
         return scopes[0];
     }
 
