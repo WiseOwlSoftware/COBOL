@@ -150,7 +150,8 @@ public sealed class RoslynBackend : CodeGenBackend
                 // is WHEN-COMPILED's own baked constant). Identical source + references → byte-identical
                 // assembly (reproducible builds, the modern toolchain norm — csc has defaulted to
                 // /deterministic since VS2017; only the Roslyn API's back-compat default is false).
-                deterministic: true)
+                deterministic: true,
+                concurrentBuild: csharpSource.Length > ConcurrentBuildSourceLength)
                 // A source namespace or type meeting an imported one of the same full name is a WARNING in C# (CS0435,
                 // CS0436, CS0437) and means the compile silently chose one of two declarations — which in this design is a
                 // repository defect that must stop it (DESIGN-external-repository §10.2). The driver surfaces only errors from
@@ -180,14 +181,16 @@ public sealed class RoslynBackend : CodeGenBackend
         return new Result(emit!.Success, emit.Diagnostics);
     }
 
-    /// <summary>
-    /// The reference set: the framework's REFERENCE assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
-    /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
-    /// host project can build against it; kb/Work PB4047) and the WiseOwl COBOL runtime the program is deployed with.
-    /// CACHED for the process lifetime — both are stable per process, and building the set does ~160
-    /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
-    /// of times per run (rearchitecture P0 step 2).
-    /// </summary>
+    /// <summary>The generated source length above which Roslyn compiles the program's methods on several threads (kb/Work PB6823).
+    /// Below it, one thread does the work in less CPU and, for a program this small, about the same wall time: the worker threads
+    /// of a cold process spin and contend on the JIT of the same Roslyn methods and add only overhead. Measured on a loaded
+    /// 32-processor host, cold process, Release host compiling the emitted C#: a 9 KB program (9 methods) 1.6 s CPU with
+    /// threads and 1.5 s without; a 107 KB one 2.5 s against 2.0 s with 1.9 s wall rising to 2.2 s; a 264 KB one 4.0 s against 2.8 s
+    /// with 2.6 s wall rising to 3.2 s; a 904 KB one (547 methods) 7.5 s against 6.4 s with 3.0 s wall rising to 6.3 s. So threads
+    /// buy wall time at a CPU cost that grows with size, and are kept only where the wall time they save is seconds, for a person
+    /// waiting on one large compile; a batch of compiles (a test run) is bound by CPU and has no use for them.</summary>
+    private const int ConcurrentBuildSourceLength = 512 * 1024;
+
     private static readonly IReadOnlyDictionary<string, ReportDiagnostic> ImportedTypeCollisions =
         new Dictionary<string, ReportDiagnostic>
         {
@@ -196,6 +199,14 @@ public sealed class RoslynBackend : CodeGenBackend
             ["CS0437"] = ReportDiagnostic.Error,   // a source type meeting an imported namespace
         };
 
+    /// <summary>
+    /// The reference set: the framework's REFERENCE assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
+    /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
+    /// host project can build against it; kb/Work PB4047) and the WiseOwl COBOL runtime the program is deployed with.
+    /// CACHED for the process lifetime — both are stable per process, and building the set does ~160
+    /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
+    /// of times per run (rearchitecture P0 step 2).
+    /// </summary>
     private static readonly Lazy<ImmutableArray<MetadataReference>> _referenceAssemblies =
         new(BuildReferenceAssemblies, LazyThreadSafetyMode.ExecutionAndPublication);
 
