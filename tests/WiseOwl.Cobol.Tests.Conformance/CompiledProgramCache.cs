@@ -47,7 +47,7 @@ internal static class CompiledProgramCache
     internal const string MaxMbVariable = "WISEOWL_COBOL_COMPILE_CACHE_MAX_MB";
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 6;   // 2: an entry carries the compilation's own output (kb/Work PB2116); 3: whether the assembly is a library (kb/Work PB2099); 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor (kb/Work PB2652), so a cache hit hands a test the record a compile does
+    private const int FormatVersion = 7;   // 2: an entry carries the compilation's own output (kb/Work PB2116); 3: whether the assembly is a library (kb/Work PB2099); 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor (kb/Work PB2652), so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded)
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -379,7 +379,12 @@ internal static class CompiledProgramCache
         { Flag = Flag, Descriptor = DescriptorId is null ? null : s_descriptors[DescriptorId] };
     }
 
-    private sealed record StoredFile(string Name, string Blob);
+    /// <summary>One output file of an entry. <paramref name="Blob"/> is null for the runtime beside the program: a hit deploys it by
+    /// the compiler's own rule (<see cref="AssemblyPackager.DeployRuntime"/>), so a stored copy would be a blob no hit ever reads.</summary>
+    private sealed record StoredFile(string Name, string? Blob);
+
+    private static bool IsRuntime(string fileName) =>
+        string.Equals(fileName, Path.GetFileName(AssemblyPackager.RuntimePath), StringComparison.OrdinalIgnoreCase);   // not a COBOL word: a file name
 
     private sealed record ReadInput(string Path, string Sha256);
 
@@ -425,11 +430,12 @@ internal static class CompiledProgramCache
             foreach (var file in entry.Files)
             {
                 string dest = Path.Combine(outDir, file.Name);
-                // The runtime beside the program is deployed by the compiler's own rule (left alone when it already is this
-                // runtime, else a copy renamed over it), never written in place from the stored blob: the key holds the
-                // runtime's bytes (CompilerClosure + RuntimePath), so the blob IS that image, and writing a deployed file
-                // in place is what review pb6823-perf R1-2 found rewriting the compiler's own image through a shared link.
-                if (string.Equals(file.Name, Path.GetFileName(AssemblyPackager.RuntimePath), StringComparison.OrdinalIgnoreCase))   // not a COBOL word: a file name
+                // The runtime beside the program (stored with no blob) is deployed by the compiler's own rule (left alone when
+                // it already is this runtime, else a copy renamed over it), never written in place: the key holds the
+                // runtime's bytes (CompilerClosure + RuntimePath), so the deployed image IS the one the compile deployed, and
+                // writing a deployed file in place is what review pb6823-perf R1-2 found rewriting the compiler's own image
+                // through a shared link.
+                if (file.Blob is null)
                 {
                     if (AssemblyPackager.DeployRuntime(options.OutputDll()) is { } runtime) written.Add(runtime);
                     continue;
@@ -478,6 +484,11 @@ internal static class CompiledProgramCache
             var files = new List<StoredFile>();
             foreach (string file in result.OutputFiles)
             {
+                if (IsRuntime(Path.GetFileName(file)))
+                {
+                    files.Add(new StoredFile(Path.GetFileName(file), Blob: null));   // deployed on a hit, never decoded
+                    continue;
+                }
                 byte[] bytes = File.ReadAllBytes(file);
                 string sha = Sha256Hex(bytes);
                 string blob = BlobPath(root, sha);
@@ -545,7 +556,7 @@ internal static class CompiledProgramCache
                     try
                     {
                         if (JsonSerializer.Deserialize<Entry>(File.ReadAllText(survivor.FullName)) is { } e)
-                            live.UnionWith(e.Files.Select(f => f.Blob));
+                            live.UnionWith(e.Files.Select(f => f.Blob).OfType<string>());
                     }
                     catch (Exception ex) when (ex is IOException or JsonException) { }
                 }

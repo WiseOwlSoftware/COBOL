@@ -100,6 +100,11 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         Assert.True(first.Result.Success, string.Join("\n", first.Result.Errors));
         var blobs = Directory.GetFiles(Path.Combine(Store, "blobs"), "*", SearchOption.AllDirectories);
         Assert.NotEmpty(blobs);
+        // Every stored blob is one a hit decodes: the runtime beside the program is deployed by the compiler's rule and stored
+        // with no blob, so which blob the directory lists first cannot pick one no hit reads (train perf4: the runtime's blob
+        // sorted first by its hash and the torn blob was never read).
+        string runtimeSha = CompiledProgramCache.Sha256Hex(File.ReadAllBytes(AssemblyPackager.RuntimePath));
+        Assert.DoesNotContain(blobs, b => string.Equals(Path.GetFileName(b), runtimeSha, StringComparison.OrdinalIgnoreCase));
         File.WriteAllBytes(blobs[0], [0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x13, 0x37]);   // one torn blob of the entry's files
 
         var second = Through(Options(src, runDir: "run2"));
