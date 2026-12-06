@@ -750,7 +750,8 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
-  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations. Shipped: WiseOwl and
+  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
+  returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are

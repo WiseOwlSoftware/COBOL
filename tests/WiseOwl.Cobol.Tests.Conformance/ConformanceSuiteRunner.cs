@@ -292,9 +292,10 @@ internal static class ConformanceSuiteRunner
     {
         if (!InitialReferenceFormatOption.TryParse(sourceFormat, out InitialReferenceFormat format))
             throw new SuiteHarnessException($"source-format '{sourceFormat}' is not one of fixed, free");
-        // No listing, though the command writes one by default where the edition requires it (§1985:IV.7.1): the listing's bytes carry the
-        // output directory, which the compiled-program cache keeps out of a compile's output (CompiledProgramCacheDriftTests), and no verdict
-        // reads it. RunnerReplay.InputDifferences holds this the one difference it accepts.
+        // No listing, though the command writes one by default where the edition requires it (§1985:IV.7.1): a listing's heading reads the
+        // compile clock, and a compilation that reads the clock is never stored (CompiledProgramCache.Cacheability), so the default listing
+        // would make every 85 compile of every gate cold, and no verdict reads it. The runner-drift replay has the COMMAND make each such
+        // compile instead (RunnerReplay.CommandCompiles), so the listing path is still compiled and judged for every test.
         return WithWiseOwlOptions(new CompilerDriver.Options(source, EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture)), dll, CopyPaths: [Path.GetDirectoryName(source)!],
             SourceFormat: format, FlagExtensions: flag), wiseOwlOptions);
     }
@@ -315,7 +316,7 @@ internal static class ConformanceSuiteRunner
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            seen?.Crashed(id, operation, options, e.ToString());
+            seen?.Crashed(id, operation, options, e);
             return (null, e.ToString());
         }
         seen?.Compiled(id, operation, options, result);

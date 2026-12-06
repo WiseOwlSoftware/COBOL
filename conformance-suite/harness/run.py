@@ -400,9 +400,14 @@ class Run:
         hook = getattr(self.adapter.hook, op, None) if self.adapter.hook is not None else None
         if callable(hook):
             step = hook(ctx)
-            if not isinstance(step, Step):
-                raise HarnessError(f"the adapter's hook {op}() returned {type(step).__name__}, not a Step")
-            return step
+            # A hook that returns None declines this one operation: the adapter's own command performs it, as for an adapter
+            # with no hook (the replay adapter forwards a compile it holds no faithful answer for, kb/Work PB6829).
+            if step is not None:
+                if not isinstance(step, Step):
+                    raise HarnessError(f"the adapter's hook {op}() returned {type(step).__name__}, not a Step")
+                return step
+            if argv is None:
+                raise HarnessError(f"the adapter's hook {op}() declined the operation, and the adapter has no {op} command")
         assert argv is not None  # config.load_adapter refuses an operation with neither a template nor a hook
         if self.workers is not None and op in self.workers.server.operations:
             return self.workers.request(list(argv[1:]), work, ctx.environment, self.timeout)
@@ -946,6 +951,9 @@ def run(ctx):
                           cwd=ctx.work, env=ctx.environment, input=ctx.stdin if ctx.stdin is not None else b"",
                           capture_output=True, timeout=ctx.timeout)
     return config.Step(done.returncode, done.stdout.upper(), done.stderr)
+def compile(ctx):
+    # Declines every compile (None): the adapter's own compile command performs it.
+    return None
 '''
 
 
@@ -1197,6 +1205,16 @@ def self_test() -> int:
         hv = {t["id"]: t["verdict"] for t in doc.get("tests", [])}
         check("arm: the hook's run() replaces the template (it upper-cases the output, so `lower` now PASSes)",
               hv == {"passes": PASS, "lower": PASS}, (hv, doc.get("tests")))
+        check("arm: a hook's compile() that returns None declines it, and the adapter's compile command compiles (both translated)",
+              all("translate" not in t["reason"] for t in doc.get("tests", [])), doc.get("tests"))
+        # A declined operation with no template of its own is a harness error, never a silent verdict.
+        (root / "adapters" / "declined.py").write_text("def run(ctx):\n    return None\n", encoding="utf-8", newline="\n")
+        declined = _stub_adapter("declined", stub, hook="declined.py")
+        del declined["run"]
+        (root / "adapters" / "declined.json").write_text(json.dumps(declined), encoding="utf-8", newline="\n")
+        code, doc = results_of(quiet(["--compiler", "declined", "--out", str(out), "--editions", "85", "--test", "passes"]))
+        check("arm: a hook that declines an operation the adapter has no command for is NO VERDICT, naming it",
+              [(t["verdict"], "declined" in t["reason"]) for t in doc.get("tests", [])] == [(NO_VERDICT, True)], doc.get("tests"))
 
         # The warm compile worker (kb/Work PB6808): the same verdicts as cold processes, a worker that dies ends only its request,
         # and a control is compiled once per run.
