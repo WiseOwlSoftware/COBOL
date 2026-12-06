@@ -908,7 +908,10 @@ only for the §15 function-name words BIT/LENGTH/NATIONAL, which are `cobolWord`
 exclusion. A predicate-free `cobolWord` is one set of tokens, which ANTLR's deserializer inlines into every call site (`ATNDeserializer.InlineSetRules`):
 the ATN has no call of it, and a set that holds `IDENTIFIER` is a NAME SLOT (`ParserGrammarFacts.IsNameSlot`), never a keyword the rule spells,
 so facts that ask what a rule spells (`ScopeTerminators`, `ReservationGateRewriter.RuleSpells`) skip it, and `UnguardedFirst` does not enter the
-name rules. `PredicatedDecisionDriftTests` caps the decisions whose lookahead reaches a predicate. `OperandListKeywordDriftTests` derives from the ATN the loops that need the predicate and holds that each carries it
+name rules. Its generated method matches that set inline, and a mismatch there is refused unrepaired
+(`CobolErrorStrategy.RecoverInline`: an `InputMismatchException`, never ANTLR's single-token insertion, which would conjure a
+name wherever what follows may follow one and report "missing token before"), as it was while the alternatives were predicted.
+`PredicatedDecisionDriftTests` caps the decisions whose lookahead reaches a predicate. `OperandListKeywordDriftTests` derives from the ATN the loops that need the predicate and holds that each carries it
 (the four whose body begins with those words as keyword tokens of its own are exempt by rule), bans hand-written
 `TokenStream.LA(` guards in the parser grammar and proves the GROUP-USAGE family over its derived population.
 

@@ -691,6 +691,20 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static bool IsReservedOperand(Parser recognizer, IToken token)
         => ReservedWordUse(recognizer, new OffendingPosition(recognizer, token)) is not null;
 
+    /// <summary>⛔ A WORD SLOT IS A DECISION AMONG ITS WORDS, NEVER A TOKEN THE RECOVERY CONJURES (kb/Work PB6811). <c>cobolWord</c>
+    /// lists a user-defined word and each context-sensitive word, one token an alternative; without a predicate on its
+    /// alternatives ANTLR collapses them into ONE set match, whose mismatch is the inline repair
+    /// (<see cref="DefaultErrorStrategy.RecoverInline"/>): single-token insertion conjures the word wherever what follows
+    /// it may follow a name, so <c>DISPLAY W-Y UPON.</c> drew "missing token before '.'" and the recovery went on with a
+    /// conjured mnemonic-name. The slot is the decision the grammar writes, and a word that no alternative takes is
+    /// refused where it stands, unrepaired: the mismatch the base repair throws when neither deletion nor insertion applies
+    /// ("unexpected '.'", the operand still due), reported and recovered as it was while the alternatives carried their
+    /// predicates. Every other inline match keeps ANTLR's repair.</summary>
+    public override IToken RecoverInline(Parser recognizer)
+        => recognizer.Context.RuleIndex == CobolParserCore.RULE_cobolWord
+            ? throw new InputMismatchException(recognizer)
+            : base.RecoverInline(recognizer);
+
     /// <summary><para>The other half of the same rule: single-token deletion never deletes a '(' (kb/Work PB2152). Deleting
     /// one paren of a balanced pair (§2023:8.3.5 SR4) orphans the other, so <c>DISPLAY (W-S).</c> recovered by dropping the
     /// '(' and then reported its ')' as a second error. Declining here sends the error to <see cref="ConsumeUntil"/>,
