@@ -53,5 +53,27 @@
   "evidence": "rsra.cob at --std 85: SAME RECORD AREA FOR a RANDOM relative file (RECORD VARYING 3 TO 12 DEPENDING ON RLEN, record with OCCURS 1 TO 5 DEPENDING ON), a sequential file whose record also has an ODO, and an indexed file. WRITE RREC (RLEN 7) -> 00: RREC2 [3AABBCC     ], SREC [3AABBCC] SCNT 3 SITEM(3) CC, IREC/IKEY see the same bytes; WRITE RREC2 (RLEN 3) -> 00, RREC/SREC [1ZZ]. So an ODO record (the one 1985 variable shape) shares the one backing and the indexed peer is reached too. FileModel.IsOutOfLineRecord covers dynamic-length and pointer records only, none of which 1985 has; no edition site on the path (grep EditionContext|Edition|DialectBehavior in SequentialIoEmitter Begin/EndReleasedRecord and FileModel.SameRecordAreaPeers: none). cite.py: OK §1985:VIII.4.9.4 GR2 'also available to the program as a record of other files'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "digest": "fb7c178d5a292ddc76a9f9077412c8427a8602a148a6d0ef3492fca4b03da302"
+  }
+ ]
 }

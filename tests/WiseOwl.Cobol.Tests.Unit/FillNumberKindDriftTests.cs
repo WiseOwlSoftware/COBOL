@@ -30,7 +30,7 @@ public sealed class FillNumberKindDriftTests
     [Fact]
     public void MoveEmitter_ReadsTheBoundKind_AndNeverReDerivesTheFillDigit()
     {
-        string emitter = Code("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs");
+        string emitter = Code("WiseOwl.Cobol.Backend.CSharp", "Verbs", "MoveEmitter.cs");
         Assert.DoesNotMatch(@"\bFillChar\s*\(", emitter);
         int kindCalls = Regex.Matches(emitter, @"\bMoveClassifier\s*\.\s*Kind\s*\(").Count;
         Assert.True(kindCalls == 1,
@@ -60,7 +60,7 @@ public sealed class FillNumberKindDriftTests
     [Fact]
     public void OnlyFigurativeOperand_BuildsAHighLowOrQuoteFigurative()
     {
-        var bad = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var bad = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => Regex.IsMatch(StripComments(File.ReadAllText(f)), @"new\s+BoundFigurative\s*\(\s*'[HLQ]'"))
             .Select(Path.GetFileName)
             .ToList();

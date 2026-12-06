@@ -71,5 +71,32 @@
    "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery: DialectLevel >= 2002 adds the SORT-termination exit filter around a declarative's run; 85 takes the plain try/finally, which has no effect on invalid-key control flow"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "digest": "caadb7e7f1a625d289986914ab53f4e5f545aa264a1170190c8d825987d05956"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#InvalidKey",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#InvalidKey",
+   "digest": "f71e432575c2b728480b1697a46f699047bba43bc1fd1df0d0b7ac28902fc9ab"
+  }
+ ]
 }

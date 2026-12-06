@@ -81,5 +81,12 @@
   "evidence": "Probe t1_shared_file.cob (--std 85): two reports in ONE file (REPORTS ARE R-A R-B), different control priors (R-A last generated with K=1, R-B with K=2, K=3 at TERMINATE), a USE on RF-B that changes WS-T SOURCEd by R-A's groups; TERMINATE R-B R-A wrote CFB 2 00 / RFB 2 10, then CFA 1 11 / PFA 11 / RFA 1 11, and K=3 after: R-B completed (its own prior bracket and restore) before R-A began, R-A's groups saw R-B's USE side effect, exactly as two separate statements in written order. First attempt refused PF SOURCE of the control item (COBOL6825, §1985:XIII.3.20.3 SR5, correct and unrelated). u1_dummy_use.cob: a TERMINATE after INITIATE with no GENERATE runs no USE and produces nothing (GR2). cite.py: OK §1985:XIII.4.7.4 GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitTerminate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitTerminate",
+   "digest": "5f438051248d0751ac7597f3f36b22cdf263956b136f08c1d9fe82848ee02e6c"
+  }
+ ]
 }

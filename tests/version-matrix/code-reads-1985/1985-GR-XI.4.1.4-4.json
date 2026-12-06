@@ -69,5 +69,12 @@
   "evidence": "Attacked the 'rules for the comparison of operands in a relation condition' clause with operands the reader did not try. (1) t1zero.cob (refute-1985-034/t1zero-001): PIC S9 SIGN LEADING SEPARATE key, '-0' and '+0' in both USING files. Algebraically equal, so they must tie and come back in USING order. MERGE USING F1 F2 printed -1F1-1 -0F1-2 +0F1-3 +0F2-1 -0F2-2 +1F2-3, and USING F2 F1 printed -1F1-1 +0F2-1 -0F2-2 -0F1-2 +0F1-3 +1F2-3. Both match: the compare is algebraic, not bytewise. (2) t2pcs.cob (t2pcs-001): no COLLATING SEQUENCE phrase, OBJECT-COMPUTER PROGRAM COLLATING SEQUENCE ALPH with A ALSO a (GR5b). MERGE USING F2 F1 printed AF2-1 aF2-2 aF1-1 AF1-2 BF2-3 bF1-3: MATCH. (3) m7var.cob (m7var-001): RECORD VARYING 2..8 USING files, DESCENDING key, ties across files. Printed B1 B12 B2222222 A123 A2 A22222: file order kept and each record kept its own length. cite.py: 'OK  §1985:XI.4.1.4 GR4  (4.1.4 General Rules)  the text is in GR4'; 'OK  §1985:XI.4.1.4 GR5  (4.1.4 General Rules)  the text is in GR5'. Grepped SortBinder.cs for Edition/DialectLevel/Year: only diagnostics sinks, held1985 (SAME clauses) and the RELEASE range arm, none on tie order. SortEmitter.cs: no edition match.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitMerge",
+   "digest": "9da1bae96440a6e87b2f4ffff652482c75222163a0ac80855cf16ff36468d5f2"
+  }
+ ]
 }

@@ -4,12 +4,12 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Backend.CSharp.DataDivision;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -58,7 +58,7 @@ public sealed class TableInitialStateRunsDriftTests
     public void NoDataDivisionEmitter_WritesAnArrayLiteralPerOccurrence()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "DataDivision"), "*.cs"))
+        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "DataDivision"), "*.cs"))
         {
             string code = Regex.Replace(Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline),
                 @"//[^\r\n]*", "");

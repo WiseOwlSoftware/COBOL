@@ -100,5 +100,27 @@
   "evidence": "ext_seq2.cob: relative SEQUENTIAL file with RELATIVE KEY opened EXTEND after records 4 and 7 exist: WRITE stores 8 then 9 into the key (E1 00 008, E2 00 009; §1985:VIII.4.9.4 GR12, the level-2 extend arm the reader did not exercise), sequential READs store 4, 7, 8, 9. keyalias.cob: key qualified KA OF GA inside a group set by a group MOVE \"<003>\" reads record 3, READ NEXT stores 7 seen through the group (<007>) while the same-named KA OF GX stays 000; PACKED-DECIMAL key inside a REDEFINES of PIC X reads record 7; BINARY 9(4) key on sequential READ stores 3 then 7. keylink.cob: key in the LINKAGE SECTION of a called program receives 2 after two sequential WRITEs, seen by the caller (M 002). keyocc.cob: key subject to OCCURS refused COBOL0863. ext_seq.cob: WRITE without INVALID KEY and no USE refused COBOL6826, correct by §1985:VIII.4.9.3 SR3. cite.py: OK §1985:VIII.4.9.4 GR12; OK §1985:VIII.2.4.4 GR6 (reader's).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#Rrn",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#Rrn",
+   "digest": "b8bc8362a2630854d215f74320f903c3fb9c20edabeb3bff9f743b3a67b24e4a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

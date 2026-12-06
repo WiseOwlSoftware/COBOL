@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -165,7 +166,7 @@ public sealed class LocaleCollationFailureTests
             + "       PROCEDURE DIVISION.\n"
             + "           DISPLAY \"OK\"\n"
             + "           STOP RUN.\n");
-        var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(site.Path, "ot.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(site.Path, "ot.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r.Success, string.Join("; ", r.Errors));
         Assert.Contains(r.Warnings, w => w.Contains("COBOL1662") && w.Contains(file) && w.Contains("negated UnicodeSets"));
     }

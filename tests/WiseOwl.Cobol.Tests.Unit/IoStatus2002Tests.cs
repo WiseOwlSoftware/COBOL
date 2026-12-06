@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A COBOL-2002 OR COBOL-2014 PROGRAM IS TOLD ONLY THE I-O STATUS VALUES ITS EDITION LISTS, OR A 9x THIS IMPLEMENTATION
 /// DOCUMENTS (kb/Work PB5900; docs/FILES_DESIGN.md D33; the conformance statement's section 3.13). §2002:9.1.12 lists the
 /// values, and a condition the implementor adds is a 9x that "shall not duplicate any condition specified by the I-O status
-/// values 00 through 61" (§2002:9.1.12.9 item 1); §2014:9.1.12 lists the same values.
+/// values 00 through 61" (§2002:9.1.12.9 GR1); §2014:9.1.12 lists the same values.
 /// <para>The guard re-reads both lists from <c>specs/ISO_COBOL_2002.md</c> and <c>specs/ISO_COBOL_2014.md</c> on every
 /// run; requires EVERY <see cref="FileStatusCode"/> constant, found by reflection, to be listed there, a 9x, or one of
 /// <see cref="IoStatus2002.AddedIn2023"/> (so a status a later change adds fails here until it has its answer, and cannot
@@ -85,7 +85,7 @@ public sealed class IoStatus2002Tests
     [Theory]
     [InlineData("71", "99")]   // a line-framed WRITE or REWRITE of a character outside the line set: its own 9x
     [InlineData("62", "98")]   // a DELETE FILE's sharing conflict: its own 9x
-    [InlineData("06", "04")]   // the record length conflict of §2002:9.1.12.1 item 3
+    [InlineData("06", "04")]   // the record length conflict of §2002:9.1.12.1 GR3
     [InlineData("09", "00")]
     [InlineData("61", "61")]
     [InlineData("51", "51")]

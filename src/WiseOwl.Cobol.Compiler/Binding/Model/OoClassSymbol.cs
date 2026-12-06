@@ -91,7 +91,7 @@ public sealed class OoClassSymbol
     public string? BaseName { get; init; }
 
     /// <summary>The FULL `INHERITS FROM` list as written (§2002:11.2.1, §2023:11.3.2: "INHERITS FROM { object-class-name-2 } …"),
-    /// in the order written — the order method resolution inspects them in (§2002:9.3.5 item L2.2; kb/Work PB5580).</summary>
+    /// in the order written — the order method resolution inspects them in (§2002:9.3.5 GRL2.2; kb/Work PB5580).</summary>
     public IReadOnlyList<string> Bases { get; init; } = [];
 
     /// <summary>The superclasses the INHERITS clause names, RESOLVED, in the order written (§2002:9.3.9: a subclass "inherits from
@@ -144,7 +144,7 @@ public sealed class OoClassSymbol
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
     /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
     /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
-    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 item L2.2 binds that one first). With the first
+    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 GRL2.2 binds that one first). With the first
     /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
     public bool CopyRenders(int position, OoMethodSymbol m)
     {
@@ -334,7 +334,7 @@ public sealed class OoClassSymbol
     /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS GRAPH (kb/Work PB6249, PB5580): this class, then each superclass the
     /// INHERITS clause names in the order written, each followed by ITS lineage before the next — "each inherited class
     /// upward in the hierarchy of inheritance is inspected in left to right order as written in the INHERITS clause"
-    /// (§2002:9.3.5 item L2.2), read depth-first, a class reached twice (a diamond) taking its first place only. That is
+    /// (§2002:9.3.5 GRL2.2), read depth-first, a class reached twice (a diamond) taking its first place only. That is
     /// the order method resolution inspects the classes in (docs/conformance records the reading). Cycle-safe: each class
     /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
     /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)

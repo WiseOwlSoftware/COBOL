@@ -2,7 +2,7 @@
 
 Main added the row on 2026-11-15 (the golden-2002-9 integrator's addendum beside this one): a MERGE whose USING records are
 out of KEY order raises EC-SORT-MERGE-SEQUENCE, and at 2002 a USE procedure that completes normally must end the run unit
-(§2002:14.8.23.3 GR6; §2002:14.5.12.1.2 item 2; both `cite.py --check` OK). The mechanism is this note's one predicate,
+(§2002:14.8.23.3 GR6; §2002:14.5.12.1.2 GR2; both `cite.py --check` OK). The mechanism is this note's one predicate,
 so the merged build already behaves: the integrator's repro `g2mrg6n-normal-completion.cob` prints
 `SM=EC-SORT-MERGE-SEQUENCE` and ends with exit 1 at `--std 2002` and `--std 2014`, and continues (`AFTER`, three CLOSE
 results of 42) at `--std 2023` (`run_probe.py` runs under `E:/COBOL-coord/scratch/findings-worktree-wf_f60b9cb3-27d-6/runs`).

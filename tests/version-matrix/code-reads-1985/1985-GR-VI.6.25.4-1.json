@@ -71,5 +71,12 @@
   "evidence": "refute-1985-112/src/strfn.cob at 85: an alphanumeric function as identifier-1 (STRING FUNCTION UPPER-CASE (S1) DELIMITED BY '*' S1 ...) R1=ABab*cd....., S1 unchanged; subscripted receiver RE (K) WITH POINTER 2: RT=-----WXY---- P=05. strfnref.cob: a function-identifier as identifier-3 refused (COBOL5506 at INTO FUNCTION; a function 'can not be receiving operands', §1985 Amendment 1 A 2.3), SPACE as identifier-3 refused COBOL5506. strfnint.cob: an integer function as a sender refused COBOL1626 at 85 and 2023. strnat.cob: national literal N\"AB\" as a sender refused at 85 (COBOL0900 requires COBOL-2002). cite.py: OK  §1985:VI.6.25.4 GR1  the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString",
+   "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
+  }
+ ]
 }

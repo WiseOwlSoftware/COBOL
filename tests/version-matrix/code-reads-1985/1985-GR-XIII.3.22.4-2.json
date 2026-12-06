@@ -80,5 +80,17 @@
   "evidence": "Attack: GROUP INDICATE is per detail group ('the first presentation of the detail report group'), so a report-wide flag would fail with two details. E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/src/q2gi2.cob (q2gi2-001), PAGE without CONTROL, details D1 and D2 each with a GI VALUE item, GENERATE D1 D2 D1 D2 -> 'D1 1 GI / D2 2 GJ / D1 3 / D2 4': each detail indicates on its own first presentation. ReportGroupPresentation.cs#ArmGroupIndicate arms every detail's own GroupIndicatePending; ReportWriter.cs#GenerateCore consumes only the presented detail's flag at 85 (DialectBehavior.GroupIndicateConsumedByIssuedGenerate, listed by the reader). cite.py --check \"§1985:XIII.3.22.4 GR2\" \"the specified value will be presented only when certain object time conditions exist\" -> OK §1985:XIII.3.22.4 GR2 the text is in its rule; cite.py --check \"§1985:XIII.3.13.4 GR1\" \"On the first presentation of the detail report group after every page advance\" -> OK §1985:XIII.3.13.4 GR1 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "digest": "1b360c94b04110ef025da0a889c83aeff3f6132c0f348b8f02fd70c13da5ae70"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
+  }
+ ]
 }

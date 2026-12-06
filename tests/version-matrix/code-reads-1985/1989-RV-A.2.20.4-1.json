@@ -117,5 +117,22 @@
   "evidence": "LGN.cob at 85 = 2023: LOG(.999999999999999999)*1E18 = -1.0 (exact -1.0000000000000000005), LOG(1.00000000000000001)*1E17 = 1.0, LOG(10000000000000000.1)=36.8413614879047340 (true 36.84136148790473094...), LOG(1.5)=0.4054651081081644 (true 0.40546510810816438...), LOG(LOG(..)) nested, IF FUNCTION LOG(1) = 0 true; LOG as a user data-name (FNW.cob) accepted. Errors are at the binary64 level (about 1e-16 relative). The 1985 text leaves precision to the implementor, so these are approximations within the rule. cite.py: OK §1989:A.2.20.4 RV1 'approximation of the logarithm to the base e'; OK §1989:A.2.3 (GR2) 'Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloatNative",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloatNative",
+   "digest": "ae8f1d50c128016cdf95241da80131533ee1599b096ac38d429e8a7f5264a0d0"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "digest": "699242cc5154bb67dc942996d21890c981e1df9b79c84cb51ad846ae619df5a0"
+  }
+ ]
 }

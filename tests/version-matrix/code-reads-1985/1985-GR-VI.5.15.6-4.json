@@ -2,115 +2,50 @@
  "rule-id": "1985-GR-VI.5.15.6-4",
  "rule-digest": "f960d53efc38",
  "read": {
-  "pin": "f6ce27f1a1593d332099921094c52b87f0697797",
-  "slice": "1985-6448-a",
+  "pin": "28058f8babb4b8b2f2f0ff6b4c26e995dccea04d",
+  "slice": "1985-pb6819-a",
   "sources": {
-   "reader": "0067859ccfdb2bd010a1698c621b2a3cfce21276865d0eb17510d701c113d664",
-   "refuter": "9bfc26bfae632df4af140cee22db960cca1346353c275129048b4ce4ea530dd1"
+   "reader": "bd73764ac15d88a1f0f76894890f6d90343072ac84f3c6f1dce7c7edccde9ba4",
+   "refuter": "943f3f6e745597a5f7a192328c8f34abc880b434f17072e2cd4633e09ef812bb"
   },
   "imported": {
-   "reader": "99d1e7c71948aa7406f2bb09d629203bb9eec9f0decacd17d0848a2d09f4a3a2",
-   "refuter": "0d8e781bf54fa0010543f58ddea1b7215d2eedb532668353a98cb874cde01143"
+   "reader": "f11cdb1654c760fee342df4ac7367faf970cc45e00c114f6e87e70ddda8a36fb",
+   "refuter": "8d56bba4d9e19b4914aca273a3120fdfe7902a831fe3f2fea594140e216f51b4"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.15.6-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a group item carrying a VALUE clause must be refused when any item subordinate to it is described with JUSTIFIED, SYNCHRONIZED or a USAGE other than DISPLAY (written or inherited from a group-level USAGE); subordinates that are DISPLAY (explicit or default) are accepted.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#SubordinateUsageOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Subordinates; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasGroupValue",
+  "requirement": "A VALUE clause on a group item must be refused when any item subordinate to it, at any level, is described with JUSTIFIED, SYNCHRONIZED, or a USAGE other than DISPLAY (at 1985: COMPUTATIONAL or INDEX, written or inherited from a subordinate group's USAGE); subordinates with USAGE IS DISPLAY, SIGN, BLANK WHEN ZERO or no such clause are accepted.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#SubordinateUsageOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#AncestorIsGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasGroupValue; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DescendantsOf",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run",
-    "switches": "CiteRuleByChain maps the diagnostic's citation to §1985:VI.5.15.6 GR4 at 85; the screen is not edition-gated",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasGroupValue",
-    "switches": "nothing: IsGroup with a RawValue or TableValues",
+    "switches": "only the citation text (EditionInfo.CiteRuleByChain maps §2023:13.18.63.3 SR14 to §1985:VI.5.15.6 GR4 at 85); the JUSTIFIED/SYNCHRONIZED and usage tests are the same code at every edition",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: the screen is not dialect-gated (its own header says so); 2023 draws the same COBOL1702 for the SYNCHRONIZED conjunct (probe P7), only the citation differs",
-  "witnesses-cover": "part: the input lists no witnesses at this edition; every case below is a probe of mine",
+  "edition-search": "grep for Edition|Dialect|CobolVersion in CheckGroupValueDeclarationsPass.cs: only the At/Error/CiteRule calls; ItemCategory.IsAlphanumericGroup is true for every 1985 group (no GROUP-USAGE at 85), so the usage conjunct always applies at 85",
+  "behaviour-differs-by-edition": "no: the same refusals at 85 and 2023, only the cited rule differs; the 2023 conjunct's scope to alphanumeric groups is every group at 85",
+  "witnesses-cover": "part: the witness exercises the accepting half (USAGE IS DISPLAY subordinates under a group VALUE, and JUSTIFIED/SYNC/COMP outside any group VALUE); the refusals are not exercised by it",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P6.cob",
-    "printed": "COBOL1702 subordinate A is described with a JUSTIFIED clause (§1985:VI.5.15.6 GR4)",
-    "expected": "refusal for JUSTIFIED"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P19.cob",
-    "printed": "COBOL1702 for SYNC on A under a group with VALUE and USAGE DISPLAY",
-    "expected": "refusal for SYNCHRONIZED"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P5.cob",
-    "printed": "COBOL1702 usage BINARY for 9(2) COMP, beside COBOL1740 for my oversize literal",
-    "expected": "refusal for USAGE other than DISPLAY"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P18.cob",
-    "printed": "COBOL1702 usage PACKED-DECIMAL for COMPUTATIONAL-3, no other error",
-    "expected": "refusal, one error, right-sized literal"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P10.cob",
-    "printed": "COBOL1702 for a COMP-3 leaf two levels down inside a nested group",
-    "expected": "the whole subtree is screened"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P12.cob",
-    "printed": "COBOL1702 usage FLOAT-SHORT for COMP-1 (with its own picture error)",
-    "expected": "refusal"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P16.cob",
-    "printed": "COBOL1702 usage INDEX (with the INDEX picture error)",
-    "expected": "refusal"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P17.cob",
-    "printed": "COBOL1702 usage PACKED-DECIMAL for a REDEFINES COMP-3 subordinate",
-    "expected": "refusal"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P9.cob",
-    "printed": "COBOL1702 for both leaves: group-level USAGE COMP inherited by A and B (plus oversize literal error)",
-    "expected": "inherited usage counts as a description including USAGE"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P11.cob",
-    "printed": "COBOL1702 for a VALUE at a subordinate level (§1985:VI.5.15.6 GR3)",
-    "expected": "GR3's sibling refusal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/g1.cob",
+    "printed": "COBOL1702 for J1 (JUSTIFIED), S2 (SYNCHRONIZED), C2 (COMPUTATIONAL, worded 'usage BINARY'), I2 (USAGE INDEX), N2 (COMP inherited from group N1), D3 (JUST two levels down), Y2 (SYNC LEFT), each citing §1985:VI.5.15.6 GR4; plus COBOL1740 literal-size refusals for GI and GN",
+    "expected": "each group VALUE over such a subordinate refused"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P8b.cob",
-    "printed": "AB1234|XYZ|Q: subordinates with USAGE DISPLAY, DISPLAY and default usage accepted and the group value stored; a COMP leaf with its own VALUE under a group without a VALUE accepted",
-    "expected": "accepted; GR4 concerns only a group with a VALUE"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P13.cob",
-    "printed": "RAN: 01 G VALUE ZERO over a PIC X leaf accepted",
-    "expected": "accepted: figurative constant, DISPLAY subordinates"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/g2.cob",
+    "printed": "GA [AB12-3X9 ] A2=12 A3=-3 / GB [00000] / GC [ABC|DEF] / GD [1234]",
+    "expected": "USAGE IS DISPLAY written on elementary and group subordinates, SIGN LEADING SEPARATE, BLANK WHEN ZERO, VALUE ZEROS on a group: accepted and laid over the area left to right"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-6448/probe-a/src/P7.cob",
-    "printed": "same COBOL1702 at --std 2023 for SYNCHRONIZED",
-    "expected": "no 1985-only arm exists"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/g1.cob",
+    "printed": "--std 2023: the same refusals citing ISO §2023:13.18.63.3 SR14",
+    "expected": "the later edition keeps the rule"
    }
   ],
   "citations": [
@@ -120,14 +55,14 @@
    },
    {
     "cite": "§1985:VI.5.15.6 GR3",
-    "check": "OK  §1985:VI.5.15.6 GR3  the text is in GR3"
+    "check": "OK  §1985:VI.5.15.6 GR3  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR3"
    }
   ],
-  "notes": "The screen runs over the composition forest after usage inheritance, so an inherited group-level USAGE is caught. The rule's range (JUSTIFIED, SYNCHRONIZED, any non-DISPLAY usage) is exercised in full by my probes, nested groups included. No defect found.",
+  "notes": "Every 1985 form of the three subordinate descriptions is refused at --std 85, including a usage inherited from an intermediate group and a JUSTIFIED item two levels down; the DISPLAY forms are accepted and initialized correctly. A cosmetic point: for a COBOL-85 USAGE COMPUTATIONAL item the message says 'usage BINARY', a word COBOL-85 does not have; the refusal and the citation are right.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "same refusals with the 2023 citation",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -137,7 +72,7 @@
   "rule-id": "1985-GR-VI.5.15.6-4",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "R3 SYNCHRONIZED RIGHT under a group VALUE: COBOL1702 GR4. R4: JUSTIFIED RIGHT subordinate refused; COMP-3 two levels down under a group USAGE-less intermediate group refused; REDEFINES subordinate under a VALUE group accepted while the SYNC COMP leaf beside it was refused (both the SYNC and the non-DISPLAY usage conjuncts drawn on one entry). R10: a group VALUE over DISPLAY leaves (explicit USAGE DISPLAY, and a group-level USAGE IS DISPLAY) accepted with no GR4 error; the only errors were my own (BLANK WHEN ZERO on X, SIGN without S, subordinate VALUE under a group VALUE, GR3). No admitted violation and no wrongly refused legal form found. cite.py: OK §1985:VI.5.15.6 GR4 (the text is in GR4).",
+  "evidence": "The reader's requirement names only COMPUTATIONAL and INDEX as the 1985 usages other than DISPLAY, but the 1985 USAGE clause also has BINARY and PACKED-DECIMAL (§1985:VI.5.14.3 SR3). g1.cob (refute-1985-pb6819-a/runs/g1-001, --std 85) probes them, and each of these was refused with COBOL1702 citing §1985:VI.5.15.6 GR4: a group VALUE ZERO over a PIC 9(4) BINARY item; the same over a PACKED-DECIMAL item; a group VALUE whose own entry writes USAGE COMP or USAGE BINARY (the subordinates inherit it); JUST RIGHT (the abbreviation); SYNC RIGHT; a PACKED-DECIMAL group two levels down. The run also gave an unrelated COBOL2692 for a name clash in the probe. In t1.cob, 'GD' (USAGE DISPLAY written on the VALUE group itself) is accepted and prints 12. The code covers the usages the reader left out, so the verdict stands. The message calls COMPUTATIONAL 'usage BINARY'; that is cosmetic, and the reader already noted it. cite.py: OK §1985:VI.5.15.6 GR4 'USAGE (other than USAGE IS DISPLAY)'; OK §1985:VI.5.14.3 SR3 'a USAGE clause specifying BINARY, COMPUTATIONAL, or PACKED-DECIMAL must be declared'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

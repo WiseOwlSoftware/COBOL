@@ -597,7 +597,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>The simple name of the assembly this compilation produces (its output file's name, which is what the backend names the
-    /// assembly, <c>ICodeGenBackend</c>), or null for a compilation with no output path.</summary>
+    /// assembly, <c>CodeGenBackend</c>), or null for a compilation with no output path.</summary>
     internal string? OutputAssemblyName => _output is null ? null : Path.GetFileNameWithoutExtension(_output);
 
     /// <summary>The namespace the types of the module whose registrar type is <paramref name="registrar"/> live in (§2023:4.5), or null.</summary>
@@ -683,7 +683,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         var facts = hit.Record.Class!;
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
         // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
-        // (§2002:9.3.5 item L2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
+        // (§2002:9.3.5 GRL2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
         foreach (var identity in facts.Superclasses)
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else Unanswered($"{what} a superclass", isInterface: false, identity);

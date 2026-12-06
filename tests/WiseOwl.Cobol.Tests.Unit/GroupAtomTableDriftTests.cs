@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -20,12 +21,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// array (<c>RuntimeApi.GroupAtomsNew</c>) is reached from the table and the one static description renderer only, and
 /// a generated module holds no <c>new GroupAtom[]</c> outside <c>__GroupAtoms</c>.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class GroupAtomTableDriftTests : WiseOwlCobolTestBase
 {
     [Fact]
     public void TheArrayRendering_IsReachedFromTheTableAndTheStaticDescriptionRendererOnly()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string root = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
         var callers = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
                                                    && l.Contains("GroupAtomsNew(", StringComparison.Ordinal)))
@@ -48,7 +50,7 @@ public sealed class GroupAtomTableDriftTests : WiseOwlCobolTestBase
         string source = File.ReadAllText(TestRepo.SuiteCase("pb2690_fixed_group_vlg_element_tables_call"));
         string src = Path.Combine(TempDir, "pb2690_atoms.cob");
         File.WriteAllText(src, source);
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), SourceFormat: TestSourceFormat.Inline));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(result.Success, string.Join("\n", result.Errors));
         string cs = File.ReadAllText(result.GeneratedCsPath!);
 

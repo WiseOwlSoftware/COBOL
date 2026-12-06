@@ -59,5 +59,27 @@
   "evidence": "The reader could not reach the 04 success status and decided it from code. Probe r5_04.cob at --std 85 (runs/r5_04-002) reaches it: a zero-byte file made by a sequential OPEN OUTPUT/CLOSE is opened INPUT by RB (record X(4)) and I-O by RA (record X(8)), and RA writes RRN 1 with 8 characters. A random READ RB of key 1 then prints NIK-B 04 ABCD: a successful completion with a record length conflict takes NOT INVALID KEY, as GRL2.2 requires (04 is under 'Successful Completion', VIII.1.3.4 GRL2.1). r2_global.cob gives IN-NIK-R1 00 in a contained program with a GLOBAL USE present. cite.py: OK §1985:VIII.1.3.5 GRL2.2 the text is in GRL2.2; OK §1985:VIII.1.3.4 GRL2.1 the text is in GRL2.1; OK §1985:VIII.4.5.4 GR16 the text is in GR16.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "digest": "caadb7e7f1a625d289986914ab53f4e5f545aa264a1170190c8d825987d05956"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitNotPhrase",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitNotPhrase",
+   "digest": "a4364835351d93408ab47f85cad340ed09a55c16da738ffa3da3848712869fa5"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#Successful",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#Successful",
+   "digest": "b4d153b23ec1d1eca6644a2b4d32fb1ccb421aebd9db266727a921f996bd0574"
+  }
+ ]
 }

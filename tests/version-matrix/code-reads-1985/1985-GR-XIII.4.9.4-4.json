@@ -85,5 +85,17 @@
   "evidence": "Probe r5_detail_use_sum.cob, SUM WS-AMT UPON DETL: the detail's USE sees TOT already including this GENERATE's value (003, then 007), so subtotalling precedes the USE as XIII.3.20.4 GR11a/b order (cite.py OK). A USE that MOVEs 50 to the SOURCE item changes the printed line (DET 50) but not the sum (CFF 007), which is GR11e formatting after the USE. A GENERATE of DET2, which is not in UPON, adds nothing. r3c shows a detail's PF/PH advance runs after the detail's USE (GR12). cite.py: OK §1985:XIII.4.9.4 GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#RunUseCall",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#RunUseCall",
+   "digest": "edd47380f4ce1ccb14596f9cfc069a29a92f41303b197724a35ab3967f9eeef6"
+  }
+ ]
 }

@@ -24,9 +24,10 @@ a fresh scratch buffer, never persisted.
 
 The compiler translates COBOL to **idiomatic, readable C# source** and compiles it with **Roslyn**. Readable
 output is a feature: it is inspectable, debuggable, trustworthy, and optimized by the C# compiler + JIT. Codegen is
-behind a **selectable `ICodeGenBackend`** (`--backend roslyn|cil`, default roslyn): a backend-neutral bound tree
-feeds either the **Roslyn** backend (idiomatic C# source — the v1 deliverable) or a future **CIL** backend
-(typed-native IL via Mono.Cecil — no C#-compile step / no Roslyn dependency, for AOT/direct-IL). See
+behind a `CodeGenBackend` (three back ends, each its own assembly; DESIGN-backend-abstraction §3): a backend-neutral bound tree
+feeds the **Roslyn** back end (`WiseOwl.Cobol.Backend.CSharp`, idiomatic C# source — the v1 deliverable, built) or one of two
+**CIL** back ends, built, selected by `--backend srm|cecil` and refusing by name what they do not lower yet (typed-native IL written with System.Reflection.Metadata or Mono.Cecil — no C#-compile step /
+no Roslyn dependency, for AOT/direct-IL). See
 `DESIGN.md` §1.1/§18.
 
 **Four compilers in one executable (the mission).** `cobol` targets ISO COBOL **1985 / 2002 / 2014 / 2023**, selected
@@ -46,10 +47,10 @@ source.cob
         WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver; internal namespaces are WiseOwl.Cobol.Frontend.*):
         Preprocess (reference-format, >>directives, COPY, NIST placeholders) → Lex → Parse → parse tree
   → Bind: typed semantic model — every data item gets a .NET type (no byte offsets)        [task G2]
-  → Render: the selected ICodeGenBackend (--backend roslyn|cil) renders the backend-NEUTRAL bound tree —
+  → Render: the host-composed CodeGenBackend (composed by the host) renders the backend-NEUTRAL bound tree —
         NO shared lowered IR                                                                  [tasks G3–G4]
-  → Emit C# (WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter → CodeWriter)                                    [all tasks]
-  → Compile C# (WiseOwl.Cobol.Compiler.CodeGen.RoslynBackend → Roslyn CSharpCompilation) → assembly + .g.cs
+  → Emit C# (WiseOwl.Cobol.Backend.CSharp.CSharpEmitter → CodeWriter)                                    [all tasks]
+  → Compile C# (WiseOwl.Cobol.Backend.CSharp.RoslynBackend → Roslyn CSharpCompilation) → assembly + .g.cs
 Runtime: WiseOwl.Cobol.Runtime — CobolNum (numeric), CobolString (character), ManagedPointer, format/file helpers
          (reused from the clean, oracle-verified typed substrates; NO byte substrate)
 ```
@@ -99,8 +100,8 @@ subsets. (Task G4.)
 
 - `src/WiseOwl.Cobol.Frontend/` — preprocessor + ANTLR lexer/parser + parse tree + diagnostics (entry type
   `WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver`; internal namespaces are `WiseOwl.Cobol.Frontend.*`).
-- `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `CodeGen/` (`CSharpEmitter`, `CodeWriter`, `RoslynBackend`) behind
-  `ICodeGenBackend`.
+- `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `Backend.CSharp/` (`CSharpEmitter`, `CodeWriter`, `RoslynBackend`) behind
+  `CodeGenBackend`.
 - `src/WiseOwl.Cobol.Runtime/` — the runtime the generated C# calls (`CobolNum`, string ops, file connectors).
 - `src/WiseOwl.Cobol.Cli/` — the CLI shell (exe `cobol`; `--std`, default COBOL-2023).
 - The legacy engine is deleted from `main` (P15 Cut 2; the tag is named in `docs/rearchitecture/LEGACY-ARCHIVE.md`). It was

@@ -75,5 +75,17 @@
   "evidence": "Rule read whole (§1989:A.2.28.3 AR2 'The value of argument-2 must not be zero'); A.2.2 makes an out-of-range argument value a reference whose result is undefined, so no compile-time refusal and no particular runtime value is required. Runtime has four carriers (ModScaled, ModDec, ModExact, ModWide) and each returns ModZeroDivisor() on a zero divisor. Probe refute-1985-170/mod_ctx.cob at --std 85: the A.2.28.4 RV2 sign table (11,5)=1 (-11,5)=4 (11,-5)=-4 (-11,-5)=-1 on DISPLAY/COMP items, 18-digit MOD(-999999999999999999 100000000000000007)=71 and MOD(BIG -7)=0, MOD inside a division (1.3333) and as SQRT argument (2.0000), in an IF relation (Y) all match; zero divisor from a COMP-3 item and a literal 0 in COMPUTE, inside a division, inside SQRT, in an IF and with ON SIZE ERROR all yield 0 and execution continues (Z1..Z5, END). Undefined result admits that. cite.py: 'OK  §1989:A.2.28.3 AR2  (2.28.3 Arguments)  the text is in AR2'; 'OK  §1989:A.2.2  (2.2 ARGUMENTS**)  the text is in the clause; it lies in AR4' [then the result of such a reference is undefined].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "7d946496174320dc67987b55f78ea161209b083999992bdb6a8388edc5924f16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  }
+ ]
 }

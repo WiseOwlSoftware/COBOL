@@ -75,5 +75,22 @@
   "evidence": "g4bin-001 at --std 85: prime key PK described in RA, record written through RB whose PB PIC 9(4) COMP and FILLER occupy PK's positions; READ with PK = the saved image finds it (R2 00 B1) and START KEY = PK after MOVE 258 TO PB through RB positions on it (S1 00 B1). g4odo-001: records written through the ODO description RA are keyed by RB's KB positions 1-4 (R2 00 READ by KA). cite.py: 'OK  §1985:IX.2.7.4 GR3  (2.7.4 General Rules)  the text is in GR3'. The f3odp-001 key past the shortest record (a 6-character record keyed as spaces) is a source §1985:IX.2.7.3 SR4 refuses; it is that rule's failure (PB6682), not GR3's.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#KeyWindow",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#KeyWindow",
+   "digest": "fc4544b28ac6285b858891c8cb0849da43606794b3ab1b907626a1c58dca4c49"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RecordAreaSendImage",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#RecordAreaSendImage",
+   "digest": "ce1c3944e6534a5c25100f141bf9578ffd472b4f508ae34e6186c689a53bf7e4"
+  }
+ ]
 }

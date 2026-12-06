@@ -15,7 +15,7 @@
       *> (a) Non-unit; a relative or indexed file is (d) by its
       *> organization. Each leg reads one table 15 cell.
       *> (a) CLOSE WITH NO REWIND = c,h: the file IS closed and the
-      *>   status is §2002:9.1.12.1 item 5's 07 ("references a physical
+      *>   status is §2002:9.1.12.1 GR5's 07 ("references a physical
       *>   file on a non-reel/unit medium"): A-NOREWIND=07, and the
       *>   re-OPEN succeeds, A-REOPEN=00 (41 if it were still open).
       *> (a) CLOSE UNIT = f, non-unit media: "The file remains in the
@@ -27,7 +27,7 @@
       *>   A-REMOVAL=07, still open.
       *> (a) CLOSE WITH LOCK = c,e: closed (00) and symbol e "shall not
       *>   be opened again during the execution of this run unit": the
-      *>   re-OPEN is 38 (§2002:9.1.12.5 item 6; §2002:14.8.26.3 GR24).
+      *>   re-OPEN is 38 (§2002:9.1.12.5 GR6; §2002:14.8.26.3 GR24).
       *> (d) CLOSE = c: 00, re-OPEN 00; CLOSE WITH LOCK = c,e: 00 and
       *>   re-OPEN 38, for an indexed and for a relative file.
       *> §2002:9.1.12: 38 is fatal and the implementor decides whether

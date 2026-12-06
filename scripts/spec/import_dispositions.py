@@ -19,9 +19,10 @@ failure of the run (nothing is written):
   - a unit of the tree with no record and no STANDING entry (every unit is disposed, decision PB5448 point 3): a unit
     an earlier import decided keeps the manifest's entry, with the refuter record that import committed, unless a slice
     of this one holds its key (then the slice decides it again); a pending unit no slice holds is refused;
-  - a `restates` naming an id that is neither a row of the committed catalog nor a unit this import (or a standing
-    entry) disposes a row of that kind: a reader may name a row minted in THE SAME import (85w-05's p170 restates
-    1985-GR-III.2-p173, a row of its own slice), and the import is where that id can first be verified;
+  - a `restates` naming an id that is neither a row of the committed catalog, nor a unit this import (or a standing
+    entry) disposes a row of that kind, nor an item of a one-list `rules` block (`block_row_ids`): a reader may name a
+    row minted in THE SAME import (85w-05's p170 restates 1985-GR-III.2-p173, a row of its own slice; 2002's 7.1 p1
+    restates 2002-GR-7.1-1, an item of the block 7.1), and the import is where that id can first be verified;
   - a `restates` or `not-a-rule` whose deciding slice holds no UPHELD refuter record of its digest: an OVERTURNED
     record correcting a row to `restates` is itself refuted in a later slice, or the unit stays out of nothing;
   - two refuter records of one unit in one slice that disagree.
@@ -276,19 +277,26 @@ def is_block_record(rec: dict) -> bool:
     return rec.get("clause", rec.get("unit")) == rec.get("unit")
 
 
-def block_kind_refusal(kind, ordinals: int) -> str | None:
+def block_kind_refusal(kind, ordinals: int, lists: int = 1) -> str | None:
     """Why `kind`, a `rules` block's, is no kind the extraction can type its rules by (`extract_rule_catalog.rule_kind`'s
-    shapes: one kind, `{"items": {"1": "GR", ...}}` naming every item of its list, or `{"sublists": {"1": ..., ...}}`),
-    or None."""
+    shapes: one kind, `{"items": {"1": "GR", ...}}` naming every item of a ONE-list block, or `{"sublists": {"1": ...,
+    ...}}` naming every list of a several-list block), or None. `ordinals` and `lists` are the content-keyed scan's
+    measure of the block (0 when unmeasured, as for a sub-list's own map). An `items` map of a several-list block is
+    refused: `rule_kind` reads it as the FIRST list's, so its items past that list would type no rule (§2002:8.3.1.1.1's
+    reader numbered its five lists' 15 items on, and the extraction stopped on sub-list 2)."""
     if isinstance(kind, str):
         return None if kind in BLOCK_KINDS else f"kind {kind!r} is not one of {', '.join(BLOCK_KINDS)}"
     if not isinstance(kind, dict) or len(kind) != 1 or not {"items", "sublists"} >= kind.keys():
         return f"kind {kind!r} is neither one kind nor an `items` or `sublists` map"
     shape, of = next(iter(kind.items()))
-    if why := next((w for k in of.values() if (w := block_kind_refusal(k, 0))), None):
+    if why := next((w for k in of.values() if (w := block_kind_refusal(k, 0, 0))), None):
         return why
+    if shape == "items" and lists > 1:
+        return f"an items map of a block of {lists} lists: name each list's kind in a `sublists` map"
     if shape == "items" and ordinals and set(of) != {str(n) for n in range(1, ordinals + 1)}:
         return f"its items map names {', '.join(sorted(of, key=int))}, not the list's {ordinals} items"
+    if shape == "sublists" and lists and set(of) != {str(n) for n in range(1, lists + 1)}:
+        return f"its sublists map names {', '.join(sorted(of, key=int))}, not the block's {lists} lists"
     return None
 
 
@@ -371,7 +379,8 @@ def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
             refusals.append(f"{clause}: a not-rules block with no UPHELD refuter record"
                             + (" (its record OVERTURNED it: refute the correction in a later slice)" if rec else ""))
             continue
-        if d["disposition"] == "rules" and (why := block_kind_refusal(d.get("kind"), info.get("ordinals", 0))):
+        if d["disposition"] == "rules" and (why := block_kind_refusal(d.get("kind"), info.get("ordinals", 0),
+                                                                    info.get("lists", 1))):
             refusals.append(f"{clause}: rules refused: {why}")
             continue
         info.pop("kind", None)
@@ -380,6 +389,43 @@ def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
             info["why"] = (f"{d['disposition'].upper()} (kb/Work PB5456: the disposition campaign's record, slice {name}"
                            + (f", its refuter {rec['outcome']}" if rec is not None else "") + f"): {r.get('reason', '')}")
     return blocks, records, refusals
+
+
+def block_row_ids(blocks: dict[str, dict], measured: dict[str, dict], row_id) -> set[str]:
+    """The row ids the `rules` blocks of `blocks` mint (kb/Work PB5456): item n of a one-list block is the row
+    `row_id(<its kind>, clause, n)`, the id the extraction writes (`extract_rule_catalog.rule_kind`, `rule_id`), for n up
+    to the scan's `ordinals`. A `restates` may name such a row as it may a unit's of the same import (`decide`'s
+    `catalog_ids`): 7.1 p1 restates 2002-GR-7.1-1..3, the items of the block 7.1 the same import decides `rules`. A list
+    of several sub-lists is left out: the scan does not measure each sub-list's length, so a row of one is not known
+    here and a `restates` naming it is refused, never guessed."""
+    import extract_rule_catalog as erc  # noqa: PLC0415
+    ids: set[str] = set()
+    for clause, info in blocks.items():
+        m = measured.get(clause) or {}
+        if clause.startswith("_") or info.get("disposition") != "rules" or m.get("lists") != 1:
+            continue
+        for n in range(1, int(m.get("ordinals") or 0) + 1):
+            if (kind := erc.rule_kind(info["kind"], 1, n)) is not None:
+                ids.add(row_id(kind, clause, str(n)))
+    return ids
+
+
+def clause_entries(clause: str, listed: list[dict], decided: dict[tuple[str, int], dict], skip: list[dict]) -> list[dict]:
+    """A clause's `paragraph-blocks` entries as the import writes them: each entry the manifest `listed`, in its order,
+    replaced by the entry `decided` gives its key (digest, order). An entry no unit of the tree has is dropped only
+    when a `--skip` key names it: a unit a rules block this import admits takes into a rule's text (a table a rule
+    prints, a list's closing tail: the 2002 mint's second pass, kb/Work PB5456) leaves the manifest with its record
+    skipped; any other is a stale entry, and the import fails on it loudly rather than writing a manifest that keeps it."""
+    retired = {(s["digest"], s.get("order", 0)) for s in skip if s["clause"] == clause}
+    out = []
+    for e in listed:
+        key = (e["digest"], e.get("order", 0))
+        if key in decided:
+            out.append(decided[key])
+        elif key not in retired:
+            raise SystemExit(f"\u26d4 {clause} {e.get('unit')}: an entry of the manifest no unit of the tree has (digest "
+                             f"{key[0]}, order {key[1]}) and no --skip key names: regenerate the catalog, or skip it")
+    return out
 
 
 def _write_jsonl(path: pathlib.Path, records: list[dict]) -> None:
@@ -433,12 +479,15 @@ def main() -> int:
 
     def path_of(name: str) -> str:
         return f"{home_of}/{name}-refute.jsonl"
-    outcome = decide(tree, slices, skip, path_of, row_id, standing, catalog_ids)
+    # The blocks are decided first: a unit's `restates` may name a row a `rules` block of this import mints.
     block_records: dict[str, list[dict]] = {}
+    refused: list[str] = []
     decides_blocks = any(readers or recs for _n, readers, recs in block_slices)
     if decides_blocks:
         raw["blocks"], block_records, refused = dispose_blocks(raw["blocks"], measured, block_slices, path_of)
-        outcome.refusals += refused
+    outcome = decide(tree, slices, skip, path_of, row_id, standing,
+                     catalog_ids | block_row_ids(raw["blocks"], measured, row_id))
+    outcome.refusals += refused
     counts: dict[str, int] = {}
     for clause, es in outcome.entries.items():
         for (dg, order), e in es.items():
@@ -465,7 +514,7 @@ def main() -> int:
         return 0
     pb = raw[erc.PARAGRAPH_BLOCKS]
     for clause, es in outcome.entries.items():
-        pb[clause]["units"] = [es[(e["digest"], e.get("order", 0))] for e in pb[clause]["units"]]
+        pb[clause]["units"] = clause_entries(clause, pb[clause]["units"], es, skip)
     if decides_blocks:   # every not-rules block now stands on its record: one without is refused from now on
         raw[erc.NOT_RULES_REFUTED] = True
     manifest.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

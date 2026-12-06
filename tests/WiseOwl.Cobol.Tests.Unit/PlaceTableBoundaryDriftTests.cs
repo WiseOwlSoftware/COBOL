@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// occurrence positions are the statement's run-time locals and so are not known when binding finishes (kb/Work PB599,
 /// PB1175). This test pins that remainder at exactly those sites, so it can shrink (SortBinder building the windows
 /// over its own <c>StatementLocal</c> positions) but never grow back.</para>
-/// <para><b>Why a source scan.</b> The architecture-edge ratchet cannot see this: <c>CodeGen</c> to <c>Binding.Model</c>
+/// <para><b>Why a source scan.</b> The architecture-edge ratchet cannot see this: the C# back end to <c>Binding.Model</c>
 /// is an allowed pair, and <c>PlaceBuilder</c>, <c>PlaceTable.Window</c> and an <c>IPlaceFacts</c> (the
 /// <c>DataBinder</c> every emitter holds as <c>Ctx.Data</c>) are all public in that layer, so a later emitter that
 /// builds a place by item compiles, passes every test that does not scan it, and silently restores emit-time place
@@ -26,8 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class PlaceTableBoundaryDriftTests
 {
-    private static readonly string CompilerRoot = TestRepo.Src("WiseOwl.Cobol.Compiler");
-    private static readonly string CodeGenRoot = Path.Combine(CompilerRoot, "CodeGen");
+    private static readonly string CodeGenRoot = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
 
     /// <summary>The names by which a place is built from an item: the builder, its fact interface, the resolver that used to
     /// own it, and the by-item entries.</summary>
@@ -47,9 +46,9 @@ public sealed class PlaceTableBoundaryDriftTests
                 .Where(l => !l.Text.StartsWith("//", StringComparison.Ordinal)));   // prose about a rule is not a site
 
     private static string Describe(IEnumerable<(string File, int Line, string Text)> sites) =>
-        string.Join("\n", sites.Select(s => $"  {Path.GetRelativePath(CompilerRoot, s.File)}:{s.Line}: {s.Text}"));
+        string.Join("\n", sites.Select(s => $"  {Path.GetRelativePath(TestRepo.Src(), s.File)}:{s.Line}: {s.Text}"));
 
-    /// <summary>No file under <c>CodeGen</c> names the builder, its facts, the resolver or a by-item entry.</summary>
+    /// <summary>No file of the C# back end names the builder, its facts, the resolver or a by-item entry.</summary>
     [Fact]
     public void TheCodeGenerator_NamesNoPlaceBuilderAndNoByItemEntry()
     {
@@ -61,7 +60,7 @@ public sealed class PlaceTableBoundaryDriftTests
     }
 
     /// <summary>The windowed answers are asked at the three sort sites and nowhere else; the other
-    /// <c>.Window(</c> in <c>CodeGen</c> is a <c>GroupArea</c> slice of a VALUE initializer.</summary>
+    /// <c>.Window(</c> in the C# back end is a <c>GroupArea</c> slice of a VALUE initializer.</summary>
     [Fact]
     public void TheWindowedPlaceAnswers_AreAskedOnlyAtTheThreeSortSites()
     {
@@ -90,7 +89,7 @@ public sealed class PlaceTableBoundaryDriftTests
     [Fact]
     public void ThePlaceTable_IsBuiltOnlyByThePlaceTablePass()
     {
-        var sites = CodeLines(CompilerRoot)
+        var sites = CodeLines(TestRepo.Src("WiseOwl.Cobol.Compiler")).Concat(CodeLines(CodeGenRoot))
             .Where(l => l.Text.Contains("PlaceTable.Build(", StringComparison.Ordinal))
             .ToList();
         Assert.True(sites.Count == 1 && Path.GetFileName(sites[0].File) == "PlaceTablePass.cs",

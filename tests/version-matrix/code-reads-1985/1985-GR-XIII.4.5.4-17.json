@@ -70,5 +70,17 @@
   "evidence": "r17grp.cob (runs/r17grp-001, --std 85): OPEN OUTPUT R1 WITH NO REWIND R2 EXTEND R3 R5 OUTPUT R4 (a repeated OUTPUT group, NO REWIND on one file of a group, an absent OPTIONAL R3, an absent non-OPTIONAL R5) with a USE ON EXTEND that returns. Printed 'USE-EXTEND 1 S1=07 S2=00 S3=05 S4=99 S5=35 / A 07 00 05 00 35': R5's USE ran before R4 was opened (S4 still 99), then R4 opened; R1's 07 is the 1985 status for OPEN NO REWIND on a non-reel medium (ANSI_COBOL_1985.md line 15269). All four reports then wrote their files. OPEN EXTEND R5 R5 on the absent file ran the USE twice ('B 35 N=2'), each as its own failed OPEN. cite.py: 'OK  §1985:XIII.4.5.4 GR17 ... the text is in GR17'. Nothing found that the reader's split-per-file reading misses.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpenScope",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpenScope",
+   "digest": "663283aacc7fbd88482ee013447f47dc0492e4243164bab27144c51a270c4aa7"
+  }
+ ]
 }

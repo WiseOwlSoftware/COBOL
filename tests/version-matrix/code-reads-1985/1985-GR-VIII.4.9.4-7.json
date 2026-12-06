@@ -76,5 +76,12 @@
   "evidence": "wr2.cob (runs/wr2-002): records released in dynamic OUTPUT (keys 1,3) and dynamic I-O insert (key 2) read back sequentially: K=01 RL=12 NUM=-12345 SGN=-007 N=2 TN=CD / K=02 RL=10 NUM=+00042 SGN=+000 N=1 TN=IO / K=03 RL=20 NUM=+99999 SGN=+999 N=6 TN=ZZ / EOF 10: each record exists at its key with its RECORD VARYING length and packed/signed content intact. cite.py: OK §1985:VIII.4.9.4 GR7 the text is in GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

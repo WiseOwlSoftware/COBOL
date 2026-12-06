@@ -101,5 +101,12 @@
   "evidence": "Read §1985:VI.5.11.3 SR1-SR8 and VI.5.11.4 GR1. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-012/c5.cob: with PROGRAM COLLATING SEQUENCE IS REV (z thru a) the RENAMES alias compares by the program collating sequence exactly as the elementary A1 does; INSPECT TALLYING/REPLACING and STRING INTO the alias reach A1/B1; a 9-position alias over COMP-3/COMP leaves moved through X(7) and back pads spaces into C2/C3 (C2=0032) as a group move. CALL USING a 66 group refused COBOL0900 at 85, correct by §1985:X.5.2.3 SR3 (level 01, 77 or elementary only). E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-012/c6.cob: data-name-3 a group whose last entry is a shorter REDEFINES: span 5 (abcde) under either the element or the area reading; RENAMES over a SYNC COMP leaf length 4 = LENGTH of the record. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-012/c15.cob: 66 SOURCES RENAMES OPTIONS THRU RESUME (later-reserved words) works at 85. cite.py: OK §1985:VI.5.11.4 GR1; OK §1985:X.5.2.3 SR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#WriteRenames",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteRenames",
+   "digest": "a494c905081852d5634aaee19b99b132c1eba10f9aa734b97ec798bd1d5d4510"
+  }
+ ]
 }

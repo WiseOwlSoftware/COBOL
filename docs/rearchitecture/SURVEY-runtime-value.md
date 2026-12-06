@@ -4,7 +4,7 @@ Status: SURVEY (rearchitecture recon). Scope: the elementary/aggregate **value**
 program calls — `Values`-to-be folders `Numeric/` (`CobolNum`, `NumProfile`, `CobolDec`, `CobolFloat`, `CobolEdit`,
 `CobolRounding`, `CobolSizeError`), `Strings/` (`CobolInspect`, `CobolStringOps`), `Text/` (`CobolString`,
 `CobolBool`, `CobolClass`), `Tables/` (`CobolTable`, `CobolDynTable`). Cross-read against the compile-time renderers
-(`CodeGen/Emit/NumericRenderer.cs`, `FieldEmitter.cs`, `EmitCore.cs`) and `Binding/PicInfo.cs` to judge
+(`Backend.CSharp/Emit/NumericRenderer.cs`, `FieldEmitter.cs`, `EmitCore.cs`) and `Binding/PicInfo.cs` to judge
 numeric-model coherence and any compile/runtime duplication. Verified live via
 `cobol.dll survtest.cob --std 2002 --run` (numeric multiply + edited MOVE reproduce correctly).
 
@@ -208,7 +208,7 @@ fields — the current pattern list misses exactly this class of state.
 
 ### 8.4 G8 namespace flip must cover compiler-side direct calls, not just emitted `using`s
 Enumerate the compiler's **direct** compile-time calls into the runtime (`CobolEdit.Format`, `CobolEdit.MaskScale`,
-and any `WiseOwl.Cobol.Runtime.*` invoked from `CodeGen/Emit/*` / `Binding/*`) alongside the emitted string surface. The
+and any `WiseOwl.Cobol.Runtime.*` invoked from `Backend.CSharp/Emit/*` / `Binding/*`) alongside the emitted string surface. The
 `RuntimeApi` façade governs generated `using`s; these compiler-code calls need their own `using` update in the same
 G8 change or the compiler itself won't build.
 
@@ -264,7 +264,7 @@ adequately address the numeric-model coherence and the compile/runtime duplicati
 4. **The G8 namespace flip is scoped to emitted `using`s, but the compiler makes direct compile-time calls into the
    runtime** (`CobolEdit.Format`, `CobolEdit.MaskScale`) for constant folding. `DESIGN-runtime-library §2.8` and
    `PHASE-08 §3` frame the flip entirely around the emitted surface + `RuntimeApi` façade. **Correction:** the flip
-   plan must also list and update the compiler-code `using WiseOwl.Cobol.Runtime;` call sites in `CodeGen/Emit/*`. (Reorg §8.4.)
+   plan must also list and update the compiler-code `using WiseOwl.Cobol.Runtime;` call sites in `Backend.CSharp/Emit/*`. (Reorg §8.4.)
 
 5. **The three numeric-literal parsers are omitted from the literal-dedup list.** `DESIGN-data-model.md §2.8` catches
    triplicated `DecodeCobolString` but not `UnscaledLit`/`UnscaledAtScale`/`TryParseNumeric`. **Add** them to the same

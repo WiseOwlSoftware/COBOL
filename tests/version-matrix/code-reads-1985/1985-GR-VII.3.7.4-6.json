@@ -71,5 +71,17 @@
   "evidence": "Probe rl2.cob at --std 85, FD LINAGE 3 FOOTING 2 TOP 1 BOTTOM 1 all literal: seven writes cycle LC 2,3,1,2,3,1,2 with EOP at 2/3 and overflow, BEFORE ADVANCING PAGE LC=1, CLOSE then a second OPEN OUTPUT resets LC=1 and the re-created file holds top margin, travel, '10', '11' (bytes \\r\\n\\r\\n10\\r\\n11\\r\\n): the literal geometry applies to every page and every OPEN OUTPUT. Mixed literal body 2 with data-name top (2 at OPEN, MOVE 0 after): page 1 has 2 top lines, later pages none (bytes \\r\\n\\r\\n\\r\\n12\\r\\n13\\r\\n14\\r\\n15\\r\\n16), the literal body fixed throughout. rl3.cob: OPEN EXTEND of a LINAGE file refused (COBOL2372; its message cites §2023:14.9.27.3 SR2 at --std 85 rather than §1985:VII.4.3.3 SR3, a citation-text issue of the OPEN rule, not of GR6). cite.py: OK §1985:VII.3.7.4 GR6; OK §1985:VII.4.3.3 SR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "digest": "9ee37efe8a7732ec85f62e0f0777693f76df9ab84e812ad54027460d92135ece"
+  }
+ ]
 }

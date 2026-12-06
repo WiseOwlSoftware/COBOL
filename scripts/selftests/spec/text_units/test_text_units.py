@@ -7,6 +7,7 @@ defects kb/Work PB5998 fixed: a numbered list printed one item per line and two 
 across pages, and 1985's folio pointer ("See page VI-13, <title>."); and (kb/Work PB5449 item 3, 2002) the one reading
 of a rule block's paragraphs every edition's reader shares: its lead-ins, its paragraphs after a rule keyed across the
 clause, and the margin paragraphs numbered on after the clause's own."""
+import hashlib
 import json
 import sys
 
@@ -112,8 +113,15 @@ def case_03_a_note_stays_and_a_format_goes(expect):
 def case_04_a_broken_sentence_joins(expect):
     u = _seg("the item is moved to\n\nwhere length is the length of\n\nor the literal.\n\nA new one.")
     expect.equal("lowercase openings join an unterminated unit", [x.label for x in u], ["p1", "p2"])
-    u = _seg("A sentence that stops short\n\nBut a capital continuation word joins it.\n\nThis one does not join.")
-    expect.equal("a continuation word joins, any other capital does not", [x.label for x in u], ["p1", "p2"])
+    u = _seg("A sentence that stops short\n\nbut a continuation word joins it.\n\nThis one does not join.")
+    expect.equal("a lowercase continuation word joins, a capital does not", [x.label for x in u], ["p1", "p2"])
+    u = _seg("reference modification\n\nUnless otherwise specified, item identification is done first.")
+    expect.equal("a capital opens a sentence, a continuation word's too (kb/Work PB5456, §2002:14.5.4)",
+                 [x.label for x in u], ["p1", "p2"])
+    expect.equal("so a paragraph after a rule's unterminated item is a candidate for the margin measurement",
+                 [x.text for x in U.after_rule([(1, "reference modification"), (2, ""),
+                                                (3, "Unless otherwise specified, item identification is done first.")])],
+                 ["Unless otherwise specified, item identification is done first."])
     joins = json.loads(JOINS.read_text(encoding="utf-8"))["joins"]
     split = [j for j in joins if len(_seg(f"{j['tail']}\n\n{j['head']}")) != 1]
     expect("every one of the 2023 text's 42 blank-line breaks stays one unit", len(joins) == 42 and not split,
@@ -582,6 +590,31 @@ def case_20_the_printed_page_shapes_the_units(expect):
     annex = _paged("**Table A.1 — Annex values**\n\n| Value | Meaning |\n|---|---|\n| 00 | none |\n| 01 | one |")
     expect.equal("an annex table is numbered by its caption (citation.TABLE_NUMBER)",
                  [(u.label, u.table) for u in annex], [("TA.1.1", "A.1"), ("TA.1.2", "A.1")])
+
+
+def case_21_a_key_says_the_units_symbols(expect):
+    """kb/Work PB6830: `cite.norm` keeps words only, so a row of symbols was keyed da39a3ee5e6b (the empty string's
+    digest) and two rows that differ by a symbol or a letter's case shared one key."""
+    empty = "da39a3ee5e6b"
+    sym = U.segment(list(enumerate(["| Symbol | A | B |", "|---|---|---|", "| + |  |  |", "| - | x |  |", "| . | x | x |"],
+                                   start=1)))
+    expect("a table row of symbols is not keyed by the empty string", all(u.digest != empty for u in sym))
+    expect("an empty-word row is keyed on its symbols, so a plus row and a minus row differ",
+           len({u.digest for u in sym}) == len(sym) and U.digest("| + |  |  |") != U.digest("| - |  |  |"))
+    expect("the key of text with words is the key it always was: the sha1 of its norm form",
+           U.digest("The  “same” words.") == hashlib.sha1(b"the same words").hexdigest()[:12])
+    pair = U.segment(list(enumerate(["| Sign | Effect |", "|---|---|", "| + | The effect of the literal +1 |",
+                                     "| – | The effect of the literal -1 |"], start=1)))
+    expect("two rows with the same words and different symbols are keyed apart, order 0 each",
+           pair[0].digest != pair[1].digest and [o for _, o in U.keyed(pair)] == [0, 0])
+    case = U.segment(list(enumerate(["| Char | Meaning |", "|---|---|", "| D | the debugging indicator |",
+                                     "| d | the debugging indicator |"], start=1)))
+    expect("rows that differ only by a letter's case are keyed apart", case[0].digest != case[1].digest)
+    again = U.segment(list(enumerate(["The set statement is unsuccessful.", "", "The set statement is unsuccessful."],
+                                     start=1)))
+    expect("a text repeated verbatim keeps its norm key and is told apart by order",
+           again[0].digest == again[1].digest == U.digest("The set statement is unsuccessful.")
+           and [o for _, o in U.keyed(again)] == [0, 1])
 
 
 if __name__ == "__main__":

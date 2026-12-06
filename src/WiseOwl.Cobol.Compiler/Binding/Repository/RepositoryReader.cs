@@ -18,9 +18,9 @@ internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRe
 /// <summary>
 /// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half;
 /// kb/Work PB2100): it reads, through the runtime's <see cref="RepositoryIndex"/> (one prefetched metadata read, the header
-/// never decoded twice), what <c>RepositoryAttributeRenderer</c> wrote, and returns each unit's
+/// never decoded twice), what <c>RepositoryAttributes</c> decided and a back end wrote, and returns each unit's
 /// <see cref="RepositoryRecord"/> — the model the codec binds into its throw-away forest (<see cref="RepositoryCodec.Decode"/>,
-/// §2023:6.3). It is the renderer's other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
+/// §2023:6.3). It is the writer's (<c>RepositoryAttributes</c>) other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
 /// a nullable value and the default for any other; a structure exists exactly when its presence marker does; the formals are
 /// found by <see cref="CobolFormalAttribute"/>, never by CLR position, and a description tree by its ordinals, never by the
 /// order of the attribute rows.
@@ -325,7 +325,7 @@ internal static class RepositoryReader
         return Build(0);
     }
 
-    /// <summary>One description entry (<see cref="CobolDescriptionFieldsAttribute"/>): the renderer's <c>Description</c> in
+    /// <summary>One description entry (<see cref="CobolDescriptionFieldsAttribute"/>): <c>RepositoryAttributes</c>'s <c>Description</c> in
     /// reverse.</summary>
     private static DescriptionRecord Description(Fields f, RecordList<DescriptionRecord> children) => new(
         Level: f.Number(nameof(CobolDescriptionFieldsAttribute.Level)),

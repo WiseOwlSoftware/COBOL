@@ -40,14 +40,14 @@ public sealed class EcNameResolutionDriftTests
                 + "be a class-name or an interface-name", true),
         // The GR3 selection tier of a USE or WHEN operand is the bound operand's (BoundExceptionSelector, kb/Work PB2723),
         // so neither selector looks a level up at emit time any more.
-        [Path.Combine("CodeGen", "EcEmitter.cs")] =
+        ["EcEmitter.cs"] =
             (1, "EmitConditionSet's Table 13 fatality lookup of a level-3 name the EMITTER spells (never a written "
                 + "name; kb/Work PB1549)", false),
     };
 
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)) continue;

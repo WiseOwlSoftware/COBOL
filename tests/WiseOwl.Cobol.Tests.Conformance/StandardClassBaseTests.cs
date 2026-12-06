@@ -370,7 +370,7 @@ public sealed class StandardClassBaseTests
 
     /// <summary>kb/Work PB5580 (the SUPER contract): the standard class BASE's New reached by SUPER where a class's derivation reaches an
     /// override of it first. SCBDC INHERITS FROM SCBDA SCBDB, both inheriting BASE, and SCBDA overrides New, so SCBDC's lineage is
-    /// SCBDC SCBDA BASE SCBDB (§2002:9.3.5 item L2.2). In SCBDC's MAKE, SCBDB OF SUPER "NEW" searches only SCBDB's methods
+    /// SCBDC SCBDA BASE SCBDB (§2002:9.3.5 GRL2.2). In SCBDC's MAKE, SCBDB OF SUPER "NEW" searches only SCBDB's methods
     /// (§2023:8.4.3.8.4 GR4) and selects BASE's New, which creates an object of the runtime factory's class (§2023:16.2.1.2 GR1) without
     /// SCBDA's override: C-HELLO. In SCBDB's MAKEB, the unqualified SUPER "NEW" on the factory of SCBDC ignores SCBDB and SCBDC (GR3)
     /// and selects SCBDA's override: A-NEW, C-HELLO; on SCBDB's own factory it selects BASE's New: B-HELLO.</summary>

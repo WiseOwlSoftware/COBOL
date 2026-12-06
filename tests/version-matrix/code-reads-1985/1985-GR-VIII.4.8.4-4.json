@@ -67,5 +67,22 @@
   "verdict": "CONFORMS",
   "reason": "The refuter's DOUBTFUL turns on whether GR4/GR5b's exclusion reaches a containing program's USE GLOBAL statement. The 1985 text admits both readings; the ISO text decides the latitude (§2023:14.9.49.4 GR5, within a given procedure division), so §1985:X.5.5.4 GR1a ranks the contained program's own INPUT procedure first, as the compiler does (kb/Work PB6753).",
   "ref": "docs/conformance/3/D-85-USE-FILE-NAME-SCOPE.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "55f69b9cdc9c2eae592c75d4500a3e8ab748e075c0d67d10a97d62e56646d75a"
+  }
+ ]
 }
