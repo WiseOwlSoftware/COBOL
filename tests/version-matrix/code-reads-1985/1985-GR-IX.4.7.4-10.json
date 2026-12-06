@@ -86,5 +86,12 @@
   "evidence": "gr10s-001 at --std 85, ACCESS SEQUENTIAL (the reader's probes were dynamic): START KEY = AG (2-character item of another description at the alternate key's leftmost position, GR10c) -> K003MM01, K001MM02, K004ZZ00, EOF (alternate order); START with no KEY phrase (GR10a) after it -> K002, K003 (prime order); START KEY > AG 'MZ' -> K004; failed START then READ NEXT 46 (GR8). cite.py: 'OK  §1985:IX.4.7.4 GR10c  (║4.7.4 General Rules║)  the text is in GR10c'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "06ff6f0645e9905052adc4e9967ce8599565c1adeedcd540cf1d32108a25ef89"
+  }
+ ]
 }

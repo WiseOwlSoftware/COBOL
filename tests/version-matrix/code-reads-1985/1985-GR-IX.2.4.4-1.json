@@ -93,5 +93,12 @@
   "evidence": "Probe refute-1985-091/src/rd_seq.cob (run rd_seq-001), indexed file with no ACCESS MODE clause: SORT ... USING SQ GIVING IX gave 00; OPEN EXTEND 00, then WRITE of AB (below the highest key) took INVALID KEY 21 and WRITE DD gave 00 (OK §1985:IX.4.9.4 GR14 'released to the mass storage control system (MSCS) in ascending order of prime record key values'); REWRITE ... INVALID KEY compiled and a key change answered 21; START NOT LESS THAN then READ gave 00 BB02; DELETE after a REWRITE (not a READ) gave 43 (§1985:IX.4.3.4 GR2, which cite.py names after it refused GR3); SORT USING IX GIVING SQ DESCENDING gave DD04, CC03, BBXX, AA01. Probe ra_native.cob: the 7th WRITE, out of order, gave 21. Grepped FileControlBinder.cs for Edition/CobolVersion/DialectBehavior/Constructs: no access-mode edition switch, so the reader's edition-blind default holds. OK §1985:IX.2.4.4 GR1 'sequential access is assumed'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

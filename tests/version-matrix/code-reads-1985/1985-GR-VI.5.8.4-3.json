@@ -63,5 +63,32 @@
   "evidence": "grep 'DialectLevel|Edition|DialectBehavior' over PlaceRenderer.cs, OdoModel.cs, PlaceBuilder.cs: no hit, so one arm at every edition. Probe r2_odo.cob at --std 85 (runs/r2_odo-001) aimed at what the reader did not try: M1 'MOVE 1 TO NO-OUT GX' (the ODO object outside GX set by an earlier receiver of the same MOVE; §1985:VI.6.19.4 GR2 evaluates identifier-2's length immediately before its move) printed [1  bcde] = GX moved at the new current length 3; N1 nested group RG whose ODO object RN is inside RR but outside RG, RG receiving: [5ZZZcde] = current extent only; N2/N3 RR receiving (object inside): RN=3 from the data, maximum length used; G1/G2 group-to-group, both inside: sender current (3), receiver maximum: JN=2, [5AB   ]; I0 inside sending at current extent [2AB   ]. All as GR3a/GR3b say. cite.py: 'OK  §1985:VI.5.8.4 GR3a  the text is in GR3a'; 'OK  §1985:VI.6.19.4 GR2  the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "digest": "a994168d4c0def0c8010b3768b3062ec825d1060b93f644d99ee4a0c0fbacd93"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#GroupImageAs",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#GroupImageAs",
+   "digest": "d1df5d68346f1cfabbeedda9da5011ff95c960c67d953633023af159e414ae80"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#SendingImage",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage",
+   "digest": "b9c117e23e317a22641dd5150a652855269c9a3469136f957cdd6611aeb1f188"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#ReceiveInto",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto",
+   "digest": "1bc163b45eb93aaa95ed3c7f3fac5bad2cf66c862fa037edbbc59cd44cc05b84"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#ReceivingGroupValue",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceivingGroupValue",
+   "digest": "ea576727d6a1e0493c278e9178942720325a91c62eac1a98087f0fa7a65892ad"
+  }
+ ]
 }

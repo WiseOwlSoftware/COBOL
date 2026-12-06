@@ -65,5 +65,12 @@
   "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/r1.cob + r1chk.cob (runs r1-003, r1chk-003): a file opened EXTEND in main and a file opened OUTPUT by a separately compiled program that then EXIT PROGRAMed were both left open at a STOP RUN executed in a third program's SORT input procedure; r1chk reads EXTENDREC1, EXTENDREC2, AT END 10 and SUBBRECORD (both implicitly closed and durable). The GIVING file of the interrupted SORT was never opened, so nothing to close. Report file INITIATEd-not-TERMINATEd not probed (§1985 requires TERMINATE before CLOSE, so undefined). cite: OK  §1985:VI.6.24.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "d0f0f8785b17e17453c648555f46e1c5063e15827f7a77f3a3e30be8822c1ddf"
+  }
+ ]
 }
