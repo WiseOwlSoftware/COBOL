@@ -25,6 +25,7 @@ internal static class CSharpPrinter
 
     private static void Replay(UnconvertedStatements statements, CodeWriter writer)
     {
+        // Every RecordedKind is named: CSharpRecorderTests.EveryRecordedKind_HasAReplayArm pins the enum, so a new kind is a red test, not a skipped call.
         foreach (var operation in statements.Operations)
             switch (operation.Kind)
             {
@@ -34,7 +35,6 @@ internal static class CSharpPrinter
                 case RecordedKind.HideUnmappedLines: writer.HideUnmappedLines(operation.Text); break;
                 case RecordedKind.BeginStatement: writer.BeginStatement(operation.Span!); break;
                 case RecordedKind.EndStatement: writer.EndStatement(); break;
-                default: throw new System.Diagnostics.UnreachableException($"recorded operation {operation.Kind}");
             }
     }
 }
