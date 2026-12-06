@@ -15,5 +15,5 @@ Merge group 47590423133 bounced it: on a clean checkout `dotnet build WiseOwl.Co
 `WiseOwl.Cobol.Runtime/obj/Debug/net11.0/<rid>/ref/WiseOwl.Cobol.Runtime.dll` not found. The runtime names `RuntimeIdentifiers` (for its own per-platform
 images), so the SDK held it RID-specific and handed it the CLI publish's RuntimeIdentifier; that publish builds no references, and no build makes that
 path (the local gate passed on a worktree carrying one from an earlier experiment). The runtime now sets `IsRidAgnostic=true`, and
-`ReadyToRunCompilerDriftTests` requires it of every src library naming `RuntimeIdentifiers`. With it, the CLI's images go to `obj/r2r/<configuration>/`
+`ReadyToRunCompilerDriftTests` requires every src library's evaluated `IsRidAgnostic` true. With it, the CLI's images go to `obj/r2r/<configuration>/`
 (a shared directory gave a Release build the Debug images) and are built for `NETCoreSdkPortableRuntimeIdentifier` only when restore knows that platform.
