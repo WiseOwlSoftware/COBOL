@@ -169,7 +169,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// scale for that kernel to truncate at, so in EVERY mode it takes <see cref="CarriedSubsidiaryQuotient"/> (kb/Work
     /// PB2923).</para></summary>
     public void EmitDivideRemainder(BoundDivideRemainder d)
-        => EmitArith(d.SizeError, ise =>
+        => EmitArith(d.SizeError, readsFlag: true, emitStores: ise =>
         {
             var w = ctx.Writer;
             var shape = SubsidiaryShapeOf(d.Quotient.Place);
@@ -547,9 +547,16 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// receiver unchanged. A statement WITH the phrase catches everything: §2023:14.7.5 enables checking of all of it. So
     /// does a COBOL-85 statement without it, which checks nothing and ends only itself (§1985:VI.6.4.2 GR3, kb/Work
     /// PB5484; <see cref="EmitArith(SizeErrorPhrase?, bool, Action{bool})"/>).</para></summary>
-    private void WriteSizeCatches(string flag, string? ecnVar, string alsoOnCatch = "")
+    private void WriteSizeCatches(string? flag, string? ecnVar, string alsoOnCatch = "")
     {
         var w = ctx.Writer;
+        if (flag is null)
+        {
+            // A FLAGLESS STATEMENT (kb/Work PB6821, EmitArith): nothing reads the outcome, so the catches only end the statement.
+            w.Line("catch (CobolSizeError) { }");
+            w.Line("catch (global::System.OverflowException) { }");
+            return;
+        }
         var only = ecState.SizeErrOnlyNames;
         if (ecnVar is not null)
         {
@@ -588,7 +595,17 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         {
             if (!inSizeError) { emitOne(at); return; }
             var w = ctx.Writer;
-            string flag = ecState.SizeErrVar!;
+            if (ecState.SizeErrVar is not { } flag)
+            {
+                // A FLAGLESS STATEMENT (EmitArith): the store's own try and catches are the whole guard, and it is the statement's outer
+                // try's too, so the lines of it do not open that one.
+                using (ecState.SizeErrOuterTry is { } outer ? outer.Suspend() : default)
+                {
+                    using (w.Block("try")) emitOne(at);
+                    WriteSizeCatches(null, null);
+                }
+                return;
+            }
             // A debugging section for the item alone (§1985:XV.3.2.4 GR6) follows a statement that "causes the content of the data item … to be changed": the
             // receiver whose store the size error skipped (§1985:VI.6.4.2: its content is unchanged) is not one. The statement's flag is lent to this receiver, so
             // "did it fail" is asked of this store alone, and handed back with what an earlier receiver left in it.
@@ -695,12 +712,12 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// changes, rule 4); the ON / NOT ON SIZE ERROR imperative then runs once. With no phrase the stores run
     /// unchecked (the plain <c>Store</c> path) — behavior unchanged — save in a COBOL-85 arithmetic statement (the overload below).
     /// </summary>
-    public void EmitArith(SizeErrorPhrase? sizeErr, Action<bool> emitStores) => EmitArith(sizeErr, arithmeticStatement: true, emitStores);
+    public void EmitArith(SizeErrorPhrase? sizeErr, Action<bool> emitStores, bool readsFlag = false) => EmitArith(sizeErr, arithmeticStatement: true, emitStores, readsFlag);
 
     /// <summary><see cref="EmitArith(SizeErrorPhrase?, Action{bool})"/> for an arithmetic statement
     /// (<paramref name="arithmeticStatement"/>) or for an expression that rides its shape without being one (a position
     /// value, <see cref="EmitPositionValue"/>).</summary>
-    private void EmitArith(SizeErrorPhrase? sizeErr, bool arithmeticStatement, Action<bool> emitStores)
+    private void EmitArith(SizeErrorPhrase? sizeErr, bool arithmeticStatement, Action<bool> emitStores, bool readsFlag = false)
     {
         var w = ctx.Writer;
         // EC-SIZE checking (>>TURN … EC-SIZE … CHECKING ON, ISO §2023:7.3.25): an ENABLED statement routes through
@@ -720,6 +737,27 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         bool catchesEveryCondition = sizeErr is null && ecSize.Count == 0 && arithmeticStatement
             && !DialectBehaviors.IsActive(DialectBehavior.UnphrasedSizeErrorIsFatal, ctx.Data.DialectLevel);
         if (sizeErr is null && ecSize.Count == 0 && !catchesEveryCondition) { emitStores(false); return; }
+
+        // ⛔ A STATEMENT NOTHING READS THE OUTCOME OF DECLARES NO FLAG (kb/Work PB6821). A COBOL-85 statement without the phrase takes every raise and goes on (above), so its flag
+        // is read only where a store consults it: a REMAINDER store (<paramref name="readsFlag"/>), an object-property accessor's SET that a size error skips, or a debugging section for a
+        // receiver's item. Without one the flag was an unread local per statement (CS0219) and its writes dead; the statement is then the receivers' own try and catches alone, and
+        // its outer try (the INITIAL evaluation's raises, below) is written only when something is evaluated outside a receiver's try (CodeWriter.DeferBlock).
+        bool flagless = catchesEveryCondition && !readsFlag && !debug.StoreFlags.Any() && !brackets.ClosesAfterStore;
+        if (flagless)
+        {
+            var (savedOuter, savedVar, savedChecks, savedOnly) = (ecState.SizeErrOuterTry, ecState.SizeErrVar, ecState.SizeErrChecks, ecState.SizeErrOnlyNames);
+            bool opened;
+            (ecState.SizeErrVar, ecState.SizeErrChecks, ecState.SizeErrOnlyNames) = (null, SizeChecks.None, null);
+            using (var outer = w.DeferBlock("try"))
+            {
+                ecState.SizeErrOuterTry = outer;
+                try { emitStores(true); }
+                finally { (ecState.SizeErrOuterTry, ecState.SizeErrVar, ecState.SizeErrChecks, ecState.SizeErrOnlyNames) = (savedOuter, savedVar, savedChecks, savedOnly); }
+                opened = outer.Opened;
+            }
+            if (opened) WriteSizeCatches(null, null);
+            return;
+        }
 
         string flag = $"__sizeErr{ctx.Names.NextSizeErr()}";
         w.Line($"bool {flag} = false;");
