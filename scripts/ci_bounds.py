@@ -598,9 +598,14 @@ def self_test(repo: Path = REPO) -> int:
          fails(lambda: job_limits(since_job.replace("2026-12-06", "2026-99-99"), today=date(2026, 12, 6))),
          fails(lambda: job_limits(since_job, today=date(2026, 12, 5))),
          job_limits(banner_job, today=date(2026, 12, 6)),
-         job_limits(trailing_job, today=date(2026, 12, 6)))
+         job_limits(trailing_job, today=date(2026, 12, 6)),
+         job_limits(trailing_job.replace("    # ci_bounds", "    runs-on: x\n    # ci_bounds", 1)
+                    .replace("  b:\n    name: b\n    timeout-minutes: 5\n", "")
+                    + "  b:\n    name: b\n    timeout-minutes: 5\n    # ci_bounds: durations since 2026-12-01 (PB2)\n",
+                    today=date(2026, 12, 6)))
         == ([], 1, [("a", 5, "2026-12-06")], "ValueError", "ValueError", "ValueError", "ValueError",
-            [("a", 5, "2026-12-06")], [("a", 5, "2026-12-06"), ("b", 5, None)]))
+            [("a", 5, "2026-12-06")], [("a", 5, "2026-12-06"), ("b", 5, None)],
+            [("a", 5, "2026-12-06"), ("b", 5, "2026-12-01")]))
     arm("the nightly runs `ci_bounds.py --durations` (a check nothing runs reports nothing)",
         "ci_bounds.py --durations" in (repo / ".github/workflows/nightly.yml").read_text(encoding="utf-8"))
 
