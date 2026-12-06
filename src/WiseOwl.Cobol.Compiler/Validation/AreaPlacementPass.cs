@@ -67,7 +67,7 @@ internal sealed class AreaPlacementPass(EditionContext edition, FixedFormAreas a
         return new AreaPlacementPass(edition, areas);
     }
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules)
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
     {
         rules.On<Core.ConfigurationSectionContext>(_items.OnConfigurationSection);
         rules.On<Core.InputOutputSectionContext>(_items.OnInputOutputSection);

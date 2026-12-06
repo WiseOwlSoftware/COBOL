@@ -258,14 +258,14 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         }
     }
 
-    /// <summary>⛔ The lane a fused parse-tree walk is reporting into (<see cref="global::WiseOwl.Cobol.Compiler.Validation.ParseTreeWalk"/>, kb/Work PB6816): while set,
+    /// <summary>⛔ The lane a fused parse-tree walk is reporting into (<see cref="FusedRuleWalk"/>, kb/Work PB6816): while set,
     /// every error and warning is held in the lane WITH its cursor instead of reaching the log, so the screens that share one walk can
     /// be replayed (<see cref="Replay"/>) in the order their separate walks reported in. Null outside such a walk.</summary>
-    internal global::WiseOwl.Cobol.Compiler.Validation.DeferredDiagnostics? DeferTo { get; set; }
+    internal DeferredDiagnostics? DeferTo { get; set; }
 
     /// <summary>Replay the lane's diagnostics through the ordinary recording path (error counting, once-only keys, suppression, gathering),
     /// each under the cursor it was reported at, exactly as if the screen had reported them in a walk of its own at this point.</summary>
-    internal void Replay(global::WiseOwl.Cobol.Compiler.Validation.DeferredDiagnostics lane)
+    internal void Replay(DeferredDiagnostics lane)
     {
         var saved = Cursor;
         foreach (var (record, isError, cursor) in lane.Entries)

@@ -48,7 +48,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     /// kb/Work PB4483, PB6816).</summary>
     internal static ExpressionFormationPass For(EditionContext edition) => new(edition, edition.Edition);
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules)
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
     {
         rules.On<CobolParserCore.UnaryExpressionContext>(OnUnaryExpression);
         rules.On<CobolParserCore.BooleanFactorContext>(OnBooleanFactor);

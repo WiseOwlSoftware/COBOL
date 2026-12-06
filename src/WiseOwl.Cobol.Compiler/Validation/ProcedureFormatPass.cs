@@ -47,7 +47,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
     /// <summary>The screen of every procedure division in the group's raw parse tree, for the fused pre-bind walk (kb/Work PB6816).</summary>
     internal static ProcedureFormatPass For(EditionContext edition) => new(edition, edition.Edition);
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules)
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
     {
         // No statement and no procedure division header lives in these divisions; a nested program's or a method's
         // procedure division is a sibling of them, never inside one.

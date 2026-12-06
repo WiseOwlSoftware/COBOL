@@ -53,7 +53,7 @@ public sealed class GroupTextScreenDriftTests
             + "with the reason its walk is about the written source. Offending sites:\n  " + string.Join("\n  ", offenders));
     }
 
-    private static readonly Regex FusedWalk = new(@"\bParseTreeWalk\.Run\(\s*\w+\s*,\s*(?<root>[^,]*?)\s*,", RegexOptions.Compiled);
+    private static readonly Regex FusedWalk = new(@"\bFusedRuleWalk\.Run\(\s*\w+\s*,\s*(?<root>[^,]*?)\s*,", RegexOptions.Compiled);
 
     private static readonly Regex ScreenList = new(@"\[(?<items>[^\[\]]*)\]", RegexOptions.Compiled);
 
@@ -62,7 +62,7 @@ public sealed class GroupTextScreenDriftTests
         + "at the entry";
 
     /// <summary>
-    /// "File-name: root list" → the screens (pass type → why it is about the written source) a fused walk (<c>ParseTreeWalk.Run</c>,
+    /// "File-name: root list" → the screens (pass type → why it is about the written source) a fused walk (<c>FusedRuleWalk.Run</c>,
     /// kb/Work PB6816) of that file over the written tree alone may carry. The exemption is of those screens, not of the walk: a screen
     /// added to it (a folded expression-formation screen, the edition pass's parse-tree arm) fails the guard until it is named here.
     /// </summary>
@@ -78,7 +78,7 @@ public sealed class GroupTextScreenDriftTests
     };
 
     /// <summary>
-    /// ⛔ kb/Work PB4483, PB6816: a fused walk (<c>ParseTreeWalk.Run(edition, roots, screens)</c>) is a parse-tree screen too, so its root
+    /// ⛔ kb/Work PB4483, PB6816: a fused walk (<c>FusedRuleWalk.Run(edition, roots, screens)</c>) is a parse-tree screen too, so its root
     /// list is every text of the group (<c>ctx.Texts</c>), unless the walk is named in <see cref="WrittenSourceOnlyFusedWalks"/>; a named
     /// walk carries only the screens named there (each item of a list in its screen argument, resolved to the pass type of its
     /// <c>var x = …Pass.For(</c> local), and each named walk must still exist.
@@ -119,7 +119,7 @@ public sealed class GroupTextScreenDriftTests
                 else if (root != "ctx.Texts") offenders.Add($"{Path.GetFileName(file)}:{i + 1}: {lines[i].Trim()}");
             }
         }
-        Assert.True(calls >= 2, "The binder driver's fused walks (ParseTreeWalk.Run) are no longer found (renamed? update this guard).");
+        Assert.True(calls >= 2, "The binder driver's fused walks (FusedRuleWalk.Run) are no longer found (renamed? update this guard).");
         Assert.True(offenders.Count == 0,
             "A fused parse-tree walk runs a screen over the written tree only, so the text of an expansion of a skeleton read from the "
             + "repository is never screened by it: pass `ctx.Texts` (or move the screen to such a walk), or name the walk and the screen in "

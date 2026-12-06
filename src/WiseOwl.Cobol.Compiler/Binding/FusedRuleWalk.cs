@@ -3,10 +3,9 @@
 using System.Runtime.CompilerServices;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Compiler.Validation;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE FUSED PARSE-TREE RULE WALK (kb/Work PB6816). Every raw-tree syntax screen that is independent of the others
@@ -15,6 +14,12 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// base <c>VisitXxx</c> virtual and the diagnostic cursor's push and pop; with seven or more screens per text that was the
 /// binder's largest steady cost on a large program. Here a node is dispatched ONCE through an array indexed by rule index to
 /// the handlers of the screens still active in its subtree, and the cursor is positioned once per node.
+///
+/// <para><b>Why it lives in the binding layer</b> (DESIGN-architecture-review §8.1, docs/rearchitecture/architecture-edges.json): the
+/// walk, its participant seam and its lanes are infrastructure of <see cref="EditionContext"/>, whose <see cref="EditionContext.DeferTo"/>
+/// and <see cref="EditionContext.Replay"/> fill and drain the lanes. Here the binder's driver and the validation screens both depend
+/// DOWN on it; in the validation layer it made the binding layer reach up for it and the lanes reach across to the diagnostics layer.
+/// Not to be confused with <see cref="ParseTreeWalk"/>, the binder's node enumerator.</para>
 ///
 /// <para><b>Behavior-neutral by construction.</b> (1) A handler returns <c>true</c> to descend and <c>false</c> to prune ITS OWN
 /// screen's subtree (the old <c>base.VisitChildren</c> / <c>return null</c>); other screens still descend. (2) The screens'
@@ -29,7 +34,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// tail's and reads the bound model, <c>FlagConformancePass</c> follows it, and the two token screens (<c>LiteralScreen</c>,
 /// <c>WordCharacterScreen</c>) scan tokens, not rules. <c>BinderTreeWalkCountDriftTests</c> pins the walks that remain.</para>
 /// </summary>
-internal static class ParseTreeWalk
+internal static class FusedRuleWalk
 {
     /// <summary>The number of fused rule walks the CURRENT THREAD has started (a compile runs on one thread): a counter for
     /// <c>BinderTreeWalkCountDriftTests</c>, never read by the compiler.</summary>
@@ -154,7 +159,7 @@ internal static class ParseTreeWalk
 /// walk redirects the report into the screen's lane).</summary>
 internal interface IRuleWalkParticipant
 {
-    void Register(ParseTreeWalk.RuleSetBuilder rules);
+    void Register(FusedRuleWalk.RuleSetBuilder rules);
 }
 
 /// <summary>The diagnostics one screen reported during a fused walk, held back until the caller replays them in order.</summary>
