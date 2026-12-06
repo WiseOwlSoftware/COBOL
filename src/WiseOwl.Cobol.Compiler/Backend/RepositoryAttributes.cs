@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 /// vocabulary, so nothing here translates a compiler type. The reader of what this writes is
 /// the binder's <c>RepositoryReader</c> over the runtime's <see cref="RepositoryIndex"/>; <see cref="RepositoryIndex.EncodeUnit"/>
 /// is the one encoding of an index row, so the writer calls it rather than restating it.</para>
-/// <para><b>Encoding (§2023:6.2 rules 2 and 3).</b> A named argument is written only when it has something to say: a nullable
+/// <para><b>Encoding (DESIGN-external-repository §6.2 rules 2 and 3).</b> A named argument is written only when it has something to say: a nullable
 /// value exactly when it has one (nullability is presence, whatever the value: <c>Occurs = 0</c> is written when the record
 /// holds 0), a non-nullable number, flag or enum only when it is not its default (the reader takes an absent one as the
 /// default), and a non-nullable string always. A structured value is flattened into named arguments prefixed by its member
@@ -75,7 +75,7 @@ internal static class RepositoryAttributes
     /// <summary>A unit's <c>[CobolUnit(kind, name, externalizedName)]</c> (§2023:6.2), written on its host-entry class, its class's
     /// type or its interface; with the unit's <paramref name="signature"/> (a module built with <c>--repository-update on</c>)
     /// it also states the signature facts of §2023:8.13 that belong to the unit rather than to a formal: the entry convention,
-    /// DECIMAL-POINT IS COMMA, the currency symbols and the RAISING phrase, the last two as parallel arrays (§2023:6.2 rule 3), and
+    /// DECIMAL-POINT IS COMMA, the currency symbols and the RAISING phrase, the last two as parallel arrays (DESIGN-external-repository §6.2 rule 3), and
     /// for a class or an interface its <see cref="ClassRecord"/>'s own facts.</summary>
     internal static AttributeApplication UnitAttribute(RepositoryUnitKind kind, string name, string externalizedName, RepositoryRecord? signature)
     {
@@ -281,7 +281,7 @@ internal static class RepositoryAttributes
     }
 
     /// <summary>The named arguments of one description entry (<see cref="CobolDescriptionFieldsAttribute"/>): every field of
-    /// <see cref="DescriptionRecord"/> and of its <see cref="PicRecord"/>, by §2023:6.2 rules 2 and 3.</summary>
+    /// <see cref="DescriptionRecord"/> and of its <see cref="PicRecord"/>, by DESIGN-external-repository §6.2 rules 2 and 3.</summary>
     private static Arguments Description(DescriptionRecord d)
     {
         var a = new Arguments();
@@ -383,12 +383,12 @@ internal static class RepositoryAttributes
         new(attribute, SchemaConstructor.Of(attribute).Arguments(positional), named.Written);
 
     /// <summary>A member of a persisted enum; a value no member names is an internal error (the vocabulary's translation is
-    /// total, §2023:6.2 rule 1).</summary>
+    /// total, DESIGN-external-repository §6.2 rule 1).</summary>
     private static TEnum Defined<TEnum>(TEnum value) where TEnum : struct, Enum =>
         Enum.IsDefined(value) ? value
             : throw new InvalidOperationException($"RepositoryAttributes: {typeof(TEnum).Name} value {value} is not a member of the persisted vocabulary");
 
-    /// <summary>The named arguments of one attribute, in the order written; each writer states §2023:6.2 rule 2 for its type.</summary>
+    /// <summary>The named arguments of one attribute, in the order written; each writer states DESIGN-external-repository §6.2 rule 2 for its type.</summary>
     private sealed class Arguments
     {
         public List<KeyValuePair<string, object>> Written { get; } = [];
