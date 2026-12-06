@@ -17,9 +17,15 @@ flag, only ever assigned) without a parse; any other mention of the name goes to
 are a subset of the lexical reading. The remaining parses are the PERFORM n TIMES count local (read in the loop condition, so
 the parser decides) and unusual shapes.
 
-Proof: output is byte-identical (a differential of the emitted C# of two builds over 213 + 400 sampled conformance cases and NIST
-programs; see the report), `CodeWriterTests` holds `LexicalLine` equal to the parser on 44 hand-written shapes, refuses 23 others, and
+Proof: output is byte-identical (a differential of the emitted C# of two builds over 213 + 463 sampled conformance cases and NIST
+programs, 120 + 227 of which reach C#: 0 differ), `CodeWriterTests` holds `LexicalLine` equal to the parser on 47 hand-written shapes, refuses 24 others, and
 equals it on every lexically read line of NC101A, IX101A and NC201A's generated source.
 
 Overlap: PB6821 (pb6821-perf) edits `CodeWriter.cs` (a `DeferBlock` added beside `Block`, one line in `Line`); this change edits
 `PointOf`, `Kept` and deletes `SimpleStatement`, so the two merge cleanly except for neighbouring hunks.
+
+After: EmitBound on the 40-line program 165-190 ms (was 275-312); on IX113A 320-385 ms (was 590-674), with `ParsedPoint` at 0 calls
+and `Kept` at 128 (the PERFORM TIMES count local), whose parse now carries the first-use JIT of the parser that Roslyn's own
+`ParseText` pays anyway. Whole-process CPU of `cobol.exe` (7 runs, host at full load) is within noise on the 40-line program (median
+4109 ms before, 4141 after) and 12.5 s before, 11.8 s after on IX113A. Verdicts: `CodeWriterTests` 124 passed; Listing, SequencePoint,
+Pdb and Snapshot unit tests 1170 passed; `gate.py --audits-only` GREEN.
