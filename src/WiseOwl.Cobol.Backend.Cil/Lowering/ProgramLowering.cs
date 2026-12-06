@@ -300,15 +300,16 @@ internal sealed class ProgramLowering
             PicInfo pic = item.Item.Pic!;
             il.Emit(IlOp.Ldloca, scratch);
             il.Emit(IlOp.Initobj, profileType);
-            Set(nameof(NumProfile.Digits), pic.Digits);
-            Set(nameof(NumProfile.FractionDigits), pic.Scale);
-            Set(nameof(NumProfile.Signed), pic.Signed ? 1 : 0);
-            Set(nameof(NumProfile.SignKind), (int)pic.SignKind);
-            Set(nameof(NumProfile.Truncation), (int)pic.Truncation);
-            Set(nameof(NumProfile.ByteForm), (int)pic.ByteForm);
-            Set(nameof(NumProfile.StorageLength), pic.StorageWidth);
-            if (pic.FloatLittleEndian) Set(nameof(NumProfile.FloatLittleEndian), 1);
-            if (_program.SignEncoding is not SignEncoding.Ibm) Set(nameof(NumProfile.SignEncoding), (int)_program.SignEncoding);
+            // The members and values are the compiler's one statement of the profile (PicInfo.ProfileValues), which the
+            // C# back end spells as an initializer; an enum is passed as its underlying int32, a bool as 0 or 1.
+            foreach ((string member, object value) in pic.ProfileValues(_program.SignEncoding))
+                Set(member, value switch
+                {
+                    bool flag => flag ? 1 : 0,
+                    int number => number,
+                    Enum constant when Enum.GetUnderlyingType(constant.GetType()) == typeof(int) => Convert.ToInt32(constant, CultureInfo.InvariantCulture),
+                    _ => throw new IlModelException($"NumProfile.{member}: a {value.GetType().Name} value has no push stated here"),
+                });
             il.Emit(IlOp.Ldloc, scratch);
             il.Emit(IlOp.Stsfld, item.Profile);
         }
@@ -517,7 +518,7 @@ internal sealed class ProgramLowering
         // The host entry's name is allocated in the module's type scope exactly as the C# back end allocates it, so both
         // back ends publish the program under one CLR name (DESIGN-external-repository section 4.3).
         string name = CsNames.Allocate(DataItem.Sanitize(_unit.Name),
-            CsNameScope.ModuleTypes([_unit.ClassName, ModuleNamespace.RegistrarClass, MainClassName, GroupAtomsClassName]));
+            CsNameScope.ModuleTypes([_unit.ClassName, .. ModuleNamespace.ReservedTypeNames]));
         IlTypeDef entry = _module.DefineType(_namespace.ClrName, name,
             TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, _catalog.Ref(typeof(object)));
         entry.AddAttribute(Attribute(RepositoryAttributes.UnitAttribute(_unit.RepositoryKind, _unit.Name, _unit.ExternalizedName, _unit.Record)));
@@ -554,15 +555,9 @@ internal sealed class ProgramLowering
         cancel.Body = il.Build(cancel.Signature);
     }
 
-    private const string MainClassName = "Program";
-
-    /// <summary>The name of the group-atom table class the C# back end may add to a module; reserved here too, so a
-    /// program of that name is published under the same allocated name by every back end.</summary>
-    private const string GroupAtomsClassName = "__GroupAtoms";
-
     private void LowerMain(IlMethodDef ensureRegistered)
     {
-        IlTypeDef main = _module.DefineType(_namespace.ClrName, MainClassName,
+        IlTypeDef main = _module.DefineType(_namespace.ClrName, ModuleNamespace.MainClass,
             TypeAttributes.NotPublic | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, _catalog.Ref(typeof(object)));
         IlMethodDef entry = main.DefineMethod("Main", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig,
             new IlMethodSignature(false, Void, []), []);

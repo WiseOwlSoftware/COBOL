@@ -103,8 +103,9 @@ public sealed class IlBody
     /// <summary>The IL stream's length in bytes.</summary>
     public int CodeSize => _offsets[^1];
 
-    /// <summary>The evaluation stack's greatest depth. A writer states this value; one whose library computes its own
-    /// (Mono.Cecil) must arrive at the same one, which the differential checks.</summary>
+    /// <summary>The evaluation stack's greatest depth. A writer states this value. Mono.Cecil computes its own and
+    /// miscounts (kb/Work PB6835), so the Cecil writer overwrites the written fat header with this value; the differential
+    /// checks that both images state it.</summary>
     public int MaxStack { get; }
 
     /// <summary>The body's header is TINY (ECMA-335 II.25.4.2: one byte, no flags, a max stack of 8 implied) exactly when

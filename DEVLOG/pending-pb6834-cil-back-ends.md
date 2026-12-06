@@ -45,6 +45,12 @@ encodes the same values as blobs. `BoundCompilation.MainUnit` replaced a private
 - Four citations in the lowering, inherited from the plan, named the wrong general rule (DISPLAY GR5 and GR7 for GR6,
   GR9 and GR10; STOP RUN GR3 for GR6). Each citation is now checked against a quotation.
 
+**The branch review (round 1).** The CIL lowering restated the `NumProfile` member list that
+`PicInfo.ProfileInitializer` writes. The profile is now values in the compiler (`PicInfo.ProfileValues`); the C# back
+end spells them, the CIL back ends call each init setter, and `NumProfileStatementDriftTests` fails when the runtime
+adds a member the list does not state (proven by a plant). The type names a module reserves are one list
+(`ModuleNamespace.ReservedTypeNames`). The PB2116 oracle stays IDENTICAL.
+
 **Not in the seam yet.** Properties and events, generic parameters on a definition, field constants, `System.Type` and
 boxed attribute arguments, PDB constants and imports. The next family that needs one adds it to the seam and both
 writers.
