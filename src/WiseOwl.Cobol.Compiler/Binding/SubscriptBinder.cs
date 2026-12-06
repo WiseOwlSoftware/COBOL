@@ -1255,7 +1255,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // `CS0103` (`E (EXT-I)` with `EXT-I EXTERNAL`: found by kb/Work PB1250's golden repair). The D18 route
         // reads it through its place.
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return false;
-        string carrier = item.ElementType;
+        string carrier = item.Carrier.KeyText;
         foreach (string admitted in numeric ? NumericPositionCarriers : NonNumericPositionCarriers)
             if (admitted == carrier) return true;
         return false;

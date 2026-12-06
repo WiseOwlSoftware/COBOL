@@ -211,7 +211,7 @@ public static class OoConformance
                         && !table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
                         && impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
-                        && rp.ClrType != prp.ClrType)
+                        && rp.Carrier != prp.Carrier)
                         adapters.Add(new AdapterPair(iface, proto, impl, factory));
                 }
         }

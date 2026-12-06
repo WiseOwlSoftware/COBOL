@@ -600,8 +600,8 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             : BitLayout.IsBitLeaf(d) ? $"(__e, __x) => {RuntimeApi.BitsUnpack("__x", $"{d.Pic!.Length}")}"
             : !d.StoreAsImage && d.Pic is { HasImageByteForm: true }
                 ? (d.Pic.IsFloat
-                    ? $"(__e, __x) => ({d.Pic.ClrType}){RuntimeApi.NumParseImageFloat(x, d.ProfileName, binary32Carrier: d.Pic.IsSingle)}"
-                    : $"(__e, __x) => ({d.Pic.ClrType}){RuntimeApi.NumParseImage(x, d.ProfileName, sending: false)}")
+                    ? $"(__e, __x) => ({d.Pic.EmitType()}){RuntimeApi.NumParseImageFloat(x, d.ProfileName, binary32Carrier: d.Pic.IsSingle)}"
+                    : $"(__e, __x) => ({d.Pic.EmitType()}){RuntimeApi.NumParseImage(x, d.ProfileName, sending: false)}")
             : $"(__e, __x) => {x}";
     }
 
@@ -817,7 +817,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// nothing (kb/Work PB646).</para></summary>
     private static string CarrierFromChars(PhysicalModel.Physical f, string chars) =>
         f.NumLeaf is { } leaf
-            ? $"({leaf.Pic!.ClrType}){(leaf.Pic!.IsFloat
+            ? $"({leaf.Pic!.EmitType()}){(leaf.Pic!.IsFloat
                     ? RuntimeApi.NumParseImageFloat(chars, leaf.ProfileName, binary32Carrier: leaf.Pic.IsSingle)
                     : RuntimeApi.NumParseImage(chars, leaf.ProfileName, sending: false))}"
             : chars;

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Binding;
 
 /// <summary>
 /// The census witness of kb/Work PB6849: <c>Carrier.KeyText</c> of every PICTURE profile the binder can build equals the text
-/// the C# type name <c>PicInfo.ClrType</c> gave BEFORE the carrier became a typed fact. The golden
+/// the C# type name the former <c>PicInfo.ClrType</c> gave BEFORE the carrier became a typed fact. The golden
 /// (<c>TestData/carrier/carrier-census.txt</c>) was captured once from <c>ClrType</c> at the commit before the change; a change
 /// of a spelling here changes every type-identity key a separately compiled program already carries (§2023:14.8.2.2).
 /// </summary>
@@ -54,11 +55,40 @@ public sealed class CarrierKeyTextDriftTests
         return sb.ToString();
     }
 
+
+    /// <summary>Every census profile's <c>Carrier.KeyText</c> is the text <c>PicInfo.ClrType</c> gave before the change.</summary>
     [Fact]
-    public void CaptureGolden()
+    public void KeyTextOfEveryCensusProfile_IsTheTextTheClrTypeGave()
     {
-        if (Environment.GetEnvironmentVariable("WISEOWL_CAPTURE_CARRIER_CENSUS") != "1") return;
-        Directory.CreateDirectory(Path.GetDirectoryName(GoldenPath)!);
-        File.WriteAllText(GoldenPath, Render(p => p.ClrType));
+        string golden = File.ReadAllText(GoldenPath).ReplaceLineEndings("\n");
+        string actual = Render(p => p.Carrier.KeyText);
+        Assert.True(golden == actual, FirstDifference(golden, actual));
+    }
+
+    /// <summary>The census reaches every carrier kind, so the golden pins every row of the key-text table.</summary>
+    [Fact]
+    public void TheCensus_ReachesEveryCarrierKind()
+    {
+        var reached = Census().Select(r => r.Pic.Carrier.Kind).ToHashSet();
+        foreach (var kind in Enum.GetValues<CarrierKind>()) Assert.Contains(kind, reached);
+    }
+
+    /// <summary>The C# printer's spelling (<c>CSharpTypes</c>) and the key text are two tables of one set of spellings: a change
+    /// to either alone is a change of the type-identity key, or of the emitted type, that no test of the other would see.</summary>
+    [Fact]
+    public void TheCSharpSpelling_EqualsTheKeyText_ForEveryCensusProfile()
+    {
+        foreach (var (id, pic) in Census())
+            Assert.True(pic.Carrier.EmitType() == pic.Carrier.KeyText, $"{id}: {pic.Carrier.EmitType()} vs {pic.Carrier.KeyText}");
+    }
+
+    private static string FirstDifference(string golden, string actual)
+    {
+        var g = golden.Split('\n');
+        var a = actual.Split('\n');
+        for (int i = 0; i < Math.Max(g.Length, a.Length); i++)
+            if ((i < g.Length ? g[i] : null) != (i < a.Length ? a[i] : null))
+                return $"census line {i + 1}: golden '{(i < g.Length ? g[i] : "<none>")}' vs actual '{(i < a.Length ? a[i] : "<none>")}'";
+        return "";
     }
 }

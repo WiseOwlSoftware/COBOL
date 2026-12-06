@@ -908,7 +908,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // CS1503: a float expression assigned into a string window).
             string Encode(string landed)
             {
-                string algebraic = $"({floatPic.ClrType})({landed})";
+                string algebraic = $"({floatPic.EmitType()})({landed})";
                 return target.Item.StoreAsImage
                     ? RuntimeApi.NumFormatImageFloat(algebraic, target.Item.ProfileName, floatPic.IsSingle)
                     : algebraic;

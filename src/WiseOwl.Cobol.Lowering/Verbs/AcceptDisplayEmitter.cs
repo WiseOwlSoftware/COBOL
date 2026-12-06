@@ -162,7 +162,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
                 // DeviceFloat(single) — a binary32 receiver is never rounded through binary64). This is the device
                 // conversion, NOT a MOVE (GR1–GR4 are explicitly not the MOVE rules), so no EC-DATA-OVERFLOW; a
                 // WINDOWED receiver re-encodes its IEEE window bytes.
-                string fvalue = $"({fpic.ClrType}){RuntimeApi.Access.AcceptSourceDeviceFloat}({(fpic.IsSingle ? "true" : "false")})";
+                string fvalue = $"({fpic.EmitType()}){RuntimeApi.Access.AcceptSourceDeviceFloat}({(fpic.IsSingle ? "true" : "false")})";
                 w.Line(PlaceRenderer.Write(target, item.StoreAsImage
                     ? RuntimeApi.NumFormatImageFloat(fvalue, item.ProfileName, fpic.IsSingle)
                     : fvalue));
