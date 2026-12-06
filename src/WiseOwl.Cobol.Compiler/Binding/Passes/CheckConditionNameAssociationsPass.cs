@@ -28,6 +28,9 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>ISO §2023:13.16.3 SR24, both halves: every level-88 entry follows an entry describing a data item,
     /// and that item is not one of the eight shapes the rule excludes.</summary>
     public void Run(DataBinder binder)
