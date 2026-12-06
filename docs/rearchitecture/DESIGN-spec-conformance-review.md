@@ -2655,17 +2655,20 @@ identifiers the same change renamed at their DECLARATION. The comparison is of t
 tokens `member_digest` hashes), never of strings: one length, every differing token an identifier (no keyword), one old name
 always to the same new one and no two old names to one, no old name left standing in the new text and no new name already
 standing in the old. Each pair must be a declaration the change renamed: the base declares the old name in some C# file and the
-head in none, the head declares the new name and the base in none (`git grep -w` finds the files that mention it,
-`CSharpSymbols.declares` decides which declare it: a type, member, field, enum member, local function or parameter; a local
-variable is no declaration, so renaming one is an edit). Any other token difference (a changed call, an argument, a literal, a
+head in none, the head declares the new name and the base in none, and the new name is declared IN ITS PLACE, in a file that
+declared the old one at the base, at its path or the path git records it renamed to (`git grep -w` finds the files that mention
+a name, `CSharpSymbols.declares` decides which declare it: a type, member, field, enum member, local function or parameter; a
+local variable is no declaration, so renaming one is an edit). A type split in two whose one half keeps the old name renamed
+nothing, and neither did a change that deleted one type and added another in no place of it. Any other token difference (a changed call, an argument, a literal, a
 name the change did not rename at its declaration, a name inside an interpolated string, which the lexer keeps as one token) is
 an edit, and the read is re-read. The search of (3) asks it too: when no member of the touched files has the pin's text, the
 members whose text differs from it only so are searched (`renamed_twins`, the member's own name included). The refusal's
 RE-SITE lines and `resite` name the renames (`renamed declarations: CodeWriter -> CSharpRecorder`); the record is the same
 `{from, to, digest}`, and the landing asks the move of a newly recorded re-site again with the change's own renames. Why: a
-rename changes the name a reader saw, not what the code computes; PB6839 renamed the emitters' writer `CodeWriter` to
-`CSharpRecorder`, and 144 reads of the members that take it were otherwise owed a re-read of code that differed by that one
-name. Self-tests: `case_38` to `case_40`.
+rename changes the name a reader saw, not what the code computes. It does not cover PB6839's own `CodeWriter` ->
+`CSharpRecorder`: that change SPLIT the writer, the printer's half keeping the name `CodeWriter`, so the emitters now call a
+different type and the reads of the members that take it are re-read. Self-tests: `case_38` to `case_40`, each condition
+held by a mutation that turns its case red.
 These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
 ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
 `moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited

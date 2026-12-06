@@ -153,8 +153,8 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
                 raise NotRun(f"{ref} is no commit of the repository at {root}")
         head, before = pins.at(rev), pins.at(base)
         files = None
-        change = code_reads.Change(before, code_reads.renamed_paths(root, base, rev),
-                                   code_reads.DeclaredRenames(root, base, rev, before, head))
+        renamed = code_reads.renamed_paths(root, base, rev)
+        change = code_reads.Change(before, renamed, code_reads.DeclaredRenames(root, base, rev, before, head, renamed))
         # The re-sites main already holds landed with their move proven; only the ones this change records are asked it again
         # (kb/Work PB6614 review R1-1).
         base_records = {c.ed.year: r for c, r in reads(root, base)}

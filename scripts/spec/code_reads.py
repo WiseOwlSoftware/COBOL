@@ -80,8 +80,9 @@ The move conditions belong to the change that records the re-site: `resite` asks
 new since its base (`resited_wrong`). THE THIRD LAWFUL MOVE (kb/Work PB6839; `DeclaredRenames`, `text_renames`): the member's
 text differs from the text the move compares (the pin's, or the base's in a renamed file) ONLY by identifiers the same change
 renamed at their DECLARATION: token for token, each differing token an identifier, one old name always to one new name, the old
-name declared at the base and nowhere at the head, the new one declared at the head and nowhere at the base (a type, a member, a
-field, a parameter: `code_location.CSharpSymbols.declares`). Any other token difference (a call, an argument, a literal, a
+name declared at the base and nowhere at the head, the new one declared at the head and nowhere at the base, in its place (a file
+that declared the old name, at its path or the one git renamed it to; a type, a member, a field, a parameter:
+`code_location.CSharpSymbols.declares`). Any other token difference (a call, an argument, a literal, a
 name the change did not rename at its declaration) is an edit, and the read is re-read. The renames are named in the refusal's
 RE-SITE lines and by `resite`. `--check` and the landing verify every stored re-site only in what depends on the record and
 the pin (`resite_record_problems`: its shape, its entries, the member's digest at the pin); once landed, its `to` is an ordinary
@@ -822,19 +823,22 @@ _IDENTIFIER = re.compile(r"@?[A-Za-z_][A-Za-z0-9_]*\Z")
 
 class DeclaredRenames:
     """THE THIRD LAWFUL MOVE's question (kb/Work PB6839): did the change RENAME a declaration from `old` to `new`? Yes when the
-    base declares `old` and the head declares it nowhere, and the head declares `new` and the base declares it nowhere, in any
-    C# file of the tree (`git grep -w` finds the files that mention the name; `code_location.CSharpSymbols.declares` decides
-    which DECLARE it: a type, a member, a field, an enum member, a local function or a parameter; a local variable is no
-    declaration, so its rename is an edit). `rev` None is the working tree, its untracked files included. Each name's answer
-    is asked of git once."""
+    base declares `old` and the head declares it nowhere, the head declares `new` and the base declares it nowhere, and `new`
+    is declared IN ITS PLACE: in a file that declared `old` at the base, at its path or at the path git records it renamed to
+    (`renamed`). The files are every C# file of the tree (`git grep -w` finds the files that mention the name;
+    `code_location.CSharpSymbols.declares` decides which DECLARE it: a type, a member, a field, an enum member, a local function
+    or a parameter; a local variable is no declaration, so its rename is an edit). A type split in two, its old name kept by
+    one half, renamed nothing; nor did a change that deleted one type and added another elsewhere. `rev` None is the working
+    tree, its untracked files included. Each name's answer is asked of git once."""
 
     def __init__(self, root: pathlib.Path, base: str, rev: str | None, base_tree: code_location.Tree,
-                 head_tree: code_location.Tree):
+                 head_tree: code_location.Tree, renamed: Mapping[str, str]):
         self.root, self.base, self.rev, self.base_tree, self.head_tree = root, base, rev, base_tree, head_tree
-        self._declared: dict[tuple[bool, str], bool] = {}
+        self.renamed = renamed
+        self._declared: dict[tuple[bool, str], frozenset[str]] = {}
 
-    def declared(self, at_base: bool, name: str) -> bool:
-        """Does the base (`at_base`) or the head declare `name` in any C# file?"""
+    def declared(self, at_base: bool, name: str) -> frozenset[str]:
+        """The C# files of the base (`at_base`) or the head that declare `name`."""
         key = (at_base, name)
         if key not in self._declared:
             ref = self.base if at_base else self.rev
@@ -845,13 +849,14 @@ class DeclaredRenames:
                 raise SystemExit(f"{TOOL}: git grep {name} {ref or 'the working tree'}: {run.stderr.strip()}")
             paths = [f[len(ref) + 1:] if ref else f for f in run.stdout.split("\0") if f]
             tree = self.base_tree if at_base else self.head_tree
-            self._declared[key] = any(tree.symbols(path).declares(name.lstrip("@")) for path in paths)
+            self._declared[key] = frozenset(path for path in paths if tree.symbols(path).declares(name.lstrip("@")))
         return self._declared[key]
 
     def holds(self, old: str, new: str) -> bool:
-        """Did the change rename the declaration `old` to `new`?"""
-        return (self.declared(True, old) and not self.declared(False, old)
-                and self.declared(False, new) and not self.declared(True, new))
+        """Did the change rename the declaration `old` to `new`, in its place?"""
+        was, now = self.declared(True, old), self.declared(False, new)
+        return (bool(was) and not self.declared(False, old) and bool(now) and not self.declared(True, new)
+                and any(self.renamed.get(path, path) in now for path in was))
 
     def align(self, was: list[str], now: list[str]) -> Renames | None:
         """The renames under which the token list `now` is the token list `was`: `()` when they are equal; the `(old, new)`
@@ -1145,7 +1150,8 @@ def resite(ctx: Context, directory: pathlib.Path, rid: str, base: str, only: str
 
 def working_change(root: pathlib.Path, base: str, pins: code_location.PinnedTrees, tree: code_location.Tree) -> Change:
     """The change from `base` to the working tree `tree`, as a re-site asks it (`Change`)."""
-    return Change(pins.at(base), renamed_paths(root, base), DeclaredRenames(root, base, None, pins.at(base), tree))
+    renamed = renamed_paths(root, base)
+    return Change(pins.at(base), renamed, DeclaredRenames(root, base, None, pins.at(base), tree, renamed))
 
 
 def _resited(ctx: Context, record: dict[str, Any], made: list[dict[str, str]]) -> dict[str, Any]:
