@@ -7,15 +7,10 @@
       *>---
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table
       *> OCCURS 1 TO 10 DEPENDING ON N). §1985:VII.3.8.4 GR15 (cite.py OK)
-      *> sizes R1 at 57 with the table at its maximum, but §1985:VII.3.8.4
-      *> GR14 (cite.py OK) says "the size of each data record is completely
-      *> defined in the record description entry", and §1985:II.2.1.4.2
-      *> (cite.py OK) lets the DEPENDING phrase of an OCCURS clause affect the
-      *> length of a record, so R1 is written at 12 characters when N is 1:
-      *> the minimum record size specified for the file (§1985:IX.2.7.3 SR4) is 12.
-      *> FK at positions 1 to 5 of both records lies within them, so R1
-      *> written at its 12 characters holds its key: two different keys are two
-      *> records, and a READ by either finds its own.
+      *> sizes R1 at 57 with the table at its maximum (kb/Work PB5731), so the
+      *> minimum record size of §1985:IX.2.7.3 SR4 is 57. FK at positions 1
+      *> to 5 lies within every record, also within R1 at N = 1: two
+      *> different keys are two records, and a READ by either finds its own.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6827KW.
        ENVIRONMENT DIVISION.
