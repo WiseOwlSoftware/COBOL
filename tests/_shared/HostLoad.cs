@@ -45,6 +45,7 @@ internal static class HostLoad
                 $"{100.0 * (1.0 - (double)(e.Idle - s.Idle) / (e.Total - s.Total)):0} % busy across the attempt")
             : "processor use not readable on this host";
         string queue = LoadAverage() is { } avg ? $"; load average {avg}" : "";
+        // child-budget-exempt: a report of the host's size in a non-observation message, sizes nothing.
         return $"host: {Environment.ProcessorCount} logical processor(s), {busy}{queue}";
     }
 
