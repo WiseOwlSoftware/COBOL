@@ -683,7 +683,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         var facts = hit.Record.Class!;
         string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
         // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
-        // (§2002:9.3.5 item L2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
+        // (§2002:9.3.5 GRL2.2; kb/Work PB5580); a carried class is referenced through its class interfaces.
         foreach (var identity in facts.Superclasses)
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else Unanswered($"{what} a superclass", isInterface: false, identity);

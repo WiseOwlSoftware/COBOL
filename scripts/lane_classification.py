@@ -379,6 +379,7 @@ CLASSIFICATION = Classification(inert={
                      "scripts/hooks/test_forbidden_commands.py",
        "Directory.Build.props": "scripts/abi_pin.py (settling the ABI pin)",
        "LICENSE": "scripts/arch/census.py (read on Linux)",
+       "WiseOwl.Cobol.Gate.slnf": "scripts/selftests/gate/test_host.py",
        "WiseOwl.Cobol.sln": "scripts/arch/census.py, scripts/linux-gate.sh, scripts/orchestrator/test_orchestrate_account.ps1",
        "conformance-suite/adapters/": "scripts/differential_fuzz.py (the GnuCOBOL and WiseOwl adapter files), "
                                       "scripts/orchestrator/run_probe.py (the WiseOwl adapter's environment)",
@@ -450,7 +451,7 @@ CLASSIFICATION = Classification(inert={
                                       "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
-       "scripts/gate_slot.py": "imported by conformance-suite/harness/run.py (the host-wide child budget its every process draws from, kb/Work PB6807: the runner both runner-drift tests start) and run by Unit's ChildSlotPoolTests (`child-run`, the cross-language proof)",
+       "scripts/gate_slot.py": "imported by conformance-suite/harness/run.py (the host-wide child budget its every process draws from, kb/Work PB6807: the runner both runner-drift tests start) and run by Conformance's ChildSlotCrossLanguageTests (`child-run`, the cross-language proof)",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-constructs.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-diagnostics-doc.ps1": "a generator whose output a compiler drift test checks",

@@ -58,6 +58,9 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Aligned;
+
     /// <summary>§2023:13.18.1.3 SR1 — one verdict per offending WRITTEN entry. A violation CLEARS
     /// <see cref="DataItem.IsAligned"/> so the item lays out by the default §2023:8.5.1.6.3 rules under an
     /// already-failed compile (the <c>IsBased</c> discipline: never a half-shaped item).

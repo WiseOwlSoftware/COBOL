@@ -23,6 +23,9 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>⛔ THE CLAUSE SCREENS SCREEN THE CLAUSE (kb/Work PB836) — §2023:13.18.44.3 SR5 (sentence 1), SR12, SR14 and
     /// SR17, asked once per WRITTEN REDEFINES clause over its subject <paramref name="item"/> and its DIRECT
     /// data-name-2 <paramref name="target"/>, never the chained anchor. An FD/SD's later level-1 records (§2023:13.18.33.4

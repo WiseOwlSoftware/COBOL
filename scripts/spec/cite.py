@@ -306,7 +306,8 @@ KIND_NAMES = {"SR": "syntax rule", "GR": "general rule", "AR": "argument rule", 
 #: path (`GR6d.2`, `GRL2.4d.1`). The parser's own grammar (`citation.NUMBERED_DESIGNATOR`, kb/Work PB5446), never a copy.
 DESIGNATOR = re.compile(citation.NUMBERED_DESIGNATOR)
 FORMAT_DESIGNATOR = re.compile(r"Format (\d+)")
-TABLE_DESIGNATOR = re.compile(r"Table (\d+)")
+#: A table by its printed number, a body table's or an annex's (`Table 12`, `Table A.1`): `citation.TABLE_NUMBER`.
+TABLE_DESIGNATOR = re.compile(rf"Table ({citation.TABLE_NUMBER})")
 #: A unit of unnumbered text (kb/Work PB5449; citation.UNIT_RULE): a margin paragraph, a table's body row, a prose item.
 UNIT_DESIGNATOR = re.compile(citation.UNIT_RULE)
 #: The answer for a quotation in unnumbered text no row holds yet (kb/Work PB5449, PB222's repair): it names the clause
@@ -486,16 +487,16 @@ def unit_designator(label: str) -> str:
     table row `T12.2` is `Table 12 row 2`, a whole table `T1` is `Table 1`, a numbered prose item `25` is `item 25` and
     an item of a clause's second list `L2.3` is `item L2.3` (kb/Work PB5998; the item form names an item no row holds:
     a row is cited by its numbered designator, `Rule.designator`)."""
-    if m := re.fullmatch(r"T(\d+)\.(\d+)", label):
+    if m := re.fullmatch(rf"T({citation.TABLE_NUMBER})\.(\d+)", label):
         return f"Table {m[1]} row {m[2]}"
-    if m := re.fullmatch(r"T(\d+)", label):
+    if m := re.fullmatch(rf"T({citation.TABLE_NUMBER})", label):
         return f"Table {m[1]}"
     return f"item {label}" if re.fullmatch(r"\d+|L\d+\.\d+", label) else label
 
 
 def unit_label(designator: str) -> str:
     """The label of the unit a designator names (`unit_designator`'s inverse)."""
-    if m := re.fullmatch(r"Table (\d+) row (\d+)", designator):
+    if m := re.fullmatch(rf"Table ({citation.TABLE_NUMBER}) row (\d+)", designator):
         return f"T{m[1]}.{m[2]}"
     return designator.removeprefix("item ")
 
@@ -732,27 +733,34 @@ def rule_book(edition: int, repo: pathlib.Path = spec_pdf.REPO, catalog: pathlib
         own = unit_lines.get(loc, {})
         held = {i for extent in own.values() for i in extent}
         anchors: list[tuple[int, dict]] = []
+        placed: dict[str, Rule] = {}
         pos = 0
         for r in rs:
+            unit = _unit_of(r)
+            if unit:
+                # A unit row is placed by its unit, never by a text search in catalog order: since an edition's mint a
+                # rule block holds its margin paragraphs' rows AFTER its numbered rules in the catalog (kb/Work PB5456,
+                # the 2002 mint), and a search from the last numbered rule's line could not find a paragraph printed
+                # before it. A unit the segmentation no longer yields is the catalog's drift (the drift test).
+                if unit not in own:
+                    unanchored.append(r["id"])
+                placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], own.get(unit, ()),
+                                       r["text"], r.get("provisional", "none") != "none", unit)
+                continue
             at = _anchor(lines, ids, pos, r, ordinal)
             if at is None:
                 unanchored.append(r["id"])
-                rules.setdefault(loc, []).append(Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], (), r["text"],
-                                                      r.get("provisional", "none") != "none", _unit_of(r)))
+                placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], (), r["text"],
+                                       r.get("provisional", "none") != "none", "")
                 continue
             anchors.append((at, r))
             pos = at + 1
         for k, (at, r) in enumerate(anchors):
             end = anchors[k + 1][0] if k + 1 < len(anchors) else len(ids)
-            unit = _unit_of(r)
-            if unit and unit not in own:
-                # A unit row whose unit the segmentation no longer yields: the catalog has drifted (the drift test).
-                unanchored.append(r["id"])
-                extent: tuple[int, ...] = ()
-            else:
-                extent = own[unit] if unit else tuple(i for i in ids[at:end] if i not in held)
-            rules.setdefault(loc, []).append(Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], extent,
-                                                  r["text"], r.get("provisional", "none") != "none", unit))
+            extent = tuple(i for i in ids[at:end] if i not in held)
+            placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], extent, r["text"],
+                                   r.get("provisional", "none") != "none", "")
+        rules[loc] = [placed[r["id"]] for r in rs]   # the catalog's order
     return RuleBook(edition, catalog, lines, regions, rules, formats, unanchored, units=unit_lines)
 
 
@@ -946,7 +954,7 @@ def resolve(cited: citation.Citation, text: str | None = None, repo: pathlib.Pat
     if m := FORMAT_DESIGNATOR.fullmatch(cited.rule):
         return _resolve_format(book, cited, int(m[1]), needle, text, mode)
     if m := TABLE_DESIGNATOR.fullmatch(cited.rule):
-        return _resolve_table(book, cited, int(m[1]), needle, text)
+        return _resolve_table(book, cited, m[1], needle, text)
     return Verdict("designator-not-understood", f"{shown}: {cited.rule!r} is no designator form the checker reads "
                                                 "(SRn GRn ARn RVn, GRLm.n, a glued sub-item path GR6d.2, Format n, Table n, "
                                                 "p<n>, Table <t> row <r>, item <n>, item L<m>.<n>)")
@@ -1193,7 +1201,7 @@ def _resolve_format(book: RuleBook, cited, n: int, needle, text, mode) -> Verdic
     return _elsewhere(book, cited, needle, text)
 
 
-def _resolve_table(book: RuleBook, cited, n: int, needle, text) -> Verdict:
+def _resolve_table(book: RuleBook, cited, n: str, needle, text) -> Verdict:
     """A table is no catalog row: its extent is its caption and the table it captions (kb/Work PB6015). The caption is
     the line the segmentation reads as one (`text_units.caption_number`: a short title, never a sentence that names the
     table), and it captions the table printed right above it when that table has no caption of its own above it (the
@@ -1414,7 +1422,7 @@ def _planted_two_tables_reads() -> tuple[str, ...]:
                                                        ("VII.1.2", "Second", second, len(lines))])
 
     def kind(locator: str, text: str) -> str:
-        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), 1, norm(text), text).kind
+        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), "1", norm(text), text).kind
     return kind("VII.1", "ALPHA one"), kind("VII.1", "GAMMA three"), kind("VII.1.2", "GAMMA three"), kind("VII.1.2", "BETA two")
 
 
@@ -1613,6 +1621,8 @@ def self_test() -> int:
          v("§2002:8.1.2 Table 2 row 2", "Basic digits | 0, 1, ... 9 | digits").ok
          and v("§1985:III.2 Table 7 row 2", "- | minus sign").ok
          and v("§2002:7 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
+             "the text is the whole of Table 2 row 1")
+         and v("§2023:7.1 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
              "the text is the whole of Table 2 row 1 (unnumbered prose, pending)")),
         ("a whole short rule passes, its printed label optional (kb/Work PB6803)",
          v("§2023:6.3.4 SR3", "All spaces.").ok and v("§1985:II.6.5.1 GR1", "A GO TO statement.").ok

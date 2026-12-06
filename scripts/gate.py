@@ -47,7 +47,7 @@ ONE GATE, ONE SHAPE (owner 2026-10-11, kb/Work PB3015 Q1a, PB3022; DESIGN-test-b
      `RED — PREFLIGHT RED: <assembly> <case> …`, and the whole population does not run; a green one leaves step 5 to run
      the population less its cases, which the population check reads from the preflight's own trx, so no case runs
      twice. It needs the build, so it runs inside the slot, after the build (the slot rations the build);
-  5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test --no-build` host in a scrubbed
+  5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test` host started on the built dll in a scrubbed
      environment, printed through scripts/test_leg_report.py; beside them each assembly's `--list-tests` (scrubbed), and,
      only when the change touches tooling, the self-test that reads the built assemblies (`self_tests.py --built`; a red
      one makes the gate RED — kb/Work PB4326);

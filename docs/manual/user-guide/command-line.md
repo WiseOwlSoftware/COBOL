@@ -9,6 +9,7 @@ sidebar:
 cobol <source> [options]
 cobol check-batch <manifest>
 cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
+cobol serve
 ```
 
 `cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
@@ -110,3 +111,15 @@ tests write. Each manifest line is `source<TAB>std<TAB>source-format`. For each 
 token when it holds more than one, and a node of a rule `--flat` names keeps every token. Rule names are the grammar's,
 comma-separated. A line whose edition, reference format or source cannot be read prints `"parsed": false` and no nodes.
 The command exits 0, or 66 when the manifest does not exist.
+
+## serve
+
+`cobol serve` is one compiler process that answers many compile requests, so a program that compiles hundreds of sources pays
+the compiler's start-up cost once. It reads one request per line on standard input and writes one answer per line on
+standard output, both UTF-8 JSON. A request is `{"args": [...], "cwd": "...", "env": {...}}`: the arguments a `cobol` process
+would be given, the directory it would run in, and its whole environment (omitted, the worker's own). The answer is
+`{"exit": N, "stdout": "<base64>", "stderr": "<base64>"}`: the status and the two output streams that process would have
+produced, as bytes, and the files it would have written appear in the request's directory. Requests are answered one at a time,
+each under its own directory and environment, and the worker ends at the end of its input. A request with `--run`, a nested
+`serve`, or a line that is not a request is refused with status 64. The conformance harness's `run.py` uses it for the compiles of
+the WiseOwl adapter; a worker that crashes or hangs ends only the request it was serving.

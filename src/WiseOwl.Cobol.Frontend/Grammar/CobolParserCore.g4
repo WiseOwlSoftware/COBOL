@@ -499,7 +499,7 @@ repositoryParagraph
 
 repositoryEntry
     : FUNCTION ALL INTRINSIC
-    | FUNCTION nnFunctionName1=functionName+ INTRINSIC
+    | FUNCTION ({!keywordContinuesHere()}? nnFunctionName1=functionName)+ INTRINSIC
     | FUNCTION defFunctionName1=functionName externalizedNamePhrase?   // §2023:12.3.8.2 user-defined-function-specifier [AS literal-5]
     | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); className rule in Core/CobolOO.g4
     | INTERFACE defInterfaceName1=interfaceName externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
@@ -708,8 +708,8 @@ procedureDivision
                          // following the procedure division header or a section header". Legal COBOL with no
                          // paragraph at all; NIST/CCVS never exercises it (it always writes paragraph names),
                          // which is why the GnuCOBOL external corpus was what surfaced it (DEVLOG 931).
-      ( paragraphDefinition+ (sectionDefinition | declarativePart sentence* paragraphDefinition*)*   // §2023:14.2.1 Format 2's paragraphs (without sections)
-      | sectionDefinition (sectionDefinition | declarativePart sentence* paragraphDefinition*)*      // §2023:14.2.1 Format 1's sections, each holding the paragraphs that follow its header
+      ( ({!keywordContinuesHere()}? paragraphDefinition)+ (sectionDefinition | declarativePart sentence* ({!keywordContinuesHere()}? paragraphDefinition)*)*   // §2023:14.2.1 Format 2's paragraphs (without sections)
+      | sectionDefinition (sectionDefinition | declarativePart sentence* ({!keywordContinuesHere()}? paragraphDefinition)*)*      // §2023:14.2.1 Format 1's sections, each holding the paragraphs that follow its header
       )?
       // ⛔ A DECLARATIVES portion is a member of the leading loop OR of a trailing one, never of both for the same source
       // position (what follows a late portion, its sentences and paragraphs, is read here so the portion's ordering error
@@ -891,7 +891,7 @@ declarativePart
 // COBOL0902 ≥2002 (`segment-numbers-removed-2002`, VCR Table 7 row 7.18). The companion
 // SEGMENT-LIMIT clause is row 7.8 (gated at segmentLimitClause — kb/Work PB830).
 declarativeSection
-    : sectionName SECTION integerLiteral? DOT sentence* declarativeParagraph*
+    : sectionName SECTION integerLiteral? DOT sentence* ({!keywordContinuesHere()}? declarativeParagraph)*
     ;
 
 declarativeParagraph
@@ -912,7 +912,7 @@ sentence
 sectionDefinition
     : sectionName SECTION integerLiteral? DOT
       sentence*          // §2023:14.4.3 — same paragraph-name-omitted form after a SECTION header
-      paragraphDefinition*
+      ({!keywordContinuesHere()}? paragraphDefinition)*
     ;
 
 // §2023:14.4.2/§2023:14.4.3 section-name-1 / paragraph-name-1 are user-defined words (§2023:8.3.2.2), and BOTH are DEFINITION
@@ -937,9 +937,9 @@ paragraphDefinition
 // IsAtLineStart() predicate once stood on both alternatives (DEVLOG 0063, the WRITE … LINES token the lexer now has).
 // COBOL-85's own placement of a header — area A, beginning its fixed-form line — is not a parse rule either: it is the
 // reference format's, asked of every token at --std 85 by AreaPlacementPass (kb/Work PB3147; ISO §2023:6.3.1 has no areas).
-// The converse IS a parse rule (kb/Work PB6018): a word that begins its line in area A and writes a header is no OPERAND of
-// the sentence before it (§1985:IV.7.3.3: "Successive sentences or entries either begin in area B"), so every operand word
-// (cobolWord, procedureName below) yields to it through nextEntryOpensHere, and a sentence whose period is missing ends there.
+// The converse IS a rule of the token stream (kb/Work PB6018, PB6811): a word that begins its line in area A and writes a header is no
+// OPERAND of the sentence before it (§1985:IV.7.3.3: "Successive sentences or entries either begin in area B"), so the stream
+// carries a separator period before it (MissingPeriodStream) and the sentence whose period is missing ends there; no operand rule asks.
 paragraphName
     : {procedureHeaderHere(DOT)}? defProcedureName1=procedureName
     ;
@@ -962,11 +962,11 @@ paragraphName
 // shape): the only list of procedure-names, GO TO … DEPENDING's, ends at the required DEPENDING, and ALTER's next
 // entry needs `TO` after its word, so neither can absorb the next statement's leading verb. Consumers read the
 // context's children with GetText(), so the alternative costs no binder change.
-// ⛔ The left-edge {!nextEntryOpensHere()}? (kb/Work PB6018): in a sentence at --std 85, a procedure-name REFERENCE never
-// takes the word or integer that begins its line in area A and writes the next header (`GO TO P2` then `P1.`), whichever
-// of the three spellings it is; a DEFINITION stands outside every sentence, where the predicate is false.
+// ⛔ NO PREDICATE (kb/Work PB6018, PB6811): in a sentence at --std 85, a procedure-name REFERENCE never takes the word or
+// integer that begins its line in area A and writes the next header (`GO TO P2` then `P1.`), whichever of the three spellings
+// it is, because the token stream holds a separator period before that word (MissingPeriodStream).
 procedureName
-    : {!nextEntryOpensHere()}? (refCobolWord1=cobolWord | refIntegerlit1=INTEGERLIT | refReservedGatedWord1=reservedGatedWord)
+    : (refCobolWord1=cobolWord | refIntegerlit1=INTEGERLIT | refReservedGatedWord1=reservedGatedWord)
       ((OF | IN) (qualCobolWord1=cobolWord | qualIntegerlit1=INTEGERLIT | qualReservedGatedWord1=reservedGatedWord))?
     ;
 
@@ -1575,16 +1575,16 @@ enterStatement
     : ENTER enterOperand nnRoutineName1=routineName?
     ;
 
-// Both operand words yield to an area-A procedure header at --std 85 (kb/Work PB6018, nextEntryOpensHere): the cobolWord
-// arm through cobolWord's own guard, the other two here.
+// Every operand word yields to an area-A procedure header at --std 85 (kb/Work PB6018, PB6811): the token stream holds a
+// separator period before the header's name (MissingPeriodStream), so no arm asks.
 enterOperand
-    : {!nextEntryOpensHere()}? IDENTIFIER
+    : IDENTIFIER
     | LINKAGE
     ;
 
 routineName
     : nameCobolWord1=cobolWord
-    | {!nextEntryOpensHere()}? nameReservedGatedWord1=reservedGatedWord
+    | nameReservedGatedWord1=reservedGatedWord
     ;
 
 // ==========================================

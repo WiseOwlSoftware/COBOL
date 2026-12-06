@@ -573,6 +573,11 @@ internal sealed class EcState
     /// <summary>The current EC-SIZE name local while emitting a checked arithmetic body (else null) — the
     /// <c>&gt;&gt;TURN EC-SIZE</c> half of the interlock.</summary>
     public string? SizeErrEcVar { get; set; }
+
+    /// <summary>The statement's outer size-error try while its header still waits for a line of code outside a receiver's own try
+    /// (kb/Work PB6821, <see cref="CodeWriter.DeferBlock"/>), else null: a receiver's guarded store suspends it, so a COBOL-85 statement whose
+    /// every evaluation sits inside its receivers' tries writes no outer one.</summary>
+    public CodeWriter.DeferredBlock? SizeErrOuterTry { get; set; }
 }
 
 /// <summary>The inter-program emission state of the unit being emitted (INTERPROGRAM_DESIGN D1–D5).</summary>

@@ -117,7 +117,11 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs"] = 3,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs"] = 1,
-        ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 150,
+        // ANTLR's own `default: throw new NoViableAltException(this)` arm of every LL(1) decision: the generated parser is a
+        // partial function over the token stream by construction. Raised from 150 by kb/Work PB6811, which took the predicates
+        // off cobolWord: the decisions that read a cobolWord first stopped being adaptive predictions (whose dead end
+        // AdaptivePredict throws, no arm) and became LL(1) switches, each with its arm; the parse is the same.
+        ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 161,
         ["WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Parsing/RelationalOperator.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs"] = 4,
