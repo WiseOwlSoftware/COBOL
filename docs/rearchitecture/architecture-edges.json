@@ -110,6 +110,27 @@
       ]
     },
     {
+      "id": "backend.cil",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil",
+        "WiseOwl.Cobol.Backend.Cil.Families",
+        "WiseOwl.Cobol.Backend.Cil.Lowering",
+        "WiseOwl.Cobol.Backend.Cil.Model"
+      ]
+    },
+    {
+      "id": "backend.cil.srm",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil.Srm"
+      ]
+    },
+    {
+      "id": "backend.cil.cecil",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil.Cecil"
+      ]
+    },
+    {
       "id": "compiler.listing",
       "namespaces": [
         "WiseOwl.Cobol.Compiler.Listing"
@@ -486,6 +507,50 @@
     [
       "cli",
       "backend.csharp"
+    ],
+    [
+      "backend.cil",
+      "compiler.backend"
+    ],
+    [
+      "backend.cil",
+      "compiler.bound"
+    ],
+    [
+      "backend.cil",
+      "compiler.model"
+    ],
+    [
+      "backend.cil",
+      "frontend.common"
+    ],
+    [
+      "backend.cil",
+      "frontend.diagnostics"
+    ],
+    [
+      "backend.cil.srm",
+      "backend.cil"
+    ],
+    [
+      "backend.cil.srm",
+      "compiler.backend"
+    ],
+    [
+      "backend.cil.cecil",
+      "backend.cil"
+    ],
+    [
+      "backend.cil.cecil",
+      "compiler.backend"
+    ],
+    [
+      "cli",
+      "backend.cil.srm"
+    ],
+    [
+      "cli",
+      "backend.cil.cecil"
     ]
   ],
   "tolerated": [
@@ -2444,20 +2509,52 @@
     }
   ],
   "assemblies": {
-    "rule": "kb/Work PB6832: the compiler references no back end and no back end's toolchain; no back end references another; only a host composes the compiler with a back end; the compiler's InternalsVisibleTo grants are exactly compilerFriends (the back ends and the test hosts that read internals). Read from each built product assembly's AssemblyRef table and assembly attributes. Names are assembly names (the CLI project WiseOwl.Cobol.Cli builds the assembly cobol)",
+    "rule": "kb/Work PB6832, PB6834: the compiler references no back end, no back-end library and no back end's toolchain; no back end references another; a back-end library (the CIL lowering and writer seam) references no back end and is referenced only by a back end or a host; a toolchain is referenced only by its owners; an assembly of forbidden references none of its names; only a host composes the compiler with a back end; the compiler's InternalsVisibleTo grants are exactly compilerFriends (the back ends and back-end libraries that read the bound tree, and the test hosts that read internals). Read from each built product assembly's AssemblyRef table and assembly attributes. Names are assembly names (the CLI project WiseOwl.Cobol.Cli builds the assembly cobol)",
     "compiler": "WiseOwl.Cobol.Compiler",
     "backends": [
-      "WiseOwl.Cobol.Backend.CSharp"
+      "WiseOwl.Cobol.Backend.CSharp",
+      "WiseOwl.Cobol.Backend.Cil.Srm",
+      "WiseOwl.Cobol.Backend.Cil.Cecil"
     ],
-    "backendOnly": [
-      "Microsoft.CodeAnalysis",
-      "Microsoft.CodeAnalysis.*"
+    "backendLibraries": [
+      "WiseOwl.Cobol.Backend.Cil"
+    ],
+    "toolchains": [
+      {
+        "owners": [
+          "WiseOwl.Cobol.Backend.CSharp"
+        ],
+        "assemblies": [
+          "Microsoft.CodeAnalysis",
+          "Microsoft.CodeAnalysis.*"
+        ]
+      },
+      {
+        "owners": [
+          "WiseOwl.Cobol.Backend.Cil.Cecil"
+        ],
+        "assemblies": [
+          "Mono.Cecil",
+          "Mono.Cecil.*"
+        ]
+      }
+    ],
+    "forbidden": [
+      {
+        "assembly": "WiseOwl.Cobol.Backend.Cil",
+        "references": [
+          "System.Reflection.Metadata",
+          "System.Reflection.Metadata.*"
+        ],
+        "reason": "the CIL lowering and writer seam name no writer library (kb/Work PB6834): System.Reflection.Metadata is the SRM back end's"
+      }
     ],
     "hosts": [
       "cobol"
     ],
     "compilerFriends": [
       "WiseOwl.Cobol.Backend.CSharp",
+      "WiseOwl.Cobol.Backend.Cil",
       "WiseOwl.Cobol.Tests.RepoDrift",
       "WiseOwl.Cobol.Tests.Unit"
     ]
