@@ -1,4 +1,4 @@
-## PB6832: the C# back end is an assembly of its own, the compiler keeps the contract and loses Roslyn, and the host composes
+## Entry 4447 — 2026-12-06 01:38 PST — PB6832: the C# back end is an assembly of its own, the compiler keeps the contract and loses Roslyn, and the host composes
 
 The owner decided on 2026-12-05 that there will be three back ends (Roslyn, System.Reflection.Metadata and Cecil), each in a DLL of its own, separate from the others and from the compiler (kb/Work PB6832; design D1). This is the first stage: the back end that exists leaves the compiler. Nothing a compilation produces changes.
 
@@ -30,3 +30,4 @@ The owner decided on 2026-12-05 that there will be three back ends (Roslyn, Syst
 **The code reads followed by a second lawful move.** The move re-sited 566 stored 1985 code reads. The re-site rule of PB6614 compares a member's text at the read's pin with its text now, which failed for 446 rows only because main had edited those members in place since their pins. `code_reads.renamed_unchanged` adds the move this change is: git records the file's rename, and the member's text digest at the change's base, at the old path, is its digest at the new path. `resite --all` re-sited 528 reads; the rule refused 38, whose members this change did edit by a callee's name or which name a bare path, and account 2's reader and refuter re-read those. Self-test cases 36 and 37 plant the lawful move and the two refusals. The moved files keep `Binding.Model.X` through a global alias, which is why five of the reads re-site instead of being re-read. Before and after, `verify-pins` resolves all 1356 records at their own pins and the outcome counts are the same (1337 confirmed, 9 contradicted, 1 undecided, 9 stale).
 
 **Merged while in flight.** origin/main; the phase-timings change added two `CompilerDriver.Compile` callers, which pass the back end. Thirteen drift tests that now scan a whole project carry `[Trait("Sweep", "tree")]`.
+
