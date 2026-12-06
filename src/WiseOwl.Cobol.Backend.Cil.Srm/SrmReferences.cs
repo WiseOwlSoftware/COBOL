@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using WiseOwl.Cobol.Backend.Cil.Model;
@@ -12,7 +13,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// (the seam interns them, so identity is the reference): one AssemblyRef per <see cref="IlAssemblyRef"/>, one TypeRef per
 /// <see cref="IlTypeRef"/> and per built-in type named as a token, one TypeSpec per composed type, one MemberRef per <see cref="IlMethodRef"/> or
 /// <see cref="IlFieldRef"/>, one MethodSpec per <see cref="IlMethodInstance"/>, one StandAloneSig per distinct local
-/// signature. A type the metadata cannot state where the seam puts it throws <see cref="IlModelException"/>.
+/// signature. The module has passed <see cref="IlModuleValidator"/>, so every type stands where the metadata can state it.
 /// </summary>
 internal sealed class SrmReferences
 {
@@ -50,8 +51,7 @@ internal sealed class SrmReferences
         IlTypeRef reference => TypeRef(reference),
         IlArrayType or IlGenericInstanceType or IlGenericParameterType => TypeSpec(type),
         IlPrimitiveType primitive => PrimitiveRef(primitive),
-        IlByRefType or IlModifiedType => throw new IlModelException($"{type} is not a type a token can name (ECMA-335 II.23.2.14)"),
-        _ => throw new IlModelException($"the SRM writer has no encoding for the type {type} ({type.GetType().Name})"),
+        _ => throw new UnreachableException($"IlModuleValidator admits no token {type}"),
     };
 
     private TypeReferenceHandle TypeRef(IlTypeRef type)
@@ -59,9 +59,7 @@ internal sealed class SrmReferences
         if (_typeRefs.TryGetValue(type, out TypeReferenceHandle handle)) return handle;
         EntityHandle scope = type.Enclosing is { } enclosing
             ? TypeRef(enclosing)
-            : _assemblies.TryGetValue(type.Assembly, out AssemblyReferenceHandle assembly)
-                ? assembly
-                : throw new IlModelException($"{type} names the assembly {type.Assembly.Name}, which is not a reference of this module");
+            : _assemblies[type.Assembly];
         handle = _md.AddTypeReference(scope, String(type.Namespace), _md.GetOrAddString(type.Name));
         _typeRefs.Add(type, handle);
         return handle;
@@ -72,11 +70,7 @@ internal sealed class SrmReferences
     private TypeReferenceHandle PrimitiveRef(IlPrimitiveType primitive)
     {
         if (_primitiveRefs.TryGetValue(primitive.Kind, out TypeReferenceHandle handle)) return handle;
-        IlAssemblyRef core = _module.CoreLibrary
-            ?? throw new IlModelException($"the built-in type {primitive} is named as a token, and the module states no core library (IlModule.CoreLibrary)");
-        if (!_assemblies.TryGetValue(core, out AssemblyReferenceHandle scope))
-            throw new IlModelException($"the core library {core.Name} is not a reference of this module");
-        handle = _md.AddTypeReference(scope, _md.GetOrAddString("System"), _md.GetOrAddString(primitive.Kind.ToString()));
+        handle = _md.AddTypeReference(_assemblies[_module.CoreLibrary!], _md.GetOrAddString("System"), _md.GetOrAddString(primitive.Kind.ToString()));
         _primitiveRefs.Add(primitive.Kind, handle);
         return handle;
     }
@@ -97,20 +91,15 @@ internal sealed class SrmReferences
         IlMethodDef def => _plan.MethodOf(def),
         IlMethodRef reference => MemberRef(reference, reference.DeclaringType, reference.Name, () => MethodSignature(reference.Signature)),
         IlMethodInstance instance => MethodSpec(instance),
-        _ => throw new IlModelException($"the SRM writer has no encoding for the method {method} ({method.GetType().Name})"),
+        _ => throw new UnreachableException($"IlModuleValidator admits no method {method}"),
     };
-
-    /// <summary>The token of a method a MethodImpl or a custom attribute names: a MethodDef or a MemberRef, never an instance.</summary>
-    public EntityHandle MethodDefOrRef(IlMethod method) => method is IlMethodInstance
-        ? throw new IlModelException($"{method} is a generic method instance, which a MethodImpl or a custom attribute cannot name (ECMA-335 II.22.27, II.22.10)")
-        : Method(method);
 
     /// <summary>The token of a field: its FieldDef or a MemberRef.</summary>
     public EntityHandle Field(IlField field) => field switch
     {
         IlFieldDef def => _plan.FieldOf(def),
         IlFieldRef reference => MemberRef(reference, reference.DeclaringType, reference.Name, () => FieldSignature(reference.FieldType)),
-        _ => throw new IlModelException($"the SRM writer has no encoding for the field {field} ({field.GetType().Name})"),
+        _ => throw new UnreachableException($"IlModuleValidator admits no field {field}"),
     };
 
     private MemberReferenceHandle MemberRef(object member, IlType parent, string name, Func<BlobHandle> signature)
@@ -127,7 +116,7 @@ internal sealed class SrmReferences
         var blob = new BlobBuilder();
         GenericTypeArgumentsEncoder arguments = new BlobEncoder(blob).MethodSpecificationSignature(instance.Arguments.Length);
         foreach (IlType argument in instance.Arguments) Encode(arguments.AddArgument(), argument);
-        handle = _md.AddMethodSpecification(MethodDefOrRef(instance.Definition), _md.GetOrAddBlob(blob));
+        handle = _md.AddMethodSpecification(Method(instance.Definition), _md.GetOrAddBlob(blob));
         _methodSpecs.Add(instance, handle);
         return handle;
     }
@@ -135,7 +124,6 @@ internal sealed class SrmReferences
     /// <summary>A method signature (ECMA-335 II.23.2.1, II.23.2.2).</summary>
     public BlobHandle MethodSignature(IlMethodSignature signature)
     {
-        if (signature.Parameters.IsDefault) throw new IlModelException("a method signature with a default parameter list");
         var blob = new BlobBuilder();
         new BlobEncoder(blob)
             .MethodSignature(SignatureCallingConvention.Default, signature.GenericArity, signature.HasThis)
@@ -167,7 +155,6 @@ internal sealed class SrmReferences
         for (int slot = 0; slot < locals.Count; slot++)
         {
             IlLocal local = locals[slot];
-            if (local.Index != slot) throw new IlModelException($"local {local.Index} is listed at slot {slot}");
             LocalVariableTypeEncoder variable = encoder.AddVariable();
             IlType type = Modifiers(local.Type, variable.CustomModifiers());
             if (type is IlByRefType byRef) Encode(variable.Type(isByRef: true, isPinned: local.Pinned), byRef.Element);
@@ -236,10 +223,8 @@ internal sealed class SrmReferences
             case IlGenericParameterType parameter:
                 encoder.GenericTypeParameter(parameter.Index);
                 break;
-            case IlByRefType:
-                throw new IlModelException($"{type} stands inside a signature where only a parameter, a return, a local or a field may be a managed pointer (ECMA-335 II.23.2.12)");
             default:
-                throw new IlModelException($"the SRM writer has no encoding for the type {type} ({type.GetType().Name})");
+                throw new UnreachableException($"IlModuleValidator admits no {type} inside a signature");
         }
     }
 
@@ -261,7 +246,7 @@ internal sealed class SrmReferences
         IlPrimitive.Object => PrimitiveTypeCode.Object,
         IlPrimitive.IntPtr => PrimitiveTypeCode.IntPtr,
         IlPrimitive.UIntPtr => PrimitiveTypeCode.UIntPtr,
-        _ => throw new IlModelException($"{kind} stands in a signature where only a return type may be void"),
+        _ => throw new UnreachableException($"IlModuleValidator admits no {kind} inside a signature"),
     };
 
     private StringHandle String(string value) => value.Length == 0 ? default : _md.GetOrAddString(value);

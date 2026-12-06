@@ -9,17 +9,19 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
 /// A WRITER REFUSES WHAT IT CANNOT ENCODE (kb/Work PB6834; the <see cref="IIlWriter"/> contract: "a datum it cannot encode
-/// is an IlModelException, never an omission"). One case per <see cref="IlModelException"/> arm of the System.Reflection.Metadata
-/// writer, each a module that reaches that arm and no other, run against BOTH writers so the two refuse alike.
+/// is an IlModelException, never an omission"). One case per rule of <see cref="IlModuleValidator"/>, the one copy both
+/// writers run first, each a module that breaks that rule and no other, run against BOTH writers so the two refuse alike
+/// with the same message.
 /// A body the builder would refuse (an over-long short branch, unsorted scopes, a hidden point the builder never makes)
 /// is built with <see cref="IlBody"/>'s internal constructor: it stands for a seam defect that got past the builder, the
 /// case the writer's own check exists for.
 /// </summary>
 public sealed class CilWriterRefusalTests
 {
-    /// <summary>A case: the module, and the PDB name the write states (the default is the module's own; a null name and
-    /// no PDB stream when <paramref name="WithPdb"/> is false).</summary>
-    public sealed record Refusal(string Name, Func<IlModule> Build, string? PdbName = "", bool WithPdb = true)
+    /// <summary>A case: the module, the fragment the refusal's message must contain (it names the datum refused, so a case
+    /// cannot pass on an incidental defect the validator happens to meet first), and the PDB name the write states (the
+    /// default is the module's own; a null name and no PDB stream when <paramref name="WithPdb"/> is false).</summary>
+    public sealed record Refusal(string Name, string Expect, Func<IlModule> Build, string? PdbName = "", bool WithPdb = true)
     {
         public override string ToString() => Name;
     }
@@ -80,36 +82,36 @@ public sealed class CilWriterRefusalTests
     public static IEnumerable<Refusal> Cases =>
     [
         // ---- the writer's own preconditions (SrmWriter.Write) ----
-        new("a PDB stream with no PDB name", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), PdbName: null),
-        new("a PDB name that is a path", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), PdbName: "dir/Fixture.Refused.pdb"),
-        new("a console application with no entry point", Module((_, _, t) => IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), IlModuleKind.ConsoleApplication)),
-        new("a library with an entry point", Module((m, _, t) => m.EntryPoint = IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }))),
-        new("a body on a method whose flags state none", Module((_, _, t) =>
+        new("a PDB stream with no PDB name", "together or not at all", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), PdbName: null),
+        new("a PDB name that is a path", "which is not a file name", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), PdbName: "dir/Fixture.Refused.pdb"),
+        new("a console application with no entry point", "has no entry point", Module((_, _, t) => IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }), IlModuleKind.ConsoleApplication)),
+        new("a library with an entry point", "has an entry point", Module((m, _, t) => m.EntryPoint = IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); }))),
+        new("a body on a method whose flags state none", "its flags state it has none", Module((_, _, t) =>
         {
             IlMethodDef m = t.DefineMethod("Run", MethodAttributes.Public | MethodAttributes.Static | MethodAttributes.PinvokeImpl, IlFixtures.Static(I4), []);
             m.Body = RawBody([Zero, Ret]);
         })),
-        new("no body on a method whose flags state an IL body", Module((_, _, t) => t.DefineMethod("Run", MethodAttributes.Public | MethodAttributes.Static, IlFixtures.Static(I4), []))),
+        new("no body on a method whose flags state an IL body", "its flags state an IL body", Module((_, _, t) => t.DefineMethod("Run", MethodAttributes.Public | MethodAttributes.Static, IlFixtures.Static(I4), []))),
 
         // ---- row planning (SrmRowPlan) ----
-        new("a generic method definition", Module((_, _, t) =>
+        new("a generic method definition", "is a generic method definition", Module((_, _, t) =>
         {
             var signature = new IlMethodSignature(false, Void, [], 1);
             t.DefineMethod("Generic", MethodAttributes.Public | MethodAttributes.Static, signature, []).Body = RawBody([Ret]);
         })),
-        new("a type of another module", Module((m, _, t) =>
+        new("a type of another module", "is not a type of this module", Module((m, _, t) =>
         {
             IlTypeDef foreign = IlFixtures.NewModule("Other").DefineType("N", "Foreign", TypeAttributes.Public, null);
             t.DefineField("F", FieldAttributes.Public | FieldAttributes.Static, foreign);
         })),
-        new("a method of another module", Raw((m, bcl) =>
+        new("a method of another module", "is not a method of this module", Raw((m, bcl) =>
         {
             IlModule other = IlFixtures.NewModule("Other");
             IlMethodDef foreign = other.DefineType("N", "Foreign", TypeAttributes.Public, null)
                 .DefineMethod("F", MethodAttributes.Public | MethodAttributes.Static, IlFixtures.Static(I4), []);
             return RawBody([I(IlOp.Call, 0, foreign), Ret]);
         })),
-        new("a field of another module", Raw((m, bcl) =>
+        new("a field of another module", "is not a field of this module", Raw((m, bcl) =>
         {
             IlFieldDef foreign = IlFixtures.NewModule("Other").DefineType("N", "Foreign", TypeAttributes.Public, null)
                 .DefineField("F", FieldAttributes.Public | FieldAttributes.Static, I4);
@@ -117,106 +119,106 @@ public sealed class CilWriterRefusalTests
         })),
 
         // ---- references and signatures (SrmReferences) ----
-        new("a managed pointer named as a token", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Box, IlFixtures.NewModule("X").ByRef(I4)); b.Emit(IlOp.Pop); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); })),
-        new("a modified type named as a token", Module((m, bcl, t) => IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b =>
+        new("a managed pointer named as a token", "is named as a token", Body(b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Box, IlFixtures.NewModule("X").ByRef(I4)); b.Emit(IlOp.Pop); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); })),
+        new("a modified type named as a token", "is named as a token", Module((m, bcl, t) => IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b =>
         {
             b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Box, m.Modified(I4, bcl.Type("System.Runtime.CompilerServices", "IsConst"), false)); b.Emit(IlOp.Pop);
             b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret);
         }))),
-        new("a type reference into an assembly of another module", Module((m, bcl, t) =>
+        new("a type reference into an assembly of another module", "names the assembly Elsewhere, which is not a reference of this module", Module((m, bcl, t) =>
         {
             IlModule other = IlFixtures.NewModule("Other");
             IlTypeRef foreign = other.TypeRef(other.AssemblyRef("Elsewhere", new Version(1, 0, 0, 0), []), "N", "T", false);
             t.DefineField("F", FieldAttributes.Public | FieldAttributes.Static, foreign);
         })),
-        new("a core library that is not a reference of this module", Module((m, bcl, t) =>
+        new("a core library that is not a reference of this module", "the core library System.Runtime is not a reference of this module", Module((m, bcl, t) =>
         {
             IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Box, I4); b.Emit(IlOp.Unbox_Any, I4); b.Emit(IlOp.Ret); });
             m.CoreLibrary = IlFixtures.NewModule("Other").AssemblyRef("System.Runtime", m.CoreLibrary!.Version, m.CoreLibrary.PublicKeyToken);
         })),
-        new("a generic method instance as an override's declaration", Module((m, bcl, t) =>
+        new("a generic method instance as an override's declaration", "which a MethodImpl cannot name", Module((m, bcl, t) =>
         {
             IlMethodRef empty = m.MethodRef(bcl.Type("System", "Array"), "Empty", new IlMethodSignature(false, m.ArrayOf(IlGenericParameterType.OfMethod(0)), [], 1));
             IlMethodDef body = IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret); });
             t.AddOverride(body, m.MethodInstance(empty, I4));
         })),
-        new("a method signature with a default parameter list", Raw((m, bcl) =>
+        new("a method signature with a default parameter list", "default parameter list", Raw((m, bcl) =>
             RawBody([I(IlOp.Call, 0, m.MethodRef(bcl.Type("System", "Math"), "Sign", new IlMethodSignature(false, I4, default))), Ret]))),
-        new("a local listed at another slot", Raw((m, bcl) => RawBody([Zero, Ret], locals: [new IlLocal(1, I4, false, null)]))),
-        new("a managed pointer inside an array in a signature", Module((m, _, t) =>
+        new("a local listed at another slot", "is listed as local 1", Raw((m, bcl) => RawBody([Zero, Ret], locals: [new IlLocal(1, I4, false, null)]))),
+        new("a managed pointer inside an array in a signature", "stands inside a type", Module((m, _, t) =>
             t.DefineField("F", FieldAttributes.Public | FieldAttributes.Static, m.ArrayOf(m.ByRef(I4))))),
-        new("void as a parameter type", Module((m, _, t) =>
+        new("void as a parameter type", "only a return type may be void", Module((m, _, t) =>
             t.DefineMethod("Run", MethodAttributes.Public | MethodAttributes.Static, IlFixtures.Static(I4, Void), ["v"]).Body = RawBody([Zero, Ret]))),
-        new("a built-in type token with no core library", Module((m, _, t) =>
+        new("a built-in type token with no core library", "states no core library", Module((m, _, t) =>
         {
             IlFixtures.Method(t, "Run", IlFixtures.Static(I4), [], b => { b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Box, I4); b.Emit(IlOp.Unbox_Any, I4); b.Emit(IlOp.Ret); });
             m.CoreLibrary = null;
         })),
 
         // ---- bodies (SrmBodyEncoder) ----
-        new("offsets that are not the instructions' sizes", Raw((_, _) => RawBody([Zero, Ret], offsets: [0, 2, 3]))),
-        new("a catch clause with no catch type", Raw((_, _) => RawBody(
+        new("offsets that are not the instructions' sizes", "and its form takes", Raw((_, _) => RawBody([Zero, Ret], offsets: [0, 2, 3]))),
+        new("a catch clause with no catch type", "catch clause with no catch type", Raw((_, _) => RawBody(
             [I(IlOp.Leave_S, 3), I(IlOp.Pop), I(IlOp.Leave_S, 3), Zero, Ret],
             regions: [new IlExceptionRegion(IlRegionKind.Catch, 0, 1, 1, 3, -1, null)]))),
-        new("a macro form whose implied value is not its operand", Raw((_, _) => RawBody([I(IlOp.Ldc_I4_2, 5), Ret]))),
-        new("ldstr naming no string", Raw((_, _) => RawBody([I(IlOp.Ldstr), I(IlOp.Pop), Zero, Ret]))),
-        new("a call naming something that is not a method", Raw((_, _) => RawBody([I(IlOp.Call, 0, "not a method"), Ret]))),
-        new("a short branch over more than 127 bytes", Raw((_, _) =>
+        new("a macro form whose implied value is not its operand", "which its form does not state", Raw((_, _) => RawBody([I(IlOp.Ldc_I4_2, 5), Ret]))),
+        new("ldstr naming no string", "names no string", Raw((_, _) => RawBody([I(IlOp.Ldstr), I(IlOp.Pop), Zero, Ret]))),
+        new("a call naming something that is not a method", "names no method", Raw((_, _) => RawBody([I(IlOp.Call, 0, "not a method"), Ret]))),
+        new("a short branch over more than 127 bytes", "is a short branch over", Raw((_, _) =>
             RawBody([I(IlOp.Br_S, 129), .. Enumerable.Repeat(I(IlOp.Nop), 128), Zero, Ret]))),
-        new("a branch to an instruction past the body", Raw((_, _) => RawBody([I(IlOp.Br_S, 7), Zero, Ret]))),
-        new("a short-form operand too large for its byte", Raw((_, _) =>
+        new("a branch to an instruction past the body", "branches to instruction 7", Raw((_, _) => RawBody([I(IlOp.Br_S, 7), Zero, Ret]))),
+        new("a short-form operand too large for its byte", "cannot hold the operand 300", Raw((_, _) =>
             RawBody([I(IlOp.Ldloc_S, 300), Ret], locals: [.. Enumerable.Range(0, 301).Select(i => new IlLocal(i, I4, false, null))]))),
 
         // ---- the PDB (SrmPdbEncoder) ----
-        new("a sequence point past the last instruction", Raw((m, _) =>
+        new("a sequence point past the last instruction", "a sequence point at instruction 2", Raw((m, _) =>
             RawBody([Zero, Ret], points: [new IlSequencePoint(2, m.Document("a.cob"), 1, 1, 1, 2)]))),
-        new("sequence points not ascending", Raw((m, _) =>
+        new("sequence points not ascending", "are not ascending", Raw((m, _) =>
             RawBody([Zero, Ret], points: [new IlSequencePoint(1, m.Document("a.cob"), 2, 1, 2, 2), new IlSequencePoint(0, m.Document("a.cob"), 1, 1, 1, 2)]))),
-        new("a sequence point the portable PDB cannot hold", Raw((m, _) =>
+        new("a sequence point the portable PDB cannot hold", "is not one a portable PDB can hold", Raw((m, _) =>
             RawBody([Zero, Ret], points: [new IlSequencePoint(0, m.Document("a.cob"), 0, 1, 0, 2)]))),
-        new("a sequence point in a document of another module", Body(b =>
+        new("a sequence point in a document of another module", "which is not a document of this module", Body(b =>
         {
             b.MarkSequencePoint(new IlDocument("elsewhere.cob"), 1, 1, 1, 2);
             b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Ret);
         })),
-        new("a local scope past the body", Raw((_, _) =>
+        new("a local scope past the body", "is not a range of its", Raw((_, _) =>
         {
             var local = new IlLocal(0, I4, false, "X");
             return RawBody([Zero, Ret], locals: [local], scopes: [new IlLocalScope(0, 3, -1, [local])]);
         })),
-        new("local scopes out of order", Raw((_, _) =>
+        new("local scopes out of order", "start ascending, then length descending", Raw((_, _) =>
         {
             IlLocal x = new(0, I4, false, "X"), y = new(1, I4, false, "Y");
             return RawBody([I(IlOp.Nop), Zero, Ret], locals: [x, y],
                 scopes: [new IlLocalScope(1, 3, -1, [y]), new IlLocalScope(0, 3, -1, [x])]);
         })),
-        new("a scope naming a local the body lacks", Raw((_, _) =>
+        new("a scope naming a local the body lacks", "which is not a local of the body", Raw((_, _) =>
             RawBody([Zero, Ret], scopes: [new IlLocalScope(0, 2, -1, [new IlLocal(0, I4, false, "X")])]))),
-        new("a scope listing an unnamed local", Raw((_, _) =>
+        new("a scope listing an unnamed local", "lists the unnamed local", Raw((_, _) =>
         {
             var local = new IlLocal(0, I4, false, null);
             return RawBody([Zero, Ret], locals: [local], scopes: [new IlLocalScope(0, 2, -1, [local])]);
         })),
 
         // ---- custom attributes (SrmAttributeEncoder) ----
-        new("an attribute given fewer arguments than its constructor takes", OnAssembly((m, bcl) => Attribute(m, bcl, [Str, IlFixtures.Bool], Text("x")))),
-        new("an attribute whose constructor takes an object", OnAssembly((m, bcl) => Attribute(m, bcl, [IlPrimitiveType.Of(IlPrimitive.Object)], Text("x")))),
-        new("an attribute whose constructor takes an object array", OnAssembly((m, bcl) =>
+        new("an attribute given fewer arguments than its constructor takes", "takes 2 arguments and is given 1", OnAssembly((m, bcl) => Attribute(m, bcl, [Str, IlFixtures.Bool], Text("x")))),
+        new("an attribute whose constructor takes an object", "is an object parameter", OnAssembly((m, bcl) => Attribute(m, bcl, [IlPrimitiveType.Of(IlPrimitive.Object)], Text("x")))),
+        new("an attribute whose constructor takes an object array", "is an object parameter", OnAssembly((m, bcl) =>
             Attribute(m, bcl, [m.ArrayOf(IlPrimitiveType.Of(IlPrimitive.Object))], new IlAttributeArray(Text(null), [Text("x")])))),
-        new("an attribute argument of another type than its parameter", OnAssembly((m, bcl) => Attribute(m, bcl, [Str], new IlAttributePrimitive(IlPrimitive.Int32, 5)))),
-        new("an attribute array of arrays", OnAssembly((m, bcl) =>
+        new("an attribute argument of another type than its parameter", "for a parameter of type", OnAssembly((m, bcl) => Attribute(m, bcl, [Str], new IlAttributePrimitive(IlPrimitive.Int32, 5)))),
+        new("an attribute array of arrays", "an array of arrays", OnAssembly((m, bcl) =>
             Attribute(m, bcl, [m.ArrayOf(Str)], new IlAttributeArray(new IlAttributeArray(Text(null), []), [new IlAttributeArray(Text(null), [Text("x")])])))),
-        new("an attribute array holding another element type", OnAssembly((m, bcl) =>
+        new("an attribute array holding another element type", "holding the element", OnAssembly((m, bcl) =>
             Attribute(m, bcl, [m.ArrayOf(Str)], new IlAttributeArray(Text(null), [new IlAttributePrimitive(IlPrimitive.Int32, 5)])))),
-        new("an attribute value of a type no blob states", OnAssembly((m, bcl) =>
+        new("an attribute value of a type no blob states", "a type no attribute blob states", OnAssembly((m, bcl) =>
             Attribute(m, bcl, [IlPrimitiveType.Of(IlPrimitive.IntPtr)], new IlAttributePrimitive(IlPrimitive.IntPtr, (nint)1)))),
-        new("an attribute value boxed as another type", OnAssembly((m, bcl) => Attribute(m, bcl, [I4], new IlAttributePrimitive(IlPrimitive.Int32, "five")))),
-        new("an attribute enumeration over a non-integer type", OnAssembly((m, bcl) =>
+        new("an attribute value boxed as another type", "value boxed as String", OnAssembly((m, bcl) => Attribute(m, bcl, [I4], new IlAttributePrimitive(IlPrimitive.Int32, "five")))),
+        new("an attribute enumeration over a non-integer type", "which is not an integer type", OnAssembly((m, bcl) =>
         {
             IlTypeRef days = bcl.Type("System", "DayOfWeek", isValueType: true);
             return Attribute(m, bcl, [days], new IlAttributeEnum(days, IlPrimitive.String, 1));
         })),
-        new("an attribute enumeration value its underlying type cannot hold", OnAssembly((m, bcl) =>
+        new("an attribute enumeration value its underlying type cannot hold", "cannot hold", OnAssembly((m, bcl) =>
         {
             IlTypeRef rules = bcl.Type("System.Security", "SecurityRuleSet", isValueType: true);
             return Attribute(m, bcl, [rules], new IlAttributeEnum(rules, IlPrimitive.Byte, 300));
@@ -234,7 +236,8 @@ public sealed class CilWriterRefusalTests
         }
     }
 
-    /// <summary>The writer throws <see cref="IlModelException"/>: never another exception, and never an image.</summary>
+    /// <summary>The writer throws <see cref="IlModelException"/> naming the case's datum: never another exception, and
+    /// never an image.</summary>
     [Theory]
     [MemberData(nameof(CasesByWriter))]
     public void TheWriter_Refuses(string refusal, string writer)
@@ -246,6 +249,7 @@ public sealed class CilWriterRefusalTests
         string? pdbName = r.PdbName == "" ? module.AssemblyName + ".pdb" : r.PdbName;
         Exception? thrown = Record.Exception(() => Writers.Of(writer).Write(module, pe, r.WithPdb ? pdb : null, new IlWriteOptions(pdbName)));
         Assert.True(thrown is IlModelException, $"{writer} on '{refusal}': {(thrown is null ? "wrote an image" : thrown.GetType().Name + ": " + thrown.Message)}");
+        Assert.Contains(r.Expect, thrown!.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Every case's name is unique (the theory finds a case by it).</summary>
