@@ -95,5 +95,17 @@
   "evidence": "r5sw.cob (r5sw-001): the 1985 forms with the noise words omitted, 'SWITCH-3 S3 ON A-ON OFF A-OFF' and 'SWITCH-5 OFF A5-OFF ON STATUS A5-ON', compile. A-OFF is true with no external status. After SET S3 TO ON, a SEPARATELY compiled program R5B with its own 'SWITCH-3 IS B3 ON STATUS IS B-ON' sees ON (one external switch per run unit). PERFORM UNTIL A-OFF stops once SET S3 TO OFF runs (K=3). EVALUATE TRUE WHEN A5-ON / WHEN A5-OFF picks A5-OFF. cite.py: OK §1985:VI.4.5.4 GR2 'The status of that switch may be interrogated by testing these condition-names'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4#implementorSwitchEntry",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#implementorSwitchEntry",
+   "digest": "850667f0a8a3eea9baa7c2e93479e816de3771856f905075743819552d1b21ee"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4#switchStatusPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#switchStatusPhrases",
+   "digest": "e3849f59e65fe6dccb3bab6510a79f54c96777b7d37ce3f4d45c5a1234f4c296"
+  }
+ ]
 }

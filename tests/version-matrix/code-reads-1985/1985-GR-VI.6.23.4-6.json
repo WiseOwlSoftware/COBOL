@@ -84,5 +84,17 @@
   "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x9set.cob at --std 85: a 1985 nested program (contained in the program whose SPECIAL-NAMES says SWITCH-1 IS SW1 ON STATUS IS S1-ON OFF STATUS IS S1-OFF) doing SET SW1 TO ON printed '0 INNER ON', and the container then printed '1 OUTER SEES ON / 1 OFF FALSE'; 'SET SW1 TO OFF SW1 TO ON' printed '2 ON' (phrases in written order). cite.py: 'OK  §1985:VI.6.23.4 GR6  (6.23.4 General Rules)  the text is in GR6'. AlterSwitchEmitter consults no edition (grep of Dialect|EditionContext|CobolVersion|Edition. found none).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchStatement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setSwitchStatement",
+   "digest": "df08f93d6539afff812d010d5d18d70f866e313b2982742c57200a468cb27b94"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchPhrase",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setSwitchPhrase",
+   "digest": "6e0e3c1d35267dd09093effafd4c27638ad9c7cecd62cd97fbfeca7f6dde59bb"
+  }
+ ]
 }
