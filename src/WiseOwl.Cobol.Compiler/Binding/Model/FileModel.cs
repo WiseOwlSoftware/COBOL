@@ -899,13 +899,11 @@ public sealed class FileModel
     /// §1985:VII.3.8.4 GR14 goes on: "the size of each data record is completely defined in the record description entry", and no 1985 rule makes a
     /// WRITE shorter than integer-4 unsuccessful (<see cref="VaryingRecordInfo.BoundsEnforced"/> false), so a record described smaller than integer-4 is
     /// written at its own size. Integer-4 alone admitted a key past such a record (RECORD CONTAINS 30 TO 50 over a 10-character record, a key at 21..25:
-    /// WRITE 00, READ by the key 23). The smallest record described is measured as GR15 sizes a format 3 record, "the sum of the maximum number of
-    /// characters in any variable length item subordinate to the record" (<see cref="RecordSizeRange"/>'s minimum, kb/Work PB5731), not by
-    /// <see cref="VaryMin"/>'s minimum occurrences. Where the integers bound the WRITE (format 2, and format 3 from 2002 under
+    /// WRITE 00, READ by the key 23). The smallest record described is measured at what the 85 WRITE sends, <see cref="VaryMin"/>'s minimum (each record's variable length items at their minimum occurrences, kb/Work PB6827): §1985:II.2.1.4.2 makes "the length of a record" depend on the DEPENDING phrase of an OCCURS clause, and GR15's sum at the maximum is the size the record is DESCRIBED at ("may be different from the actual size of the record"), so an ODO record written at N = 1 is shorter than the <see cref="RecordSizeRange"/> minimum (RECORD CONTAINS 57 TO 60 over a record whose table runs 1 TO 10: key at 20..24 passed at 57, the WRITE sent 12 characters, distinct prime keys collided 22 and a READ answered 23). Where the integers bound the WRITE (format 2, and format 3 from 2002 under
     /// §2023:13.18.43.4 GR19, which makes a WRITE unsuccessful when the record "is less than integer-4 or greater than integer-5") no shorter record is ever written, and the stated integer is the answer.</para></summary>
     public int SpecifiedMinRecordSize => Varying switch
     {
-        { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, RecordSizeRange.Min),
+        { BoundsEnforced: false, Min: { } stated } => Math.Min(stated, VaryMin),
         { Min: { } stated } => stated,
         _ => RecordSizeRange.Min,
     };
