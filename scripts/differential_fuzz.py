@@ -1280,8 +1280,7 @@ class Fuzz:
                          "run_rc": they.run_rc, "hung": they.hung, "output": they.output[:RECORDED_OUTPUT],
                          "runner_error": they.runner_error})
         if self.s.pair is not None:
-            rec["pair"] = self.s.pair.names()
-            rec["they"]["crashed"] = they.crashed
+            self.s.pair.annotate(rec, they)
         if not self.s.keep:
             for r in (self.we, self.they):
                 shutil.rmtree(r.work / name, ignore_errors=True)
