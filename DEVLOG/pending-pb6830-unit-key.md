@@ -12,3 +12,8 @@ f76b857c6c69. `cite.py --check` passes a quotation of symbols alone as the whole
 and no catalog or view changed. Self-tests: text_units case 21 and rekey_unit_digests, shown RED on the old code, and
 `cite.py --self-test`. Two findings are not the key: §2002:9.2.3 p3 is carved from `2002-GR-9.2.3-4` once decided (design
 point 4), and the §2002:9.2.7 NOTE after a table (a segmentation question, noted in kb/Work/PB6830/).
+
+PB5456 closes on the same landing. Its two pending units are decided as slice 02u-46, each by a reader and an UPHELD refuter:
+§2002:9.2.3 p3 `restates` GRL2.1..L2.4, which `2002-GR-9.2.3-4` no longer absorbs, and Table 12 row 4 SR, the new row
+`2002-SR-13.16.38.5-T12.4`. The 2002 catalog has 4872 rows and no pending text. kb/Work PB6831 files the NOTE-after-table
+hole: 9 NOTEs in no unit.
