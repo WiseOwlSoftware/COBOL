@@ -54,8 +54,8 @@ public sealed class ExternalizedNameFormationDriftTests
         ];
         string[] emitterFiles =
         [
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "CallEmitter.cs"),
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "PtrEmitter.cs"),
+            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "CallEmitter.cs"),
+            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "PtrEmitter.cs"),
         ];
         var hits = new List<string>();
         foreach (string f in mappingFiles)
@@ -100,9 +100,9 @@ public sealed class ExternalizedNameFormationDriftTests
     {
         string[] emitterFiles =
         [
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "CallEmitter.cs"),
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "PtrEmitter.cs"),
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "OoEmitter.cs"),
+            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "CallEmitter.cs"),
+            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "PtrEmitter.cs"),
+            TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "OoEmitter.cs"),
         ];
         var hits = new List<string>();
         int reads = 0;

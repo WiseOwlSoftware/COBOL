@@ -26,7 +26,7 @@ public sealed class GroupAtomTableDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheArrayRendering_IsReachedFromTheTableAndTheStaticDescriptionRendererOnly()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string root = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
         var callers = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
                                                    && l.Contains("GroupAtomsNew(", StringComparison.Ordinal)))

@@ -185,8 +185,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
             call.Match("            w.Line($\"{dispatch.DispatchName}({ip.Start}, {ip.End});   // INPUT PROCEDURE\");").Value);
 
         var found = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (string line in File.ReadAllLines(file))
@@ -229,8 +228,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
         Assert.DoesNotMatch(handDecode, "        if (lastPc >= Range.Start) Range = PcRange.Of(Range.Start, lastPc);");
 
         var hits = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (string line in File.ReadAllLines(file))
@@ -297,8 +295,7 @@ public sealed class ProcedureRangeEmptinessDriftTests
             call.Match("                w.Line($\"case {m}: __RunUse({i}, {decls[i].StartPc}, {decls[i].HandlerEndPc}); return true;\");").Value);
 
         var found = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
             foreach (string line in File.ReadAllLines(file))

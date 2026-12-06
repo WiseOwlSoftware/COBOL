@@ -29,7 +29,7 @@ public sealed class AlignedBitTableExtentDriftTests
     public void NoSourceButBitLayout_SpellsTheTableExtentAsAStrideTimesOccurrencesLessOne()
     {
         var spelling = new Regex(@"StrideBits\([^()]*\)\s*\*\s*\([^()]*-\s*1\)", RegexOptions.CultureInvariant);
-        var offenders = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Where(f => Path.GetFileName(f) != "BitLayout.cs")

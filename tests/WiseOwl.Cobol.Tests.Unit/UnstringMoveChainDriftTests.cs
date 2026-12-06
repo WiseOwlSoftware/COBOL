@@ -39,7 +39,7 @@ public sealed class UnstringMoveChainDriftTests
     [Fact]
     public void TheUnstringEmitter_RendersTheBoundMoves_AndNoPrivateMoveRules()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "StringEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "StringEmitter.cs"));
         int start = src.IndexOf("public void EmitUnstring(", StringComparison.Ordinal);
         Assert.True(start >= 0, "EmitUnstring not found — re-point this drift test at the UNSTRING emitter");
         int end = src.IndexOf("\n    }", start, StringComparison.Ordinal);

@@ -782,7 +782,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <para>This node is STRUCTURAL (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
-/// (<c>CodeGen.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
+/// (<c>Backend.CSharp.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
 /// its current record IS the record area (§2023:13.18.43.4 GR6) — so those sites keep a plain
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>
@@ -2152,7 +2152,7 @@ public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) :
 /// directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
 /// standard floating-point usage, i.e. to the ISO/IEC 60559:2020 basic interchange format the rules name.
 /// ⛔ The ENUM rides here, not the backend expression: a bound node states what the standard requires, and how
-/// to spell an infinity is the code generator's question (a second backend behind <c>ICodeGenBackend</c> spells
+/// to spell an infinity is the code generator's question (a second backend behind <c>CodeGenBackend</c> spells
 /// it differently). <c>RuntimeApi.FloatFromBits</c> does the spelling, over <c>IeeeSpecials.Bits</c>. Null exactly when <paramref name="Store"/> is
 /// set.</param>
 /// <param name="NegativeSign">GR33/GR34/GR35's own last sentence — the SIGN phrase's sign, false when the phrase

@@ -51,7 +51,7 @@ public sealed class FunctionValueLaneDriftTests
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains(obj, StringComparison.Ordinal)) continue;
             string text = File.ReadAllText(file);
@@ -63,7 +63,7 @@ public sealed class FunctionValueLaneDriftTests
             // A comment may name the other layer's member (the cref-free prose that says which rule it restates).
             bool named = text.Split('\n').Any(l =>
                 !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && l.Contains(forbidden, StringComparison.Ordinal));
-            if (named) offenders.Add($"{Path.GetRelativePath(compiler, file)} names {forbidden}");
+            if (named) offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)} names {forbidden}");
         }
         Assert.True(offenders.Count == 0, "a cross-layer edge DESIGN-architecture-review §8.1 does not allow: " + string.Join("; ", offenders));
         // The shared rules depend on nothing above compiler.bound.
@@ -188,7 +188,7 @@ public sealed class FunctionValueLaneDriftTests
     public void BinderAndRenderer_AskTheSameApproximationPredicate()
     {
         string lane = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "Bound", "FunctionValueLane.cs"));
-        string renderer = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", lane, StringComparison.Ordinal);
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", renderer, StringComparison.Ordinal);
         // No other site decides it: the renderer flags a binary64 Approximate only from the predicate's answer.

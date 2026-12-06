@@ -133,11 +133,11 @@ public sealed class FloatQuantizeHeadroomDriftTests
     /// </para>
     /// </summary>
     [Theory]
-    [InlineData("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs")]
-    [InlineData("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs")]
-    public void EveryQuantizeSite_ConsumesTheOneWorkingScaleRule(string proj, string a, string b, string file)
+    [InlineData("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs")]
+    [InlineData("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs")]
+    public void EveryQuantizeSite_ConsumesTheOneWorkingScaleRule(string proj, string dir, string file)
     {
-        string src = File.ReadAllText(TestRepo.Src(proj, a, b, file));
+        string src = File.ReadAllText(TestRepo.Src(proj, dir, file));
         if (file == "NumericRenderer.cs")
             Assert.Contains("WorkingScale(", src, StringComparison.Ordinal);   // the SDIDI landing's one working-scale site
         // The pre-PB13 hand-rolled form, at ANY floor and in any spelling that reads a receiver's scale.

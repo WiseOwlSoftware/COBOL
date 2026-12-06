@@ -232,7 +232,7 @@ public sealed class ConformanceClausesEditionTests
         var call = new Regex(@"(?:ArgumentConformance|ReturningConformance)\.(CallArgumentViolation|ParameterViolation|ActiveClassFormalViolation|CallReturningViolation)\(([^;]*?)\)\s*(;|\)|is\b|\?)",
             RegexOptions.Singleline);
         int found = 0;
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string code = Regex.Replace(Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\r\n]*", "");
             foreach (Match m in call.Matches(code))
@@ -245,7 +245,7 @@ public sealed class ConformanceClausesEditionTests
             }
         }
         Assert.True(found >= 4, $"the scan found {found} compiler-side calls; the pattern no longer matches the code");
-        string emitter = File.ReadAllText(Path.Combine(root, "CodeGen", "Verbs", "OoEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "OoEmitter.cs"));
         Assert.Contains("ConformanceChapter.Of(", emitter, StringComparison.Ordinal);
         Assert.Contains(".Field}", emitter, StringComparison.Ordinal);
     }

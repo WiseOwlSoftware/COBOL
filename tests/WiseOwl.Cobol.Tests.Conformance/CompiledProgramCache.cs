@@ -229,14 +229,15 @@ internal static class CompiledProgramCache
         return Sha256Hex(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
-    /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c> and every
-    /// assembly it transitively references that is not a framework assembly. Anything the compiler can execute is
+    /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c>, the C# back end
+    /// <see cref="CompileCold"/> compiles with (<c>WiseOwl.Cobol.Backend.CSharp</c>, its own assembly since kb/Work PB6832, which
+    /// the compiler does not reference), and every assembly either transitively references that is not a framework assembly. Anything the compiler can execute is
     /// in here — <c>CompilationInputsDriftTests</c> forbids it loading code by name (<c>Assembly.Load*</c>).</summary>
     internal static IReadOnlyList<Assembly> CompilerClosure()
     {
         string framework = Path.GetFullPath(RuntimeEnvironment.GetRuntimeDirectory());
         var seen = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
-        var queue = new Queue<Assembly>([typeof(CompilerDriver).Assembly]);
+        var queue = new Queue<Assembly>([typeof(CompilerDriver).Assembly, typeof(RoslynBackend).Assembly]);
         while (queue.Count > 0)
         {
             var asm = queue.Dequeue();

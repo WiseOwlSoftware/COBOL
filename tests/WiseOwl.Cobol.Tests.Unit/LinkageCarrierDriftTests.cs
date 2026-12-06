@@ -158,7 +158,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
     public void EveryCrossingForm_IsProducedByTheOneClassifier()
     {
         var produced = new System.Text.RegularExpressions.Regex(@"(\?|:|=>|\breturn|[^=!<>]=)\s*CallCrossing\.\w+(?!\s*(=>|\bor\b))");
-        foreach (string file in Directory.EnumerateFiles(WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler"), WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "ActivationCrossing.cs" || file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;

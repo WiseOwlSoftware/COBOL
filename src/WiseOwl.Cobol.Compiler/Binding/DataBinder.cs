@@ -2115,7 +2115,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// national comparisons, including when the associated VALUE clause is a numeric literal</i>" — and
     /// §2023:8.8.4.5.3 GR2 makes the condition-name test one of those comparisons. So the edited image IS the value,
     /// and it is composed by the ONE SR6 composer the VALUE initializer and the membership test already share
-    /// (<c>ValueInitializer.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
+    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
     /// readers). A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
     /// a figurative ZERO below 2023 — falls back to the literal's own value rather than guessing.</para>
     /// </summary>

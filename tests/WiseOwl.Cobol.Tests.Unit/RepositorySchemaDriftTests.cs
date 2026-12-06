@@ -88,7 +88,7 @@ public sealed class RepositorySchemaDriftTests
     [Fact]
     public void EveryProperty_IsWrittenByTheRenderer_AndReadByItsReader()
     {
-        var renderer = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "RepositoryAttributeRenderer.cs"));
+        var renderer = NamesOf(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "RepositoryAttributeRenderer.cs"));
         var reader = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryReader.cs"));
         var index = NamesOf(TestRepo.Src("WiseOwl.Cobol.Runtime", "Repository", "RepositoryIndex.cs"));
         var missing = new List<string>();

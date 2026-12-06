@@ -14,9 +14,10 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ ONLY THE ROSLYN BACKEND REFERENCES ROSLYN (kb/Work PB4272; DESIGN-backend-abstraction §2.1, §3.4). The backend seam
-/// (<c>CodeGen/ICodeGenBackend.cs</c>), the model, the binders and the driver name no <c>Microsoft.CodeAnalysis</c> type,
-/// so a direct-IL backend implements <see cref="ICodeGenBackend"/> without loading Roslyn, and PB4273's model assembly can
+/// ⛔ ONLY THE ROSLYN BACKEND REFERENCES ROSLYN (kb/Work PB4272; DESIGN-backend-abstraction §2.1, §3.4). The Roslyn backend
+/// is its own assembly (<c>src/WiseOwl.Cobol.Backend.CSharp</c>, kb/Work PB6832); every source of the compiler, the backend
+/// seam (<c>Backend/CodeGenBackend.cs</c>), the model, the binders and the driver included, names no <c>Microsoft.CodeAnalysis</c> type,
+/// so a direct-IL backend derives from <see cref="WiseOwl.Cobol.Compiler.Backend.CodeGenBackend"/> without loading Roslyn, and PB4273's model assembly can
 /// be built with no Roslyn package. The facts the model used to ASK Roslyn — which characters an identifier may hold, and
 /// the C# reserved keywords (<see cref="CsNameReservationDriftTests"/>) — it now states, and this class pins each
 /// statement to the Roslyn the compiler builds against, as it pins the Roslyn backend's translation of its diagnostics
@@ -26,11 +27,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class RoslynFreeSeamDriftTests
 {
-    /// <summary>The Roslyn backend's files: everything under <c>CodeGen/</c> except the seam itself. Every other source
-    /// file of the compiler is the backend-neutral side.</summary>
-    private static bool IsRoslynBackendFile(string rel) =>
-        rel.StartsWith("CodeGen/", StringComparison.Ordinal) && rel != "CodeGen/ICodeGenBackend.cs";
-
     /// <summary>The lines of <paramref name="source"/> that name the <c>Microsoft.CodeAnalysis</c> namespace in code (a
     /// using directive, an alias or a qualified name), read from its tokens, so a comment or a string that mentions the
     /// namespace is not a use.</summary>
@@ -64,9 +60,9 @@ public sealed class RoslynFreeSeamDriftTests
         var sources = CompilerSources().ToList();
         Assert.True(sources.Count > 200, $"the scan read only {sources.Count} compiler sources");
         // The probe sees what it guards: the Roslyn backend itself names Roslyn.
-        Assert.NotEmpty(RoslynUses(sources.Single(s => s.Rel == "CodeGen/RoslynBackend.cs").Text));
+        Assert.NotEmpty(RoslynUses(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "RoslynBackend.cs"))));
 
-        var bad = sources.Where(s => !IsRoslynBackendFile(s.Rel))
+        var bad = sources
             .SelectMany(s => RoslynUses(s.Text).Select(line => $"{s.Rel}:{line}"))
             .ToList();
         Assert.True(bad.Count == 0,

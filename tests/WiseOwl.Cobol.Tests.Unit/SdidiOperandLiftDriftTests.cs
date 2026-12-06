@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SdidiOperandLiftDriftTests
 {
     private static string[] CodeGenFiles() =>
-        Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), "*.cs", SearchOption.AllDirectories);
+        Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", SearchOption.AllDirectories);
 
     private static bool IsCode(string line)
     {
@@ -57,7 +57,7 @@ public sealed class SdidiOperandLiftDriftTests
     [Fact]
     public void TheNativeWidenFunnel_RunsOnlyAfterTheSdidiLaneHasTakenItsOperands()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs")).Replace("\r\n", "\n");
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs")).Replace("\r\n", "\n");
 
         string combine = Body(src, "private NumX CombineCore(");
         int decLane = combine.IndexOf("return DecBinary(op, a, b);", StringComparison.Ordinal);
@@ -84,7 +84,7 @@ public sealed class SdidiOperandLiftDriftTests
     [Fact]
     public void TheExactOperandLift_HasOnlyTheRoundToOddConsumers()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
         var offenders = new List<string>();
         foreach (string line in src.Split('\n').Where(IsCode))
         {
