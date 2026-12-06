@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>CSharpLiteral</c>; this class holds the two equal over every UTF-16 code unit, as a character and as a string, over every shape of surrogate
 /// pair and unpaired surrogate in context, and over a corpus of the literals the emitters write, so the generated C# is the text it has always been.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class CSharpLiteralDriftTests
 {
     [Fact]
