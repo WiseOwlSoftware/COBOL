@@ -286,6 +286,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'a first ticket with a slot free waits for COMMIT while the admission refuses, then takes it (kb/Work PB5697)',
         'a waiting gate says why a later ticket is served first (fix before implementer) and what the gate next in line waits for',
         'a queued gate whose place does not move still writes a heartbeat line at every interval (kb/Work PB5097)',
+        'the host-wide child budget: threads and processes hold at most the cap, waits are ledgered, a killed holder frees its slot (kb/Work PB6807)',
     ),
     'scripts/spec/audit_code_citations.py': (
         '("SUBJECT",', '("HEADER",', '("PHANTOM",', '("FORMAT-NAME",', '("FORMAT-RULE",',
