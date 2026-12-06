@@ -1666,8 +1666,9 @@ Ellipses show that the number of terms and operators is variable.
 
    NOTES
 
-| 1 | If the value of the exponent is greater than 31, the value of the standard intermediate data item is an integer. |
+|  |  |
 |---|---|
+| 1 | If the value of the exponent is greater than 31, the value of the standard intermediate data item is an integer. |
 | 2 | If the value of the exponent is less than 1 then the value of the standard intermediate data item is not an integer. |
 
    c) If native arithmetic is in effect, the implementor shall define when an arithmetic expression is an integer.
@@ -3215,9 +3216,7 @@ A locale provides a specification of cultural elements for use at runtime. Cultu
 | LC_MONETARY | Monetary formatting |
 | LC_NUMERIC | Numeric formatting |
 | LC_TIME | Date and time formats |
-| LC_ALL | Locale-categories LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, |
-
-LC_NUMERIC, and LC_TIME, and any other categories included in the locale.
+| LC_ALL | Locale-categories LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, and LC_TIME, and any other categories included in the locale. |
 
 Locale category names, the details of locale-categories, and locale field names are defined in ISO/IEC 9945-2:1993. The format and implementation of locales may differ from ISO/IEC 9945-2:1993 provided that logically-equivalent functionality is supported.
 
@@ -7525,8 +7524,9 @@ Color is one of the attributes that may be specified for screen items. For a mon
 
 A color is selected by specifying an integer that represents the color. The colors and their associated color numbers are:
 
-| black | 0 |
+|  |  |
 |---|---|
+| black | 0 |
 | blue | 1 |
 | green | 2 |
 | cyan | 3 |
@@ -25615,7 +25615,7 @@ Communications facility entities that are contained elsewhere in the standard ar
 
    13.16.61, VALUE clause, the description and general rule 4 refer to communication section.
 
-Table 13, Procedural statements, refers to RECEIVE, the optional NO DATA and WITH DATA phrases of that statement, and the END-RECEIVE scope terminator.
+   Table 13, Procedural statements, refers to RECEIVE, the optional NO DATA and WITH DATA phrases of that statement, and the END-RECEIVE scope terminator.
 
 ## Page 677
 
@@ -27723,8 +27723,9 @@ Table E.1 — Summary of record lock acquisition and release
 
 ## Page 736
 
-| UNLOCK | Automatic -single<br>- multiple Manual<br>- single<br>- multiple |  | for all lock modes: - on all locked records |
+|  |  |  |  |
 |---|---|---|---|
+| UNLOCK | Automatic -single<br>- multiple Manual<br>- single<br>- multiple |  | for all lock modes: - on all locked records |
 
 The LOCK phrase of a CLOSE statement is unrelated to record locking.
 

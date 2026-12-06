@@ -1,6 +1,6 @@
 {
  "edition": 2002,
- "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at ee6148f15d; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows and the LIKELY-ERROR and UNEXPLAINED rows of TEXT-LAYER-DIFF-2002.json at 5fef99efc3",
+ "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at ee6148f15d; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows and the LIKELY-ERROR and UNEXPLAINED rows of TEXT-LAYER-DIFF-2002.json at 5fef99efc3; the operator of kb/Work PB5456's segmentation repairs, the two p736 rows its Table E.1 repair moves, read on the rendered page",
  "keyed": "each record judges the `rows` rows of its page in a class of text_layer_diff.READ_CLASSES whose row_key (a digest of the row's text-layer and Markdown words) is its `key`; MD-ERROR records were repaired and must match no row",
  "records": [
   {
@@ -1908,6 +1908,28 @@
     "line": 33382,
     "text": "&emsp;MOVE of nonnumeric figurative constants to numeric items 833\\"
    }
+  },
+  {
+   "page": 736,
+   "key": "fa7126ae3f81d6ad",
+   "pdf": "",
+   "md": "-single multiple Manual single multiple",
+   "rows": 1,
+   "verdict": "TABLE/FIGURE",
+   "evidence": [
+    "Rendered page 736 prints Table E.1's last row, continued from page 735 under no header: 'UNLOCK', a Lock mode cell of six lines ('Automatic', '-single', '- multiple', 'Manual', '- single', '- multiple'), an empty cell and 'for all lock modes: - on all locked records'. The text layer reads the row line by line across its cells ('UNLOCK Automatic for all lock modes: -single ...'); the Markdown row (line 27728) holds the same words cell by cell. Until kb/Work PB5456 the row was the table part's header, whose reading the TABLE-HEADER rule explains; the page prints no header there, so it is a body row under an empty header."
+   ]
+  },
+  {
+   "page": 736,
+   "key": "ef91c2c9c948aa9b",
+   "pdf": "-single",
+   "md": "",
+   "rows": 1,
+   "verdict": "TABLE/FIGURE",
+   "evidence": [
+    "Rendered page 736 prints Table E.1's last row, continued from page 735 under no header: 'UNLOCK', a Lock mode cell of six lines ('Automatic', '-single', '- multiple', 'Manual', '- single', '- multiple'), an empty cell and 'for all lock modes: - on all locked records'. The text layer reads the row line by line across its cells ('UNLOCK Automatic for all lock modes: -single ...'); the Markdown row (line 27728) holds the same words cell by cell. Until kb/Work PB5456 the row was the table part's header, whose reading the TABLE-HEADER rule explains; the page prints no header there, so it is a body row under an empty header."
+   ]
   }
  ]
 }
