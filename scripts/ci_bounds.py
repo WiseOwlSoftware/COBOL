@@ -35,7 +35,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator
-from datetime import datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/, for the shared modules
@@ -306,18 +306,35 @@ def check(repo: Path = REPO) -> int:
 SINCE = re.compile(r"^\s*#\s*ci_bounds:\s*durations since (\d{4}-\d{2}-\d{2})\s+\(\S[^)]*\)\s*$")
 
 
-def job_limits(workflow: str) -> list[tuple[str, int, str | None]]:
+def _reset_day(job_id: str, text: str, today: date) -> str:
+    """The stated day, refused unless it is a real calendar day no later than `today` (UTC): a typo such as 2027 for
+    2026 would otherwise switch the job's duration check off until that day (PB6837 review R2-1)."""
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        raise ValueError(f"job `{job_id}`: `durations since {text}` is not a calendar day") from None
+    if day > today:
+        raise ValueError(f"job `{job_id}`: `durations since {text}` is after today ({today.isoformat()}, UTC): a reset "
+                         f"names the day a change landed, never a day to come")
+    return text
+
+
+def job_limits(workflow: str, today: date | None = None) -> list[tuple[str, int, str | None]]:
     """(the job's display name, its limit in minutes, the day its durations count from or None) for every job: a
-    `${{ … }}` in the name is a matrix expression, kept as written. A malformed `ci_bounds:` comment, or more than one,
-    is an error, never a reset silently ignored."""
+    `${{ … }}` in the name is a matrix expression, kept as written. The reset comment is read from the job's body and
+    from the comment block above its key (its banner, PB6837 review R1-1). A malformed comment, more than one, an
+    impossible day or a day after `today` (UTC; the self-test passes its own) is an error, never a reset silently
+    ignored or one that silently switches the check off."""
+    today = today or datetime.now(timezone.utc).date()
     out: list[tuple[str, int, str | None]] = []
     for j in ci_workflow.jobs(workflow):
-        marks = [line for line in j.lines if "ci_bounds:" in line]
+        marks = [line for line in (*j.banner, *j.lines) if "ci_bounds:" in line]
         days = [m.group(1) for line in marks if (m := SINCE.match(line))]
         if len(days) != len(marks) or len(days) > 1:
             raise ValueError(f"job `{j.id}`: at most one `# ci_bounds: durations since YYYY-MM-DD (<why>)` comment, "
                              f"and that is the only form: {marks}")
-        out.append((j.value("name") or j.id, int(j.value("timeout-minutes") or 0), days[0] if days else None))
+        out.append((j.value("name") or j.id, int(j.value("timeout-minutes") or 0),
+                    _reset_day(j.id, days[0], today) if days else None))
     return out
 
 
@@ -565,14 +582,21 @@ def self_test(repo: Path = REPO) -> int:
     reset = [("audits (x)", 25, "2026-12-06")]
     since_job = ("jobs:\n  a:\n    name: a\n    # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n"
                  "    timeout-minutes: 5\n    runs-on: x\n")
-    arm("a job's `durations since` day drops its older runs and keeps that day and later; the comment is parsed, and a "
-        "malformed or reasonless one is an error, never an ignored reset (kb/Work PB6837)",
+    banner_job = ("jobs:\n  # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n  a:\n    name: a\n"
+                  "    timeout-minutes: 5\n    runs-on: x\n")
+    arm("a job's `durations since` day drops its older runs and keeps that day and later; the comment is read from the "
+        "job's body or its banner; a malformed, reasonless, impossible or future day is an error, never an ignored "
+        "reset or a check switched off (kb/Work PB6837, review R1-1, R2-1)",
         (slow_jobs("w.yml", reset, [("2026-12-06", [("audits (x)", 100.0)]), ("2026-12-05", [("audits (x)", 1400.0)])]),
          len(slow_jobs("w.yml", reset, [("2026-12-06", [("audits (x)", 1400.0)])])),
-         job_limits(since_job),
-         fails(lambda: job_limits(since_job.replace(" (PB1 made it faster)", ""))),
-         fails(lambda: job_limits(since_job.replace("2026-12-06", "12/06/2026"))))
-        == ([], 1, [("a", 5, "2026-12-06")], "ValueError", "ValueError"))
+         job_limits(since_job, today=date(2026, 12, 6)),
+         fails(lambda: job_limits(since_job.replace(" (PB1 made it faster)", ""), today=date(2026, 12, 6))),
+         fails(lambda: job_limits(since_job.replace("2026-12-06", "12/06/2026"), today=date(2026, 12, 6))),
+         fails(lambda: job_limits(since_job.replace("2026-12-06", "2026-99-99"), today=date(2026, 12, 6))),
+         fails(lambda: job_limits(since_job, today=date(2026, 12, 5))),
+         job_limits(banner_job, today=date(2026, 12, 6)))
+        == ([], 1, [("a", 5, "2026-12-06")], "ValueError", "ValueError", "ValueError", "ValueError",
+            [("a", 5, "2026-12-06")]))
     arm("the nightly runs `ci_bounds.py --durations` (a check nothing runs reports nothing)",
         "ci_bounds.py --durations" in (repo / ".github/workflows/nightly.yml").read_text(encoding="utf-8"))
 
