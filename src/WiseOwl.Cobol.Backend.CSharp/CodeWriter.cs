@@ -9,11 +9,13 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// A minimal indentation-aware writer for emitting readable C# source text. WiseOwl COBOL emits C# as text and
-/// hands it to Roslyn to parse + compile, so the generated <c>.cs</c> is directly inspectable — a deliberate
-/// design choice (the output is meant to read like hand-written .NET).
+/// The C# printer's DIRECTIVE HALF (kb/Work PB6839): an indentation-aware writer of readable C# source text that adds the line directives
+/// of DESIGN-listing.md section 6.9. The lowering's emitters write through <c>CSharpRecorder</c>, which records their calls;
+/// <see cref="CSharpPrinter"/> replays the recording into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
+/// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable — a deliberate design choice (the output is
+/// meant to read like hand-written .NET).
 /// </summary>
-public sealed class CodeWriter
+internal sealed class CodeWriter
 {
     private readonly StringBuilder _sb = new();
     private int _indent;
@@ -24,7 +26,6 @@ public sealed class CodeWriter
     private bool _mapsStatements;   // HideUnmappedLines was called: every line is hidden but a statement's sequence point
     private string? _documentRoot;   // the directory a directive names its file relative to; null: the full path
     private bool _hidden;      // the last line directive written is `#line hidden`
-    private int _capturing;    // inside CaptureText: the text is spliced into one line, where no directive may stand
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent() => _indent++;
@@ -41,8 +42,7 @@ public sealed class CodeWriter
             _atLineStart = true;
             return;
         }
-        _deferred?.Open();
-        if (_atLineStart && _capturing == 0 && _mapsStatements && MapLine(text, ClosingPoint(text)) is { } rest)
+        if (_atLineStart && _mapsStatements && MapLine(text, ClosingPoint(text)) is { } rest)
         {
             // The line holds code after the statement's sequence point: that code is hidden, on a line of its own.
             WriteIndentIfNeeded();
@@ -56,87 +56,9 @@ public sealed class CodeWriter
         _atLineStart = true;
     }
 
-    /// <summary>
-    /// Write an open-brace line and increase indentation; pair with <see cref="CloseBrace"/>. Returns a
-    /// disposable so callers can use a <c>using</c> block to scope a brace pair.
-    /// </summary>
-    public BlockScope Block(string header)
-    {
-        Line(header);
-        Line("{");
-        Indent();
-        return new BlockScope(this);
-    }
-
-    private DeferredBlock? _deferred;   // the innermost block whose header waits for the first line of code inside it
-
-    /// <summary>⛔ A BLOCK WHOSE HEADER IS WRITTEN ONLY IF SOMETHING IS WRITTEN INSIDE IT (kb/Work PB6821): like <see cref="Block"/>, but the
-    /// header and its brace wait for the first line of code written while the block is not <see cref="DeferredBlock.Suspend"/>ed. A caller
-    /// that wraps a body in a guard the body may not need (the outer try of a COBOL-85 arithmetic statement whose every evaluation sits
-    /// inside its receivers' own tries) learns from <see cref="DeferredBlock.Opened"/> whether the guard exists, and the text it would
-    /// have written for nothing is never produced. Dispose closes the brace when the header was written.</summary>
-    public DeferredBlock DeferBlock(string header) => _deferred = new DeferredBlock(this, header, _deferred);
-
-    /// <summary>The header of a <see cref="DeferBlock"/>, written when its first line of code arrives.</summary>
-    public sealed class DeferredBlock : IDisposable
-    {
-        private readonly CodeWriter _writer;
-        private readonly string _header;
-        private readonly DeferredBlock? _parent;
-        private int _suspended;
-
-        internal DeferredBlock(CodeWriter writer, string header, DeferredBlock? parent) => (_writer, _header, _parent) = (writer, header, parent);
-
-        /// <summary>The header and its opening brace have been written, so a line of code stands inside the block.</summary>
-        public bool Opened { get; private set; }
-
-        /// <summary>Lines written until the returned scope ends do not open the block: they are inside a guard of their own.</summary>
-        public SuspendScope Suspend()
-        {
-            _suspended++;
-            return new SuspendScope(this);
-        }
-
-        internal void Open()
-        {
-            _parent?.Open();
-            if (Opened || _suspended > 0) return;
-            Opened = true;
-            // The header's own lines must not open it again: the writer is detached while they are written.
-            var innermost = _writer._deferred;
-            _writer._deferred = null;
-            _writer.Block(_header);
-            _writer._deferred = innermost;
-        }
-
-        /// <summary>End the block: it closes its brace when it opened, and the enclosing deferred block is the writer's again.</summary>
-        public void Dispose()
-        {
-            _writer._deferred = _parent;
-            if (Opened) _writer.CloseBrace();
-        }
-
-        /// <summary>A <see cref="Suspend"/>ed stretch of lines.</summary>
-        public readonly struct SuspendScope(DeferredBlock? block) : IDisposable
-        {
-            /// <summary>Ends the stretch; the default scope, suspending nothing, ends nothing.</summary>
-            public void Dispose()
-            {
-                if (block is not null) block._suspended--;
-            }
-        }
-    }
-
-    /// <summary>Outdent and write a closing brace.</summary>
-    public void CloseBrace()
-    {
-        Outdent();
-        Line("}");
-    }
-
     /// <summary>⛔ THE ROSLYN BACKEND'S SEQUENCE POINTS (DESIGN-listing.md section 6.9; behind the backend seam): from here on, every line
     /// written outside a statement is hidden from a debugger (<c>#line hidden</c>), so the only sequence points of the program are the
-    /// statements' own. The program emitter calls it once, after the file's header. Each directive names its file relative to
+    /// statements' own. The program emitter records it once, after the file's header. Each directive names its file relative to
     /// <paramref name="documentRoot"/> (<see cref="BackendOptions.DocumentRoot"/>), or by its full path when it is null.</summary>
     public void HideUnmappedLines(string? documentRoot)
     {
@@ -146,8 +68,7 @@ public sealed class CodeWriter
         _mapsStatements = true;
     }
 
-    /// <summary>Map the C# a statement emits to where the statement is written (<paramref name="span"/>; null: a statement with no
-    /// position of its own, whose code belongs to the statement enclosing it), until the scope is disposed. The statement's first line
+    /// <summary>Map the C# a statement emits to where the statement is written (<paramref name="span"/>) until <see cref="EndStatement"/>. The statement's first line
     /// that certainly carries a sequence point (<see cref="FirstSequencePoint(string)"/>) is mapped to the span exactly, and so is every line
     /// of code before it whose code an optimized build may drop (a local declared with a constant, <see cref="PointOf(string)"/>), so no
     /// code of the statement falls into the range of the statement before it; every line after it is hidden, so a debugger stops once
@@ -156,16 +77,11 @@ public sealed class CodeWriter
     /// maps its own first line; the enclosing statement's next line of code after it (a PERFORM's step and test after its body) takes one
     /// more sequence point at the same position, spanning only the verb, so that code is the enclosing statement's and not the nested
     /// one's. A nested node at the same span (a wrapper's inner node) is the same statement and maps nothing of its own.</summary>
-    public StatementScope MapStatement(StatementSpan? span)
-    {
-        if (span is null || (_mappings.Count > 0 && _mappings[^1].Span == span)) return default;
-        _mappings.Add(new StatementMapping(span));
-        return new StatementScope(this);
-    }
+    public void BeginStatement(StatementSpan span) => _mappings.Add(new StatementMapping(span));
 
     /// <summary>End the innermost statement's mapping, settling its droppable points (<see cref="Settle"/>). The statement enclosing it, if
     /// any, maps the code it writes next (a PERFORM's step and test after its body) to its verb, once more.</summary>
-    private void EndStatement()
+    public void EndStatement()
     {
         var ended = _mappings[^1];
         _mappings.RemoveAt(_mappings.Count - 1);
@@ -424,39 +340,6 @@ public sealed class CodeWriter
         _atLineStart = false;
     }
 
-    /// <summary>
-    /// Run <paramref name="emit"/> and return everything it wrote, INSTEAD of appending it to the source — the
-    /// statement-emitter's output captured as a string.
-    /// <para>It exists for EXPRESSION-POSITION statement text: a <c>BoundUdfEvaluated</c> per-evaluation window
-    /// (ISO §2023:8.8.4.13 GR2) renders its pre-ops inside an immediately-invoked <c>Func&lt;bool&gt;</c>, whose body is
-    /// C# statement text the condition renderer must have as a string. Capturing lets that body come from the ONE
-    /// statement emitter — so a hoisted store gets the same scale alignment, truncation and wide-tier handling as
-    /// it would at statement position — instead of a second hand-written store renderer.</para>
-    /// <para>Indentation is reset to zero for the duration (the captured text is spliced into a single line) and
-    /// restored afterwards, so a capture cannot perturb the surrounding layout. Re-entrant: the nested capture's
-    /// span is its own.</para>
-    /// </summary>
-    public string CaptureText(Action emit)
-    {
-        int start = _sb.Length, savedIndent = _indent;
-        bool savedAtLineStart = _atLineStart;
-        _indent = 0;
-        _atLineStart = true;
-        _capturing++;
-        try
-        {
-            emit();
-            return _sb.ToString(start, _sb.Length - start);
-        }
-        finally
-        {
-            _capturing--;
-            _sb.Length = start;
-            _indent = savedIndent;
-            _atLineStart = savedAtLineStart;
-        }
-    }
-
     /// <summary>The accumulated C# source.</summary>
     public override string ToString() => _sb.ToString();
 
@@ -548,19 +431,5 @@ public sealed class CodeWriter
 
         /// <summary>A statement nested in it ended: its next line of code takes a sequence point of its own, at its verb.</summary>
         public bool Resumed { get; set; }
-    }
-
-    /// <summary>A <c>using</c>-scoped statement mapping (<see cref="MapStatement"/>); the default value maps nothing.</summary>
-    public readonly struct StatementScope(CodeWriter? writer) : IDisposable
-    {
-        /// <summary>End the statement's mapping.</summary>
-        public void Dispose() => writer?.EndStatement();
-    }
-
-    /// <summary>A <c>using</c>-scoped brace pair; closing it emits the matching <c>}</c>.</summary>
-    public readonly struct BlockScope(CodeWriter writer) : IDisposable
-    {
-        /// <summary>Emit the closing brace for the block.</summary>
-        public void Dispose() => writer.CloseBrace();
     }
 }

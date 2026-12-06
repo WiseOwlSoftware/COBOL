@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -329,7 +330,7 @@ public sealed class SortMergeStatementEcTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialectLevel };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            cs = new CSharpEmitter().EmitBound(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), frontend.Directives), "DRIFTPROBE");
+            cs = RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
         int boundary = cs.IndexOf("== \"24\"", StringComparison.Ordinal);

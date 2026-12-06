@@ -3,7 +3,8 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Backend.CSharp.DataDivision;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -76,9 +77,9 @@ public sealed class GroupImageCodecBoundaryDriftTests
     [Fact]
     public void TheInitializer_EmitsNoMember()
     {
-        var offenders = Offenders(typeof(ImageInitializer), typeof(CodeWriter));
+        var offenders = Offenders(typeof(ImageInitializer), typeof(CSharpRecorder));
         Assert.True(offenders.Count == 0,
-            "ImageInitializer takes a CodeWriter — it composes initial-value EXPRESSIONS; the members a record struct "
+            "ImageInitializer takes a CSharpRecorder — it composes initial-value EXPRESSIONS; the members a record struct "
             + "carries are emitted by GroupImageCodec and BitImageCodec:\n  " + string.Join("\n  ", offenders));
     }
 

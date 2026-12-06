@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Backend.CSharp.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -76,7 +76,7 @@ public sealed class ElementReturnProtocolDriftTests
             var diags = new DiagnosticBag();
             var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            return new CSharpEmitter().EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
         }
         finally { FileHarness.TryDelete(path); }
     }
