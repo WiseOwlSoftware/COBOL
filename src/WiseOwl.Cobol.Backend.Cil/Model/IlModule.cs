@@ -62,6 +62,12 @@ public sealed class IlModule
     /// <summary>Launched or loaded.</summary>
     public IlModuleKind Kind { get; }
 
+    /// <summary>The assembly that defines the built-in types (System.Runtime of the reference assemblies). A writer
+    /// names a built-in type through a TypeRef into it (namespace System, the type's CLR name) wherever an instruction,
+    /// an exception clause or a member's parent names that type as a token: ECMA-335 II.23.2.14 has no TypeSpec form for
+    /// one. Null when the module never does; a writer that meets such a site with none throws.</summary>
+    public IlAssemblyRef? CoreLibrary { get; set; }
+
     /// <summary>The method a launch starts at; required of a <see cref="IlModuleKind.ConsoleApplication"/>, null for a library.</summary>
     public IlMethodDef? EntryPoint { get; set; }
 
@@ -276,7 +282,23 @@ public sealed record IlAttributePrimitive(IlPrimitive Kind, object? Value) : IlA
 /// <param name="EnumType">The enumeration.</param>
 /// <param name="Underlying">Its underlying integer type.</param>
 /// <param name="Value">The value, widened.</param>
-public sealed record IlAttributeEnum(IlNamedType EnumType, IlPrimitive Underlying, long Value) : IlAttributeValue;
+public sealed record IlAttributeEnum(IlNamedType EnumType, IlPrimitive Underlying, long Value) : IlAttributeValue
+{
+    /// <summary>The enumeration's name as an attribute blob spells it (ECMA-335 II.23.3, a SerString of the type's
+    /// canonical name): the full name, '+' between a nested type and its encloser, and for a type of another assembly
+    /// ", " and that assembly's display name. The one spelling both writers write.</summary>
+    public string SerializedTypeName => EnumType switch
+    {
+        IlTypeRef reference => $"{reference.FullName}, {TopLevel(reference).Assembly.DisplayName}",
+        _ => EnumType.FullName,
+    };
+
+    private static IlTypeRef TopLevel(IlTypeRef type)
+    {
+        while (type.Enclosing is { } enclosing) type = enclosing;
+        return type;
+    }
+}
 
 /// <summary>An array value (<c>string[]</c>, <c>char[]</c>, an array of an enumeration).</summary>
 /// <param name="Element">The element type: a prototype value of it (its own value is not read), so an enumeration
