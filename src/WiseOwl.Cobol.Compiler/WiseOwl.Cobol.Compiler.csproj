@@ -15,8 +15,6 @@
   <PropertyGroup>
     <RootNamespace>WiseOwl.Cobol.Compiler</RootNamespace>
     <AssemblyName>WiseOwl.Cobol.Compiler</AssemblyName>
-    <!-- LibraryImport (CodeGen/HardLink.cs, kb/Work PB6825) generates unsafe marshalling code. -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -14,11 +15,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class RuntimeDeploymentTests : IDisposable
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pb6825_" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _dir = ScratchDirectory.Create("pb6825");
 
-    public RuntimeDeploymentTests() => Directory.CreateDirectory(_dir);
-
-    public void Dispose() => Directory.Delete(_dir, recursive: true);
+    public void Dispose() => ScratchDirectory.Remove(_dir);
 
     private string Deployed => Path.Combine(_dir, AssemblyPackager.RuntimeFileName);
 
@@ -61,6 +60,23 @@ public sealed class RuntimeDeploymentTests : IDisposable
         byte[] image = File.ReadAllBytes(AssemblyPackager.RuntimePath);
         File.WriteAllBytes(Deployed, image[..^16]);   // same module version id in the metadata it still carries, not this image
         Deploy(_dir);
+        Assert.Equal(image, File.ReadAllBytes(Deployed));
+    }
+
+    /// <summary>The deployed runtime is a file of its own: a writer that opens it in place (a build tool copying over it, a cache
+    /// materializing it with <c>File.Create</c>) changes it and nothing else. Through a hard link the same write truncated the
+    /// compiler's own image (review pb6823-perf R1-2).</summary>
+    [Fact]
+    public void Writing_the_deployed_runtime_in_place_leaves_the_compilers_image_unchanged()
+    {
+        byte[] image = File.ReadAllBytes(AssemblyPackager.RuntimePath);
+        Deploy(_dir);
+        using (var f = File.Create(Deployed))   // truncates in place: the very open the cache's hit path made
+            f.WriteByte(0x5A);
+
+        Assert.Equal(image, File.ReadAllBytes(AssemblyPackager.RuntimePath));
+
+        Deploy(_dir);   // a later compile into the same directory restores the runtime
         Assert.Equal(image, File.ReadAllBytes(Deployed));
     }
 }
