@@ -367,4 +367,111 @@ public sealed class StandardClassBaseTests
         Assert.Contains("EC-OO-METHOD", detail);
         Assert.Contains("implements no method named 'new' that matches", detail);
     }
+
+    /// <summary>kb/Work PB5580 (the SUPER contract): the standard class BASE's New reached by SUPER where a class's derivation reaches an
+    /// override of it first. SCBDC INHERITS FROM SCBDA SCBDB, both inheriting BASE, and SCBDA overrides New, so SCBDC's lineage is
+    /// SCBDC SCBDA BASE SCBDB (§2002:9.3.5 item L2.2). In SCBDC's MAKE, SCBDB OF SUPER "NEW" searches only SCBDB's methods
+    /// (§2023:8.4.3.8.4 GR4) and selects BASE's New, which creates an object of the runtime factory's class (§2023:16.2.1.2 GR1) without
+    /// SCBDA's override: C-HELLO. In SCBDB's MAKEB, the unqualified SUPER "NEW" on the factory of SCBDC ignores SCBDB and SCBDC (GR3)
+    /// and selects SCBDA's override: A-NEW, C-HELLO; on SCBDB's own factory it selects BASE's New: B-HELLO.</summary>
+    [Fact]
+    public void BasesNew_ReachedBySuperOnADiamondsSecondArm_RunsTheRuntimeClassesChain()
+    {
+        var (ok, stdout, detail) = CompileAndRun("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SCBDM.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS SCBDB
+                CLASS SCBDC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 C USAGE OBJECT REFERENCE SCBDC.
+            01 B USAGE OBJECT REFERENCE SCBDB.
+            PROCEDURE DIVISION.
+                INVOKE SCBDC "MAKE" RETURNING C
+                INVOKE C "HELLO"
+                INVOKE SCBDC "MAKEB" RETURNING C
+                INVOKE C "HELLO"
+                INVOKE SCBDB "MAKEB" RETURNING B
+                INVOKE B "HELLO"
+                STOP RUN.
+            END PROGRAM SCBDM.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. SCBDA INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            FACTORY.
+            PROCEDURE DIVISION.
+            METHOD-ID. NEW OVERRIDE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 LK USAGE OBJECT REFERENCE ACTIVE-CLASS.
+            PROCEDURE DIVISION RETURNING LK.
+                DISPLAY "A-NEW"
+                INVOKE SUPER "NEW" RETURNING LK.
+            END METHOD NEW.
+            END FACTORY.
+            END CLASS SCBDA.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. SCBDB INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            FACTORY.
+            PROCEDURE DIVISION.
+            METHOD-ID. MAKEB.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 LK USAGE OBJECT REFERENCE ACTIVE-CLASS.
+            PROCEDURE DIVISION RETURNING LK.
+                INVOKE SUPER "NEW" RETURNING LK.
+            END METHOD MAKEB.
+            END FACTORY.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. HELLO.
+            PROCEDURE DIVISION.
+                DISPLAY "B-HELLO".
+            END METHOD HELLO.
+            END OBJECT.
+            END CLASS SCBDB.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. SCBDC INHERITS FROM SCBDA SCBDB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS SCBDA
+                CLASS SCBDB.
+            IDENTIFICATION DIVISION.
+            FACTORY.
+            PROCEDURE DIVISION.
+            METHOD-ID. MAKE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R USAGE OBJECT REFERENCE ACTIVE-CLASS.
+            PROCEDURE DIVISION RETURNING R.
+                INVOKE SCBDB OF SUPER "NEW" RETURNING R.
+            END METHOD MAKE.
+            END FACTORY.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. HELLO OVERRIDE.
+            PROCEDURE DIVISION.
+                DISPLAY "C-HELLO".
+            END METHOD HELLO.
+            END OBJECT.
+            END CLASS SCBDC.
+            """);
+        Assert.True(ok, detail);
+        Assert.Equal("C-HELLO\nA-NEW\nC-HELLO\nB-HELLO", CutRunner.Normalize(stdout));
+    }
 }
