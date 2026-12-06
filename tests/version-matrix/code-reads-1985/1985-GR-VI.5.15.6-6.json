@@ -69,27 +69,27 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/FieldInitializer.cs#FieldInit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
    "digest": "17f8f3173b6669e08d40e3f2170ce5ffbe5235dcc2f56d3cb8f2dd779e3e4677"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#ElementInit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/FieldInitializer.cs#ElementInit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#ElementInit",
    "digest": "bd0d40179ad8d0841af72ca02e6e0ecf2c18a4ef77cd9b3953fd5ba337dffc30"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFrom",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ValueInitializer.cs#InitializerFrom",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom",
    "digest": "ed7aab38afadd13bcfaf068dd7338ae235352fb1c605b6fa4853fcc2b8959c12"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#ImageInitOf",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ImageInitializer.cs#ImageInitOf",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf",
    "digest": "a931d957e3373780680189bd393e099f0231a46e8bf38bd20e58757e6f1260cc"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
    "digest": "1c3d0275a1a9472e9046a853b59b64341ce225248669a1964fd234a46dda94f2"
   }
  ]

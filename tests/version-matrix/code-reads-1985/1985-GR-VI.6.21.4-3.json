@@ -124,12 +124,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
    "digest": "8c3ce2666efc091bcf04e3b1c06b3a6a51b49098ef3a02667b039f29b007ff31"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
    "digest": "1e60b06a2c6f8dfdfd7e61f8c0edc3a3b5a7faad1136946edb83c8e01e5e7e16"
   }
  ]

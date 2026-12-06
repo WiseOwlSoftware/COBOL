@@ -101,17 +101,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSetTo",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSetTo",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetTo",
    "digest": "8d8b5d126fd54d86947c8147fc7e073cf3764203d0261840cddc11f320af38db"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSetUpDown",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSetUpDown",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetUpDown",
    "digest": "cf4793585a40eda27b68020969a3763fedcb456f5c0cccedd757c24954a30e07"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#StoreSetTarget",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#StoreSetTarget",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#StoreSetTarget",
    "digest": "a4c6baef33b0f8ef1d6c50b0c8269d511eaf5cc4745e29c169296dcdde059d63"
   }
  ]

@@ -1115,6 +1115,37 @@ def case_36_a_member_untouched_in_a_file_the_change_renamed_is_resited(expect):
     expect("the landing passes: the recorded re-sites hold by the change's own rename", rc == 0, text)
 
 
+def case_36b_a_read_resited_once_and_moved_again_is_resited_from_where_it_is_sited(expect):
+    """kb/Work PB6839: the C# emitters moved twice (CodeGen to Backend.CSharp, then to Lowering). The first move re-sited the read;
+    the second renames the file its entry is SITED in now, not the file the reader named, so git's record of it names the
+    sited file. The member is untouched by the second rename and was edited on main after the pin, so the first move condition
+    fails; the rename is read from the site, the read is re-sited again from the member its pin saw, and the landing passes."""
+    repo, ctx, store, base = _renamable()
+    first = _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", MAIN_ENTRY))
+    for rid in (F.GR8, F.GR12):
+        again, _ = C.resite(ctx, store, rid, base)
+        C.store.write(again, store)
+    landed = C.load(ctx, store)
+    expect.equal("the first re-site holds", [r["to"] for r in landed[F.GR8]["resited"]], [f"{RENAMED_FILE}#BindEntry"])
+    second_file = "src/WiseOwl.Cobol.Lowering/DataBinder.cs"
+    repo.commit("the second change renames the sited file", {RENAMED_FILE: None, second_file: _big("WiseOwl.Cobol.Lowering", MAIN_ENTRY)})
+    head = repo.git("rev-parse", "HEAD").strip()
+    expect.equal("git records the second rename from the sited file", C.renamed_paths(repo.path, first, head), {RENAMED_FILE: second_file})
+    rc, text = _landing(repo, ctx, landed, head, first, landed)
+    expect("before the second re-site the landing offers it, never a re-read", rc == 1 and "RE-SITE" in text and "RE-READ" not in text
+           and f"-> {second_file}#BindEntry" in text, text)
+    for rid in (F.GR8, F.GR12):
+        again, made = C.resite(ctx, store, rid, first)
+        C.store.write(again, store)
+        expect.equal(f"{rid} is re-sited from the reader's entry to the file the second rename made",
+                     [(m["from"], m["to"]) for m in made], [(F.LOCATION, f"{second_file}#BindEntry")])
+    records = C.load(ctx, store)
+    expect.equal("the record's digest is still the member's text at the PIN", C.record_problems(records[F.GR8], ctx), [])
+    expect.equal("no read is owed a re-read", C.reread(ctx, records), [])
+    rc, text = _landing(repo, ctx, records, head, first, landed)
+    expect("the landing passes: the chained re-site holds by the second change's own rename", rc == 0, text)
+
+
 def case_37_a_renamed_file_whose_member_changed_and_a_namesake_elsewhere_are_never_resited(expect):
     """kb/Work PB6832, the two plants the rule must refuse: a renamed file whose member the change ALSO edited is a re-read; a
     member of the same name and text in a new file git does not record as the renamed one is no site of it."""
