@@ -25,12 +25,13 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// differs, with both reasons.</para>
 /// <para><b>The verdict comparison is a REPLAY</b> (<see cref="RunnerReplay"/>; kb/Work PB6829): <c>run.py</c> judges the
 /// in-process runner's RECORDED observations (each compile's output and exit code, each program's output and output file)
-/// through the real adapter's templates, so the comparison needs no second compile and no second program run (it used to
+/// through the real adapter's templates, so the comparison needs no second program run and no second compile but the 85
+/// compiles the real command makes with its default listing (<see cref="RunnerReplay.CommandCompiles"/>) (it used to
 /// start a <c>cobol</c> process per compile and a <c>dotnet</c> process per run, 44 to 59 % of every gate's test time, red
 /// in none of 23 test-red gates). What the replay cannot see, it holds elsewhere: that <c>run.py</c> BUILDS the same command
 /// line, environment, input and files the in-process runner compiled with (<see cref="RunnerReplay.InputDifferences"/>, for
-/// every test), and that the real two-process path agrees on a sample that rotates with the git tree
-/// (<see cref="RotatingRealRuns"/>).</para>
+/// every test), and that the real two-process path agrees on a sample that rotates with the commit
+/// (<see cref="RotatingRealRuns"/>, every test of every stratum within its period of first-parent commits).</para>
 /// <para><b>The verdict comparison is PARTITIONED</b> (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>;
 /// <see cref="TestPartitioning"/>; kb/Work PB4325): the in-process judgement of each test (a compile and a program run,
 /// made once per host, <see cref="JudgedSuite"/>) is the cost that remains, and the partitions share it across the host's
@@ -193,7 +194,7 @@ public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
                     .OrderBy(o => o.Key, StringComparer.Ordinal)
                     .Select(o => $"  {edition}/{o.Key}: in-process {o.Value.Verdict} ({o.Value.Reason}); "
                         + $"run.py {theirs[o.Key].Verdict} ({theirs[o.Key].Reason})"));
-                inputs.AddRange(RunnerReplay.InputDifferences(edition, judged, replayed.Log));
+                inputs.AddRange(RunnerReplay.InputDifferences(edition, judged, replayed));
             }
             Assert.True(differentTests.Count == 0,
                 "the two runners ran different tests, though this partition asked run.py for the in-process side's:\n"

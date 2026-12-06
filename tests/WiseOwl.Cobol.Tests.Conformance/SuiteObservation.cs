@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
+using System.Globalization;
+using System.Runtime.ExceptionServices;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Tests.Shared;
@@ -51,9 +53,16 @@ internal sealed class SuiteObservation
         _operations.Add(new(id, operation, ObservedOutcome.Done, exit, stdout.ToString(), stderr.ToString(), options));
     }
 
-    /// <summary>A compile the compiler crashed on (an exception, with its stack).</summary>
-    internal void Crashed(string id, string operation, CompilerDriver.Options options, string crash) =>
-        _operations.Add(new(id, operation, ObservedOutcome.Crashed, 0, "", crash, options));
+    /// <summary>A compile the compiler crashed on (an exception), recorded as the command reports one: <see cref="Program.RunGuarded"/>, the
+    /// command's one last line of defence, prints the fault and its stack and exits <see cref="Program.InternalErrorExitCode"/>, which
+    /// <c>run.py</c> reads as a compile that did not translate (kb/Work PB6829 review R1-4).</summary>
+    internal void Crashed(string id, string operation, CompilerDriver.Options options, Exception crash)
+    {
+        using var stderr = new StringWriter { NewLine = "\n" };
+        string[] command = [Path.GetFileName(options.SourcePath), "--std", options.Edition.Year.ToString(CultureInfo.InvariantCulture)];
+        int exit = Program.RunGuarded(command, () => { ExceptionDispatchInfo.Capture(crash).Throw(); return 0; }, stderr);
+        _operations.Add(new(id, operation, ObservedOutcome.Crashed, exit, "", stderr.ToString(), options));
+    }
 
     /// <summary>An operation that never finished.</summary>
     internal void Hung(string id, string operation, CompilerDriver.Options? options) =>

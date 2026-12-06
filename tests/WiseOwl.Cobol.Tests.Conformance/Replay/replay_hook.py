@@ -4,12 +4,19 @@ The runner-drift test (tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteRun
 in-process runner's. run.py judges what its adapter's operations OBSERVE; this hook makes each operation answer with what the
 in-process runner observed of the same test (the recording the test wrote: a compile's exit code and printed text, a program's standard
 output and output file), so run.py's whole verdict logic runs over the in-process runner's observations and no compiler or program is
-started a second time.
+started a second time. A compile the in-process compiler threw on is recorded as the command reports one (Program.RunGuarded: exit 70
+and its internal-error text), so run.py reads it as it reads the real command's.
 
-The replay adapter is the real WiseOwl adapter with `compile-server` dropped, this hook added and two variables, `recording` and `log`,
-set to the recording's and the log's paths. run.py still fills every argv template, builds every environment and stages every file as it
-does for the real adapter: the hook writes each such input into the LOG, which the test compares with what the in-process runner used
-(the options the command's own parser reads from the argv, the environment, the standard input, the staged files).
+A compile the in-process runner does not make as the command makes it (a recording row marked `command`: at 85 the command writes the
+default source listing, which the in-process compile omits) is DECLINED (None): run.py's own compile command, through the adapter's
+warm compile server, makes it, so the command's listing path is compiled, and judged by run.py, for every such test.
+
+The replay adapter is the real WiseOwl adapter with this hook added and two variables, `recording` and `log`, set to the recording's and
+the log's paths. run.py still fills every argv template, builds every environment and stages every file as it does for the real
+adapter: the hook writes each such input into the LOG, which the test compares with what the in-process runner used (the options the
+command's own parser reads from the argv, the environment, the standard input, the staged files). The environment is logged as what
+run.py changed of the environment it inherited (every key it set, changed or removed), and the inherited environment once beside the log
+(`<log>.inherited.json`), so the test compares whole environments with no list of variables.
 
 Standard library only."""
 from __future__ import annotations
@@ -23,8 +30,8 @@ from pathlib import Path
 
 from config import Step
 
-#: the exit code the adapter declares a crash (Windows: an unhandled .NET exception, 0xE0434352), which run.py reads as NO VERDICT.
-CRASH_EXIT = 3762504530
+#: the environment run.py inherited, as this module (loaded with the adapter, before any operation) saw it.
+_INHERITED = dict(os.environ)
 
 _lock = threading.Lock()
 _recordings: dict[str, dict[tuple[str, str], dict]] = {}
@@ -44,16 +51,27 @@ def _files(work: Path) -> dict[str, str]:
             for p in sorted(work.rglob("*")) if p.is_file()}
 
 
+def _changes(environment: dict[str, str]) -> dict[str, str | None]:
+    """Every key whose value differs from the inherited environment's: its new value, or None where it was removed."""
+    changed: dict[str, str | None] = {k: v for k, v in sorted(environment.items()) if _INHERITED.get(k) != v}
+    changed.update({k: None for k in sorted(_INHERITED) if k not in environment})
+    return changed
+
+
 def _log(ctx, test_id: str) -> None:
-    pins = {k: v for k, v in sorted(ctx.environment.items()) if k.startswith("WISEOWL_COBOL_")}
-    row = {"id": test_id, "operation": ctx.operation, "argv": list(ctx.argv or ()), "cwd": str(ctx.work), "environment": pins,
+    row = {"id": test_id, "operation": ctx.operation, "argv": list(ctx.argv or ()), "cwd": str(ctx.work),
+           "environment": _changes(ctx.environment),
            "stdin": None if ctx.stdin is None else hashlib.sha256(ctx.stdin).hexdigest(),
            "files": _files(ctx.work) if ctx.operation != "run" else {}}
-    with _lock, open(ctx.placeholders["log"], "a", encoding="utf-8", newline="\n") as log:
-        log.write(json.dumps(row) + "\n")
+    inherited = Path(ctx.placeholders["log"] + ".inherited.json")
+    with _lock:
+        if not inherited.is_file():
+            inherited.write_text(json.dumps(_INHERITED), encoding="utf-8")
+        with open(ctx.placeholders["log"], "a", encoding="utf-8", newline="\n") as log:
+            log.write(json.dumps(row) + "\n")
 
 
-def _answer(ctx) -> Step:
+def _answer(ctx) -> Step | None:
     source = ctx.placeholders["source"]
     test_id = source[: source.rindex(".")]
     _log(ctx, test_id)
@@ -64,21 +82,21 @@ def _answer(ctx) -> Step:
         return Step(None, timed_out=True)
     if seen["outcome"] == "hung":
         return Step(None, timed_out=True)
-    if seen["outcome"] == "crashed":
-        return Step(CRASH_EXIT, stderr=seen["stderr"].encode("utf-8"))
+    if seen.get("command"):
+        return None   # declined: the adapter's own compile command makes it (run.py `operation`)
     output = seen.get("output-file")
     if output is not None:
         (ctx.work / output["name"]).write_bytes(base64.b64decode(output["content"]))
     return Step(seen["exit"], stdout=seen["stdout"].encode("utf-8"), stderr=seen["stderr"].encode("utf-8"))
 
 
-def compile(ctx) -> Step:  # noqa: A001 - the hook interface's operation names (config.py)
+def compile(ctx) -> Step | None:  # noqa: A001 - the hook interface's operation names (config.py)
     return _answer(ctx)
 
 
-def flag(ctx) -> Step:
+def flag(ctx) -> Step | None:
     return _answer(ctx)
 
 
-def run(ctx) -> Step:
-    return _answer(ctx)
+def run(ctx) -> Step | None:
+    return _answer(ctx)   # never declined: the recording marks only a compile `command`
