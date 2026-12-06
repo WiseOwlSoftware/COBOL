@@ -33,7 +33,7 @@ public sealed class CilCoverageDriftTests
     internal static readonly IReadOnlyDictionary<(CilFamily Family, string? Shape), string> Unreachable = new Dictionary<(CilFamily, string?), string>
     {
         [(ProgramShell, "a program that is not the compilation group's one host entry and main program")] =
-            "a compilation group of one outermost program, which admission requires first, makes it the one host entry and the main program",
+            "the one unit of a group is its host entry and main program unless it is a function, a prototype or a contained or attributed program, and each of those is refused first, so the shape is named only when nothing else explains it",
         [(ProgramShell, "a unit whose sign encoding is not the compilation's")] =
             "a group of one unit: the unit's sign encoding is the compilation's",
         [(InterProgramCommunication, "program specifiers")] =
