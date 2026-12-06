@@ -36,4 +36,19 @@ public sealed class CilEquivalenceTests
             }
         });
     }
+
+    /// <summary>The lowering is deterministic and writer-neutral, so srm's and cecil's images of a witness (assembly and
+    /// portable PDB) decode to one <see cref="IlDecodedView"/>: the same tables, bodies, references and debug data.</summary>
+    [Theory]
+    [MemberData(nameof(Witnesses))]
+    public void SrmAndCecil_WriteImagesThatDecodeToOneView(string name)
+    {
+        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
+        CilWitness.WithEach(witness, CilWitness.Cil, compilations =>
+        {
+            foreach (CilCompilation c in compilations) Assert.True(c.Result.Success, CilWitness.Describe(c));
+            string[] views = [.. compilations.Select(c => IlDecodedView.Decode(File.ReadAllBytes(c.Dll), File.ReadAllBytes(c.Pdb)))];
+            Assert.True(views[0] == views[1], $"{witness}: srm and cecil disagree\n{IlDecodedView.Difference(views[0], views[1])}");
+        });
+    }
 }
