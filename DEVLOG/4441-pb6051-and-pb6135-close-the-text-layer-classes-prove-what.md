@@ -1,4 +1,4 @@
-## PB6051 and PB6135 close: the text-layer classes prove what they excuse, two layout checks built, SUITE 85 reads the diff
+## Entry 4441 — 2026-12-05 20:09 PST — PB6051 and PB6135 close: the text-layer classes prove what they excuse, two layout checks built, SUITE 85 reads the diff
 
 **What changed.** This closes the 1985 transcription's verification on the measure the owner chose on 2026-11-23
 (kb/Work PB6135): one mechanical check per error class, and a PDF text-layer diff that leaves nothing for a reader.
@@ -49,3 +49,4 @@
 
 Notes landed: PB6209, PB6791, PB6809, PB6135 and PB6051. This does not make 1985 complete:
 `edition_status.py --edition 1985` says what does.
+
