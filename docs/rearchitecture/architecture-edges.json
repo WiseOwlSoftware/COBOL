@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "4a860501a38bb1442fecb61ccdef85bf753d84d0",
+  "census": "3da4977eab85eb0516895875ba0d87f045899ec0",
   "layers": [
     {
       "id": "listing",
@@ -358,14 +358,6 @@
     [
       "backend.csharp",
       "frontend.common"
-    ],
-    [
-      "backend.csharp",
-      "editions"
-    ],
-    [
-      "backend.csharp",
-      "runtime"
     ],
     [
       "compiler.pipeline",
@@ -1633,7 +1625,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 0,
+      "uses": 49,
       "walkUses": 46,
       "removedBy": [
         "PB2399",
@@ -1994,7 +1986,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 0,
+      "uses": 10,
       "walkUses": 10,
       "removedBy": [
         "PB2399",
@@ -2082,7 +2074,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 0,
+      "uses": 9,
       "walkUses": 10,
       "removedBy": [
         "PB2395",
@@ -2178,7 +2170,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.DataDivision",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 0,
+      "uses": 9,
       "walkUses": 7,
       "removedBy": [
         "PB2395",
@@ -2250,7 +2242,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
-      "uses": 0,
+      "uses": 2,
       "walkUses": 2,
       "removedBy": [
         "PB2406"
@@ -2276,7 +2268,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure",
-      "uses": 0,
+      "uses": 2,
       "walkUses": 2,
       "removedBy": [
         "PB2406"
@@ -2302,7 +2294,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Frontend.Pipeline",
-      "uses": 0,
+      "uses": 2,
       "walkUses": 2,
       "removedBy": [
         "PB2407"
@@ -2347,7 +2339,7 @@
     {
       "from": "WiseOwl.Cobol.Lowering.Emit",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 0,
+      "uses": 25,
       "walkUses": 20,
       "removedBy": [
         "PB2395",
