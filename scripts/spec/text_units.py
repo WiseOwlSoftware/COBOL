@@ -709,8 +709,14 @@ def tables_named(text: str) -> set[str]:
 #: rules in an intrinsic function's clause; DOC for an implementor-documentation item, as A.1's rows are).
 ROW_KINDS = ("SR", "GR", "AR", "RV", "DOC")
 PENDING, RESTATES, NOT_A_RULE = "pending", "restates", "not-a-rule"
-#: The closed vocabulary of `not-a-rule`, each with a mechanical test (decision PB5448 point 3).
-NOT_A_RULE_CLASSES = ("lead-in", "cross-reference", "data")
+#: The closed vocabulary of `not-a-rule`, each with a mechanical test (decision PB5448 point 3). `informative` (kb/Work
+#: PB6840) is a NOTE or EXAMPLE that is a unit of its own (a NOTE printed after a table, kb/Work PB6831).
+NOT_A_RULE_CLASSES = ("lead-in", "cross-reference", "data", "informative")
+#: The one verbal form an `informative` unit is NOT guarded on (kb/Work PB6840): in a NOTE or EXAMPLE "may" says what can
+#: happen ("the actual color ... may be affected by"), never a permission, since ISO/IEC Directives Part 2 keeps
+#: requirements and permissions out of notes and examples. Every other verbal form ("shall", "is required", "is
+#: undefined", ...) still refuses one: a NOTE that states a requirement is a rule the reader must row.
+INFORMATIVE_UNGUARDED = r"\bmay\b"
 DISPOSITIONS = ROW_KINDS + (PENDING, RESTATES, NOT_A_RULE)
 
 
@@ -870,6 +876,10 @@ def class_refusal(cls: str, u: Unit, clause: str, ctx: Context) -> str | None:
         if not ctx.named(clause, u):
             return "no row's text names its clause or table: data no row consumes is a row itself (-T<t> or -C)"
         return None
+    if cls == "informative":
+        if not INFORMATIVE.match(u.text):
+            return "an informative unit opens with NOTE or EXAMPLE (the standard's informative marker)"
+        return None
     return f"class {cls!r} is not one of {', '.join(NOT_A_RULE_CLASSES)}"
 
 
@@ -878,11 +888,13 @@ def _bare_see(sentence: str) -> bool:
     return (m := POINTER.match(sentence.strip())) is not None and m["see"] is not None
 
 
-def guard_refusal(u: Unit, ctx: Context) -> str | None:
+def guard_refusal(u: Unit, ctx: Context, cls: str = "") -> str | None:
     """THE TWO GUARDS on a `not-a-rule` whose class test passed (a lead-in excepted, its words carried by its list): a
-    verbal form of the edition, or a sentence opening like a row's (the SHAPE guard)."""
+    verbal form of the edition, or a sentence opening like a row's (the SHAPE guard). An `informative` unit is not
+    guarded on `INFORMATIVE_UNGUARDED` (kb/Work PB6840)."""
+    verbal = [f for f in ctx.verbal if not (cls == "informative" and f.pattern == INFORMATIVE_UNGUARDED)]
     for s in sentences(u.text):
-        if form := next((f for f in ctx.verbal if f.search(s)), None):
+        if form := next((f for f in verbal if f.search(s)), None):
             return f"the sentence {s[:60]!r} holds the verbal form /{form.pattern}/"
         if " ".join(norm(s).split()[:SHAPE_WORDS]) in ctx.shapes and not _bare_see(s):
             # A bare "See <target>." states nothing, whatever row's text holds the same pointer; a "<subject> is
@@ -1012,7 +1024,7 @@ def audit(units: dict[str, list[Unit]], blocks: dict[str, dict], label, kinds, c
                                                                   if named else "no rule"))
                 elif u is not None:
                     cls = e.get("class", "")
-                    why = class_refusal(cls, u, clause, ctx) or (guard_refusal(u, ctx) if cls != "lead-in" else None)
+                    why = class_refusal(cls, u, clause, ctx) or (guard_refusal(u, ctx, cls) if cls != "lead-in" else None)
                     if why:
                         out.append(f"{where}: not-a-rule ({cls}) refused: {why}")
                 if why := record_refusal(e, u, clause, ctx.records):

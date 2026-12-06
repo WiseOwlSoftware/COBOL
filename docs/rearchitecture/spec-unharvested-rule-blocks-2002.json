@@ -7766,7 +7766,9 @@
      "unit": "p3",
      "digest": "c57216245eac",
      "order": 0,
-     "disposition": "pending"
+     "disposition": "not-a-rule",
+     "class": "informative",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-48-refute.jsonl"
     }
    ]
   },
