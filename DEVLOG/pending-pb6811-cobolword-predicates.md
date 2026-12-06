@@ -12,7 +12,7 @@ The first slice measured the bound (removing every `cobolWord` predicate cut the
 - `ParserGrammarFacts.UnguardedFirst` entered `cobolWord`, so the literal family hints ("or a literal") listed NULL and the literal kinds one by one. It no longer enters the name rules.
 After those, and the review's round 1: 9 diagnostics cases differ (all expected) and 13 trees.
 - The 7 PB6011/PB6018 negatives at 1985: the COBOL0307 sentence for a missing period before an area-A opener said "cannot parse construct near 'X'" (a failed predicate) and now says "missing token before 'X'", the wording pb5924 and pb3390 always had. Their goldens follow. pb3390 at 1985 keeps its COBOL1941 report of FOO (review R1-1).
-- pb4207 (85, 2023): `DISPLAY W-Z UPON.` reads "missing token before '.'" where it read "unexpected '.'" (the name after UPON is now a plain set match, not a failed prediction).
+- pb4207 (85, 2023): `DISPLAY W-Z UPON.` reads "unexpected '.'" as before: the name after UPON is now a plain set match, and its mismatch is refused unrepaired (`CobolErrorStrategy.RecoverInline`), never a conjured name.
 - Trees: 12 are the virtual period replacing the conjured `!DOT@-1`; two (g2-value-sr15-decimal) show one more conjured `!RPAREN@-1` in an already refused program with identical diagnostics.
 pb5924 x2, pb3390 and 1985-SR-XI_3_1_1 report exactly what they did, and the other 1,985-edition negatives are unchanged.
 
