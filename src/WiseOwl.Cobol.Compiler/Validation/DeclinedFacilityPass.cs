@@ -90,22 +90,30 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : CursorFollo
         typeof(CobolParserCore.ValidateValidPhraseContext),
     };
 
-    /// <summary>The declined construct enclosing <paramref name="node"/>, or null. ⛔ THE ONE ANSWER to "is this
-    /// syntax inside a construct refused whole?", for any other pass that must not diagnose inside one — today
-    /// the §2023:8.9 funnel (<c>VersionConformancePass.VisitCobolWord</c>; kb/Work PB764 moved it here from a private
-    /// ancestor walk there). There is no syntax of OURS inside a declined A.4 construct to diagnose: §2023:4.2.7 makes
-    /// the element one an implementation "may, but need not, implement", and A.4.1 admits its syntax "only when
-    /// support … is claimed" — so one diagnostic per declined construct (the override below, which does not
-    /// descend) is the whole posture. The §2023:13.18.62.2 ON group's FORMAT / CONTENT / RELATION were the sharpest
-    /// case: the funnel printed "'FORMAT' is a reserved word … cannot be used as a user-defined word" beside
-    /// COBOL1708, a false statement next to the true one.
+    /// <summary>True when <paramref name="node"/> IS a construct refused whole: its context type is one of
+    /// <see cref="DeclinedConstructRoots"/> and it is not a validation clause whose stage is built (<see cref="IsBuilt"/>).
+    /// ⛔ THE ONE ANSWER to "is this syntax a construct refused whole?", for any other pass that must not diagnose inside
+    /// one. The §2023:8.9 funnel's walk (<c>VersionConformancePass.ParseArm.VisitChildren</c>; kb/Work PB764, PB6819) asks it
+    /// of each node it would descend into and does not enter one, so no word inside reaches the funnel; a caller handed a
+    /// word from outside a walk asks <see cref="EnclosingDeclinedConstruct"/>. There is no syntax of OURS inside a declined
+    /// A.4 construct to diagnose: §2023:4.2.7 makes the element one an implementation "may, but need not, implement", and
+    /// A.4.1 admits its syntax "only when support … is claimed" — so one diagnostic per declined construct (the override
+    /// below, which does not descend) is the whole posture. The §2023:13.18.62.2 ON group's FORMAT / CONTENT / RELATION
+    /// were the sharpest case: the funnel printed "'FORMAT' is a reserved word … cannot be used as a user-defined word"
+    /// beside COBOL1708, a false statement next to the true one.
     /// <para>⛔ NOT §2023:4.2.6: that clause's "not required to diagnose syntax errors within this unsupported syntax"
     /// is written of Annex A.3 PROCESSOR-DEPENDENT elements, and these rules are Annex A.4 optional ones (kb/Work
     /// PB709).</para></summary>
+    internal static bool IsDeclined(Antlr4.Runtime.Tree.IParseTree node) =>
+        DeclinedConstructRoots.Contains(node.GetType()) && !(node is CobolParserCore.ValidationClauseContext v && IsBuilt(v));
+
+    /// <summary>The declined construct enclosing <paramref name="node"/>, or null: <see cref="IsDeclined"/> asked of each
+    /// ancestor, for a caller handed a node from outside a walk (<c>FormatWordDriftTests</c>). A walk asks
+    /// <see cref="IsDeclined"/> of the node it would enter instead.</summary>
     internal static Antlr4.Runtime.RuleContext? EnclosingDeclinedConstruct(Antlr4.Runtime.RuleContext node)
     {
         for (var a = node.Parent; a is not null; a = a.Parent)
-            if (DeclinedConstructRoots.Contains(a.GetType()) && !(a is CobolParserCore.ValidationClauseContext v && IsBuilt(v))) return a;
+            if (IsDeclined(a)) return a;
         return null;
     }
 
