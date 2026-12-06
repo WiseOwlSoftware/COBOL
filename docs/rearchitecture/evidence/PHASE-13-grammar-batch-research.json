@@ -379,11 +379,6 @@
      ]
     },
     {
-     "superseded_by": {
-      "note": "PB6832",
-      "date": "2026-12-05",
-      "why": "MOVED, not refuted — the MISLOCATED SYMBOL finding's file `src/Cobol.Net.Compiler/CodeGen/Emit/EmitCore.cs` (today `src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs`) no longer exists: kb/Work PB6832 moved the C# back end into its own assembly, so `EmitText` and `CsLiteral` live in src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs. The finding itself (EmitText is declared in EmitCore.cs, there is no EmitText.cs, and it is internal to the assembly that declares it) still holds at the new path; the other findings of this object are untouched and their path:line coordinates are as of this file's date."
-     },
      "verdict": "NEEDS-CORRECTION",
      "citationErrors": [
       "FALSE CODE CLAIM: 'SUPPRESS is currently used only by COPY … SUPPRESS PRINTING'. `SUPPRESS` appears in exactly ONE place in the whole tree: the lexer token at src/Cobol.Net.Frontend/Grammar/Core/CobolLexer.g4:301. `grep -rn SUPPRESS src/Cobol.Net.Frontend/Grammar/` returns only that line — NO parser rule references it — and `grep -rni suppress src/Cobol.Net.Frontend/Preprocessor/` returns NOTHING. COPY … SUPPRESS PRINTING is not implemented at all. (This makes the DFA story BETTER, not worse, but the current-state assertion is wrong and COPY SUPPRESS is an unrecorded gap.)",
