@@ -442,7 +442,12 @@ they close nothing.
        page does not print fails (kb/Work PB5998, `text_units.pointer_targets`);
      - `data`: the unit holds no sentence (list or table lines of literal values: characters, code points, names)
        and a row's text names its locator, so the row whose obligation consumes it carries it; data no row names is a
-       row itself (`-T<t>` or `-C`).
+       row itself (`-T<t>` or `-C`);
+     - `informative` (kb/Work PB6840): the unit opens with the standard's informative marker, NOTE or EXAMPLE. A NOTE
+       stays inside the unit it follows, so this class takes only a NOTE that is a unit of its own (one printed after a
+       table, kb/Work PB6831). A NOTE that states a requirement is a row like any other: the class keeps every guard
+       below except the verbal form 'may', which in a NOTE says what can happen ("the actual color ... may be
+       affected by", §2002:9.2.7), never a permission.
      An overview a numbered rule states again is `restates`, never `not-a-rule`.
    - **Every `restates` and every `not-a-rule` names an UPHELD refuter record**: a second agent read the unit and tried
      to state the obligation it imposes that the named rules (or nothing) do not; the record carries that attempt, why
@@ -457,7 +462,7 @@ they close nothing.
      free-text reason: 4 in 2023, 37 in 1985), takes the same record: its entries are refuted in steps PB5450 (2023)
      and PB5452 (1985), and the audit refuses one without it.
    - **Two guards refuse a `not-a-rule`** whose class test passed (a `lead-in` excepted: its words are carried by its
-     list's rows). The edition's verbal forms, held beside the manifest as data and widened by the misses the review
+     list's rows; an `informative` unit is not guarded on 'may'). The edition's verbal forms, held beside the manifest as data and widened by the misses the review
      found ('shall', 'may', 1985's 'must', 'is/are (not) permitted/allowed/required', "the type of this function is",
      "the function type is", "is undefined", "is unpredictable", "implementor-defined", "is treated as", "is
      equivalent to"; the 2023 text holds 76 function-type sentences, none in a row today). And the SHAPE guard: the

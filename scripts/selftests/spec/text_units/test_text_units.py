@@ -231,6 +231,15 @@ def case_08_a_not_a_rule_passes_its_class_test_its_guards_and_its_refuter(expect
     expect("data no row names is a row itself",
            any("no row's text names" in f for f in refused(table.replace("Table 4", "Table 5"), "data")))
     expect("data holds no sentence", any("holds no sentence" in f for f in refused("The values are listed here.", "data")))
+    note = "NOTE The colors above are a rough guide; the actual color may be affected by the HIGHLIGHT attribute."
+    expect.equal("an informative NOTE stands, its 'may' a possibility (kb/Work PB6840)", refused(note, "informative"), [])
+    expect("an informative unit opens with NOTE or EXAMPLE",
+           any("opens with NOTE or EXAMPLE" in f for f in refused("The colors above are a rough guide.", "informative")))
+    expect("an informative NOTE holding 'shall' is still refused: a requirement is a rule",
+           any("verbal form" in f for f in refused("NOTE The implementor shall map each color.", "informative")))
+    expect("'may' still guards every other class",
+           any("verbal form" in f for f in refused("**Table 4 — Key values**\n\n| Value | Meaning |\n|---|---|\n"
+                                                   "| 00 | the value may vary |", "data")))
     expect("a class outside the vocabulary is refused", any("is not one of" in f for f in refused("A label:", "summary")))
     expect("an OVERTURNED record does not let a not-a-rule stand",
            any("not UPHELD" in f for f in refused("See 8.4.6, Scope of names.", "cross-reference",
