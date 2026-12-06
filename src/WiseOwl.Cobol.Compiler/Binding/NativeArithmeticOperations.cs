@@ -96,7 +96,7 @@ internal static class NativeArithmeticOperations
             CobolParserCore.AbbreviatedRelationContext => true,
             // A comparisonExpression with no operator, class name or OMITTED is a bare operand: a condition-name (no native
             // item, so nothing to flag) or the object of an abbreviated combined relation (IF N = 1 OR B), whose subject and
-            // operator §2002:8.8.4.2.4 item 1 insert, so it IS compared.
+            // operator §2002:8.8.4.2.4 SR1 insert, so it IS compared.
             CobolParserCore.ComparisonExpressionContext expression =>
                 expression.OMITTED() is null && expression.refClassConditionName1 is null,
             _ => false,

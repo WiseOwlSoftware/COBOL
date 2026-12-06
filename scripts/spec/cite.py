@@ -733,27 +733,34 @@ def rule_book(edition: int, repo: pathlib.Path = spec_pdf.REPO, catalog: pathlib
         own = unit_lines.get(loc, {})
         held = {i for extent in own.values() for i in extent}
         anchors: list[tuple[int, dict]] = []
+        placed: dict[str, Rule] = {}
         pos = 0
         for r in rs:
+            unit = _unit_of(r)
+            if unit:
+                # A unit row is placed by its unit, never by a text search in catalog order: since an edition's mint a
+                # rule block holds its margin paragraphs' rows AFTER its numbered rules in the catalog (kb/Work PB5456,
+                # the 2002 mint), and a search from the last numbered rule's line could not find a paragraph printed
+                # before it. A unit the segmentation no longer yields is the catalog's drift (the drift test).
+                if unit not in own:
+                    unanchored.append(r["id"])
+                placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], own.get(unit, ()),
+                                       r["text"], r.get("provisional", "none") != "none", unit)
+                continue
             at = _anchor(lines, ids, pos, r, ordinal)
             if at is None:
                 unanchored.append(r["id"])
-                rules.setdefault(loc, []).append(Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], (), r["text"],
-                                                      r.get("provisional", "none") != "none", _unit_of(r)))
+                placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], (), r["text"],
+                                       r.get("provisional", "none") != "none", "")
                 continue
             anchors.append((at, r))
             pos = at + 1
         for k, (at, r) in enumerate(anchors):
             end = anchors[k + 1][0] if k + 1 < len(anchors) else len(ids)
-            unit = _unit_of(r)
-            if unit and unit not in own:
-                # A unit row whose unit the segmentation no longer yields: the catalog has drifted (the drift test).
-                unanchored.append(r["id"])
-                extent: tuple[int, ...] = ()
-            else:
-                extent = own[unit] if unit else tuple(i for i in ids[at:end] if i not in held)
-            rules.setdefault(loc, []).append(Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], extent,
-                                                  r["text"], r.get("provisional", "none") != "none", unit))
+            extent = tuple(i for i in ids[at:end] if i not in held)
+            placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], extent, r["text"],
+                                   r.get("provisional", "none") != "none", "")
+        rules[loc] = [placed[r["id"]] for r in rs]   # the catalog's order
     return RuleBook(edition, catalog, lines, regions, rules, formats, unanchored, units=unit_lines)
 
 
@@ -1614,6 +1621,8 @@ def self_test() -> int:
          v("§2002:8.1.2 Table 2 row 2", "Basic digits | 0, 1, ... 9 | digits").ok
          and v("§1985:III.2 Table 7 row 2", "- | minus sign").ok
          and v("§2002:7 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
+             "the text is the whole of Table 2 row 1")
+         and v("§2023:7.1 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
              "the text is the whole of Table 2 row 1 (unnumbered prose, pending)")),
         ("a whole short rule passes, its printed label optional (kb/Work PB6803)",
          v("§2023:6.3.4 SR3", "All spaces.").ok and v("§1985:II.6.5.1 GR1", "A GO TO statement.").ok

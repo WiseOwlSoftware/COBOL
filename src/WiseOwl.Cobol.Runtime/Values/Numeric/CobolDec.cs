@@ -260,7 +260,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
     /// §2002:8.8.1.3.4 multiplication, §2002:8.8.1.3.5 division; 2014 the same), whose magnitude must lie from 10^-999 through
     /// 10^1000 - 10^968 (§2002:8.8.1.3.1.1) — "if the value is too large or too small, respectively, to be contained in a
     /// standard intermediate data item" the size error condition is raised and EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW exists
-    /// (§2002:8.8.1.3.1 r2; "Underflow is treated as a SIZE ERROR and is not rounded to zero"). The engine's own operations are
+    /// (§2002:8.8.1.3.1 GR2; "Underflow is treated as a SIZE ERROR and is not rounded to zero"). The engine's own operations are
     /// asked to TRUNCATE to their 34 digits first; truncation composes, so cutting that to 32 is the exact result's 32-digit
     /// truncation. Zero is the unique in-range value of no magnitude. Under INTERMEDIATE ROUNDING IS PROHIBITED
     /// (<paramref name="intermediate"/>, §2014:8.8.1.3.1.3.3) a value that "cannot be represented exactly in a standard
@@ -438,7 +438,7 @@ public readonly record struct CobolDec(Int128 Sig, int Exp)
 
     /// <summary>One multiplication of an integer power's development. Under ARITHMETIC IS STANDARD each multiplication of the
     /// equivalent expression is an operation whose result is a standard intermediate data item, TRUNCATED to 32 digits
-    /// (§2002:8.8.1.3.6 r2c/r2d name <c>(operand-1 * operand-1) * operand-1</c>, each multiplication per §2002:8.8.1.3.4), so
+    /// (§2002:8.8.1.3.6 GR2c/r2d name <c>(operand-1 * operand-1) * operand-1</c>, each multiplication per §2002:8.8.1.3.4), so
     /// <c>B ** 3</c> and <c>(B * B) * B</c> are the same value (kb/Work PB5575 review finding R1-1).</summary>
     private static CobolDec MulStep(CobolDec a, CobolDec b, CobolRounding mode, bool standardIntermediate)
     {
