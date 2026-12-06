@@ -200,6 +200,25 @@ internal static class CilRefusalWitnesses
         R("rtypedef", 2023, Program("RTYPEDEF", "01 T TYPEDEF PIC 9.", ""), "a TYPEDEF", (OtherData, null)),
         R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing",
             (ParametersAndLinkage, null)),
+        R("rreport", 2023, CilWitnesses.Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RREPORT.
+            ENVIRONMENT DIVISION.
+            INPUT-OUTPUT SECTION.
+            FILE-CONTROL.
+                SELECT F ASSIGN TO "r.txt".
+            DATA DIVISION.
+            FILE SECTION.
+            FD F REPORT IS RPT.
+            REPORT SECTION.
+            RD RPT PAGE LIMIT 66.
+            01 TYPE DETAIL LINE 1.
+                05 COLUMN 1 PIC X(2) VALUE "HI".
+            PROCEDURE DIVISION.
+            MAIN-PARA.
+                STOP RUN.
+            """), "a REPORT SECTION, whose file the compilation's admission refuses first; the unit's facts are still read",
+            (FilesAndDeclaratives, null), (ReportScreenCommunicationSections, null)),
         R("rcommunication", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RCOMMUNICATION.
