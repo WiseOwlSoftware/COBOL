@@ -83,7 +83,8 @@ The options you will use most:
 `cobol --help` lists them all. `cobol check-batch manifest.tsv` parses, edition-checks and binds many sources in one
 process without emitting code; the manifest is a tab-separated file of `source`, `std`, `nist-name` and `permissive`
 fields, one entry per line. `cobol points-batch` prints the parse nodes of many sources, the conformance suite's
-coverage measure. The user manual, in [docs/manual](docs/manual/index.md), covers installing the compiler,
+coverage measure. `cobol serve` answers many compile requests in one warm process (JSON lines on standard
+input and output), which the conformance harness uses. The user manual, in [docs/manual](docs/manual/index.md), covers installing the compiler,
 every option, the editions, .NET interoperability and migration from other COBOL compilers.
 
 ## Run the tests
@@ -213,8 +214,9 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   alphabet, or UTF-8 or UCS-4 as the medium's encoding) is refused (COBOL1672).
 - A file's COLLATING SEQUENCE clause (A.3 items 41–42) orders an alphanumeric record key by any alphabet, LOCALE
   included; a national alphabet defined by literals or by LOCALE, on a national record key, is refused (COBOL1584).
-- Multiple class inheritance (A.4.10, COBOL0849) and method overloading (COBOL0822, and so the parametric
-  polymorphism of A.3 item 45) are refused; multiple interface inheritance is supported.
+- Of the object-orientation optional items (A.4.10), method overloading (COBOL0822, and so the parametric
+  polymorphism of A.3 item 45) is refused; multiple class inheritance (but one narrow shape, COBOL8989) and
+  multiple interface inheritance are supported.
 - The report writer (A.4.11) and dynamic-length items (A.4.5) are partial, and §5 itemizes what each supports.
 
 A NuGet distribution of the compiler as a .NET tool (`WiseOwl.COBOL`, the `cobol` command) and a documentation site

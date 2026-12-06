@@ -80,5 +80,27 @@
   "evidence": "Read §1985:XIII.3.19.4 GR9a, GR9c and GR10. Probed operand forms the reader did not try (r4a): subscripted duplicates SUM T(1) T(1) gave 24 (2*(5+7)); the same addend spelled two ways, SUM T(I) T(1) T(2) with I=1, gave 27; a counter that is its own addend twice, SUM S3 S3, after MOVE 5 TO S3 gave 15 = 5 + 5 + 5 (GR9a uses the initial value for each reference); a mixed SUM T(1) S4 after MOVE 100 TO S4 gave 200; the second control group gave 2 4 0 2, as expected. Run r4a-001. cite.py: 'OK  §1985:XIII.3.19.4 GR10  (3.19.4 General Rules)  the text is in GR10'; 'OK  §1985:XIII.3.19.4 GR9a  (3.19.4 General Rules)  the text is in GR9a'. Also read the PB5895 self-addend arm (ReportSectionBinder.cs, SumAdditionsInDependencyOrder gate at 1985); the reader names that gate in the emitter.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Fires",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Fires",
+   "digest": "663622fea72a027d70c627cd1f838cd60e317007f9c6c7e057c738e76d281420"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyRolled",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#ApplyRolled",
+   "digest": "8f4761476eebefa48ab8422f7619140ddd4978bd055671c48fe0a7d8f2e0760c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#SumAddition",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#SumAddition",
+   "digest": "aeaa20e9417e5597892e51bd7f7d688c773849f6b40f3c5117b7c66775e02f27"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
+   "digest": "fdd4c7408bf1a609a70a4abf4018d6c4abbcc085ca1f1675bbb2ade0ae795799"
+  }
+ ]
 }

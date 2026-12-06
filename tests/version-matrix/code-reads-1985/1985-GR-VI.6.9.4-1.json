@@ -65,5 +65,12 @@
   "evidence": "rcont.cob (rcont-002) at --std 85 tried positions the reader did not: CONTINUE before and after another statement in one sentence (N1 01); CONTINUE as the ELSE of an inner IF in a nested IF without END-IF (N2 FELL, neither wrong branch); CONTINUE as SEARCH AT END (N3 index 4, no WHEN) and as a SEARCH WHEN imperative (N4 index 1); a paragraph whose only statement is CONTINUE, PERFORMed (N5 00) and as the first of a PERFORM THRU range (N6 01); a GO TO target paragraph beginning with CONTINUE (N7 END). Nothing changed data or flow. The 2023 AFTER phrase is the only later form, and the reader showed it refused. cite.py: OK §1985:VI.6.9.4 GR1 the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
+  }
+ ]
 }

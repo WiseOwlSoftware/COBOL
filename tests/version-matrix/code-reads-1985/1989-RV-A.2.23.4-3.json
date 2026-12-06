@@ -2,55 +2,78 @@
  "rule-id": "1989-RV-A.2.23.4-3",
  "rule-digest": "51d71964dc81",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-180",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-c",
   "sources": {
-   "reader": "b5874b3639f0d78b2869cfd0326da0530db24cab4e135f6db89df4567e71ba0b",
-   "refuter": "bbae1edda13178c47e7bf070f2019b28f1f8b3a3c1be48f6bd6c487443c94d19"
+   "reader": "657e194d0bc1c9f4c7446c72c4fabeffbdaf18d8faf3449ccabd2aab710efcbc",
+   "refuter": "755acae92e94c03c65d5f3edf8cd58a1ca1267a838d614f3a2e8284226a9e63f"
   },
   "imported": {
-   "reader": "da93ae9bb539bdb3b72c69eee794f60d365c1e08e0725a373b0ce6a559b0d89e",
-   "refuter": "88f39d4ff830d795753c8690a0881871cd048cc5c3e292fa13abc11340a927c7"
+   "reader": "d5d37416a75612e7c40bbb21cae315c2e9315917b41b09e660bd3e172d5b45f9",
+   "refuter": "1724587fb71a93fe5234695d17da16d5064611e17530201f1ad653f28756e83f"
   }
  },
  "reader": {
   "rule-id": "1989-RV-A.2.23.4-3",
   "verdict": "CONFORMS",
-  "requirement": "When FUNCTION MAX is alphanumeric (all arguments alphabetic or alphanumeric class, including groups, numeric-edited items, reference-modified and ALL-subscripted operands and ODO groups at their current size), the returned value has the size of the selected argument-1.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#OperandCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#ExtremeIndex",
+  "requirement": "At 1985 an alphanumeric-type FUNCTION MAX (all arguments alphabetic and/or alphanumeric, including group, numeric-edited, ref-modified and figurative arguments) returns a value whose size is exactly the size of the selected argument-1, not the longest or a fixed size.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StrArgList; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
-    "switches": "the function's IntroducedIn (85 for MAX, MEAN, MEDIAN) against DialectLevel: COBOL1502 before it",
+    "switches": "sig.Window.VerdictAt: the intrinsic's edition window (catalog row IntroducedIn 85 for MAX/MIN/ORD-MAX), no report at 85",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
-    "switches": "ArgPredicate.AppliesAt(edition year) selects which argument predicates are asked; the class screen, not the returned-value path",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement",
+    "switches": "ConstructRegistry numeric-function-identifier-operand-2002: at 85 a numeric/integer MAX/MIN/ORD-MAX written where an identifier stands is refused (SR4); an arithmetic-expression use and an alphanumeric MAX/MIN are untouched",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation",
+    "switches": "edition.AlphabeticIsAlphanumeric (non-polymorphic positions only) and the cited clause text; the Polymorphic arm MAX/MIN/ORD-MAX take is edition-free",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Edition|DialectLevel|CobolVersion|ConstructRegistry|DialectBehavior over IntrinsicRenderer.cs, IntrinsicCarrierRules.cs, FunctionValueLane.cs, CobolIntrinsics.Exact.cs, CobolIntrinsics.Dec.cs, CobolIntrinsics.ExactValue.cs and CobolTable.cs found none on the MAX/MEAN/MEDIAN arms; the edition is read only in IntrinsicBinder (availability window, identifier-placement screen, argument predicates) and through the arithmetic mode",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f33_02 covers PIC A and PIC X items and literals; not exercised there are group, ODO-group, reference-modified and ALL(ref-mod) arguments and a size read through FUNCTION LENGTH (probed here)",
+  "edition-search": "grep -n Edition|CobolVersion|Has(|Version over IntrinsicBinder.cs, IntrinsicArgumentRules.cs, IntrinsicResultType.cs, IntrinsicRenderer.cs and the runtime CobolIntrinsics.Selection/Select/Exact.cs: the result-type rule (IntrinsicResultType.Resolve takes only the arithmetic mode), the comparesStrings choice, CollatePrefix, the renderer's MAX/MIN/ORD-MAX arms and ExtremeIndex with its StringOrder/ScaledOrder consult no edition; the edition enters only at the three binder sites listed",
+  "behaviour-differs-by-edition": "no: MaxString returns the selected argument's string unchanged at every edition; IntrinsicResultType.Resolve makes the alphabetic/alphanumeric mix alphanumeric with no edition input",
+  "witnesses-cover": "part: g85_f33_02 covers PIC A beside PIC X items and literal ties by DISPLAY; not exercised there: the size seen by FUNCTION LENGTH, STRING DELIMITED BY SIZE and reference modification of the result, group and ref-modified selected arguments",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-180/src/maxtie.cob",
-    "printed": "A3=[AB ] A4=[AB   ] A5=[AB] A6=[AB   ] A9=[AB ] AA=[AB   ] AB=[AB] AC=[ ] L1=03 L2=05 N1=+999999999999999999 N2=-999999999999999999 N3=+000000000000000000 N4=SIZE N5=5 A1=[B   ] A2=[B  ]",
-    "expected": "size of the selected argument: 3, 5, 2, 5, 3 (ODO N=3), 5 (ODO N=5), 2, 1; FUNCTION LENGTH of MAX(W-A W-X)=3 and of MAX(W-X W-A)=5; TE(ALL)(1:3) selected element size 3"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p1alpha.cob",
+    "printed": "R1 03 R2 02 R3 01 R4 10 R5 04 A5 [AB ] A6 [AB] D1 [AB12] D2 [AB12  ] (MATCH)",
+    "expected": "FUNCTION LENGTH of the result = size of the selected argument: A(3) 3, X(2) 2, literal 1, X(10) 10, S1(3:4) 4; groups of 4 and 6 return 4 and 6"
    },
    {
-    "class": "a,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-180/src/maxpcs2.cob",
-    "printed": "Q1=[B] Q2=[C] Q3=[B  ] Q4=[ ] Q5=[A]",
-    "expected": "Q1 size 1 (ref-mod (1:1) per element), Q3 size 3, Q4 size 1"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p6size.cob",
+    "printed": "S1 [AB|AB   |AB |       ] 14 S2 [AB   ] S3 [B] S4 EQ (MATCH)",
+    "expected": "STRING ... DELIMITED BY SIZE sends 2, 5 and 3 characters: each the size of the selected (leftmost-tied) argument; ref-mod of the result within that size"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p1alpha.cob",
+    "printed": "A1 [V] A2 [MNOPQRSTUV] A3 [ZZ ] A4 [ZZ ] R5 04 (MATCH)",
+    "expected": "reference-modified arguments at both bounds (1:1),(10:1),(1:10) compare and return their own content and size; ODO table elements compare as their content"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p4all.cob",
+    "printed": "V1 [BBB] V2 1 V3 [ZZZ] V4 3 V5 2 V6 -3.0 V7 4 (MATCH)",
+    "expected": "TE(ALL) over OCCURS DEPENDING ON ranges 1..CNT (§1989:A.2.2): CNT=2 ties BBB/BBB -> first; CNT=3 -> ZZZ, ordinal 3; TN(ALL) 2.5 tie -> ordinal 2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p5ref.cob",
+    "printed": "COBOL1627 on MAX(1 \"A\"), ORD-MAX(N1 X1), MIN(N1 E1) (class mismatch, §1989:A.2.23.3/A.2.32.3/A.2.27.3); COBOL0900 on numeric MAX/MIN in DISPLAY (§1985:IV.4.3.8.3.3 SR4); COBOL1504 + COBOL0900 on ORD-MAX ()",
+    "expected": "each refused at 85"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-180/src/maxlater.cob",
-    "printed": "COBOL0900 floating-point numeric literal 1.5E1 requires COBOL-2002 (lines 9, 11, 12); COBOL0900 national literal N\"AB\" requires COBOL-2002 plus COBOL1627 class mismatch (line 10)",
-    "expected": "a national argument (the 2002 national MAX type) is refused at --std 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-c/src/p5nat.cob",
+    "printed": "COBOL0900: the national literal N\"...\" requires COBOL-2002 (four times)",
+    "expected": "a 2002 national argument refused at 85"
    }
   ],
   "citations": [
@@ -59,11 +82,11 @@
     "check": "OK  §1989:A.2.23.4 RV3  (2.23.4 Returned Values)  the text is in RV3"
    },
    {
-    "cite": "§1989:A.2.2 AR4",
-    "check": "OK  §1989:A.2.2 AR4  (2.2 ARGUMENTS**)  the text is in AR4"
+    "cite": "§1989:A.2.3",
+    "check": "OK  §1989:A.2.3  (2.3 TYPES OF FUNCTIONS)  the text is in the clause; it lies in GR1"
    }
   ],
-  "notes": "MaxString returns the selected string itself, so its length is the selected operand's length at run time, which covers ODO groups and reference modification. The MAX-to-alphanumeric typing is IntrinsicResultType.Resolve via the catalog row's FollowsUniformArguments rule, edition-blind.",
+  "notes": "The string carrier returns xs[ExtremeIndex(...)], the selected argument's own string; FUNCTION LENGTH, STRING DELIMITED BY SIZE and (1:5)/(2:1) reference modification of the result all see that size. At --std 2023 the same programs p1alpha, p2num, p3pcs, p4all print identical output (MATCH). Class e (files) does not apply: the rule reaches no file operation.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -77,8 +100,23 @@
   "rule-id": "1989-RV-A.2.23.4-3",
   "refutation": "UPHELD",
   "classes": "a,b,c,d",
-  "evidence": "Aimed at the returned size where it is observable beyond DISPLAY: maxsz-001 J1 MOVE MAX (W-A W-X) TO X(5) JUSTIFIED RIGHT gives [  AB ] (size 3 of the selected PIC A(3)), J2 MAX (W-X W-A) gives [AB   ] (size 5); S1 STRING ... DELIMITED BY SIZE gives [AB |]; numeric-edited arguments are class alphanumeric and typed alphanumeric: E1 MAX (NEA PIC 9.9 = '9.0', NEB PIC ZZ9 = '100') returns '9.0' by the character comparison (a numeric comparison would pick 100), L1 LENGTH 03, E2 MAX (NE1 ZZ9 '  5', NE2 Z9.9 ' 5.0') returns ' 5.0', L2 04. maxnest-001 N3 MAX (FUNCTION UPPER-CASE (W-Y X(4)) W-A W-X) gives size 4, L1 04, N4 MAX (W-X FUNCTION REVERSE (W-A)) gives size 5, R1 reference modification (2:2) of the result 'B '. degen-001 G1 MAX (W-A) size 3, G2 ODO ALL of one element size 2. numplace: numeric MAX as an identifier refused at 85 (numplace-001 COBOL0900), accepted at 2023 (numplace-002). cite.py: OK §1989:A.2.23.4 RV3 'the size of the returned value is the same as the size of the selected argument-1'; OK §1989:A.2.2 AR3 'A data item of the class alphabetic or alphanumeric or a nonnumeric literal must be specified'.",
-  "edition-sites-missed": [],
+  "evidence": "Attack: size of a selected figurative (one character unassociated, §1985:IV.4.2.2.2.3 (2)/(3)) and of a leftmost-tied shorter argument. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r5figsz.cob (runs/r5figsz-001, MATCH): MAX(\"ZZA\" ALL \"Z\")=[ZZA], ORD-MAX=1 (ALL \"Z\" one character, unassociated); LENGTH(MAX(HIGH-VALUE X3))=1; LENGTH(MAX(S3 SPACE))=3 and LENGTH(MAX(SPACE S3))=1 (leftmost tie keeps its own size); MIN(ALL \"AB\" \"AB \")=[AB] length 2; LENGTH(MAX(\"A\"\"B\" \"A\"))=3 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r1also.cob (runs/r1also-001, MATCH): ALPHABET MYSEQ IS \" \" ALSO \"X\" \"A\" ALSO \"a\" \"B\" as PCS; Q1 MAX(\"a\" \"A\")=[a], Q2 MAX(\"A\" \"a\")=[A], Q3 MIN(\"a\" \"A\")=[a], Q4 ORD-MAX(\"a\" \"A\")=1, Q5 ORD-MAX(\"A\" \"a\" \"B\")=3, Q6 MAX(\"a\" \"AX\" \"A  \")=[a] (padding space ALSO X ties all three), Q7 MIN(\"AX\" \"a\" \"A  \")=[AX], Q8 ORD-MAX=1 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r3fig.cob (runs/r3fig-001, MATCH): PCS EBCDIC: ORD-MAX(X1 HIGH-VALUE)=2, ORD-MIN(X1 LOW-VALUE)=2, ORD-MAX(\"9\" \"Z\")=1, groups \"aA\"/\"a5\" ORD-MAX=2 and MIN=[aA], MAX(\"a\" \"A\" \"Z\")=[Z], MIN(\" \" \"a\" \".\")=[ ], ORD-MAX(QUOTE \"A\")=2 | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r6legal.cob (runs/r6legal-002, MATCH): IF MAX(1 2)=2, IF ORD-MAX(X1 X2)=2, MOVE MAX(X1 X2) TO X(4) -> [AC  ], IF MIN(X1 X2)=\"AB\", COMPUTE N = N + MAX(3 4) -> 04, IF MAX(..) > MIN(..) all accepted and right; (runs/r6legal-001: ADD FUNCTION MAX(3 4) TO N refused COBOL0900, correct by §1989:A.2.3 'A numeric function may be used only in an arithmetic expression') | E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-c/src/r7refuse.cob (runs/r7refuse-001, compile-only): MOVE FUNCTION MAX(1 2) TO N refused COBOL0900; PIC 1 boolean arguments refused (COBOL1627 + COBOL0900); PIC N national item refused COBOL0900 | cite.py: OK  §1989:A.2.23.4 RV3  (2.23.4 Returned Values)  the text is in RV3 ; OK  §1985:IV.4.2.2.2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in the clause; it lies in GRL2.2 ; OK  §1985:IV.4.2.2.2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in the clause; it lies in GRL2.3 ; OK  §1985:VI.6.3.1.1.2  (6.3.1.1.2 Comparison of Nonnumeric Operands)  the text is in the clause; it lies in GRL2.2 | Code read: CobolIntrinsics.Selection.cs#ExtremeIndex replaces the selection only on a strictly greater/less Compare, StringOrder takes CobolCollation.Compare when IntrinsicRenderer.cs#CollatePrefix passes the PCS, else CobolString.Compare (space padding); numeric MAX/MIN select through ScaledOrder (or DecOrder past receiver headroom) before rescaling only the selected value; no edition consult in the selection path.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument: IntrinsicCarrierRules.RoundsStandardArgument(name, ctx.Data.DialectLevel) under num.StandardIntermediate; not reachable at 85 (ARITHMETIC IS STANDARD is not a 1985 form), so no effect on these rules",
+   "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#DomainRuleCited: EditionInfo.Of(DialectLevel) picks the cited clause text only"
+  ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "35af8c75211501547bcc8e7390407075a464a85c1747f0d42e7486011d2c5077"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StrArgList",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#StrArgList",
+   "digest": "1cee2556a89803875f40cfc26cbb89d559404e75889dbcd93e9e1f50d760df1a"
+  }
+ ]
 }

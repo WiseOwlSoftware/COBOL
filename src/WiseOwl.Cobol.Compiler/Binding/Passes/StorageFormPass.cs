@@ -252,7 +252,7 @@ internal static class StorageFormPass
                     changed |= UnifyPair(m, baseM);
                 }
                 foreach (bool factory in (ReadOnlySpan<bool>)[false, true])
-                    foreach (var iface in classes.ImplementsClosure(cls, factory))
+                    foreach (var iface in ObjectReferenceFacts.ImplementsClosure(cls, factory))
                         foreach (var proto in classes.Names.AllPrototypes(iface))
                             if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)   // the roster key (PB303)
                                 changed |= UnifyPair(impl, proto);

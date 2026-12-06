@@ -28,7 +28,7 @@ public sealed class Item8RollbackSiteDriftTests
     /// <summary>The compiler project's C# with each line's comment removed (a citation may name the methods).</summary>
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -49,10 +49,10 @@ public sealed class Item8RollbackSiteDriftTests
             foreach (Match m in Item8Write.Matches(text))
                 writes.Add($"{rel}: RuntimeApi.{m.Groups[1].Value}");
         Assert.Equal(
-            ["CodeGen/Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackDueOnFatal",
-             "CodeGen/Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackOnFatal"],
+            ["Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackDueOnFatal",
+             "Verbs/SequentialIoEmitter.cs: RuntimeApi.RollbackOnFatal"],
             writes.Order(StringComparer.Ordinal).ToArray());
-        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SequentialIoEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SequentialIoEmitter.cs"));
         Assert.Contains("private string EmitItem8Question(", emitter, StringComparison.Ordinal);
         Assert.Contains("private void EmitItem8Rollback(", emitter, StringComparison.Ordinal);
     }
@@ -65,7 +65,7 @@ public sealed class Item8RollbackSiteDriftTests
             foreach (Match m in Item8EntryName.Matches(text))
                 names.Add($"{rel}: {m.Groups[1].Value}");
         Assert.Equal(
-            ["CodeGen/Roslyn/RuntimeApi.cs: RollbackDueOnFatal", "CodeGen/Roslyn/RuntimeApi.cs: RollbackOnFatal"],
+            ["Roslyn/RuntimeApi.cs: RollbackDueOnFatal", "Roslyn/RuntimeApi.cs: RollbackOnFatal"],
             names.Order(StringComparer.Ordinal).ToArray());
     }
 
@@ -77,7 +77,7 @@ public sealed class Item8RollbackSiteDriftTests
     [Fact]
     public void EverySortMergeTransferHook_PassesSortMergeTransferAndVerbDisposes()
     {
-        string sort = string.Join('\n', File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SortEmitter.cs")));
+        string sort = string.Join('\n', File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SortEmitter.cs")));
         var calls = UseHookCall.Matches(sort).Select(m => m.Groups[1].Value).ToList();
         Assert.True(calls.Count > 0, "the guard saw no EmitUseHook call in SortEmitter.cs: the emitter or the hook moved");
         Assert.All(calls, args =>

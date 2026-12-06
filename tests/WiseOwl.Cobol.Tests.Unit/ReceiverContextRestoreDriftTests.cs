@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ReceiverContextRestoreDriftTests
 {
     private static string Source() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
 
     /// <summary>Every method that assigns <c>_rcv</c> must also restore it. The restore is recognised by the
     /// <c>finally { _rcv = saved…</c> idiom the four entries share.</summary>

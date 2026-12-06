@@ -33,7 +33,7 @@ using WiseOwl.Cobol.Runtime;
 /// unconstrained, so none of those can be answered inside the definition, only inside an expansion. So each
 /// expansion becomes an ORDINARY class definition: the parameterized definition's own tokens, re-parsed with each
 /// formal replaced by its actual (GR5's own words) and the header renamed to the expansion's name. From
-/// <see cref="OoClassTable.Build"/> onward nothing can tell an expansion from a written class — which is exactly
+/// <see cref="OoClassTableBuilder.Build"/> onward nothing can tell an expansion from a written class — which is exactly
 /// the "in all respects" of §2023:9.3.12, and makes every later OO rule apply to expansions with no new code.</para>
 ///
 /// <para><b>Why token substitution is the rule and not an approximation.</b> §2023:11.3.4 GR6 (§2023:11.6.4 GR4 for an
@@ -70,7 +70,7 @@ internal static class OoExpansion
     /// then one synthesized definition per distinct expansion (in first-specifier order), plus the names of the
     /// parameterized definitions (class and interface names share one namespace, §2023:8.3.2.2) and the parameterized
     /// definitions themselves — kept out of the class table, but still class and interface definitions that every
-    /// rule of their own text governs (kb/Work PB1505, PB2051): <c>OoClassTable.Build</c> screens their headers and the
+    /// rule of their own text governs (kb/Work PB1505, PB2051): <c>OoClassTableBuilder.Build</c> screens their headers and the
     /// binder binds each as itself (<c>OoDriver.BindParameterized</c>), emitting nothing — and the names of the
     /// definitions that some expansion re-binds (<see cref="ExpansionNames.IsExpanded"/>, the names of the expansion that the
     /// group tier of the symbol table holds, <see cref="Result.Names"/>): those are checked through their

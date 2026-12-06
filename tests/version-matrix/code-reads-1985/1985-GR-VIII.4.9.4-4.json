@@ -69,5 +69,17 @@
   "evidence": "rfpi.cob at --std 85: WRITE RREC FROM WS-SRC to an occupied slot -> INVALID KEY 22, WS-SRC still SRC123 (identifier-1 available after a FAILED WRITE as well) and RREC SRC123 (the GR3 MOVE ran, GR15 leaves the area as the MOVE left it). rfunc.cob: FROM FUNCTION LENGTH(\"ABC\") refused at 85 (COBOL1914 citing §1985:VIII.4.9.3 SR1 and COBOL0900), so the operand class GR4 ranges over is the 1985 one; FROM literal refusal was shown by the reader. cite.py: OK §1985:VIII.4.9.4 GR4 'the information in the area referenced by identifier-1 is available'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  }
+ ]
 }

@@ -76,7 +76,7 @@ repositoryParagraph
 
 repositoryEntry
     : FUNCTION ALL INTRINSIC
-    | FUNCTION nnFunctionName1=functionName+ INTRINSIC
+    | FUNCTION ({!keywordContinuesHere()}? nnFunctionName1=functionName)+ INTRINSIC
     | FUNCTION defFunctionName1=functionName externalizedNamePhrase?   // §2023:12.3.8.2 user-defined-function-specifier [AS literal-5]
     | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); className rule in Core/CobolOO.g4
     | INTERFACE defInterfaceName1=interfaceName externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
@@ -515,7 +515,7 @@ classDefinitionClause
 // before a word could be an operand keeps its reading. The predicate sits at the LEFT EDGE of the loop body, where
 // it steers the loop decision.
 classValueSet
-    : classValueItem ({classOperandAhead()}? COMMA? classValueItem)*
+    : classValueItem ({classOperandAhead() && !keywordContinuesHere()}? COMMA? classValueItem)*
     ;
 
 classValueItem
@@ -535,7 +535,7 @@ classValueItem
 // the claim was made in the same change set that decided the grammar, and nothing checked it against the file.
 symbolicCharactersClause
     : SYMBOLIC CHARACTERS? specialNamesForPhrase?
-      defSymbolicCharacterEntry1=symbolicCharacterEntry+ (IN refCobolWord1=cobolWord)? misplacedSpecialNamesForPhrase?
+      ({!keywordContinuesHere()}? defSymbolicCharacterEntry1=symbolicCharacterEntry)+ (IN refCobolWord1=cobolWord)? misplacedSpecialNamesForPhrase?
     ;
 
 // ⛔ integer-1 IS AN `integer-n` POSITION, so an integer constant-name stands there (ISO §2023:13.10.3 SR2; kb/Work PB1948)
@@ -552,8 +552,8 @@ symbolicCharactersClause
 // group's ordinals (`SC-A IS K1 SC-B K2`) is regrouped correctly.
 symbolicCharacterEntry
     : defCobolWord1=cobolWord+ (IS | ARE)? integerLiteral+
-    | defCobolWord2=cobolWord+ (IS | ARE) refIntegerOperand1=integerOperand+
-    | defCobolWord3=cobolWord+
+    | defCobolWord2=cobolWord+ (IS | ARE) ({!keywordContinuesHere()}? refIntegerOperand1=integerOperand)+
+    | ({!keywordContinuesHere()}? defCobolWord3=cobolWord)+
     ;
 
 // ALPHABET alphabet-name-1 [FOR ALPHANUMERIC] IS {NATIVE|STANDARD-1|STANDARD-2|literal-phrase…}
@@ -599,7 +599,7 @@ alphabetDefinition
     | STANDARD_1
     | STANDARD_2
     | alphabetLocalePhrase
-    | refAlphabetEntry1=alphabetEntry (COMMA? refAlphabetEntry2=alphabetEntry)*
+    | refAlphabetEntry1=alphabetEntry ({!keywordContinuesHere()}? COMMA? refAlphabetEntry2=alphabetEntry)*
     ;
 
 // `IS LOCALE [ locale-name-2 ]` (§2023:12.3.7.2, either branch; kb/Work PB100/PB101): LOCALE is the phrase's own

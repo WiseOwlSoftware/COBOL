@@ -53,5 +53,17 @@
   "evidence": "q3a.cob (runs/q3a-002): three record descriptions in one FD: RA (USAGE INDEX item, S9(3) SIGN LEADING SEPARATE, X(4) JUSTIFIED RIGHT), RB (4 x X(4)), RC (X OCCURS 16 INDEXED BY). No I/O: saving RB, changing RA-IX/RA-S, restoring RB brings back IX=05 S=-042 J='  AB' (the index item lives in the shared area); SEARCH over RC finds the separate sign at position 9 (behind the 8-byte index item). After READ, R1 IX=05 S=-042; after saving record 2 through RB and an AT END READ, restoring RB gives IX=03 S=+123 J=' XYZ'. Every description aliases the one area, including an index data item and a JUSTIFIED item. Citation: OK §1985:VII.4.4.4 GR6 (the text is in GR6).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImageInto",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitImageInto",
+   "digest": "0b29ee57b94b75a7649d016b770c7062ff5c3575ed7d724b917e28b69b1cd037"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable",
+   "digest": "aefea4d19723f9ba75f86317258e33224fc2b67cf9fa09e29f456d286c0bac29"
+  }
+ ]
 }

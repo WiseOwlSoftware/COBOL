@@ -117,5 +117,12 @@
   "evidence": "IPZ.cob at 85 and 2023 (identical): -0.001 moved into S9V99 DISPLAY/COMP/COMP-3/SIGN TRAILING SEPARATE/SIGN LEADING, unsigned 9V99 ZERO, P-scaled SPPP9 and S9PP, 0 - (x * -1), - 0.001 * 0, 0 / - 7, N1 + 0.5 with N1=-0.5, INTEGER-PART(Z) * -1, unary minus, nested INTEGER-PART, a literal 00000000000000000.0: every result +0 into +9, -9 (QF[ 0]), SIGN LEADING/TRAILING SEPARATE (+0 / 0+), COMP-3 tested = 0 and NOT NEGATIVE, CR/DB editing (0 with no CR/DB). IPN.cob: a stored negative-zero overpunch (REDEFINES bytes '00}', DISPLAY S shows -0.00) -> INTEGER-PART returns +0, not < 0, = 0. cite.py: OK §1989:A.2.18.4 RV1; OK §1989:A.2.18.4 RV3 (the -0.5 case lies in RV3 and also gives +0).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  }
+ ]
 }

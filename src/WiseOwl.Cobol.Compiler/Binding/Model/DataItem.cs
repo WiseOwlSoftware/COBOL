@@ -16,6 +16,22 @@ public enum EntrySection
     Communication,
 }
 
+/// <summary>The words a diagnostic names an <see cref="EntrySection"/> by — the section-worded operand and placement
+/// rules (the clause-placement residence test, the file-control and RECORD clause operand rules) all phrase it one way.</summary>
+public static class EntrySectionWords
+{
+    /// <summary>The section's name as the standard writes it in running text ("working-storage section").</summary>
+    public static string Words(this EntrySection section) => section switch
+    {
+        EntrySection.WorkingStorage => "working-storage section",
+        EntrySection.LocalStorage => "local-storage section",
+        EntrySection.Linkage => "linkage section",
+        EntrySection.File => "file section",
+        EntrySection.Communication => "communication section",
+        _ => section.ToString(),
+    };
+}
+
 /// <summary>The deferred declaration verdict <see cref="DataItem.Pending"/> carries between entry bind and the
 /// <c>DataBinder.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
 /// reference-identity sentinel PicInfos <c>NationalUsagePending</c>/<c>BitUsagePending</c>/<c>RecoveryItem</c>).</summary>
@@ -281,8 +297,8 @@ public sealed class DataItem
     /// <summary>⛔ THE ONE READER FOR "what literal initializes this item at this occurrence" — the Format-1
     /// <see cref="RawValue"/>, which is the same for every occurrence (§2023:13.18.63.4 GR9), or the Format-2 literal
     /// keyed to <paramref name="subs"/> (GR12–GR15). It lives HERE because the two emit lanes ask it and may not
-    /// answer differently: <see cref="WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.InitializerFor"/> (the record-struct
-    /// fields) and <see cref="WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ImageInitializer.ImageInitOf"/> (the character-image backings).
+    /// answer differently: <c>DataDivision.ValueInitializer.InitializerFor</c> (the C# back end) (the record-struct
+    /// fields) and <c>DataDivision.ImageInitializer.ImageInitOf</c> (the C# back end) (the character-image backings).
     /// A GROUP subject's answer is its group-level VALUE either way — §2023:13.18.63.3 SR16 carries SR13 onto format 2,
     /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupValueSlicer.AreaOf</c> reads this too.</summary>
     public string? ValueAt(Subscripts subs) => TableValuePlan is { } plan ? plan.LiteralAt(subs) : RawValue;
@@ -331,6 +347,24 @@ public sealed class DataItem
     /// <c>TYPE S</c>, and §2023:8.5.3.1 makes an item "described with a TYPE clause that references a type declaration
     /// specifying the STRONG phrase" strongly typed. False for an entry that is not a type declaration.</summary>
     public bool DeclaresStrongType => IsTypedef && (TypedefStrong || StrongType);
+
+    /// <summary>"Subordinate to a TYPE DECLARATION that includes the STRONG phrase" — §2023:13.18.60.3 SR14's second arm, and
+    /// §2023:13.16.3 SR24g)'s second arm, which are the same words and so are ONE predicate (kb/Work PB183, PB488).
+    /// ⛔ The test is the DECLARATION-side <see cref="DeclaresStrongType"/> of an enclosing TYPEDEF template root, NOT the
+    /// post-expansion <see cref="StrongType"/>: both rules say "subordinate to a type declaration that includes the STRONG
+    /// phrase", and screening the TEMPLATE — which <c>DataBinder.ConformanceForest</c> visits once and whose clones it
+    /// prunes — is what makes this a once-per-source verdict anchored at the entry the programmer wrote. Reading the
+    /// post-expansion flag instead would let a WEAK typedef's pointer member escape at the template and then fire once per
+    /// TYPE reference site: wrong site, wrong count, and a diagnostic naming a line that is not the defect.</summary>
+    public bool IsUnderStrongTypeDeclaration
+    {
+        get
+        {
+            for (var p = Parent; p is not null; p = p.Parent)
+                if (p.DeclaresStrongType) return true;
+            return false;
+        }
+    }
 
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
@@ -384,6 +418,14 @@ public sealed class DataItem
     /// report it a second time at a legal entry (kb/Work PB1629). A fact that involves the site itself or anything outside
     /// the copy is a fact of the PLACEMENT, and the site reports it.</summary>
     public bool IsCopiedUnder(DataItem site) => !ReferenceEquals(this, site) && ReferenceEquals(ReferenceSite, site);
+
+    /// <summary>The clause that tells the user which entry to edit when a diagnostic's subject is a member the entry
+    /// copied in (kb/Work PB1629): empty for an entry the programmer wrote, else the TYPE or SAME AS subject the
+    /// diagnostic is positioned at (<see cref="ReferenceSite"/>).</summary>
+    public string ViaReference =>
+        ReferenceSite is var site && !ReferenceEquals(site, this)
+            ? $" — part of the description '{site.CobolName ?? "FILLER"}' copies in through its TYPE or SAME AS clause"
+            : "";
 
     /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause (ISO §2023:13.18.22.3 SR1 — a level-1
     /// type declaration may be external; §2023:13.18.58.3 SR3). The type declaration itself has no storage
@@ -506,15 +548,38 @@ public sealed class DataItem
     /// kb/Work PB5888 review R1-1): an <c>AS literal-1</c> record name may hold any character, so no joined string is one.</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity() => ExternalItemIdentity([]);
 
+    /// <summary>⛔ THE EXTERNAL RECORD WHOSE STORAGE THIS ITEM OCCUPIES (kb/Work PB6741): this item's own record when that record has the
+    /// external attribute (<see cref="HasExternalAttribute"/>), else, for a record described by a written REDEFINES of an external
+    /// record, the external record at the end of the REDEFINES chain; null when the storage is not external. A program may describe
+    /// the complete external record again by a REDEFINES (§1985:X.4.5.4 GR2), and "a data item … is external if the storage associated
+    /// with that object is associated with the run unit" (§1985:X.1.3.4), so an item of the redefining record is an external data item
+    /// of the storage it shares (§1985:VIII.2.4.4 GR8; §2023:14.8.4.2 "the same corresponding storage"). The redefining record gains no
+    /// external attribute of its own (§2023:13.16.3 SR5 refuses the EXTERNAL clause beside REDEFINES), so only the identity asks this.</summary>
+    private DataItem? ExternalStorageRecord
+    {
+        get
+        {
+            var record = Root;
+            for (var hops = 0; hops < 64; hops++)
+            {
+                if (record.HasExternalAttribute) return record;
+                if (record.RedefinesKind is not RedefinitionKind.Clause || record.RedefinesTarget is not { } target) return null;
+                record = target.Root;
+            }
+            return null;   // a REDEFINES cycle is refused elsewhere; never loop on one
+        }
+    }
+
     /// <summary>The identity of ONE OCCURRENCE of this item, for a COBOL-2002 clause operand written with integer-literal
     /// subscripts (<c>RELATIVE KEY IS RK(2)</c>, §2002:5.1.3; kb/Work PB5602): the record and the item's name, the occurrence the
     /// subscripts select, and that occurrence's storage, so two occurrences of one external table are two items. No subscripts
     /// is the item's own identity (<see cref="ExternalItemIdentity()"/>).</summary>
     public ExternalDataItemIdentity? ExternalItemIdentity(IReadOnlyList<int> occurrence)
     {
-        if (!HasExternalAttribute) return null;   // not an external data item
+        var storage = ExternalStorageRecord;
+        if (storage is null) return null;   // not an external data item
         var root = Root;
-        return new ExternalDataItemIdentity(root.ExternalStorageName(),
+        return new ExternalDataItemIdentity(storage.ExternalStorageName(),
             ReferenceEquals(root, this) ? null : CobolNames.UpperFold(CobolName ?? "?"),
             string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
@@ -526,11 +591,25 @@ public sealed class DataItem
     /// INITIALIZE background reaches it and a group-level VALUE sends nothing (§2023:14.9.20.4 GR5c, GR6) — so the
     /// emitters seed a constant record by <c>SeedRecipe.Initialize</c> (<c>ValueInitializer.RecipeFor</c>, kb/Work
     /// PB1233), and neither it nor any subordinate may be a receiving operand
-    /// (§2023:13.18.15.3 SR2 → COBOL1548 at the receiving chokepoints; <c>DataBinder.IsConstantRecordItem</c>
+    /// (§2023:13.18.15.3 SR2 → COBOL1548 at the receiving chokepoints; <see cref="IsWithinConstantRecord"/>
     /// walks ancestors). Set only on the root; subordinates are covered by the ancestor walk.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "ISO §2023:13.18.49.4 GR1 excludes CONSTANT RECORD by name (§2023:13.18.49.3 SR10 also forbids it on data-name-1), and §2023:13.18.15.3 SR1 confines it to level 1 so no subordinate carries it")]
     public bool IsConstantRecord { get; init; }
+
+    /// <summary>Whether this item is, or is subordinate to, a CONSTANT RECORD (ISO §2023:13.18.15.3 SR2 — "neither the data
+    /// item described by the subject of the entry nor any data item subordinate to [it] shall be specified as a receiving
+    /// data item"). The flag lives on the level-01 root (<see cref="IsConstantRecord"/>); this walk covers the subtree
+    /// (kb/Work PB1262, PB1418).</summary>
+    public bool IsWithinConstantRecord
+    {
+        get
+        {
+            for (DataItem? n = this; n is not null; n = n.Parent)
+                if (n.IsConstantRecord) return true;
+            return false;
+        }
+    }
 
     /// <summary>The type-name of a <c>TYPE IS type-name</c> reference (ISO §2023:13.18.57), or null. The referencing entry
     /// is CLONED from that type declaration's subtree by the post-build <c>ExpandTypesPass</c> pass (D17), which
@@ -757,6 +836,23 @@ public sealed class DataItem
         "the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a)")]
     public IReadOnlyList<DataItem> Children => _children;
     private readonly List<DataItem> _children = [];
+
+    /// <summary>⛔ THE SUBORDINATES THAT OCCUPY STORAGE OF THEIR OWN (kb/Work PB6659): <see cref="Children"/> in source order, without
+    /// an entry that REDEFINES, which overlays its target and adds no storage ("Storage association for the subject of the entry starts at
+    /// the first bit of the data item referenced by data-name-2", §2023:13.18.44.4 GR1). Decided on <see cref="RedefinesTargetName"/>, the
+    /// written clause, so it answers the same before the REDEFINES pass links <see cref="RedefinesTarget"/> as after it; an unresolved
+    /// REDEFINES is demoted by clearing that name (kb/Work PB93), so it occupies storage here as everywhere. Every walk over a group's
+    /// storage reads this, never its own copy of the filter.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "a view of Children, the hierarchy a copier REBUILDS itself by cloning each child (ISO §2023:13.18.49.4 GR2a); nothing of its own to copy")]
+    public IEnumerable<DataItem> StorageChildren
+    {
+        get
+        {
+            foreach (var c in _children)
+                if (c.RedefinesTargetName is null) yield return c;
+        }
+    }
 
     /// <summary>The C# names this group's record struct holds — its members' and the struct's own reserved members
     /// (<see cref="CsNames.RecordStructMembers"/>). Created with the first member.</summary>
@@ -1023,7 +1119,7 @@ public sealed class DataItem
     /// two for a GROUP-USAGE NATIONAL group: the image of a group IS its storage, so a national member contributes the
     /// bytes it occupies whether it is fixed or dynamic-length (CONFORMANCE.md A.1 items 57 and 63). The ONE reader of the
     /// unit: the group composer, the contiguous layout of a declared and of a cell-backed group, the dynamic-length
-    /// structure (<see cref="FileModel.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
+    /// structure (<see cref="RecordLayout.StructureOf"/>) and the space a table element is filled with all ask it.</summary>
     public int ImageUnit => Pic?.BytesPerPosition
         ?? PicInfo.BytesPerPositionOf(GroupUsage is GroupUsage.National ? Usage.National : Usage.Display);
 
@@ -1267,8 +1363,38 @@ public sealed class DataItem
     public bool IsGroup => Pic is null && Children.Count > 0;
 
     /// <summary>True when the entry has subordinate entries — a group ENTRY, whatever profile its header still holds
-    /// (<see cref="IsGroup"/>'s remarks): the question a pass that precedes the usage walk asks of a description it copies.</summary>
+    /// (<see cref="IsGroup"/>'s remarks): the question a pass that precedes the usage walk asks of a description it copies.
+    /// <para>⛔ Its negation is §2023:8.5.1.3.1'S OWN TEST of an elementary item, and the ONE place either direction of the
+    /// picture-placement rule asks it (<c>CheckPictureRequiredPass</c>, and <c>CheckClauseSubjectsPass</c> for the clauses
+    /// §2023:13.16.3 SR11 confines to an elementary item): "The most basic subdivisions of a record, that is, those not further
+    /// subdivided, are called elementary items." An entry is elementary IN THE SOURCE'S SENSE exactly when nothing is
+    /// subordinate to it — a property of the written hierarchy, never of <see cref="IsElementary"/>, which is DEFINED as
+    /// <c>Pic is not null</c> and would make both guards circular.</para></summary>
     public bool HasSubordinates => Children.Count > 0;
+
+    /// <summary>An entry that is NEITHER a group NOR elementary: no PICTURE and no subordinate entries — the population of
+    /// §2023:13.16.3 SR8's closing guard ("For any other entry describing an elementary item, a PICTURE clause shall be
+    /// specified except as indicated in Syntax rule 9"; <c>CheckPictureRequiredPass</c>) and of SR9's VALUE-implied PICTURE
+    /// (<c>SynthesizeImpliedPicturesPass</c>).
+    /// <para>⛔ The test cannot be <see cref="IsElementary"/>, which is DEFINED as <c>Pic is not null</c> — asking it about a
+    /// picture-less item is vacuously false and the guard would never fire. "Elementary" in SR8's sense is a property of the
+    /// SOURCE (<see cref="HasSubordinates"/>), so the predicate is the CHILD COUNT.</para>
+    /// <para>Levels 66 (RENAMES) and 88 (condition-name) are not data description entries in Format 1's sense
+    /// (§2023:13.16.2 Formats 2–4) and never carry a PICTURE, so they are excluded by level.</para>
+    /// <para>An UNEXPANDED <c>TYPE</c> or <c>SAME AS</c> reference is excluded too, and by the rule's own words: SR8 governs
+    /// "any other entry DESCRIBING an elementary item", and such an entry describes nothing — §2023:13.18.57.4 GR1 and
+    /// §2023:13.18.49.4 GR1/GR2 give it the REFERENCED entry's description. The exclusion bites for the SR9 synthesis, which
+    /// runs BEFORE <c>ExpandTypesPass</c>, so a TYPE subject's own VALUE never implies a PICTURE of its own
+    /// (<c>01 W TYPE U VALUE "QRSTUV".</c> takes U's size). By the time the SR8 guard runs, every reference — a TYPEDEF
+    /// template member's included, since each declaration is completed as a declaration (kb/Work PB1302) — is expanded, or
+    /// refused and given a recovery profile.</para></summary>
+    public bool IsPictureLessLeaf =>
+        Pic is null && !HasSubordinates && Level is not (66 or 88) && TypeRefName is null && SameAs is null;
+
+    /// <summary>A GROUP entry carrying a VALUE clause — format 1 (<see cref="RawValue"/>) or, per §2023:13.18.63.3 SR16,
+    /// format 2 (<see cref="TableValues"/>) — WRITTEN or ASSUMED: the subject of the group-level VALUE screen
+    /// (<c>CheckGroupValueDeclarationsPass</c>, ISO §2023:13.18.63.3 SR13/SR14).</summary>
+    public bool HasGroupValue => IsGroup && (RawValue is not null || TableValues is not null);
 
     /// <summary>⛔ THE GROUP-ITEM QUESTION IN THE ENTRY'S OWN FORM: the entry has subordinates and no PICTURE the program
     /// wrote (<see cref="Pic"/> absent, or the profile entry bind synthesized for a picture-less usage,
@@ -1460,16 +1586,14 @@ public sealed class DataItem
     public bool CurrentExtentMessageImageCapable => HoldsOnlyMessageTagSlots && CurrentExtentTransferImageCapable;
 
     /// <summary>An OCCURS DEPENDING table whose elements are variable-length groups, at any depth beneath
-    /// <paramref name="g"/> (REDEFINES subtrees aside): a record of this shape needs a count source to be read back
+    /// <paramref name="g"/> (the one walk, <see cref="OdoTableBeneath"/>): a record of this shape needs a count source to be read back
     /// when it does not state its own (kb/Work PB2497; <c>PlaceRenderer.WriteVarGroupContiguous</c>).</summary>
     internal static bool HasOdoTableOfVariableLengthElements(DataItem g) =>
-        g.IsGroup && g.Children.Any(c => c.RedefinesTargetName is null && c.IsGroup
-            && ((c.OccursSpec?.DependingOperand is not null && DataItem.HasVariableLengthSubordinate(c))
-                || HasOdoTableOfVariableLengthElements(c)));
+        OdoTableBeneath(g) is { IsGroup: true } table && HasVariableLengthSubordinate(table);
 
     private bool ComposesCurrentExtent(bool transfer) =>
         IsGroup && DataItem.HasVariableLengthSubordinate(this)
-        && Children.Where(c => c.RedefinesTargetName is null && (c.IsGroup || c.IsElementary))
+        && StorageChildren.Where(c => c.IsGroup || c.IsElementary)
             .All(c => CurrentExtentComposes(c, transfer));
 
     /// <summary>⛔ THE ONE MEMBER LAW of <see cref="CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
@@ -1517,16 +1641,29 @@ public sealed class DataItem
           || (c.IsGroup && !c.IsDynamicTable && c.Occurs is not null && c.OccursSpec?.DependingOperand is null
               && !HasOdoOnOrBeneath(c) && c.ComposesCurrentExtent(transfer))
           || (c.IsGroup && !c.IsDynamicTable && c.OccursSpec?.DependingOperand is not null
-              && !c.Children.Any(m => m.RedefinesTargetName is null && HasOdoOnOrBeneath(m)) && c.ComposesCurrentExtent(transfer));
+              && !HasOdoBeneath(c) && c.ComposesCurrentExtent(transfer));
 
-    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it, or null.
-    /// §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only by entries
-    /// subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of
-    /// every group that contains it — the fact the current-extent composer's character-prefix law rests on.</summary>
+    /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it (<see cref="OdoTableBeneath"/>),
+    /// or null.</summary>
     internal static DataItem? OdoTableOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null ? c
-        : c.IsGroup ? c.Children.Where(m => m.RedefinesTargetName is null).Select(OdoTableOnOrBeneath).FirstOrDefault(t => t is not null)
-        : null;
+        c.OccursSpec?.DependingOperand is not null ? c : OdoTableBeneath(c);
+
+    /// <summary>⛔ THE ONE WALK TO THE OCCURS DEPENDING TABLE BENEATH A GROUP (kb/Work PB6658): the first occurs-depending table
+    /// among <paramref name="g"/>'s STRICT subordinates in the order written, REDEFINES subtrees aside, or null; every other
+    /// question about it (<see cref="OdoTableOnOrBeneath"/>, <see cref="HasOdoBeneath"/>, <see cref="HasOdoOnOrBeneath"/>) is
+    /// this walk. A first match is exact: §2023:13.18.38.3 SR22 lets an occurs-depending subject be followed within its record only
+    /// by entries subordinate to it, so at most one such table lies on any group's chain and it is the TRAILING storage of every
+    /// group that contains it — the fact the current-extent composer's character-prefix law and <c>OdoModel.GeometryOf</c> rest on.
+    /// A redefinition is skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either the original definition
+    /// or the redefinition (COBOL0855), so on a program that compiles no table lies there. Three more walks once answered this —
+    /// two of them stepped into a redefinition and this one did not, so one record had two answers.</summary>
+    internal static DataItem? OdoTableBeneath(DataItem g)
+    {
+        if (!g.IsGroup) return null;
+        foreach (var m in g.StorageChildren)
+            if (OdoTableOnOrBeneath(m) is { } table) return table;
+        return null;
+    }
 
     /// <summary>⛔ THE ONE "can this item cross an activation boundary as an image?" predicate (kb/Work PB204):
     /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
@@ -1550,16 +1687,14 @@ public sealed class DataItem
     /// current-extent composer must classify (see <see cref="CurrentExtentImageCapable"/>). The composer screens
     /// MEMBERS, where the clause may sit on the member itself; <see cref="HasOdoBeneath"/> is the question about a
     /// group's own subordinates.</summary>
-    internal static bool HasOdoOnOrBeneath(DataItem c) =>
-        c.OccursSpec?.DependingOperand is not null || HasOdoBeneath(c);
+    internal static bool HasOdoOnOrBeneath(DataItem c) => OdoTableOnOrBeneath(c) is not null;
 
     /// <summary>An OCCURS DEPENDING clause on a SUBORDINATE of <paramref name="g"/> at any depth, REDEFINES subtrees
     /// aside - NOT on <paramref name="g"/> itself. Its extent varies at run time (§2023:8.5.1.8), so a group struct whose
     /// subordinates hold one takes the table's current count (<c>__odo</c>) in its current-extent methods; a group
     /// that is itself the table (a struct of one OCCURRENCE) does not. THE one definition (the intrinsic binder's
-    /// LENGTH builder asks it too).</summary>
-    internal static bool HasOdoBeneath(DataItem g) =>
-        g.IsGroup && g.Children.Any(m => m.RedefinesTargetName is null && HasOdoOnOrBeneath(m));
+    /// LENGTH builder asks it too), over the one walk <see cref="OdoTableBeneath"/>.</summary>
+    internal static bool HasOdoBeneath(DataItem g) => OdoTableBeneath(g) is not null;
 
     /// <summary>The character width of this item's image — meaningful for an <see cref="IsCharacterImage"/> item. For a
     /// group it is the sum of each child's TOTAL image contribution, i.e. the child's per-occurrence image width × its
@@ -1593,7 +1728,7 @@ public sealed class DataItem
         // (§2023:8.5.1.10; §2023:13.18.2.4 GR1 makes an ANY LENGTH item the activating argument's length).
         IsDynamicLength || IsAnyLength
         || (IsElementary ? ElementaryImageWidth == 0
-            : Children.Where(c => c.RedefinesTargetName is null)
+            : StorageChildren
                       .All(c => c.MinimumOccurrences == 0 || c.MinimumLengthIsZero));
 
     /// <summary>⛔ THE ONE "fewest occurrences this entry can have at run time" — integer-1 of a Format-2
@@ -1645,7 +1780,7 @@ public sealed class DataItem
                 return pic.ByteForm is NumericByteForm.Binary or NumericByteForm.Packed
                         or NumericByteForm.PackedNoSign or NumericByteForm.Ieee32 or NumericByteForm.Ieee64
                     ? pic.StorageWidth
-                    : pic.Digits + (pic.Signed && pic.SignKind is "LeadingSeparate" or "TrailingSeparate" ? 1 : 0);
+                    : pic.ZonedWidth;
             return pic.Length;
         }
     }
@@ -1671,9 +1806,7 @@ public sealed class DataItem
     /// which measures a repeating entry's width before the synthetic print item exists) asks the ONE rule rather
     /// than restating it.</summary>
     public static int DisplayTextWidthOf(PicInfo pic)
-        => pic.Category is PicCategory.Numeric
-            ? pic.Digits + (pic.Signed && pic.SignKind is "LeadingSeparate" or "TrailingSeparate" ? 1 : 0)
-            : pic.Length;
+        => pic.Category is PicCategory.Numeric ? pic.ZonedWidth : pic.Length;
 
     /// <summary>The item's size in BYTES — the FUNCTION BYTE-LENGTH (§2023:15.14) authority (the D7 byte-vs-position
     /// distinction). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count

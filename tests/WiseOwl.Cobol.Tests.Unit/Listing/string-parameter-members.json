@@ -102,10 +102,6 @@
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.CompilerTemps.ForSelf(string, bool)",
-      "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
-    },
-    {
       "member": "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder.LiteralTokenValue(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NonNumericLiteralContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
@@ -144,6 +140,10 @@
     {
       "member": "WiseOwl.Cobol.Compiler.Binding.EcRaiseSite.Exit(string)",
       "reason": "its string is a word of the standard or of the implementor (an intrinsic function name, an implementor-name, a clause or verb keyword), never a user-defined word of the program"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants.Classify(string, bool)",
+      "reason": "its string is the text of a literal, a PICTURE character-string or a format string, which names nothing"
     },
     {
       "member": "WiseOwl.Cobol.Compiler.Binding.FunctionWord.OfWrittenWord(string, WiseOwl.Cobol.Editions.CobolWordsMap)",
@@ -490,11 +490,11 @@
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CSharpLocal.Position(string)",
+      "member": "WiseOwl.Cobol.Backend.CSharp.Roslyn.CSharpLocal.Position(string)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PositionRenderer.OneBased(string)",
+      "member": "WiseOwl.Cobol.Backend.CSharp.Roslyn.PositionRenderer.OneBased(string)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {

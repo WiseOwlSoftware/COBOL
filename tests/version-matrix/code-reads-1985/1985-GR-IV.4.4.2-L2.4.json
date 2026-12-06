@@ -71,5 +71,22 @@
    "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody: DialectLevel >= 2002 adds the UseProcedureExitFilter on ProgramReturn leaving a declarative (SORT termination when an EXIT PROGRAM leaves a USE procedure during another element's SORT); the 1985 arm omits it, so the SORT continues"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitExitProgram",
+   "digest": "7eb83810a0f05c4fd47b5280a6eaae8a9853d01bd751fd52329c70b3034f1f6d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "2e694226819b38ef30594b1a8ae9d1202c73ba8ff6bba9d34b504583a593e25e"
+  }
+ ]
 }

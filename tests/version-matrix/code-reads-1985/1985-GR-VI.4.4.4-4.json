@@ -71,5 +71,12 @@
   "evidence": "The rule only requires an implementor-defined object computer when the entry is absent; the definition is documented (DOC-A.1-126/127). No probe distinguishes behaviour: s1-001, s2-001, s3b-001 compile and run with 'OBJECT-COMPUTER. X.'; the reader's sc2 covers the entry-less paragraph; c2/c3 run without SOURCE-COMPUTER. Refusal of a clause without computer-name and of the lone period at 85 matches §1985:VI.4.4.2. cite.py: 'OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
+  }
+ ]
 }

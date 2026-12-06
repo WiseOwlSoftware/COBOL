@@ -1,6 +1,6 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 BUILT (kb/Work PB5577), S2 to S5 NOT YET.**
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 and S2 BUILT (kb/Work PB5577), S3 to S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
 > Work register: kb/Work PB5577 (the 2002 rows) with the 2023 rows of the same clauses.
@@ -36,20 +36,21 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
 - The plan is built by `ValidateBinder` (`Binding/Procedure/Verbs/ValidateBinder.cs`) walking the operand's elements (GR2: the
   operand and every subordinate item except class index, object and pointer) in DEFINITION ORDER over a `PlaceCursor`. Each element
   becomes a `ValidateElement` carrying its `Place`, and the clauses
-  that apply to each of the five stages (GR4), already bound (S1: the format test only): the PICTURE/USAGE/SIGN format check, the DEFAULT recipe
+  that apply to each of the five stages (GR4), already bound (S1: the format test; S2: the DEFAULT recipe and the DESTINATION moves): the PICTURE/USAGE/SIGN format check, the DEFAULT recipe
   (§2002:13.16.16), the DESTINATION receivers, the CLASS test and the 88-level VALID/INVALID entries, the INVALID WHEN
   conditions (several fold into one OR, GR6d), PRESENT WHEN (§2002:13.16.39), and the VALIDATE-STATUS items whose FOR
   names the element (§2002:13.16.60, in data-division order, GR6e).
 - An OCCURS dimension is a `ValidateLoop` (as `InitializeLoop`; S1) over the table's CURRENT count (`OccurrenceCounts.Current`: the
-  fixed count, the DEPENDING item's value, a dynamic table's capacity). The count is read at loop entry in S1; the stages that re-walk the
-  table (S3, S4) must read the value GR7c fixes at the format stage ONCE and hold it (a statement-local), because a DESTINATION move
-  (stage two) can change the DEPENDING item. A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S3).
+  fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
+  subsequent stages", because a DESTINATION move (stage two) can change the DEPENDING item: when a stage after the first runs (S2), the
+  emitter holds each top-level loop's count in a statement-local before stage one and every stage loops over it; a nested table's count is
+  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S3).
 - A REDEFINES entry is an element like any other (§2002:13.16.42.3 GR3: "each definition is used by the VALIDATE statement
   independently of the others"); PRESENT WHEN (S4) selects among them. `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
   `PlaceBuilder.PlaceForItem` at the occurrence numbers of the tables above it.
 - An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part.
-- No C# text in the bound node (BackendContractDriftTests). The emitter (`CodeGen/Verbs/ValidateEmitter.cs`) renders the
+- No C# text in the bound node (BackendContractDriftTests). The emitter (`Backend.CSharp/Verbs/ValidateEmitter.cs`) renders the
   plan; the five stage loops run over ALL elements before the next stage (GR4), so the emitter lays the stages out as five
   passes over the same element list, never one pass per element.
 
@@ -102,7 +103,28 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   stage for numeric, alphabetic and boolean items, EC-VALIDATE-FORMAT; `BoundValidate`, `ValidateBinder`, `ValidateEmitter`; COBOL1580 and
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
   of §2023:13.18.17 and the edited-picture format check, both in S2/S4.
-- **S2** DESTINATION (stage 2) and the DEFAULT/DESTINATION overlap rules (§2002:14.8.46.3 GR9, GR10).
+- **S2 (BUILT, kb/Work PB5577)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
+  captures the clauses with their entry (`ClauseFacts.RecordValidationClauses`); `ValidateBinder.ScreenClauses` asks their syntax rules once
+  per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
+  method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterScopeOf`), and each
+  statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
+  data-name of identifier-1, its subscripts' and reference modifier's included; DEFAULT SR2 and DESTINATION SR1 are the
+  MOVE statement's own screen, `MoveBinder.ScreenImplicitMove`); a second DEFAULT or DESTINATION in one entry is COBOL2423 (the
+  validation-clauses sub-figure is counted, `ClauseCardinalities` MetaTerms). Each element with a DESTINATION clause carries a default
+  temporary of its description, the store that fills it at stage one (the literal or identifier by MOVE, else the implicit INITIALIZE
+  value; none for DEFAULT NONE), the per-occurrence condition of §2002:13.16.16.3 GR1 (GR4's own for NONE), and one MOVE per receiver from
+  the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.CertainlyOverlap`: the operand as subscripted against
+  the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
+  disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). A contained program
+  validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`, kb/Work
+  PB5577 review R2-1): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
+  every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
+  container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
+  reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
+  (`DataBinder.GlobalOperandRoots`). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
+  evaluation the screen cannot hand to another program; COBOL7363), a DEFAULT identifier that
+  is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
+  DESTINATION clause (COBOL7363), and a later reference to a defaulted item by stages three and four (S3, S4).
 - **S3** CLASS and the level-88 VALID/INVALID entries (stage 3); `VARYING` validation leg.
 - **S4** INVALID WHEN, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions

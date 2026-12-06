@@ -36,6 +36,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>Screen each REDEFINES clause over the pair <see cref="LinkRedefinitionsPass"/> linked (a clause whose data-name-2 was
     /// found nowhere was reported and cleared by the link, so every subject this pass reaches has its target), and resolve each level-66 RENAMES FROM/THRU operand to its item. A REDEFINES
     /// target is an unqualified prior entry in the same scope (SR1/SR6); a RENAMES range names items within the owning record
@@ -417,7 +420,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         }
 
         // SR6 — no operand within a CONSTANT RECORD: the alias would be a modifiable name for constant content.
-        if (binder.IsConstantRecordItem(operand))
+        if (operand.IsWithinConstantRecord)
         {
             binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
                 $"'{alias}' RENAMES: {role} '{op}' is an entry within a record whose data description entry includes "

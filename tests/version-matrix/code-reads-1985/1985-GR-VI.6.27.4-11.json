@@ -100,5 +100,12 @@
   "evidence": "UnstringExtract does an ordinal IndexOf of each whole delimiter from the current position, so only a complete, contiguous, in-order occurrence matches. Probes (run_case.py, --std 85), u1-001: 1: 'B' OR 'AB' on 'XAB' gives X|AB|COUNT 01, so the two-character delimiter is recognized whole. 7: 'AB' OR ALL 'A' on 'AAAB' gives an empty field, DELIMITER 'A', then 'B'; the 'A' that could begin 'AB' is consumed by the ALL run and is not reused. 3: one-character identifier delimiters TD (3) and TD (K). The reader's un2/un3 cover the partial occurrence at the end, the overlap of AAAAA by AA, a trailing space in an identifier delimiter, and a POINTER that starts inside a delimiter. cite: OK  §1985:VI.6.27.4 GR11  (║6.27.4 General Rules║)  the text is in GR11",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

@@ -10,6 +10,7 @@ using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -209,7 +210,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         try
         {
             IntrinsicBinder.CompileClock = () => at;
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             generated = File.ReadAllText(result.GeneratedCsPath!);
         }

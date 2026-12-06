@@ -54,8 +54,8 @@ classIdParagraph
       (USING defOoParameterName1=ooParameterName+)?   // §2023:11.3.2 — a PARAMETERIZED class (kb/Work PB759; see ooParameterName)
       DOT
     ;   // [AS literal-1] sits between object-class-name-1 and [IS FINAL] per the §2023:11.3.2 format (kb/Work PB303); [IS FINAL] precedes INHERITS per the §2023:10.6 format (:12742-12744); a FINAL class shall not be a superclass (§2023:11.3.4 GR3; an INHERITS naming one is §2023:11.3.3 SR5 — bind-gated COBOL2791).
-        // INHERITS repetition PARSES per the §2023:11.3.2 format (superset parse — P3 doctrine); v1 REJECTS 2+ bases
-        // LOUDLY at pass-1 (COBOL0849; SSOT §18 #18 / A.4.10) — never a bare syntax error, never a silent drop.
+        // INHERITS repetition: multiple class inheritance (§2023:11.3.2 format; kb/Work PB5580), resolved by OoClassTable
+        // and emitted by the copy model (docs/OO_DESIGN.md).
 
 className
     : nameCobolWord1=cobolWord

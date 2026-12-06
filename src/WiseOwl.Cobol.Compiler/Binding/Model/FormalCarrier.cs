@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the method (DESIGN-backend-abstraction §1.2: a local is referenced by its identity, never its name). Each arm makes its
 /// own access-path root (<see cref="Root"/>), so <c>PlaceBuilder.AddRoot</c> asks the carrier and never the arm.
 /// </summary>
-public abstract record FormalCarrier
+public closed record FormalCarrier
 {
     private FormalCarrier() { }
 

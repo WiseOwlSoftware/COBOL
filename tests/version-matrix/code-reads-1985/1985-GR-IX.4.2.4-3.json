@@ -75,5 +75,17 @@
   "evidence": "cite.py OK §1985:IX.4.2.4 GR3. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-007/cls1.cob --std 85: the status is replaced on every CLOSE in each access mode - dynamic after 41 -> 00, random after READ 00 then CLOSE WITH LOCK 00, sequential after 38 -> 42, EXTERNAL file's shared status 00 from the nested program's CLOSE; absent optional sequential-access CLOSE WITH LOCK after 05 -> 00. The '30' arm is not inducible on this host (reader read it).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "7695d90425d47f896caf931e76f3b8f10d9e4434ec36b37d443c501743d37126"
+  }
+ ]
 }

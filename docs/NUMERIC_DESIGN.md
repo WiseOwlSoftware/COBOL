@@ -281,6 +281,28 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   (`DecArithmetic.Standard`'s second parameter, from `NumericRenderer.DecArithmetic`; kb/Work PB6069), so INTEGER-PART
 >   (1 / 3 * 3) is 1 there and 0 at 2002.
 >   The compile-time 2002 mode (`CompileTimeArithmetic.Standard2002`) calls the same `ToSidi` (one spelling of the model).
+>   **Native arithmetic stays in force for an operation with a native operand** (kb/Work PB5648): "When a data item
+>   described with a usage of binary-char, binary-short, binary-long, binary-double, float-short, float-long, or
+>   float-extended is an operand in an arithmetic expression, an arithmetic statement, the SUM clause, or certain integer
+>   and numeric functions, the techniques used shall be those specified for native arithmetic" (§2002:8.8.1.3,
+>   §2014:8.8.1.3). The operation set is one rule, `NativeArithmeticOperations` (the `>>FLAG-NATIVE-ARITHMETIC` detector
+>   asks it too). The granularity is the OPERATION, as the rule speaks: an arithmetic statement is one operation, and so
+>   is each arithmetic expression or numeric or integer function no enclosing operation covers
+>   (`NativeArithmeticOperations.IsOwnOperation`). Each binds under the arithmetic its own operands put in force: the
+>   expression binder and `IntrinsicBinder.BindIntrinsic` ask `BinderContext.OperationArithmetic` (its references through
+>   the resolver's silent probe), push the answer around the bind and stamp it on the bound root
+>   (`BoundExpr.NativeArithmeticOperation`), which `NumericRenderer` and `IntrinsicRenderer` push in turn
+>   (`EmitContext.InOperationArithmetic`). `StatementBinder.BindStatement` also decides each statement as a whole
+>   (`StatementUsesNativeArithmetic`: native when it has an operation and every one is native) and stamps it
+>   (`BoundStatement.NativeArithmeticOperation`, scoped by `StatementEmitter.EmitStatement`), so what a statement decides
+>   outside its operations agrees with them.
+>   **A report SUM clause is one operation** (kb/Work PB6730): `ReportWriterBinder` asks `BinderContext.SumClauseArithmetic` over
+>   the clause's addends (a rolled addend's SOURCE operand included), binds the addends under it and records it on
+>   `ReportSumModel.NativeArithmetic`, which `ReportWriterEmitter.SumAddition` pushes around the counter's ADD-consistent
+>   addition, so a FLOAT-LONG addend sums in binary64 as the ADD statement does. Both phases read the model in force through `OptionsModel.InForce`: the
+>   binder's `BinderContext.Options` and the emitter's `EmitContext.CurrentOptions`. In `IF FL > 1 AND D / 3 * 3 = 20`
+>   the first relation's operation is native and the second's standard (EQ, as it is alone); a bound function keeps the
+>   arithmetic it was bound under (`BoundIntrinsicCall.Arithmetic`), which the sending temporary reads.
 >   The
 >   `arithmetic-standard-2002` dual-window row emits 0900 below 2002, the 0903 obsolete flag at 2014, and 0807
 >   at 2023 (error strict / warning permissive).
@@ -478,7 +500,7 @@ operand converted to binary64 first, whether it is a fixed-point item, a literal
 EXP10. So `A1 + A2` over FLOAT-LONG 0.1 and 0.2 stores +0.3000000000000000444 into S9V9(19), and
 `ZF + FUNCTION EXP10 (-6)` with ZF = 0 truncates binary64 10**-6 (0.000000999999999999999954...) to 0.000000 in
 9V9(6), where GnuCOBOL 3.2 stores .2999999999999999750 and 0.000001. SUM, MEAN, RANGE, MIDRANGE and ABS over such
-arguments share the `CarrierKind.Real` lane and so the same values. CONFORMANCE.md DOC-A.1-123 publishes the rule.
+arguments share the binary64 lane (`NumericLane.Binary64`) and so the same values. CONFORMANCE.md DOC-A.1-123 publishes the rule.
 The binder checks the literal's FORM (SR2/SR3/SR4 — COBOL1661) at the ONE normalizer and its RANGE at the ONE
 expression chokepoint (`CheckLiteral`, now decimal128 in every mode — one carrier, one range) and, separately, at
 the VALUE funnel for a FLOAT-* subject, where §2023:13.18.63.3 SR2 asks for "permissible values within the range
@@ -805,7 +827,7 @@ public readonly record struct CobolInt(Int128 Unscaled, int Scale) {
 public static bool TryStore(CobolInt v, in NumProfile r, CobolRounding m, out Int128 stored);
 ```
 
-BACKEND NOTE (dual backend, `--backend roslyn|cil`): `CobolNum`/`CobolInt`/`CobolEdit` are the backend-NEUTRAL runtime contract — the bound tree carries the structured operation (operands, scales, ROUNDED mode, receivers) and each `ICodeGenBackend` (Roslyn C# primary; future Cecil/CIL, own private lowering) renders calls to the same runtime API. The snippets below are the Roslyn rendering, not the semantic definition.
+BACKEND NOTE (dual backend, three back ends, each its own assembly (DESIGN-backend-abstraction §3)): `CobolNum`/`CobolInt`/`CobolEdit` are the backend-NEUTRAL runtime contract — the bound tree carries the structured operation (operands, scales, ROUNDED mode, receivers) and each `CodeGenBackend` (Roslyn C# primary; future Cecil/CIL, own private lowering) renders calls to the same runtime API. The snippets below are the Roslyn rendering, not the semantic definition.
 
 GENERATED C# for `COMPUTE GROSS ROUNDED = RATE * HOURS + BONUS ON SIZE ERROR PERFORM E.` (RATE S9(3)V99, HOURS 9(3)V9, BONUS 9(5)V99, GROSS S9(7)V99):
 ```csharp
@@ -883,7 +905,7 @@ mode) has identifier-3's digits already. When the quotient DID meet a size error
 keeps every integer digit, as GnuCOBOL 3.2's `cob_div_quotient` does: `DIVIDE 1003 BY 4 GIVING B REMAINDER R` with B
 `PIC 99` stores R = 3, where the PICTURE-digit cap kb/Work PB129 applied gave 803 (and a cap on a BINARY-CAPACITY
 identifier-3 had made `DIVIDE 123456 BY 7 GIVING Q REMAINDER R` into `Q PIC 9(4) COMP-5` 70004 instead of 4, kb/Work PB3017).
-The native lane's subsidiary quotient carries the quotient's own digit bound (`NumericRenderer.QuotientDigitBound`, the
+The native lane's subsidiary quotient carries the quotient's own digit bound (`NumericLanes.QuotientDigitBound`, the
 rule the nested quotient states) into the back-multiply.
 ⛔ **A native sender on the EXACT WIDE form (a nested product or a FUNCTION value past the Int128 carrier, `NumX.Wide` /
 `NumX.Exact`, no binary64) forms its subsidiary quotient from the operands' EXACT values** (kb/Work PB4640;
@@ -935,7 +957,7 @@ For a typed numeric field the value is always a valid number, so IS NUMERIC is t
 
 ### ON SIZE ERROR semantics across multiple receivers and the initial-evaluation step (ISO rule 4, p595).
 
-Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end.
+Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end. A COBOL-85 statement without the phrase declares no flag unless a store reads it (`ArithmeticEmitter.EmitArith`, kb/Work PB6821).
 
 ## Edge cases
 
@@ -1405,6 +1427,21 @@ ON is 23:59:60 in FORMATTED-TIME, FORMATTED-DATETIME and LOCALE-TIME-FROM-SECOND
 R3-1).** `NumericLanes.LaneOf(BoundExpr, LaneContext)` (`Binding/Bound/NumericLaneOf.cs`, the compiler.bound layer) states every numeric node's possible carriers and,
 where its facts decide them, its scale and digit bound, by the rules below; `NumericRenderer.AssertLane` holds every rendered binary,
 negation and power node that is not a final transfer to it (an internal compiler error otherwise), and the type 6 classifier reads it.
+**The exact-lane digit law is written once (kb/Work PB6307):** which exact carrier a sum, a product, a nested quotient or a power by a
+literal integer takes (the Int128 lane, the wide form or the run-time-scaled exact form) and the scale, digit bound and precision of its
+value are `NumericLanes.Additive`, `Product`, `NestedQuotient` and `LiteralPower` over `ExactFacts` (with `DigitBound` and
+`QuotientDigitBound`). `LaneOf` reads them over bound nodes and `NumericRenderer.CombineAdditive`, `Multiply`, `Divide` and `Power`
+read them over the operands they rendered and only spell the answer, so the two agree on every binary node by construction;
+`AssertLane` still checks what the two derive separately (the lanes of leaves, function values and powers).
+**One walk of the numeric leaves, one carrier vocabulary (kb/Work PB6308).** `LaneOf`'s walk (`NumericLanes.LaneWalk`, a visitor
+over the expression and operand interfaces, so a new bound node is a compile error) also states each node's `NodeLane.Intake`: the
+carrier an intrinsic function's argument intake reads the value on (`IntakeCarrier`: a `NumericLane` of Int128, SDIDI, binary64 or an
+engine's approximation, the value's integrality, the digit bound a cross-aligning function reads, and the Significance and Approximation
+marks). It is the lane law (`Combine`, `Power`) over the operands' intake carriers, lowered as `IntrinsicRenderer.RawArg` lowers a
+run-time exact value to its SDIDI image, and tracks no digits (an Int128 product is read as exact however wide: the renderer's wide arm
+precedes its SDIDI-argument arm), so it is not the lowered value lane; and a floating-point numeric-edited item's intake reads the
+storage decision the lanes do not. `FunctionValueLane.Of` computes a call's intake from its arguments' and the walk records it on the
+call node, so `IsBinary64`, `ReturnsBinary64`, `ReturnsApproximation` and `DeliversByNearest` read one memoized answer.
 An intrinsic function's argument, at every position, renders without the resultant's floating-point facts, at the receiver's
 scale (`NumericRenderer.ArgumentReceiver`; kb/Work PB5891 review R3-1, PB5893): its evaluation technique is its own operands', and a
 floating-point receiver takes the function's value by the ordinary rules; under a floating-point receiver
@@ -1456,7 +1493,7 @@ pins the order (the Dec lane returns before the funnel); `CobolDecWideLiftTests`
 **The same question decides which function bodies a fixed-point-only call may use (kb/Work PB2965).** Whether a lift rounds
 is `NumericRenderer.LiftRounds`, the one predicate `DecOperand` acts on. Under STANDARD-DECIMAL a function whose returned
 value has an EQUIVALENT ARITHMETIC EXPRESSION — ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1),
-FRACTION-PART (§2023:15.42.4 RV1), `IntrinsicRenderer.EquivalentExpressionUnaryArms` — equals that expression evaluated in the
+FRACTION-PART (§2023:15.42.4 RV1), `IntrinsicCarrierRules.EquivalentExpressionUnaryArms` — equals that expression evaluated in the
 SDIDI (§2023:15.4.1 r1), so its argument is an operand the expression lifts, and D3's "the exact Int128 body is digit-identical to
 the SDIDI evaluation" holds only while the lift is exact. `IntrinsicRenderer.RenderDec` therefore claims such a call when
 `LiftRounds` is true for its argument (a 16-byte container, an unknown bound) and leaves it on the Int128 body otherwise:

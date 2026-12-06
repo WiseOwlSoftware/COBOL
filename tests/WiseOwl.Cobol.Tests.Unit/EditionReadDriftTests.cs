@@ -143,7 +143,26 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | specialNameEntry | reservedHere"] = (2, Verdict.WordStatus),
         // The generated user-word slot (single-sourced from cobol-words.json): a keyword that continues the
         // enclosing format is not a user word here, and a declared reservation-gated word is recorded.
-        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4 | cobolWord | keywordContinuesHere"] = (67, Verdict.WordStatus),
+        // The list-end predicate, ONE per loop that can take a user word and end at a keyword (kb/Work PB6811 moved it from the 67
+        // keyword alternatives of the generated cobolWord to the loops' bodies): a keyword that continues the enclosing format is
+        // not a user word here (OperandListKeywordDriftTests derives the loops from the ATN).
+        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | declarativeSection | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | procedureDivision | keywordContinuesHere"] = (3, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | repositoryEntry | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | sectionDefinition | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | indexNameList | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | occursKeyClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | valueClause | keywordContinuesHere"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | valueItem | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | applyCommitClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | fileCollatingSequenceClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | inspectCountPhrase | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | multipleFileClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | sameClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4 | alphabetDefinition | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4 | classValueSet | keywordContinuesHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4 | symbolicCharacterEntry | keywordContinuesHere"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4 | symbolicCharactersClause | keywordContinuesHere"] = (1, Verdict.WordStatus),
         // The TO-less pointer operand yields to a keyword of what follows the usage in THIS entry, read through the same
         // word-status question as the generated user-word slot (kb/Work PB848, PB4235).
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4 | dataPointerUsage | pointerOperandHere"] = (1, Verdict.WordStatus),
@@ -284,7 +303,7 @@ public sealed class EditionReadDriftTests
         Assert.Contains("ApplyEditionSpelling", model.LexerReads.Keys);
         Assert.Contains("PrimeLexer", model.RetypeReads.Keys);
         Assert.Equal(["_caseMappingEdition", "_reservedNonNames"], model.PrimedLexerFields.Order(StringComparer.Ordinal));
-        Assert.Contains(model.Sites.Keys, s => s.EndsWith(".g4 | cobolWord | keywordContinuesHere", StringComparison.Ordinal));
+        Assert.Contains(model.Sites.Keys, s => s.EndsWith(".g4 | procedureDivision | keywordContinuesHere", StringComparison.Ordinal));
         Assert.Contains(model.Sites.Keys, s => s.EndsWith(".cs | OffenderWitness.SyntaxError | NoteGatedOffender", StringComparison.Ordinal));
         // The fixpoint is real: NextToken reaches the edition only through ApplyEditionSpelling.
         Assert.Contains("NextToken", model.LexerReads.Keys);

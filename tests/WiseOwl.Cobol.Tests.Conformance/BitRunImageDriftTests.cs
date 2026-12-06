@@ -203,10 +203,10 @@ public sealed class BitRunImageDriftTests
     [Fact]
     public void BothImageComposers_AskTheOneRunLaw()
     {
-        foreach (string rel in new[] { Path.Combine("CodeGen", "DataDivision", "PhysicalModel.cs"),
-                                       Path.Combine("CodeGen", "DataDivision", "ImageInitializer.cs") })
+        foreach (string rel in new[] { Path.Combine("DataDivision", "PhysicalModel.cs"),
+                                       Path.Combine("DataDivision", "ImageInitializer.cs") })
         {
-            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", rel)));
+            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Backend.CSharp", rel)));
             Assert.True(Regex.IsMatch(text, @"BitLayout\.RunsOf\s*\("),
                 $"{rel} composes a group image but no longer asks BitLayout.RunsOf (ISO §2023:8.5.1.6.3).");
         }

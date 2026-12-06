@@ -2,57 +2,45 @@
  "rule-id": "1985-GR-VI.6.19.4-5",
  "rule-digest": "7056d0d6937a",
  "read": {
-  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
-  "slice": "1985-57f1-b",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-d",
   "sources": {
-   "reader": "de68b7fe830b29826bfa34cc42b50301517be9ba24a7837ad86ed479be163fa6",
-   "refuter": "0d4f015501b0c44d0b44a779672f7a50200813c3c4eb95f715e77825758bf43b"
+   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
+   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
   },
   "imported": {
-   "reader": "e7f5dfeeda9c18d43f8c985541a0e05ce90ff7297dbcf9b9c3113c5caa8fb6d9",
-   "refuter": "4f58a7b89ca71a47e22662f4c37aa871d66768e074368277c2849b689aed61bc"
+   "reader": "2df8b0882cb366a20ed4f0a223679601a62b0b37c4ccfa587b21955108402b38",
+   "refuter": "06b16685bc829483d7c9e61954ba2d3e865962834b22fd6455a692e154cdbb21"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.19.4-5",
   "verdict": "CONFORMS",
-  "requirement": "Any non-elementary MOVE (group to group, group to elementary, elementary/literal/figurative to group) copies the sender's characters as an alphanumeric-to-alphanumeric move (left aligned, space fill, right truncation) with no representation conversion and no regard to subordinate items, except that an OCCURS DEPENDING group uses only its current-count part as a sender or when the object is outside it, and its maximum length as a receiver whose object is inside it (§1985:VI.5.8.4 GR3).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#EmitGroupMove; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/StorageImage.cs#GroupMoveSender; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#UsesCurrentExtent; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#WriteGroupImage; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#ReceiveInto",
+  "requirement": "A MOVE with a group sender or a group receiver moves the sender's characters as stored (no representation conversion, no editing, no de-editing) into the receiving area left-aligned with space fill or right truncation, ignoring the subordinate items, except that an occurring-depending group uses the part fixed by §1985:VI.5.8.4 GR3 (current occurrences when sending or when the object is outside the group; the maximum length when receiving with the object inside).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#IsGroupSender; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#NonElementaryMoveSender; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
   "edition-consulted": [],
-  "edition-search": "grep of Edition|CobolVersion|IsCobol85|Std in MoveEmitter.cs, StorageImage.cs, PlaceRenderer.cs, MoveClassifier.cs: no hit; the group-move path and the ODO direction law (UsesCurrentExtent) are edition-free, and every probe printed identically at --std 85 and --std 2023",
+  "edition-search": "grep Edition|DialectBehavior|Has( in MoveClassifier.cs and PlaceRenderer.cs: none; in MoveEmitter.cs the only switch (FillNumberSpansReceiverDigits in AllLiteralNumber) governs an ALL literal sent to a numeric item, an elementary move outside this rule. UsesCurrentExtent is one law for every edition",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witness at the edition; probes cover group to longer/shorter group, group to elementary X, numeric elementary to group, literal to group, ALL literal/ZERO/SPACES to group, COMP-3 bytes through a group round trip, ODO sender with object inside, ODO receiver with object inside (maximum) and outside (current count), ODO group to ODO group",
+  "witnesses-cover": "part: the witnesses cover RENAMES THRU groups, a signed and a packed item into groups, and the ODO direction law; the probes add group to numeric, numeric-edited and JUSTIFIED receivers, binary through a group round trip, and the receiving-maximum arm",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/m1.cob (runs m1-001 at 85, m1-002 at 2023)",
-    "printed": "8[2AQ       ] (sender current extent); 9[5KLMNO] (receiver with object inside: maximum length 6); 10[12   ] (receiver with object outside, count 2)",
-    "expected": "§1985:VI.5.8.4 GR3a/GR3b"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/m1.cob (runs m1-001 at 85, m1-002 at 2023)",
-    "printed": "1[ABC123  ] 2[ABC1] 3[AB] 4[98] 5[7   ] 6[XYXYXYXY] 7[00000000] 11[        ] 12[  ABC123]",
-    "expected": "alphanumeric move: left aligned, space fill, right truncation, no conversion"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/m2.cob (runs m2-001 at 85, m2-002 at 2023)",
-    "printed": "1[5AQ   ] (ODO to ODO: 3 characters sent into the 6-character maximum receiver); 2[+012] (COMP-3 group to X(2) to group round trip, bytes kept)",
-    "expected": "no representation conversion; GR3b lengths"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/m1.cob",
+    "printed": "1 RN=3 R=3abc / 2 tail=abcde / 3 S6=[2ab   ] / 4 OX=[vw   ] / 5 N4=[12AB] / 6 E5=[12AB ] / 7 J5=[ 12AB] / 8 GR3=[12L] / 9 GL=[12AB    ] / 10 GR3=[12A] / 11 GCC=0002 / 12 GCC=0002 (identical at --std 2023)",
+    "expected": "receiving group with its object inside takes all 6 characters (maximum length); sending uses RN=2 current part; object outside uses NX=2 when receiving; group into numeric and numeric-edited items moves characters unedited; signed DISPLAY into a group keeps the overpunch; space fill and truncation; a binary item survives a group round trip unconverted"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.19.4 GR5",
-    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.19.4 GR5\" \"there is no conversion of data from one form of internal representation to another\" -> OK"
+    "check": "OK  §1985:VI.6.19.4 GR5  (6.19.4 General Rules)  the text is in GR5"
    },
    {
     "cite": "§1985:VI.5.8.4 GR3b",
-    "check": "python scripts/spec/cite.py --check \"§1985:VI.5.8.4 GR3b\" \"If the group is a receiving item, the maximum length of the group will be used\" -> OK"
+    "check": "OK  §1985:VI.5.8.4 GR3b  (5.8.4 General Rules)  the text is in GR3b"
    }
   ],
-  "notes": "The OCCURS exception GR5 points to is §1985:VI.5.8.4 GR3, implemented once by PlaceRenderer.UsesCurrentExtent (sending or object outside: current extent; receiving with object inside: maximum). The ODO-to-ODO case reaches MoveEmitter's VariableLengthGroupMove arm and produced the 1985 result.",
+  "notes": "MoveClassifier routes every move with a group operand to EmitGroupMove or EmitGroupToElementaryMove, which copy the stored character image; the OCCURS exception is the one UsesCurrentExtent law (sending or object outside: current extent; receiving with object inside: maximum). A group moved to a JUSTIFIED RIGHT item is right-justified, read as the alphanumeric-to-alphanumeric move the rule names.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -66,7 +54,7 @@
   "rule-id": "1985-GR-VI.6.19.4-5",
   "refutation": "UPHELD",
   "classes": "a,d",
-  "evidence": "m3.cob (m3-002, --std 85): S9(3) -12 to group -> raw image 01K, +12 -> 01B (no sign conversion); SIGN LEADING SEPARATE -> -012; numeric-edited sender '  1.50' -> '  1.' (no de-editing); numeric literal 12 -> '12  '; QUOTE fills; group to XBXBX -> 'AB   ' (no insertion), to ZZZ9 -> '123 ' (no editing), to JUSTIFIED RIGHT -> '   AB', to 9(5) -> '123  '; 'ABCDEFG' to X(4) group truncates right. m4.cob (m4-002): ODO object OUTSIDE a receiving subordinate group in the same record uses the current count (1[XY***], GR3a, not the maximum); record with object inside as sender uses current extent (2[2XY     ]); MOVE SRC TO OC RCV2 evaluates RCV2's length after OC is stored (3[3AB--], GR2). cite.py --check \"§1985:VI.6.19.4 GR5\" \"there is no conversion of data from one form of internal representation to another\" -> OK; cite.py --check \"§1985:VI.5.8.4 GR3\" \"If the group is a receiving item, the maximum length of the group will be used\" -> OK; cite.py --check \"§1985:VI.6.19.4 GR2\" \"Any length evaluation or subscripting associated with identifier-2 is evaluated immediately before the data is moved\" -> OK",
+  "evidence": "src/ma.cob (runs/ma-002): group to alphanumeric-edited XBXBX0X -> 'ab12   ' (no editing), group to A(6) -> 'ab12  ', numeric literal 123 to group -> '123     ', 999PP item to group -> '234     ' (its stored characters, the P positions having no storage: the reading that the sender is treated as alphanumeric), SIGN LEADING SEPARATE -123 -> '-123    ', numeric-edited -> '  1.50  ', COMP group round trip 1234, MOVE ZERO to group -> all '0'. src/fc.cob: ODO object inside receiving group uses the maximum length. OK  §1985:VI.6.19.4 GR5; OK  §1985:VI.5.8.4 GR3b.",
   "edition-sites-missed": [],
   "corrected": ""
  }

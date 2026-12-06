@@ -1,7 +1,7 @@
 """csharp_modifiers.py — THE C# MODIFIER VOCABULARY OF THE REPOSITORY'S TOOLS, BY POSITION (kb/Work PB6170).
 
     import csharp_modifiers as cs                         # scripts/ is on every tool's module path
-    cs.TYPE, cs.MEMBER, cs.DECLARATION, cs.LOCAL_FUNCTION, cs.ABSTRACT   # frozensets of words
+    cs.TYPE, cs.MEMBER, cs.DECLARATION, cs.LOCAL_FUNCTION, cs.ACCESS, cs.ABSTRACT   # frozensets of words
     cs.alternation(cs.TYPE)                               # a regex alternation group of the words: `(?:public|...)`
     python scripts/self_tests.py --only scripts/selftests/csharp_modifiers/test_vocabulary.py   # its cases and THE NET
 
@@ -19,6 +19,7 @@ THE POSITIONS (csharp_modifiers.json carries each one's `about`):
   MEMBER          a non-type member declaration's modifiers (and `scoped`)
   DECLARATION     TYPE | MEMBER: what may open any declaration in a type's body, a nested type's included
   LOCAL_FUNCTION  a local function's modifiers
+  ACCESS          the accessibility modifiers (`public`, `private`, `protected`, `internal`; not the contextual `file`)
   ABSTRACT        the type modifiers that make a type abstract (`abstract`, and `closed`, implicitly abstract)
 
 THE NET (`hand_lists`; `copies` runs it over every live tool, and the self-test holds the real tree to it): a run of FOUR
@@ -59,6 +60,7 @@ TYPE: frozenset[str] = _POSITIONS["type"]
 MEMBER: frozenset[str] = _POSITIONS["member"]
 DECLARATION: frozenset[str] = TYPE | MEMBER
 LOCAL_FUNCTION: frozenset[str] = _POSITIONS["local_function"]
+ACCESS: frozenset[str] = _POSITIONS["access"]
 ABSTRACT: frozenset[str] = _POSITIONS["abstract"]
 
 

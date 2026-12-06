@@ -2,56 +2,62 @@
  "rule-id": "1985-GR-VI.4.5.4-2",
  "rule-digest": "acea022dcd4c",
  "read": {
-  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
-  "slice": "1985-57f1-a",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-b",
   "sources": {
-   "reader": "1305a8f9cb3be43da19238fe0062a827ecb179b10b0700a9741e5209296307dc",
-   "refuter": "0a307233b5ec08851dee50c14f965084b647b2a89c75fb59adc39358d209943d"
+   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
+   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
   },
   "imported": {
-   "reader": "3694f738c26162356ebdeba24abeb2f8253d54fd6148e7d7e5ad516a7a1d9363",
-   "refuter": "249ff49efd26e1001caf7d4ebc41845bf2d93fb044d4ba98306c035f603c9d59"
+   "reader": "f41365bf2fc89cffbaf6b6cf0fd68d9ede9621e2d97eafaf0fa89d7fc3cbe2fe",
+   "refuter": "b41b919f3bdeecc9ab43113778ee20102ec9b339c0e26f3fed37725d3388bfe7"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.4.5.4-2",
   "verdict": "CONFORMS",
-  "requirement": "For an implementor-name-1 that is an external switch, its ON and/or OFF status may be named by condition-names (all four 85 arms: with a mnemonic-name in either order, or without one), and testing such a condition-name is true exactly when the switch is in that status; a non-switch implementor-name may carry no condition-name (SR2).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#implementorSwitchEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#switchStatusPhrases; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry; src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameEntry.cs#Unavailable; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get",
+  "requirement": "At 1985 an implementor-name-1 that is an external switch may carry ON STATUS and/or OFF STATUS condition-names (with or without a mnemonic-name, in either order), and testing such a condition-name (alone, negated, in compound conditions, and from a contained program per GR1) is true exactly when the switch is in the named status, as supplied externally and as altered by SET mnemonic-name TO ON/OFF; a non-switch implementor-name may carry no condition-name (SR2).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4#implementorSwitchEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4#switchStatusPhrases; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry; src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameEntry.cs#Unavailable; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Set",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameEntry.cs#Unavailable",
-    "switches": "only the citation text of COBOL2241 (EditionInfo.Cite); the switch-name set and the arm check are the same at every edition",
+    "switches": "citation text of the unavailable-name and status-on-non-switch refusals (§1985:VI.4.5.3 SR2 vs §2023:12.3.7); the decision itself is the same",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition/Year/CobolVersion/Construct in ImplementorNameEntry.cs, SpecialNamesBinder.cs (switch entry), SetAlterBinder.cs, ConditionRenderer.cs, SwitchStore.cs and ImplementorNames.cs: only citation-text selection consults the edition",
+  "edition-search": "grep Edition|Version|Construct in ImplementorNames.cs, ImplementorNameEntry.cs, SpecialNamesBinder.BindImplementorNameEntry, SetAlterBinder.SwitchCondOf, ConditionRenderer BoundSwitchCondition arm and SwitchStore.cs: only Edition.Cite wording; the switch table, the condition binding and the runtime store are edition-blind.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witnesses; probes cover the four 85 arms, NOT and AND of switch conditions, the external initial status, a contained-program reference, two entries on one switch, and the refusals",
+  "witnesses-cover": "part: the witness covers an OFF-first entry, an ON-only entry without mnemonic and SET TO ON; not exercised are an externally ON initial status, OFF-only entries, NOT and compound conditions, contained-program references (GR1), and the SR1/SR2 and SET-format-4 refusals",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sw1.cob",
-    "printed": "with COBOL_SWITCH_1=ON COBOL_SWITCH_3=1: S1 ON / S1 NOT OFF / S2 NOT ON / S3 ON / S4 OFF / U0 NOT ON; without them: S1 NOT ON / S1 OFF / S3 NOT ON",
-    "expected": "condition-names reflect the external switch status (initial status from the documented facility, DOC-A.1-191)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c5sw.cob (COBOL_SWITCH_1=ON COBOL_SWITCH_4=1 COBOL_SWITCH_2=OFF, UPSI_0 unset)",
+    "printed": "1 S1-ON T / 2 S1-OFF F / 3 S2-OFF T / 4 S4-ON T / 5 NOT U0-ON T / 6 T / 7 S1-OFF T / 8 IN U0-ON T / 9 IN S1-ON F / 10 IN S4-ON T",
+    "expected": "conditions reflect the externally supplied statuses, NOT and compound forms evaluate, SET S1 TO OFF / U0 TO ON change the tested status, and the contained program sees the container's condition-names and the same switch state"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sw7.cob",
-    "printed": "SHARED OK / SHARED OK2",
-    "expected": "two entries on SWITCH-1 share one switch"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sw2.cob",
-    "printed": "COBOL2241 'CONSOLE' is a device-name, and only a switch-name-1 entry may carry ON STATUS / OFF STATUS condition-names (§1985:VI.4.5.3 SR2)",
-    "expected": "refused"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c5bad4.cob (no switch variables)",
+    "printed": "X / OFF",
+    "expected": "an absent external status reads OFF (the implementor's documented facility)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-a/src/sw6.cob",
-    "printed": "COBOL1639 'SW1' is not defined (MOVE SW1); COBOL2318 'SW1' is used as a condition, but it is the mnemonic-name of a switch",
-    "expected": "refused: a switch mnemonic-name is neither a data item nor a condition"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c5bad1.cob",
+    "printed": "error COBOL2241: SPECIAL-NAMES: 'CONSOLE' is a device-name, and only a switch-name-1 entry may carry ON STATUS / OFF STATUS condition-names (§1985:VI.4.5.3 SR2)",
+    "expected": "refused (SR2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c5bad2.cob",
+    "printed": "error COBOL0817: DISPLAY UPON 'S1': 'S1' is the mnemonic-name of the switch-name 'SWITCH-1', not of a device-name ... (§1985:VI.4.5.3 SR2; §1985:VI.6.10.3 SR1)",
+    "expected": "refused (SR1: a switch mnemonic only in SET)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c5bad3.cob",
+    "printed": "error COBOL1757: SET 'S1-ON' TO TRUE — 'S1-ON' IS a condition-name, but the SPECIAL-NAMES kind ... (§1985:VI.6.23.3 SR6)",
+    "expected": "refused: format 4 condition-name must be associated with a conditional variable"
    }
   ],
   "citations": [
@@ -60,11 +66,19 @@
     "check": "OK  §1985:VI.4.5.4 GR2  (4.5.4 General Rules)  the text is in GR2"
    },
    {
+    "cite": "§1985:VI.6.3.1.4",
+    "check": "OK  §1985:VI.6.3.1.4  (6.3.1.4 Switch-Status Condition)  the text is in the clause; it lies in p2"
+   },
+   {
+    "cite": "§1985:VI.4.5.4 GR1",
+    "check": "OK  §1985:VI.4.5.4 GR1  (4.5.4 General Rules)  the text is in GR1"
+   },
+   {
     "cite": "§1985:VI.4.5.3 SR2",
     "check": "OK  §1985:VI.4.5.3 SR2  (4.5.3 Syntax Rules)  the text is in SR2"
    }
   ],
-  "notes": "SwitchCondOf binds a switch condition-name to BoundSwitchCondition, and ConditionRenderer.Visit emits ExternalSwitches.Get(name) or its negation, read through SwitchStore.Get. Side observations outside this rule: sw6's COBOL1639 says 'SW1' is not defined although it is a declared mnemonic-name, and COBOL2318 cites only §2023 clauses at --std 85.",
+  "notes": "SpecialNamesBinder binds each switch entry's ON/OFF condition-names to the implementor switch; a reference binds to BoundSwitchCondition, rendered as a SwitchStore.Get test against the run-unit store, which reads COBOL_<NAME> once and is altered only by SET. Every form probed, including the contained-program reference, matched the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -77,8 +91,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.4.5.4-2",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "Probes at --std 85: w1-001 switch condition-names tested in EVALUATE TRUE (EVAL ON), in PERFORM UNTIL S5-OFF re-read on each iteration after a SET inside the loop (K=3), in an OR combined condition (OR OK), and from the containing program after a contained program SET it (OUTER SEES ON; GR1 'may be referenced from any contained program'). w3-001 a switch entry with mnemonic-name and no status phrase compiles. w2-001 SET condition-name TO TRUE refused (COBOL1757, SR6). cite.py: 'OK  §1985:VI.4.5.4 GR2  (4.5.4 General Rules)  the text is in GR2'; 'OK  §1985:VI.4.5.4 GR1  (4.5.4 General Rules)  the text is in GR1'.",
+  "classes": "b,c,d",
+  "evidence": "r5sw.cob (r5sw-001): the 1985 forms with the noise words omitted, 'SWITCH-3 S3 ON A-ON OFF A-OFF' and 'SWITCH-5 OFF A5-OFF ON STATUS A5-ON', compile. A-OFF is true with no external status. After SET S3 TO ON, a SEPARATELY compiled program R5B with its own 'SWITCH-3 IS B3 ON STATUS IS B-ON' sees ON (one external switch per run unit). PERFORM UNTIL A-OFF stops once SET S3 TO OFF runs (K=3). EVALUATE TRUE WHEN A5-ON / WHEN A5-OFF picks A5-OFF. cite.py: OK §1985:VI.4.5.4 GR2 'The status of that switch may be interrogated by testing these condition-names'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

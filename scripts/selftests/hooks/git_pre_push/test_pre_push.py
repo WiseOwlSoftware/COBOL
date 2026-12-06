@@ -61,6 +61,35 @@ def case_d_nothing_published(expect):
     expect("a directory git cannot read is refused unscanned", P.scan(ROOT / "nowhere", ["HEAD"]) is None)
 
 
+def case_da_git_that_does_not_answer(expect):
+    """kb/Work PB6780: a git read that does not finish is no answer. Read as one, a timed-out `rev-parse --verify` dropped
+    the source as naming no commit and the scan returned [] (passed)."""
+    limit = P.GIT_LIMIT_S
+    P.GIT_LIMIT_S = 1e-6   # no git finishes in a microsecond: every read times out
+    try:
+        expect("a scan whose git does not answer is refused unscanned, never read as nothing published",
+               P.scan(REPO.path, [STAMPED]) is None)
+        code, said = _push(CLEAN)
+        expect("git's pre-push hook refuses a push whose git does not answer", code == 1 and "refused" in said, said)
+    finally:
+        P.GIT_LIMIT_S = limit
+    # the read that let a push through: git answers the scan's first reads and then stalls on the one that decides
+    # whether a source names a commit (before PB6780, None there dropped the stamped source and the scan returned [])
+    run = P.subprocess.run
+
+    def stalls_on_verify(cmd, *args, **kwargs):
+        if "--verify" in cmd:
+            raise P.subprocess.TimeoutExpired(cmd, kwargs.get("timeout"))
+        return run(cmd, *args, **kwargs)
+
+    P.subprocess.run = stalls_on_verify
+    try:
+        expect("a stamped source whose commit check does not answer is refused, never dropped as naming no commit",
+               P.scan(REPO.path, [STAMPED]) is None)
+    finally:
+        P.subprocess.run = run
+
+
 def case_e_already_on_remote(expect):
     REPO.git("update-ref", "refs/remotes/origin/main", STAMPED)
     try:

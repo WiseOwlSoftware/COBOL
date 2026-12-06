@@ -206,6 +206,16 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
     }
 
+    /// <summary>The §2023:14.9.25.3 screens <see cref="BindMoveOf"/> asks of a pair (SR1's class check, then the validity chain), asked of an
+    /// implicit move that a DATA DIVISION clause defines once per entry rather than once per statement that runs it: the DEFAULT and DESTINATION
+    /// clauses (<see cref="ImplicitMovePhrase.ValidateDefault"/>, <see cref="ImplicitMovePhrase.ValidateDestination"/>; kb/Work PB5577), whose
+    /// moves each VALIDATE statement then binds with <see cref="ImplicitMovePhrase.ValidityAskedByStatement"/>.</summary>
+    public void ScreenImplicitMove(BoundOperand source, IReadOnlyList<Place> targets, ImplicitMovePhrase implicitOf)
+    {
+        MoveOperandClassChecks(source, targets, implicitOf);
+        MoveCategoryLegality(source, targets, implicitOf);
+    }
+
     /// <summary>
     /// ⛔ <b>THE ONE APPLICATION OF THE MOVE STATEMENT'S OWN RULES TO A SENDER/RECEIVER PAIR</b> — the explicit
     /// MOVE statement above, and EVERY implicit move a phrase's rules define (<c>READ … INTO</c>,
@@ -296,7 +306,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         bool receiverEvaluationOvertakesSender = senderPreOpsEnd is { } end
             && (ctx.Data.Procedure.PendingPreOps.AnyAfter(end)
                 || targets.Any(t => ReceiverOpensAtRunTime(ctx.Data.Procedure, t, BoundStores.WholeReceiverStore(t))))
-            && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(source);
+            && Bound.ItemIdentification.IdentifiesAtRunTime(source);
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
             && host.SendingValue.Materialize(source, "move", senderPreOpsEnd, SendingValueTemp.ValueUse.MovedTo(targets)) is { } frozen)
             source = new BoundFieldOperand(frozen);
@@ -404,7 +414,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             if (ReferenceEquals(op.Temp, receiver.Item))
                 return op.Interleaved
                     && (op.Prelude.Count > 0
-                        || op.IdentifiedReceiver is { } identified && WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification.IdentifiesAtRunTime(identified)
+                        || op.IdentifiedReceiver is { } identified && Bound.ItemIdentification.IdentifiesAtRunTime(identified)
                         || op.GetsBefore(kind));
         return false;
     }

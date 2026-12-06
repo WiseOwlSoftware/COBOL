@@ -477,7 +477,7 @@ public static class PictureAnalyzer
               EditingRules = editRules };
         }
 
-        string signKind = PicInfo.SignKindFor(usage, signed, sign);
+        NumericSign signKind = PicInfo.SignKindFor(usage, signed, sign);
 
         // BLANK WHEN ZERO on a category-numeric picture DEFINES the item as numeric-edited (ISO §2023:13.18.8.4 GR2;
         // §2023:13.18.8.3 SR1 admits it only without 'S', SR2 only usage display/national) — NC108M's `PIC 9(9) BLANK
@@ -488,7 +488,7 @@ public static class PictureAnalyzer
         // national" — so the display-only arm silently DROPPED the clause on `PIC 9(3) USAGE NATIONAL BLANK
         // WHEN ZERO`: measured storing 000 where GR1 requires spaces, once SR12's staging stopped hiding the
         // shape. The usage pair is asked of UsageFamilies.IsDisplayOrNational, the predicate SR2's own screen
-        // (DataBinder.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
+        // (ClauseSubjectRules.BlankWhenZeroViolation) asks, so the screen and this promotion cannot name different usages
         // (BlankWhenZeroUsagePairDriftTests).
         // COBOL-85 has no bar on S beside the clause, and its GR2 is about the PICTURE alone: "When the BLANK WHEN ZERO clause
         // is used for an item whose PICTURE is numeric, the category of the item is considered to be numeric edited"

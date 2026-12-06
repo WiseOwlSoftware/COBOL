@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Backend.CSharp.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class OperandActivationDriftTests
 {
     private static string CodeGenFile(params string[] parts) =>
-        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "CodeGen", .. parts]));
+        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Backend.CSharp", .. parts]));
 
     private static string MethodBody(string file, string signaturePrefix)
     {
@@ -58,7 +58,7 @@ public sealed class OperandActivationDriftTests
         Assert.Contains("InOperandEvaluation", resume);
         Assert.Contains("OperandEvaluationResume(", resume);
         string stmt = CodeGenFile("StatementEmitter.cs");
-        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "internal bool EmitStatement("));
+        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "public bool EmitStatement("));
         string ec = CodeGenFile("EcEmitter.cs");
         Assert.DoesNotContain("Func<string, string>? landing", ec);
         foreach (var drain in new[] {
@@ -75,7 +75,7 @@ public sealed class OperandActivationDriftTests
         string cond = CodeGenFile("Emit", "ConditionRenderer.cs");
         Assert.DoesNotContain("ProgramRegistry.CallProgram", cond);
         Assert.DoesNotContain("FunctionActivationText", CodeGenFile("Verbs", "CallEmitter.cs"));
-        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => Statements\.EmitStatement\(s\)\);", cond);
+        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => statements\.EmitStatement\(s\)\);", cond);
     }
 
     /// <summary>The emitted shape: a function referenced in a PERFORM UNTIL condition activates inside the

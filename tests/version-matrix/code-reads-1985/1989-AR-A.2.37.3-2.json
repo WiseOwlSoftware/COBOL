@@ -2,68 +2,83 @@
  "rule-id": "1989-AR-A.2.37.3-2",
  "rule-digest": "58f959a57791",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-172",
+  "pin": "2c7adfc6a3c7d8cb458254bb51dad242d4a0ef28",
+  "slice": "1985-r0505-b",
   "sources": {
-   "reader": "84d0113a32c3b8fb3c49ab99c300f3444f2d3302a70d38fd45e8dc74a96cf591",
-   "refuter": "09e383fce0d4367fa35e04683e772491663c171a175bc0fe5479f69627acfcff"
+   "reader": "2d3732564a72d5213cc9d51bf836754895e8050b39e286b8d23756dedb230b42",
+   "refuter": "a74b94b7c92c749750fcf2fb3341e6568c83e0d15542234215c7ea3d499bda28"
   },
   "imported": {
-   "reader": "5b67c9166ca7f19f067248de96a884d246f0167ff29dfa8ce1e7d162f434c6b1",
-   "refuter": "53716b33b22f7815235bac6b611cb285d34f12206a96f06013bf5ef97bb2c96d"
+   "reader": "a5016ab732cc628d80926013a8ca08a4a9350a064f6765affd2a1ae4235fb2ed",
+   "refuter": "640574649b52ba55dd8deec6bc8b78044da6ef708c9aee004cffa637c4bd3f56"
   }
  },
  "reader": {
   "rule-id": "1989-AR-A.2.37.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a FUNCTION REM reference whose argument-2 is zero at the time of reference is outside the permitted values and its result is undefined (§1989:A.2.2 AR4), so the compiler must accept every REM over class-numeric arguments and compute the §1989:A.2.37.4 remainder for every nonzero argument-2 (literal, item, ODO-table element, expression, negative, fraction, 18-digit), with any result (no host crash) for a zero divisor.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#RemScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#RemZeroDivisor; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#RemDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#RemExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#RemReal; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+  "requirement": "At 1985 (with Amendment 1), FUNCTION REM's argument-2 must not have the value zero; a reference whose argument-2 is zero when the function is referenced has an undefined result (§1989:A.1.2.2, §1989:A.2.2 p3), so the implementation may do anything but present it as a defined remainder, and every nonzero argument-2 (fractional, negative, scaled, computed, subscripted) must be accepted and give the RV1 value; the witness covers only the nonzero half.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#RemZeroDivisor; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#RemScaled; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#RemWhole; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#RemExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#RemDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Wide.cs#RemWide; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#RemReal; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#EditionRule; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicCarrierBodies.cs#Rows; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
-    "switches": "sig.IntroducedIn > ctx.Edition.DialectLevel refuses a function outside its D8 window; REM's catalog row carries IntroducedIn 85, so it is admitted",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+    "switches": "data.DialectLevel < 2002 emits ICobolProgram.IsCobol85 => true for the activation",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError",
+    "switches": "IsCobol85: throws CobolImplementorFatalException (run unit terminated, message cites the undefined result); from 2002: EC-ARGUMENT-FUNCTION fatal if checking enabled, else returns 0",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#EditionRule",
+    "switches": "the message cites §1989:A.2.37.3 AR2 at 1985, ISO §2023:15.77.3 rule 2 later",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+    "switches": "REM's catalog row is available from 85 (Amendment 1)",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Runtime REM bodies: grep Edition|CobolVersion|DialectLevel over src/WiseOwl.Cobol.Runtime/Intrinsics found 0 hits; every zero-divisor arm goes through RemZeroDivisor -> ExceptionState.ArgumentError, which consults only the EC-ARGUMENT-FUNCTION checking switch (off by default at every edition) and returns 0.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf41_02 exercises only nonzero divisors (fraction, negative item, computed negative fraction); it does not exercise a zero item/literal/ZERO divisor, an 18-digit dividend, an ODO-table element divisor or ZERO as argument-1",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: a zero argument-2 terminates a 1985 run unit with a message (undefined result, §1989:A.2.2 p3), while at 2023 with EC-ARGUMENT-FUNCTION checking off the reference returns 0 and the program continues (remitem0 at --std 2023 printed AFTER R= 0000.00). The zero test itself is one site (RemZeroDivisor) in every carrier at every edition.",
+  "witnesses-cover": "part: g85_bf41_02 covers only nonzero divisors; the zero-divisor reference (literal, item, scaled negative zero, ODO table element, function-identifier) is exercised only by these probes",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-172/p_rem_zero.cob",
-    "printed": "BEFORE / AFTER R= 00000 (exit 0)",
-    "expected": "result undefined (§1989:A.2.2 AR4); any value, program continues"
-   },
-   {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-172/p_rem_zlit.cob",
-    "printed": "REM (D7 0) and REM (D7 ZERO) compile and run: AFTER R= 00000, AFTER2 R= 00000",
-    "expected": "undefined result; accepting the source is within the rule"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-172/p_rem_ok2.cob",
-    "printed": "A4= 2 (REM(T(1) T(K)) over ODO table), A5= 1 (10 rem -3 via ODO element)",
-    "expected": "10-(4*2)=2; 10-(-3*-3)=1 per §1989:A.2.37.4"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-172/p_rem_ok2.cob",
-    "printed": "A1= 0 (999999999999999999 rem 7), A2= 0 (negative 18-digit), A3= 0 (zero dividend)",
-    "expected": "(10^18-1) mod 7 = 0; 0"
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-b/src/remlit0.cob",
+    "printed": "compiles; run prints BEFORE, then 'abnormal run-unit termination: REM with a zero divisor (§1989:A.2.37.3 AR2); at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated', exit 1",
+    "expected": "result undefined (§1989:A.1.2.2); no compile-time refusal required since the constraint is on the value at the time of reference"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-172/p_rem_ok2.cob",
-    "printed": "A6= 000.0000 (REM(ZERO 3)), A7= 007.5000 (REM(1 + 6.5  BIG / 10^17))",
-    "expected": "0; 7.5 rem 9.99999999999999999 = 7.5"
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-b/src/remitem0.cob",
+    "printed": "R1= 0000.00, R2=-0000.04, BEFORE, then the same termination for argument-2 = signed scaled -0.00 under ON SIZE ERROR (no SIZE ERROR line)",
+    "expected": "12.34 REM 0.01 = 0; -12.34 REM 0.05 = -0.04 (RV1); a signed scaled zero divisor is zero: undefined"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-b/src/remfunc0.cob",
+    "printed": "R1= 000000000000000000, R2=-999999999999999998, R3= 000000000000000001, R4= 0000.00, BEFORE, then termination at REM (5 FUNCTION INTEGER (0.5))",
+    "expected": "(10^18-1) REM 7 = 0; NEG REM -(10^18-1) = NEG; BIG REM NEG = 1; 0 REM 3 = 0; a function-identifier argument-2 evaluating to 0 is undefined"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-b/src/remodo.cob",
+    "printed": "R1= 0000.60, R2= 0000.10, BEFORE, then termination at T(3) = 0",
+    "expected": "5.5 REM 0.7 = 0.6; 5.5 REM -0.3 = 0.1; zero ODO element undefined"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-172/p_rem_zero.cob",
-    "printed": "at --std 2023 the same: BEFORE / AFTER R= 00000",
-    "expected": "same arm at every edition"
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-b/src/remnofunc.cob",
+    "printed": "COBOL0900 REPOSITORY FUNCTION entry requires COBOL-2002; COBOL1639 'REM (7 0)' is not defined",
+    "expected": "refused at 1985: the keyword-omitted intrinsic reference is a later edition's form"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-0505/out/work-1985-r0505-b/src/remitem0.cob",
+    "printed": "--std 2023: R1, R2, BEFORE, AFTER R= 0000.00, exit 0",
+    "expected": "2023 arm: EC-ARGUMENT-FUNCTION not checked, implementor-defined result 0"
    }
   ],
   "citations": [
@@ -72,11 +87,19 @@
     "check": "OK  §1989:A.2.37.3 AR2  (2.37.3 Arguments)  the text is in AR2"
    },
    {
-    "cite": "§1989:A.2.2 AR4",
-    "check": "OK  §1989:A.2.2 AR4  (2.2 ARGUMENTS**)  the text is in AR4"
+    "cite": "§1989:A.2.2",
+    "check": "OK  §1989:A.2.2  (2.2 ARGUMENTS**)  the text is in the clause; it lies in p3"
+   },
+   {
+    "cite": "§1989:A.1.2.2",
+    "check": "OK  §1989:A.1.2.2  (1.2.2 Value Returned by a Function)  the text is in the clause; it lies in p1"
+   },
+   {
+    "cite": "§1989:A.2.37.4 RV1",
+    "check": "OK  §1989:A.2.37.4 RV1  (2.37.4 Returned Values)  the text is in RV1"
    }
   ],
-  "notes": "The 1985 text (Amendment 1 as corrected by Amendment 2) leaves a zero argument-2 undefined rather than requiring a diagnostic or an exception, so the runtime's checking-off substitute of 0 is conforming; nonzero divisors of every operand shape give the A.2.37.4 truncated remainder. The cite form §1985:A.2.37.3 fails cite.py (no-clause); the amendment is cited as §1989.",
+  "notes": "Every REM carrier (scaled, whole/exact, Dec, Wide, binary64) tests the divisor before dividing and routes zero to the one RemZeroDivisor site, whose 1985 arm terminates the run unit with a message instead of inventing a value; that is within 'the result of such a reference is undefined'. A literal zero argument-2 is accepted at compile time, which the rule does not forbid (the constraint is on the value at the time of reference). The PB6766 remainder-whole change shows in the 18-digit probe values, which match RV1.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -90,8 +113,20 @@
   "rule-id": "1989-AR-A.2.37.3-2",
   "refutation": "UPHELD",
   "classes": "b,c,d,f",
-  "evidence": "Read §1989:A.2.37.3 and §1989:A.2.2 in specs/ANSI_COBOL_1985.md (Amendment 2 correction C312 applied: an out-of-range argument value makes 'the result of such a reference' undefined; no diagnostic or exception is required). Probe refute-1985-172/q_rem_zero_arms.cob at --std 85 (runs/q_rem_zero_arms-002, exit 0) drives every runtime carrier a zero divisor can reach: REM(7 0) both literals (no compile-time fold crash) B1=0; REM(18-digit S9(18), COMP 0) B2=0; REM(S9(9)V9(9), COMP-3 0) B3=0; REM(.., SV9(9) 0) B4=0; REM(D7 D7 - D7) with ON SIZE ERROR B5=0 NOT ON SIZE ERROR; IF REM(D7 ZC) = 0 TRUE; INTEGER(REM(BIG 0.0)) B7=0; SUM(REM(D7 ZERO) 1.5) B8=1.5; REM(BIG * BIG, ZC) (wide carrier) B9=0; REM(BIGF / 3, ZF) B10=0; REM(BIGF, ZC ** 2) B11=0; DONE printed, no host exception on any arm. Runtime RemDec/RemExact/RemWide/RemReal/RemScaled all route b==0 to RemZeroDivisor. cite.py: 'OK §1989:A.2.37.3 AR2 (2.37.3 Arguments) the text is in AR2'; 'OK §1989:A.2.2 AR4 (2.2 ARGUMENTS**) the text is in AR4' (quoted 'then the result of such a reference is undefined').",
+  "evidence": "Read §1989:A.2.37 (AR1, AR2, RV1), A.1.2.2 and A.2.2 p3 (Amendment 2 text: 'then the result of such a reference is undefined'). grep of the runtime: every REM carrier tests the divisor before dividing and calls RemZeroDivisor (CobolIntrinsics.Exact.cs#RemScaled, CobolIntrinsics.ExactValue.cs#RemWhole/#RemExact, CobolIntrinsics.Dec.cs#RemDec, CobolIntrinsics.Wide.cs#RemWide, CobolIntrinsics.RealArgs.cs#RemReal); the compiler has no compile-time fold of REM (grep '\"REM\"' in src: only catalog, argument rules, carrier rules, renderer). Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-0505/out/refute-1985-r0505-b/runs, aimed at carriers and contexts the reader did not try: remctx: REM(1 V9(18) 1E-18)=0, REM(10^18-1 1E-18)=0 (a tiny nonzero divisor is not taken for zero), REM(A*A 7)=0 and REM(A*A, A-1)=1 (the wide carrier, 36-digit dividend, match RV1), REM(7 3) as a reference-modifier start gave 'AB', IF REM(-7 3) = -1 true, REM(5.5 SQRT(2)) real carrier 1.2573593128807146; then IF REM(A*A, 0-item) = 0 (wide carrier, zero) terminated the run unit with the AR2 message, no branch taken. remreal0: REM(5.5 FUNCTION LOG10(1)) (binary64 carrier, exact zero) terminated with the same message. remzero: REM(7 ZERO) figurative constant as a reference-modifier start terminated likewise. Every zero divisor in every carrier and context gives the one 'undefined, run unit terminated' outcome and no nonzero divisor is refused; nothing found the reader's requirement misses. Cites: OK §1989:A.2.37.3 AR2 'The value of argument-2 must not be zero'; OK §1989:A.1.2.2 'then the result of such a reference is undefined'; OK §1989:A.2.37.4 RV1 'argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2))'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicCarrierBodies.cs#Rows",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicCarrierBodies.cs#Rows",
+   "digest": "5813fe5e440fe00a200548e41afa4f5bacb313d5ba79abbbcbab1edee1fc5d07"
+  }
+ ]
 }

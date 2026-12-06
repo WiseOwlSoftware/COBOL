@@ -741,8 +741,13 @@ Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
 every other child after the `ExactPhysicalAdvance` of the children before it): `OffsetInRootWithEveryIndexOne(item)` asks it
 for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
-RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`, kb/Work PB6667). No other source sums an
-item's earlier siblings into an offset (`RecordOffsetWalkDriftTests`).
+RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`, kb/Work PB6667), and
+`OffsetsInGroupWithEveryIndexOne(group)` for every item of a group measured from the group's own first byte, which is what
+the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`, kb/Work PB6685). No other source sums an item's
+earlier siblings into an offset, nor advances a running offset by `OccupiedBytes` (`RecordOffsetWalkDriftTests`).
+Which of a group's subordinates occupy storage of their own is `DataItem.StorageChildren` (its `Children` without a REDEFINES
+entry, decided on the written clause, §2023:13.18.44.4 GR1): every walk over a group's storage reads it, `RecordLayout`'s group
+sum `OverStorageChildren` among them, and none re-filters `Children` by the clause (`StorageChildrenDriftTests`, kb/Work PB6659).
 
 ### 2.7 `PicInfo` / `PictureAnalyzer` / `NumProfile`
 
@@ -865,7 +870,7 @@ SR1 admits a SIGN clause only on "a numeric data or screen description entry who
 contains the symbol 'S'", "a numeric report group description entry whose picture character-string contains the
 symbol 'S'", or "an alphanumeric group item, national group item, or strongly-typed group item"; SR2 requires "the
 usage of an elementary item for which the SIGN clause is specified" to be display or national. **ONE
-elementary-subject test** (`DataBinder.SignClauseElementaryDefect`) is read by both entry kinds; the group bullet
+elementary-subject test** (`ClauseSubjectRules.SignClauseElementaryDefect`) is read by both entry kinds; the group bullet
 reads the one group-kind classifier (`ItemCategory.GroupKindsOf`, so a `GROUP-USAGE BIT` group — declared or
 inherited by §2023:13.16.4 GR1 — and a variable-length group are refused). The data-description arm is a POST-FOREST
 pass after `UsageInheritancePass` (group-ness, the group kind and an inherited usage are all settled there) and

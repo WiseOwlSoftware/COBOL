@@ -51,7 +51,7 @@ realized lazily so false-path COPYs are never incorporated.
 
 Extracted from the current `ConditionalCompilationProcessor.Process` locals into a per-run object threaded
 through recursion: the `defines` map (DEFINE/OFF/OVERRIDE), the `>>IF`/`>>EVALUATE` frame `stack`, the
-`FlagScanState` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
+`FlagState.Scan` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
 `CcState` per compilation group; recursion into a copybook shares it (so a copybook DEFINE is visible to
 following main-source directives — spec Step-2 encounter order).
 
@@ -158,7 +158,7 @@ hidden `DEBUG_LINE` marker and `DebuggingLineRewriter` keeps or hides the line's
 
 The driver keeps the exact `leave*` behavior: an emitting-branch `>>TURN`/`>>PROPAGATE`/`>>REF-MOD-ZERO-LENGTH`/
 `>>FLAG-02`/`>>FLAG-14`/`>>COBOL-WORDS` survives to its downstream stage; an omitted-branch one drops; the FLAG
-options b/c update the shared `FlagScanState`. REPLACE (Step 3) runs after the whole interleaved expansion
+options b/c update the shared `FlagState.Scan`. REPLACE (Step 3) runs after the whole interleaved expansion
 (`CopyProcessor.ApplyReplaceStatements` over the merged text); the five collection stages + COBOL-WORDS run
 unchanged on the final text.
 

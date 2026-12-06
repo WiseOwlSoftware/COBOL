@@ -81,5 +81,12 @@
   "evidence": "Probes at --std 85: w1-001 SET SW5 TO ON executed in a contained program using the container's mnemonic-name changes the status the container then reads (INNER SET ON / OUTER SEES ON); SET inside PERFORM UNTIL ends the loop at K=3. w3-001 SET of a switch with no condition-names compiles and runs. w2-001 SET SW5 TO TRUE (mnemonic-name in format 4) and SET S5-ON TO TRUE refused with COBOL1757. Implementor definition of settable switches is documented (DOC-A.1-191). cite.py: 'OK  §1985:VI.4.5.4 GR3  (4.5.4 General Rules)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
+   "digest": "cee6f5e6559dc2eaf2a8774b3d909d695f44860e80adb1b873704cbe68e9986e"
+  }
+ ]
 }

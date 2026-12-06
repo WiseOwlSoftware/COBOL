@@ -123,5 +123,17 @@
   "evidence": "Probes at --std 85 aimed at forms the reader did not try. c1-002 ALPHABET REV IS \"CBA\" \"Z\" THRU \"D\" (multi-character literal without THRU/ALSO): C<A YES; 'A' > 'AB' YES (space padding, space unlisted so after the listed letters); SPACE > 'A' YES; alphanumeric 'Z' < numeric integer item 5 YES (nonnumeric compare, '5' unlisted); EVALUATE TRUE WHEN C1V < A1 takes the sequence; SEARCH ALL over ASCENDING KEY C,B,A finds 'A' at index 3. c4-001 same alphabet: ORD(\"C\")=1, ORD(\"D\")=26, ORD-MAX(\"A\" \"C\")=1 (arg 1 is 'A'), CHAR(2)=B, LOW-VALUE=C. c2-003 STANDARD-1: 'a' > 'B' YES, HIGH-VALUE ordinal 65536 (U+FFFF, the non-ASCII native characters placed after the 128 per the implementor correspondence §1985:VI.4.5.4 GR4a leaves to the implementor; documented DOC-A.1-183/R52). c3-001 STANDARD-2 as program collating sequence accepted (GR4's first sentence makes any referenced alphabet a collating sequence; no syntax rule forbids it). cite.py: 'OK  §1985:VI.4.4.4 GR5  (4.4.4 General Rules)  the text is in GR5'; 'OK  §1985:VI.4.5.4 GR4  (4.5.4 General Rules)  the text is in GR4'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#CollateArgFor",
+   "digest": "24a633691d60434e195cb6af4a7e2c6299466672061b803907edfd85e7f23373"
+  }
+ ]
 }

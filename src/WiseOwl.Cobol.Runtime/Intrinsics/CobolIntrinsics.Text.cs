@@ -710,13 +710,13 @@ public static partial class CobolIntrinsics
             table = CollationTable.Root;                       // r5's default table (each edition's name for it: LocaleCollationResolver.DefaultOrderingTableNames)
         else if (!LocaleCollationResolver.TryGetOrderingTable(orderingTable, out table))
             return OrderNotSupported($"the cultural ordering table '{orderingTable}' is not available on this "
-                + "processor (ISO §2023:15.85.4 r2; §2023:12.3.7.4 GR17 leaves literal-9's allowable content to the "
+                + "processor (ISO §2023:15.85.4 RV2; §2023:12.3.7.4 GR17 leaves literal-9's allowable content to the "
                 + "implementor)" + (LocaleCollationResolver.ResolveLocale(orderingTable).Failure is { } failure
                     ? $": its site collation data cannot be used ({failure.Message})" : ""));
         if (lvl is < 1 or > 4)
-            return OrderNotSupported($"ordering level {lvl} is not defined in the ordering table "
-                + $"{(orderingTable is null ? "the default ordering table" : $"'{orderingTable}'")}, which defines levels 1..4 "
-                + "(ISO §2023:15.85.4 r2)");
+            return OrderNotSupported($"ordering level {lvl} is not defined in "
+                + $"{(orderingTable is null ? "the default ordering table" : $"the ordering table '{orderingTable}'")}, which defines levels 1..4 "
+                + "(ISO §2023:15.85.4 RV2)");
 
         // The table and level are resolved and cached once per program (kb/Work PB2763); the operands are trimmed as spans,
         // so a space-padded PIC X(n) argument costs no substring per call.

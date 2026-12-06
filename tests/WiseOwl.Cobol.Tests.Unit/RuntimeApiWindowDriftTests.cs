@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>RefModPlace</c>) and a ref-modified function result (<c>IntrinsicRenderer</c>). A new site fails this test
 /// until it is added with the reason it is a program's reference modification.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class RuntimeApiWindowDriftTests
 {
     /// <summary>File name → the number of <c>RuntimeApi.StrRefMod(</c> / <c>RuntimeApi.StrSpliceInto(</c> call
@@ -38,7 +39,7 @@ public sealed class RuntimeApiWindowDriftTests
     public void OnlyAProgramsReferenceModification_IsRenderedThroughTheRangeCheckedPair()
     {
         var found = new Dictionary<string, int>();
-        foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), "*.cs",
+        foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs",
                      SearchOption.AllDirectories))
         {
             string name = Path.GetFileName(f);

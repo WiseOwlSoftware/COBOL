@@ -169,5 +169,17 @@
   "evidence": "Read §1985:XIII.3.7.4 GR1-GR4, §1985:XIII.3.20.3 SR4, §1985:XIII.3.20.4 GR4 and GR6, §1985:XIII.3.19.3 SR4 and §1985:XIII.4.7.4 GR1/GR2; cite.py: 'OK  §1985:XIII.3.7.4 GR4  (3.7.4 General Rules)  the text is in GR4', 'OK  §1985:XIII.3.20.4 GR6  (3.20.4 General Rules)  the text is in GR6'. Attacked what the reader's probes did not try with E:/COBOL-coord/scratch/read-xiii374/probes/x1cycles.cob at --std 85 (CONTROL IS FINAL, a PH carrying PAGE-COUNTER, an 8-line page forcing a page advance, two INITIATE/TERMINATE cycles, the second by GENERATE report-name summary reporting): report 'PH 01 / CH-F / D=01 D=02 D=03 / form feed / PH 02 / D=04 .. D=07 / CF-F 028 / PH 01 / CH-F / CF-F 030'. CH FINAL follows the PH at the first GENERATE and is not repeated after the page advance (1985 has no OR PAGE); CF FINAL is presented once per TERMINATE as the last body group; the RESET ON FINAL-level SUM resets between cycles (28, then 10+20=30); INITIATE clears every prior (ReportWriter.Initiate) so CH FINAL is presented again in cycle 2. Identical at --std 2023. Grepped DialectLevel, DialectBehaviors, IsActive, Cite and ConstructRegistry in ReportWriter.cs and in the FINAL members of ReportSectionBinder.cs and VersionConformancePass.cs: the arms on the FINAL path are the ones the reader lists (ScreenResetLevel's < 2002, the VCP TYPE operand gates); the runtime path consults the edition only for NEXT GROUP and GROUP INDICATE, which FINAL does not reach. Every refusal the 1985 text demands for FINAL (after a data-name, twice, CF FINAL or RESET ON FINAL without FINAL in CONTROL, two CF FINAL, CF ON FINAL, bare CF) is refused, and RESET ON FINAL inside CF FINAL is admitted at 85 as SR4 permits. No overturn found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "a9e6f4db9a5230f63356640220c818cfb66b8846a2adc0c9f8da83939163d9d6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel",
+   "digest": "d36bb1f971ec1e275bbb946beb458fb1843bc893d93e12732a39dcba515b7189"
+  }
+ ]
 }

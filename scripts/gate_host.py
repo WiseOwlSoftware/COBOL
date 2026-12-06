@@ -62,6 +62,15 @@ CI_BOUNCE_RESULTS = Path("TestResults/ci-bounce")
 #: every target's key (kb/Work PB5218), so a pass in it is never one of another configuration.
 GATE_CONFIGURATION = "Debug"
 
+#: THE GATE'S BUILD (kb/Work PB6824): the solution filter holding every project of WiseOwl.Cobol.sln but WiseOwl.Cobol.Benchmarks,
+#: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
+#: self-test pins it to the solution.
+GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
+
+#: A gated assembly's test processes in one gate, at most (kb/Work PB6824): its listing (`Host.listing`), its preflight host
+#: and its population host (`Host.run_host`), each started on the built dll. `selftests/gate/test_host.py` pins it.
+HOST_STARTS_PER_ASSEMBLY = 3
+
 
 LOCK_NAME = "cobol-gate.lock"
 
@@ -141,6 +150,8 @@ class HostTools:
     version could not be read just now (it did not answer, could not start, or answered no version: kb/Work PB5616)."""
     cause: str | None
     tools: str
+    #: The manifest the gate measured the host against (toolchain.Expected, kb/Work PB5459); None when it could not be read.
+    expected: toolchain.Expected | None = None
 
     @property
     def matched(self) -> bool:
@@ -343,19 +354,20 @@ class Host:
             return None
 
     def toolchain(self) -> HostTools:
-        """This host's tools against toolchain.env (kb/Work PB4007; scripts/toolchain.py; HostTools). CI runs exactly
-        the manifest's versions, so a gate under any other toolchain, or one it cannot read, measures something CI may
-        not run."""
+        """This host's tools against the manifest the change's MERGED tree carries (`toolchain.expected`, kb/Work PB4007,
+        PB5459; scripts/toolchain.py; HostTools): origin/main's toolchain.env unless the change moves it. The merge group
+        runs exactly that manifest's versions, so a gate under any other toolchain, or one it cannot read, measures
+        something CI may not run."""
         try:
-            manifest = toolchain.load()
+            want = toolchain.expected(self.repo)
         except (OSError, ValueError) as e:
-            return HostTools("toolchain", f"toolchain.env cannot be read: {e}")
-        found = toolchain.compare(manifest, "gate")
+            return HostTools("toolchain", f"the manifest the gate measures under cannot be read: {e}")
+        found = toolchain.compare(want.manifest, "gate")
         if found.bad:
-            return HostTools("toolchain", "; ".join(found.bad + found.unread))
+            return HostTools("toolchain", "; ".join(found.bad + found.unread), want)
         if found.unread:
-            return HostTools("toolchain-unread", "; ".join(found.unread))
-        return HostTools(None, toolchain.summary(manifest, "gate"))
+            return HostTools("toolchain-unread", "; ".join(found.unread), want)
+        return HostTools(None, toolchain.summary(want.manifest, "gate"), want)
 
     def measured_tree(self) -> str | None:
         """THE TREE A GATE MEASURES (kb/Work PB3536): the git tree id of the WORKING TREE — every tracked file as it is on
@@ -509,13 +521,15 @@ class Host:
                                       lambda cmd, cwd: subprocess.run(cmd, cwd=cwd, **spawn()).returncode)
 
     def build(self, spawn: Spawn) -> bool:
-        return subprocess.run(["dotnet", "build", "WiseOwl.Cobol.sln", "-v", "quiet"], cwd=self.repo,
+        """The gate's build (kb/Work PB6824): the solution FILTER GATE_BUILD, every project of WiseOwl.Cobol.sln but the
+        Benchmarks project, which no gated target reads (about 10 s of every gate's build)."""
+        return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
 
     def listing(self, asm: str, spawn: Spawn, handed: dict[str, str] | None = None) -> tuple[Counter, str]:
         """`asm`'s population (`--list-tests`), its discovery handed the generated outputs its host is handed (`handed`,
         `Generations.handed`), so the listing and the run read one suite."""
-        return list_population(self.repo / GATED_ASSEMBLIES[asm], cwd=self.repo, handed=handed, **spawn())
+        return list_population(self.repo / GATED_ASSEMBLIES[asm], cwd=self.repo, handed=handed, built=self.test_dll(asm), **spawn())
 
     def fetch_bounce_results(self) -> str:
         """The failed merge-group run's test results of this branch's open pull request, into
@@ -534,14 +548,19 @@ class Host:
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
 
+    def test_dll(self, asm: str) -> Path:
+        """`asm`'s BUILT test assembly, the one thing every gate host starts on (kb/Work PB6824): `dotnet test <dll>` runs
+        vstest on the assembly with no MSBuild evaluation of the project, which `dotnet test <project> --no-build` repeats at
+        each of an assembly's up to three starts (listing, preflight, population)."""
+        return self.test_output_dir(asm) / f"{(self.repo / GATED_ASSEMBLIES[asm]).name}.dll"
+
     def run_host(self, asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
                  say: Callable[[str], None]) -> int:
-        """One assembly's host: `dotnet test --no-build` with a trx logger, its trx and its whole output in `run` (the run
+        """One assembly's host: `dotnet test <built dll>` with a trx logger, its trx and its whole output in `run` (the run
         directory, `TestResults/build-local/<run>`, gate_runs.RUN_ROOT), `<name>.trx` and `<name>.log`, `name` being the
         assembly's own for its population host and `preflight-<asm>` for its preflight host (kb/Work PB5872), under the
         hang watchdog (`watched`, kb/Work PB6487)."""
-        cmd = ["dotnet", "test", str(self.repo / GATED_ASSEMBLIES[asm]), "--no-build", "--results-directory",
-               str(run), "--logger", f"trx;LogFileName={name}.trx"]
+        cmd = ["dotnet", "test", str(self.test_dll(asm)), "--results-directory", str(run), "--logger", f"trx;LogFileName={name}.trx"]
         return self.watched(cmd, asm, run, env, spawn, name, say)
 
     def watched(self, cmd: list[str], asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,

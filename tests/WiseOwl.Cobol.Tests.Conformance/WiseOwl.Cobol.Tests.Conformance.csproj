@@ -22,13 +22,18 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
     <!--
-      The cobol command, BUILT (in this configuration) but not referenced: BothRunnersVerdictDriftTests runs the
-      conformance suite's run.py through the WiseOwl adapter, which drives the cobol command, and CI's Conformance legs
-      build this project alone (DESIGN-conformance-suite.md §5, kb/Work PB3176).
+      The cobol command, built (in this configuration) AND referenced: the runner-drift tests run the conformance suite's
+      run.py through the WiseOwl adapter, which drives the cobol command (DESIGN-conformance-suite.md §5, kb/Work PB3176), and
+      CI's Conformance legs build this project alone. The reference also gives the replay the command's own parser, options
+      mapping and result rendering (Program.BuildParser, ToDriverOptions, Report; internals visible to this project), so the
+      in-process runner's compile is compared with, and printed as, what the command means and prints (kb/Work PB6829); and
+      CompiledProgramCache constructs the back end it compiles with as the command does, through its Backends.Create (kb/Work
+      PB6834), so every back end the command ships is in this output.
     -->
-    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" />
   </ItemGroup>
 
 </Project>

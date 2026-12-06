@@ -139,12 +139,14 @@ the element. It used to rebuild the unit and method scopes and resolve every ope
 it missed was a defect (PB1952, PB3288, PB4119, PB5932). It builds **no name set** either: a spelling shared by an
 unrelated item of another program or another group never carries the role (kb/Work PB3288).
 
-**D3 — ONE FlagState, ONE FlagOption catalog, ONE directive-line parser.** A single `FlagState`
-(`WiseOwl.Cobol.Compiler/Binding`, cloned from the ON/OFF fold `OnOffDirectiveState` and extended per-option) folds the toggle
-events to `IsOnAt(siteLine, FlagOption)`; a single `FlagOption` enum + descriptor table enumerates all 17 real
+**D3 — ONE FlagState, ONE FlagOption catalog, ONE directive-line parser, ONE warning.** A single `FlagState`
+(`WiseOwl.Cobol.Frontend/Preprocessor`) owns the ONE fold of the toggle events — the last toggle in effect before the
+site that `FlagEvent.Affects` the option wins, none ⇒ OFF — asked as `IsOnAt(siteLine, FlagOption)` by the compiler and
+as `FlagState.Scan.IsOn(FlagOption)` by the conditional-compilation stage (kb/Work PB2737); a single `FlagOption` enum + descriptor table enumerates all 17 real
 options across both directives (ALL is a parse-time fan-out, not a stored option); a single `FlagDirectiveLine`
 parser splits `>>FLAG-nn [ALL | opt…] {ON|OFF}` into `(FlagDirective, ISet<FlagOption>, bool On)` and is reused
-by BOTH collection sites (§3).
+by BOTH collection sites (§3); a single `FlagOptions.Warning(option, where)` builds the warning a flagged construct
+draws (code, construct id, message, citation), which both reporters report.
 
 **D4 — TWO collection sites, forced by construct-visibility across pipeline stages (not a fork).**
 
@@ -154,8 +156,9 @@ by BOTH collection sites (§3).
   compiler-side `FlagState`.
 * **Frontend-only options b, c** are CONSUMED by the conditional-compilation stage (pre-COPY) and never reach
   the bound tree, so they MUST be flagged inside `ConditionalCompilationProcessor`, which already walks every
-  `>>` line in order. It tracks FLAG on/off state as it scans (a `FlagScanState` using the SAME
-  `FlagDirectiveLine` parser) and emits b/c inline via the `DiagnosticBag`.
+  `>>` line in order. It tracks FLAG on/off state as it scans (a `FlagState.Scan`, fed by the SAME
+  `FlagDirectiveLine` parser and folded by the SAME `FlagState` fold) and reports b/c inline through the
+  `DiagnosticBag` with the SAME `FlagOptions.Warning`.
 
 Both sites reuse the ONE parser + ONE FlagOption catalog. The `>>FLAG` lines survive the CC stage via a
 `leaveFlagDirectives` arm (mirroring `leaveTurnDirectives`), so the post-COPY `FlagDirectiveProcessor` collects
@@ -187,15 +190,15 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
    `Frontend.LeftDirectives` (which answers only WHICH STAGE OWNS THE LINE; FLAG-02/14 are catalog rows either
    way, so legacy callers still consume them) and a new stage call in `Frontend.Preprocess` after the
    REF-MOD-ZERO-LENGTH stage, exposing `Frontend.Directives.FlagEvents`. The frontend-only b/c flags are emitted here-adjacent
-   inside `ConditionalCompilationProcessor` from its own in-scan `FlagScanState`.
-2. **THREAD + FOLD** — `FlagState` (`WiseOwl.Cobol.Compiler/Binding`): `Build(events)` + `IsOnAt(int siteLine,
+   inside `ConditionalCompilationProcessor` from its own in-scan `FlagState.Scan`.
+2. **THREAD + FOLD** — `FlagState` (`WiseOwl.Cobol.Frontend/Preprocessor`): `Build(events)` + `IsOnAt(int siteLine,
    FlagOption)` folding "last toggle strictly before the site wins, default OFF" per option, with ALL fan-out
    and `ALL OFF` reset. Threaded `frontend.Directives` (the ONE `DirectiveResults` record, kb/Work PB65) →
    `CompilerDriver` (`new BinderDriver().Bind(tree, edition, frontend.Directives, …)`) →
    `BinderDriver` (`FlagState.Build(flagEvents)`), carried on `BindSession` alongside `RefModZeroLength`.
 3. **EMIT** — `FlagConformancePass.Run(group, flagState, sink)` invoked right after `VersionConformancePass.Run`
    in `BinderDriver`, per-option detector methods emitting
-   `sink.Report(new EditionDiagnostic(code, EditionSeverity.Warning, constructId, msg, where, cite))` gated by
+   `sink.Report(FlagOptions.Warning(option, where))` gated by
    `flagState.IsOnAt(node.Line, option)`.
 
 ## 4. Increment plan (ONE option-or-group per commit, conformance test + wave-local gate each)
@@ -235,8 +238,8 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     numeric-edited); g/l/j remain numeric-edited-gated.
 * **Incr 2 (DONE)** the frontend-inline options b COMPILE-TIME-ARITHMETIC-EXPRESSIONS + c EVALUATE, emitted in
   `ConditionalCompilationProcessor` (these are consumed at the CC stage, never reach the bound tree). A
-  `FlagScanState` tracks FLAG-14 ON/OFF as the stage scans (still leaving the >>FLAG line for the post-COPY
-  bound-option `FlagState`); `DirectiveDiag.FlagWarn` emits with the same code/message shape as
+  `FlagState.Scan` tracks FLAG-14 ON/OFF as the stage scans (still leaving the >>FLAG line for the post-COPY
+  bound-option `FlagState`); `DirectiveDiag.FlagWarning` reports the same `FlagOptions.Warning` as
   `FlagConformancePass`. c: the `Frame` records `>>WHEN`/`>>WHEN OTHER` presence, flagged at `>>END-EVALUATE`. b:
   `EvaluateOperandText`/`EvaluateCceText` call `diag.FlagArithmetic` on the parsed fragment (a real addOp/mulOp,
   evaluated context only).
@@ -245,7 +248,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   * **d MOVE-TO-SAME-NAME** — same-DDE by **exact `ReferenceEquals`** of the data items the binder identified for the
     two operands (`ResolvedOperands.ItemOf`: the description entry — subscript/ref-mod-agnostic), then (1) alphanumeric-edited
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
-    member) or (2) `OdoModel.TableUnder(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
+    member) or (2) `DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
     Both MOVE forms; a literal/function sender is skipped. Scope-exact because the binder resolved each operand in the
     name scope its statement stands in (kb/Work PB6388).
   * **e RANGE-EXCEPTION-FOR-INDEX** — `VisitSetToStatement` (a Format-1-shaped SET: an arithmetic sender and no ADDRESS phrase) +
@@ -266,8 +269,9 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     a FILE-STATUS item that tests for '04'/'07', in every place a condition compares: a **relation** (a
     `comparisonExpression` with 2 `comparisonOperand`s + a `comparisonOperator`, the FILE-STATUS item on either side
     and the nonnumeric literal '04'/'07' on the other); an **abbreviated combined relation** (`FS = "00" OR "04"`,
-    `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject, so the scan of a `condition`'s tiers
-    carries the leftmost operand of the last relation in source order, and a parenthesised condition restarts it); a
+    `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject; the scan reads the subject the
+    condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own,
+    kb/Work PB6679); a
     bare **level-88 condition-name** (the one the condition binder resolved, `ConditionBinder.ConditionOf`; an ambiguous
     reference names none) whose singleton `Condition88.Values` DECODE (`CobolLiteral.Decode`;
     `X"3034"` is '04', `"0'4"` is three characters) to '04'/'07' and whose conditional variable is the FILE-STATUS

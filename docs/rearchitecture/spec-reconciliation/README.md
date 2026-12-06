@@ -15,6 +15,8 @@ is interrupted, and re-deriving it costs another full page render and read.
 | `LEDGER-2002.json` / `2002/REPORT.md` | `scripts/spec/merge_reconciliation.py --edition 2002 --write`, on the branch that closes a set of runs only | the 2002 merge, in `LEDGER-1985.json`'s shape (`edition`, `about`, `book_pages`, `pages_swept`, `pages_unread`, `claims`, `sweeps`, `boxes`): each claim with its `id`, its own verdict as `batch` (CONFIRMED, REFUTED, UNVERIFIED) and its decision; a re-merge keeps every decision (by claim id), sweep and box; held to the transcription by `verify_publishable.py --edition 2002` (kb/Work PB5332) |
 | `LEDGER-1985.json` | the 1985 reconciliation (kb/Work PB4850) | `book_pages` (976), `pages_swept` (all 976) and `pages_unread` (none), and every claim of the 1985 batch passes with its decision (`APPLIED` with its edits, `REFUTED`, `ALREADY`, `FORMAT`, `BOX`, `FIGURE`, `KEPT`), the sweeps of each repair's siblings, and every level-2 box (`MARKED` with its blocks, `FORMAT`, `NOT MARKED`); kept apart from 2023's `LEDGER.json`, and held to the transcription by `verify_publishable.py --edition 1985` (TRANSCRIPTION-STATE.md "The 1985 transcription"); `LEDGER-2014.json` is held the same way since every claim in it was decided (kb/Work PB5331) |
 | `figures-<edition>/p<page>-<figure>.json` | a figure refuter (a scanned edition, kb/Work PB4849) | its verdict on the `figure`-th `<pre>` block (from 0) of PDF page `page` (the key), `drawn_lines` (the block's lines as drawn, copied from `sweep_figures.py --cross-check`'s ledger `drawn`: the identity, so a verdict whose ordinal a `<pre>` added or removed earlier on the page shifted onto another block is refused, never applied to it), `decided` (`generated`, `drawn`, `neither`, or `not-a-format`), `figure_lines` (the decided figure drawn by FIGURE-STYLE.md, for `drawn` the batch's drawing redrawn by `figure_reading.restyle`; none for `not-a-format`) and `reason` (what the printed page shows). `sweep_figures.py --edition <edition> --apply` writes it; `load_verdicts` refuses a malformed one |
+| `TEXT-LAYER-DIFF-<edition>.json` (1985, 2002) | `scripts/spec/text_layer_diff.py --edition <edition> --arbitrate` | the word diff of each page's PDF text layer against its Markdown, every difference classed (the script's docstring defines each class), bound to its inputs by SHA-256; see "The PDF text-layer diff" below |
+| `<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json` (1985, 2002) | the readers of the rows the diff leaves (kb/Work PB6135, PB6764) | one record per row content a reader judged against the rendered page: `page`, `key` (`text_layer_diff.row_key`, a digest of the row's text-layer and Markdown words), `pdf`, `md`, `rows` (how many rows of that page carry that content), `verdict`, `evidence` and, for an AMENDMENT, `c_numbers`; an `MD-ERROR` record was repaired and must match no row |
 
 A `compare-*.json` with `findings: []` is meaningful — it is evidence that the pages in its `pages_checked` were swept
 and found clean. A page is swept ONLY when its agent lists it there; a page the agent could not read is in
@@ -108,6 +110,37 @@ claim it judged. The merge refuses; it never deletes. The workflow cannot see th
 files could delete a valid verdict, whereas a refusal loses nothing. A decision already recorded on a claim is held to
 the same key: if the claim now differs in any of those fields, or is gone, the next `--write` refuses it, so it is
 decided again, never moved.
+
+## The PDF text-layer diff (1985, 2002; kb/Work PB6135, PB6764)
+
+```
+python scripts/spec/text_layer_diff.py --edition 2002 --arbitrate            # measure, second reading, verdicts; writes the JSON
+python scripts/spec/text_layer_diff.py --edition 1985 --check                # the gate: the JSON is current (no PDF needed)
+python scripts/spec/text_layer_diff.py --edition 1985 --check --require-zero # the closing condition: nothing left for a reader
+```
+
+The diff aligns each page's text-layer words with that page's Markdown words, read as the Markdown renders (an inline tag
+no space, a figure an HTML block, an HTML comment no text). Every difference is classed: a rule explains it (OCR damage,
+a ledger correction, an Amendment applied in place, a table header read in another order, a renumbered marker, and the
+three mechanical spellings LIGATURE, LEADER and LINE-END-HYPHEN), or a second OCR reading arbitrates it, or a reader's
+verdict explains it (READ-EXPLAINED), or it is LEFT FOR A READER: PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED,
+INDENT, and each Amendment entry a note names that was not located. A rule excuses only what it proves (kb/Work PB6209).
+TABLE-HEADER needs the header's cells (a `<th>` or pipe header row; a `<td>` row is a body row) laid out as printed: each
+cell's words in reading order, every cell left of or above another as the layer words' boxes place them.
+FOOTNOTE-RENUMBERED needs the marker's whole series, followed across pages, renumbered by an offset that only grows.
+INDENT measures a table's `&nbsp;` hierarchy: each body row's first word is placed at its layer word's left edge, and
+the table's column grid is fitted from its own rows. A row more than half a column off is INDENT. A row the layer cannot
+place is INDENT-UNMEASURED, which is counted but never treated as agreeing (kb/Work PB6809). `--require-zero` fails on anything left. An Amendment applied in
+place is checked against the text of the ONE change its `> ⚠ **CORRECTED` note names. That text is read from the
+Markdown's own transcription of the Amendment change lists (1985: PDF pages 831-856 and 913-960, `Run.amendments`),
+which the diff checks against their print like any other page. A note locates its change by its page, its page cell
+and its quoted instruction.
+
+A reader judges a left row from the page rendered by `render-spec-page.py` and records the verdict in
+`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json` by the row's content key, never by its index or line. A verdict that no
+longer matches the number of rows it judged (the row changed, went away or multiplied) stops `--arbitrate`, which writes
+nothing until the verdict is re-keyed or read again: a stale verdict is never dropped in silence. A Markdown error a reader
+finds (MD-ERROR) is repaired in the Markdown in the same change and stays in the file as a record that must match no row.
 
 ---
 

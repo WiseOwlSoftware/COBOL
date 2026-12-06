@@ -98,5 +98,22 @@
   "evidence": "Probes at --std 85: d1-001 prints [*][*][0][0] / [ ][\"][XY][007] / [-005][012.3][-007][+042] / [1200][.005] / [0][123456789012345678]: a symbolic-character (1985 figurative constant) and ALL symbolic-character shown once (GR3), ZERO/ZEROS, SPACE, QUOTE, ALL literal once, unsigned integer literals as written, COMP, scaled-P items and SIGN LEADING SEPARATE converted per the documented decimal form (DOC-A.1-56), operands in order with no repositioning (GR6). d2-001 X\"41\" refused at 85 (COBOL0900, no hexadecimal literal in 1985). d3-001 DISPLAY of an index data item refused (COBOL1694, §1985:VI.5.14.3 SR5). d4-001 UPON CONSOLE without a SPECIAL-NAMES mnemonic refused (COBOL0817, SR1). cite.py: 'OK  §1985:VI.6.10.4 GR1  (6.10.4 General Rules)  the text is in GR1'; 'OK  §1985:VI.6.10.4 GR3  (6.10.4 General Rules)  the text is in GR3'. Side observation, outside this rule: USAGE COMP-3 (not a 1985 usage) compiles silently at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#FieldAsString",
+   "digest": "cdc2f4f7212edd1df90d8da8793c8a52e18f8f74e3e42a2736d8c58f5ce0b8e2"
+  }
+ ]
 }

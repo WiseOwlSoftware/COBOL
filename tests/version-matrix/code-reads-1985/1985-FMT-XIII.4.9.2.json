@@ -2,96 +2,98 @@
  "rule-id": "1985-FMT-XIII.4.9.2",
  "rule-digest": "1b032bdfc112",
  "read": {
-  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
-  "slice": "1985-225",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-f",
   "sources": {
-   "reader": "5a9a5081fd98f525724d661279d2eefc611f7634416a183f7004cb7a2c189f36",
-   "refuter": "d8c799eb0c8c8aa76f708fc95b9beea607641c8906d73f75946ee5ec0e314af0"
+   "reader": "344c4fffd9131929d66c06eb26455d477e512480b9e34eac59cf95ab62a1dd95",
+   "refuter": "4b934c3ab1a40985c03d9dc619a88d5a3d72f638a7a01adf369caa05b4d18d18"
   },
   "imported": {
-   "reader": "9fc81e5099b5c3e69e8e228b0b8cee9ece8116945b7e45eba996e5f12f894922",
-   "refuter": "88ef2cce62ae13fa61c5d3925d89c1cafb2a9e00c944e32f0c674138720cdbb6"
+   "reader": "ba2096707ac4140b433d18a9a4f976d90f3f631f4dc0b392744978f6c84e6e60",
+   "refuter": "d24b71471315501004f65fdedcb997f3352d71d0df4a311a39498049a06e96a0"
   }
  },
  "reader": {
   "rule-id": "1985-FMT-XIII.4.9.2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the declarative USE BEFORE REPORTING identifier-1 (with the Inter-Program Communication module's optional GLOBAL, §1985:X.5.6.2) takes exactly one identifier naming a report group, optionally qualified by its report-name, and refuses other shapes.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
+  "requirement": "At 1985 the compiler must accept USE BEFORE REPORTING identifier-1 with USE, BEFORE and REPORTING all required (underlined), identifier-1 a report-group reference qualifiable by its report-name, and, from the Inter-Program Communication module (§1985:X.5.6.2), the optional GLOBAL; it must refuse an omitted keyword or operand and any form outside the format.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
-    "switches": "DialectLevel < 2002 picks the citation text of the ambiguity message only",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
+    "switches": "edition gates for USE FOR DEBUGGING, Formats 3/4 and Format 1 AFTER/PROCEDURE; nothing for Format 2",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "gates USE Formats 1, 3, 4 and FOR DEBUGGING by edition; the BEFORE REPORTING format takes no gate",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "the edition's citation in the COBOL1920 ambiguity diagnostic (§1985:IV.4.3.8.1 at 85)",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
+  "edition-search": "VersionConformancePass.VisitUseStatement checks only USE FOR DEBUGGING, Formats 3/4 and Format 1's AFTER/PROCEDURE; Format 2 has no Constructs row. Grepped UseStatementBinder.cs, ReportGroupResolution.cs, ProcedureTableBuilder.cs for Edition.Edition/Year/CobolVersion/Constructs./DialectBehavior: the Format-2 arm reads the edition only through ctx.Edition (diagnostic sink) and the ambiguity verdict's citation.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses cover a plain and a homonym-qualified operand; GLOBAL, IN qualification and the refusal shapes are not exercised",
+  "witnesses-cover": "part: the witnesses exercise the plain unqualified form and a Format-1 refusal; GLOBAL, the qualified operand and the omitted-keyword refusals are not exercised by them",
   "probes": [
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/gen1.cob",
-    "printed": "BEFORE DET-A / BEFORE DET-B / BEFORE DET-A / BEFORE CF-C / BEFORE CF-C",
-    "expected": "USE BEFORE REPORTING DET-A, USE GLOBAL BEFORE REPORTING CF-C OF R-2 and USE BEFORE REPORTING DET-B IN R-1 each run just before their group"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/fmtglobal.cob",
+    "printed": "U-GLOBAL / END (exit 0)",
+    "expected": "USE GLOBAL BEFORE REPORTING accepted at 85 (§1985:X.5.6.2) and the declarative runs before DET"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/use1.cob",
-    "printed": "COBOL0307 unexpected 'DET-B'",
-    "expected": "refused: one identifier"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/fmtnorep.cob",
+    "printed": "COBOL5506 missing token before 'DET' ... expected REPORTING",
+    "expected": "refused: REPORTING is underlined"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/use2.cob",
-    "printed": "COBOL0001 unexpected '.'",
-    "expected": "refused: identifier-1 required"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/fmtnobef.cob",
+    "printed": "COBOL5506 near 'REPORTING' ... expected AFTER, BEFORE, ...",
+    "expected": "refused: BEFORE is underlined"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/fmtnoop.cob",
+    "printed": "COBOL5506 unexpected '.' ... expected a user-defined word",
+    "expected": "refused: identifier-1 is required"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/fmtafter.cob",
+    "printed": "COBOL5506 near 'BEFORE' ... expected ERROR, EXCEPTION or STANDARD",
+    "expected": "refused: no format mixes AFTER with BEFORE REPORTING"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/sr2two.cob",
+    "printed": "COBOL0307 unexpected 'CFK'",
+    "expected": "refused: the format names one identifier-1"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/use3.cob",
-    "printed": "COBOL2269 unexpected '('",
-    "expected": "refused: a report group is not subscripted"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/sr2subscr.cob",
+    "printed": "COBOL2269 unexpected '(' ... USE statement ends before this token",
+    "expected": "refused: a report group (01 entry) takes no subscript"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/use4.cob",
-    "printed": "COBOL5506 near 'REPORTING'",
-    "expected": "refused: BEFORE is required"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/use5.cob",
-    "printed": "COBOL0897 USE BEFORE REPORTING 'R-1' does not name a report group",
-    "expected": "refused (SR2)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-225/src/use6.cob",
-    "printed": "COBOL5506 near 'BEFORE'",
-    "expected": "refused: AFTER is not in the format"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-f/sr2homlegal.cob",
+    "printed": "G1 G2 U-S1 G3 U-S2 (exit 0)",
+    "expected": "qualified DUP OF R1 / DUP OF R2 accepted, each hook on its own report's group"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.9.2",
-    "check": "OK  §1985:XIII.4.9.2  (4.9.2 General Format)  the text is in the clause [quote: USE BEFORE REPORTING identifier-1]"
+    "check": "OK  §1985:XIII.4.9.2  (4.9.2 General Format)  the text is in the clause"
    },
    {
     "cite": "§1985:X.5.6.2",
-    "check": "OK  §1985:X.5.6.2  (║5.6.2 General Format║)  the text is in the clause [quote: USE [ GLOBAL ] BEFORE REPORTING identifier-1]"
-   },
-   {
-    "cite": "§1985:XIII.4.9.3 SR2",
-    "check": "OK  §1985:XIII.4.9.3 SR2  (4.9.3 Syntax Rules)  the text is in SR2"
+    "check": "OK  §1985:X.5.6.2  (║5.6.2 General Format║)  the text is in the clause"
    }
   ],
-  "notes": "The grammar's USE GLOBAL? BEFORE REPORTING reportGroupReference is the 1985 Report Writer format plus the 1985 IPC module's GLOBAL; DeclBindUse resolves through the one report-group funnel. No edition arm on the format.",
+  "notes": "The one grammar alternative `USE GLOBAL? BEFORE REPORTING reportGroupReference` serves every edition and matches the 1985 Report Writer format plus the 1985 Inter-Program Communication module's GLOBAL. Every omission and extra operand probed is refused at parse; qualified operands bind through ReportGroupResolution. The seed site ProcedureTableBuilder.cs#DeclBindUse is now UseStatementBinder.cs#DeclBindUse (called from ProcedureTableBuilder.DeclCollectSection).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -104,8 +106,8 @@
  "refuter": {
   "rule-id": "1985-FMT-XIII.4.9.2",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Probes at --std 85: uc1 USE GLOBAL BEFORE REPORTING DET-A IN R-2, USE BEFORE REPORTING CF-C, USE BEFORE REPORTING DET-A OF R-1 accepted; stdout BEFORE DET-A R-1 / BEFORE DET-A R-2 / BEFORE CF-C / BEFORE DET-A R-2 / BEFORE CF-C, report DET-A / DET-C / 001 / DET-C / 002, each declarative before its own group and the CF before the post-break detail. Refusals: ub1 two qualifier levels (COBOL0307), ub2 a format 3 sum-counter name (COBOL0897 not a report group), ub3 a working-storage item (COBOL0897), ub4 an unqualified homonym group (COBOL1920), ub5 ref-mod (COBOL2269). cite.py: OK §1985:XIII.4.9.3 SR2 [Identifier-1 must reference a report group].",
+  "classes": "b,c",
+  "evidence": "Read §1985:XIII.4.9.2 and §1985:X.5.6.2 (USE [GLOBAL] BEFORE REPORTING identifier-1) and the qualification formats of §1985:IV.4.3.8.1 (Format 6: data-name-3 [IN/OF data-name-4] [IN/OF report-name-2]; a report group is level 01 so only the report-name qualifier can apply). Grammar CobolControlFlow.g4#useStatement 'USE GLOBAL? BEFORE REPORTING reportGroupReference' and CobolReportWriter.g4#reportGroupReference 'cobolWord ((IN|OF) reportName)?' match exactly; no later edition adds a Format-2 form for 85 to refuse. Probe src/fmtfileq.cob (DET OF R1 OF RPTF, a file-name qualifier outside Format 6) at --std 85: COBOL0307 unexpected 'OF' (refused, correct). cite.py: OK §1985:XIII.4.9.2 (4.9.2 General Format); OK §1985:IV.4.3.8.1 (4.3.8.1 Qualification).",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -127,7 +127,7 @@ public sealed partial class SequentialConnector : FileConnector
     internal long TargetReadOrdinal(bool previous) =>
         !MovesBackward(previous) || _readOrdinal == 0 || _startEstablished ? _readOrdinal + 1 : _readOrdinal - 1;
 
-    /// <summary>The file position indicator was established by a successful START (§2023:14.9.30.4 GR21 b): set by
+    /// <summary>The file position indicator was established by a successful START (§2023:14.9.30.4 GR21b): set by
     /// <see cref="StartFirstLastRecord"/> after its reposition, cleared by every reposition (<see cref="SeekToRecord"/>),
     /// by every OPEN and by the READ that consumes it, so it describes only the indicator the START itself left.</summary>
     private bool _startEstablished;
@@ -2247,7 +2247,8 @@ public sealed partial class SequentialConnector : FileConnector
     /// record of the same character positions whose characters take another number of bytes on the medium
     /// (<c>docs/conformance/7/DOC-A.1-115.md</c>) cannot replace the line in place either, and is '44' too: on the medium it
     /// is not the same size. The line character set's refusal stays where the WRITE has it (<see cref="WriteRecord"/>'s
-    /// '71', an implementor-defined unsuccessful status before 2023, <c>docs/conformance/7/DOC-A.1-150.md</c>).</summary>
+    /// '71', the condition a program of an edition before 2023 is told as its documented 9x '99', <see cref="IoStatus1985"/> and
+    /// <see cref="IoStatus2002"/>, <c>docs/conformance/7/DOC-A.1-150.md</c>).</summary>
     private string RewriteFramedRecord(string image, int len, bool national)
     {
         if (InPlaceStream(_lastLineStart) is not { } stream) return NotRewritableInPlace();

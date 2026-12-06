@@ -93,5 +93,12 @@
   "evidence": "AcceptSource.Day = Year%100*1000+DayOfYear; racc1.cob at 85 pinned 1986-12-25: 9 COMP FROM DAY = 9, XBXBX = [8 6 3], ***,**9 = *86,359, table elements W-E(3) and W-E(4) = 86359. cite.py: OK §1985:VI.6.5.4 GR8 [\"would be expressed as 86359\"].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "digest": "63ce5b90e30c1e449d55c8f3f90798b8dec3cc6e8b1e24c1908de7aa7dbe9236"
+  }
+ ]
 }

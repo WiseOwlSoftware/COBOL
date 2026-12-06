@@ -101,7 +101,7 @@ public sealed class DisplayOrNationalUsagePredicateDriftTests
     {
         var definitions = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string sep = Path.DirectorySeparatorChar.ToString();
             if (file.Contains($"{sep}obj{sep}", StringComparison.Ordinal)) continue;
@@ -122,7 +122,7 @@ public sealed class DisplayOrNationalUsagePredicateDriftTests
     {
         var definitions = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string sep = Path.DirectorySeparatorChar.ToString();
             if (file.Contains($"{sep}obj{sep}", StringComparison.Ordinal)) continue;

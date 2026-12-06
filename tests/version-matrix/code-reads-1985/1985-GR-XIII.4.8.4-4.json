@@ -2,62 +2,104 @@
  "rule-id": "1985-GR-XIII.4.8.4-4",
  "rule-digest": "c458ad37989c",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-234",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-e",
   "sources": {
-   "reader": "5e0b08c073caf5306a862a48971856ff2aa3fc72e06e7a1e3f13151f9242b82e",
-   "refuter": "dd1503825093059e4b10a3dc6d1f6906a81d04e32f50a044286696e8cc2c78e9"
+   "reader": "8410f944dffa83519b5e7f4878992d6b4744b351ad1c9b159c9163d6e86cf199",
+   "refuter": "1457f4d2b1a694431e448ee777fe92716a032d20c7f9e64c4d116c4565eede90"
   },
   "imported": {
-   "reader": "566e801d983c69b4523d09c42e465eb582fb0365f8f5fc70f459d4507675abc5",
-   "refuter": "93b5c1301eec3d2f183bfc3b6243933a2b00078e3e8e794a3a1c2c655869c7dc"
+   "reader": "c9a987cec93bbe16c33a0f4d6f4144244ee5d97ff42129d30cf789183f801ed7",
+   "refuter": "e9b26edceb7372ad6bfb906568c4a55db81d90dd0b32f9e14b7ac0f3aef28b4b"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-XIII.4.8.4-4",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85 a file named explicitly as file-name-1 in a USE AFTER EXCEPTION statement is handled only by that declarative: no OUTPUT/EXTEND (or INPUT/I-O) open-mode USE runs for it, whatever its open mode, the failing statement, or a failed OPEN.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#UseModeOf",
-  "edition-consulted": [],
-  "edition-search": "UseTierEmitter consults no edition and records that both tiers are edition-invariant (kb/Work PB344); DeclBindUse uses ctx.Edition only as the diagnostic sink and for name resolution; grep for DialectLevel/DialectBehaviors in UseTierEmitter.cs, the F1 part of DeclBindUse and EmitIoCheckEc found no switch.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf28_04 covers OUTPUT mode (indexed WRITE 21, report file OPEN 41); not EXTEND, INPUT, I-O, a failed OPEN of a named file, or AT END without the phrase",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p5use.cob",
-    "printed": "named SQ-A: OPEN INPUT missing 35, OPEN EXTEND twice 41, I-O REWRITE without READ 43, READ past end 10 then 46, OPEN OUTPUT twice 41 -> USE-FILE only each time; unnamed SQ-B: OPEN INPUT missing -> USE-INPUT, OPEN OUTPUT twice -> USE-OUTPUT",
-    "expected": "GR4 and GR5a-c: the explicit declarative alone for the named file; the open-mode declaratives for the other"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/g85_bf28_04.cob",
-    "printed": "witness read: an explicit USE on a report file and an indexed file excludes USE ON OUTPUT (its .out)",
-    "expected": "GR4"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:XIII.4.8.4 GR4",
-    "check": "OK  §1985:XIII.4.8.4 GR4  the text is in GR4"
-   }
-  ],
-  "notes": "EmitScopeTiers renders the file-name switch before the open-mode switch, and each case returns or breaks with its selection, so a named file never reaches the mode tier; the GLOBAL outward walk also excepts a container's explicitly named file (PB5821). Identical output at --std 2023. Nested-program GLOBAL precedence was not probed.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-XIII.4.8.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, when a USE statement names a file (a report file included) explicitly, only that USE procedure runs for its exceptions; the OUTPUT and EXTEND USE procedures must not run for it, whether it is open or in the process of being opened in either mode.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
+    "switches": "at --std 85 refuses Format 1 without AFTER or without PROCEDURE (use-without-after-2002, use-without-procedure-2002) and Formats 3/4 (EC CONDITION / EXCEPTION OBJECT, 2002 introductions); GLOBAL, the mode phrases, file-name lists and BEFORE REPORTING pass ungated",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+    "switches": "nothing: file-name tier then open-mode tier, emitted edition-invariant (comment cites kb/Work PB344)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+    "switches": "ecState.Active (EC model in use) picks the int RESUME-returning __RunUse/__IoCheck form; not an edition test: at 85 no EC feature can be used so the void form is taken, the same form a 2023 program without EC features takes",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep -n 'Edition|CobolVersion|Year' over UseTierEmitter.cs, DispatchEmitter.cs, UseStatementBinder.cs, ReportGroupResolution.cs, OpenModeOperand.cs (only citation-text uses); no semantic predicate in CobolControlFlow.g4 useStatement/useOnTarget; VersionConformancePass.VisitUseStatement read whole; EcEmitter.EmitIoCheckEc and FileRegistry.UseModeOf read: the former is emitted only with EC checking (2002+), the latter takes no edition input",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf28_04 covers a named report file in output mode; extend mode on a named report file, an unnamed report-file control and a named relative file are probe p4",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p4_rw.cob",
+    "printed": "named RPT: OPEN OUTPUT twice -> USE-FILES only; OPEN EXTEND twice -> USE-FILES only; unnamed RPT2: OUTPUT -> USE-OUTPUT, EXTEND -> USE-EXTEND; named RL -> USE-FILES",
+    "expected": "GR4 for the named file; GR5b/GR5c for the unnamed one"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-e/p3_gr4.cob",
+    "printed": "every exception on IXD/IXS/IXM (incl. failed OPEN INPUT, 35) ran only USE-FILES",
+    "expected": "same mechanism on non-report files in all four modes"
+   },
+   {
+    "class": "e",
+    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04.cob",
+    "printed": "EXPECT: MATCH (USE-FILES STEP 4 / STEP 4 RPT-F STATUS 41)",
+    "expected": "named report file excluded from the OUTPUT USE"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.8.4 GR4",
+    "check": "OK  §1985:XIII.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.4.8.4 GR5",
+    "check": "OK  §1985:XIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:XIII.4.8.4 GR6",
+    "check": "OK  §1985:XIII.4.8.4 GR6  (4.8.4 General Rules)  the text is in GR6"
+   }
+  ],
+  "notes": "The file-name switch precedes the open-mode switch and each case returns, so a named file never reaches a mode USE. After the critical 41 the USE returned and the next statement ran, which GR6 leaves to the implementor. Classes a, d, f do not apply."
  },
  "refuter": {
   "rule-id": "1985-GR-XIII.4.8.4-4",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "Attacked the nested-program reach of GR4. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r5nest.cob (run r5nest-001): the container has USE GLOBAL ON SQ-A, and the contained program has USE ON OUTPUT; the contained program's second OPEN OUTPUT SQ-A runs INNER USE ON OUTPUT (41). GR4 could be read to reach across programs, but kb/Work/PB5683/2026-11-16-rulings-open-readings.md already ruled it does not: §1985:X.5.5.4 GR1a selects the declarative of the program that holds the statement first. Under that ruling the output is correct. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/m5out.cob, the PB5821 report-module repro (a container's USE GLOBAL ON OUTPUT against its own non-GLOBAL USE ON RFX), now prints OPEN-3-IN-INNER 41 with no CONTAINER-GLOBAL-OUTPUT line. The fix (UseTierEmitter#EmitScopeTiers, the `excepted` list) is in this tree. cite.py: `OK  §1985:XIII.4.8.4 GR4  ... the text is in GR4`; `OK  §1985:X.5.5.4 GR1a  ... the text is in GR1a`.",
+  "classes": "e,c",
+  "evidence": "Attack: container USE GLOBAL ... ON RPT (a GLOBAL report file) against the contained program's own USE ON OUTPUT and ON EXTEND. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r2_rw_gr4_global.cob at --std 85 prints 'B-OUTPUT 41' and 'B-EXTEND 41' (same at 2023). Within one program a named report file never reaches a mode USE (reader's p4, g85_bf28_04). Across programs the same reading as IX GR4 holds: this module's SR3 ('must not cause the simultaneous request for execution of more than one USE procedure') does not forbid A and B both naming RPT, because X.5.5.4 GR1 selects only one; read across programs GR4 would make the two named USEs exclude each other, contradicting GR5a. So GR4 speaks of one Procedure Division and X.5.5.4 GR1a selects the contained program's own declarative. kb/Work PB5812 records this ruling for the I-O modules. cite.py: OK §1985:XIII.4.8.4 GR4 'When file-name-1 is specified explicitly, no other USE statement applies to file-name-1'; OK §1985:XIII.4.8.4 GR5 'If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode'; OK §1985:XIII.4.8.3 SR3 'must not cause the simultaneous request for execution of more than one USE procedure'; OK §1985:X.5.5.4 GR1 'The declarative which is selected for execution must satisfy the rules for execution of that declarative'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

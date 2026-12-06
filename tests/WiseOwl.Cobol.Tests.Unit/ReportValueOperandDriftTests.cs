@@ -89,12 +89,12 @@ public sealed class ReportValueOperandDriftTests
     public void TheOperandFormIsClassifiedInExactlyOnePlace()
     {
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var callers = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        var callers = new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f).Contains("BareReferenceOf", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
-            .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(new[] { "ReportSectionBinder.cs" }, callers);
+        // One place: a file of the report section's binder (kb/Work PB6669).
+        Assert.Single(callers);
+        Assert.Contains(callers[0], TestRepo.ReportSectionSources());
     }
 }

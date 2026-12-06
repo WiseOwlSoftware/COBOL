@@ -23,6 +23,9 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>⛔ THE CLAUSE SCREENS SCREEN THE CLAUSE (kb/Work PB836) — §2023:13.18.44.3 SR5 (sentence 1), SR12, SR14 and
     /// SR17, asked once per WRITTEN REDEFINES clause over its subject <paramref name="item"/> and its DIRECT
     /// data-name-2 <paramref name="target"/>, never the chained anchor. An FD/SD's later level-1 records (§2023:13.18.33.4
@@ -306,7 +309,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     /// character positions and can neither overlay nor be overlaid.
     /// <para>⛔ CLASS INDEX IS NOT HERE and must never be added: §2023:13.18.60.3 SR4 is the rule whose list includes
     /// INDEX, and it has its own predicate. §2023:13.18.60.3 SR14's declaration-placement screen
-    /// (<c>DataBinder.UsageDeclaration.cs</c>) does NOT ask this CLASS question: SR14 is written over the five USAGE
+    /// (<c>CheckUsageDeclarationsPass</c>) does NOT ask this CLASS question: SR14 is written over the five USAGE
     /// PHRASES, so it reads the phrase (<c>Sr14PhraseOf</c>), which sees a usage the compiler refuses by name
     /// where a class cannot (kb/Work PB819). <c>UsageDeclarationPlacementDriftTests</c> pins the two readers'
     /// agreement on every profile that has a class.
@@ -375,7 +378,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // ClassifyRedefinesClasses). The skeptic round derived that §2023:13.18.60.3 SR14 makes the nested
         // declaration itself NONCONFORMING (a pointer/object USAGE is legal only at level 1 or under a
         // STRONG type — and the strong case trips the entry-level screen via its enclosing group).
-        // ⛔ THAT SCREEN NOW EXISTS — CheckUsageDeclarations (DataBinder.UsageDeclaration.cs, COBOL1724,
+        // ⛔ THAT SCREEN NOW EXISTS — CheckUsageDeclarations (CheckUsageDeclarationsPass.cs, COBOL1724,
         // kb/Work PB183), which runs EARLIER in the pipeline and rejects the declaration itself, so on
         // conforming source this arm is unreachable-by-construction exactly as predicted. It is KEPT, not
         // deleted: it remains the loud guard for the recovery paths and for any future mode that admits a

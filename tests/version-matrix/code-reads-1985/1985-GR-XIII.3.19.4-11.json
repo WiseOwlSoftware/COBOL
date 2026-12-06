@@ -2,68 +2,54 @@
  "rule-id": "1985-GR-XIII.3.19.4-11",
  "rule-digest": "6e972fcbf0c2",
  "read": {
-  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
-  "slice": "1985-250",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-e",
   "sources": {
-   "reader": "e0eed3f705dfb2a90fe0df9dd236ea3a447256afca7a34f6a550a7cba6a9d917",
-   "refuter": "13b851ab30b0140c836035bcb153c21ff86be64ba419c7a2ad35d678f68935a5"
+   "reader": "efffe29f075ee2bf532b68bca4e6ec0601f554c64521c9ade68b7d9346bbb008",
+   "refuter": "2e08655a29f901b1cc6c5a277c686a1901954b4672eea876a59a6cb932932164"
   },
   "imported": {
-   "reader": "39c49bb7971a13af28e7699203b1592e4c5e2ad9c983174371d70c2a7b359552",
-   "refuter": "d51f17a921428922e0dfa60fad0543465d65816c51e9b48d66678a6536927407"
+   "reader": "b1011c7dd32df2b8ff1421c59d998791fcbbb3dfac8f92f41771ed5b7b28f6cf",
+   "refuter": "8a046deb56e755e3f4ce7d33b4efe4802c1bf3538b49581c20c76bc385b48691"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.19.4-11",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a GENERATE report-name statement performs the subtotalling of a GENERATE data-name for the report's single detail (non-UPON SUM addends and SUM ... UPON that detail, repeated as written) without presenting the detail but running its USE BEFORE REPORTING procedure, or with no detail the non-UPON subtotalling alone (§1985:XIII.3.20.4 GR11, GR11a); the form is refused without a CONTROL clause or with more than one detail (§1985:XIII.4.3.3 SR2).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateSummary; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup",
+  "requirement": "On GENERATE report-name the subtotalling is the one §1985:XIII.3.20.4 GR11 gives: with exactly one detail, as though GENERATE data-name of that detail were executed (its UPON subtotals and the non-UPON subtotals happen, the detail is processed through its USE procedure but not presented); with no detail, the non-UPON subtotals happen as though the report had one detail; a report with more than one detail may not use the form (SR6).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateSummary; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#AccumulateOnGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ProcessWithoutPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes the --std DialectLevel into CobolReport.Edition, the argument of every DialectBehaviors.IsActive question of the engine",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
-    "switches": "DialectLevel < 2002: a report description with more than one detail refuses GENERATE report-name (COBOL6823); from 2002 accepted",
+    "switches": "DialectBehavior.GenerateReportNameSingleDetail (from 2002): at 85 GENERATE report-name of a report with more than one detail is refused (§1985:XIII.3.20.3 SR6, COBOL6823); 2023 accepts it",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
+    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (from 2002): whether an unpresented detail consumes its GROUP INDICATE occasion; not which group is processed",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "the subtotalling itself (GenerateCore's SUM loop with the sole detail's name from BoundGenerate.SummaryDetail) reads no edition; BindGenerate picks the sole detail at every edition",
-  "behaviour-differs-by-edition": "yes: p5c (two details) is refused at 85 and compiles at 2023, where no UPON subtotalling occurs for GENERATE report-name",
-  "witnesses-cover": "part: pb5249/pb5789/pb5337 cover the one-detail UPON subtotalling, the no-detail case and the detail's USE procedure; not exercised: duplicated UPON operands and duplicated addends under GENERATE report-name, a mix of GENERATE data-name and report-name, and the SR2 refusals",
+  "edition-search": "grep DialectBehavior|Edition in BindGenerate, EmitGenerate, GenerateSummary/GenerateWith/GenerateCore, AccumulateOnGenerate and ProcessWithoutPrinting",
+  "behaviour-differs-by-edition": "yes: at 85 GENERATE report-name of a report with two or more details is refused (COBOL6823); 2023 accepts it (sumrefG EXIT 0) and then names no detail",
+  "witnesses-cover": "part: pb5249, pb5337 and the two pb5789 cases cover one detail with UPON, the detail's USE, and no-detail reports; not SUM with and without UPON together in one footing, nor the refusal of a two-detail report",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p5a.cob",
-    "printed": "USE D1 runs for each GENERATE R1, no D1 line; CF 1: 12 24 24; CF 2: 1 2 2; F 13 13",
-    "expected": "one detail: SUM X = 12, SUM X UPON D1 D1 = 24, SUM X X = 24, rolled S1 = 13, SUM X UPON D1 = 13"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p5b.cob",
-    "printed": "CF 1: 12 24; CF 2: 1 2; F 13",
-    "expected": "no detail: GR11a subtotalling of the non-UPON SUM X and SUM X X"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p5c.cob",
-    "printed": "COBOL6823 the report description entry holds 2 detail report groups",
-    "expected": "refused: SR2b not more than one detail"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p5d.cob",
-    "printed": "COBOL0899 the report-name form requires a CONTROL clause",
-    "expected": "refused: SR2a"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p5e.cob",
-    "printed": "D1 05 printed, GENERATE R1 (X=7) not printed, D1 01 printed; CF 1: 12 24 24; F 13 13",
-    "expected": "the report-name GENERATE subtotals exactly as a data-name GENERATE without presenting"
-   },
-   {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p5c.cob",
-    "printed": "at 2023: exit 0; CF 1: 12 0 24",
-    "expected": "contrast only: 1985 refuses this description"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sum1.cob",
+    "printed": "R10 (one detail, SUM UPON DE-C and SUM no UPON) under GENERATE report-name: FC 7 7 then FC 5 5, no detail line; R11 (no detail, SUM no UPON): FD 7 then FD 5",
+    "expected": "§1985:XIII.3.20.4 GR11 (as though GENERATE data-name of the one detail; with no detail, as though it had one): 7 7 / 5 5 and 7 / 5"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/sumrefU.cob",
+    "printed": "UPON naming a control footing: COBOL2046 EXIT 65 at 85 and 2023; sumrefG.cob GENERATE report-name with two details: COBOL6823 EXIT 65 at 85, EXIT 0 at 2023",
+    "expected": "refused per §1985:XIII.3.19.3 SR2 and §1985:XIII.3.20.3 SR6"
    }
   ],
   "citations": [
@@ -76,15 +62,11 @@
     "check": "OK  §1985:XIII.3.20.4 GR11  (3.20.4 General Rules)  the text is in GR11"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR11a",
-    "check": "OK  §1985:XIII.3.20.4 GR11a  (3.20.4 General Rules)  the text is in GR11a"
-   },
-   {
-    "cite": "§1985:XIII.4.3.3 SR2",
-    "check": "OK  §1985:XIII.4.3.3 SR2  (4.3.3 Syntax Rules)  the text is in SR2"
+    "cite": "§1985:XIII.3.20.3 SR6",
+    "check": "OK  §1985:XIII.3.20.3 SR6  (3.20.3 Syntax Rules)  the text is in SR6"
    }
   ],
-  "notes": "GR11 is a pointer rule; the substance is the GENERATE statement and TYPE GR11, both checked by probe. The COBOL6823 diagnostic cites §1985:XIII.3.20.3 SR6 while the GENERATE statement's own rule is §1985:XIII.4.3.3 SR2b (both state the one-detail limit; cosmetic). Classes a, d, e, f do not apply beyond what p4b covers.",
+  "notes": "BindGenerate hands the sole detail to GenerateSummary, so AccumulateOnGenerate fires its UPON terms and ProcessWithoutPrinting runs the detail's prologue without presenting it; with no detail the null name fires only the terms without UPON.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -97,9 +79,16 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.3.19.4-11",
   "refutation": "UPHELD",
-  "classes": "b",
-  "evidence": "Read §1985:XIII.4.3.3 SR2a-c, XIII.3.20.4 GR11/11a and XIII.3.20.3 SR6-SR7. The reader did not probe SR2c (at least one body group). In r5a, a report with CONTROLS FINAL K and only RH and RF groups, plus GENERATE R1, is refused with COBOL2749 'describes no body group'. That is correct at 1985 because XIII.3.20.3 SR7 requires a body group in every report, so SR2c is never reached separately. Run r5a-001. cite.py: 'OK  §1985:XIII.4.3.3 SR2c  (4.3.3 Syntax Rules)  the text is in SR2c'; 'OK  §1985:XIII.3.20.3 SR7  (3.20.3 Syntax Rules)  the text is in SR7'; 'OK  §1985:XIII.3.20.4 GR11  (3.20.4 General Rules)  the text is in GR11'. Edition sites: ReportWriterBinder.cs#BindGenerate line 404 (DialectLevel < 2002 detail count), as the reader listed.",
+  "classes": "b,c",
+  "evidence": "ReportWriterBinder.cs#BindGenerate refuses the report-name form without a CONTROL clause (§1985:XIII.4.3.3 SR2a, a refusal the reader did not try): gnc.cob GENERATE R1 of a report with no CONTROL clause -> COBOL0899 '...requires a CONTROL clause (§1985:XIII.4.3.3 SR2)'. A sole detail with no data-name is passed to GenerateSummary as null, which fires only the terms without UPON: the same subtotalling 11a gives, since no UPON can name an unnamed detail. The reader's sum1 R10/R11 and sumrefG cover the one-detail, no-detail and two-detail arms. cite.py: OK §1985:XIII.3.20.4 GR11; OK §1985:XIII.4.3.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

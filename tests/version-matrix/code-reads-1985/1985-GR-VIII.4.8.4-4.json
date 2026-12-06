@@ -2,44 +2,38 @@
  "rule-id": "1985-GR-VIII.4.8.4-4",
  "rule-digest": "c458ad37989c",
  "read": {
-  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
-  "slice": "1985-232",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-d",
   "sources": {
-   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
-   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+   "reader": "aa3972e4090dba41802a7802429e9ffaee5d4bb2e5e2f34b86ade1cfe9a29170",
+   "refuter": "a9aee612613702d251df7f6c0a97fc8bbe568d52c2969025f9e4a60d55a235f7"
   },
   "imported": {
-   "reader": "63ae1757f8eb020caa8b1633af91b84b5964bc09ba989fad355fc6cd4c7f1da7",
-   "refuter": "51253a2202568fd832813c16dcf2425a78eba10eafaffccdefca774719187913"
+   "reader": "bf45346088ab903513b82cb9e04c62ec35c3bbf80057903da1ccac92c85f7ae5",
+   "refuter": "a27a39c5d1cacb6a1349c43df94d018d8172e4dd5d43f3b1cc9ec7b8b2d87802"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VIII.4.8.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when a USE statement names file-name-1 explicitly, only that declarative is selected for the file's I-O conditions; an INPUT/OUTPUT/I-O/EXTEND declarative never also runs for it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-    "switches": "DialectLevel >= 2002 adds the SORT GR17 return filter around the declarative's run; below 2002 a plain try/finally. Selection is not affected",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep Edition/DialectLevel/DialectBehavior in UseTierEmitter.cs (none; its remarks record the tiers as edition-invariant by determination) and DispatchEmitter.cs (one hit, above)",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness is one relative-file case; not exercised: an OPEN failing on a file that has both a file-name USE and a USE of the mode it is being opened in",
+  "requirement": "At 85, when a file-name is named explicitly in a USE statement, only that USE procedure may be selected for that file: the INPUT/OUTPUT/I-O/EXTEND procedures (local or a container's GLOBAL ones) must not run for it, including for a failed OPEN of it, while files not so named still take the open-mode procedures.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+  "edition-consulted": [],
+  "edition-search": "grep -n 'Edition|Version|Year|Dialect' over UseTierEmitter.cs, DispatchEmitter.cs, OpenModeOperand.cs and ProcedureTableBuilder.cs DeclCollectSection: the only hits are ctx.Edition diagnostic sinks (Error/At), never a branch on the edition; the run-time tier selection is edition-invariant",
+  "behaviour-differs-by-edition": "no (p2mix prints the same lines at --std 2023)",
+  "witnesses-cover": "part: g85_bf28_02 does not combine a file-name USE with an open-mode USE on the same file; the exclusion, a failed OPEN and the GLOBAL walk are not exercised",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "1 OPEN INPUT RA (absent): '  U-RA 35' only; 10 OPEN INPUT RA again: '  U-RA 35' only, while USE ON INPUT exists",
-    "expected": "only the file-name declarative runs for RA"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/p2mix.cob",
+    "printed": "FS-LEN=03 REC=ABC / NAMED-USE SS=10 / AFTER-FS-EOF SS=10 / NAMED-USE SR=23 / AFTER-FR-23 SR=23 / NAMED-USE SI=23 / AFTER-FI-23 SI=23 / INPUT-USE SG=23 / AFTER-GR-23 SG=23 / INPUT-USE SM=35 / AFTER-GM-OPEN SM=35 / NAMED-USE SFM=35 / AFTER-FM-OPEN SFM=35 / NAMED-USE SR=22 / AFTER-FR-22 SR=22 / IO-USE SG=22 / AFTER-GR-22 SG=22 / DONE (identical at --std 2023)",
+    "expected": "one USE ON FS FR FI FM over sequential/sequential (RECORD VARYING), relative/dynamic, indexed/random and relative/sequential compiles and fires for each; the files it names never reach the INPUT or I-O procedures, even on a failed OPEN (FM status 35) or under OPEN I-O (FR 22); unnamed GR/GM reach them"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
-    "printed": "2 OPEN INPUT RB (absent): '  U-IN 35 35' (RB has no file-name USE)",
-    "expected": "the INPUT declarative runs for a file no USE names"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/p4glob.cob",
+    "printed": "OUTER-FG-USE SG=35 / OUTER-AFTER-OPEN SG=35 / INNER-AFTER-OPEN-FG SG=35 / OUTER-GLOBAL-INPUT-USE SG=35 SH=35 / INNER-AFTER-OPEN-FH SH=35 / DONE",
+    "expected": "FG is named by the container's non-GLOBAL USE, so the container's USE GLOBAL ... INPUT never applies to FG (GR4) and a contained program's failed OPEN of FG runs no declarative (X.5.5.4 GR1); FH, not named, takes the GLOBAL INPUT procedure"
    }
   ],
   "citations": [
@@ -48,7 +42,7 @@
     "check": "OK  §1985:VIII.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "EmitScopeTiers emits the file-name switch first and each case ends the selection, so the mode tier is never reached for a named file. Probed with a relative file failing OPEN INPUT under both a USE ON file and a USE ON INPUT. A GLOBAL USE across nested programs was not probed (that is the inter-program module's rule).",
+  "notes": "EmitScopeTiers renders the file-name switch first and each case returns, so the open-mode switch is reached only for a file no local USE names; in the GLOBAL walk the container's non-GLOBAL file-named files are excluded from its GLOBAL mode tier (the 'excepted' guard). p2mix (relative FR under OPEN I-O and FM failing OPEN INPUT take only the named procedure; unnamed GR/GM take I-O/INPUT) and p4glob (a contained program's failed OPEN of FG runs no declarative, FH takes the GLOBAL INPUT one) confirm.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -60,10 +54,35 @@
  },
  "refuter": {
   "rule-id": "1985-GR-VIII.4.8.4-4",
-  "refutation": "UPHELD",
+  "refutation": "DOUBTFUL",
   "classes": "b,e",
-  "evidence": "Read UseTierEmitter.EmitScopeTiers (file-name switch first, mode tier only for files no case named) and FileConnector.UseModeView. Probe r5_use.cob at --std 85 (runs/r5_use-001), relative dynamic file RA with its own USE plus USE ON INPUT/OUTPUT/I-O: OPEN I-O RA twice -> only '  U-RA 41'; READ key 5 with no phrase -> only '  U-RA 23' (the I-O declarative did not also run). The nested-program angle (an inner USE ON INPUT against an outer USE naming the file) is governed by §1985:X.5.5.4 GR1a, which picks the declarative of the program containing the statement first, so it is no counter-case. cite.py: 'OK  §1985:VIII.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4'; 'OK  §1985:X.5.5.4 GR1a  (║5.5.4 General Rules║)  the text is in GR1a'.",
-  "edition-sites-missed": [],
-  "corrected": ""
- }
+  "evidence": "Read §1985:VIII.4.8.4 GR4 and GR5b-e, and §1985:X.5.5.4 GR1 (precedence across contained programs: a. the declarative within the program that contains the statement; b. a GLOBAL declarative of the directly containing program; 'The declarative which is selected for execution must satisfy the rules for execution of that declarative'). Code: UseTierEmitter.EmitScopeTiers renders the file switch before the mode switch locally; in the outward walk (globalOnly, ProgramClassEmitter.EmitRunGlobalUse) only the SAME container's non-GLOBAL named files are excepted from its GLOBAL mode tier; DispatchEmitter __IoCheck runs the local tiers and then __outer.__RunGlobalUse. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x6ext-001 (FR, FI named; USE ON EXTEND and ON OUTPUT also present) printed NAMED SR=35 for OPEN EXTEND FR and NAMED SI=21 for an out-of-order WRITE under OPEN OUTPUT, while unnamed FJ took OUTPUT-USE and EXTEND-USE: the within-program half holds. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x5nestgr4-001: the container declares USE GLOBAL AFTER STANDARD ERROR PROCEDURE ON FG (FG an FD IS GLOBAL, relative); the contained program X5IN has its own USE ... ON INPUT and does OPEN INPUT FG (missing): it printed INNER-INPUT-USE SG=35 (the contained program's INPUT procedure ran for FG; the container's GLOBAL procedure that names FG explicitly did not). Same output at --std 2023 (E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x5nestgr4-002). cite.py: 'OK  §1985:VIII.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4'; 'OK  §1985:VIII.4.8.4 GR5b ... the text is in GR5b'; 'OK  §1985:X.5.5.4 GR1  (5.5.4 General Rules)  the text is in GR1' (both quoted sentences). The verdict rests on a reading the 1985 text does not settle: whether GR4's 'no other USE statement applies to file-name-1' and GR5b's 'except those files referenced by file-name-1 in another USE statement' reach a USE GLOBAL statement of a CONTAINING program. Read literally (the GLOBAL statement is in force in the contained program, X.5.5.1, and names FG explicitly), the contained program's INPUT procedure does not apply to FG, fails X.5.5.4 GR1's 'must satisfy the rules for execution', and the container's GLOBAL FG procedure must run: x5 would OVERTURN. Read as scoped to one declaratives portion (as SR3 and SR6 scope their repeats 'within the same Procedure Division'), X.5.5.4 GR1a's local-first precedence selects the INPUT procedure and the compiler conforms. The compiler takes the same-program reading consistently (the outward walk excepts only the container's own named files, p4glob). Neither reading is excluded by the 1985 text.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse: the outward GLOBAL walk; its globalOnly tiers decide which container procedures reach a contained program's file (not an edition switch, but a path the reader's code-location omits)",
+   "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery: __IoCheck runs the local tiers, then __outer.__RunGlobalUse (edition-invariant)"
+  ],
+  "corrected": "CONFORMS only under the same-declaratives-portion reading of GR4/GR5b; under the literal reading a contained program's own INPUT USE must yield to a containing program's USE GLOBAL ... ON file-name for that file (x5nestgr4), and the case would be WRONG-OUTPUT. The reading needs an adjudication note."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The refuter's DOUBTFUL turns on whether GR4/GR5b's exclusion reaches a containing program's USE GLOBAL statement. The 1985 text admits both readings; the ISO text decides the latitude (§2023:14.9.49.4 GR5, within a given procedure division), so §1985:X.5.5.4 GR1a ranks the contained program's own INPUT procedure first, as the compiler does (kb/Work PB6753).",
+  "ref": "docs/conformance/3/D-85-USE-FILE-NAME-SCOPE.md"
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "55f69b9cdc9c2eae592c75d4500a3e8ab748e075c0d67d10a97d62e56646d75a"
+  }
+ ]
 }

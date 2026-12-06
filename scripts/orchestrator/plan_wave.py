@@ -202,6 +202,7 @@ import coord  # noqa: E402
 import gate_slot  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders, kb/Work PB5100)
 import group_sizes  # noqa: E402  (a campaign's measured group size, kb/Work PB4944)
 import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
+import owner as owner_mod  # noqa: E402  (the dispatching account, written into the groups file, kb/Work PB6759)
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
@@ -265,6 +266,9 @@ class PlanState:
     # the branches whose review FINDINGS the review lane answers (prune_worktrees.lane_findings_file, kb/Work PB6578):
     # the planner plans no finisher for them
     lane_findings: frozenset[str] = frozenset()
+    # {branch: why}: the branches another account owns, or whose owner cannot be read (prune_worktrees.foreign_rows,
+    # kb/Work PB6759): each account finishes its own, so no finisher is planned over one (kb/Work PB6059)
+    foreign: Mapping[str, str] = dataclasses.field(default_factory=dict)
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -506,6 +510,7 @@ def plan_held(s: PlanState) -> None:
 
     units: dict[str, list[str]] = {}         # "branch X" (a report with no branch: "report <file>") -> its notes
     locked_units = {unit_of(b): reason for b, reason in s.locked.items()}
+    foreign_units = {unit_of(b): why for b, why in s.foreign.items()}   # another account's (kb/Work PB6759, PB6059)
     for path, ids in finisher_by_rep.items():
         rep_branch = rep_by_path[path].branch
         units.setdefault(unit_of(rep_branch) if rep_branch else f"report {path.name}", []).extend(ids)
@@ -518,12 +523,14 @@ def plan_held(s: PlanState) -> None:
         # its setter, age and reason, kb/Work PB6496). A touch inside --min-age alone is no owner: it is how
         # a branch reads for three hours after its agent has just returned, and holding on it would stall every finisher.
         holder = next(((i, s.held[i]) for i in sorted(set(ids), key=work.id_order) if i in s.held), None)
-        if holder or unit in locked_units:
+        if holder or unit in locked_units or unit in foreign_units:
             for nid in sorted(set(ids) - taken, key=work.id_order):
                 waiting[nid] = (f"{holder[0]} of {unit} is held by {holder[1]}, which has no report yet: that dispatch "
                                 f"is finishing the branch, and a finisher for {nid} would cherry-pick the same commits "
                                 f"again (plan_wave.py --release that dispatch if it was aborted)" if holder else
-                                lock_wait(unit, nid, locked_units[unit]))
+                                lock_wait(unit, nid, locked_units[unit]) if unit in locked_units else
+                                f"{unit} is not this account's to finish ({foreign_units[unit]}): each account "
+                                f"finishes its own branches (kb/Work PB6759, PB6059), so no finisher for {nid} is planned")
                 taken.add(nid)
     # A note whose work runs on a frontier model (its `frontier_model:` field) is never planned (MANDATORY-PRACTICES P1):
     # that approval is per dispatch, an unattended wave cannot ask, and routing it to Opus would pre-empt the owner's
@@ -953,7 +960,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          abandoned: set[str] | None = None, tiers: dict[str, int | None] | None = None,
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
-         lane_findings: Iterable[str] = ()) -> dict[str, Any]:
+         lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes, kb/Work PB4951).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1016,7 +1023,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, frozenset(lane_findings))
+                  answered, group_size, frozenset(lane_findings), dict(foreign or {}))
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1222,6 +1229,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     states: dict[str, str] = {}
     owned: set[str] = set()
     locked: dict[str, str] = {}
+    foreign: dict[str, str] = {}
     review_covers = report_covers = None
     lane_findings: set[str] = set()
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
@@ -1229,6 +1237,10 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         import prune_worktrees  # noqa: PLC0415
         rows = prune_worktrees.live_survey(coord_dir=cdir, reports_dir=reports_dir, terminal=terminal)
         states, owned, locked = survey_states(rows), prune_worktrees.owned(rows), prune_worktrees.locked(rows)
+        # ANOTHER ACCOUNT'S BRANCHES (kb/Work PB6759, PB6059): owned (its findings are that account's to answer) and
+        # held from every finisher unit, whatever state the survey reads for them
+        foreign = prune_worktrees.foreign_rows(rows)
+        owned |= set(foreign)
         lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules, kb/Work PB3394, PB3446
 
@@ -1246,10 +1258,10 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     p = plan(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points,
              a.max_groups or rules["wave"]["max_groups"], deps=deps, busy=busy,
-             held=held_by_dispatch(cdir, reports, terminal), drain=a.drain, carrier=carrier,
+             held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             lane_findings=lane_findings)
+             lane_findings=lane_findings, foreign=foreign)
     waiting.update(p["waiting"])
     if a.drain:
         campaign += " — DRAIN (finishers of started work only)"
@@ -1310,7 +1322,11 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         unless `--no-record`, records the groups in the dispatch ledger when GREEN: record_dispatch, the one writer,
         kb/Work PB3186)."""
         gfile.write_text(json.dumps({"wave": wave, "scratch": str(scratch), "base": f"{head} (origin/main when planned)",
-                                     "stop_file": str(stop_file), "groups": gjson}, indent=1, ensure_ascii=False) + "\n",
+                                     "stop_file": str(stop_file),
+                                     # the dispatching account (kb/Work PB6759): the spec tells the implementer to write
+                                     # it into its report, and the ledger records it as the wave's lane
+                                     "account": owner_mod.mine(cdir), "groups": gjson},
+                                    indent=1, ensure_ascii=False) + "\n",
                          encoding="utf-8", newline="\n")
         sys.stdout.flush()   # the plan table above prints before the renderer's own lines, redirected or not
         return subprocess.call([sys.executable, str(MAKE_SPECS), str(gfile), *flags, *(["--no-orient"] if a.no_orient else []),

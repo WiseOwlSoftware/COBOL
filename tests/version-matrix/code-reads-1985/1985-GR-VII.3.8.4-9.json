@@ -2,51 +2,56 @@
  "rule-id": "1985-GR-VII.3.8.4-9",
  "rule-digest": "0eef09203ae2",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-024",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-c",
   "sources": {
-   "reader": "9709f841cac846cdc016cdfe1907176364fbbbeed2d15d9b4eb5f12004413809",
-   "refuter": "943b1a501348cb0f5cbcd3d292328f4fa0dffa4783931b13d7dcea5e8fd9c35f"
+   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
+   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
   },
   "imported": {
-   "reader": "2c82876dbe700fa5a9e9249aa09d3e5e7aa24b92366c1203b4b05b0187b65aff",
-   "refuter": "81a22eef94f2d6ae95271a28ab48226e890f9f796acff821a2f5cd46ca77356c"
+   "reader": "7bd699c55afbbaa161820bbc86ba8af32aebdabe01dfb9147361a596c931ec39",
+   "refuter": "82600dd7ce0f261dd77143e684a36049b7ba4c21a0f1d487cc05015dfd2f1f9d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.8.4-9",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when RECORD VARYING ... DEPENDING ON data-name-1 is written, no DELETE, RELEASE, REWRITE, START or WRITE (successful or not) and no unsuccessful READ or RETURN changes data-name-1, for every organization and access mode; only a successful READ/RETURN stores the length (GR11).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingDepending; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs",
-  "edition-consulted": [],
-  "edition-search": "The DEPENDING item is written only by EmitReadLengthStore (called inside the success block of the sequential READ and KeyedIoEmitter's SuccessSteps) and by the RETURN success block in SortEmitter (line 798); output verbs only read it through VaryingLengthArg. Grepped DialectLevel|DialectBehavior|EditionContext in those emitter members: no edition branch on this path.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c23 covers sequential WRITE (incl. 44), sequential READ at end, indexed START/READ invalid key/REWRITE/DELETE, SD RELEASE/RETURN; not a relative file, an unsuccessful WRITE with 22, an unsuccessful START/REWRITE/DELETE on relative, a READ on a file not open (47), a READ in output mode, a 46 READ, an absent optional file, or a READ after a failed OPEN",
-  "probes": [
+  "requirement": "With RECORD VARYING ... DEPENDING ON data-name-1, DELETE, RELEASE, REWRITE, START and WRITE (successful or not) and an unsuccessful READ or RETURN must leave data-name-1 unchanged, for sequential, relative and indexed files and sort files; only a successful READ or RETURN stores the record length into it; the witness covers sequential WRITE and READ only.",
+  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingDepending; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitDelete; src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
+  "edition-consulted": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-024/p3_gr9_depending.cob",
-    "printed": "relative: W1 00 L=06, WDUP 22 L=09, W2 00 L=12, SFAIL 23 L=33, SOK 00 L=34, RFAIL 23 L=35, ROK 00 L=12, RW 00 L=14, RWFAIL 23 L=15, DFAIL 23 L=37, DOK 00 L=38, RBACK 00 L=14, RNEXTEND 10 L=39; sequential: RNOTOPEN 47 L=40, ROUTMODE 47 L=41, WINMODE 48 L=42, R 00 L=08, REND 10 L=43, R46 46 L=44; optional absent OPTOPEN 05 ROPT 10 L=45; after OPEN 35: RAFTERFAILOPEN 47 L=46",
-    "expected": "every value moved beforehand survives each WRITE/START/REWRITE/DELETE and each unsuccessful READ; successful READs set the length (GR9, GR11)"
+    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+    "switches": "DialectLevel < 2023 returns null: the 2023-only '34' that makes a landed over-long ODO record an unsuccessful READ; at 1985 such a READ is successful (the DEPENDING store still follows the verdict)",
+    "same-arm-as-latest": false
    },
    {
+    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+    "switches": "passes DialectLevel to the runtime file registration (per-edition I-O status selection)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectBehavior|DialectLevel|Edition over SequentialIoEmitter.cs, KeyedIoEmitter.cs and SortEmitter.cs",
+  "behaviour-differs-by-edition": "no: at every edition the DEPENDING store is emitted only inside the success branch of READ (sequential and keyed) and RETURN; output verbs only read the item",
+  "witnesses-cover": "part: REWRITE, DELETE, START, RELEASE, failed WRITE/REWRITE/READ/START/DELETE, READ on a file not open, RETURN at end, and relative, indexed and sort files are probed here",
+  "probes": [
+   {
     "class": "a,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-024/l1c23_record_varying_bounds_depending.cob",
-    "printed": "EXPECT: MATCH (incl. RL 05/RL 07 after RELEASE, RE 88 after an at-end RETURN)",
-    "expected": "the witness's .out"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p5rec.cob",
+    "printed": "S1 WRITE SL=05 | S2 WRITE SL=03 | S3 BADWRITE SL=09 ST=44 | S4 READ-NOT-OPEN SL=77 ST=47 | S5 READ SL=05 | S6 REWRITE SL=66 ST=44 | S7 BADREWRITE SL=05 ST=43 | S8 READ SL=03 | S9 AT END SL=44 ST=10 | X1 WRITE XL=06 | X2 DUPWRITE XL=06 ST=22 | X3 START XL=55 | X4 BADSTART XL=55 ST=23 | X5 BADREAD XL=55 ST=23 | X6 READ XL=05 | X7 DELETE XL=33 | X8 BADDELETE XL=33 ST=23 | X9 REWRITE XL=07 | XA READNEXT at end XL=22 | R1 WRITE RL=04 | R2 START RL=11 | R3 READ RL=04 | R4 DELETE RL=12 | R5 BADREAD RL=13 ST=23 | W1 RELEASE WL=05 | W2 RELEASE WL=03 | W3 RETURN WL=03 | W4 RETURN WL=05 | W5 RETURN at end WL=88",
+    "expected": "data-name-1 changed only by a successful READ or RETURN (GR9)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.8.4 GR9",
-    "check": "OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9"
+    "check": "OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9 -- \"does not alter the content of the data item referenced by data-name-1\""
    }
   ],
-  "notes": "Every write of data-name-1 sits in a success-only block (sequential READ, keyed READ, RETURN); output verbs read it and never store it. The probes covered sequential, relative (dynamic) and, through the witness, indexed and sort files.",
+  "notes": "EmitReadLengthStore is called only inside the success branch of the sequential and keyed READ, and EmitReturn's DEPENDING store sits inside the SortReturnStatement success block; WRITE, REWRITE and RELEASE only pass the item's content as the length argument. Every output, positioning and failed input verb probed at --std 85 left the item unchanged.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "not needed (no edition branch)",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -55,8 +60,8 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.8.4-9",
   "refutation": "UPHELD",
-  "classes": "c,d,e",
-  "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-024/r3_gr9_link.cob (--std 85, run dir r3_gr9_link-002) took the arm the reader did not: data-name-1 in the LINKAGE SECTION of a called program (SR4 admits Working-Storage or Linkage), the FD in the subprogram, the item the caller's. WRITE R FROM SRC with LL=07: 'W FS=00 LL=07', caller 'AFTER-WRITE ML=07' (WRITE ... FROM does not alter it); successful READ sets it from the record: 'R FS=00 LL=07 R=[ABCDEFG             ]'; an at-end READ after MOVE 44: 'EOF2 10', 'E LL=44', caller 'AFTER-FAILREAD ML=44'. Class c side effect: the first draft used WRITE R FROM \"ABCDEFGHIJ\" and --std 85 refused it 'COBOL0871: FROM literal-1 requires COBOL-2002', the 1985 format's identifier-only FROM. The reader's p3 already covered relative/sequential failures (22, 23, 47, 48, 46, 10, 05 absent optional, after a failed OPEN) and the witness covered indexed and SD; I found no store of data-name-1 outside a success block. cite.py: 'OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9'; 'OK  §1985:VII.3.8.3 SR4  (3.8.3 Syntax Rules)  the text is in SR4'.",
+  "classes": "a,e",
+  "evidence": "Grepped every DEPENDING site (EmitReadLengthStore callers: SequentialIoEmitter READ, KeyedIoEmitter READ; SortMergePhraseBinder#SortVaryingOf; MoveBinder#BindIntoPhrase only reads it). Attacked the implicit WRITE the reader did not reach: SORT GIVING records 'are written as if a WRITE statement without any optional phrases had been executed' (cite.py: OK  §1985:XI.4.4.4 GR12), so GR9 binds the GIVING file's data-name-1. Probe runs/r5sort-002 --std 85: OL=88 before SORT WF ... USING IF1 GIVING OF1 and OL=88 after (unchanged); the GIVING file holds the records at their own lengths 03/07/05. Sibling seen, NOT this rule: IF1's DEPENDING item stayed 77 after the USING phase although each USING record is obtained 'as if a READ statement' had been executed (cite.py: OK  §1985:XI.4.4.4 GR9): a successful-READ store, which is the RECORD clause's following rule, not GR9 (which only forbids alteration). cite.py: OK  §1985:VII.3.8.4 GR9 'does not alter the content of the data item referenced by data-name-1'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

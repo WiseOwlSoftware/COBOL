@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// construction so <see cref="ImageWidth"/> reproduces <c>DataItem.ImageWidth</c> from the form alone (the D0
 /// amendment, DEVLOG 749).</para>
 /// </summary>
-public abstract record StorageForm
+public closed record StorageForm
 {
     /// <summary>This item's per-occurrence character-image width.</summary>
     public abstract int ImageWidth { get; }

@@ -1,0 +1,199 @@
+{
+ "$comment": [
+  "Written by scripts/spec/measure_sublist_levels.py --write; never edit by hand (kb/Work PB55).",
+  "Every catalog sub-list (an L<sublist>.<n> row family) MEASURED on the printed PDF at its rule",
+  "block's own margin: a peer list with its own lead-in, whose items are rules. extract_rule_catalog.py --check fails on a sub-list this file does not record."
+ ],
+ "sublists": [
+  {
+   "key": "8.3.1.1.1|program names of outermost programs class names function prototype names interface names method name",
+   "row-at-measure": "2002-GR-8.3.1.1.1-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 89,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.3.1.1.1|in the as phrase in a repository paragraph entry",
+   "row-at-measure": "2002-SR-8.3.1.1.1-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 90,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.3.1.1.1|when the cobol call convention is implied or cobol is specified in a call convention compiler direct",
+   "row-at-measure": "2002-GR-8.3.1.1.1-L4.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 90,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "8.3.1.1.1|if the call statement cancel statement or program address identifier specifies a program prototype n",
+   "row-at-measure": "2002-GR-8.3.1.1.1-L5.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 90,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.1.13|if the i o status indicates an unsuccessful completion that is not an invalid key condition control ",
+   "row-at-measure": "2002-GR-9.1.13-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 177,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.2.3|successful completion with normal termination crt status 0000 the input statement was successfully e",
+   "row-at-measure": "2002-GR-9.2.3-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 180,
+     "x0": 56.69,
+     "level": 0
+    },
+    {
+     "pdf_page": 180,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "9.3.5|if a method with the method name specified in the invocation is defined in the class of the object t",
+   "row-at-measure": "2002-GR-9.3.5-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 184,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.5.2.1.2.1|the internal data described in the working storage section local storage section and communication s",
+   "row-at-measure": "2002-GR-14.5.2.1.2.1-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 408,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.5.12.1.4|if the exception object is neither of the following a an object whose class is specified or whose cl",
+   "row-at-measure": "2002-GR-14.5.12.1.4-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 415,
+     "x0": 73.7,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.6.4|if the size error condition occurred during the arithmetic operations specified by the arithmetic st",
+   "row-at-measure": "2002-GR-14.6.4-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 422,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.6.4|if the rules for evaluation of exponentiation are violated the ec size exponentiation exception cond",
+   "row-at-measure": "2002-GR-14.6.4-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 422,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.7.1.2.1|if the activated element is a program for which there is no program specifier in the repository para",
+   "row-at-measure": "2002-SR-14.7.1.2.1-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 427,
+     "x0": 73.7,
+     "level": 0
+    },
+    {
+     "pdf_page": 428,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.7.1.2.2|if the activated element is a program for which there is no program specifier in the repository para",
+   "row-at-measure": "2002-SR-14.7.1.2.2-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 428,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.7.2.2|currency symbols match if and only if the corresponding currency strings are the same",
+   "row-at-measure": "2002-SR-14.7.2.2-L2.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 430,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  },
+  {
+   "key": "14.7.2.2|locale specifications in the picture clauses match if and only if both specify the same size phrase ",
+   "row-at-measure": "2002-SR-14.7.2.2-L3.1",
+   "level": 0,
+   "printed": [
+    {
+     "pdf_page": 430,
+     "x0": 56.69,
+     "level": 0
+    }
+   ]
+  }
+ ]
+}

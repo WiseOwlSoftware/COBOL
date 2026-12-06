@@ -136,7 +136,7 @@ it, and was retired.
 - `scripts/guard-fast.sh` — THE NIST guard: builds the CLI under test, compiles the population (and, under a `GUARD_TESTS`
   subset, the subset's declared predecessors), runs EVERY PROGRAM AS ITS OWN JOB across the cores and diffs against
   `tests/nist/valid/` (the `divergent` goldens included, since those are exactly what the compiler must reproduce; a
-  `TERMINATES` row must instead end naming its declared exception), then audits every verdict ABSOLUTELY against the manifest
+  `TERMINATES` row must instead end on its declared condition), then audits every verdict ABSOLUTELY against the manifest
   (`guard-nist-audit.sh`) and runs the golden-cleanliness sweep. Every summary line names the compiler: `=== NIST (cobol): … ===`.
 - `scripts/guard-run-group.sh` — the one runner: each named program in its own clean scratch directory after exactly its
   declared predecessors (NistRunner's rule); runs the per-test EVIDENCE RULES that `guard-verdict.sh` holds (§3.10).
@@ -192,9 +192,15 @@ two images moving on different weeks no single value could clear it. The nightly
 to its newest release.
 On the hosts, `scripts/wsl/setup-wsl.sh` and `scripts/cloud/setup-env.sh` install from the manifest (WSL's Python and semgrep through
 uv; semgrep runs on its own uv-managed CPython, `SEMGREP_PYTHON_VERSION`, until upstream ships a cp315 wheel). The
-Windows dev box installs with winget. The gate holds every host to the manifest: before its audits, `gate.py`
-runs `toolchain.check --scope gate`, stops `NOT RUN [toolchain]` (an ENVIRONMENT cause) on any mismatch, and names the
-toolchain it ran under in its verdict line and its record. The probe keeps what happened (kb/Work PB5616): `toolchain._run`
+Windows dev box installs with winget. The gate holds every host to the manifest the change's MERGED tree carries
+(`toolchain.expected`, kb/Work PB5459): origin/main's `toolchain.env` unless the change moves the manifest's block
+against its merge base, when the change is a toolchain bump and carries its own. The merge group runs that tree, so
+that is the toolchain CI will run, and a worktree cut before a bump is measured under the bump's tools once it has
+landed, with no merge of main first. Before its audits, `gate.py` (`gate_host.Host.toolchain`) compares the host with
+it, stops `NOT RUN [toolchain]` (an ENVIRONMENT cause) on any mismatch, and names the manifest and the toolchain it ran
+under in its verdict line and its record. The refusal (`toolchain.bump_advice`) never tells a worker to install a tool
+or edit the manifest, since two workers doing so would flip a shared host back and forth: a host's tools move only in
+a toolchain bump, the operator's unit below. The probe keeps what happened (kb/Work PB5616): `toolchain._run`
 answers a `Probe` (answered, with its output and exit code; not on PATH; did not answer within `PROBE_LIMIT_S`, 60 s;
 could not start, with the OS error), and only "not on PATH" is ABSENT. A tool on PATH whose version could not be read
 (it did not answer, could not start, or answered no version) is UNREAD: it still fails the check (exit 3,
@@ -227,7 +233,17 @@ manifest names the newest release's git and the job ran on another image (the ro
 any published release) is it a warning, `ROLLOUT`, and green: then no change of the manifest can follow it. A release
 that cannot be read is red.
 `python scripts/toolchain.py bump` moves the manifest and its cloud copy forward within the .NET major. It does so in a
-change of its own that carries the hosts' update and lands like any other, so CI and the hosts move together. The drift test holds the rest. The manifest names each tool once, exactly; the
+change of its own that carries the hosts' update and lands like any other, so CI and the hosts move together.
+**The bump is ONE operator unit, run while no train or finisher of the fix lane is in flight (kb/Work PB5459):**
+(1) `toolchain.py bump` on a branch of its own; (2) the hosts' update (winget on the Windows dev box,
+`scripts/wsl/setup-wsl.sh` in WSL, the cloud environment's setup script pasted again); (3) the branch's gate, which
+measures under its own manifest because it moves it; (4) its landing, alone or in a train (a train that carries it
+moves the manifest, so the train's gate measures under the new tools too). From step 2 until the landing reaches
+origin/main every other gate on that host stops `NOT RUN [toolchain]`, since it measures under origin/main's
+manifest; that window is the bump's own gate and landing, which is why the unit runs with the lane idle. After it,
+every worktree's gate measures under the new tools without merging main. Implementers run no whole-population gate
+(kb/Work PB6357), so the window holds trains and finishers only. The gate scope stays every tool CI runs: with the
+merged manifest the window no longer outlives the bump, so narrowing the scope would buy nothing the unit needs. The drift test holds the rest. The manifest names each tool once, exactly; the
 cloud setup carries the manifest's block byte for byte; every job sets up the toolchain right after its checkout and runs
 on a manifest image. No workflow or action installs a tool any other way: no `actions/setup-*` but the action's own
 Python step, no package manager, no `dotnet tool install`. Every command a step runs is a manifest tool, a repository
@@ -471,11 +487,19 @@ IX999Z  IX     pending        -                                        none     
   That exemption list was retired with the legacy engine (kb/Work PB2109); the one-reader rule stays.
 - ⛔ **A `divergent` row whose note begins `TERMINATES EC-<NAME>` is the other kind** (kb/Work PB1955): its golden
   records a run that continued past a fatal I-O status nothing covers, and WiseOwl COBOL's ISO §2023:9.1.13.1 choice
-  (Annex A.1 item 103) ends the run unit there. The run must exit non-zero naming that whole exception-name
-  (`TERMINATES <EC>`, scored by `guard-verdict.sh#guard_termination_verdict`, called by both runners). The shell
-  reader is `guard-population.sh` (`GUARD_TERMINATES_MARKER`, `guard_terminating`), which the audit also asks; the
-  C# reader is `CorpusRow.ExpectedTermination` (used by `NistDifferentialTests`); `CorpusManifestTests` holds the two
-  grammars equal and refuses a malformed or non-fatal marker.
+  (Annex A.1 item 103) ends the run unit there. The run must exit non-zero on that condition (`TERMINATES <EC>`, scored
+  by `guard-verdict.sh#guard_termination_verdict`, called by both runners). From COBOL-2002 on the report names the whole
+  exception-name. COBOL-85 has no exception conditions, so its report names the I-O status and file alone (kb/Work
+  PB6783), and the run is pinned by the condition's COBOL-85 status class (kb/Work PB6787): the first status digit
+  §2023:9.1.13.1 corresponds to it, among 1985's critical classes 3, 4 and 9 (§1985:VII.1.3.5 p3), so
+  EC-I-O-PERMANENT-ERROR is a 3x and EC-I-O-LOGIC-ERROR a 4x, and the report names no `EC-`. The rule is
+  `CorpusManifest.Cobol85StatusClass`, read by `CorpusManifest.AssertAbnormalEndNames` (the one C# reading of the
+  report); the guard, which always compiles at the NIST edition (85), reads its tabulation `GUARD_TERMINATES_CLASS_85`
+  in `guard-population.sh`, and `CorpusManifestTests.Cobol85StatusClassTable_IsTheCSharpRule` holds the table equal to
+  the rule. The shell reader of the marker is `guard-population.sh` (`GUARD_TERMINATES_MARKER`, `guard_terminating`),
+  which the audit also asks; the C# reader is `CorpusRow.ExpectedTermination` (used by `NistDifferentialTests`);
+  `CorpusManifestTests` holds the two grammars equal and refuses a malformed or non-fatal marker, or one with no
+  COBOL-85 status class.
 - A drift test (`CorpusManifestTests`) asserts: every `tests/nist/programs/*.cob` is listed; every `green` row has a
   `valid/<name>.txt`; every `divergent` row has a non-empty note containing a `§` citation; and
   `GuardScripts_CarryNoHandMaintainedNistNameList` fails on ANY NIST-shaped name list written out by hand in any
@@ -635,7 +659,7 @@ and it fails the gate as UNRESOLVED so it gets read rather than absorbed.
 
 | site | what it does now |
 |---|---|
-| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names the process's own processor time and the host's load (kb/Work PB6076: a holder that answers in under half a second alone was silent for the whole unit under three gate hosts). A process killed at its budget has not necessarily exited: the wait after the kill is read, a process still alive is `ProcessOutcome.SurvivedKill` (its id in the detail), and the retry waits for it (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming it (kb/Work PB4388). A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input: kb/Work PB3388). `EveryRunOfACompiledProgram_NamesItsRunDirectory` keeps every `dotnet <dll>` call site on it. **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`, kb/Work PB3108): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`, kb/Work PB5154): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open as kb/Work PB5147. A timeout reports the budget, the work it covered, the process's own processor time, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`, kb/Work PB5147: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream, a line over 400 characters cut to its END, with each stream's character and line counts (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs), never to the caller: a hung build's tail names the target it stood in (kb/Work PB6641). Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the gate (`gate.py`'s `leg_env`), every CI test step (`scripts/test_linux_gate.py`) and the Linux reproduction tool point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **A child dies with its host** (`tests/_shared/HostBoundChildren.cs`, kb/Work PB5057, PB6117): on Windows the test host joins one kill-on-close job object before this observer or `LiveProcess` starts its first child, so every child and every descendant is born in the job and the host's death, however it comes, kills them; a host already in a job (the gate slot's) nests this one inside it. Binding each child after `Process.Start` was a race the child could win: a node child that has spawned a process of its own can no longer be assigned to another job (`ERROR_ACCESS_DENIED`). Linux has no equivalent by decision (PB5057's addendum). |
+| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names the process's own processor time and the host's load (kb/Work PB6076: a holder that answers in under half a second alone was silent for the whole unit under three gate hosts). A process killed at its budget has not necessarily exited: the wait after the kill is read, a process still alive is `ProcessOutcome.SurvivedKill` (its id in the detail), and the retry waits for it (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming it (kb/Work PB4388). A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input: kb/Work PB3388). `EveryRunOfACompiledProgram_NamesItsRunDirectory` keeps every `dotnet <dll>` call site on it. **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`, kb/Work PB3108): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`, kb/Work PB5154): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open as kb/Work PB5147. A timeout reports the budget, the work it covered, the process's own processor time, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`, kb/Work PB5147: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream, a line over 400 characters cut to its END, with each stream's character and line counts (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs, each on a thread of its own (`tests/_shared/StreamPump.cs`, THE way the harness reads a child's stream; `LiveProcess` and every test that starts a process use it, never a thread-pool read, which a test host's blocked pool can stall until the child hangs in a full pipe: kb/Work PB6706)), never to the caller: a hung build's tail names the target it stood in (kb/Work PB6641). Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the gate (`gate.py`'s `leg_env`), every CI test step (`scripts/test_linux_gate.py`) and the Linux reproduction tool point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **A child dies with its host** (`tests/_shared/HostBoundChildren.cs`, kb/Work PB5057, PB6117): on Windows the test host joins one kill-on-close job object before this observer or `LiveProcess` starts its first child, so every child and every descendant is born in the job and the host's death, however it comes, kills them; a host already in a job (the gate slot's) nests this one inside it. Binding each child after `Process.Start` was a race the child could win: a node child that has spawned a process of its own can no longer be assigned to another job (`ERROR_ACCESS_DENIED`). Linux has no equivalent by decision (PB5057's addendum). |
 | `tests/_shared/CiWorkflow.cs` (`CiWorkflowDriftTests`) | **THE one reader of a CI workflow's shape** (kb/Work PB3819): the jobs under the top-level `jobs:` key, each job's `steps:` list, each step's own keys (`Value("uses")`, `Value("continue-on-error")`, `Input("overwrite")` for a `with:` input) and the comments. **A comment or blank line belongs to what follows it**: a banner above a job documents that job. A shape the line reader cannot read (no `jobs:`, a job with no id, a flow-style `steps:`) raises `InvalidDataException`, never an empty answer. `CiWorkflowDriftTests` holds its arms on a fixture workflow and sweeps `tests/` for a job-key regex, a `jobs:` anchor or a hand-found `steps:` key of any other file. |
 | `ProcessObservationDriftTests` | Keeps the extraction collapsed (the `TestRepoDriftTests` pattern): no test source may start a process under its own bounded wait. Plus five behavioural facts, including "a process that never finishes RAISES instead of returning empty output" and "`Observe` reports a timeout with an **empty** stdout" — if that ever returns content, the defect is back. |
 | `scripts/guard-nist-audit.sh` | The population + manifest + expectation audit, consumed by the guard so the rule is written once. A plain `divergent` row expects `MATCH` (PB750) and a `TERMINATES` row expects `TERMINATES <EC>` (PB1955), the second set asked of `guard-population.sh`; a verdict word it does not know (the retired `LEGACY DIVERGENT` included) is an UNRECOGNIZED finding. `--self-test` proves all sixteen checks can fail, including the two `divergent` arms and the five TERMINATES arms. `guard-fast.sh` runs it, with `guard-population.sh --self-test` and `guard-verify.sh --self-test`, before every guard run. |
@@ -739,7 +763,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613) |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); a REPLAY (kb/Work PB6829): `run.py` once per edition its share names, judging the in-process runner's recorded observations through a hook of the WiseOwl adapter, so it starts no program and no `cobol` but one warm compile worker for the 85 compiles the real command makes with its default listing (the in-process judgement of a test is made once per host and shared with `ConformanceSuiteTests`, `JudgedSuite`); the real two-process path runs on a sample that walks every stratum within 64 first-parent commits (`BothRunnersRealCommandDriftTests`, every leg); suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613); every process its run.py starts holds a slot of the host-wide child budget (§3.11.3, kb/Work PB6807) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
@@ -767,6 +791,49 @@ A partition class is `VersionMatrixTests_P0`, so `FullyQualifiedName~VersionMatr
 that matches nothing with a SILENT GREEN**. A filter that must survive a re-partition keys on the method name alone, which is
 unique in the tree (INV-1-strong's `~NistProgram_MatchesGolden` is one); the population check (§3.14.4) catches this class of
 error for every whole-assembly run.
+
+### 3.11.3 THE HOST-WIDE CHILD BUDGET — one semaphore over every child process (kb/Work PB6807)
+
+**The defect it closes.** The partitions of §3.11 run side by side, and the runner-drift comparison's 32 partitions each started
+`conformance-suite/harness/run.py` with `--jobs min(ProcessorCount/2, 8)`. Measured 2026-12-05: ONE Conformance test host ran 31
+run.py processes, 203 `cobol.exe` on 32 processors, at 100% CPU, and a second gate on the host doubled it. Past the processor count
+more processes add JIT, context switches and memory pressure, not throughput, and the load turned unrelated cases into
+non-observations (kb/Work PB5970). A parallelism sized per partition, per test host or per gate is a multiplication nobody states.
+
+**The mechanism: one counting semaphore per machine, sized to the processors.** `ChildSlots` (`scripts/gate_slot.py`) and its C#
+twin `ChildSlotPool` (`tests/_shared/ChildSlotPool.cs`) share one lock-file protocol, extending the gate cap's primitives (§3.14.6):
+slot `k` is `<git common dir>/cobol-gate-slots/child-slots/<k>.lock`, held by an exclusive OS lock on the one byte at offset 2^30
+(`LockFile` on Windows; `fcntl` `F_SETLK` on Linux, the primitive both .NET's `FileStream.Lock` and Python's `fcntl.lockf` are), the
+holder's label at the start of the file. The OS drops a lock when its holder dies, so a crashed holder frees its slot and no pid is
+guessed at. The cap is the directory's `cap` file when it holds a positive integer (a malformed one is an error), else the
+processors (`WISEOWL_COBOL_CHILD_SLOT_DIR` names a throwaway directory for a test). It is NOT the gate pool: that pool counts whole
+gates (3), orders them by ticket and class and admits them by commit; this one counts processes, has no queue (a waiter polls in
+index order with jitter), no admission and no job binding, so the gate pool's machinery is reused where it is the same job (the lock
+primitives, the slot directory, the status listing) and left out where it is not. `python scripts/gate_slot.py status` lists the
+held child slots; `gate_slot.py child-run -- <command>` holds one around a command.
+
+**Who holds a slot.** Only a LEAF, for its life: run.py's `execute` (one per compiler or program process) and the C#
+`ProcessObserver.Observe` of every budget but a supervisor's. A SUPERVISOR holds none (`ObservationBudget.ForSlotHolders`: run.py
+under `PythonInstrument`), or 32 supervisors would hold all 32 slots and starve their own children; because no holder ever waits
+for a slot while holding one, the pool cannot deadlock. A process with children of its own that do not draw slots (a build's nodes,
+`ObservationBudget.ForChildren`) is one leaf and holds one slot. `Environment.ProcessorCount` therefore sizes the pool once, here;
+`ChildBudgetDriftTests` refuses any other test source that reads it, or hands a runner a `--jobs`, without a stated reason
+(`child-budget-exempt: <why>`: threads that start no child), and refuses a run.py observed any way but as a supervisor of slot
+holders. `--jobs` is a ceiling on one run.py's THREADS and no longer sizes anything: 32 partitions of eight threads start at most
+the processor count of processes.
+
+**The clock starts when the child holds its slot.** `acquire` returns before the process and its timeout start, so a wait is never
+charged to a leaf: one program's hang costs another program nothing, and run.py's per-process hang guard (`HANG_GUARD`) runs from
+`Popen`. A SUPERVISOR's budget is credited instead: its observer gives it a ledger file (`WISEOWL_COBOL_CHILD_WAIT_LEDGER`), every
+wait of its children for a slot appends its milliseconds, and when the budget runs out the observer adds the ledger's sum over the
+supervisor's parallelism (the waits of that many concurrent children overlap) and waits on while the allowance grows past the time
+spent (`ProcessObserver.WaitForExitWithCredit`, a stepped clock in its test). The budget rule of §3.10 is unchanged: one unit for the
+process and one per serial round of its children; the credit is the time spent not working.
+
+**Measured (2026-12-05, one gate's Conformance project: `dotnet test --no-build`, 30,235 tests, Debug, cold compile cache, the 32-processor
+host at 100% CPU with other gates and agents running, so the wall times carry that noise; the peak is the count of `cobol.exe`
+descendants of the test host, sampled every 300 ms).** Before (`aa2026f619`): peak **244** concurrent `cobol.exe`, wall **1,261 s**, above
+32 in 107 of 376 samples. After: peak **32**, wall **1,020 s**, above 32 in 0 of 492 samples; the same 30,235 tests passed.
 
 ### 3.12 THE COMPILED-PROGRAM CACHE — reducing the WORK of a re-gate (kb/Work PB985)
 
@@ -823,8 +890,11 @@ before, so a cold run keeps the historical layout.
 
 **Store, concurrency, eviction.** Default store `.cache/compiled-programs/` under the worktree root (git-ignored):
 parallel worktrees never share one, and a removed worktree takes its store with it (`WISEOWL_COBOL_COMPILE_CACHE_DIR`
-relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`) — the
-1.8 MB runtime every program deploys is stored once. Every write is temp-file-then-rename, so parallel test
+relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`). The
+1.8 MB runtime every program deploys is not stored at all: an entry names it with no blob, and a hit deploys it beside the
+program by the compiler's own rule (`AssemblyPackager.DeployRuntime`: left alone when the file there already is this
+runtime, else a copy renamed over it; never a hard link), which the key covers because it hashes the runtime's bytes
+(`RuntimePath` is one of the tool files; kb/Work PB6825, cache format 7). Every write is temp-file-then-rename, so parallel test
 collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (`CompilationInputs.ReadShared`, the ONE such read: the compiler's, and the store's key, verify and store reads call it): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (kb/Work PB6076: 1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
 correctness never depends on the cache. Once per test process, under an exclusive lock file, a store over its cap
 (`WISEOWL_COBOL_COMPILE_CACHE_MAX_MB`, default 4096) drops its least-recently-used half and every blob no survivor
@@ -942,11 +1012,18 @@ longest first by the committed weights file. The growth trigger of kb/Work/PB432
 
 #### 3.14.3 How the hosts run on this runner (xunit 2.9.2 · xunit.runner.visualstudio 2.8.2 · Test.Sdk 17.11.1)
 
-- **One host per assembly, three at once**: `dotnet test <project> --no-build --results-directory <run> --logger
-  trx;LogFileName=<assembly>.trx`, its whole output to `<run>/<assembly>.log`, inside the gate slot (`Slot.spawn_kwargs`)
+- **One host per assembly, three at once**: `dotnet test <built dll> --results-directory <run> --logger
+  trx;LogFileName=<assembly>.trx` (kb/Work PB6824: on the BUILT assembly, `Host.test_dll`, so no MSBuild evaluation of the project runs at any of an assembly's up to three starts: listing, preflight, population; `HOST_STARTS_PER_ASSEMBLY`), its whole output to `<run>/<assembly>.log`, inside the gate slot (`Slot.spawn_kwargs`)
   at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
   (`Host.stop_hosts`, kb/Work PB4326). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output; kb/Work PB1573), in a fixed order.
+- **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf` (kb/Work PB6824): the solution less the Benchmarks project, which
+  no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
+  private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
+  (about 8 %), and leaves a VBCSCompiler of about 1 GB behind the build for the slot's job to kill; the saving does not pay for a
+  server whose lifetime a Linux gate does not bound. **What remains the dominant fixed cost** is xunit discovery of the
+  Conformance suite (about 55-65 s per start, three starts a gate: listing, preflight, population); see the PB6824 lead of
+  2026-12-05.
 - ⛔ **THE ONLY PLACE A TEST HOST'S ENVIRONMENT IS MADE** (`gate_host.host_env`): the scrubbed environment
   (`test_population.scrubbed_env`: no `WISEOWL_COBOL_GATE_*`, `WISEOWL_COBOL_SHARD`, `VSTest*` or `RunSettingsFilePath`),
   in English, with the gate's own `WISEOWL_COBOL_GATE_FIRST` when it has first classes and the harness observation log
@@ -972,12 +1049,19 @@ longest first by the committed weights file. The growth trigger of kb/Work/PB432
   host-resource signatures: PRIMARY rows are the host's own errors as a .NET process or the dotnet host prints them
   (`Insufficient quota to complete the requested service`, ERROR_PAGEFILE_QUOTA 1454 / ERROR_WORKING_SET_QUOTA 1453;
   `0x800705AF` or `The paging file is too small…`, ERROR_COMMITMENT_LIMIT 1455; `0x8007000E`, E_OUTOFMEMORY), each naming
-  its resource (`commit`, `memory`); SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:`
-  with nothing said, `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature.
+  its resource (`commit`, `memory`), and one row the harness prints: a HARNESS NON-OBSERVATION (the child never finished,
+  so nothing was learned) whose BOTH attempts ran on a host at least 90 % busy names `cpu` (kb/Work PB6643: on such a
+  host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare stays a
+  test red; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
+  host_resources self-test renders the message from their own templates, so a reworded template reds the self-test, not
+  a train). SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:` with nothing said,
+  `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature of the same KIND
+  (`RESOURCE_KIND`: the commit limit and memory are one kind; saturated processors kill no process before it writes).
   `host_resources.judge` reads each red host's failed cases' texts (`test_population.failed_texts`: message, stack trace,
   output), whether its trx explains its red (`PassCarry.red_explained`) and its log. When every red is the host's the
   verdict is `NOT RUN [host-exhausted]` (exit 2, ENVIRONMENT) with `HOST EXHAUSTED (<resource> exhausted): N case(s)
-  UNJUDGED (…; every one in <run>/unjudged.txt)` and what to do: wait for the host and gate again, which runs only what the
+  UNJUDGED (…; every one in <run>/unjudged.txt)` and what to do: wait for the host (`host_resources.wait_hint`: its free
+  commit, or the gates and fleets beside it to finish) and gate again, which runs only what the
   gate did not pass (§3.14.12 item 5: the carry is verdict-blind). A test red beside them keeps the gate RED for that red
   and names the unjudged cases apart. A host that could not start (no trx, a primary signature in its log) is unjudged
   whole. Nothing is retried inside the gate. The record keeps `exhausted`, `unjudged` and `peak_commit_bytes`. The landing
@@ -1077,6 +1161,9 @@ scaling probe), never by assuming.
   cell; a gate after a product change misses by design.
 
 #### 3.14.6 The gate cap (M2)
+
+> The gate cap counts WHOLE GATES. The processes inside them (the compiler and the programs a test starts) draw from a second, finer
+> pool in the same directory, one slot per processor, held across gates and test hosts: §3.11.3 (kb/Work PB6807).
 
 `scripts/gate_slot.py` is ONE counting semaphore for the whole repository, served FIFO. It rations builds and test legs, so
 the cap bounds the concurrent solution builds as well as the test legs (an inert-lane gate runs neither and takes no slot).
@@ -2235,7 +2322,7 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
   the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
   (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
-- **Selector: `src/WiseOwl.Cobol.Compiler/CodeGen/AssemblyPackager.cs#RuntimePath`.** This platform's image
+- **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
   e.g. `ubuntu.26.04-x64`); on a platform with no image, the portable assembly beside the compiler, the same source
@@ -2839,6 +2926,78 @@ so it is the inert lane: the audits and nothing else. Since kb/Work PB4453 so is
 skill, a brief, a README, a design, the user manual): their readers became audits (§3.18, "No compiler test opens a Markdown
 file"). An INERT entry is added only with a GREEN Linux watch run: `bash scripts/linux-gate.sh --nice`, its `inert-watch` leg.
 
+### 3.20 THE WARM COMPILE WORKER — a harness that compiles many programs sends them to one warm process (`cobol serve`; kb/Work PB6808; owner 2026-12-05)
+
+**Why.** A cold `cobol.exe` compile of a 40-line program costs 1.8 s of CPU after ReadyToRun (kb/Work PB6808, the cold-start half) and a second compile in the same
+process 0.45 s: the cost is the process (JIT of Roslyn, ANTLR and the compiler), not the program. The runner-drift family
+(`BothRunnersVerdictDriftTests_P0 … _P31`, §3.11) started one cold process per compile and was 59 % of the measured test time
+(`tests/_shared/test-weights.json`: 10,494 s of 17,906 s). The in-process runners (`ConformanceSuiteRunner.Judge`, `NistRunner`) already
+compile in a warm host, so `run.py`, which must run any compiler through its adapter, was the cold caller that mattered.
+
+**The worker.** `cobol serve` (`src/WiseOwl.Cobol.Cli/CompileWorker.cs`) reads one JSON request per line on standard input and writes one
+answer per line on standard output, in lockstep: request `{"args": [...], "cwd": "...", "env": {...}}`, answer `{"exit": N, "stdout":
+"<base64>", "stderr": "<base64>"}`. `args` is what a cold `cobol` would be given after its program name and goes through `Program.Parse`, the
+one route of every verb, so the exit status and both streams are the cold command's. Nothing else is shared between requests:
+
+- **The working directory and the environment are the only process-global inputs of a compile**, and the compiler reads them through
+  `CompilationInputs` alone (`GetWorkingDirectory`, `GetEnvironmentVariable`). `CompileWorker.Isolation` sets the request's directory and
+  EXACTLY its environment before the request and restores the worker's own after it, and requests run one at a time, so no request sees
+  another's. Parallelism is more workers, never more threads in one: a compile is CPU-bound, so a thread would only share a core.
+  What a request cannot change: the .NET runtime reads some variables once, at process start, and caches them (`TZ` for
+  `TimeZoneInfo.Local` on Linux, `LANG` and the other locale variables for the initial culture, the `DOTNET_*` settings such as
+  `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT`). A request whose values of these differ from the worker's start environment is not the cold
+  command's; run.py starts its workers in, and sends every request, one base environment (its own plus the adapter's `WISEOWL_COBOL_*` and
+  per-file names), so the two agree.
+- **Output is captured per request**, through `Console.SetOut` and `SetError` to byte buffers in the encoding `StandardStreams.EnsureUtf8`
+  gives a redirected process (UTF-8 without a byte-order mark), and travels as bytes.
+- **Not served:** `--run` in any spelling the parser reads (the compiled program would inherit the protocol's pipes; a program runs as its own process,
+  always), a nested `serve`, a line that is no request, a directory that cannot be entered. Each is answered with status 64 AND a `refused` field, and
+  run.py reads the field, never the status: a refusal is NO VERDICT, never a compile's exit.
+- **Output is capped per request** at the `limit` the request names (run.py sends its `OUTPUT_LIMIT`, 64 MiB): a compile that prints without end is
+  ended by the capture's refusal of the write and answered `overflowed`, as run.py ends a cold process there.
+
+**The harness.** The adapter's optional `compile-server` (`config.CompileServer`) names the worker's command and the operations it serves
+(WiseOwl: `{cobol} serve`, `compile` and `flag`, never `run`). `run.py` holds `--compile-workers` of them (default a quarter of `--jobs`, at
+least one; 0 is the cold path. A warm worker holds 177 MB after its first compile and 235 MB after 60, so the 32 partitions' two each are about 15 GB,
+against the 203 cold `cobol.exe` of 170 MB the family held at once before, PB6807) and sends each served operation
+to an idle worker (`WorkerPool`, `Run.operation`). THE CRASH AND HANG RULE: a worker that ends before it answers (`Step.died`), or does
+not answer within the hang guard (`Step.timed_out`), ends THAT request only: the compile is NO VERDICT as a cold crash or hang is, the worker is
+killed and reaped, and the next request starts a fresh one. A flagged test's control compile is made once per (edition, control) per run
+(`Run.control_compile`); only whether it translated is read of it.
+
+**Proof that no verdict changed.** A differential over every compile the suites make, once as a cold process and once through a worker, in the same working
+directory, comparing the exit status, both streams and the SHA-256 of every file written (the listing's compilation instant masked):
+15,280 compiles (the 1,981 tests of the four suites, compile and flag operations; the 5,614 refused programs of the wiseowl diagnostics population at each edition they are refused at; the 459 NIST programs through `--nist NAME`), 2,435 emitting an assembly and 12,845 refused with 65: **15,273 identical** and 7 differing, all seven sources that read WHEN-COMPILED, whose generated C# and assembly hold the compilation instant, so two COLD compiles of them differ too (checked); the listing's heading instant is masked. A second pass of 240 compiles on the final binary: 0 differing.
+
+**Measured (2026-12-05, Debug, a host loaded by the differential and other agents' gates; CPU, summed over the process tree through a Job
+object, is the solid figure).** Two of the family's 32 shares, 62 tests each, `--jobs 8` as `RunPyHarness` runs them, the same `cobol.exe`:
+
+| run.py | share 0 wall / CPU | share 1 wall / CPU |
+|---|---|---|
+| before: `origin/main`'s harness, a cold compile per program | 59.5 s / 239 s | 40.9 s / 256 s |
+| this harness, `--compile-workers 0` (the cold path, with the control memo) | 38.8 s / 244 s | 40.9 s / 253 s |
+| this harness, warm workers | 19.8 s / 45.5 s | 22.1 s / 49.4 s |
+
+CPU falls to a fifth (3.9 s to 0.75 s per test; what remains is each program's run, `dotnet prog.dll`, and the workers' own cold start). The
+complete test, `BothRunnersVerdictDriftTests_P0` and `_P1` (run.py through workers, then the in-process judge of the same tests), ran 65 s each
+on the same loaded host.
+
+**The child budget (kb/Work PB6807).** A worker is a LEAF child that lives for the run, and holding a slot for its life would pin a slot
+while the worker idles through its test's program run, so the slot is held PER REQUEST: `WorkerPool.request` is the one place a worker is given
+work, as `execute` is the one place a program or cold compiler is started, and each wraps its child in one `child_slots().acquire(...)`
+whose wait is never charged to the request's hang guard (the guard starts when the slot is held: `WorkerPool.request` calls `worker.request`,
+whose answer wait is the guard, inside the slot). An idle worker holds no slot.
+
+**Guards.** `CompileWorkerTests` (Unit): a request is answered as a cold process answers it (exit, streams, assembly bytes), sees its own directory and
+environment and no other's, and what the worker cannot serve is refused. `CompileWorkerDriftTests` (RepoDrift): the adapter declares the worker for
+`compile` and `flag` and never `run`, `run.py` routes served operations to workers by default and compiles a control once, and no test source
+starts the `cobol` command without being named with its reason, so a new harness that starts a cold compile per program is refused. `run.py
+--self-test` (a gate audit): the same verdicts through workers as through cold processes, a control compiled once, a worker that dies or hangs ends
+one request, and a request holds a child slot for its length and frees it after. `ChildBudgetDriftTests` (RepoDrift) pins the slot's
+place in `WorkerPool.request`, before the compile is handed to the worker.
+
+**Not done here.** `scripts/guard-compile.sh`, the CLI guard's per-program `dotnet "$CLI" --nist` loop, still starts a cold process per program.
+
 ---
 
 ## 4. Standing risks
@@ -2850,3 +3009,44 @@ file"). An INERT entry is added only with a GREEN Linux watch run: `bash scripts
 3. **A merge-group red is one of five first-run classes, a flake, or infrastructure** (§0 item 5). A flake is a kb/Work defect
    fixed at its root, never retried inside the run; kb/Work PB1957 records each class's differences and rate.
 4. **CI time grows with the suite.** The growth trigger (§3.14.13) fired on 2026-11-15, and the program differential was built: a local gate carries the Conformance cases byte-identical to a passed case.
+
+### 3.19 THE COMPILER PROCESS IS PRECOMPILED — every `cobol` start runs ReadyToRun assemblies, dynamic PGO off (kb/Work PB6808; owner 2026-12-05)
+
+**Measured (2026-12-05, `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f34_03.cob`, 40 lines, Debug `cobol.exe`, `--std 85 --listing off`, median of 5):**
+a cold compile cost **4.1 s CPU** (4.2 s wall quiet); the same program compiled a second time in the same process cost 0.45 s, so
+~3.7 s was a per-process cost. Process start (`cobol --version`) is 0.09 s. Sampling the cold process (dotnet-trace, thread-time): the
+main thread spent ~2.2 s in Roslyn (JIT of `Microsoft.CodeAnalysis*`, which ship as IL), ~0.8 s in the ANTLR parse (JIT of the
+generated parser and the ATN simulator's first-time DFA construction), ~0.9 s binding and validation, with a worker thread's nullable
+flow analysis in parallel.
+
+| change (cumulative) | CPU, median of 5 |
+|---|---|
+| baseline: IL assemblies, Debug | 4.1-4.3 s |
+| Release IL (no ReadyToRun) | 4.7 s (no gain: Debug versus Release is not the cost) |
+| Roslyn, ANTLR and System.CommandLine ReadyToRun only | 2.8 s |
+| the WiseOwl assemblies ReadyToRun as well | 2.2 s |
+| `TieredPGO` off | 1.8 s |
+| nullable flow analysis off (`#nullable enable annotations`) | 1.8-2.0 s (inside the noise of a loaded host: the pass ran on a worker thread; it is removed, not measured apart) |
+
+- **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
+  CLI itself for the host's portable platform (`NETCoreSdkPortableRuntimeIdentifier`; a host outside `RuntimeIdentifiers`, which
+  restore fetched, keeps the IL and the build says so) as a nested build (`BuildProjectReferences=false`, as the runtime's images
+  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: the publish copies by timestamp), then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
+  Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
+  WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
+  copies and are unchanged.
+- **The references stay portable.** The publish builds no references, so it compiles against the portable assemblies the outer
+  build made. A library that names `RuntimeIdentifiers` (the runtime, for its own per-platform publish) is RID-specific to the SDK
+  unless it sets `IsRidAgnostic`, and would be handed the publish's RuntimeIdentifier and looked for at
+  `obj/<configuration>/<tfm>/<rid>/ref/`, which no build makes (CS0006 on a clean checkout: merge group 47590423133). So the
+  runtime sets `IsRidAgnostic=true`, and the guard below requires MSBuild's evaluation of every src library to say `IsRidAgnostic` true.
+- **`TieredPGO` is off** in the command's runtime configuration: a process that lives two seconds pays for the instrumentation and
+  never reaches the tier that profits from it.
+- **Generated code keeps `T?` annotations but no nullable warning context** (`#nullable enable annotations`): `RoslynBackend` sets
+  `NullableContextOptions.Disable` because the driver discards the generated code's warnings, but a bare `#nullable enable` overrode
+  it and ran Roslyn's nullable flow pass over every program. The emitted assemblies are byte-identical (compared on three programs).
+- **Guard: `ReadyToRunCompilerDriftTests`** (RepoDrift) reads the PE headers of every managed assembly beside `cobol.exe` and requires
+  zero IL-only ones, requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`, and requires every src library's evaluated `IsRidAgnostic` true. A count, never a time.
+- **Not done here (named in kb/Work PB6808):** a warm compile worker for the harnesses (`cobol serve`), optimizing the Debug src build,
+  the remaining ~1.8 s (ANTLR first-time prediction ~0.6 s, Roslyn ~0.8 s), reference-assembly set and runtime copy per compile.

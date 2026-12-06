@@ -9,6 +9,7 @@ sidebar:
 cobol <source> [options]
 cobol check-batch <manifest>
 cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
+cobol serve
 ```
 
 `cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
@@ -26,10 +27,13 @@ the form `--output=out.dll`.
 | `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
 | `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
 | `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation |
+| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, C# emit, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time |
 | `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
+| `--backend <csharp\|srm\|cecil>` | the back end that generates the assembly (default `csharp`, C# compiled by Roslyn); `srm` and `cecil` write CIL directly and refuse, with exit status 69, a program they do not compile yet |
 | `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
 | `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
 | `--numeric-display <decimal\|digits>` | how DISPLAY shows, and ACCEPT reads, a numeric item (default `decimal`) |
+| `--backend <csharp\|srm\|cecil>` | the back end that generates the assembly (default `csharp`): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. A back end refuses by name a program that uses a construct it does not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
 | `--repository-update <on\|off>` | whether the assembly carries the signatures other compilations bind against (default `on`) |
 | `--repository <DIR>` | a directory of compiled assemblies searched for a program or function the REPOSITORY paragraph names and the compilation group does not define (repeatable; default: the output directory) — see [Separately compiled units](../../separately-compiled-units/) |
 | `--reference <FILE.dll>` | a compiled assembly searched after the `--repository` directories (repeatable) |
@@ -43,6 +47,22 @@ the form `--output=out.dll`.
 | `--nist <NAME>` | the placeholder preprocessing the NIST CCVS test programs need; for running that suite, not for application code |
 | `--version` | prints the compiler's version |
 | `-?`, `-h`, `--help` | prints the options |
+
+### Choosing a back end
+
+`--backend` selects how the assembly is generated; every back end writes the same kind of assembly, runs on the same
+runtime library and produces the same output for a program it compiles.
+
+| `--backend` | How the assembly is made |
+|---|---|
+| `csharp` (default) | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
+| `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
+| `cecil` | the same with Mono.Cecil |
+
+`srm` and `cecil` compile the constructs they have been built for. A program that uses any other construct is refused:
+no file is written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit
+status is 69. Nothing is compiled another way; recompile with `--backend csharp`. A value other than the three names is
+a usage error that lists them.
 
 ### The representation options
 
@@ -85,8 +105,10 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 64 | `--run` was given for a library, which has no main program to run |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found |
+| 69 | the back end `--backend` selected does not compile this program yet; the program is legal, and the default back end compiles it |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
+| 69 | the selected back end does not compile a construct the program uses yet (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's
 `GOBACK` in COBOL 2023), whether `WITH ERROR` or `WITH NORMAL` precedes it; 1 for `WITH ERROR` with no status and for
@@ -110,3 +132,15 @@ tests write. Each manifest line is `source<TAB>std<TAB>source-format`. For each 
 token when it holds more than one, and a node of a rule `--flat` names keeps every token. Rule names are the grammar's,
 comma-separated. A line whose edition, reference format or source cannot be read prints `"parsed": false` and no nodes.
 The command exits 0, or 66 when the manifest does not exist.
+
+## serve
+
+`cobol serve` is one compiler process that answers many compile requests, so a program that compiles hundreds of sources pays
+the compiler's start-up cost once. It reads one request per line on standard input and writes one answer per line on
+standard output, both UTF-8 JSON. A request is `{"args": [...], "cwd": "...", "env": {...}}`: the arguments a `cobol` process
+would be given, the directory it would run in, and its whole environment (omitted, the worker's own). The answer is
+`{"exit": N, "stdout": "<base64>", "stderr": "<base64>"}`: the status and the two output streams that process would have
+produced, as bytes, and the files it would have written appear in the request's directory. Requests are answered one at a time,
+each under its own directory and environment, and the worker ends at the end of its input. A request with `--run`, a nested
+`serve`, or a line that is not a request is refused with status 64. The conformance harness's `run.py` uses it for the compiles of
+the WiseOwl adapter; a worker that crashes or hangs ends only the request it was serving.

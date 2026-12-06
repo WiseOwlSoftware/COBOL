@@ -102,5 +102,32 @@
   "evidence": "Read §1985:VIII.4.9.4 GR8-GR15 and VIII.1.3.5 (both arms) and the relative I-O status list (22/24/44). Read KeyedIoEmitter.EmitWrite, SequentialIoEmitter.EmitUseHook/EmitInvalid/EmitPhrasePair. Probes at --std 85 (refute-1985-139/r1a.cob, runs/r1a-002; r1b.cob, runs/r1b-001), aimed at what the reader did not try: (A) a file with NO FILE STATUS and no USE, duplicate WRITE with INVALID KEY -> 'A1 OK / A2 INV / A CONTINUES' (no uncovered-fatal termination of the run unit); (F) GO TO inside NOT INVALID KEY -> 'F AT P2'; (G) a delimited WRITE nested in INVALID KEY -> 'G INNER OK / G OUTER INV TAIL', NOT INVALID KEY of the outer skipped; (B) OPEN EXTEND (1985 level-2 box) sequential relative, PIC 9 key after 8 records -> 'B1 OK 00 9' then 'B2 INV 24 9 EX10' (GR12, GR14c, GR15 record area unaffected); (C) RECORD VARYING 2 TO 6 with DEPENDING ON = 1 -> 'USE-FILE 00 44 / C1 END 44' with neither phrase (GR8, VIII.1.3.5 second arm item 1), then length 4 -> 'C2 OK 00'; (E) open-mode USE ON I-O, dynamic access, duplicate with no INVALID KEY -> 'USE-IO 22', and with NOT INVALID KEY only -> USE runs, 'E2 OK' skipped; (r1b) USE GLOBAL in the container for a GLOBAL FD written by a contained program -> 'OUTER USE 22 / C1 END 22' without the phrase, 'C2 INV 22' (global USE not run) with it, 'C3 OK 00' on success. cite.py: 'OK  §1985:VIII.4.9.4 GR8 ... the text is in GR8'; 'OK  §1985:VIII.4.9.4 GR12 ... the text is in GR12'; 'OK  §1985:VIII.1.3.5 ... it lies in GRL2.1'; 'OK  §1985:VIII.4.9.4 GR14 ... the text is in GR14'. Every control path of VIII.1.3.5 matched at --std 85.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "digest": "caadb7e7f1a625d289986914ab53f4e5f545aa264a1170190c8d825987d05956"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#InvalidKey",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#InvalidKey",
+   "digest": "f71e432575c2b728480b1697a46f699047bba43bc1fd1df0d0b7ac28902fc9ab"
+  }
+ ]
 }

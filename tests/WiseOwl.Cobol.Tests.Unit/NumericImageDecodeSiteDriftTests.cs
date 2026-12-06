@@ -19,10 +19,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// operand text of a non-zoned windowed leaf (<c>OperandText.NonTextBytes</c>) and a float item's content copy
 /// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value (kb/Work PB6287): until then each
 /// spelled its own lane choice, so a lane added to the one reader reached neither.
-/// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its CodeGen scope and
+/// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its back-end scope and
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it
 /// was in no index, so a change it governs met it late: kb/Work PB2099 part 4 at a whole gate, PB1910
 /// only in its landing's Linux legs.</para></summary>
+[Trait("Sweep", "tree")]
 public sealed class NumericImageDecodeSiteDriftTests
 {
     /// <summary>The files allowed to call a runtime image-decode lane, each for the job the class summary names.</summary>
@@ -37,8 +38,8 @@ public sealed class NumericImageDecodeSiteDriftTests
     [Fact]
     public void OnlyTheNamedSites_DecodeANumericImage()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
-        Assert.True(Directory.Exists(codegen), $"CodeGen moved: {codegen} is not a directory.");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        Assert.True(Directory.Exists(codegen), $"The C# back end moved: {codegen} is not a directory.");
         var offenders = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
         {
@@ -63,9 +64,9 @@ public sealed class NumericImageDecodeSiteDriftTests
     [Fact]
     public void TheTextAndContentReads_AskTheOneWindowedReader()
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs"));
         Assert.Contains("NumericRenderer.WindowedNum(PlaceRenderer.Read(p), p.Item, pic, sending, WindowedRead.Content)", text);
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
         Match carrierRead = Regex.Match(renderer, @"internal static string FloatCarrierRead\(Place p, SendingRef sending\)(?<b>[^;]*);");
         Assert.True(carrierRead.Success, "NumericRenderer.FloatCarrierRead is no longer recognizable");
         Assert.Contains("WindowedNum(PlaceRenderer.Read(p), p.Item, p.Item.Pic!, sending, WindowedRead.Content)", carrierRead.Groups["b"].Value);

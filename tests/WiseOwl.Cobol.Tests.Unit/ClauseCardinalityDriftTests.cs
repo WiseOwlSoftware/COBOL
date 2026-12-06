@@ -47,6 +47,11 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
             .Distinct()
             .ToList();
 
+    /// <summary>The elements a figure counts in <paramref name="listContext"/>: its alternatives, a meta-language term whose format prints
+    /// its own sub-figure (<see cref="ClauseFigure.MetaTerms"/>) replaced by that term's alternatives (kb/Work PB5577).</summary>
+    private static IEnumerable<Type> ElementsOf(Type listContext, ClauseFigure figure) =>
+        AlternativesOf(listContext).SelectMany(t => figure.MetaTerms.Contains(t) ? AlternativesOf(t) : [t]);
+
     [Fact]
     public void EveryClosedFormat_IsARowOrAReviewedExemption()
     {
@@ -70,13 +75,15 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     {
         foreach (var (list, row) in ClauseCardinalities.ByClauseContext)
         {
-            var alternatives = AlternativesOf(list).ToHashSet();
-            Assert.NotEmpty(alternatives);
+            var listed = AlternativesOf(list).ToHashSet();
+            Assert.NotEmpty(listed);
             foreach (var figure in row.Figures())
             {
-                var dead = figure.Repeatable.Concat(figure.NotInFigure).Where(t => !alternatives.Contains(t))
+                var alternatives = ElementsOf(list, figure).ToHashSet();
+                var dead = figure.Repeatable.Concat(figure.NotInFigure).Concat(figure.MetaTerms)
+                    .Where(t => !alternatives.Contains(t) && !(figure.MetaTerms.Contains(t) && listed.Contains(t)))
                     .Select(t => t.Name).ToList();
-                Assert.True(dead.Count == 0, $"{list.Name}'s {row.Format} Repeatable or NotInFigure set names "
+                Assert.True(dead.Count == 0, $"{list.Name}'s {row.Format} Repeatable, NotInFigure or MetaTerms set names "
                     + $"{string.Join(", ", dead)}, which the grammar no longer offers there");
                 var both = figure.Repeatable.Intersect(figure.NotInFigure).Select(t => t.Name).ToList();
                 Assert.True(both.Count == 0, $"{list.Name}'s {row.Format} classifies {string.Join(", ", both)} both as a "

@@ -114,7 +114,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 else
                     close.Add(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set)));
+                        null, op.OwnerClrNameOf(op.Set), op.Set));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -155,7 +155,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     }
 
     private BoundInvoke GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get));
+        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get);
 
     /// <summary>Drain the property references registered since <paramref name="mark"/> for a PER-EVALUATION
     /// window (<c>OperandEvaluationWindow.AttachPerEvaluation</c> — a PERFORM UNTIL / VARYING condition, a SEARCH WHEN, an
@@ -428,7 +428,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + $"its inheritance chain) does not define a{(host.OoInFactory ? " factory" : "n instance")} "
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
-            var selfForm = isSuper ? InvokeForm.Super : InvokeForm.Self;
+            // An unqualified SUPER is GR3's search on the runtime class, a qualified one GR4's on object-class-name-1 (§2023:8.4.3.8.4).
+            var selfForm = !isSuper ? InvokeForm.Self : superQualifier is null ? InvokeForm.Super : InvokeForm.SuperOf;
+            if (isSuper) cur.RecordSuperSelection(sm, unqualified: selfForm is InvokeForm.Super);   // what the SUPER call must reach (OoClassTable.ResolveSuperCalls; kb/Work PB5580)
             // §2023:14.8.3.3 rule 2 b) 2.: a method invoked with SELF or SUPER is invoked through ACTIVE-CLASS — the
             // description every invocation-dependent conformance rule reads (OoConformance.InvokedThroughActiveClass).
             var selfView = ObjectRefDescriptor.ActiveClass(cur.Name, factory: false);
@@ -676,19 +678,32 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // The formal superclass named as object-class-name-1: SR4 holds (it IS the class the INHERITS clause names).
             if (lookup.IsFormal && ObjectClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
             var named = lookup.Class;
-            if (named is null || !ReferenceEquals(named, cur.Base))
+            if (named is null || !cur.Superclasses.Contains(named))
             {
                 if (report)
                     ctx.Edition.Error(DiagnosticCatalog.SuperQualifierNotInherited,
                     $"{position} {written}: '{WrittenSource.Of(qualifier)}' is "
                     + (named is null ? "not a class this source element may reference"
                         : cur.Base is null ? $"not inherited — class '{cur.Name}' has no INHERITS clause"
-                        : $"not the class the INHERITS clause of '{cur.Name}' names ('{cur.Base.Name}')")
+                        : $"not a class the INHERITS clause of '{cur.Name}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.Name}'"))})")
                     + " (ISO §2023:8.4.3.8.3 SR4 — object-class-name-1 shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
             }
             return (cur, named);
+        }
+        if (cur.Superclasses.Count > 1)
+        {
+            // §2023:8.4.3.8.3 SR5 (§2002:8.4.2.8.2 SR5): with several superclasses the search has no one place to start, so
+            // the qualifier names it (kb/Work PB5580).
+            if (report)
+                ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
+                    $"{position} SUPER in class '{cur.Name}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.Name))}: "
+                    + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
+                    + "object-class-name-1 shall be specified ("
+                    + EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2002: "§2002:8.4.2.8.2 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
+                    + ")");
+            return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3 — the restricted search STARTS at the base class
         if (cur.FormalBaseName is not null) return (cur, null);   // … at the actual of a formal superclass (PB2937)
@@ -733,7 +748,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// (null: the edition reserves the word, and the caller reads it as the predefined object reference).</summary>
     internal BoundExprError? UnreservedPredefinedObjectRefusal(Core.SelfAndSuperContext s) =>
         RefuseUnreservedPredefinedObject(s.Start, s.SUPER() is not null)
-            ? BoundExprError.Refused(ctx.Edition, $"{WrittenSource.Of(s)}, a word §2023:8.9 does not reserve at this edition")
+            ? BoundExprError.Refused(ctx.Edition, $"{WrittenSource.Of(s)}, a word "
+                + ctx.Edition.Edition.Cite("the list of COBOL reserved words (§1985:IV.8) does not hold", "§2023:8.9 does not reserve",
+                    y2002: "§2002:8.9 does not reserve", y2014: "§2014:8.9 does not reserve")
+                + " at this edition")
             : null;
 
     /// <summary><c>INVOKE class-name-1 "m" …</c>: §2023:14.9.23.3 SR3 — "The value of literal-1 shall be the name of a
@@ -823,13 +841,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (rp.Item.Pic is not { Category: PicCategory.ObjectReference })
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
                     $"{verb} RETURNING '{WrittenSource.Of(retRef)}': the receiving item shall be a USAGE OBJECT REFERENCE data "
-                    + "item (ISO §2023:14.9.23.4 GR8 / §2023:14.8.3.3)");
+                    + $"item ({InvokeReturningRule} / {ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary})");
             ret = rp;
+            // The edition's returning-items elementary clause (kb/Work PB6717), named before the SET question is asked.
+            string elementaryClause = EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary);
             if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses, PicInfo.ObjectReferenceItem(result), rp.Item.Pic,
                     OoConformance.SetRules(ctx.Edition.Edition))
                 is { } err)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                    $"{verb} RETURNING '{WrittenSource.Of(retRef)}': {err} (ISO §2023:14.8.3.3 rule 1)");
+                    $"{verb} RETURNING '{WrittenSource.Of(retRef)}': {err} ({elementaryClause} rule 1)");
         }
         return m.Standard switch
         {
@@ -840,12 +860,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 {
                     InvokeForm.Self => InvokeForm.NewSelf,
                     InvokeForm.Super => InvokeForm.NewSuper,
+                    InvokeForm.SuperOf => InvokeForm.NewSuperOf,
                     _ => InvokeForm.New,
                 },
-                receiverClass?.ClrName, receiver, null, ret),
+                receiverClass?.ClrName, receiver, null, ret, Method: m),
             // FactoryObject is an ordinary instance call on the runtime BASE's virtual member (a COBOL override
             // adopts its ClrName), so the Instance/Self/Super rendering and its GR5 null guard apply unchanged.
-            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName),
+            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m),
         };
     }
     /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a TYPED object reference; the
@@ -941,10 +962,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // it — New through a FACTORY OF reference creates an object of the class that factory belongs to.
         if (m.Standard is not StandardMethod.None)
             return OoBindStandardInvoke(site, m, InvokeForm.Instance, receiver, cls, rdesc with { Factory = false });
-        var bound = OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
-        // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance
-        // class — the same qualification InvokeForm.Factory gets by appending the suffix at emit time.
-        return rdesc.Factory && bound is BoundInvoke fbi ? fbi with { OwnerClrName = cls.FactoryClrName } : bound;
+        // A factory-object receiver's argument PROFILES live in the FACTORY singleton type, not the instance class:
+        // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form (kb/Work PB5610).
+        return OoBindResolvedInvoke(site, m, InvokeForm.Instance, receiver, rdesc);
     }
 
     /// <summary>⛔ AN INVOCATION WHOSE METHOD IS SELECTED IN EACH EXPANSION (kb/Work PB2937; OO deep-dive D12 determination
@@ -990,7 +1010,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.CobolName}' is not OPTIONAL";
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"{site.Verb} \"{m.Name}\": {argCtxs.Count} USING argument(s) for {formals.Count} formal "
-                + $"parameter(s) of the method (ISO §2023:14.8.2.1; §2023:14.9.23.4 GR3 — correspondence is positional){why}");
+                + $"parameter(s) of the method ({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)}; "
+                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2014:14.9.22.3 GR3")} — "
+                + $"correspondence is positional){why}");
         }
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
@@ -1042,20 +1064,20 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             return new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.Owner?.ClrName);
+                m.ProfileOwnerClrName, m);
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"{site.Verb} \"{m.Name}\" RETURNING: the method declares no RETURNING item (ISO §2023:14.9.23.4 GR8 / "
-                + "§2023:14.8.3 — nothing to deliver)");
+                $"{site.Verb} \"{m.Name}\" RETURNING: the method declares no RETURNING item ({InvokeReturningRule} / "
+                + $"{ConformanceChapter.Of(ctx.Edition.Edition).Returning} — nothing to deliver)");
         }
         if (host.Params.ChecksConformance && retRef is null && m.Binding!.Returning is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"INVOKE \"{m.Name}\": the method declares a RETURNING item ('{m.Binding!.Returning.CobolName}') — "
                 + "the INVOKE must specify RETURNING to receive it (the binder's signature check, deep-dive "
-                + "D1; ISO §2023:14.9.23.4 GR8)");
+                + $"D1; {InvokeReturningRule})");
         }
         if (retRef is not null)
         {
@@ -1074,13 +1096,18 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (rerr is not null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.Name}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} (ISO §2023:14.8.3.3 "
-                    + "returning-item conformance)");
+                    $"INVOKE \"{m.Name}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
+                    + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
             }
             retPlace = rp;
         }
-        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.Owner?.ClrName);
+        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m);
     }
+
+    /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
+    /// force numbers it (kb/Work PB6717); COBOL-85 has no INVOKE statement, so COBOL-2002's number stands there.</summary>
+    private string InvokeReturningRule =>
+        ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR8", "§2023:14.9.23.4 GR8", "§2014:14.9.22.3 GR8");
 
     /// <summary>ISO §2023:14.9.23.3 SR11 and SR12 over a RESOLVED RETURNING item (identifier-4) — through the typed and the
     /// universal receiver alike, which is why it is one helper (kb/Work PB1137): identifier-4 "shall reference a data
@@ -1464,7 +1491,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (byReference)
             {
                 if (host.Params.ChecksConformance
-                    && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith, OoConformance.SetRules(ctx.Edition.Edition)) is { } why)
+                    && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith,
+                        OoConformance.SetRules(ctx.Edition.Edition), ctx.Edition.DialectLevel,
+                        ConformanceChapter.Of(ctx.Edition.Edition)) is { } why)
                 {
                     Err($"USING argument '{argText}' does not match or conform to formal parameter "
                         + $"'{formal.CobolName}' BY REFERENCE: {why}"
@@ -1800,7 +1829,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // InvalidCastException, or a Roslyn CS error on generated user source for a sealed
                 // class, which the G4 no-CS-on-user-source rule forbids.
                 if (!relationTurnsOnFormal && host.OoClasses?.Names.InterfaceOf(rd) is { } tiface
-                    && !host.OoClasses.ImplementsClosure(cur, host.OoInFactory).Contains(tiface))
+                    && !ObjectReferenceFacts.ImplementsClosure(cur, host.OoInFactory).Contains(tiface))
                     yield return
                         $"the {(host.OoInFactory ? "factory" : "instance")} "
                         + $"definition of class '{cur.Name}' does not IMPLEMENT interface '{tiface.Name}' "
@@ -2168,18 +2197,26 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// An operand with no crossing form (a group with no character image, carrier or leaf vector) is refused with the
     /// Tier-C reason, as the universal lane refuses it.</summary>
     internal static string? ByReferenceArgumentReason(Place argument, OoFormal formal, OoClassTable? classes,
-        ObjectRefDescriptor invokedWith, string setRules)
+        ObjectRefDescriptor invokedWith, string setRules, int dialectLevel, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
         if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(argument.Item, "argument");
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
             return ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter");
+        // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
+        // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
+        // (kb/Work PB5686; DialectBehavior.MethodResolutionBySignatureMatch).
+        if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, dialectLevel))
+            return formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass2002
+                ? OoConformance.ActiveClassFormalMismatch(null, activeClass2002,
+                    argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true, setRules)
+                : WiseOwl.Cobol.Runtime.ArgumentConformance.NameBoundParameterViolation(a, f);
         if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, f) is { } noMatch) return noMatch;
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass)
             return OoConformance.ActiveClassFormalMismatch(null, activeClass,
                 argument.Item.Pic?.ObjectRef ?? ObjectRefDescriptor.Universal, invokedWith, byReference: true,
                 setRules);
-        return WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f);
+        return WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses);
     }
 
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────

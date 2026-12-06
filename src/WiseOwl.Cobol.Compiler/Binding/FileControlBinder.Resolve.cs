@@ -105,7 +105,7 @@ public sealed partial class FileControlBinder
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
                 if (!ScreenClauseOperandOccurrence(file.RelativeKeyItem, file.RelativeKeySubscripts, "RELATIVE KEY", rl, file.RelativeKeyAt))
                     file.RelativeKeyItem = null;
-                // A written operand left with no item was reported by its resolution (kb/Work PB6041); FileControlKeyRules.Screen
+                // A written operand left with no item was reported by its resolution (kb/Work PB6041); FileControlKeyScreen.Screen
                 // below marks the clause refused too when one of its own syntax rules refuses the resolved item.
                 file.RelativeKeyRefused = file.RelativeKeyItem is null;
             }
@@ -119,7 +119,7 @@ public sealed partial class FileControlBinder
             // whatever the procedure division does with it. They used to run from KeyedIoBinder on the first keyed
             // VERB that named the file, so a program that only OPENed and CLOSEd a file whose keys break them
             // compiled clean (kb/Work PB699). One table, one screen: FileControlKeyRules.
-            FileControlKeyRules.Screen(file, Edition);
+            FileControlKeyScreen.Screen(file, Edition);
             // ⛔ The RECORD clause's own size syntax rules (ISO §2023:13.18.43.3 SR3/SR4/SR5/SR9), screened HERE for
             // the same reason and by the same shape: they are rules of the file description ENTRY, and SR3/SR4
             // compare the clause's integers against §2023:13.18.43.4 GR8's byte counts of the record descriptions,
@@ -248,7 +248,7 @@ public sealed partial class FileControlBinder
         : DataItem.HasOdoOnOrBeneath(item) ? "a group whose size an OCCURS DEPENDING ON clause varies, not a two-character data item"
         : item.ByteWidth != 2 ? $"{item.ByteWidth} character position{(item.ByteWidth == 1 ? "" : "s")} long, not a two-character data item"
         : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
-            ? $"defined in the {DataBinder.SectionWords(s)}"
+            ? $"defined in the {s.Words()}"
         : null;
 
     /// <summary>The item, or a group it is subordinate to, carries a BASED clause (§2023:13.18.5 — "subject to").</summary>
@@ -268,7 +268,7 @@ public sealed partial class FileControlBinder
     /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1 with §2023:8.3.3.6.2 Format 7) — did not parse at all. <see cref="DataBinder.RawValueOperandText"/>
     /// is the VALUE clause's and the EDITING phrase's own reader: it screens the literal position, substitutes a
     /// constant-name's and a symbolic-character's literal, and folds a concatenation expression (§2023:8.8.3.3 GR3), so
-    /// what reaches <see cref="WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify"/> here is always ONE literal's raw text.</para>
+    /// what reaches <see cref="FigurativeConstants.Classify"/> here is always ONE literal's raw text.</para>
     /// <para>What is recorded is the operand's SHAPE, which is what §2023:12.4.5.6.3 SR7 screens
     /// (<c>FileControlKeyRules</c>); the key-sized value is <see cref="KeySuppressionOf"/>'s.</para></summary>
     private SuppressWhenOperand? ReadSuppressWhen(AlternateKeyClause clause)
@@ -278,7 +278,7 @@ public sealed partial class FileControlBinder
         if (_host.RawValueOperandText(op, $"ALTERNATE RECORD KEY '{clause.Operand.Name}'", DataBinder.LiteralPosition.SuppressWhen) is not { } raw)
             return null;
         string written = WrittenSource.Of(op);
-        var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw, includeNull: false);
+        var form = FigurativeConstants.Classify(raw, includeNull: false);
         if (form.Kind is { } kind)
             return new(written, SuppressWhenForm.Figurative, null, "", kind);
         if (form.AllLiteral is { } literal1)   // ALL literal-1, and a symbolic-character's ALL "c" substitution
@@ -296,7 +296,7 @@ public sealed partial class FileControlBinder
     /// <list type="bullet">
     /// <item>A keyword figurative is repeated to the key's size (§2023:8.3.3.6.4 GR2 — a figurative "compared with" a
     /// fixed-length data item is associated with it, NOTE 1), its character taken in the key's category through
-    /// <see cref="WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar"/> — the fill a <c>MOVE</c> of the same figurative into the key
+    /// <see cref="FigurativeConstants.FillChar"/> — the fill a <c>MOVE</c> of the same figurative into the key
     /// stores, so a program that moves SPACES into the key is exactly the program that suppressed it.</item>
     /// <item>ALL literal-1 is repeated the same way (GR2 again).</item>
     /// <item>A literal SHORTER than the key is extended with spaces (§2023:8.8.4.2.7 GR2) — national spaces for a national
@@ -315,7 +315,7 @@ public sealed partial class FileControlBinder
         var category = national ? PicCategory.National : PicCategory.Alphanumeric;
         string value = operand.Form switch
         {
-            SuppressWhenForm.Figurative => new string(WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(
+            SuppressWhenForm.Figurative => new string(FigurativeConstants.FillChar(
                 operand.FigurativeKind!.Value, _host.State.Configuration.Collating, category, _host.State.Configuration.NationalCollating), positions),
             SuppressWhenForm.AllLiteral when operand.Characters.Length > 0 =>
                 string.Concat(Enumerable.Repeat(operand.Characters, positions / operand.Characters.Length + 1))[..positions],

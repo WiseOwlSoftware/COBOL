@@ -65,5 +65,17 @@
   "evidence": "Initiate(): foreach _sums Reset, LineCounter = 0, PageCounter = 1, no edition test. refute-1985-152/rini1.cob (--std 85): cycle 1 moved PAGE-COUNTER to 02 and LINE-COUNTER to 04 by page advances (not MOVE), numeric-edited sum entries (-ZZ9) with a rolled-forward FINAL counter and an unnamed counter; after TERMINATE MOVE 77 TO TE, 66 TO TF; INITIATE printed LC 00 PC 01 TE 0 TF 0, and the second cycle's CF lines showed -2 -2 and -2 (only the second cycle's addend, unnamed counter included). cite.py: OK  §1985:XIII.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1. The INITIATE refusal when the file is not open (Initiate line 814) is the GR2 case, undefined at 1985, not this rule.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SumEntry",
+   "to": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumEntry",
+   "digest": "28cfbd8595e7cec463a71a2edb24260212562843be057e3ec451e766d8eec04e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitInitiate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitInitiate",
+   "digest": "99f7d7b5aebdfc71d97f0f72debdd4016757221ded09af9dd6fcc9fce9f60193"
+  }
+ ]
 }
