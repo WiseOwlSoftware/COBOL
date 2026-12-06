@@ -17,6 +17,16 @@ public sealed class CSharpRecorderTests
 {
     private static string Print(CSharpRecorder w) => CSharpPrinter.Print(w.ToModule());
 
+    /// <summary>The printer's replay names every <see cref="RecordedKind"/> in a <c>switch</c> with no default (a hand throw arm over a closed
+    /// enum is the shape kb/Work PB6169 forbids): a seventh kind must be named there, and this pin is the red that says so.</summary>
+    [Fact]
+    public void EveryRecordedKind_HasAReplayArm()
+    {
+        Assert.Equal(
+            ["Indent", "Outdent", "Line", "HideUnmappedLines", "BeginStatement", "EndStatement"],
+            System.Enum.GetNames<RecordedKind>());
+    }
+
     [Fact]
     public void ABlock_IsItsHeader_ABrace_AnIndentedBody_AndTheClosingBrace()
     {

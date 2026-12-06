@@ -130,7 +130,7 @@ public sealed class ThrowArmRatchetDriftTests
     private static Dictionary<string, int> Census()
     {
         Dictionary<string, int> counts = new(StringComparer.Ordinal);
-        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend" })
+        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend" })
         {
             string dir = TestRepo.Src(project);
             foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
