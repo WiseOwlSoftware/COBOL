@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// set of a LINE-SEQUENTIAL file is COBOL-2023's '71', "An attempt was made to rewrite or write a record to a line
 /// sequential file" (§2023:9.1.13.10 GR1), whose condition is EC-I-O-RECORD-CONTENT (the '7' class, §2023:9.1.13.1).
 /// §2002:9.1.12 and §2014:9.1.12 list no '71'; a condition the implementor adds is a 9x that "shall not duplicate any
-/// condition specified by the I-O status values 00 through 61" (§2002:9.1.12.9 item 1), so at those editions the program
+/// condition specified by the I-O status values 00 through 61" (§2002:9.1.12.9 GR1), so at those editions the program
 /// is told '99', and "The exception condition depends on the first character of the I-O status value" (§2002:9.1.12,
 /// §2014:9.1.12): the '9' class, EC-I-O-IMP. A condition named from the runtime's 2023 status instead of the program's
 /// status (<c>CobolFile.IoConditionName</c> reads <c>FileConnector.ProgramStatus</c>) would raise EC-I-O-RECORD-CONTENT at

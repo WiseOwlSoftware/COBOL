@@ -136,7 +136,7 @@ public sealed class SortMergeActiveUndeclaredDispositionTests
     public void NestedSortInTheOutputProcedure_NoUse_TerminatesOnlyTheInnerSort() =>
         NestedSortInTheOutputProcedure(2023, "PB1571UN1", disposedByTheVerb: true);
 
-    /// <summary>The same program below 2023 (kb/Work PB5612): §2014:14.6.12.1.2 item 4 and §2002:14.5.12.1.2 item 4, with checking
+    /// <summary>The same program below 2023 (kb/Work PB5612): §2014:14.6.12.1.2 item 4 and §2002:14.5.12.1.2 GR4, with checking
     /// enabled and no declarative, terminate the run unit abnormally naming the condition, and the output procedure's own
     /// DISPLAY never runs.</summary>
     [Theory]

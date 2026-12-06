@@ -10,7 +10,7 @@
       *> inherited G2MIDO M takes none. Under 2023 (method resolution
       *> signature) that is a distinct method; under 2002 it is a
       *> same-name method without OVERRIDE and is refused. SR9 is broken
-      *> as well (the interfaces do not conform, §2002:9.3.7.1.2 rule 1);
+      *> as well (the interfaces do not conform, §2002:9.3.7.1.2 GR1);
       *> the refusal witnesses SR4a because its diagnostic is the SR4
       *> one. Expected on G2MIDP's METHOD-ID line.
        IDENTIFICATION DIVISION.

@@ -14,7 +14,7 @@
       *> under a CD entry (§2002:A.1.1.2: the CD record area "may be
       *> implicitly redefined by user-specified record description
       *> entries"). CG is such a group; WG is in working-storage.
-      *> §2002:14.6.5 rule 3: "In an ADD or SUBTRACT statement, both of
+      *> §2002:14.6.5 GR3: "In an ADD or SUBTRACT statement, both of
       *> the data items are numeric data items" - FC is numeric in CG
       *> and alphanumeric in WG, so FC is no pair; FG and FE have no
       *> namesake, so they are no pair either.

@@ -434,7 +434,7 @@ internal static class IntegerOperandRules
         EditionInfo.Of(dialectLevel).CiteRule(
             "§1985:III.2 p142: an integer \"must be neither signed nor zero unless explicitly allowed by the rules for that format\"",
             "§2023:5.5 SR1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"",
-            y2002: "§2002:5.4 item 1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
+            y2002: "§2002:5.4 SR1: an integer-n \"shall be unsigned and non-zero unless otherwise specified in the associated rules\"",
             y2014: "§2014:5.5 item 1: an integer-n \"shall be unsigned and nonzero unless otherwise specified in the associated rules\"");
 
     /// <summary>The construct named in the diagnostic: the source text of the clause or phrase that spells the
