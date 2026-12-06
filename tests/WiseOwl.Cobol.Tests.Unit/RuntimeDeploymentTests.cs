@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RUNTIME DEPLOYED BESIDE A COMPILED PROGRAM IS WRITTEN ONLY WHEN IT MUST BE (kb/Work PB6825). Every compile deployed the compiler's 5.8 MB runtime image
-/// beside its output; a directory that already holds this runtime is now left as it is, a missing or different one is replaced by a hard link of the compiler's image
-/// (a copy where the volume has no hard links), and the result is in every case the compiler's own bytes, so the program runs against the runtime it was compiled against.
+/// beside its output; a directory that already holds this runtime is now left as it is, a missing or different one is replaced by a copy of the compiler's image
+/// (never a hard link, review pb6823-perf R1-2), and the result is in every case the compiler's own bytes, so the program runs against the runtime it was compiled against.
 /// "This runtime" is the same length and module version id (AssemblyPackager.IsDeployed), so a test of "left alone" is a deployed file that differs from the image in
 /// a byte outside the metadata: a deployment that rewrote it would have restored the byte.
 /// </summary>
@@ -52,6 +52,17 @@ public sealed class RuntimeDeploymentTests : IDisposable
         File.WriteAllText(Deployed, "not an assembly");
         Deploy(_dir);
         Assert.Equal(File.ReadAllBytes(AssemblyPackager.RuntimePath), File.ReadAllBytes(Deployed));
+    }
+
+    /// <summary>A file of the runtime's length that is no assembly has no build (<c>RepositoryIndex.BuildOf</c> answers null), so it
+    /// is never taken for the runtime: it is replaced.</summary>
+    [Fact]
+    public void A_file_of_the_runtimes_length_that_is_no_assembly_is_replaced_by_the_compilers_runtime()
+    {
+        byte[] image = File.ReadAllBytes(AssemblyPackager.RuntimePath);
+        File.WriteAllBytes(Deployed, new byte[image.Length]);
+        Deploy(_dir);
+        Assert.Equal(image, File.ReadAllBytes(Deployed));
     }
 
     [Fact]
