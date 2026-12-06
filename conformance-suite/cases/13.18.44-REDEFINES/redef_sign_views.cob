@@ -4,21 +4,24 @@
       *> accept: [2002, 2014, 2023]
       *> source-format: fixed
       *>---
-      *> §1985:VI.5.10.4 GR2 - "the data-name associated with any of
-      *>   those data description entries can be used to reference
-      *>   that character position". An unsigned view of the storage
-      *>   of a signed view is therefore a view of the characters
-      *>   the signed MOVE wrote, sign included.
-      *> §1985:VI.6.3.1.2 - an unsigned numeric item is numeric
-      *>   "only if the content is numeric and an operational sign
-      *>   is not present". After MOVE -3 TO FS the operational
-      *>   sign is present in the position FA shares, so FA is NOT
-      *>   NUMERIC. The pair FA/FS and the pair GA/GS (with a third,
-      *>   alphanumeric view GX) must answer alike: the answer is
-      *>   fixed by the characters, never by whether another view
-      *>   exists. After MOVE "0003" TO GX no sign is present and
-      *>   GA is NUMERIC with GS = 3. Each leg fails if a pair of
-      *>   views is served by one typed field that ignores the sign.
+      *> §2023:13.18.44.4 GR2 - "the data-name associated with any of
+      *>   those data description entries may be used to reference
+      *>   that storage area". An unsigned view of the storage of a
+      *>   signed view is therefore a view of the characters the
+      *>   signed MOVE wrote, sign included.
+      *> §2023:8.8.4.4.4 GR3n.1.a - NUMERIC is true for a display
+      *>   item "if the presence or absence of an operational sign
+      *>   in the content of the data item referenced by
+      *>   identifier-1 is in agreement with the data description of
+      *>   identifier-1". After MOVE -3 TO FS the operational sign is
+      *>   present in the position FA shares, and FA is unsigned, so
+      *>   FA is NOT NUMERIC. The pair FA/FS and the pair GA/GS (with
+      *>   a third, alphanumeric view GX) must answer alike: the
+      *>   answer is fixed by the characters, never by whether
+      *>   another view exists. After MOVE "0003" TO GX no sign is
+      *>   present and GA is NUMERIC with GS = 3. Each leg fails if a
+      *>   pair of views is served by one typed field that ignores
+      *>   the sign.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REDEFSIGN2.
        DATA DIVISION.
