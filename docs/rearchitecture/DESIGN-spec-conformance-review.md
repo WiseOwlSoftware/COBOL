@@ -342,7 +342,7 @@ they close nothing.
      and a later list of the same clause printed in another marker is units (§1985:IV.4.2.2.1.3, page 154: its `(n)`
      list is disposed `not-rules`, its "1. required words" list is `L2.1` to `L2.3`); a rule's own text holds every list
      (`text_units.segment`'s `held`). Each unit records the lines its text holds (`Unit.lines`), a held list's never.
-   - **Not units at all**: a NOTE or EXAMPLE (it stays inside the unit it follows), a general format, and code. Text of
+   - **Not units at all**: a NOTE or EXAMPLE (it stays inside the unit it follows; one printed after a table is a unit of its own, labelled after the clause's other paragraphs), a general format, and code. Text of
      these kinds that the transcription failed to mark (an unmarked NOTE, a format line outside its fence) is a
      transcription defect: it is repaired as the page prints it (`scripts/render-spec-page.py <page>`) in the landing of
      the edition's mint, never disposed as if it were prose. The three such paragraphs of the 1985 sample were the
