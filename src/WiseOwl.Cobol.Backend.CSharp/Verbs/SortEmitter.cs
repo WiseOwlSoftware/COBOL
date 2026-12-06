@@ -761,6 +761,15 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             call = RuntimeApi.SortReleaseStatement(sd, image, min, max, length, slots: slots,
                 rangeFailsStatement: rl.RangeFailsStatement);
         }
+        else if (!carriesSlots && SequentialIoEmitter.FloorLengthArg(rl.File, rl.Record) is { } floorLength)
+        {
+            // kb/Work PB6827: at --std 85 a format 3 SD's record is released no shorter than x of §1985:XI.4.4.3 SR4f (FileModel.ReleaseFloor),
+            // so every sort key the rule admitted is inside it; the image is the record area's, cut to that length like the DEPENDING arm's,
+            // and carries no extent table (the table describes record-name-1's own image, not the area cut to another length).
+            length = floorLength;
+            call = RuntimeApi.SortReleaseStatement(sd, image, min, max, length, slots: slots,
+                rangeFailsStatement: rl.RangeFailsStatement);
+        }
         else
         {
             // GR13b/c (no DEPENDING — incl. a varying m-TO-n SD): the named record's own size; the image renders at

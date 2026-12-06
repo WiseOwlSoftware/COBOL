@@ -352,7 +352,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // (kb/Work PB683): only the runtime can see an OPEN's own SHARING phrase (§2023:9.1.15), and it governs
         // every connector (kb/Work PB669). §2023:13.18.43.4 GR13a rides in `lenArg`.
         var (retryKind, retryAmount) = seqIo.RenderRetry(wr.Retry);
-        string lenArg = seqIo.VaryingLengthArg(file) ?? "-1";
+        string lenArg = seqIo.VaryingLengthArg(file) ?? SequentialIoEmitter.FloorLengthArg(file, wr.Record) ?? "-1";   // PB6827: an 85 format 3 record no shorter than its keys
         // The LINAGE page rides the governed entry through the SAME helper the sequential surface uses; for a
         // keyed FD it renders `null` because ISO §2023:13.4.5.2 Format 2 (relative-or-indexed) carries no
         // linage-clause — derived from the file model, never a hand-written null here (kb/Work PB673).
@@ -399,7 +399,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // Unconditional (kb/Work PB683): the OPEN's own SHARING phrase (§2023:9.1.15) is invisible here, and the
         // runtime body (§2023:13.18.43.4 GR13a / §2023:14.9.35.4 GR20) governs every connector, opted in or not (kb/Work PB669).
         var (retryKind, retryAmount) = seqIo.RenderRetry(rw.Retry);
-        string lenArg = seqIo.VaryingLengthArg(file) ?? "-1";
+        string lenArg = seqIo.VaryingLengthArg(file) ?? SequentialIoEmitter.FloorLengthArg(file, rw.Record) ?? "-1";   // PB6827: an 85 format 3 record no shorter than its keys
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause (kb/Work PB1195): held in a local so the statement and the store after it see the SAME record.
         string? released = seqIo.BeginReleasedRecord(file, rw.Record, ref rimg);
