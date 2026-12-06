@@ -22,13 +22,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
     <!--
-      The cobol command, BUILT (in this configuration) but not referenced: BothRunnersVerdictDriftTests runs the
+      The cobol command, BUILT (in this configuration) and referenced: BothRunnersVerdictDriftTests runs the
       conformance suite's run.py through the WiseOwl adapter, which drives the cobol command, and CI's Conformance legs
-      build this project alone (DESIGN-conformance-suite.md §5, kb/Work PB3176).
+      build this project alone (DESIGN-conformance-suite.md §5, kb/Work PB3176); CompiledProgramCache constructs the
+      back end it compiles with as the command does, through its Backends.Create (kb/Work PB6834), so every back end
+      the command ships is in this output.
     -->
-    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Cli\WiseOwl.Cobol.Cli.csproj" />
   </ItemGroup>
 
 </Project>

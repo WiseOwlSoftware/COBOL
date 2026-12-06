@@ -2,67 +2,78 @@
  "rule-id": "1985-GR-XI.4.3.4-4",
  "rule-digest": "9e0af9921dea",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-034",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-b",
   "sources": {
-   "reader": "55ae482fcbf67505d3260e5fbf4749320bc5ece0f8f8fa7cd6fd93be84c07f69",
-   "refuter": "957a2a6d8a425cad511eea6e561c872dc2460431a2616651179853f12c607cad"
+   "reader": "e96ebbcb4ceea011c0384b89b2fe7f769af0e5dd7024516e52a1119380986bb9",
+   "refuter": "a331509e523dcc7f07d703307b1435eeaea0f6c83560bc3cfde04f9d5e9057e7"
   },
   "imported": {
-   "reader": "bf65c439e38804e07e9dbe2b36ae4f232eeee1eaf3f6226abb891ffad5257608",
-   "refuter": "c075371be2ffe86bcdc07a223359432b31637f48c5b700b99812b6824e8597cc"
+   "reader": "0811efbe89c0043886b70d8061d10e0dbed9f35436c18eb1712f54e5c6388ca0",
+   "refuter": "00ed6fe7386a39cbde4bbdb83d24bf05fd90391fa19d8c21a4db7ae826f28390"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XI.4.3.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, END-RETURN must close the RETURN statement so that a RETURN written with END-RETURN is a delimited scope (imperative) statement usable as the operand of another statement's conditional phrase and followed by more statements in the same scope; a RETURN without it is a conditional statement that ends at the next phrase of its container or the separator period and is refused where an imperative statement is required, and an END-RETURN with no open RETURN is refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#returnStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#VisitStatementBlock",
+  "requirement": "At 1985 the optional END-RETURN phrase must close the RETURN statement's scope per IV.6.4.3: a RETURN ... END-RETURN is a delimited (imperative) statement usable as an operand of any conditional phrase or inside IF, a nested same-verb RETURN's END-RETURN closes the innermost unterminated RETURN, statements after END-RETURN belong to the containing statement, and an END-RETURN with no open RETURN is refused; the witnesses cover only the plain AT END / NOT AT END ... END-RETURN form in a PERFORM, not same-verb nesting, a statement following END-RETURN within an enclosing scope, or the refusal half.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#returnStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#Associates; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#ReportConditionalOperand",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs (END-RETURN row)",
-    "switches": "END-RETURN reserved at 85/2002/2014/2023",
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#conditionalPhraseAssociates",
+    "switches": "passes the edition to ConditionalPhraseAssociation.Associates, which filters each owner's general formats by ConstructRegistry.IsAvailable; RETURN's one Pair(AtEnd) format carries no construct, so the association decision is the same at 85 as at 2023",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitConditionalPhrases",
-    "switches": "construct conditional-phrases-any-order-2002: at 85 NOT AT END before AT END is refused (COBOL0900), at 2023 accepted (§2023:14.9.34.3 SR4)",
+    "switches": "Constructs.ConditionalPhrasesAnyOrder2002: at 85 NOT AT END written before AT END is refused (COBOL0900); at 2023 accepted. Concerns phrase order, not END-RETURN's scope",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#ReportConditionalOperand",
+    "switches": "edition.CiteRule chooses the 1985 or 2023 citation text of COBOL2796 only; the check itself is edition-blind",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no for END-RETURN scope itself (grammar, IsConditional and VisitStatementBlock are edition-blind); the phrase ORDER inside the scope differs (85 fixed order, 2023 either order)",
-  "witnesses-cover": "part: pb350_85 and pb351 cover END-RETURN closing a RETURN inside an inline PERFORM and delimited conditionals of other verbs; not exercised: a delimited RETURN as the operand of another statement's NOT AT END followed by more statements, RETURN closed by the period, END-RETURN after AT END only, and the refusals (undelimited RETURN as an imperative, stray END-RETURN, an undelimited conditional inside RETURN's AT END)",
+  "edition-search": "grep END_RETURN/END-RETURN over src (*.cs, excluding obj/Generated): only the reserved-word row (ReservedWords.Table.cs, all editions true) and comments; grep conditionalPhraseAssociates and Edition in ConditionalPhrases.cs; grep PrintedOrder in Compiler.",
+  "behaviour-differs-by-edition": "no for END-RETURN's scope; only the phrase order (NOT AT END before AT END) differs: refused at 85 (COBOL0900), accepted at 2023, which is the 85 general format's printed order, not this rule",
+  "witnesses-cover": "part: the witnesses exercise END-RETURN closing a RETURN inside PERFORM and the AT END requirement; same-verb nesting, a statement after END-RETURN inside IF/NOT AT END, a delimited RETURN as an imperative operand, and the refusal half (stray or doubled END-RETURN, undelimited conditional operand) are not exercised",
   "probes": [
    {
-    "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/r1scope.cob",
-    "printed": "R1 AAA / IF-CONT-1 / R2 BBB / READ-CONT F01 / R3 CCC / AFTER-PERIOD / SAME-SENTENCE-4 / LOOP Y / DONE (EXPECT: MATCH)",
-    "expected": "statements after END-RETURN run in the enclosing scope (IF branch, READ NOT AT END, same sentence, inline PERFORM); the period closes an undelimited RETURN"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/rt1.cob",
+    "printed": "AFTER-1 1AAA / OUTER BBB / INNER CCC / OUTER-TAIL / AFTER-2 / LOOP DDD / CNT 3 / DONE (EXPECT: MATCH, run rt1-001)",
+    "expected": "END-RETURN inside IF keeps the following DISPLAY in IF's statement-1; nested RETURN's inner END-RETURN closes the inner one (IV.6.4.3) so OUTER-TAIL runs in the outer NOT AT END; INTO moves the record 1AAA as a group move"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/r2a.cob",
-    "printed": "error COBOL2796: READ NOT AT END: this RETURN statement is written without its explicit scope terminator END-RETURN, so it is a conditional statement",
-    "expected": "refused: the NOT AT END operand is an imperative statement (§1985 IV glossary: a conditional statement is imperative only when delimited)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/rtb1.cob",
+    "printed": "COBOL0306: unexpected 'END-RETURN'. END-RETURN appears without a matching RETURN statement.",
+    "expected": "refused: END-RETURN with no RETURN"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/r2b.cob",
-    "printed": "error COBOL0306: unexpected 'END-RETURN'. END-RETURN appears without a matching RETURN statement.",
-    "expected": "refused: a stray END-RETURN"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/rtb2.cob",
+    "printed": "COBOL0306 at the second END-RETURN",
+    "expected": "refused: a second END-RETURN after the RETURN was already terminated"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/r2d.cob",
-    "printed": "error COBOL2796: RETURN AT END: this READ statement is written without its explicit scope terminator END-READ",
-    "expected": "refused: END-RETURN closes the RETURN, so the undelimited READ inside AT END is a conditional statement where an imperative is required"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/rtb4.cob",
+    "printed": "COBOL2796: RETURN AT END: this ADD statement is written without its explicit scope terminator END-ADD, so it is a conditional statement ... (§1985:IV.6.4.2.1.1 GR5)",
+    "expected": "refused: imperative-statement-1 must be imperative (undelimited ADD ON SIZE ERROR is conditional)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/rtb5.cob",
+    "printed": "COBOL1850: the AT END phrase is required on every RETURN statement and is omitted",
+    "expected": "refused: RETURN ... END-RETURN without AT END (format line unbracketed)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-034/src/r2c.cob",
-    "printed": "--std 85: error COBOL0900 ... the RETURN statement writes AT END after NOT AT END, and its COBOL-85 general format prints AT END first; --std 2023: EXIT 0",
-    "expected": "85 refuses the 2023 reversed phrase order within the END-RETURN scope"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/rtb3.cob",
+    "printed": "85: COBOL0900 a conditional phrase written after a phrase its general format prints after it requires COBOL-2002; 2023: EXIT 0",
+    "expected": "85: refused (format prints AT END first, §1985:IV.2.1); 2023 accepts (later edition's any-order phrase)"
    }
   ],
   "citations": [
@@ -72,10 +83,10 @@
    },
    {
     "cite": "§1985:IV.6.4.3",
-    "check": "OK  §1985:IV.6.4.3  (6.4.3 Scope of Statements)  the text is in the clause"
+    "check": "OK  §1985:IV.6.4.3  (6.4.3 Scope of Statements)  the text is in the clause; it lies in p4"
    }
   ],
-  "notes": "The grammar's optional END_RETURN after conditionalPhrases makes the delimited form; ConditionalStatements.IsConditional reads 'phrase written and terminator absent' off the parse, and ProcedureFormatPass refuses a conditional statement in any non-IF statementBlock. All four refusal and accept probes behave per the 1985 scope rules; r2a, r2b and r2d answer identically at 2023.",
+  "notes": "One grammar rule (returnStatement: conditionalPhrases then END_RETURN?) with the shared conditionalPhrases predicate implements IV.6.4.3 association at every edition; the probes show END-RETURN closes the innermost unterminated RETURN, a delimited RETURN is accepted as an imperative operand, and stray/doubled terminators and undelimited conditional operands are refused at 85. -- edition_consulted counts the three sites listed. --compile probes ran through run_probe.py (no --source-format flag; fixed form is the default and compiled).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -88,8 +99,8 @@
  "refuter": {
   "rule-id": "1985-GR-XI.4.3.4-4",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "(1) r3nest.cob (refute-1985-034/r3nest-001): a delimited RETURN nested in an outer RETURN's NOT AT END, followed by a statement of the outer NOT AT END and then the outer END-RETURN. Printed INNER BBB / OUTER-CONT BBB / AFTER-OUTER / EOF-INNER-2 / OUTER-CONT-2 / AFTER-OUTER-2 / DONE. Each END-RETURN closed the nearest open RETURN, per the IV.6.4.3 scope rules. (2) r4noat.cob (r4noat-001), class c: a RETURN with END-RETURN and NOT AT END but no AT END, which is outside the 1985 format where AT END is mandatory (§1985:XI.4.3.2). Refused with COBOL1850 'the AT END phrase is required on every RETURN statement'. That message cites §2023 text, which is a message-wording matter outside this rule. cite.py: 'OK  §1985:XI.4.3.4 GR4  (4.3.4 General Rules)  the text is in GR4'; 'OK  §1985:XI.4.3.2  (4.3.2 General Format)  the text is in the clause'.",
+  "classes": "b,c,d",
+  "evidence": "At --std 85 (compiler-303d5abefc, tree pin 303d5abefc): rx1 undelimited RETURN inside a RETURN's NOT AT END -> COBOL2796 (RETURN not delimited is conditional, operand is imperative-statement); rx2 undelimited RETURN as an inline PERFORM body -> COBOL2796; rx3 undelimited RETURN in READ AT END -> COBOL2796; rx5 a third NOT AT END after inner and outer both hold one -> COBOL2269; rx8 RETURN closed by END-READ -> COBOL0306; rx9 doubled END-RETURN -> COBOL0306; rr1 (run, EXPECT MATCH): inner RETURN in AT END closed by END-RETURN, the following NOT AT END goes to the OUTER RETURN (printed OUTER-NAE AAA); undelimited RETURN in IF statement-1 ended by ELSE (IF-NAE BBB); NOT AT END associates with the nearest unterminated RETURN and the inner END-RETURN closes the inner (O3 CCC / IE3 / O3-TAIL). Code read: ProcedureFormatPass.OnStatementBlock checks every statementBlock except IF's; ConditionalStatements.IsConditional reads phrase+terminator off the parse (edition-blind, matching 1985 IV.6.4.2.1.1 (1) since RETURN always has AT END). cite.py: OK §1985:XI.4.3.4 GR4 (the text is in GR4); OK §1985:IV.6.4.3 (p4); OK §1985:IV.6.4.2.3.1 (p1); OK §1985:IV.6.4.2.1.1 (GR1). No reading found under which END-RETURN's scope differs at 85.",
   "edition-sites-missed": [],
   "corrected": ""
  }

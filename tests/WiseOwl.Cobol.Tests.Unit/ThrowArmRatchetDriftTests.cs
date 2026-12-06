@@ -25,6 +25,7 @@ public sealed class ThrowArmRatchetDriftTests
     /// <summary>The pins, measured when PB6169 landed. A file absent here is pinned at zero.</summary>
     private static readonly Dictionary<string, int> Pins = new(StringComparer.Ordinal)
     {
+        ["WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundAccept.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundExceptionSelector.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs"] = 1,
@@ -79,29 +80,28 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/SymbolTableFinish.cs"] = 3,
         ["WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs"] = 4,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs"] = 4,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/HostEntryEmitter.cs"] = 3,
-        ["WiseOwl.Cobol.Compiler/CodeGen/ICodeGenBackend.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/PublishedRecordEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/RepositoryAttributeRenderer.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/LocalNames.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs"] = 3,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs"] = 12,
-        ["WiseOwl.Cobol.Compiler/CodeGen/RoslynBackend.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs"] = 3,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CorrespondingEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupImageCodec.cs"] = 4,
+        ["WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs"] = 4,
+        ["WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/ExceptionSelectionEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/HostEntryEmitter.cs"] = 3,
+        ["WiseOwl.Cobol.Backend.CSharp/PublishedRecordEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/RepositoryAttributeRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Roslyn/LocalNames.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs"] = 3,
+        ["WiseOwl.Cobol.Backend.CSharp/Roslyn/PositionRenderer.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs"] = 12,
+        ["WiseOwl.Cobol.Backend.CSharp/RoslynBackend.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs"] = 3,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/CommunicationEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/CorrespondingEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/CompilerDriver.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Listing/CrossReferenceBuilder.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Listing/DataMapBuilder.cs"] = 2,
@@ -130,7 +130,7 @@ public sealed class ThrowArmRatchetDriftTests
     private static Dictionary<string, int> Census()
     {
         Dictionary<string, int> counts = new(StringComparer.Ordinal);
-        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend" })
+        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend" })
         {
             string dir = TestRepo.Src(project);
             foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
@@ -152,7 +152,7 @@ public sealed class ThrowArmRatchetDriftTests
     public void HandThrowArms_NeverRise_AndThePinsFollowThemDown()
     {
         var counts = Census();
-        Assert.True(counts.Count > 0, "The census found no throw arm under the compiler or the front end: the sweep's directories moved, and this test no longer measures anything.");
+        Assert.True(counts.Count > 0, "The census found no throw arm under the compiler, its C# back end or the front end: the sweep's directories moved, and this test no longer measures anything.");
         var risen = counts.Where(c => c.Value > Pins.GetValueOrDefault(c.Key)).Select(c => $"{c.Key}: {c.Value} (pin {Pins.GetValueOrDefault(c.Key)})").ToList();
         var fallen = Pins.Where(p => counts.GetValueOrDefault(p.Key) < p.Value).Select(p => $"{p.Key}: {counts.GetValueOrDefault(p.Key)} (pin {p.Value})").ToList();
         Assert.True(risen.Count == 0, "A new hand throw arm (kb/Work PB6169): over a closed root, name every case and let CS8509 guard the switch; over "

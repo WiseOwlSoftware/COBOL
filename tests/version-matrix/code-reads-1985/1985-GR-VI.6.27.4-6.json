@@ -73,5 +73,12 @@
   "evidence": "refute-1985-020/u1.cob and u2.cob at --std 85: COMP-3 pointer PC=3 DELIMITED BY '5' over '123456' -> [34][6] PC=+007 NOV; COMP pointer PB=6 (=size) -> [6] PB=7 NOV, PB=7 (size+1) -> OVF8 receiver untouched PB=7; pointer at a delimiter ('A,,B' P=2 INTO N X) -> N=000 X spaces P=04 OVF9 (GR17b, B unexamined); no DELIMITED with a SIGN LEADING SEPARATE receiver -> 3 chars examined, NS=+123 X=456 P=07 (GR13b); subscripted sender SE(2) P=2 -> [ ][23] P=05, P=5 over X(4) element -> OVF3; group sender size 12 P=13 -> OVF4 untouched; INTO R(P) R(P) WITH POINTER P -> subscripts fixed at initiation, P=06. Grep of StringEmitter.cs/CobolStringOps.cs for Edition|Dialect|Version: no hit; VersionConformancePass.VisitUnstringStatement gates only the ref-mod sender (SR7). cite.py: OK §1985:VI.6.27.4 GR6 (the text is in GR6); OK §1985:VI.6.27.4 GR15; OK §1985:VI.6.27.4 GR17a.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

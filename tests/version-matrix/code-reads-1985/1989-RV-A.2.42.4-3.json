@@ -96,5 +96,17 @@
   "evidence": "rf1 SUM(NF 1) with NF PIC PP9 (fraction positions via P) -> 1.009, numeric value kept; reader's sumtyp/sumref refusals of CHAR(SUM(2.0 64)) and CHAR(SUM(64 D)) stand; rf3 confirms the same numeric-in-integer-position screen (COBOL1627) applies at 85. No form found where a non-integer argument series is typed integer. cite.py: OK §1989:A.2.42.4 RV3 'If the argument-1 series are not all integers, a numeric value is returned'; OK §1989:A.2.3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "digest": "c7b13e5fc71948f92f11e168d553f9922a16a8369cf25f7226f97d45829c8653"
+  }
+ ]
 }

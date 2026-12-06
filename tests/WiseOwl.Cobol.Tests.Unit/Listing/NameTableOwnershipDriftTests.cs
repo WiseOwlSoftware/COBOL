@@ -73,7 +73,8 @@ public sealed class NameTableOwnershipDriftTests
 
     private static readonly Lazy<(CSharpCompilation Compilation, IReadOnlyList<NameFinding> Findings, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<string> Unresolved)> Product = new(() =>
     {
-        // The whole compiler's sources: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler.
+        // The whole compiler's sources and its C# back end's: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler and
+        // src/WiseOwl.Cobol.Backend.CSharp (the compiler's CodeGen folder until kb/Work PB6832).
         CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(),
             TestRepo.Src("WiseOwl.Cobol.Compiler.SourceGen", "bin", TestRepo.Configuration, "netstandard2.0", "WiseOwl.Cobol.Compiler.SourceGen.dll"));
         Diagnostic[] errors = [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
@@ -88,11 +89,11 @@ public sealed class NameTableOwnershipDriftTests
     /// (<see cref="IdentificationAnswerDriftTests"/> too), with the compiler's own source generator run.</summary>
     internal static CSharpCompilation ProductCompilation => Product.Value.Compilation;
 
-    /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler but its build output, in ordinal order, each by its path
-    /// relative to the project.</summary>
+    /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler and src/WiseOwl.Cobol.Backend.CSharp but their build output, in
+    /// ordinal order within each, each by its path relative to its project.</summary>
     private static IEnumerable<(string Path, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');

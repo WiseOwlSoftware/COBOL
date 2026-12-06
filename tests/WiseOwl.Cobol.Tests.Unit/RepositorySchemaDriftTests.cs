@@ -21,9 +21,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// property is a primitive, a <c>string</c>, an <c>int</c>-backed enum or a one-dimensional array of those — never a
 /// <c>System.Type</c> (ECMA-335 §II.23.3; a reader decodes it from metadata without loading the assembly, §6);</item>
 /// <item>every property of every attribute, settable or initialized by the constructor, is written by
-/// <c>RepositoryAttributeRenderer</c> and read by its reader (<c>RepositoryReader</c>, or <see cref="RepositoryIndex"/> for the
+/// <c>RepositoryAttributes</c> (the compiler's value layer; the C# back end only spells what it decides) and read by its reader (<c>RepositoryReader</c>, or <see cref="RepositoryIndex"/> for the
 /// assembly record) — a property only one half names is a fact one side drops (DESIGN-external-repository §6.2 "the ONE place
-/// attribute syntax is written … and the reader (the ONE decoder) are their two halves"); each constructor parameter initializes
+/// an attribute is decided … and the reader (the ONE decoder) are their two halves"); each constructor parameter initializes
 /// the get-only property of its name, by which both halves place it (<see cref="SchemaConstructor"/>, kb/Work PB6295), and the
 /// index, which reads the assembly record by position, returns each of its constructor arguments through that property;</item>
 /// <item>repository metadata is read only through the two halves of §7.4: no source file but <c>RepositoryIndex.cs</c> and
@@ -86,9 +86,9 @@ public sealed class RepositorySchemaDriftTests
     }
 
     [Fact]
-    public void EveryProperty_IsWrittenByTheRenderer_AndReadByItsReader()
+    public void EveryProperty_IsWrittenByRepositoryAttributes_AndReadByItsReader()
     {
-        var renderer = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "RepositoryAttributeRenderer.cs"));
+        var writer = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Backend", "RepositoryAttributes.cs"));
         var reader = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryReader.cs"));
         var index = NamesOf(TestRepo.Src("WiseOwl.Cobol.Runtime", "Repository", "RepositoryIndex.cs"));
         var missing = new List<string>();
@@ -103,8 +103,8 @@ public sealed class RepositorySchemaDriftTests
                 if (isPositional) positional++; else settable++;
                 // The property is named through the attribute or the class that declares it (the description and formal fields' bases).
                 string[] spellings = [$"{attribute.Name}.{property.Name}", $"{property.DeclaringType!.Name}.{property.Name}"];
-                if (!spellings.Any(renderer.Contains))
-                    missing.Add($"{attribute.Name}.{property.Name}: RepositoryAttributeRenderer never writes it");
+                if (!spellings.Any(writer.Contains))
+                    missing.Add($"{attribute.Name}.{property.Name}: RepositoryAttributes never writes it");
                 // The runtime's index reads the assembly record's constructor arguments without reflection, by position:
                 // TheAssemblyRecord_IsReadByTheIndex_AtEveryConstructorParameter holds that half by a round trip.
                 if (attribute == typeof(CobolRepositoryAttribute) && isPositional) continue;

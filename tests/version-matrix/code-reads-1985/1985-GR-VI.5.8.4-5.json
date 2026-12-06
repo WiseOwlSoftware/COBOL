@@ -83,5 +83,22 @@
   "evidence": "rv1.cob at --std 85: SD with RECORD IS VARYING IN SIZE FROM 2 TO 6 and an ODO record, no DEPENDING; RELEASE of records with SN=3,0,4 through SORT ... GIVING a VARYING FD, then OPEN EXTEND and WRITE of a second fixed 01 record (PIC X(3)). rv1.out bytes: 02 00 00 00 'A0' / 06 00 00 00 'B4wxyz' / 05 00 00 00 'C3abc' / 03 00 00 00 'XYZ': every record sized from the OCCURS count at RELEASE, kept through SORT, and the other 01 record written at its own size. Reader's probes already covered relative, indexed, outside data-name-1, zero occurrences and a failed OPEN. cite.py: OK §1985:VI.5.8.4 GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RewriteLengthArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#RewriteLengthArg",
+   "digest": "d9d6ba36aeab9e37686325ccdc49d3d5aacf553212ab549f02f9d563a3044efb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#LengthExpr",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#LengthExpr",
+   "digest": "a60a45c72c420495a8074fd7351339dd8579d322fa1c4c1253c286dd3914dd42"
+  }
+ ]
 }

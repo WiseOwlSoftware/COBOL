@@ -96,5 +96,12 @@
   "evidence": "Checked the 1985 relative status list (VIII.1.3.4: 00 02 04 05 30 35 37 38 39 41-49 9x, no 61). Probes: runs/r16_ro-001 OUTPUT/EXTEND/I-O on a read-only file each 37 with the USE procedure entered after the status was stored; runs/r17_useopen-001 a 35 then a 41 within one OPEN, each stored before its USE ran; runs/r18_implicit-001 39 on EXTEND and on random I-O. Grep of FileConnector/KeyedConnector/RelativeConnector/FixedFileAttributes for Edition|DialectLevel|SharingFacilityInEffect found only the sites the reader listed (the sharing arms at FileConnector lines 274/288/410/1301, RelativeConnector.AttachStore) plus RelativeConnector line 349, which is a WRITE arm and not OPEN. cite.py: OK  §1985:VIII.4.4.4 GR16  (4.4.4 General Rules)  the text is in GR16",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  }
+ ]
 }

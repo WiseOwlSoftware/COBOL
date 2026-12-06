@@ -97,5 +97,12 @@
   "evidence": "Refusals (--std 85, compile-only): GENERATE of a printable item inside a detail (gpr.cob), of a sum counter (gsc.cob), of a LINE group entry inside a detail (ggl.cob) -> COBOL1757 'names neither a detail report group (§1985:XIII.4.3.3 SR1) nor a report description entry (SR2)'. Probes rfa/rfb/rfc: CF, PF, PH and RF appear only at the break, page advance and TERMINATE points, and no detail appears except from a GENERATE. The reader's type1 covers a never-generated detail and INITIATE/TERMINATE with no GENERATE. cite.py: OK §1985:XIII.3.20.4 GR1; OK §1985:XIII.4.3.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

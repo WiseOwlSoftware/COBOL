@@ -69,5 +69,12 @@
   "evidence": "Probe runs/gr67z-001 (--std 85): FD G with no integer-3 over an ODO 0 TO 5 record (max 22) and X(30): OUTPUT L=30 00, L=31 44; EXTEND L=31 44; FD H over a nested ODO group record (max 25) and X(12) wrote the 12-character record 00 and read it back. VaryMax = max(1, RecordMax) and RecordMax cannot exceed GR5's maximum at 1985 because §1985:VI.5.10.3 SR6 bars a wider redefinition below level 01 and SYNC adds no slack (DOC-A.1-197). Cites OK: §1985:VII.3.8.4 GR7, §1985:VII.3.8.4 GR10.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

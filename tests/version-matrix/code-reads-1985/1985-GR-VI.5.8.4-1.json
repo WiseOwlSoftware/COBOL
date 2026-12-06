@@ -69,5 +69,12 @@
   "evidence": "Code read independently at the branch head (cb3e88b601): FieldInitializer.FieldInit, ElementInit, ComposedInit and InitOf carry no edition read; git show origin/main:ValueInitializer.cs lines 73-107 against FieldInitializer.cs lines 31-65 shows the same body (ComposedInit now the class's own member, DynTableNew static). rf2.cob at --std 85, the clauses the reader's probes left out: A1 OCCURS 3 INDEXED BY X1 holding B1 VALUE ALL \"AB\", C1 VALUE 3 with 88 C1-THREE, D1 COMP SYNC VALUE -21 printed B1(3)=ABAB C1(3)=3, C1-THREE(2) true, D1 -0021 -0020 after ADD 1 TO D1(3) (USAGE, SYNC, VALUE ALL and the condition-name per occurrence, the occurrences independent). The same at --std 2023. Cite: OK  §1985:VI.5.8.4 GR1  (5.8.4 General Rules)  the text is in GR1",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/FieldInitializer.cs#FieldInit",
+   "digest": "17f8f3173b6669e08d40e3f2170ce5ffbe5235dcc2f56d3cb8f2dd779e3e4677"
+  }
+ ]
 }

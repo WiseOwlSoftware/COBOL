@@ -63,5 +63,32 @@
   "evidence": "Read §1985:VII.3.8.4 GR4-GR12 and READ GR13 (record length conflict: READ successful, 04). Read FileConnector.NoteRecordRead (LastReadLength = delivered length, clamped to VaryMax on truncation), SequentialIoEmitter.EmitRead (length store in the success branch, before the USE hook, so a 04 READ also stores) and SortEmitter.EmitReturn. Probe refute-1985-197/gr11c.cob at --std 85 (runs/gr11c-002): one physical file written through an FD of 1..30 and read through an FD of 5..10 DEPENDING ON a qualified PACKED-DECIMAL item: 'C1 LEN=10 ST=04' (30-char record truncated, successful), 'C2 LEN= 2 ST=04' (below minimum, successful), 'C3 LEN= 7 ST=00', 'C4 LEN=10 ST=04' (READ NEXT RECORD); MERGE of two varying USING files into an OUTPUT PROCEDURE with a BINARY/DISPLAY DEPENDING item: 'M A LEN=05 / M B LEN=12 / M C LEN=03 / M D LEN=02 / M AT END 02' (at-end RETURN leaves the item unchanged per GR9). cite.py: 'OK  §1985:VII.3.8.4 GR11  (3.8.4 General Rules)  the text is in GR11'; 'OK  §1985:VII.4.4.4 GR13  (4.4.4 General Rules)  the text is in GR13'; 'OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9'. The one reading taken: on a truncated (04) record 'the record just read' is the record as delivered (max size); the code records it as kb/Work PB5480 and it is the only reading consistent with GR13's truncation. No edition site on the path; none missed.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore",
+   "digest": "d2d6d13636919ccfd75ea26fc11e527d995dcdbf13e07cc2172c301c13fb9a6e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingDepending",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingDepending",
+   "digest": "0f260c01d83b7e15ca1d1762dc814b23215793e5c37742ebeb2fd4a30a78311f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
+   "digest": "32d25267b0e3e1a1e161b417db1fabb98207cfe919c6272aef78fc718e4b2d7a"
+  }
+ ]
 }

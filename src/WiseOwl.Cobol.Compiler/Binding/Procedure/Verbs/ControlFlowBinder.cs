@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The control-flow verb binder (P7 Step 10l — the audit-extension class mirroring the emitter-side
-/// <c>CodeGen/Verbs/ControlFlowEmitter</c>; a RECORDED deviation from the plan sketch's three-class split
+/// <c>Backend.CSharp/Verbs/ControlFlowEmitter</c>; a RECORDED deviation from the plan sketch's three-class split
 /// [Perform/If/ControlFlow] — one class matches the emitter topology and the singular-pattern rule):
 /// STOP RUN/literal, GO TO (plain / DEPENDING / the ALTER-subsystem delegations — host edges until 10n),
 /// EXIT (paragraph/perform/program/section/method/function — the Oo/Udf/Ec dispatches ride host hooks until

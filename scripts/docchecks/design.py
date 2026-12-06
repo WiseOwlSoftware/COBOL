@@ -18,7 +18,7 @@ from .common import Check, need
 import conformance_source  # noqa: E402
 
 ROUTES_PATH = "tests/doc-facts/untyped-host-routes.json"
-RUNTIME_API = "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs"
+RUNTIME_API = "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs"
 DATA_MODEL = "docs/DATA_MODEL_DESIGN.md"
 BINDER_DESIGN = "docs/rearchitecture/DESIGN-binder-bound-tree.md"
 #: kb/Work PB3697: which stores convert a boolean item's characters (determination D-B5, PB3666) and which content no

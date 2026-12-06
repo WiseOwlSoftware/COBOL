@@ -71,5 +71,22 @@
   "evidence": "r3a.cob at --std 85: PERFORM of an empty paragraph returns (BACK-EMPTY); PERFORM X-1 THRU X-EXIT ending in EXIT; out-of-line PERFORM ... THRU ... VARYING I ... AFTER J re-enters X-1 for each of the four iterations (X1 112/123/214/225); THRU ... 2 TIMES; GO TO inside the range to the exit paragraph G-3 returns (G1 G3 BACK-GO); a USE section D-SEC that PERFORMs its own D-2, falls through D-2 and an empty D-3, then returns to the statement after the failed OPEN (D1 35 D2 D2 AFTER-OPEN BACK-IO 35); PERFORM Q-1 OF S2 (qualified, same name in S3) and PERFORM S3 (section ending in Q-2); SORT INPUT PROCEDURE IN-1 THRU IN-2 where IN-1 PERFORMs IN-2 (shared exit: IN2 IN1-AFTER-PERFORM IN2 then OUTPUT, BACK-SORT). r3b.cob: GO TO out of the active PERFORM B-2's range to H-0, falling back through B-1 into B-2 returns at B-2's end (B2 N H0 B1 B2 Y BACK1); a performed paragraph looping on itself by GO TO (BACK2 3); ALTER A-GO TO PROCEED TO A-3 inside a PERFORM THRU range (A1 A3 BACK3) (class c: ALTER is a 1985 form); PERFORM of a fixed overlayable segment section 55, 2 TIMES (OV1 OV2 OV1 OV2 BACK4); a PERFORM in segment 70 of segment 55 is refused COBOL6877 (§1985:XVI segmentation, not this rule). cite.py: OK §1985:IV.4.4.2 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatchMethod",
+   "digest": "8396c443641c4cd721b5a8c142737fb6455b9a4254e40c757da82bbd32e098b4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#ExplicitTransferOut",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#ExplicitTransferOut",
+   "digest": "a8b414f8d92e73c80a8c20d98a4eeb441e346e1d0963ae416537b523c0150168"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  }
+ ]
 }

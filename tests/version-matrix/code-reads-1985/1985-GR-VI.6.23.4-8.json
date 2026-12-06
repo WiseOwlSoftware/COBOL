@@ -71,5 +71,12 @@
   "evidence": "Citations checked: cite.py --check '§1985:VI.6.23.4 GR8' 'the results are the same as if a separate SET statement had been written' -> OK; '§1985:VI.6.23.4 GR7' 'the conditional variable is set to the value of the first literal' -> OK. Probe E:/COBOL-coord/scratch/w20262179/w20262179c/refute/src/r1run.cob (--std 85 --run, runs/r1run-003, EXIT 0): 'SET I-IS-2 T-A (I) TO TRUE' -> 'A1 I=2 TBL=[ A ]' (subscript read after the earlier store); 'SET T-A (I) I-IS-3 T-B (I) TO TRUE' -> 'A2 I=3 TBL=[ AB]' (first subscript at I=2, later at I=3); same variable 'SET S-1 S-2' -> 'A8 SAMV=2', 'SET S-2 S-1' -> 'A9 SAMV=1' (later wins); GR7 first literal: VALUE 'C' THRU 'E' 'A' -> 'A6 RNG=C', VALUE 7 3 5 -> 'A7 MULT=07', VALUE -5 -6 on S9(3) COMP-3 -> 'A5 P3=-005'. Probe r2grp.cob (--std 85 --compile-only, EXIT 65): 'SET D1-A TO TRUE D2-A TO TRUE' and 'SET D1-A D2-A TO TRUE D1-B TO TRUE' -> COBOL0900 (second TO TRUE phrase requires COBOL-2002); 'SET D1-A TO FALSE' -> COBOL0900; at --std 2023 the same file gives only the SR7 error for P2 (groups accepted). Probe r2fls.cob (--std 85): VALUE ... FALSE 'Z' -> COBOL0900 and SET TO FALSE -> COBOL0900. Diagnostic blemish, not a conformance miss: at --std 85 r2grp.cob P2 also prints COBOL2049 'no WHEN SET TO FALSE phrase ... (ISO §2023:14.9.39.3 SR7)', a 2023-only rule cited to a COBOL-85 program alongside the COBOL0900 refusal (SetConditionBinder.BindSetCondition SR7 screen is not edition-gated or edition-rendered). The refusal and the GR8 semantics stand.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSet",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSet",
+   "digest": "dcdc70c698f5d02eba37e0f1ce7fb975e8981ad3b9997dea56018fb0e4625dfe"
+  }
+ ]
 }

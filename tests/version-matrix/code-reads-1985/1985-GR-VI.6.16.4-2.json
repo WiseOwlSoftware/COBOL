@@ -69,5 +69,22 @@
   "evidence": "if3.cob at 85 (runs/if3-003): true NEXT SENTENCE skips the rest of the sentence including a PERFORM (A3); GO TO ... DEPENDING with an out-of-range value in statement-1 falls through to the next statement then the end of the IF (C1 C2, VI.6.15.4 GR3); NEXT SENTENCE as the last sentence of PERFORM R1 THRU R2 returns (E1 E3); ELSE NEXT SENTENCE as the last sentence of a performed SECTION returns without falling into the next section (F1 F3); THEN and nested IF in ELSE. if4.cob (runs/if4-001): imperative followed by a conditional ADD with NOT ON SIZE ERROR as statement-1, the outer ELSE matched to the IF (A1 A2 2 A3); conditional statement-2 (B1 B2 2 B3); ALTERed GO TO in statement-1 goes to the altered target (C1); nested IF/ELSE pairing (D1 D2); compound condition with ELSE NEXT SENTENCE (E1 E2). An IF with NEXT SENTENCE inside inline PERFORM/EVALUATE WHEN/SEARCH WHEN is refused unless END-IF closes it (COBOL2796), which is SR3's territory (PB5798), not GR2. cite: OK  §1985:VI.6.16.4 GR2  (6.16.4 General Rules)  the text is in GR2; OK  §1985:VI.6.15.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitIf",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitIf",
+   "digest": "4b76aa78ca981fa9494d2050b37e43281105645b8cbca43ff5e117fe751417c9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitParagraphBody",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitParagraphBody",
+   "digest": "33d227a66c0e0a1efd9c2490bbdb73ff85fc441ac0dad3aca5cb82998f3f1d69"
+  }
+ ]
 }

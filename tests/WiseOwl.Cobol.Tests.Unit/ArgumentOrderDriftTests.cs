@@ -39,7 +39,7 @@ public sealed class ArgumentOrderDriftTests
         CodeOf(Path.Combine(CompilerDir, "Binding", "Procedure", "Verbs", file));
 
     private static System.Collections.Generic.IEnumerable<string> CompilerSources() =>
-        Directory.EnumerateFiles(CompilerDir, "*.cs", SearchOption.AllDirectories)
+        new[] { CompilerDir, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar));
 

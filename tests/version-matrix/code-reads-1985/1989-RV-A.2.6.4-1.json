@@ -96,5 +96,12 @@
   "evidence": "ann12-001: ANNUITY(0 4.00)=.25 (a literal with decimal places that always results in an integer is admitted per A.2.2 AR4 and takes the RV1 arm); annint-001: ANNUITY(0 FUNCTION MOD(7 4))=.3333333333 (integer function as argument-2), ANNUITY(0 N ** 2) N=3 = .1111111111; fnnames-001: ANNUITY(0 ANNUITY) with data item named ANNUITY = 2 gives .5. annmean-001: ANNUITY(.1 FUNCTION MEAN(2 4)) refused COBOL1627 (a numeric function where an integer is required, A.2.3 GR2). cite.py: OK §1989:A.2.6.4 RV1 ('When the value of argument-1 is zero'); OK §1989:A.2.2 AR4 ('An arithmetic expression which will always result in an integer value'); OK §1989:A.2.3 GR2 ('A numeric function may not be referenced where an integer operand is required').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  }
+ ]
 }

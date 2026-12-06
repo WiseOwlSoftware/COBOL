@@ -890,8 +890,11 @@ before, so a cold run keeps the historical layout.
 
 **Store, concurrency, eviction.** Default store `.cache/compiled-programs/` under the worktree root (git-ignored):
 parallel worktrees never share one, and a removed worktree takes its store with it (`WISEOWL_COBOL_COMPILE_CACHE_DIR`
-relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`) — the
-1.8 MB runtime every program deploys is stored once. Every write is temp-file-then-rename, so parallel test
+relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`). The
+1.8 MB runtime every program deploys is not stored at all: an entry names it with no blob, and a hit deploys it beside the
+program by the compiler's own rule (`AssemblyPackager.DeployRuntime`: left alone when the file there already is this
+runtime, else a copy renamed over it; never a hard link), which the key covers because it hashes the runtime's bytes
+(`RuntimePath` is one of the tool files; kb/Work PB6825, cache format 7). Every write is temp-file-then-rename, so parallel test
 collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (`CompilationInputs.ReadShared`, the ONE such read: the compiler's, and the store's key, verify and store reads call it): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (kb/Work PB6076: 1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
 correctness never depends on the cache. Once per test process, under an exclusive lock file, a store over its cap
 (`WISEOWL_COBOL_COMPILE_CACHE_MAX_MB`, default 4096) drops its least-recently-used half and every blob no survivor
@@ -2319,7 +2322,7 @@ JIT compiling the runtime's methods was paid at every program start; the w1033 g
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
   the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package packs
   (`PackAsTool` publishes, then packs; DESIGN-USER-DOCUMENTATION §6).
-- **Selector: `src/WiseOwl.Cobol.Compiler/CodeGen/AssemblyPackager.cs#RuntimePath`.** This platform's image
+- **Selector: `src/WiseOwl.Cobol.Compiler/Backend/AssemblyPackager.cs#RuntimePath`.** This platform's image
   (`ReadyToRunPlatform`: the operating-system family and processor architecture, which is what decides whether an
   image's native code is usable, not `RuntimeInformation.RuntimeIdentifier`, which a distribution-built .NET reports as
   e.g. `ubuntu.26.04-x64`); on a platform with no image, the portable assembly beside the compiler, the same source

@@ -80,5 +80,12 @@
   "evidence": "Read CobolIntrinsics.Float.cs#Random(Int128) and RandomSequence.cs: NextDouble is in [0,1) and the renderer lands it by FromDouble shortest round-trip (largest 0.9999999999999999, below 1); no edition input. rndseed2.cob at --std 85 printed values in [0,1) for every admitted seed form (5, 10 / 2, (11 / 2) * 2 - 6, SIGN LEADING SEPARATE +5, 2 ** 2 + 1, INTEGER(5.9), 0, ZERO, 5 - 5). cite.py: OK §1989:A.2.35.4 RV1 'greater than or equal to zero and less than one'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#FloatBody",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#FloatBody",
+   "digest": "b182a0e566fcc219b6bfb708e0950122ce15df6d1128f329f83b259eabc27817"
+  }
+ ]
 }

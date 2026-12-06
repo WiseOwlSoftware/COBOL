@@ -81,5 +81,12 @@
   "evidence": "Probe refute-1985-121/src/clr1.cob (clr1-002) at --std 85, NO USE procedure anywhere and FILE STATUS on each file: CLOSE FA FB FC FD1 over sequential, sequential-not-open, relative and indexed files gave A=00 B=42 C=00 D=00 and every other file was really closed (reopen 00, records read back AAAA CCCC DDDD); the failing file last (CLOSE FD1 FC FA FB) and the same four as separate CLOSE statements both gave A=00 B=42 C=00 D=00: the multi-file form equals the separate statements also without a USE procedure and across organizations. The first compile (clr1-001) refused WRITE/READ of relative/indexed/sequential files without INVALID KEY/AT END and no USE (COBOL6826, §1985:VIII.4.9.3 SR3 etc.), a correct 1985 refusal unrelated to the rule. cite.py: OK §1985:VII.4.2.4 GR8.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

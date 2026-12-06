@@ -39,14 +39,14 @@ public sealed class EmittedGlobalNameDriftTests
     /// fragment of the string, so a new emitted string in the same file is still read.</summary>
     private static readonly (string File, string Fragment, string Why)[] NotEmittedCSharp =
     [
-        ("CodeGen/AssemblyPackager.cs", "Microsoft.NETCore.App", "the runtimeconfig JSON names the shared framework"),
-        ("CodeGen/AssemblyPackager.cs", "WiseOwl.Cobol.Runtime.dll", "the runtime's FILE name, copied beside the program"),
+        ("Backend/AssemblyPackager.cs", "Microsoft.NETCore.App", "the runtimeconfig JSON names the shared framework"),
+        ("Backend/AssemblyPackager.cs", "WiseOwl.Cobol.Runtime.dll", "the runtime's FILE name, copied beside the program"),
         ("Binding/PictureAnalyzer.cs", "System.Decimal is a different", "a diagnostic message a user reads"),
     ];
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');

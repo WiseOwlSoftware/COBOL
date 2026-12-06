@@ -78,5 +78,17 @@
   "evidence": "Probe refute-1985-136/g8b.cob at --std 85 (runs/g8b-001), RANDOM access, RECORD IS VARYING 4 TO 12 DEPENDING ON RA-LEN, '99' planted before each REWRITE: RA-LEN 13 -> 'USE 44 / LONG 44'; RA-LEN 3 -> 'USE 44 / SHORT 44' (INVALID KEY not taken, VIII.1.3.4 5d1); absent key -> 'ABS INV 23' (status set before the imperative); success -> 'OK NOT 00'; CLOSE WITH LOCK then REWRITE -> 'USE 49 / AFTER-LOCK 49' (a not-open state the reader did not try); OPEN after lock -> 38. Every outcome updates the FILE STATUS item with the VIII.1.3.4 value. cite.py: 'OK  §1985:VIII.4.6.4 GR8  (4.6.4 General Rules)  the text is in GR8'; 'OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5c'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "7695d90425d47f896caf931e76f3b8f10d9e4434ec36b37d443c501743d37126"
+  }
+ ]
 }

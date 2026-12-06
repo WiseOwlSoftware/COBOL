@@ -118,7 +118,7 @@ public sealed class ArithmeticModeTableTests
         // (decimal128's ADJUSTED exponent bound is 6144, a different number, and this comment used to name that
         // one — kb/Work PB275). It appears nowhere else in the compiler; if it does, the mode set has been
         // written down again.
-        var offenders = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
                      && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                      && Path.GetFileName(f) != "OptionsModel.cs"

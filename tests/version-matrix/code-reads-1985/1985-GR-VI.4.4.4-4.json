@@ -88,5 +88,12 @@
   "evidence": "r44a-002: OBJECT-COMPUTER. header with no entry, followed directly by INPUT-OUTPUT SECTION (no SOURCE-COMPUTER, no SPECIAL-NAMES) at --std 85 compiles and runs: LOW-VALUE < 'Z' < 'a' < HIGH-VALUE holds (native order, DOC-A.1-126) and a SORT with no COLLATING SEQUENCE returns 1, Z, a (native). Reader's oc4b/oc4c cover the 2002 relaxations refused at 85. cite.py: OK  §1985:VI.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
+  }
+ ]
 }

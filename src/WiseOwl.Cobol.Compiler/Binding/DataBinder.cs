@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -663,15 +665,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var pass in BindPipeline.Build(program))
         {
             State.Require(pass.Requires, pass.Name);   // watermark gate: the declared prerequisite actually RAN (P6 Step 6)
-            // A pass whose facility the unit lacks would visit nothing, and entering it JIT-compiles its whole body (kb/Work PB6817).
-            // Under the drift witness (PassFacilityDriftTests) the skipped pass is entered anyway and what it did is recorded.
-            if (presence.Serves(this, pass.Serves))
-                using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
-            else if (FacilityWitness.Current is { } witness)
+            // kb/Work PB6810: the one span of a resolve pass, its facility check included, so every declared pass has a row and
+            // one the unit's facilities skip shows what deciding that cost.
+            using (PhaseTimings.BeginPass(pass.Name))
             {
-                int records = Edition.Records.Count, appends = State.Gate.Appends;
-                using (State.Gate.Running(pass)) pass.Run(this);
-                witness.Add(pass.Name, [.. Edition.Records.Skip(records).Select(d => d.ToString())], State.Gate.Appends - appends);
+                // A pass whose facility the unit lacks would visit nothing, and entering it JIT-compiles its whole body (kb/Work PB6817).
+                // Under the drift witness (PassFacilityDriftTests) the skipped pass is entered anyway and what it did is recorded.
+                if (presence.Serves(this, pass.Serves))
+                    using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
+                else if (FacilityWitness.Current is { } witness)
+                {
+                    int records = Edition.Records.Count, appends = State.Gate.Appends;
+                    using (State.Gate.Running(pass)) pass.Run(this);
+                    witness.Add(pass.Name, [.. Edition.Records.Skip(records).Select(d => d.ToString())], State.Gate.Appends - appends);
+                }
             }
             State.MarkProduced(pass.Produces);
         }
@@ -2115,14 +2122,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// national comparisons, including when the associated VALUE clause is a numeric literal</i>" — and
     /// §2023:8.8.4.5.3 GR2 makes the condition-name test one of those comparisons. So the edited image IS the value,
     /// and it is composed by the ONE SR6 composer the VALUE initializer and the membership test already share
-    /// (<c>ValueInitializer.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
+    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
     /// readers). A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
     /// a figurative ZERO below 2023 — falls back to the literal's own value rather than guessing.</para>
     /// </summary>
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
-            && WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.EditedImageOfNumericValue(
+            && ValueClauseImage.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)
             return (null, edited);
         // A FIGURATIVE CONSTANT OR ALL LITERAL ON A NON-NUMERIC SUBJECT IS A CHARACTER VALUE (kb/Work PB5181): the fill
@@ -2132,11 +2139,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // figurative names no value (SR2 refuses it there).
         if (parent.OperandPic is not { Category: PicCategory.Numeric })
         {
-            var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
+            var fig = FigurativeConstants.Classify(raw);
             if (fig.Kind is { } kind)
             {
                 var cat = parent.OperandPic?.Category;
-                char fill = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, State.Configuration.Collating,
+                char fill = FigurativeConstants.FillChar(kind, State.Configuration.Collating,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, State.Configuration.NationalCollating);
                 return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
             }
@@ -2162,7 +2169,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private static bool IsNumericLiteralOperand(string raw)
     {
         if (StringValue(raw) is not null) return false;
-        var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw.Trim());
+        var fig = FigurativeConstants.Classify(raw.Trim());
         return fig.Kind is null && fig.AllLiteral is null;
     }
 
@@ -2281,7 +2288,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // THE one §2023:8.3.3.6.2 operand classifier (kb/Work PB461) — the private strip here fired only before a
         // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
         // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
-        if (WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
+        if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
         return decimal.TryParse(w, System.Globalization.NumberStyles.AllowDecimalPoint
                 | System.Globalization.NumberStyles.AllowLeadingSign,
             System.Globalization.CultureInfo.InvariantCulture, out decimal v) ? v : null;

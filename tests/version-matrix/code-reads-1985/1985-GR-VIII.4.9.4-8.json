@@ -61,5 +61,17 @@
   "evidence": "rvar.cob at --std 85: RECORD IS VARYING FROM 5 TO 11 with no DEPENDING ON and a record of OCCURS 1 TO 5 DEPENDING ON (minimum 3 bytes) is refused at compile time, COBOL2010 citing §1985:VII.3.8.3 SR2, so without data-name-1 no record can fall outside the bounds and the run-time check is reachable only through DEPENDING ON, which the reader drove (44 below, above and at 0; 00 at both bounds). rsra.cob: an ODO record in a VARYING 3 TO 12 file written at RLEN 7 and 3 -> 00 and read back at those lengths. The DialectBehavior RecordContainsRangeBindsRecordSize (2002) keeps the 44 check off Format 3 at 85, which GR8 does not reach. cite.py: OK §1985:VIII.4.9.4 GR8 'the WRITE operation does not take place'; OK §1985:VII.3.8.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

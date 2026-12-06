@@ -597,7 +597,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>The simple name of the assembly this compilation produces (its output file's name, which is what the backend names the
-    /// assembly, <c>ICodeGenBackend</c>), or null for a compilation with no output path.</summary>
+    /// assembly, <c>CodeGenBackend</c>), or null for a compilation with no output path.</summary>
     internal string? OutputAssemblyName => _output is null ? null : Path.GetFileNameWithoutExtension(_output);
 
     /// <summary>The namespace the types of the module whose registrar type is <paramref name="registrar"/> live in (§2023:4.5), or null.</summary>

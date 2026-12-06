@@ -65,5 +65,17 @@
   "evidence": "pos1-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/pos1-001; callee POSS built separately, pos2-001): the header USING Q3 Q1 Q2 against CALL USING N A A gives Q3 41 Q1 AA Q2 AA. A store into Q1 shows in Q2 (both alias A), and ADD 1 TO Q3 reaches N (42). CALL USING BY CONTENT N BY REFERENCE Q3 A: the callee's Q1 is the caller's item named Q3, so the names are crossed. The caller's N stays 42 (a copy), and its Q3 becomes XY through the callee's Q1. cite: OK §1985:X.5.2.4 GR10 \"This correspondence is positional and not by name equivalence\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#EmitCallMethod",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ActivatedFormalEmitter.cs#EmitCallMethod",
+   "digest": "0d5ec7304e4350551e2a54a5019ca147118217e6c94c70831438c5d3233e5a16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitCall",
+   "digest": "c76539cffe85177dc6bdc35af673b3755286df3c31fe131b09ced71a3b7cf62c"
+  }
+ ]
 }
