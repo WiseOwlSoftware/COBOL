@@ -763,7 +763,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613) |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613); every process its run.py starts holds a slot of the host-wide child budget (§3.11.3, kb/Work PB6807) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
@@ -791,6 +791,49 @@ A partition class is `VersionMatrixTests_P0`, so `FullyQualifiedName~VersionMatr
 that matches nothing with a SILENT GREEN**. A filter that must survive a re-partition keys on the method name alone, which is
 unique in the tree (INV-1-strong's `~NistProgram_MatchesGolden` is one); the population check (§3.14.4) catches this class of
 error for every whole-assembly run.
+
+### 3.11.3 THE HOST-WIDE CHILD BUDGET — one semaphore over every child process (kb/Work PB6807)
+
+**The defect it closes.** The partitions of §3.11 run side by side, and the runner-drift comparison's 32 partitions each started
+`conformance-suite/harness/run.py` with `--jobs min(ProcessorCount/2, 8)`. Measured 2026-12-05: ONE Conformance test host ran 31
+run.py processes, 203 `cobol.exe` on 32 processors, at 100% CPU, and a second gate on the host doubled it. Past the processor count
+more processes add JIT, context switches and memory pressure, not throughput, and the load turned unrelated cases into
+non-observations (kb/Work PB5970). A parallelism sized per partition, per test host or per gate is a multiplication nobody states.
+
+**The mechanism: one counting semaphore per machine, sized to the processors.** `ChildSlots` (`scripts/gate_slot.py`) and its C#
+twin `ChildSlotPool` (`tests/_shared/ChildSlotPool.cs`) share one lock-file protocol, extending the gate cap's primitives (§3.14.6):
+slot `k` is `<git common dir>/cobol-gate-slots/child-slots/<k>.lock`, held by an exclusive OS lock on the one byte at offset 2^30
+(`LockFile` on Windows; `fcntl` `F_SETLK` on Linux, the primitive both .NET's `FileStream.Lock` and Python's `fcntl.lockf` are), the
+holder's label at the start of the file. The OS drops a lock when its holder dies, so a crashed holder frees its slot and no pid is
+guessed at. The cap is the directory's `cap` file when it holds a positive integer (a malformed one is an error), else the
+processors (`WISEOWL_COBOL_CHILD_SLOT_DIR` names a throwaway directory for a test). It is NOT the gate pool: that pool counts whole
+gates (3), orders them by ticket and class and admits them by commit; this one counts processes, has no queue (a waiter polls in
+index order with jitter), no admission and no job binding, so the gate pool's machinery is reused where it is the same job (the lock
+primitives, the slot directory, the status listing) and left out where it is not. `python scripts/gate_slot.py status` lists the
+held child slots; `gate_slot.py child-run -- <command>` holds one around a command.
+
+**Who holds a slot.** Only a LEAF, for its life: run.py's `execute` (one per compiler or program process) and the C#
+`ProcessObserver.Observe` of every budget but a supervisor's. A SUPERVISOR holds none (`ObservationBudget.ForSlotHolders`: run.py
+under `PythonInstrument`), or 32 supervisors would hold all 32 slots and starve their own children; because no holder ever waits
+for a slot while holding one, the pool cannot deadlock. A process with children of its own that do not draw slots (a build's nodes,
+`ObservationBudget.ForChildren`) is one leaf and holds one slot. `Environment.ProcessorCount` therefore sizes the pool once, here;
+`ChildBudgetDriftTests` refuses any other test source that reads it, or hands a runner a `--jobs`, without a stated reason
+(`child-budget-exempt: <why>`: threads that start no child), and refuses a run.py observed any way but as a supervisor of slot
+holders. `--jobs` is a ceiling on one run.py's THREADS and no longer sizes anything: 32 partitions of eight threads start at most
+the processor count of processes.
+
+**The clock starts when the child holds its slot.** `acquire` returns before the process and its timeout start, so a wait is never
+charged to a leaf: one program's hang costs another program nothing, and run.py's per-process hang guard (`HANG_GUARD`) runs from
+`Popen`. A SUPERVISOR's budget is credited instead: its observer gives it a ledger file (`WISEOWL_COBOL_CHILD_WAIT_LEDGER`), every
+wait of its children for a slot appends its milliseconds, and when the budget runs out the observer adds the ledger's sum over the
+supervisor's parallelism (the waits of that many concurrent children overlap) and waits on while the allowance grows past the time
+spent (`ProcessObserver.WaitForExitWithCredit`, a stepped clock in its test). The budget rule of §3.10 is unchanged: one unit for the
+process and one per serial round of its children; the credit is the time spent not working.
+
+**Measured (2026-12-05, one gate's Conformance project: `dotnet test --no-build`, 30,235 tests, Debug, cold compile cache, the 32-processor
+host at 100% CPU with other gates and agents running, so the wall times carry that noise; the peak is the count of `cobol.exe`
+descendants of the test host, sampled every 300 ms).** Before (`aa2026f619`): peak **244** concurrent `cobol.exe`, wall **1,261 s**, above
+32 in 107 of 376 samples. After: peak **32**, wall **1,020 s**, above 32 in 0 of 492 samples; the same 30,235 tests passed.
 
 ### 3.12 THE COMPILED-PROGRAM CACHE — reducing the WORK of a re-gate (kb/Work PB985)
 
@@ -1108,6 +1151,9 @@ scaling probe), never by assuming.
   cell; a gate after a product change misses by design.
 
 #### 3.14.6 The gate cap (M2)
+
+> The gate cap counts WHOLE GATES. The processes inside them (the compiler and the programs a test starts) draw from a second, finer
+> pool in the same directory, one slot per processor, held across gates and test hosts: §3.11.3 (kb/Work PB6807).
 
 `scripts/gate_slot.py` is ONE counting semaphore for the whole repository, served FIFO. It rations builds and test legs, so
 the cap bounds the concurrent solution builds as well as the test legs (an inert-lane gate runs neither and takes no slot).

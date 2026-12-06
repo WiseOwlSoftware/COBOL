@@ -122,7 +122,7 @@ public sealed class ConformanceSuiteRunnerDriftTests
 /// "rest" shard 2.2 times (Linux) to 1.4 times (Windows) longer than its other cases need. <see cref="Partitions"/>
 /// classes run in parallel, each holding its even share of the rows (<see cref="TestPartitionAudit"/> refuses a lost
 /// row); a partition runs <c>run.py</c> once per edition its share names, the edition's tests given by <c>--test</c>,
-/// each observation bounded by the work it does (<see cref="ObservationBudget.ForChildren"/>, kb/Work PB3108).</para>
+/// each observation bounded by the work it does (<see cref="ObservationBudget.ForSlotHolders"/>, kb/Work PB3108, PB6807).</para>
 /// <para>The row set is the wiseowl manifest's in-suite tests, <c>(edition, id)</c>. That it equals the set <c>run.py</c>
 /// runs is asserted ONCE, by <see cref="ConformanceSuiteRunnerDriftTests.BothRunners_RunExactlyTheSameTests"/> (an
 /// inherited <c>[Fact]</c> would run in every partition); each partition still asserts that <c>run.py</c> ran exactly
@@ -208,9 +208,12 @@ internal static class RunPyHarness
     /// starts none.</summary>
     private const int ProcessesPerTest = 2;
 
-    /// <summary>run.py's parallelism, stated here so its budget and its run agree: half the logical processors, at most
-    /// eight (run.py's own default).</summary>
-    private static readonly int Jobs = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
+    /// <summary>run.py's thread ceiling, stated here so its budget and its run agree: eight, run.py's own default. ⛔ It is a
+    /// ceiling on THIS run's threads, never a count of processes: every child run.py starts holds one slot of the host-wide
+    /// child budget for its life (<see cref="ChildSlotPool"/>, sized to the processors and shared by every partition, test host
+    /// and gate), so 32 partitions of eight threads start at most that many processes, not 256 (kb/Work PB6807). Sizing it
+    /// from the processors, as each partition did, multiplied it by the partitions instead.</summary>
+    private const int Jobs = 8;
 
     /// <summary>The wiseowl manifest's in-suite tests, <c>(edition, id)</c>, in a stable order: the population the
     /// in-process runner judges and <c>run.py</c> must run.</summary>
@@ -247,9 +250,9 @@ internal static class RunPyHarness
         IReadOnlyList<string> ids, string results)
     {
         int jobs = Math.Min(Jobs, ids.Count);
-        var budget = ObservationBudget.ForChildren(ProcessesPerTest * ids.Count, jobs,
+        var budget = ObservationBudget.ForSlotHolders(ProcessesPerTest * ids.Count, jobs,
             $"run.py over {ids.Count} test(s) of the {edition} suite (at most {ProcessesPerTest} processes each, "
-            + $"{jobs} at a time)");
+            + $"{jobs} threads; each process holds a slot of the host-wide child budget, whose waits credit this budget)");
         var args = new List<string>
         {
             "--compiler", ConformanceSuite.Compiler, "--set", $"cobol={cli}",

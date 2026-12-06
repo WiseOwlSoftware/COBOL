@@ -554,6 +554,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Contains("budget  : 1000 ms for a probe (1 unit(s) of 1000 ms", ex.Message, StringComparison.Ordinal);
         Assert.Contains("of processor time itself", ex.Message, StringComparison.Ordinal);
         Assert.Contains("durable flush on the run volume:", ex.Message, StringComparison.Ordinal);
+        // child-budget-exempt: the expected text of HostLoad's report, sizes nothing.
         Assert.Contains($"host: {Environment.ProcessorCount} logical processor(s)", ex.Message, StringComparison.Ordinal);
         if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
             Assert.Contains("% busy across the attempt", ex.Message, StringComparison.Ordinal);
