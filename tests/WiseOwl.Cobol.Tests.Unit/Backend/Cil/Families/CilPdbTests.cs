@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using Xunit;
@@ -75,6 +79,130 @@ public sealed class CilPdbTests
             }
         });
     }
+
+    /// <summary>
+    /// ⛔ EACH POINT IS AT ITS STATEMENT'S FIRST INSTRUCTION (the lead's review item 5: a point one statement late passed
+    /// the span test). In the dispatcher, in IL order:
+    /// <list type="bullet">
+    /// <item>every sequence point is at an instruction boundary, and the visible points, in offset order, are the
+    /// statements in the order the program states them (paragraph by paragraph);</item>
+    /// <item>the first statement of each paragraph has its point at that paragraph's case of the dispatcher's
+    /// <c>switch</c>, the paragraph's first instruction;</item>
+    /// <item>the code from a statement's point to the next point (visible or hidden) is that statement's: a DISPLAY's
+    /// region loads exactly its own alphanumeric literals (<c>ldstr</c>, in the order written), and no other statement's
+    /// region loads any DISPLAY literal of the program.</item>
+    /// </list>
+    /// A point one statement late fails the second check at a paragraph's first statement and the third wherever a
+    /// DISPLAY's code falls into its neighbour's region.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Witnesses))]
+    public void EachPoint_IsAtTheFirstInstructionOfItsStatement(string name)
+    {
+        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
+        CilWitness.WithEach(witness, CilWitness.Cil, compilations =>
+        {
+            foreach (CilCompilation c in compilations)
+            {
+                Assert.True(c.Result.Success, CilWitness.Describe(c));
+                string who = $"{BackendNames.Of(c.Backend)} on {witness}";
+                var bound = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
+                List<List<BoundStatement>> paragraphs = [.. bound.Units.Single().Bound.Paragraphs.Select(p => p.Statements.ToList())];
+                List<BoundStatement> statements = [.. paragraphs.SelectMany(p => p)];
+                HashSet<string> displayLiterals = [.. statements.OfType<BoundDisplay>().SelectMany(Literals)];
+
+                var (instructions, switchTargets) = DispatcherCode(c.Dll);
+                List<(int Offset, bool Hidden)> points = DispatcherPoints(c.Dll, c.Pdb);
+                HashSet<int> boundaries = [.. instructions.Select(i => i.Offset)];
+                Assert.All(points, p => Assert.True(boundaries.Contains(p.Offset), $"{who}: a sequence point at IL_{p.Offset:X4}, inside an instruction"));
+                List<int> visible = [.. points.Where(p => !p.Hidden).Select(p => p.Offset)];
+                Assert.True(visible.Count == statements.Count, $"{who}: {visible.Count} visible points in the dispatcher, {statements.Count} statements");
+
+                int k = 0;
+                for (int pi = 0; pi < paragraphs.Count; pi++)
+                    for (int si = 0; si < paragraphs[pi].Count; si++, k++)
+                    {
+                        BoundStatement statement = paragraphs[pi][si];
+                        int start = visible[k];
+                        if (si == 0)
+                            Assert.True(start == switchTargets[pi],
+                                $"{who}: paragraph {pi}'s first statement ({statement.GetType().Name}) has its point at IL_{start:X4}, its case at IL_{switchTargets[pi]:X4}");
+                        int end = points.Select(p => p.Offset).Where(o => o > start).DefaultIfEmpty(int.MaxValue).Min();
+                        List<string> loaded = [.. instructions.Where(i => i.Offset >= start && i.Offset < end && i.String is not null).Select(i => i.String!)];
+                        if (statement is BoundDisplay display)
+                            Assert.True(Literals(display).SequenceEqual(loaded.Where(displayLiterals.Contains)),
+                                $"{who}: DISPLAY {k}'s region [IL_{start:X4}, IL_{end:X4}) loads [{string.Join(", ", loaded)}], its literals are [{string.Join(", ", Literals(display))}]");
+                        else
+                            Assert.True(!loaded.Any(displayLiterals.Contains),
+                                $"{who}: {statement.GetType().Name} {k}'s region [IL_{start:X4}, IL_{end:X4}) loads a DISPLAY's literal: [{string.Join(", ", loaded)}]");
+                    }
+            }
+        });
+    }
+
+    /// <summary>The non-empty alphanumeric literals of <paramref name="display"/>, in the order written.</summary>
+    private static IEnumerable<string> Literals(BoundDisplay display) =>
+        display.Operands.OfType<BoundStringLiteral>().Select(l => l.Value).Where(v => v.Length > 0);
+
+    private static readonly Dictionary<ushort, OpCode> s_opcodes = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (OpCode)f.GetValue(null)!).ToDictionary(o => (ushort)o.Value);
+
+    /// <summary>The program's dispatcher (<c>__Dispatch</c>): each instruction's offset and the string an <c>ldstr</c> loads,
+    /// and the targets of its one <c>switch</c>, one per paragraph.</summary>
+    private static (List<(int Offset, string? String)> Instructions, int[] SwitchTargets) DispatcherCode(string dll)
+    {
+        using var pe = new PEReader(new MemoryStream(File.ReadAllBytes(dll)));
+        MetadataReader md = pe.GetMetadataReader();
+        MethodDefinition dispatch = Dispatcher(md);
+        byte[] il = pe.GetMethodBody(dispatch.RelativeVirtualAddress).GetILBytes()!;
+        var instructions = new List<(int, string?)>();
+        int[]? targets = null;
+        int pos = 0;
+        while (pos < il.Length)
+        {
+            int start = pos;
+            ushort value = il[pos++];
+            if (value == 0xFE) value = (ushort)(0xFE00 | il[pos++]);
+            OpCode op = s_opcodes[value];
+            string? loaded = null;
+            switch (op.OperandType)
+            {
+                case OperandType.InlineNone: break;
+                case OperandType.ShortInlineVar or OperandType.ShortInlineI or OperandType.ShortInlineBrTarget: pos += 1; break;
+                case OperandType.InlineVar: pos += 2; break;
+                case OperandType.InlineI8 or OperandType.InlineR: pos += 8; break;
+                case OperandType.InlineSwitch:
+                    int count = BitConverter.ToInt32(il, pos);
+                    int baseOffset = pos + 4 + 4 * count;
+                    Assert.Null(targets);   // the dispatcher has one switch
+                    targets = [.. Enumerable.Range(0, count).Select(i => baseOffset + BitConverter.ToInt32(il, pos + 4 + 4 * i))];
+                    pos = baseOffset;
+                    break;
+                case OperandType.InlineString:
+                    loaded = md.GetUserString(MetadataTokens.UserStringHandle(BitConverter.ToInt32(il, pos) & 0xFFFFFF));
+                    pos += 4;
+                    break;
+                default: pos += 4; break;   // a token, a 32-bit immediate or branch target, a float32
+            }
+            instructions.Add((start, loaded));
+        }
+        return (instructions, targets ?? throw new InvalidOperationException($"{dll}: the dispatcher has no switch"));
+    }
+
+    /// <summary>The dispatcher's sequence points, visible and hidden, in IL offset order.</summary>
+    private static List<(int Offset, bool Hidden)> DispatcherPoints(string dll, string pdb)
+    {
+        using var pe = new PEReader(new MemoryStream(File.ReadAllBytes(dll)));
+        MetadataReader md = pe.GetMetadataReader();
+        MethodDefinitionHandle dispatch = md.MethodDefinitions.Single(h => md.GetString(md.GetMethodDefinition(h).Name) == "__Dispatch");
+        using var provider = MetadataReaderProvider.FromPortablePdbStream(new MemoryStream(File.ReadAllBytes(pdb)));
+        MetadataReader debug = provider.GetMetadataReader();
+        return [.. debug.GetMethodDebugInformation(dispatch.ToDebugInformationHandle()).GetSequencePoints()
+            .Select(p => (p.Offset, p.IsHidden)).OrderBy(p => p.Offset)];
+    }
+
+    private static MethodDefinition Dispatcher(MetadataReader md) =>
+        md.MethodDefinitions.Select(md.GetMethodDefinition).Single(m => md.GetString(m.Name) == "__Dispatch");
 
     /// <summary>The span of every statement of the witness's bound program, as the lowering marks it (the end column
     /// exclusive, at least one past the start), and whether an unconditional STOP RUN or GOBACK precedes it in its paragraph.

@@ -181,7 +181,7 @@ internal static class CilWitnesses
 
     /// <summary>MOVE to several receivers, in the order written (§2023:14.9.25.4 GR1), from a negative literal and from
     /// items, into narrow and wide (more than 18 digits) receivers. MOVE -42 TO U S W: U unsigned takes the absolute value
-    /// (§2023:14.9.25.4 GR6b, <c>042</c>; S signed keeps the sign (GR6 a), <c>-042</c>; W PIC S9(20),
+    /// (§2023:14.9.25.4 GR6b), <c>042</c>; S signed keeps the sign (GR6 a), <c>-042</c>; W PIC S9(20),
     /// <c>-00000000000000000042</c>. MOVE S TO T, T PIC 9(2): the absolute value truncated to two low-order digits
     /// (§2023:14.6.8.2), <c>42</c>. MOVE W TO S2, S2 PIC S9(5): <c>-00042</c>. MOVE 98765432109876543210 TO W: twenty digits,
     /// the literal's positive sign, <c>+98765432109876543210</c>. MOVE W TO S: the three low-order digits, <c>+210</c>.</summary>
@@ -257,7 +257,76 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n");
 
+    /// <summary>ADD under COBOL 2002, the first edition whose unphrased size error is fatal, so the arm admits it
+    /// (DialectBehavior.UnphrasedSizeErrorIsFatal): the initial evaluation is 2 + 3 = 5 (§2002:14.8.2.3 GR1), A 10 becomes
+    /// <c>15</c> and B -4 becomes <c>+01</c>, in DOC-A.1-56's decimal form, the default at every edition.</summary>
+    public static readonly CilWitnessProgram AddAt2002 = new("add2002", 2002, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ADD2002.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC 9(2) VALUE 10.
+        01 B PIC S9(2) VALUE -4.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            ADD 2 3 TO A B.
+            DISPLAY A " " B.
+            STOP RUN.
+        """), "§2002:14.8.2.3 GR1", "15 +01\n");
+
+    /// <summary>ADD under COBOL 2014, by the 2014 text: the same program gives the same values (§2014:14.9.2.3 GR1):
+    /// <c>15 +01</c>.</summary>
+    public static readonly CilWitnessProgram AddAt2014 = new("add2014", 2014, AddAt2002.Source.Replace("ADD2002", "ADD2014", StringComparison.Ordinal),
+        "§2014:14.9.2.3 GR1", "15 +01\n");
+
+    // ── GOBACK before the end (StatementLowering.Visit(BoundGoback)) ────────────────────────────────────────────────────
+
+    /// <summary>GOBACK in the middle of a paragraph of a main program, followed by a DISPLAY and a second paragraph: a
+    /// program not under the control of a calling runtime element operates as if executing a STOP statement
+    /// (§2023:14.9.18.4 GR3), so nothing after the GOBACK runs and the run unit ends normally (§2023:14.9.42.4 GR4):
+    /// <c>before</c>, exit status 0.</summary>
+    public static readonly CilWitnessProgram GobackMidParagraph = new("gobackmid", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. GOBACKMID.
+        PROCEDURE DIVISION.
+        FIRST-PARA.
+            DISPLAY "before".
+            GOBACK.
+            DISPLAY "not reached".
+        SECOND-PARA.
+            DISPLAY "not reached either".
+            STOP RUN.
+        """), "§2023:14.9.18.4 GR3, §2023:14.9.42.4 GR4", "before\n");
+
+    // ── The arms no other witness observes ──────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>DISPLAY UPON the error device WITH NO ADVANCING (§2023:14.9.11.4 GR9 on the device SYSERR names, GR1): the
+    /// next DISPLAY on that device continues the line, so standard error carries <c>e1e2</c> and one advance. Items with no
+    /// VALUE clause: their initial value is undefined (§2023:A.2 item 19, which refers to §2023:13.18.63.4 GR4), so any value
+    /// conforms; WiseOwl COBOL starts a numeric DISPLAY item at zero in every back end (the C# back end's field default and
+    /// <c>ProgramLowering.InitialValue</c>'s "zero with none"), and the equivalence test holds the three back ends equal:
+    /// Z PIC S9(3) is <c>+000</c>, U PIC 9(2) <c>00</c>.</summary>
+    public static readonly CilWitnessProgram ErrorDeviceNoAdvancingAndNoValue = new("errnoadv", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ERRNOADV.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        SPECIAL-NAMES.
+            SYSERR IS ERR-DEV.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 Z PIC S9(3).
+        01 U PIC 9(2).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            DISPLAY "e1" UPON ERR-DEV WITH NO ADVANCING.
+            DISPLAY "e2" UPON ERR-DEV.
+            DISPLAY Z " " U.
+            STOP RUN.
+        """), "§2023:14.9.11.4 GR1, GR9; §2023:A.2", "+000 00\n") { Stderr = "e1e2\n" };
+
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
-        [Cil2, Cil3, Cil5, Cil5At85, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms];
+        [Cil2, Cil3, Cil5, Cil5At85, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue];
 }
