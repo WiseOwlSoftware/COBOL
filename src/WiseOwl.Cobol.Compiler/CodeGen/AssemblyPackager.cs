@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 
 namespace WiseOwl.Cobol.Compiler.CodeGen;
@@ -7,8 +9,8 @@ namespace WiseOwl.Cobol.Compiler.CodeGen;
 /// <summary>
 /// Packages a successfully-emitted assembly into a runnable deployment (P7 Step 2 — the side-effecting
 /// packaging split out of <see cref="RoslynBackend"/>, whose <c>Compile</c> stays pure C#→assembly): writes the
-/// <c>.runtimeconfig.json</c> so the output launches via <c>dotnet &lt;name&gt;.dll</c>, and copies
-/// <c>WiseOwl.Cobol.Runtime.dll</c> next to it so the generated program's runtime calls resolve.
+/// <c>.runtimeconfig.json</c> so the output launches via <c>dotnet &lt;name&gt;.dll</c>, and deploys
+/// <c>WiseOwl.Cobol.Runtime.dll</c> next to it (already there, a hard link, else a copy) so the generated program's runtime calls resolve.
 /// </summary>
 public static class AssemblyPackager
 {
@@ -98,21 +100,53 @@ public static class AssemblyPackager
         return written;
     }
 
-    /// <summary>Copy <see cref="RuntimePath"/> next to the compiled program, as <c>WiseOwl.Cobol.Runtime.dll</c>, so it
-    /// resolves at run time.</summary>
+    /// <summary>Put <see cref="RuntimePath"/> next to the compiled program, as <c>WiseOwl.Cobol.Runtime.dll</c>, so it
+    /// resolves at run time (kb/Work PB6825). Three steps, cheapest first: a file already there that IS this runtime
+    /// (<see cref="IsDeployed"/>) is left alone, writing nothing; else the file is made a hard link of the compiler's
+    /// own image (<see cref="HardLink"/>), writing no bytes; else, where the volume has no such link, a copy.</summary>
     private static string? DeployRuntime(string outputDllPath)
     {
         string dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputDllPath))!, RuntimeFileName);
         if (string.Equals(RuntimePath, dest, StringComparison.OrdinalIgnoreCase)   // not a COBOL word: two file-system paths
             || !File.Exists(RuntimePath))   // not a compilation input: the runtime is part of the compiler's own deployment
             return null;
+        if (IsDeployed(dest))
+            return dest;
         // §7.5: replaced by rename, never written in place — a program of the directory may be running on the old copy.
         OutputFileProtocol.Replace(dest, temporary =>
         {
-            File.Copy(RuntimePath, temporary, overwrite: true);
+            if (!HardLink.TryCreate(temporary, RuntimePath))
+                File.Copy(RuntimePath, temporary, overwrite: true);
             return true;
         });
         return dest;
+    }
+
+    /// <summary>Whether <paramref name="dest"/> already is this compiler's runtime image: the same length, which tells the
+    /// ReadyToRun image from the portable assembly of one build, and the same module version id, which tells one build
+    /// from the next. Read from the two files' metadata, never a hash of their bytes, so the question costs microseconds.</summary>
+    private static bool IsDeployed(string dest)
+    {
+        try
+        {
+            var existing = new FileInfo(dest);   // not a compilation input: this compile's own output, asked only whether to rewrite it
+            return existing.Exists && existing.Length == new FileInfo(RuntimePath).Length   // not a compilation input: the runtime is part of the compiler's own deployment
+                && ModuleVersionId(dest) == s_runtimeMvid.Value;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or BadImageFormatException)
+        {
+            return false;   // not a runtime image this process can read: it is replaced, which is what the caller does next
+        }
+    }
+
+    private static readonly Lazy<Guid> s_runtimeMvid = new(() => ModuleVersionId(RuntimePath), LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static Guid ModuleVersionId(string assemblyPath)
+    {
+        using var stream = new FileStream(assemblyPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);   // not a compilation input: the runtime image and this compile's own output copy of it
+        using var pe = new PEReader(stream);
+        MetadataReader metadata = pe.GetMetadataReader();
+        return metadata.GetGuid(metadata.GetModuleDefinition().Mvid);
     }
 
     /// <summary>

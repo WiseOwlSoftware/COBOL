@@ -202,6 +202,10 @@ class Run:
     timeout: float
     keep: bool
     environment: dict[str, str] = field(default_factory=lambda: dict(os.environ))
+    #: (edition, control id) -> why the control does not compile (verdict, reason), None when it does: `control_refusal`'s memo
+    _control_outcomes: dict[tuple[str, str], tuple[str, str] | None] = field(default_factory=dict, init=False, repr=False)
+    _control_locks: dict[tuple[str, str], threading.Lock] = field(default_factory=dict, init=False, repr=False)
+    _control_guard: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
 
     # ── the working directory ──
 
@@ -373,15 +377,9 @@ class Run:
         if control is None:
             raise HarnessError(f"its control {entry['control']} is not a test of the {edition} suite")
         source, program = self.stage(entry, work)
-        control_work = work / "control"
-        c_source, c_program = self.stage(control, control_work)
-        compiled = self.operation("compile", edition, control, control_work, c_source, c_program)
-        why = self.unjudgeable(compiled, f"the compiler, on its control {control['id']},")
-        if why:
-            return NO_VERDICT, why
-        if compiled.returncode != 0:
-            return NOT_APPLICABLE, (f"its control {control['id']} did not compile (exit {compiled.returncode}), so "
-                                    f"the compiler lacks what the test needs (§3.2)")
+        refused = self.control_refusal(edition, control, work / "control")
+        if refused is not None:
+            return refused
         step = self.operation("flag", edition, entry, work, source, program)
         why = self.unjudgeable(step, "the compiler")
         if why:
@@ -391,6 +389,31 @@ class Run:
             return PASS, ""
         where = f"diagnostics at line(s) {', '.join(map(str, lines))}" if lines else "no diagnostic reported"
         return FAIL, f"no diagnostic at the marked line {entry['line']} ({where})"
+
+
+    def control_refusal(self, edition: str, control: dict[str, Any], control_work: Path) -> tuple[str, str] | None:
+        """Why a flag test is not judged on its control (§3.2): the verdict and reason when the control cannot be compiled, or None
+        when it compiles. ⛔ One compile per (edition, control) for the whole run (kb/Work PB6825): the outcome is a property of the
+        compiler and the control's source alone, so every flag test naming the control reads one compile, not one compile each.
+        The first caller of a control compiles it in its own `control_work`; a caller of the same control in another thread waits for
+        that outcome under the control's lock."""
+        key = (edition, control["id"])
+        with self._control_guard:
+            lock = self._control_locks.setdefault(key, threading.Lock())
+        with lock:
+            if key not in self._control_outcomes:
+                c_source, c_program = self.stage(control, control_work)
+                compiled = self.operation("compile", edition, control, control_work, c_source, c_program)
+                why = self.unjudgeable(compiled, f"the compiler, on its control {control['id']},")
+                if why:
+                    outcome: tuple[str, str] | None = (NO_VERDICT, why)
+                elif compiled.returncode != 0:
+                    outcome = (NOT_APPLICABLE, (f"its control {control['id']} did not compile (exit {compiled.returncode}), so "
+                                                f"the compiler lacks what the test needs (§3.2)"))
+                else:
+                    outcome = None
+                self._control_outcomes[key] = outcome
+            return self._control_outcomes[key]
 
 
 class HarnessError(Exception):
@@ -772,6 +795,40 @@ def self_test() -> int:
           "trailing spaces and trailing line ends go; inner spaces stay)",
           normalize("a  \r\nb\rc\u0085d \u000ce \n\n") == "a\nb\rc\u0085d \u000ce"
           and normalize(" x ] \n") == " x ]", normalize("a  \r\nb\rc\u0085d \u000ce \n\n"))
+    # kb/Work PB6825: the control a flag test names compiles once per (edition, control) for the whole run, from any thread, and a
+    # control that does not compile refuses every flag test naming it alike from that one compile.
+    class CountingRun(Run):
+        def __init__(self, control_exit: int) -> None:
+            super().__init__(root=Path("."), adapter=None, profile=None, variables={},  # type: ignore[arg-type]
+                             tests={}, work=Path("."), timeout=1.0, keep=False)
+            self.control_exit = control_exit
+            self.operations: list[tuple[str, str]] = []
+
+        def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
+            return entry["id"] + ".cob", entry["id"]
+
+        def crashed(self, step: Step) -> bool:
+            return False
+
+        def operation(self, op: str, edition: str, entry: dict[str, Any], work: Path, source: str, program: str) -> Step:
+            self.operations.append((op, entry["id"]))   # list.append is atomic under the GIL
+            return Step(self.control_exit if op == "compile" else 0)
+
+    counting = CountingRun(control_exit=0)
+    with ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(lambda _: counting.control_refusal("85", {"id": "ctl"}, Path("control")), range(40)))
+    check("arm: a control that compiles is compiled once for forty flag tests on eight threads",
+          set(answers) == {None} and counting.operations == [("compile", "ctl")], (set(answers), counting.operations))
+    for edition, ident in [("85", "b"), ("2002", "ctl"), ("85", "ctl"), ("85", "b")]:
+        counting.control_refusal(edition, {"id": ident}, Path("control"))
+    check("arm: each distinct (edition, control) is compiled once",
+          sorted(counting.operations) == [("compile", "b"), ("compile", "ctl"), ("compile", "ctl")], counting.operations)
+    broken = CountingRun(control_exit=1)
+    first = broken.control_refusal("85", {"id": "bad"}, Path("control"))
+    check("arm: a control that does not compile refuses every flag test alike from one compile",
+          first is not None and first[0] == NOT_APPLICABLE and "bad did not compile (exit 1)" in first[1]
+          and broken.control_refusal("85", {"id": "bad"}, Path("control")) == first and broken.operations == [("compile", "bad")],
+          (first, broken.operations))
     c = "1.1.1-Rule"
     stub_tests: dict[str, tuple[list[str], str | None, dict[str, Any]]] = {
         # id: (STUB directives, expected .out text or None, manifest entry)
