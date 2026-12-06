@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the C# back end's <c>Verbs/IoStatusClass.cs</c>. PB810 found the READ arms justifying the same comparison from two
 /// different clauses — one of them a rule about a DIFFERENT condition (§2023:9.1.14, invalid key) — because each site
 /// wrote its own; this guard makes a new site ask the table instead.</summary>
+[Trait("Sweep", "tree")]
 public sealed class IoStatusClassDriftTests
 {
     /// <summary>A first-character comparison of a status against a class digit, the shape every site used.</summary>

@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// re-read of the sender and of the matched ALL delimiter under the same predicate, and rendered only where an ALL
 /// phrase was written.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class UnstringLiveReadDriftTests
 {
     private static string EmitCSharp(string source)
