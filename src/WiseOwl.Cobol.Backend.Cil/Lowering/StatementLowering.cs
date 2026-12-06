@@ -142,10 +142,13 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
 
     /// <summary>A statement that carries an operand-evaluation step (the binder's <see cref="BoundActivationSite"/>: a
     /// sending item stored once for several receivers, a function or inline invocation, and the landing of a RESUME from
-    /// one): refused under the family of the statement it wraps, which is what the user wrote.</summary>
+    /// one): refused under the family of the statement the user wrote. The binder wraps a sequence whose earlier steps
+    /// are the hoisted evaluations, so the written statement is the sequence's last step.</summary>
     public bool Visit(BoundActivationSite n)
     {
-        _refusals.Refuse(CilFamilies.Of(n.Inner).Family,
+        BoundStatement written = n.Inner;
+        while (written is BoundSequence { Steps: [.., var last] }) written = last;
+        _refusals.Refuse(CilFamilies.Of(written).Family,
             "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)",
             n.Span);
         return false;

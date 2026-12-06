@@ -75,10 +75,10 @@ internal static class CilRefusalWitnesses
         R("rmovesendval", 2023, Program("RMOVESENDVAL", "01 A PIC 9(3) VALUE 5.\n01 B PIC 9(3) VALUE 1.\n01 C PIC 9(3) VALUE 1.",
             "    MOVE A TO B C."), "MOVE of an item to several receivers (the binder stores the sender once, before the moves)",
             // The sending value's temporary is a data description of no section, at no level 01 or 77; the activation
-            // site wraps the binder's statement sequence, so its family is the sequence's (control flow), not MOVE's.
+            // site is refused under the family of the statement written, the last step of the sequence it wraps.
             (OtherData, "a data description outside the WORKING-STORAGE section"),
             (OtherData, "an item that is not a level 01 or 77 WORKING-STORAGE entry (__SENDVAL-4)"),
-            (ControlFlow, "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)")),
+            (Move, "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)")),
         R("raddsize", 2023, Program("RADDSIZE", "", "    ADD 1 TO N ON SIZE ERROR DISPLAY \"E\" END-ADD."), "ADD ON SIZE ERROR",
             (Arithmetic, "an ON SIZE ERROR or NOT ON SIZE ERROR phrase")),
         R("radd85", 85, Program("RADD85", "", "    ADD 1 TO N."), "ADD under COBOL-85",
