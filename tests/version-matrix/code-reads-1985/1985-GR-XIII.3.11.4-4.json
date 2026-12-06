@@ -81,5 +81,22 @@
   "evidence": "Attack: the 1985 CODE clause puts literal-1 in the first two positions of each report record and those positions are not part of the print line, so column 1 must be record byte 3. Probe refute-1985-222/code1.cob (two reports on one file, CODE \"AB\"/\"CD\", COLUMN 1 and 3) at --std 85 wrote 'ABX Y' and 'CDQQ' (od -c): column 1 sits after the code. Probe col3.cob: COLUMN 1 PIC X(5) JUSTIFIED RIGHT under a format-2 LINE entry printed '   AB' in 1-5, GROUP INDICATE at 6 only on the first detail, BLANK WHEN ZERO 7-9 blank, '|' at 10. Reader's col0/colplus cover the refusal and 2002-form halves. cite.py: OK §1985:XIII.3.11.4 GR4 'The leftmost position of the print line is considered to be column number 1'; OK §1985:XIII.3.6.4 GR1 'literal-1 is automatically placed in the first two character positions'; OK §1985:XIII.3.6.4 GR2 'are not included in the description of the print line'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitCompose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitCompose",
+   "digest": "b2113730a49829fc152bbb738488d1a8d952dcc5fc7b32248d81054cf2c7ea4b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "digest": "4b6b09f4471a2da63d78889b110f42665f12ab5e67804ff3449eac4789d16989"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#ReportPlace",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#ReportPlace",
+   "digest": "ce2965a8d04885ebb233f907463f69961bb894698f9e8d445be9658f3b6a253e"
+  }
+ ]
 }

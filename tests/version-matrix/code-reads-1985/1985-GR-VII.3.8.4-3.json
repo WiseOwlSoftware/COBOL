@@ -91,5 +91,12 @@
   "evidence": "Attacked the forms the reader did not try: a variable-occurrence record under Format 1 and the indexed organization. Probe r2_fmt1.cob at --std 85 (runs/r2_fmt1-003): FD RECORD CONTAINS 12 over 01 R1 (C1 PIC 9, T1 OCCURS 1 TO 9 DEPENDING ON C1); WRITE with C1=2 and with C1=9 -> 00, 00; the file is 24 bytes ('2AB' + 9 spaces, '9AB      Z  '), read back N=02 through PIC X(12): every record is 12 positions whatever the ODO count. Indexed FD RECORD CONTAINS 10 over a 5-position record: WRITE 00, read through a 10-position description of the same file -> 00 [K01ab     ]. Probe r3_nae.cob: a Format 1 file of 12 read through a PIC X(5) description gives FS=00 for whole 12-position records and 04 only for the 7-position tail, so integer-1 is the record size on the READ side too. cite.py: 'OK  §1985:VII.3.8.4 GR3  (3.8.4 General Rules)  the text is in GR3'; 'OK  §1985:VII.3.8.3 SR1  (3.8.3 Syntax Rules)  the text is in SR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  }
+ ]
 }

@@ -67,5 +67,22 @@
   "evidence": "Probes at --std 85 (refute-1985-243/runs): r3-orgs-002 (exit 0) with USE ON OUTPUT and USE ON EXTEND only: indexed DYNAMIC file OPEN OUTPUT, duplicate WRITE without INVALID KEY prints 'USE-OUTPUT' then 'W1-DUP-NOIK 22' (b, an indexed file open in the output mode); the same WRITE with INVALID KEY prints 'IK-BRANCH' and no USE (the phrase takes precedence); indexed SEQUENTIAL file OPEN EXTEND then an out-of-order WRITE prints 'USE-EXTEND' / 'EXT-W3 21' (c); a relative file OPEN I-O failing 35 and a sequential OPEN INPUT failing 35 run no procedure (neither output nor extend mode). r3-nested-001: a contained program's OPEN OUTPUT failing 30 does not run the containing program's non-GLOBAL USE ON OUTPUT ('INNER-OPEN 30' / 'BACK'), consistent with GR1's per-program scope. With the reader's report-file and sequential probes, a, b and c and the exclusion hold for every organization tried. cite.py: 'OK  §1985:XIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5' ('unless an AT END phrase takes precedence'); 'OK  §1985:XIII.4.8.4 GR5b  (4.8.4 General Rules)  the text is in GR5b'; 'OK  §1985:XIII.4.8.4 GR5c  (4.8.4 General Rules)  the text is in GR5c'. No edition site found on the path (the reader's grep; mode selection is edition-invariant), and nothing 1985-only to diverge on.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "70ce0542cb7865a9e76f64be0bc4a389cc9ab916c8268d453a920747e2af8304"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/EcEmitter.cs#EmitIoCheckEc",
+   "digest": "03a0bde6380ad5d3c49cf73359851041d176465cb347cb85d04f5f18a2807659"
+  }
+ ]
 }

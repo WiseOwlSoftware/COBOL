@@ -91,5 +91,22 @@
   "evidence": "c1cos.cob at --std 85 (exit 0): COS(1E-17)=1.00000000000000000 and not >1; COS(6.28318530717958648), COS(6.28318530717958647), COS(PI*2) not >1; COS(3.14159265358979324/..323) not < -1; COS(-1E-17) not >1; 2000-step sweep of COS(K*TWOPI), COS(D) with D=K*TWOPI stored, COS(K*PI), COS(K*PI2), COS(SIN(K)*0): BAD=000000; COS(binary -1)=0.5403023058681398, COS(packed 0)=1, COS(COS(0)-1)=1, COS(710)=0.999999998182636 (cos(710)=cos(710-226pi)~1-1.82e-9), 1-COS(1E-17)=0. No grep hit for Edition/DialectLevel/CobolVersion/DialectBehavior/ConstructRegistry in CodeGen/Emit/*Intrinsic*.cs. cite.py: OK §1989:A.2.10.4 RV1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "digest": "699242cc5154bb67dc942996d21890c981e1df9b79c84cb51ad846ae619df5a0"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  }
+ ]
 }

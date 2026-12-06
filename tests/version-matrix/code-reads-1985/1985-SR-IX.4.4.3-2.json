@@ -67,5 +67,17 @@
    "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec: OPEN REVERSED removed 2002 (Constructs.OpenReversedRemoved2002); 85 admits it, a different arm from 2023, right at 85"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpenScope",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpenScope",
+   "digest": "663283aacc7fbd88482ee013447f47dc0492e4243164bab27144c51a270c4aa7"
+  }
+ ]
 }

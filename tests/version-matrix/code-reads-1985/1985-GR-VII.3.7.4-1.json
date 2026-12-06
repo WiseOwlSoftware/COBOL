@@ -71,5 +71,17 @@
   "evidence": "r2/q1.cob at --std 85: LINAGE LN OF CTL WITH FOOTING AT FT OF CTL LINES AT TOP TP OF CTL LINES AT BOTTOM BT OF CTL (qualified data-names, 4/3/1/1, page 6 lines): medium lines 1 top, A01-A03 at body 2-4, EOP from footing line 3, A04 overflows onto line 8 = next page body line 1 (bottom line 6, top line 7), LC=01; LINAGE 3 TOP 2 BOTTOM 1 with BEFORE ADVANCING 1, BEFORE ADVANCING PAGE, AFTER ADVANCING PAGE: B1-B3 lines 3-5, EOP on overflow without FOOTING, B4 line 9, B5 line 21 (pages of 6 contiguous lines, no extra spacing). Class c: OPEN EXTEND of a LINAGE file refused at every edition (StatementValidation), which 1985 SR3 also forbids. Footnote: PF is reserved at 85 (report-writer abbreviation); renamed. cite.py: 'OK §1985:VII.4.7.4 GR16g', 'OK §1985:VII.4.7.4 GR18', 'OK §1985:VII.4.3.3 SR3 ... the text is in SR3'. Grep of LINAGE members for Edition/Dialect finds only citation-text selection (LinageClauseRules.CitationAt).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#LinagePageExpr",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#LinagePageExpr",
+   "digest": "f1ea60e2cada99251c9d9642519e05e9fb084181a8fc6363205052c27e3993c4"
+  }
+ ]
 }

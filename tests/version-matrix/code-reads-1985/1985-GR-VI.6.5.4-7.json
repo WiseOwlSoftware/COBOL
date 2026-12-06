@@ -99,5 +99,12 @@
   "evidence": "AcceptSource.Date = Year%100*10000+Month*100+Day; racc1.cob at 85 pinned 1986-12-25: BZ 9(6)=861225, NE4 9(3)/9(3)=861/225, 9(4) COMP=1225 (left truncation), 999PPP=861 thousands; DATE YYYYMMDD refused at 85 (rx14 COBOL0815) and the GnuCOBOL YYYYMMDD/CENTURY-DATE sources refused (COBOL0817). cite.py: OK §1985:VI.6.5.4 GR7 [\"would be expressed as 861225\"].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptTemporal",
+   "digest": "63ce5b90e30c1e449d55c8f3f90798b8dec3cc6e8b1e24c1908de7aa7dbe9236"
+  }
+ ]
 }

@@ -71,5 +71,12 @@
   "evidence": "Probe rlen1.cob at --std 85 (runs/rlen1-001): DEPENDING item S9(3) PACKED-DECIMAL at 4 -> 21 (1 + 4*5), after MOVE 6 -> 31; an FD record with its own ODO (FRN 9(2), X(3) OCCURS 1 TO 9 DEPENDING ON FRN) at FRN 3 -> 11; the evaluation uses the DEPENDING value current when the function is evaluated, as AR2 requires. Together with the reader's subgroup, inside/outside DEPENDING item and self-referencing COMPUTE probes, no shape the 1985 OCCURS clause admits gave a different count. cite.py: OK  §1989:A.2.19.4 RV2  (2.19.4 Returned Values)  the text is in RV2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Visit",
+   "digest": "1428787148782fd80d9f418ac6658267fd2efd15e9b923624b65d7381f254e33"
+  }
+ ]
 }

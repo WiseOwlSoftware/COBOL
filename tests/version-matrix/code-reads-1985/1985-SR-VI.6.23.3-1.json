@@ -97,5 +97,22 @@
   "evidence": "Code read independently at the pin from SetBinder.BindSet: setToSender dispatches a non-NULL sender to BindSetTo, which selects Format 1 from the whole receiving list (SetFormatSelection.SelectForTo) and calls SetIndexBinder.BindIndexAssignment; setIndexStatement goes to SetIndexBinder.BindSetUpDown, which selects Format 2 from the whole list (ReportNotAdmitted when an operand is not index-name-3). BindIndexAssignment classifies the sender once (IndexAssignmentSenderOf), gates the 85 operand once (GateCobol85IndexAmount over Cobol85AmountRefusal, which uses Cobol85OperandForms.IsInteger: zero refused at every sign, integer-1 Positive, integer-2 Any; a data reference refused only for a numeric item of Scale > 0, an index-name or index data item as the UP/DOWN amount refused by its own row), then screens every receiver (OperandClassScreen SR1/SR2 and the GR3b/GR3c pairing) before any target is stored. A grep of SetBinder.cs, SetFormatSelection.cs, SetSender.cs and CodeGen/Verbs/SetEmitter.cs for Edition|DialectLevel|IsAvailable|Permissive finds only diagnostic wording (Cite/CiteRule, FormatsClause, BraceOf, RuleOf, InEdition) and the NULL keyword check of Formats 5/7/8/9, which is not on the Format 1/2 path; the reader's three edition sites are the complete set. Refusal attacks past the reader's probes at --std 85 (E:/COBOL-coord/scratch/finish-c0a-1/refute-probes/x1_bad.cob, runs/x1_bad-002, exit 65): UP BY NX (PIC XX), UP BY G (group) and TO N1 (1:1) (reference-modified) COBOL0844; TO FUNCTION LENGTH (NX), TO 3.0, UP BY 0, TO P9 (PIC P9), TO ZERO, UP BY P9, UP BY 1.5, UP BY FUNCTION LENGTH (NX) COBOL0900; SET ED TO IX (PIC Z9 receiver) COBOL2326 SR2; SET IX TO ED and SET IX JX TO G COBOL2326 SR2; SET NN (1) TO DI (1) COBOL2326 GR3c; SET IX ID1 UP BY 1 COBOL2112; SET IX C1-ON TO TRUE COBOL1639 and SET IX SW1 TO ON COBOL1757 (no format admits the mixed list). Admitted (E:/COBOL-coord/scratch/finish-c0a-1/refute-probes/x2_ok.cob, runs/x2_ok-001, exit 0): TO +3, TO NN (2), SET ID1 TO DI (2), SET DI (1) TO ID1, TO NS (S9 SIGN LEADING SEPARATE), SET IX JX TO N9PP (PIC 9PP, an integer), UP BY N9PP, UP BY -1, UP BY +1, SET N9PP TO IX. Receiver order (E:/COBOL-coord/scratch/finish-c0a-1/refute-probes/x4_order.cob, runs/x4_order-001): SET N1 ID1 IX TO JX admitted; SET ID1 IX TO 2 refused at ID1 (GR3b), SET ID1 N1 TO ID2 and SET N1 IX ID1 TO ID2 refused at N1 (GR3c) whichever position it holds; SET JX ID1 N1 UP BY 1 refused COBOL2112. Run-time attacks (E:/COBOL-coord/scratch/finish-c0a-1/refute-probes/x3_run.cob, runs/x3_run-003 at 85 and x3_run-004 at 2023, identical): A 05 07 for SET QX QY UP BY QQ (QX) with QX=2, QY=4, QQ(2)=3, QQ(5)=1 (the amount as at the start, not re-read after QX changed); B 03 05 for SET QY QX DOWN BY QQ (QY) with QY=8, QX=6, QQ(8)=3, QQ(5)=1; C 00 04 for SET QX QQ (QX) TO JX (QX 1 to 4, then QQ(4) stored); D 06 00 06 for SET QQ (QX) QX TO JX (QQ(2) stored before QX changes); E 07 07 for SET KX DI (KX) TO DI (KX) with KX=2, DI(2)=occ 7, DI(7)=occ 3 (sender read once as 7, receiver DI(KX) identified after KX became 7); F 03 / G 02 for UP BY and DOWN BY a PIC S9 amount of -2 and 3; H +00007 +0007 into PACKED-DECIMAL and COMP integer receivers; I 03 for the duplicate receiver SET IX IX TO 3; J 06 06 for SET JX KX TO DI (3) holding IY's occurrence 6 (no conversion). Nit, not a nonconformance: SetFormatSelection.ReportNotAdmitted names only the first operand Format 2 does not admit (N1 in SET JX ID1 N1 is not named), the statement is refused either way. Cite: OK  §1985:VI.6.23.3 SR1  (6.23.3 Syntax Rules)  the text is in SR1; OK  §1985:VI.6.23.4 GR4  (6.23.4 General Rules)  the text is in GR4",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSetTo",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSetTo",
+   "digest": "8d8b5d126fd54d86947c8147fc7e073cf3764203d0261840cddc11f320af38db"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSetUpDown",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSetUpDown",
+   "digest": "cf4793585a40eda27b68020969a3763fedcb456f5c0cccedd757c24954a30e07"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#StoreSetTarget",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#StoreSetTarget",
+   "digest": "a4c6baef33b0f8ef1d6c50b0c8269d511eaf5cc4745e29c169296dcdde059d63"
+  }
+ ]
 }

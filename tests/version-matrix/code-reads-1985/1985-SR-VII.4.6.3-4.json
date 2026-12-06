@@ -88,5 +88,17 @@
   "evidence": "Read §1985:VII/VIII/IX USE format (4.6.2/4.8.2) and X.5.5.2 (USE [GLOBAL] AFTER STANDARD ...). UseStatementBinder.DeclBindUse never reads ERROR() or EXCEPTION(); the file register (_useFiles) and mode register (_useModes) key the FileModel and mode index, never the word. Probes at --std 85 (run_probe.py): E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x1forms-002 (USE GLOBAL AFTER ERROR PROCEDURE FA with STANDARD and ON omitted, indexed; USE AFTER EXCEPTION PROCEDURE ON FB relative; USE GLOBAL AFTER STANDARD EXCEPTION PROCEDURE I-O) printed DA-GLOBAL-ERROR-NOSTD-NOON SA=35 / DB-EXCEPTION-NOSTD SB=35 / DC-GLOBAL-EXC-IO SC=35 / DONE; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x2dupfile-002 (relative FB in USE AFTER ERROR and USE AFTER EXCEPTION) refused COBOL0897 '(§1985:VIII.4.8.3 SR3)', so the two words are one for SR3; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x3globmode-001 (USE GLOBAL ... ERROR ON EXTEND then USE ... EXCEPTION ON EXTEND) refused COBOL0897; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x7noafter-001 (USE STANDARD ERROR without AFTER, a later edition's form) refused COBOL0900. cite.py: 'OK  §1985:VII.4.6.3 SR4  (4.6.3 Syntax Rules)  the text is in SR4'; 'OK  §1985:VIII.4.8.3 SR4 ... the text is in SR4'; 'OK  §1985:IX.4.8.3 SR4 ... the text is in SR4'; 'OK  §1985:VIII.4.8.3 SR3 ... the text is in SR3'; 'OK  §1985:X.5.5.2  (5.5.2 General Format)  the text is in the clause'. No edition arm switches on the word; no refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

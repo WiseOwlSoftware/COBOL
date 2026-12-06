@@ -65,5 +65,17 @@
   "evidence": "EmitRead emits the record-area store and SuccessSteps before the INTO move and the NOT phrases (read). r17.cob --std 85: inside the outer NOT AT END, after the nested READ of the same file, X-REC and RK already hold the inner record (1I 0002 BBBB) and the statement after END-READ sees it (1O ... 0002 BBBB); NOT INVALID KEY sees AAAA (3I). cite: OK §1985:VIII.4.5.4 GR5 the text is in GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "digest": "2f7640007d7902554f09e8f5937dad6c36ab79251b1b59e0321f9de8898a4cc5"
+  }
+ ]
 }

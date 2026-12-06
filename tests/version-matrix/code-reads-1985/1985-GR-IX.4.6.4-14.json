@@ -69,5 +69,12 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/e/mr.cob and E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/f/fn.cob at --std 85, random access: the prime key taken from a second record description REC-B (implicit redefinition of the record area) selects 0020; REWRITE REC-B FROM a working-storage item selects 0030 by the moved key; FROM with key 0099 gives 23; REWRITE FROM FUNCTION UPPER-CASE(WB) replaces 0010 with the upper-cased image; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/d/fpi.cob uses a group prime key. cite.py: 'OK  §1985:IX.4.6.4 GR14  (4.6.4 General Rules)  the text is in GR14'; 'OK  §1985:IX.4.6.3 SR1  (4.6.3 Syntax Rules)  the text is in SR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  }
+ ]
 }

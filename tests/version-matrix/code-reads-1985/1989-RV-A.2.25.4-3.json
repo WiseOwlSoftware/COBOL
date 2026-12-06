@@ -104,5 +104,22 @@
   "evidence": "Attacked the native lane's scale alignment at the 85 extremes, which the reader did not reach: arguments at scale 36 (X * X, X PIC SV9(18) .999999999999999999) beside 999999999999999999, and P-scaled items at scale -17 and +18 (PIC S9P(17), PIC SVP(17)9). scl.cob (runs/scl-002): MEDXX +000000000000000001 for MEDIAN (X * X B 1); MEDXY -.000000000000000001 for MEDIAN (X * X Y -1); MEDPS +900000000000000000 for MEDIAN (BP SP B); MEDPS2 +.500000000000000004 for an even list mixing scales -17..18; MEDXY2 X * Y ordered between Y and X. 2-D ALL: modx.cob (runs/modx-001) MD2 +00000.500 for MEDIAN (TC (ALL ALL)) over 5 -4 9 1 0 -7, MD3 +00001.000 for TC (ALL 3). Every value is the algebraic order the numeric simple condition gives. No edition test in src/WiseOwl.Cobol.Runtime/Intrinsics (grep Edition|CobolVersion|DialectLevel: 0 hits) or IntrinsicRenderer.cs (0 hits). OK  §1989:A.2.25.4 RV3  (2.25.4 Returned Values)  the text is in RV3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "digest": "c7b13e5fc71948f92f11e168d553f9922a16a8369cf25f7226f97d45829c8653"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Align",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Align",
+   "digest": "dbf139585b79df5dbb26a73ad4db88bc8daf9a4083c2aa82345b0291e4d61da1"
+  }
+ ]
 }

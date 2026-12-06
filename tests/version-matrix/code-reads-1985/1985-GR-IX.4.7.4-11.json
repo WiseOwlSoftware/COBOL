@@ -146,5 +146,12 @@
   "evidence": "Read §1985:IX.4.7 whole (SR1-4, GR1-12) and the 1985 appendix item that the indexed file's collating sequence is the native one. Probes at --std 85 under refute-1985-01/: r4-coll (class c, PROGRAM COLLATING SEQUENCE IS REV reversing Z..A, START KEY > K2 = 'B' through a 1-character item of a second record): 'AFTER START K2 > B: Z1zzzz' and sequential order A1/B1/Z1, so the comparison uses data-name-1 under the native sequence, not the program sequence; r4-qual (SR2 qualified data-name-1, two records each with HH and KK): Q1 KEY NOT LESS THAN HH OF R2 'MN' over the alternate key gives 0003MNN333; Q2 KEY > HH OF R3 'K' (1 of 3 positions) gives 0001MMM111; Q3 KEY >= KK OF R3 '0003' gives 0003; class e: Q0 START on a file open OUTPUT 'DECL 47 / Q0 AFTER 47' (INVALID KEY not taken, GR1), Q4 START after a failed OPEN (35) 'DECL 00 47 / Q4 AFTER 47'. Each result matches GR4 with GR11's data-name-1. The reader's slice-the-record-area design is equivalent at 1985 because SR4 and the ALTERNATE RECORD KEY rules put every data-name-1 in the file's one record area at a unique key's leftmost position. cite.py: OK §1985:IX.4.7.4 GR11; OK §1985:IX.4.7.4 GR4; OK §1985:IX.4.7.4 GR1; OK §1985:IX.4.7.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "6fe1f8c99c62134f8c652eb550f6b7673e7ffb40a935470679d101254a282f3f"
+  }
+ ]
 }

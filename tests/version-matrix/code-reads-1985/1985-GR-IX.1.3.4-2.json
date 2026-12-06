@@ -70,5 +70,22 @@
   "evidence": "Probe refute-1985-088/src/p6.cob at --std 85 (run p6-001). In dynamic access, a random READ of the last record and then READ NEXT took AT END with 10 (no NOT AT END). A START after the at end gave 00 and READ NEXT recovered (00 001). A failed START (23, USE ran) followed by READ NEXT gave 46, not 10, which is the 46 item 1) distinction. In sequential I-O mode, DELETE of the last record and then READ took AT END with 10. On an absent OPTIONAL file in dynamic access, OPEN gave 05, the first READ NEXT gave 10 through AT END, and the second gave 46 through the USE procedure. The reader's ae2 already showed READ PREVIOUS refused at 85 (class c). cite.py: OK §1985:IX.1.3.4 GR2 the text is in GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#IoStatusClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#IoStatusClass",
+   "digest": "cca4267e963d2cdf7e47a5072b7b6cfdee5b1b5e220fbd702dfc058c1b9cdd4a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  }
+ ]
 }

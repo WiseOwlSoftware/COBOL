@@ -69,5 +69,32 @@
   "evidence": "Probe r2_global.cob at --std 85 (runs/r2_global-001). WRITE YREC INVALID KEY ... NOT INVALID KEY on a file not open runs the containing program's GLOBAL USE (GUSE-RY 48), then IN-AFTER-48 48, with neither phrase run. A DELETE with no INVALID KEY on an absent record runs GUSE-RX 23 (the GR3 path). This adds to the reader's file-name and open-mode USE cases the global USE tier of 1985 level-2 IPC. cite.py: OK §1985:VIII.1.3.5 GRL2.1 the text is in GRL2.1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "digest": "caadb7e7f1a625d289986914ab53f4e5f545aa264a1170190c8d825987d05956"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "4489c36e5db56fd6290ab26c63d31c011271b558b58d6973314d68e0c6dc07df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#InvalidKey",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#InvalidKey",
+   "digest": "f71e432575c2b728480b1697a46f699047bba43bc1fd1df0d0b7ac28902fc9ab"
+  }
+ ]
 }

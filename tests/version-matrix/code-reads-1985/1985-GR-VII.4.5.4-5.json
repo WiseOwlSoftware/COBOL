@@ -76,5 +76,12 @@
   "evidence": "q3rw.cob at --std 85: REWRITE R8 FROM WS-LONG (X(9)) -> WS-LONG still 123456789; REWRITE R4 FROM WS-SHORT -> still abc; T7 REWRITE H-REC FROM FUNCTION UPPER-CASE(WS-LOW) (Amendment 1 alphanumeric function) 00, record LOWER1, WS-LOW still lower1. q4sra.cob: REWRITE FC-NUM FROM WS-NUM (COMP-3) -> WS-NUM still -7654321. q6RFROMFUNCTION.cob: FROM FUNCTION LENGTH(WS) refused COBOL1914 citing §1985:VII.4.5.3 SR1; FROM FUNCTION REVERSE(WS) accepted, 00. cite.py: OK §1985:VII.4.5.4 GR5 'the information in the area referenced by identifier-1 is available'; OK §1985:VII.4.5.3 SR1 'If identifier-1 is a function-identifier, it must reference an alphanumeric function'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+   "digest": "fe90e17cb1d926904624dd6e0fbb8ac62fd7a38a817c6fe74f4899e429876cba"
+  }
+ ]
 }

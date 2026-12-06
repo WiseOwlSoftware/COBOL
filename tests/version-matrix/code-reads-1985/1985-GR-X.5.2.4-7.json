@@ -70,5 +70,17 @@
   "evidence": "pos7-003 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/pos7-003): a called program opens an indexed file I-O and a relative file INPUT (dynamic access), STARTs both, and exits. Later entries READ NEXT: K B2, R R3 03; then K C3, R R5 05; then AT END 10/10; then 46 on both (USE ran). So the position and the at-end state survive between entries for both keyed organizations. dmain-002: the same across assemblies (C1 C2 and S1 S2 written over two entries each). cite: OK §1985:X.5.2.4 GR7 \"the states and positioning of all such files is the same as when the called program was last exited\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "f63b7a0c1421e1a38a1f6d99d22353503be85083a0f82b53e9aa618357c9f23d"
+  }
+ ]
 }

@@ -80,5 +80,22 @@
   "evidence": "Probes at --std 85, both EXPECT MATCH. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/r1.cob: a called program that left an active PERFORM by EXIT PROGRAM (SUBX) and one that fell off its last paragraph with a PERFORM active (SUBY) are re-CALLed and flow through the old range end without a stale return (X.5.4.4 GR2 'ends of the ranges ... considered to have been reached'); an INITIAL program's fall-off re-initializes WORKING-STORAGE (GR3, implicit CANCEL); an ALTER survives the implicit EXIT PROGRAM (last-used state). E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-220/src/r2.cob: a called program falling off the last paragraph of an independent segment (SECTION 60) returns and its segment is in initial state on the next CALL (XVI.1.4.3 item 1); a called program with DECLARATIVES falls off its last nondeclarative statement and returns; an INITIAL program that falls off with a file open re-OPENs it at 00 on the next CALL (implicit CANCEL's implicit CLOSE, X.5.3.4 GR10). cite.py: OK §1985:IV.4.4.2 GRL2.3; OK §1985:X.5.4.4 GR2; OK §1985:X.5.4.4 GR3; OK §1985:XVI.1.4.3 (GR1 item 1).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatchMethod",
+   "digest": "8396c443641c4cd721b5a8c142737fb6455b9a4254e40c757da82bbd32e098b4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "2e694226819b38ef30594b1a8ae9d1202c73ba8ff6bba9d34b504583a593e25e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#LastElementPc",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#LastElementPc",
+   "digest": "fe63e7ae11c07cdfdef2adbfa7f72730428f902077006fa213ccf84807e3a096"
+  }
+ ]
 }

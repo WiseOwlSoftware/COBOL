@@ -83,5 +83,22 @@
   "evidence": "Probe r5ini.cob at --std 85 (runs/r5ini-001): X.2.4.1 GR2 limits not-open to INTERNAL connectors; an EXTERNAL file opened by the main program is open at the first call of R5SUB (WRITE 00, record SUB1 in R5EF.DAT), as it must be. r6val.cob (runs/r6val-002) initial values on first call of scaled P (9PP=300, SVPP9=-.004), SIGN LEADING SEPARATE, SIGN TRAILING, 9V99, QUOTES, HIGH-VALUE, group of display/COMP, 88 with THRU all in place. ProgramTable.CallProgram creates the instance on first CALL with no edition consult. cites: OK  §1985:X.2.4.2 GR1  (2.4.2 Programs in the Initial State)  the text is in GR1; OK  §1985:X.2.4.1 GR2  (2.4.1 Characteristics of a Program)  the text is in GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/InitialStateBackground.cs#InitialStateBackground",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/InitialStateBackground.cs#InitialStateBackground",
+   "digest": "c6edaa1d90658ab0a2b714a6e623e09e9b9ac8d46728536ee8ccd738c8979698"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFor",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ValueInitializer.cs#InitializerFor",
+   "digest": "aa6e046a3fb8bdca374da266f1bba90cdc2087d66385a986e04679b3d7c4403a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AlterSwitchEmitter.cs#EmitFields",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AlterSwitchEmitter.cs#EmitFields",
+   "digest": "2529912bf61d68beaca8f56f6782c93c58a58de95411b0223a5245d19f1c615f"
+  }
+ ]
 }
