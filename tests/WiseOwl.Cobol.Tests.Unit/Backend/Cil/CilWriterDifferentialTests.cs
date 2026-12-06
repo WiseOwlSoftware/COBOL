@@ -115,8 +115,11 @@ public sealed class CilWriterDifferentialTests
                 if (method.Body is not { } body) continue;
                 string key = $"{type.FullName.Replace('+', '/')}::{method.Name}";
                 Assert.True(written.TryGetValue(key, out IlDecodedView.BodyFacts? facts), $"{writer} wrote no body for {key}");
-                Assert.Equal([.. body.Instructions.Select(i => (ushort)i.Op)], facts!.Opcodes);
-                Assert.Equal(body.MaxStack, facts.MaxStack);
+                Assert.Equal(body.Instructions.Select(i => (ushort)i.Op).ToArray(), facts!.Opcodes.ToArray());
+                // A tiny header (ECMA-335 II.25.4.2) states no max stack and implies 8, so it may carry a body whose
+                // max stack is at most 8; a fat header states the seam's value exactly.
+                if (facts.Tiny) Assert.True(body.MaxStack <= 8, $"{key}: a tiny header for a max stack of {body.MaxStack}");
+                else Assert.Equal(body.MaxStack, facts.MaxStack);
                 Assert.Equal(body.CodeSize, facts.CodeSize);
                 checkedBodies++;
             }
@@ -143,7 +146,11 @@ public sealed class CilWriterDifferentialTests
         IlMethodDef run = module.Types.Single(t => t.Name == "Modifiers").Methods.Single(m => m.Name == "Run");
         Assert.Equal(3, run.Body!.MaxStack);   // newobj, dup, ldc.i4.1: [o, o, 1]; the setter pops two and pushes nothing
         foreach (string writer in (string[])["srm", "cecil"])
-            Assert.Equal(3, IlDecodedView.Bodies(Emitted.Write(Writers.Of(writer), module).Pe)["Fixtures.Modifiers::Run"].MaxStack);
+        {
+            IlDecodedView.BodyFacts facts = IlDecodedView.Bodies(Emitted.Write(Writers.Of(writer), module).Pe)["Fixtures.Modifiers::Run"];
+            Assert.False(facts.Tiny, $"{writer}: Run has a local, so its header is fat and states its max stack");
+            Assert.Equal(3, facts.MaxStack);
+        }
     }
 
     /// <summary>One module written twice by one writer gives the same bytes (the contract's determinism).</summary>

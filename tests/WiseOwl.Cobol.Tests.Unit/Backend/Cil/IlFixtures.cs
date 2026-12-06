@@ -330,13 +330,16 @@ internal static class IlFixtures
 
         IlMethodDef same = Method(t, "Same", Static(I4, m.Modified(I4, isConst, required: false)), ["x"], b => { b.Ldarg(0); b.Emit(IlOp.Ret); });
 
-        // The init setter stores true, the getter reads it back (1); + Same(41) = 42.
+        // The init setter stores true, the getter reads it back (1); + Same(41) = 42. The local gives Run a fat header,
+        // which states its max stack (3: [options, options, 1] before the setter).
         Method(t, "Run", Static(I4), [], b =>
         {
+            IlLocal result = b.DeclareLocal(I4);
             b.Emit(IlOp.Newobj, ctor); b.Emit(IlOp.Dup);
             b.Emit(IlOp.Ldc_I4, 1); b.Emit(IlOp.Callvirt, setter);
             b.Emit(IlOp.Callvirt, getter);
             b.Emit(IlOp.Ldc_I4, 41); b.Emit(IlOp.Call, same); b.Emit(IlOp.Add);
+            b.Emit(IlOp.Stloc, result); b.Emit(IlOp.Ldloc, result);
             b.Emit(IlOp.Ret);
         });
         return m;

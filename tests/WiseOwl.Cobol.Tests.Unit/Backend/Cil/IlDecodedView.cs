@@ -49,7 +49,7 @@ internal static class IlDecodedView
     }
 
     /// <summary>What a writer stated for one body: its opcodes (by encoding), max stack and code size.</summary>
-    public sealed record BodyFacts(ImmutableArray<ushort> Opcodes, int MaxStack, int CodeSize);
+    public sealed record BodyFacts(ImmutableArray<ushort> Opcodes, int MaxStack, int CodeSize, bool Tiny);
 
     /// <summary>The bodies of <paramref name="pe"/> by <c>Type::Method</c> (a nested type as <c>Outer/Inner</c>).</summary>
     public static IReadOnlyDictionary<string, BodyFacts> Bodies(byte[] pe)
@@ -64,7 +64,8 @@ internal static class IlDecodedView
             if (m.RelativeVirtualAddress == 0) continue;
             MethodBodyBlock body = peReader.GetMethodBody(m.RelativeVirtualAddress);
             ImmutableArray<ushort> opcodes = [.. ReadInstructions(body.GetILBytes()!, md, names).Select(i => (ushort)i.Op.Value)];
-            bodies.Add($"{names.TypeDef(m.GetDeclaringType())}::{md.GetString(m.Name)}", new BodyFacts(opcodes, body.MaxStack, body.GetILBytes()!.Length));
+            bodies.Add($"{names.TypeDef(m.GetDeclaringType())}::{md.GetString(m.Name)}",
+                new BodyFacts(opcodes, body.MaxStack, body.GetILBytes()!.Length, IsTiny(peReader, m.RelativeVirtualAddress)));
         }
         return bodies;
     }
@@ -151,7 +152,7 @@ internal static class IlDecodedView
                 RenderAttributes(w, md, names, m.GetCustomAttributes(), "    ");
                 if (m.RelativeVirtualAddress != 0)
                 {
-                    DecodedBody body = DecodeBody(pe.GetMethodBody(m.RelativeVirtualAddress), md, names);
+                    DecodedBody body = DecodeBody(pe.GetMethodBody(m.RelativeVirtualAddress), IsTiny(pe, m.RelativeVirtualAddress), md, names);
                     bodies.Add(mh, body);
                     w.Append(body.Text);
                 }
@@ -321,14 +322,18 @@ internal static class IlDecodedView
         return instructions;
     }
 
-    private static DecodedBody DecodeBody(MethodBodyBlock body, MetadataReader md, Names names)
+    /// <summary>Whether the body at <paramref name="rva"/> has a tiny header (ECMA-335 II.25.4.2: the low two bits of its
+    /// first byte are 2), which states no max stack and so implies 8.</summary>
+    private static bool IsTiny(PEReader pe, int rva) => (pe.GetSectionData(rva).GetReader().ReadByte() & 0x3) == 0x2;
+
+    private static DecodedBody DecodeBody(MethodBodyBlock body, bool tiny, MetadataReader md, Names names)
     {
         byte[] il = body.GetILBytes()!;
         var instructions = ReadInstructions(il, md, names);
 
         var decoded = new DecodedBody("", [.. instructions.Select(i => i.Offset)], il.Length);
         var w = new StringBuilder();
-        w.Append(CultureInfo.InvariantCulture, $"    body maxstack={body.MaxStack} initlocals={body.LocalVariablesInitialized} size={body.Size} codesize={il.Length}");
+        w.Append(CultureInfo.InvariantCulture, $"    body header={(tiny ? "tiny" : "fat")} maxstack={body.MaxStack} initlocals={body.LocalVariablesInitialized} size={body.Size} codesize={il.Length}");
         if (!body.LocalSignature.IsNil)
         {
             ImmutableArray<string> locals = md.GetStandaloneSignature(body.LocalSignature).DecodeLocalSignature(names, null);

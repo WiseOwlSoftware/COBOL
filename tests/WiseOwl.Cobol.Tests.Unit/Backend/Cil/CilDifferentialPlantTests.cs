@@ -18,7 +18,7 @@ public enum WriterPlant
     MaxStackOffByOne,
     /// <summary>An instruction's operand changed (an <c>ldc.i4.s 100</c> written as 101).</summary>
     OperandChanged,
-    /// <summary>A short branch's displacement off by one, so it lands inside an instruction.</summary>
+    /// <summary>A short branch's displacement one short, so it lands on the instruction before its target.</summary>
     BranchDisplacementOffByOne,
     /// <summary>The first two exception clauses written in the other order (inner after outer).</summary>
     ClausesSwapped,
@@ -115,7 +115,8 @@ internal sealed class PlantedWriter(IIlWriter inner, WriterPlant plant) : IIlWri
         using var reader = new PEReader(ImmutableArray.Create(image));
         MetadataReader md = reader.GetMetadataReader();
         CustomAttribute attribute = md.GetAssemblyDefinition().GetCustomAttributes().Select(md.GetCustomAttribute)
-            .Single(a => md.GetString(md.GetTypeDefinition(md.GetMethodDefinition((MethodDefinitionHandle)a.Constructor).GetDeclaringType()).Name) == attributeType);
+            .Single(a => a.Constructor.Kind == HandleKind.MethodDefinition
+                && md.GetString(md.GetTypeDefinition(md.GetMethodDefinition((MethodDefinitionHandle)a.Constructor).GetDeclaringType()).Name) == attributeType);
         BlobReader blob = md.GetBlobReader(attribute.Value);
         int at = reader.PEHeaders.MetadataStartOffset + BlobStart(md, attribute.Value) + blob.Length - 1;
         image[at]++;   // the last named argument is Rules, a one-byte enumeration
@@ -164,7 +165,7 @@ public sealed class CilDifferentialPlantTests
             {
                 data.Add(writer, WriterPlant.MaxStackOffByOne, "Exceptions", "maxstack=");
                 data.Add(writer, WriterPlant.OperandChanged, "Branches", "ldc.i4.s 101");
-                data.Add(writer, WriterPlant.BranchDisplacementOffByOne, "Branches", "(not an instruction)");
+                data.Add(writer, WriterPlant.BranchDisplacementOffByOne, "Branches", "IL_0001 brtrue.s");
                 data.Add(writer, WriterPlant.ClausesSwapped, "Exceptions", "clause ");
                 data.Add(writer, WriterPlant.AttributeValueChanged, "Attributes", "named Field Rules = ");
                 data.Add(writer, WriterPlant.SequencePointMoved, "Debug", "point #0 fixtures/debug.cob (2,8)-");
