@@ -29,6 +29,9 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>⛔ THE §2023:13.18.63.3 SR7 SCREEN — the ONE VALUE-literal rule that reads the subject's CLASS
     /// instead of its category, asked ONCE per literal, after §2023:13.18.60.4 GR1 usage inheritance has settled
     /// (kb/Work PB646). <i>"If the item is of category numeric-edited and the literal is of class alphanumeric or
