@@ -87,7 +87,10 @@ internal static class CilLowering
         if (program.Units is not [var unit]) return null;
         if (program.EntryUnits is not [var entry] || !ReferenceEquals(entry, unit) || !ReferenceEquals(program.MainUnit, unit))
         {
-            refusals.Refuse(CilFamily.ProgramShell, "a program that is not the compilation group's one host entry and main program");
+            // A unit of a kind already refused above (a function, a contained program) is not the entry for that reason;
+            // the shape is named only when nothing else explains it.
+            if (!refusals.Any)
+                refusals.Refuse(CilFamily.ProgramShell, "a program that is not the compilation group's one host entry and main program");
             return null;
         }
 
