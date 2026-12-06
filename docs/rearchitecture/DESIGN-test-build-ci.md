@@ -2887,6 +2887,11 @@ one route of every verb, so the exit status and both streams are the cold comman
   `CompilationInputs` alone (`GetWorkingDirectory`, `GetEnvironmentVariable`). `CompileWorker.Isolation` sets the request's directory and
   EXACTLY its environment before the request and restores the worker's own after it, and requests run one at a time, so no request sees
   another's. Parallelism is more workers, never more threads in one: a compile is CPU-bound, so a thread would only share a core.
+  What a request cannot change: the .NET runtime reads some variables once, at process start, and caches them (`TZ` for
+  `TimeZoneInfo.Local` on Linux, `LANG` and the other locale variables for the initial culture, the `DOTNET_*` settings such as
+  `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT`). A request whose values of these differ from the worker's start environment is not the cold
+  command's; run.py starts its workers in, and sends every request, one base environment (its own plus the adapter's `WISEOWL_COBOL_*` and
+  per-file names), so the two agree.
 - **Output is captured per request**, through `Console.SetOut` and `SetError` to byte buffers in the encoding `StandardStreams.EnsureUtf8`
   gives a redirected process (UTF-8 without a byte-order mark), and travels as bytes.
 - **Not served:** `--run` in any spelling the parser reads (the compiled program would inherit the protocol's pipes; a program runs as its own process,
