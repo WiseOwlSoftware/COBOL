@@ -16,7 +16,7 @@ the 32nd digit". The row is now 31; the TEST- functions report the 32nd digit an
 so TEST-NUMVAL-F ("1.5E+1234") is 9 there. The sibling on the way: TEST-NUMVAL-F's magnitude leg was keyed on `digitCap == 34`,
 so 2014 ARITHMETIC IS STANDARD measured a magnitude against the standard-decimal item's 10^6145 where §2014:15.88.3 RV1 NOTE 6
 names the standard intermediate data item's capacity, 10^1000 − 10^968 (§2014:8.8.1.3.1.1): "15E+999" printed 0, not 5. The scan
-now takes the exponent width (`DialectBehavior.NumvalFExponentRules`, VCR row 7.117) and the capacity
+now takes the exponent width (`DialectBehavior.NumvalFExponentRules`, VCR row 7.141) and the capacity
 (`ArithmeticModes.NumvalFCapacityExponent`: none native or at 2002, 999 standard from 2014, 6144 standard-decimal) as parameters.
 
 **PB6069.** At 2014 the equivalent expressions of MOD (§2014:15.60.3 RV1) and INTEGER-PART (§2014:15.45.3 RV1, which REM and
