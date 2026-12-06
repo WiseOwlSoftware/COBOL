@@ -327,6 +327,12 @@ build; there was a predicate that stopped short.
   is its PICTURE 1(n) boolean positions while its `ImageWidth` is the `ceil(n/8)` bytes it occupies, so
   `01 A PIC X(1). 01 B REDEFINES A PIC 1(8) USAGE BIT.` matched on both and aliased A's one CHARACTER. The arm now
   also requires bit-ness agreement and, between two bit leaves, an equal boolean-position count.
+- **Tier A also requires the same REPRESENTATION of the shared character positions** (kb/Work PB6836; §1985:VI.5.10.4 GR2,
+  §1985:VI.6.3.1.2). Equal CLR type and byte width do not say how the characters read: `01 FA PIC 9(4). 01 FS REDEFINES FA
+  PIC S9(4).` shares type and width, and one typed field made FA NUMERIC after `MOVE -3 TO FS` where the operational
+  sign makes an unsigned view NOT NUMERIC. `ClassifyRedefinesClassesPass.SameCharacterRepresentation` now also requires
+  equal USAGE, byte form, digit count, sign presence and, when signed, sign kind (LEADING/TRAILING, SEPARATE); scale is
+  not compared, since a numeric view carries its own scale over the shared digits. A mismatch is Tier B.
 - **A Tier-B member that is a BIT item takes a BIT window, not a byte one** (kb/Work PB203; §2023:13.18.44.4 GR1 states
   the association in BITS and §2023:14.6.8.6's NOTE says a usage-bit item "need not occupy an integral number of
   bytes"). `RedefViewPlace.Bit` carries the absolute bit offset + boolean-position count and
