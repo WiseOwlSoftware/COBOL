@@ -80,7 +80,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitCall",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCall",
    "digest": "bce824c93fae550ba32a81bbd73f7df237cbe64d0ffd63ff7d3cc60b953de395"
   }
  ]

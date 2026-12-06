@@ -72,7 +72,9 @@ text at the new location in the tree, that the member is declared once at the pi
 finds the new location itself, that exactly one member of the files the change touched has that text. THE SECOND LAWFUL MOVE
 (kb/Work PB6832; `renamed_unchanged`): the change RENAMED the member's file (git's rename record) and did not touch the member
 (its text digest at the change's base, old path, is its digest in the tree, new path, same symbol). The member may have been
-edited on main since the read's pin: main keeps such a read as it stands, and a rename that changed nothing of it keeps it too. Every consumer of a read's
+edited on main since the read's pin: main keeps such a read as it stands, and a rename that changed nothing of it keeps it too; a read re-sited earlier and
+moved AGAIN is asked from the file it is sited in now (`sited_entries`), which is the one git's rename record names (kb/Work PB6839: the C# emitters' second move,
+CodeGen to Backend.CSharp to Lowering, left 464 reads refused until the rename was read from the site, not the first spelling). Every consumer of a read's
 locations (`moved_since`, `moved_by`, the plan, `edition_status.py`) asks `sited_entries`, so the one location resolver is unchanged.
 The move conditions belong to the change that records the re-site: `resite` asks them, and so does the landing check of a re-site
 new since its base (`resited_wrong`). `--check` and the landing verify every stored re-site only in what depends on the record and
@@ -824,26 +826,28 @@ def renamed_paths(root: pathlib.Path, base: str, rev: str | None = None) -> dict
     return audit_witness_loss.renamed_from_name_status(run.stdout)
 
 
-def renamed_unchanged(entry: str, to: str, tree: code_location.Tree, change: Change | None) -> bool:
+def renamed_unchanged(entry: str, to: str, tree: code_location.Tree, change: Change | None, site: str | None = None) -> bool:
     """THE SECOND LAWFUL MOVE (kb/Work PB6832): a file the change RENAMED carries the read with it when the change did not
     touch the member. `to` is the same symbol in the file git records `entry`'s file as renamed to, and the text of that MEMBER
     (`member_digest`, never the file's) at the change's base, at the old path, is its text in `tree` at the new one. The read's
     pin may be older than the base and the member edited on main since: main holds that read as it stands (an edit of a named
     member in place owes no re-read, `moved_since`), and a change that only renames the file leaves the row what it was. A
     member the change edited, a member the base declares more than once or not at all, and a namesake in any file git does not
-    record as the renamed one are not this move."""
+    record as the renamed one are not this move. `site` is where the read's entry is sited at the change's base when an earlier
+    re-site moved it (`sited_entries`): the rename git records is of that file, not of the entry's first spelling."""
     if change is None:
         return False
-    path, _, symbol = entry.partition("#")
+    here = site or entry
+    path, _, symbol = here.partition("#")
     npath, _, nsymbol = to.partition("#")
     if not symbol or nsymbol != symbol or change.renamed.get(path) != npath:
         return False
-    was, why = pin_digest(entry, change.base)
+    was, why = pin_digest(here, change.base)
     return why is None and was is not None and was == tree.member_digest(npath, nsymbol)
 
 
 def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_location.Tree,
-                 pattern: re.Pattern[str], change: Change | None = None) -> tuple[str | None, str | None]:
+                 pattern: re.Pattern[str], change: Change | None = None, site: str | None = None) -> tuple[str | None, str | None]:
     """THE MOVE CONDITIONS, asked only by the change that records the re-site (`resite`, and the landing check of a re-site new
     since its base): the digest of the member `entry` named at the read's pin and, when `to` is not a re-site of it, why not:
     `(digest, None)` when the member declared once at the pin has the same text as the member `to` declares in `tree`, or the
@@ -861,7 +865,7 @@ def resite_check(entry: str, to: str, tree: code_location.Tree, at_pin: code_loc
     now = tree.member_digest(npath, nsymbol)
     if now is None:
         return digest, f"{to}: {tree.label} holds no declaration of '{nsymbol}' in that file"
-    if now != digest and not renamed_unchanged(entry, to, tree, change):
+    if now != digest and not renamed_unchanged(entry, to, tree, change, site):
         return digest, (f"{to}: the member's text there ({now[:12]}) is not the text the read saw at {at_pin.label} "
                         f"({digest[:12]}): a changed member is re-read, not re-sited"
                         + ("" if change is None else f" (nor is it the member of a file this change renamed with the text it "
@@ -901,14 +905,17 @@ def resite_options(ctx: Context, record: dict[str, Any], entries: Iterable[str],
     several, is no re-site (an ambiguity is never guessed), with the reason."""
     pattern, out = ctx.schema.code_location_re, []
     files = list(files)
+    sites = dict(zip(entries_of(record, ctx), sited_entries(record, ctx)))
     for entry in entries:
         path, _, symbol = entry.partition("#")
         digest = at_pin.member_digest(path, symbol) if symbol else None
         if digest is None:
             out.append(SiteOption(entry, None, pin_digest(entry, at_pin)[1] or "no member text"))
             continue
-        if change is not None and (npath := change.renamed.get(path)) and renamed_unchanged(entry, f"{npath}#{symbol}", tree, change):
-            why = resite_check(entry, f"{npath}#{symbol}", tree, at_pin, pattern, change)[1]
+        site = sites.get(entry, entry)
+        if change is not None and (npath := change.renamed.get(site.partition("#")[0])) \
+                and renamed_unchanged(entry, f"{npath}#{symbol}", tree, change, site):
+            why = resite_check(entry, f"{npath}#{symbol}", tree, at_pin, pattern, change, site)[1]
             out.append(SiteOption(entry, None if why else f"{npath}#{symbol}", why or ""))
             continue
         found = list(dict.fromkeys(c for f in files for c in tree.equal_members(f, digest) if c != entry))
@@ -976,9 +983,11 @@ def resited_wrong(ctx: Context, records: dict[str, dict[str, Any]], head: code_l
                     out += [(rid, e) for e in problems]
                     continue
                 landed = (base_records.get(rid) or {}).get("resited") or []
+                earlier = {r["from"]: r["to"] for r in landed}
                 for item in record["resited"]:
                     if item not in landed and (why := resite_check(item["from"], item["to"], head, at_pin,
-                                                                    ctx.schema.code_location_re, change)[1]):
+                                                                    ctx.schema.code_location_re, change,
+                                                                    earlier.get(item["from"]))[1]):
                         out.append((rid, f"re-site of {item['from']} to {item['to']} does not hold: {why}"))
     return out
 
