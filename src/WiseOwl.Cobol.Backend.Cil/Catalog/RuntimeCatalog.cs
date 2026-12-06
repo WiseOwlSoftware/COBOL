@@ -9,8 +9,9 @@ namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
 /// THE RUNTIME AND LIBRARY MEMBERS THE LOWERING CALLS (kb/Work PB6834), each named once, by <c>typeof</c> and
-/// <c>nameof</c>, and resolved through <see cref="ReferenceImporter"/> the first time it is asked for. A lookup names the
-/// member's exact parameter types and throws when the library has no such member, so a renamed or re-shaped runtime
+/// <c>nameof</c>, and resolved through <see cref="ReferenceImporter"/> the first time it is asked for. A lookup of an
+/// overloaded method names its exact parameter types (a property or a method with one overload is found by name) and
+/// throws when the library has no such member or more than one, so a renamed or re-shaped runtime
 /// member stops the compiler's build or the lowering, never a compiled program at run time.
 /// </summary>
 internal sealed class RuntimeCatalog(ReferenceImporter import)

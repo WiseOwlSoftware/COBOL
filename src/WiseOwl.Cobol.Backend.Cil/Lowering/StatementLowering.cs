@@ -140,7 +140,19 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
 
     // ── MOVE (§2023:14.9.25) ──────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>MOVE of an integer numeric literal or a numeric item to numeric items: each receiver in the order written
+    /// <summary>A statement that carries an operand-evaluation step (the binder's <see cref="BoundActivationSite"/>: a
+    /// sending item stored once for several receivers, a function or inline invocation, and the landing of a RESUME from
+    /// one): refused under the family of the statement it wraps, which is what the user wrote.</summary>
+    public bool Visit(BoundActivationSite n)
+    {
+        _refusals.Refuse(CilFamilies.Of(n.Inner).Family,
+            "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)",
+            n.Span);
+        return false;
+    }
+
+    /// <summary>MOVE of an integer numeric literal to numeric items, or of a numeric item to one numeric item (several
+    /// receivers of an item sender arrive as a <see cref="BoundActivationSite"/>): each receiver in the order written
     /// takes the sending value (§2023:14.9.25.4 GR1) by the rule of a fixed-point numeric receiver (§2023:14.6.8.2: the data
     /// is aligned by decimal point and transferred with zero fill or truncation on either end, the sign as the receiver
     /// describes it), which is the runtime's receiving store at the receiver's profile.</summary>

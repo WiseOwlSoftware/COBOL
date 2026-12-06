@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 /// of the member in the runtime and base class library the COMPILER ITSELF runs on. The compiler references
 /// <c>WiseOwl.Cobol.Runtime</c>, so <c>typeof</c> and <c>nameof</c> anchor every name, and the signature written into the
 /// module is the member's own, read here, never restated: a parameter list, a custom modifier (an init-only setter's
-/// <c>modreq(IsExternalInit)</c>), a by-reference <c>in</c> parameter and a default argument value cannot drift from the
-/// library, and a member the library no longer has fails where it is asked for.
+/// <c>modreq(IsExternalInit)</c>), and a by-reference <c>in</c> parameter cannot drift from the
+/// library (a default argument value is read from the same reflection object where a call is lowered), and a member the library no longer has fails where it is asked for.
 /// <para><b>Assembly identity.</b> A reference names the REFERENCE assembly the compiled program binds against
 /// (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>, and the runtime at <see cref="AssemblyPackager.RuntimePath"/>),
 /// not the implementation assembly this process loaded: a type of <c>System.Private.CoreLib</c> is named through
@@ -66,7 +66,7 @@ internal sealed class ReferenceImporter
         {
             Type declaring = method.DeclaringType ?? throw new IlModelException($"{method} has no declaring type");
             // The signature a member reference carries is the DEFINITION's: over a constructed generic type it is written
-            // in the type's own parameters (ECMA-335 II.23.2.15), which the definition's reflection object states.
+            // in the type's own parameters (ECMA-335 II.22.25: the reference's parent is the TypeSpec), which the definition's reflection object states.
             MethodBase definition = declaring.IsConstructedGenericType
                 ? MethodBase.GetMethodFromHandle(method.MethodHandle, declaring.GetGenericTypeDefinition().TypeHandle)
                   ?? throw new IlModelException($"{method} has no definition")

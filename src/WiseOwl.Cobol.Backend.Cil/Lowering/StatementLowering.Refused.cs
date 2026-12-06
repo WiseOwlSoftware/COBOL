@@ -11,7 +11,6 @@ namespace WiseOwl.Cobol.Backend.Cil.Lowering;
 internal sealed partial class StatementLowering
 {
     public bool Visit(BoundAccept n) => Refuse(n);
-    public bool Visit(BoundActivationSite n) => Refuse(n);
     public bool Visit(BoundAddGiving n) => Refuse(n);
     public bool Visit(BoundAllocate n) => Refuse(n);
     public bool Visit(BoundAlter n) => Refuse(n);
