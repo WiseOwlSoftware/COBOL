@@ -67,6 +67,47 @@ public sealed class CilMetadataSurfaceTests
         });
     }
 
+    /// <summary>The explicit implementation of <c>ICobolProgram.get_IsCobol85</c> (kb/Work PB6019: a program compiled under
+    /// an edition before 2002 says so at the activation boundary) is a MethodImpl row the C# back end writes below COBOL 2002
+    /// and not from it; srm and cecil write the same rows, at 85 and at 2002, as the C# back end's image shows them.</summary>
+    [Theory]
+    [InlineData("cil5x85", 1)]
+    [InlineData("add2002", 0)]
+    public void TheIsCobol85MethodImpl_IsTheCSharpBackEnds_At85And2002(string name, int rows)
+    {
+        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
+        CilWitness.WithEach(witness, CilWitness.All, compilations =>
+        {
+            foreach (CilCompilation c in compilations) Assert.True(c.Result.Success, CilWitness.Describe(c));
+            List<string> expected = IsCobol85Impls(compilations[0].Dll);
+            Assert.Equal(rows, expected.Count);
+            foreach (CilCompilation c in compilations.Skip(1))
+                Assert.Equal(expected, IsCobol85Impls(c.Dll));
+        });
+    }
+
+    /// <summary>The MethodImpl rows whose declaration is <c>ICobolProgram.get_IsCobol85</c>, as
+    /// <c>class: body (signature) implements declaration</c>.</summary>
+    private static List<string> IsCobol85Impls(string path)
+    {
+        using var metadata = new CilMetadata(path);
+        MetadataReader md = metadata.Reader;
+        var rows = new List<string>();
+        foreach (TypeDefinitionHandle t in md.TypeDefinitions)
+            foreach (MethodImplementationHandle h in md.GetTypeDefinition(t).GetMethodImplementations())
+            {
+                MethodImplementation impl = md.GetMethodImplementation(h);
+                if (impl.MethodDeclaration.Kind is not HandleKind.MemberReference) continue;
+                MemberReference declaration = md.GetMemberReference((MemberReferenceHandle)impl.MethodDeclaration);
+                string interfaceName = declaration.Parent.Kind is HandleKind.TypeReference ? CilMetadata.FullName(md, (TypeReferenceHandle)declaration.Parent) : "?";
+                if (interfaceName != typeof(WiseOwl.Cobol.Runtime.ICobolProgram).FullName || md.GetString(declaration.Name) != "get_IsCobol85") continue;
+                MethodDefinition body = md.GetMethodDefinition((MethodDefinitionHandle)impl.MethodBody);
+                rows.Add($"{CilMetadata.FullName(md, t)}: {md.GetString(body.Name)} ({CilMetadata.MethodSignature(md, body.Signature)}, {body.Attributes}) "
+                    + $"implements {interfaceName}::get_IsCobol85 ({CilMetadata.MemberSignature(md, declaration.Signature)})");
+            }
+        return rows;
+    }
+
     private static IReadOnlyList<object> Records(CilCompilation c)
     {
         RepositoryIndexOutcome opened = RepositoryIndex.Open(c.Dll);

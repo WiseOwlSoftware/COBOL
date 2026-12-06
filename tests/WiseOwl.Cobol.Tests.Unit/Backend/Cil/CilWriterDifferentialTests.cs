@@ -299,21 +299,27 @@ public sealed class CilWriterDifferentialTests
 
     public static TheoryData<string> WriterNames => Writers.Names;
 
-    /// <summary>A built-in type named as a token (here <c>box int32</c>) needs <see cref="IlModule.CoreLibrary"/>; a module
-    /// with none is refused by each writer with <see cref="IlModelException"/>, never written with a guessed scope.</summary>
-    [Theory]
-    [MemberData(nameof(WriterNames))]
-    public void ABuiltInTypeToken_WithNoCoreLibrary_Throws(string writer)
+    /// <summary>A built-in type named as a token (here <c>box int32</c>) needs <see cref="IlModule.CoreLibrary"/>: a module
+    /// with none is refused by <see cref="IlModule.Finish"/>, the one check before any writer (whose finished module is the
+    /// only one a writer accepts), with the message naming the type, the instruction's method and the missing core library;
+    /// it is never written with a guessed scope.</summary>
+    [Fact]
+    public void ABuiltInTypeToken_WithNoCoreLibrary_IsRefusedByFinish_NamingTheTypeAndTheMethod()
     {
         IlModule module = IlFixtures.NewModule("NoCoreLibrary");
         var bcl = new IlFixtures.Bcl(module);
         module.CoreLibrary = null;
-        IlTypeDef t = module.DefineType("Fixtures", "NoCoreLibrary", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed, bcl.Object);
+        // The base type is named by a reference with its own scope, not as the built-in object, so the one token that needs
+        // the core library is the box's int32 (a base of the built-in object was refused first, and the test once passed on it).
+        IlTypeDef t = module.DefineType("Fixtures", "NoCoreLibrary", TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed,
+            bcl.Type("System", "Object"));
         IlFixtures.Method(t, "Run", IlFixtures.Static(IlFixtures.I4), [], b =>
         {
             b.Emit(IlOp.Ldc_I4, 1); b.Emit(IlOp.Box, IlFixtures.I4); b.Emit(IlOp.Unbox_Any, IlFixtures.I4); b.Emit(IlOp.Ret);
         });
-        Assert.Throws<IlModelException>(() => Emitted.Write(Writers.Of(writer), module));
+        IlModelException refused = Assert.Throws<IlModelException>(() => module.Finish());
+        Assert.Equal("the built-in type Int32 is named as a token in Fixtures.NoCoreLibrary::Run: instruction 1 (Box), "
+            + "and the module states no core library", refused.Message);
     }
 
     internal static IEnumerable<IlTypeDef> AllTypes(IEnumerable<IlTypeDef> types)
