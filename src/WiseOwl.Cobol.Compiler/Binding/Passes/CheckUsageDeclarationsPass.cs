@@ -89,6 +89,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>The §2023:13.18.60.3 declaration-placement rules — SR14 (the five pointer/object usage phrases only
     /// at level 1/77 or under a STRONG type declaration), SR15 (no USAGE OBJECT REFERENCE in the file section)
     /// and SR4 (none of six usages in or under a CONSTANT RECORD). ONE verdict per offending WRITTEN entry.

@@ -2916,6 +2916,78 @@ so it is the inert lane: the audits and nothing else. Since kb/Work PB4453 so is
 skill, a brief, a README, a design, the user manual): their readers became audits (§3.18, "No compiler test opens a Markdown
 file"). An INERT entry is added only with a GREEN Linux watch run: `bash scripts/linux-gate.sh --nice`, its `inert-watch` leg.
 
+### 3.20 THE WARM COMPILE WORKER — a harness that compiles many programs sends them to one warm process (`cobol serve`; kb/Work PB6808; owner 2026-12-05)
+
+**Why.** A cold `cobol.exe` compile of a 40-line program costs 1.8 s of CPU after ReadyToRun (kb/Work PB6808, the cold-start half) and a second compile in the same
+process 0.45 s: the cost is the process (JIT of Roslyn, ANTLR and the compiler), not the program. The runner-drift family
+(`BothRunnersVerdictDriftTests_P0 … _P31`, §3.11) started one cold process per compile and was 59 % of the measured test time
+(`tests/_shared/test-weights.json`: 10,494 s of 17,906 s). The in-process runners (`ConformanceSuiteRunner.Judge`, `NistRunner`) already
+compile in a warm host, so `run.py`, which must run any compiler through its adapter, was the cold caller that mattered.
+
+**The worker.** `cobol serve` (`src/WiseOwl.Cobol.Cli/CompileWorker.cs`) reads one JSON request per line on standard input and writes one
+answer per line on standard output, in lockstep: request `{"args": [...], "cwd": "...", "env": {...}}`, answer `{"exit": N, "stdout":
+"<base64>", "stderr": "<base64>"}`. `args` is what a cold `cobol` would be given after its program name and goes through `Program.Parse`, the
+one route of every verb, so the exit status and both streams are the cold command's. Nothing else is shared between requests:
+
+- **The working directory and the environment are the only process-global inputs of a compile**, and the compiler reads them through
+  `CompilationInputs` alone (`GetWorkingDirectory`, `GetEnvironmentVariable`). `CompileWorker.Isolation` sets the request's directory and
+  EXACTLY its environment before the request and restores the worker's own after it, and requests run one at a time, so no request sees
+  another's. Parallelism is more workers, never more threads in one: a compile is CPU-bound, so a thread would only share a core.
+  What a request cannot change: the .NET runtime reads some variables once, at process start, and caches them (`TZ` for
+  `TimeZoneInfo.Local` on Linux, `LANG` and the other locale variables for the initial culture, the `DOTNET_*` settings such as
+  `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT`). A request whose values of these differ from the worker's start environment is not the cold
+  command's; run.py starts its workers in, and sends every request, one base environment (its own plus the adapter's `WISEOWL_COBOL_*` and
+  per-file names), so the two agree.
+- **Output is captured per request**, through `Console.SetOut` and `SetError` to byte buffers in the encoding `StandardStreams.EnsureUtf8`
+  gives a redirected process (UTF-8 without a byte-order mark), and travels as bytes.
+- **Not served:** `--run` in any spelling the parser reads (the compiled program would inherit the protocol's pipes; a program runs as its own process,
+  always), a nested `serve`, a line that is no request, a directory that cannot be entered. Each is answered with status 64 AND a `refused` field, and
+  run.py reads the field, never the status: a refusal is NO VERDICT, never a compile's exit.
+- **Output is capped per request** at the `limit` the request names (run.py sends its `OUTPUT_LIMIT`, 64 MiB): a compile that prints without end is
+  ended by the capture's refusal of the write and answered `overflowed`, as run.py ends a cold process there.
+
+**The harness.** The adapter's optional `compile-server` (`config.CompileServer`) names the worker's command and the operations it serves
+(WiseOwl: `{cobol} serve`, `compile` and `flag`, never `run`). `run.py` holds `--compile-workers` of them (default a quarter of `--jobs`, at
+least one; 0 is the cold path. A warm worker holds 177 MB after its first compile and 235 MB after 60, so the 32 partitions' two each are about 15 GB,
+against the 203 cold `cobol.exe` of 170 MB the family held at once before, PB6807) and sends each served operation
+to an idle worker (`WorkerPool`, `Run.operation`). THE CRASH AND HANG RULE: a worker that ends before it answers (`Step.died`), or does
+not answer within the hang guard (`Step.timed_out`), ends THAT request only: the compile is NO VERDICT as a cold crash or hang is, the worker is
+killed and reaped, and the next request starts a fresh one. A flagged test's control compile is made once per (edition, control) per run
+(`Run.control_compile`); only whether it translated is read of it.
+
+**Proof that no verdict changed.** A differential over every compile the suites make, once as a cold process and once through a worker, in the same working
+directory, comparing the exit status, both streams and the SHA-256 of every file written (the listing's compilation instant masked):
+15,280 compiles (the 1,981 tests of the four suites, compile and flag operations; the 5,614 refused programs of the wiseowl diagnostics population at each edition they are refused at; the 459 NIST programs through `--nist NAME`), 2,435 emitting an assembly and 12,845 refused with 65: **15,273 identical** and 7 differing, all seven sources that read WHEN-COMPILED, whose generated C# and assembly hold the compilation instant, so two COLD compiles of them differ too (checked); the listing's heading instant is masked. A second pass of 240 compiles on the final binary: 0 differing.
+
+**Measured (2026-12-05, Debug, a host loaded by the differential and other agents' gates; CPU, summed over the process tree through a Job
+object, is the solid figure).** Two of the family's 32 shares, 62 tests each, `--jobs 8` as `RunPyHarness` runs them, the same `cobol.exe`:
+
+| run.py | share 0 wall / CPU | share 1 wall / CPU |
+|---|---|---|
+| before: `origin/main`'s harness, a cold compile per program | 59.5 s / 239 s | 40.9 s / 256 s |
+| this harness, `--compile-workers 0` (the cold path, with the control memo) | 38.8 s / 244 s | 40.9 s / 253 s |
+| this harness, warm workers | 19.8 s / 45.5 s | 22.1 s / 49.4 s |
+
+CPU falls to a fifth (3.9 s to 0.75 s per test; what remains is each program's run, `dotnet prog.dll`, and the workers' own cold start). The
+complete test, `BothRunnersVerdictDriftTests_P0` and `_P1` (run.py through workers, then the in-process judge of the same tests), ran 65 s each
+on the same loaded host.
+
+**The child budget (kb/Work PB6807).** A worker is a LEAF child that lives for the run, and holding a slot for its life would pin a slot
+while the worker idles through its test's program run, so the slot is held PER REQUEST: `WorkerPool.request` is the one place a worker is given
+work, as `execute` is the one place a program or cold compiler is started, and each wraps its child in one `child_slots().acquire(...)`
+whose wait is never charged to the request's hang guard (the guard starts when the slot is held: `WorkerPool.request` calls `worker.request`,
+whose answer wait is the guard, inside the slot). An idle worker holds no slot.
+
+**Guards.** `CompileWorkerTests` (Unit): a request is answered as a cold process answers it (exit, streams, assembly bytes), sees its own directory and
+environment and no other's, and what the worker cannot serve is refused. `CompileWorkerDriftTests` (RepoDrift): the adapter declares the worker for
+`compile` and `flag` and never `run`, `run.py` routes served operations to workers by default and compiles a control once, and no test source
+starts the `cobol` command without being named with its reason, so a new harness that starts a cold compile per program is refused. `run.py
+--self-test` (a gate audit): the same verdicts through workers as through cold processes, a control compiled once, a worker that dies or hangs ends
+one request, and a request holds a child slot for its length and frees it after. `ChildBudgetDriftTests` (RepoDrift) pins the slot's
+place in `WorkerPool.request`, before the compile is handed to the worker.
+
+**Not done here.** `scripts/guard-compile.sh`, the CLI guard's per-program `dotnet "$CLI" --nist` loop, still starts a cold process per program.
+
 ---
 
 ## 4. Standing risks
@@ -2927,3 +2999,44 @@ file"). An INERT entry is added only with a GREEN Linux watch run: `bash scripts
 3. **A merge-group red is one of five first-run classes, a flake, or infrastructure** (§0 item 5). A flake is a kb/Work defect
    fixed at its root, never retried inside the run; kb/Work PB1957 records each class's differences and rate.
 4. **CI time grows with the suite.** The growth trigger (§3.14.13) fired on 2026-11-15, and the program differential was built: a local gate carries the Conformance cases byte-identical to a passed case.
+
+### 3.19 THE COMPILER PROCESS IS PRECOMPILED — every `cobol` start runs ReadyToRun assemblies, dynamic PGO off (kb/Work PB6808; owner 2026-12-05)
+
+**Measured (2026-12-05, `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f34_03.cob`, 40 lines, Debug `cobol.exe`, `--std 85 --listing off`, median of 5):**
+a cold compile cost **4.1 s CPU** (4.2 s wall quiet); the same program compiled a second time in the same process cost 0.45 s, so
+~3.7 s was a per-process cost. Process start (`cobol --version`) is 0.09 s. Sampling the cold process (dotnet-trace, thread-time): the
+main thread spent ~2.2 s in Roslyn (JIT of `Microsoft.CodeAnalysis*`, which ship as IL), ~0.8 s in the ANTLR parse (JIT of the
+generated parser and the ATN simulator's first-time DFA construction), ~0.9 s binding and validation, with a worker thread's nullable
+flow analysis in parallel.
+
+| change (cumulative) | CPU, median of 5 |
+|---|---|
+| baseline: IL assemblies, Debug | 4.1-4.3 s |
+| Release IL (no ReadyToRun) | 4.7 s (no gain: Debug versus Release is not the cost) |
+| Roslyn, ANTLR and System.CommandLine ReadyToRun only | 2.8 s |
+| the WiseOwl assemblies ReadyToRun as well | 2.2 s |
+| `TieredPGO` off | 1.8 s |
+| nullable flow analysis off (`#nullable enable annotations`) | 1.8-2.0 s (inside the noise of a loaded host: the pass ran on a worker thread; it is removed, not measured apart) |
+
+- **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
+  CLI itself for the host's portable platform (`NETCoreSdkPortableRuntimeIdentifier`; a host outside `RuntimeIdentifiers`, which
+  restore fetched, keeps the IL and the build says so) as a nested build (`BuildProjectReferences=false`, as the runtime's images
+  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: the publish copies by timestamp), then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
+  Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
+  WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
+  copies and are unchanged.
+- **The references stay portable.** The publish builds no references, so it compiles against the portable assemblies the outer
+  build made. A library that names `RuntimeIdentifiers` (the runtime, for its own per-platform publish) is RID-specific to the SDK
+  unless it sets `IsRidAgnostic`, and would be handed the publish's RuntimeIdentifier and looked for at
+  `obj/<configuration>/<tfm>/<rid>/ref/`, which no build makes (CS0006 on a clean checkout: merge group 47590423133). So the
+  runtime sets `IsRidAgnostic=true`, and the guard below requires MSBuild's evaluation of every src library to say `IsRidAgnostic` true.
+- **`TieredPGO` is off** in the command's runtime configuration: a process that lives two seconds pays for the instrumentation and
+  never reaches the tier that profits from it.
+- **Generated code keeps `T?` annotations but no nullable warning context** (`#nullable enable annotations`): `RoslynBackend` sets
+  `NullableContextOptions.Disable` because the driver discards the generated code's warnings, but a bare `#nullable enable` overrode
+  it and ran Roslyn's nullable flow pass over every program. The emitted assemblies are byte-identical (compared on three programs).
+- **Guard: `ReadyToRunCompilerDriftTests`** (RepoDrift) reads the PE headers of every managed assembly beside `cobol.exe` and requires
+  zero IL-only ones, requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`, and requires every src library's evaluated `IsRidAgnostic` true. A count, never a time.
+- **Not done here (named in kb/Work PB6808):** a warm compile worker for the harnesses (`cobol serve`), optimizing the Debug src build,
+  the remaining ~1.8 s (ANTLR first-time prediction ~0.6 s, Roslyn ~0.8 s), reference-assembly set and runtime copy per compile.

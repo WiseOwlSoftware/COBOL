@@ -105,7 +105,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EveryVerifiedRule_CitesItsClause()
     {
         string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", StringComparison.Ordinal);
+        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.True(at > 0, "IntrinsicArgumentRules.Verified is gone");
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
 
@@ -213,7 +213,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     public void EveryCrossArgumentRule_CitesItsClause()
     {
         string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", StringComparison.Ordinal);
+        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
         string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
         var withCross = Regex.Matches(table, @"CrossArgRule\.(?<r>\w+)");
         Assert.True(withCross.Count >= 4,
