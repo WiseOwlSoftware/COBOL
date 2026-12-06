@@ -648,7 +648,8 @@ names as they are at the time the test runs):
 | 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound` | the bound tree (the seven `[BoundNode]` roots and their leaves) |
 | 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.Passes`, `.Binding.Repository`, `.Binding.Validation`, `.Binding.NameTables`, `WiseOwl.Cobol.Compiler.Oo` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table and its name tables (`Binding/NameTables/`, namespace `.Binding.NameTables` since §8.3 (10) step 1, kb/Work PB6258; the ownership unit of the name rules) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation` | the post-bind passes and the one edition gate |
-| 11 | `compiler.codegen` | `WiseOwl.Cobol.Backend.CSharp`, `.CodeGen.DataDivision`, `.CodeGen.Emit`, `.CodeGen.Roslyn`, `.CodeGen.Verbs` | the backends behind `CodeGenBackend` (§2023:14.1's statements rendered) |
+| 11 | `backend.csharp` | `WiseOwl.Cobol.Backend.CSharp`, `.DataDivision`, `.Emit`, `.Roslyn`, `.Verbs` (the assembly `WiseOwl.Cobol.Backend.CSharp`, kb/Work PB6832) | the C# back end behind `CodeGenBackend` (§2023:14.1's statements rendered) |
+| 11a | `compiler.backend` | `WiseOwl.Cobol.Compiler.Backend` | the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`) and the deployment every back end shares; in the compiler, which references no back end |
 | 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and the host's `Backends.Create` after §8.3) | the driver, a composition root |
 | 13 | `cli` | `WiseOwl.Cobol.Cli` | the command line, a composition root |
 | — | (tool) | `WiseOwl.Cobol.Compiler.SourceGen` | a build-time generator with no product reference; outside the graph by rule, not by omission |
@@ -658,6 +659,13 @@ processing — the text manipulation stage and the compilation stage" (layers 5 
 layer 9 binds ("A source unit begins with an identification division and ends with an end marker or the end of the
 compilation group"); §2023:14.1's statements are what layer 11 renders ("The procedure division in a function, a method,
 or a program contains statements that are to be executed").
+
+**The assembly rules (kb/Work PB6832).** The back ends are assemblies of their own, so the file also carries an `assemblies` object, and
+`ArchitectureEdgesDriftTests.EveryProductAssemblyReference_KeepsTheCompilerFreeOfEveryBackEnd` reads each built product assembly's
+AssemblyRef table and `InternalsVisibleTo` attributes against it (`Architecture/EdgesAssemblies.cs`): the compiler (`compiler`) references
+no assembly of `backends` and none of `backendOnly` (a back end's toolchain: `Microsoft.CodeAnalysis*`); no back end references another;
+only an assembly of `hosts` (the command line, `cobol`) references both the compiler and a back end; and the compiler's friend grants are
+exactly `compilerFriends`. A new back end is a new entry of `backends` and, while the bound tree is internal, of `compilerFriends`.
 
 **The allowed edges — the whole list, and the file that holds it.** The rule lives in ONE place,
 `docs/rearchitecture/architecture-edges.json`, which the drift test reads and this section only explains; an edge
