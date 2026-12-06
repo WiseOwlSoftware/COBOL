@@ -40,8 +40,9 @@ public abstract class CilBackend : CodeGenBackend
 
         string outDir = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath)) is { Length: > 0 } d ? d : ".";
         Directory.CreateDirectory(outDir);
-        string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
-        var writeOptions = new IlWriteOptions(pdbPath is null ? null : Path.GetFileName(pdbPath));
+        IlFinishedModule finished = module.Finish();
+        // The PDB lies beside the assembly under the name the image's debug directory states (the module's).
+        string? pdbPath = options.EmitPdb ? Path.Combine(Path.GetDirectoryName(options.OutputPath) ?? "", finished.PdbFileName) : null;
         // The file protocol of every back end (DESIGN-external-repository section 7.5): each file is written to a temporary
         // beside its target and renamed over it, the PDB after the assembly, so a reader of the output directory never
         // sees a partial file and a failed write leaves the previous build in place.
@@ -49,7 +50,7 @@ public abstract class CilBackend : CodeGenBackend
             OutputFileProtocol.Replace(options.OutputPath, temporary =>
             {
                 using FileStream pe = File.Create(temporary);
-                _writer.Write(module, pe, null, writeOptions);
+                _writer.Write(finished, pe, null);
                 return true;
             });
         else
@@ -57,7 +58,7 @@ public abstract class CilBackend : CodeGenBackend
             {
                 using FileStream pe = File.Create(temporary);
                 using FileStream pdb = File.Create(pdbTemporary);
-                _writer.Write(module, pe, pdb, writeOptions);
+                _writer.Write(finished, pe, pdb);
                 return true;
             }));
 

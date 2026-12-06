@@ -17,9 +17,10 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 /// </summary>
 internal static class SrmBodyEncoder
 {
-    /// <summary>Writes <paramref name="body"/> and returns its offset in the IL stream.</summary>
-    public static int Write(MethodBodyStreamEncoder stream, IlBody body, SrmReferences references, MetadataBuilder md,
-        out StandaloneSignatureHandle localsSignature)
+    /// <summary>Writes <paramref name="body"/> of <paramref name="method"/> into <paramref name="il"/> and returns its offset
+    /// in the IL stream.</summary>
+    public static int Write(MethodBodyStreamEncoder stream, BlobBuilder il, IlMethodDef method, IlBody body, SrmReferences references,
+        MetadataBuilder md, out StandaloneSignatureHandle localsSignature)
     {
         localsSignature = body.Locals.IsEmpty ? default : references.LocalsSignature(body.Locals);
         ImmutableArray<IlExceptionRegion> regions = body.Regions;
@@ -30,11 +31,13 @@ internal static class SrmBodyEncoder
             small &= ExceptionRegionEncoder.IsSmallExceptionRegion(tryOffset, tryLength)
                 && ExceptionRegionEncoder.IsSmallExceptionRegion(handlerOffset, handlerLength);
         }
-        bool localloc = false;
-        foreach (IlInstruction instruction in body.Instructions) localloc |= instruction.Op == IlOp.Localloc;
-
+        // The header form is the seam's (IlBody.TinyHeader). AddMethodBody chooses it itself; given no dynamic stack
+        // allocation its rule is the seam's, and the byte it wrote is checked, so a library that chose otherwise throws.
         MethodBodyStreamEncoder.MethodBody encoded = stream.AddMethodBody(body.CodeSize, body.MaxStack, regions.Length, small,
-            localsSignature, body.InitLocals ? MethodBodyAttributes.InitLocals : MethodBodyAttributes.None, localloc);
+            localsSignature, body.InitLocals ? MethodBodyAttributes.InitLocals : MethodBodyAttributes.None, hasDynamicStackAllocation: false);
+        bool tiny = (il.ToArray(encoded.Offset, 1)[0] & 0x3) == 0x2;
+        if (tiny != body.TinyHeader)
+            throw new IlModelException($"{method}: System.Reflection.Metadata wrote a {(tiny ? "tiny" : "fat")} header; the seam states a {(body.TinyHeader ? "tiny" : "fat")} one");
 
         var writer = new BlobWriter(encoded.Instructions);
         for (int i = 0; i < body.Instructions.Length; i++) WriteInstruction(ref writer, body, i, references, md);

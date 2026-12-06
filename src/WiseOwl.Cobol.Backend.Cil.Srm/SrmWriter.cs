@@ -11,29 +11,29 @@ namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
 /// The writer seam over System.Reflection.Metadata's <c>MetadataBuilder</c> and <c>ManagedPEBuilder</c> (kb/Work PB6834;
-/// DESIGN-backend-abstraction section 3.5). It writes exactly what the finished <see cref="IlModule"/> states:
+/// DESIGN-backend-abstraction section 3.5). It writes exactly what the <see cref="IlFinishedModule"/> states:
 /// <list type="number">
 /// <item>the rows are planned first (<see cref="SrmRowPlan"/>), from the seam's order;</item>
 /// <item>the Module and Assembly rows, the assembly references in the seam's order, then <c>&lt;Module&gt;</c> and every
 /// type with its fields, methods (each body written in its final form by <see cref="SrmBodyEncoder"/>) and parameters,
 /// then the NestedClass, InterfaceImpl and MethodImpl rows in TypeDef order and the custom attributes
 /// (<see cref="SrmAttributeEncoder"/>); every reference row is made once per seam object (<see cref="SrmReferences"/>);</item>
-/// <item>when a PDB is asked for, the portable PDB (<see cref="SrmPdbEncoder"/>) and a debug directory that names it by
-/// file name (CodeView, PDB checksum and Reproducible entries);</item>
+/// <item>when a PDB is asked for, the portable PDB (<see cref="SrmPdbEncoder"/>) and a debug directory that names it
+/// <see cref="IlFinishedModule.PdbFileName"/> (CodeView, PDB checksum and Reproducible entries);</item>
 /// <item>the identity is DETERMINISTIC: the PDB id and the PE's content id are SHA-256 hashes of their content, and the
 /// module's MVID is the PE content id's GUID, so one module gives the same bytes on every run.</item>
 /// </list>
-/// The module is checked first by <see cref="IlModuleValidator"/>, the one copy of what a writer may not write (the Cecil
-/// writer runs the same check), so this writer refuses exactly the modules the other refuses; System.Reflection.Metadata
-/// forces no refusal of its own. Past the check every seam datum has an encoding, and nothing is dropped.
+/// The module was checked once, by <see cref="IlModule.Finish"/> (<see cref="IlModuleValidator"/>), so every datum has an
+/// encoding and nothing is dropped. The one refusal this writer keeps is a check on its library: System.Reflection.Metadata
+/// chooses each body's header form itself, and a form other than the seam's (<see cref="IlBody.TinyHeader"/>) throws.
 /// </summary>
 public sealed class SrmWriter : IIlWriter
 {
     /// <inheritdoc/>
-    public void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)
+    public void Write(IlFinishedModule module, Stream pe, Stream? pdb)
     {
+        ArgumentNullException.ThrowIfNull(module);
         ArgumentNullException.ThrowIfNull(pe);
-        IlModuleValidator.Validate(module, pdb is not null, options);
 
         var plan = new SrmRowPlan(module);
         var md = new MetadataBuilder();
@@ -62,7 +62,7 @@ public sealed class SrmWriter : IIlWriter
                 MethodDefinitionHandle handle = plan.MethodOf(method);
                 int bodyOffset = -1;
                 StandaloneSignatureHandle locals = default;
-                if (method.Body is { } body) bodyOffset = SrmBodyEncoder.Write(bodies, body, references, md, out locals);
+                if (method.Body is { } body) bodyOffset = SrmBodyEncoder.Write(bodies, il, method, body, references, md, out locals);
                 int firstParameter = plan.FirstParameter[methodIndex++];
                 md.AddMethodDefinition(method.Flags, method.ImplFlags, md.GetOrAddString(method.Name),
                     references.MethodSignature(method.Signature), bodyOffset, MetadataTokens.ParameterHandle(firstParameter));
@@ -104,7 +104,7 @@ public sealed class SrmWriter : IIlWriter
             var pdbBlob = new BlobBuilder();
             BlobContentId pdbId = pdbBuilder.Serialize(pdbBlob);
             debugDirectory = new DebugDirectoryBuilder();
-            debugDirectory.AddCodeViewEntry(options.PdbFileName!, pdbId, pdbBuilder.FormatVersion);
+            debugDirectory.AddCodeViewEntry(module.PdbFileName, pdbId, pdbBuilder.FormatVersion);
             debugDirectory.AddPdbChecksumEntry(HashAlgorithmName.SHA256.Name!, [.. pdbHash!]);
             debugDirectory.AddReproducibleEntry();
             pdbBlob.WriteContentTo(pdb!);
