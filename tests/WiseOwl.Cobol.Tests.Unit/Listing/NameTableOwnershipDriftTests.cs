@@ -93,10 +93,15 @@ public sealed class NameTableOwnershipDriftTests
     /// ordinal order within each, each by its path relative to its project.</summary>
     private static IEnumerable<(string Path, string Text)> CompilerSources()
     {
+        // The lowering's and the back end's GlobalUsings.cs are one text (both share the compiler's usings and the Binding alias): one
+        // compilation holds it once, or the alias is declared twice.
+        bool lowersGlobalUsings = false;
         foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
+            if (rel == "GlobalUsings.cs" && root.EndsWith("Backend.CSharp", StringComparison.Ordinal) && lowersGlobalUsings) continue;
+            if (rel == "GlobalUsings.cs" && root.EndsWith("Lowering", StringComparison.Ordinal)) lowersGlobalUsings = true;
             if (!rel.StartsWith("obj/", StringComparison.Ordinal) && !rel.StartsWith("bin/", StringComparison.Ordinal))
                 yield return (rel, File.ReadAllText(f));
         }
