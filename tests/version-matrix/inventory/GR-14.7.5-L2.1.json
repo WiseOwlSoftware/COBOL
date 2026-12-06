@@ -2,8 +2,8 @@
  "rule-id": "GR-14.7.5-L2.1",
  "rule-digest": "92ccc37c44b9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#CombineReal; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#DivChecked",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#DivChecked; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineReal",
  "test-ref": "conformance-test:OnSizeErrorDifferentialTests.DivideByZero_FiresOnSizeError_ReceiverUnchanged; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb1581_binary64_intermediate_range; unit:FloatResultantTests.CheckedOperations_RaiseTheTable13Condition; conformance:wiseowl/cases/14.9.12-DIVIDE/pb3829_remainder_float_sender",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1147 LANDED (w61e). The binary64 lane (NumericRenderer.CombineReal) renders CobolFloat.DivChecked where size-error checking is enabled — the floating twin of CobolNum.DivideOrThrow — so a zero divisor is §14.7.5 case 2 / no-phrase rule 2 EC-SIZE-ZERO-DIVIDE (cite.py OK §14.7.5 2)) whatever the operands' usage. Re-probed on the w61e build: COMPUTE FR = FL / FZ ON SIZE ERROR and DIVIDE FZ INTO FR ON SIZE ERROR (FLOAT-LONG) take the SIZE ERROR phrase and leave FR unchanged (was NOT ON SIZE ERROR + +Infinity stored)."
+ "notes": "kb/Work PB1147 LANDED (w61e). The binary64 lane (NumericRenderer.CombineReal) renders CobolFloat.DivChecked where size-error checking is enabled — the floating twin of CobolNum.DivideOrThrow — so a zero divisor is §14.7.5 case 2 / no-phrase rule 2 EC-SIZE-ZERO-DIVIDE (cite.py OK §14.7.5 2)) whatever the operands' usage. Re-probed on the w61e build: COMPUTE FR = FL / FZ ON SIZE ERROR and DIVIDE FZ INTO FR ON SIZE ERROR (FLOAT-LONG) take the SIZE ERROR phrase and leave FR unchanged (was NOT ON SIZE ERROR + +Infinity stored). retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#CombineReal (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }
