@@ -16,7 +16,7 @@ internal sealed record IlFinding(string Text, string? Class)
 }
 
 /// <summary>
-/// THE IL VERIFIER (kb/Work PB6846, plan r2 §4.1 W1-4): ECMA-335 III.1.8 verification of an image, by
+/// THE IL VERIFIER (kb/Work PB6846, plan r2 section 4.1 W1-4): ECMA-335 III.1.8 verification of an image, by
 /// <c>Microsoft.ILVerification</c>, an authority that is neither writer. The images are otherwise decoded by
 /// System.Reflection.Metadata and run by CoreCLR, which type-checks only the methods that run; the verifier checks every
 /// method body and every metadata row it reads, executed or not.
