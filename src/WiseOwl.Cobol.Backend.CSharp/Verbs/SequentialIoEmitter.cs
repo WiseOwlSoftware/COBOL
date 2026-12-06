@@ -1053,6 +1053,16 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     public string? VaryingLengthArg(FileModel file) =>
         VaryingDepending(file) is { } dep ? RuntimeApi.HostInt32(PlaceRenderer.CountRead(dep)) : null;
 
+    /// <summary>The record-length argument of a WRITE, REWRITE or RELEASE of <paramref name="record"/> whose file sends it no shorter than
+    /// <see cref="FileModel.ReleaseFloor"/> (--std 85, a format 3 clause of an indexed or sort-merge file; kb/Work PB6827): the larger of the
+    /// record's current size (its OCCURS DEPENDING ON occurrences, §1985:II.2.1.4.2) and the floor. The image sent with it is the record AREA's
+    /// (<see cref="SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
+    /// Null when the floor does not apply.</summary>
+    public static string? FloorLengthArg(FileModel file, Place record) =>
+        file.ReleaseFloor(record.Item) is { } floor
+            ? $"global::System.Math.Max(({OperandText.RecordSendImage(record)}).Length, {floor})"
+            : null;
+
     /// <summary>The record-length argument of a sequential-organization REWRITE — §2023:13.18.43.4 GR13's number of
     /// bytes in the record, which §2023:14.9.35.4 GR16 (record sequential: '44' unless it EQUALS the replaced record's)
     /// and GR17 b)/c) (line sequential: '44' when greater, space-filled when less) compare. The DEPENDING item's
