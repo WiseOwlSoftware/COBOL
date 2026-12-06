@@ -67,7 +67,8 @@ internal static class RepositoryCodec
             List(symbol.UnqualifiedSuperSearches.Where(s => !s.Factory).Select(s => s.Key.ToString())),
             List(symbol.UnqualifiedSuperSearches.Where(s => s.Factory).Select(s => s.Key.ToString())),
             List(symbol.Implements.Select(i => i.ExternalizedName)),
-            List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName);
+            List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName,
+            symbol.EmittedBase is { } b && !ReferenceEquals(b, symbol.Base) ? b.ExternalizedName : null);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.Name, symbol.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
