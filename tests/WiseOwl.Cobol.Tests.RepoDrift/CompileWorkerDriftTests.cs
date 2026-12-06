@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -60,7 +61,7 @@ public sealed class CompileWorkerDriftTests
         Assert.DoesNotContain("--compile-workers", drift, StringComparison.Ordinal);
     }
 
-    /// <summary>The test sources that name the built <c>cobol</c> command, <see cref="TestRepo.CobolCommand"/>, and why each may: run.py's
+    /// <summary>The test sources that reach the built <c>cobol</c> command (<see cref="StartsTheCommand"/>), and why each may: run.py's
     /// own drift family hands it to the harness (whose compiles are served by workers), and the others observe the command's one start, its
     /// console bytes, its device handling, or the worker's own protocol. A new test source that starts the command is not on this list until its
     /// author says why it starts a bounded number of cold processes or sends its compiles to <c>cobol serve</c>.</summary>
@@ -73,13 +74,36 @@ public sealed class CompileWorkerDriftTests
         "tests/WiseOwl.Cobol.Tests.Unit/CompileWorkerTests.cs",                                // the worker itself, and its cold twins
     ];
 
+    /// <summary>The C# test sources, this file aside (it names the command's spellings to refuse them).</summary>
+    private static readonly TreeScope TestSources =
+        new(Under: ["tests/"], Except: ["tests/WiseOwl.Cobol.Tests.RepoDrift/CompileWorkerDriftTests.cs"], Kinds: [".cs"]);
+
+    /// <summary>Every way a test reaches the built command's executable: <see cref="TestRepo.CobolCommand"/>, the CLI project's build output through
+    /// <see cref="TestRepo.SrcBin"/> named by the executable's file name or by the platform test that picks it, the application host's file name
+    /// as a literal, or the CLI's assembly started through <c>dotnet</c>. A comment line is not a start.</summary>
+    private static readonly Regex StartsTheCommand = new(
+        @"\bCobolCommand\b|\bSrcBin\(\s*""WiseOwl\.Cobol\.Cli""\s*,\s*(?:""cobol(?:\.exe)?""|OperatingSystem\.)|""cobol\.exe""|\bWiseOwl\.Cobol\.Cli\.dll\b",
+        RegexOptions.NonBacktracking);
+
+    private static bool Starts(string file) =>
+        File.ReadLines(Path.Combine(TestRepo.Root, file)).Any(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal) && StartsTheCommand.IsMatch(line));
+
+    /// <summary>The spellings <see cref="StartsTheCommand"/> must catch, and a read of the CLI's build output that starts nothing.</summary>
+    [Theory]
+    [InlineData("var p = Process.Start(TestRepo.CobolCommand, args);", true)]
+    [InlineData("Process.Start(TestRepo.SrcBin(\"WiseOwl.Cobol.Cli\", \"cobol.exe\"));", true)]
+    [InlineData("string cli = SrcBin(\"WiseOwl.Cobol.Cli\", OperatingSystem.IsWindows() ? \"cobol.exe\" : \"cobol\");", true)]
+    [InlineData("string exe = Path.Combine(dir, \"cobol.exe\");", true)]
+    [InlineData("Process.Start(\"dotnet\", $\"exec {dir}/WiseOwl.Cobol.Cli.dll x.cob\");", true)]
+    [InlineData("string shipped = TestRepo.SrcBin(\"WiseOwl.Cobol.Cli\", \"ReadyToRun\", platform, RuntimeFile);", false)]
+    public void TheCommandPattern_CatchesEveryWayToStartIt(string line, bool starts) => Assert.Equal(starts, StartsTheCommand.IsMatch(line));
+
     [Fact]
     public void NoTestSource_StartsTheCobolCommand_WithoutBeingNamedHere()
     {
-        var scope = new TreeScope(Under: ["tests/"], Except: ["tests/WiseOwl.Cobol.Tests.RepoDrift/CompileWorkerDriftTests.cs"], Kinds: [".cs"]);
-        var offenders = TrackedTree.Files(scope)
+        var offenders = TrackedTree.Files(TestSources)
             .Where(f => !CommandReaders.Contains(f))
-            .Where(f => File.ReadAllText(Path.Combine(TestRepo.Root, f)).Contains("CobolCommand", StringComparison.Ordinal))
+            .Where(Starts)
             .ToList();
         Assert.True(offenders.Count == 0,
             "a test source starts the cobol command; one that compiles many programs sends them to the warm worker (`cobol serve`, "

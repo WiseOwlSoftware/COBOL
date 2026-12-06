@@ -26,6 +26,12 @@ namespace WiseOwl.Cobol.Cli;
 /// the compiler reads, the working directory and the environment, are set for the request and restored after it
 /// (<see cref="Isolation"/>); the compiler reads them through <c>CompilationInputs</c> and nowhere else. Requests run serially, so one request's
 /// state is never visible to another; parallelism is more workers, never more threads in one.</para>
+/// <para><b>WHAT A REQUEST CANNOT CHANGE.</b> The .NET runtime reads some variables once, when the process starts, and caches what it read:
+/// <c>TZ</c> (<c>TimeZoneInfo.Local</c> on Linux), <c>LANG</c> and the other locale variables (the initial culture), and the <c>DOTNET_*</c>
+/// settings (<c>DOTNET_SYSTEM_GLOBALIZATION_INVARIANT</c>). A request's <c>env</c> sets them for its compile's own reads but cannot change what the
+/// runtime cached, so a request whose values of these differ from the worker's start environment is NOT the cold command's. run.py starts its
+/// workers in, and sends every request, one base environment (its own, plus the adapter's <c>WISEOWL_COBOL_*</c> and per-file names), so the
+/// two agree there.</para>
 /// <para><b>WHAT IS NOT SERVED.</b> <c>--run</c> (the compiled program would inherit the worker's protocol pipes: the harness runs a compiled program
 /// as its own process) and a nested <c>serve</c>; each is answered with <see cref="UsageExitCode"/>, never run.</para>
 /// <para><b>CRASH AND HANG.</b> A request that kills this process or never answers ends only itself: the harness sees the pipe close or its own
@@ -81,8 +87,7 @@ internal static class CompileWorker
         // corrupt an answer line), during one they are the request's captures, and the process's own are put back at the end.
         var originalOut = Console.Out;
         var originalError = Console.Error;
-        Console.SetOut(TextWriter.Null);
-        Console.SetError(TextWriter.Null);
+        RouteConsole(TextWriter.Null, TextWriter.Null);
         var isolation = Isolation.Capture();
         try
         {
@@ -95,10 +100,17 @@ internal static class CompileWorker
         }
         finally
         {
-            Console.SetOut(originalOut);
-            Console.SetError(originalError);
+            RouteConsole(originalOut, originalError);
         }
         return 0;
+    }
+
+    /// <summary>The one place the worker sets the process's console writers (ProcessStateOwnerDriftTests' owner row for this file): <c>cobol serve</c>
+    /// IS its process, entered only through <see cref="Program.Parse"/> from the CLI's <c>Main</c>, so the console is its own to route.</summary>
+    private static void RouteConsole(TextWriter output, TextWriter error)
+    {
+        Console.SetOut(output);
+        Console.SetError(error);
     }
 
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -133,8 +145,7 @@ internal static class CompileWorker
         int exit = 0;
         try
         {
-            Console.SetOut(outWriter);
-            Console.SetError(errWriter);
+            RouteConsole(outWriter, errWriter);
             var configuration = new InvocationConfiguration { EnableDefaultExceptionHandler = false, Output = outWriter, Error = errWriter };
             exit = Program.RunGuarded(args, () => Program.Parse(args).Invoke(configuration), errWriter);
         }
@@ -145,8 +156,7 @@ internal static class CompileWorker
         finally
         {
             isolation.Leave();
-            Console.SetOut(TextWriter.Null);
-            Console.SetError(TextWriter.Null);
+            RouteConsole(TextWriter.Null, TextWriter.Null);
         }
         return new Answer(exit, Convert.ToBase64String(stdout.ToArray()), Convert.ToBase64String(stderr.ToArray()),
             Overflowed: stdout.Overflowed || stderr.Overflowed);
@@ -208,7 +218,7 @@ internal static class CompileWorker
         }
 
         // The environment is case-insensitive on Windows and case-sensitive elsewhere: the dictionary must agree with the OS it describes.
-        private static StringComparer EnvironmentComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        private static StringComparer EnvironmentComparer => OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;   // not a COBOL word: an environment variable name
 
         /// <summary>Make the process's working directory <paramref name="cwd"/> (the baseline's when null) and its environment exactly
         /// <paramref name="env"/> (the baseline's when null).</summary>
