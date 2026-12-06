@@ -24,11 +24,11 @@
       *>      read of IXF returns A1yy, B2zz, C3xx.
       *>   2  SORT DESCENDING KEY SK USING IXF GIVING RLG. IXF is read in prime-key order (GR12 b, §2023:12.4.5.5.3 GR2c;
       *>      the sorted order is C3xx, B2zz, A1yy, and RLG (ACCESS DYNAMIC) receives them as relative records 1, 2,
-      *>      3 (GR15 b): REL 01 C3xx, REL 02 B2zz, REL 03 A1yy, and after the statement the relative key data item
-      *>      "indicates the last record returned": RK2 = 03.
+      *>      3 (GR15 b): REL  1 C3xx, REL  2 B2zz, REL  3 A1yy, and after the statement the relative key data item
+      *>      "indicates the last record returned": RK2 = 3.
       *>   3  MERGE ASCENDING KEY SK USING IXF IXH GIVING RLH (RLH ACCESS SEQUENTIAL). IXH holds A2aa and D4dd, so
       *>      the merged order is A1yy, A2aa, B2zz, C3xx, D4dd, written as relative records 1..5 (GR12 b), and RK3
-      *>      reads 05.
+      *>      reads 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB994KEY.
        ENVIRONMENT DIVISION.

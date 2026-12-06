@@ -35,7 +35,7 @@
       *> Derivation. S1 = "12,ABCDE::XY" (12 chars), DELIMITED BY "," OR
       *>   "::".
       *> Every receiver is preset so that a store is visible.
-      *> N1=0012   the first area "12" (GR11c, alphanumeric) is MOVEd
+      *> N1=  12   the first area "12" (GR11c, alphanumeric) is MOVEd
       *>   into
       *>           the numeric receiver N1 PIC 9(4): a 2-digit unsigned
       *>           integer, decimal-aligned, zero-filled on the left.

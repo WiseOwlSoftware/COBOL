@@ -30,8 +30,7 @@
            MOVE "BB" TO K1 (3).
            MOVE "10" TO K2 (3).
            SEARCH ALL T
-               AT END
-               DISPLAY "NONE"
+               AT END DISPLAY "NONE"
                WHEN K1 (IX) = W (1:2)
                 AND K2 (IX) = W (3:2)
                    SET N TO IX

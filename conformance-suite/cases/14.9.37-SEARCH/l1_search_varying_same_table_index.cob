@@ -39,8 +39,7 @@
            SET IX1 TO 5.
            SET IX2 TO 2.
            SEARCH WS-E VARYING IX2
-               AT END
-               DISPLAY "L41=ATEND"
+               AT END DISPLAY "L41=ATEND"
                WHEN WS-E(IX2) = 4
                    SET WS-A TO IX2
                    DISPLAY "L41=FOUND"

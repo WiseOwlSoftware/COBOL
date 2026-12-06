@@ -26,7 +26,7 @@
       *> it: 2, then 3, then the newly written 10, then AT END. An
       *> implementation that moved the indicator to the written record
       *> would print REL END first.
-      *>   REL W 00 / REL N 0002 R02 / REL N 0003 R03 / REL N 0010 R10 /
+      *>   REL W 00 / REL N    2 R02 / REL N    3 R03 / REL N   10 R10 /
       *>   REL END
       *> No indexed leg: §2023:14.9.30.4's indexed READ NEXT rules key on
       *> "the previous operation on the file", which the intervening
@@ -66,14 +66,12 @@
            READ RELF INVALID KEY CONTINUE END-READ
            MOVE 10 TO RK
            MOVE "R10" TO RDATA
-           WRITE RREC INVALID KEY
-           DISPLAY "REL W INVALID"
+           WRITE RREC INVALID KEY DISPLAY "REL W INVALID"
            END-WRITE
            DISPLAY "REL W " RFS
            PERFORM 4 TIMES
                READ RELF NEXT RECORD
-                   AT END
-                   DISPLAY "REL END"
+                   AT END DISPLAY "REL END"
                    NOT AT END
                    MOVE RK TO RK-E
                    DISPLAY "REL N " RK-E " " RDATA

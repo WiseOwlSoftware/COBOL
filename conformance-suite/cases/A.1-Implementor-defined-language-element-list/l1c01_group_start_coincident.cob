@@ -20,12 +20,12 @@
       *> a 3-byte group whose first two bytes are G1". T REDEFINES G, so
       *> T(n:1) is byte n of G.
       *> DERIVATION of every .out line:
-      *>   LENGTH(G) = 2 (G1) + 1 (G2), no slack         -> LEN-G=03
+      *>   LENGTH(G) = 2 (G1) + 1 (G2), no slack         -> LEN-G= 3
       *>   G1 := 0 is binary zero in either byte order, and
       *>   G1 is bytes 1-2 of G -> T(1:2) = LOW-VALUES   -> G1-AT-1
       *>   G2 := "Z" directly after G1 -> T(3:1) = "Z"   -> G2-AT-3
       *>   D (X(2), 9(3)) <- "XY123": D1 is bytes 1-2, D2 bytes 3-5
-      *>                         -> D1=XY D2=123 LEN-D=05
+      *>                         -> D1=XY D2=123 LEN-D= 5
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C01O.
        DATA DIVISION.

@@ -20,8 +20,8 @@
       *> At COBOL-85 a PICTURE holds at most 18 digits, so the
       *> 20-digit power is shown through MOD only (its twin at 2014
       *> and 2023 is pb5891_p_scaled_exponent).
-      *> EXPECTED: A 0801; Z PIC 9P VALUE 20 gives MOD (2 ** Z, 1000)
-      *> = MOD (1048576, 1000) = 576 (B 0576).
+      *> EXPECTED: A  801; Z PIC 9P VALUE 20 gives MOD (2 ** Z, 1000)
+      *> = MOD (1048576, 1000) = 576 (B  576).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5891G.
        DATA DIVISION.

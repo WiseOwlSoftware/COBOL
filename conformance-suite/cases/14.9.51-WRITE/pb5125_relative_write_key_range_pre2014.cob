@@ -68,12 +68,10 @@
            DISPLAY "CLOSE2=" FS.
            OPEN INPUT RV.
            MOVE SPACES TO RVR.
-           READ RV NEXT RECORD AT END
-           DISPLAY "READ1 AT END".
+           READ RV NEXT RECORD AT END DISPLAY "READ1 AT END".
            MOVE RK TO RK-E
            DISPLAY "READ1=" FS " " RK-E " " RVR.
-           READ RV NEXT RECORD AT END
-           DISPLAY "READ2 AT END".
+           READ RV NEXT RECORD AT END DISPLAY "READ2 AT END".
            DISPLAY "READ2=" FS.
            CLOSE RV.
            STOP RUN.

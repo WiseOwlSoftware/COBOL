@@ -25,10 +25,10 @@
       *>    GENERATE DET-2 -> A's is not GLOBAL, so b) finds none: nothing
       *> C: GENERATE DET-1 -> B's is not GLOBAL, so b) goes on to A
       *>                                          "A-GLOBAL DET-1 N=3"
-      *>    TOT-N = 1+1+2+2+3 = 09 (§2023:13.18.54.4 GR7c.1 - WS-N is added
+      *>    TOT-N = 1+1+2+2+3 = 9 (§2023:13.18.54.4 GR7c.1 - WS-N is added
       *>    at every GENERATE for the report); PAGE-COUNTER OF R-1 = 1.
       *>    TERMINATE R-1 -> the CF FINAL group TOT: C none, B none, A's
-      *>    GLOBAL one (GR4 b) twice removed)     "A-GLOBAL TOT   T=09"
+      *>    GLOBAL one (GR4 b) twice removed)     "A-GLOBAL TOT   T= 9"
       *> The FD is GLOBAL too: §2023:14.9.16.3 SR3 and §2023:14.9.46.3 SR2 require it
       *> of a contained GENERATE / TERMINATE (the refused shape is
       *> conformance:cases/14.9.16-GENERATE/pb369-contained-report-file-not-global).

@@ -22,10 +22,8 @@
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE BIG SML = 123456
-               ON SIZE ERROR
-               DISPLAY "SE"
-               NOT ON SIZE ERROR
-               DISPLAY "OK"
+               ON SIZE ERROR DISPLAY "SE"
+               NOT ON SIZE ERROR DISPLAY "OK"
            END-COMPUTE
            MOVE BIG TO BIG-E
            MOVE SML TO SML-E

@@ -24,13 +24,13 @@
       *>   - the 10th would make it 9999999999999999991, OUTSIDE that range, so GR4 a) applies: the SET is
       *>     unsuccessful and IX is unchanged at 8999999999999999992.
       *> The nine DOWN BY statements then subtract 8999999999999999991, leaving IX at exactly 1, and
-      *> SET N TO IX reads that occurrence number => 0001.
+      *> SET N TO IX reads that occurrence number => 1.
       *>
       *> If the tenth UP BY had wrapped instead of being refused - the pre-PB459 behaviour - IX would have
       *> become -8446744073709551625 and the nine subtractions would have driven it further away, so this one
       *> line distinguishes the two implementations exactly.
       *>
-      *>   BACK-TO=0001
+      *>   BACK-TO=   1
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB459SETIX85.
        DATA DIVISION.

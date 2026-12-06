@@ -72,7 +72,7 @@
       *> feed, the last one (line 12) at CLOSE, so the reader sees 12 line
       *> feeds; the first A is on the line after the 4 that ended blank,
       *> the first B after 10 and the first C after 11:
-      *> LINES=0012, A@=0005, B@=0011, C@=0012. A compiler that keeps the
+      *> LINES=  12, A@=   5, B@=  11, C@=  12. A compiler that keeps the
       *> margins in the LINAGE-COUNTER but not on the medium writes the 5
       *> margin lines between AAAA and BBBB as ONE, and produces LINES=0004,
       *> A@=0002, B@=0003, C@=0004 — every one of the four values differs,

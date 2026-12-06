@@ -37,8 +37,7 @@
        PROCEDURE DIVISION.
        PB4305-LEAD.
            SET RELF TO TRUE.
-           IF RELF
-           DISPLAY "COND" END-IF.
+           IF RELF DISPLAY "COND" END-IF.
            MOVE X TO X-E
            DISPLAY X-E.
            EXIT PROGRAM.

@@ -40,9 +40,9 @@
       *>   -> OK §2023:14.7.5 3)
       *> Derivation (a wrong order/timing changes the line shown in []):
       *> 1 ADD X TO X Y, X=5 Y=1: intermediate 5 fixed first; X=5+5,
-      *>   Y=1+5.                     "1 X=10 Y=06"  [Y=11 if re-read]
+      *>   Y=1+5.                     "1 X=10 Y= 6"  [Y=11 if re-read]
       *> 2 COMPUTE X Y = X + 1, X=5: intermediate 6 for both.
-      *>                              "2 X=06 Y=06"  [Y=07]
+      *>                              "2 X= 6 Y= 6"  [Y=07]
       *> 3 MULTIPLY X BY X Y, X=5 Y=2: multiplier 5 fixed; X=25 Y=10.
       *>                              "3 X=25 Y=10"  [Y=50]
       *> 4 ADD 1 TO I T (I), I=1: I stored first (2), then T (I) is
@@ -122,16 +122,14 @@
            DISPLAY "6 I=" I-E " T=" TG.
            MOVE 7 TO S1 S2.
            ADD 5 TO S1 S2
-               ON SIZE ERROR
-               DISPLAY "7 SE"
+               ON SIZE ERROR DISPLAY "7 SE"
            END-ADD.
            MOVE S1 TO S1-E
            MOVE S2 TO S2-E
            DISPLAY "7 S1=" S1-E " S2=" S2-E.
            MOVE 3 TO V. MOVE 4 TO W.
            COMPUTE V W = 1 / Z0
-               ON SIZE ERROR
-               DISPLAY "8 SE"
+               ON SIZE ERROR DISPLAY "8 SE"
            END-COMPUTE.
            MOVE V TO V-E
            MOVE W TO W-E

@@ -48,13 +48,11 @@
        MAIN-PARA.
            MOVE 6 TO N. MOVE "H......" TO R. MOVE 1 TO N.
            STRING "XYZ" DELIMITED SIZE INTO G WITH POINTER N
-               ON OVERFLOW
-               DISPLAY "L1 OVERFLOW"
+               ON OVERFLOW DISPLAY "L1 OVERFLOW"
            END-STRING.
            MOVE N TO N-E
            DISPLAY "L1 " N-E.
-           MOVE 6 TO N.
-           DISPLAY "L1 " R.
+           MOVE 6 TO N. DISPLAY "L1 " R.
            MOVE "H2,XYZW" TO R. MOVE SPACES TO W.
            UNSTRING G DELIMITED "," INTO N W.
            MOVE N TO N-E
@@ -65,8 +63,7 @@
            DISPLAY "L3 " N-E " " W.
            MOVE 6 TO N. MOVE "H......" TO R. MOVE "000003" TO S.
            MOVE S TO N G.
-           MOVE 6 TO N.
-           DISPLAY "L4 " R.
+           MOVE 6 TO N. DISPLAY "L4 " R.
            MOVE "ABCDEF" TO T. MOVE 2 TO N.
            SET IX TO 1.
            SEARCH TE VARYING N

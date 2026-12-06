@@ -42,8 +42,7 @@
            SET IX2 TO 5.
            SET IX3 TO 3.
            SEARCH WS-E
-               AT END
-               DISPLAY "G3=ATEND"
+               AT END DISPLAY "G3=ATEND"
                WHEN WS-E(IX1) = 4
                    SET WS-A TO IX1
                    DISPLAY "G3=FOUND"

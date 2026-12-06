@@ -67,7 +67,5 @@
            DISPLAY "G2=[" F-A OF G2 "|" F-B-E1 "|" F-D OF G2 "]"
            MOVE F-B OF G3 TO F-B-E2
            DISPLAY "G3=[" F-A OF G3 "|" F-B-E2 "|" F-D OF G3 "]"
-           IF G2 = G3
-           DISPLAY "SAME=T" ELSE
-           DISPLAY "SAME=F" END-IF
+           IF G2 = G3 DISPLAY "SAME=T" ELSE DISPLAY "SAME=F" END-IF
            STOP RUN.

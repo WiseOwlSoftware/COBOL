@@ -29,15 +29,13 @@
            SET GI TO 2.
            SET HI TO 1.
            SEARCH H
-               AT END
-               DISPLAY "NOT FOUND"
+               AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) > 7
                    MOVE H (GI, HI) TO H-E1
                    DISPLAY "FOUND " H-E1
            END-SEARCH.
            SEARCH ALL H
-               AT END
-               DISPLAY "NOT FOUND"
+               AT END DISPLAY "NOT FOUND"
                WHEN H (GI, HI) = 9
                    MOVE H (GI, HI) TO H-E1
                    DISPLAY "FOUND " H-E1

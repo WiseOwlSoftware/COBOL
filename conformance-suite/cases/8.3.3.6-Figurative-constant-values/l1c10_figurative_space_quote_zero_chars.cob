@@ -42,7 +42,7 @@
       *>             '"', so the literal content is three '"'.
       *>  ZR=[000]   MOVE ZERO to X(3): GR1/GR4 the character '0'.
       *>  ZREQ=Y     X3 = "000".
-      *>  ORD=033 033 049 035   ORD of X(1) holding the literal " ",
+      *>  ORD= 33  33  49  35   ORD of X(1) holding the literal " ",
       *>             then SPACE, ZERO, QUOTE: the DOC-A.1-74 values
       *>             33/49/35; the first two equal proves SPACE is the
       *>             same character as the literal space.
@@ -65,20 +65,14 @@
            MOVE SPACE TO X3.
            DISPLAY "SP=[" X3 "]".
            DISPLAY "SP1=[" SPACE "]".
-           IF X3 = "   "
-           DISPLAY "SPEQ=Y" ELSE
-           DISPLAY "SPEQ=N".
+           IF X3 = "   " DISPLAY "SPEQ=Y" ELSE DISPLAY "SPEQ=N".
            MOVE QUOTE TO X3.
            DISPLAY "QT=[" X3 "]".
            DISPLAY "QT1=[" QUOTE "]".
-           IF X3 = """"""""
-           DISPLAY "QTEQ=Y" ELSE
-           DISPLAY "QTEQ=N".
+           IF X3 = """""""" DISPLAY "QTEQ=Y" ELSE DISPLAY "QTEQ=N".
            MOVE ZERO TO X3.
            DISPLAY "ZR=[" X3 "]".
-           IF X3 = "000"
-           DISPLAY "ZREQ=Y" ELSE
-           DISPLAY "ZREQ=N".
+           IF X3 = "000" DISPLAY "ZREQ=Y" ELSE DISPLAY "ZREQ=N".
            MOVE " " TO X1.
            COMPUTE O1 = FUNCTION ORD (X1).
            MOVE SPACE TO X1.

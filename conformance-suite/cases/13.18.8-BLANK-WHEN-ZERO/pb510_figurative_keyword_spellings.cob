@@ -29,17 +29,12 @@
        01 N1 PIC S9(3) VALUE ZEROES.
        01 X1 PIC X(3) VALUE SPACES.
        01 X2 PIC X(3).
-       01  B1-E PIC ZZ9 BLANK WHEN ZERO.
-       01  B2-E PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO B1 B2
-           MOVE B1 TO B1-E
-           MOVE B2 TO B2-E
-           DISPLAY "B1=[" B1-E "] B2=[" B2-E "]"
+           DISPLAY "B1=[" B1 "] B2=[" B2 "]"
            MOVE 7 TO B1
-           MOVE B1 TO B1-E
-           DISPLAY "B1=[" B1-E "]"
+           DISPLAY "B1=[" B1 "]"
            IF N1 IS ZERO
                DISPLAY "N1 IS ZERO"
            END-IF

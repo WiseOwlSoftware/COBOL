@@ -68,48 +68,37 @@
            OPEN INPUT FR
            MOVE 4 TO RK
            READ FR
-               INVALID KEY
-               DISPLAY "R4 INVALID"
-               NOT INVALID KEY
-               DISPLAY "R4 FOUND"
+               INVALID KEY DISPLAY "R4 INVALID"
+               NOT INVALID KEY DISPLAY "R4 FOUND"
            END-READ
            DISPLAY "R4 " ST " " R-REC
-           READ FR NEXT AT END
-           DISPLAY "N4 AT END" END-READ
+           READ FR NEXT AT END DISPLAY "N4 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "N4 " ST " " RK-E " " R-REC
            MOVE 2 TO RK
            READ FR
-               INVALID KEY
-               DISPLAY "R2 INVALID"
+               INVALID KEY DISPLAY "R2 INVALID"
            END-READ
            DISPLAY "R2 " ST " " R-REC
-           READ FR NEXT AT END
-           DISPLAY "N2 AT END" END-READ
+           READ FR NEXT AT END DISPLAY "N2 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "N2 " ST " " RK-E " " R-REC
            MOVE 3 TO RK
            READ FR
-               INVALID KEY
-               DISPLAY "R3 INVALID"
-               NOT INVALID KEY
-               DISPLAY "R3 FOUND"
+               INVALID KEY DISPLAY "R3 INVALID"
+               NOT INVALID KEY DISPLAY "R3 FOUND"
            END-READ
            DISPLAY "R3 " ST
            MOVE 9 TO RK
            READ FR
-               INVALID KEY
-               DISPLAY "R9 INVALID"
-               NOT INVALID KEY
-               DISPLAY "R9 FOUND"
+               INVALID KEY DISPLAY "R9 INVALID"
+               NOT INVALID KEY DISPLAY "R9 FOUND"
            END-READ
            DISPLAY "R9 " ST
            MOVE 0 TO RK
            READ FR
-               INVALID KEY
-               DISPLAY "R0 INVALID"
-               NOT INVALID KEY
-               DISPLAY "R0 FOUND"
+               INVALID KEY DISPLAY "R0 INVALID"
+               NOT INVALID KEY DISPLAY "R0 FOUND"
            END-READ
            DISPLAY "R0 " ST
            MOVE 7 TO RK

@@ -18,19 +18,19 @@
       *> "derived from THE QUOTIENT by truncation of digits at the least significant end", with the same
       *> number of digits and the same decimal point location as identifier-3; §2023:14.7.7 GR3 NOTE 1
       *> confines ROUNDED to the final TRANSFER. Each line is hand-derived from those rules alone.
-      *>   A=3333  10 / 3 = 3.33333…, truncated at PIC 9V999's three fraction digits -> 3.333.
+      *>   A= 3.333  10 / 3 = 3.33333…, truncated at PIC 9V999's three fraction digits -> 3.333.
       *>   B=13    100 / 8 = 12.5 exactly; ROUNDED with no MODE is nearest-away-from-zero -> 13
       *>           (truncation would give 12, which is what a receiver-mode mix-up prints).
-      *>   C=014 002   100 / 7 = 14.2857…; identifier-3 PIC 9(3) takes 014, the subsidiary quotient is 14,
+      *>   C= 14   2   100 / 7 = 14.2857…; identifier-3 PIC 9(3) takes 014, the subsidiary quotient is 14,
       *>           remainder = 100 − 14 × 7 = 2.
-      *>   D=333 001   10 / 3 with PIC 9V99 receivers: quotient 3.33, subsidiary quotient 3.33,
-      *>           remainder = 10 − 3.33 × 3 = 10 − 9.99 = 0.01 (the display of a V-scaled item carries no
-      *>           point, so 3.33 prints 333 and 0.01 prints 001).
-      *>   E=67 020    ⛔ THE DISCRIMINATOR FOR GR6c/GR7. 20 / 3 = 6.66666…; identifier-3 is PIC 9V9 with
+      *>   D= 3.33  0.01   10 / 3 with PIC 9V99 receivers: quotient 3.33, subsidiary quotient 3.33,
+      *>           remainder = 10 − 3.33 × 3 = 10 − 9.99 = 0.01 (each shown through an edited item
+      *>           that inserts the point: 3.33 and 0.01).
+      *>   E= 6.7  0.20    ⛔ THE DISCRIMINATOR FOR GR6c/GR7. 20 / 3 = 6.66666…; identifier-3 is PIC 9V9 with
       *>           ROUNDED, so the STORED quotient is 6.7 — but the subsidiary quotient is derived from
       *>           the QUOTIENT by TRUNCATION, i.e. 6.6, so the remainder is 20 − 6.6 × 3 = 0.20. An
       *>           implementation that back-multiplied the ROUNDED stored value would compute
-      *>           20 − 6.7 × 3 = −0.10 and print 010 into the unsigned receiver.
+      *>           20 − 6.7 × 3 = −0.10 and print 0.10 into the unsigned receiver.
       *>   F=SIZEERR 777   §2023:14.7.5 case 2 — division by zero raises the size error condition; with the ON
       *>           SIZE ERROR phrase present, identifier-3 is left with its previous content (777).
       *>

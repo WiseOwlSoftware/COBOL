@@ -22,10 +22,10 @@
       *> REDEFINES (G3R REDEFINES G3) does not exclude its K.
       *> Start: every G1 item 1 (R1/R2 overlay: both 1); every G2
       *> item 10; K OF G3R = 1.
-      *>   "K=011 P1=011"   ADD CORRESPONDING G1 TO G2 pairs K and P1.
-      *>   "O1=010 R2=010 S1=010"  the three rule-5 exclusions
+      *>   "K= 11 P1= 11"   ADD CORRESPONDING G1 TO G2 pairs K and P1.
+      *>   "O1= 10 R2= 10 S1= 10"  the three rule-5 exclusions
       *>                           stay 10.
-      *>   "K=012"          ADD CORRESPONDING G3R TO G2: K pairs.
+      *>   "K= 12"          ADD CORRESPONDING G3R TO G2: K pairs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C04M.
        DATA DIVISION.

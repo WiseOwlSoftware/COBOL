@@ -36,25 +36,25 @@
       *>     (§2023:13.18.37.4 GR4b; cite.py labels it "4) a) 3." - the
       *>     PB1554 labelling slip).
       *> DERIVATION (C = what an unsuppressed / printed group would do):
-      *>   S0  after INITIATE                      LC=00 PC=01
-      *>   S1  DET-A, first body group -> line 2   LC=02 PC=01
-      *>   S2  DUM                                 LC=02 PC=01
+      *>   S0  after INITIATE                      LC= 0 PC= 1
+      *>   S1  DET-A, first body group -> line 2   LC= 2 PC= 1
+      *>   S2  DUM                                 LC= 2 PC= 1
       *>   S3  DET-S suppressed (C: line 3, NG+1 -> LC 4)
-      *>                                           LC=02 PC=01
-      *>   S4  DET-A x5 -> lines 3,4,5,6,7         LC=07 PC=01
+      *>                                           LC= 2 PC= 1
+      *>   S4  DET-A x5 -> lines 3,4,5,6,7         LC= 7 PC= 1
       *>   S5  DUM (C: a printed line would need 8 > 7, advance)
-      *>                                           LC=07 PC=01
+      *>                                           LC= 7 PC= 1
       *>   S6  DET-S suppressed (C: fit 8 > 7 -> page advance)
-      *>                                           LC=07 PC=01
-      *>   S7  DET-A: fit 8 > 7 -> advance, line 2 LC=02 PC=02
+      *>                                           LC= 7 PC= 1
+      *>   S7  DET-A: fit 8 > 7 -> advance, line 2 LC= 2 PC= 2
       *>   S8  DET-N: fit 3 <= 7, line 3; NG 3+9=12 not < 9 -> LC 9
-      *>                                           LC=09 PC=02
+      *>                                           LC= 9 PC= 2
       *>   S9  DUM - the discriminating leg: any page fit run for the
       *>       dummy (trial >= 9 > 7) would advance to PC 3
-      *>                                           LC=09 PC=02
+      *>                                           LC= 9 PC= 2
       *>   S10 DET-S suppressed (C: fit 10 > 7 -> advance)
-      *>                                           LC=09 PC=02
-      *>   S11 DET-A: fit 10 > 7 -> advance, line 2 LC=02 PC=03
+      *>                                           LC= 9 PC= 2
+      *>   S11 DET-A: fit 10 > 7 -> advance, line 2 LC= 2 PC= 3
       *> S2/S5/S9 pin the dummy half; S3/S6/S10 the SUPPRESS half; S7,
       *> S8 and S11 are the printed controls that do move the counters.
       *> Edition: every construct here (TYPE DE, LINE PLUS, NEXT GROUP

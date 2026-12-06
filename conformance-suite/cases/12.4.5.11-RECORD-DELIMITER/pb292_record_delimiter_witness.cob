@@ -37,7 +37,7 @@
       *> successful execution of a READ or RETURN statement for the file,
       *> the contents of the data item referenced by data-name-1 will
       *> indicate the number of bytes in the record just read." Records
-      *> of 3 and 8 bytes are written, so 03 and 08 are read back.
+      *> of 3 and 8 bytes are written, so lengths 3 and 8 are read back.
       *> THE FOUR FILES COVER THE GENERAL FORMAT AND GR5's ANTECEDENT.
       *> 12.4.5.11.2 is a plain required choice - on the printed page
       *> RECORD, DELIMITER and STANDARD-1 are underlined and IS is not -

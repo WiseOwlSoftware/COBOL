@@ -24,7 +24,7 @@
       *>      "123" (no 5), "-" has none, "AB5CD" stops before the 5 -> "123-AB".
       *>   2) UNSTRING "AB,,CD,EF" DELIMITED BY ALL ",": the run of commas is ONE delimiter -> AB / CD / EF.
       *>   3) UNSTRING "12,34" INTO NV (PIC 9V9) M (PIC 9(4)): "12" is moved as the integer 12 to 9V9, keeping the low
-      *>      order digits -> 2.0, shown "20"; "34" -> 0034.
+      *>      order digits -> 2.0, shown " 2.0"; "34" -> 34, shown "  34".
       *>   4) UNSTRING "AB,CD" DELIMITED BY "," into alphanumeric receivers: AB / CD.
       *>   5) UNSTRING "AB,CD5EF" DELIMITED BY "," OR "5": AB / CD / EF.
       *>   6) UNSTRING FUNCTION UPPER-CASE("a,b") DELIMITED BY ",": a function-identifier is an identifier-1 -> A / B.

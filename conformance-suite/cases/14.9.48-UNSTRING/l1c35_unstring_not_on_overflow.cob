@@ -36,7 +36,7 @@
       *>   used,
       *>    nothing left: no overflow -> imperative-statement-2 runs
       *>      AFTER
-      *>    the transfer, so it sees P=06 T=2 R1 "AB" R2 "CD"; then
+      *>    the transfer, so it sees P= 6 T=2 R1 "AB" R2 "CD"; then
       *>      control
       *>    reaches the end of the statement: "V1 END".
       *> V2 INTO R1 R2 R3: S is exhausted with R3 unused - not a GR15
@@ -45,7 +45,7 @@
       *>   control
       *>    goes to the end: only "V3 END".
       *> V4 WITH POINTER 5 (= the size of S, so not GR15a): "D" is
-      *>    examined into R1, P=06, no overflow -> "V4 NOT [D ] P=06".
+      *>    examined into R1, P= 6, no overflow -> "V4 NOT [D ] P= 6".
       *> V5 INTO R1 only: "CD" unexamined -> overflow; ON branch only:
       *>    "V5 OVF", "V5 END" (NOT ignored, GR16e).
        IDENTIFICATION DIVISION.
@@ -65,8 +65,7 @@
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1 R2
                WITH POINTER P TALLYING IN T
-               ON OVERFLOW
-               DISPLAY "V1 OVF"
+               ON OVERFLOW DISPLAY "V1 OVF"
                NOT ON OVERFLOW
                    MOVE P TO P-E
                    MOVE T TO T-E
@@ -75,23 +74,20 @@
            DISPLAY "V1 END"
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1 R2 R3
-               ON OVERFLOW
-               DISPLAY "V2 OVF"
+               ON OVERFLOW DISPLAY "V2 OVF"
                NOT ON OVERFLOW
                    DISPLAY "V2 NOT [" R1 "][" R2 "][" R3 "]"
            END-UNSTRING
            DISPLAY "V2 END"
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1 R2
-               ON OVERFLOW
-               DISPLAY "V3 OVF"
+               ON OVERFLOW DISPLAY "V3 OVF"
            END-UNSTRING
            DISPLAY "V3 END"
            PERFORM PRESET
            MOVE 5 TO P
            UNSTRING S DELIMITED BY "," INTO R1 WITH POINTER P
-               ON OVERFLOW
-               DISPLAY "V4 OVF"
+               ON OVERFLOW DISPLAY "V4 OVF"
                NOT ON OVERFLOW
                MOVE P TO P-E
                DISPLAY "V4 NOT [" R1 "] P=" P-E
@@ -99,10 +95,8 @@
            DISPLAY "V4 END"
            PERFORM PRESET
            UNSTRING S DELIMITED BY "," INTO R1
-               ON OVERFLOW
-               DISPLAY "V5 OVF"
-               NOT ON OVERFLOW
-               DISPLAY "V5 NOT"
+               ON OVERFLOW DISPLAY "V5 OVF"
+               NOT ON OVERFLOW DISPLAY "V5 NOT"
            END-UNSTRING
            DISPLAY "V5 END"
            STOP RUN.

@@ -37,25 +37,21 @@
            MOVE "KE" TO KK.
            MOVE 1 TO N.
            MOVE "X" TO T (1).
-           WRITE R1 INVALID KEY
-           DISPLAY "WRITE 1 FAILED".
+           WRITE R1 INVALID KEY DISPLAY "WRITE 1 FAILED".
            MOVE "CD" TO A.
            MOVE "LF" TO KK.
            MOVE 9 TO N.
            MOVE "Y" TO T (1).
            MOVE "Z" TO T (9).
-           WRITE R1 INVALID KEY
-           DISPLAY "WRITE 2 FAILED".
+           WRITE R1 INVALID KEY DISPLAY "WRITE 2 FAILED".
            CLOSE IX.
            OPEN INPUT IX.
            MOVE "KE" TO KK.
-           READ IX INVALID KEY
-           DISPLAY "READ KE FAILED".
+           READ IX INVALID KEY DISPLAY "READ KE FAILED".
            MOVE N TO N-E
            DISPLAY "KE " A " " KK " " N-E " " T (1).
            MOVE "LF" TO KK.
-           READ IX INVALID KEY
-           DISPLAY "READ LF FAILED".
+           READ IX INVALID KEY DISPLAY "READ LF FAILED".
            MOVE N TO N-E
            DISPLAY "LF " A " " KK " " N-E " " T (1) T (9).
            CLOSE IX.

@@ -59,8 +59,7 @@
            SET IX1 TO 1.
            MOVE 0 TO VI.
            SEARCH E1 VARYING VI
-               AT END
-               DISPLAY "S1-END"
+               AT END DISPLAY "S1-END"
                WHEN E1 (IX1) = "C"
                MOVE VI TO VI-E
                DISPLAY "S1-HIT " VI-E
@@ -68,8 +67,7 @@
            SET IX1 TO 1.
            SET IXD TO IX1.
            SEARCH E1 VARYING IXD
-               AT END
-               DISPLAY "S2-END"
+               AT END DISPLAY "S2-END"
                WHEN E1 (IX1) = "D" CONTINUE
            END-SEARCH.
            SET IX1 TO 1.

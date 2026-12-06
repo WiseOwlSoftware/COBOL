@@ -31,10 +31,10 @@
       *> L2INV=NO / L2V=K1   SR6 a) is satisfied by the prime record key itself.
       *> L3=WXYZ             GR2 - the THROUGH alias is an alphanumeric group item spanning WS-G1 and WS-G2, so
       *>                     a four-character move fills both.
-      *> L4=0007             GR1 - the non-THROUGH alias has WS-RK's attributes (PIC 9(4)) and WS-RK's storage,
+      *> L4=   7             GR1 - the non-THROUGH alias has WS-RK's attributes (PIC 9(4)) and WS-RK's storage,
       *>                     so MOVE 7 TO RK-ALIAS makes WS-RK 0007. Splitting the IDENTITY question out of the
       *>                     place must not disturb either.
-      *> L5=0010             GR1 again, as a RECEIVING arithmetic operand: ADD 3 TO RK-ALIAS is arithmetic on
+      *> L5=  10             GR1 again, as a RECEIVING arithmetic operand: ADD 3 TO RK-ALIAS is arithmetic on
       *>                     WS-RK's own numeric description.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB602KEYID85.
@@ -70,24 +70,20 @@
            OPEN OUTPUT RLF
            MOVE 1 TO WS-RK
            MOVE "R1" TO RL-REC
-           WRITE RL-REC INVALID KEY
-           DISPLAY "WR1=BAD" END-WRITE
+           WRITE RL-REC INVALID KEY DISPLAY "WR1=BAD" END-WRITE
            CLOSE RLF
            OPEN OUTPUT IXF
            MOVE "K001" TO IX-KEY
            MOVE "K1" TO IX-VAL
-           WRITE IX-REC INVALID KEY
-           DISPLAY "WK1=BAD" END-WRITE
+           WRITE IX-REC INVALID KEY DISPLAY "WK1=BAD" END-WRITE
            CLOSE IXF
 
       *> ---- L1: SR5 satisfied by the RELATIVE KEY item itself
            OPEN INPUT RLF
            MOVE 1 TO WS-RK
            START RLF KEY IS = WS-RK
-               INVALID KEY
-               DISPLAY "L1INV=YES"
-               NOT INVALID KEY
-               DISPLAY "L1INV=NO"
+               INVALID KEY DISPLAY "L1INV=YES"
+               NOT INVALID KEY DISPLAY "L1INV=NO"
            END-START
            READ RLF NEXT AT END CONTINUE END-READ
            DISPLAY "L1V=" RL-REC
@@ -97,10 +93,8 @@
            OPEN INPUT IXF
            MOVE "K001" TO IX-KEY
            START IXF KEY IS = IX-KEY
-               INVALID KEY
-               DISPLAY "L2INV=YES"
-               NOT INVALID KEY
-               DISPLAY "L2INV=NO"
+               INVALID KEY DISPLAY "L2INV=YES"
+               NOT INVALID KEY DISPLAY "L2INV=NO"
            END-START
            READ IXF NEXT AT END CONTINUE END-READ
            DISPLAY "L2V=" IX-VAL

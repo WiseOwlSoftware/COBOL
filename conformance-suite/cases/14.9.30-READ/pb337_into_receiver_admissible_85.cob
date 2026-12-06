@@ -20,7 +20,7 @@
       *>    a screen that tested only arm b) would reject this legal program.  14.9.30.4 GR4 b)
       *>    moves the record area to WS-NUM "according to the rules for the MOVE statement", and
       *>    Table 16 admits an alphanumeric sender into an integer numeric receiver, so the four
-      *>    characters "0042" written into the record arrive as the value 42: A=0042.
+      *>    characters "0042" written into the record arrive as the value 42: A=  42.
       *>  . B: TWO record descriptions, so arm a) FAILS and arm b) carries it -- both record-names
       *>    and identifier-1 are alphanumeric group items (13.18.29.4 GR3: no GROUP-USAGE clause,
       *>    not strongly typed, not a variable-length group).  The move is a group move, 14.9.25.4

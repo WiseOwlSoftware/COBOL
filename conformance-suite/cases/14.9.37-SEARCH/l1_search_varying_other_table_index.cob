@@ -52,8 +52,7 @@
            SET IX2 TO 5.
            SET JX TO 3.
            SEARCH WS-E VARYING JX
-               AT END
-               DISPLAY "L42=ATEND"
+               AT END DISPLAY "L42=ATEND"
                WHEN WS-E(IX1) = 4
                    SET WS-A TO IX1
                    DISPLAY "L42=FOUND"

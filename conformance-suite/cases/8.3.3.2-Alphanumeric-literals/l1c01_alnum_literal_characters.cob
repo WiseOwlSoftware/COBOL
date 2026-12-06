@@ -27,7 +27,7 @@
       *> (docs/CONFORMANCE.md DOC-A.1-8). This file is UTF-8 source.
       *> DERIVATION of every .out line (r2):
       *>   "é中x" is three characters (U+00E9, U+4E2D, x) -> LEN-1=3
-      *>   ORD(char 1) = 0xE9 + 1 = 234          -> ORD-E=00234
+      *>   ORD(char 1) = 0xE9 + 1 = 234          -> ORD-E=  234
       *>   ORD(char 2) = 0x4E2D + 1 = 20014      -> ORD-CJK=20014
       *>   MOVE to X(3) and DISPLAY round-trips them       -> [é中x]
       *> (r3/r4): only the opener's own symbol, in its own
@@ -38,7 +38,7 @@
       *>   "A＂＂B": 4 chars                                -> LEN-FW=4
       *>     ORD(char 2) = 0xFF02 + 1 = 65283    -> ORD-FW=65283
       *>   "A""B": 3 chars, char 2 = '"'                   -> LEN-DQ=3
-      *>     ORD(char 2) = 0x22 + 1 = 35         -> ORD-DQ=00035
+      *>     ORD(char 2) = 0x22 + 1 = 35         -> ORD-DQ=   35
       *>   "A''B": 4 chars                                 -> LEN-AP=4
       *> The apostrophe-delimited twin 'A''B' (3 chars) is a COBOL-2002
       *> literal (§2002:F.2 item 3) and is a leg of the 2002 golden

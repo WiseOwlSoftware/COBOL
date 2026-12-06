@@ -54,38 +54,30 @@
            OPEN INPUT FR
            MOVE 3 TO RK
            START FR KEY IS NOT LESS THAN RK
-               INVALID KEY
-               DISPLAY "NL3 INVALID"
+               INVALID KEY DISPLAY "NL3 INVALID"
            END-START
-           READ FR NEXT AT END
-           DISPLAY "NL3 AT END" END-READ
+           READ FR NEXT AT END DISPLAY "NL3 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "NL3 " ST " " RK-E " " R-REC
            MOVE 5 TO RK
            START FR KEY IS NOT < RK
-               INVALID KEY
-               DISPLAY "NS5 INVALID"
+               INVALID KEY DISPLAY "NS5 INVALID"
            END-START
-           READ FR NEXT AT END
-           DISPLAY "NS5 AT END" END-READ
+           READ FR NEXT AT END DISPLAY "NS5 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "NS5 " ST " " RK-E " " R-REC
            MOVE 2 TO RK
            START FR KEY GREATER RK
-               INVALID KEY
-               DISPLAY "GT2 INVALID"
+               INVALID KEY DISPLAY "GT2 INVALID"
            END-START
-           READ FR NEXT AT END
-           DISPLAY "GT2 AT END" END-READ
+           READ FR NEXT AT END DISPLAY "GT2 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "GT2 " ST " " RK-E " " R-REC
            MOVE 6 TO RK
            START FR KEY EQUAL RK
-               INVALID KEY
-               DISPLAY "EQ6 INVALID"
+               INVALID KEY DISPLAY "EQ6 INVALID"
            END-START
-           READ FR NEXT AT END
-           DISPLAY "EQ6 AT END" END-READ
+           READ FR NEXT AT END DISPLAY "EQ6 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "EQ6 " ST " " RK-E " " R-REC
            CLOSE FR

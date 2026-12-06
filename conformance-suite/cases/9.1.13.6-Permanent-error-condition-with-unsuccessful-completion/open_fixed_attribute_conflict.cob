@@ -224,8 +224,7 @@
       *>    otherwise meet a §2023:9.1.15 sharing conflict ('61') instead
       *>    of GR18's creation.
            READ F-SEQ
-               AT END
-               DISPLAY "S3-UNEXPECTED-AT-END"
+               AT END DISPLAY "S3-UNEXPECTED-AT-END"
            END-READ
            DISPLAY "S3B-SEQ-READ=" SQ-ST
            CLOSE F-SEQ
@@ -235,8 +234,7 @@
            OPEN INPUT F-SAME
            DISPLAY "S4-MATCH=" SM-ST
            READ F-SAME
-               AT END
-               DISPLAY "S4-UNEXPECTED-AT-END"
+               AT END DISPLAY "S4-UNEXPECTED-AT-END"
            END-READ
            DISPLAY "R1=[" SM-REC "]"
            CLOSE F-SAME
@@ -260,8 +258,7 @@
            OPEN INPUT F-BIG
            DISPLAY "S8-NEW-40=" BG-ST
            READ F-BIG
-               AT END
-               DISPLAY "S8-UNEXPECTED-AT-END"
+               AT END DISPLAY "S8-UNEXPECTED-AT-END"
            END-READ
            DISPLAY "R2=[" BG-REC "]"
            CLOSE F-BIG
@@ -296,18 +293,15 @@
       *>     SUCCESSFUL completion, the record still delivered and
       *>     right-space-filled into the 30-byte record area.
            READ G-WIDE
-               AT END
-               DISPLAY "S12A-UNEXPECTED-AT-END"
+               AT END DISPLAY "S12A-UNEXPECTED-AT-END"
            END-READ
            DISPLAY "S12A=" GW-ST " [" GW-REC "]"
            READ G-WIDE
-               AT END
-               DISPLAY "S12B-UNEXPECTED-AT-END"
+               AT END DISPLAY "S12B-UNEXPECTED-AT-END"
            END-READ
            DISPLAY "S12B=" GW-ST " [" GW-REC "]"
            READ G-WIDE
-               AT END
-               DISPLAY "S12C=EOF"
+               AT END DISPLAY "S12C=EOF"
            END-READ
            CLOSE G-WIDE
       *> 13. The direction the FORMAT records: a RELATIVE description
@@ -338,8 +332,7 @@
            OPEN INPUT H-VARY
            DISPLAY "S15-VARY-OPEN=" HV-ST
            READ H-VARY
-               AT END
-               DISPLAY "S15-UNEXPECTED-AT-END"
+               AT END DISPLAY "S15-UNEXPECTED-AT-END"
            END-READ
            MOVE HV-LEN TO HV-LEN-E
            DISPLAY "S15-VARY-READ=" HV-ST " LEN=" HV-LEN-E
@@ -354,8 +347,7 @@
            OPEN INPUT J-VARY
            DISPLAY "S16-VARY-BOUNDS-OPEN=" JV-ST
            READ J-VARY
-               AT END
-               DISPLAY "S16-UNEXPECTED-AT-END"
+               AT END DISPLAY "S16-UNEXPECTED-AT-END"
            END-READ
            DISPLAY "S16-VARY-BOUNDS-READ=" JV-ST
            CLOSE J-VARY

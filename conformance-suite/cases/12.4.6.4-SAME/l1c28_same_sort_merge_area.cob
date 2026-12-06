@@ -111,8 +111,7 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S1
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END
-                   DISPLAY "S1 " S1-REC
+                   NOT AT END DISPLAY "S1 " S1-REC
                END-RETURN
            END-PERFORM.
        IN-2 SECTION.
@@ -148,7 +147,6 @@
            PERFORM UNTIL WS-EOF = 1
                RETURN S3
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END
-                   DISPLAY "S3 " S3-REC
+                   NOT AT END DISPLAY "S3 " S3-REC
                END-RETURN
            END-PERFORM.

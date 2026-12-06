@@ -155,47 +155,35 @@
            OPEN OUTPUT PRTL.
            MOVE "AAAA" TO L-REC.
            WRITE L-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "L1 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "L1 NOEOP"
+               AT END-OF-PAGE DISPLAY "L1 EOP"
+               NOT AT END-OF-PAGE DISPLAY "L1 NOEOP"
            END-WRITE.
            MOVE "BBBB" TO L-REC.
            WRITE L-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "L2 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "L2 NOEOP"
+               AT END-OF-PAGE DISPLAY "L2 EOP"
+               NOT AT END-OF-PAGE DISPLAY "L2 NOEOP"
            END-WRITE.
            MOVE "CCCC" TO L-REC.
            WRITE L-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "L3 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "L3 NOEOP"
+               AT END-OF-PAGE DISPLAY "L3 EOP"
+               NOT AT END-OF-PAGE DISPLAY "L3 NOEOP"
            END-WRITE.
            CLOSE PRTL.
            OPEN OUTPUT PRTQ.
            MOVE "AAAA" TO Q-REC.
            WRITE Q-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "Q1 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "Q1 NOEOP"
+               AT END-OF-PAGE DISPLAY "Q1 EOP"
+               NOT AT END-OF-PAGE DISPLAY "Q1 NOEOP"
            END-WRITE.
            MOVE "BBBB" TO Q-REC.
            WRITE Q-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "Q2 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "Q2 NOEOP"
+               AT END-OF-PAGE DISPLAY "Q2 EOP"
+               NOT AT END-OF-PAGE DISPLAY "Q2 NOEOP"
            END-WRITE.
            MOVE "CCCC" TO Q-REC.
            WRITE Q-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "Q3 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "Q3 NOEOP"
+               AT END-OF-PAGE DISPLAY "Q3 EOP"
+               NOT AT END-OF-PAGE DISPLAY "Q3 NOEOP"
            END-WRITE.
            CLOSE PRTQ.
            MOVE 0 TO POSN. MOVE 0 TO EOF-SW.

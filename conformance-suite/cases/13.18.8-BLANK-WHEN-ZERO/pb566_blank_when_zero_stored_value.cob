@@ -36,7 +36,7 @@
       *>   it is pinned at 2023 by pb3566_numeric_edited_value_zero_2023, item ZB.)
       *>   INIT-VERB    INITIALIZE moves ZEROES to the item (14.9.20.4 GR6 c) -> 3 spaces.
       *>   DEEDIT-BACK  13.18.8.4 GR3 - the blanked item is a sending operand and the object of the operation
-      *>                is numeric, so its value is zero -> "00000".
+      *>                is numeric, so its value is zero -> "000.00", shown "  0.00".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB566BWZ.
        DATA DIVISION.
@@ -50,28 +50,21 @@
        01 WS-NSRC   PIC S9V9    VALUE -0.4.
        01 WS-BIG    PIC 9(3)    VALUE 100.
        01 WS-BACK   PIC 9(3)V99 VALUE 55.
-       01  WS-P-E PIC ZZ9 BLANK WHEN ZERO.
-       01  WS-HI-E PIC Z9 BLANK WHEN ZERO.
-       01  WS-VZ-E PIC ZZ9 BLANK WHEN ZERO.
        01  WS-BACK-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE WS-SRC TO WS-E
            DISPLAY "MOVE-LOW-E[" WS-E "]"
            MOVE WS-SRC TO WS-P
-           MOVE WS-P TO WS-P-E
-           DISPLAY "MOVE-LOW-P[" WS-P-E "]"
+           DISPLAY "MOVE-LOW-P[" WS-P "]"
            COMPUTE WS-E = WS-SRC
            DISPLAY "COMP-E[" WS-E "]"
            MULTIPLY WS-SRC BY 1 GIVING WS-P
-           MOVE WS-P TO WS-P-E
-           DISPLAY "MULG-P[" WS-P-E "]"
+           DISPLAY "MULG-P[" WS-P "]"
            MOVE WS-BIG TO WS-HI
-           MOVE WS-HI TO WS-HI-E
-           DISPLAY "MOVE-HIGH[" WS-HI-E "]"
+           DISPLAY "MOVE-HIGH[" WS-HI "]"
            MOVE 101 TO WS-HI
-           MOVE WS-HI TO WS-HI-E
-           DISPLAY "MOVE-HIGH-NZ[" WS-HI-E "]"
+           DISPLAY "MOVE-HIGH-NZ[" WS-HI "]"
            MOVE WS-NSRC TO WS-E
            DISPLAY "MOVE-NEG[" WS-E "]"
            MOVE 0.001 TO WS-CS
@@ -80,8 +73,7 @@
            DISPLAY "MOVE-CS-NZ[" WS-CS "]"
            MOVE 9 TO WS-VZ
            INITIALIZE WS-VZ
-           MOVE WS-VZ TO WS-VZ-E
-           DISPLAY "INIT-VERB[" WS-VZ-E "]"
+           DISPLAY "INIT-VERB[" WS-VZ "]"
            MOVE WS-SRC TO WS-P
            MOVE WS-P TO WS-BACK
            MOVE WS-BACK TO WS-BACK-E

@@ -63,8 +63,8 @@
       *>   RLD (ACCESS MODE DYNAMIC, relative, the RLR file): random
       *>     READ with RK2=2 -> R2 (GR4); READ
       *>       NEXT continues in ascending RRN -> R5 with RK2 = 05,
-      *>         then R9 09 => RLD:R2 02 / RLD:R5 05 /
-      *>       RLD:R9 09
+      *>         then R9 09 => RLD:R2  2 / RLD:R5  5 /
+      *>       RLD:R9  9
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C12K.
        ENVIRONMENT DIVISION.
@@ -130,65 +130,50 @@
            PERFORM UNTIL WS-EOF = "Y"
                READ SQ
                    AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                   DISPLAY "SQ:" SQ-REC
+                   NOT AT END DISPLAY "SQ:" SQ-REC
                END-READ
            END-PERFORM.
            CLOSE SQ.
       *> GR3 a) — relative, random
            OPEN OUTPUT RLR.
            MOVE 5 TO RK1. MOVE "R5" TO RLR-REC.
-           WRITE RLR-REC INVALID KEY
-           DISPLAY "RLR:W?" END-WRITE.
+           WRITE RLR-REC INVALID KEY DISPLAY "RLR:W?" END-WRITE.
            MOVE 2 TO RK1. MOVE "R2" TO RLR-REC.
-           WRITE RLR-REC INVALID KEY
-           DISPLAY "RLR:W?" END-WRITE.
+           WRITE RLR-REC INVALID KEY DISPLAY "RLR:W?" END-WRITE.
            MOVE 9 TO RK1. MOVE "R9" TO RLR-REC.
-           WRITE RLR-REC INVALID KEY
-           DISPLAY "RLR:W?" END-WRITE.
+           WRITE RLR-REC INVALID KEY DISPLAY "RLR:W?" END-WRITE.
            CLOSE RLR.
            OPEN INPUT RLR.
            MOVE 9 TO RK1.
            READ RLR
-               INVALID KEY
-               DISPLAY "RLR:INV " RLR-ST
-               NOT INVALID KEY
-               DISPLAY "RLR:" RLR-REC " " RLR-ST
+               INVALID KEY DISPLAY "RLR:INV " RLR-ST
+               NOT INVALID KEY DISPLAY "RLR:" RLR-REC " " RLR-ST
            END-READ.
            MOVE 3 TO RK1.
            READ RLR
-               INVALID KEY
-               DISPLAY "RLR:INV " RLR-ST
-               NOT INVALID KEY
-               DISPLAY "RLR:" RLR-REC " " RLR-ST
+               INVALID KEY DISPLAY "RLR:INV " RLR-ST
+               NOT INVALID KEY DISPLAY "RLR:" RLR-REC " " RLR-ST
            END-READ.
            CLOSE RLR.
       *> GR3 b) — indexed, random
            OPEN OUTPUT IXR.
            MOVE "C1" TO IXR-REC.
-           WRITE IXR-REC INVALID KEY
-           DISPLAY "IXR:W?" END-WRITE.
+           WRITE IXR-REC INVALID KEY DISPLAY "IXR:W?" END-WRITE.
            MOVE "A3" TO IXR-REC.
-           WRITE IXR-REC INVALID KEY
-           DISPLAY "IXR:W?" END-WRITE.
+           WRITE IXR-REC INVALID KEY DISPLAY "IXR:W?" END-WRITE.
            MOVE "B2" TO IXR-REC.
-           WRITE IXR-REC INVALID KEY
-           DISPLAY "IXR:W?" END-WRITE.
+           WRITE IXR-REC INVALID KEY DISPLAY "IXR:W?" END-WRITE.
            CLOSE IXR.
            OPEN INPUT IXR.
            MOVE "B" TO IXR-KEY.
            READ IXR
-               INVALID KEY
-               DISPLAY "IXR:INV " IXR-ST
-               NOT INVALID KEY
-               DISPLAY "IXR:" IXR-REC " " IXR-ST
+               INVALID KEY DISPLAY "IXR:INV " IXR-ST
+               NOT INVALID KEY DISPLAY "IXR:" IXR-REC " " IXR-ST
            END-READ.
            MOVE "Z" TO IXR-KEY.
            READ IXR
-               INVALID KEY
-               DISPLAY "IXR:INV " IXR-ST
-               NOT INVALID KEY
-               DISPLAY "IXR:" IXR-REC " " IXR-ST
+               INVALID KEY DISPLAY "IXR:INV " IXR-ST
+               NOT INVALID KEY DISPLAY "IXR:" IXR-REC " " IXR-ST
            END-READ.
            CLOSE IXR.
       *> GR4 — indexed, dynamic: random and sequential on one open
@@ -206,18 +191,15 @@
            OPEN INPUT IXD.
            MOVE "B" TO IXD-KEY.
            READ IXD KEY IS IXD-KEY
-               INVALID KEY
-               DISPLAY "IXD:INV " IXD-ST
-               NOT INVALID KEY
-               DISPLAY "IXD:" IXD-REC
+               INVALID KEY DISPLAY "IXD:INV " IXD-ST
+               NOT INVALID KEY DISPLAY "IXD:" IXD-REC
            END-READ.
            MOVE "N" TO WS-EOF.
            PERFORM UNTIL WS-EOF = "Y"
                READ IXD NEXT RECORD
                    AT END MOVE "Y" TO WS-EOF
                           DISPLAY "IXD:END"
-                   NOT AT END
-                   DISPLAY "IXD:" IXD-REC
+                   NOT AT END DISPLAY "IXD:" IXD-REC
                END-READ
            END-PERFORM.
            CLOSE IXD.
@@ -225,8 +207,7 @@
            OPEN INPUT RLD.
            MOVE 2 TO RK2.
            READ RLD
-               INVALID KEY
-               DISPLAY "RLD:INV " RLD-ST
+               INVALID KEY DISPLAY "RLD:INV " RLD-ST
                NOT INVALID KEY
                MOVE RK2 TO RK2-E
                DISPLAY "RLD:" RLD-REC " " RK2-E

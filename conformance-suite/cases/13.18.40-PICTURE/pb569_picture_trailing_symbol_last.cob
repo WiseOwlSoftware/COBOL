@@ -17,7 +17,7 @@
       *>                   separator period: MOVE 12 -> 012.
       *>   E4 PIC 999, VALUE ZERO. - ',' followed by a space is a SEPARATOR (8.3.5 rule 2), not a
       *>                   picture symbol, so character-string-1 is 999 (numeric) and SR7 does not
-      *>                   apply: 000
+      *>                   apply: 000, shown "  0"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB569P1.
        DATA DIVISION.

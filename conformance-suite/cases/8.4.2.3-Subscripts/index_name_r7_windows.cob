@@ -28,8 +28,7 @@
            MOVE T (IX + 1) TO T-E1
            DISPLAY T-E1
            SET IX UP BY 1
-           IF IX = 3
-           DISPLAY "REL-OK" END-IF
+           IF IX = 3 DISPLAY "REL-OK" END-IF
            PERFORM VARYING V FROM IX BY 1 UNTIL V > 4
                CONTINUE
            END-PERFORM

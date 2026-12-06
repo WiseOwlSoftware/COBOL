@@ -23,7 +23,7 @@
       *>         ALPHANUMERIC-EDITED BY "mn"   — Alphanumeric row x Alphanumeric column    -> AE = "mn   "
       *>                                         (PIC XXBXX: data positions 1,2,4,5 take "mn" then space fill,
       *>                                          the B inserts a space at position 3 — §2023:13.18.40.5 GR3)
-      *>         NUMERIC             BY 42     — Numeric/Integer row x Numeric column      -> NU = 042
+      *>         NUMERIC             BY 42     — Numeric/Integer row x Numeric column      -> NU =  42
       *>         NUMERIC-EDITED      BY 9      — Numeric/Integer row x Numeric column      -> NE = "   9"
       *>       IX is USAGE INDEX and is SUBORDINATE to identifier-1, so §2023:14.9.20.4 GR5a.1 excludes it from the
       *>       receiver set SILENTLY — that exclusion is NOT SR1 and must keep its silence; SR1 is a rule about
@@ -32,7 +32,7 @@
       *>       (alphabetic, alphanumeric, alphanumeric-edited) and ZEROES for numeric; the numeric-edited
       *>       receiver takes the figurative ZERO through the ordinary MOVE editing path, PIC ZZZ9 suppressing
       *>       the leading zeros -> "   0".
-      *>   T3  identifier-1 of CLASS NUMERIC — one of the eight classes SR1 admits (§2023:8.5.2.1 Table 2). -> 0000
+      *>   T3  identifier-1 of CLASS NUMERIC — one of the eight classes SR1 admits (§2023:8.5.2.1 Table 2). -> "   0"
       *>   T4  identifier-1 of CLASS ALPHABETIC — likewise admitted; GR6c fills it with SPACES. -> "    "
       *>   T5  identifier-1 that is a level-01 group with a level-66 RENAMES entry BESIDE it. SR5 forbids a
       *>       RENAMES clause in the data description entry of identifier-1, and REC's entry has none — the

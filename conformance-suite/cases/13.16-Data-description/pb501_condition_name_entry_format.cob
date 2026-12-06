@@ -31,18 +31,10 @@
        01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
-           IF N-SEVEN
-           DISPLAY "SEVEN=T" ELSE
-           DISPLAY "SEVEN=F" END-IF
-           IF N-RANGE
-           DISPLAY "RANGE=T" ELSE
-           DISPLAY "RANGE=F" END-IF
-           IF N-LIST
-           DISPLAY "LIST=T"  ELSE
-           DISPLAY "LIST=F"  END-IF
-           IF G-AB
-           DISPLAY "GAB=T"   ELSE
-           DISPLAY "GAB=F"   END-IF
+           IF N-SEVEN DISPLAY "SEVEN=T" ELSE DISPLAY "SEVEN=F" END-IF
+           IF N-RANGE DISPLAY "RANGE=T" ELSE DISPLAY "RANGE=F" END-IF
+           IF N-LIST  DISPLAY "LIST=T"  ELSE DISPLAY "LIST=F"  END-IF
+           IF G-AB    DISPLAY "GAB=T"   ELSE DISPLAY "GAB=F"   END-IF
            MOVE WS-N TO WS-N-E
            DISPLAY "N=" WS-N-E
            STOP RUN.

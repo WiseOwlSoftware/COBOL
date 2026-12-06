@@ -29,7 +29,7 @@
       *>
       *> GR1-EX-B / GR1-EX-C5   The standard's own example with A(1..5) = 1,2,5,4,9 and B = 3.
       *>                        temp = A(3) = 5; MOVE temp TO B makes B = 5; MOVE temp TO C(B) identifies C(5)
-      *>                        with the NEW B and stores the TEMP, so C(5) = 5 => B=5, C5=00005.
+      *>                        with the NEW B and stores the TEMP, so C(5) = 5 => B=5, C5=    5.
       *>                        (Re-reading A(B) after the first store gives A(5) = 9 - the defect.)
       *> GR1-RECV-K / -T3       The receiver half, which stays as it is: MOVE 3 TO K, T(K) with K = 1 stores
       *>                        K = 3 and then identifies T(K) with the NEW K, so T(3) = 3.

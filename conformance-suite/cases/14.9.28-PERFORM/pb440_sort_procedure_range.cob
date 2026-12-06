@@ -68,8 +68,7 @@
        OUT-P.
            PERFORM UNTIL W-EOF = "Y"
                RETURN S-FILE AT END MOVE "Y" TO W-EOF
-                   NOT AT END
-                   DISPLAY "OUT=" S-REC
+                   NOT AT END DISPLAY "OUT=" S-REC
                END-RETURN
            END-PERFORM.
        COUNT-SECT SECTION.

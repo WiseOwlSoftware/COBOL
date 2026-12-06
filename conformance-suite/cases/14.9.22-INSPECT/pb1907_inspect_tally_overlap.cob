@@ -51,7 +51,7 @@
       *>   C1  counters in separate records overlap nothing: the ONE
       *>       cycle of GR8 runs, ALL "BC" is tried first at each
       *>       position and fails, ALL "AB" matches at 1 and 4:
-      *>       BC=0 AB=2 (ISO 14.9.22.4 GR8 a), b))        [00,02]
+      *>       BC=0 AB=2 (ISO 14.9.22.4 GR8 a), b))        [ 0, 2]
       *>   C2  the counter is in a REDEFINES of the INSPECT item's
       *>       record, so the compiler cannot prove it disjoint, but
       *>       it sits over a different part: S2RT is S2T, S2D is

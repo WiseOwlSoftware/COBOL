@@ -31,7 +31,7 @@
       *>   CF-U at COLUMN 13 SUM WS-A  — altered to 500 after the INITIATE (GR12), + 11       => 0511
       *> WS-SEEN is CF-U read AFTER the TERMINATE.  GR2's second sentence resets a counter "at the end of the
       *> processing of the report group in which it is printed", and that group was just produced, so the counter
-      *> reads 00 — a value the rule fixes, not a measurement.
+      *> reads 0 (shown " 0") — a value the rule fixes, not a measurement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB882SCI.
        ENVIRONMENT DIVISION.

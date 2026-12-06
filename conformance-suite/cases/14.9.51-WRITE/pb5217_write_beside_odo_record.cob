@@ -121,8 +121,7 @@
            DISPLAY "S3 W " FS.
            CLOSE SF1.
            OPEN I-O SF1.
-           READ SF1 AT END
-           DISPLAY "S4 EOF".
+           READ SF1 AT END DISPLAY "S4 EOF".
            MOVE 1 TO N.
            MOVE "Q" TO S-RK (1:1).
            REWRITE S-R.
@@ -131,10 +130,8 @@
            OPEN INPUT SF1.
            MOVE 6 TO N.
            PERFORM 4 TIMES
-               READ SF1 AT END
-               DISPLAY "S EOF"
-                   NOT AT END
-                   DISPLAY "S [" S-R "]"
+               READ SF1 AT END DISPLAY "S EOF"
+                   NOT AT END DISPLAY "S [" S-R "]"
                END-READ
            END-PERFORM.
            CLOSE SF1.
@@ -144,13 +141,11 @@
            MOVE ALL "Z" TO R-R.
            MOVE 1 TO N.
            MOVE "ABCDEFG" TO R-R3.
-           WRITE R-R3 INVALID KEY
-           DISPLAY "RL IK".
+           WRITE R-R3 INVALID KEY DISPLAY "RL IK".
            DISPLAY "RL W " FS.
            CLOSE LF1.
            OPEN I-O LF1.
-           READ LF1 AT END
-           DISPLAY "RL EOF".
+           READ LF1 AT END DISPLAY "RL EOF".
            MOVE 6 TO N.
            DISPLAY "RL [" R-R "]".
            MOVE 1 TO N.
@@ -159,8 +154,7 @@
            DISPLAY "RL RW " FS.
            CLOSE LF1.
            OPEN INPUT LF1.
-           READ LF1 AT END
-           DISPLAY "RL EOF".
+           READ LF1 AT END DISPLAY "RL EOF".
            MOVE 6 TO N.
            DISPLAY "RL [" R-R "]".
            CLOSE LF1.
@@ -168,72 +162,54 @@
            OPEN OUTPUT XF1.
            MOVE 1 TO N.
            MOVE "abcdKEY1" TO X-R4.
-           WRITE X-R4 INVALID KEY
-           DISPLAY "IX IK1".
+           WRITE X-R4 INVALID KEY DISPLAY "IX IK1".
            DISPLAY "IX W1 " FS.
-           WRITE X-R4 FROM WS-X8 INVALID KEY
-           DISPLAY "IX IK2".
+           WRITE X-R4 FROM WS-X8 INVALID KEY DISPLAY "IX IK2".
            DISPLAY "IX W2 " FS.
            CLOSE XF1.
            OPEN I-O XF1.
            MOVE "KEY1" TO K.
-           READ XF1 INVALID KEY
-           DISPLAY "IX RK1".
+           READ XF1 INVALID KEY DISPLAY "IX RK1".
            DISPLAY "IX R1 " FS " [" X-R4 "]".
            MOVE "ABCD" TO X-R4A.
-           REWRITE X-R4 INVALID KEY
-           DISPLAY "IX RWK".
+           REWRITE X-R4 INVALID KEY DISPLAY "IX RWK".
            DISPLAY "IX RW " FS.
            MOVE "KEY2" TO K.
-           START XF1 KEY IS EQUAL TO K INVALID KEY
-           DISPLAY "IX STK".
+           START XF1 KEY IS EQUAL TO K INVALID KEY DISPLAY "IX STK".
            DISPLAY "IX ST " FS.
-           READ XF1 NEXT RECORD AT END
-           DISPLAY "IX EOF".
+           READ XF1 NEXT RECORD AT END DISPLAY "IX EOF".
            DISPLAY "IX R2 " FS " [" X-R4 "]".
            MOVE "KEY2" TO K.
-           DELETE XF1 RECORD INVALID KEY
-           DISPLAY "IX DLK".
+           DELETE XF1 RECORD INVALID KEY DISPLAY "IX DLK".
            DISPLAY "IX DL " FS.
            MOVE "KEY1" TO K.
-           READ XF1 INVALID KEY
-           DISPLAY "IX RK3".
+           READ XF1 INVALID KEY DISPLAY "IX RK3".
            DISPLAY "IX R3 " FS " [" X-R4 "]".
            MOVE "KEY2" TO K.
-           READ XF1 INVALID KEY
-           DISPLAY "IX RK4 " FS.
+           READ XF1 INVALID KEY DISPLAY "IX RK4 " FS.
       *> the abnormal paths, each key past R's current extent
            MOVE 1 TO N.
            MOVE "zzzzKEY1" TO X-R4.
-           WRITE X-R4 INVALID KEY
-           DISPLAY "IX IK5 " FS
-               NOT INVALID KEY
-               DISPLAY "IX W5 " FS
+           WRITE X-R4 INVALID KEY DISPLAY "IX IK5 " FS
+               NOT INVALID KEY DISPLAY "IX W5 " FS
            END-WRITE.
            MOVE "KEY1" TO K.
-           READ XF1 INVALID KEY
-           DISPLAY "IX RK6".
+           READ XF1 INVALID KEY DISPLAY "IX RK6".
            DISPLAY "IX R6 " FS " [" X-R4 "]".
            MOVE "KEY9" TO K.
            START XF1 KEY IS EQUAL TO K
-               INVALID KEY
-               DISPLAY "IX STK7 " FS
-               NOT INVALID KEY
-               DISPLAY "IX ST7 " FS
+               INVALID KEY DISPLAY "IX STK7 " FS
+               NOT INVALID KEY DISPLAY "IX ST7 " FS
            END-START.
            MOVE "KEY9" TO K.
            DELETE XF1 RECORD
-               INVALID KEY
-               DISPLAY "IX DLK8 " FS
-               NOT INVALID KEY
-               DISPLAY "IX DL8 " FS
+               INVALID KEY DISPLAY "IX DLK8 " FS
+               NOT INVALID KEY DISPLAY "IX DL8 " FS
            END-DELETE.
            MOVE "yyyyKEY9" TO X-R4.
            REWRITE X-R4
-               INVALID KEY
-               DISPLAY "IX RWK9 " FS
-               NOT INVALID KEY
-               DISPLAY "IX RW9 " FS
+               INVALID KEY DISPLAY "IX RWK9 " FS
+               NOT INVALID KEY DISPLAY "IX RW9 " FS
            END-REWRITE.
            CLOSE XF1.
       *> variable length, DEPENDING ON L
@@ -248,8 +224,7 @@
            CLOSE VF1.
            OPEN INPUT VF1.
            MOVE 0 TO L.
-           READ VF1 AT END
-           DISPLAY "VF EOF".
+           READ VF1 AT END DISPLAY "VF EOF".
            MOVE L TO L-E
            DISPLAY "VF " FS " " L-E " [" V-R9 "]".
            CLOSE VF1.

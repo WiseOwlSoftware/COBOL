@@ -28,10 +28,10 @@
       *>               character-string (5 digit positions, 2 after the
       *>               implied point), so 12.5 displays as 01250.
       *>   SUB=BB CC   subscripts: W-E (2) and W-E (W-I) with W-I = 3.
-      *>   FN=007 AB   function argument lists: MAX (3 7 5) = 7;
+      *>   FN=  7 AB   function argument lists: MAX (3 7 5) = 7;
       *>               UPPER-CASE ("ab") = "AB".
       *>   RM=BCD      reference modifier: "ABCDE" (2:3).
-      *>   AR=015      nested arithmetic parentheses:
+      *>   AR= 15      nested arithmetic parentheses:
       *>               ((2 + 3) * (4 - 1)) = 15.
       *>   COND=T      condition: (15 > 10) AND (NOT (15 = 20)) true.
       *>   PT=OK       pseudo-text exception: ==ZZ(== holds an
@@ -71,8 +71,7 @@
            ELSE
                DISPLAY "COND=F"
            END-IF.
-           REPLACE ==ZZ(== BY ==
-           DISPLAY ==.
+           REPLACE ==ZZ(== BY ==DISPLAY ==.
            ZZ( "PT=OK".
            REPLACE OFF.
            STOP RUN.

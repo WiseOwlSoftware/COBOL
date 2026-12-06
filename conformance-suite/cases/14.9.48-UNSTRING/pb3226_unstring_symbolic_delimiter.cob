@@ -18,7 +18,7 @@
       *> SYMBOLIC CHARACTERS COMMA-CH IS 45 names the character at ordinal position 45 of the native
       *> collating sequence, the comma. The sender "A,,12" holds A, two commas, 1, 2.
       *>   L1 DELIMITED BY COMMA-CH (no ALL): receivers X1 / N2 / X3 take "A", the empty field between the
-      *>      two commas (N2 is numeric, so zero-filled: 00) and "12" -> [A  ][00][12 ].
+      *>      two commas (N2 is numeric, so zero-filled: 00) and "12" -> [A  ][ 0][12 ].
       *>   L2 DELIMITED BY ",": the same statement over the literal - the same result.
       *>   L3 DELIMITED BY ALL COMMA-CH: the two commas are ONE delimiter, so X1 = "A", N2 = 12 and X3
       *>      is not accessed (it keeps its previous content) -> [A  ][12][zzz].

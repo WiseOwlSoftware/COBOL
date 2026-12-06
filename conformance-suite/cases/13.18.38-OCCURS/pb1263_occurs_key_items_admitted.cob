@@ -28,14 +28,11 @@
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE "1A..2B..3C.." TO R
-           SEARCH ALL T AT END
-           DISPLAY "NONE"
-               WHEN G (IX) = "2"
-               DISPLAY "FOUND " K2 (IX)
+           SEARCH ALL T AT END DISPLAY "NONE"
+               WHEN G (IX) = "2" DISPLAY "FOUND " K2 (IX)
            END-SEARCH
            MOVE 9 TO E (1) MOVE 5 TO E (2) MOVE 1 TO E (3)
-           SEARCH ALL E AT END
-           DISPLAY "NONE"
+           SEARCH ALL E AT END DISPLAY "NONE"
                WHEN E (EX) = 1
                MOVE E (EX) TO E-E1
                DISPLAY "FOUND " E-E1

@@ -87,8 +87,7 @@
                    DISPLAY "C=FOUND"
            END-SEARCH.
            SEARCH ALL EL
-               AT END
-               DISPLAY "D=ATEND"
+               AT END DISPLAY "D=ATEND"
                WHEN K (KX) = 5
                    SET N TO KX
                    MOVE N TO N-E

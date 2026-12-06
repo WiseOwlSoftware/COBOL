@@ -45,7 +45,5 @@
            MOVE LEN TO LEN-E
            DISPLAY "R=[" R "] L=" LEN-E
            DISPLAY "E=[" E "]"
-           IF N-88
-           DISPLAY "N88=T" ELSE
-           DISPLAY "N88=F" END-IF
+           IF N-88 DISPLAY "N88=T" ELSE DISPLAY "N88=F" END-IF
            STOP RUN.

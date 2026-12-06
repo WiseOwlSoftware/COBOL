@@ -25,16 +25,16 @@
       *> L1C15G is a separate non-initial, non-contained control.
       *> DERIVATION:
       *>  Pass 1 (first activation in the run unit, case 1): E adds 1
-      *>   to M -> "E M=01"; E opens FE OUTPUT, never closes it ->
-      *>   "E FS=00"; F adds 1 to I -> "F I=01".
+      *>   to M -> "E M= 1"; E opens FE OUTPUT, never closes it ->
+      *>   "E FS=00"; F adds 1 to I -> "F I= 1".
       *>  Pass 2: CALL "L1C15D" references an INITIAL program that
       *>   directly contains E and indirectly contains F, so case 2
-      *>   puts both in initial state again: M=0 -> "E M=01", FE in no
+      *>   puts both in initial state again: M=0 -> "E M= 1", FE in no
       *>   open mode so OPEN OUTPUT succeeds -> "E FS=00" (last-used
-      *>   would leave FE open: status 41), I=0 -> "F I=01" (last-used
-      *>   would print 02).
+      *>   would leave FE open: status 41), I=0 -> "F I= 1" (last-used
+      *>   would print 2).
       *>  Control G: not contained in any initial program, so its K is
-      *>   in last-used state on the second CALL -> "G K=01", "G K=02".
+      *>   in last-used state on the second CALL -> "G K= 1", "G K= 2".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C15C.
        PROCEDURE DIVISION.

@@ -13,7 +13,7 @@
       *> or an integer data item shall be specified".
       *> K PIC 9V9 (scale 1) times PZ PIC 9P (scale -1) is carried
       *> at scale 0. EXPECTED, with K = 0.5 and PZ = 20: K * PZ = 10,
-      *> 1 ** 10 = 1 (Z 0001); MOD (1 + 4, 10) = 5 (Y 0005).
+      *> 1 ** 10 = 1 (Z    1); MOD (1 + 4, 10) = 5 (Y    5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5891I.
        DATA DIVISION.

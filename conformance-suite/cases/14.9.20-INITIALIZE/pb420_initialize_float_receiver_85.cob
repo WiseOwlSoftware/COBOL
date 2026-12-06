@@ -26,11 +26,11 @@
       *>       GR6b makes literal-1 the sender. The implicit MOVE into F1 (COMP-1) and F2 (COMP-2) stores the
       *>       algebraic value: 7.5 is exactly representable in both IEEE binary32 and binary64, so both read
       *>       back 7.5. The implicit MOVE into N (PIC 9(3)) aligns by decimal point and truncates the
-      *>       fraction the receiver has no positions for (14.6.8.2) -> 007.
+      *>       fraction the receiver has no positions for (14.6.8.2) -> 7.
       *>   T2  REPLACING NUMERIC DATA BY S, an identifier-2 sender (COMP-2 holding 4.25, again exact in both
-      *>       precisions). Same GR6b arm, the other operand form -> 4.25 / 4.25 / 004.
+      *>       precisions). Same GR6b arm, the other operand form -> 4.25 / 4.25 / 4.
       *>   T3  the bare form: no VALUE and no REPLACING phrase, so GR5c4 makes every possible receiving-operand
-      *>       one, and GR6c's table gives a NUMERIC receiver "Figurative constant ZEROES" -> 0 / 0 / 000.
+      *>       one, and GR6c's table gives a NUMERIC receiver "Figurative constant ZEROES" -> 0 / 0 / 0.
       *>   T4  a TABLE of COMP-2. GR5b2: "If the elementary data item is a table element, each occurrence of
       *>       the elementary data item is a possible receiving-operand" -> every occurrence takes 3.5.
       *>   T5  the BYTE IDENTITY the one-seam repair must preserve. W holds the twelve window characters an

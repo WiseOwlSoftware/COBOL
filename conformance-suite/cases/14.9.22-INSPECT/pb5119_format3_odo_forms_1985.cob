@@ -43,34 +43,29 @@
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L1 " N-E.
-           MOVE 6 TO N.
-           DISPLAY "L1 " R.
+           MOVE 6 TO N. DISPLAY "L1 " R.
            MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT R (2:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L2 " N-E.
-           MOVE 6 TO N.
-           DISPLAY "L2 " R.
+           MOVE 6 TO N. DISPLAY "L2 " R.
            MOVE 3 TO N. MOVE "HABABAB" TO R2. MOVE 1 TO N.
            INSPECT T2 (1:) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L3 " N-E.
-           MOVE 3 TO N.
-           DISPLAY "L3 " R2.
+           MOVE 3 TO N. DISPLAY "L3 " R2.
            MOVE 6 TO N. MOVE "HABABAB" TO R. MOVE 3 TO N.
            INSPECT G (2:2) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L4 " N-E.
-           MOVE 6 TO N.
-           DISPLAY "L4 " R.
+           MOVE 6 TO N. DISPLAY "L4 " R.
            MOVE 3 TO N. MOVE "HABABAB" TO R2. MOVE 1 TO N.
            INSPECT EG (1) TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
            MOVE N TO N-E
            DISPLAY "L5 " N-E.
-           MOVE 3 TO N.
-           DISPLAY "L5 " R2.
+           MOVE 3 TO N. DISPLAY "L5 " R2.
            STOP RUN.

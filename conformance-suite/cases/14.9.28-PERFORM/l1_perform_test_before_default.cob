@@ -37,7 +37,7 @@
       *> with "the value it contained when condition-1 was evaluated"
       *> and GR13 b) with "the value it contained at the completion of
       *> the execution of the specified set of statements" — the body
-      *> never touches it, so every leg ends at 009 and the difference
+      *> never touches it, so every leg ends at 9 and the difference
       *> between the arms is the COUNT alone.
       *>
       *> The rule is worded identically in COBOL-85/2002/2014/2023 and

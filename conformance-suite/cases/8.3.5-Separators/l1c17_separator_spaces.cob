@@ -25,11 +25,11 @@
       *>
       *> DERIVED OUTPUT (the program is legal only if rules 1) and 9)
       *> hold; each line's value follows from the statements):
-      *>   N=001 002 003  rule 1): runs of spaces as separators, and a
+      *>   N=  1   2   3  rule 1): runs of spaces as separators, and a
       *>                  comma / semicolon followed by SEVERAL spaces
       *>                  (all part of that one separator) in the MOVE
       *>                  receiving lists.
-      *>   D=004          rule 1): a separator of many spaces between
+      *>   D=  4          rule 1): a separator of many spaces between
       *>                  every word of MOVE ... TO.
       *>   P1 / P2        rule 1): a period followed by several spaces
       *>                  ends a sentence and the next begins.
@@ -42,7 +42,7 @@
       *>                  permitted separator space in a subscript.
       *>   RM=B           rule 9): the same inside a reference modifier
       *>                  " B  "(2:1) = "B".
-      *>   C=010          rule 9): spaces after "(" in an arithmetic
+      *>   C= 10          rule 9): spaces after "(" in an arithmetic
       *>                  expression; ( 2 + 3 ) * 2 = 10.
       *>   RP=OK          rule 9): a space after the OPENING pseudo-
       *>                  text delimiter is a separator, so == XXQ ==
@@ -76,8 +76,7 @@
            MOVE     4     TO     N-D.
            MOVE N-D TO N-D-E
            DISPLAY    "D="    N-D-E.
-           DISPLAY "P1".
-           DISPLAY "P2".
+           DISPLAY "P1".    DISPLAY "P2".
            MOVE " B" TO W-A.
            DISPLAY "[" W-A "]".
            DISPLAY "[" "  Z" "]".
@@ -86,8 +85,7 @@
            COMPUTE N-E = ( 2 + 3 ) * 2.
            MOVE N-E TO N-E-E
            DISPLAY "C=" N-E-E.
-           REPLACE == XXQ == BY ==
-           DISPLAY ==.
+           REPLACE == XXQ == BY == DISPLAY ==.
            XXQ "RP=OK".
            REPLACE OFF.
            STOP RUN.

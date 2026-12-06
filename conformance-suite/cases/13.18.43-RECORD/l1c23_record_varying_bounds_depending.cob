@@ -28,24 +28,24 @@
       *> Every file is VARYING IN SIZE FROM 5 TO 20.  Checking is off, so an EC only fails the statement.
       *> EXPECTED OUTPUT, derived (GR7 = the 44/00 outcomes at the bounds; GR12 = the L= value printed
       *> after each DELETE/RELEASE/REWRITE/START/WRITE and each unsuccessful READ/RETURN):
-      *>   W4 44 L=04       4 < integer-2 (5): unsuccessful, 44; WRITE leaves L (GR12).
-      *>   W5 00 L=05       5 = minimum: written; L unaltered.
+      *>   W4 44 L= 4       4 < integer-2 (5): unsuccessful, 44; WRITE leaves L (GR12).
+      *>   W5 00 L= 5       5 = minimum: written; L unaltered.
       *>   W20 00 L=20      20 = maximum: written; L unaltered.
       *>   W21 44 L=21      21 > integer-3 (20): 44; L unaltered.
-      *>   R 00 L=05 [ABCDE]                first record read back: 5 bytes (GR15 sets L).
+      *>   R 00 L= 5 [ABCDE]                first record read back: 5 bytes (GR15 sets L).
       *>   R 00 L=20 [ABCDEFGHIJKLMNOPQRST] second record: 20 bytes.
       *>   E 10 L=99        unsuccessful READ (at end, status 10) leaves the 99 moved beforehand.
       *>   S 00 L=77        indexed START: L (77) unaltered.
       *>   RF 23 L=66       unsuccessful keyed READ (no record ZZZ, 23): L unaltered.
-      *>   RK 00 L=05       successful keyed READ of AAA (written with L=5): GR15 L=05.
+      *>   RK 00 L= 5       successful keyed READ of AAA (written with L=5): GR15 L= 5.
       *>   RW 00 L=15       REWRITE at 15 bytes (within 5..20): succeeds; L unaltered.
       *>   RW 44 L=25       REWRITE at 25 > 20: 44; L unaltered.
       *>   D 00 L=55        DELETE of BBB: L unaltered.
       *>   RK 00 L=15       AAA read back: the successful REWRITE made it 15 bytes.
-      *>   RL 05            RELEASE with LS = 5: LS unaltered.
-      *>   RL 07            RELEASE with LS = 7: LS unaltered.
-      *>   RT 07 AAA        RETURN in key order: AAA first, released at 7 bytes (GR15).
-      *>   RT 05 BBB        then BBB at 5 bytes.
+      *>   RL  5            RELEASE with LS = 5: LS unaltered.
+      *>   RL  7            RELEASE with LS = 7: LS unaltered.
+      *>   RT  7 AAA        RETURN in key order: AAA first, released at 7 bytes (GR15).
+      *>   RT  5 BBB        then BBB at 5 bytes.
       *>   RE 88            unsuccessful RETURN (at end) leaves the 88 moved beforehand.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C23O.

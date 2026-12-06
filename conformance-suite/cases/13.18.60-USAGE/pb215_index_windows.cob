@@ -21,7 +21,7 @@
       *>   E(IX + 1) is occurrence 4 of "ABCDE"         -> SUB=D
       *>   14.9.28.4 GR12: the initialization value of FROM IX is "the occurrence
       *>   number corresponding to the value of the index" = 3; BY 1 augments;
-      *>   UNTIL V > 4 stops after 4                    -> V=03, V=04
+      *>   UNTIL V > 4 stops after 4                    -> V= 3, V= 4
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB215P.
        DATA DIVISION.

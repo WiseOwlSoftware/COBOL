@@ -19,7 +19,7 @@
       *>     REPLACING CHARACTERS BY "Z" then covers the 5 characters of the group: LENGTH 5 ZZZZZ.  Read at its maximum
       *>     (N = 6) the group is "ZZZZZB" (position 6 was never touched).
       *> L2 (control, the counter is no DEPENDING ON object): "ABABAB" at N = 3, TALLYING C FOR ALL "A" REPLACING ALL
-      *>     "B" BY "Y": C = 2, "AYA" and the rest unchanged: CONTROL 02 AYABAB.
+      *>     "B" BY "Y": C = 2, "AYA" and the rest unchanged: CONTROL  2 AYABAB.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5119ODO85.
        DATA DIVISION.

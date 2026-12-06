@@ -29,7 +29,7 @@
       *> E  identifier-3 and identifier-4. GR12 re-reads the BY operand at every augment, and nothing changes it
       *>    here, so I = 4,8,12 and the test I > 12 ends it => NE = 3.
       *>
-      *>   NA=0004 NB=0003 NC=0005 ND=0003 NE=0003
+      *>   NA=   4 NB=   3 NC=   5 ND=   3 NE=   3
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB432BRACE85.
        DATA DIVISION.

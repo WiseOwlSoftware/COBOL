@@ -98,10 +98,8 @@
            DISPLAY "B-REOPEN FS=" FS-B " LC=" LB-E.
            MOVE "FFFF" TO B-REC.
            WRITE B-REC AFTER ADVANCING 2 LINES
-               AT END-OF-PAGE
-               DISPLAY "B-EOP2"
-               NOT AT END-OF-PAGE
-               DISPLAY "B-NOEOP2"
+               AT END-OF-PAGE DISPLAY "B-EOP2"
+               NOT AT END-OF-PAGE DISPLAY "B-NOEOP2"
            END-WRITE.
            MOVE LINAGE-COUNTER OF LPB TO LB.
            MOVE LB TO LB-E

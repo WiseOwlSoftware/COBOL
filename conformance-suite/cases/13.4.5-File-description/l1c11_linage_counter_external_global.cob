@@ -31,17 +31,17 @@
       *> compiled program L1C11CX, which names its LINAGE-COUNTER.
       *> Page sizes (20, 10) are never exceeded, so every WRITE adds 1.
       *> Derivation:
-      *>   MAIN GF=0003 XF=0002  after OPEN OUTPUT (both 1), two
+      *>   MAIN GF=   3 XF=   2  after OPEN OUTPUT (both 1), two
       *>                         WRITEs to GF and one to XF.
-      *>   CG GF=0003            the global name in the containee is
+      *>   CG GF=   3            the global name in the containee is
       *>                         the containing program's counter.
-      *>   CG GF=0004            after the containee's WRITE to GF
+      *>   CG GF=   4            after the containee's WRITE to GF
       *>                         (unqualified reference).
-      *>   MAIN GF=0004          the containing program sees it.
-      *>   CX XF=0002            the external item is the one counter
+      *>   MAIN GF=   4          the containing program sees it.
+      *>   CX XF=   2            the external item is the one counter
       *>                         of the run unit: L1C11C's value.
-      *>   CX XF=0003            after L1C11CX's own WRITE to XF.
-      *>   MAIN XF=0003          L1C11C sees L1C11CX's increment.
+      *>   CX XF=   3            after L1C11CX's own WRITE to XF.
+      *>   MAIN XF=   3          L1C11C sees L1C11CX's increment.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C11C.
        ENVIRONMENT DIVISION.

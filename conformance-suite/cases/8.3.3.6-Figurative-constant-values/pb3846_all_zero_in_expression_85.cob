@@ -17,13 +17,13 @@
       *> was the ALL, so the ZERO was not read as arithmetic); the last
       *> parsed and failed in the C# backend. Each leg fails if the
       *> operand is not 0 or its position is lost:
-      *>   1 + ALL ZERO            -> 0001  (right operand)
-      *>   ALL ZEROS + 2           -> 0002  (left operand)
-      *>   (ALL ZEROES) + 3        -> 0003  (parenthesised, left)
-      *>   4 - (ALL ZERO)          -> 0004  (parenthesised, right)
-      *>   - ALL ZERO              -> 0000  (unary minus)
-      *>   2 ** ALL ZERO           -> 0001  (exponent: 2 ** 0 = 1)
-      *>   3 * ALL ZERO + 6        -> 0006  (product, then sum)
+      *>   1 + ALL ZERO            -> 1  (right operand)
+      *>   ALL ZEROS + 2           -> 2  (left operand)
+      *>   (ALL ZEROES) + 3        -> 3  (parenthesised, left)
+      *>   4 - (ALL ZERO)          -> 4  (parenthesised, right)
+      *>   - ALL ZERO              -> 0  (unary minus)
+      *>   2 ** ALL ZERO           -> 1  (exponent: 2 ** 0 = 1)
+      *>   3 * ALL ZERO + 6        -> 6  (product, then sum)
       *>   IF X + ALL ZERO = 6     -> EQ    (a relation's operand)
       *>   T(ALL ZERO + 2:2)       -> BC    (a ref-mod position, ABCD)
       *>   88 C VALUE ALL ZERO -5  -> C TRUE over V = 0 (a VALUE list,

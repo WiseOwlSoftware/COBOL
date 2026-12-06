@@ -12,7 +12,7 @@
       *> counts (a) the TRUE tuples and (b) the tuples where it disagrees with the §2023:8.8.4.12.4 GR1 expansion
       *> ("as if the last preceding stated subject were inserted in place of the omitted subject, and the last
       *> stated relational operator ... in place of the omitted relational operator"). The TRUE counts were
-      *> computed from the expansions, never read off a run; every disagreement count must be 00.
+      *> computed from the expansions, never read off a run; every disagreement count must be 0.
       *>   E1 A = B OR < C AND D        = (A=B) OR ((A<C) AND (A<D))       -- bare object after an OR-led
       *>                                  abbreviated relation (was COBOL0001 "unexpected D")
       *>   E2 ... AND NOT D             = ... AND NOT (A<D)

@@ -23,13 +23,13 @@
       *> where a length change is unsuccessful; not used here.)
       *> Derivation (each line; LN is zeroed before every READ):
       *>  REL1: record 1 written 10 bytes, rewritten 15 bytes -> 00;
-      *>        READ -> LN=0015, "BBBBBBBBBBBBBBB".
+      *>        READ -> LN=  15, "BBBBBBBBBBBBBBB".
       *>  REL2: record 2 written 15 bytes, rewritten 5 bytes -> 00;
-      *>        READ -> LN=0005, "DDDDD".
+      *>        READ -> LN=   5, "DDDDD".
       *>  IDX1: K001 written 10 bytes, rewritten 18 -> 00; READ ->
-      *>        LN=0018, "K001EEEEEEEEEEEEEE".
+      *>        LN=  18, "K001EEEEEEEEEEEEEE".
       *>  IDX2: K002 written 16 bytes, rewritten 6 -> 00; READ ->
-      *>        LN=0006, "K002FF".
+      *>        LN=   6, "K002FF".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C25E.
        ENVIRONMENT DIVISION.

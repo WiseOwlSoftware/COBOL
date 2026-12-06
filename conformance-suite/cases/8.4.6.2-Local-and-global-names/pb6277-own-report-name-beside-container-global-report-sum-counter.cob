@@ -18,7 +18,7 @@
       *> P77I's own R1 hides the container's report-NAME. TOT, and TOT
       *> OF CFG, identify exactly one item, the container's counter
       *> (GR2): it has summed the one DETAIL with WS-N 4, so P77I
-      *> displays 04 for both. The container then reads its counter: 04.
+      *> displays " 4" for both. The container then reads its counter: " 4".
       *> A compiler that drops the container report from P77I's names
       *> because the spelling R1 is P77I's own refuses TOT at
       *> translation. 1985:X.1.3.8.2 (GR1, GR2, GR3a) is the same rule

@@ -24,11 +24,11 @@
       *> (docs/CONFORMANCE.md DOC-A.1-164):
       *>   SEQ (RESERVE 3 AREAS = 12,288 bytes): 300 records of 50
       *>     bytes (15,000 bytes) overflow the areas once before the
-      *>     CLOSE; read back -> 300 records, first 001, last 300.
+      *>     CLOSE; read back -> 300 records, first 1, last 300.
       *>   REL (RESERVE 2 AREAS): relative records 1 through 9; a
-      *>     random READ of key 7 -> 007.
+      *>     random READ of key 7 -> 7.
       *>   IDX (RESERVE 1 AREA): keys K01 through K09; a random READ
-      *>     of K04 -> 004.
+      *>     of K04 -> 4.
       *>   RPT, a report file (RESERVE 2 AREAS): 300 GENERATEs of a
       *>     one-line detail "ABC"; read back one byte at a time by
       *>     a second SELECT (CHK-F) -> 300 "A" bytes.

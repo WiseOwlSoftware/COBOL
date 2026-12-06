@@ -10,7 +10,7 @@
       *> its own data item PV, and 8.4.6.2.1 rule 3a ("If the name is declared in source element B, the item in source
       *> element B is the referenced item") makes MOVE PV TO W2 in INNER read INNER's PV, 7, and not the container's report
       *> entry, which 13.8.6.2.3 would bar the procedure division from naming. W2, a two-digit unsigned item, receives 7
-      *> and DISPLAY shows its two digits: 07. This test can fail in one way: the farther report entry is taken, and the
+      *> and DISPLAY, through a zero-suppressing edited item, shows " 7". This test can fail in one way: the farther report entry is taken, and the
       *> program is refused with COBOL5092.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4196E.

@@ -12,7 +12,7 @@
       *>  followed by a space ends the sentence. Rule 5: a literal
       *>  opening delimiter preceded by a space or '(' and a closing
       *>  delimiter followed by a space, comma, semicolon, period or
-      *>  ')'. Expected, derived: N=001 M=001, then N=002 M=002, then
+      *>  ')'. Expected, derived: N=  1 M=  1, then N=  2 M=  2, then
       *>  the literals ABCDEF, the IF with a parenthesized literal
       *>  comparison is true (Y), and T(2) is set from a literal that
       *>  sits between '(' ... ')' neighbours.
@@ -38,9 +38,7 @@
            MOVE M TO M-E
            DISPLAY "N=" N-E " M=" M-E.
            DISPLAY "AB", "CD"; "EF".
-           IF (A = "AB")
-           DISPLAY "Y" ELSE
-           DISPLAY "N".
+           IF (A = "AB") DISPLAY "Y" ELSE DISPLAY "N".
            MOVE "XY" TO T (2).
            DISPLAY T (2).
            STOP RUN.

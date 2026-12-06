@@ -8,7 +8,7 @@
       *> side: DIVIDE's REMAINDER identifier-4 admits a NUMERIC-EDITED item (ISO 14.9.12.3 SR2 — the same
       *> rule that admits the GIVING quotient's editing), and ADD GIVING admits one (14.9.2.3 SR4). The
       *> negatives pb128-* pin the reject side (in-place receivers are numeric-only per SR2/SR1; alphanumeric
-      *> receivers are nothing at all). Hand-derived: 10/3 -> Q=0003 R=1 edited as '   1'; 1+2 edited '  3'.
+      *> receivers are nothing at all). Hand-derived: 10/3 -> Q=   3 R=1 edited as '   1'; 1+2 edited '  3'.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB128RC.
        DATA DIVISION.

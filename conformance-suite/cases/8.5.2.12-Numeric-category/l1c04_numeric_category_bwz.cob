@@ -25,11 +25,11 @@
       *> N is PIC 9(3) (category numeric by 8.5.2.12 1)); B is PIC 9(3)
       *> BLANK WHEN ZERO (category numeric-edited by 8.5.2.13 2)).
       *> Both start at 42 (MOVE 42 -> "042").
-      *>   "1 N=007 B=042" INITIALIZE G REPLACING NUMERIC DATA BY 7:
+      *>   "1 N=  7 B=042" INITIALIZE G REPLACING NUMERIC DATA BY 7:
       *>                   only N is category numeric -> 7; B untouched.
-      *>   "2 N=007 B=005" INITIALIZE G REPLACING NUMERIC-EDITED DATA
+      *>   "2 N=  7 B=005" INITIALIZE G REPLACING NUMERIC-EDITED DATA
       *>                   BY 5: only B -> 5 (no zero, so not blanked).
-      *>   "3 N=008"       ADD 1 TO N - a numeric data item operand.
+      *>   "3 N=  8"       ADD 1 TO N - a numeric data item operand.
       *> The refusal of B as an arithmetic operand (the exclusion arm as
       *> a rejection) is negative/l1c04-bwz-not-numeric-operand.
        IDENTIFICATION DIVISION.
@@ -40,19 +40,16 @@
           05 N PIC 9(3).
           05 B PIC 9(3) BLANK WHEN ZERO.
        01  N-E PIC ZZ9.
-       01  B-E PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 42 TO N.
            MOVE 42 TO B.
            INITIALIZE G REPLACING NUMERIC DATA BY 7.
            MOVE N TO N-E
-           MOVE B TO B-E
-           DISPLAY "1 N=" N-E " B=" B-E.
+           DISPLAY "1 N=" N-E " B=" B.
            INITIALIZE G REPLACING NUMERIC-EDITED DATA BY 5.
            MOVE N TO N-E
-           MOVE B TO B-E
-           DISPLAY "2 N=" N-E " B=" B-E.
+           DISPLAY "2 N=" N-E " B=" B.
            ADD 1 TO N.
            MOVE N TO N-E
            DISPLAY "3 N=" N-E.

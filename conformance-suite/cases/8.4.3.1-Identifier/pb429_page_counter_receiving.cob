@@ -26,22 +26,22 @@
       *> arithmetic of the statement itself. INITIATE sets PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1c and no page
       *> advance occurs here (one GENERATE on a 60-line page), so the counter's whole history is the program's.
       *>
-      *>   MOVE 7 TO PAGE-COUNTER OF RPT1        -> 0007   (§2023:14.9.25 — the qualified spelling, §2023:8.4.3.15.3 SR2)
-      *>   ADD 3 TO PAGE-COUNTER                 -> 0010
-      *>   SUBTRACT 4 FROM PAGE-COUNTER          -> 0006
-      *>   MULTIPLY 2 BY PAGE-COUNTER            -> 0012
-      *>   DIVIDE 3 INTO PAGE-COUNTER            -> 0004   (truncation, §2023:14.9.12.4 — 12 / 3 = 4 exactly)
-      *>   COMPUTE PAGE-COUNTER = PAGE-COUNTER + 40 -> 0044  (it is a SENDING operand in the same statement)
-      *>   ADD 1 2 GIVING PAGE-COUNTER           -> 0003   (a GIVING resultant)
-      *>   INITIALIZE PAGE-COUNTER               -> 0000   (§2023:14.9.20.4 GR6 c: the receiving operand is of
+      *>   MOVE 7 TO PAGE-COUNTER OF RPT1        ->    7   (§2023:14.9.25 — the qualified spelling, §2023:8.4.3.15.3 SR2)
+      *>   ADD 3 TO PAGE-COUNTER                 ->   10
+      *>   SUBTRACT 4 FROM PAGE-COUNTER          ->    6
+      *>   MULTIPLY 2 BY PAGE-COUNTER            ->   12
+      *>   DIVIDE 3 INTO PAGE-COUNTER            ->    4   (truncation, §2023:14.9.12.4 — 12 / 3 = 4 exactly)
+      *>   COMPUTE PAGE-COUNTER = PAGE-COUNTER + 40 ->   44  (it is a SENDING operand in the same statement)
+      *>   ADD 1 2 GIVING PAGE-COUNTER           ->    3   (a GIVING resultant)
+      *>   INITIALIZE PAGE-COUNTER               ->    0   (§2023:14.9.20.4 GR6 c: the receiving operand is of
       *>                                                   category Numeric, so the sending operand is the
       *>                                                   figurative constant ZEROES)
-      *>   INSPECT WT TALLYING PAGE-COUNTER FOR ALL "X" -> 0002  ("AXBXC" holds two X's; §2023:14.9.22.4
+      *>   INSPECT WT TALLYING PAGE-COUNTER FOR ALL "X" ->    2  ("AXBXC" holds two X's; §2023:14.9.22.4
       *>                                                   GR12 a: "the content of the data item
       *>                                                   referenced by identifier-2 is incremented by
       *>                                                   one for each occurrence of literal-1 matched",
       *>                                                   and it starts at 0 from the INITIALIZE above)
-      *>   UNSTRING ... WITH POINTER PAGE-COUNTER -> 0007  (§2023:14.9.48.4 GR13: the pointer is "incremented by
+      *>   UNSTRING ... WITH POINTER PAGE-COUNTER ->    7  (§2023:14.9.48.4 GR13: the pointer is "incremented by
       *>                                                   one for each character examined"; it starts at 1,
       *>                                                   "AA," and "BB," are 6 characters, so it ends at 7)
       *>

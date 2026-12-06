@@ -20,9 +20,9 @@
       *> callee's store must NOT reach the caller.
       *>
       *> DERIVED VALUES. The callee adds 5 to its formal on every activation.
-      *>   REF=0015   10 + 5 — the BY REFERENCE store reached the caller's item.
-      *>   BARE=0025  20 + 5 — the IMPLIED BY REFERENCE mode did the same.
-      *>   CON=0030   30 unchanged — BY CONTENT is a sending operand (SR4), so the callee wrote a
+      *>   REF=  15   10 + 5 — the BY REFERENCE store reached the caller's item.
+      *>   BARE=  25  20 + 5 — the IMPLIED BY REFERENCE mode did the same.
+      *>   CON=  30   30 unchanged — BY CONTENT is a sending operand (SR4), so the callee wrote a
       *>              detached copy and the caller's item is untouched. Were the mode threaded wrongly
       *>              this line would read CON=0035 and the whole classification would be unwitnessed.
        IDENTIFICATION DIVISION.

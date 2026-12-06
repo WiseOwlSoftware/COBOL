@@ -23,9 +23,9 @@
       *> cite.py: OK  §2023:13.18.34.4 GR7a  (General rules)  [a), d), c)3.]
       *> DERIVATION: both FDs carry LINAGE, so SR8 requires the
       *> qualified forms used here (OF F1, IN F2).
-      *>  O1: after OPEN OUTPUT both counters are 1 (7d) -> 01 01.
+      *>  O1: after OPEN OUTPUT both counters are 1 (7d) -> 1 1.
       *>  W1: F1 gets 3 WRITEs, F2 gets 1, no ADVANCING, so each WRITE
-      *>   adds one (7c3): F1 = 1+3 = 4, F2 = 1+1 = 2 -> 04 02.
+      *>   adds one (7c3): F1 = 1+3 = 4, F2 = 1+1 = 2 -> 4 2.
       *>   A single shared counter would print 05 05 (or equal values).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C15B.

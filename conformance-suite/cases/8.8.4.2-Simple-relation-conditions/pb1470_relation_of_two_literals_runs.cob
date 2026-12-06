@@ -51,32 +51,16 @@
        01  C-E PIC X.
        PROCEDURE DIVISION.
        P0.
-           IF 1 = 1
-           DISPLAY "T01 Y" ELSE
-           DISPLAY "T01 N" END-IF.
-           IF 1 < 2
-           DISPLAY "T02 Y" ELSE
-           DISPLAY "T02 N" END-IF.
-           IF "A" = SPACE
-           DISPLAY "T03 Y" ELSE
-           DISPLAY "T03 N" END-IF.
-           IF ZERO = ZERO
-           DISPLAY "T04 Y" ELSE
-           DISPLAY "T04 N" END-IF.
-           IF "AB" = "AB "
-           DISPLAY "T05 Y" ELSE
-           DISPLAY "T05 N"
+           IF 1 = 1 DISPLAY "T01 Y" ELSE DISPLAY "T01 N" END-IF.
+           IF 1 < 2 DISPLAY "T02 Y" ELSE DISPLAY "T02 N" END-IF.
+           IF "A" = SPACE DISPLAY "T03 Y" ELSE DISPLAY "T03 N" END-IF.
+           IF ZERO = ZERO DISPLAY "T04 Y" ELSE DISPLAY "T04 N" END-IF.
+           IF "AB" = "AB " DISPLAY "T05 Y" ELSE DISPLAY "T05 N"
            END-IF.
-           IF SB = "B"
-           DISPLAY "T06 Y" ELSE
-           DISPLAY "T06 N" END-IF.
-           IF 1 = N OR 2
-           DISPLAY "T07 Y" ELSE
-           DISPLAY "T07 N" END-IF.
+           IF SB = "B" DISPLAY "T06 Y" ELSE DISPLAY "T06 N" END-IF.
+           IF 1 = N OR 2 DISPLAY "T07 Y" ELSE DISPLAY "T07 N" END-IF.
            MOVE 3 TO N.
-           IF 1 = N OR 2
-           DISPLAY "T08 Y" ELSE
-           DISPLAY "T08 N" END-IF.
+           IF 1 = N OR 2 DISPLAY "T08 Y" ELSE DISPLAY "T08 N" END-IF.
            PERFORM UNTIL 1 = 1
                ADD 1 TO C
            END-PERFORM.

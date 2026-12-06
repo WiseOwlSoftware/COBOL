@@ -128,23 +128,19 @@
            DISPLAY "CLOSE2=" FS.
            OPEN INPUT RV.
            MOVE SPACES TO RVR.
-           READ RV NEXT RECORD AT END
-           DISPLAY "READ1 AT END".
+           READ RV NEXT RECORD AT END DISPLAY "READ1 AT END".
            MOVE RK TO RK-E
            DISPLAY "READ1=" FS " " RK-E " " RVR.
-           READ RV NEXT RECORD AT END
-           DISPLAY "READ2 AT END".
+           READ RV NEXT RECORD AT END DISPLAY "READ2 AT END".
            MOVE RK TO RK-E
            DISPLAY "READ2=" FS " " RK-E " " RVR.
-           READ RV NEXT RECORD AT END
-           DISPLAY "READ3 AT END".
+           READ RV NEXT RECORD AT END DISPLAY "READ3 AT END".
            DISPLAY "READ3=" FS.
            CLOSE RV.
            OPEN OUTPUT RS.
            MOVE "SEQ " TO RSR.
            PERFORM 9 TIMES
-               WRITE RSR INVALID KEY
-               DISPLAY "SEQ EARLY " FS1
+               WRITE RSR INVALID KEY DISPLAY "SEQ EARLY " FS1
                END-WRITE
            END-PERFORM.
            MOVE RK1 TO RK1-E
@@ -160,8 +156,7 @@
            MOVE 0 TO NR.
            PERFORM UNTIL FS1 NOT = "00"
                READ RS NEXT RECORD
-                   AT END
-                   DISPLAY "READ5 AT END"
+                   AT END DISPLAY "READ5 AT END"
                    NOT AT END ADD 1 TO NR
                END-READ
            END-PERFORM.

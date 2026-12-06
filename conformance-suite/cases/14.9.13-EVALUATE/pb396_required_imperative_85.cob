@@ -86,8 +86,7 @@
            MOVE 0 TO R (3)
            SET I TO 1
            SEARCH R
-               AT END
-               DISPLAY "SEARCH-NOTFOUND"
+               AT END DISPLAY "SEARCH-NOTFOUND"
                WHEN R (I) = 7
                    SET N TO I
                    MOVE N TO N-E

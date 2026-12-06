@@ -28,7 +28,7 @@
       *>                   records, each beginning with the ten characters WRITE R1
       *>                   sent. Positions 11-20 are not shown: no record
       *>                   description of F1 describes them.
-      *>   RECORDS=02, and the third READ is at end: FS=10 (9.1.13.4 item 1 a).
+      *>   RECORDS= 2, and the third READ is at end: FS=10 (9.1.13.4 item 1 a).
       *>   F1 reads R1     the same two records through F1 itself: R1 is their
       *>                   first ten bytes.
       *>   OUT=            SORT SRT (fixed length 20 by GR6) of two 20-byte USING

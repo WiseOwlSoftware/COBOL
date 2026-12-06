@@ -18,12 +18,12 @@
       *>
       *> Derivation (positions from 0).
       *>  AYAAXAA, AFTER "X" BEFORE "Y": X at 4 gives AFTER [5,7); Y at 1.
-      *>    1985: BEFORE [0,1), the intersection is empty: 00, unchanged.
-      *>    2023: no Y from 5, so as if no BEFORE: [5,7): 02, AYAAXZZ.
-      *>  AYXAAYA: X at 2 gives [3,7); Y at 1 (1985: empty, 00); 2023: Y from 3 is at 5: [3,5), 02.
-      *>  AXAAYAA: X at 1 gives [2,7); Y at 4 either way: [2,4) at every edition, 02.
-      *>  BXAYBZ, CHARACTERS AFTER "A" BEFORE "B": A at 2 gives [3,6); B at 0 (1985: empty, 00, BXAYBZ);
-      *>    2023: B from 3 is at 4: [3,4), 01, BXA*BZ.
+      *>    1985: BEFORE [0,1), the intersection is empty: 0, unchanged.
+      *>    2023: no Y from 5, so as if no BEFORE: [5,7): 2, AYAAXZZ.
+      *>  AYXAAYA: X at 2 gives [3,7); Y at 1 (1985: empty, 0); 2023: Y from 3 is at 5: [3,5), 2.
+      *>  AXAAYAA: X at 1 gives [2,7); Y at 4 either way: [2,4) at every edition, 2.
+      *>  BXAYBZ, CHARACTERS AFTER "A" BEFORE "B": A at 2 gives [3,6); B at 0 (1985: empty, 0, BXAYBZ);
+      *>    2023: B from 3 is at 4: [3,4), 1, BXA*BZ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5120BA.
        DATA DIVISION.

@@ -35,9 +35,9 @@
       *> 0.4.  Per the rule the initial evaluation is 0.8 and C
       *> becomes 10 - 0.8 = 9.2; no ROUNDED phrase is written, so
       *> §2023:14.7.4.3 GR2 makes it "as if ROUNDED MODE IS TRUNCATION",
-      *> and GR10 truncates toward zero, giving 009.  A statement that
+      *> and GR10 truncates toward zero, giving 9.  A statement that
       *> subtracted each operand in turn THROUGH THE RECEIVER would
-      *> compute 10 - 0.4 = 9.6 -> 009, then 009 - 0.4 = 8.6 -> 008.
+      *> compute 10 - 0.4 = 9.6 -> 9, then 9 - 0.4 = 8.6 -> 8.
       *>
       *> LINE 3 (OVR) is the sending/receiving OVERLAP that §2023:14.7.7
       *> rule 4 a) and NOTE 3 fix: all item identification for the

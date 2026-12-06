@@ -20,12 +20,12 @@
       *> CROSS; CF-F (FINAL) sums CROSS into GRAND, which is therefore rolled forward when CF-K is processed.
       *> Details: (key 1, 1, 10), (key 1, 2, 20), (key 2, 4, 40).  The second detail breaks nothing; the third
       *> breaks key 1.  The break processes CF-K for key 1 with SUB-A=3, SUB-B=30; step a gives CROSS=33, step b adds
-      *> CROSS into GRAND, 33; only then does USE CF-K run, so it reads CROSS=0033 and GRAND=0033 (the bug read 0
+      *> CROSS into GRAND, 33; only then does USE CF-K run, so it reads CROSS=  33 and GRAND=  33 (the bug read 0
       *> and 0).  Printing resets SUB-A, SUB-B and CROSS (f).  TERMINATE processes CF-K for key 2 (SUB-A=4, SUB-B=40,
-      *> CROSS=44, GRAND=33+44=77) and then CF-F; the USE CF-K reads CROSS=0044 GRAND=0077.  The USE counts its own
+      *> CROSS=44, GRAND=33+44=77) and then CF-F; the USE CF-K reads CROSS=  44 GRAND=  77.  The USE counts its own
       *> executions in WS-FTG and SUPPRESSes the second footing: SUPPRESS inhibits the printing only, so the counters
-      *> still reset (f) and GRAND still rolled: USE CF-F reads GRAND=0077 and the last STATEMENT line, after the
-      *> final resets, reads zero everywhere (LINE=05: the suppressed footing printed no line, the FINAL footing one).
+      *> still reset (f) and GRAND still rolled: USE CF-F reads GRAND=  77 and the last STATEMENT line, after the
+      *> final resets, reads zero everywhere (LINE= 5: the suppressed footing printed no line, the FINAL footing one).
       *> Each USE line can fail: a USE run before step a or b reads the previous totals.
       *> Accepted at COBOL-85 only: a SUM whose addend is an entry of its own report group (the crossfoot of
       *> step a) is §2023:13.18.54.3 SR4b 's repeating-item case from 2002 (COBOL2730 otherwise); the order

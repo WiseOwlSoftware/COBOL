@@ -47,8 +47,7 @@
            CLOSE FW.
            OPEN INPUT FR.
            MOVE ALL "*" TO W.
-           READ FR INTO W AT END
-           DISPLAY "EOF".
+           READ FR INTO W AT END DISPLAY "EOF".
            MOVE DR TO DR-E
            DISPLAY "FS=" FS " DR=" DR-E " W=[" W "] R10=[" R10 "]".
            CLOSE FR.

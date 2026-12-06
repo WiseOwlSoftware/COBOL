@@ -45,9 +45,9 @@
       *> end-of-page condition independent of page overflow) and
       *> §2023:14.9.51.4 GR26 as the determination reads it (arm a) at
       *> counter > page size, arm b) over [footing start, page size]).
-      *> The two ⚖ lines are F3 (EOP with LC=004, not LC=001) and N3
-      *> (NO-EOP with LC=004): under the rejected literal reading of
-      *> GR26 a) both would read EOP with LC=001, and the last line of
+      *> The two ⚖ lines are F3 (EOP with LC=  4, not LC=  1) and N3
+      *> (NO-EOP with LC=  4): under the rejected literal reading of
+      *> GR26 a) both would read EOP with LC=  1, and the last line of
       *> every page body would be unwritable.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB686EOPB85.
@@ -84,120 +84,96 @@
            DISPLAY "OPEN F=" LF-E " N=" LN-E.
            MOVE "AAAA" TO F-REC.
            WRITE F-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "F1 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "F1 NO-EOP"
+               AT END-OF-PAGE DISPLAY "F1 EOP"
+               NOT AT END-OF-PAGE DISPLAY "F1 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF FTG TO LF.
            MOVE LF TO LF-E
            DISPLAY "F1 LC=" LF-E.
            MOVE "BBBB" TO F-REC.
            WRITE F-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "F2 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "F2 NO-EOP"
+               AT END-OF-PAGE DISPLAY "F2 EOP"
+               NOT AT END-OF-PAGE DISPLAY "F2 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF FTG TO LF.
            MOVE LF TO LF-E
            DISPLAY "F2 LC=" LF-E.
            MOVE "CCCC" TO F-REC.
            WRITE F-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "F3 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "F3 NO-EOP"
+               AT END-OF-PAGE DISPLAY "F3 EOP"
+               NOT AT END-OF-PAGE DISPLAY "F3 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF FTG TO LF.
            MOVE LF TO LF-E
            DISPLAY "F3 LC=" LF-E.
            MOVE "DDDD" TO F-REC.
            WRITE F-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "F4 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "F4 NO-EOP"
+               AT END-OF-PAGE DISPLAY "F4 EOP"
+               NOT AT END-OF-PAGE DISPLAY "F4 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF FTG TO LF.
            MOVE LF TO LF-E
            DISPLAY "F4 LC=" LF-E.
            MOVE "EEEE" TO N-REC.
            WRITE N-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "N1 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "N1 NO-EOP"
+               AT END-OF-PAGE DISPLAY "N1 EOP"
+               NOT AT END-OF-PAGE DISPLAY "N1 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF NFT TO LN.
            MOVE LN TO LN-E
            DISPLAY "N1 LC=" LN-E.
            MOVE "FFFF" TO N-REC.
            WRITE N-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "N2 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "N2 NO-EOP"
+               AT END-OF-PAGE DISPLAY "N2 EOP"
+               NOT AT END-OF-PAGE DISPLAY "N2 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF NFT TO LN.
            MOVE LN TO LN-E
            DISPLAY "N2 LC=" LN-E.
            MOVE "GGGG" TO N-REC.
            WRITE N-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "N3 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "N3 NO-EOP"
+               AT END-OF-PAGE DISPLAY "N3 EOP"
+               NOT AT END-OF-PAGE DISPLAY "N3 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF NFT TO LN.
            MOVE LN TO LN-E
            DISPLAY "N3 LC=" LN-E.
            MOVE "HHHH" TO N-REC.
            WRITE N-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE
-               DISPLAY "N4 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "N4 NO-EOP"
+               AT END-OF-PAGE DISPLAY "N4 EOP"
+               NOT AT END-OF-PAGE DISPLAY "N4 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF NFT TO LN.
            MOVE LN TO LN-E
            DISPLAY "N4 LC=" LN-E.
            MOVE "IIII" TO P-REC.
            WRITE P-REC
-               AT END-OF-PAGE
-               DISPLAY "P1 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "P1 NO-EOP"
+               AT END-OF-PAGE DISPLAY "P1 EOP"
+               NOT AT END-OF-PAGE DISPLAY "P1 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF PLN TO LP.
            MOVE LP TO LP-E
            DISPLAY "P1 LC=" LP-E.
            MOVE "JJJJ" TO P-REC.
            WRITE P-REC
-               AT END-OF-PAGE
-               DISPLAY "P2 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "P2 NO-EOP"
+               AT END-OF-PAGE DISPLAY "P2 EOP"
+               NOT AT END-OF-PAGE DISPLAY "P2 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF PLN TO LP.
            MOVE LP TO LP-E
            DISPLAY "P2 LC=" LP-E.
            MOVE "KKKK" TO P-REC.
            WRITE P-REC
-               AT END-OF-PAGE
-               DISPLAY "P3 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "P3 NO-EOP"
+               AT END-OF-PAGE DISPLAY "P3 EOP"
+               NOT AT END-OF-PAGE DISPLAY "P3 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF PLN TO LP.
            MOVE LP TO LP-E
            DISPLAY "P3 LC=" LP-E.
            MOVE "LLLL" TO P-REC.
            WRITE P-REC
-               AT END-OF-PAGE
-               DISPLAY "P4 EOP"
-               NOT AT END-OF-PAGE
-               DISPLAY "P4 NO-EOP"
+               AT END-OF-PAGE DISPLAY "P4 EOP"
+               NOT AT END-OF-PAGE DISPLAY "P4 NO-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER OF PLN TO LP.
            MOVE LP TO LP-E

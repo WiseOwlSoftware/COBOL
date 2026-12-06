@@ -19,13 +19,13 @@
       *> identifier" (OK).
       *> DERIVED BEFORE MEASURING (Q and R are PIC 9(4), so every value prints as four digits):
       *>   DIVIDE 7 INTO 23 GIVING Q REMAINDER R (Format 4): 23 / 7 = 3.28..., Q = 3,
-      *>     R = 23 - 3 x 7 = 2                                   -> 0003 0002
-      *>   DIVIDE 23 BY 7 GIVING Q REMAINDER R (Format 5): the same division -> 0003 0002
+      *>     R = 23 - 3 x 7 = 2                                   ->    3    2
+      *>   DIVIDE 23 BY 7 GIVING Q REMAINDER R (Format 5): the same division ->    3    2
       *>   DIVIDE Y INTO X GIVING Q REMAINDER R, X = 23, Y = 5: 23 / 5 = 4.6, Q = 4,
-      *>     R = 23 - 4 x 5 = 3                                   -> 0004 0003
-      *>   DIVIDE X BY Y GIVING Q REMAINDER R: the same division -> 0004 0003
-      *>   DIVIDE 4 INTO X GIVING Q (Format 2): 23 / 4 = 5.75, truncated -> 0005
-      *>   DIVIDE X BY 2 GIVING Q (Format 3): 23 / 2 = 11.5, truncated   -> 0011
+      *>     R = 23 - 4 x 5 = 3                                   ->    4    3
+      *>   DIVIDE X BY Y GIVING Q REMAINDER R: the same division ->    4    3
+      *>   DIVIDE 4 INTO X GIVING Q (Format 2): 23 / 4 = 5.75, truncated -> 5
+      *>   DIVIDE X BY 2 GIVING Q (Format 3): 23 / 2 = 11.5, truncated   -> 11
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2144P.
        DATA DIVISION.

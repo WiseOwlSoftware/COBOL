@@ -14,13 +14,13 @@
       *>      3 then 2 ("ABC", "DE"); "FGHIJ" is unexamined with every area acted upon: GR15 b) overflow.
       *>      -> R = "*ABC*DE*", OVF.
       *> RM2  WITH POINTER P = 4 INTO R(1:4) - four characters from position 4 ("DEFG"); GR13 leaves
-      *>      P = 4 + 4 = 8; "HIJ" remains: overflow. -> R = "DEFG*DE*", P = 08, OVF.
+      *>      P = 4 + 4 = 8; "HIJ" remains: overflow. -> R = "DEFG*DE*", P = 8, OVF.
       *> RM3  DELIMITED BY "," INTO R(2:3) over "HELLO,X" - "HELLO" moved into a 3-position unique item
       *>      (8.4.3.3.4 GR6) by the alphanumeric MOVE: truncated on the right -> R = "DHEL*DE*".
       *> SEP  N2 PIC S9(3) SIGN LEADING SEPARATE over "1234567": GR11 b) "one less than the size" -> 3
       *>      characters, "123" -> +123; X3 takes the next 3, "456"; "7" remains: overflow.
       *> GR8  "12,,34" DELIMITED BY "," INTO N1 N3 N4 A1 (N3 = 999, A1 = "XXX" before): two contiguous
-      *>      delimiters ZERO-fill a numeric receiver and N4 takes "34" -> 012 000 034; A1 is not acted
+      *>      delimiters ZERO-fill a numeric receiver and N4 takes "34" -> 12 0 34; A1 is not acted
       *>      upon (the sender is exhausted, GR11 g) and keeps "XXX".
       *> GR8A the same into A2 A3 AJ (A3 = "YYY" before) -> A2 "12 ", A3 spaces (GR8), AJ JUSTIFIED
       *>      RIGHT right-aligns "34" (14.9.25.4 GR6 c) -> "   34".
@@ -59,10 +59,8 @@
        PROCEDURE DIVISION.
        PB4305-LEAD.
            UNSTRING S INTO R(2:3) R(6:2)
-               ON OVERFLOW
-               DISPLAY "RM1  [" R "] OVF"
-               NOT ON OVERFLOW
-               DISPLAY "RM1  [" R "] NO-OVF"
+               ON OVERFLOW DISPLAY "RM1  [" R "] OVF"
+               NOT ON OVERFLOW DISPLAY "RM1  [" R "] NO-OVF"
            END-UNSTRING
            UNSTRING S INTO R(1:4) WITH POINTER P
                ON OVERFLOW
@@ -90,7 +88,6 @@
                A3 DELIMITER IN R(1:1)
            DISPLAY "DLM  [" A2 "] [" A3 "] [" R "]"
            UNSTRING S INTO G
-               ON OVERFLOW
-               DISPLAY "GRP  [" G "] OVF"
+               ON OVERFLOW DISPLAY "GRP  [" G "] OVF"
            END-UNSTRING
            STOP RUN.

@@ -26,9 +26,9 @@
       *> filled. A point anywhere else would move the digits (a point
       *> before the first digit would make line A 45600).
       *> DERIVATION of every .out line:
-      *>   N5 PIC 9(5) <- 123.456: int 123, fraction cut   -> A [00123]
-      *>   N5 PIC 9(5) <- S3 (9(3)V9(3)) = 987.654          -> B [00987]
-      *>   N2 PIC 99   <- 0.5: int 0                        -> C [00]
+      *>   N5 PIC 9(5) <- 123.456: int 123, fraction cut   -> A [  123]
+      *>   N5 PIC 9(5) <- S3 (9(3)V9(3)) = 987.654          -> B [  987]
+      *>   N2 PIC 99   <- 0.5: int 0                        -> C [ 0]
       *>   N3 PIC 999  <- 12345.9: high-order 12 truncated  -> D [345]
       *>   E3 PIC ZZ9 (edited, no point) <- 7.9: int 7, Z Z
       *>      suppress the leading zeros                    -> E [  7]

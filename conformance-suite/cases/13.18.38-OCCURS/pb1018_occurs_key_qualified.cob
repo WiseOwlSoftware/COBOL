@@ -30,16 +30,14 @@
            MOVE 8 TO K OF A (2). MOVE 2 TO K OF B (2).
            MOVE 7 TO K OF A (3). MOVE 3 TO K OF B (3).
            SEARCH ALL E
-               AT END
-               DISPLAY "K OF B = 2 NOT-FOUND"
+               AT END DISPLAY "K OF B = 2 NOT-FOUND"
                WHEN K OF B (IX) = 2
                    SET N TO IX
                    MOVE N TO N-E
                    DISPLAY "K OF B = 2 FOUND-AT " N-E
            END-SEARCH.
            SEARCH ALL E
-               AT END
-               DISPLAY "K OF B = 8 NOT-FOUND"
+               AT END DISPLAY "K OF B = 8 NOT-FOUND"
                WHEN K OF B (IX) = 8
                    SET N TO IX
                    MOVE N TO N-E

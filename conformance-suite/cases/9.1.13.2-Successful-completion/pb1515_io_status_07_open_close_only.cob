@@ -142,8 +142,7 @@
            READ F
            MOVE WS-USE TO WS-USE-E
            DISPLAY "R1=" WS-F " " F-REC " USE=" WS-USE-E
-           READ F AT END
-           DISPLAY "R2 AT END RAN" END-READ
+           READ F AT END DISPLAY "R2 AT END RAN" END-READ
            MOVE WS-USE TO WS-USE-E
            DISPLAY "R2=" WS-F " " F-REC " USE=" WS-USE-E
            READ F
@@ -152,8 +151,7 @@
            READ F
            MOVE WS-USE TO WS-USE-E
            DISPLAY "R4=" WS-F " USE=" WS-USE-E
-           READ F AT END
-           DISPLAY "R5 AT END RAN" END-READ
+           READ F AT END DISPLAY "R5 AT END RAN" END-READ
            MOVE WS-USE TO WS-USE-E
            DISPLAY "R5=" WS-F " USE=" WS-USE-E
            CLOSE F UNIT FOR REMOVAL
@@ -177,8 +175,7 @@
            READ F
            MOVE WS-USE TO WS-USE-E
            DISPLAY "S3=" WS-F " " F-REC " USE=" WS-USE-E
-           READ F AT END
-           DISPLAY "S4 AT END RAN" END-READ
+           READ F AT END DISPLAY "S4 AT END RAN" END-READ
            MOVE WS-USE TO WS-USE-E
            DISPLAY "S4=" WS-F " USE=" WS-USE-E
            CLOSE F

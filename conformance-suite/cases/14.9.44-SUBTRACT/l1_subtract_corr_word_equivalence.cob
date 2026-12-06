@@ -28,7 +28,7 @@
       *> aligned with zero fill) -> 07 and 13 for EACH spelling.
       *> The values are chosen so the two members differ from one
       *> another, so a fixture that matched only the first pair, or
-      *> that crossed the pairs, would not print 0713.
+      *> that crossed the pairs, would not print 713.
       *> The receivers are copied to unqualified items before DISPLAY
       *> only to keep the printed line free of qualification syntax;
       *> a PIC 9(2) to PIC 9(2) move is an identity transfer under

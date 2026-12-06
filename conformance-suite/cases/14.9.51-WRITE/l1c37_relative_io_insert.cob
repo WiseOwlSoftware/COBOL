@@ -37,7 +37,7 @@
       *> relative-number order: slot 2 (R002), slot 5 (R005), AT END.
       *> Slots 1,3,4 do not exist. An implementation that appended at
       *> the next sequential number (1, 2) would print 0001 first.
-      *>   W5 00 0005 / W2 00 0002 / N 0002 R002 / N 0005 R005 / END
+      *>   W5 00    5 / W2 00    2 / N    2 R002 / N    5 R005 / END
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C37C.
        ENVIRONMENT DIVISION.
@@ -64,27 +64,23 @@
            OPEN I-O RELF
            MOVE 5 TO RK
            MOVE "R005" TO RDATA
-           WRITE RREC INVALID KEY
-           DISPLAY "W5 INVALID"
+           WRITE RREC INVALID KEY DISPLAY "W5 INVALID"
            END-WRITE
            MOVE RK TO RK-E
            DISPLAY "W5 " FS " " RK-E
            MOVE 2 TO RK
            MOVE "R002" TO RDATA
-           WRITE RREC INVALID KEY
-           DISPLAY "W2 INVALID"
+           WRITE RREC INVALID KEY DISPLAY "W2 INVALID"
            END-WRITE
            MOVE RK TO RK-E
            DISPLAY "W2 " FS " " RK-E
            MOVE 1 TO RK
            START RELF KEY IS NOT LESS THAN RK
-               INVALID KEY
-               DISPLAY "START INVALID"
+               INVALID KEY DISPLAY "START INVALID"
            END-START
            PERFORM 3 TIMES
                READ RELF NEXT RECORD
-                   AT END
-                   DISPLAY "END"
+                   AT END DISPLAY "END"
                    NOT AT END
                    MOVE RK TO RK-E
                    DISPLAY "N " RK-E " " RDATA

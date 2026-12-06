@@ -50,8 +50,7 @@
            PERFORM UNTIL WS-EOF = "Y"
                RETURN SRTF
                    AT END MOVE "Y" TO WS-EOF
-                   NOT AT END
-                   DISPLAY "R=[" SRT-REC "]"
+                   NOT AT END DISPLAY "R=[" SRT-REC "]"
                               ADD 1 TO WS-N
                END-RETURN
            END-PERFORM.

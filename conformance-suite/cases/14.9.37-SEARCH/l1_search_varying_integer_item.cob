@@ -37,8 +37,7 @@
            MOVE 10 TO WS-N.
            SET IX1 TO 1.
            SEARCH WS-E VARYING WS-N
-               AT END
-               DISPLAY "L32A=ATEND"
+               AT END DISPLAY "L32A=ATEND"
                WHEN WS-E(IX1) = 4
                    SET WS-A TO IX1
            END-SEARCH.
@@ -48,8 +47,7 @@
            MOVE 10 TO WS-N.
            SET IX1 TO 3.
            SEARCH WS-E VARYING WS-N
-               AT END
-               DISPLAY "L32B=ATEND"
+               AT END DISPLAY "L32B=ATEND"
                WHEN WS-E(IX1) = 4
                    SET WS-A TO IX1
            END-SEARCH.

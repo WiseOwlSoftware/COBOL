@@ -22,7 +22,7 @@
       *> indicate the number of bytes in the record just read"; cite.py: OK  §2023:13.18.43.4 GR15).
       *> EXPECTED OUTPUT, derived:
       *>   WA 00 / WB 00       both WRITEs succeed (5 and 10 lie in 5..10).
-      *>   G 00 L=05 [ABCDE]   GR18: R3A's size is its own description's, 5 bytes; under the
+      *>   G 00 L= 5 [ABCDE]   GR18: R3A's size is its own description's, 5 bytes; under the
       *>                       documented variable choice it is not padded to integer-5 (a FIXED
       *>                       choice would read back L=10 here).
       *>   G 00 L=10 [FGHIJKLMNO]  R3B's own size, 10 bytes.

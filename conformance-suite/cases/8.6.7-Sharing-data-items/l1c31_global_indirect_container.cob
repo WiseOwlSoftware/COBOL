@@ -23,12 +23,12 @@
       *>  call 1: inner ADD 2 TO G1 -> 102, ADD 5 TO G2 -> 025,
       *>          MOVE "ZZ" TO G1E(2) -> AAZZCC.
       *>          mid shows the direct-container item and the outer
-      *>          item it also shares:          MID G1=102 G2=025
+      *>          item it also shares:          MID G1=102 G2= 25
       *>          outer sees the inner store:   OUTER G1=102 G1T=AAZZCC
       *>  outer then stores G1 = 500, G1E(1) = "QQ" (the inner program
       *>  must see these; a per-program copy would not):
       *>  call 2: inner 500+2 = 502, G2 025+5 = 030, G1T QQZZCC.
-      *>          MID G1=502 G2=030 / OUTER G1=502 G1T=QQZZCC
+      *>          MID G1=502 G2= 30 / OUTER G1=502 G1T=QQZZCC
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C31E.
        DATA DIVISION.

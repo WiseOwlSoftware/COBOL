@@ -14,7 +14,7 @@
       *> the name is declared in program A" (§1985:X.1.3.8.2 GR3b.1), so
       *> P5787D's unqualified reference is the counter of the NEAREST
       *> container's file, BF (B's own reference is BF's too): BF is
-      *> opened (1) and written three times, so both DISPLAYs show "04".
+      *> opened (1) and written three times, so both DISPLAYs show " 4".
       *> AF, written once, would show "02".
       *> Fails if the resolver counts every visible LINAGE file (COBOL5997).
       *> From 2014 the visible count applies (pb5787-linage-counter-nearest-container-2014).

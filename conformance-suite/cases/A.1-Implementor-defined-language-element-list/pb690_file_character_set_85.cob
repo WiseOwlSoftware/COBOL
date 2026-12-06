@@ -135,12 +135,10 @@
            OPEN OUTPUT RL.
            MOVE 1 TO RK.
            MOVE "R€01" TO RR.
-           WRITE RR INVALID KEY
-           DISPLAY "RL-EURO INVALID KEY".
+           WRITE RR INVALID KEY DISPLAY "RL-EURO INVALID KEY".
            DISPLAY "RL-EURO=" FR.
            MOVE "Ré01" TO RR.
-           WRITE RR INVALID KEY
-           DISPLAY "RL-E INVALID KEY".
+           WRITE RR INVALID KEY DISPLAY "RL-E INVALID KEY".
            DISPLAY "RL-E=" FR.
            CLOSE RL.
            OPEN INPUT RL.
@@ -150,23 +148,19 @@
            MOVE RK TO RK-E
            MOVE WORD1 TO WORD1-E
            DISPLAY "RL-READ=" FR " " RK-E " " WORD1-E.
-           READ RL NEXT RECORD AT END
-           DISPLAY "RL-READ2 AT END".
+           READ RL NEXT RECORD AT END DISPLAY "RL-READ2 AT END".
            CLOSE RL.
            OPEN OUTPUT IX.
            MOVE "K€01DATA" TO IX-R.
-           WRITE IX-R INVALID KEY
-           DISPLAY "IX-EURO INVALID KEY".
+           WRITE IX-R INVALID KEY DISPLAY "IX-EURO INVALID KEY".
            DISPLAY "IX-EURO=" FI.
            MOVE "Ké01DATA" TO IX-R.
-           WRITE IX-R INVALID KEY
-           DISPLAY "IX-E INVALID KEY".
+           WRITE IX-R INVALID KEY DISPLAY "IX-E INVALID KEY".
            DISPLAY "IX-E=" FI.
            CLOSE IX.
            OPEN INPUT IX.
            MOVE "K€01" TO IX-K.
-           READ IX INVALID KEY
-           DISPLAY "IX-READ-EURO INVALID KEY".
+           READ IX INVALID KEY DISPLAY "IX-READ-EURO INVALID KEY".
            DISPLAY "IX-READ-EURO=" FI.
            MOVE "Ké01" TO IX-K.
            READ IX INVALID KEY CONTINUE END-READ

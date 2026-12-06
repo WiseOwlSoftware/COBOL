@@ -124,8 +124,7 @@
            MOVE 0 TO WS-LEN.
            MOVE ALL "." TO WS-J10.
            OPEN INPUT F.
-           READ F INTO WS-J10 AT END
-           DISPLAY "A-ATEND" END-READ.
+           READ F INTO WS-J10 AT END DISPLAY "A-ATEND" END-READ.
            CLOSE F.
            MOVE WS-LEN TO WS-LEN-E
            DISPLAY "LEN=" WS-LEN-E.
@@ -133,29 +132,25 @@
        LEG-B.
            MOVE ALL "." TO WS-J3.
            OPEN INPUT F.
-           READ F INTO WS-J3 AT END
-           DISPLAY "B-ATEND" END-READ.
+           READ F INTO WS-J3 AT END DISPLAY "B-ATEND" END-READ.
            CLOSE F.
            DISPLAY "B=[" WS-J3 "]".
        LEG-C.
            MOVE ALL "." TO WS-P10.
            OPEN INPUT F.
-           READ F INTO WS-P10 AT END
-           DISPLAY "C-ATEND" END-READ.
+           READ F INTO WS-P10 AT END DISPLAY "C-ATEND" END-READ.
            CLOSE F.
            DISPLAY "C=[" WS-P10 "]".
        LEG-D.
            MOVE ALL "." TO WS-ED.
            OPEN INPUT F.
-           READ F INTO WS-ED AT END
-           DISPLAY "D-ATEND" END-READ.
+           READ F INTO WS-ED AT END DISPLAY "D-ATEND" END-READ.
            CLOSE F.
            DISPLAY "D=[" WS-ED "]".
        LEG-E.
            MOVE ALL "." TO WS-P3.
            OPEN INPUT F.
-           READ F INTO WS-P3 AT END
-           DISPLAY "E-ATEND" END-READ.
+           READ F INTO WS-P3 AT END DISPLAY "E-ATEND" END-READ.
            CLOSE F.
            DISPLAY "E=[" WS-P3 "]".
        LEG-F.
@@ -165,8 +160,7 @@
            CLOSE G.
            MOVE ALL "." TO WS-J10.
            OPEN INPUT G.
-           READ G INTO WS-J10 AT END
-           DISPLAY "F-ATEND" END-READ.
+           READ G INTO WS-J10 AT END DISPLAY "F-ATEND" END-READ.
            CLOSE G.
            DISPLAY "F=[" WS-J10 "]".
        IN-P SECTION.
@@ -180,8 +174,7 @@
            MOVE 0 TO WS-SLEN.
            MOVE ALL "." TO WS-J12.
            RETURN SRTF INTO WS-J12
-               AT END
-               DISPLAY "G-ATEND"
+               AT END DISPLAY "G-ATEND"
            END-RETURN.
            MOVE WS-SLEN TO WS-SLEN-E
            DISPLAY "SLEN=" WS-SLEN-E.

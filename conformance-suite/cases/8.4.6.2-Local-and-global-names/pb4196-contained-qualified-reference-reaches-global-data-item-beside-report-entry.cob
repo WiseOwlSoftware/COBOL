@@ -9,7 +9,7 @@
       *> qualification" to the set of names first, and the reference PV OF G1 reaches G1's PV only: the report entry PV
       *> is subordinate to DET-1, not to G1 (8.4.2.2.3 SR4: "Each data-name-2 shall be the name associated with a
       *> level number to which the item being qualified is subordinate"). Rule 3a ranks only what the qualifiers reach, so the nearer
-      *> report entry hides nothing here, and MOVE PV OF G1 TO W moves 5: DISPLAY of W shows 05. This test can fail in one
+      *> report entry hides nothing here, and MOVE PV OF G1 TO W moves 5: DISPLAY of W shows " 5". This test can fail in one
       *> way: the report entry hides the container's PV whatever the qualifiers say, and the program is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4196F.

@@ -100,16 +100,13 @@
            PERFORM UNTIL WS-EOF = 1
                READ IXF NEXT
                    AT END MOVE 1 TO WS-EOF
-                   NOT AT END
-                   DISPLAY "  " IX-KEY " " IX-A2 " " IX-DATA
+                   NOT AT END DISPLAY "  " IX-KEY " " IX-A2 " " IX-DATA
                END-READ
            END-PERFORM.
            MOVE "BB" TO IX-A1.
            READ IXF KEY IS IX-A1
-               INVALID KEY
-               DISPLAY "NOT FOUND"
-               NOT INVALID KEY
-               DISPLAY "ALT BB=" IX-KEY " FS=" WS-FS2
+               INVALID KEY DISPLAY "NOT FOUND"
+               NOT INVALID KEY DISPLAY "ALT BB=" IX-KEY " FS=" WS-FS2
            END-READ.
            CLOSE IXF.
            SORT SRT ON ASCENDING KEY SR-K

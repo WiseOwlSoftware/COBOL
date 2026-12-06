@@ -40,7 +40,7 @@
       *>   updated by 1 during each page advance".
       *>   OK  8.4.3.15.4 2)  (General rules)
       *> Each line is "<report> <PAGE-COUNTER>/<LINE-COUNTER>" after one
-      *> GENERATE, so every report prints 1/01 1/02 1/03 2/01.
+      *> GENERATE, so every report prints 1/ 1 1/ 2 1/ 3 2/ 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3751PG.
        ENVIRONMENT DIVISION.

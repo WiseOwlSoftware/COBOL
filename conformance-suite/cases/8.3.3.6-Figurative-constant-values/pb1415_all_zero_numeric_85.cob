@@ -10,12 +10,12 @@
       *> row 7.28), and at 85 the word ALL before a figurative word is redundant: CCVS-85
       *> writes VALUE ALL ZEROS on PIC 999 (NC201A). So each ALL ZERO below IS the
       *> figurative ZERO (§2023:8.3.3.6.4 GR4, the numeric value 0):
-      *>   V6 PIC 9(3) VALUE ALL ZEROES      -> 000
+      *>   V6 PIC 9(3) VALUE ALL ZEROES      -> 0
       *>   V7 packed VALUE ALL ZEROS          -> V7 ZERO
       *>   88 C4 VALUE ALL ZERO over V4 = 0   -> C4 TRUE
-      *>   ADD ALL ZERO TO N (N = 5)          -> 005
+      *>   ADD ALL ZERO TO N (N = 5)          -> 5
       *>   IF ALL ZEROS IS POSITIVE (0 > 0)   -> NOT POS
-      *>   COMPUTE N = ALL ZERO (N = 5)       -> 000 (kb/Work PB3830 R2-1:
+      *>   COMPUTE N = ALL ZERO (N = 5)       -> 0 (kb/Work PB3830 R2-1:
       *>     the COMPUTE re-route reads its operand through the same gate)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1415AZ.

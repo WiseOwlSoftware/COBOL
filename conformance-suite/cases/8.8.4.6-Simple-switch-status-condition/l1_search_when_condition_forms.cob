@@ -45,8 +45,7 @@
       *> §2023:8.8.4.2 simple relation condition. Occurrence 4 holds 7.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R1=ATEND"
+               AT END DISPLAY "R1=ATEND"
                WHEN WS-K(IX) = 7
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -57,8 +56,7 @@
       *> "a1c" is not — NOT ALPHABETIC first holds at occurrence 2.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R2=ATEND"
+               AT END DISPLAY "R2=ATEND"
                WHEN WS-V(IX) IS NOT ALPHABETIC
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -67,8 +65,7 @@
       *> §2023:8.8.4.5 simple condition-name condition. Occurrence 4.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R3=ATEND"
+               AT END DISPLAY "R3=ATEND"
                WHEN WS-K-IS-SEVEN (IX)
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -80,8 +77,7 @@
            SET SW1 TO OFF.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R4=ATEND"
+               AT END DISPLAY "R4=ATEND"
                WHEN SW1-ON
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -92,8 +88,7 @@
            SET SW1 TO ON.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R5=ATEND"
+               AT END DISPLAY "R5=ATEND"
                WHEN SW1-ON
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -103,8 +98,7 @@
       *> value is less than zero). Occurrence 3 holds -3.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R6=ATEND"
+               AT END DISPLAY "R6=ATEND"
                WHEN WS-K(IX) IS NEGATIVE
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -114,8 +108,7 @@
       *> where K is 7 — occurrence 4.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R7=ATEND"
+               AT END DISPLAY "R7=ATEND"
                WHEN NOT (WS-K(IX) < 7)
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -125,8 +118,7 @@
       *> Occurrence 4 is the only one with K > 0 and V = "def".
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R8=ATEND"
+               AT END DISPLAY "R8=ATEND"
                WHEN (WS-K(IX) > 0) AND (WS-V(IX) = "def")
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -140,8 +132,7 @@
       *> AT END phrase would be taken instead — the legs differ.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R9=ATEND"
+               AT END DISPLAY "R9=ATEND"
                WHEN WS-K(IX) = 2 OR WS-K(IX) = 9 AND WS-V(IX) = "zzz"
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -156,8 +147,7 @@
       *> stop at occurrence 5, so this leg can fail.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R10=ATEND"
+               AT END DISPLAY "R10=ATEND"
                WHEN WS-K(IX) = 9 OR 7
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E
@@ -170,8 +160,7 @@
       *> stop at occurrence 1, so this leg can fail too.
            SET IX TO 1.
            SEARCH WS-E
-               AT END
-               DISPLAY "R11=ATEND"
+               AT END DISPLAY "R11=ATEND"
                WHEN WS-K(IX) > 0 AND > 8
                    SET WS-N TO IX
                    MOVE WS-N TO WS-N-E

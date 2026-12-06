@@ -44,16 +44,16 @@
       *> WS-N at every GENERATE):
       *>   A: INITIATE -> PC=1, LC=0, TOT-N=0. WS-N=5, GENERATE DET-1:
       *>      first body group on the page -> line 3, LC=3; TOT-N=5
-      *>                                     -> "A1 PC=01 LC=03 SUM=005"
+      *>                                     -> "A1 PC= 1 LC= 3 SUM=  5"
       *>   C (contained; the names reach it only through GLOBAL):
       *>      WS-N=7, GENERATE DET-1 -> LC=4, TOT-N=12;
       *>      GENERATE DET-1 OF R-1 -> LC=5, TOT-N=19; PAGE-COUNTER is 1
-      *>                                     -> "C  PC=01 LC=05 SUM=019"
+      *>                                     -> "C  PC= 1 LC= 5 SUM= 19"
       *>      MOVE 100 TO TOT-N (the containing program's sum counter).
       *>   A: LINE-COUNTER and TOT-N are the SAME items C used
-      *>                                     -> "A2 PC=01 LC=05 SUM=100"
+      *>                                     -> "A2 PC= 1 LC= 5 SUM=100"
       *>      GENERATE DET-1 (WS-N still 7) -> LC=6, TOT-N=107
-      *>                                     -> "A3 PC=01 LC=06 SUM=107"
+      *>                                     -> "A3 PC= 1 LC= 6 SUM=107"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C27B.
        ENVIRONMENT DIVISION.

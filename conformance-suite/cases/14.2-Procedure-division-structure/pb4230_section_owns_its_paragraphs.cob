@@ -28,9 +28,9 @@
       *> DERIVATION of every output line:
       *>  1. PERFORM A-S runs A-S from its first statement to its last:
       *>     the unnamed sentence (+1), A-1 (+10) and COMMON-P (+100).
-      *>     A-S ends before B-S, so B-S's +1000 does not run: 0111.
+      *>     A-S ends before B-S, so B-S's +1000 does not run: 111.
       *>  2. PERFORM COMMON-P OF B-S runs only B-S's COMMON-P: 1000.
-      *>  3. PERFORM COMMON-P IN A-S runs only A-S's COMMON-P: 0100.
+      *>  3. PERFORM COMMON-P IN A-S runs only A-S's COMMON-P: 100.
       *>  4. STOP RUN ends the run before control falls into A-S.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4230P.

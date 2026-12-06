@@ -47,8 +47,7 @@
            SET KX TO 5.
            SET KY TO 2.
            SEARCH ALL WS-KE
-               AT END
-               DISPLAY "G8=ATEND"
+               AT END DISPLAY "G8=ATEND"
                WHEN WS-K(KX) = 7
                    SET WS-A TO KX
                    DISPLAY "G8=FOUND"

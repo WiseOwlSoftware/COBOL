@@ -69,9 +69,9 @@
       *>     replaced, '00'; 9.1.14 (second list) 2) -> NOT INVALID arm:
       *>     "C2 ST=00 DECL=0 ARM=NOT-INVALID"
       *>  C2R READ slot 1: the new 12-byte record (GR21 + 13.18.43 15):
-      *>     "C2R ST=00 LN=0012 REC=CCCCCCCCCCCC"
+      *>     "C2R ST=00 LN=  12 REC=CCCCCCCCCCCC"
       *>  C2S READ slot 2: untouched (GR21 replaced slot 1, not 2):
-      *>     "C2S ST=00 LN=0010 REC=BBBBBBBBBB"
+      *>     "C2S ST=00 LN=  10 REC=BBBBBBBBBB"
       *>  C3 RK=9 (empty), only NOT INVALID KEY: invalid key '23';
       *>     9.1.14 3) -> USE procedure runs (DECL 0->1); NOT arm not
       *>     taken (not a successful completion):
@@ -89,7 +89,7 @@
       *>     DECL 2->3:
       *>     "C6 ST=44 DECL=3 ARM=NONE"
       *>  C6R READ slot 1: C5/C6 did not update it (GR14):
-      *>     "C6R ST=00 LN=0012 REC=CCCCCCCCCCCC"
+      *>     "C6R ST=00 LN=  12 REC=CCCCCCCCCCCC"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C26A.
        ENVIRONMENT DIVISION.

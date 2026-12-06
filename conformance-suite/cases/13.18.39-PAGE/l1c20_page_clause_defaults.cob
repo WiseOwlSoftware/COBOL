@@ -68,32 +68,32 @@
       *> R1  PAGE LIMIT 10 FOOTING 4 (DE only). a) HEADING 1, b) FIRST
       *>     DETAIL 1, d) LAST DETAIL = FOOTING 4. Details on lines
       *>     1..4; the 5th: trial 5 > 4 -> advance, line 1 of page 2.
-      *>     R1 1/01 1/02 1/03 1/04 2/01 2/02.
+      *>     R1 1/ 1 1/ 2 1/ 3 1/ 4 2/ 1 2/ 2.
       *> R2  PAGE LIMIT 10 LAST DETAIL 4 (CF K2 + DE). e) FOOTING =
       *>     LAST DETAIL 4. Details 1..4; K2 changes: CF trial 5 > 4
       *>     -> advance, CF on line 1 of page 2, DE on line 2.
-      *>     R2 1/01 1/02 1/03 1/04 2/02.  (FOOTING 10 would give CF on
-      *>     line 5 of page 1, DE on page 2 line 1: 2/01.)
+      *>     R2 1/ 1 1/ 2 1/ 3 1/ 4 2/ 2.  (FOOTING 10 would give CF on
+      *>     line 5 of page 1, DE on page 2 line 1: 2/ 1.)
       *> R3  PAGE LIMIT 10 LAST DETAIL 6 FOOTING 8 (CH K3 + DE).
       *>     c) LAST CH = LAST DETAIL 6. First GENERATE: CH line 1,
       *>     DE line 2; details 3..6; K3 changes: CH trial 7 > 6 ->
       *>     advance, CH line 1, DE line 2 of page 2.
-      *>     R3 1/02 1/03 1/04 1/05 1/06 2/02.  (8 would give 2/01.)
+      *>     R3 1/ 2 1/ 3 1/ 4 1/ 5 1/ 6 2/ 2.  (8 would give 2/ 1.)
       *> R4  PAGE LIMIT 10 FOOTING 5 (CH K4 + DE). c) LAST CH =
       *>     FOOTING 5 (d) LAST DETAIL 5 too). CH 1, DE 2..5; K4
       *>     changes: CH trial 6 > 5 -> advance.
-      *>     R4 1/02 1/03 1/04 1/05 2/02.  (10 would give 2/01.)
+      *>     R4 1/ 2 1/ 3 1/ 4 1/ 5 2/ 2.  (10 would give 2/ 1.)
       *> R5  PAGE LIMIT 6 (CH K5 + DE). c) LAST CH = 6, d) LAST
       *>     DETAIL = 6. CH 1, DE 2..5; K5 changes: CH trial 6 <= 6
       *>     fits on line 6; DE trial 7 > 6 -> advance, page 2 line 1;
       *>     five more details on lines 2..6 (6 fits: d)); the next:
       *>     trial 7 > 6 -> page 3 line 1.
-      *>     R5 1/02 1/03 1/04 1/05 2/01 2/02 2/03 2/04 2/05 2/06 3/01.
+      *>     R5 1/ 2 1/ 3 1/ 4 1/ 5 2/ 1 2/ 2 2/ 3 2/ 4 2/ 5 2/ 6 3/ 1.
       *> R6  PAGE LIMIT 6 (CF K6 + DE). e) FOOTING = 6. DE 1..5; K6
       *>     changes: CF trial 6 <= 6 fits on line 6; DE trial 7 > 6
       *>     -> advance, page 2 line 1.
-      *>     R6 1/01 1/02 1/03 1/04 1/05 2/01.  (a FOOTING below 6
-      *>     would advance for the CF instead: 2/02.)
+      *>     R6 1/ 1 1/ 2 1/ 3 1/ 4 1/ 5 2/ 1.  (a FOOTING below 6
+      *>     would advance for the CF instead: 2/ 2.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C20K.
        ENVIRONMENT DIVISION.
