@@ -1,4 +1,4 @@
-## PB6827 filed; the PB6819 1985 re-reads finished (report footing, VALUE descendant site)
+## Entry 4444 — 2026-12-05 23:23 PST — PB6827 filed; the PB6819 1985 re-reads finished (report footing, VALUE descendant site)
 
 kb/Work PB6827 files a defect the PB6819 re-read found. At `--std 85`, the key check of a format 3 indexed file
 (`FileModel.SpecifiedMinRecordSize`) measures a smallest record that holds an OCCURS DEPENDING ON table at its maximum.
@@ -13,3 +13,4 @@ the wrong record. Its fix owes re-reads of 1985-SR-IX.2.5.3-5 and 1985-SR-IX.2.7
   (line 200) and on main.
 
 `code_reads.py --check 1985`: GREEN. Reads owed a re-read went from 3 to 2: the two IX.2 rows, which wait on PB6827.
+
