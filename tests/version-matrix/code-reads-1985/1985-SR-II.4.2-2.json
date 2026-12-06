@@ -2,55 +2,73 @@
  "rule-id": "1985-SR-II.4.2-2",
  "rule-digest": "90157ed0e809",
  "read": {
-  "pin": "9da7552a6944359e69760de84e1b466e05455b84",
-  "slice": "1985-c10-pb6464",
+  "pin": "28058f8babb4b8b2f2f0ff6b4c26e995dccea04d",
+  "slice": "1985-pb6819-a",
   "sources": {
-   "reader": "cb8b7141bf83a6be01cfe4d7a5b7b2cd099dab91b620be7d54973983027f479e",
-   "refuter": "c5a73487a217183b2879967b7ce1d8442a2e04f07c77ac92dc390c0dca71277e"
+   "reader": "c164bb4ccce1543606538c26cfb42d2a314a483288822e9eb2d81d7879a3d9c9",
+   "refuter": "67b4a5133d0564f2e347c6de144307b9cd2a37050b5efc9287168bc61229ece7"
   },
   "imported": {
-   "reader": "a387f6bb199b2629895c0509f9975d0389498013fd2c1cc4ea85af93fc162484",
-   "refuter": "f0a977fe629774cd313db5a0499017c8d3d280797660cac092cda3b295f128c9"
+   "reader": "557f5ad5aa5a0c8ec84b5389f5860f9bc77c3234e78904440c87291be7d97bca",
+   "refuter": "608e10787d9f9a78abfbfe334dd171d2f3145761bdeac6a47bbd4efeffea9b48"
   }
  },
  "reader": {
   "rule-id": "1985-SR-II.4.2-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a VALUE clause on the group entry that defines a whole table (any number of dimensions, fixed or OCCURS DEPENDING ON) initializes the whole table area, and a VALUE clause on any lower-level (subordinate, non-condition-name) entry of that table must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Subordinates; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
+  "requirement": "A VALUE clause on the entry that defines a whole table (the group containing it, or the OCCURS group entry itself) initializes every dimension of the table as one area, and any data description entry below that entry that contains a VALUE clause must be refused (§1985:VI.5.15.6 GR3 states the same restriction in the Nucleus); a condition-name entry below it is not such an entry (VI.5.15.6 is headed 'Other Than Condition-Names').",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#AncestorIsGroupValueSubject; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#GroupSubjectPic; src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
-    "switches": "refuses the 2002 Format 2 (table) VALUE ... FROM phrase below COBOL-2002 (construct value-table-format-2002, COBOL0900)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckGroupValueDeclarationsPass.cs#Run",
+    "switches": "only the citation text of COBOL1702 (EditionInfo.CiteRule: §1985:VI.5.15.6 GR3 at 85, §2023:13.18.63.3 SR13 at 2023); the subordinate-VALUE test is the same code at every edition",
+    "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
-    "switches": "FigurativeAssociation.GateAllZeroAsNumeric(Edition.Edition, ...) and Edition.Removed/Permissive for literal-class handling; not reached by the subordinate-VALUE screen",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitValueClause",
+    "switches": "the Format 2 (table) VALUE clause is a COBOL-2002 construct, refused at --std 85 with COBOL0900",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "Read CheckGroupValueDeclarationsPass whole: the SR13-sentence-2 subordinate screen (COBOL1702) consults no edition; grepped Edition/Version/Std in ValidateValueCategory; found the Format-2 gate via the COBOL0900 diagnostic text in VersionConformancePass and ConstructRegistry.g.cs (value-table-format-2002).",
-  "behaviour-differs-by-edition": "yes: only the 2002 Format 2 (table) VALUE spelling is refused at 85; the group-VALUE table initialization and the subordinate-VALUE refusal are the same code at every edition",
-  "witnesses-cover": "part: the witnesses exercise group VALUE over elementary members, not a table (OCCURS) under the group, a multi-dimensional table, an ODO table, or the subordinate-VALUE refusal",
+  "edition-search": "grep for Edition|Dialect|CobolVersion in CheckGroupValueDeclarationsPass.cs and GroupValueSlicer.cs: the pass consults the edition only for the citation; the slicer consults none",
+  "behaviour-differs-by-edition": "no: the subordinate-VALUE refusal and the group-area initialization are the same at 85 and 2023; only the cited rule differs, and the 2002 table VALUE format is refused at 85",
+  "witnesses-cover": "part: the witnesses cover the group VALUE's size and area initialization (pb206, pb207); the refusal of a VALUE below a table-defining entry, multi-dimensional tables, an OCCURS group entry as the table-defining entry, and a condition-name below the table are not exercised by them",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/w20262237a/probes/c1_table_value.cob",
-    "printed": "T1=[ABCDEFGHIJKL] ABEFGHKL / T2=[XYXYXYXYX] YXY / T3=[0000] 0 / E3-ZERO TRUE / T4=[PQRS] RS / T4N3=[PQRSTU] TU / T5=[AB    ] [  ] (run c1_table_value-001, exit 0)",
-    "expected": "2-dimensional table, ALL literal, ZEROS, an 88 under a table element, an ODO table initialized at its maximum (§1985:VI.5.15.6 GR5), and a short literal space-filled: the group area initialized as a whole"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/t1.cob",
+    "printed": "E AA BB CC / E1 IS A / E2 NOT A / C 1346 / F [XYXYX] / G [    ] / T5 [AB] / T5 [ABCDE]",
+    "expected": "one- and two-dimensional tables initialized from the group VALUE (nonnumeric literal, ALL literal, SPACES); level-88 under the table accepted and working; ODO table initialized as if at its maximum (VI.5.15.6 GR5)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262237a/probes/c1_sub_value.cob",
-    "printed": "COBOL1702 at E1, C2 and G3 (a VALUE subordinate to a group-level VALUE, §1985:VI.5.15.6 GR3); exit 65 (run c1_sub_value-001)",
-    "expected": "refused: lower level entries must not contain VALUE clauses"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/t2.cob",
+    "printed": "COBOL1702 for E (VALUE under TBL), C (two levels below T2), S (OCCURS group under T3), V (under the table-defining 05 U): '... the VALUE clause shall not be specified at subordinate levels within this group (§1985:VI.5.15.6 GR3)'; plus an unrelated COBOL2692 because the probe named its program T2",
+    "expected": "each lower-level VALUE refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/t4.cob",
+    "printed": "COBOL1702: data item 'D' specifies a VALUE clause and is subordinate to 'S', which specifies a group-level VALUE clause (§1985:VI.5.15.6 GR3)",
+    "expected": "the OCCURS group entry S defines its table; D's VALUE refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/t3.cob",
+    "printed": "W [ABCABC] D(2,3)=C",
+    "expected": "VALUE on the OCCURS group entry: every occurrence gets the value (VI.5.15.6 GR6)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262237a/probes/c1_fmt2.cob",
-    "printed": "COBOL0900 the Format 2 (table) VALUE clause requires COBOL-2002 (targeting COBOL-85); exit 65 (run c1_fmt2-001)",
-    "expected": "1985 has no table-VALUE FROM format: refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/t5.cob",
+    "printed": "COBOL0900: the Format 2 (table) VALUE clause requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "the 2002 table format is not 1985 syntax: refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6819/out/work-1985-pb6819-a/src/t2.cob",
+    "printed": "--std 2023: the same four COBOL1702 refusals citing ISO §2023:13.18.63.3 SR13",
+    "expected": "the later edition keeps the restriction"
    }
   ],
   "citations": [
@@ -65,13 +83,17 @@
    {
     "cite": "§1985:VI.5.15.6 GR5",
     "check": "OK  §1985:VI.5.15.6 GR5  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VI.5.15.6 GR6",
+    "check": "OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6"
    }
   ],
-  "notes": "The subordinate-VALUE refusal walks the whole subtree (Subordinates) and level-88 entries are not forest nodes, so condition-names under a table element stay legal as 1985 intends. The diagnostics cite §2023 clause numbers at --std 85, a message-text matter only. RE-READ at the PB6464 branch (kb/Work PB6464): the VALUE-literal screen members this row names moved, text unchanged, from DataBinder.cs to ValueLiteralScreen.cs (DataBinder.ValueLiterals); the stored probes were re-run at --std 85 on the branch build and print what the stored read recorded.",
+  "notes": "CheckGroupValueDeclarationsPass.Run treats every group entry that wrote a VALUE as a subject and refuses a VALUE on any descendant (COBOL1702), whether the subject is the 01 or an OCCURS group entry, and at any depth. Initialization of all dimensions from the group literal runs correctly at --std 85, including the ODO table at its maximum. A level-88 under the table is not a forest node and is accepted, matching VI.5.15.6's scope.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "same refusals with the 2023 citation",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -80,8 +102,8 @@
  "refuter": {
   "rule-id": "1985-SR-II.4.2-2",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "Read at the branch head: CheckGroupValueDeclarationsPass.Run screens a group VALUE through binder.ValueLiterals.ValidateValueCategory, the moved method, unchanged; the edition-consulted arms are the same. Probe rf_accept85.cob at --std 85 (a form the reader did not try): 01 T1 VALUE \"1A2B3C\" over OCCURS 3 of (PIC 9, PIC X) printed T1 [1A2B3C] and T1N(2)=2, T1X(3)=C, the whole table area initialized as characters; rf_refuse85.cob: 01 GN VALUE 7 over PIC X draws COBOL1657 (§1985:VI.5.15.6 GR3). cite.py: OK §1985:II.4.2 SR2.",
+  "classes": "b,c,d",
+  "evidence": "t1.cob (refute-1985-pb6819-a/runs/t1-001, --std 85) was accepted and printed 'GD 12 T ABCDEF U Z W QQ / E23 F S2 QR N4 3 / E-A YES': every dimension is laid from the group literal. It holds: a table VALUE on an intermediate 03 group over a two-dimensional table with an 88 under the elements; a non-table sibling VALUE after that group; an OCCURS elementary VALUE in a sibling group with no group VALUE; a group VALUE on an 01 over OCCURS groups; a group VALUE over PIC 9 OCCURS; USAGE DISPLAY written on a VALUE group. t2.cob (t2-001) gave four COBOL1702 errors citing §1985:VI.5.15.6 GR3, for a VALUE on each of: an OCCURS group under an 01 VALUE; an OCCURS elementary two levels under a group VALUE; an item two levels under an OCCURS group entry that carries VALUE ALL; an OCCURS elementary under a group VALUE. The reader reads a condition-name entry as not a 'lower level entry' with a VALUE clause. That reading rests on VI.5.15.6's heading and GR2's condition-name carve-out, and it is the only reading under which §1985:II.4.3's 'condition-name associated with a table element' works for an initialized table, so I accept it. cite.py: OK §1985:II.4.2 'lower level entries must not contain VALUE clauses' (lies in SR2); OK §1985:VI.5.15.6 GR3 'The VALUE clause cannot be stated at the subordinate levels within this group'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
