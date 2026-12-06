@@ -2110,9 +2110,23 @@ It is the clause's own lower integer where that integer bounds a WRITE (format 2
 GR19), else the descriptions' smallest (GR9). At `--std 85` a format 3 integer-4 bounds nothing (`BoundsEnforced`
 false, kb/Work PB5197) and *"the size of each data record is completely defined in the record description entry"*
 (§1985:VII.3.8.4 GR14), so a record described smaller than integer-4 is written at its own size, and the minimum is the
-smaller of integer-4 and the smallest record described, each record sized as the WRITE sends it (its OCCURS DEPENDING ON
-tables at their minimum occurrences, `VaryMin`, §1985:II.2.1.4.2, kb/Work PB6827; GR15's maximum-sized sum is the size
-the SORT/MERGE comparison reads, `RecordSizeRange`, kb/Work PB5731): a key such a record lacks is refused at compile time.
+smaller of integer-4 and the smallest record described, each record sized as GR15 sizes a format 3 record (its variable
+length items at their maximum, `RecordSizeRange`, kb/Work PB5731): a key such a record lacks is refused at compile time.
+GR15's next sentence, *"This sum may be different from the actual size of the record"*, refers to the representation
+rules (Selection of Character Representation, SYNCHRONIZED, USAGE), not to OCCURS DEPENDING ON.
+
+**At `--std 85` a format 3 record of a keyed file is released no shorter than x, `FileModel.ReleaseFloor`** (kb/Work
+PB6827). The connector carries format 3 records at variable length (§1985:VII.3.8.4 GR13 is the implementor's choice), so an
+OCCURS DEPENDING ON record goes out at its current occurrences (§1985:II.2.1.4.2), which can end before a key x admitted
+(RECORD CONTAINS 57 TO 60, a table OCCURS 1 TO 10 in a record of 12 characters at N = 1, the key at 20..24). The WRITE of
+an indexed file keys the record by *"the contents of the record keys"* (§1985:IX.4.9.4 GR11) as the program set them
+(GR13), and 1985 gives a format 3 record no boundary violation ('44' is the RECORD IS VARYING clause's,
+§1985:IX.1.3.4), so a WRITE or REWRITE of an indexed file and a RELEASE to a sort-merge file send a record shorter than
+x at x, with the record area's content past its occurrences (D-WRT1, `FileModel.TransfersPastRecord`;
+`SequentialIoEmitter.FloorLengthArg` renders the length). Sent cut short, the record was keyed by spaces: distinct prime
+keys answered 22 and a READ by the key 23, and a sort ordered on spaces. x never exceeds the record's GR15 size, and a
+record already as long as x is sent at its own size, so a sequential or relative file and every record that holds its
+keys keep the variable length records GR13 allows.
 
 **SR7 and SR8 need no row, and the absence is DERIVED.** §2023:5.5 SR1 — *"When the term 'integer-n' (n = 1, 2, …) is
 used in a general format and associated rules, it refers to a fixed-point integer literal that shall be unsigned
