@@ -554,7 +554,7 @@
      "program": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-u-23/global_exit.cob",
      "expected": "abnormal run-unit termination with EC-FLOW-GLOBAL-EXIT (Fatal) at --std 2002, as the GOBACK control does for EC-FLOW-GLOBAL-GOBACK",
      "observed": "IN-GLOBAL-DECL FS=35 / D-X-EXITING / SUB-BACK, exit 0",
-     "code": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs (no EC-FLOW-GLOBAL-EXIT helper, comment near FlowGlobalGobackChecking); src/WiseOwl.Cobol.Backend.CSharp/EcEmitter.cs gate table; docs/conformance/3/D-GLOBAL-EXIT.md"
+     "code": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs (no EC-FLOW-GLOBAL-EXIT helper, comment near FlowGlobalGobackChecking); src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs gate table; docs/conformance/3/D-GLOBAL-EXIT.md"
     }
    },
    {
