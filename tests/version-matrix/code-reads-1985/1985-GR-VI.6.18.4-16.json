@@ -68,5 +68,27 @@
   "evidence": "The rule makes the overlapping case undefined, so the only refutable half is a refusal of legal source. Probe runs/r2insp-002 --std 85 accepted and ran the same-data-description forms the reader did not try: INSPECT W TALLYING C1 FOR ALL W (identifier-3 = identifier-1) -> count 1; INSPECT W REPLACING ALL W BY S -> S's text; REPLACING CHARACTERS BY 'Z' AFTER INITIAL G1 (identifier-4 subordinate to identifier-1) -> ABZZZZZZ; format 3 TALLYING FOR ALL G2 REPLACING FIRST G1 BY G2 (1:2) (identifier-3 and identifier-5 inside identifier-1) -> CDCDEFGH; LEADING W (1:1) BY W (2:1) BEFORE INITIAL W (3:1) -> AAAA. All compile without error and give a deterministic result. cite.py: OK  §1985:VI.6.18.4 GR16 'the result of the execution of this statement is undefined'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#ReplaceOperandTexts",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#ReplaceOperandTexts",
+   "digest": "509e0cb3b7c4e4bb773cd52248d8c2488a855ad4bca93d9c6bc2546a204646f3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "digest": "a7a9551eb01e2af70b497c925c8563840e6f65e77e5f6336f13347cda657284c"
+  }
+ ]
 }

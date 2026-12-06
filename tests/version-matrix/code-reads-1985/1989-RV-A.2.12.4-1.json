@@ -106,12 +106,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
    "digest": "dce5f726096cea810ec9af37793df76d7708ddb8de74ed257f7ce99f6bfe597c"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#IntArg",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#IntArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntArg",
    "digest": "6864c39ab36a9913d4c955f071d142367777e7ac7ee5c2243a5c88e73177a749"
   }
  ]

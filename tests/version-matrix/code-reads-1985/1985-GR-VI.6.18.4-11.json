@@ -74,5 +74,27 @@
   "evidence": "Probe runs/r2insp-002 --std 85 over counter shapes the reader did not try: non-integer counter PIC 99V9 VALUE 1.5 + 5 -> 06.5; P-scaled PIC 9PP VALUE 100 + 8 -> 100 (aligned, low-order digits truncated); SIGN LEADING SEPARATE -3 + 2 -> -01; COMP counter under two operands 1000+2+1 -> +1003; subscripted TC (I) 02+2 -> 04; format 3 over an ODO identifier-1 5+2 -> 07 with REPLACING applied; ALL AFTER INITIAL with CHARACTERS BEFORE INITIAL 5+4 -> 09; a zero count keeps 05. Every counter is preset + count. Class c: a second FOR without its identifier-2 was refused (COBOL2269, runs/r2insp-001), as the 1985 format writes FOR once per identifier-2. cite.py: OK  §1985:VI.6.18.4 GR11 'is not initialized by the execution of the INSPECT statement'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "digest": "a7a9551eb01e2af70b497c925c8563840e6f65e77e5f6336f13347cda657284c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
+  }
+ ]
 }

@@ -69,7 +69,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
    "digest": "fb7c178d5a292ddc76a9f9077412c8427a8602a148a6d0ef3492fca4b03da302"
   }
  ]

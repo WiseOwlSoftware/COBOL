@@ -84,7 +84,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InitializeEmitter.cs#EmitAction",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InitializeEmitter.cs#EmitAction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#EmitAction",
    "digest": "23f8761536ba60012a15402951873d9b5aa0a00422a6146f9ef5f3fe1bed9515"
   }
  ]

@@ -75,12 +75,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
    "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsDeviceString",
    "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
   }
  ]

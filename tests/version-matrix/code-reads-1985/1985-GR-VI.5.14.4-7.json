@@ -88,7 +88,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#StoreSetTarget",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#StoreSetTarget",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#StoreSetTarget",
    "digest": "a4c6baef33b0f8ef1d6c50b0c8269d511eaf5cc4745e29c169296dcdde059d63"
   }
  ]

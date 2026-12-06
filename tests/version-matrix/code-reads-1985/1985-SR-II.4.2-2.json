@@ -110,7 +110,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupValueSlicer.cs#SliceInit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#SliceInit",
    "digest": "994f8a91148c830a9b226fe41e7e92e9a4dddc622fefd82b95d3c5ff4d572427"
   }
  ]
