@@ -94,3 +94,45 @@ internal sealed class FacilityPresence
         return false;
     }
 }
+
+/// <summary>The drift witness of the facility gate (kb/Work PB6817; <c>PassFacilityDriftTests</c>). While one is
+/// <see cref="Current"/> on the calling flow, <see cref="DataBinder.BindResolve"/> enters every pass the gate skips and records
+/// what the pass did there: the diagnostics it reported and the fact-set appends it made. A gate is sound exactly when every
+/// such record is empty and the compile's diagnostics and emitted C# are those of the gated compile; a rule added to a
+/// gated pass whose subject is not the pass's facility fails the witness instead of vanishing from the programs that lack it.
+/// Nothing in the compiler sets it.</summary>
+internal sealed class FacilityWitness
+{
+    private static readonly AsyncLocal<FacilityWitness?> s_current = new();
+
+    /// <summary>The witness of the calling flow, or null (every compile but the drift test's).</summary>
+    internal static FacilityWitness? Current => s_current.Value;
+
+    /// <summary>What one skipped pass did when entered: its name, the diagnostics it reported, its fact-set appends.</summary>
+    internal sealed record Entry(string Pass, IReadOnlyList<string> Diagnostics, int Appends);
+
+    private readonly List<Entry> _entries = [];
+
+    /// <summary>Every skipped pass entered so far, in the order entered.</summary>
+    internal IReadOnlyList<Entry> Entries { get { lock (_entries) return [.. _entries]; } }
+
+    /// <summary>Install a witness on the calling flow; disposing the result removes it.</summary>
+    internal static Scope Install(FacilityWitness witness)
+    {
+        var previous = s_current.Value;
+        s_current.Value = witness;
+        return new Scope(previous);
+    }
+
+    /// <summary>Record what a skipped pass did when <see cref="DataBinder.BindResolve"/> entered it.</summary>
+    internal void Add(string pass, IReadOnlyList<string> diagnostics, int appends)
+    {
+        lock (_entries) _entries.Add(new Entry(pass, diagnostics, appends));
+    }
+
+    /// <summary>The installed witness; disposing it restores the one before.</summary>
+    internal readonly struct Scope(FacilityWitness? previous) : IDisposable
+    {
+        public void Dispose() => s_current.Value = previous;
+    }
+}

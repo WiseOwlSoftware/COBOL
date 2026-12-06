@@ -24,9 +24,14 @@ public sealed class AppendGate
         return new Scope(this);
     }
 
+    /// <summary>How many fact-set appends the passes run inside the gate have made: the measure
+    /// <see cref="Passes.FacilityWitness"/> reads around a pass the facility gate would have skipped (kb/Work PB6817).</summary>
+    internal int Appends { get; private set; }
+
     /// <summary>Called by <see cref="FactSet{T}.Add"/>: refuse an append the running pass did not declare.</summary>
     internal void Require(FactSetKind kind)
     {
+        if (_running is not null) Appends++;
         if (_running is { } pass && !pass.Views.AppendsTo.Contains(kind))
             throw new InvalidOperationException(
                 $"BindPipeline views violation: pass '{pass.Name}' appended to {kind} but does not declare it in Views "

@@ -153,10 +153,12 @@ internal sealed class BinderDriver
         // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2; kb/Work PB1274), and every signature comparison below reads the marking.
         // The checks over the group's class and interface DEFINITIONS are entered only when it has some: each is a loop over those
-        // rosters, and entering one costs the JIT of its whole body (kb/Work PB6817).
+        // rosters, and entering one costs the JIT of its whole body (kb/Work PB6817). Each step is gated on the rosters it READS:
+        // ResolveOverrides marks the class rosters and then names every method slot, an interface prototype's included
+        // (NameMethodSlots, CS0542), so an interface-only group enters it too.
         bool hasClassDefinitions = table.ClassDefinitions.Any();
         bool hasInterfaceDefinitions = table.InterfaceDefinitions.Any();
-        if (hasClassDefinitions) OverrideResolver.ResolveOverrides(table, sources, edition);
+        if (hasClassDefinitions || hasInterfaceDefinitions) OverrideResolver.ResolveOverrides(table, sources, edition);
         // The checking slices of every class half and every method (kb/Work PB2296; CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader; kb/Work PB1381), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
