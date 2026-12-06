@@ -84,5 +84,12 @@
   "evidence": "Aimed at the implicit CANCEL's file side and at state the reader did not reset. r1_cancelclose.cob at --std 85: an INITIAL program opens OUTPUT, writes and executes EXIT PROGRAM without CLOSE; main then reads its record 'AFTER INITIAL EXIT NF 00 INI-0001' (the implicit CANCEL ran the implicit CLOSE, X.5.3.4 GR7 and GR10) and the next call reopens 'INI OPEN 00'; the explicit CANCEL of a non-INITIAL sub flushes and allows the reopen the same way, and no USE procedure line appears. r7_commsect.cob: Communication Section VALUE restored after CANCEL. r9_performstate.cob: PERFORM control initial after CANCEL. r6c_cancelscope.cob: after CANCEL the cancelled program counts from 1 again ('COMMON X 1' after '--- K CANCEL X'; 'SEPARATE B 1' after '--- A CANCEL B'). cite.py: 'OK  §1985:X.5.3.4 GR2 ... the text is in GR2'; 'OK  §1985:X.5.3.4 GR10 ... the text is in GR10'. Side observation, outside this rule: without a CANCEL, a PERFORM range left pending by EXIT PROGRAM is not resumed on the next entry (r9: the second call printed 'FELL THROUGH P2'); X.5.2.4 GR5's 'remains unchanged' may reach that, so this is a lead for that rule, not evidence against this one.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
+  }
+ ]
 }

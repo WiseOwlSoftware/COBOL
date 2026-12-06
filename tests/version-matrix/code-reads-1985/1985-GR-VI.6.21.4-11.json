@@ -73,5 +73,27 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.PerformVarying.cs (line 101): DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter switches the VARYING/AFTER augmentation order (GR10), on the PERFORM path but not on the range mechanism; the reader's 'no edition consult' claim is true only of the range/dispatch members"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "digest": "1e60b06a2c6f8dfdfd7e61f8c0edc3a3b5a7faad1136946edb83c8e01e5e7e16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
+   "digest": "ec47155dafc8094cf9b5858a1f5939a669bb70ad69cfc68c9181e778d03eff54"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatchMethod",
+   "digest": "8396c443641c4cd721b5a8c142737fb6455b9a4254e40c757da82bbd32e098b4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "2e694226819b38ef30594b1a8ae9d1202c73ba8ff6bba9d34b504583a593e25e"
+  }
+ ]
 }

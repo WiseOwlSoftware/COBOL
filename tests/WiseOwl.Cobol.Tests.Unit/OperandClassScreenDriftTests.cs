@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -228,7 +229,7 @@ public sealed class OperandClassScreenDriftTests
             string src = Path.Combine(dir, "ocs.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.Combine(dir, "ocs.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "ocs.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             return r.Errors;
         }
         finally { ScratchDirectory.Remove(dir); }

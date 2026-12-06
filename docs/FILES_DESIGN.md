@@ -2598,7 +2598,7 @@ conformance statement's section 3.13.
 **At COBOL-2002 and COBOL-2014 (kb/Work PB5900).** `§2002:9.1.12` lists every condition of the runtime but the four
 COBOL-2023 adds ('06' and '09', `§2023:9.1.13.2 GR5` and `GR7`; '62', `§2023:9.1.13.9 GR2`; '71', `§2023:9.1.13.10 GR1`),
 and `§2014:9.1.12` the same values; a condition the implementor adds is a 9x that "shall not duplicate any condition
-specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 item 1`). So `FileConnector.ProgramStatus` reports
+specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 GR1`). So `FileConnector.ProgramStatus` reports
 those four through `IoStatus2002.Report`, by the value COBOL-85 reports each by (`IoStatus1985.OwnValues`, the one table:
 '71' → '99', '62' → '98', '06' → '04', '09' → '00'), and every other condition as it is, through
 `DialectBehavior.IoStatusValuesOutside2002List` (VCR row 7.137); from COBOL-2023 the condition is reported unprojected. The
@@ -2614,7 +2614,7 @@ documented 9x of the same class and criticality.
 > Backend neutrality (G4; SSOT §18 #23): everything semantic in this section — FILE STATUS capture, the AT END /
 > INVALID KEY branch, READ INTO / WRITE FROM expansion, the prologue registrations — is a structured BOUND-TREE form;
 > this section shows the primary RoslynBackend rendering. The future CilBackend renders the SAME bound nodes behind
-> `ICodeGenBackend` with its own private lowering; no bound node carries pre-rendered C# text.
+> `CodeGenBackend` with its own private lowering; no bound node carries pre-rendered C# text.
 
 An FD record CUST-REC with CUST-ID PIC 9(5), CUST-NAME PIC X(20), CUST-BAL PIC S9(7)V99 COMP-3 maps to a public record struct CUST_REC holding public long CUST_ID, public string CUST_NAME, public long CUST_BAL, where CUST_BAL is the UNSCALED long (scale 2 is compile-time metadata per the owner numeric lock; no decimal). The record area is a single field of that type in the program class. The connector is a public sealed generic FileConnector of TRec exposing Open, Close, Read, ReadPrevious, ReadByKey, Write, Rewrite, Delete, Start, SetKey, plus properties CurrentSlot, LastRecordLength, EndOfPage, and LastStatus. There is NO program-supplied key parameter; the key is the current value of the typed RECORD KEY or RELATIVE KEY field. The codec is a generated IRecordCodec exposing Serialize, Deserialize, PrimeKey, AlternateKey, FixedLength, MinLength, MaxLength, and CodeSet. Stores: the sequential connector uses a StreamReader or StreamWriter for line-sequential and a FileStream for record-sequential with a 4-byte little-endian length prefix for varying; the relative connector uses a sorted dictionary from int slot to byte image with 0xFF gaps; the indexed connector uses a sorted dictionary from CobolKey to byte image as the sole source of truth, with alternates derived on demand and a PER-KEY release ordinal for duplicate ordering. The run-unit prologue emits one registration per SELECT plus AddAlternateKey calls. After each I/O verb the compiler stores the connector LastStatus into the FILE STATUS item then branches AT END or INVALID KEY on the first char (1 at-end, 2 invalid-key, 3 4 7 9 fatal to a USE declarative). READ INTO lowers to Read plus a typed MOVE OF THE CURRENT RECORD (D21 - the record area sliced to the 13.18.43.4 GR16 byte count, and an alphanumeric group move when the FD carries a RECORD IS VARYING clause); WRITE FROM lowers to an ordinary typed MOVE plus Write; both moves are BOUND, not synthesized at emission (D23), so the emitter renders a BoundMove the MOVE binder already screened; a sequential RELATIVE WRITE or READ NEXT MOVEs CurrentSlot back into the RELATIVE KEY field.
 
@@ -2975,7 +2975,7 @@ rule itself stated that the first record would be retrieved"*) and is the regist
 says only that the prior text was missing or unclear, which is a silence, and rows 25/26 are `ref-only`. That
 test is written on the `DialectBehavior` enum itself and in the `VERSION_CHANGE_REFERENCE` legend, because the
 cost of getting it wrong was measured: five NIST programs red on CI and a whole landing dropped.
-(2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `CodeGen/UseTierEmitter`, for all THREE
+(2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `Backend.CSharp/UseTierEmitter`, for all THREE
 selectors that need it — `DispatchEmitter.__IoCheck`, `EcEmitter.__IoCheckEc` and `ProgramEmitter`'s GR4 b)
 outward GLOBAL walk `__RunGlobalUse`. Both tiers are edition-invariant and the determination above is written
 on that one emitter, so a fourth selector cannot acquire a per-edition guard by copy. That last clause is a TEST, not a hope:

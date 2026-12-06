@@ -41,10 +41,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class OperandStringChannelDriftTests
 {
     private static string IntrinsicRendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
 
     private static string OperandTextSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs"));
 
     /// <summary>The body of <c>StrArgVisitor</c> — the intrinsic-argument string channel.</summary>
     private static string StrArgVisitorBody()
@@ -194,10 +194,10 @@ public sealed class OperandStringChannelDriftTests
     public void ThereIsExactlyOneNumericOperandChannel()
     {
         var impls = new List<string>();
-        foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
+        foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
-            string rel = Path.GetRelativePath(TestRepo.Src("WiseOwl.Cobol.Compiler"), f).Replace('\\', '/');
+            string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
             if (rel.StartsWith("obj/", StringComparison.Ordinal) || rel.StartsWith("bin/", StringComparison.Ordinal))
                 continue;
             foreach (Match m in Regex.Matches(File.ReadAllText(f),

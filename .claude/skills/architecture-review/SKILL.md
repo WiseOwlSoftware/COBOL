@@ -110,7 +110,8 @@ four (R69 §2), which is why R1 runs before zero GAP.
 - **Typed-native only.** No byte `ProgramState` substrate anywhere in `src/WiseOwl.Cobol.*`; bytes only at the file
   boundary or a mixed-USAGE REDEFINES codec.
 - **The phase seams.** No C# text in a bound node; semantics live in binding, not in renderers. The
-  `ICodeGenBackend` seam stays, so a CIL backend can still drop in.
+  `CodeGenBackend` seam stays (an abstract class in the compiler; each back end its own assembly, composed by the host:
+  kb/Work PB6832), so a CIL backend can still drop in.
 - **Grammar.** No left-edge semantic predicate in a lexer mode (`LexerDfaCacheDriftTests`); post-1985 features stay
   in `Core/*.g4` and parse at every edition (D7), and a parse-time edition read is §2023:8.9 word status — every one is
   computed and held to kb/Work PB2291's verdict by `EditionReadDriftTests`; the generated parser is a build output,

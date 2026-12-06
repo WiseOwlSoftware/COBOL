@@ -92,6 +92,8 @@ public enum ListingOutcome
     BackendError,
     /// <summary>The source compiled, but the host refused to write the assembly.</summary>
     OutputNotWritable,
+    /// <summary>The selected back end does not compile a construct the program uses, and refused it by name.</summary>
+    BackendRefused,
 }
 
 /// <summary>The listing's identification (DESIGN-listing.md section 6.1).</summary>

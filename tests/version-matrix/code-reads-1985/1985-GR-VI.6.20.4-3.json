@@ -104,5 +104,22 @@
   "evidence": "rmul1.cob at --std 85 (rmul1-001): a delimited MULTIPLY nested in ON SIZE ERROR with the outer NOT ON SIZE ERROR after its END-MULTIPLY: no outer size error N7 OUTER-NOT 54, outer and inner size errors N8 INNER 50 (scope of statements, §1985:IV.6.4.3); GO TO from the phrase N9 50; unphrased size error with NOT ON SIZE ERROR N10 DONE; BINARY and numeric-edited receivers size-checked against the PICTURE (N4, N6). Compile-only at 85: rmul3 an unterminated IF in ON SIZE ERROR refused COBOL2796; rmul5 an unterminated nested MULTIPLY ON SIZE ERROR refused COBOL2796; rmul4 NOT ON SIZE ERROR written before ON SIZE ERROR refused COBOL0900 (the 1985 format prints ON first). cite.py: OK §1985:IV.6.4.3 'the next phrase of the nearest preceding unterminated statement'; OK §1985:IV.6.4.2.3.1 'is a conditional statement that is delimited by its explicit scope terminator'; OK §1985:VI.6.4.2. The diagnostics cite §2023 text for 1985 refusals (COBOL2796): a message nit, not a behaviour defect.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitMultiplyGiving",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitMultiplyGiving",
+   "digest": "16a0fab4ad623e3a2df7fce470bb084a600d25a33aac5c3ff515e25a562ac6f2"
+  }
+ ]
 }

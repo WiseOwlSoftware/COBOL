@@ -85,5 +85,12 @@
   "evidence": "Probe r16d.cob (class b/e, ASSIGN to a directory, which the reader did not try): status preset to 99 replaced on each OPEN before the USE ran: INPUT 35, I-O 35, OUTPUT 37, each a value IX.1.3.4 defines. Probe r17.cob: a second OPEN of an open file 41, then the USE saw 41. Read OpenOnceEntered: every path ends in 'return Status = ...'; the catch of a host sharing refusal answers '30' at 85 (no '61', which 1985 does not define). cite.py: OK §1985:IX.4.4.4 GR16 'causes the value of the I-O status associated with file-name to be updated'; OK §1985:IX.1.3.4 (GRL2.5a) 'An OPEN statement is attempted for a file in the open mode'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  }
+ ]
 }

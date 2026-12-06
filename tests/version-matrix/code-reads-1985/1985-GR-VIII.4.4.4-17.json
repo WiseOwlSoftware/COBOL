@@ -65,5 +65,12 @@
   "evidence": "Probe runs/r17_useopen-001: OPEN INPUT QD OUTPUT QC, where QD is absent and QD's USE procedure itself OPENs QC OUTPUT. It printed USE QD 35 QC 99 / USE OPENED QC 00 / USE QC 41 / AFTER OPEN QD 35 QC 41 / WRITE QC 00. That is exactly the separate-statement order: QD's status and USE run before QC is opened, and QC's later open sees the earlier effect (41). Class c: on a relative file at 85, REVERSED is refused COBOL2210, WITH NO REWIND COBOL1802, RETRY COBOL5506 and WITH LOCK COBOL5506. cite.py: OK  §1985:VIII.4.4.4 GR17  (4.4.4 General Rules)  the text is in GR17",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  }
+ ]
 }

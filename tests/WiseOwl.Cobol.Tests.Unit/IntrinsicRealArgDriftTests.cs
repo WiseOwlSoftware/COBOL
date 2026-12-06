@@ -3,7 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Backend.CSharp.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class IntrinsicRealArgDriftTests
 {
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
 
     private static string RealArgsSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.RealArgs.cs"));

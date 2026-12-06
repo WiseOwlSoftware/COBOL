@@ -83,5 +83,22 @@
   "evidence": "cite.py: OK §1985:IV.4.2.2.2.3 GR5 'cannot be used in place of a quotation mark'. Probes at --std 85 aimed past the reader's: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/qa.cob (PROGRAM COLLATING SEQUENCE reversed alphabet, UNSTRING DELIMITED BY QUOTE, INSPECT TALLYING FOR ALL QUOTE, 88 VALUE ALL QUOTES, nested program MOVE QUOTE to ref-mod LINKAGE item) printed A=[ab ][cd ] B=03 C=Y D=GT E=Y F=Y G=[ \"\" ]: QUOTE stays '\"' under a program collating sequence and one character where unassociated; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/qd.cob UNSTRING DELIMITED BY ALL QUOTE printed [a ][b ]; refusals E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/qb.cob INSPECT ... BY ALL QUOTE -> COBOL1757 (§1985 INSPECT SR3), E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-005/qc.cob STRING ALL QUOTE -> COBOL1757 (§1985 STRING SR1). The value path (FigurativeConstants KindOf/FillChar) has no edition input; no arm missed.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#KindOf",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#KindOf",
+   "digest": "8c33f014d06caed29bb5c0a2b0b1ac7b5fe665dba9f6ebbcca6b37d9e3ddfc0c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+   "digest": "4d20713754845cae5e47bd32920aebcaf140a34511bfb2a289c12280813d42fa"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#Classify",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify",
+   "digest": "4f62362bf18fbfc5fd12219abf5ff50406699e804859fbbd9bc4867e3cca7c7a"
+  }
+ ]
 }

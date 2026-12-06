@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp.Roslyn;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -163,7 +163,7 @@ public sealed class FloatLandingModeDriftTests
     [InlineData("NumericRenderer.cs", "private NumX Power(")]
     public void NeitherLandingConsumer_RederivesTheReceiverShapeTest(string file, string member)
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", file));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", file));
         int at = src.IndexOf(member, StringComparison.Ordinal);
         Assert.True(at >= 0, $"{file} no longer declares {member} — re-anchor this drift test");
         int stop = src.IndexOf("\n    }", at, StringComparison.Ordinal);

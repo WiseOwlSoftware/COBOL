@@ -142,5 +142,12 @@
   "reason": "under PB5857's ruling the same external data item is the same storage (§1985:II.6.2.2.2, §1985:X.4.5.4 GR2); the identity still keys on the key item's own name, so a renamed key at the same characters is refused COBOL1575 (refuter probes g8redefname, g8diffname)",
   "ref": "kb/Work/PB6771.md"
  },
- "work": "PB6771"
+ "work": "PB6771",
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalDescribes",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs#EmitExternalDescribes",
+   "digest": "688e3f0bd87792f4f4055d13dfb9c1676551fd29aa5fbfa232e5caf3b5d630ba"
+  }
+ ]
 }

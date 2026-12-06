@@ -87,5 +87,12 @@
   "evidence": "Attacked GR4a/GR12's scope: only an UNSUCCESSFUL READ poisons the indicator; an unsuccessful REWRITE must not, and a 04 READ is successful. fpi2.cob at --std 85 (runs/fpi2-001), varying sequential file in I-O mode: REWRITE before any READ -> 'USE VF 43 / K0 43', then READ selects record 1 'K1 AAAAA 00' (indicator from OPEN, GR4c); REWRITE of a wrong-length record -> 'USE VF 44 / K2 44', then READ selects record 2 'K3 BBB 00' and 'K4 CCCCCCC 00' (GR4d, not 46). Absent OPTIONAL file opened I-O (§1985:VII.4.3.4 GR21 creates it): 'O0 05 / O1 AE 10 / O2 46'; reopened INPUT now present and empty: 'P0 00 / P1 AE 10'. gr11c.cob: a 04 READ (truncated record) is followed by the next record 'C2 ... ST=04', 'C3 ... ST=00' (no 46). cite.py: 'OK  §1985:VII.4.4.4 GR4  (4.4.4 General Rules)  the text is in GR4'; 'OK  §1985:VII.4.4.4 GR12  (4.4.4 General Rules)  the text is in GR12'; 'OK  §1985:VII.4.3.4 GR21  (4.3.4 General Rules)  the text is in GR21'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  }
+ ]
 }

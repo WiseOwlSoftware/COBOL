@@ -62,7 +62,7 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from spec_headings import GENERAL_FORMAT_TITLE  # noqa: E402  — THE one spelling of the heading (kb/Work PB284)
-from cite import CORRECTION_NOTE  # noqa: E402  — ONE definition of what an editorial correction note looks like
+from cite import CORRECTION_NOTE, unit_designator  # noqa: E402  — ONE definition of what an editorial correction note looks like
 # The PRINTED level of every sub-list, measured on the PDF (kb/Work PB55) — the key and the opening-item rule are
 # the measuring tool's own, so the recorder and this checker cannot disagree about what a sub-list is.
 from measure_sublist_levels import DATA as SUBLIST_LEVELS, openings as sublist_openings, sublist_key  # noqa: E402
@@ -687,8 +687,8 @@ class IsoEdition:
 
     def citation(self, section: str, kind: str | None = None, ordinal: int = 0, sublist: int = 1) -> str:
         """The citation of a row (`citation.render`): a numbered rule's `§2002:14.8.25.2 SR1` (`rule_designator`, the one
-        writer of the designator); a format, a prose paragraph or an implementor-defined item cites its clause alone
-        (no numbered `kind`), since the citation format has no designator for them."""
+        writer of the designator); a format or an implementor-defined item cites its clause alone (no numbered `kind`).
+        A row minted from a unit of unnumbered text appends the unit's designator (`extract`, `cite.unit_designator`)."""
         rule = citation.rule_designator(kind, ordinal, sublist) if kind in citation.RULE_KINDS else None
         return citation.render(citation.Citation(self.year, section, rule))
 
@@ -1238,7 +1238,6 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     # The lead-ins (the measurement's calibration): a rule block's paragraphs before its first rule.
     leads = [p for sec, bodies in rule_bodies.items() for p in text_units.lead_paragraphs(
         sec, [u for u in units.get(sec, []) if u.line < bodies[0][1][0][0]], page_at)]
-    heading_at = {m.group(1): i for i, ln in enumerate(lines) if (m := citation.ISO_HEADING.match(ln))}
     decided = {clause: {(e.get("digest"), e.get("order", 0)): e.get("disposition") for e in es}
                for clause, es in text_units.entries_of(paragraph_blocks).items()}
     for sec, of_clause in units.items():
@@ -1248,11 +1247,17 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
                 continue
             row = {"id": ed.rule_id(k, sec, u.label)}
             if ed.edition_rows:
-                row["citation"] = ed.citation(sec)
+                # A row names ONE rule (kb/Work PB4969), as 1985's mint cites its units (rule_catalog_1985.mint): an
+                # item by the numbered designator its id already is, any other unit by its own (`p3`, `Table 4 row 2`).
+                row["citation"] = (ed.citation(sec, k, u.ordinal, u.sublist)
+                                   if u.shape == "item" and k in citation.RULE_KINDS
+                                   else f"{ed.citation(sec)} {unit_designator(u.label)}")
             row |= {"section": sec, "kind": k, "ordinal": u.ordinal, "sublist": u.sublist,
                     "subject": subject_for(sec, titles), "shape": u.shape, "text": u.text}
             if ed.edition_rows:
-                row["page"] = pages[heading_at[sec]]
+                # The page the unit prints on, as a numbered rule's is its own: an annex's clause heading ("Annex A")
+                # is no ISO_HEADING, and a clause's later unit need not print on its heading's page.
+                row["page"] = page_at(u.line)
             rules.append(row)
 
     # ---- completeness self-check -----------------------------------------------------------------------------
@@ -2095,6 +2100,18 @@ def self_test() -> int:
            and not any(f.kind in ("unrecognised-heading", "parse-gap") for f in got.findings),
            f"'Rounding rules' and 'Rules' type as GR, the taxonomy clause 5.2 'Rules' stays out, and an unnumbered rule "
            f"of a typed block is one admitted paragraph row, with no finding ({tids}, {[str(f) for f in got.findings]})")
+        p1 = next(r for r in got.rules if r["id"] == "2002-GR-8.8.4.1.5.2-p1")
+        ok((p1["citation"], p1["page"]) == ("§2002:8.8.4.1.5.2 p1", 302),
+           f"a unit's row names its unit (a clause's rows never share a citation) and the page it prints on "
+           f"(kb/Work PB5456: {p1['citation']!r}, page {p1['page']})")
+        annex = typed + "\n## Page 640\n\n### Annex A (normative) Communications facility\n\nThe annex states a rule here.\n"
+        annexed = {**admitted_unit, "A": {"title": "Annex A", "why": "planted", "units": [
+            {"unit": "p1", "digest": text_units.digest("The annex states a rule here."), "order": 0,
+             "disposition": "GR"}]}}
+        a1 = [(r["id"], r["citation"], r["page"]) for r in
+              extract(ed, annex.splitlines(), {}, annexed, set(), standing, cite=False).rules if r["section"] == "A"]
+        ok(a1 == [("2002-GR-A-p1", "§2002:A p1", 640)],
+           f"an annex's own unit is a row on its page, though the annex's title is no numbered heading (kb/Work PB5456: {a1})")
         # kb/Work PB5449: the units are the text no row holds. A typed block's LEAD-IN is a unit and its numbered rules
         # are not; a unit with no disposition entry is refused (fatal under --check) until a regeneration enters it
         # pending, and a pending unit makes no row.

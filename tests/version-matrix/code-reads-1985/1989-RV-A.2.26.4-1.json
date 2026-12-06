@@ -94,5 +94,22 @@
   "evidence": "scl.cob (runs/scl-002): MIDXX +499999999999999999 for MIDRANGE (X * X B), the scale-36 operand aligned against an 18-digit integer without overflow; MIDPS truncates 450000000000000000.0 into an S9(17)V9 receiver (receiver too small, my error; the high-order truncation is the receiving move, not the function). modx.cob (runs/modx-001): MR2 -00003.000 for MIDRANGE (TC (2 ALL)) over 1 0 -7; MR3 +00046.500 for MIDRANGE (TC (ALL ALL) 100) mixing a 2-D ALL with a literal. All are (greatest + least) / 2. OK  §1989:A.2.26.4 RV1  (2.26.4 Returned Values)  the text is in RV1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "digest": "c7b13e5fc71948f92f11e168d553f9922a16a8369cf25f7226f97d45829c8653"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Align",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Align",
+   "digest": "dbf139585b79df5dbb26a73ad4db88bc8daf9a4083c2aa82345b0291e4d61da1"
+  }
+ ]
 }

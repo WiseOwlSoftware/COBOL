@@ -173,7 +173,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | Offsets and lengths | `RecordLayout.OffsetInRootWithEveryIndexOne`, `RecordLayout.FirstOccurrenceOffsetOf`, `RecordLayout.OccupiedBytes`, `ItemLength.Positions` |
 | Data references of a statement | `BoundReferences.Of` returns `Reach` (the `Place`s a bound statement references, in source order) and a `Place` carries NO source position; `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers per ITEM per statement (`StoreKind.Write`, `ReadWrite`, `WriteInPart`), not per occurrence; a written name reaches its symbol along many paths (section 6.7.2), none of which records the use: `ReferenceResolver.ResolveImpl` is one of them, not a funnel every reference passes |
 | Statement position | `BoundStatement.At` (a resultant `DiagnosticCursor`, stamped by `StatementBinder.BindStatement`) |
-| The object code | The backend behind the `ICodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
+| The object code | The backend behind the `CodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
 | The compile timestamp | `IntrinsicBinder.CompileClock` (the clock seam), read through `CompilationInputs.ReadCompilationTime`, captured lazily once per emit in `ProgramEmitter._whenCompiledStamp` and baked as WHEN-COMPILED's constant (`IntrinsicRenderer`); `CompilationInputs.ReadsCompilationTime` records that the output depends on it. CURRENT-DATE reads the run-time clock (`WiseOwl.Cobol.Runtime.IO.Clock`), not the compile timestamp |
 | The CLI | `Program.BuildParser` (System.CommandLine options), `CliOptions`, `Program.RunCompile`; the library entry `CompilerDriver.Compile(CompilerDriver.Options)` returns `CompilerDriver.Result` on every outcome |
 
@@ -2285,10 +2285,10 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   `standard` and on in `all`.
 - **Backend neutrality is a test.** `ListingBackendNeutralityDriftTests` (RepoDrift): the built `WiseOwl.Cobol.Listing`
   assembly references no `Microsoft.CodeAnalysis*` assembly, and the documents of the `WiseOwl.Cobol.Compiler.Listing`
-  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Compiler.CodeGen*` (a Roslyn
+  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Backend.CSharp*` (a Roslyn
   semantic check of every referenced symbol) and contain no `.g.cs` path. It holds because backend diagnostics reach the
   builder as the front end's `Diagnostic`, which (step 3) is the seam's own diagnostic type (section 6.3). The Roslyn backend's `#line` writing lives in
-  `WiseOwl.Cobol.Compiler.CodeGen`, behind the seam; the listing never sees it.
+  `WiseOwl.Cobol.Backend.CSharp`, behind the seam; the listing never sees it.
 
 **As built (step 8), with the corrections the code proved:**
 
@@ -2307,7 +2307,7 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   writes `#line hidden` once after the file's header (`HideUnmappedLines`, called by `ProgramEmitter.Emit`) and, while a statement
   is open (`MapStatement`, called by `StatementEmitter.EmitStatement`), writes the span form `#line (line, column) - (endLine,
   endColumn) offset "file"` only before the statement's first line whose code Roslyn gives a sequence point in an optimized build
-  (`CodeWriter.FirstSequencePoint`, read with Roslyn's own parser: an expression statement, a jump, an if, while, switch, lock or
+  (`CodeWriter.FirstSequencePoint`, answered as Roslyn's parser answers it: by `LexicalLine`, the keyword a line begins with, the close of its header, the first semicolon outside a string, a declaration's initializer, for the shapes the emitters write, and by Roslyn's own parser for any other line (kb/Work PB6822; `CodeWriterTests` holds the two equal on every shape and on real programs' generated source): an expression statement, a jump, an if, while, switch, lock or
   using header, a for statement's declaration, a declaration whose initializer is not a constant; a line that continues a
   statement an earlier line began, `else if (...)`, `else x = y;`, a catch clause, `} while (...);`, a switch section, parsed inside
   the head that makes it a statement and read as that clause, `CodeWriter.Continuation`), with `offset` the column that code
@@ -2328,7 +2328,7 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   ON OVERFLOW DISPLAY). Roslyn keeps one sequence point per IL offset, the last one written, so the writer now gives such a line
   (`CodeWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
   a point: if the store was dropped, the second point stands alone at the same offset; if it was kept, both stand. At the statement's
-  end the writer settles the pair (`CodeWriter.Settle`): when it can show the store kept (`CodeWriter.Kept`: the local is read, and
+  end the writer settles the pair (`CodeWriter.Settle`): when it can show the store kept (`CodeWriter.Kept`, which settles a local no line reads without a parse, `LexicalLine.MayBeRead`: the local is read, and
   used where the evaluation stack cannot carry it, inside a try, catch or finally block, a lambda or local function, an if's body or
   a switch section, or a loop, or passed by reference; Roslyn drops a store only of a local nothing reads or one it keeps on the
   stack), the second directive becomes `#line hidden` and a debugger stops once. When it cannot show it, both points stay and a
@@ -2745,7 +2745,8 @@ the line's program id selects), so a method's CALL or CANCEL never prints `-`.
   is the moment kb/Work PB5925's lead `2026-11-18-schema-version-bump` names for the surface record. (PB5951:) its members
   (`ListingMethod.regions`, `ListingObjectRange.regions` and `depth`, and the three enums) join 1.0 by the same reasoning: `git tag
   --contains` of step 2's commit still lists no release, so no reader holds a 1.0 document a minor bump would protect, and a 1.1
-  would name a version no document of 1.0 was ever written at.
+  would name a version no document of 1.0 was ever written at. (PB6834:) the outcome
+  `BackendRefused` (a CIL back end refused the program by family) joins 1.0 by the same reasoning.
 
 **Versioning and compatibility policy.** The major version changes only when a property is removed, renamed, or changes
 meaning; the minor version changes when a property or an enum value is added. Within a major version every addition is

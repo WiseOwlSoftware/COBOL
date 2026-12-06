@@ -63,5 +63,12 @@
   "evidence": "Probe refute-1985-040/r1decl.cob (--std 85, a report file with NO FILE STATUS and a USE AFTER STANDARD ERROR PROCEDURE ON PRT): a CLOSE of the never-opened report file, then CLOSE WITH NO REWIND, CLOSE REEL and CLOSE UNIT FOR REMOVAL of the file after a CLOSE WITH LOCK each ran the declarative (DECL-RAN 1, 2, 3, 4; COUNT=4) and execution continued, so the not-open guard reaches every Table 1 format and the 42 drives the USE procedure the same as a FILE STATUS item; the successful CLOSE WITH LOCK did not run it. Probe r5idx.cob: CLOSE after a failed OPEN EXTEND (39) answered 42. The reader's p1close covers FILE STATUS. cite.py: OK §1985:XIII.4.2.4 GR1 (the text is in GR1); OK §1985:VII.1.3.5 (status 07 in GRL2.1d; the 42 line is the reader's checked GRL2.4b).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

@@ -1123,7 +1123,7 @@ def case_062_pb4005_a_one_file_group_s_spec_ends_the(expect):
     # kb/Work PB4005: a one-file group ends both "THE GROUP IS ONE ROOT:" and "CODE SITES the notes name:" with its file, so the
     #      lone path is a "sentence" the spec states twice. It names data in two roles and states no rule: the once-check passes
     #      it (waves 20261751 and 20261755 rendered RED on PB4031's group, whose one file is this 62-character path).
-    ONE = "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs"
+    ONE = "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs"
     g1 = as_group_json(dataclasses.replace(p["groups"][0], file=ONE, files=[ONE], members={}), "77", notes, "COBOL0001-COBOL0003")
     one_spec = TMP / "msg-w77-one.txt"
     one_spec.write_text(mds.render(CFG77, g1, FILES(g1)), encoding="utf-8", newline="\n")

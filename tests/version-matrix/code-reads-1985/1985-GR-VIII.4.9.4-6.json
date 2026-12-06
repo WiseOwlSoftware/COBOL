@@ -80,5 +80,17 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/relw2.cob at --std 85 (runs/relw2-002): W1 WRITE on a SEQUENTIAL-access relative file open I-O (Table 2 of §1985:VIII.4.4.4 marks it not permissible) -> USE 48, FS 48 (the status is updated; 48's 1985 text names a file 'not open in the I-O, output, or extend mode', so the value for this combination is an implementor choice the 1985 list does not name, and GR6 asks only that the status be updated); W2 OPEN EXTEND (sequential, PIC 9 relative key) after highest 6: WRITE -> 00 SK 7, 00 SK 8, 00 SK 9, then 24 IK with SK kept 9 (§1985:VIII.1.3.4 24 second sentence, GR12's MOVE into the key); I1 random I-O RECORD VARYING: 00, 00, duplicate 22 IK; earlier X1 (reld2) and the reader's 48/44/22/24 cases. Class c: WRITE FILE and WRITE FROM literal refused at 85 (runs/later2-001). cite.py: OK §1985:VIII.4.9.4 GR6 'causes the value of the I-O status of the file-name associated with record-name-1 to be updated'; OK §1985:VIII.4.9.4 GR12 'has a relative record number one greater than the highest relative record number existing in the file'; OK §1985:VIII.1.3.4 'The execution of a WRITE statement is attempted on a file not open in the I-O, output' (GRL2.5g).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "366833909c9fa7f04e0942ce56b5b4991da1ceeab91eaba4a413ed4ca9901a29"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "d17535cf8315ef736014cb9a0614cfe32429c74f84b4902afbc6ac72d869dbef"
+  }
+ ]
 }

@@ -65,5 +65,22 @@
   "evidence": "ini3-001: an EXIT PROGRAM in a called INITIAL program, including one executed inside its USE procedure after a READ at end (INI USE 10), returned and cancelled it. Its file was closed (the next OPEN OUTPUT got 00; the main read I1 EOF) and its contained CC was reset. The separately compiled KSUB it calls was correctly not cancelled (1 2 3). cite: OK §1985:X.5.4.4 GR3 \"is equivalent also to executing a CANCEL statement referencing that program\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitExitProgram",
+   "digest": "87a91da5ccbdba39d9dd0d1ededd4590e5d52f30dc84fcdd1ce06f6ce8db8b90"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+   "digest": "06e9ce9cca5fca25323407dca03f545b322b5dcc0b6d3269a0891e9550d460c4"
+  }
+ ]
 }

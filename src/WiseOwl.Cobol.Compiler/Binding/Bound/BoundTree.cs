@@ -782,7 +782,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <para>This node is STRUCTURAL (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
-/// (<c>CodeGen.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
+/// (<c>Backend.CSharp.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
 /// its current record IS the record area (§2023:13.18.43.4 GR6) — so those sites keep a plain
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>
@@ -1037,7 +1037,7 @@ public sealed record BoundBoolError : BoundBoolExpr
 /// <para><paramref name="AtItemWidth"/> is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2
 /// argument of a CALL or INVOKE (kb/Work PB1014): §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
 /// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
-/// boolean ITEM referenced (<see cref="WiseOwl.Cobol.Compiler.CodeGen.Emit.BooleanRenderer.RenderAtItemWidth"/>), not the relation
+/// boolean ITEM referenced (<c>Emit.BooleanRenderer.RenderAtItemWidth</c> (the C# back end)), not the relation
 /// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>MoveEmitter.ConvertSource</c>)
 /// like every other sender, instead of a second store written beside it.</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
@@ -2152,7 +2152,7 @@ public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) :
 /// directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
 /// standard floating-point usage, i.e. to the ISO/IEC 60559:2020 basic interchange format the rules name.
 /// ⛔ The ENUM rides here, not the backend expression: a bound node states what the standard requires, and how
-/// to spell an infinity is the code generator's question (a second backend behind <c>ICodeGenBackend</c> spells
+/// to spell an infinity is the code generator's question (a second backend behind <c>CodeGenBackend</c> spells
 /// it differently). <c>RuntimeApi.FloatFromBits</c> does the spelling, over <c>IeeeSpecials.Bits</c>. Null exactly when <paramref name="Store"/> is
 /// set.</param>
 /// <param name="NegativeSign">GR33/GR34/GR35's own last sentence — the SIGN phrase's sign, false when the phrase

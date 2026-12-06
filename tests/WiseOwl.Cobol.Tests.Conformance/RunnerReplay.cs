@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -245,7 +246,14 @@ internal static class RunnerReplay
             yield return $"  {at}: the command line run.py builds does not parse: {string.Join("; ", parse.Errors.Select(e => e.Message))}";
             yield break;
         }
-        CompilerDriver.Options theirs = Program.ToDriverOptions(Parser.Value.Resolve(parse)), ours = seen.Options!;
+        CliOptions resolved = Parser.Value.Resolve(parse);
+        CompilerDriver.Options theirs = Program.ToDriverOptions(resolved), ours = seen.Options!;
+        // The back end is the compile's other input, beside its options (CompilerDriver.Compile, kb/Work PB6834): the in-process
+        // runner compiles with the cache's default back end (ConformanceSuiteRunner, CompiledProgramCache.Compile), so the command
+        // run.py builds must select that one.
+        if (resolved.Backend != BackendId.CSharp)
+            yield return $"  {at}: run.py's command selects the back end {BackendNames.Of(resolved.Backend)}, the in-process compile "
+                + $"{BackendNames.Of(BackendId.CSharp)}";
         foreach (PropertyInfo property in typeof(CompilerDriver.Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             object? a = property.GetValue(theirs), b = property.GetValue(ours);

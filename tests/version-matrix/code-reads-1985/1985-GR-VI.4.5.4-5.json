@@ -113,5 +113,12 @@
   "evidence": "r3rev-001: PCS ALPHABET AL IS 65536 THRU 1 (every native character specified, descending): VALUE HIGH-VALUE = U+0000 (HV-00), MOVE HIGH-VALUES fills U+0000 (MV-HV-00), LOW-VALUE = U+FFFF (LV-FF), \"A\" > \"B\" under the PCS. r3top-002: every character specified with a three-way ALSO tie at the highest position, 65536 ALSO 65534 ALSO 66 last: HIGH-VALUE is the last specified, A (HV=A, MV=AA). r5sn-002: PCS LOW-VALUES THRU \"@\" \"Q\" HIGH-VALUES: procedure HIGH-VALUE is U+FFFE, the largest unspecified (U+FFFF is specified). Read the reader's sites; no edition switch in CollatingModel/FigurativeConstants. cite.py: 'OK  §1985:VI.4.5.4 GR5  (4.5.4 General Rules)  the text is in GR5'; 'OK  §1985:VI.4.5.4 GR4d ... the text is in GR4d'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+   "digest": "4d20713754845cae5e47bd32920aebcaf140a34511bfb2a289c12280813d42fa"
+  }
+ ]
 }

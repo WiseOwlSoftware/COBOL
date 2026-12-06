@@ -84,5 +84,12 @@
   "evidence": "Attack on the 1985 operand range the reader did not probe: at 1985 a numeric-edited item and a group item are of class alphanumeric, so they are alphanumeric arguments (A.2.2 item 3) compared as nonnumeric operands, never by de-edited value. Probe refute-1985-r75-i/src/omx.cob --std 85 (runs/omx-001): A ORD-MAX(E1=-5 PIC -9, E2=3 PIC -9) printed 01 ('-' > ' ' nonnumerically; numerically it would be 02) - correct; B ORD-MAX(ZZ9 '  5', X(3) '100') printed 02 - correct, the numeric-edited/alphanumeric mix is accepted; C ORD-MAX(group 'AB09', group 'AB12', 'AB1'->'100') printed 02 - correct; D ORD-MAX(ZZ9 '  7', literal '  8') printed 02 - correct. Refusal: src/omxbad.cob ORD-MAX(numeric-edited, numeric) refused COBOL1627 (§1989:A.2.32.3) at --std 85 (runs/omxbad-001), correct (different classes). cite.py: OK §1989:A.2.32.4 RV2; OK §1989:A.2.2 (lies in AR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "dce5f726096cea810ec9af37793df76d7708ddb8de74ed257f7ce99f6bfe597c"
+  }
+ ]
 }

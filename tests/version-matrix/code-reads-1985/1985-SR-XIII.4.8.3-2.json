@@ -81,5 +81,12 @@
   "evidence": "Attack: fall-through from one declarative section into the next, and a USE sentence acting when its section is performed. E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r4_sr2_flow.cob at --std 85 (U-ERR USE ON RPT, U-DTL USE BEFORE REPORTING DTL, U-LAST a paragraph-less USE ON OUTPUT) prints 'START N=0' (execution begins in MAIN), 'U-ERR 41' for the double OPEN then 'AFTER ERR N=0' (U-DTL did not run after U-ERR); PERFORM U-ERR prints only 'U-ERR 41'; PERFORM U-LAST prints nothing; GENERATE runs U-DTL once ('U-DTL N=1', report line '1'). PERFORM U-ERR THRU U-DTL is refused COBOL2186 citing §1985:VI.6.21.3 SR11, which is correct. cite.py: OK §1985:XIII.4.8.3 SR2 'The USE statement is never executed'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

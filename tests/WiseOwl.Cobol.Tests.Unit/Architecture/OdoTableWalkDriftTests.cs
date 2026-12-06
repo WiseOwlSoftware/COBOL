@@ -66,11 +66,11 @@ public sealed class OdoTableWalkDriftTests
             RegexOptions.CultureInvariant);
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string home = Path.Combine(compiler, "Binding", "Model", "DataItem.cs");
-        var offenders = Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories)
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(home), StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => walk.IsMatch(File.ReadAllText(f)))
-            .Select(f => Path.GetRelativePath(compiler, f))
+            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
             .ToList();
         Assert.True(offenders.Count == 0,
             "a group's children are searched for an OCCURS DEPENDING table outside DataItem.OdoTableBeneath (kb/Work PB6658):\n  "

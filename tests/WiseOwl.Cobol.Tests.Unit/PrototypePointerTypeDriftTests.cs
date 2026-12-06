@@ -56,7 +56,7 @@ public sealed class PrototypePointerTypeDriftTests
     {
         var offenders = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                  && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)))
         {
@@ -66,7 +66,7 @@ public sealed class PrototypePointerTypeDriftTests
                 string code = lines[i].TrimStart();
                 if (code.StartsWith("//", StringComparison.Ordinal)) continue;
                 if (NameComparison.IsMatch(code))
-                    offenders.Add($"{Path.GetRelativePath(root, file)}:{i + 1}  {code}");
+                    offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)}:{i + 1}  {code}");
             }
         }
         Assert.True(offenders.Count == 0,
@@ -100,11 +100,11 @@ public sealed class PrototypePointerTypeDriftTests
     {
         var offenders = new List<string>();
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                                  && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)))
             foreach (string missing in ProjectionsMissingARestrictedName(File.ReadAllText(file)))
-                offenders.Add($"{Path.GetRelativePath(root, file)}  {missing}");
+                offenders.Add($"{Path.GetRelativePath(TestRepo.Src(), file)}  {missing}");
         Assert.True(offenders.Count == 0,
             "A PicInfo profile projection leaves a restricted-pointer name in the record compare, so a restricted pointer is "
             + "decided by its NAME (kb/Work PB3120) - elide it and ask the pointer's TYPE:\n  " + string.Join("\n  ", offenders));
@@ -217,7 +217,7 @@ public sealed class PrototypePointerTypeDriftTests
 
     /// <summary>The compiler's sources that name a pinned method, parsed once for every case.</summary>
     private static readonly Lazy<SyntaxTree[]> CompilerSources = new(() =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                         && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .Select(f => (Path: f, Text: File.ReadAllText(f)))

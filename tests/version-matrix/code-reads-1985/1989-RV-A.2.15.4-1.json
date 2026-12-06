@@ -91,5 +91,22 @@
   "evidence": "i6edge.cob at --std 85 (exit 0): INTEGER of SIN(3.14159265358979324) = -1 (true sine is -1.5e-18, so the exact-intake path held the sign; a binary64 pi would give 0), COS(pi18) -> -1, COS(0) -> 1, SIGN LEADING/TRAILING SEPARATE -1.5 -> -2, overpunch -0.1 -> -1, binary -0.01 -> -1, packed -0.5 -> -1, SV9(18) -1E-18 -> -1, S9PP -100 -> -100, -7/2 -> -4, -10/5 -> -2, 2 ** -1 * -1 -> -1, INTEGER(INTEGER(-1.5)/4) -> -1, ODO element EV(EC)=-0.5 -> -1. i5flt.cob (85 and 2023 identical): INTEGER(SIN(0)+999999999999999999) = 999999999999999999, INTEGER(COS(0)*1234567890123456.7)=1234567890123456, negative -> -1234567890123457: no binary64 precision loss beside a numeric function. INTEGER(1/3*3-1) = -1 follows the documented truncated-quotient technique (DOC-A.1-123, §1985 arithmetic-expression latitude), not INTEGER. cite.py: OK §1989:A.2.15.4 RV1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "digest": "b1958d0255ef79006e44de9f50ce2795b6e3009ae23e0c17ae796140cdf5049b"
+  }
+ ]
 }

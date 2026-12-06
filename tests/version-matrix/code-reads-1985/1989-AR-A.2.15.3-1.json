@@ -78,5 +78,12 @@
   "evidence": "rint1.cob (--compile-only, --std 85): INTEGER(index data item IX) COBOL6979 citing §1985:VI.5.14.3 SR5; INTEGER(index-name XN) COBOL1637; INTEGER(N(1:2)) on a PIC 9(4) item COBOL1627 class alphanumeric (right: ref-modification of a numeric item is class alphanumeric at 1985); INTEGER(88 C1) COBOL1639; INTEGER(FUNCTION CHAR(50)) COBOL1627; INTEGER(HIGH-VALUE) and INTEGER(QUOTE) COBOL1627. rint2.cob runs: SQRT(2)->1, INTEGER-PART(-12.345)->-12, -12.345->-13, SIGN LEADING SEPARATE -7->-7, COMP S9(18) -999999999999999999 unchanged, S9PPP -5000->-5000, SPP9 -0.005->-1, ZEROES->0, unary -N->12, N**2=152.399->152, each right per RV1. cite.py: OK §1989:A.2.15.3 AR1 'Argument-1 must be class numeric'; OK §1985:IV.4.3.8.4.4 GR5 (ref-mod of numeric is class alphanumeric); OK §1985:VI.5.14.3 SR5; OK §1985:IV.4.3.8.3.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  }
+ ]
 }

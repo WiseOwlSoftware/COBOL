@@ -59,5 +59,12 @@
   "evidence": "r1 D pointer 3 + 3 examined = 06; r1 E 1 + 5 (delimiter '**' counted) = 06; r2 E 1 + 9 with overflow = 10; r3 C pointer at size with delimiter there = 07; r5 P=06 is GR15-correct for the five characters the compiler examined (the wrong count is GR13b's, overturned there). r3 F: a PIC 9 pointer for a 9-character sender ends 0 (10 truncated): that program breaks SR5 (sufficient size), which the compiler does not refuse at 85 or 2023, an SR5 matter outside this rule. cite.py: OK §1985:VI.6.27.4 GR15.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

@@ -74,6 +74,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "digest": "21435a4f17e2932ec122e063fc9f0b23c515655f1dfa02264c1fca43d8986695"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting",
    "to": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting",
    "digest": "e43a6b0ff2c64847b23acfd1d847f71a9c78eee117fddcadf003b824aa36267f"

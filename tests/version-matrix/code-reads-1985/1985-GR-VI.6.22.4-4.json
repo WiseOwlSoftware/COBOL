@@ -70,5 +70,27 @@
   "evidence": "Read §1985:VI.6.22.4 GR3, GR4 and VI.6.22.3 SR4. Probe r4a MATCH: OCCURS 0 TO 5 DEPENDING ON C with C=0 goes to AT END although K(1) holds the sought value ('A-END'); with C=2, a value stored in K(3) beyond the current count is not found ('B-END') and K(2) is ('C-HIT 2'); a table nested in another table searched with the outer subscript as required, DESCENDING signed (SIGN LEADING SEPARATE) major key compared with arithmetic-expression-1 '0 - S' (=-2) AND an ascending alphanumeric minor key compared with a shorter literal: 'D-HIT 4'; the same key values in another row are not found ('E-END'). cite.py: 'OK  §1985:VI.6.22.4 GR4 ... the text is in GR4'. Grep of SearchBinder.cs: the only edition read is DialectBehavior.SearchIndexBelowTableUnsuccessful (line 236, format 1), as the reader stated.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearch",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearch",
+   "digest": "1f405ab862520154f075ad8721b45f0480f43dfce63551cbed59ecc2a073e43a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "digest": "ac4f74a6847b28c85d6d408e2c13f03ee392d6a46a51dd8dbe915ec596913750"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitAllScan",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitAllScan",
+   "digest": "54a18548f29bf35d66553abfd099c974e56c0adb185c6373f3d5668419ffe09b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
+   "digest": "6cb0fad03519a15ca27b5494b56ee450e354a2d41a6ba3b82f97578fe7038cd6"
+  }
+ ]
 }

@@ -3,7 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Backend.CSharp.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -77,7 +77,7 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
     /// label when its name is a catalogued function, so an unrelated string literal cannot claim a flag.</summary>
     private static SortedSet<(string Fn, string Flag)> RenderedFlagPairs()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         var functions = CatalogNames();
         string flagAlt = string.Join("|", Flags.Select(f => f.Flag));
         // ⛔ AN SDIDI BODY'S ARGUMENT LIST IS AN ARM OVER ITS INTAKE, NOT OVER ITS FUNCTION (kb/Work PB6267): the walk also reads the

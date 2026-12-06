@@ -188,6 +188,18 @@ public sealed record ModuleNamespace(string ClrName)
 
     /// <summary>The registrar class's simple name.</summary>
     public const string RegistrarClass = "__CobolModule";
+
+    /// <summary>The class that holds a main program's <c>Main</c>.</summary>
+    public const string MainClass = "Program";
+
+    /// <summary>The static class a back end may add for the group-atom tables. A name no COBOL word spells (a user word
+    /// never begins with an underscore followed by a letter, ISO §2023:8.3.2.1), like the registrar's.</summary>
+    public const string GroupAtomsClass = "__GroupAtoms";
+
+    /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE (kb/Work PB6834, review R1-2), whether
+    /// or not it emits each: a program of one of these names is published under the same allocated name by every back
+    /// end, so the names a host binds to do not depend on the back end that compiled the module.</summary>
+    public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass];
 }
 
 /// <summary>One CLR name scope (the members of one record struct, or of one program class): the names already

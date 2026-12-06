@@ -746,7 +746,7 @@ public enum DialectBehavior
     /// is a value COBOL-2023 adds, as are its '06' and '09' (§2023:9.1.13.2 GR5, GR7) and its '62' (§2023:9.1.13.9 GR2).
     /// §2002:9.1.12 lists none of the four, nor does §2014:9.1.12 (the same values), and gives a condition the implementor adds
     /// the form 9x: "This condition shall not duplicate any condition specified by the I-O status values 00 through 61"
-    /// (§2002:9.1.12.9 item 1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
+    /// (§2002:9.1.12.9 GR1, §2014:9.1.12.9 item 1). So before 2023 (and from 2002, <see cref="IoStatusValuesOutside1985Lists"/>)
     /// the program's I-O status is the runtime's condition with those four reported as COBOL-85 reports them, '71' by its
     /// documented 9x, '99', '62' by '98', '06' by the record length conflict '04' and '09' by '00' (<c>IoStatus2002.Report</c>;
     /// kb/Work PB5900; VCR row 7.137; docs/FILES_DESIGN.md D33). Both editions are QUOTED. The consumer is
@@ -1177,7 +1177,7 @@ public static class DialectBehaviors
             + "implementor index range) only from COBOL-2014; COBOL-2002 makes it the EC-BOUND-SUBSCRIPT condition, the SET "
             + "unsuccessful and the index unchanged"),
         new(DialectBehavior.IoStatusValuesOutside2002List, "io-status-values-outside-2002-list", 2023,
-            "7.137", "§2023:9.1.13.10 GR1", "§2002:9.1.12.9 item 1",
+            "7.137", "§2023:9.1.13.10 GR1", "§2002:9.1.12.9 GR1",
             "the program's I-O status takes the values '06', '09', '62' and '71' (the line sequential conditions and the DELETE FILE "
             + "sharing conflict) only from COBOL-2023; at COBOL-2002 and COBOL-2014 each is reported as at COBOL-85, '71' by its "
             + "documented 9x '99', '62' by '98', '06' by '04' and '09' by '00'"),
