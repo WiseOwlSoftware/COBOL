@@ -182,9 +182,16 @@ def jobs(workflow: str) -> list[Job]:
             break  # a top-level key after `jobs:` ends the jobs block
         header = JOB_HEADER.match(line)
         if header:
-            if jid is not None:
-                out.append(Job(jid, tuple(banner), tuple(body)))
-            jid, banner, body, pending = header.group("id"), pending, [], []
+            # A comment indented deeper than the job key is the previous job's trailing body, not this job's banner:
+            # only the lines after the last such comment sit above this key at its own depth (kb/Work PB6837 review
+            # R3-1: a reset written as job a's last line was read as job b's).
+            deep = [k for k, x in enumerate(pending) if x.strip() and indent(x) > indent(line)]
+            split = deep[-1] + 1 if deep else 0
+            if jid is None:
+                split = 0  # before the first job there is no previous body: every comment is the banner
+            else:
+                out.append(Job(jid, tuple(banner), tuple(body + pending[:split])))
+            jid, banner, body, pending = header.group("id"), pending[split:], [], []
             continue
         if jid is None:
             raise ValueError(f"line {i + 1} of the workflow sits under `jobs:` before any job id: `{line.strip()}` "
@@ -296,6 +303,11 @@ def self_test() -> int:
     a, b = js
     expect("a job's banner is the comment ABOVE its key, never the one above the job before it",
            (a.banner, b.banner), (("  # banner of a",), ("  # banner of b",)))
+    trailing = jobs("jobs:\n  a:\n    name: a\n    # last line of a\n\n  # banner of b\n  b:\n    name: b\n")
+    expect("a comment indented as a job's body is that job's trailing line, never the next job's banner "
+           "(kb/Work PB6837 review R3-1)",
+           (trailing[0].lines, trailing[1].banner),
+           (("    name: a", "    # last line of a"), ("", "  # banner of b")))
     expect("a job's own keys, their trailing comments dropped", (a.value("runs-on"), a.value("if"), b.value("if")),
            ("ubuntu-24.04", "github.event_name == 'merge_group'", None))
     sa = a.steps
