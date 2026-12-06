@@ -10,3 +10,10 @@ characterization snapshots updated). Pinned by `ReadyToRunCompilerDriftTests` (c
 Targeted tests: RepoDrift ReadyToRun/Analyzer/CompiledProgramCache filter 14 passed; Characterization 38 passed. Not done: the warm compile worker for the harnesses,
 the remaining cold cost, Debug `Optimize`; named in kb/Work/PB6808.md.
 
+
+Merge group 47590423133 bounced it: on a clean checkout `dotnet build WiseOwl.Cobol.sln` (Windows) and a test project's build (Linux) failed with CS0006,
+`WiseOwl.Cobol.Runtime/obj/Debug/net11.0/<rid>/ref/WiseOwl.Cobol.Runtime.dll` not found. The runtime names `RuntimeIdentifiers` (for its own per-platform
+images), so the SDK held it RID-specific and handed it the CLI publish's RuntimeIdentifier; that publish builds no references, and no build makes that
+path (the local gate passed on a worktree carrying one from an earlier experiment). The runtime now sets `IsRidAgnostic=true`, and
+`ReadyToRunCompilerDriftTests` requires it of every src library naming `RuntimeIdentifiers`. With it, the CLI's images go to `obj/r2r/<configuration>/`
+(a shared directory gave a Release build the Debug images) and are built for `NETCoreSdkPortableRuntimeIdentifier` only when restore knows that platform.

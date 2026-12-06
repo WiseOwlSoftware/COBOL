@@ -59,4 +59,25 @@ public sealed class ReadyToRunCompilerDriftTests
         var options = json.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties");
         Assert.False(options.GetProperty("System.Runtime.TieredPGO").GetBoolean());
     }
+
+    /// <summary>Arm 3: the CLI's ReadyToRun publish runs under a RuntimeIdentifier and builds no references, so it must compile
+    /// against the portable assemblies the outer build made. The SDK hands a referencer's RuntimeIdentifier to any library that
+    /// names RuntimeIdentifiers unless it says <c>IsRidAgnostic</c>; such a library is then looked for at
+    /// <c>obj/&lt;configuration&gt;/&lt;tfm&gt;/&lt;rid&gt;/ref/</c>, which no build makes (CS0006 in merge group 47590423133, a clean
+    /// checkout's first build). So every src library that names RuntimeIdentifiers (for its own per-platform publish) is RID-agnostic.</summary>
+    [Fact]
+    public void EverySrcLibraryNamingRuntimeIdentifiers_IsRidAgnostic()
+    {
+        var libraries = Directory.EnumerateFiles(Path.Combine(TestRepo.Root, "src"), "*.csproj", SearchOption.AllDirectories)
+            .Select(path => (Path: path, Properties: System.Xml.Linq.XDocument.Load(path).Descendants()
+                .Where(e => e.Parent?.Name.LocalName == "PropertyGroup")
+                .GroupBy(e => e.Name.LocalName).ToDictionary(g => g.Key, g => g.Last().Value.Trim())))
+            .Where(p => p.Properties.ContainsKey("RuntimeIdentifiers") && p.Properties.GetValueOrDefault("OutputType") != "Exe")
+            .ToList();
+        Assert.Contains(libraries, p => Path.GetFileName(p.Path) == "WiseOwl.Cobol.Runtime.csproj");
+        string[] offenders = [.. libraries.Where(p => p.Properties.GetValueOrDefault("IsRidAgnostic") != "true")
+            .Select(p => Path.GetRelativePath(TestRepo.Root, p.Path))];
+        Assert.True(offenders.Length == 0, $"{string.Join(", ", offenders)} name RuntimeIdentifiers without <IsRidAgnostic>true</IsRidAgnostic>: "
+            + "the CLI's ReadyToRun publish would look for a RID-specific reference assembly no build makes (kb/Work PB6808).");
+    }
 }
