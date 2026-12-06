@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.2-9",
  "rule-digest": "32ceb1556cc2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#StandardArgument",
  "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
- "notes": "kb/Work PB5575. §2002:15.2 AR9: a numeric argument is the value of its expression in the 32-digit standard intermediate data item: ABS (B * 100 + 9 - B * 100 - 1) with B = 10 ** 30 is 1 (exactly 8)."
+ "notes": "kb/Work PB5575. §2002:15.2 AR9: a numeric argument is the value of its expression in the 32-digit standard intermediate data item: ABS (B * 100 + 9 - B * 100 - 1) with B = 10 ** 30 is 1 (exactly 8). retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument (moved by the C# back end's own assembly (kb/Work PB6832): CodeGen/Emit, CodeGen/Verbs and CodeGen/Roslyn live in WiseOwl.Cobol.Backend.CSharp)"
 }
