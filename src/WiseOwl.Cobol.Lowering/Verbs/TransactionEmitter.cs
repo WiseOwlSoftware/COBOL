@@ -31,7 +31,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
 
     /// <summary>The program-class members of an element with an APPLY COMMIT clause: the per-instance activation flag,
     /// one image field per item, and the three methods the run unit calls back.</summary>
-    public void EmitMembers(CSharpRecorder w)
+    public void EmitMembers(CodeWriter w)
     {
         if (Clause is not { } clause) return;
         w.Line("private bool __applyCommitActive;   // the element's APPLY COMMIT clause is active (ISO §2023:12.4.6.3.4 GR5)");
@@ -63,7 +63,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// "active when the runtime element in which it is contained has been activated"), once per instance. GR3/GR4's
     /// EC-FLOW-APPLY-COMMIT is the ACTIVATING element's: the runtime raises it under the checking the activation boundary
     /// latched from the CALL (<c>ExceptionEngine.ActivatorFlowApplyCommit</c>).</summary>
-    public void EmitActivation(CSharpRecorder w)
+    public void EmitActivation(CodeWriter w)
     {
         if (Clause is not { } clause) return;
         using (w.Block("if (!__applyCommitActive)"))
@@ -76,7 +76,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// <summary>The end of the instance's storage (a CANCEL, or an INITIAL program's return): the clause is retired —
     /// its items are no longer restored and the next COMMIT or ROLLBACK deactivates it (§2023:14.9.7.4 GR3, §2023:14.9.36.4
     /// GR4-GR6). Emitted inside <c>EndStorage</c>.</summary>
-    public void EmitRetire(CSharpRecorder w)
+    public void EmitRetire(CodeWriter w)
     {
         if (Clause is null) return;
         w.Line($"if (__applyCommitActive) {RuntimeApi.RetireApplyCommit()};");

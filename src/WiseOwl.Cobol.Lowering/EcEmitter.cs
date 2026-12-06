@@ -362,11 +362,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <c>default</c> is the no-op scope. Disposing it closes the block (baseline form) and emits the ONE restore.</summary>
     internal readonly struct CheckingScope : IDisposable
     {
-        private readonly CSharpRecorder? _w;
+        private readonly CodeWriter? _w;
         private readonly EcState? _state;
         private readonly string? _local;
         private readonly bool _savedStanding, _block;
-        internal CheckingScope(CSharpRecorder w, EcState state, string local, bool saved, bool block)
+        internal CheckingScope(CodeWriter w, EcState state, string local, bool saved, bool block)
         { _w = w; _state = state; _local = local; _savedStanding = saved; _block = block; }
         public void Dispose()
         {
@@ -842,7 +842,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// matching uses the catalog's longest-family-prefix predicate (so the open EC-USER-* names select
     /// correctly). The GR3g outward-GLOBAL continuation is realized only on the I-O path (the existing F1
     /// <c>__RunGlobalUse</c> walk) — recorded in the deep-dive.</summary>
-    public void EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CSharpRecorder w, bool asLocal)
+    public void EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __EcDispatch(string __ec, string __f)"))
         {
@@ -890,7 +890,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// (EXCEPTION-OBJECT references the object on declarative entry) already holds — the raise site set the
     /// register before dispatching. A null object matches nothing (spec-literal: no class describes it) → -3,
     /// the caller's §2023:14.6.13.1.5 conversion.</para></summary>
-    public void EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CSharpRecorder w, bool asLocal)
+    public void EmitObjDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __EcObjDispatch(object? __obj)"))
         {
@@ -912,7 +912,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// interface-pass scaffolding at all (MEASURED: its whole selector is the GR14 a) banner, one <c>is</c>
     /// line and the tail).</summary>
     private void EmitObjDispatchPass(IReadOnlyList<BoundDeclarative> decls,
-        Func<BoundEoOperand, IReadOnlyList<string>?> census, string banner, CSharpRecorder w)
+        Func<BoundEoOperand, IReadOnlyList<string>?> census, string banner, CodeWriter w)
     {
         bool any = false;
         for (int i = 0; i < decls.Count; i++)
@@ -933,7 +933,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// continue-on-error behavior, scout hazard H6), which a SORT/MERGE implicit transfer suppresses with
     /// <c>__verbRule</c> (§2023:14.6.13.1.3 GR2 — kb/Work PB993). Returns the resume action, -1 when a procedure completed
     /// normally, or -3 when none applied.</summary>
-    public void EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, CSharpRecorder w, bool asLocal)
+    public void EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __IoCheckEc(string __f, bool __atEnd, bool __invKey, bool __onExc, int __mask, int __locMask, string? __stmt, string? __loc, bool __verbRule = false)"))
         {
@@ -1033,7 +1033,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// (imp-2/imp-3) with WHEN COMMON (imp-4, GR19): COMMON runs ONLY after the handler COMPLETES (falls off →
     /// <c>Normal</c>); a RESUME NEXT STATEMENT (<c>ResumeNext</c>) is a transfer out of the handler and short-circuits COMMON
     /// (design SSOT §9.6 Q3). Both handler bodies are bounded pc-ranges run by the reused <c>__RunUse</c>.</summary>
-    public void EmitPerformInterceptor(CSharpRecorder w, bool asLocal)
+    public void EmitPerformInterceptor(CodeWriter w, bool asLocal)
     {
         EmitEcPerformMember(w, asLocal);
         EmitRunF3(w, asLocal);
@@ -1052,7 +1052,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// class-callable even when the F3 PERFORM (and hence <c>__RunF3</c>/<c>__RunUse</c>) is METHOD-LOCAL (an OO
     /// method's F3 PERFORM, design SSOT §9.10). Emitted once per program (the interceptor) and once per class that
     /// has any method-F3 (<see cref="OoEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>).</summary>
-    public void EmitEcPerformMember(CSharpRecorder w, bool asLocal = false)
+    public void EmitEcPerformMember(CodeWriter w, bool asLocal = false)
     {
         using (w.Block($"{MemberMod(asLocal)}int __EcPerform(string __ec, string __f)"))
         {
@@ -1075,7 +1075,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19";
     /// docs/CONFORMANCE.md §3, kb/Work PB438) - the composer returns <c>Normal</c> and the raise site's guard continues
     /// after the raiser (nonfatal) or terminates (fatal), whichever handler ran.</summary>
-    public static void EmitRunF3(CSharpRecorder w, bool asLocal)
+    public static void EmitRunF3(CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __RunF3(int __u, int __pc, int __cu, int __cpc)"))
         {

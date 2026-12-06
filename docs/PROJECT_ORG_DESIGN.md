@@ -81,7 +81,7 @@ src/WiseOwl.Cobol.Compiler/
   Lowering/        (its own assembly, kb/Work PB6839) The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
                    UnitEmitters.cs (per-unit composition root) → DispatchEmitter.cs/StatementEmitter.cs + the
                    Verbs/*Emitter.cs, with EcEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
-                   (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); CSharpRecorder.cs is the writer they
+                   (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); CodeWriter.cs is the writer they
                    write through and Lowerer.cs answers the EmitModule; no Microsoft.CodeAnalysis reference.
   Backend.CSharp/         The `CodeGenBackend` seam: RoslynBackend.cs (primary — C# source), CSharpPrinter.cs (replays the
                    EmitModule), CodeWriter.cs (the sequence-point directives). The
@@ -165,7 +165,7 @@ The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitt
 | `Emit/Conditions/ConditionRenderer.cs` | COBOL condition → C# boolean (`RenderCondition`, logical chains). | `RenderCondition` |
 | `Emit/Conditions/ComparisonRenderer.cs` | Relational comparison + `MapOperator` + operand string/number rendering. | `RenderComparison`, `MapOperator`, `IsStringOperand`, `OperandAsString`, `OperandNum` |
 | `Binding/ReferenceResolver.cs` | `DataReferenceContext` → `DataItem` (name/qualified/subscript). | `Resolve`, `ReadAsString` |
-| `Backend.CSharp/CodeWriter.cs` | unchanged (already single-purpose). | — |
+| `Backend.CSharp/CSharpDirectiveWriter.cs` | unchanged (already single-purpose). | — |
 | `Backend.CSharp/RoslynBackend.cs` | split: keep `Compile`; extract `ReferenceAssemblies.cs` + `RuntimeConfigWriter.cs` (each already a distinct concern in the file). | — |
 
 The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToken`) become a small internal `EmitHelpers` static class or move next to their primary user. `RenderLiteralAsString` lives with whoever owns literals (the renderers).

@@ -38,7 +38,7 @@ internal sealed class ReportWriterEmitter(
     /// <summary>Emit the per-report class members: the engine field, the NumProfile statics of the numeric
     /// printable items (synthetic items live outside the storage forest, so <c>FieldEmitter.EmitProfiles</c>
     /// never sees them), and the per-line compose methods.</summary>
-    public void EmitReportMembers(CSharpRecorder w)
+    public void EmitReportMembers(CodeWriter w)
     {
         var reports = ctx.Data.Reports.Declared;
         if (reports.Count == 0) return;
@@ -170,7 +170,7 @@ internal sealed class ReportWriterEmitter(
 
     /// <summary>The per-group presence probe the engine runs once per presentation (see <see cref="PresencePlan"/>);
     /// nothing for a group with no conditioned entry.</summary>
-    private void EmitPresenceProbe(ReportModel r, ReportGroupModel group, int gi, CSharpRecorder w)
+    private void EmitPresenceProbe(ReportModel r, ReportGroupModel group, int gi, CodeWriter w)
     {
         var plan = PlanOf(r, group);
         if (plan.Tests.Count == 0) return;
@@ -202,7 +202,7 @@ internal sealed class ReportWriterEmitter(
     /// a multiple COLUMN entry places once per operand (§2023:13.18.14.4 GR12) with its VARYING counters stepped
     /// per repetition (§2023:13.18.64.4 GR3); a relative (PLUS) operand places against the line's horizontal
     /// counter (§2023:13.18.14.4 GR7/GR8/GR9).</summary>
-    private void EmitCompose(ReportModel r, ReportGroupModel group, int gi, ReportLineModel line, int li, CSharpRecorder w)
+    private void EmitCompose(ReportModel r, ReportGroupModel group, int gi, ReportLineModel line, int li, CodeWriter w)
     {
         using (w.Block($"private string __RPT_C_{r.CsIndex}_{gi}_{li}()   // {r.Name} {group.Kind} line {li + 1}"))
         {
@@ -230,7 +230,7 @@ internal sealed class ReportWriterEmitter(
     /// <param name="gi">The group's index in its report — the engine's <c>ReportGroup.Index</c>.</param>
     /// <param name="presentSlot">The item's slot in the group's presence snapshot (<see cref="PresencePlan"/>),
     /// −1 when it carries neither a PRESENT WHEN chain nor a repetition guard.</param>
-    private void EmitFieldPlacements(ReportModel r, int gi, int presentSlot, ReportFieldModel f, bool needsHc, CSharpRecorder w)
+    private void EmitFieldPlacements(ReportModel r, int gi, int presentSlot, ReportFieldModel f, bool needsHc, CodeWriter w)
     {
         if (!needsHc && f.Columns.Count == 1 && presentSlot < 0 && !f.GroupIndicate && f.Varyings.Count == 0)
         {
@@ -321,7 +321,7 @@ internal sealed class ReportWriterEmitter(
     /// GR8/GR9), tracked as a base expression plus a constant: the column the operand would occupy for a later repetition when its whole
     /// field is absent. A field that IS present rewrites each later operand's anchor from the live counter just before the placement
     /// (<see cref="EmitFieldPlacements"/>), because an absent earlier operand never advanced it (§2023:13.18.41.4 GR2b; kb/Work PB6146).</summary>
-    private static void EmitAnchorSeeds(ReportFieldModel f, CSharpRecorder w)
+    private static void EmitAnchorSeeds(ReportFieldModel f, CodeWriter w)
     {
         if (!f.Columns.Any(c => c.Kind == ReportColumnKindModel.AnchorSeed)) return;
         string basis = "__hc";
@@ -394,7 +394,7 @@ internal sealed class ReportWriterEmitter(
     /// backend crash on conforming source.</para>
     /// <para>Counters are declared one DECLARING ENTRY at a time, outermost first, because a counter's FROM and BY may
     /// name the counters of the entries above it (§2023:13.18.64.3 SR3).</para></summary>
-    private void EmitVaryingCounters(ReportModel r, IReadOnlyList<ReportVaryingUse> varyings, int rep, CSharpRecorder w)
+    private void EmitVaryingCounters(ReportModel r, IReadOnlyList<ReportVaryingUse> varyings, int rep, CodeWriter w)
     {
         foreach (var entryUses in varyings.GroupBy(u => u.Counter.Group))
         {
@@ -466,7 +466,7 @@ internal sealed class ReportWriterEmitter(
     /// renders as its own IIFE; an expression as a <see cref="BoundUdfEvaluatedExpr"/> (<see cref="StepsOf"/> /
     /// <see cref="InnerOf"/>); a SOURCE operand and a CODE place beside the value. Every site that evaluates one emits
     /// its steps immediately before, through the ONE statement capture (<c>ConditionRenderer.StepsText</c>).</summary>
-    private void EmitSteps(IReadOnlyList<BoundStatement>? steps, CSharpRecorder w)
+    private void EmitSteps(IReadOnlyList<BoundStatement>? steps, CodeWriter w)
     {
         if (steps is not null) w.Line(StepsText(steps).TrimEnd('\n'));
     }
@@ -502,7 +502,7 @@ internal sealed class ReportWriterEmitter(
     /// <see cref="ReportFieldModel.RepetitionOrdinal"/> + this index (kb/Work PB506 × PB565).</param>
     /// <param name="w">The compose body: a PROHIBITED transfer's rule-7 keep is emitted into it as statements before the
     /// placement that reads the returned image (see <see cref="KeptOnProhibitedInexact"/>).</param>
-    private string FieldImage(ReportModel r, ReportFieldModel f, int rep, CSharpRecorder w)
+    private string FieldImage(ReportModel r, ReportFieldModel f, int rep, CodeWriter w)
     {
         // The SOURCE operand's own steps (a function activation, a §2023:15.4 subscript store — kb/Work PB4517) run here, once
         // per placement, before the value is read: §2023:13.18.53.4 GR1/GR2's implicit MOVE / COMPUTE "is executed implicitly
@@ -572,7 +572,7 @@ internal sealed class ReportWriterEmitter(
     /// <para>Under the presenting statement's EC-SIZE-TRUNCATION checking (<paramref name="raising"/>, see
     /// <see cref="FieldImage"/>) there is no keep: the condition is set to exist and §2023:14.6.13.1.3 processes it, so the
     /// raise leaves the compose for the statement's guard.</para></summary>
-    private string KeptOnProhibitedInexact(ReportFieldModel f, string image, string? raising, CSharpRecorder w)
+    private string KeptOnProhibitedInexact(ReportFieldModel f, string image, string? raising, CodeWriter w)
     {
         string kept = $"__rimg{ctx.Names.NextEc()}";
         w.Line($"string {kept} = {CsLiteral(new string(' ', f.PrintItem.DisplayTextWidth))};   // the unchanged printable item (§2023:14.7.4.3 GR7)");
@@ -669,7 +669,7 @@ internal sealed class ReportWriterEmitter(
     /// registered BEFORE the engine's first write, REPORT_WRITER_DESIGN §4): the engine with its
     /// §2023:13.18.39.4 geometry, each group with its compose table, the CONTROL get/set delegates (§2023:13.18.16), the
     /// SUM counters (§2023:13.18.54), and the USE BEFORE REPORTING hooks (§2023:14.9.49 Format 2 GR8).</summary>
-    public void EmitReportConstruction(CSharpRecorder w)
+    public void EmitReportConstruction(CodeWriter w)
     {
         var reports = ctx.Data.Reports.Declared;
         if (reports.Count == 0) return;
@@ -911,7 +911,7 @@ internal sealed class ReportWriterEmitter(
     /// receiver's profile — GR1). The counter's content arrives as the closure's argument and the stored content is the
     /// closure's value. A null addend was refused at bind, and the closure then fails loudly rather than add nothing.</summary>
     private string SumAddition(ReportModel r, ReportSumModel sum, IEnumerable<BoundExpr?> addends, string rejected,
-        CSharpRecorder? w = null, ReportItemOccurrence? source = null)
+        CodeWriter? w = null, ReportItemOccurrence? source = null)
     {
         var family = sum.Family;
         // The SUM clause is ONE operation of the arithmetic its addends put in force (§2002:8.8.1.3; kb/Work PB6730), decided at bind.
@@ -961,7 +961,7 @@ internal sealed class ReportWriterEmitter(
     /// counter by counter in the order the counters are defined, then its rolling forward
     /// (<see cref="RegisterInDefinitionOrder"/>).</item>
     /// </list></summary>
-    private void RegisterCrossEngineAdditions(CSharpRecorder w, IReadOnlyList<ReportModel> reports)
+    private void RegisterCrossEngineAdditions(CodeWriter w, IReadOnlyList<ReportModel> reports)
     {
         var live = reports.Where(rr => rr.File is not null).ToList();   // an RD with no file failed at bind
         foreach (var target in live)
@@ -1039,7 +1039,7 @@ internal sealed class ReportWriterEmitter(
     /// itself included, before it stores), registered in counter-id order, which is the order the entries are defined;
     /// a counter appears as an addend as many times as it is written (GR10's "as many times as the addend is referenced").
     /// The rolling forward follows, an addition per addend, reading counters whose crossfooting is complete.</summary>
-    private void RegisterInDefinitionOrder(CSharpRecorder w, List<RolledRegistration> written)
+    private void RegisterInDefinitionOrder(CodeWriter w, List<RolledRegistration> written)
     {
         foreach (var counter in written.Where(p => p.CrossFoots).GroupBy(p => p.Sum, ReferenceEqualityComparer.Instance))
         {
@@ -1055,7 +1055,7 @@ internal sealed class ReportWriterEmitter(
     /// (<see cref="SumAddition"/>), and its presence slot is the sources' one slot: several sources are one addition only
     /// at 1985 (<see cref="RegisterInDefinitionOrder"/>), whose report groups have no PRESENT WHEN clause and no OCCURS
     /// clause, so every slot there is −1.</summary>
-    private void RegisterRolled(CSharpRecorder w, ReportModel rolledTarget, ReportSumModel rolledSum, IReadOnlyList<ReportItemOccurrence> sources)
+    private void RegisterRolled(CodeWriter w, ReportModel rolledTarget, ReportSumModel rolledSum, IReadOnlyList<ReportItemOccurrence> sources)
     {
         var source = sources[0];
         var sourceReport = source.Family.Report;
@@ -1114,7 +1114,7 @@ internal sealed class ReportWriterEmitter(
     /// the walk arrived from a contained program (GR4 b)) — run in THIS instance (the declaring program's data,
     /// §2023:8.4.6.2), else the next container outward. Records the reports whose statements pass it in
     /// <see cref="DispatchState.BeforeReportingSelectors"/>.</summary>
-    public void EmitBeforeReportingSelectors(BoundUnit unit, CSharpRecorder w)
+    public void EmitBeforeReportingSelectors(BoundUnit unit, CodeWriter w)
     {
         dispatch.BeforeReportingSelectors.Clear();
         EmitSelectors(unit.Bound.Declaratives ?? [], unit.Data.Reports.Visible,
@@ -1131,7 +1131,7 @@ internal sealed class ReportWriterEmitter(
     /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are LOCAL
     /// FUNCTIONS of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
     /// class half owns. The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
-    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, CSharpRecorder w)
+    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, CodeWriter w)
     {
         dispatch.BeforeReportingSelectors.Clear();
         EmitSelectors(decls, ctx.Data.Reports.Visible,
@@ -1144,7 +1144,7 @@ internal sealed class ReportWriterEmitter(
     /// <paramref name="reports"/> that <paramref name="selects"/>, the cached-delegate slot and the
     /// <c>__BeforeReporting_*</c> switch over <paramref name="decls"/>, ending in <paramref name="tail"/>.</summary>
     private void EmitSelectors(IReadOnlyList<BoundDeclarative> decls, IEnumerable<ReportModel> reports,
-        Func<ReportModel, bool> selects, Func<ReportModel, string> tail, bool asLocal, CSharpRecorder w)
+        Func<ReportModel, bool> selects, Func<ReportModel, string> tail, bool asLocal, CodeWriter w)
     {
         foreach (var r in reports)
         {

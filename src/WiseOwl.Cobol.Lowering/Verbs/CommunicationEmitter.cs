@@ -23,7 +23,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private string ActivationOf(CommunicationDescription cd) => $"__cdActivation{ctx.Data.Communication.Declared.ToList().IndexOf(cd)}";
 
     /// <summary>The members of a program with a CD: each CD's activation, and for a CD of the INITIAL clause the once-per-instance flag.</summary>
-    public void EmitMembers(CSharpRecorder w)
+    public void EmitMembers(CodeWriter w)
     {
         foreach (var cd in ctx.Data.Communication.Declared)
             w.Line($"private readonly {RuntimeApi.CdActivationType} {ActivationOf(cd)} = new();");
@@ -33,7 +33,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
 
     /// <summary>A.1.2.3 GR6, GR28: "The symbolic names are inserted or the initialization to spaces is completed prior to the execution of the first procedure division statement". Once per
     /// instance, as the storage it writes is: a canceled or initial program's fresh instance is in its initial state again.</summary>
-    public void EmitActivation(CSharpRecorder w)
+    public void EmitActivation(CodeWriter w)
     {
         foreach (var cd in ctx.Data.Communication.Declared)
         {

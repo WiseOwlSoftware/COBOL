@@ -132,7 +132,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// the one renderer the USE <c>__EcDispatch</c> selector shares (kb/Work PB2723). An EC-ALL operand is the catch-all (its
     /// <c>true</c> test makes a following OTHER/NoHandler unreachable, so it terminates the body). Every handler runs with its
     /// WHEN COMMON (imp-4) via <c>__RunF3</c>.</summary>
-    private void EmitMatcherArms(BoundExceptionPerform p, CSharpRecorder w)
+    private void EmitMatcherArms(BoundExceptionPerform p, CodeWriter w)
     {
         var arms = new List<(ExceptionSelectionTier Tier, int W, int O, string Test, int Imp2Pc)>();
         // The open-mode phrases select on ONE mode, chosen from the set this PERFORM's WHEN phrases name, as the USE switch

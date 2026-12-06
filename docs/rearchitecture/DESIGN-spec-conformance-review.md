@@ -2663,12 +2663,13 @@ nothing, and neither did a change that deleted one type and added another in no 
 name the change did not rename at its declaration, a name inside an interpolated string, which the lexer keeps as one token) is
 an edit, and the read is re-read. The search of (3) asks it too: when no member of the touched files has the pin's text, the
 members whose text differs from it only so are searched (`renamed_twins`, the member's own name included). The refusal's
-RE-SITE lines and `resite` name the renames (`renamed declarations: CodeWriter -> CSharpRecorder`); the record is the same
+RE-SITE lines and `resite` name the renames (`renamed declarations: Writer -> Recorder`); the record is the same
 `{from, to, digest}`, and the landing asks the move of a newly recorded re-site again with the change's own renames. Why: a
-rename changes the name a reader saw, not what the code computes. It does not cover PB6839's own `CodeWriter` ->
-`CSharpRecorder`: that change SPLIT the writer, the printer's half keeping the name `CodeWriter`, so the emitters now call a
-different type and the reads of the members that take it are re-read. Self-tests: `case_38` to `case_40`, each condition
-held by a mutation that turns its case red.
+rename changes the name a reader saw, not what the code computes. A SPLIT is no rename: when one half of a type keeps the old
+name, a member that now calls the other half calls a different type, and its read is re-read. So a split names its halves so
+that the members a read names keep their tokens: PB6839 split `CodeWriter` and left the name on the half the emitters call
+(the Lowering recorder), the printer's half taking the new name `CSharpDirectiveWriter`. Self-tests: `case_38` to
+`case_40`, each condition held by a mutation that turns its case red.
 These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
 ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
 `moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited

@@ -130,7 +130,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5) — a class EXTERNAL FD needs the same
     /// backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> already populates <c>Linkage.ExternalBackings</c> on the
     /// class binder (it runs in <c>BindResolve</c>).</summary>
-    public void EmitExternalBackings(DataBindResult data, CSharpRecorder w)
+    public void EmitExternalBackings(DataBindResult data, CodeWriter w)
     {
         foreach (var ext in data.Linkage.ExternalBackings)
         {
@@ -164,7 +164,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// WORKING-STORAGE root emit STATIC members (§2023:13.5.4 GR1 / §2023:8.6.4 static items — one copy on the class); a method
     /// LOCAL-STORAGE / LINKAGE root's member is per ACTIVATION, so it is not <c>readonly</c> — <see cref="EmitMethod"/>
     /// re-seeds it on entry (<see cref="ActivationPointerSeeds"/>) and restores the activator's on exit.</para></summary>
-    public void EmitPointerBackings(DataBindResult data, CSharpRecorder w)
+    public void EmitPointerBackings(DataBindResult data, CodeWriter w)
     {
         foreach (var (backing, cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
         {
@@ -251,7 +251,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// to <c>ExternalStore.DescribeAtMethodActivation</c> with the METHOD's own mask (kb/Work PB1138).</param>
     /// <param name="selfMask">The C# expression of the activated element's §2023:14.8.4.1 mask.</param>
     /// <param name="w">The writer.</param>
-    public void EmitExternalDescribes(DataBindResult data, string unitPath, string signature, string selfMask, CSharpRecorder w)
+    public void EmitExternalDescribes(DataBindResult data, string unitPath, string signature, string selfMask, CodeWriter w)
     {
         using (w.Block(signature))
         {
@@ -294,7 +294,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         }
     }
 
-    private void EmitFileMembers(string csName, DataBindResult data, BoundProgram bound, CSharpRecorder w)
+    private void EmitFileMembers(string csName, DataBindResult data, BoundProgram bound, CodeWriter w)
     {
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();   // an SD is the runtime's sort work, never a host connector
         if (hostFiles.Count == 0) return;
@@ -332,7 +332,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// class gets — the emit-into-a-type reuse). Runs on the SAME per-unit emitter-state switch as
     /// <c>ProgramClassEmitter.EmitProgramClass</c>.
     /// </summary>
-    public void EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group, CSharpRecorder w)
+    public void EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group, CodeWriter w)
     {
         // The INSTANCE class (D1/D2 + slice 3a: `: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
         // needs no declaration ordering). A class with several superclasses derives from its FIRST, through the copies it
@@ -490,7 +490,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the
     /// signature of the method its class's superclass resolves the name to and passes its parameters through, as a covariant
     /// adapter does (<see cref="AdapterExtras"/>).</summary>
-    private void EmitSuperEntries(CSharpRecorder w)
+    private void EmitSuperEntries(CodeWriter w)
     {
         if (_frame is not { } f) return;
         foreach (var (key, factory) in f.Rendered.SuperEntries.Where(e => e.Factory == f.Factory))
@@ -503,7 +503,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
 
     /// <summary>One SUPER entry of <paramref name="containing"/> (see <see cref="EmitSuperEntries"/>), declared with the signature of
     /// <paramref name="declared"/>, its body reaching <paramref name="reach"/>.</summary>
-    private void EmitSuperEntry(OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, string modifier, CSharpRecorder w)
+    private void EmitSuperEntry(OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, string modifier, CodeWriter w)
     {
         // A method of the standard class BASE is the runtime's virtual member, typed the universal object reference (OoStandardClasses).
         var (retType, sig) = declared.Standard is StandardMethod.None ? OoSignatureOf(declared, record: null) : ("CobolObject?", "");
@@ -554,7 +554,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <see cref="OoClassSymbol.CopyRenders"/> names (method resolution inspects the lineage in the order §2002:9.3.5 GRL2.2
     /// gives, and a copy wins over the emitted base by C# dispatch), and each that a base call there reaches is an override. A copy implements its class's interfaces, so the object is an object of that class (§2023:9.3.9). No repository
     /// record: the copy is no unit (§2023:6.2 "Anchoring").</summary>
-    private void EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CSharpRecorder w)
+    private void EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CodeWriter w)
     {
         var copied = of.Symbol;
         foreach (bool factory in new[] { false, true })
@@ -603,7 +603,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
     /// order), the factory interface every method of its factory interface, each with the signature the method's own type
     /// declares; each extends the interfaces of the carried classes it inherits from, hiding a method they declare.</summary>
-    private void EmitClassInterfaces(OoClassSymbol sym, CSharpRecorder w)
+    private void EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
     {
         var carriedAncestors = sym.Lineage().Skip(1).Where(c => c.IsCarried).ToList();
         foreach (bool factory in new[] { false, true })
@@ -634,7 +634,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <paramref name="methodRecords"/>, when the module carries signatures, the roster's method records in roster order.</summary>
     private void EmitTypeHalf(string cobolName, string csName, string describerPath, string baseCsName,
         DataBindResult data, PlaceTable places, BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster,
-        CSharpRecorder w, IReadOnlyList<string>? headerExtras, bool sealedType,
+        CodeWriter w, IReadOnlyList<string>? headerExtras, bool sealedType,
         IReadOnlyList<string> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null)
     {
         if (methodRecords is not null && methodRecords.Count != roster.Count)
@@ -768,7 +768,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// FormatDisplay/StoreDisplay overload pair); another numeric → the native value; an object reference → the
     /// reference; a variable-length group → its carrier; a strong group with no image → its leaf vector. A type
     /// declaring zero non-override methods emits no override.</summary>
-    private void EmitCobolInvoke(string cobolName, IReadOnlyList<OoMethodSymbol> roster, CSharpRecorder w)
+    private void EmitCobolInvoke(string cobolName, IReadOnlyList<OoMethodSymbol> roster, CodeWriter w)
     {
         var cases = roster.Where(m => !Overrides(m)).ToList();
         if (cases.Count == 0) return;
@@ -836,7 +836,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <para>A GROUP formal whose argument has another shape the relations admitted — a smaller formal (§2023:14.8.2.2 rule
     /// 1's prefix) or a fixed / variable-length pair (§2023:8.5.1.12) — is carried by <see cref="UniversalGroupCarrier"/>,
     /// which the RETURNING delivery uses too.</para></summary>
-    private void EmitCobolInvokeCase(string cobolName, OoMethodSymbol m, int c, CSharpRecorder w)
+    private void EmitCobolInvokeCase(string cobolName, OoMethodSymbol m, int c, CodeWriter w)
     {
         var formalsList = m.Binding!.Formals;
         var returning = m.Binding!.Returning;
@@ -1268,7 +1268,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// </summary>
     /// <para>With <paramref name="superTarget"/> the body renders under that NON-virtual name instead, a SUPER TARGET
     /// (<see cref="OoClassSymbol.SuperTargets"/>; kb/Work PB5580), and the method's slot is <see cref="EmitSuperTargetSlot"/>.</para>
-    private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CSharpRecorder w, MethodRecord? record,
+    private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CodeWriter w, MethodRecord? record,
         string? superTarget = null)
     {
         var (retType, sig) = OoSignatureOf(m, record);
@@ -1684,7 +1684,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="EmitMethod"/>): the slot's modifiers and
     /// repository record, its body a call of the target with the slot's own parameters, as a covariant adapter passes them
     /// (<see cref="AdapterExtras"/>), so the method has one body however it is reached (kb/Work PB5580).</summary>
-    private void EmitSuperTargetSlot(OoMethodSymbol m, string target, CSharpRecorder w, MethodRecord? record)
+    private void EmitSuperTargetSlot(OoMethodSymbol m, string target, CodeWriter w, MethodRecord? record)
     {
         var (retType, sig) = OoSignatureOf(m, record);
         EmitMethodRecord(record, w);
@@ -1697,7 +1697,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>A method's repository attributes, on the lines before its declaration: its <c>[CobolMethod]</c> and its
     /// RETURNING item's <c>[return: CobolReturning, CobolDescription…]</c> (DESIGN-external-repository §6.2). Nothing without
     /// a record (a module built with <c>--repository-update off</c>).</summary>
-    private static void EmitMethodRecord(MethodRecord? record, CSharpRecorder w)
+    private static void EmitMethodRecord(MethodRecord? record, CodeWriter w)
     {
         if (record is null) return;
         w.Line(RepositoryAttributeRenderer.MethodRecord(record));
@@ -1749,7 +1749,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <c>public static class</c> that carries the definition's <c>[CobolUnit]</c> and, with <c>--repository-update on</c>
     /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c>.
     /// The definition itself emits nothing else — its expansions are the classes.</summary>
-    public void EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures, CSharpRecorder w)
+    public void EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures, CodeWriter w)
     {
         w.Line(RepositoryAttributeRenderer.SkeletonUnitRecord(skeleton, publishesSignatures));
         if (publishesSignatures) w.Line(RepositoryAttributeRenderer.SkeletonRecord(skeleton.Skeleton));
@@ -1759,7 +1759,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>Emit one INTERFACE-ID as a C# interface (§2023:11.6; D-I1): members are the prototypes' signatures
     /// (the SAME builder class methods use); the prototypes' numeric profiles and group struct types emit as
     /// interface STATICS (C# 8+) so cross-unit CONTENT conversions can qualify them.</summary>
-    public void EmitInterfaceUnit(OoInterfaceSymbol iface, CSharpRecorder w)
+    public void EmitInterfaceUnit(OoInterfaceSymbol iface, CodeWriter w)
     {
         var data = ifaceData[iface];
         // Interface units emit no statements, so the per-unit resolver is never consulted — and none can

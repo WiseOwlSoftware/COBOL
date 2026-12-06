@@ -43,7 +43,7 @@ internal sealed class GroupAtomTable
 
     /// <summary>Write the class holding every array <see cref="Ref"/> named — nothing when none was. Called once, after the
     /// last unit has been emitted.</summary>
-    public void Emit(CSharpRecorder w)
+    public void Emit(CodeWriter w)
     {
         if (_fields.Count == 0) return;
         using (w.Block($"internal static class {ClassName}"))

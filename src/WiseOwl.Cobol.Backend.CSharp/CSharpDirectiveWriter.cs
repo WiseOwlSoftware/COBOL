@@ -10,12 +10,12 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// The C# printer's DIRECTIVE HALF (kb/Work PB6839): an indentation-aware writer of readable C# source text that adds the line directives
-/// of DESIGN-listing.md section 6.9. The lowering's emitters write through <c>CSharpRecorder</c>, which records their calls;
+/// of DESIGN-listing.md section 6.9. The lowering's emitters write through <c>CodeWriter</c>, which records their calls;
 /// <see cref="CSharpPrinter"/> replays the recording into this writer, which alone knows what a line is (it reads each with Roslyn's parser) and
 /// where a statement's sequence point lies. The generated <c>.cs</c> is directly inspectable — a deliberate design choice (the output is
 /// meant to read like hand-written .NET).
 /// </summary>
-internal sealed class CodeWriter
+internal sealed class CSharpDirectiveWriter
 {
     private readonly StringBuilder _sb = new();
     private int _indent;

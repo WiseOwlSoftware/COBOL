@@ -220,7 +220,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// the checking-gated block (§2023:14.6.13.1.4 — an unchecked nonfatal condition is not raised; the EmitFree
     /// EC-STORAGE-NOT-ALLOC pattern). GR5a/b need no code here — the runtime already returned NULL into
     /// every address the statement assigns.</summary>
-    private void EmitStorageNotAvail(CSharpRecorder w, string na)
+    private void EmitStorageNotAvail(CodeWriter w, string na)
     {
         if (ecState.Info?.Enabled.Any(e => e.Ec == "EC-STORAGE-NOT-AVAIL") != true)
         {

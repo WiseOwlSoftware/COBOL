@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// captured into one expression (<see cref="CaptureText(Action)"/>). Neither needs a line directive: a captured text is spliced into one
 /// line, where no directive may stand, and a deferred header is two lines and a brace.</para>
 /// </summary>
-public sealed class CSharpRecorder
+public sealed class CodeWriter
 {
     private readonly List<RecordedOperation> _operations = [];
     private readonly List<(string Name, int Start)> _units = [];
@@ -116,12 +116,12 @@ public sealed class CSharpRecorder
     /// <summary>The header of a <see cref="DeferBlock"/>, written when its first line of code arrives.</summary>
     public sealed class DeferredBlock : IDisposable
     {
-        private readonly CSharpRecorder _writer;
+        private readonly CodeWriter _writer;
         private readonly string _header;
         private readonly DeferredBlock? _parent;
         private int _suspended;
 
-        internal DeferredBlock(CSharpRecorder writer, string header, DeferredBlock? parent) => (_writer, _header, _parent) = (writer, header, parent);
+        internal DeferredBlock(CodeWriter writer, string header, DeferredBlock? parent) => (_writer, _header, _parent) = (writer, header, parent);
 
         /// <summary>The header and its opening brace have been written, so a line of code stands inside the block.</summary>
         public bool Opened { get; private set; }
@@ -248,14 +248,14 @@ public sealed class CSharpRecorder
     }
 
     /// <summary>A <c>using</c>-scoped statement mapping (<see cref="MapStatement"/>); the default value maps nothing.</summary>
-    public readonly struct StatementScope(CSharpRecorder? writer) : IDisposable
+    public readonly struct StatementScope(CodeWriter? writer) : IDisposable
     {
         /// <summary>End the statement's mapping.</summary>
         public void Dispose() => writer?.EndStatement();
     }
 
     /// <summary>A <c>using</c>-scoped brace pair; closing it emits the matching <c>}</c>.</summary>
-    public readonly struct BlockScope(CSharpRecorder writer) : IDisposable
+    public readonly struct BlockScope(CodeWriter writer) : IDisposable
     {
         /// <summary>Emit the closing brace for the block.</summary>
         public void Dispose() => writer.CloseBrace();
@@ -265,13 +265,13 @@ public sealed class CSharpRecorder
 /// <summary>The kind of one recorded writer call.</summary>
 public enum RecordedKind : byte
 {
-    /// <summary><see cref="CSharpRecorder.Indent"/>.</summary>
+    /// <summary><see cref="CodeWriter.Indent"/>.</summary>
     Indent,
-    /// <summary><see cref="CSharpRecorder.Outdent"/>.</summary>
+    /// <summary><see cref="CodeWriter.Outdent"/>.</summary>
     Outdent,
-    /// <summary><see cref="CSharpRecorder.Line"/>: <see cref="RecordedOperation.Text"/> is the line.</summary>
+    /// <summary><see cref="CodeWriter.Line"/>: <see cref="RecordedOperation.Text"/> is the line.</summary>
     Line,
-    /// <summary><see cref="CSharpRecorder.HideUnmappedLines"/>: <see cref="RecordedOperation.Text"/> is the document root, or null.</summary>
+    /// <summary><see cref="CodeWriter.HideUnmappedLines"/>: <see cref="RecordedOperation.Text"/> is the document root, or null.</summary>
     HideUnmappedLines,
     /// <summary>A statement's mapping begins: <see cref="RecordedOperation.Span"/> is where the statement is written.</summary>
     BeginStatement,
@@ -279,7 +279,7 @@ public enum RecordedKind : byte
     EndStatement,
 }
 
-/// <summary>One call the emitters made on the <see cref="CSharpRecorder"/>, in the order they made it.</summary>
+/// <summary>One call the emitters made on the <see cref="CodeWriter"/>, in the order they made it.</summary>
 /// <param name="Kind">Which call.</param>
 /// <param name="Text">The line (<see cref="RecordedKind.Line"/>) or the document root (<see cref="RecordedKind.HideUnmappedLines"/>).</param>
 /// <param name="Span">The statement's place (<see cref="RecordedKind.BeginStatement"/>).</param>

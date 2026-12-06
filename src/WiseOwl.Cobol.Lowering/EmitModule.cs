@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>
 /// ⛔ THE LOWERING'S RESULT, the root of the emit tree every back end prints (kb/Work PB6838, PB6839; the plan's §1, §2.5): the
 /// bound compilation lowered ONCE, as one <see cref="EmitUnit"/> per emitted unit. While the emitters still write text through
-/// the <see cref="CSharpRecorder"/> (the migration hatch), every unit holds its whole program as <see cref="UnconvertedStatements"/>,
+/// the <see cref="CodeWriter"/> (the migration hatch), every unit holds its whole program as <see cref="UnconvertedStatements"/>,
 /// which only the C# printer prints and which no other back end admits. A unit leaves the hatch as its family's builders make nodes
 /// instead (kb/Work PB6838 decision 7).
 /// </summary>
@@ -20,7 +20,7 @@ public sealed record EmitModule(IReadOnlyList<EmitUnit> Units);
 public sealed record EmitUnit(string Name, UnconvertedStatements Statements);
 
 /// <summary>
-/// ⛔ THE MIGRATION HATCH (kb/Work PB6838 decision 7): the recording of an unconverted emitter's <see cref="CSharpRecorder"/> calls,
+/// ⛔ THE MIGRATION HATCH (kb/Work PB6838 decision 7): the recording of an unconverted emitter's <see cref="CodeWriter"/> calls,
 /// replayed verbatim by the C# printer. The CIL back ends never admit it. The set of members allowed to make one only shrinks
 /// (<c>UnconvertedCSharpRatchetDriftTests</c>); the type is deleted when the set is empty.
 /// </summary>

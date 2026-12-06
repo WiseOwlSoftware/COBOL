@@ -141,7 +141,7 @@ internal sealed class ActivatedFormalEmitter
     /// program class's one DataEmitter, which composes the formals' unbound values (kb/Work PB2671).</summary>
     internal void EmitCallMethod(
         BoundUnit unit, List<(LinkageFormal Formal, Place? Place, CallCrossing Crossing, string Carrier)> formals,
-        DataEmitter seeds, EmitContext ctx, CSharpRecorder w)
+        DataEmitter seeds, EmitContext ctx, CodeWriter w)
     {
         using (w.Block("public void Call(CobolArg[] __args, CobolArg? __ret)"))
         {

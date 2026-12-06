@@ -44,7 +44,7 @@ internal sealed class ProgramClassEmitter
     /// <summary>Emit one program's instantiable class (design D3 — a static class cannot recurse or hold the
     /// per-activation copies INITIAL/RECURSIVE need; the registry's cached singleton realizes last-used state,
     /// §2023:14.6.2.3.3), its <see cref="ICobolProgram"/> ABI surface, and its contained programs as nested classes.</summary>
-    internal void EmitProgramClass(BoundUnit unit, CSharpRecorder w)
+    internal void EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
         _owner.BeginUnit(w, data, unit.Places, unit.Parent);
@@ -296,7 +296,7 @@ internal sealed class ProgramClassEmitter
     /// directly containing source element", GR4b) or stops false at the outermost. Emitted only on classes a
     /// contained program can actually reach (children exist + the chain has GLOBAL declaratives), so a
     /// declarative-free compilation group's generated source is unchanged.</summary>
-    private void EmitRunGlobalUse(BoundUnit unit, CSharpRecorder w)
+    private void EmitRunGlobalUse(BoundUnit unit, CodeWriter w)
     {
         var decls = unit.Bound.Declaratives ?? [];
         // Both GLOBAL tiers come from the ONE UseTierEmitter the two local selectors use, and both are

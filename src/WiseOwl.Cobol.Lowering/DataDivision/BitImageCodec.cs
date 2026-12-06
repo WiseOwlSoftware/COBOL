@@ -22,7 +22,7 @@ internal static class BitImageCodec
     /// image-capable bit group in place of <see cref="GroupImageCodec"/>'s member-by-member run packing, which a bit group
     /// that begins mid-byte cannot use: it measures its runs from that position (kb/Work PB3158), and the run packing's
     /// byte-rounded slices cannot state it.</summary>
-    internal static void EmitBitGroupFaces(DataItem group, CSharpRecorder w)
+    internal static void EmitBitGroupFaces(DataItem group, CodeWriter w)
     {
         w.Line($"public readonly string AsImage() => {RuntimeApi.BitsPack("AsBits()", $"{BitLayout.ExtentBits(group)}")};");
         w.Line($"public void FromImage(string __s) => FromBits({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
@@ -44,7 +44,7 @@ internal static class BitImageCodec
     /// <c>DISPLAY BG</c> printed FOUR boolean positions while <c>FUNCTION LENGTH(BG)</c> — which reads the same
     /// walk through <c>AsIfPic</c> — answered TEN. The elementary face and the length disagreed about the same
     /// group.</para></summary>
-    internal static void EmitBitMethods(DataItem group, CSharpRecorder w)
+    internal static void EmitBitMethods(DataItem group, CodeWriter w)
     {
         w.Line($"public readonly string AsBits() => {BitAreaOf(group, BitCarrierOf, storedFillers: true)};");
         using (w.Block("public void FromBits(string __b)"))
@@ -116,7 +116,7 @@ internal static class BitImageCodec
     /// FromImage copy lacked the OCCURS loop its sibling here had, so a <c>PIC 1(8) USAGE BIT OCCURS 3</c>
     /// member made the generated record fail backend compilation with CS0029 — the sixth instance of the
     /// two-arm-dispatch defect shape).</summary>
-    private static void EmitRunMemberFromBits(DataItem m, string carrier, int at, CSharpRecorder w)
+    private static void EmitRunMemberFromBits(DataItem m, string carrier, int at, CodeWriter w)
     {
         int per = m.IsGroup ? m.AsIfPic!.Length : m.Pic!.Length;
         // The receiving twin of BitCarrierOf's backing arm (kb/Work PB3166): the member's bits go into the first `per`
@@ -209,7 +209,7 @@ internal static class BitImageCodec
     /// <see cref="PackedRunOf"/> (D19/PB43): the run's LEADER field, <paramref name="width"/> characters at character
     /// <paramref name="off"/> of the image <c>__s</c>, unpacks the shared byte(s) ONCE and distributes the boolean positions
     /// back to each member in declaration order; the continuations have Width 0 and consume no slice.</summary>
-    internal static void EmitRunFromImage(IReadOnlyList<DataItem> run, int off, int width, CSharpRecorder w)
+    internal static void EmitRunFromImage(IReadOnlyList<DataItem> run, int off, int width, CodeWriter w)
     {
         int runBits = BitLayout.RunBitsOf(run);
         // The run's stored trailing filler (§2023:8.5.1.6.3, kb/Work PB3564) is unpacked with it and stored back below.

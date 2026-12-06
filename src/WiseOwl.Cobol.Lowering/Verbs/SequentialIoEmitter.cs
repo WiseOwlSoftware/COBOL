@@ -352,7 +352,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// that this emitter holds no reference to the keyed one (the keyed emitter takes this one at construction; kb/Work PB6264). The
     /// ASSIGN target becomes a host path at run time (the runtime's <c>ResolveHostPath</c>); the record width is the FD record-area
     /// image width.</summary>
-    public void EmitFileRegistration(CSharpRecorder w, KeyedIoEmitter keyedIo)
+    public void EmitFileRegistration(CodeWriter w, KeyedIoEmitter keyedIo)
     {
         foreach (var file in ctx.Data.Files.Declared)
         {
@@ -484,7 +484,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// share with its area, so a WRITE / REWRITE names its own category (<see cref="EmitWrite"/>,
     /// <see cref="EmitRewrite"/>: <c>nationalRecord:</c>) and the connector's trailing-space strip, space fill,
     /// character-set screen and on-medium encoding of a written record never read this flag (kb/Work PB1191).</para></summary>
-    internal static void EmitNationalAreaRegistration(CSharpRecorder w, FileModel file)
+    internal static void EmitNationalAreaRegistration(CodeWriter w, FileModel file)
     {
         if (file.RecordAreaIsNational)
             w.Line($"{RuntimeApi.FileRegisterNationalArea(FileKeyExpr(file))};");
@@ -494,7 +494,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// ABOUT ITS RECORD AREA, ITS INPUT-OUTPUT AREAS AND ITS MEDIUM,
     /// emitted immediately after the registration for every organization alike — ONE call site per registration
     /// so the next such property is a line HERE and not three edits at the registrations (kb/Work PB793).</summary>
-    internal static void EmitAreaRegistrations(CSharpRecorder w, FileModel file)
+    internal static void EmitAreaRegistrations(CodeWriter w, FileModel file)
     {
         EmitNationalAreaRegistration(w, file);   // §2023:14.9.30.4 GR15 (kb/Work PB327)
         // §2023:14.9.51.4 GR21 / GR22 (kb/Work PB1191): a RECORD clause WITH the DEPENDING phrase keeps a line sequential
@@ -510,7 +510,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// the device implementor-name-1 names and the number of records of this file (file-name-2) between rerun points.
     /// Emitted ONLY for a file such a clause names, so every other program's registration is unchanged byte for byte;
     /// reached through <see cref="EmitAreaRegistrations"/>, which every registering arm calls.</summary>
-    private static void EmitRerunRegistration(CSharpRecorder w, FileModel file)
+    private static void EmitRerunRegistration(CodeWriter w, FileModel file)
     {
         if (file.RerunRecords is { } point)
             w.Line($"{RuntimeApi.FileRegisterRerunRecords(FileKeyExpr(file), point.Every, CsLiteral(point.Device), CsLiteral(file.SelectName))};");
@@ -522,7 +522,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// (<c>HostFile.ImplementorInputOutputAreas</c>, docs/CONFORMANCE.md DOC-A.1-164) — so every other program's
     /// registration is unchanged byte for byte. Reached through <see cref="EmitAreaRegistrations"/>, which every
     /// registering arm calls — the report-file arm included.</summary>
-    private static void EmitReserveRegistration(CSharpRecorder w, FileModel file)
+    private static void EmitReserveRegistration(CodeWriter w, FileModel file)
     {
         if (file.ReserveAreas is { } areas)
             w.Line($"{RuntimeApi.FileRegisterReserve(FileKeyExpr(file), areas)};");
@@ -536,7 +536,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// internal image the runtime hands it — stored into the file's record area, which every record description of the file overlays
     /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Emitted ONLY for such a file, so every other
     /// program's registration is unchanged byte for byte.</summary>
-    internal void EmitRecordFormatRegistration(CSharpRecorder w, FileModel file)
+    internal void EmitRecordFormatRegistration(CodeWriter w, FileModel file)
     {
         if (!file.TranslatesByRecord) return;
         var records = file.WrittenRecords.ToList();
@@ -610,7 +610,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// entry per character of the set (<c>CodedCharacterSet.MediumCorrespondence</c>). Emitted ONLY when the set
     /// is not the whole-channel identity (§2023:13.18.13.4 GR7's default and NATIVE / UTF-16 need no conversion at
     /// all), so every other program's registration is unchanged byte for byte.</summary>
-    private static void EmitCodeSetRegistration(CSharpRecorder w, FileModel file)
+    private static void EmitCodeSetRegistration(CodeWriter w, FileModel file)
     {
         if (file.CodeSetCorrespondence is not { } map || file.TranslatesByRecord) return;   // a file translated by record plan carries its alphabet in the plan's format (EmitRecordFormatRegistration)
         string literal = "new char[] { " + string.Join(", ", map.Select(c => $"(char){(int)c}")) + " }";
@@ -628,7 +628,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// implementor defines the sharing mode in which the file is opened"</i>; a LOCK MODE clause is not such a
     /// specification). It used to register ALL OTHER, which answered kb/Work PB322's owner determination here, in
     /// the emitter, for one file shape only — while a clause-less file's default stayed undecided.</para></summary>
-    private void EmitSharingRegistration(CSharpRecorder w, FileModel file)
+    private void EmitSharingRegistration(CodeWriter w, FileModel file)
     {
         if (file.Sharing == SharingMode.None && file.LockMode is null) return;
         // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15 / kb/Work PB322. Every
@@ -781,7 +781,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         return new OpenScope(tryBlock, w, RuntimeApi.FileEndModeScope(FileKeyExpr(file)));
     }
 
-    private sealed class OpenScope(IDisposable tryBlock, CSharpRecorder w, string end) : IDisposable
+    private sealed class OpenScope(IDisposable tryBlock, CodeWriter w, string end) : IDisposable
     {
         public void Dispose()
         {

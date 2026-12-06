@@ -68,7 +68,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// §2023:14.9.5.4 GR8). Emission and hook registration read THE ONE shared condition
     /// (<c>DataBindResult.EmitsStaticReset</c> — the caller's gate and ProgramEmitter's), so the pair cannot
     /// diverge into a CS0103 in generated code.</summary>
-    private void EmitStaticReset(CSharpRecorder w)
+    private void EmitStaticReset(CodeWriter w)
     {
         var stmts = new List<string>();
         foreach (var root in ctx.Data.Forest.WorkingStorageRoots)
@@ -130,7 +130,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             ? (cls.BackingClrName, images.AreaImage(root, cls.Width))
             : null;
 
-    private void EmitStructTypeDecls(DataItem item, CSharpRecorder w)
+    private void EmitStructTypeDecls(DataItem item, CodeWriter w)
     {
         if (!item.IsGroup) return;
         // ⛔ A GROUP COLLAPSED INTO A TIER-B REDEFINES BACKING HAS NO TYPE, because it has no FIELD: the whole
@@ -207,7 +207,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// the receiving struct's own table states the FROM minimum, the expected capacity and the seed of every element it
     /// creates, which a vector cannot carry, so the store asks the receiver's table for a recreated copy
     /// (<c>CobolDynTable.Recreated</c>) and never shares a table, an array or an element with the sender.</para></summary>
-    private void EmitLeafMethods(DataItem item, CSharpRecorder w)
+    private void EmitLeafMethods(DataItem item, CodeWriter w)
     {
         // ⛔ A STORED IMPLICIT FILLER IS NO MEMBER (Physical.FillerBits, kb/Work PB3564) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
         // "implicitly described as a filler elementary bit data item"), so it rides the vector AFTER the members, one string of
@@ -261,7 +261,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         + "for (int __i = 0; __i < __a.Length; __i++) __a[__i] = __a[__i].WithLeaves((object?[])__v[__i]!); "
         + $"__s.{f.Name} = __a; " + "}";
 
-    private void EmitProfiles(DataItem item, CSharpRecorder w)
+    private void EmitProfiles(DataItem item, CodeWriter w)
     {
         // FLOATS INCLUDED (kb/Work PB164 wave 2): a float leaf's profile carries the Ieee byte form its image
         // lanes dispatch on — the IsFloat:false here was the PROFILE-emission copy of the drifted filter

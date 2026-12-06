@@ -141,7 +141,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
 
     /// <summary>The emitted-text scope <see cref="StatementBody"/> hands out: disposing it closes the <c>try</c>
     /// block and emits its optional one-line <c>catch</c> and its one-line <c>finally</c>.</summary>
-    private readonly struct FinallyScope(CSharpRecorder w, string? catchLine, string finallyLine, string comment) : IDisposable
+    private readonly struct FinallyScope(CodeWriter w, string? catchLine, string finallyLine, string comment) : IDisposable
     {
         public void Dispose()
         {

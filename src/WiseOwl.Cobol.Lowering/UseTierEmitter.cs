@@ -44,7 +44,7 @@ internal static class UseTierEmitter
     /// <paramref name="modeTierNote"/> is the trailing generated-source comment that explains it.
     /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c>
     /// declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).</summary>
-    public static void EmitScopeTiers(CSharpRecorder w, IReadOnlyList<BoundDeclarative> decls,
+    public static void EmitScopeTiers(CodeWriter w, IReadOnlyList<BoundDeclarative> decls,
         Func<int, string> action, string? modeTierWhen = null, string? modeTierNote = null,
         bool globalOnly = false)
     {

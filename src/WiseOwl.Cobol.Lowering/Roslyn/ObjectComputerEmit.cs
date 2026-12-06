@@ -33,7 +33,7 @@ internal static class ObjectComputerEmit
     public const string NationalProgramCollation = "__COLLATE_NAT";
 
     /// <summary>The per-type members: the collating carriers and, for a program type, the <c>__CLASSIFY</c> field.</summary>
-    public static void EmitMembers(DataBindResult data, CSharpRecorder w, bool classificationField)
+    public static void EmitMembers(DataBindResult data, CodeWriter w, bool classificationField)
     {
         if (data.Configuration.Collating is { } collate)
             // The NON-native alphanumeric program collating sequence (ISO §2023:12.3.6) as the type's ONE CobolCollation

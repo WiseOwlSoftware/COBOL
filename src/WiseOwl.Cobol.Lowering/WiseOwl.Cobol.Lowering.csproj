@@ -3,7 +3,7 @@
   <!--
     WiseOwl.Cobol.Lowering — the compiler's lowering (kb/Work PB6838, PB6839; docs/rearchitecture/DESIGN-backend-abstraction.md): it lowers
     the bound compilation ONCE into the emit module every back end prints. Today the module holds the generated program as the recording of
-    its emitters' writer calls (CSharpRecorder, the migration hatch UnconvertedStatements); the C# printer (WiseOwl.Cobol.Backend.CSharp)
+    its emitters' writer calls (CodeWriter, the migration hatch UnconvertedStatements); the C# printer (WiseOwl.Cobol.Backend.CSharp)
     replays it verbatim. It references the compiler and the runtime and NO code-generation package: Microsoft.CodeAnalysis belongs to
     Backend.CSharp alone (ArchitectureEdgesDriftTests).
     RootNamespace is the project name and every namespace is it plus the folder path, as in every src project.

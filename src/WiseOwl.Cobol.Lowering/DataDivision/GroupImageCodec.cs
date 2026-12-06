@@ -31,7 +31,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// capacity contributes each occurrence's own current image (<see cref="VarPartKind.OdoTable"/> and the
     /// dynamic-table element lane — kb/Work PB244). DISPLAY and LENGTH read it; the static record codec
     /// (<c>AsImage</c>/<c>FromImage</c>) still excludes these groups (D9 — no fixed record window).</summary>
-    public void EmitCurrentImageMethod(DataItem group, CSharpRecorder w)
+    public void EmitCurrentImageMethod(DataItem group, CodeWriter w)
     {
         // ONE classification (VarParts) feeds this composer, the boundary carrier and the record layout, so the
         // DISPLAY format, the crossing and the file image cannot disagree about what a member is.
@@ -349,7 +349,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <para>The fixed members ride exactly the <see cref="AsImageOf"/> / <see cref="EmitMemberFromImage"/>
     /// member-image law the record codec uses — the ONE recipe, no second spelling — at offsets computed with
     /// the variable-length components contributing ZERO, which is §2023:8.5.1.12.3's own convention.</para></summary>
-    public void EmitVarImageMethods(DataItem group, CSharpRecorder w)
+    public void EmitVarImageMethods(DataItem group, CodeWriter w)
     {
         var parts = VarParts(group);
         int totalFixed = parts.Sum(p => p.FixedWidth);
@@ -627,7 +627,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// only for the two-way <see cref="DataItem.ElementRecordImageCapable"/> ones - a group with a class-object leaf has a
     /// one-way image and no inverse (kb/Work PB244; see <see cref="DataItem.TransferImageCapable"/>), while a pointer or
     /// message-tag leaf decodes its token (kb/Work PB4838).</summary>
-    public void EmitImageMethods(DataItem group, CSharpRecorder w)
+    public void EmitImageMethods(DataItem group, CodeWriter w)
     {
         var members = phys.PhysicalChildrenOf(group);
         // ⛔ A BIT GROUP'S BYTE FACE IS ITS BIT FACE PACKED (§2023:13.18.29.4 GR1b, kb/Work PB3564): the bit codec emits both
@@ -671,7 +671,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <para>The receiving side fits in POSITIONS before serializing (<c>CobolString.Store</c> then
     /// <c>NatBytes</c>): padding the BYTES with 0x20 would manufacture U+2020 characters instead of the national
     /// spaces §2023:14.9.25.4's national move requires — the identical trap <c>NationalImage.WriteWindow</c> documents.</para></summary>
-    private static void EmitNatMethods(DataItem group, CSharpRecorder w)
+    private static void EmitNatMethods(DataItem group, CodeWriter w)
     {
         // m — the as-if PICTURE N(m) length, THE ONE reader of it (DataItem.AsIfPic reads the same ImageWidth,
         // which stays the CARRIER width: national leaves contribute character positions to it, never bytes).
@@ -744,7 +744,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// leaf's sign lives in those bytes (two's complement / the sign nibble) and its <c>SignKind</c> — a DISPLAY
     /// concern — is not consulted at all. The former <c>ImageProfileOf</c> sign rewrite existed only because the
     /// image was a zoned digit run that had to carry a fixed-width sign.</para></summary>
-    private static void EmitMemberFromImage(PhysicalModel.Physical f, int off, CSharpRecorder w)
+    private static void EmitMemberFromImage(PhysicalModel.Physical f, int off, CodeWriter w)
     {
         // D19/PB43 — a USAGE BIT run's slice is unpacked once at its leader (BitImageCodec.EmitRunFromImage); the
         // continuations have Width 0 and consume no slice.

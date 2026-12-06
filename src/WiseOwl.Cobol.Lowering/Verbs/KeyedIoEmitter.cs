@@ -30,7 +30,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// record width, access mode, and the key geometry — the RELATIVE KEY digit capacity (drives statuses 14/24,
     /// §2023:9.1.13.4/§2023:14.9.51.4 GR29a), or the prime + alternate key (offset, length) ranges of the record's character
     /// image (§2023:12.4.5.12 / §2023:12.4.5.6; offsets computed against the generated codec's deterministic layout).</summary>
-    public void EmitRegistration(CSharpRecorder w, FileModel file)
+    public void EmitRegistration(CodeWriter w, FileModel file)
     {
         // ⛔ NO RECORD-LESS EARLY RETURN HERE (kb/Work PB345). It used to read `if (file.Records.Count == 0)
         // return; // a SELECT with no FD`, a premise the standard refutes twice: an FD with no record description
