@@ -75,8 +75,8 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
 
     // ── DISPLAY (§2023:14.9.11) ───────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>DISPLAY: the operands' device forms, in the order written, as one transfer (§2023:14.9.11.4 GR1 and GR5),
-    /// followed by the device's advance to the next line unless NO ADVANCING is written (GR7). A literal is its
+    /// <summary>DISPLAY: the operands' device forms, in the order written, as one transfer (§2023:14.9.11.4 GR1 and GR6),
+    /// followed by the device's advance to the next line unless NO ADVANCING is written (GR9 and GR10). A literal is its
     /// characters; a numeric item is the decimal form of its value at its description (<c>CobolNum.DisplayDecimal</c>,
     /// the implementor-defined conversion of GR1, docs/conformance DOC-A.1-56).</summary>
     public bool Visit(BoundDisplay n)
@@ -141,8 +141,8 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     // ── MOVE (§2023:14.9.25) ──────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>MOVE of an integer numeric literal or a numeric item to numeric items: each receiver in the order written
-    /// takes the sending value by the rules of an elementary numeric move (§2023:14.9.25.4 GR1 and GR6: alignment by
-    /// decimal point, truncation of the high-order digits the receiver has no position for, the sign as the receiver
+    /// takes the sending value (§2023:14.9.25.4 GR1) by the rule of a fixed-point numeric receiver (§2023:14.6.8.2: the data
+    /// is aligned by decimal point and transferred with zero fill or truncation on either end, the sign as the receiver
     /// describes it), which is the runtime's receiving store at the receiver's profile.</summary>
     public bool Visit(BoundMove n)
     {
@@ -181,7 +181,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     /// <summary>ADD … TO: the operands before TO are added together in one initial evaluation, and that sum is added to
     /// each receiver in turn and stored in it (§2023:14.9.2.4 GR1; §2023:14.7.7 GR4: the initial evaluation is done once,
     /// before any receiver is stored, so a receiver that is also an operand does not change what the receivers after it
-    /// take). The store is the runtime's, at the receiver's profile and rounding mode (§2023:14.7.4).
+    /// take). The store is the runtime's, at the receiver's profile and rounding mode (§2023:14.7.4.1).
     /// <para>Lowered for operands and receivers of at most 18 digits, whose exact sum an <see cref="Int128"/> holds, in
     /// a statement with no ON SIZE ERROR phrase under an edition where an unphrased size error is fatal; the COBOL-85
     /// statement, which continues after one (§1985:VI.6.4.2), is refused until its try shape is lowered.</summary>
@@ -228,7 +228,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
 
     // ── STOP RUN and GOBACK (§2023:14.9.42, §2023:14.9.18) ────────────────────────────────────────────────────────────
 
-    /// <summary>STOP RUN: execution of the run unit ends (§2023:14.9.42.4 GR3). The signal unwinds to <c>Main</c>
+    /// <summary>STOP RUN: execution of the run unit ends (§2023:14.9.42.4 GR6). The signal unwinds to <c>Main</c>
     /// through every activation, whose runtime frames close what they hold on the way.</summary>
     public bool Visit(BoundStop n)
     {
