@@ -2,59 +2,62 @@
  "rule-id": "1985-GR-VI.6.18.4-11",
  "rule-digest": "92494d7b3b23",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-109",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-c",
   "sources": {
-   "reader": "209f5f461b30b1b93dd15bf984c2d9907e18176fc8b201d69d702f16a07dcc4d",
-   "refuter": "2227f3e15da145526ed2347e66efe6397aebd1fd2813553b5f4d24b430147f00"
+   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
+   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
   },
   "imported": {
-   "reader": "21a5b6a1b4124e7c00ab6f168ea7ad63eff75136d84c029e0f87fbd4732e86d9",
-   "refuter": "5813c181e16f145521e3daa84d0f7350c952b67cff23c2087aa17b0e8ed65a66"
+   "reader": "dc3ebe69b6c030ce0f51caeb26b5247bcad6b74e6b768155c696d71201525514",
+   "refuter": "42d945c425e5a7790ef2ffbd7a96944e2eda54d8fbfc4d6726b42de4a6196cbf"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.18.4-11",
   "verdict": "CONFORMS",
-  "requirement": "INSPECT TALLYING adds each count to identifier-2's existing value and never clears it first, for any elementary numeric counter (signed, scaled, COMP), with a counter repeated under several FOR items accumulating each count, in formats 1 and 3.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|DialectBehavior|DialectLevel|CobolVersion over the tally store in InspectEmitter.cs#EmitBody and CobolInspect.cs#Tally: none; the store is StoreArith(counter, counter + count) at every edition",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf16_01 C1/C2 use an unsigned PIC 99 counter; not exercised there: negative, scaled and COMP counters, a zero count, one counter under two FOR items, format 3, overflow",
+  "requirement": "A format 1 (and by GR17 format 3) INSPECT TALLYING must not initialize identifier-2: each GR12 count is added to the counter's existing content, for ALL, LEADING and CHARACTERS, for every numeric counter shape, and a counter named under several operands accumulates each; the witness covers one preset counter under one phrase.",
+  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
+    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce: whether the REPLACING half of a format 3 re-takes an ODO identifier-1's length (ReplacingTakesLengthAnew at 1985)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+    "switches": "CiteRule wording of the TRAILING refusal (diagnostic text only; TRAILING is refused at every edition)",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep DialectBehavior|Edition|CobolVersion over InspectEmitter.cs (none) and InspectBinder.cs (the two sites listed)",
+  "behaviour-differs-by-edition": "no: the counter store is counter := counter + count (StoreArith of FieldNum + __cnt) at every edition; the one 1985 arm is the format 3 ODO length, which does not touch the counter",
+  "witnesses-cover": "part: LEADING, CHARACTERS BEFORE, a zero count, one counter under two operands, signed, COMP, 18-digit and subscripted counters, an ODO identifier-1, format 3 and numeric identifier-1 are probed here",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/g85_bf16_01-001",
-    "printed": "C1=07 C2=09 (MATCH)",
-    "expected": "5+2, then +2"
+    "class": "a,d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p3insp.cob",
+    "printed": "E1 C1=10 | E2 C2=-008 | E3 C3=0104 | E4 C1=07 | E5 C1=09 | E6 C4=999999999999999995 | E7 CT=101510 | E8 C1=05 | E9 C1=07 S=ZZBZCZZX | F1 C1=02 | F2 C1=03 | F3 C5=6",
+    "expected": "counter = preset + count in every case (GR11, GR12 a-c); F3, 8 + 8 into PIC 9, keeps the low-order digit"
    },
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/p2rules-002",
-    "printed": "C1=-03 C2=03.5 C3=0009 C4=0009 C5=06 C6=07 [aaB ] C7=1",
-    "expected": "-5+2=-3; 1.5+2=3.5; COMP 7+2=9; a zero count leaves it; 3+2+1=6; format 3 3+4=7; PIC 9 holding 9 plus 2 keeps the low digit (INSPECT has no SIZE ERROR phrase)"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/p2rules-002",
-    "printed": "I7=04",
-    "expected": "counter N2 is also identifier-3's subscript: subscript evaluated once (GR5), 1+3=4"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-109/rfg-002",
-    "printed": "COBOL0847 INSPECT TALLYING counter 'NX' shall be an elementary numeric data item",
-    "expected": "SR6 refusal of a nonnumeric counter"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p3trail.cob",
+    "printed": "error COBOL2269: INSPECT TALLYING FOR TRAILING: the tallying-phrase of §1985:VI.6.18.2 Format 1 prints only CHARACTERS, ALL and LEADING",
+    "expected": "refused: Format 1 has no TRAILING"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.18.4 GR11",
-    "check": "OK  §1985:VI.6.18.4 GR11  the text is in GR11 (quoted: \"is not initialized by the execution of the INSPECT statement\")"
+    "check": "OK  §1985:VI.6.18.4 GR11  (6.18.4 General Rules)  the text is in GR11 -- \"is not initialized by the execution of the INSPECT statement\""
+   },
+   {
+    "cite": "§1985:VI.6.18.4 GR12",
+    "check": "OK  §1985:VI.6.18.4 GR12  (6.18.4 General Rules)  the text is in GR12 -- \"is incremented by one for each occurrence of literal-1 matched\""
    }
   ],
-  "notes": "Each operand's count is added by one StoreArith per operand in source order. The C7 overflow result (9+2 gives 1) lies outside GR11; the 1985 text gives INSPECT no size-error rule.",
+  "notes": "EmitBody stores each counter as StoreArith(counter, FieldNum(counter) + __cnt[k]) in source order and never zeroes it; a zero-length identifier-1 skips the body. Every probed counter shape accumulates onto its preset value at --std 85.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +70,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.18.4-11",
   "refutation": "UPHELD",
-  "classes": "b,f",
-  "evidence": "q3.cob (q3-001, --std 85): PIC 9(18) 999999999999999997 plus 2 gave C1=999999999999999999 (no precision loss). S9(4) COMP -10 plus 6 gave C2=-0004. S9(3) SIGN TRAILING SEPARATE -1 plus 2 gave C3=[001+]. A zero count under two FOR items gave C4=00. `TALLYING K FOR ALL \"A\" TC (K) FOR CHARACTERS` with K=1 gave K=3 TC1=09 TC2=07: TC (K) is identified once, before K is stored (GR5), and both counters are added to, not set. src/rg.cob: a numeric-edited counter is refused with COBOL0847. cite.py: OK §1985:VI.6.18.4 GR11 (\"is not initialized by the execution of the INSPECT statement\"); OK §1985:VI.6.18.4 GR5.",
+  "classes": "a,c,d,f",
+  "evidence": "Probe runs/r2insp-002 --std 85 over counter shapes the reader did not try: non-integer counter PIC 99V9 VALUE 1.5 + 5 -> 06.5; P-scaled PIC 9PP VALUE 100 + 8 -> 100 (aligned, low-order digits truncated); SIGN LEADING SEPARATE -3 + 2 -> -01; COMP counter under two operands 1000+2+1 -> +1003; subscripted TC (I) 02+2 -> 04; format 3 over an ODO identifier-1 5+2 -> 07 with REPLACING applied; ALL AFTER INITIAL with CHARACTERS BEFORE INITIAL 5+4 -> 09; a zero count keeps 05. Every counter is preset + count. Class c: a second FOR without its identifier-2 was refused (COBOL2269, runs/r2insp-001), as the 1985 format writes FOR once per identifier-2. cite.py: OK  §1985:VI.6.18.4 GR11 'is not initialized by the execution of the INSPECT statement'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
