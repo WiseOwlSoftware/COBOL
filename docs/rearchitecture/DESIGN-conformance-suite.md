@@ -1013,13 +1013,16 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    cleared accepted test WiseOwl passes at 85), points (every alternative of every 1985 general format, decisions 1 and
    7), NIST (every unit dispositioned and subsumed, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
    verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero
-   and the 1985 transcription's second independent pass has found nothing (owner 2026-11-22).
+   and the 1985 transcription's text-layer diff leaves nothing for a reader (owner 2026-11-22; the measure that replaced
+   a second full pass, kb/Work PB6135).
    The line names each term, read from its own tool: rows from `obligations.py` (the observable rows no cleared test
    witnesses), second compiler from `measurements.py` (tests with no recorded verdict plus failures with no cause),
    points from `coverage.py` `unmet(edition)` (PB6050), NIST from `crosswalk.py` `unmet(edition)` (PB6049) and the
-   transcription from the ledger's `second_pass` `{pages_swept, findings}` (PB6051). A term whose tool does not exist
-   yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a tool that exists and cannot answer fails the line
-   loudly (exit 2). Today: rows 2,961 · points 994 · NIST 6,931 · second compiler 0 · transcription UNMEASURED.
+   transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
+   an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
+   on; PB6791). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
+   inputs. Today: rows 1,036 · points 1,006 · NIST 6,661 · second compiler 6 · transcription 0.
 1. **The pilot** (PB3178, re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
    test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
    **Measured 2026-11-23** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
@@ -1139,7 +1142,7 @@ lesson from 1985, 2026-11-22), so the point catalog (S14, S15) moves into Stage 
 **Revision 4's stage notes** (kb/Work, cluster PB3160; the notes hold status, §8 scope): Stage 0 is PB6047 (the status
 line and the 1985 completeness count), PB6048 (the 1985 row obligations and the 647 unnamed rows), PB6049 (the NIST-85
 unit list and its mechanical map, S17's first half), PB6050 (the 1985 coverage-point catalog and its credit from the
-parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent pass of `specs/ANSI_COBOL_1985.md`). Stage 1 is
+parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent check of `specs/ANSI_COBOL_1985.md`, closed on PB6135's text-layer diff). Stage 1 is
 PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
 below that revision 4 did not name are revision 3's, planned with the editions after 85.
 

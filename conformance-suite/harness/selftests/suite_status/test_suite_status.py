@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
 """The suite status line on planted terms (DESIGN-conformance-suite.md section 8 Stage 0, kb/Work PB6047): each of the
-five terms planted red on its own, the term whose tool does not exist, a tool that cannot answer and a malformed ledger."""
+five terms planted red on its own, the term whose tool does not exist, a tool that cannot answer, and a text-layer result
+(kb/Work PB6791) that is missing or STALE against its inputs."""
 import importlib
 import json
 import sys
+import types
 
 import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 T = selftest_cases.subject(__file__)   # conformance-suite/harness/suite_status.py
+import text_layer_diff  # noqa: E402  (on sys.path through the subject: scripts/spec)
 ZERO = {"non-support": 0, "suite": 0, "determination": 0, "derivation": 0, "accepted-uncleared": 0, "wiseowl-tree-only": 0, "refusal-only": 0,
         "other-edition-only": 0, "header-omits": 0, "shared-test": 0, "no-test": 0, "rows": 0, "observable": 0, "unmet": 0}
 
 
 class World:
-    """A planted tree: the measurement of tests a and b (b failing with `cause`), a ledger, and stub tools on sys.path."""
+    """A planted tree: the measurement of tests a and b (b failing with `cause`), a transcription's text-layer result
+    measured from its planted inputs (`left` rows of an open class, `not_located` Amendment entries), and stub tools on
+    sys.path."""
 
-    def __init__(self, cause="non-portable-test", ledger=None):
+    def __init__(self, cause="non-portable-test", left=0, not_located=0):
         self.root = scratch_dir("status-")
         (self.root / "harness").mkdir()
         (self.root / "measurements").mkdir()
@@ -25,10 +30,16 @@ class World:
             "compiler": T.SECOND_COMPILER, "editions": {"85": {
                 "verdicts": {"a": "PASS", "b": "FAIL"},
                 "failures": {"b": {"bucket": "output: x", "cause": cause}}}}}), encoding="utf-8", newline="\n")
-        self.ledger = self.root / "LEDGER.json"
-        self.ledger.write_text(json.dumps(ledger if ledger is not None else
-                                          {"book_pages": 3, "second_pass": {"pages_swept": [1, 2, 3], "findings": 0}}),
-                               encoding="utf-8", newline="\n")
+        self.run = types.SimpleNamespace(
+            edition=1985, converted=False, markdown=self.root / "SPEC.md", ledger=self.root / "LEDGER.json",
+            verdicts=self.root / "VERDICTS.json", result=self.root / "TEXT-LAYER-DIFF.json", rerun="re-measure it")
+        self.run.markdown.write_text("## Page 1\n\nThe text.\n", encoding="utf-8", newline="\n")
+        self.run.ledger.write_text("{}\n", encoding="utf-8", newline="\n")
+        self.run.verdicts.write_text("[]\n", encoding="utf-8", newline="\n")
+        counts = {"READ-EXPLAINED": 4, "INDENT-UNMEASURED": 2} | ({"LIKELY-ERROR": left} if left else {})
+        self.run.result.write_text(json.dumps({
+            "edition": 1985, "inputs": text_layer_diff.inputs(self.run), "amendment_entries_not_located": not_located,
+            "pages": {"1": {"counts": counts, "differences": []}}}), encoding="utf-8", newline="\n")
         sys.dont_write_bytecode = True  # a stub rewritten within a second at one size must not be read from a stale .pyc
         sys.path.insert(0, str(self.root / "harness"))
 
@@ -37,9 +48,9 @@ class World:
         (self.root / "harness" / f"{name}.py").write_text(body, encoding="utf-8", newline="\n")
         importlib.invalidate_caches()
 
-    def terms(self, rows=None, population=("a", "b"), ledger=True):
+    def terms(self, rows=None, population=("a", "b"), transcription=True):
         return T.status("85", rows=lambda: rows or ZERO, population=lambda: set(population), root=self.root,
-                        ledger=self.ledger if ledger else None)[0]
+                        transcription=self.run if transcription else None)[0]
 
     def close(self):
         sys.path.remove(str(self.root / "harness"))
@@ -85,9 +96,16 @@ def case_03_the_second_compiler_term_planted_red(expect):
 
 
 def case_04_the_transcription_term_planted_red(expect):
-    w = _world(expect, ledger={"book_pages": 3, "second_pass": {"pages_swept": [1, 2], "findings": 2}})
+    w = _world(expect, left=2, not_located=1)
     try:
-        expect.equal("findings and an unswept page", w.terms()["transcription"], 3)
+        expect.equal("open rows and an Amendment entry not located are left for a reader", w.terms()["transcription"], 3)
+        expect.equal("the term is the diff's own count", w.terms()["transcription"],
+                     text_layer_diff.left_for_a_reader(json.loads(w.run.result.read_text(encoding="utf-8"))))
+    finally:
+        w.close()
+    w = _world(expect)
+    try:
+        expect.equal("read-explained and unmeasured rows leave nothing", w.terms()["transcription"], 0)
     finally:
         w.close()
 
@@ -113,7 +131,7 @@ def case_05_the_points_and_nist_terms_planted_red(expect):
 def case_06_a_term_whose_tool_does_not_exist_is_unmeasured_never_zero(expect):
     w = World()
     try:
-        t = w.terms(ledger=False)
+        t = w.terms(transcription=False)
         expect("points, NIST and the transcription print UNMEASURED",
                (t["points"], t["NIST"], t["transcription"]) == (T.UNMEASURED,) * 3, str(t))
         line = T.verdict_line("85", {"rows": 0, "points": T.UNMEASURED, "NIST": 0, "second compiler": 0, "transcription": 0})
@@ -123,16 +141,30 @@ def case_06_a_term_whose_tool_does_not_exist_is_unmeasured_never_zero(expect):
         w.close()
 
 
-def case_07_a_ledger_with_no_second_pass_is_unmeasured_and_a_malformed_one_fails_loudly(expect):
-    w = World(ledger={"book_pages": 3})
+def _fails_loudly(expect, name, run, needle):
     try:
-        expect.equal("no second pass", T.transcription_term(w.ledger), T.UNMEASURED)
-        w.ledger.write_text(json.dumps({"book_pages": 3, "second_pass": {"findings": "none"}}), encoding="utf-8", newline="\n")
+        T.transcription_term(run)
+        expect(name, False, "no error")
+    except T.StatusError as e:
+        expect(name, needle in str(e), str(e))
+
+
+def case_07_a_stale_or_missing_text_layer_result_fails_loudly(expect):
+    for changed in ("markdown", "ledger", "verdicts"):
+        w = World()
         try:
-            T.transcription_term(w.ledger)
-            expect("a malformed second pass fails loudly", False, "no error")
-        except T.StatusError:
-            expect("a malformed second pass fails loudly", True)
+            path = getattr(w.run, changed)
+            path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8", newline="\n")
+            _fails_loudly(expect, f"a changed {changed} makes the result STALE", w.run, f"STALE ({changed} changed")
+        finally:
+            w.close()
+    w = World()
+    try:
+        w.run.result.unlink()
+        _fails_loudly(expect, "an uncommitted result fails loudly", w.run, "is not committed")
+        expect.equal("an edition the diff does not measure is UNMEASURED", T.transcription_term(T.transcription_run("74")),
+                     T.UNMEASURED)
+        expect("85 reads the 1985 diff", T.transcription_run("85") is text_layer_diff.RUNS[1985])
     finally:
         w.close()
 

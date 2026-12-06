@@ -1734,15 +1734,27 @@ def stale(run: Run, result: dict) -> list[str]:
 OPEN = ("PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED", "INDENT")
 
 
+def class_totals(result: dict) -> dict[str, int]:
+    """The rows of each class over every measured page of a result."""
+    return {c: sum(p["counts"].get(c, 0) for p in result["pages"].values()) for c in CLASSES}
+
+
+def left_for_a_reader(result: dict) -> int:
+    """What a result leaves for a reader: every row of an `OPEN` class and every Amendment entry a note names that was not
+    located (its rows have nothing to be checked against). The one count `--require-zero` and the SUITE 85 line's
+    transcription term (conformance-suite/harness/suite_status.py, kb/Work PB6791) read."""
+    totals = class_totals(result)
+    return sum(totals[c] for c in OPEN) + result.get("amendment_entries_not_located", 0)
+
+
 def verdict(result: dict) -> int:
-    """Print the class counts and the verdict line; return what is left for a reader: every row of an `OPEN` class and
-    every Amendment entry a note names that was not located (its rows have nothing to be checked against)."""
+    """Print the class counts and the verdict line; return `left_for_a_reader(result)`."""
     pages = result["pages"]
-    totals = {c: sum(p["counts"].get(c, 0) for p in pages.values()) for c in CLASSES}
+    totals = class_totals(result)
     on = sum(1 for p in pages.values() if any(p["counts"].get(c, 0) for c in OPEN))
     print("  " + "  ".join(f"{c}={totals[c]}" for c in CLASSES))
     not_located = result.get("amendment_entries_not_located", 0)
-    left = sum(totals[c] for c in OPEN) + not_located
+    left = left_for_a_reader(result)
     print(f"=== TEXT LAYER DIFF {result['edition']}: {totals['LIKELY-ERROR']} likely error(s) · {totals['UNEXPLAINED']} "
           f"unexplained · {totals['UNCOVERED']} uncovered · {totals['PUNCT'] + totals['CASE']} punctuation/case no rule "
           f"explains · {totals['INDENT']} indent(s) not as printed ({totals['INDENT-UNMEASURED']} row(s) unmeasured) · "
