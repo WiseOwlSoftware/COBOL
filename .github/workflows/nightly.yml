@@ -224,9 +224,10 @@ jobs:
   runner-drift-windows:
     name: Runner drift on Windows ${{ matrix.leg }}/4 (the family the merge group runs on Linux only)
     runs-on: windows-2025-vs2026
-    # Four legs, partition k to leg (k mod 4) + 1: the family is about 12,900 test-seconds on Windows (run 46613831547),
-    # about 14 min a leg at a host's 3.9 test-seconds a second, plus the build; twice the longest run must stay inside
-    # ci_bounds.py's 90 (PB6592 review R2-1).
+    # Four legs, partition k to leg (k mod 4) + 1. Since PB6829's replay redesign a leg runs 8 to 11 min with the build
+    # (nightly of 2026-12-06, run 47681590481), down from 14 to 25 min; twice the longest run must stay inside the limit
+    # (ci_bounds.py --durations), which counts this job's runs from the day below.
+    # ci_bounds: durations since 2026-12-06 (PB6829 redesigned the runner-drift replay; legs fell from 25 to 11 min)
     timeout-minutes: 45
     strategy:
       fail-fast: false
