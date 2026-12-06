@@ -70,20 +70,38 @@ internal static class IlDecodedView
         return bodies;
     }
 
-    /// <summary>The first lines at which two views differ, with context: what a failed comparison prints.</summary>
-    public static string Difference(string expected, string actual, int maxLines = 12)
+    /// <summary>How two views differ, as a failed comparison prints it: the lines only <paramref name="expected"/> holds
+    /// (<c>  - </c>) and the lines only <paramref name="actual"/> holds (<c>  + </c>), each with its line number, as
+    /// multisets so an inserted line does not shift every later one into the report. A line that moved shows on both sides.</summary>
+    public static string Difference(string expected, string actual, int maxLines = 40)
     {
         string[] a = expected.Split('\n'), b = actual.Split('\n');
         var w = new StringBuilder();
-        int shown = 0;
-        for (int i = 0; i < Math.Max(a.Length, b.Length) && shown < maxLines; i++)
+        Side(a, b, "  - ");
+        Side(b, a, "  + ");
+        if (w.Length == 0 && expected != actual)
         {
-            string x = i < a.Length ? a[i] : "<end>", y = i < b.Length ? b[i] : "<end>";
-            if (x == y) continue;
-            w.Append(CultureInfo.InvariantCulture, $"line {i + 1}:\n  - {x}\n  + {y}\n");
-            shown++;
+            // The same lines in another order: report the first positions that differ.
+            for (int i = 0, shown = 0; i < a.Length && shown < maxLines; i++)
+                if (a[i] != b[i])
+                {
+                    w.Append(CultureInfo.InvariantCulture, $"  - {a[i]}   (line {i + 1}, reordered)\n  + {b[i]}   (line {i + 1}, reordered)\n");
+                    shown++;
+                }
         }
-        return shown == 0 ? "(no difference)" : w.ToString();
+        return w.Length == 0 ? "(no difference)" : w.ToString();
+
+        void Side(string[] mine, string[] theirs, string mark)
+        {
+            var remaining = theirs.CountBy(l => l).ToDictionary(StringComparer.Ordinal);
+            int shown = 0;
+            for (int i = 0; i < mine.Length && shown < maxLines; i++)
+            {
+                if (remaining.TryGetValue(mine[i], out int n) && n > 0) { remaining[mine[i]] = n - 1; continue; }
+                w.Append(mark).Append(mine[i]).Append(CultureInfo.InvariantCulture, $"   (line {i + 1})\n");
+                shown++;
+            }
+        }
     }
 
     private static void RenderHeaders(StringBuilder w, PEReader pe, MetadataReader md, Names names)
