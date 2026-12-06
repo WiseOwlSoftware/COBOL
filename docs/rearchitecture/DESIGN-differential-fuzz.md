@@ -305,7 +305,7 @@ its judge and its correction text); the cadence rule of section 1 does not bind 
 the text with LF line ends), a correction round's `.rN.cob` excluded, `--limit N` taking a seeded sample (`--seed`) and a rerun over the same
 `--out` skipping what it holds. Generation is the Ollama writer's only (`--writer claude` and `files` are refused). `--families F` keeps a
 replayed program only when `cobol --emit-tree` shows a node of family F; the compiler without that hidden option (PB6838 W1-2) stops the run
-naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump. `scripts/test_fuzz_pair.py` is its self-test.
+naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump. `scripts/selftests/fuzz_pair/test_pair.py` is its self-test.
 
 ## 7. Tests and drift
 

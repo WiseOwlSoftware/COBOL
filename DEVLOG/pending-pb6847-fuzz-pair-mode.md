@@ -15,6 +15,6 @@ command or argument", so the flag stops the run naming W1-2 instead of keeping e
 `Fuzz` takes the judge through one hook (`Settings.pair`).
 
 Re-probe: `cobol --backend cecil` compiles and runs an ADD/DISPLAY program identically to csharp; on a 500-program replay sample the
-verdict counts are in the report of PB6847. Tests: `python scripts/test_fuzz_pair.py` (pair parsing against BackendNames, side commands,
+verdict counts are in the report of PB6847. Tests: `python scripts/selftests/fuzz_pair/test_pair.py` (pair parsing against BackendNames, side commands,
 verdict classes, replay dedupe and resume over stubs, the generation path through `Fuzz._one`, the families refusal, the flag refusals)
 and `python scripts/differential_fuzz.py --self-test`.

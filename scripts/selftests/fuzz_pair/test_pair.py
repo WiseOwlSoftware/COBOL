@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""test_fuzz_pair.py — the self-test of scripts/fuzz_pair.py, pair mode of scripts/differential_fuzz.py (kb/Work PB6847).
+"""selftests/fuzz_pair/test_pair.py — the self-test of scripts/fuzz_pair.py, pair mode of scripts/differential_fuzz.py (kb/Work PB6847).
 
-    python scripts/test_fuzz_pair.py        # no build, no compiler, no model, no network
+    python scripts/selftests/fuzz_pair/test_pair.py       # no build, no compiler, no model, no network
 
   PAIR      `wiseowl:csharp,wiseowl:cecil` parses; one side, a foreign compiler, an unknown or a repeated back end is refused; the
             names agree with BackendNames (src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs), the spellings of `--backend`.
@@ -29,7 +29,7 @@ import tempfile
 import types
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[2]      # scripts/
 sys.path.insert(0, str(HERE))
 import differential_fuzz as df  # noqa: E402
 import fuzz_pair as fp  # noqa: E402
