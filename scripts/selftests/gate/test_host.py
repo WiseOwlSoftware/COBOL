@@ -42,6 +42,50 @@ def case_02_real_host_captures_in_the_test_hosts_working_directory(expect):
            and where != gate_mod.REPO / "tests" / "WiseOwl.Cobol.Tests.Conformance", str(where))
 
 
+def case_03_real_host_starts_every_test_process_on_the_built_assembly(expect):
+    """kb/Work PB6824: the gate's fixed overhead. The real host's listing and every test host start on the BUILT dll (vstest,
+    no MSBuild evaluation of the project at each of an assembly's up to three starts), and the build is the solution filter
+    that drops the Benchmarks project. Counts and command shapes, never wall time."""
+    import json
+    import re
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+    import gate_host
+    import test_population
+
+    seen: list[list[str]] = []
+    asm = next(iter(test_population.GATED_ASSEMBLIES))
+    name = (gate_mod.REPO / test_population.GATED_ASSEMBLIES[asm]).name
+    host = Host(gate_mod.REPO)
+    with tempfile.TemporaryDirectory() as tmp:
+        run_dir = Path(tmp) / "run"
+        run_dir.mkdir()
+        with (mock.patch.object(Host, "test_output_dir", return_value=Path(tmp)),
+              mock.patch.object(Host, "watched", lambda self, cmd, *a, **k: seen.append(cmd) or 0),
+              mock.patch.object(gate_host, "list_population", lambda project, **k: seen.append(["list", str(k["built"])]) or ({}, ""))):
+            host.run_host(asm, run_dir, {}, lambda **k: k, asm, print)
+            host.listing(asm, lambda **k: k)
+        with mock.patch.object(subprocess, "run", lambda cmd, **k: seen.append(cmd) or subprocess.CompletedProcess(cmd, 0)):
+            host.build(lambda **k: k)
+    run_cmd, listing, build = seen
+    expect("a test host starts vstest on the built dll with no project and no --no-build, and the listing starts on the same dll",
+           run_cmd[0] == "dotnet" and run_cmd[1] == "te" + "st" and run_cmd[2].endswith(f"{name}.dll")
+           and "--no-build" not in run_cmd and not any(a.endswith(".csproj") for a in run_cmd)
+           and listing[1].endswith(f"{name}.dll"), repr(seen))
+    expect("the gate builds the solution filter, never the whole solution", build[:3] == ["dotnet", "build", gate_host.GATE_BUILD], repr(build))
+    sln = (gate_mod.REPO / "WiseOwl.Cobol.sln").read_text(encoding="utf-8-sig")
+    in_sln = sorted(p for p in re.findall(r'"([^"]*[.]csproj)"', sln) if "Benchmarks" not in p)
+    slnf = json.loads((gate_mod.REPO / gate_host.GATE_BUILD).read_text(encoding="utf-8"))["solution"]
+    expect("the solution filter is the solution less the Benchmarks project, no other project dropped",
+           sorted(slnf["projects"]) == in_sln and slnf["path"] == "WiseOwl.Cobol.sln", f"{len(slnf['projects'])} vs {len(in_sln)}")
+    # THE RUN COUNT: an assembly is started at most three times (listing, preflight, population), so a gate of N assemblies
+    # starts at most 3N test processes and one build; a start folded away lowers the pin, one added fails here.
+    expect("the gate starts at most 3 test hosts per assembly (listing, preflight, population)",
+           gate_host.HOST_STARTS_PER_ASSEMBLY == 3, str(gate_host.HOST_STARTS_PER_ASSEMBLY))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
