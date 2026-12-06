@@ -1658,7 +1658,15 @@ def self_test() -> int:
          (got := v("§1985:VII.1.3.5 GR4", q85l)).kind == "text-not-in-rule" and got.suggestion is not None
          and (s := got.suggestion.split(" ", 1)[1]).startswith("GRL2.4") and len(s) > len("GRL2.4")
          and v(got.suggestion, q85l).ok and fails(got.suggestion.split(" ")[0] + " GRL2.4z", q85l, "no-sub-item")),  # citation-audit: example
-        ("fires EMPTY-NEEDLE (check)", fails("§2023:7.1", "| + | + | - |", "quote-too-short", EMPTY_NEEDLE)),
+        ("fires EMPTY-NEEDLE (check)", fails("§2023:7.1", "| | |", "quote-too-short", EMPTY_NEEDLE)),
+        # kb/Work PB6830: a quotation of symbols alone is the whole text of one symbol-only unit, and nothing else.
+        ("a whole row of symbols passes as that row, in 2002 and 2023, whole or as its symbols alone (kb/Work PB6830)",
+         v("§2002:13.16.38.5 Table 12 row 4", "+ | | | | |").ok and v("§2002:13.16.38.5 Table 12 row 4", "+").ok
+         and v("§2023:13.18.40.6 Table 11 row 4", "| + |  |  |  |  |  |").ok),
+        ("a quotation of symbols fails against another row, a clause or a captioned table (kb/Work PB6830)",
+         fails("§2002:13.16.38.5 Table 12 row 3", "+", "quote-too-short")
+         and fails("§2002:13.16.38.5", "+", "quote-too-short")
+         and fails("§2002:13.16.38.5 Table 12", "+", "quote-too-short")),
         ("fires EMPTY-NEEDLE (find)", find(lines, cls, "| + | - |", 2023)[0] == 1),
         ("fires on a table row of two real words", fails("§2023:15.43.4", "| S999 | +999 |", "quote-too-short")),
         # kb/Work PB6803: a quotation shorter than MIN_WORDS passes only as the WHOLE text of the one unit it cites.
