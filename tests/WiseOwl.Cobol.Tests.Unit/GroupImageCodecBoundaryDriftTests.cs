@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
-using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.CSharp.DataDivision;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -25,6 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// read and written by it alone among the three, so the two faces and the run packing cannot each place it.</item>
 /// </list>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class GroupImageCodecBoundaryDriftTests
 {
     private const BindingFlags Everything =
@@ -125,7 +126,7 @@ public sealed class GroupImageCodecBoundaryDriftTests
     public void AnAreasInitialStorage_IsComposedByTheOneComposer()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", SearchOption.AllDirectories))
         {
             if (Path.GetFileName(file) is "ImageInitializer.cs") continue;
             int n = 0;

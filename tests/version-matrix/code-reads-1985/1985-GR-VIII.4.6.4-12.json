@@ -74,5 +74,17 @@
   "evidence": "Attacked the range the reader left out: RECORD IS VARYING with no FROM/TO (bounds implied from the record descriptions 01 X(6) / 01 X(15), §1985:VII.3.8.4 GR6/GR7), the FROM phrase (GR5: the MOVE happens, then the REWRITE fails), and a 44 with no INVALID KEY phrase and a USE procedure. rf12a.cob at --std 85: C1 LN 16 ST=44, C2 LN 5 ST=44, C3 LN 6 ST=00, C4 REWRITE FROM at LN 16 ST=44, reread R1 LN=0006 [SSSSSS] (C1/C2/C4 did not update); sequential file VARYING 5 TO 12, LN 13 without phrases: 'USE-U RAN ST=44' then 'U1 AFTER ST=44'. Every result is what the text requires. cite.py: 'OK  §1985:VIII.4.6.4 GR12  (4.6.4 General Rules)  the text is in GR12'; 'OK  §1985:VII.3.8.4 GR7  (3.8.4 General Rules)  the text is in GR7'; 'OK  §1985:VIII.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5'; 'OK  §1985:VIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5'. Without DEPENDING ON the rule cannot fire on a legal program: §1985:VII.3.8.3 SR2 keeps every record description (ODO at its min/max) inside the bounds.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  }
+ ]
 }

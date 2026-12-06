@@ -65,5 +65,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/reld2.cob at --std 85 (runs/reld2-001), relative dynamic file RECORD VARYING 2 TO 8 DEPENDING ON RL, SAME RECORD AREA with a sequential file QF: X1 DELETE on a file never opened -> USE 49, QREC [SENT0001] RL 06 kept; X2 READ 2 (RL 08), area set through the OTHER file's record name to SENT0002 and RL 4, DELETE 00 -> both names show SENT0002, RL 04; X3 DELETE of the deleted record -> 23 IK, [SENT0003] RL 02 kept; X4 START/READ NEXT record 1 (RL 05), area SENT0004 RL 0 (outside the VARYING range), DELETE 00 -> [SENT0004] RL 00 kept; next READ -> record 3 RL 03. Read KeyedIoEmitter.cs#EmitDelete: no store into the record area or the DEPENDING ON item. Class c: later2.cob refusals as above (no DELETE phrase of a later edition beyond the reader's RETRY probe applies). cite.py: OK §1985:VIII.4.3.4 GR5 'does not affect the content of the record area'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "digest": "57e169b20db407e0080007590a91e01bd560dfd2492f9ea3965f10dd0d5d0052"
+  }
+ ]
 }

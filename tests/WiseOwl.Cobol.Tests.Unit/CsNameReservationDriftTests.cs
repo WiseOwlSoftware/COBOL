@@ -48,8 +48,8 @@ public sealed class CsNameReservationDriftTests
 
     private static IEnumerable<(string Rel, string Name)> EmittedMemberNames()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        foreach (string f in Directory.EnumerateFiles(Path.Combine(root, "CodeGen"), "*.cs", SearchOption.AllDirectories))
+        string root = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             foreach (string line in File.ReadLines(f))
             {
                 if (line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;

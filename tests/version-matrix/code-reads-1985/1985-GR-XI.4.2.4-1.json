@@ -106,5 +106,12 @@
   "evidence": "q5a at --std 85: two SDs with the same 01 name REC, RELEASE REC OF SA FROM W-E (I) in a paragraph of another section PERFORMed VARYING I from the input procedure (subscript changing per execution), then a plain RELEASE REC OF SA with SAME RECORD AREA FOR SA FX: R A111 / R B222 / R C333 / R D444 / R Zzzz, CNT 05 (each executed RELEASE one record, from the right SD), SRA [Zzzz] (record still available through the SAME RECORD AREA, GR2). q1h: RELEASE FROM a group in a VARYING SD released at DEPENDING size. q1g: RELEASE FROM literal refused COBOL0871 at 85 (1985 format is FROM identifier-1). cite.py: OK §1985:XI.4.2.4 GR1; OK §1985:XI.4.2.4 GR2. The case-1 defect (a table element as RECORD DEPENDING ON, ignored) also affects the released size, but it belongs to the RECORD clause rule (1985-GR-XI.3.2.4-2), not to GR1's transfer of the record.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease",
+   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
+  }
+ ]
 }

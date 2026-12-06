@@ -100,7 +100,7 @@ TABLE = [
     {"key": "validation", "area": "binding/validation", "name": "validation and edition gating", "include": [C + "/Validation/**", B + "/Validation/**"]},
     {"key": "bound-tree", "area": "binding", "name": "lowering and the bound tree",
      "include": [B + "/Bound/**", "src/WiseOwl.Cobol.Compiler.SourceGen/**"]},
-    {"key": "codegen", "area": "codegen", "name": "Roslyn code generation", "include": [C + "/CodeGen/**", C + "/*.{cs,csproj}"]},
+    {"key": "codegen", "area": "codegen", "name": "Roslyn code generation", "include": ["src/WiseOwl.Cobol.Backend.CSharp/**", C + "/Backend/**", C + "/*.{cs,csproj}"]},
     {"key": "oo", "area": "binder/oo", "name": "OO", "include": [C + "/Oo/**", B + "/Oo*.cs", B + "/Prototype*.cs"]},
     {"key": "runtime-values", "area": "runtime/values", "name": "runtime values and numerics",
      "include": [R + "/{Values,Intrinsics,Verbs}/**", R + "/*.{cs,csproj}"]},

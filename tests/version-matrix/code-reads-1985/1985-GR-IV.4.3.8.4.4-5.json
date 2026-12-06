@@ -91,5 +91,12 @@
   "evidence": "Attacked the alphanumeric class of numeric, edited and group slices where a numeric operand is required, all at --std 85: E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-245/src/rf_add.cob (ADD N3(1:2)) COBOL0844; rf_compute.cob COBOL0844; rf_sign.cob (N3(1:3) POSITIVE) COBOL0844; rf_subscript.cob (TE(N3(3:1))) COBOL0844; rf_giving.cob (GIVING N3(1:3)) COBOL1675; rf_tally.cob (INSPECT TALLYING N3(1:3)) COBOL0847 citing §1985:IV.4.3.8.4.4 GR5; rf_goto.cob (GO TO DEPENDING ON N3(3:1)) COBOL2324; rf_nonint_group.cob (MOVE 1.5 TO G(1:3), a group slice is elementary alphanumeric) COBOL0819. Positive: rf_pos.cob printed N5=[00123] (group slice moved as elementary alphanumeric to numeric, not as a group move), CMP F, CMP2 F, CMP3 F (N3(1:3)=007 against N5=00007 compared nonnumerically), G(1:5) NUMERIC accepted over a group holding a signed item; rf_pos2.cob printed NE=[00007 ] (no editing), AJ=[AB   ] (A(5) JUSTIFIED RIGHT slice left-justified), ST4=[-] (trailing separate sign counted, GR1), SC=[12   ] (99PP slice), NV=[125  ] and NVN=[00125] (9V99 slice: no decimal alignment). Every result is what GR5 requires. cite: OK  §1985:IV.4.3.8.4.4 GR5  (4.3.8.4.4 General Rules)  the text is in GR5; OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#IsStringVisitor",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#IsStringVisitor",
+   "digest": "262a8eac0c0dbc1a6fe74c7b37584f4587689702d94cb66ba5d98204d61a9061"
+  }
+ ]
 }

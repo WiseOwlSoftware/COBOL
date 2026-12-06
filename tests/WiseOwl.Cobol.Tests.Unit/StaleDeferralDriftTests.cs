@@ -31,9 +31,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// keeps it explicit so the next entry is a deliberate decision with its clause written beside it.
 /// </para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class StaleDeferralDriftTests
 {
-    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
 
     /// <summary>Strip <c>///</c> doc comments, whole-line <c>//</c> comments and trailing <c>//</c> tails, so the
     /// scan sees CODE only. These arms are discussed at length in prose — that is the point of the prose — and a

@@ -51,9 +51,9 @@ public sealed class MethodRosterLookupDriftTests
     [Fact]
     public void EveryRosterLookup_IsMethodRosterFind()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var offenders = new List<string>();
         bool homeSeen = false;
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file);

@@ -81,5 +81,12 @@
   "evidence": "q1keyref-002: after alternate keys were the key of reference, READ F with no KEY phrase (prime key 05, Z0) and the REWRITE that followed acted on the prime key's record. The reader's B1/B2 (prime walk after an alternate) and R2 (random access) stand. BindRead's keyIndex defaults to PrimeKey (-1) and ReadRandom assigns it to _refKey. The path consults the edition only through IndexedDuplicateKeyStatusSequentialOnly, which governs the 02 status and not the key of reference. cite.py: OK §1985:IX.4.5.4 GR16.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

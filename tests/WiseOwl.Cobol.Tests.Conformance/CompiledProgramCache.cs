@@ -10,10 +10,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -132,7 +133,13 @@ internal static class CompiledProgramCache
 
     /// <summary>The real compiler, never the cache — for a test that must observe a fresh compilation (the cache's
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
-    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options) => CompilerDriver.Compile(options);
+    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options) => CompilerDriver.Compile(options, new RoslynBackend());
+
+    /// <summary>The assemblies <see cref="CompilerClosure"/> walks from: the compiler (the front end, the binder, the driver) and
+    /// the back end <see cref="CompileCold"/> hands it. The compiler references no back end (kb/Work PB6832: the C# back end and
+    /// Roslyn live in <c>WiseOwl.Cobol.Backend.CSharp</c>), so a walk from the compiler alone would leave the back end and Roslyn
+    /// unkeyed, and a back-end change would replay programs it no longer emits.</summary>
+    private static Assembly[] ClosureRoots() => [typeof(CompilerDriver).Assembly, typeof(RoslynBackend).Assembly];
 
     /// <summary>Place an in-memory program at a path that is STABLE across runs, so its compilation can hit. A
     /// harness that writes its source into a fresh random directory gets a different <c>SourcePath</c> — a
@@ -196,7 +203,7 @@ internal static class CompiledProgramCache
     // ───────────────────────────── the key ─────────────────────────────
 
     /// <summary>The COMPILER'S OWN BITS: a SHA-256 over every non-framework assembly in the compiler's reference
-    /// closure (<see cref="CompilerClosure"/> — the compiler, the front end, the editions table, the runtime the
+    /// closure (<see cref="CompilerClosure"/> — the compiler, the C# back end, the front end, the editions table, the runtime the
     /// generated program is compiled against and deployed with, Roslyn, ANTLR), the exact shared-framework build
     /// the compiler runs on (it is also the reference set Roslyn compiles against and the version the packaged
     /// runtimeconfig names), the current culture and the working directory. Computed once per process.</summary>
@@ -228,14 +235,14 @@ internal static class CompiledProgramCache
         return Sha256Hex(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
-    /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c> and every
-    /// assembly it transitively references that is not a framework assembly. Anything the compiler can execute is
+    /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c>, the back end
+    /// (<see cref="ClosureRoots"/>) and every assembly they transitively reference that is not a framework assembly. Anything the compiler can execute is
     /// in here — <c>CompilationInputsDriftTests</c> forbids it loading code by name (<c>Assembly.Load*</c>).</summary>
     internal static IReadOnlyList<Assembly> CompilerClosure()
     {
         string framework = Path.GetFullPath(RuntimeEnvironment.GetRuntimeDirectory());
         var seen = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
-        var queue = new Queue<Assembly>([typeof(CompilerDriver).Assembly]);
+        var queue = new Queue<Assembly>(ClosureRoots());
         while (queue.Count > 0)
         {
             var asm = queue.Dequeue();

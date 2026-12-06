@@ -95,5 +95,22 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#IndexDataItemAdmittedAt: DialectLevel-keyed admission of an index data item by operand context (arithmetic contexts refuse it at every edition)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivide",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitDivide",
+   "digest": "e19e3cdc256b8d7e197e97d94a266f46e739017b1034385418c6f6f3c03f3318"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#FinalQuotient",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#FinalQuotient",
+   "digest": "7d8b6be6e8b05e14ac014a7f9ee0601973b84dffaf546a6f67e85a8accda2abc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  }
+ ]
 }

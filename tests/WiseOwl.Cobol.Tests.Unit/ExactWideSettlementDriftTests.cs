@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Backend.CSharp.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -29,6 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// named in <see cref="ImageTakers"/> with the reason its value cannot depend on digits past the SDIDI's 34. A new exact arm is then
 /// a red here until it decides, never a function that quietly answers from a round-to-odd image.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ExactWideSettlementDriftTests
 {
     private static readonly string[] OptInSites =
@@ -44,7 +45,7 @@ public sealed class ExactWideSettlementDriftTests
     };
 
     private static string Renderer() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
 
     private static string BodyOf(string src, string signaturePrefix)
     {
@@ -76,7 +77,7 @@ public sealed class ExactWideSettlementDriftTests
     public void OnlyTheRegisteredSettlingSites_KeepTheWideForm()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", SearchOption.AllDirectories))
         {
             string name = Path.GetFileName(file);
             if (name == "NumericRenderer.cs") continue;                       // the declaration itself
@@ -92,7 +93,7 @@ public sealed class ExactWideSettlementDriftTests
     [Fact]
     public void TheOptInSites_SettleWhatTheyKeep()
     {
-        string arithmetic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ArithmeticEmitter.cs"));
+        string arithmetic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ArithmeticEmitter.cs"));
         Assert.Contains("keepWide: true", arithmetic);
         // Each kept operand (kb/Work PB4599) reaches the one final-transfer former of its statement, which settles it at the receiver:
         // MULTIPLY ... BY / ADD / SUBTRACT (the in-place Combine), MULTIPLY ... GIVING and a several-receiver COMPUTE's root
@@ -108,30 +109,30 @@ public sealed class ExactWideSettlementDriftTests
         // The REMAINDER back-multiply is kept exact only as the operand of the Combine that settles the remainder.
         Assert.Contains("num.Combine(dividend, \"-\",", arithmetic);
         Assert.Contains("num.Combine(subsidiary, \"*\", divisor, rcv, keepWide: true), rcv)", arithmetic);
-        string condition = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "ConditionRenderer.cs"));
+        string condition = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "ConditionRenderer.cs"));
         Assert.Contains("keepWide: true", condition);
         Assert.Contains("num.CompareWide(l, rr)", condition);
         Assert.Contains("NumericRenderer.LowerWide(l)", condition);
         // An intrinsic argument (kb/Work PB3953): the one keeping intake, lowered for every consumer but the wide bodies, whose
         // results are NumX.Wide values the renderer settles at its public entry.
-        string intrinsic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string intrinsic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         Assert.Single(Regex.Matches(intrinsic, @"keepWide\s*:\s*true"));
         Assert.Contains("NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);", BodyOf(intrinsic, "private NumX RawWideArg("));
         Assert.Contains("private NumX RawArg(BoundIntrinsicCall ic, int i) => NumericRenderer.LowerWide(RawWideArg(ic, i));", intrinsic);
         // The temporary DISPLAY shows: every kept value settles into a wide text or a wide field.
-        string device = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "FunctionDeviceText.cs"));
+        string device = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "FunctionDeviceText.cs"));
         Assert.Contains("if (x.Wide) return RuntimeApi.FunctionDeviceTextWide(x.Expr, x.Scale, Comma);", device);
         Assert.Contains(": x.Wide ? RuntimeApi.FunctionFieldOfWide(x.Expr, x.Scale)", device);
         Assert.Contains("? RuntimeApi.FunctionFieldOfWide(value.Expr, value.Scale)", device);
         // A MOVE's store: transferred at the receiver's (or the mask's) scale, or lowered for a floating-point mask; the
         // transfer is checked only for a report printable item's raising implicit COMPUTE (kb/Work PB4031).
-        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs"));
+        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "MoveEmitter.cs"));
         Assert.Equal(2, Regex.Matches(move, @"keepWide\s*:\s*true").Count);
         Assert.Contains("n = NumericRenderer.TransferWide(n, recvScaleM, rounding, checkedTransfer: raiseOnSizeError);", move);
         Assert.Contains("e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError);", move);
         Assert.Contains("NumericRenderer.LowerWide(e)", move);
         // The string-image channel of a numeric function's value: the kept value settles into the text of its every digit.
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs"));
         Assert.Single(Regex.Matches(text, @"keepWide\s*:\s*true"));
         Assert.Contains(": x.Wide ? RuntimeApi.WideFunctionText(x.Expr, x.Scale, deSign, comma)", text);
     }
@@ -173,7 +174,7 @@ public sealed class ExactWideSettlementDriftTests
     [Fact]
     public void EveryExactArmTakingANumericArgument_HasAWideBody()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         var arms = ExactArms(src);
         var fractionBearing = new Regex(@"\b(?:Arg|RawArg)\(ic,\s*\d+\)|\bAlignedArgs\(|\bRawArgPairs\(");
         var numeric = new List<string>();
@@ -206,7 +207,7 @@ public sealed class ExactWideSettlementDriftTests
     [Fact]
     public void EveryWideBody_TakesTheExactValueToo()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         string wide = BodyOf(src, "private NumX? RenderWide(");
         var wideLabels = WideRows().ToList();
         Assert.True(wideLabels.Count >= 15, "only " + wideLabels.Count + " wide bodies found in IntrinsicCarrierBodies.Rows — the table read is blind");
@@ -228,7 +229,7 @@ public sealed class ExactWideSettlementDriftTests
     [Fact]
     public void TheExactForms_AreNotCarriers()
     {
-        string core = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "EmitCore.cs"));
+        string core = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "EmitCore.cs"));
         Assert.Matches(@"Carrier\s*=>\s*Wide\s*\|\|\s*Exact\s*\?\s*throw", core);
         // The enum is internal to the compiler, so its members are read from source.
         Match members = Regex.Match(core, @"enum\s+NumXCarrier\s*\{(?<m>[^}]*)\}");
@@ -253,18 +254,18 @@ public sealed class ExactWideSettlementDriftTests
         Assert.Contains(": x.Exact ? new NumX(RuntimeApi.ExactImage(x.Expr), 0, Dec: true, Precision: x.Precision,", src);
         Assert.Contains("internal string ExactOperand(NumX x) =>\n        x.Exact ? x.Expr", src);
         Assert.Contains("RuntimeApi.ExactCompare(ExactOperand(l), ExactOperand(r))", BodyOf(src, "public string? CompareWide("));
-        string arithmetic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ArithmeticEmitter.cs"));
+        string arithmetic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ArithmeticEmitter.cs"));
         Assert.Contains("v.Exact ? RuntimeApi.ExactType", arithmetic);
-        string intrinsic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        string intrinsic = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("return new NumX(RuntimeApi.IntegerArgExact(site is { } e ? RuntimeApi.CheckedIntegerArgumentExact(x.Expr, e) : x.Expr)", BodyOf(intrinsic, "private NumX RawWideArg("));
         Assert.Contains("xs.Any(x => x.Dec || x.Real || x.Exact)", BodyOf(intrinsic, "private NumX? RenderWide("));
-        string device = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "FunctionDeviceText.cs"));
+        string device = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "FunctionDeviceText.cs"));
         Assert.Contains(": value.Exact ? RuntimeApi.FunctionFieldOfExact(value.Expr, num.IntermediateMode)", device);
         // A function's value on the exact carrier (RenderExactUnary, review finding R1-2) settles in DISPLAY's text and temporary and
         // in the string-image channel, as a wide one does.
         Assert.Contains("if (x.Exact) return RuntimeApi.FunctionFieldText(RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode), Comma);", device);
         Assert.Contains(": x.Exact ? RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode)", device);
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs"));
         Assert.Contains(": x.Exact ? RuntimeApi.ExactFunctionText(x.Expr, deSign, comma)", text);
     }
 }

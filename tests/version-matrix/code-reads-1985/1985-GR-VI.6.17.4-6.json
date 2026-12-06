@@ -89,5 +89,12 @@
   "evidence": "Re-read the reader's ini6 output against GR6 and the receiver-subscript timing of a series of MOVEs: T1/T2 last operand wins, T3 INITIALIZE I TE (I) REPLACING NUMERIC BY 3 stores into TE(3) after I is set. My rini2 D-series and rini1 E-series confirm definition order across occurrences and groups (D1[  0  0], E2/E3/E4 positions). No reading of GR6 found under which the output is wrong. cite.py: OK  §1985:VI.6.17.4 GR6 (reader's line).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
+   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
+  }
+ ]
 }

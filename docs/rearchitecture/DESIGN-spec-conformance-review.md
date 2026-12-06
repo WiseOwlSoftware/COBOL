@@ -2617,7 +2617,7 @@ holds them to the tree, and a fix is expected to update them.
 **A pure move is re-sited, not re-read (kb/Work PB6614, 2026-12-01).** The landing check made every move of a named member a
 re-read, though a member that moves with its text unchanged (an extraction of the architecture review, PB1754) has nothing new to
 read (PB6470 owed about 185 reads, PB6520 36, PB6502 15, PB6375 23). `code_reads.py resite --edition YEAR RULE [--from ENTRY --to
-LOCATION] [--base REV]` re-points an entry and records it; a re-site is a check of identity, never a new verdict.
+LOCATION] [--base REV]` (or `resite --edition YEAR --all`, every read whose code moved) re-points an entry and records it; a re-site is a check of identity, never a new verdict.
 (1) SAME TEXT: `code_location.CSharpSymbols.member_digest`, the SHA-256 of the member's tokens (declaration and body, the attribute
 lists in front of it included; every overload or partial part of the name, the outermost span of each) as the one declaration
 parser of `code_location.py` spans them. Comments, white space, indentation (a changed nesting level) and line endings are no
@@ -2633,7 +2633,17 @@ the same terms (PB2410 moved 175 parser rules out of `CobolParserCore.g4`, and 5
 or rule declared ONCE at the read's pin qualifies; a bare path, a document anchor and a name the pin only mentions are re-read.
 (2) WHAT IS COMPARED, AND WHEN: the member at the entry as the reader named it, at the READ'S PIN, with the member at the new
 site in the tree (the working tree for the command, the head for the landing), and the old site must no longer declare it (a copy
-is no move). A member that changed between the pin and the move is therefore re-read, which is correct: the reader read other text.
+is no move). A member whose text at the new site is not the pin's fails this condition.
+(2a) THE SECOND LAWFUL MOVE, A RENAMED FILE (kb/Work PB6832; `code_reads.renamed_unchanged`): the change RENAMED the member's file
+(git's rename record from the change's base, `renamed_paths`, never a likeness of names) and did not touch the member: the text
+digest of that member (never of the file) at the change's base, at the old path, is its digest at the new path, same symbol. The
+member may have been edited on main between the read's pin and the base. Main holds that read as it stands, because an edit of a
+named member in place owes no re-read (`moved_since` asks only whether the entry resolves), so a change that renames the file and
+leaves the member alone leaves the row in the state it had. The record still carries the member's digest at the read's PIN and
+the reader's own path, so the audit verifies it at the pin as before. A member the change edited (one callee's name is an edit),
+a member the base declares more than once, a bare path and a namesake in a file git does not record as the renamed one are
+re-read. PB6832 moved the C# back end's 83 files to an assembly of their own: 566 reads named them, 528 re-sited (`resite --all`),
+38 were re-read.
 These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
 ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
 `moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited

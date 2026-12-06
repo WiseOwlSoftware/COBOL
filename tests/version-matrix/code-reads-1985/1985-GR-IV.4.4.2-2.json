@@ -77,5 +77,22 @@
   "evidence": "r4a.cob at --std 85 (sequential files written by the probe): SORT DESCENDING INPUT PROCEDURE IN-1 THRU IN-2 GIVING G1 G2, where IN-1 releases MMM and GO TOs FAR-1 outside the range, which releases ZZZ and GO TOs IN-2 (the range includes statements reached by GO TO, §1985:XI.4.4.4 GR7): IN1 G1-OPEN 35 FAR1 IN2 AFTER-SORT1, and both GIVING files (the 1985 GIVING list) hold ZZZ first; OPEN of a GIVING file inside the input procedure finds it not yet initiated (35, GR12a: initiation after any input procedure); SORT USING M1 M2 OUTPUT PROCEDURE: OPEN INPUT M1 inside the output procedure 00 (GR9c: USING files closed before sequencing), then R AAA R BBB R CCC AFTER-SORT2; MERGE USING M1 M2 OUTPUT PROCEDURE: the same OPEN gives 41 (§1985:XI.4.1.4 GR7a: initiated before control passes, closed after the output procedure), R AAA R BBB R CCC AFTER-MERGE; the output procedure PERFORMs a paragraph outside its range and returns at the end of OUT-1. The refusal half (MERGE INPUT PROCEDURE, table SORT) was witnessed by the reader's c4b/c4c. cite.py: OK §1985:IV.4.4.2 GR2; OK §1985:XI.4.4.4 GR7; OK §1985:XI.4.4.4 GR9c; OK §1985:XI.4.4.4 GR12a; OK §1985:XI.4.1.4 GR7a.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSort",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitSort",
+   "digest": "35d86b54bfe17ad8a0bc2e88c2b96073148f66ab564027fd71bf4c842bd476d6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitMerge",
+   "digest": "9da1bae96440a6e87b2f4ffff652482c75222163a0ac80855cf16ff36468d5f2"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatchMethod",
+   "digest": "8396c443641c4cd721b5a8c142737fb6455b9a4254e40c757da82bbd32e098b4"
+  }
+ ]
 }

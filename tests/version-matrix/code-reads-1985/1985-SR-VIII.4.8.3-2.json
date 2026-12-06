@@ -53,5 +53,22 @@
   "evidence": "Read §1985:VIII.4.8.3 SR2 with SR1 and GR3, and §1985:VI.6.21.3 SR11 (PERFORM range inside one declarative section). Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x4thru-001: PERFORM D1 THRU D2 across two declarative sections refused COBOL2186 citing §1985:VI.6.21.3 SR11 (correct for 1985); E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x4thru-002 (relative FR named by D1, indexed FI named by D2) printed START N=0 / D1 N=1 / D2 / AFTER-THRU N=1 / D1 N=2 / AFTER-OPEN-FR SR=35 N=2 / D2 / AFTER-OPEN-FI SI=35 / DONE: execution begins after END DECLARATIVES, a PERFORMed USE section runs only its paragraphs, a triggered D1 returns at the end of its own section without falling into D2 (whose USE sentence is no action). cite.py: 'OK  §1985:VIII.4.8.3 SR2  (4.8.3 Syntax Rules)  the text is in SR2'; 'OK  §1985:VI.6.21.3 SR11  (6.21.3 Syntax Rules)  the text is in SR11'. No refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "e51ed0dad25a0b8972a2b3768afc3f1f9c01145eb4938d861f88b7d49e9c54e2"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitRunUseBody",
+   "digest": "0f3261114490417d6f15c4dfeda0d49b55c19a5ffbea9d1319c0602422a1cbd6"
+  }
+ ]
 }

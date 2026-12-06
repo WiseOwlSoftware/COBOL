@@ -75,5 +75,17 @@
   "evidence": "refute-1985-230/r3c.cob at --std 85: sequential (EXTEND), indexed dynamic (INPUT), relative random (I-O) closed in one 'CLOSE RL XI WITH LOCK SQ' -> 'C1 00 00 00', SQ re-read AAAA/BBBB, XI reopen 38; then 'CLOSE SQ UNIT FOR REMOVAL RL XI WITH LOCK' (sequential-only phrase beside an indexed WITH LOCK, XI not open) -> USE fires once with SS=07 SX=42 SR=00, 'C2 07 00' (07: non-reel medium, §1985 I-O status 07). r3a.cob 'CLOSE SQ FOR REMOVAL' was correctly refused (FOR REMOVAL only after REEL/UNIT in the 1985 format). cite.py: OK  §1985:IX.4.2.3 SR1  (4.2.3 Syntax Rules)  the text is in SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "3b43851932012ca78bd62b591ff7557da8255cbc35de24d2dbb5ab50f1ab36ba"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+   "digest": "f4401a37dcd4d365247ff10738903ef63dd0d84fb0f722806256ed2df77ff80a"
+  }
+ ]
 }

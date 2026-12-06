@@ -90,5 +90,12 @@
   "evidence": "rsd1-002 (--std 85): ODO entry DX OCCURS 1 TO 5 DEPENDING ON N with subordinate DY OCCURS 2, N=1: SD(DY(ALL 1)) = 0 and SD(DY(ALL 2)) = 0 (variable-occurrence items, total one occurrence); one 18-digit item SD(A1) = 0; one float value SD(FUNCTION SQRT(2)) = 0; one expression SD(A1 / 3) = 0; SD(DY(1 1)) = 0 in a relation condition. Two variable-occurrence references each give at least one argument (§1989:A.2.2 AR4), so 'total one' is reachable only by a single reference, which the probes cover. cite.py: 'OK  §1989:A.2.41.4 RV3  (2.41.4 Returned Values)  the text is in RV3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "digest": "7a6ac7e0b0f2b0bd1339960f4f8f0315c533af324943e641444d2daf3d465bee"
+  }
+ ]
 }

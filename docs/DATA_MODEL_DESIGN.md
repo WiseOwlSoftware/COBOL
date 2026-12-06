@@ -116,8 +116,8 @@ Default (no VALUE): alphanumeric→spaces, numeric→0 (unscaled), index→1, po
 > **Backend note (dual backend, SSOT §18 #23).** The backend-NEUTRAL content of a `Place` is its STRUCTURED
 > resolution — the member-path segments, the bound subscript expressions, the ref-mod start/length bound
 > expressions, the REDEFINES tier/backing, and the bound `DataItem`/`PicInfo`. The `Read()`/`Write()` C#-text
-> methods are the RoslynBackend's RENDERING of that structure; the future CilBackend (behind `ICodeGenBackend`,
-> `--backend roslyn|cil`) consumes the same structured `Place` and performs its OWN private lowering — it never
+> methods are the RoslynBackend's RENDERING of that structure; the future CilBackend (behind `CodeGenBackend`,
+> three back ends, each its own assembly (DESIGN-backend-abstraction §3)) consumes the same structured `Place` and performs its OWN private lowering — it never
 > sees the C# strings. Keep the structure primary and the string emission in the renderer; never let a bound
 > node carry a pre-rendered C# fragment where the structured form is feasible (G4 discipline).
 Concrete kinds:
@@ -151,7 +151,7 @@ Every verb emitter (MOVE/ADD/COMPUTE/file READ INTO/WRITE FROM/CALL USING) takes
 > `Condition88` capture, `WidePrecision`/Int128). ⛔ **What is still OUTSTANDING is in `kb/Work/` — the ONE work
 > register (`python scripts/spec/work.py next`) — not in this section and NOT in plan §0**, which carries live
 > state and never a worklist (CLAUDE.md rule 8).
-DataItem: add IsJustifiedRight, IsSynchronized, BlankWhenZero, RedefinesName/Redefines, RenamesInfo, OccursInfo (min/max/dependingOn/indexNames/keys), IsGroup-aware ClrType using `_T_` struct names + array `[]`, Level-88 ValueSet, FigurativeInit/AllLiteralPattern, WidePrecision. DataBinder: stop skipping 66/88; capture all clauses; build a name MULTIMAP; collect OCCURS dims + INDEXED BY index-names as their own entities; deferred-resolution pass for REDEFINES/RENAMES/DEPENDING-ON targets. PicInfo: WidePrecision (Int128), BlankWhenZero, IsJustifiedRight; ParseUsage already covers usages. New `ReferenceResolver`(→Place) + the suffix flattener (port legacy SUB_* interpretation). Emitter (`CodeGen/DataDivision/{DataEmitter,RecordStructEmitter}`): emit nested record-struct TYPES + composed initializers rather than flattening groups to leaves; route every operand through Place. Runtime: CobolString.RefMod/SpliceInto, CobolCond.In, Int128 overloads of CobolNum, COMP-5 wrap.
+DataItem: add IsJustifiedRight, IsSynchronized, BlankWhenZero, RedefinesName/Redefines, RenamesInfo, OccursInfo (min/max/dependingOn/indexNames/keys), IsGroup-aware ClrType using `_T_` struct names + array `[]`, Level-88 ValueSet, FigurativeInit/AllLiteralPattern, WidePrecision. DataBinder: stop skipping 66/88; capture all clauses; build a name MULTIMAP; collect OCCURS dims + INDEXED BY index-names as their own entities; deferred-resolution pass for REDEFINES/RENAMES/DEPENDING-ON targets. PicInfo: WidePrecision (Int128), BlankWhenZero, IsJustifiedRight; ParseUsage already covers usages. New `ReferenceResolver`(→Place) + the suffix flattener (port legacy SUB_* interpretation). Emitter (`Backend.CSharp/DataDivision/{DataEmitter,RecordStructEmitter}`): emit nested record-struct TYPES + composed initializers rather than flattening groups to leaves; route every operand through Place. Runtime: CobolString.RefMod/SpliceInto, CobolCond.In, Int128 overloads of CobolNum, COMP-5 wrap.
 
 ## Decisions
 

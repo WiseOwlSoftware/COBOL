@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -130,7 +131,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         string srcPath = Path.Combine(TempDir, "lanepin.cob");
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "lanepin.dll"), SourceFormat: InitialReferenceFormat.Free));
+            srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "lanepin.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.True(compiled.Errors.Count == 0, "the lane program drew a diagnostic:\n  " + string.Join("\n  ", compiled.Errors));
         var stores = File.ReadAllLines(compiled.GeneratedCsPath!)
             .Where(l => Regex.IsMatch(l, @"^\s*R = ")).ToList();
@@ -204,7 +205,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheRenderersDispatch_ReadsTheOneLaneRule()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
         int start = source.IndexOf("private NumX CombineCore(", StringComparison.Ordinal);
         Assert.True(start >= 0, "NumericRenderer declares no CombineCore");
         int end = source.IndexOf("internal static NumericLane LaneOf(NumX x)", start, StringComparison.Ordinal);
@@ -224,7 +225,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheRenderersExactArms_ReadTheOneDigitLaw()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
         var arms = new (string Signature, string Law)[]
         {
             ("private NumX CombineAdditive(", "NumericLanes.Additive("),

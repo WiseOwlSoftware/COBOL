@@ -594,7 +594,7 @@ internal static class Program
         string? nist = f.Length > 2 && f[2].Length > 0 ? f[2] : null;
         bool permissive = f.Length > 3 && f[3] == "1";
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
-            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true));
+            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true), Backends.Create(Backends.Default));
         return $"{source}\t{std}\t{(r.Success ? "PASS" : "FAIL")}";
     }
 
@@ -661,7 +661,7 @@ internal static class Program
             FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
             RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
             ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking));
+            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking), Backends.Create(Backends.Default));
         if (timings is not null)
         {
             timings.Stop();

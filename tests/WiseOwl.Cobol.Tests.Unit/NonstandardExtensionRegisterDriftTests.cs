@@ -118,7 +118,7 @@ public sealed class NonstandardExtensionRegisterDriftTests
         var constants = IdConstants();
         string register = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Editions", "NonstandardExtension.cs"));
         var references = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string dir in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Cli", "WiseOwl.Cobol.Editions" })
+        foreach (string dir in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Cli", "WiseOwl.Cobol.Editions" })
             foreach (string file in Directory.EnumerateFiles(TestRepo.Src(dir), "*.cs", SearchOption.AllDirectories))
             {
                 if (Path.GetFullPath(file) == register) continue;

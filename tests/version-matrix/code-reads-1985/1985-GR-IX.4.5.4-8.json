@@ -88,5 +88,12 @@
   "evidence": "q4into-004 at --std 85. Reference modification by a value the READ sets is evaluated after the read: M1 put the record at the read H-POS (5). A group record into S9(7) SIGN LEADING SEPARATE is a group move with no conversion: M2 bytes [12345   ]. A receiving group with ODO whose object it receives uses the maximum length (VI.5.8.4 GR3b): WG-T(4)='w', WG-T(5) and WG-T(9) spaces. q1keyref-002: G1 is a group record into 9(6), [01AAu1]. On a status 02 READ the INTO move happens (I1). q4into-001: INTO with a second, numeric 01 is refused by GR7 (COBOL1994). --std 2023 printed the same (q4into-003). cite.py: OK §1985:IX.4.5.4 GR8; OK §1985:VI.5.8.4 GR3b.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -133,7 +134,7 @@ public sealed class PassFacilityDriftTests
         string src = Path.Combine(dir, "p.cob");
         File.WriteAllText(src, source);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
-            src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
+            src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
         Assert.NotNull(r.GeneratedCsPath);
         return new Compiled(r.Errors, r.Warnings, File.ReadAllText(r.GeneratedCsPath!));

@@ -105,5 +105,12 @@
   "evidence": "Attacked the 1985-only literal forms the reader did not try: §1985 SR5 forbids only symbolic-character figurative constants, so SPACE/QUOTE/ZERO/HIGH-VALUE/LOW-VALUE are legal ALPHABET literals, and GR7 makes HIGH-VALUE/LOW-VALUE there the native highest/lowest characters. rc1 (runs/rc1-001): ALPHABET AL IS SPACE ALSO \"B\" ALSO \"A\" QUOTE ALSO \"Q\" ZERO ALSO \"Z\" \"M\" ALSO \"N\" \"k\" ALSO LOW-VALUE printed C1=SPACE C2=\" C3=0 C4=M C5=k, OA=1 OQ=2 O0=3 (literal-1 each time). rc2/rc5 (runs/rc2-001, rc5-001): HIGH-VALUE ALSO \"H\" -> CHAR(1) is U+FFFF, which rc4 (runs/rc4-001) shows is the native HIGH-VALUE of this implementation (ORD 65536), so literal-1 per GR7; \"x\" ALSO LOW-VALUE -> CHAR(2)=x. rc3 (runs/rc3-001): an ALPHABET with ALSO that is NOT the program collating sequence leaves CHAR native (CHAR(66)=A, CHAR(114)=q). cite.py: 'OK  §1989:A.2.9.4 RV1  (2.9.4 Returned Values)  the text is in RV1'; 'OK  §1985:VI.4.5.4 GR7  (4.5.4 General Rules)  the text is in GR7'; 'OK  §1985:VI.4.5.3 SR5  (4.5.3 Syntax Rules)  the text is in SR5'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#Collate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#Collate",
+   "digest": "07da5745ac08513244833b1b5acd04dc190bae4933d83ac3522f980657e22cae"
+  }
+ ]
 }

@@ -10,7 +10,7 @@
 
 **Target:** Extract IntegerExpressionClassifier (compiler.bound, next to NumericLanes and FunctionValueLane): IsAlwaysIntegral, NeedsRunTimeIntegerCheck, ClassifyTypeSix, IntegralForm, ProvablyIntegral, ExactValue and the folding helpers, with ArgumentPolynomial as its collaborator; SamePlace/SamePath/SamePosition become a PlaceIdentity type beside Place; IntrinsicArgumentRules.IntegerViolation then asks the classifier. Delete the unreachable DecimalEngine field in the same wave (R0-0167). TypeSixWalkCoverageDriftTests moves with it.
 
-**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs:15-492; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs:1593-2011 (NonIntegralItemReason to HasNonIntegralValue); src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs:243 (TypeSixContext.DecimalEngine); src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs:377-399; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs:1055-1060
+**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs:15-492; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs:1593-2011 (NonIntegralItemReason to HasNonIntegralValue); src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs:243 (TypeSixContext.DecimalEngine); src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs:377-399; src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs:1055-1060
 
 ### `data-binding-5--architecture--f2#2` (finding, extract, votes upheld/upheld/upheld)
 

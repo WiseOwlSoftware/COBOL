@@ -71,5 +71,17 @@
   "evidence": "disp6r.cob at --std 85 (runs/disp6r-002): ODO group at 0 occurrences prints only its fixed part '<<'; ALL \"AB\" once (GR3); BINARY/COMP-3/SIGN LEADING SEPARATE/JUSTIFIED/BLANK WHEN ZERO elementary operands concatenated with no separator; a group of X, COMP-3 9(3), BINARY 9(4), X transfers its 6 storage bytes '[' 12 3F 01 02 ']' back to back, so the sending item is the sum of the operands' sizes. disp6c.cob: X\"41\", N\"B\", B\"1\" operands refused at 85 (COBOL0900), as 1985 has only nonnumeric and numeric literals. Index data item as an operand refused (COBOL1694), correct for 1985 (USAGE INDEX referenced only in SEARCH/SET/relation/USING). Emitter joins every operand and writes once (AcceptDisplayEmitter.cs#EmitDisplay). cite: OK  §1985:VI.6.10.4 GR6  (6.10.4 General Rules)  the text is in GR6.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+  }
+ ]
 }

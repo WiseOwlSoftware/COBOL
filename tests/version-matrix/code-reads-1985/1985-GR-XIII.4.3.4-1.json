@@ -80,5 +80,12 @@
   "evidence": "q1upon2 (run q1upon2-001): two GENERATE RPT statements present no DE line while their subtotalling (including the doubled UPON term) reaches the CF; the reader's p1nodet (no detail group) and p4two (SR6 multi-detail refusal at 85, accepted at 2023) cover the remaining range. cite.py --check \"§1985:XIII.4.3.4 GR1\" \"A summary report is one in which no detail report group is presented\" -> OK §1985:XIII.4.3.4 GR1 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

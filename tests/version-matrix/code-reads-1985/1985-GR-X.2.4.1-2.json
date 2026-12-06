@@ -81,5 +81,27 @@
   "evidence": "dmain-002 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/dmain-002, DUP built separately to dup.dll from dup-001): a contained DUP and a separately compiled DUP with the same name, each with an internal file F, called alternately (C1 S1 C2 S2, all 00), then each cancelled (the contained one from DMAIN, the separate one from sibling OTHRC through the scope-of-names rule). The main reopened both files INPUT with status 00 and read C1 C2 EOF and S1 S2 EOF. So the cancel left no open mode, and same-named programs in two assemblies do not share connectors. ini3-001: the third call of an INITIAL program re-opened its relative file OUTPUT with status 00 after a CANCEL. No edition arm on the path beyond the reader's (ProgramTable.cs only switches IsCobol85 for intrinsic argument breaches and refusesEveryActiveProgram). cite: OK §1985:X.2.4.1 GR2 \"Files with internal file connectors associated with the program are not in the open mode\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "digest": "f63b7a0c1421e1a38a1f6d99d22353503be85083a0f82b53e9aa618357c9f23d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "digest": "858cd1b95eb542daeec3d2783e29ad7275c90cfa36b70f0bcade86bfed611104"
+  }
+ ]
 }

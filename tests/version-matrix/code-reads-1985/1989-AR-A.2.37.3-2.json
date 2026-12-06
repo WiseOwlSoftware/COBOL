@@ -116,5 +116,17 @@
   "evidence": "Read §1989:A.2.37 (AR1, AR2, RV1), A.1.2.2 and A.2.2 p3 (Amendment 2 text: 'then the result of such a reference is undefined'). grep of the runtime: every REM carrier tests the divisor before dividing and calls RemZeroDivisor (CobolIntrinsics.Exact.cs#RemScaled, CobolIntrinsics.ExactValue.cs#RemWhole/#RemExact, CobolIntrinsics.Dec.cs#RemDec, CobolIntrinsics.Wide.cs#RemWide, CobolIntrinsics.RealArgs.cs#RemReal); the compiler has no compile-time fold of REM (grep '\"REM\"' in src: only catalog, argument rules, carrier rules, renderer). Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-0505/out/refute-1985-r0505-b/runs, aimed at carriers and contexts the reader did not try: remctx: REM(1 V9(18) 1E-18)=0, REM(10^18-1 1E-18)=0 (a tiny nonzero divisor is not taken for zero), REM(A*A 7)=0 and REM(A*A, A-1)=1 (the wide carrier, 36-digit dividend, match RV1), REM(7 3) as a reference-modifier start gave 'AB', IF REM(-7 3) = -1 true, REM(5.5 SQRT(2)) real carrier 1.2573593128807146; then IF REM(A*A, 0-item) = 0 (wide carrier, zero) terminated the run unit with the AR2 message, no branch taken. remreal0: REM(5.5 FUNCTION LOG10(1)) (binary64 carrier, exact zero) terminated with the same message. remzero: REM(7 ZERO) figurative constant as a reference-modifier start terminated likewise. Every zero divisor in every carrier and context gives the one 'undefined, run unit terminated' outcome and no nonzero divisor is refused; nothing found the reader's requirement misses. Cites: OK §1989:A.2.37.3 AR2 'The value of argument-2 must not be zero'; OK §1989:A.1.2.2 'then the result of such a reference is undefined'; OK §1989:A.2.37.4 RV1 'argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2))'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicCarrierBodies.cs#Rows",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicCarrierBodies.cs#Rows",
+   "digest": "5813fe5e440fe00a200548e41afa4f5bacb313d5ba79abbbcbab1edee1fc5d07"
+  }
+ ]
 }
