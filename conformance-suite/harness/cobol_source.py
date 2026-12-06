@@ -927,7 +927,8 @@ class _Tree:
             return NUMERIC_SIGNED_CLASS  # "a compiler-generated numeric data item with an operational sign" (§1985:XIII.3.19.4 GR1)
         if pic == NUMERIC_DISPLAY_CLASS and e.blank_when_zero:
             # "When the BLANK WHEN ZERO clause is used for an item whose PICTURE is numeric, the category of the item is
-            # considered to be numeric edited" (§1985:VI.5.4.4 GR2; §2023:13.18.8.4 GR2): its display form is fixed
+            # considered to be numeric edited" (§1985:VI.5.4.4 GR2; in 2023 "the BLANK WHEN ZERO clause defines the item as
+            # numeric-edited", §2023:13.18.8.4 GR2): its display form is fixed
             return NUMERIC_EDITED_CLASS
         return pic
 
