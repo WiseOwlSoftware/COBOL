@@ -3067,7 +3067,7 @@ aspirational — it is a scheduled deliverable and a *cross-cutting architectura
   Step 12 without it, and `DESIGN-backend-abstraction.md` formalizes it as PHASE-16 M0. The bound-tree neutrality
   invariant it proves is guarded in the interim by the §7 I1 `BackendNeutrality` grep gate.) **Phase 16** then
   delivers the full `CilBackend`, gated by a **backend-equivalence harness** (the golden corpus byte-identical across
-  `--backend csharp` and `--backend cil-srm`).
+  `--backend csharp` and `--backend srm`).
 - ⚠ **Neutrality is broader than `Place`.** The backfill review found the leak reaches into `BoundTree.cs` itself
   (bound *statement* nodes carrying C# path/identifier strings — `BoundSearch.IndexField/DependCount/DynTable`,
   `BoundSetCapacity.TablePath`, `CapacityRegisterPlace.TablePath`, `BoundIndexRef.IndexField`)
@@ -3127,7 +3127,7 @@ phase boundary.
 | ◐ | 13 | I | HIGH | 11,12 | M4 (COBOL-2023) deltas + EC remnants + behavior rows — the grammar batch + Wave-D + Track ③ MERGED TO MAIN 2026-07-22 (`5373975d`); residue on `phase-14` (F3-in-a-method + §24 fix-queue), live state in §0. DONE: Step-1 audit · Wave B EC-SIZE · Wave C 8/10 grammar constructs · the GRAMMAR BATCH 4/7 (Wave H · RW SUPPRESS · COLLATING §2023:12.4.5.7 · SUPPRESS WHEN §2023:12.4.5.6) · **STOP/GOBACK exit-code (VCR 75)** · **EC-BOUND-OVERFLOW + REF-MOD raise (EC-BOUND surface CLOSED)** · **Wave F USE FOR DEBUGGING (VCR 7.17, parallel-worktree + adversarial-review)** · Wave G **8 pin-to-spec dispositions** · Wave H CONFORMANCE.md/SCREEN warning · Wave I partial review. Wave G CLASS A + REF-MOD-ZERO-LENGTH + Wave E (incl. the VCR-15 EC-EXTERNAL raises) COMPLETE 2026-07-19; **the comprehensive plan-vs-spec review is VERIFICATION-COMPLETE (DEVLOG 906–916): the ledger `PHASE-13-plan-vs-spec-review.md` §24 = the 10-tier prioritized fix queue — the fix SSOT**; fixed during the cycle: both diag collisions (1573→1576, 1518→1577) + drift guards, CONFORMANCE.md restoration + locale row + the A.4 §5 section, citation sweeps, VCR-16 strength half, GOBACK GR3, WriteFill AllowZeroLength. REMAINING: per the D16 close-line — **the live worklist is §0 ONLY (the single-write rule)**; closes as **M4-beta**. Worklists: §0 (the live list) + the two P13 scouts (working designs) + the review ledger §24 (the fix queue); the audit was re-verified by the review and deleted | §0 worklists + the review ledger |
 | ☐ | 14 | I | HIGH | 03,13 | **Step 0: the FOUR-EDITION SPEC-TRACEABILITY INVENTORY (the D13 definition-of-done instrument — every clause/statement/function/directive/format × edition mapped LIVE/STAGED/DISPOSED/GAP with evidence; batched-agent sweep, durably folded per batch; + Step 0a authority-sufficiency + Step 0b SR-enforcement census)** + **the D17 OO MANDATORY-SURFACE OPENING WAVE (parallel lane)** → matrix closure (VCR zero-todo) + in-repo greenfield guard + one-time equivalence proof + **Step 12 perf gate**; §11 campaigns A3/A4 run here and gate P15 | Part II §PHASE-14 |
 | ☐ | 15 | C | MED/HIGH | 14 | **= v1.0 (D14: 100% conforming ×4).** G8 legacy retirement (three cuts) + §2023:4.2.16 conformance docs + runtime namespace flip + **§"CUT 2.5" D10 SUBSCRIPT-mode removal** (relocated from P04; runs after Cut 2 deletes the legacy `SUB_*` consumer). **⚖ R69 (2026-10-06): Cuts 1, 2 and 2.5 are DECOUPLED from v1.0 and run now as kb/Work cluster `PB2108`; v1.0 = Cut 3 + the §2023:4.2.16 docs.** | Part II §PHASE-15 |
-| ☐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14 — off the conformance critical path). CIL/Cecil backend + backend-neutrality proof** (`--backend cil-srm`, equivalence harness) | Part II §PHASE-16 |
+| ☐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14 — off the conformance critical path). CIL/Cecil backend + backend-neutrality proof** (`--backend srm`, equivalence harness) | Part II §PHASE-16 |
 
 > **Phase 16 sequencing:** its cheap *seam-proof* milestone (Milestone 0 — proving `CodeGenBackend` is real and the
 > bound tree carries no C#) was originally scoped for the post-Phase-07 slot but deferred to PHASE-16 M0 (P07 closed
@@ -4380,7 +4380,7 @@ bash scripts/guard-fast.sh
 
 ```bash
 dotnet src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.dll <source.cob> --std 2002 -o /tmp/r.dll --backend csharp --run
-dotnet src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.dll <source.cob> --std 2002 -o /tmp/c.dll --backend cil-srm    --run
+dotnet src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.dll <source.cob> --std 2002 -o /tmp/c.dll --backend srm    --run
 diff <(dotnet /tmp/r.dll) <(dotnet /tmp/c.dll) && echo "BYTE-IDENTICAL"
 ```
 
@@ -4442,13 +4442,13 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
   node is a compile error in the CIL backend too.
 
 **Wiring & tests**
-- `Cli/Program.cs`: the `--backend {csharp|cil-srm|cil-cecil}` option (and `WISEOWL_COBOL_BACKEND`), which arrives with
+- `Cli/Program.cs`: the `--backend {csharp|srm|cecil}` option (and `WISEOWL_COBOL_BACKEND`), which arrives with
   the second back end; `Cli/Backends.cs#Create(BackendId)` constructs the back end by name and the host passes it to
   `CompilerDriver.Compile(Options, CodeGenBackend)`. The back end is never an `Options` property (each is a key of the
   compiled-program cache) and the compiler holds no factory (kb/Work PB6832 decisions 2 and 3).
 - `tests/WiseOwl.Cobol.Tests.BackendEquivalence/` — the harness (§ Milestone 2); a per-program `[Theory]` over the
   enabled corpus subset, byte-comparing `dotnet r.dll` vs `dotnet c.dll`.
-- CI: the conformance job runs the enabled subset under `--backend cil-srm` in addition to `--backend csharp`.
+- CI: the conformance job runs the enabled subset under `--backend srm` in addition to `--backend csharp`.
 
 ---
 
@@ -4512,7 +4512,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
   non-DISPLAY program lowers to a loud `NotSupported`.
 - **Why:** stands up the isolated Cecil assembly (default path stays Cecil-free, `DESIGN-backend-abstraction.md §3.2`)
   and the PE/PDB writer.
-- **Verify:** the solution builds; `cobol hello.cob --backend cil-srm` produces a loadable (empty-Main) assembly;
+- **Verify:** the solution builds; `cobol hello.cob --backend srm` produces a loadable (empty-Main) assembly;
   battery 1+2+3 green (CIL not yet in the equivalence subset).
 - **COMMIT:** `P16 step1.1: WiseOwl.Cobol.Backend.Cil assembly + CilBackend skeleton (PE + portable PDB writer)`
 
@@ -4603,13 +4603,13 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 #### Milestone 7 — CLI + CI on both backends
 
 - **Files:** `Cli/CliOptions.cs`, `Cli/Program.cs`, `CompilerDriver.cs`; CI workflow.
-- **Change:** add `--backend {csharp|cil-srm|cil-cecil}` (default `csharp`) to the command line; the host maps it to a
+- **Change:** add `--backend {csharp|srm|cecil}` (default `csharp`) to the command line; the host maps it to a
   `BackendId`, constructs the back end with `Backends.Create` and passes it to `CompilerDriver.Compile(options, backend)`
   (an id this cobol does not ship is refused by name). In CI, add a matrix leg that runs the **enabled CIL
-  subset** of the conformance corpus under `--backend cil-srm` (byte-comparing to the golden AND to the Roslyn output via
+  subset** of the conformance corpus under `--backend srm` (byte-comparing to the golden AND to the Roslyn output via
   the equivalence harness). Roslyn remains the default and the full-corpus authority.
-- **Verify:** `cobol … --backend cil-srm` and `--backend csharp` both work from the shipped CLI; CI green on both legs.
-- **COMMIT:** `P16 step7: --backend {csharp|cil-srm|cil-cecil} CLI wiring + CI matrix on both backends`
+- **Verify:** `cobol … --backend srm` and `--backend csharp` both work from the shipped CLI; CI green on both legs.
+- **COMMIT:** `P16 step7: --backend {csharp|srm|cecil} CLI wiring + CI matrix on both backends`
 
 ---
 
