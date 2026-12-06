@@ -65,5 +65,12 @@
   "evidence": "A file with no ACCESS clause must take every sequential-access rule, beyond the READ forms the reader probed (--std 85): r41-001 OPEN EXTEND admitted and runs 00 (§1985:VIII.4.4.3 SR1 allows EXTEND only in sequential access), WRITE in I-O mode 48 with USE run (Table 2: sequential WRITE only in output/extend), DELETE after READ 00, DELETE with no READ before it 43, REWRITE after READ 00, records read 'bbbb','CCCC' then 10. r41d-001 DELETE ... INVALID KEY refused COBOL1720 (§1985:VIII.4.3.3 SR1); r41r-001 REWRITE ... INVALID KEY refused COBOL1720 (§1985:VIII.4.6.3 SR3); control r41e-001 OPEN EXTEND of an ACCESS RANDOM file refused COBOL2372, so the EXTEND admission above is the access default, not a missing check. cite.py: 'OK  §1985:VIII.2.4.4 GR1  (2.4.4 General Rules)  the text is in GR1'; 'OK  §1985:VIII.4.4.3 SR1'; 'OK  §1985:VIII.4.3.3 SR1'; 'OK  §1985:VIII.4.6.3 SR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

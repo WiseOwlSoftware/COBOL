@@ -85,5 +85,12 @@
   "evidence": "Read §1985:VI.6.23.2 format 3, VI.6.23.3 SR5, VI.6.23.4 GR6. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-012/c9.cob: SET in a contained program (via GR1) and in a separately compiled program through a different mnemonic for the same SWITCH-3 alter the status the caller then tests; SET SW3 TO ON SW3 TO OFF in one statement leaves OFF (M3 OFF); E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-012/c13.cob two mnemonics on one switch both alter it; E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-012/c15.cob SET RAISE TO ON/OFF (a word reserved only later) works at 85. Grep of SetAlterBinder.cs: ctx.Edition only at lines 131/157/251 as the BoundRejected diagnostic sink; no edition arm. cite.py: OK §1985:VI.4.5.4 GR3 (the text is in GR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
+   "digest": "cee6f5e6559dc2eaf2a8774b3d909d695f44860e80adb1b873704cbe68e9986e"
+  }
+ ]
 }

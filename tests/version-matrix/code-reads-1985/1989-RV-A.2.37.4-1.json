@@ -94,5 +94,17 @@
   "evidence": "rf1: REM(NP 7) NP PIC 9PP=100 -> 2; REM(1 NF) NF PIC PP9=.009 -> .001 (1-.009*111); REM(SQRT(16) 3) -> 1, REM(10 SQRT(9)) -> 1 (real-argument arm RemReal). rf11: REM(A .000000000000000017) with A=18 nines -> .000000000000000006 and REM(A -17) -> 14, both equal to the defining expression computed exactly with Python Fractions. rf3 (rf3-001): CHAR(FUNCTION REM(70 100)) refused COBOL1627 (REM is numeric even with integer arguments, §1989:A.2.37.1 + A.2.3). rf8: REM with 3 arguments refused COBOL1504. cite.py: OK §1989:A.2.37.4 RV1 'argument-1 - (argument-2 * FUNCTION INTEGER-PART (argument-1 / argument-2))'; OK §1989:A.2.37.1 'The type of this function is numeric'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "digest": "b1958d0255ef79006e44de9f50ce2795b6e3009ae23e0c17ae796140cdf5049b"
+  }
+ ]
 }

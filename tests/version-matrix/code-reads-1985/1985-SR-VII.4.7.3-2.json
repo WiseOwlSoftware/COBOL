@@ -94,5 +94,12 @@
   "observed": "internal compiler error (exit 70): no Place was built for data item 'SST' (PlaceTable.FileStatusOf)",
   "known_note": "none (kb/Work PB5628 introduced the 1985 GLOBAL-record arm for RELEASE/RETURN; PB2375, which the message names, is the PlaceTable extraction; neither records this crash)"
  },
- "work": "PB6752"
+ "work": "PB6752",
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "d17535cf8315ef736014cb9a0614cfe32429c74f84b4902afbc6ac72d869dbef"
+  }
+ ]
 }

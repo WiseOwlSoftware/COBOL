@@ -72,5 +72,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#SumCounterOperand85: DialectLevel < 2002 resolves a written reference to the one sum counter an entry establishes (an ambiguity diagnostic when two entries share the name); at 2002+ it returns null and the ordinary lookup answers"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#SumAddition",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#SumAddition",
+   "digest": "aeaa20e9417e5597892e51bd7f7d688c773849f6b40f3c5117b7c66775e02f27"
+  }
+ ]
 }

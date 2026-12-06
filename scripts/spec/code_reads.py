@@ -97,7 +97,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from typing import Any, Iterable, Iterator, Mapping
+from typing import Any, Callable, Iterable, Iterator, Mapping
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import audit_witness_loss  # noqa: E402  (THE reader of git's rename record: `renamed_from_name_status`)
@@ -993,37 +993,78 @@ def resite(ctx: Context, directory: pathlib.Path, rid: str, base: str, only: str
     records, record = _one(ctx, directory, rid)
     if to is not None and only is None:
         raise SystemExit(f"{TOOL}: resite {rid}: --to names the new site of one entry: say which with --from")
-    pattern, kinds = ctx.schema.code_location_re, code_location.document_kinds()
     with pins_open(ctx.root) as pins:
-        pin = record["read"]["pin"]
-        if not pins.is_commit(pin):
-            raise SystemExit(f"{TOOL}: resite {rid}: the pin {pin} is no commit of the repository at {ctx.root}")
-        at_pin, tree = pins.at(pin), code_location.working_tree(ctx.root)
         if not pins.is_commit(base):
             raise SystemExit(f"{TOOL}: resite {rid}: the base {base} is no commit of the repository at {ctx.root}")
-        change = Change(pins.at(base), renamed_paths(ctx.root, base))
-        originals = entries_of(record, ctx)
-        if only is not None and only not in originals:
-            raise SystemExit(f"{TOOL}: resite {rid}: --from {only!r} is no entry of the read's code-location {originals}")
-        now = dict(zip(originals, sited_entries(record, ctx)))
-        owed_entries = [e for e in originals if (only is None or e == only)
-                        and (code_location.location_problem(now[e], tree, pattern, kinds)
-                             or code_location.location_moved(now[e], tree, at_pin, pattern, kinds))]
-        if not owed_entries:
-            raise SystemExit(f"{TOOL}: resite {rid}: no entry of the read has moved (`plan --edition {ctx.ed.year}` lists the reads owed)")
-        if to is not None:
-            problem = resite_check(only, to, tree, at_pin, pattern, change)[1]
-            options = [SiteOption(only, None if problem else to, problem or "")]
-        else:
-            options = resite_options(ctx, record, owed_entries, tree, at_pin, changed_paths(ctx.root, base), change)
-        refused = [o for o in options if o.to is None]
-        if refused:
-            raise SystemExit(f"{TOOL}: resite {rid}: not a pure move, re-read it (import --replace):\n  "
-                             + "\n  ".join(f"{o.entry}: {o.why}" for o in refused))
-        made = [{"from": o.entry, "to": o.to, "digest": at_pin.member_digest(*o.entry.split("#", 1))} for o in options]
-    kept = [r for r in record.get("resited") or [] if r["from"] not in {m["from"] for m in made}]
-    records[rid] = {**record, "resited": sorted(kept + made, key=lambda r: originals.index(r["from"]))}
+        made = _resite(ctx, record, pins, code_location.working_tree(ctx.root), Change(pins.at(base), renamed_paths(ctx.root, base)),
+                       lambda: changed_paths(ctx.root, base), only, to)
+    records[rid] = _resited(ctx, record, made)
     return records, made
+
+
+def _resited(ctx: Context, record: dict[str, Any], made: list[dict[str, str]]) -> dict[str, Any]:
+    """`record` with the re-sites `made` beside the ones it keeps, in the reader's order of entries."""
+    originals = entries_of(record, ctx)
+    kept = [r for r in record.get("resited") or [] if r["from"] not in {m["from"] for m in made}]
+    return {**record, "resited": sorted(kept + made, key=lambda r: originals.index(r["from"]))}
+
+
+def _resite(ctx: Context, record: dict[str, Any], pins: code_location.PinnedTrees, tree: code_location.Tree, change: Change,
+            files: Callable[[], Iterable[str]], only: str | None = None, to: str | None = None) -> list[dict[str, str]]:
+    """The re-sites of one record (`resite`, `resite_all`): every moved entry, all or none; a refusal raises SystemExit."""
+    rid = record["rule-id"]
+    pattern, kinds = ctx.schema.code_location_re, code_location.document_kinds()
+    pin = record["read"]["pin"]
+    if not pins.is_commit(pin):
+        raise SystemExit(f"{TOOL}: resite {rid}: the pin {pin} is no commit of the repository at {ctx.root}")
+    at_pin = pins.at(pin)
+    originals = entries_of(record, ctx)
+    if only is not None and only not in originals:
+        raise SystemExit(f"{TOOL}: resite {rid}: --from {only!r} is no entry of the read's code-location {originals}")
+    now = dict(zip(originals, sited_entries(record, ctx)))
+    owed_entries = [e for e in originals if (only is None or e == only)
+                    and (code_location.location_problem(now[e], tree, pattern, kinds)
+                         or code_location.location_moved(now[e], tree, at_pin, pattern, kinds))]
+    if not owed_entries:
+        raise SystemExit(f"{TOOL}: resite {rid}: no entry of the read has moved (`plan --edition {ctx.ed.year}` lists the reads owed)")
+    if to is not None:
+        problem = resite_check(only, to, tree, at_pin, pattern, change)[1]
+        options = [SiteOption(only, None if problem else to, problem or "")]
+    else:
+        options = resite_options(ctx, record, owed_entries, tree, at_pin, files(), change)
+    refused = [o for o in options if o.to is None]
+    if refused:
+        raise SystemExit(f"{TOOL}: resite {rid}: not a pure move, re-read it (import --replace):\n  "
+                         + "\n  ".join(f"{o.entry}: {o.why}" for o in refused))
+    return [{"from": o.entry, "to": o.to, "digest": at_pin.member_digest(*o.entry.split("#", 1))} for o in options]
+
+
+def resite_all(ctx: Context, directory: pathlib.Path, base: str
+               ) -> tuple[dict[str, dict[str, Any]], dict[str, list[dict[str, str]]], dict[str, str]]:
+    """`resite` for every read owed a re-read because its code moved (`reread`), the change read once: the store with each
+    record that is a lawful move re-sited, the re-sites made by row, and why each other row was refused (it is re-read)."""
+    records = load(ctx, directory)
+    made: dict[str, list[dict[str, str]]] = {}
+    refused: dict[str, str] = {}
+    with pins_open(ctx.root) as pins:
+        if not pins.is_commit(base):
+            raise SystemExit(f"{TOOL}: resite --all: the base {base} is no commit of the repository at {ctx.root}")
+        tree, change = code_location.working_tree(ctx.root), Change(pins.at(base), renamed_paths(ctx.root, base))
+        files: list[str] = []
+        def touched() -> list[str]:
+            if not files:
+                files.extend(changed_paths(ctx.root, base))
+            return files
+        for r in reread(ctx, records):
+            if not r.moved:
+                continue
+            try:
+                made[r.rule_id] = _resite(ctx, records[r.rule_id], pins, tree, change, touched)
+            except SystemExit as e:
+                refused[r.rule_id] = str(e.code)
+                continue
+            records[r.rule_id] = _resited(ctx, records[r.rule_id], made[r.rule_id])
+    return records, made, refused
 
 
 # -- the plan, the counts, the audit ----------------------------------------------------------------------------------------
@@ -1253,7 +1294,8 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--json", action="store_true")
     rs = sub.add_parser("resite", help="re-point a read whose member moved with its text unchanged (no re-read)")
     rs.add_argument("--edition", type=int, required=True)
-    rs.add_argument("rule")
+    rs.add_argument("rule", nargs="?", help="the row to re-site (or --all)")
+    rs.add_argument("--all", action="store_true", help="every read whose code moved: re-site each lawful move, list the rest")
     rs.add_argument("--from", dest="only", help="the entry as the reader named it (default: every entry that moved)")
     rs.add_argument("--to", help="the new site `path#Symbol` of --from (default: the one member with the same text among the "
                                  "files changed since --base)")
@@ -1283,6 +1325,16 @@ def main(argv: list[str] | None = None) -> int:
                   f"{sum(1 for r in again if r.moved)} whose code has moved since the read")
             print("\n".join(reread_text(r) for r in again))
         return 0
+    if a.cmd == "resite" and (a.all or a.rule is None):
+        if not a.all or a.rule is not None or a.only or a.to:
+            raise SystemExit(f"{TOOL}: resite: name one RULE-ID, or --all alone")
+        records, made_by, refused = resite_all(ctx, tracked, a.base)
+        store.write(records, tracked)
+        for rid, why in refused.items():
+            print(why)
+        print(f"resite --all {a.edition}: {len(made_by)} read(s) re-sited ({sum(map(len, made_by.values()))} entr(ies)); "
+              f"{len(refused)} refused, each owed a re-read (above)")
+        return 1 if refused else 0
     if a.cmd == "resite":
         records, made = resite(ctx, tracked, a.rule, a.base, a.only, a.to)
         store.write(records, tracked)

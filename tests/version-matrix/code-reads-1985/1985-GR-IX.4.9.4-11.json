@@ -77,5 +77,12 @@
   "evidence": "r11_redef.cob (r11_redef-001): a prime key that is a group (X(2) + 9(2)) not at the record start, one alternate WITH DUPLICATES and one without, written through a second 01 record (implicit redefinition) and with WRITE FROM: after CLOSE and OPEN INPUT the record was reached by the prime key (PK AB02 ..AB02XXXP02DAT2 00), by the unique alternate (AK2 P03 ..AA09YYYP03DAT3 00) and by START/READ NEXT on the duplicate alternate in release order (SEQ1..SEQ3, E4 10); a duplicate prime (22) and a duplicate unique alternate (22) stored nothing (ZZZ-INV 23, AC01-INV 23); the FROM source was unchanged. cite.py: 'OK  §1985:IX.4.9.4 GR11  (4.9.4 General Rules)  the text is in GR11' for 'subsequent access of the record may be made based upon any of these specified record keys'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

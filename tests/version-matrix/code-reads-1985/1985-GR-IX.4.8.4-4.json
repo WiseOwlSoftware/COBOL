@@ -84,5 +84,17 @@
   "evidence": "Attack: a contained program's own USE ON INPUT against the container's USE GLOBAL ... ON F (F a GLOBAL file). E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1_gr4_global.cob at --std 85 prints 'B-INPUT 41' and 'B-INPUT 10' (same at --std 2023); control E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1b_control.cob (B without declaratives) prints 'A-FILE (GLOBAL ON F) 41' and '... 10', so the GLOBAL walk works and the inner mode USE wins by X.5.5.4 GR1a. Reading 1 (GR4 'no other USE statement applies to file-name-1' and GR5b's 'another USE statement' unscoped) would require A-FILE; the 1985 text refutes it: SR3 scopes the same-file ban to 'the same Procedure Division', so A and B may both name F, and read across programs GR4 would then make each named USE exclude the other, contradicting GR5a ('If file-name-1 is specified, the associated procedure is executed'); E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r1c_both_named.cob (A USE GLOBAL ON F, B USE ON F) prints 'B-FILE 41' and 'B-FILE 10' as GR1a requires. So GR4/GR5b speak of one Procedure Division and the compiler conforms; kb/Work PB5812 records the same ruling (CONFORMS, 2026-11-16; searched only after deciding). cite.py: OK §1985:IX.4.8.4 GR4 'When file-name-1 is specified explicitly, no other USE statement applies to file-name-1'; OK §1985:IX.4.8.4 GR5 'except those files referenced by file-name-1 in another USE statement specifying the same condition'; OK §1985:IX.4.8.3 SR3 'The same file-name must not appear in more than one USE AFTER EXCEPTION statement within the same Procedure Division'; OK §1985:X.5.5.4 GR1 'The declarative which is selected for execution must satisfy the rules for execution of that declarative'. UseTierEmitter.EmitScopeTiers takes no edition input (read whole); the reader's edition list is complete for this path.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

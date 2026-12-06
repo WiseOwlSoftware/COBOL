@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
@@ -37,7 +38,7 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
         try
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: InitialReferenceFormat.Free));
+                src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
             Assert.True(result.Success, string.Join("; ", result.Errors));
         }
         finally { timings.Stop(); }

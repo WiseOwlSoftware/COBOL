@@ -74,5 +74,12 @@
   "evidence": "Probe refute-1985-136/s1b.cob at --std 85 (runs/s1b-001): the boundary the reader did not try, a file that IS open INPUT but is an absent OPTIONAL file -> 'OPEN-OA 05', START is the invalid key 23 of GR6 ('OA INV 23'), not 47; OPTIONAL absent opened I-O (created, 05), START >= -> 'OB INV 23'; CLOSE WITH LOCK then START -> 'USE 47 / AFTER-LOCK 47' with neither INVALID KEY nor NOT INVALID KEY run. Class c compile-only s1c.cob (runs/s1c-001): START on a RANDOM-access relative file -> COBOL0862 'the access mode shall be sequential or dynamic'; KEY data-name not the RELATIVE KEY -> COBOL0862 (both SR refusals hold at 85, though the messages cite §2023:14.9.41.3 rather than §1985:VIII.4.7.3, outside GR1). cite.py: 'OK  §1985:VIII.4.7.4 GR1  (║4.7.4 General Rules║)  the text is in GR1'; 'OK  §1985:VIII.4.7.4 GR6  (║4.7.4 General Rules║)  the text is in GR6'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

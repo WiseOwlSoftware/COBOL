@@ -71,6 +71,11 @@
    "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SumEntry",
    "to": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumEntry",
    "digest": "28cfbd8595e7cec463a71a2edb24260212562843be057e3ec451e766d8eec04e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitInitiate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitInitiate",
+   "digest": "99f7d7b5aebdfc71d97f0f72debdd4016757221ded09af9dd6fcc9fce9f60193"
   }
  ]
 }

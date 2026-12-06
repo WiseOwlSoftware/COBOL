@@ -65,5 +65,12 @@
   "evidence": "r1 A T=02 (sender exhausted before R3); r1 B T=01 with trailing ALL SPACE run, R2/R3 left ZZZ; r3 C T=1 (delimiter at last position, R2 not accessed); r2 F T=03 with overflow; r4 A T=2. cite.py: OK §1985:VI.6.27.4 GR16, OK §1985:VI.6.27.4 GR13g.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

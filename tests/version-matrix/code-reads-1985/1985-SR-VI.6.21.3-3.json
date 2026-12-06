@@ -80,5 +80,17 @@
   "evidence": "refute-1985-159/pf1.cob at --std 85 (runs/pf1-001) printed DEP C=06 I=04 J=04; THREE C=08 I=03 J=01 K=01; BYCHG C=03 I=10 B=3; FROMCHG C=04 I=03 J=03; C1TRUE I=07 J=09; EXPL C=06 I=04 J=04; INL C=00; INLV C=00 I=05 -- every value is the implied-TEST-BEFORE result of GR10d 1 (AFTER J FROM I: augment I then reset J to the new I gives 3+2+1=6; body changing BY and FROM variables taken into account; condition-1 true at entry leaves I and J at their FROM values; omitted TEST equals explicit WITH TEST BEFORE). pf2.cob (in-line VARYING with AFTER, a 2002 form) refused COBOL0900 at --std 85 (runs/pf2-001). No edition switch in ControlFlowEmitter.cs (grep Dialect|Edition|CobolVersion: one comment only). cite.py: OK §1985:VI.6.21.3 SR3 'the TEST BEFORE phrase is assumed'; OK §1985:VI.6.21.4 GR10d; OK §1985:VI.6.21.3 SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformLoop",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitPerformLoop",
+   "digest": "26048656cc506c34a6be315594110817ca8dd789dbf863b531271b8a73490e7c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitVarying",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitVarying",
+   "digest": "23aa930d5af36166191cc8b507eb2affb3243091bf17e36055610090a6c14faa"
+  }
+ ]
 }

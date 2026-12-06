@@ -104,5 +104,17 @@
   "evidence": "Read AcceptDisplayBinder.BindAccept (excluded receivers, the device arm) and checked DOC-A.1-1 (the implementor's conversion). Probes at --std 85 under runs/: acc_grp (input acc_grp.in, the built program run with input redirected): an 80-byte group ending in PIC S9(9) COMP stores the record byte for byte (G shows ...aaaaABCD back), a group with PIC 9(4) COMP stores its 8 leftmost characters, a signed SIGN LEADING SEPARATE item inside a group takes characters positionally; class a: a group J holding its own ODO object (JN=3 before the ACCEPT) takes 10 characters, its MAXIMUM length, which 1985 requires for a receiving group ('OK  §1985:VI.5.8.4 GR3b ... If the group is a receiving item, the maximum length of the group will be used'). class c: ACCEPT X FROM CONSOLE with no SPECIAL-NAMES refused COBOL0817 (acc_dev); FROM a mnemonic for SYSOUT refused 'not capable of input' (acc_outdev); a PIC N receiver refused COBOL0900 'requires COBOL-2002' (acc_nat). An index data item is refused (BindAccept line 80), as 1985 USAGE INDEX allows no ACCEPT reference. No receiver kept prior content. cite.py: 'OK  §1985:VI.6.5.4 GR1  (6.5.4 General Rules)  the text is in GR1'. Diagnostics cite §2023 text at --std 85: a wording matter, not this rule.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#CharacterPositions",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceivingStore.cs#CharacterPositions",
+   "digest": "ff76c44decfed452f72288ec21e39af69ce769d6d2628230a91a24a78618fd08"
+  }
+ ]
 }
