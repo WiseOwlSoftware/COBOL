@@ -1510,15 +1510,15 @@
     },
     {
      "unit": "T1.3",
-     "digest": "7da32fadcb04",
+     "digest": "bf1694e07144",
      "order": 0,
      "disposition": "GR",
      "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-01-refute.jsonl"
     },
     {
      "unit": "T1.4",
-     "digest": "7da32fadcb04",
-     "order": 1,
+     "digest": "aeed0952f3cf",
+     "order": 0,
      "disposition": "GR",
      "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-41-refute.jsonl"
     },
@@ -5527,14 +5527,14 @@
     },
     {
      "unit": "T2.1",
-     "digest": "8fb230fcb908",
+     "digest": "e1e919720291",
      "order": 0,
      "disposition": "GR"
     },
     {
      "unit": "T2.2",
-     "digest": "8fb230fcb908",
-     "order": 1,
+     "digest": "0688b68c55e8",
+     "order": 0,
      "disposition": "GR"
     }
    ]
@@ -9957,7 +9957,7 @@
     },
     {
      "unit": "T12.4",
-     "digest": "da39a3ee5e6b",
+     "digest": "f76b857c6c69",
      "order": 0,
      "disposition": "pending",
      "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-43-refute.jsonl"
