@@ -15,7 +15,7 @@ gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 from gate_audits import AUDITS, TOOLING_ONLY
 from gate_verdict import ENVIRONMENT, GREEN_READING, NOT_RUN, NOT_RUN_CAUSES, VERDICT, Reading, read_verdict
 Gate = gate_mod.Gate
-from gate_host import Host
+from gate_host import Host, killed_by_signal
 from gate_legs import Legs
 from gate_verdict import HostRun, Outcome
 from gate_runs import VERDICT_FILE, run_dirs
@@ -137,6 +137,37 @@ def case_07_red_post_build_self_test_one_reads(expect):
         o.verdict == "RED" and o.exit_code == 1 and "POST-BUILD SELF-TESTS RED" in o.line
         and fixtures.hosted_once(h) and not any(r.red for r in o.runs)
         and said("PLANTED-POST-BUILD-RED"), o.line)
+
+
+def case_08_post_build_self_test_terminated_from_outside_is_named(expect):
+    """kb/Work PB6833: the gate of 2026-12-05 read its post-build self-test's exit 143 (a SIGTERM) as `RED (exit 143)`, with
+    no word that the step was terminated rather than failed. The REAL `Host.built_self_tests` is run over a runner that
+    answers each shape of a signal's end."""
+    class Runner:
+        def __init__(self, rc):
+            self.rc = rc
+
+        def _captured(self, cmd, spawn, live=None):
+            return self.rc, f"self-test scripts/filter_population.py --self-test: RED (exit {self.rc})\n", 2076.4
+
+    def run(rc):
+        return Host.built_self_tests(Runner(rc), dict)
+    reds, lines = run(143)
+    expect("exit 143 (SIGTERM through a shell) is a verdict line naming the signal and the seconds, and the step is still "
+        "the one RED reason the gate's record reads",
+        reds == ["POST-BUILD SELF-TESTS RED"]
+        and lines[-1].startswith("=== POST-BUILD SELF-TESTS: KILLED by signal 15 after 2076.4 s (exit 143)"), lines[-1])
+    reds_posix, lines_posix = run(-9)
+    expect("a POSIX signal death (a negative code) is named the same way", lines_posix[-1].startswith(
+        "=== POST-BUILD SELF-TESTS: KILLED by signal 9 after"), lines_posix[-1])
+    reds_red, lines_red = run(1)
+    reds_ok, lines_ok = run(0)
+    expect("an ordinary failure and a pass are not named a kill",
+        reds_red == ["POST-BUILD SELF-TESTS RED"] and reds_ok == [] and not any("KILLED" in l for l in lines_red + lines_ok),
+        lines_red)
+    expect("only a code a signal can produce is one: 0, 1, 2, 128 and 193 are not, 129, 143 and -15 are",
+        [killed_by_signal(c) for c in (0, 1, 2, 128, 193, 129, 143, -15, None)]
+        == [None, None, None, None, None, 1, 15, 15, None])
 
 
 if __name__ == "__main__":

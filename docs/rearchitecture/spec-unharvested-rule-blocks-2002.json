@@ -7761,6 +7761,12 @@
      "disposition": "not-a-rule",
      "class": "data",
      "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-42-refute.jsonl"
+    },
+    {
+     "unit": "p3",
+     "digest": "c57216245eac",
+     "order": 0,
+     "disposition": "pending"
     }
    ]
   },
