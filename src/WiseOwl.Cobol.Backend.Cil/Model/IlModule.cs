@@ -153,6 +153,15 @@ public sealed class IlModule
         return byRef;
     }
 
+    /// <summary>The type <paramref name="element"/> under the custom modifier <paramref name="modifier"/>.</summary>
+    public IlModifiedType Modified(IlType element, IlNamedType modifier, bool required)
+    {
+        var key = new ShapeKey(ShapeKind.Modified, element, null, "", required, 0, [modifier]);
+        if (!_shapes.TryGetValue(key, out object? made))
+            _shapes.Add(key, made = new IlModifiedType(element, modifier, required));
+        return (IlModifiedType)made;
+    }
+
     /// <summary>The generic type <paramref name="definition"/> instantiated over <paramref name="arguments"/>.</summary>
     public IlGenericInstanceType Generic(IlNamedType definition, params ImmutableArray<IlType> arguments)
     {
@@ -199,7 +208,7 @@ public sealed class IlModule
         return (IlFieldRef)made;
     }
 
-    private enum ShapeKind : byte { GenericType, Method, MethodInstance, Field }
+    private enum ShapeKind : byte { GenericType, Method, MethodInstance, Field, Modified }
 
     /// <summary>The identity of a composed reference: its parts BY REFERENCE (each part is itself interned), so two
     /// requests for one shape find one object.</summary>
