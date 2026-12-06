@@ -4,7 +4,7 @@
  "inputs": {
   "markdown_sha256": "6d9e4b4f61724b6c371564cc21305fa0072f35a47ead3bddc136e6fd8ba7945c",
   "ledger_sha256": "7dddebbbe1fb87c2a8802fc686ffa6c161127a8664e7bcd61587b0cf09b2914b",
-  "script_sha256": "f656a71ede4c0e34cdf3a8ee4f14aa7fbec454cea46532877fa5542a7d955cfb",
+  "script_sha256": "1e284ee9f1b52888bc6427b163e23e0e34826ce60c09ae088719975dc28f9229",
   "verdicts_sha256": "bd83a1d157b7fabea2bd0266311cbf2a0fffdcdd1e2632986a89dd15fd36321f",
   "tesseract": "tesseract v5.4.0.20240606"
  },
