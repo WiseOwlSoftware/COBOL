@@ -37,6 +37,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// table — its primary is the maximum), LOW-VALUE the lowest-coded member of the first (U+0000, completely
 /// ignorable) — §2023:8.3.3.6.4 GR6/GR7 as run-time values.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class LocaleCollation : CobolCollation
 {
     private static readonly ConcurrentDictionary<Collator, OrderVector> s_orders = new();
@@ -60,6 +61,7 @@ public sealed class LocaleCollation : CobolCollation
     private sealed record NamedResolution(int Generation, ResolvedLocaleCollation Locale);
 
     /// <summary>The <c>IS LOCALE</c> phrase without a locale-name: the run unit's current LC_COLLATE locale at each use.</summary>
+    [GeneratedCodeCallable]
     public static LocaleCollation Current { get; } = new(null);
 
     /// <summary>A sequence bound to one locale (a SPECIAL-NAMES locale-name's L1-normalized tag — "" IS the root,

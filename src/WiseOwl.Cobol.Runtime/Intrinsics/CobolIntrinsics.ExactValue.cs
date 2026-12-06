@@ -27,23 +27,29 @@ namespace WiseOwl.Cobol.Runtime;
 public static partial class CobolIntrinsics
 {
     /// <summary>ORD-MAX (§2023:15.71.4): the ordinal position of the argument having the greatest value.</summary>
+    [GeneratedCodeCallable]
     public static long OrdMaxExact(params ReadOnlySpan<CobolExact> xs) => ExtremeIndex(new ExactOrder(xs), true, "ORD-MAX") + 1;
 
     /// <summary>ORD-MIN (§2023:15.72.4): the ordinal position of the argument having the least value.</summary>
+    [GeneratedCodeCallable]
     public static long OrdMinExact(params ReadOnlySpan<CobolExact> xs) => ExtremeIndex(new ExactOrder(xs), false, "ORD-MIN") + 1;
 
     /// <summary>MAX (§2023:15.59.4): the content of the argument having the greatest value.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MaxExact(params ReadOnlySpan<CobolExact> xs) => xs[ExtremeIndex(new ExactOrder(xs), true, "MAX")];
 
     /// <summary>MIN (§2023:15.63.4): the content of the argument having the least value.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MinExact(params ReadOnlySpan<CobolExact> xs) => xs[ExtremeIndex(new ExactOrder(xs), false, "MIN")];
 
     /// <summary>MEDIAN (§2023:15.61.4) on the SDIDI lane: <see cref="MedianWhole"/>, with an exact mean of two fixed-point middles rounded once
     /// to the SDIDI's 34 digits in <paramref name="mode"/>.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MedianExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Median(xs, mode);
 
     /// <summary>MEDIAN (§2023:15.61.4) EXACTLY, never cut to the SDIDI's 34 digits: the lane of a list that aligns an argument of unknown
     /// bound (kb/Work PB4792, review R1-1), whose value the Int128 body held whole before the alignment could leave it.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MedianWhole(params ReadOnlySpan<CobolExact> xs) => Median(xs, null);
 
     /// <summary>⛔ MEDIAN (§2023:15.61.4), ONE BODY FOR BOTH LANES (kb/Work PB4827, PB4859, PB4891). An odd count returns the middle argument whole,
@@ -100,9 +106,11 @@ public static partial class CobolIntrinsics
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(FUNCTION MAX + FUNCTION MIN) / 2</c>, rounded once; the binary64 mean of the two when an
     /// argument is binary64 (<see cref="TryBinary64Body"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MidrangeExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Midrange(xs, mode);
 
     /// <summary>MIDRANGE (§2023:15.62.4) exactly (see <see cref="MedianWhole"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MidrangeWhole(params ReadOnlySpan<CobolExact> xs) => Midrange(xs, null);
 
     private static CobolExact Midrange(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
@@ -127,10 +135,12 @@ public static partial class CobolIntrinsics
 
     /// <summary>SUM (§2023:15.88.4): the exact sum of the arguments at their common scale, rounded once; the binary64 sum when an
     /// argument is binary64 (<see cref="TryBinary64Body"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact SumExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Sum(xs, mode);
 
     /// <summary>SUM (§2023:15.88.4) exactly (see <see cref="MedianWhole"/>): 10000 and .9999999999999999999999999999999 stored at five places
     /// are 10000.99999, not the 10001.00000 of the sum's 34-digit image.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact SumWhole(params ReadOnlySpan<CobolExact> xs) => Sum(xs, null);
 
     private static CobolExact Sum(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
@@ -143,9 +153,11 @@ public static partial class CobolIntrinsics
 
     /// <summary>RANGE (§2023:15.76.4): <c>FUNCTION MAX − FUNCTION MIN</c>, at the two values' common scale, rounded once; the binary64
     /// difference when an argument is binary64 (<see cref="TryBinary64Body"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact RangeExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Range(xs, mode);
 
     /// <summary>RANGE (§2023:15.76.4) exactly (see <see cref="MedianWhole"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact RangeWhole(params ReadOnlySpan<CobolExact> xs) => Range(xs, null);
 
     private static CobolExact Range(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
@@ -159,6 +171,7 @@ public static partial class CobolIntrinsics
     /// <summary>MEAN (§2023:15.60.4 RV1): <c>(argument-11 + … + argument-1n) / n</c>, the exact sum divided ONCE — the SDIDI quotient every
     /// lane forms (kb/Work PB3860, PB4075; <see cref="MeanWide"/> is the same quotient over a wide sum); the binary64 mean when an
     /// argument is binary64 (<see cref="TryBinary64Body"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact MeanExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "MEAN");
@@ -170,6 +183,7 @@ public static partial class CobolIntrinsics
     /// <summary>MOD (§2023:15.64.4): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
     /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), rounded once. A zero divisor is §2023:15.64.3
     /// r2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec ModExact(CobolRounding mode, CobolExact a, CobolExact b)
     {
         if (b.Sign == 0) return CobolDec.From(ModZeroDivisor(), 0);
@@ -181,6 +195,7 @@ public static partial class CobolIntrinsics
     /// <summary>REM (§2023:15.77.4): <c>argument-1 − argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2)</c>, the truncated
     /// remainder of the exact values (<see cref="RemWide"/>), rounded once. A zero divisor is §2023:15.77.3 AR2's one raise site
     /// (<see cref="RemZeroDivisor"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolDec RemExact(CobolRounding mode, CobolExact a, CobolExact b)
     {
         if (b.Sign == 0) return CobolDec.From(RemZeroDivisor(), 0);
@@ -194,6 +209,7 @@ public static partial class CobolIntrinsics
     /// (§2023:14.7.4.3), never cut to the SDIDI's 34 digits: the value is below the divisor's magnitude, which may be 62 digits, and the 34-digit
     /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002
     /// (kb/Work PB6766). A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    [GeneratedCodeCallable]
     public static CobolExact ModWhole(CobolExact a, CobolExact b)
     {
         if (b.Sign == 0) return CobolExact.From(ModZeroDivisor(), 0);
@@ -205,6 +221,7 @@ public static partial class CobolIntrinsics
     /// <summary>REM (§2023:15.77.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2)</c>, the truncated
     /// remainder of the exact values (<see cref="RemWide"/>), returned whole (see <see cref="ModWhole"/>). A zero divisor is §2023:15.77.3 AR2's
     /// one raise site (<see cref="RemZeroDivisor"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact RemWhole(CobolExact a, CobolExact b)
     {
         if (b.Sign == 0) return CobolExact.From(RemZeroDivisor(), 0);
@@ -224,6 +241,7 @@ public static partial class CobolIntrinsics
     /// <para>⛔ THE BINARY64 EVALUATION WHEN AN ARGUMENT IS BINARY64 (kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b): a nested selection that returned
     /// a float item's content is binary64, a run-time fact (<see cref="TryBinary64Body"/>), so the variance is formed in binary64 as
     /// <c>VARIANCE (F M)</c> forms it, and is itself an approximation (the floating-math family's value, which lands by its shortest round-trip decimal).</para></summary>
+    [GeneratedCodeCallable]
     public static CobolExact VarianceExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -275,6 +293,7 @@ public static partial class CobolIntrinsics
     /// so §2023:15.84.4's square root is the ONE SQRT body's (<see cref="SqrtDec"/>). The variance rounded once at 34 digits before the
     /// root is harmless: the square root's condition number is ½.
     /// <para>A binary64 argument (<see cref="TryBinary64Body"/>) takes the binary64 body, <c>StandardDeviation (F M)</c>'s (kb/Work PB4979).</para></summary>
+    [GeneratedCodeCallable]
     public static CobolExact StdDevExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -293,6 +312,7 @@ public static partial class CobolIntrinsics
     /// <para>⛔ A BINARY64 RATE OR AMOUNT (<see cref="TryBinary64Body"/>, kb/Work PB4979; docs/CONFORMANCE.md DOC-A.1-92b) takes the binary64 body
     /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed
     /// (kb/Work PB1000): the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
+    [GeneratedCodeCallable]
     public static CobolExact PresentValueExact(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
         RequireArguments(amounts.Length, "PRESENT-VALUE");
@@ -308,6 +328,7 @@ public static partial class CobolIntrinsics
     /// domain screen §2023:15.9.3 AR2/r3 through the same raise site as <see cref="AnnuityDec"/>), an approximation
     /// (<see cref="CobolExact.FromApproximation"/>: the floating-math family's value). Otherwise the SDIDI evaluation of <see cref="AnnuityDec"/>, which takes
     /// <paramref name="periods"/> as the unbounded SDIDI integer the §2023:15.3 type-6 position intake left (kb/Work PB637).</summary>
+    [GeneratedCodeCallable]
     public static CobolExact AnnuityExact(CobolRounding mode, CobolExact rate, CobolDec periods)
     {
         if (!rate.TryBinary64(out double binaryRate)) return CobolExact.FromDec(AnnuityDec(DecArithmetic.Sdidi(mode), rate.Image, periods));

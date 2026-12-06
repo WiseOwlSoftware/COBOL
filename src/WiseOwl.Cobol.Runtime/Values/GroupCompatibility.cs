@@ -3,6 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The kind of one positional atom of a group's ISO §2023:8.5.1.12 layout.</summary>
+[GeneratedCodeCallable]
 public enum GroupAtomKind
 {
     /// <summary>An elementary item that is neither a table nor dynamic-length — plain material.</summary>
@@ -32,6 +33,7 @@ public enum GroupAtomKind
 /// <param name="ElementChars">A table's one-occurrence character length; zero otherwise.</param>
 /// <param name="Element">A table's element atoms when the element is a GROUP (§2023:8.5.1.12.3's "their elements are
 /// compatible" recurses into them); null for an elementary element and for every non-table atom.</param>
+[GeneratedCodeCallable]
 public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int ElementBytes = 0, int ElementChars = 0,
     GroupAtom[]? Element = null)
 {

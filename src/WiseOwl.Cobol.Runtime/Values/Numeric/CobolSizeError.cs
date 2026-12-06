@@ -38,6 +38,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (then <c>CobolNum.DivideOrThrow</c>) latched the wrong level-3 name, so a USE AFTER EC-SIZE-TRUNCATION declarative
 /// never saw it (kb/Work PB1147). Every raise site now says which Table 13 condition it is.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CobolSizeError(string detail, string ecName) : CobolFatalException(ecName, detail)
 {
     /// <summary>⛔ THE COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR (kb/Work PB5501). A condition has no
@@ -49,6 +50,7 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// <see cref="OverflowException"/> a checked intermediate raises included (the same pair the no-phrase statement's catch
     /// takes, <c>ArithmeticEmitter.EmitArith</c>), answers false. Emitted only at an edition at which
     /// <c>DialectBehavior.UnphrasedSizeErrorIsFatal</c> is inactive.</summary>
+    [GeneratedCodeCallable]
     public static bool FalseWhenRaised(Func<bool> condition)
     {
         try { return condition(); }
@@ -61,6 +63,7 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// statement with no SIZE ERROR phrase and checking off filters on: there the resultant is left unchanged and
     /// execution continues (docs/CONFORMANCE.md DOC-A.1-70), while every OTHER size error such a statement meets keeps
     /// its own disposition.</summary>
+    [GeneratedCodeCallable]
     public bool IsProhibitedInexact { get; private init; }
 
     /// <summary>⛔ THE ONE RAISE OF §2023:14.7.4.3 RULE 7 (kb/Work PB3990): "If the PROHIBITED phrase is specified, and the

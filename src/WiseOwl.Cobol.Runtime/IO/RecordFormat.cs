@@ -9,6 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// NUMERIC sit inside choice indicators, so any non-empty combination is legal). <see cref="None"/> is a file with no FORMAT
 /// clause whose record descriptions are still selected, by SELECT WHEN, for the item-by-item CODE-SET conversion
 /// (§2023:13.18.13.4 GR4).</summary>
+[GeneratedCodeCallable]
 [Flags]
 public enum RecordFormatKinds
 {
@@ -29,6 +30,7 @@ public enum RecordFormatKinds
 /// <summary>What one <see cref="RecordStep"/> of a record description is, which decides whether a FORMAT kind selects it
 /// (§2023:13.18.24.4 GR4 - GR6) and what its external representation is
 /// (<see cref="RecordFormat"/> documents the representation, GR10).</summary>
+[GeneratedCodeCallable]
 public enum RecordStepKind : byte
 {
     /// <summary>Bytes no clause converts: a national item (its UTF-16BE pairs cross the medium as they are, both alphabets of
@@ -62,12 +64,14 @@ public enum RecordStepKind : byte
 /// <paramref name="Offset"/> and <paramref name="Length"/> are in bytes of the INTERNAL image; <paramref name="Profile"/>
 /// is the numeric item's own profile (the step kinds that carry a value); <paramref name="Bits"/> lists, for a
 /// <see cref="RecordStepKind.BitRun"/>, the absolute start bit and the bit count of each item in the run, two integers per item.</summary>
+[GeneratedCodeCallable]
 public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Length, NumProfile Profile = default,
     int[]? Bits = null);
 
 /// <summary>A record description entry's elementary items as the steps of its byte image, in memory order, contiguous and
 /// not overlapping: every byte of <see cref="Width"/> belongs to exactly one step. The compiler builds it from the bound
 /// description (<c>RecordPlans</c>), so the runtime knows no data description.</summary>
+[GeneratedCodeCallable]
 public sealed class RecordPlan
 {
     /// <summary>The steps, in memory order.</summary>
@@ -113,6 +117,7 @@ public sealed class RecordPlan
 /// item described with usage display; and after FORMAT on output, before it on input (GR5), so the text an item is formatted
 /// to is converted too.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class RecordFormat
 {
     private readonly RecordFormatKinds _kinds;

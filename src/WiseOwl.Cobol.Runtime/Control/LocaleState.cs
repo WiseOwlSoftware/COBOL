@@ -24,6 +24,7 @@ public enum LocaleCategory
 /// carries choice indicators, so "one or more of the alternatives … each at most once … in any order" per §2023:5.2.6.4;
 /// DESIGN-locale-facility §4.3 — a scalar category would reject legal source). LC_ALL is every category
 /// (§2023:8.2.1's table: WiseOwl COBOL's locale exposes exactly these six).</summary>
+[GeneratedCodeCallable]
 [Flags]
 public enum LocaleCategorySet
 {

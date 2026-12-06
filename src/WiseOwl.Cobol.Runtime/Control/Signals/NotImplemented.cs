@@ -21,11 +21,14 @@ public sealed class NotImplementedCobolFeatureException(string feature)
 /// expression position (it returns <typeparamref name="T"/> by signature but always throws), so an unsupported
 /// operand can sit anywhere a value is required and still fail loud at run time.
 /// </summary>
+[GeneratedCodeCallable]
 public static class NotImplemented
 {
     /// <summary>Throw for an unsupported construct reached in statement position.</summary>
+    [GeneratedCodeCallable]
     public static void Run(string feature) => throw new NotImplementedCobolFeatureException(feature);
 
     /// <summary>Throw for an unsupported construct reached in expression position (typed for the call site).</summary>
+    [GeneratedCodeCallable]
     public static T Value<T>(string feature) => throw new NotImplementedCobolFeatureException(feature);
 }

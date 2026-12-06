@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// Rejected alternative (D2): deriving straight from System.Object — universal dispatch would then need
 /// reflection or a marker interface, defeating AOT safety.
 /// </summary>
+[GeneratedCodeCallable]
 public abstract class CobolObject
 {
     /// <summary>Dynamic/universal method dispatch (D10/D-U2; §2023:14.9.23.3 SR6/SR7): each emitted class
@@ -62,6 +63,7 @@ public abstract class CobolObject
     /// identifier-2 value reaches it already written in the compiled program's edition spelling
     /// (<c>RuntimeApi.ExternalizedNameInEdition</c>, <see cref="ExternalizedNames.FormInEdition"/>; kb/Work PB2991), as the
     /// literal does through <c>OoBinder.OoMethodNameOf</c>.</summary>
+    [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 
     /// <summary>Adopt this object's CLASS static storage — every method's WORKING-STORAGE, OO deep-dive D3 — into
@@ -76,6 +78,7 @@ public abstract class CobolObject
     /// <c>CobolObject.RequireNonNull(recv).M(args)</c> — so a null object reference raises EC-OO-NULL (fatal,
     /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
     /// with no condition raised (<see cref="ExceptionEngine.OoNullViolation"/>; kb/Work PB6353).</summary>
+    [GeneratedCodeCallable]
     public static T RequireNonNull<T>(T? receiver) where T : class =>
         receiver ?? throw ExceptionState.OoNullViolation(
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
@@ -95,6 +98,7 @@ public abstract class CobolObject
     /// <param name="what">The INVOKE and method, for the message.</param>
     /// <param name="receiving">The invocation's returning item.</param>
     /// <param name="sending">The method's returning item.</param>
+    [GeneratedCodeCallable]
     public static void CheckActiveClassReturning(bool enabledInMethod, string what, ActivationDescription receiving,
                                                  ActivationDescription sending)
     {
@@ -115,6 +119,7 @@ public abstract class CobolObject
     /// <param name="what">The INVOKE and method, for the message.</param>
     /// <param name="argument">The argument supplied for the formal.</param>
     /// <param name="formal">The method's formal parameter.</param>
+    [GeneratedCodeCallable]
     public static void CheckActiveClassFormal(bool enabledInMethod, string what, ActivationDescription argument,
                                               ActivationDescription formal)
     {
@@ -140,6 +145,7 @@ public abstract class CobolObject
     /// SR2), narrows through here too (kb/Work PB6353's sweep): its run-time type check is Table 13's EC-OO-UNIVERSAL ("A
     /// runtime type check failed"), raised only when the SET enables it, as every condition is (§2023:14.6.13.1.1).
     /// <paramref name="rule"/> names the rule the delivery is checked under, for the message.</para></summary>
+    [GeneratedCodeCallable]
     public static T? NarrowUniversal<T>(object? value, string what, string rule) where T : class
     {
         if (value is null or T) return (T?)value;
@@ -160,6 +166,7 @@ public abstract class CobolObject
     /// unrelated class cannot be held by typed code at all, so the run unit stops with an implementor-defined fatal
     /// error — the <see cref="NarrowUniversal{T}"/> posture, never an unchecked cast's InvalidCastException.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static T? ObjectView<T>(object? value, bool exactClass, string what) where T : class
     {
         if (value is null) return null;

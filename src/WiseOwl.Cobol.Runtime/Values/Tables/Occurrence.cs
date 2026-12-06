@@ -27,6 +27,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// allocation. The name is the subscript's, the first consumer: a reference modifier's position is an ordinal position
 /// of the same kind, and a second carrier type would be a second copy of this rule.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly struct Occurrence
 {
     private readonly string? _exact;
@@ -88,6 +89,7 @@ public readonly struct Occurrence
     /// <paramref name="integer"/> — optional sign and decimal digits (at most 38: the compiler saturates a longer literal at
     /// <see cref="Int128.MaxValue"/>), which is what the program wrote. Saturated like every other carrier, and carrying
     /// the literal's value for the diagnostic.</summary>
+    [GeneratedCodeCallable]
     public static Occurrence OfLiteral(string integer)
     {
         Int128 value = Int128.Parse(integer, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);

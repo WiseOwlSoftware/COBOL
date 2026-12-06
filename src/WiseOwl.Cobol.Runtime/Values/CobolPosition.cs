@@ -18,11 +18,13 @@ public interface IPositionUse
 }
 
 /// <summary>The two <see cref="IPositionUse"/>s.</summary>
+[GeneratedCodeCallable]
 public static class PositionUse
 {
     /// <summary>A subscript (§2023:8.4.2.3.4 GR1b, EC-BOUND-SUBSCRIPT), and every other integer the runtime positions
     /// by through the same read: the OCCURS DEPENDING current count, a RECORD VARYING DEPENDING length, a report
     /// DEPENDING count. With checking off a fractional position truncates toward zero and the reference continues.</summary>
+    [GeneratedCodeCallable]
     public readonly struct Subscript : IPositionUse
     {
         /// <inheritdoc/>
@@ -34,6 +36,7 @@ public static class PositionUse
     /// position is the same violation as an out-of-range one and takes the same outcome
     /// (<see cref="ExceptionState.RefModViolation"/>: raised when checking is on, the run unit's termination when it is
     /// off, kb/Work R60).</summary>
+    [GeneratedCodeCallable]
     public readonly struct RefMod : IPositionUse
     {
         /// <inheritdoc/>
@@ -48,14 +51,17 @@ public static class PositionUse
 /// alphanumeric / national / boolean item whose digit characters the documented COBOL0844 leniency decodes as an
 /// unsigned integer. A NUMERIC position operand never comes here: it reads through
 /// <see cref="CobolPosition{TUse}.Read(long, in NumProfile)"/>, which is where §2023:14.6.13.2 GR2 lives.</summary>
+[GeneratedCodeCallable]
 public static class CobolPosition
 {
     /// <summary>An index data item's occurrence number, as it is.</summary>
+    [GeneratedCodeCallable]
     public static long Digits(long value) => value;
 
     /// <summary>The digit decode of a non-numeric item's characters — <see cref="CobolNum.DigitMagnitude"/>, the
     /// extension COBOL0844's <c>--permissive</c> message promises (kb/Work PB170). Not a rule 2 read: the operand is
     /// not a numeric sending item, so there is no numeric class condition for its content to fail.</summary>
+    [GeneratedCodeCallable]
     public static Occurrence Digits(string image) => Occurrence.Of(CobolNum.DigitMagnitude(image), 0);
 }
 
@@ -88,6 +94,7 @@ public static class CobolPosition
 /// the item read narrows it, and only that narrowing saturates.</para>
 /// </summary>
 /// <typeparam name="TUse">The position's use: <see cref="PositionUse.Subscript"/> or <see cref="PositionUse.RefMod"/>.</typeparam>
+[GeneratedCodeCallable]
 public static class CobolPosition<TUse> where TUse : struct, IPositionUse
 {
     /// <summary>A numeric item held on the native <c>long</c> carrier, as a position.</summary>
