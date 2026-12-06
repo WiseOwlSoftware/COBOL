@@ -1,0 +1,28 @@
+## PB6832: the C# back end is an assembly of its own, the compiler keeps the contract and loses Roslyn, and the host composes
+
+The owner decided on 2026-12-05 that there will be three back ends (Roslyn, System.Reflection.Metadata and Cecil), each in a DLL of its own, separate from the others and from the compiler (kb/Work PB6832; design D1). This is the first stage: the back end that exists leaves the compiler. Nothing a compilation produces changes.
+
+**The assemblies.**
+- `src/WiseOwl.Cobol.Compiler/CodeGen/` moved by `git mv` to `src/WiseOwl.Cobol.Backend.CSharp/` (83 files; namespace `WiseOwl.Cobol.Backend.CSharp[.Emit|.Verbs|.DataDivision|.Roslyn]`). It is the only product assembly that references `Microsoft.CodeAnalysis`.
+- `WiseOwl.Cobol.Compiler` keeps the contract in `Backend/`: `public abstract class CodeGenBackend` (`Id`, and an internal abstract `Emit(BoundCompilation, BackendOptions)`), `BackendId` (`CSharp`, `CilSrm`, `CilCecil`), `BackendOptions`, `BackendArtifact` (now with `PdbPath`), and the deployment every back end shares (`AssemblyPackager`, `OutputFileProtocol`). It has no Roslyn package reference.
+- `CompilerDriver.Compile(Options, CodeGenBackend)`: the back end is an argument. The command line constructs it by name (`src/WiseOwl.Cobol.Cli/Backends.cs`), with no reflection, so the ReadyToRun images of PB6808 carry it. `--backend` waits for the second back end.
+
+**Why an abstract class.** `BoundCompilation` is internal, so a public interface cannot name it, and the host needs a public type to pass. A public class with an internal abstract `Emit` says what is true: any host can hold a back end, and only an assembly the compiler grants its internals can be one.
+
+**The friend grant.** The compiler grants `InternalsVisibleTo` to the back end. Measured from the two built assemblies' metadata, the back end names 549 top-level compiler types: 472 public and 77 internal. Making those 77 (and the internal members of the public ones) a deliberate public surface is the next change; doing it inside a move that five open branches must merge across would have cost them the merge.
+
+**What the move found: four binder rules lived in the emitter's folder.** The compiler may not reference a back end, so each went to the side that owns it.
+- `FigurativeConstants.Classify`, `KindOf` and `FillChar` (13 binder call sites) are `Binding/FigurativeConstants.cs`. The two members that render a fill as a C# literal through Roslyn's `SymbolDisplay` are the back end's `FigurativeLiterals`.
+- `EditedImageOfNumericValue` and `TryParseNumeric` are `Binding/ValueClauseImage.cs` and call the runtime's editor directly. `RuntimeApi.EditCompose` and `EditComposeFloat` had no other caller and are deleted.
+- Item identification split along its real seam. The binder asked `IdentifiesAtRunTime`, which ran the emitter's `Freeze` with a hoist that did nothing, and `Freeze` rendered C# text to hand it over. The walk is now `Binding/Bound/ItemIdentification.cs`, driven through `IIdentificationHoist` (a position, a storage cell); the back end's `PlaceIdentification` supplies the hoist that renders the fragment and names the local, and the binder's probe renders nothing.
+- `ValueLiteralScreen` calls `CobolString.FigToWidth` itself.
+
+**The analyzer followed.** `EditionCiteAnalyzer` exempted the path segment `CodeGen` (its strings are emitted C#); it exempts `WiseOwl.Cobol.Backend.CSharp`. Its WOCA0002 rule saw the new grant and required `[EditionDerived]` on `RecordAreaRule.InForce`.
+
+**The tests.** 129 `CompilerDriver.Compile` calls pass `new RoslynBackend()`. About 150 drift tests read product source by path: a scan of the whole compiler reads both source roots, a guard over the old folder reads the back end, and each pin is re-keyed. Three pins changed value: `InlineEditionComparison` (ValueInitializer 2 to 1, ValueClauseImage 0 to 1: the same comparison, moved), `ThrowArmRatchet` (the deleted `BackendFactory` arm), and the listing's string-parameter list (128 to 129: `Classify` is now a binder member). The inventory's code sites were re-pointed (2,753 citations). The compiled-program cache key walks from the compiler and from the back end, since the compiler no longer reaches Roslyn. The architecture test gains the assembly-reference rules: the compiler references no back end and no `Microsoft.CodeAnalysis`, no back end references another, only a host composes.
+
+**Behavior neutrality** (E:/COBOL-coord/scratch/pb6832-w2/report.md, base ff28484b09 against 7f836cc6bc).
+- The PB2116 oracle: `=== ARCH-ORACLE: IDENTICAL — 24283 cases`.
+- A command-line differential of 450 programs (330 conformance, 120 NIST) at 85, 2002 and 2023, 1,350 compiles a leg: 0 differences in the compile's exit code and output, the 601 `.g.cs` files, the 1,350 `.lst.json` files, the PDB sequence points, the metadata and IL, and the 599 runs' output. The raw differences are the MVID and PDB id, three listing lines that wrap because the scratch directory of one leg is two characters longer, and `mcs.store`, which differs base against base.
+
+**Self-review.** Architecture: one contract, one factory in the host, no forwarder left behind (`ICodeGenBackend`, `BackendFactory` and the two unused `RuntimeApi` folds are deleted, not kept). Code: `ItemIdentification.Freeze` keeps the hoist order of the walk it replaces (backing path, offset, coding, cell, ordinal, then the cell root), which the differential's identical `.g.cs` confirms. Performance: the probe allocates one small object where a closure was allocated. Duplication: the fill rule, the edited-image rule and the freeze walk each have one home.
