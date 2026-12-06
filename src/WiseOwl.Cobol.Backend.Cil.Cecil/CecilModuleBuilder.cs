@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Diagnostics;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Collections.Generic;
@@ -114,20 +115,7 @@ internal sealed class CecilModuleBuilder
         }
         AddAttributes(_module.Assembly.CustomAttributes, _source.AssemblyAttributes);
 
-        switch (_source.Kind, _source.EntryPoint)
-        {
-            case (IlModuleKind.ConsoleApplication, null):
-                throw new IlModelException($"the console application {_source.AssemblyName} has no entry point");
-            case (IlModuleKind.Library, not null):
-                throw new IlModelException($"the library {_source.AssemblyName} states an entry point");
-            case (_, { } entry):
-                _module.EntryPoint = (MethodDefinition)Method(entry);
-                break;
-        }
-
-        foreach (IlDocument document in _source.Documents)
-            if (!_documents.ContainsKey(document))
-                throw new IlModelException($"the document {document.Name} is named by no sequence point; Mono.Cecil writes only the documents a point names");
+        if (_source.EntryPoint is { } entry) _module.EntryPoint = (MethodDefinition)Method(entry);
     }
 
     private TypeDefinition DefineType(IlTypeDef seam, List<(IlTypeDef, TypeDefinition)> definitions)
@@ -142,8 +130,6 @@ internal sealed class CecilModuleBuilder
     private void DefineMembers(IlTypeDef seam, TypeDefinition cecil)
     {
         if (seam.BaseType is { } baseType) cecil.BaseType = TokenType(baseType);
-        if (cecil.IsValueType != seam.IsValueType)
-            throw new IlModelException($"{seam} is stated {(seam.IsValueType ? "a value type" : "a reference type")} and its base type {seam.BaseType} says otherwise");
         foreach (IlType face in seam.Interfaces) cecil.Interfaces.Add(new InterfaceImplementation(TokenType(face)));
         foreach (IlFieldDef field in seam.Fields)
         {
@@ -153,8 +139,6 @@ internal sealed class CecilModuleBuilder
         }
         foreach (IlMethodDef method in seam.Methods)
         {
-            if (method.Signature.GenericArity != 0)
-                throw new IlModelException($"{method} is a generic method definition; the seam names no generic parameters to define");
             var cecilMethod = new MethodDefinition(method.Name, (CecilMethodAttributes)method.Flags, Type(method.Signature.ReturnType))
             {
                 ImplAttributes = (CecilMethodImplAttributes)method.ImplFlags,
@@ -165,12 +149,8 @@ internal sealed class CecilModuleBuilder
             cecil.Methods.Add(cecilMethod);
             _methods.Add(method, cecilMethod);
 
-            // Cecil writes a body exactly when the flags allow one; the seam must agree, or a body would be dropped or an
-            // empty one invented.
-            if (cecilMethod.HasBody != method.Body is not null)
-                throw new IlModelException(method.Body is null
-                    ? $"{method} has no body and its flags require one"
-                    : $"{method} has a body and its flags allow none");
+            // Cecil writes a body exactly when its flags allow one (MethodDefinition.HasBody), the rule IlModuleValidator
+            // holds the seam to.
             if (method.Body is not null) _bodies.Add((method, cecilMethod));
         }
     }
@@ -222,7 +202,7 @@ internal sealed class CecilModuleBuilder
             IlPrimitive.Object => system.Object,
             IlPrimitive.IntPtr => system.IntPtr,
             IlPrimitive.UIntPtr => system.UIntPtr,
-            _ => throw new IlModelException($"the Cecil writer has no built-in type {kind}"),
+            _ => throw new UnreachableException($"IlModuleValidator admits no built-in type {kind}"),
         };
     }
 
@@ -230,8 +210,7 @@ internal sealed class CecilModuleBuilder
     {
         if (!_primitiveTokens.TryGetValue(kind, out TypeReference? reference))
         {
-            IlAssemblyRef coreLibrary = _source.CoreLibrary
-                ?? throw new IlModelException($"the built-in type {kind} is named as a token and the module states no core library");
+            IlAssemblyRef coreLibrary = _source.CoreLibrary!;
             bool isValueType = kind is not (IlPrimitive.String or IlPrimitive.Object);
             reference = new TypeReference("System", kind.ToString(), _module, Assembly(coreLibrary), isValueType);
             _primitiveTokens.Add(kind, reference);
@@ -255,8 +234,7 @@ internal sealed class CecilModuleBuilder
                 : new OptionalModifierType(TokenType(m.Modifier), Type(m.Element)),
             IlGenericInstanceType g => GenericInstance(g),
             IlGenericParameterType p => GenericParameter(p),
-            IlTypeDef d => throw new IlModelException($"{d} is not a type definition of this module"),
-            _ => throw new IlModelException($"the Cecil writer cannot state the type {seam}"),
+            _ => throw new UnreachableException($"IlModuleValidator admits no type {seam} here"),
         };
         _types.Add(seam, cecil);
         return cecil;
@@ -300,10 +278,8 @@ internal sealed class CecilModuleBuilder
                 cecil = instance;
                 break;
             }
-            case IlMethodDef d:
-                throw new IlModelException($"{d} is not a method definition of this module");
             default:
-                throw new IlModelException($"the Cecil writer cannot state the method {seam}");
+                throw new UnreachableException($"IlModuleValidator admits no method {seam} here");
         }
         _methods.Add(seam, cecil);
         return cecil;
@@ -315,8 +291,7 @@ internal sealed class CecilModuleBuilder
         cecil = seam switch
         {
             IlFieldRef r => new FieldReference(r.Name, Type(r.FieldType), TokenType(r.DeclaringType)),
-            IlFieldDef d => throw new IlModelException($"{d} is not a field definition of this module"),
-            _ => throw new IlModelException($"the Cecil writer cannot state the field {seam}"),
+            _ => throw new UnreachableException($"IlModuleValidator admits no field {seam} here"),
         };
         _fields.Add(seam, cecil);
         return cecil;
@@ -350,7 +325,6 @@ internal sealed class CecilModuleBuilder
         for (int i = 0; i < body.Locals.Length; i++)
         {
             IlLocal local = body.Locals[i];
-            if (local.Index != i) throw new IlModelException($"{seam}: local {i} states the slot {local.Index}");
             TypeReference type = Type(local.Type);
             variables[i] = new VariableDefinition(local.Pinned ? new PinnedType(type) : type);
             cecil.Variables.Add(variables[i]);
@@ -364,7 +338,7 @@ internal sealed class CecilModuleBuilder
         {
             OpCode op = CecilOpCodes.Of(code[i].Op);
             instructions[i].OpCode = op;
-            instructions[i].Operand = Operand(seam, method, body, i, op, variables, instructions);
+            instructions[i].Operand = Operand(method, body, i, op, variables, instructions);
             cecil.Instructions.Add(instructions[i]);
         }
 
@@ -376,7 +350,7 @@ internal sealed class CecilModuleBuilder
                 IlRegionKind.Filter => ExceptionHandlerType.Filter,
                 IlRegionKind.Finally => ExceptionHandlerType.Finally,
                 IlRegionKind.Fault => ExceptionHandlerType.Fault,
-                _ => throw new IlModelException($"{seam}: the Cecil writer has no exception clause kind {region.Kind}"),
+                _ => throw new UnreachableException($"IlModuleValidator admits no {region.Kind} clause"),
             })
             {
                 TryStart = instructions[region.TryStart],
@@ -400,41 +374,32 @@ internal sealed class CecilModuleBuilder
             });
         }
 
-        if (!body.Scopes.IsEmpty) method.DebugInformation.Scope = Scopes(seam, body, instructions, variables, _rootImport);
+        if (!body.Scopes.IsEmpty) method.DebugInformation.Scope = Scopes(body, instructions, variables, _rootImport);
     }
 
     /// <summary>The body's local scopes as Cecil's tree. Cecil writes the tree in pre-order with children in the order
-    /// added, which is the seam's list order (start ascending, then length descending): each scope's parent precedes it.</summary>
-    private static ScopeDebugInformation Scopes(IlMethodDef seam, IlBody body, Instruction[] instructions, VariableDefinition[] variables,
+    /// added, which is the seam's list order (start ascending, then length descending): each scope's parent precedes it
+    /// (IlModuleValidator). EVERY scope, nested ones included, names the module's one import scope, as the System.Reflection.Metadata
+    /// writer's LocalScope rows do and as Roslyn writes them.</summary>
+    private static ScopeDebugInformation Scopes(IlBody body, Instruction[] instructions, VariableDefinition[] variables,
         ImportDebugInformation import)
     {
         var scopes = new ScopeDebugInformation[body.Scopes.Length];
         for (int i = 0; i < body.Scopes.Length; i++)
         {
             IlLocalScope scope = body.Scopes[i];
-            if ((i == 0) != (scope.Parent < 0) || scope.Parent >= i)
-                throw new IlModelException($"{seam}: local scope {i} names the parent {scope.Parent}; the root is first and every parent precedes its child");
-            if (scope.Start < 0 || scope.Start >= instructions.Length || scope.End > instructions.Length)
-                throw new IlModelException($"{seam}: the local scope [{scope.Start},{scope.End}) lies outside the body");
-            var cecil = new ScopeDebugInformation(instructions[scope.Start], At(instructions, scope.End));
-            foreach (IlLocal local in scope.Locals)
-            {
-                if (local.Name is null) throw new IlModelException($"{seam}: local {local.Index} is in a scope and has no name");
-                if (local.Index < 0 || local.Index >= variables.Length) throw new IlModelException($"{seam}: a scope names local {local.Index}, which the body does not declare");
-                cecil.Variables.Add(new VariableDebugInformation(variables[local.Index], local.Name));
-            }
+            var cecil = new ScopeDebugInformation(instructions[scope.Start], At(instructions, scope.End)) { Import = import };
+            foreach (IlLocal local in scope.Locals) cecil.Variables.Add(new VariableDebugInformation(variables[local.Index], local.Name!));
             scopes[i] = cecil;
             if (i > 0) scopes[scope.Parent].Scopes.Add(cecil);
         }
-        scopes[0].Import = import;
         return scopes[0];
     }
 
     /// <summary>The instruction at an exclusive end: null for the body's end, as Cecil states it.</summary>
     private static Instruction? At(Instruction[] instructions, int index) => index == instructions.Length ? null : instructions[index];
 
-    private object? Operand(IlMethodDef seam, MethodDefinition method, IlBody body, int index, OpCode op,
-        VariableDefinition[] variables, Instruction[] instructions)
+    private object? Operand(MethodDefinition method, IlBody body, int index, OpCode op, VariableDefinition[] variables, Instruction[] instructions)
     {
         IlInstruction ins = body.Instructions[index];
         switch (op.OperandType)
@@ -442,83 +407,46 @@ internal sealed class CecilModuleBuilder
             case OperandType.InlineNone:
                 return null;
             case OperandType.ShortInlineI:
-                return (sbyte)Checked(seam, index, ins.Value, sbyte.MinValue, sbyte.MaxValue);
+                return (sbyte)ins.Value;
             case OperandType.InlineI:
-                return (int)Checked(seam, index, ins.Value, int.MinValue, int.MaxValue);
+                return (int)ins.Value;
             case OperandType.InlineI8:
                 return ins.Value;
             case OperandType.ShortInlineR:
-                return BitConverter.Int32BitsToSingle((int)Checked(seam, index, ins.Value, int.MinValue, int.MaxValue));
+                return BitConverter.Int32BitsToSingle((int)ins.Value);
             case OperandType.InlineR:
                 return BitConverter.Int64BitsToDouble(ins.Value);
             case OperandType.ShortInlineVar:
             case OperandType.InlineVar:
-            {
-                long slot = Checked(seam, index, ins.Value, 0, op.OperandType == OperandType.ShortInlineVar ? byte.MaxValue : ushort.MaxValue - 1);
-                return slot < variables.Length ? variables[slot] : throw new IlModelException($"{seam}: instruction {index} names local {slot} of {variables.Length}");
-            }
+                return variables[ins.Value];
             case OperandType.ShortInlineArg:
             case OperandType.InlineArg:
-            {
-                long argument = Checked(seam, index, ins.Value, 0, op.OperandType == OperandType.ShortInlineArg ? byte.MaxValue : ushort.MaxValue - 1);
-                if (method.HasThis && argument == 0) return method.Body.ThisParameter;
-                int parameter = (int)argument - (method.HasThis ? 1 : 0);
-                return parameter < method.Parameters.Count
-                    ? method.Parameters[parameter]
-                    : throw new IlModelException($"{seam}: instruction {index} names argument {argument}");
-            }
+                return method.HasThis && ins.Value == 0 ? method.Body.ThisParameter : method.Parameters[(int)ins.Value - (method.HasThis ? 1 : 0)];
             case OperandType.ShortInlineBrTarget:
             case OperandType.InlineBrTarget:
-            {
-                long target = ins.Value;
-                if (target < 0 || target >= instructions.Length)
-                    throw new IlModelException($"{seam}: instruction {index} branches to instruction {target} of {instructions.Length}");
-                if (op.OperandType == OperandType.ShortInlineBrTarget)
-                {
-                    // Mono.Cecil truncates an over-long short displacement silently (D1 re-run section 2.4); the seam
-                    // chose the form, and a displacement that does not fit it is a seam defect stated here, not written.
-                    int displacement = body.OffsetOf((int)target) - body.EndOffsetOf(index);
-                    if (displacement is < sbyte.MinValue or > sbyte.MaxValue)
-                        throw new IlModelException($"{seam}: the short branch at instruction {index} spans {displacement} bytes");
-                }
-                return instructions[target];
-            }
+                // Mono.Cecil truncates an over-long short displacement silently (D1 re-run section 2.4); IlModuleValidator
+                // has held every short branch to a displacement that fits.
+                return instructions[ins.Value];
             case OperandType.InlineSwitch:
-            {
-                if (ins.Reference is not ImmutableArray<int> targets)
-                    throw new IlModelException($"{seam}: the switch at instruction {index} carries no jump table");
-                var cecilTargets = new Instruction[targets.Length];
-                for (int t = 0; t < targets.Length; t++)
-                {
-                    if (targets[t] < 0 || targets[t] >= instructions.Length)
-                        throw new IlModelException($"{seam}: the switch at instruction {index} jumps to instruction {targets[t]} of {instructions.Length}");
-                    cecilTargets[t] = instructions[targets[t]];
-                }
-                return cecilTargets;
-            }
+                return ((ImmutableArray<int>)ins.Reference!).Select(target => instructions[target]).ToArray();
             case OperandType.InlineString:
-                return ins.Reference as string ?? throw new IlModelException($"{seam}: instruction {index} ({ins.Op}) carries no string");
+                return (string)ins.Reference!;
             case OperandType.InlineType:
-                return ins.Reference is IlType type ? TokenType(type) : throw new IlModelException($"{seam}: instruction {index} ({ins.Op}) carries no type");
+                return TokenType((IlType)ins.Reference!);
             case OperandType.InlineMethod:
-                return ins.Reference is IlMethod called ? Method(called) : throw new IlModelException($"{seam}: instruction {index} ({ins.Op}) carries no method");
+                return Method((IlMethod)ins.Reference!);
             case OperandType.InlineField:
-                return ins.Reference is IlField field ? Field(field) : throw new IlModelException($"{seam}: instruction {index} ({ins.Op}) carries no field");
+                return Field((IlField)ins.Reference!);
             case OperandType.InlineTok:
                 return ins.Reference switch
                 {
                     IlType tokenType => TokenType(tokenType),
                     IlMethod member => Method(member),
                     IlField tokenField => Field(tokenField),
-                    _ => throw new IlModelException($"{seam}: instruction {index} ({ins.Op}) carries no token"),
+                    _ => throw new UnreachableException($"IlModuleValidator admits no {ins.Op} token {ins.Reference}"),
                 };
             default:
-                throw new IlModelException($"{seam}: the Cecil writer cannot state the operand of {ins.Op} ({op.OperandType})");
+                throw new UnreachableException($"the seam has no {ins.Op} operand of Mono.Cecil's kind {op.OperandType}");
         }
     }
-
-    private static long Checked(IlMethodDef seam, int index, long value, long min, long max) =>
-        value >= min && value <= max
-            ? value
-            : throw new IlModelException($"{seam}: the operand {value} of instruction {index} does not fit its form ({min} to {max})");
 }

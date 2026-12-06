@@ -22,20 +22,21 @@ namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 /// has none. The writer gives it a memory stream, so the name is <c>&lt;assembly&gt;.pdb</c> and never a path; an
 /// <see cref="IlWriteOptions.PdbFileName"/> other than that throws.</item>
 /// </list>
-/// The image's MVID is Cecil's deterministic one (a hash of the image before any max-stack patch), and its time stamp
-/// is 0, so one module gives the same bytes on every run.
+/// The module is checked first by <see cref="IlModuleValidator"/>, the one copy of what a writer may not write (the System.Reflection.Metadata
+/// writer runs the same check). The refusals this writer keeps are Mono.Cecil's own: the PDB name it can state, an assembly
+/// named as a core library (its type system would read built-in types from it), an opcode it lacks, an assembly it would
+/// load, and the layout and max stack it decides for itself on write (above).
+/// <para>The image's MVID is Cecil's deterministic one (a hash of the image before any max-stack patch), and its time stamp
+/// is 0, so one module gives the same bytes on every run.</para>
 /// </summary>
 public sealed class CecilWriter : IIlWriter
 {
     /// <inheritdoc/>
     public void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)
     {
-        ArgumentNullException.ThrowIfNull(module);
         ArgumentNullException.ThrowIfNull(pe);
-        ArgumentNullException.ThrowIfNull(options);
+        IlModuleValidator.Validate(module, pdb is not null, options);
         string expectedPdbName = module.AssemblyName + ".pdb";
-        if ((pdb is null) != (options.PdbFileName is null))
-            throw new IlModelException("a PDB stream and a PDB file name are given together or not at all");
         if (options.PdbFileName is { } pdbName && !string.Equals(pdbName, expectedPdbName, StringComparison.Ordinal))
             throw new IlModelException($"Mono.Cecil names the PDB {expectedPdbName} in the debug directory; the PDB file name {pdbName} cannot be stated");
 
