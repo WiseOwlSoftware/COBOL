@@ -288,14 +288,14 @@ public sealed class CodeWriter
     /// <summary><see cref="FirstSequencePoint(string)"/>, and besides it the point of a line whose code an optimized build may drop: a local
     /// declaration whose first initialized variable is a constant (<see cref="LinePoint.Droppable"/>, the locals it declares).</summary>
     internal static LinePoint? PointOf(string text) =>
-        SimpleStatement(text) is { } simple ? new LinePoint(simple.Start, simple.End, null) : ParsedPoint(text);
+        LexicalLine.TryRead(text, out var point) ? point : ParsedPoint(text);
 
     /// <summary><see cref="FirstSequencePoint(string)"/> read by Roslyn's parser alone.</summary>
     internal static (int Start, int End)? ParsedSequencePoint(string text) =>
         ParsedPoint(text) is { Droppable: null } point ? (point.Start, point.End) : null;
 
     /// <summary><see cref="PointOf(string)"/> read by Roslyn's parser alone.</summary>
-    private static LinePoint? ParsedPoint(string text)
+    internal static LinePoint? ParsedPoint(string text)
     {
         // A line that continues a statement an earlier line began (an else, a catch or finally clause, a do statement's while, a switch
         // label; each perhaps after the braces that close the earlier part) is parsed inside the head that makes it a statement, and its
@@ -356,29 +356,6 @@ public sealed class CodeWriter
             return ("switch (0) { ", static (s, from, to) => s is SwitchStatementSyntax { Sections: [var section, ..] }
                 ? PointOf(section.Statements.FirstOrDefault(), from, to) : null);
         return ("", static (s, from, to) => PointOf(s, from, to));
-    }
-
-    /// <summary>The sequence point of a line that is one simple statement, read without a parse (most of a program's lines are, and a
-    /// parse per statement cost every compilation several megabytes): an assignment or a call ending the line with its only semicolon,
-    /// holding no string, character, brace, lambda or declaration, whose point is the whole line. Null when the line is anything else,
-    /// and <see cref="FirstSequencePoint(string)"/> parses it; <c>CodeWriterTests</c> holds the two readings equal on every shape.</summary>
-    internal static (int Start, int End)? SimpleStatement(string text)
-    {
-        int end = text.Length;
-        while (end > 0 && text[end - 1] == ' ') end--;
-        if (end < 2 || text[end - 1] != ';') return null;
-        int start = 0;
-        while (start < end && text[start] == ' ') start++;
-        if (start == end || !(char.IsAsciiLetter(text[start]) || text[start] == '_')) return null;
-        var body = text.AsSpan(start, end - 1 - start);
-        if (body.IndexOfAny("\"'{};") >= 0 || body.Contains("=>", StringComparison.Ordinal)) return null;
-        // An assignment's target is one name, member or element: a space before its '=' ends that, and a declaration (a type, a space, a
-        // name) has one, as has a keyword statement (return, throw, goto, new ...), each left to the parse.
-        int assign = body.IndexOf(" = ", StringComparison.Ordinal);
-        int open = body.IndexOf('(');
-        int head = assign >= 0 && (open < 0 || assign < open) ? assign : open;
-        if (head <= 0 || body[..head].Contains(' ')) return null;
-        return (start, end);
     }
 
     /// <summary>The point <paramref name="point"/> when it lies on the line, the text from <paramref name="from"/> to <paramref name="to"/>,
@@ -519,9 +496,14 @@ public sealed class CodeWriter
     /// the local, or when it keeps the local on the evaluation stack (a store overwritten before any read, in straight-line code); a local
     /// used inside a try, catch or finally block, a lambda or a local function, the body of an if or a switch section, or a loop, or passed
     /// by reference, is never kept on the stack. So the store is kept when the local is read and used in one of those places; otherwise
-    /// the writer cannot tell, and says no.
+    /// the writer cannot tell, and says no. A local no line reads (a flag only ever assigned) is settled without a parse
+    /// (<see cref="LexicalLine.MayBeRead"/>).
     /// <c>CodeWriterTests</c> holds this to Roslyn's own PDB.</summary>
-    private static bool Kept(string text, List<string> locals)
+    internal static bool Kept(string text, List<string> locals) =>
+        LexicalLine.MayBeRead(text, locals) && KeptByParse(text, locals);
+
+    /// <summary><see cref="Kept"/> read by Roslyn's parser alone.</summary>
+    internal static bool KeptByParse(string text, List<string> locals)
     {
         var block = SyntaxFactory.ParseStatement("{\n" + text + "\n}");
         foreach (string local in locals)
