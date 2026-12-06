@@ -49,4 +49,63 @@ public sealed class BareVerbSentenceEvidenceTests
         Assert.True(parser.ProcedureNameReadsMade == 1,
             $"the evidence is gathered once for the word, got {parser.ProcedureNameReadsMade} reads");
     }
+
+    private const string ReferencedGoback = "PROCEDURE DIVISION.\nMAIN-P.\n    PERFORM GOBACK.\n    STOP RUN.\nQ1.\n    GOBACK.\nQ2.\n    IF 1 = 1 GOBACK END-IF.\n";
+
+    private static (CobolParserCore Parser, CommonTokenStream Tokens) ParserOf(string text)
+    {
+        var lexer = new CobolLexer(new AntlrInputStream(text));
+        lexer.RemoveErrorListeners();
+        var tokens = new CommonTokenStream(lexer);
+        var parser = new CobolParserCore(tokens) { Edition = EditionInfo.Of(2023, false) };
+        parser.RemoveErrorListeners();
+        return (parser, tokens);
+    }
+
+    /// <summary>The references gathered in one pass stay true for the next while the token stream is as it was (kb/Work PB6813): the SLL
+    /// pass and the LL pass after it, and a gate round that changes nothing, each reset the parser and parse the same tokens, and a
+    /// rescan of the whole program per pass is what the memo kept across <c>Reset</c> removes.</summary>
+    [Fact]
+    public void References_AreGatheredOncePerTokenStream_NotOncePerPass()
+    {
+        var (parser, tokens) = ParserOf(ReferencedGoback);
+        tokens.Fill();   // the parser runs over a complete stream, as the compiler's rewriters leave it
+        parser.procedureDivision();
+        int firstPass = parser.ProcedureNameReadsMade;
+        Assert.True(firstPass > 0, "the program must make the speculative read this test counts");
+        tokens.Seek(0);
+        parser.Reset();
+        parser.procedureDivision();
+        Assert.Equal(firstPass, parser.ProcedureNameReadsMade);
+    }
+
+    /// <summary>A token whose type changes between passes (the reservation gate frees a word) makes the evidence stale: the next pass rescans.</summary>
+    [Fact]
+    public void References_AreGatheredAgain_WhenATokenIsRetyped()
+    {
+        var (parser, tokens) = ParserOf(ReferencedGoback);
+        tokens.Fill();   // the parser runs over a complete stream, as the compiler's rewriters leave it
+        parser.procedureDivision();
+        int firstPass = parser.ProcedureNameReadsMade;
+        var freed = tokens.GetTokens().Where(t => t.Type == CobolLexer.GOBACK).ElementAt(2);   // the one inside the IF
+        ((CommonToken)freed).Type = CobolLexer.IDENTIFIER;
+        tokens.Seek(0);
+        parser.Reset();
+        parser.procedureDivision();
+        Assert.True(parser.ProcedureNameReadsMade > firstPass, $"a changed stream must not be answered from the earlier pass memo: {firstPass} then {parser.ProcedureNameReadsMade}");
+    }
+
+    /// <summary>Every speculative reading predicts through the one DFA (kb/Work PB6813): once a reading has learned its decisions, the same
+    /// reading in a new parser adds no DFA state, and the first reading did add some, so the readings share what they learn.</summary>
+    [Fact]
+    public void Readings_ShareOneWarmPredictionDfa()
+    {
+        var (first, _) = ParserOf(ReferencedGoback);
+        first.procedureDivision();
+        int learned = CobolParserCore.ReadingDfaStates;
+        Assert.True(learned > 0, "the readings learned no DFA state: they predict through a private DFA");
+        var (second, _) = ParserOf(ReferencedGoback);
+        second.procedureDivision();
+        Assert.Equal(learned, CobolParserCore.ReadingDfaStates);
+    }
 }
