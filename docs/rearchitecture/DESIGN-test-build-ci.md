@@ -2975,15 +2975,16 @@ on the same loaded host.
 **The child budget (kb/Work PB6807).** A worker is a LEAF child that lives for the run, and holding a slot for its life would pin a slot
 while the worker idles through its test's program run, so the slot is held PER REQUEST: `WorkerPool.request` is the one place a worker is given
 work, as `execute` is the one place a program or cold compiler is started, and each wraps its child in one `child_slots().acquire(...)`
-whose wait is never charged to the request's hang guard (the guard starts when the slot is held, which `WorkerPool.request` already does by
-calling `worker.request` after it). The wrap is added to `WorkerPool.request` by whichever of the two landings is second.
+whose wait is never charged to the request's hang guard (the guard starts when the slot is held: `WorkerPool.request` calls `worker.request`,
+whose answer wait is the guard, inside the slot). An idle worker holds no slot.
 
 **Guards.** `CompileWorkerTests` (Unit): a request is answered as a cold process answers it (exit, streams, assembly bytes), sees its own directory and
 environment and no other's, and what the worker cannot serve is refused. `CompileWorkerDriftTests` (RepoDrift): the adapter declares the worker for
 `compile` and `flag` and never `run`, `run.py` routes served operations to workers by default and compiles a control once, and no test source
 starts the `cobol` command without being named with its reason, so a new harness that starts a cold compile per program is refused. `run.py
 --self-test` (a gate audit): the same verdicts through workers as through cold processes, a control compiled once, a worker that dies or hangs ends
-one request.
+one request, and a request holds a child slot for its length and frees it after. `ChildBudgetDriftTests` (RepoDrift) pins the slot's
+place in `WorkerPool.request`, before the compile is handed to the worker.
 
 **Not done here.** `scripts/guard-compile.sh`, the CLI guard's per-program `dotnet "$CLI" --nist` loop, still starts a cold process per program.
 

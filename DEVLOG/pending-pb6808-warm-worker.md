@@ -12,4 +12,6 @@ A cold `cobol.exe` compile of a 40-line program costs 1.8 s of CPU even after Re
 
 **Tests.** `run.py --self-test` (worker arms: same verdicts as cold, control compiled once, dead, hung, refusing and flooding workers), `CompileWorkerTests` (4, the worker as a real child process against cold twins), `CompileWorkerDriftTests` (3, which refuses a harness that starts a cold compiler per program).
 
-**Left open.** PB6807's per-request child slot in `WorkerPool.request`; `scripts/guard-compile.sh`'s cold `--nist` loop.
+**The child budget.** With PB6807 on main, `WorkerPool.request` holds one host-wide child slot for each compile request, its hang guard starting inside the slot; an idle worker holds none. `run.py --self-test` measures the hold on a one-slot pool (a mutant without the wrap fails it), and `ChildBudgetDriftTests` pins its place.
+
+**Left open.** `scripts/guard-compile.sh`'s cold `--nist` loop.
