@@ -2995,7 +2995,7 @@ assemblies with clean layering:**
    lookup is one scope-aware `SymbolTable`; a source-generated exhaustive visitor over the sealed bound tree makes a
    missing arm a COMPILE error; CodeGen decomposes into `ProgramEmitter` + per-verb emitters + renderers over an
    immutable `EmitContext`, with a structural (non-string) `Place` rendered by a Roslyn-side `PlaceRenderer` behind an
-   **`ICodeGenBackend`** seam and a typed `RuntimeApi` façade. **The binder is edition-AGNOSTIC** (zero `Check` calls save the UDF exception; the complete remainder is the DESIGN-version-conformance-pipeline §1.1 ledger);
+   **`CodeGenBackend`** seam and a typed `RuntimeApi` façade. **The binder is edition-AGNOSTIC** (zero `Check` calls save the UDF exception; the complete remainder is the DESIGN-version-conformance-pipeline §1.1 ledger);
    edition conformance is ONE `VersionConformancePass` over the bound tree, and **bind and emit are SEPARATE phases the
    driver gates** so codegen never runs on an errored tree (`DESIGN-version-conformance-pipeline.md`). Pipeline:
    `parse → bind (edition-agnostic) → VersionConformancePass → emit-if-clean → backend`.
@@ -3055,14 +3055,14 @@ aspirational — it is a scheduled deliverable and a *cross-cutting architectura
   categories, scaled-integer numeric facts). It must contain **no** C# strings/identifiers, Roslyn `Syntax*`, `using`
   decisions, .NET type names, or format literals. Phases 05/06/07 must each enforce this (see
   `DESIGN-backend-abstraction.md` for the exact contract + the "backend-neutrality" test).
-- Code generation is **one visitor per backend over that IR**, behind `ICodeGenBackend`; `RoslynBackend` and the future
+- Code generation is **one visitor per backend over that IR**, behind `CodeGenBackend`; `RoslynBackend` and the future
   `CilBackend` share the model walk, a neutral `RuntimeMembers` runtime-op vocabulary (both call the same `WiseOwl.Cobol.Runtime`), and the ONE CLR
   name allocator `CsNames.Allocate`, whose bind-time names are the module's ABI for both backends. **Backend = Mono.Cecil** (chosen for real portable-PDB /
   sequence-point support — Reflection.Emit lacks it — plus explicit metadata authoring for EXTERNAL/GLOBAL/cross-CALL
   + OO hierarchies, MIT license, decades-mature; isolated in a leaf `WiseOwl.Cobol.Backend.Cil` assembly so the default
   Roslyn path stays Cecil-free). Reflection.Emit is used ONLY for the throwaway seam-proof.
 - The **seam-proof lands as PHASE-16 Milestone 0** — a `NullBackend` + a tiny in-box Reflection.Emit `DisplayBackend`
-  + the executable backend-contract test — proving `ICodeGenBackend` is real and the bound tree carries no C# *by a
+  + the executable backend-contract test — proving `CodeGenBackend` is real and the bound tree carries no C# *by a
   second consumer* before the full backend build-out. (Originally scoped as a post-P07 milestone; P07 closed at
   Step 12 without it, and `DESIGN-backend-abstraction.md` formalizes it as PHASE-16 M0. The bound-tree neutrality
   invariant it proves is guarded in the interim by the §7 I1 `BackendNeutrality` grep gate.) **Phase 16** then
@@ -3129,7 +3129,7 @@ phase boundary.
 | ☐ | 15 | C | MED/HIGH | 14 | **= v1.0 (D14: 100% conforming ×4).** G8 legacy retirement (three cuts) + §2023:4.2.16 conformance docs + runtime namespace flip + **§"CUT 2.5" D10 SUBSCRIPT-mode removal** (relocated from P04; runs after Cut 2 deletes the legacy `SUB_*` consumer). **⚖ R69 (2026-10-06): Cuts 1, 2 and 2.5 are DECOUPLED from v1.0 and run now as kb/Work cluster `PB2108`; v1.0 = Cut 3 + the §2023:4.2.16 docs.** | Part II §PHASE-15 |
 | ☐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14 — off the conformance critical path). CIL/Cecil backend + backend-neutrality proof** (`--backend cil`, equivalence harness) | Part II §PHASE-16 |
 
-> **Phase 16 sequencing:** its cheap *seam-proof* milestone (Milestone 0 — proving `ICodeGenBackend` is real and the
+> **Phase 16 sequencing:** its cheap *seam-proof* milestone (Milestone 0 — proving `CodeGenBackend` is real and the
 > bound tree carries no C#) was originally scoped for the post-Phase-07 slot but deferred to PHASE-16 M0 (P07 closed
 > at Step 12 without it); the interim guard is the §7 I1 `BackendNeutrality` gate. The full `CilBackend` build-out
 > then proceeds behind the backend-equivalence harness. See `PHASE-16` for the exact milestone breakdown.
@@ -4035,7 +4035,7 @@ fails — the missing precondition belongs to an earlier phase, not here.
 git tag -l legacy-byte-engine-final                       # the archive tag exists (docs/rearchitecture/LEGACY-ARCHIVE.md)
 ls tests/nist/corpus.tsv                                  # P0 corpus manifest must exist
 # P7/P8 done: the RuntimeApi façade is the single runtime ABI surface.
-ls src/WiseOwl.Cobol.Compiler/CodeGen/**/RuntimeApi.cs 2>/dev/null || find src/WiseOwl.Cobol.Compiler -name RuntimeApi.cs
+ls src/WiseOwl.Cobol.Backend.CSharp/**/RuntimeApi.cs 2>/dev/null || find src/WiseOwl.Cobol.Compiler -name RuntimeApi.cs
 ```
 
 Expected: the tag is listed, `corpus.tsv` and `RuntimeApi.cs` exist. If `RuntimeApi.cs` does not exist, step 9 (the
@@ -4086,7 +4086,7 @@ Files/dirs **changed (Cut 3 and the documentation set):**
 - `src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj`: `RootNamespace` → `WiseOwl.Cobol.Runtime`; csproj banner updated
   (no longer "renamed at G8; stays WiseOwl.Cobol.Runtime through G0-G7").
 - Every `src/WiseOwl.Cobol.Runtime/**/*.cs`: `namespace WiseOwl.Cobol.Runtime[.X]` → `namespace WiseOwl.Cobol.Runtime[.X]`.
-- The `RuntimeApi` façade (`src/WiseOwl.Cobol.Compiler/CodeGen/.../RuntimeApi.cs`): the ONE place the emitted `using`
+- The `RuntimeApi` façade (`src/WiseOwl.Cobol.Backend.CSharp/.../RuntimeApi.cs`): the ONE place the emitted `using`
   namespace(s) is produced flips to `WiseOwl.Cobol.Runtime`. Every runtime member reference in generated code follows.
 - `docs/DOC_INDEX.md`: rows for `CONFORMANCE.md` and this phase doc added.
 
@@ -4346,7 +4346,7 @@ Before starting, confirm P6/P7 landed the neutral seam (grep to verify — all m
 
 ```bash
 cd E:/COBOL
-grep -rln "interface ICodeGenBackend"     src/WiseOwl.Cobol.Compiler/CodeGen   # P7 Step 1 seam
+grep -rln "interface CodeGenBackend"     src/WiseOwl.Cobol.Backend.CSharp   # P7 Step 1 seam
 grep -rln "record BoundCompilation"        src/WiseOwl.Cobol.Compiler/Binding   # P6 immutable result
 grep -rln "record AccessPath"              src/WiseOwl.Cobol.Compiler/Binding   # P7 Step 11 structural Place
 grep -rln "class RuntimeMembers"             src/WiseOwl.Cobol.Compiler           # neutral runtime catalogue (DESIGN-backend-abstraction §2.3)
@@ -4396,7 +4396,7 @@ The rearchitecture plan names the dual-backend seam (`DESIGN-codegen-backend.md 
 (P7 Step 11), but **no phase actually builds or even seam-proves a second backend**. Consequences the plan leaves
 open:
 
-1. **The seam is untested by a real consumer.** `ICodeGenBackend` with one implementation is an interface, not a
+1. **The seam is untested by a real consumer.** `CodeGenBackend` with one implementation is an interface, not a
    proven abstraction — nothing forces the tree to be genuinely neutral. A single C# string can creep back into a
    node (as `BoundSetCapacity.TablePath` `BoundTree.cs:516` and `BoundSearch` `BoundTree.cs:531` show today) and
    nothing fails until someone tries to write the second backend, years later.
@@ -4417,9 +4417,9 @@ harness, and CI on both backends — additive, Roslyn-default, battery-green thr
 When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-backend-abstraction.md §2–§4`):
 
 **Seam-proof (Milestone 0 — in-box, dependency-free)**
-- `CodeGen/NullBackend.cs` — `NullBackend : ICodeGenBackend` — consumes `BoundCompilation`, produces a
+- `Backend.CSharp/NullBackend.cs` — `NullBackend : CodeGenBackend` — consumes `BoundCompilation`, produces a
   `BackendArtifact(Success:true, …, AssemblyPath:null)` doing nothing; proves the driver→seam plumbing.
-- `CodeGen/DisplayBackend.cs` — `DisplayBackend : ICodeGenBackend` over **`System.Reflection.Emit`
+- `Backend.CSharp/DisplayBackend.cs` — `DisplayBackend : CodeGenBackend` over **`System.Reflection.Emit`
   `PersistedAssemblyBuilder`** (.NET 10 in-box) — lowers ONLY `BoundProgram`s whose statements are `BoundDisplay` of
   literal/field operands + `BoundStop`, emitting `Console.WriteLine` IL; every other node → a loud `NotSupported`.
   The dependency-free proof that a non-C# backend consumes the neutral tree.
@@ -4429,7 +4429,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 **Production CIL backend (Milestones 1–6 — Mono.Cecil, isolated assembly)**
 - assembly `src/WiseOwl.Cobol.Backend.Cil/` (refs `WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Runtime`, `Mono.Cecil`) — the ONLY
   place the Cecil dependency lives (`DESIGN-backend-abstraction.md §3.2`).
-- `CilBackend.cs` — `CilBackend : ICodeGenBackend`; drives `CilProgramEmitter` per unit; writes the PE + portable PDB
+- `CilBackend.cs` — `CilBackend : CodeGenBackend`; drives `CilProgramEmitter` per unit; writes the PE + portable PDB
   + `.runtimeconfig.json`.
 - `CilProgramEmitter.cs` — one program/class/interface unit → its `TypeDefinition` + the `__Dispatch` method + entry
   wrapper (the same shape the Roslyn `ProgramEmitter`/`DispatchEmitter` emit, in IL).
@@ -4462,8 +4462,8 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 
 ##### Step 0.1 — `NullBackend` + `BackendFactory` plumbing
 
-- **Files:** create `CodeGen/NullBackend.cs`; edit `CodeGen/ICodeGenBackend.cs` (`BackendFactory`), `CompilerDriver.cs`.
-- **Change:** `NullBackend : ICodeGenBackend` returns `BackendArtifact(true, [], null, null)`. Add a hidden
+- **Files:** create `Backend.CSharp/NullBackend.cs`; edit `Compiler/Backend/CodeGenBackend.cs` (`BackendFactory`), `CompilerDriver.cs`.
+- **Change:** `NullBackend : CodeGenBackend` returns `BackendArtifact(true, [], null, null)`. Add a hidden
   `--backend null` (test-only) so `CompilerDriver` can route a `BoundCompilation` to it. Proves the P6→P7 seam
   actually carries a `BoundCompilation` end-to-end with zero C# rendering.
 - **Verify:** `cobol x.cob --backend null` returns success and writes nothing; battery 1+2+3 green.
@@ -4471,8 +4471,8 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 
 ##### Step 0.2 — in-box `DisplayBackend` (Reflection.Emit, DISPLAY-only)
 
-- **Files:** create `CodeGen/DisplayBackend.cs`.
-- **Change:** `DisplayBackend : ICodeGenBackend` over `System.Reflection.Emit.PersistedAssemblyBuilder` (.NET 10
+- **Files:** create `Backend.CSharp/DisplayBackend.cs`.
+- **Change:** `DisplayBackend : CodeGenBackend` over `System.Reflection.Emit.PersistedAssemblyBuilder` (.NET 10
   in-box — no external dependency, `DESIGN-backend-abstraction.md §3.3`). Walk `BoundCompilation`; for a
   `BoundProgram` whose statements are `BoundDisplay` (of `BoundStringLiteral`/`BoundNumericLiteral`/simple
   `BoundFieldOperand`) and `BoundStop`, emit a `Main` that `call`s `Console.WriteLine`/`Console.Write`; every other
@@ -4504,7 +4504,7 @@ When P16 is DONE, these exist with these responsibilities (grounded in `DESIGN-b
 - **Files:** create `src/WiseOwl.Cobol.Backend.Cil/WiseOwl.Cobol.Backend.Cil.csproj` (refs `WiseOwl.Cobol.Compiler`,
   `WiseOwl.Cobol.Runtime`, `Mono.Cecil` NuGet); `CilBackend.cs`; add the project to the solution and to the CLI's plug
   wiring (`BackendFactory.For(BackendId.Cil, new CilBackend())`).
-- **Change:** `CilBackend : ICodeGenBackend` with a `ModuleDefinition` targeting `net11.0`, a `Program`
+- **Change:** `CilBackend : CodeGenBackend` with a `ModuleDefinition` targeting `net11.0`, a `Program`
   `TypeDefinition`, an empty `Main`; writes the PE + a portable PDB + `.runtimeconfig.json` (reuse the shared
   `AssemblyPackager.WriteRuntimeConfig` JSON shape, `AssemblyPackager.cs:40-54`). No statements yet — a
   non-DISPLAY program lowers to a loud `NotSupported`.
@@ -4682,14 +4682,14 @@ lowering **privately**, and the bound tree it consumes is the SAME neutral tree 
 
 | Concern | AS-IS location |
 |---|---|
-| The `ICodeGenBackend` seam (CIL adds a sibling impl) | `CodeGen/ICodeGenBackend.cs`; `CodeGen/RoslynBackend.cs:16` (`RoslynBackend : ICodeGenBackend`; refs cached `:95-98`) |
-| Bind/emit split (P6-extracted) | `Binding/BinderDriver.cs` → `BoundCompilation`; `CodeGen/CSharpEmitter.cs:31,39` = the `Bind`/`EmitBound` bind-host facade (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`) |
+| The `CodeGenBackend` seam (CIL adds a sibling impl) | `Compiler/Backend/CodeGenBackend.cs`; `Backend.CSharp/RoslynBackend.cs:16` (`RoslynBackend : CodeGenBackend`; refs cached `:95-98`) |
+| Bind/emit split (P6-extracted) | `Binding/BinderDriver.cs` → `BoundCompilation`; `Backend.CSharp/CSharpEmitter.cs:31,39` = the `Bind`/`EmitBound` bind-host facade (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`) |
 | `Place.Read()/Write()` C# strings (P7 Step 11 removes) | `Binding/Model/Place.cs:22-25` + every subtype |
 | C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `Binding/Bound/BoundTree.cs:238` (`BoundIndexRef.IndexField`), `:1749` (`SetIndexTarget.IndexField`), `:1843` (`BoundSearch.IndexField`); `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak (kb/Work PB4265) |
-| Shared `WriteRuntimeConfig` JSON (share with CIL) | `CodeGen/AssemblyPackager.cs:40-54` |
-| The PC dispatcher (Roslyn `while`/`switch(__pc)` → CIL branch table) | `CodeGen/DispatchEmitter.cs:76-104` |
+| Shared `WriteRuntimeConfig` JSON (share with CIL) | `Compiler/Backend/AssemblyPackager.cs:40-54` |
+| The PC dispatcher (Roslyn `while`/`switch(__pc)` → CIL branch table) | `Backend.CSharp/DispatchEmitter.cs:76-104` |
 | Exhaustive visitor interfaces (CIL visitors inherit exhaustiveness) | P7 Step 6 (`Binding/Bound/BoundTree.cs` `[BoundNode]`) |
-| `RuntimeMembers` catalogue (planned) / the current `RuntimeApi` static class (CIL adds `CilRuntimeApi`) | `DESIGN-backend-abstraction.md §2.3`; `CodeGen/Roslyn/RuntimeApi.cs`; runtime members `grep -hoE "Cobol[A-Za-z]+\." src/WiseOwl.Cobol.Compiler/CodeGen` |
+| `RuntimeMembers` catalogue (planned) / the current `RuntimeApi` static class (CIL adds `CilRuntimeApi`) | `DESIGN-backend-abstraction.md §2.3`; `Backend.CSharp/Roslyn/RuntimeApi.cs`; runtime members `grep -hoE "Cobol[A-Za-z]+\." src/WiseOwl.Cobol.Backend.CSharp` |
 | CLI options (add `--backend`) | `Cli/CliOptions.cs`, `Cli/Program.cs`, `CompilerDriver.Options` `CompilerDriver.cs:34` |
 
 ---
@@ -5254,7 +5254,7 @@ lowering **privately**, and the bound tree it consumes is the SAME neutral tree 
 >   verified (the sole non-pass ConstructRegistry.Check is the documented UDF-recognition exception,
 >   StatementBinder.Udf.cs); CheckOnlyCompileTests strengthened (band-code + no-emit-artifact asserts); INV-1
 >   continuity sweep all-OK.
-> - Step 5 (commit 1c257e85, DEVLOG 770): a 3-agent audit proved ZERO CodeGen/Validation writes into the binder
+> - Step 5 (commit 1c257e85, DEVLOG 770): a 3-agent audit proved ZERO Backend.CSharp/Validation writes into the binder
 >   model; the two misplaced bind-time bodies moved to Binding (harmonize ->
 >   StorageFormPass.HarmonizeOverrideCrossings with OoClassTable.StringCarried as the ONE crossing-form predicate;
 >   OoQualifyClassFiles -> BinderDriver.QualifyClassFiles); the IOoBindHost seam shrank to the 4 OO-bind members;

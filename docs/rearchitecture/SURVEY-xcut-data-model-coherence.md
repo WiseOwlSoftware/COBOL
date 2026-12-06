@@ -42,8 +42,8 @@
 | **Bind — item tree** | `Binding/DataItem.cs` | The record-tree node. Holds the *declared* shape **and** ~10 pass-computed facts, incl. the pivotal mutable `StoreAsImage` (`:169`) and the recursive image predicates `IsCharacterImage`/`IsImageCapable`/`ImageWidth` (`:245–300`). Projects `ElementType`/`FieldType`/`ClrType` (`:304–314`). |
 | **Bind — overlay model** | `Binding/RedefinesModel.cs`, `OdoModel.cs` | `RedefinesClass` + the A/B/C/D `RedefinesTier` lattice (`RedefinesModel.cs:37–53`); ODO group-image slicing (`OdoModel.cs`). |
 | **Bind — lvalue** | `Binding/Place.cs`, `ReferenceResolver.cs` | The ONE lvalue contract `Place` (`Read()`/`Write()`), and the resolver that picks the concrete `Place` subtype per item. |
-| **Emit — fields & codec** | `CodeGen/Emit/FieldEmitter.cs` | Emits the C# fields, the per-numeric `NumProfile`, and the group `AsImage()`/`FromImage()` record codec. |
-| **Emit — value text** | `CodeGen/Emit/NumericRenderer.cs`, `OperandText.cs` | Render a bound operand to a scaled-integer expression (numeric) or a character-image string. |
+| **Emit — fields & codec** | `Backend.CSharp/Emit/FieldEmitter.cs` | Emits the C# fields, the per-numeric `NumProfile`, and the group `AsImage()`/`FromImage()` record codec. |
+| **Emit — value text** | `Backend.CSharp/Emit/NumericRenderer.cs`, `OperandText.cs` | Render a bound operand to a scaled-integer expression (numeric) or a character-image string. |
 | **Runtime** | `Runtime/Numeric/{CobolNum,NumProfile}.cs`, `Runtime/Text/CobolString.cs` | The value engine: scale/round/truncate (`CobolNum`), the runtime numeric profile (`NumProfile`), the fixed-width string substrate (`CobolString`). |
 
 **Pipeline place of the decision.** The declared storage type is fixed early (PICTURE analysis → `PicInfo.ClrType`).
@@ -244,7 +244,7 @@ Grepped over `src/WiseOwl.Cobol.Compiler`:
     `CSharpEmitter.Oo.cs:697` (OO override-harmonize re-sync).
 - **Direct read sites (≈29):** `ReferenceResolver.cs:175,201`; `DataItem.cs:254,304`; `OperandText.cs:87`;
   `NumericRenderer.cs:75,105`; `FieldEmitter.cs:342,353,388,395`; `CSharpEmitter.cs:531,574,664,803,1119,1123`;
-  `CodeGen/Verbs/AcceptDisplayEmitter.cs:67,128` (renamed P7 Step 5); `CSharpEmitter.StringUnstring.cs:154,160,211`; `CSharpEmitter.Inspect.cs:100`;
+  `Backend.CSharp/Verbs/AcceptDisplayEmitter.cs:67,128` (renamed P7 Step 5); `CSharpEmitter.StringUnstring.cs:154,160,211`; `CSharpEmitter.Inspect.cs:100`;
   `CSharpEmitter.Call.cs:530,940`; `CSharpEmitter.Oo.cs:662,821`; `CSharpEmitter.Sort.cs:225`.
 - **Transitive readers:** every consumer of the derived props it feeds — `IsCharacterImage` (`DataItem.cs:245`),
   `IsImageCapable` (`:270`), `ImageWidth` (`:283`), `ElementType`/`FieldType` (`:304–311`) — recomputed at ~119 sites
@@ -295,7 +295,7 @@ Grepped over `src/WiseOwl.Cobol.Compiler`:
   triplets (`CobolNum.cs:212–235`) exist *because* the compiler can't decide the field type before emitting text.
   They couple a representation decision to the C# type system rather than to a compiler pass.
 - **Reach:** a single fact (`StoreAsImage`) is written in Binding (data + procedure passes) and CodeGen, and read in
-  Binding, CodeGen/Emit, and (transitively) the Runtime overload set — a fact that touches all three layers with no
+  Binding, Backend.CSharp/Emit, and (transitively) the Runtime overload set — a fact that touches all three layers with no
   owner.
 
 ---
