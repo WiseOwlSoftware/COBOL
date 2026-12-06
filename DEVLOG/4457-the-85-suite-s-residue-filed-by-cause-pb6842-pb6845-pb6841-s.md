@@ -1,4 +1,4 @@
-## The 85 suite's residue filed by cause (PB6842-PB6845); PB6841's round-2 comment leads
+## Entry 4457 — 2026-12-06 15:40 PST — The 85 suite's residue filed by cause (PB6842-PB6845); PB6841's round-2 comment leads
 
 After PB6841 (PR #2479) cleared the 1985 tests of every folder holding a test accepted at 85, `suite_status.py --edition 85`
 reads `rows 782 · points 1006 · NIST 6660 · second compiler 0 · transcription 0`, 85 rows accepted-uncleared. A `clear.py`
@@ -21,3 +21,4 @@ The three low leads of PB6841's round-2 review ride along: `rewrite.py` `_outsid
 doc's lint paragraph and PB6841's review note quote 2023's own words ("defines the item as numeric-edited",
 §2023:13.18.8.4 GR2) instead of 1985's; and `l1c17_parentheses_balanced`'s derived-output header now agrees with its
 `.out` (`PIC= 12.50`), its coverage points re-recorded.
+
