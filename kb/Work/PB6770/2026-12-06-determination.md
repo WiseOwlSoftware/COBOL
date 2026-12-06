@@ -1,0 +1,3 @@
+# PB6770 addendum 2026-12-06 - the ruling recorded as a determination
+
+The re-read of `1985-SR-IX.2.7.3-4` and `1985-SR-IX.2.5.3-5` after kb/Work PB6827 (slice 1985-pb6827-a, pin 0f5912ffba) came back CONFORMS with the refuter DOUBTFUL. The only open point was this note's ruling: x = min(integer-4, the smallest record described) when a format 3 integer-4 contradicts the records (§1985:VII.3.8.4 GR14). The 1985 text does not decide it. GnuCOBOL 3.2.0 at `-std=cobol85` refuses both programs that admit one reading, as this compiler does. The ruling is now the determination `docs/conformance/3/D-85-FORMAT3-KEY-MINIMUM.md`, and both rows are adjudicated CONFORMS against it (`code_reads.py adjudicate --ref`).
