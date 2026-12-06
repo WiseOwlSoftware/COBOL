@@ -214,14 +214,14 @@ internal static class RunPyHarness
     /// <summary>The processes run.py starts for one test, at most: an accepted test's compile and run, or a flagged
     /// test's control compile and its flagged compile (run.py's <c>accept</c> and <c>flagged</c>); a test NOT APPLICABLE
     /// starts none.</summary>
-    private const int ProcessesPerTest = 2;
+    internal const int ProcessesPerTest = 2;
 
     /// <summary>run.py's thread ceiling, stated here so its budget and its run agree: eight, run.py's own default. ⛔ It is a
     /// ceiling on THIS run's threads, never a count of processes: every child run.py starts holds one slot of the host-wide
     /// child budget for its life (<see cref="ChildSlotPool"/>, sized to the processors and shared by every partition, test host
     /// and gate), so 32 partitions of eight threads start at most that many processes, not 256 (kb/Work PB6807). Sizing it
     /// from the processors, as each partition did, multiplied it by the partitions instead.</summary>
-    private const int Jobs = 8;
+    internal const int Jobs = 8;
 
     /// <summary>The wiseowl manifest's in-suite tests, <c>(edition, id)</c>, in a stable order: the population the
     /// in-process runner judges and <c>run.py</c> must run.</summary>

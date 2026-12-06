@@ -292,12 +292,11 @@ internal static class ConformanceSuiteRunner
     {
         if (!InitialReferenceFormatOption.TryParse(sourceFormat, out InitialReferenceFormat format))
             throw new SuiteHarnessException($"source-format '{sourceFormat}' is not one of fixed, free");
-        EditionInfo std = EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture));
-        // The command's default listing (Program.BuildParser: on where the edition requires one, §1985:IV.7.1): the compile run.py asks of the
-        // command at --std 85 writes the source listing, so the in-process compile does too (kb/Work PB6829; RunnerReplay.InputDifferences).
-        return WithWiseOwlOptions(new CompilerDriver.Options(source, std, dll, CopyPaths: [Path.GetDirectoryName(source)!],
-            SourceFormat: format, FlagExtensions: flag,
-            Listing: std.RequiresSourceListing ? new WiseOwl.Cobol.Listing.ListingRequest() : null), wiseOwlOptions);
+        // No listing, though the command writes one by default where the edition requires it (§1985:IV.7.1): the listing's bytes carry the
+        // output directory, which the compiled-program cache keeps out of a compile's output (CompiledProgramCacheDriftTests), and no verdict
+        // reads it. RunnerReplay.InputDifferences holds this the one difference it accepts.
+        return WithWiseOwlOptions(new CompilerDriver.Options(source, EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture)), dll, CopyPaths: [Path.GetDirectoryName(source)!],
+            SourceFormat: format, FlagExtensions: flag), wiseOwlOptions);
     }
 
     /// <summary>Compile through the cache. A thrown exception is the compiler's crash, returned as text with its stack,

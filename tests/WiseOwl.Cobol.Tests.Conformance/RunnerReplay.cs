@@ -64,18 +64,22 @@ internal static class RunnerReplay
         File.Copy(Hook, Path.Combine(adapters, HookFile));
 
         string results = Path.Combine(scratch, "results");
+        int jobs = Math.Min(RunPyHarness.Jobs, tests.Count);
         var args = new List<string>
         {
             "--compiler", AdapterName, "--adapters", adapters, "--set", $"cobol={cli}",
-            "--suites", SuiteManifest.Generated, "--editions", edition, "--jobs", "8", "--out", results,
+            "--suites", SuiteManifest.Generated, "--editions", edition, "--jobs", jobs.ToString(CultureInfo.InvariantCulture), "--out", results,
         };
         foreach ((string id, _) in tests)
         {
             args.Add("--test");
             args.Add(id);
         }
-        // No process but run.py's own: the hook answers every operation, so the budget is one script's.
-        ProcessObservation run = PythonInstrument.Run(ObservationBudget.OneProcess, ConformanceSuite.Harness, [.. args]);
+        // The hook answers every operation, so run.py starts no child; the budget is the same supervisor's, sized to the operations it answers
+        // (at most RunPyHarness.ProcessesPerTest a test), the one way a test observes run.py (ChildBudgetDriftTests).
+        var budget = ObservationBudget.ForSlotHolders(RunPyHarness.ProcessesPerTest * tests.Count, jobs,
+            $"run.py replaying {tests.Count} test(s) of the {edition} suite ({jobs} threads, no process but its own)");
+        ProcessObservation run = PythonInstrument.Run(budget, ConformanceSuite.Harness, [.. args]);
         Assert.True(run.ExitCode is 0 or 1,
             $"run.py could not replay the {edition} suite (exit {run.ExitCode}):\n{run.Stdout}\n{run.Stderr}");
         return new(RunPyHarness.ReadResults(edition, results), ReadLog(log));
@@ -214,6 +218,16 @@ internal static class RunnerReplay
                     if (copyTheirs.Length != 0 || copyOurs.Length != 1 || copyOurs[0] != Path.GetDirectoryName(ours.SourcePath))
                         yield return $"  {at}: the copy library differs: run.py's command names [{string.Join(", ", copyTheirs)}] "
                             + $"(and so the working directory), the in-process runner [{string.Join(", ", copyOurs)}] (its source's directory)";
+                    break;
+                case nameof(CompilerDriver.Options.Listing):
+                    // The one accepted difference: the command's DEFAULT listing, on where the edition requires one (§1985:IV.7.1), which the in-process
+                    // compile omits because the listing's bytes carry the output directory (the compiled-program cache keeps that out of a compile's
+                    // output) and no verdict reads it. The command must still resolve exactly that default, and no other listing.
+                    bool commandDefault = a is not null && ours.Edition.RequiresSourceListing && Equals(a, new WiseOwl.Cobol.Listing.ListingRequest());
+                    if (!Same(a, b) && !(b is null && commandDefault))
+                        yield return $"  {at}: option {property.Name} is {Show(a)} through run.py's command and {Show(b)} in the in-process compile";
+                    if (b is null && a is null && ours.Edition.RequiresSourceListing)
+                        yield return $"  {at}: the command writes no listing at --std {ours.Edition.Year}, where the edition requires one (§1985:IV.7.1)";
                     break;
                 case nameof(CompilerDriver.Options.ReferencePaths):
                     // The driver reads an absent list as an empty one (CompilerDriver: `ReferencePaths ?? []`); the command's parser gives the empty one.
