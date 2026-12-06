@@ -22,6 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import extract_rule_catalog as erc  # noqa: E402
 import spec_pdf  # noqa: E402
 import text_units  # noqa: E402
+from standard_streams import ensure_utf8  # noqa: E402
 from cite import norm  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -84,4 +85,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
