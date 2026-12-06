@@ -19,8 +19,8 @@ written, the driver's outcome is `BackendRefused` and the command exits 69. `Cil
 
 **The first families.** The program shell (the class the C# back end emits: `ICobolProgram`, the profiles, `Call`,
 `__Activate`, the dispatcher, the host entry class with `[CobolUnit]`, `__CobolModule`, `Main`, the assembly's
-`[CobolRepository]`), numeric DISPLAY integer items, DISPLAY, MOVE, ADD ... TO, STOP RUN and GOBACK. Four probe
-programs, at 2023 and at edition 85, print the same output under csharp, srm and cecil; a fifth, with a group item, IF
+`[CobolRepository]`), numeric DISPLAY integer items, DISPLAY, MOVE (an item sender to one
+receiver), ADD ... TO, STOP RUN and GOBACK. Four probe programs, at 2023 and at edition 85, print the same output under csharp, srm and cecil; a fifth, with a group item, IF
 and COMPUTE, is refused by both CIL back ends with one diagnostic per family and shape.
 
 **What moved to make room.** The values of the repository attributes left the C# back end for

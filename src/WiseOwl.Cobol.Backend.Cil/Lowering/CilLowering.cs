@@ -45,8 +45,8 @@ internal sealed class RefusalLog
 /// <para>⛔ ADMISSION IS A WHITELIST. A program is lowered only when every fact of it that the C# back end reads to
 /// decide what to emit is one this lowering states a rule for: <see cref="Admit"/> names each fact of the compilation and
 /// of the unit, <see cref="ProgramLowering"/> each fact of a data item, and <see cref="StatementLowering"/> each fact of a
-/// statement. A fact none of them names is a refusal, so a construct a later binder adds is refused until its family is
-/// lowered.</para>
+/// statement. A new statement kind has no arm and does not compile; a new property of the compilation, a unit, a data
+/// item or a lowered statement fails <c>CilAdmissionCensusDriftTests</c> until it is admitted or refused here.</para>
 /// </summary>
 internal static class CilLowering
 {

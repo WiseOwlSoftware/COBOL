@@ -363,7 +363,7 @@ library's types cross that seam (§3.5). The lowering is shared by the two CIL w
   (`Compiler/Backend/RepositoryAttributes.cs`) is the ONE place a repository attribute is decided (DESIGN-external-repository
   §3.9, §6.2): it yields each attribute as values (type, constructor arguments, named arguments). The C# back end
   spells those values as attribute text (`RepositoryAttributeRenderer`); `Backend.Cil` encodes the same values as
-  custom-attribute blobs. A rule of §2023:6.2 therefore lives once for every back end.
+  custom-attribute blobs. A rule of DESIGN-external-repository §6.2 therefore lives once for every back end.
 - **Selection:** `--backend csharp|srm|cecil` (default `csharp`) through the host's `Backends.Create(BackendId)`, one
   direct construction per back end, no reflection. The names are `BackendNames`, the one set the option, the refusal
   diagnostic and the manual use.
@@ -383,7 +383,7 @@ dependency-free seam-proof (PHASE-16 Milestone 0), not a shipped back end.
 
 - **Shared** (`WiseOwl.Cobol.Compiler`, consumed by every back end): the frontend, the binder, `BoundCompilation` + the
   sealed bound hierarchy, the structural `Place`/`AccessSegment`, the source-generated `IBound*Visitor<T>` interfaces +
-  the exhaustive `Accept<T>`, the `RuntimeMembers` catalogue, the ONE CLR name allocator (`CsNames.Allocate`, §2.4),
+  the exhaustive `Accept<T>`, the ONE CLR name allocator (`CsNames.Allocate`, §2.4),
   `AssemblyPackager` and `OutputFileProtocol`, the ONE `WiseOwl.Cobol.Runtime`.
 - **Shared by the two CIL back ends only** (`Backend.Cil`): the structure→branch lowering, branch sizing and every
   final instruction form, max stack, clause and scope ordering, reference interning, the runtime catalogue, the
@@ -422,8 +422,9 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   `nameof`, with its exact parameter types, and `ReferenceImporter` turns it into the module's interned references. A
   renamed or re-shaped runtime member stops the compiler's build or the lowering, never a compiled program at run time.
 - **The PDB data is in the module**: documents, one sequence point per COBOL statement (hidden points as the portable
-  PDB records them), the local scopes and local names, and one import scope. Each writer writes a portable PDB and the
-  debug directory entry that names it by file name.
+  PDB records them), the local scopes and local names. Each writer writes a portable PDB with one root import scope
+  when any body has a local scope (every scope points at it), and the debug directory entry that names the PDB by file
+  name.
 
 ### 3.6 Construct families, coverage as data, and refusal
 
@@ -438,12 +439,15 @@ from it.
 
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
 
-- Admission is a whitelist (`CilLowering.Admit`, `ProgramLowering`, `StatementLowering`): a program is lowered only when
-  every fact of it that the C# back end reads to decide what to emit is one the lowering states a rule for. A fact no
-  rule names is a refusal, so a construct a later binder adds is refused until its family is lowered. There is no
-  separate predicate that could drift from the lowering: the arm that cannot lower is the arm that refuses.
-- The lowering collects every refusal of the compilation (each family and shape once, with the source position when
-  there is one), discards the module and returns no file. `CilBackend` returns a `BackendArtifact` with
+- Admission is a whitelist (`CilLowering.Admit`, `ProgramLowering.Unlowered`, each `StatementLowering` arm): a program
+  is lowered only when every fact of it that the C# back end reads to decide what to emit is one the lowering states a
+  rule for. A new statement kind cannot compile without an arm (the visitor is generated from the closed hierarchy). A
+  new property of the compilation, a unit, a data item or a lowered statement fails `CilAdmissionCensusDriftTests`
+  until someone decides whether it is admitted. There is no separate predicate that could drift from the lowering: the
+  arm that cannot lower is the arm that refuses.
+- Refusals come in two tiers. `Admit` collects every refusal the compilation and its one unit draw; data items and
+  statements are read only for an admitted unit. Each family and shape is reported once, with the source position when
+  there is one. The lowering then discards the module and returns no file. `CilBackend` returns a `BackendArtifact` with
   `Refused = true` and one error diagnostic per refusal.
 - The diagnostic code is `CIL0001` (`CilRefusal.Code`), the CIL back ends' own identifier as Roslyn's `CS` codes are the
   C# back end's: it says nothing against the source. The message names the back end, the family and shape, and the
@@ -456,7 +460,9 @@ from it.
 
 **Drift tests.** Every concrete bound statement type belongs to exactly one family; every family that is `Lowered` or
 `Partial` has a witness program that compiles under both writers, runs, and gives the C# back end's output; every
-family that is `Refused` or `Partial` has a witness that is refused by its title. Lowering the next family is: write its
+family that is `Refused` or `Partial` has a witness that is refused by its title, except a family a program cannot
+reach past admission (a file statement needs a file, which `Admit` refuses first); the coverage test lists each such
+family with its reason. Lowering the next family is: write its
 arms, change its status in `CilFamilies.All`, and the tests demand its witnesses.
 
 ---
