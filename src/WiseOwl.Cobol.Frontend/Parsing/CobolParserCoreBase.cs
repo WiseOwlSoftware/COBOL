@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Dfa;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -693,11 +695,8 @@ public closed class CobolParserCoreBase : Parser
     {
         refusedAt = null;
         var stream = new CommonTokenStream(new ListTokenSource(tokens));
-        var probe = new ParserInterpreter(GrammarFileName, Vocabulary, RuleNames, Atn, stream)
-        {
-            ErrorHandler = new BailErrorStrategy(),
-        };
-        probe.RemoveErrorListeners();
+        var probe = new ReadingInterpreter(this, stream);
+        LastReadingDfa = probe.Dfa;
         try
         {
             var tree = probe.Parse(rule);
@@ -708,6 +707,49 @@ public closed class CobolParserCoreBase : Parser
             refusedAt = (refused.InnerException as RecognitionException)?.OffendingToken;
             return null;
         }
+    }
+
+    /// <summary>The prediction DFA and context cache every <see cref="Reading"/> shares (kb/Work PB6813). ANTLR's adaptive prediction
+    /// publishes DFA states and edges under the DFA's own lock and merges contexts under the cache's, which is how the
+    /// generated parser shares its static DFA between parsers running on several threads; the readings take the same
+    /// route. Kept apart from the generated parser's static DFA, so the authoritative parse's prediction state is
+    /// exactly what it was when each reading had a private one.</summary>
+    private sealed class ProbeDfa
+    {
+        public readonly DFA[] Dfa;
+        public readonly PredictionContextCache Contexts = new();
+
+        public ProbeDfa(ATN atn)
+        {
+            Dfa = new DFA[atn.NumberOfDecisions];
+            for (int i = 0; i < Dfa.Length; i++) Dfa[i] = new DFA(atn.GetDecisionState(i), i);
+        }
+    }
+
+    private static ProbeDfa? s_probeDfa;
+
+    /// <summary>The prediction DFA this parser's latest <see cref="Reading"/> predicted through, or null before its first: the
+    /// per-parser witness the unit tests read to show that two parsers' readings share one DFA (kb/Work PB6813). A per-instance
+    /// seam, so no other test's parse moves it.</summary>
+    internal DFA[]? LastReadingDfa { get; private set; }
+
+    /// <summary>The interpreter of a <see cref="Reading"/>: bailing on the first error, silent, and predicting through the one
+    /// warm <see cref="ProbeDfa"/> in place of the empty private DFA <see cref="ParserInterpreter"/>'s constructor allocates
+    /// (kb/Work PB6813). The simulator is replaced here because <see cref="Recognizer{TSymbol,TATNInterpreter}.Interpreter"/> is protected.</summary>
+    private sealed class ReadingInterpreter : ParserInterpreter
+    {
+        public ReadingInterpreter(CobolParserCoreBase grammar, ITokenStream input)
+            : base(grammar.GrammarFileName, grammar.Vocabulary, grammar.RuleNames, grammar.Atn, input)
+        {
+            ErrorHandler = new BailErrorStrategy();
+            RemoveErrorListeners();
+            var shared = LazyInitializer.EnsureInitialized(ref s_probeDfa, () => new ProbeDfa(grammar.Atn));
+            Dfa = shared.Dfa;
+            Interpreter = new ParserATNSimulator(this, grammar.Atn, Dfa, shared.Contexts);
+        }
+
+        /// <summary>The DFA this interpreter predicts through.</summary>
+        public DFA[] Dfa { get; }
     }
 
     /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN WHERE A PROCEDURE-NAME STANDS (kb/Work PB4229) — the word and its §2023:8.9
@@ -839,12 +881,14 @@ public closed class CobolParserCoreBase : Parser
     /// it stands in, read with the word as a user-defined word, names a procedure with it
     /// (<see cref="ReadsWithTheWordAsAProcedureName"/>), so <c>FREE ptr.</c>, a statement of the same verb, is no reference.
     /// The token stream is complete when the parser runs (the rewriters fill it), so the whole program is read; the references
-    /// are gathered once per word type (<see cref="ProcedureReferencesToTheWord"/>), and a new pass forgets them
-    /// (<see cref="Reset"/>). Read-only.</summary>
+    /// are gathered once per word type (<see cref="ProcedureReferencesToTheWord"/>) and kept across passes over the same token
+    /// stream: <see cref="Reset"/> only marks the memo for a re-check, and the next pass reuses it while the stream's token types and
+    /// channels are unchanged (<see cref="ReferencesMemoForThisPass"/>). Read-only.</summary>
     internal bool NamedAsAProcedureElsewhere(IToken word)
     {
-        if (!(_procedureReferences ??= []).TryGetValue(word.Type, out var references))
-            _procedureReferences[word.Type] = references = ProcedureReferencesToTheWord(word.Type);
+        var memo = _referencesMemoCurrent ? _procedureReferences! : ReferencesMemoForThisPass();
+        if (!memo.Found.TryGetValue(word.Type, out var references))
+            memo.Found[word.Type] = references = ProcedureReferencesToTheWord(word.Type);
         return references.Exists(i => i != word.TokenIndex);
     }
 
@@ -867,7 +911,34 @@ public closed class CobolParserCoreBase : Parser
         return references;
     }
 
-    private Dictionary<int, List<int>>? _procedureReferences;
+    /// <summary>What a reading of a sentence depends on is the types and channels of its tokens (every predicate reads as true,
+    /// <see cref="Reading"/>), so the references <see cref="ProcedureReferencesToTheWord"/> found in a token stream stay true until
+    /// a token's type or channel changes (kb/Work PB6813). Each parse pass resets the parser (<see cref="Reset"/>), and the SLL pass and
+    /// the LL pass after it, and every round of the reservation gate that leaves the stream as it was, would each rescan the whole
+    /// program; the memo is therefore kept across <see cref="Reset"/> and checked once per pass against the stream's shape.</summary>
+    private sealed class ReferencesMemo(ITokenStream stream, long[] shape)
+    {
+        public readonly ITokenStream Stream = stream;
+        public readonly long[] Shape = shape;
+        public readonly Dictionary<int, List<int>> Found = [];
+    }
+
+    private ReferencesMemo? _procedureReferences;
+    private bool _referencesMemoCurrent;
+
+    /// <summary>The memo for the stream as it stands now: the one kept from an earlier pass when the stream is the same object with
+    /// every token's type and channel unchanged, else a new one. Checked once per pass (<see cref="_referencesMemoCurrent"/>, cleared by
+    /// <see cref="Reset"/>), as a token the parse itself retypes during a pass is read the way the memo has always read it.</summary>
+    private ReferencesMemo ReferencesMemoForThisPass()
+    {
+        var shape = new long[TokenStream.Size];
+        for (int i = 0; i < shape.Length; i++)
+            shape[i] = TokenStream.Get(i) is { } t ? ((long)t.Type << 32) | (uint)t.Channel : -1;
+        if (_procedureReferences is not { } kept || !ReferenceEquals(kept.Stream, TokenStream) || !kept.Shape.AsSpan().SequenceEqual(shape))
+            _procedureReferences = new ReferencesMemo(TokenStream, shape);
+        _referencesMemoCurrent = true;
+        return _procedureReferences;
+    }
 
     /// <summary>How many speculative sentence reads <see cref="ReadsWithTheWordAsAProcedureName"/> has made: the witness the
     /// unit tests read, so that conforming source (a program of <c>GOBACK.</c> paragraphs) is shown to cost no read (R1-1).</summary>
@@ -1006,7 +1077,7 @@ public closed class CobolParserCoreBase : Parser
         _declaredNames = null;
         _communicationNames.Clear();
         _entryClauseProbe = null;
-        _procedureReferences = null;
+        _referencesMemoCurrent = false;   // the stream's shape is checked again before the next pass trusts the memo (PB6813)
     }
 
     /// <summary>⛔ WHICH READING WINS WHEN A WORD COULD BE EITHER (kb/Work PB805 + PB655) — true when the lookahead
