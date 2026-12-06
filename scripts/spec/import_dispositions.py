@@ -277,19 +277,26 @@ def is_block_record(rec: dict) -> bool:
     return rec.get("clause", rec.get("unit")) == rec.get("unit")
 
 
-def block_kind_refusal(kind, ordinals: int) -> str | None:
+def block_kind_refusal(kind, ordinals: int, lists: int = 1) -> str | None:
     """Why `kind`, a `rules` block's, is no kind the extraction can type its rules by (`extract_rule_catalog.rule_kind`'s
-    shapes: one kind, `{"items": {"1": "GR", ...}}` naming every item of its list, or `{"sublists": {"1": ..., ...}}`),
-    or None."""
+    shapes: one kind, `{"items": {"1": "GR", ...}}` naming every item of a ONE-list block, or `{"sublists": {"1": ...,
+    ...}}` naming every list of a several-list block), or None. `ordinals` and `lists` are the content-keyed scan's
+    measure of the block (0 when unmeasured, as for a sub-list's own map). An `items` map of a several-list block is
+    refused: `rule_kind` reads it as the FIRST list's, so its items past that list would type no rule (§2002:8.3.1.1.1's
+    reader numbered its five lists' 15 items on, and the extraction stopped on sub-list 2)."""
     if isinstance(kind, str):
         return None if kind in BLOCK_KINDS else f"kind {kind!r} is not one of {', '.join(BLOCK_KINDS)}"
     if not isinstance(kind, dict) or len(kind) != 1 or not {"items", "sublists"} >= kind.keys():
         return f"kind {kind!r} is neither one kind nor an `items` or `sublists` map"
     shape, of = next(iter(kind.items()))
-    if why := next((w for k in of.values() if (w := block_kind_refusal(k, 0))), None):
+    if why := next((w for k in of.values() if (w := block_kind_refusal(k, 0, 0))), None):
         return why
+    if shape == "items" and lists > 1:
+        return f"an items map of a block of {lists} lists: name each list's kind in a `sublists` map"
     if shape == "items" and ordinals and set(of) != {str(n) for n in range(1, ordinals + 1)}:
         return f"its items map names {', '.join(sorted(of, key=int))}, not the list's {ordinals} items"
+    if shape == "sublists" and lists and set(of) != {str(n) for n in range(1, lists + 1)}:
+        return f"its sublists map names {', '.join(sorted(of, key=int))}, not the block's {lists} lists"
     return None
 
 
@@ -372,7 +379,8 @@ def dispose_blocks(declared: dict[str, dict], measured: dict[str, dict],
             refusals.append(f"{clause}: a not-rules block with no UPHELD refuter record"
                             + (" (its record OVERTURNED it: refute the correction in a later slice)" if rec else ""))
             continue
-        if d["disposition"] == "rules" and (why := block_kind_refusal(d.get("kind"), info.get("ordinals", 0))):
+        if d["disposition"] == "rules" and (why := block_kind_refusal(d.get("kind"), info.get("ordinals", 0),
+                                                                    info.get("lists", 1))):
             refusals.append(f"{clause}: rules refused: {why}")
             continue
         info.pop("kind", None)
@@ -400,6 +408,24 @@ def block_row_ids(blocks: dict[str, dict], measured: dict[str, dict], row_id) ->
             if (kind := erc.rule_kind(info["kind"], 1, n)) is not None:
                 ids.add(row_id(kind, clause, str(n)))
     return ids
+
+
+def clause_entries(clause: str, listed: list[dict], decided: dict[tuple[str, int], dict], skip: list[dict]) -> list[dict]:
+    """A clause's `paragraph-blocks` entries as the import writes them: each entry the manifest `listed`, in its order,
+    replaced by the entry `decided` gives its key (digest, order). An entry no unit of the tree has is dropped only
+    when a `--skip` key names it: a unit a rules block this import admits takes into a rule's text (a table a rule
+    prints, a list's closing tail: the 2002 mint's second pass, kb/Work PB5456) leaves the manifest with its record
+    skipped; any other is a stale entry, and the import fails on it loudly rather than writing a manifest that keeps it."""
+    retired = {(s["digest"], s.get("order", 0)) for s in skip if s["clause"] == clause}
+    out = []
+    for e in listed:
+        key = (e["digest"], e.get("order", 0))
+        if key in decided:
+            out.append(decided[key])
+        elif key not in retired:
+            raise SystemExit(f"\u26d4 {clause} {e.get('unit')}: an entry of the manifest no unit of the tree has (digest "
+                             f"{key[0]}, order {key[1]}) and no --skip key names: regenerate the catalog, or skip it")
+    return out
 
 
 def _write_jsonl(path: pathlib.Path, records: list[dict]) -> None:
@@ -488,7 +514,7 @@ def main() -> int:
         return 0
     pb = raw[erc.PARAGRAPH_BLOCKS]
     for clause, es in outcome.entries.items():
-        pb[clause]["units"] = [es[(e["digest"], e.get("order", 0))] for e in pb[clause]["units"]]
+        pb[clause]["units"] = clause_entries(clause, pb[clause]["units"], es, skip)
     if decides_blocks:   # every not-rules block now stands on its record: one without is refused from now on
         raw[erc.NOT_RULES_REFUTED] = True
     manifest.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

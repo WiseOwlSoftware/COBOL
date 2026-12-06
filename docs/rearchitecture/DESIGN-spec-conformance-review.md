@@ -314,8 +314,9 @@ they close nothing.
      text has none), separate candidate paragraphs. A sentence ends in `.`, `?` or `!`, optionally followed by closing
      brackets or quotes (§2023:8.4.2.1's second paragraph ends "(See 8.4.6, Scope of names.)"; 64 lines of the 2023
      text end ".)"). A candidate CONTINUES the unit before it when that unit does not end a sentence and the candidate
-     opens in lowercase or with a continuation word of a closed list (`and`, `or`, `nor`, `but`, `then`, `where`,
-     `unless`, `otherwise`): the 2023 text breaks 42 sentences across a plain blank line this way, none across
+     opens in lowercase (`and`, `or`, `unless`, `where` ...; a capital opens a sentence, a continuation word's too:
+     §2002:14.5.4's "Unless otherwise specified, item identification is done ..." after the list item "reference
+     modification" is a paragraph of its own, kb/Work PB5456): the 2023 text breaks 42 sentences across a plain blank line this way, none across
      furniture, among them §2023:14.9.35.4's "... TO record-name-1" / "or" / "according to the rules ..." and the
      "'PICTURE N(length)'" / "where length is the length of the literal" pairs of §2023:13.15.3 and 13.16.3
      (`review/tails.py`, a lower bound). The 42 are the join's test population, kept as `--self-test` data. A candidate
