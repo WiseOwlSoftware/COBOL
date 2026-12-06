@@ -53,6 +53,52 @@ public sealed class GroupTextScreenDriftTests
             + "with the reason its walk is about the written source. Offending sites:\n  " + string.Join("\n  ", offenders));
     }
 
+    private static readonly Regex FusedWalk = new(@"\bParseTreeWalk\.Run\(\s*\w+\s*,\s*(?<root>[^,]*?)\s*,", RegexOptions.Compiled);
+
+    /// <summary>
+    /// "File-name: root list" → why a fused walk (<c>ParseTreeWalk.Run</c>, kb/Work PB6816) of that file walks the written tree alone.
+    /// </summary>
+    private static readonly Dictionary<string, string> WrittenSourceOnlyFusedWalks = new(StringComparer.Ordinal)
+    {
+        ["BinderDriver.cs: [tree]"] = "the pre-bind walk of LevelNumberPass, AreaPlacementPass, IntegerOperandPass and ProcedureFormatPass "
+            + "runs before any expansion exists; each is an error-only syntax screen the skeleton's own compilation passed under the same "
+            + "state, and the substitution changes only class-name words the written tree's screen asked at the entry",
+    };
+
+    /// <summary>
+    /// ⛔ kb/Work PB4483, PB6816: a fused walk (<c>ParseTreeWalk.Run(edition, roots, screens)</c>) is a parse-tree screen too, so its root
+    /// list is every text of the group (<c>ctx.Texts</c>), unless the walk is named in <see cref="WrittenSourceOnlyFusedWalks"/> with the
+    /// reason it is about the written source; each named walk must still exist.
+    /// </summary>
+    [Fact]
+    public void EveryFusedScreenWalkWalksTheGroupsTexts()
+    {
+        var offenders = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        int calls = 0;
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
+            string[] lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal) || FusedWalk.Match(lines[i]) is not { Success: true } walk) continue;
+                calls++;
+                string root = walk.Groups["root"].Value;
+                string key = $"{Path.GetFileName(file)}: {root}";
+                if (WrittenSourceOnlyFusedWalks.ContainsKey(key)) seen.Add(key);
+                else if (root != "ctx.Texts") offenders.Add($"{Path.GetFileName(file)}:{i + 1}: {lines[i].Trim()}");
+            }
+        }
+        Assert.True(calls >= 2, "The binder driver's fused walks (ParseTreeWalk.Run) are no longer found (renamed? update this guard).");
+        Assert.True(offenders.Count == 0,
+            "A fused parse-tree walk runs over the written tree only, so the text of an expansion of a skeleton read from the repository is "
+            + "never screened by it: pass `ctx.Texts`, or name the walk in WrittenSourceOnlyFusedWalks with the reason it is about the "
+            + "written source. Offending sites:\n  " + string.Join("\n  ", offenders));
+        var stale = WrittenSourceOnlyFusedWalks.Keys.Where(k => !seen.Contains(k)).ToList();
+        Assert.True(stale.Count == 0, "Exempt fused walks that no longer exist (drop them): " + string.Join(", ", stale));
+    }
+
     private static readonly Regex FrontendScreen = new(@"\b(?:LiteralScreen\.Run|WordCharacterScreen\.RunOnTree)\((?<root>[^,)]*)", RegexOptions.Compiled);
 
     /// <summary>
