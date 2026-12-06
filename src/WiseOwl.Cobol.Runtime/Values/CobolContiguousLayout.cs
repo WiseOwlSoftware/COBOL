@@ -59,6 +59,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// the count the READ / RETURN supplies (<see cref="Decompose"/>, <see cref="StatesCount"/>; determination D-FRA
 /// (viii), docs/CONFORMANCE.md §3).</item>
 /// </list></param>
+[GeneratedCodeCallable]
 public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] Unit, long[] MaxUnits,
     IReadOnlyList<int>? StructureCodes = null, OdoTail Odo = default)
 {
@@ -82,6 +83,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// elements stays in the fixed run at its maximum, its components already listed, and the layout cuts both to the
     /// count a record holds (kb/Work PB2497).</item>
     /// </list></summary>
+    [GeneratedCodeCallable]
     public static CobolContiguousLayout Of(int runWidth, ReadOnlySpan<int> fixedAt, ReadOnlySpan<int> maxSize,
                                            ReadOnlySpan<int> layoutCodes, ReadOnlySpan<int> tableWidth, OdoTail odo)
     {

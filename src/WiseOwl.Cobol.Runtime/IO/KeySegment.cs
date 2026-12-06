@@ -14,4 +14,5 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <param name="Layout">The record type's layout when a variable-length member precedes the segment, so the
 /// connector locates it in each record as written (kb/Work PB1025, docs/CONFORMANCE.md §3 D-KWV); null for a
 /// segment at a fixed position.</param>
+[GeneratedCodeCallable]
 public readonly record struct KeySegment(int Offset, int Length, CobolContiguousLayout? Layout = null);

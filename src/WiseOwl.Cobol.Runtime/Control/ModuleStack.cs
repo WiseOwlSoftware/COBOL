@@ -115,6 +115,7 @@ public sealed class ModuleStack : IActivationIdentity
     /// <summary>Install <paramref name="selector"/> as the running activation's nonfatal selector (§2023:14.6.13.1.4 #3,
     /// §2023:14.9.49.4 GR4a): a method's prologue, where its own USE selection is in scope (kb/Work PB1010). The method's
     /// frame pop restores its invoker's.</summary>
+    [GeneratedCodeCallable]
     public void InstallSelector(INonfatalSelector selector) => Running = Running with { Selector = selector };
 
     /// <summary>Pop the current element on activation return (paired with every push in a finally).</summary>

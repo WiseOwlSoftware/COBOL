@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// relations (§2023:8.8.4.2.7), SORT/MERGE keys (§2023:14.9.40.4 GR5), indexed keys (§2023:12.4.5.7) and MAX/MIN read it
 /// through the ONE <see cref="CobolCollation"/> carrier.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class AlphanumericCollation : LiteralPhraseCollation
 {
     /// <param name="codes">The specified code units, sorted ascending by code.</param>

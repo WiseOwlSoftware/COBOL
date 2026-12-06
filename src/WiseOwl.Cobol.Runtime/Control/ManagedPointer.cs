@@ -7,9 +7,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// the typed accessor lives on <see cref="ManagedPointer{T}"/>. <see cref="Null"/> is the NULL pointer state
 /// (an OMITTED argument, an unset data-pointer, a freed BASED item).
 /// </summary>
+[GeneratedCodeCallable]
 public abstract class ManagedPointer
 {
     /// <summary>The NULL carrier (OMITTED argument / NULL pointer — ISO §2023:14.9.4.4 GR11–12).</summary>
+    [GeneratedCodeCallable]
     public static readonly ManagedPointer Null = new NullManagedPointer();
 
     /// <summary>Store <paramref name="value"/> into the referenced storage when the carried type can hold it — the
@@ -20,11 +22,13 @@ public abstract class ManagedPointer
     internal virtual bool TryAssign(object? value) => false;
 
     /// <summary>True for the NULL carrier.</summary>
+    [GeneratedCodeCallable]
     public virtual bool IsNull => false;
 
     /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2 :9772 — "equal if they reference the same
     /// address": STRUCTURAL over (storage cell, byte offset) for window pointers; two NULLs are equal; a
     /// legacy accessor carrier compares by instance (the CALL-ABI closures carry no address identity).</summary>
+    [GeneratedCodeCallable]
     public static bool SameTarget(ManagedPointer? a, ManagedPointer? b)
     {
         if (a is null || a.IsNull) return b is null || b.IsNull;
@@ -37,6 +41,7 @@ public abstract class ManagedPointer
 
     /// <summary>A window pointer at <paramref name="offset"/> character positions into <paramref name="cell"/>
     /// (the ADDRESS OF / ALLOCATE value shape — increment 2).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer At(StorageCell cell, long offset) => new CellPointer(cell, offset);
 
     private sealed class NullManagedPointer : ManagedPointer
@@ -53,6 +58,7 @@ public abstract class ManagedPointer
 /// </summary>
 /// <typeparam name="T">The carried storage type — <see cref="long"/> for a native fixed-point item,
 /// <see cref="string"/> for character storage (alphanumeric / edited / zoned image / whole-group image).</typeparam>
+[GeneratedCodeCallable]
 public sealed class ManagedPointer<T> : ManagedPointer
 {
     private readonly Func<T> _get;
@@ -104,6 +110,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>True for the omitted-argument carrier (ISO §2023:14.9.4.4 GR11; kb/Work PB133 wave C): the
     /// §2023:8.8.4.8 omitted-argument condition, <c>CobolArgAdapt.Present</c>, and GR1c's TRANSITIVE omission (an
     /// omitted formal forwarded as an argument) all read presence through this ONE test.</summary>
+    [GeneratedCodeCallable]
     public override bool IsNull => _omittedArgument;
 
     /// <summary>An omitted/absent CALL argument's typed carrier (kb/Work PB133 wave C) — IsNull answers true;

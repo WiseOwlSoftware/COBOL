@@ -1,0 +1,29 @@
+# THE BASE-LIBRARY MEMBERS A LOWERED MODULE MAY NAME (kb/Work PB6850, plan W1-9).
+# One canonical signature a line (the grammar is WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader's); `type ` names a type.
+# WiseOwl.Cobol.Compiler.SourceGen resolves each line against the compilation's reference assemblies, so a line naming a
+# member no reference defines is a build error. The runtime's own members are not listed here: the runtime marks them
+# [GeneratedCodeCallable]. RuntimeMemberCatalogueDriftTests (D3) holds this list to what generated assemblies reference.
+type [System.Runtime]System.Object
+type ~[System.Runtime]System.Int128
+type [System.Runtime]System.Action
+type [System.Runtime]System.Func`2
+type ~[System.Runtime]System.Nullable`1
+type [System.Runtime]System.Array
+instance [System.Runtime]System.Object::.ctor()void
+static ~[System.Runtime]System.Int128::op_Implicit(i8)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)i8
+static ~[System.Runtime]System.Int128::op_Addition(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+instance ~[System.Runtime]System.Int128::.ctor(u8,u8)void
+static [System.Runtime]System.Array::Empty`1()!!0[]
+static [System.Console]System.Console::get_Error()[System.Runtime]System.IO.TextWriter
+static [System.Console]System.Console::Write(string)void
+static [System.Console]System.Console::WriteLine(string)void
+instance [System.Runtime]System.IO.TextWriter::Write(string)void
+instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
+static [System.Runtime]System.String::Concat(string,string)string
+static [System.Runtime]System.String::Concat(string,string,string)string
+static [System.Runtime]System.String::Concat(string,string,string,string)string
+static [System.Runtime]System.String::Concat(string[])string
+instance [System.Runtime]System.Action::.ctor(object,i)void
+instance [System.Runtime]System.Func`2::.ctor(object,i)void
+instance [System.Runtime]System.Runtime.CompilerServices.RuntimeCompatibilityAttribute::.ctor()void

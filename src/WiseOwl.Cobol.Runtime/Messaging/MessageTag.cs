@@ -29,9 +29,11 @@ public enum MessageParty
 /// <para>⛔ A <c>readonly struct</c>, NOT a record: C# has no <c>==</c> an emitter could mistake for §2023:8.8.4.2.14's
 /// equality, which <see cref="SameParty"/> alone decides.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly struct MessageTag
 {
     /// <summary>The null content of class message-tag (ISO §2023:8.4.3.10.4 GR4; §2023:13.18.63.4 GR4's initial state).</summary>
+    [GeneratedCodeCallable]
     public static readonly MessageTag Null = default;
 
     internal MessageTag(string mcs, MessageParty party, string name, long message)
@@ -60,6 +62,7 @@ public readonly struct MessageTag
     /// <summary>ISO §2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or message server
     /// of the same name or one is NULL and the other is NULL". Two server tags of one MCS and one server name, two
     /// requestor tags of one MCS and one requestor run unit, or two NULLs; the message number takes no part.</summary>
+    [GeneratedCodeCallable]
     public static bool SameParty(MessageTag a, MessageTag b) =>
         a.Party == b.Party
         && (a.Party == MessageParty.None

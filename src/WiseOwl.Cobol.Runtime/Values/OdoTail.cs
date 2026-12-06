@@ -42,6 +42,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// occurrence has no next one, so the table ends <paramref name="Trailing"/> units short of its stride count. A table
 /// that begins inside a character (<paramref name="Lead"/> above zero) then ends a character earlier than the stride count
 /// says (kb/Work PB3167 review R1-1).</param>
+[GeneratedCodeCallable]
 public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead = 0, int PositionsPerCharacter = 1,
                                       int Trailing = 0)
 {
@@ -65,6 +66,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// occurrences — the current extent of the group is its maximum image less this suffix (ISO §2023:13.18.38.4 GR8:
     /// only the part the DEPENDING item names is used). A count outside 0..<see cref="Max"/> is clamped, as the
     /// declared group's <c>__odo</c> argument already is (<c>TableOdoExtent</c>, EC-BOUND-ODO).</summary>
+    [GeneratedCodeCallable]
     public int CutAt(int count) => Present ? Width - CharactersAt(Math.Clamp(count, 0, Max)) : 0;
 
     /// <summary>The table's unit as the LAST component of a record layout (<see cref="CobolContiguousLayout"/>'s
@@ -97,6 +99,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// receiver uses it is the SENDER's, exactly as a count at the maximum moves it: a splice that kept the receiver's bits
     /// all the way to the end dropped it at every smaller count. The characters past the current extent are the
     /// receiver's own, whole.</para></summary>
+    [GeneratedCodeCallable]
     public string KeepUnused(string received, string current, int count)
     {
         if (!Present || count >= Max) return received;

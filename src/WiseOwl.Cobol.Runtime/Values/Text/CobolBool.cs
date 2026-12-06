@@ -23,6 +23,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// what "the result of the reference is undefined" licenses while checking is OFF. Under checking the condition
 /// is raised at the SENDING READ instead, by <see cref="Sending"/> (kb/Work PB230).</para>
 /// </remarks>
+[GeneratedCodeCallable]
 public static class CobolBool
 {
     private static char Bit(string s, int i) => i < s.Length && s[i] == '1' ? '1' : '0';
@@ -40,6 +41,7 @@ public static class CobolBool
     /// content is not detected. Zero-length boolean operands are ordinary here — §2023:8.8.2 NOTE 2 combines two of
     /// them into a zero-length result — so raising on one would reject working programs.
     /// See <see cref="CobolClass.IsBoolean"/> for the other half of that split.</para></summary>
+    [GeneratedCodeCallable]
     public static string Sending(string? v)
     {
         if (ExceptionState.DataIncompatibleChecking && CobolClass.HasNonBooleanPosition(v))
@@ -51,16 +53,20 @@ public static class CobolBool
 
     /// <summary>Conjunction (ISO §2023:8.7.2 B-AND): positionwise AND, shorter operand right-zero-extended, result
     /// length = max (rules 9/10). Example (Annex A Table A.2): <c>1100 B-AND 0101 = 0100</c>.</summary>
+    [GeneratedCodeCallable]
     public static string And(string? a, string? b) => Combine(a, b, static (x, y) => x == '1' && y == '1');
 
     /// <summary>Inclusive disjunction (ISO §2023:8.7.2 B-OR): positionwise OR. Example: <c>1100 B-OR 0101 = 1101</c>.</summary>
+    [GeneratedCodeCallable]
     public static string Or(string? a, string? b) => Combine(a, b, static (x, y) => x == '1' || y == '1');
 
     /// <summary>Exclusive disjunction (ISO §2023:8.7.2 B-XOR): positionwise XOR. Example: <c>1100 B-XOR 0101 = 1001</c>.</summary>
+    [GeneratedCodeCallable]
     public static string Xor(string? a, string? b) => Combine(a, b, static (x, y) => x != y);
 
     /// <summary>Negation (ISO §2023:8.7.2 B-NOT): flip every position, length preserved (rule 10 — the operand's
     /// length). Example: <c>B-NOT 1100 = 0011</c>.</summary>
+    [GeneratedCodeCallable]
     public static string Not(string? a)
     {
         a ??= "";
@@ -72,6 +78,7 @@ public static class CobolBool
     /// <summary>Equality of two boolean values (ISO §2023:8.8.4.2.2 Format 2 / §2023:8.8.4.2.8): a positionwise VALUE
     /// comparison, usage-independent, the shorter operand right-extended with boolean zeros; two zero-length
     /// operands are EQUAL. (Boolean relations are equality-only — no ordering is defined for class boolean.)</summary>
+    [GeneratedCodeCallable]
     public static bool Equal(string? a, string? b)
     {
         a ??= ""; b ??= "";
@@ -84,20 +91,25 @@ public static class CobolBool
     /// <summary>The truth value of a boolean value used as a condition (ISO §2023:8.8.4.3.4 GR1 — a simple boolean
     /// condition is true iff the value is boolean 1). The bind guarantees a length-1 operand (SR1); a longer
     /// value defensively tests position 1.</summary>
+    [GeneratedCodeCallable]
     public static bool IsTrue(string? a) => a is { Length: > 0 } && a[0] == '1';
 
     /// <summary>Boolean SHIFT LEFT (ISO §2023:8.8.2 GR8, B-SHIFT-L): each position takes its immediate successor to
     /// the right; the rightmost becomes boolean 0 and the original leftmost is discarded — repeated <paramref name="k"/>
     /// times. Result length = the operand's length (rule 9). Example (Annex A Table A.2): <c>1100 B-SHIFT-L 3 = 0000</c>.</summary>
+    [GeneratedCodeCallable]
     public static string ShiftLeft(string? v, long k) => Shift(v, k, circular: false, left: true);
     /// <summary>Boolean SHIFT RIGHT (ISO §2023:8.8.2 GR8, B-SHIFT-R): each position takes its immediate successor to
     /// the left; the leftmost becomes boolean 0 and the original rightmost is discarded. <c>1100 B-SHIFT-R 3 = 0001</c>.</summary>
+    [GeneratedCodeCallable]
     public static string ShiftRight(string? v, long k) => Shift(v, k, circular: false, left: false);
     /// <summary>Boolean CIRCULAR SHIFT LEFT (ISO §2023:8.8.2 GR8, B-SHIFT-LC): a left rotation — the leftmost digit
     /// wraps into the rightmost position. <c>1100 B-SHIFT-LC 3 = 0110</c>.</summary>
+    [GeneratedCodeCallable]
     public static string ShiftLeftCircular(string? v, long k) => Shift(v, k, circular: true, left: true);
     /// <summary>Boolean CIRCULAR SHIFT RIGHT (ISO §2023:8.8.2 GR8, B-SHIFT-RC): a right rotation — the rightmost digit
     /// wraps into the leftmost position. <c>1100 B-SHIFT-RC 3 = 1001</c>.</summary>
+    [GeneratedCodeCallable]
     public static string ShiftRightCircular(string? v, long k) => Shift(v, k, circular: true, left: false);
 
     /// <summary>The shared shift kernel (ISO §2023:8.8.2 GR8) over the D-B1 '0'/'1' substrate, "without regard for the
@@ -139,6 +151,7 @@ public static class CobolBool
     /// the rule the boolean OPERATORS already apply to a position outside <c>{'0','1'}</c> (<see cref="Bit"/>) and
     /// the rule an ACCEPT into a boolean item applies (<c>AcceptSource.DeviceBoolean</c>), so DISPLAY of the item
     /// and the operators over it can never disagree. Content already boolean is returned as the same instance.</summary>
+    [GeneratedCodeCallable]
     public static string FromCharacters(string? v)
     {
         if (string.IsNullOrEmpty(v)) return "";
@@ -154,6 +167,7 @@ public static class CobolBool
     /// with zero fill on the left and left truncation under JUSTIFIED (§2023:13.18.32.4 GR1/GR2). Every store into a boolean
     /// item — a MOVE, a COMPUTE result, a VALUE, a group-image bit extent — ends here, so none can deposit a
     /// character that is not a boolean value.</summary>
+    [GeneratedCodeCallable]
     public static string Store(string? value, int width, bool justifiedRight) =>
         FromCharacters(CobolString.Store(value, width, justifiedRight, pad: '0'));
 
@@ -193,27 +207,38 @@ public static class CobolBool
 
     /// <summary>A boolean ITEM operand (a data item, a reference-modified slice, or a function's temporary item):
     /// it contributes its own positions to the GR3 width.</summary>
+    [GeneratedCodeCallable]
     public static CobolBoolSized Item(string? v) { v ??= ""; return new CobolBoolSized(v, v.Length); }
 
     /// <summary>A boolean LITERAL (or a positionless figurative) operand: its positions take part in the value
     /// (§2023:8.8.2 GR10) but it is not an ITEM, so it contributes nothing to the GR3 width.</summary>
+    [GeneratedCodeCallable]
     public static CobolBoolSized Literal(string? v) => new(v ?? "", 0);
 
+    [GeneratedCodeCallable]
     public static CobolBoolSized And(CobolBoolSized a, CobolBoolSized b) => new(And(a.Bits, b.Bits), System.Math.Max(a.ItemWidth, b.ItemWidth));
+    [GeneratedCodeCallable]
     public static CobolBoolSized Or(CobolBoolSized a, CobolBoolSized b) => new(Or(a.Bits, b.Bits), System.Math.Max(a.ItemWidth, b.ItemWidth));
+    [GeneratedCodeCallable]
     public static CobolBoolSized Xor(CobolBoolSized a, CobolBoolSized b) => new(Xor(a.Bits, b.Bits), System.Math.Max(a.ItemWidth, b.ItemWidth));
     public static CobolBoolSized AndAll(CobolBoolSized concrete, string bits) => new(AndAll(concrete.Bits, bits), concrete.ItemWidth);
     public static CobolBoolSized OrAll(CobolBoolSized concrete, string bits) => new(OrAll(concrete.Bits, bits), concrete.ItemWidth);
     public static CobolBoolSized XorAll(CobolBoolSized concrete, string bits) => new(XorAll(concrete.Bits, bits), concrete.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized Not(CobolBoolSized a) => new(Not(a.Bits), a.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized ShiftLeft(CobolBoolSized v, long k) => new(ShiftLeft(v.Bits, k), v.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized ShiftRight(CobolBoolSized v, long k) => new(ShiftRight(v.Bits, k), v.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized ShiftLeftCircular(CobolBoolSized v, long k) => new(ShiftLeftCircular(v.Bits, k), v.ItemWidth);
+    [GeneratedCodeCallable]
     public static CobolBoolSized ShiftRightCircular(CobolBoolSized v, long k) => new(ShiftRightCircular(v.Bits, k), v.ItemWidth);
 
     /// <summary>The §2023:14.9.8.4 GR3 value: the bits resized (<see cref="Resize"/>) to the largest ITEM referenced.
     /// An expression that references no item (literals / figuratives only) has no item width and keeps its own
     /// length — the receiver's store then fits it.</summary>
+    [GeneratedCodeCallable]
     public static string ToItemWidth(CobolBoolSized v) => v.ItemWidth > 0 ? Resize(v.Bits, v.ItemWidth) : v.Bits;
 
     private static string Combine(string? a, string? b, System.Func<char, char, bool> op)

@@ -11,6 +11,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// the emitter then stores the result per the statement's rules (device = aligned-left by size, GR3/GR4;
 /// temporal = the MOVE rules, GR6).
 /// </summary>
+[GeneratedCodeCallable]
 public static class AcceptSource
 {
     /// <summary>The Format 1 transfer size (ISO §2023:14.9.1.4 GR2 — implementor-defined per device): one
@@ -26,6 +27,7 @@ public static class AcceptSource
     private static DateTime Now() => RunUnit.Current.Clock.Now().DateTime;
 
     /// <summary>DATE — the conceptual 6-digit unsigned integer YYMMDD (ISO §2023:14.9.1.4 GR7).</summary>
+    [GeneratedCodeCallable]
     public static long Date()
     {
         DateTime n = Now();
@@ -34,6 +36,7 @@ public static class AcceptSource
 
     /// <summary>DATE YYYYMMDD — the conceptual 8-digit unsigned integer with a four-digit year
     /// (ISO §2023:14.9.1.4 GR8; COBOL-2002+, edition-gated at bind time).</summary>
+    [GeneratedCodeCallable]
     public static long DateYYYYMMDD()
     {
         DateTime n = Now();
@@ -42,6 +45,7 @@ public static class AcceptSource
 
     /// <summary>DAY — the conceptual 5-digit unsigned integer YYDDD, DDD the day of year 001–366
     /// (ISO §2023:14.9.1.4 GR9 — the Julian-style date).</summary>
+    [GeneratedCodeCallable]
     public static long Day()
     {
         DateTime n = Now();
@@ -50,6 +54,7 @@ public static class AcceptSource
 
     /// <summary>DAY YYYYDDD — the conceptual 7-digit unsigned integer with a four-digit year
     /// (ISO §2023:14.9.1.4 GR10; COBOL-2002+, edition-gated at bind time).</summary>
+    [GeneratedCodeCallable]
     public static long DayYYYYDDD()
     {
         DateTime n = Now();
@@ -59,6 +64,7 @@ public static class AcceptSource
     /// <summary>TIME — the conceptual 8-digit unsigned integer HHMMSScc on the 24-hour clock: hours 00–23,
     /// minutes, seconds, and HUNDREDTHS of a second (ISO §2023:14.9.1.4 GR11 — a system unable to provide fractional
     /// seconds would supply 00; this one derives them from the millisecond reading).</summary>
+    [GeneratedCodeCallable]
     public static long Time()
     {
         DateTime n = Now();
@@ -67,6 +73,7 @@ public static class AcceptSource
 
     /// <summary>DAY-OF-WEEK — the conceptual 1-digit unsigned integer where 1 IS MONDAY … 7 is Sunday
     /// (ISO §2023:14.9.1.4 GR12); .NET's <c>DayOfWeek</c> starts at Sunday=0, hence the +6 mod 7 remap.</summary>
+    [GeneratedCodeCallable]
     public static long DayOfWeek() => ((int)Now().DayOfWeek + 6) % 7 + 1;
 
     /// <summary>
@@ -82,6 +89,7 @@ public static class AcceptSource
     /// The standard input IS the device for both the FROM-omitted default (GR5) and the CONSOLE / SYSIN
     /// mnemonics (§2023:12.3.7 — the implementor's device set; stdin redirection is the process-level seam).
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Device(int width)
     {
         if (width <= 0)
@@ -117,6 +125,7 @@ public static class AcceptSource
     /// format, §1985:IV.4.3.4: the digit positions plus a SIGN SEPARATE position, a binary or packed item's included).
     /// GR1 leaves the CONVERSION to the implementor, never which characters are converted (kb/Work PB5856: the old
     /// whole-record read of a binary or packed item let ignored characters decide the value). Returns the item's unscaled value.</summary>
+    [GeneratedCodeCallable]
     public static Int128 DeviceNumeric(in NumProfile receiver, int size, bool commaMode) =>
         CobolNum.ParseDeviceDecimal(Device(size), receiver, commaMode);
 
@@ -134,6 +143,7 @@ public static class AcceptSource
     /// rounded binary64 <see cref="CobolIntrinsics.NumvalFDouble"/> returns, or for a binary32 receiver
     /// (<paramref name="single"/>) the correctly rounded binary32 <see cref="CobolIntrinsics.NumvalFSingle"/> returns,
     /// widened exactly so the emitter's <c>(float)</c> cast is not a second rounding.</summary>
+    [GeneratedCodeCallable]
     public static double DeviceFloat(bool single)
     {
         string record = Device(RecordSize);
@@ -147,5 +157,6 @@ public static class AcceptSource
     /// boolean zero, so the receiver's §2023:13.18.40.4 GR14 <c>'0'</c>/<c>'1'</c> representation invariant holds
     /// for any input. SR1 does not exclude a boolean receiver, so this path is conforming source. The conversion is
     /// the ONE rule of <see cref="CobolBool.FromCharacters"/> (D-B5), the one every other store into a boolean item applies.</summary>
+    [GeneratedCodeCallable]
     public static string DeviceBoolean(int width) => CobolBool.FromCharacters(Device(width));
 }

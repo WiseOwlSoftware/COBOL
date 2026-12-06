@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using System.Reflection.Metadata;
 using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
@@ -12,12 +12,12 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// <summary>
 /// ⛔ WHAT A CIL MODULE NAMES, THE ASSEMBLIES IT BINDS AGAINST HOLD (kb/Work PB6834 P6; D1 drift test D3). The program a
 /// CIL back end writes binds at run time against the framework's reference identities and the deployed runtime, not
-/// against the implementation assemblies the compiler runs on, so a member the lowering names through reflection must
-/// exist, with the same signature, in <see cref="AssemblyPackager.ReferenceAssemblyPaths"/> and
+/// against the implementation assemblies the compiler runs on, so a member the lowering names through the generated
+/// catalogue (<c>RuntimeMembers</c>, kb/Work PB6850) must exist, with the same signature, in <see cref="AssemblyPackager.ReferenceAssemblyPaths"/> and
 /// <see cref="AssemblyPackager.RuntimePath"/>:
 /// <list type="bullet">
-/// <item>every member <see cref="RuntimeCatalog"/> names is found by its lookup, and is defined, by name and signature,
-/// in the reference set (through any type forwarder);</item>
+/// <item>every member and type the generated <c>RuntimeMembers</c> catalogue holds is defined, by canonical signature text,
+/// in the reference set (<c>CanonicalSignatures</c>);</item>
 /// <item>every TypeRef and MemberRef of each accepted witness's module, as srm and as cecil write it, resolves there: the
 /// type by its assembly reference and name, the member by name and signature.</item>
 /// </list>
@@ -26,20 +26,16 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilCatalogueDriftTests
 {
     [Fact]
-    public void EveryMemberTheCatalogueNames_ResolvesInTheReferenceSet()
+    public void EveryEntryOfTheGeneratedCatalogue_ResolvesInTheReferenceSet()
     {
-        var catalog = new RuntimeCatalog(new ReferenceImporter(new IlModule("catalogue", IlModuleKind.ConsoleApplication)));
-        var members = new List<(string What, MethodBase Member)>();
-        foreach (PropertyInfo property in typeof(RuntimeCatalog).GetProperties(BindingFlags.Public | BindingFlags.Instance))
-            if (typeof(MethodBase).IsAssignableFrom(property.PropertyType))
-                members.Add((property.Name, (MethodBase)property.GetValue(catalog)!));
-        members.Add((nameof(RuntimeCatalog.DelegateConstructor), catalog.DelegateConstructor(typeof(Action))));
-        Assert.True(members.Count >= 14, $"the catalogue names {members.Count} members; the reflection over its properties found too few");
+        MemberEntry[] members = [.. RuntimeMembers.AllMembers];
+        TypeEntry[] types = [.. RuntimeMembers.AllTypes];
+        Assert.True(members.Length >= 24 && types.Length >= 6, $"the catalogue holds {members.Length} members and {types.Length} types; the generator found too few");
 
         using var references = new ReferenceSet();
-        List<string> missing = [.. members.Select(m => references.Find(m.Member) is { } why ? $"{m.What} ({m.Member.DeclaringType}.{m.Member}): {why}" : null)
-            .OfType<string>()];
-        Assert.True(missing.Count == 0, "catalogue members the reference set does not define:\n" + string.Join("\n", missing));
+        List<string> missing = [.. members.Select(m => references.Find(m) is { } why ? $"{m.Signature}: {why}" : null).OfType<string>(),
+            .. types.Select(t => references.Has(t.Assembly, t.FullName) is false ? $"type {t.Signature}: not in {t.Assembly}" : null).OfType<string>()];
+        Assert.True(missing.Count == 0, "catalogue entries the reference set does not define:\n" + string.Join("\n", missing));
     }
 
     /// <summary>The accepted witnesses, by name.</summary>
@@ -103,10 +99,10 @@ public sealed class CilCatalogueDriftTests
                 return Resolve(md, (TypeReferenceHandle)type.ResolutionScope) is { } outer ? Nested(outer, md.GetString(type.Name)) : null;
             if (type.ResolutionScope.Kind != HandleKind.AssemblyReference) return null;
             string assembly = md.GetString(md.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name);
-            return Find(assembly, CilMetadata.FullName(md, h), depth: 0);
+            return FindType(assembly, CilMetadata.FullName(md, h), depth: 0);
         }
 
-        private (MetadataReader, TypeDefinitionHandle)? Find(string assembly, string fullName, int depth)
+        private (MetadataReader Md, TypeDefinitionHandle Type)? FindType(string assembly, string fullName, int depth)
         {
             if (depth > 8 || !_assemblies.TryGetValue(assembly, out CilMetadata? target)) return null;
             MetadataReader md = target.Reader;
@@ -119,7 +115,7 @@ public sealed class CilCatalogueDriftTests
                 string ns = md.GetString(exported.Namespace);
                 string name = (ns.Length == 0 ? "" : ns + ".") + md.GetString(exported.Name);
                 if (name == fullName && exported.Implementation.Kind == HandleKind.AssemblyReference)
-                    return Find(md.GetString(md.GetAssemblyReference((AssemblyReferenceHandle)exported.Implementation).Name), fullName, depth + 1);
+                    return FindType(md.GetString(md.GetAssemblyReference((AssemblyReferenceHandle)exported.Implementation).Name), fullName, depth + 1);
             }
             return null;
         }
@@ -147,21 +143,38 @@ public sealed class CilCatalogueDriftTests
             return Defines(type, md.GetString(member.Name), CilMetadata.MemberSignature(md, member.Signature), CilMetadata.FullName(md, p));
         }
 
-        /// <summary>Why the reflection member <paramref name="member"/> is not defined in the reference set, or null.</summary>
-        public string? Find(MethodBase member)
+        /// <summary>Why the catalogue entry <paramref name="entry"/> is not defined in the reference set, or null when its declaring
+        /// type defines a member whose canonical text it is.</summary>
+        /// <summary>Whether the reference set defines the type <paramref name="fullName"/> of <paramref name="assembly"/>.</summary>
+        public bool Has(string assembly, string fullName) => FindType(assembly, fullName, depth: 0) is not null;
+
+        public string? Find(MemberEntry entry)
         {
-            Type declaring = member.DeclaringType!;
-            string assembly = ReferenceEquals(declaring.Assembly, typeof(object).Assembly) ? "System.Runtime" : declaring.Assembly.GetName().Name!;
-            string fullName = (declaring.IsGenericType ? declaring.GetGenericTypeDefinition() : declaring).FullName!;
-            if (Find(assembly, fullName, depth: 0) is not { } type) return $"its type {fullName} is not in {assembly}";
-            MethodBase definition = declaring.IsConstructedGenericType
-                ? MethodBase.GetMethodFromHandle(member.MethodHandle, declaring.GetGenericTypeDefinition().TypeHandle)!
-                : member;
-            string returns = definition is MethodInfo info ? Modified(Text(info.ReturnType), info.ReturnParameter) : "Void";
-            string parameters = string.Join(", ", definition.GetParameters().Select(p => Modified(Text(p.ParameterType), p)));
-            int generic = definition.IsGenericMethodDefinition ? definition.GetGenericArguments().Length : 0;
-            string signature = $"{(definition.IsStatic ? "" : "instance ")}{returns} ({parameters}){(generic > 0 ? $"`{generic}" : "")}";
-            return Defines(type, definition.Name, signature, fullName);
+            TypeEntry declaring = entry.Declaring;
+            if (FindType(declaring.Assembly, declaring.FullName, depth: 0) is not { } type) return $"its type {declaring.FullName} is not in {declaring.Assembly}";
+            string wanted = CanonicalSignatures.Normalize(entry.Signature);
+            var named = new List<string>();
+            TypeDefinition definition = type.Md.GetTypeDefinition(type.Type);
+            foreach (MethodDefinitionHandle m in definition.GetMethods())
+            {
+                string key = CanonicalSignatures.Normalize(Try(() => CanonicalSignatures.Method(type.Md, type.Type, m)));
+                if (key == wanted) return null;
+                if (key.Contains("::" + entry.Name + "(", StringComparison.Ordinal) || key.Contains("::" + entry.Name + "`", StringComparison.Ordinal)) named.Add(key);
+            }
+            foreach (FieldDefinitionHandle f in definition.GetFields())
+            {
+                string key = CanonicalSignatures.Normalize(Try(() => CanonicalSignatures.Field(type.Md, type.Type, f)));
+                if (key == wanted) return null;
+                if (key.Contains("::" + entry.Name + ":", StringComparison.Ordinal)) named.Add(key);
+            }
+            return named.Count == 0 ? "no member of that name" : "the members of that name are:\n  " + string.Join("\n  ", named);
+        }
+
+        /// <summary>A key, or a marker no catalogue entry equals when the definition has a shape the catalogue does not state.</summary>
+        private static string Try(Func<string> key)
+        {
+            try { return key(); }
+            catch (InvalidOperationException) { return "(a shape the catalogue states no entry for)"; }
         }
 
         private static string? Defines((MetadataReader Md, TypeDefinitionHandle Type) type, string name, string signature, string typeName)
@@ -194,32 +207,6 @@ public sealed class CilCatalogueDriftTests
             blob.ReadCompressedInteger();   // CLASS or VALUETYPE
             EntityHandle definition = blob.ReadTypeHandle();
             return definition.Kind == HandleKind.TypeReference ? (TypeReferenceHandle)definition : null;
-        }
-
-        /// <summary>A reflection type as <see cref="CilMetadata"/> writes a decoded one.</summary>
-        private static string Text(Type type)
-        {
-            if (type.IsByRef) return Text(type.GetElementType()!) + "&";
-            if (type.IsSZArray) return Text(type.GetElementType()!) + "[]";
-            if (type.IsGenericParameter) return (type.DeclaringMethod is null ? "!" : "!!") + type.GenericParameterPosition;
-            if (type.IsConstructedGenericType)
-                return $"{Text(type.GetGenericTypeDefinition())}<{string.Join(",", type.GetGenericArguments().Select(Text))}>";
-            return Primitive(type) ?? type.FullName!;
-        }
-
-        private static string? Primitive(Type type) =>
-            type == typeof(void) ? "Void" : type == typeof(bool) ? "Boolean" : type == typeof(char) ? "Char"
-            : type == typeof(sbyte) ? "SByte" : type == typeof(byte) ? "Byte" : type == typeof(short) ? "Int16"
-            : type == typeof(ushort) ? "UInt16" : type == typeof(int) ? "Int32" : type == typeof(uint) ? "UInt32"
-            : type == typeof(long) ? "Int64" : type == typeof(ulong) ? "UInt64" : type == typeof(float) ? "Single"
-            : type == typeof(double) ? "Double" : type == typeof(string) ? "String" : type == typeof(object) ? "Object"
-            : type == typeof(nint) ? "IntPtr" : type == typeof(nuint) ? "UIntPtr" : null;
-
-        private static string Modified(string type, ParameterInfo parameter)
-        {
-            foreach (Type optional in parameter.GetOptionalCustomModifiers()) type = $"{type} modopt({optional.FullName})";
-            foreach (Type required in parameter.GetRequiredCustomModifiers()) type = $"{type} modreq({required.FullName})";
-            return type;
         }
     }
 }

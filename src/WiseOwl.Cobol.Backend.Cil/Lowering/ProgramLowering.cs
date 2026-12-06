@@ -39,7 +39,7 @@ internal sealed record CilItem(DataItem Item, IlFieldDef Field, IlFieldDef Profi
 internal sealed class ProgramLowering
 {
     private readonly IlModule _module;
-    private readonly RuntimeCatalog _catalog;
+    private readonly ReferenceImporter _imports;
     private readonly BoundCompilation _program;
     private readonly BoundUnit _unit;
     private readonly BackendOptions _options;
@@ -47,17 +47,19 @@ internal sealed class ProgramLowering
     private readonly ModuleNamespace _namespace;
     private readonly Dictionary<DataItem, CilItem> _items = new(ReferenceEqualityComparer.Instance);
 
-    public ProgramLowering(IlModule module, RuntimeCatalog catalog, BoundCompilation program, BoundUnit unit, BackendOptions options,
+    public ProgramLowering(IlModule module, ReferenceImporter imports, BoundCompilation program, BoundUnit unit, BackendOptions options,
         RefusalLog refusals)
     {
         _module = module;
-        _catalog = catalog;
+        _imports = imports;
         _program = program;
         _unit = unit;
         _options = options;
         _refusals = refusals;
         _namespace = CsNames.ModuleNamespaceOf(options.AssemblyName);
     }
+
+    private IlType ObjectType => _imports.Type(RuntimeMembers.Types.Object);
 
     private static IlType Void => IlPrimitiveType.Of(IlPrimitive.Void);
     private static IlType Int32 => IlPrimitiveType.Of(IlPrimitive.Int32);
@@ -66,7 +68,7 @@ internal sealed class ProgramLowering
     /// <summary>Lower the unit into the module; a refusal is logged and the module is then not to be written.</summary>
     public void Lower()
     {
-        _module.AddAssemblyAttribute(new IlAttribute(_catalog.Ref(_catalog.RuntimeCompatibility), [],
+        _module.AddAssemblyAttribute(new IlAttribute(_imports.Method(RuntimeMembers.RuntimeCompatibilityAttribute.New), [],
             [new IlAttributeNamedArgument(false, nameof(System.Runtime.CompilerServices.RuntimeCompatibilityAttribute.WrapNonExceptionThrows),
                 new IlAttributePrimitive(IlPrimitive.Boolean, true))]));
         _module.AddAssemblyAttribute(Attribute(RepositoryAttributes.ModuleAttribute(_namespace.RegistrarClrName,
@@ -74,8 +76,8 @@ internal sealed class ProgramLowering
             _program.Edition, _program.PublishesSignatures)));
 
         IlTypeDef programClass = _module.DefineType(_namespace.ClrName, _unit.ClassName,
-            TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, _catalog.Ref(typeof(object)));
-        programClass.AddInterface(_catalog.Ref(typeof(ICobolProgram)));
+            TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, ObjectType);
+        programClass.AddInterface(_imports.Type(RuntimeMembers.Types.ICobolProgram));
         IlMethodDef constructor = LowerProgramClass(programClass);
         IlTypeDef registrar = LowerRegistrar(constructor);
         IlMethodDef ensureRegistered = registrar.Methods.Single(m => m.Name == EnsureRegisteredName);
@@ -104,7 +106,7 @@ internal sealed class ProgramLowering
             il.Emit(IlOp.Stfld, item.Field);
         }
         il.EmitArgument(IlOp.Ldarg, 0);
-        il.Emit(IlOp.Call, _catalog.Ref(_catalog.Constructor(typeof(object))));
+        il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Object.New));
         il.Emit(IlOp.Ret);
         constructor.Body = il.Build(constructor.Signature);
 
@@ -114,10 +116,10 @@ internal sealed class ProgramLowering
 
         // Call (§2023:14.9.4.4 GR1: the caller is the activating runtime element): the activation runs with the called flag set, and
         // the flag is cleared however the activation ends.
-        MethodInfo interfaceCall = _catalog.Method(typeof(ICobolProgram), nameof(ICobolProgram.Call), typeof(CobolArg[]), typeof(CobolArg?));
+        MemberEntry interfaceCall = RuntimeMembers.ICobolProgram.Call;
         IlMethodDef call = type.DefineMethod(interfaceCall.Name,
             MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | MethodAttributes.Final,
-            _catalog.Import.Signature(interfaceCall), ["__args", "__ret"]);
+            _imports.Signature(interfaceCall), ["__args", "__ret"]);
         il = new IlBodyBuilder();
         il.EmitArgument(IlOp.Ldarg, 0);
         il.Emit(IlOp.Ldc_I4, 1);
@@ -138,7 +140,7 @@ internal sealed class ProgramLowering
         call.Body = il.Build(call.Signature);
 
         // ICobolProgram.Activate, implemented explicitly as the C# back end's is: the program's own __Activate.
-        MethodInfo interfaceActivate = _catalog.Method(typeof(ICobolProgram), nameof(ICobolProgram.Activate));
+        MemberEntry interfaceActivate = RuntimeMembers.ICobolProgram.Activate;
         IlMethodDef explicitActivate = Explicit(type, interfaceActivate);
         il = new IlBodyBuilder();
         il.EmitArgument(IlOp.Ldarg, 0);
@@ -147,10 +149,10 @@ internal sealed class ProgramLowering
         explicitActivate.Body = il.Build(explicitActivate.Signature);
 
         // CloseFiles: a program with no file closes none.
-        MethodInfo interfaceClose = _catalog.Method(typeof(ICobolProgram), nameof(ICobolProgram.CloseFiles));
+        MemberEntry interfaceClose = RuntimeMembers.ICobolProgram.CloseFiles;
         IlMethodDef close = type.DefineMethod(interfaceClose.Name,
             MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | MethodAttributes.Final,
-            _catalog.Import.Signature(interfaceClose), []);
+            _imports.Signature(interfaceClose), []);
         il = new IlBodyBuilder();
         il.Emit(IlOp.Ret);
         close.Body = il.Build(close.Signature);
@@ -159,7 +161,7 @@ internal sealed class ProgramLowering
         // unit's own fact, which the C# back end reads too.
         if (_unit.IsCobol85Element)
         {
-            IlMethodDef isCobol85 = Explicit(type, _catalog.Getter(typeof(ICobolProgram), nameof(ICobolProgram.IsCobol85)));
+            IlMethodDef isCobol85 = Explicit(type, RuntimeMembers.ICobolProgram.get_IsCobol85);
             il = new IlBodyBuilder();
             il.Emit(IlOp.Ldc_I4, 1);
             il.Emit(IlOp.Ret);
@@ -170,14 +172,16 @@ internal sealed class ProgramLowering
 
     /// <summary>An explicit implementation of the interface method <paramref name="declaration"/>: a private method
     /// named by the interface and the method, bound to it by a MethodImpl.</summary>
-    private IlMethodDef Explicit(IlTypeDef type, MethodInfo declaration)
+    private IlMethodDef Explicit(IlTypeDef type, MemberEntry declaration)
     {
-        IlMethodSignature signature = _catalog.Import.Signature(declaration);
-        IlMethodDef body = type.DefineMethod($"{declaration.DeclaringType!.FullName}.{declaration.Name}",
+        IlMethodSignature signature = _imports.Signature(declaration);
+        string name = declaration.Name;
+        bool accessor = name.StartsWith("get_", StringComparison.Ordinal) || name.StartsWith("set_", StringComparison.Ordinal);
+        IlMethodDef body = type.DefineMethod($"{declaration.Declaring.FullName}.{name}",
             MethodAttributes.Private | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Virtual | MethodAttributes.Final
-            | (declaration.IsSpecialName ? MethodAttributes.SpecialName : 0),
-            signature, [.. declaration.GetParameters().Select(p => p.Name ?? "")]);
-        type.AddOverride(body, _catalog.Ref(declaration));
+            | (accessor ? MethodAttributes.SpecialName : 0),
+            signature, [.. declaration.Parameters.Select(p => p.Name)]);
+        type.AddOverride(body, _imports.Method(declaration));
         return body;
     }
 
@@ -199,9 +203,9 @@ internal sealed class ProgramLowering
                 continue;
             }
             bool wide = item.Pic!.IsWide;
-            IlFieldDef field = type.DefineField(item.ClrName, FieldAttributes.Private, wide ? _catalog.Ref(typeof(Int128)) : IlPrimitiveType.Of(IlPrimitive.Int64));
+            IlFieldDef field = type.DefineField(item.ClrName, FieldAttributes.Private, wide ? _imports.Type(RuntimeMembers.Types.Int128) : IlPrimitiveType.Of(IlPrimitive.Int64));
             IlFieldDef profile = type.DefineField(item.ProfileName,
-                FieldAttributes.Assembly | FieldAttributes.Static | FieldAttributes.InitOnly, _catalog.Ref(typeof(NumProfile)));
+                FieldAttributes.Assembly | FieldAttributes.Static | FieldAttributes.InitOnly, _imports.Type(RuntimeMembers.Types.NumProfile));
             _items.Add(item, new CilItem(item, field, profile, wide));
         }
     }
@@ -276,13 +280,13 @@ internal sealed class ProgramLowering
         if (value >= long.MinValue && value <= long.MaxValue)
         {
             il.Emit(IlOp.Ldc_I8, (long)value);
-            il.Emit(IlOp.Call, _catalog.Ref(_catalog.Int128FromInt64));
+            il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Implicit));
             return;
         }
         var number = (Int128)value;
         il.Emit(IlOp.Ldc_I8, unchecked((long)(ulong)(number >> 64)));
         il.Emit(IlOp.Ldc_I8, unchecked((long)(ulong)number));
-        il.Emit(IlOp.Newobj, _catalog.Ref(_catalog.Int128New));
+        il.Emit(IlOp.Newobj, _imports.Method(RuntimeMembers.Int128.New));
     }
 
     /// <summary>The static constructor: each item's <see cref="NumProfile"/>, the facts of its PICTURE and USAGE the
@@ -293,7 +297,7 @@ internal sealed class ProgramLowering
             MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
             new IlMethodSignature(false, Void, []), []);
         var il = new IlBodyBuilder();
-        IlType profileType = _catalog.Ref(typeof(NumProfile));
+        IlType profileType = _imports.Type(RuntimeMembers.Types.NumProfile);
         IlLocal scratch = il.DeclareLocal(profileType);
         foreach (CilItem item in _items.Values)
         {
@@ -320,7 +324,7 @@ internal sealed class ProgramLowering
         {
             il.Emit(IlOp.Ldloca, scratch);
             il.Emit(IlOp.Ldc_I4, value);
-            il.Emit(IlOp.Call, _catalog.Ref(_catalog.Setter(typeof(NumProfile), property)));
+            il.Emit(IlOp.Call, _imports.Method(CatalogIndex.Member(RuntimeMembers.Types.NumProfile, "set_" + property)));
         }
     }
 
@@ -349,7 +353,7 @@ internal sealed class ProgramLowering
             il.Emit(IlOp.Pop);
             il.Branch(IlOp.Leave, end);
             il.MarkLabel(end);
-            il.AddCatch(tryStart, handlerStart, handlerStart, end, _catalog.Ref(typeof(ProgramReturn)));
+            il.AddCatch(tryStart, handlerStart, handlerStart, end, _imports.Type(RuntimeMembers.Types.ProgramReturn));
         }
         il.Emit(IlOp.Ret);
         activate.Body = il.Build(activate.Signature);
@@ -369,7 +373,7 @@ internal sealed class ProgramLowering
         var il = new IlBodyBuilder();
         IlDocument? document = bound.Paragraphs.SelectMany(p => p.Statements).Select(s => s.Span).FirstOrDefault(s => s is not null) is { } first
             ? _module.Document(SourceDocuments.NameOf(first.File, _options.DocumentRoot)) : null;
-        var statements = new StatementLowering(this, _module, _catalog, _unit, _options, _refusals, il, Direct);
+        var statements = new StatementLowering(this, _module, _imports, _unit, _options, _refusals, il, Direct);
         void Hidden() { if (document is not null) il.MarkHiddenSequencePoint(document); }
 
         IlLocal pc = il.DeclareLocal(Int32, "__pc");
@@ -439,7 +443,7 @@ internal sealed class ProgramLowering
         il.Emit(IlOp.Ldc_I4, ElementReturn.Returned);
         il.Emit(IlOp.Ret);
         il.MarkLabel(unwind);
-        il.Emit(IlOp.Newobj, _catalog.Ref(_catalog.Constructor(typeof(ProgramReturn))));
+        il.Emit(IlOp.Newobj, _imports.Method(RuntimeMembers.ProgramReturn.New));
         il.Emit(IlOp.Throw);
     }
 
@@ -456,12 +460,11 @@ internal sealed class ProgramLowering
     private IlTypeDef LowerRegistrar(IlMethodDef programConstructor)
     {
         IlTypeDef registrar = _module.DefineType(_namespace.ClrName, ModuleNamespace.RegistrarClass,
-            TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, _catalog.Ref(typeof(object)));
+            TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, ObjectType);
 
         // The factory the run unit makes an instance of the program with; its argument is the containing program's
         // instance, which an outermost program has none of.
-        Type factoryType = typeof(Func<ICobolProgram?, ICobolProgram>);
-        IlType program = _catalog.Ref(typeof(ICobolProgram));
+        IlType program = _imports.Type(RuntimeMembers.Types.ICobolProgram);
         IlMethodDef factory = registrar.DefineMethod($"__New{_unit.ClassName}", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig,
             new IlMethodSignature(false, program, [program]), ["__o"]);
         var il = new IlBodyBuilder();
@@ -472,7 +475,7 @@ internal sealed class ProgramLowering
         IlMethodDef register = registrar.DefineMethod("Register", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig,
             new IlMethodSignature(false, Void, []), []);
         il = new IlBodyBuilder();
-        EmitCall(il, _catalog.Register, new()
+        EmitCall(il, RuntimeMembers.ProgramRegistry.Register, new()
         {
             ["path"] = () => il.Emit(IlOp.Ldstr, _unit.RegistryKey),
             ["name"] = () => il.Emit(IlOp.Ldstr, _unit.Name),
@@ -484,7 +487,7 @@ internal sealed class ProgramLowering
             {
                 il.Emit(IlOp.Ldnull);
                 il.Emit(IlOp.Ldftn, factory);
-                il.Emit(IlOp.Newobj, _catalog.Ref(_catalog.DelegateConstructor(factoryType)));
+                il.Emit(IlOp.Newobj, _imports.Method(RuntimeMembers.Func_2.New, declaringArguments: [program, program]));
             },
             ["formalCount"] = () => il.Emit(IlOp.Ldc_I4, 0),
             ["requiredCount"] = () => il.Emit(IlOp.Ldc_I4, 0),
@@ -506,8 +509,8 @@ internal sealed class ProgramLowering
         il.Emit(IlOp.Ldc_I4, RuntimeAbi.CallAbi);
         il.Emit(IlOp.Ldnull);
         il.Emit(IlOp.Ldftn, register);
-        il.Emit(IlOp.Newobj, _catalog.Ref(_catalog.DelegateConstructor(typeof(Action))));
-        il.Emit(IlOp.Call, _catalog.Ref(_catalog.RegisterModule));
+        il.Emit(IlOp.Newobj, _imports.Method(RuntimeMembers.Action.New));
+        il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.ProgramRegistry.RegisterModule));
         il.Emit(IlOp.Ret);
         ensure.Body = il.Build(ensure.Signature);
         return registrar;
@@ -520,7 +523,7 @@ internal sealed class ProgramLowering
         string name = CsNames.Allocate(DataItem.Sanitize(_unit.Name),
             CsNameScope.ModuleTypes([_unit.ClassName, .. ModuleNamespace.ReservedTypeNames]));
         IlTypeDef entry = _module.DefineType(_namespace.ClrName, name,
-            TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, _catalog.Ref(typeof(object)));
+            TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, ObjectType);
         entry.AddAttribute(Attribute(RepositoryAttributes.UnitAttribute(_unit.RepositoryKind, _unit.Name, _unit.ExternalizedName, _unit.Record)));
         if (_unit.Record is { } record)
             foreach (AttributeApplication table in RepositoryAttributes.TableAttributes(record))
@@ -531,13 +534,13 @@ internal sealed class ProgramLowering
             new IlMethodSignature(false, Void, []), []);
         var il = new IlBodyBuilder();
         il.Emit(IlOp.Call, ensureRegistered);
-        MethodInfo empty = _catalog.Method(typeof(Array), nameof(Array.Empty)).MakeGenericMethod(typeof(CobolArg));
-        EmitCall(il, _catalog.CallProgram, new()
+        IlMethod empty = _imports.Method(RuntimeMembers.Array.Empty, methodArguments: [_imports.Type(RuntimeMembers.Types.CobolArg)]);
+        EmitCall(il, RuntimeMembers.ProgramRegistry.CallProgram, new()
         {
             ["name"] = () => il.Emit(IlOp.Ldstr, _unit.ExternalizedName),
             ["callerPath"] = () => il.Emit(IlOp.Ldnull),
-            ["args"] = () => il.Emit(IlOp.Call, _catalog.Ref(empty)),
-            ["returning"] = () => EmitDefault(il, typeof(CobolArg?)),
+            ["args"] = () => il.Emit(IlOp.Call, empty),
+            ["returning"] = () => EmitDefault(il, _imports.Type(RuntimeMembers.Types.Nullable_1, _imports.Type(RuntimeMembers.Types.CobolArg))),
             ["siteArgMismatchChecking"] = () => il.Emit(IlOp.Ldc_I4, 1),
         });
         il.Emit(IlOp.Ret);
@@ -550,7 +553,7 @@ internal sealed class ProgramLowering
         il.Emit(IlOp.Ldstr, _unit.ExternalizedName);
         il.Emit(IlOp.Ldnull);
         il.Emit(IlOp.Ldc_I4, 1);
-        il.Emit(IlOp.Call, _catalog.Ref(_catalog.Cancel));
+        il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.ProgramRegistry.Cancel));
         il.Emit(IlOp.Ret);
         cancel.Body = il.Build(cancel.Signature);
     }
@@ -558,24 +561,24 @@ internal sealed class ProgramLowering
     private void LowerMain(IlMethodDef ensureRegistered)
     {
         IlTypeDef main = _module.DefineType(_namespace.ClrName, ModuleNamespace.MainClass,
-            TypeAttributes.NotPublic | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, _catalog.Ref(typeof(object)));
+            TypeAttributes.NotPublic | TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, ObjectType);
         IlMethodDef entry = main.DefineMethod("Main", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig,
             new IlMethodSignature(false, Void, []), []);
         var il = new IlBodyBuilder();
-        il.Emit(IlOp.Call, _catalog.Ref(_catalog.Reset));
+        il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.ProgramRegistry.Reset));
         IlLabel tryStart = il.MarkNewLabel();
         il.Emit(IlOp.Ldnull);
         il.Emit(IlOp.Ldftn, ensureRegistered);
-        il.Emit(IlOp.Newobj, _catalog.Ref(_catalog.DelegateConstructor(typeof(Action))));
+        il.Emit(IlOp.Newobj, _imports.Method(RuntimeMembers.Action.New));
         il.Emit(IlOp.Ldstr, _unit.RegistryKey);
-        il.Emit(IlOp.Call, _catalog.Ref(_catalog.RunModule));
+        il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.ProgramRegistry.RunModule));
         IlLabel end = il.DefineLabel();
         il.Branch(IlOp.Leave, end);
         IlLabel handlerStart = il.MarkNewLabel();   // STOP RUN ends the run unit here (§2023:14.9.42.4 GR6)
         il.Emit(IlOp.Pop);
         il.Branch(IlOp.Leave, end);
         il.MarkLabel(end);
-        il.AddCatch(tryStart, handlerStart, handlerStart, end, _catalog.Ref(typeof(StopRun)));
+        il.AddCatch(tryStart, handlerStart, handlerStart, end, _imports.Type(RuntimeMembers.Types.StopRun));
         il.Emit(IlOp.Ret);
         entry.Body = il.Build(entry.Signature);
         _module.EntryPoint = entry;
@@ -586,44 +589,46 @@ internal sealed class ProgramLowering
     /// <summary>Call <paramref name="method"/>: each parameter <paramref name="supplied"/> names is pushed by its action,
     /// and every other takes the default value the library declares for it, read here, so the lowering never restates
     /// one. A parameter with neither is an error of the lowering.</summary>
-    private void EmitCall(IlBodyBuilder il, MethodInfo method, Dictionary<string, Action> supplied)
+    private void EmitCall(IlBodyBuilder il, MemberEntry method, Dictionary<string, Action> supplied)
     {
-        ParameterInfo[] parameters = method.GetParameters();
+        IlMethodSignature signature = _imports.Signature(method);
+        string where = $"{method.Declaring.FullName}.{method.Name}";
         foreach (string name in supplied.Keys)
-            if (!parameters.Any(p => p.Name == name))
-                throw new IlModelException($"{method.DeclaringType!.Name}.{method.Name} has no parameter {name}");
-        foreach (ParameterInfo parameter in parameters)
+            if (!method.Parameters.Any(p => p.Name == name))
+                throw new IlModelException($"{where} has no parameter {name}");
+        for (int i = 0; i < method.Parameters.Length; i++)
         {
-            if (supplied.TryGetValue(parameter.Name!, out Action? push)) push();
-            else if (!parameter.HasDefaultValue)
-                throw new IlModelException($"{method.DeclaringType!.Name}.{method.Name}: no argument for {parameter.Name}, which has no default");
+            ParameterEntry parameter = method.Parameters[i];
+            IlType type = signature.Parameters[i];
+            if (supplied.TryGetValue(parameter.Name, out Action? push)) push();
+            else if (!parameter.HasDefault)
+                throw new IlModelException($"{where}: no argument for {parameter.Name}, which has no default");
             else
-                switch (parameter.DefaultValue)
+                switch (parameter.Default)
                 {
-                    case null: EmitDefault(il, parameter.ParameterType); break;
+                    case null: EmitDefault(il, type); break;
                     case string text: il.Emit(IlOp.Ldstr, text); break;
-                    case bool flag when parameter.ParameterType == typeof(bool): il.Emit(IlOp.Ldc_I4, flag ? 1 : 0); break;
-                    case int number when parameter.ParameterType == typeof(int): il.Emit(IlOp.Ldc_I4, number); break;
+                    case bool flag when type is IlPrimitiveType { Kind: IlPrimitive.Boolean }: il.Emit(IlOp.Ldc_I4, flag ? 1 : 0); break;
+                    case int number when type is IlPrimitiveType { Kind: IlPrimitive.Int32 }: il.Emit(IlOp.Ldc_I4, number); break;
                     case var other:
-                        throw new IlModelException($"{method.DeclaringType!.Name}.{method.Name}: the default of {parameter.Name} is a {other.GetType().Name}, which the lowering states no push for");
+                        throw new IlModelException($"{where}: the default of {parameter.Name} is a {other.GetType().Name}, which the lowering states no push for");
                 }
         }
-        il.Emit(IlOp.Call, _catalog.Ref(method));
+        il.Emit(IlOp.Call, _imports.Method(method));
     }
 
     /// <summary>Push the default value of <paramref name="type"/>: null for a reference type, the zero value for a
     /// value type (a <c>T?</c> with no value).</summary>
-    private void EmitDefault(IlBodyBuilder il, Type type)
+    private static void EmitDefault(IlBodyBuilder il, IlType type)
     {
         if (!type.IsValueType)
         {
             il.Emit(IlOp.Ldnull);
             return;
         }
-        IlType imported = _catalog.Ref(type);
-        IlLocal local = il.DeclareLocal(imported);
+        IlLocal local = il.DeclareLocal(type);
         il.Emit(IlOp.Ldloca, local);
-        il.Emit(IlOp.Initobj, imported);
+        il.Emit(IlOp.Initobj, type);
         il.Emit(IlOp.Ldloc, local);
     }
 
@@ -631,10 +636,8 @@ internal sealed class ProgramLowering
     /// attribute: its constructor is the schema type's one public constructor, and each value keeps its type.</summary>
     private IlAttribute Attribute(AttributeApplication application)
     {
-        ConstructorInfo[] constructors = application.Type.GetConstructors();
-        if (constructors is not [var constructor] || constructor.GetParameters().Length != application.Arguments.Count)
-            throw new IlModelException($"{application.Type.Name} has no single public constructor of {application.Arguments.Count} arguments");
-        return new IlAttribute(_catalog.Ref(constructor), [.. application.Arguments.Select(Value)],
+        MemberEntry constructor = CatalogIndex.Constructor(application.Type, application.Arguments.Count);
+        return new IlAttribute(_imports.Method(constructor), [.. application.Arguments.Select(Value)],
             [.. application.Named.Select(n => new IlAttributeNamedArgument(false, n.Key, Value(n.Value)))]);
     }
 
@@ -657,7 +660,7 @@ internal sealed class ProgramLowering
         : throw new IlModelException($"{element.Name}[] is no attribute argument of the repository schema");
 
     private IlAttributeEnum EnumValue(Type type, long value) =>
-        new(_catalog.Import.Named(type), UnderlyingOf(type), value);
+        new(_imports.Named(CatalogIndex.Type(type)), UnderlyingOf(type), value);
 
     private static IlPrimitive UnderlyingOf(Type enumType) => Type.GetTypeCode(Enum.GetUnderlyingType(enumType)) switch
     {

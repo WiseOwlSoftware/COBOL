@@ -56,17 +56,20 @@ namespace WiseOwl.Cobol.Runtime;
 /// REFERENCE crossing (their <c>byReference</c> argument), never for a MOVE's sender or a BY CONTENT copy, so the carrier
 /// itself says which it is: <see cref="Reshape"/> shows a storage table's occurrences past its capacity as they would be
 /// created, and <see cref="Overlay"/> creates the ones the callee stored into from it.</param>
-public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup[]?[]? Elements = null,
+[GeneratedCodeCallable]
+public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixed, string[] Dynamic, CobolVarGroup[]?[]? Elements = null,
     Func<int, CobolVarGroup>?[]? Created = null)
 {
     /// <summary>The empty carrier — an absent / OMITTED argument's value (ISO §2023:14.9.4.4 GR11 hands out a
     /// carrier whose accessors raise; this is the shape those accessors return when checking is off).</summary>
+    [GeneratedCodeCallable]
     public static readonly CobolVarGroup Empty = new("", []);
 
     /// <summary>Component <paramref name="i"/>, or the zero-length string when the sending side carried fewer
     /// components than this side declares. A SHORTER sender is the §2023:14.8.2.2 rule-1 direction the standard
     /// permits (the formal may be described with fewer bytes than the argument, and the reverse is diagnosed at
     /// bind), so a missing component is a zero-length value, never an index fault.</summary>
+    [GeneratedCodeCallable]
     public string Dyn(int i) => (uint)i < (uint)Dynamic.Length ? Dynamic[i] : "";
 
     /// <summary>Whether component <paramref name="i"/> was CARRIED at all — distinct from its being carried
@@ -84,6 +87,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
 
     /// <summary><see cref="Elements"/> as one entry per component, null for every plain one — what an enclosing group
     /// splices in place when it flattens this carrier into its own (the emitted <c>AsVarImage</c>).</summary>
+    [GeneratedCodeCallable]
     public CobolVarGroup[]?[] ElementList => Elements ?? new CobolVarGroup[]?[Dynamic.Length];
 
     /// <summary>Component <paramref name="i"/>'s element creation (<see cref="Created"/>) when it is a dynamic-capacity
@@ -93,6 +97,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <summary><see cref="Created"/> as one entry per component, null for every other one — what an enclosing group
     /// splices in place beside <see cref="ElementList"/> when it flattens this carrier into its own (the emitted
     /// <c>AsVarImage</c>).</summary>
+    [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>?[] CreatedList => Created ?? new Func<int, CobolVarGroup>?[Dynamic.Length];
 
     /// <summary>⛔ THE OCCURRENCE CARRIERS A NESTED RECEIVER STORES (kb/Work PB2496): component <paramref name="i"/>'s
@@ -103,6 +108,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// pair's two shapes (<see cref="Reshape"/> over its image, kb/Work PB2690), so a nested component that holds
     /// characters but no occurrence is a carrier built wrongly, never a legal pair.</summary>
     /// <exception cref="InvalidOperationException">The component holds characters and no occurrence carriers.</exception>
+    [GeneratedCodeCallable]
     public CobolVarGroup[] ElementCarriersAt(int i) =>
         ElementsAt(i) ?? (Dyn(i).Length == 0 ? [] : throw new InvalidOperationException(
             $"internal error: component {i} of a variable-length group carrier is a table of variable-length elements "
@@ -122,6 +128,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// a NATIONAL component's UTF-16BE image to its characters first (<see cref="NationalImage.FromStorage"/>), so
     /// <paramref name="maxSize"/> counts POSITIONS and a store never cuts a position's pair (kb/Work PB3441); a receiver
     /// that holds the image itself (a cell's slot) passes false and its maximum in image characters.</summary>
+    [GeneratedCodeCallable]
     public string ReceivedDyn(int i, int maxSize, bool storage, bool national = false)
     {
         string carried = national ? NationalImage.FromStorage(Dyn(i)) : Dyn(i);
@@ -137,6 +144,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// table is space-filled" — in the element's own <paramref name="unit"/>, so a NATIONAL element holds the national
     /// space (the pair 00, 20), never the byte 0x20 twice, which is U+2020 (kb/Work PB3441). <paramref name="store"/>
     /// distributes one occurrence's image into a freshly seeded element.</summary>
+    [GeneratedCodeCallable]
     public void StoreTableComponent<T>(int i, CobolDynTable<T> table, int elementWidth, int unit, Func<T, string, T> store)
     {
         if (HasDyn(i)) table.FromCurrentImage(Dyn(i), elementWidth, store);
@@ -149,6 +157,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// numbered elements are moved according to the rules of the MOVE statement"), the FROM minimum filled from the empty
     /// carrier; not carried, it is in the GR9b excess part and §2023:14.6.9.4 space-fills each element at an unaffected
     /// capacity — the empty carrier, which GR9b's own steps space-fill.</summary>
+    [GeneratedCodeCallable]
     public void StoreGroupTableComponent<T>(int i, CobolDynTable<T> table, Func<T, CobolVarGroup, T> store)
     {
         if (HasDyn(i)) table.Recreate(ElementCarriersAt(i), Empty, store);
@@ -189,6 +198,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// occurrence's fixed run and components, in occurrence order — the same flattening a nested scalar group
     /// gets, repeated. §2023:8.5.1.12.2 puts each occurrence's dynamic-length items at their own relative byte
     /// positions, so the multiplicity is the table's compile-time <c>OCCURS</c> count.</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup Concat(CobolVarGroup[] occurrences)
     {
         var fixedRun = new System.Text.StringBuilder();
@@ -269,6 +279,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <paramref name="imageShape"/>) in the VARIABLE-length group shape <paramref name="to"/> — the fixed group's table
     /// crossing at its fixed (or DEPENDING) occurrence count (§2023:8.5.1.12.3 sentence 3), a table of fixed-length elements
     /// cut at its element width, each occurrence a carrier of its own.</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup FromImage(string image, GroupAtom[] imageShape, GroupAtom[] to) =>
         Reshape(OfImage(image), imageShape, to);
 
@@ -277,6 +288,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// dynamic-capacity table fitted to the fixed table it corresponds to, as §2023:14.6.9.2 fits a dynamic sender into a
     /// non-dynamic receiver (superfluous elements are not moved, missing ones are space filled), and the fixed material
     /// space-filled or truncated at the right (§2023:14.9.25.4 GR9b).</summary>
+    [GeneratedCodeCallable]
     public static string ToImage(CobolVarGroup v, GroupAtom[] from, GroupAtom[] imageShape, int width) =>
         CobolString.Store(Reshape(v, from, imageShape).Fixed, width);
 
@@ -290,6 +302,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// occurrence (§2023:8.5.1.9.3, <see cref="OverlaidTable"/>) and one that does not leaves the capacity as it was. The image
     /// stored back is the one <see cref="ToImage"/> showed of the argument's storage, with the callee's stores in it;
     /// <paramref name="received"/> is what the callee referenced as a receiving item in it (<see cref="Overlay"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup OverlayImage(CobolVarGroup current, GroupAtom[] currentShape, string image,
         GroupAtom[] imageShape, ReceivingReferences? received) =>
         Overlay(current, OfImage(image), currentShape, imageShape, received);
@@ -299,6 +312,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <paramref name="current"/> (of shape <paramref name="imageShape"/>) — §2023:14.2.3 GR8 through <see cref="Overlay"/>.
     /// The image keeps its width, so the fixed group cannot grow a table past its fixed extent (the callee's missing
     /// occurrences are space filled, §2023:14.6.9.2), and the argument's material the formal does not describe survives.</summary>
+    [GeneratedCodeCallable]
     public static string OverlaidImage(string current, GroupAtom[] imageShape, CobolVarGroup view, GroupAtom[] viewShape) =>
         CobolString.Store(Overlay(OfImage(current), view, imageShape, viewShape, received: null).Fixed, current.Length);
 
@@ -338,6 +352,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// A pair the walk does not find compatible never reaches here — the bind-time screen or the run-time relation
     /// (<see cref="ArgumentConformance.ParameterViolation"/>) refused it first — so one is an internal fault, raised
     /// loudly.</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup Reshape(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to)
     {
         if (GroupCompatibility.SameShape(from, to)) return v;
@@ -449,6 +464,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// own (<see cref="ReceivingReferences"/>, kept by the fresh area the view was copied into), or is null when nothing
     /// recorded them: a store into an occurrence past the capacity creates it whatever image it stored (§2023:8.5.1.9.3;
     /// <see cref="OverlaidTable"/>), at every level.</summary>
+    [GeneratedCodeCallable]
     public static CobolVarGroup Overlay(CobolVarGroup current, CobolVarGroup view, GroupAtom[] currentShape,
         GroupAtom[] viewShape, ReceivingReferences? received)
     {
@@ -829,6 +845,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <para><paramref name="collation"/> is the alphanumeric program collating sequence when it is not native
     /// (§2023:8.8.4.2.7), null otherwise.</para></summary>
     /// <returns>&lt;0, 0 or &gt;0 as <paramref name="a"/> is less than, equal to or greater than <paramref name="b"/>.</returns>
+    [GeneratedCodeCallable]
     public static int Compare(CobolVarGroup a, GroupAtom[] aShape, CobolVarGroup b, GroupAtom[] bShape,
         CobolCollation? collation = null)
     {
@@ -875,6 +892,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <paramref name="dynFixedAt"/>[k] is component k's position in the window and <paramref name="dynTable"/>[k] its
     /// table element width, 0 for a dynamic-length item. A cell-backed group's carrier (<c>StorageCell.VarGroupAt</c>) and
     /// a .NET host's published record (kb/Work PB2099) compose their runs through it.</summary>
+    [GeneratedCodeCallable]
     public static string RunOf(string window, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
     {
         if (!dynTable.ContainsAnyExcept(0)) return window;
@@ -892,6 +910,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <summary>The inverse of <see cref="RunOf"/>: <paramref name="run"/>, padded or truncated to the run's width
     /// (§2023:14.9.25.4 GR9's fixed part), laid around the tables' reservations, which keep <paramref name="window"/>'s
     /// characters at those positions.</summary>
+    [GeneratedCodeCallable]
     public static string WindowOf(string run, string window, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
     {
         int reserved = 0;
@@ -915,6 +934,7 @@ public sealed record CobolVarGroup(string Fixed, string[] Dynamic, CobolVarGroup
     /// <paramref name="elementWidth"/> character positions each — the read half of the concatenation the
     /// composer emits. A trailing partial occurrence is padded, so a sender whose capacity ended mid-element
     /// (only reachable through the rule-1 size latitude) still yields well-formed elements.</summary>
+    [GeneratedCodeCallable]
     public static string[] Occurrences(string content, int elementWidth)
     {
         if (elementWidth <= 0 || content.Length == 0) return [];

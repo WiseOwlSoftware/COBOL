@@ -237,6 +237,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 /// §2023:14.9.21.4, §2023:14.9.16.4 GR4–GR5, §2023:14.9.46.4 GR3 — is written here, once; each step is a collaborator's.
 /// There is no byte plan, no registration kinds — the typed-native singular pattern.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CobolReport
 {
     /// <summary>Build the engine of one report description (the compiler emits one per RD, in <c>__Activate</c>):
@@ -280,10 +281,12 @@ public sealed class CobolReport
     private readonly ReportGroupPresentation _presentation;
 
     /// <summary>The report's LINE-COUNTER (ISO §2023:8.4.3.15) — <see cref="PageAdvance.LineCounter"/>.</summary>
+    [GeneratedCodeCallable]
     public long LineCounter => _page.LineCounter;
 
     /// <summary>The report's PAGE-COUNTER (ISO §2023:8.4.3.15) — <see cref="PageAdvance.PageCounter"/>; also set by the
     /// procedure division (<see cref="SetPageCounter"/>).</summary>
+    [GeneratedCodeCallable]
     public long PageCounter => _page.PageCounter;
 
     /// <summary>Assign PAGE-COUNTER from the procedure division (ISO §2023:8.4.3.15.3 SR1 — "In the procedure
@@ -292,6 +295,7 @@ public sealed class CobolReport
     /// "(unless procedurally altered)" is the standard saying a program assigning page numbers is the intended
     /// use). §2023:8.4.3.15.4 GR1 makes the counter an UNSIGNED integer, so the binder's receiving place carries an
     /// unsigned profile and the value reaching here is already the stored one (kb/Work PB429).</summary>
+    [GeneratedCodeCallable]
     public void SetPageCounter(long value) => _page.PageCounter = value;
 
     private bool _active;                  // INITIATE…TERMINATE state (§2023:14.9.21.4 GR4)
@@ -309,6 +313,7 @@ public sealed class CobolReport
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot — what a
     /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2; kb/Work PB1272;
     /// <see cref="ReportGroupPresentation.IsPresent"/>).</summary>
+    [GeneratedCodeCallable]
     public bool IsPresent(int group, int slot) => _presentation.IsPresent(group, slot);
 
     /// <summary>The ISO §2023:13.18.28.4 GR1 condition of the report group whose lines are being composed, read by a
@@ -329,28 +334,34 @@ public sealed class CobolReport
     // changed has not broken).
 
     /// <summary>The prior-control key of a binary32 control item: its exact bit pattern (8 hex digits).</summary>
+    [GeneratedCodeCallable]
     public static string FloatControlKey(float value) => BitConverter.SingleToInt32Bits(value).ToString("X8");
 
     /// <summary>The prior-control key of a binary64 control item: its exact bit pattern (16 hex digits).</summary>
+    [GeneratedCodeCallable]
     public static string FloatControlKey(double value) => BitConverter.DoubleToInt64Bits(value).ToString("X16");
 
     /// <summary>The binary32 value a <see cref="FloatControlKey(float)"/> key holds — the restore half.</summary>
+    [GeneratedCodeCallable]
     public static float FloatControlSingle(string key) =>
         BitConverter.Int32BitsToSingle(int.Parse(key, System.Globalization.NumberStyles.HexNumber));
 
     /// <summary>The binary64 value a <see cref="FloatControlKey(double)"/> key holds — the restore half.</summary>
+    [GeneratedCodeCallable]
     public static double FloatControlDouble(string key) =>
         BitConverter.Int64BitsToDouble(long.Parse(key, System.Globalization.NumberStyles.HexNumber));
 
     /// <summary>The break test of an image-carried NUMERIC control item (§1985:XIII.3.7.4 GR3 a: "the relation test is
     /// for the comparison of two numeric operands"; §2023:8.8.4.2.4): the two saved character images are decoded through
     /// the item's profile and compared by value, so a signed zero equals zero (kb/Work PB5782).</summary>
+    [GeneratedCodeCallable]
     public static bool NumericControlEqual(string a, string b, in NumProfile item) =>
         CobolNum.ParseImage(a, item) == CobolNum.ParseImage(b, item);
 
     /// <summary>§2023:13.18.16.4 GR3's "equality with the corresponding prior control" for two keys of ONE floating-
     /// point control item (both from the same <c>FloatControlKey</c> overload, so of one width): equal bit
     /// patterns, or equal values.</summary>
+    [GeneratedCodeCallable]
     public static bool FloatControlEqual(string a, string b) =>
         a == b || (a.Length == 8 ? FloatControlSingle(a) == FloatControlSingle(b) : FloatControlDouble(a) == FloatControlDouble(b));
 
@@ -416,28 +427,33 @@ public sealed class CobolReport
     /// generated compose of the printable item the counter is the source of (ISO §2023:13.18.54.4 GR4), by a rolled total,
     /// and by a procedure division statement that names the counter (GR5 + GR12), each through the ordinary
     /// image-carried numeric read (§2023:14.6.13.2 GR2's checked decode included).</summary>
+    [GeneratedCodeCallable]
     public string SumImage(int id, in NumProfile profile) => _sums.Image(id, profile);
 
     /// <summary>The image of one OCCURRENCE of a repeating SUM entry's counter, selected by a procedure division
     /// subscript (kb/Work PB1271 — see <see cref="SumCounters.SumOccurrence"/>). An out-of-range subscript reads zero once the
     /// EC-BOUND-SUBSCRIPT condition has been raised, the counter twin of an ordinary table's scratch occurrence
     /// (<c>CobolTable.At</c>).</summary>
+    [GeneratedCodeCallable]
     public string SumImage(int baseId, ReadOnlySpan<int> extents, ReadOnlySpan<Occurrence> subscripts, in NumProfile profile) =>
         _sums.Image(baseId, extents, subscripts, profile);
 
     /// <summary>Alter a SUM counter's content from the procedure division (ISO §2023:13.18.54.4 GR12 — "It is
     /// permissible for procedure division statements to alter the content of sum counters"): the image the writing
     /// statement stored through the counter's GR1 profile, kept as stored (<c>SumCounters.SumEntry.Store</c>).</summary>
+    [GeneratedCodeCallable]
     public void SetSumImage(int id, string image, in NumProfile profile) => _sums.SetImage(id, image, profile);
 
     /// <summary>Alter one OCCURRENCE of a repeating SUM entry's counter (GR12 over <see cref="SumCounters.SumOccurrence"/>); a
     /// store through an out-of-range subscript is discarded once EC-BOUND-SUBSCRIPT has been raised.</summary>
+    [GeneratedCodeCallable]
     public void SetSumImage(int baseId, ReadOnlySpan<int> extents, ReadOnlySpan<Occurrence> subscripts, string image,
                             in NumProfile profile) =>
         _sums.SetImage(baseId, extents, subscripts, image, profile);
 
     /// <summary>ISO §2023:13.18.54.4 GR4 — may sum counter <paramref name="id"/> be moved to its printable item? The
     /// generated compose places spaces when it may not (<see cref="SumCounters.Presentable"/>).</summary>
+    [GeneratedCodeCallable]
     public bool SumPresentable(int id) => _sums.Presentable(id);
 
     /// <summary>The repetition count of a report writer OCCURS … DEPENDING entry (ISO §2023:13.18.38.4 GR13): "If the
@@ -447,6 +463,7 @@ public sealed class CobolReport
     /// DEPENDING phrases and with an integer-2 equal to the current value of data-name-1." The ONE evaluation of that
     /// sentence: the per-repetition presence test and a table(ALL) argument over a repeating sum counter both call
     /// it (kb/Work PB1271).</summary>
+    [GeneratedCodeCallable]
     public static int DependingCount(int value, int minOccurs, int maxOccurs) =>
         value >= minOccurs && value <= maxOccurs - 1 ? value : maxOccurs;
 
@@ -460,6 +477,7 @@ public sealed class CobolReport
     /// TERMINATE statement is unsuccessful, and the content of the print line is undefined" — raised here (fatal,
     /// >>TURN-gated); with checking off the value's integer part is returned, one of the contents GR5 leaves
     /// undefined.</summary>
+    [GeneratedCodeCallable]
     public static Int128 VaryingInteger(Int128 unscaled, int scale, string detail)
     {
         if (scale <= 0) return unscaled * Pow10.AsWide(-scale);
@@ -471,6 +489,7 @@ public sealed class CobolReport
     /// <summary>The <see cref="VaryingInteger(Int128, int, string)"/> arm for a floating-point value (a VARYING
     /// expression over a float operand, or a transcendental function): GR5's noninteger test is on the value
     /// itself, and a non-finite value is not an integer either.</summary>
+    [GeneratedCodeCallable]
     public static Int128 VaryingInteger(double value, string detail)
     {
         if (!double.IsFinite(value)) { ExceptionState.ReportVaryingError(detail); return 0; }
@@ -482,6 +501,7 @@ public sealed class CobolReport
     /// <summary>The <see cref="VaryingInteger(Int128, int, string)"/> arm for a standard-decimal intermediate
     /// (ARITHMETIC IS STANDARD-DECIMAL, §2023:11.9.5.2 GR3): the value is an integer exactly when truncating it and
     /// rounding it away from zero land on the same integer.</summary>
+    [GeneratedCodeCallable]
     public static Int128 VaryingInteger(CobolDec value, string detail)
     {
         Int128 whole = value.ToUnscaledIntermediate(0, CobolRounding.Truncation);
@@ -745,6 +765,7 @@ public sealed class CobolReport
     // ── Line-composition helpers (used by the generated compose methods) ──────────────────────────────────────
 
     /// <summary>A fresh, empty report line of the report's width, for one line's generated compose.</summary>
+    [GeneratedCodeCallable]
     public ReportLineImage NewLine() => new(_lineWidth);
 
     /// <summary>Place a printable item's image at COLUMN (1-based, ISO §2023:13.18.14) — the image is already
@@ -762,6 +783,7 @@ public sealed class CobolReport
     /// whether or not the condition is raised.</item>
     /// </list>
     /// The line itself is also bounded by the report file's record (its width), where the image is cut.</summary>
+    [GeneratedCodeCallable]
     public void Place(ReportLineImage line, int column, string image)
     {
         int start = column >= 1 ? column - 1 : 0;

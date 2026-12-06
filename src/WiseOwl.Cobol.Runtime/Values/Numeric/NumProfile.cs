@@ -6,6 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// How a numeric item's capacity (the SIZE ERROR boundary) is defined. COBOL distinguishes three
 /// overflow disciplines that <see cref="UsageKind"/> alone conflates (ISO §2023:8.5.1.2 / §2023:13.18.60).
 /// </summary>
+[GeneratedCodeCallable]
 public enum NumericTruncation
 {
     /// <summary>Overflow when the stored-digit count exceeds the PICTURE digit count. DISPLAY, COMP/COMPUTATIONAL,
@@ -35,6 +36,7 @@ public enum NumericTruncation
 /// character image (§2023:15.50.4 RV3): one width, one representation, everywhere.
 /// </para>
 /// </summary>
+[GeneratedCodeCallable]
 public enum NumericByteForm
 {
     /// <summary>NO byte representation — the item never reaches a character image or a file record, so a codec
@@ -100,6 +102,7 @@ public enum NumericByteForm
 /// <para>WHICH characters a fused sign uses is the ORTHOGONAL axis <see cref="NumProfile.SignEncoding"/> carries
 /// (kb/Work PB803) — conflating the two is what would make a convention option a per-position enum explosion.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public enum NumericSign
 {
     /// <summary>USAGE DISPLAY default: the sign is over-punched onto the LAST digit. WHICH characters the punch
@@ -128,21 +131,26 @@ public enum NumericSign
 /// truncation discipline and differ entirely in representation — which is precisely how the record image came to
 /// disagree with <c>FUNCTION BYTE-LENGTH</c> (V59).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly record struct NumProfile
 {
     /// <summary>Count of digit positions in the PICTURE (the '9' count; integer + fraction).</summary>
+    [GeneratedCodeCallable]
     public required int Digits { get; init; }
 
     /// <summary>The net signed fraction scale: V-fraction digits, plus leading-P positions, minus trailing-P
     /// positions (ISO §2023:13.18.40). MAY BE NEGATIVE — a trailing-P item (e.g. <c>99P</c>) stores digits that are
     /// multiples of 10^|scale|; leading P (e.g. <c>P(4)9</c>) puts the point left of every digit. The runtime rescales
     /// to this scale natively (a single signed scale is the one canonical representation — no separate P fields).</summary>
+    [GeneratedCodeCallable]
     public required int FractionDigits { get; init; }
 
     /// <summary>Whether the item carries an operational sign (PIC S or a SIGN clause).</summary>
+    [GeneratedCodeCallable]
     public required bool Signed { get; init; }
 
     /// <summary>How the sign is represented in the DISPLAY image (only consulted when <see cref="Signed"/>).</summary>
+    [GeneratedCodeCallable]
     public NumericSign SignKind { get; init; }
 
     /// <summary>The OVER-PUNCH CONVENTION this item's compiled program uses (kb/Work PB803, owner decision
@@ -154,9 +162,11 @@ public readonly record struct NumProfile
     /// that does not state it — including the runtime's own hand-built decoders, which are all unsigned — is the
     /// IBM/Micro Focus convention, and the emitted profile of every default compile is byte-identical to before the
     /// option existed.</para></summary>
+    [GeneratedCodeCallable]
     public SignEncoding SignEncoding { get; init; }
 
     /// <summary>Which capacity discipline bounds the value (the SIZE ERROR boundary).</summary>
+    [GeneratedCodeCallable]
     public required NumericTruncation Truncation { get; init; }
 
     /// <summary>The item's BYTE REPRESENTATION — what it occupies in a record image, a file record, a SORT key
@@ -165,6 +175,7 @@ public readonly record struct NumProfile
     /// profile built without stating it would silently claim to be one byte per digit. Every profile the compiler
     /// emits states it; the runtime's own hand-built profiles are character-image decoders and state
     /// <see cref="NumericByteForm.Zoned"/>.</summary>
+    [GeneratedCodeCallable]
     public required NumericByteForm ByteForm { get; init; }
 
     /// <summary>The effective FLOAT-BINARY endianness for a STANDARD binary floating-point item
@@ -176,6 +187,7 @@ public readonly record struct NumProfile
     /// implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED, GR13/GR21 — pinned
     /// big-endian regardless of the clause, which speaks only to the standard usages, GR19c). Set at bind by
     /// <c>PicInfo.FloatItem</c> — the ONE place the §2023:11.9.8 implied-phrase rule is applied.</summary>
+    [GeneratedCodeCallable]
     public bool FloatLittleEndian { get; init; }
 
     /// <summary>Storage width in bytes — used for <see cref="NumericTruncation.PackedDecimal"/> capacity
@@ -183,6 +195,7 @@ public readonly record struct NumProfile
     /// EXACT width <see cref="NumericByteForm.Binary"/> / <see cref="NumericByteForm.Packed"/> /
     /// <see cref="NumericByteForm.PackedNoSign"/> lay out. Zero for <see cref="NumericByteForm.Zoned"/>,
     /// whose width is <see cref="Digits"/> plus a separate-sign position (the digit run IS its own byte form).</summary>
+    [GeneratedCodeCallable]
     public int StorageLength { get; init; }
 
     /// <summary>The signed fractional scale a value is rescaled/rounded to when stored into this item — the net

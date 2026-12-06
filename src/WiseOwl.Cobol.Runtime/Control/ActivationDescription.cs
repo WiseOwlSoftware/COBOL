@@ -150,9 +150,11 @@ public static class ActivationCategory
 /// the run time knows — a reference-modified argument's evaluated length (<see cref="CobolInvokeArg.ReferenceModified"/>)
 /// — is set with <c>with</c>, never by a second field-by-field copy.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed record ActivationDescription
 {
     /// <summary>The spelled OMITTED argument's description (kb/Work PB757).</summary>
+    [GeneratedCodeCallable]
     public static ActivationDescription Omitted { get; } = new() { Shape = ActivationShape.Omitted };
 
     /// <summary>Which arm of the relations decides this operand.</summary>

@@ -37,6 +37,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// at most four exact comparisons, which ride <see cref="CobolFloat.TryExactScaled"/>'s allocation-free carrier
 /// path for every PICTURE-shaped scale; the tie test is integer arithmetic.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class FloatResultant
 {
     // ── The entry points, one per value carrier; each has an UNCHECKED form (the no-phrase store) and a CHECKED
@@ -95,6 +96,7 @@ public static class FloatResultant
     /// whichever form holds it: a float item's 41-digit binary expansion lands as the item (the SDIDI's 34-digit image of it, truncated,
     /// sat one binary64 below), and a value past the 256-bit form lands from its arbitrary-precision integer. An engine's APPROXIMATION
     /// that entered the exact lane (<see cref="CobolExact.FromApproximation"/>) lands as the binary64 it is.</summary>
+    [GeneratedCodeCallable]
     public static double FromExact(CobolExact v, CobolRounding mode, bool single) =>
         Unchecked(LandExactValue(v, mode, single, out Outcome o), o, mode);
 
@@ -129,6 +131,7 @@ public static class FloatResultant
         TryFromDec(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an exact native value.</summary>
+    [GeneratedCodeCallable]
     public static double FromExactOrRaise(CobolExact v, CobolRounding mode, bool single) =>
         TryFromExact(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 

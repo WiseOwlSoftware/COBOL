@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// storage has ended — FREE, the end of the activation that owned it, a CANCEL — the address is no longer a valid
 /// address of storage (§2023:13.18.5.4 GR4), which <c>CobolPtr.Deref</c> tests.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class CellPointer(StorageCell cell, long offset, int generation) : ManagedPointer
 {
     /// <summary>A pointer into the cell's CURRENT life.</summary>
@@ -41,12 +42,14 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     /// over the area (an area formal, §2023:14.2.3 GR8) numbers its own components from here, exactly as it displaces its
     /// character positions by <see cref="Offset"/>. Zero for an area that holds no component or begins at the cell's
     /// first one, and for every pointer a statement computes (ADDRESS OF, SET … UP BY), which address bytes.</summary>
+    [GeneratedCodeCallable]
     public int DynBase { get; init; }
 
     /// <summary>The §2023:8.5.1.12 atoms of the variable-length group whose storage this area is (kb/Work PB2094), or null for
     /// any other area. A description of another shape cannot be laid over the area — its components would name other
     /// slots — so <see cref="CobolArgAdapt.Area(CellPointer?, bool, int, GroupAtom[]?, Func{StorageCell}?)"/> lays a
     /// formal over it only when the formal describes that storage or a prefix of it (<see cref="GroupCompatibility.LaysOver"/>).</summary>
+    [GeneratedCodeCallable]
     public GroupAtom[]? Shape { get; init; }
 
     /// <summary>⛔ THE POSITIONS THE ADDRESSED ARGUMENT OCCUPIES FROM <see cref="Offset"/>, when they end before the
@@ -58,6 +61,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     /// least as long as the formal is shared storage (§2023:14.2.3 GR8), and a shorter one gets a fresh copy instead of a
     /// formal that reads and writes past the slice. Null for every other area (the extent then runs to the end of the
     /// cell) and for every pointer a statement computes.</summary>
+    [GeneratedCodeCallable]
     public int? Extent { get; init; }
 
     /// <inheritdoc/>

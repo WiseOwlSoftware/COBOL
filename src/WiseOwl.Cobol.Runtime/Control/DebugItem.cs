@@ -10,6 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// DEBUG-CONTENTS string (<see cref="DebugItem.Populate"/>); the transfer-of-control kind that reaches the subject
 /// procedure selects it (the PC dispatcher knows the transfer kind).
 /// </summary>
+[GeneratedCodeCallable]
 public enum DebugCause
 {
     /// <summary>A GO TO / altered GO TO transfer to the procedure — DEBUG-CONTENTS is SPACES (§1985:XV.3.2.4 GR18

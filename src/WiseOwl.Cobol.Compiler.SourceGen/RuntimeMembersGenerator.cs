@@ -1,0 +1,354 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
+
+namespace WiseOwl.Cobol.Compiler.SourceGen;
+
+/// <summary>
+/// Emits <c>RuntimeMembers</c>, THE CATALOGUE of every runtime and base-library member a lowered CIL module may name
+/// (kb/Work PB6850, plan W1-9), from compiled symbols and never from text:
+/// <list type="bullet">
+/// <item>every public member (and type) of <c>WiseOwl.Cobol.Runtime</c> marked <c>[GeneratedCodeCallable]</c>, read from the
+/// referenced assembly's symbols (a property's mark covers its accessors);</item>
+/// <item>every member and type the additional file <c>*.members.txt</c> names, one canonical signature a line (a line is a
+/// <see cref="CatalogSignature"/> text; a <c>type </c> prefix names a type), each resolved against the compilation's references,
+/// so a line naming a member no reference defines is a build error, never a lowering that fails when it runs.</item>
+/// </list>
+/// It writes into the compilation that declares <c>WiseOwl.Cobol.Backend.Cil.Catalog.MemberEntry</c> (and no other). Each entry
+/// is the member's canonical signature plus its parameter names and defaults; <c>ReferenceImporter</c> reads the signature.
+/// </summary>
+[Generator(LanguageNames.CSharp)]
+public sealed class RuntimeMembersGenerator : IIncrementalGenerator
+{
+    private const string CatalogueNamespace = "WiseOwl.Cobol.Backend.Cil.Catalog";
+    private const string RuntimeAssembly = "WiseOwl.Cobol.Runtime";
+    private const string MarkName = "WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute";
+    private const string ManifestSuffix = ".members.txt";
+
+    /// <inheritdoc />
+    public void Initialize(IncrementalGeneratorInitializationContext context)
+    {
+        IncrementalValueProvider<ManifestSet> manifests = context.AdditionalTextsProvider
+            .Where(t => t.Path.EndsWith(ManifestSuffix, StringComparison.OrdinalIgnoreCase))
+            .Select((t, ct) => new ManifestFile(t.Path, t.GetText(ct)?.ToString() ?? ""))
+            .Collect()
+            .Select((files, _) => new ManifestSet(files));
+        context.RegisterSourceOutput(context.CompilationProvider.Combine(manifests), (output, input) =>
+        {
+            if (Generate(input.Left, input.Right.Files) is { } source)
+                output.AddSource("RuntimeMembers.g.cs", SourceText.From(source, Encoding.UTF8));
+        });
+    }
+
+    private sealed class ManifestFile(string path, string text)
+    {
+        public string Path { get; } = path;
+
+        public string Text { get; } = text;
+
+        public override bool Equals(object? obj) => obj is ManifestFile other && Path == other.Path && Text == other.Text;
+
+        public override int GetHashCode() => Path.GetHashCode() * 31 + Text.GetHashCode();
+    }
+
+    private sealed class ManifestSet(IReadOnlyList<ManifestFile> files)
+    {
+        public IReadOnlyList<ManifestFile> Files { get; } = files;
+
+        public override bool Equals(object? obj) =>
+            obj is ManifestSet other && Files.Count == other.Files.Count && Files.Zip(other.Files, (a, b) => a.Equals(b)).All(x => x);
+
+        public override int GetHashCode() => Files.Aggregate(17, (h, f) => h * 31 + f.GetHashCode());
+    }
+
+    /// <summary>One catalogue member: its canonical signature and the parameters' names and defaults.</summary>
+    private sealed class Member(string signature, IMethodSymbol? method, IFieldSymbol? field, INamedTypeSymbol declaring)
+    {
+        public string Signature { get; } = signature;
+
+        public IMethodSymbol? Method { get; } = method;
+
+        public IFieldSymbol? Field { get; } = field;
+
+        public INamedTypeSymbol Declaring { get; } = declaring;
+    }
+
+    private static string? Generate(Compilation compilation, IReadOnlyList<ManifestFile> manifests)
+    {
+        if (compilation.GetTypeByMetadataName(CatalogueNamespace + ".MemberEntry") is null) return null;
+        IAssemblySymbol? runtime = compilation.SourceModule.ReferencedAssemblySymbols.FirstOrDefault(a => a.Name == RuntimeAssembly);
+        INamedTypeSymbol? mark = compilation.GetTypeByMetadataName(MarkName);
+        if (runtime is null || mark is null) return null;
+
+        var members = new SortedDictionary<string, Member>(StringComparer.Ordinal);
+        var types = new SortedDictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
+        var errors = new List<string>();
+        var skipped = new List<string>();
+
+        void AddType(INamedTypeSymbol type) => types[CatalogSignature.Definition(type)] = type.OriginalDefinition;
+        void AddMethod(IMethodSymbol method)
+        {
+            string signature;
+            try { signature = CatalogSignature.Method(method); }
+            catch (CatalogSignature.UnsupportedShapeException why) { skipped.Add($"{method}: {why.Message}"); return; }
+            members[signature] = new(signature, method.OriginalDefinition, null, method.ContainingType);
+            AddType(method.ContainingType);
+        }
+        void AddField(IFieldSymbol field)
+        {
+            string signature;
+            try { signature = CatalogSignature.Field(field); }
+            catch (CatalogSignature.UnsupportedShapeException why) { skipped.Add($"{field}: {why.Message}"); return; }
+            members[signature] = new(signature, null, field.OriginalDefinition, field.ContainingType);
+            AddType(field.ContainingType);
+        }
+
+        foreach (INamedTypeSymbol type in AllTypes(runtime.GlobalNamespace))
+        {
+            if (IsMarked(type, mark))
+            {
+                if (type.DeclaredAccessibility != Accessibility.Public) errors.Add($"{type} is marked [GeneratedCodeCallable] but is not public");
+                else AddType(type);
+            }
+            foreach (ISymbol member in type.GetMembers())
+            {
+                if (member is IMethodSymbol { AssociatedSymbol: not null } || !IsMarked(member, mark)) continue;   // an accessor is its property's
+                if (member.DeclaredAccessibility != Accessibility.Public || !ChainIsPublic(type))
+                {
+                    errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable] but is not public");
+                    continue;
+                }
+                switch (member)
+                {
+                    case IMethodSymbol method: AddMethod(method); break;
+                    case IFieldSymbol field: AddField(field); break;
+                    case IPropertySymbol property:
+                        if (property.GetMethod is { DeclaredAccessibility: Accessibility.Public } getter) AddMethod(getter);
+                        if (property.SetMethod is { DeclaredAccessibility: Accessibility.Public } setter) AddMethod(setter);
+                        break;
+                    case INamedTypeSymbol: break;
+                    default: errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable]; a {member.Kind} has no catalogue entry"); break;
+                }
+            }
+        }
+
+        foreach (ManifestFile file in manifests.OrderBy(f => f.Path, StringComparer.Ordinal))
+            ReadManifest(compilation, file, members, types, errors);
+
+        return Render(members, types, errors, skipped);
+    }
+
+    private static bool IsMarked(ISymbol symbol, INamedTypeSymbol mark) =>
+        symbol.GetAttributes().Any(a => SymbolEqualityComparer.Default.Equals(a.AttributeClass, mark));
+
+    private static bool ChainIsPublic(INamedTypeSymbol type)
+    {
+        for (INamedTypeSymbol? t = type; t is not null; t = t.ContainingType)
+            if (t.DeclaredAccessibility != Accessibility.Public) return false;
+        return true;
+    }
+
+    private static IEnumerable<INamedTypeSymbol> AllTypes(INamespaceSymbol ns)
+    {
+        foreach (INamedTypeSymbol type in ns.GetTypeMembers())
+            foreach (INamedTypeSymbol t in WithNested(type)) yield return t;
+        foreach (INamespaceSymbol child in ns.GetNamespaceMembers())
+            foreach (INamedTypeSymbol t in AllTypes(child)) yield return t;
+    }
+
+    private static IEnumerable<INamedTypeSymbol> WithNested(INamedTypeSymbol type)
+    {
+        yield return type;
+        foreach (INamedTypeSymbol nested in type.GetTypeMembers())
+            foreach (INamedTypeSymbol t in WithNested(nested)) yield return t;
+    }
+
+    // ── the BCL manifest ─────────────────────────────────────────────────────────────────────────────────────────────
+
+    private static void ReadManifest(Compilation compilation, ManifestFile file, SortedDictionary<string, Member> members,
+        SortedDictionary<string, INamedTypeSymbol> types, List<string> errors)
+    {
+        string[] lines = file.Text.Split('\n');
+        for (int n = 0; n < lines.Length; n++)
+        {
+            string line = lines[n].Trim();
+            if (line.Length == 0 || line[0] == '#') continue;
+            string where = $"{System.IO.Path.GetFileName(file.Path)}({n + 1})";
+            bool typeLine = line.StartsWith("type ", StringComparison.Ordinal);
+            string key = typeLine ? line.Substring(5).Trim() : line;
+            INamedTypeSymbol? declaring = ResolveDeclaring(compilation, typeLine ? key : DeclaringPart(key));
+            if (declaring is null) { errors.Add($"{where}: no referenced assembly defines the type of '{line}'"); continue; }
+            if (typeLine)
+            {
+                if (CatalogSignature.Definition(declaring) != StripArguments(key)) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
+                types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
+                continue;
+            }
+            bool found = false;
+            foreach (ISymbol symbol in declaring.GetMembers())
+            {
+                switch (symbol)
+                {
+                    case IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor) && CatalogSignature.TryMethod(method) == key:
+                        members[key] = new(key, method.OriginalDefinition, null, declaring.OriginalDefinition);
+                        found = true;
+                        break;
+                    case IFieldSymbol field when CatalogSignature.TryField(field) == key:
+                        members[key] = new(key, null, field.OriginalDefinition, declaring.OriginalDefinition);
+                        found = true;
+                        break;
+                }
+                if (found) break;
+            }
+            if (!found) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}'");
+            else types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
+        }
+    }
+
+    /// <summary>The declaring-type part of a member's canonical text: after <c>static </c>, <c>instance </c> or <c>field ... </c>, up to <c>::</c>.</summary>
+    private static string DeclaringPart(string key)
+    {
+        int colons = key.IndexOf("::", StringComparison.Ordinal);
+        string head = colons < 0 ? key : key.Substring(0, colons);
+        int space = head.LastIndexOf(' ');
+        return space < 0 ? head : head.Substring(space + 1);
+    }
+
+    private static string StripArguments(string text)
+    {
+        int open = text.IndexOf('<');
+        return open < 0 ? text : text.Substring(0, open);
+    }
+
+    /// <summary>The type a canonical definition text (<c>~[asm]Ns.Outer`1+Inner</c>) names, found in the references.</summary>
+    private static INamedTypeSymbol? ResolveDeclaring(Compilation compilation, string text)
+    {
+        string t = text.TrimStart('~');
+        int close = t.IndexOf(']');
+        if (!t.StartsWith("[", StringComparison.Ordinal) || close < 0) return null;
+        string assembly = t.Substring(1, close - 1), metadataName = t.Substring(close + 1).Replace("~", "");
+        foreach (IAssemblySymbol candidate in compilation.SourceModule.ReferencedAssemblySymbols)
+            if (candidate.Name == assembly && candidate.GetTypeByMetadataName(metadataName) is { } found) return found;
+        return null;
+    }
+
+    // ── the emitted source ───────────────────────────────────────────────────────────────────────────────────────────
+
+    private static string Render(SortedDictionary<string, Member> members, SortedDictionary<string, INamedTypeSymbol> types, List<string> errors, List<string> skipped)
+    {
+        var text = new StringBuilder();
+        text.Append("// <auto-generated/>\n#nullable enable\n");
+        foreach (string error in errors) text.Append("#error RuntimeMembers: ").Append(error.Replace("\r", " ").Replace("\n", " ")).Append('\n');
+        foreach (string note in skipped.OrderBy(n => n, StringComparer.Ordinal))
+            text.Append("// no entry (the seam states no such shape): ").Append(note.Replace("\r", " ").Replace("\n", " ")).Append('\n');
+        text.Append("namespace ").Append(CatalogueNamespace).Append(";\n\n");
+        text.Append("/// <summary>THE CATALOGUE of the runtime and base-library members a lowered module names (kb/Work PB6850), generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
+        text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"WiseOwl.Cobol.Compiler.SourceGen.RuntimeMembersGenerator\", \"1.0\")]\n");
+        text.Append("internal static class RuntimeMembers\n{\n");
+
+        // container names: the simple name, qualified by the namespace when two types share it
+        var containerOf = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (IGrouping<string, KeyValuePair<string, INamedTypeSymbol>> group in types.GroupBy(t => Identifier(TypeName(t.Value))))
+            foreach (KeyValuePair<string, INamedTypeSymbol> t in group)
+                containerOf[t.Key] = group.Count() == 1 ? group.Key : Identifier(t.Value.ContainingNamespace.ToDisplayString() + "_" + TypeName(t.Value));
+
+        text.Append("    /// <summary>The types a lowering names.</summary>\n    public static class Types\n    {\n");
+        foreach (KeyValuePair<string, INamedTypeSymbol> t in types)
+            text.Append("        public static TypeEntry ").Append(containerOf[t.Key]).Append(" => new(").Append(Literal(t.Key)).Append(");\n");
+        text.Append("    }\n");
+
+        var all = new List<string>();
+        foreach (IGrouping<string, KeyValuePair<string, Member>> byType in members.GroupBy(m => CatalogSignature.Definition(m.Value.Declaring)))
+        {
+            string container = containerOf[byType.Key];
+            text.Append("\n    public static class ").Append(container).Append("\n    {\n");
+            var named = byType.Select(m => (Entry: m, Name: MemberIdentifier(m.Value))).ToList();
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var group in named.GroupBy(m => m.Name))
+            {
+                bool overloaded = group.Count() > 1;
+                foreach (var m in group)
+                {
+                    string name = group.Key;
+                    if (overloaded) name += "_" + Disambiguator(m.Entry.Value, includeReturn: false);
+                    if (used.Contains(name)) name += "_" + Disambiguator(m.Entry.Value, includeReturn: true);
+                    string unique = name;
+                    for (int i = 2; used.Contains(unique); i++) unique = name + "_" + i;
+                    used.Add(unique);
+                    name = unique;
+                    text.Append("        public static MemberEntry ").Append(name).Append(" => new(").Append(Literal(m.Entry.Key)).Append(", [")
+                        .Append(Parameters(m.Entry.Value)).Append("]);\n");
+                    all.Add(container + "." + name);
+                }
+            }
+            text.Append("    }\n");
+        }
+
+        text.Append("\n    /// <summary>Every member entry, in canonical-text order.</summary>\n    public static global::System.Collections.Generic.IEnumerable<MemberEntry> AllMembers\n    {\n        get\n        {\n");
+        foreach (string entry in all) text.Append("            yield return ").Append(entry).Append(";\n");
+        text.Append("            yield break;\n        }\n    }\n");
+        text.Append("\n    /// <summary>Every type entry, in canonical-text order.</summary>\n    public static global::System.Collections.Generic.IEnumerable<TypeEntry> AllTypes\n    {\n        get\n        {\n");
+        foreach (string container in types.Keys.Select(k => containerOf[k])) text.Append("            yield return Types.").Append(container).Append(";\n");
+        text.Append("            yield break;\n        }\n    }\n}\n");
+        return text.ToString();
+    }
+
+    private static string TypeName(INamedTypeSymbol type) =>
+        (type.ContainingType is { } outer ? TypeName(outer) + "_" : "") + type.Name + (type.Arity > 0 ? "_" + type.Arity : "");
+
+    private static string MemberIdentifier(Member member) =>
+        member.Method is { MethodKind: MethodKind.Constructor } ? "New" : Identifier((member.Method?.Name ?? member.Field!.Name));
+
+    private static string Disambiguator(Member member, bool includeReturn)
+    {
+        if (member.Method is not { } method) return "Field";
+        string parameters = method.Parameters.Length == 0 ? "None" : string.Join("_", method.Parameters.Select(p =>
+            (p.RefKind != RefKind.None ? "Ref" : "") + CatalogSignature.ShortName(p.Type)));
+        return Identifier(includeReturn ? parameters + "_Returns_" + CatalogSignature.ShortName(method.ReturnType) : parameters);
+    }
+
+    private static string Identifier(string name)
+    {
+        var text = new StringBuilder();
+        foreach (char c in name) text.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
+        string id = text.ToString();
+        if (id.Length == 0 || char.IsDigit(id[0])) id = "_" + id;
+        return SyntaxFacts.GetKeywordKind(id) != SyntaxKind.None || SyntaxFacts.GetContextualKeywordKind(id) != SyntaxKind.None ? "@" + id : id;
+    }
+
+    private static string Parameters(Member member)
+    {
+        if (member.Method is not { } method) return "";
+        return string.Join(", ", method.Parameters.Select(p => p.HasExplicitDefaultValue
+            ? $"new({Literal(p.Name)}, true, {Value(p.ExplicitDefaultValue)})"
+            : $"new({Literal(p.Name)})"));
+    }
+
+    private static string Value(object? value) => value switch
+    {
+        null => "null",
+        string s => Literal(s),
+        bool b => b ? "true" : "false",
+        int i => i.ToString(CultureInfo.InvariantCulture),
+        long l => "(long)" + l.ToString(CultureInfo.InvariantCulture),
+        uint u => "(uint)" + u.ToString(CultureInfo.InvariantCulture),
+        ulong u => "(ulong)" + u.ToString(CultureInfo.InvariantCulture),
+        short s => "(short)" + s.ToString(CultureInfo.InvariantCulture),
+        ushort s => "(ushort)" + s.ToString(CultureInfo.InvariantCulture),
+        byte b => "(byte)" + b.ToString(CultureInfo.InvariantCulture),
+        sbyte b => "(sbyte)" + b.ToString(CultureInfo.InvariantCulture),
+        char c => "(char)" + ((int)c).ToString(CultureInfo.InvariantCulture),
+        double d => "(double)" + d.ToString("R", CultureInfo.InvariantCulture),
+        float f => "(float)" + f.ToString("R", CultureInfo.InvariantCulture),
+        _ => throw new InvalidOperationException($"the catalogue states no default of type {value.GetType()}"),
+    };
+
+    private static string Literal(string text) => SymbolDisplay.FormatLiteral(text, quote: true);
+}

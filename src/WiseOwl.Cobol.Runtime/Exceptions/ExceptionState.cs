@@ -1899,6 +1899,7 @@ public static class ArgumentSubstitute
 /// sites and the EXCEPTION-* function plumbing call these; kept name-stable pre-G8, DESIGN-runtime-library §2.1).
 /// Every member forwards to <c>RunUnit.Current.Exceptions</c>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExceptionState
 {
     /// <summary>§2023:15.33.3 RV1's literal EXCEPTION-STATUS value when the last exception is an exception
@@ -1925,67 +1926,86 @@ public static class ExceptionState
     public static string? LastLocation => E.LastLocation;
 
     /// <inheritdoc cref="ExceptionEngine.LastStatement"/>
+    [GeneratedCodeCallable]
     public static string? LastStatement => E.LastStatement;
 
     /// <inheritdoc cref="ExceptionEngine.ExceptionObject"/>
+    [GeneratedCodeCallable]
     public static CobolObject? ExceptionObject => E.ExceptionObject;
 
     /// <inheritdoc cref="ExceptionEngine.SetObject"/>
+    [GeneratedCodeCallable]
     public static void SetObject(CobolObject? obj) => E.SetObject(obj);
 
     /// <inheritdoc cref="ExceptionEngine.Set"/>
+    [GeneratedCodeCallable]
     public static void Set(string name, bool fatal, string? statement = null, string? location = null)
         => E.Set(name, fatal, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.EnterStatement"/>
+    [GeneratedCodeCallable]
     public static (string? Stmt, string? Loc, string[]? Names) EnterStatement(string stmt, string loc, string[] locNames)
         => E.EnterStatement(stmt, loc, locNames);
 
     /// <inheritdoc cref="ExceptionEngine.ExitStatement"/>
+    [GeneratedCodeCallable]
     public static void ExitStatement((string? Stmt, string? Loc, string[]? Names) prior) => E.ExitStatement(prior);
 
     /// <inheritdoc cref="ExceptionEngine.SetIo"/>
+    [GeneratedCodeCallable]
     public static void SetIo(string name, bool fatal, string file, string ioStatus, string? statement = null,
         string? location = null)
         => E.SetIo(name, fatal, file, ioStatus, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.Clear"/>
+    [GeneratedCodeCallable]
     public static void Clear() => E.Clear();
 
     /// <inheritdoc cref="ExceptionEngine.SetPropagating"/>
+    [GeneratedCodeCallable]
     public static void SetPropagating(string name, bool fatal, string? statement = null, string? location = null)
         => E.SetPropagating(name, fatal, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.SetPropagatingObject"/>
+    [GeneratedCodeCallable]
     public static void SetPropagatingObject(CobolObject? obj) => E.SetPropagatingObject(obj);
 
     /// <inheritdoc cref="ExceptionEngine.TakePropagatedObject"/>
+    [GeneratedCodeCallable]
     public static bool TakePropagatedObject(out CobolObject? obj) => E.TakePropagatedObject(out obj);
 
     /// <inheritdoc cref="ExceptionEngine.SetPropagatingLast"/>
+    [GeneratedCodeCallable]
     public static void SetPropagatingLast(bool objectApplicable, string[]? pdRaising = null, string? statement = null, string? location = null)
         => E.SetPropagatingLast(objectApplicable, pdRaising, statement, location);
 
     /// <inheritdoc cref="ExceptionEngine.StageAutomaticPropagation"/>
+    [GeneratedCodeCallable]
     public static bool StageAutomaticPropagation(string name) => E.StageAutomaticPropagation(name);
 
     /// <inheritdoc cref="ExceptionEngine.ConvertObjectPropagationToNamed"/>
+    [GeneratedCodeCallable]
     public static void ConvertObjectPropagationToNamed() => E.ConvertObjectPropagationToNamed();
 
     /// <inheritdoc cref="ExceptionEngine.TakeRaisedPropagation"/>
+    [GeneratedCodeCallable]
     public static bool TakeRaisedPropagation(string activatorChecking, out string name, out bool fatal)
         => E.TakeRaisedPropagation(activatorChecking, out name, out fatal);
 
     /// <inheritdoc cref="ExceptionEngine.EnterDeclarative"/>
+    [GeneratedCodeCallable]
     public static int EnterDeclarative(object owner) => E.EnterDeclarative(owner);
 
     /// <inheritdoc cref="ExceptionEngine.LeaveDeclarative"/>
+    [GeneratedCodeCallable]
     public static void LeaveDeclarative(int token) => E.LeaveDeclarative(token);
 
     /// <inheritdoc cref="ExceptionEngine.DeclarativeNotNormal"/>
+    [GeneratedCodeCallable]
     public static bool DeclarativeNotNormal(int token) => E.DeclarativeNotNormal(token);
 
     /// <inheritdoc cref="ExceptionEngine.MarkDeclarativesNotNormal"/>
+    [GeneratedCodeCallable]
     public static void MarkDeclarativesNotNormal(object? owner) => E.MarkDeclarativesNotNormal(owner);
 
 
@@ -2017,6 +2037,7 @@ public static class ExceptionState
     /// condition is raised", so the stop names no condition an enclosing or activating statement guard could select; whether
     /// execution continues is the implementor's (§2023:14.6.13.1.3 GR8), and this implementation terminates, through the one
     /// unchecked abort (<see cref="ExceptionEngine.UncheckedAbort"/>). The emitter writes <c>throw ExceptionState.RaiseNotEnabled(…)</c>.</summary>
+    [GeneratedCodeCallable]
     public static CobolImplementorFatalException RaiseNotEnabled(string ec) => ExceptionEngine.UncheckedAbort(ec, "RAISE " + ec);
 
     /// <inheritdoc cref="ExceptionEngine.BoundPtrViolation"/>
@@ -2174,6 +2195,7 @@ public static class ExceptionState
     public static CobolImplementorFatalException OoMethodViolation(string detail) => E.OoMethodViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OoUniversalChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoUniversalChecking
     {
         get => E.OoUniversalChecking;
@@ -2299,6 +2321,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowUseError"/>
+    [GeneratedCodeCallable]
     public static void FlowUseError(string detail) => E.FlowUseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackChecking"/>
@@ -2309,6 +2332,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackError"/>
+    [GeneratedCodeCallable]
     public static void FlowGlobalGobackError(string detail) => E.FlowGlobalGobackError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitChecking"/>
@@ -2319,6 +2343,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitError"/>
+    [GeneratedCodeCallable]
     public static void FlowGlobalExitError(string detail) => E.FlowGlobalExitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportActiveChecking"/>
@@ -2492,12 +2517,15 @@ public static class ExceptionState
     public static void LocaleSizeError(string detail) => E.LocaleSizeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SaveChecking"/>
+    [GeneratedCodeCallable]
     public static CheckingFlags SaveChecking() => E.SaveChecking();
 
     /// <inheritdoc cref="ExceptionEngine.PushAllCheckingOff"/>
+    [GeneratedCodeCallable]
     public static CheckingFlags PushAllCheckingOff() => E.PushAllCheckingOff();
 
     /// <inheritdoc cref="ExceptionEngine.RestoreChecking"/>
+    [GeneratedCodeCallable]
     public static void RestoreChecking(CheckingFlags saved) => E.RestoreChecking(saved);
 
     /// <inheritdoc cref="ExceptionEngine.ArgumentFunctionChecking"/>
@@ -2594,6 +2622,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.PerformVaryingIndexError"/>
+    [GeneratedCodeCallable]
     public static void PerformVaryingIndexError(long value, string detail) => E.PerformVaryingIndexError(value, detail);
 
     /// <inheritdoc cref="ExceptionEngine.FloatNotFiniteChecking"/>
@@ -2614,12 +2643,15 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleError"/>
+    [GeneratedCodeCallable]
     public static void DataIncompatibleError(string detail) => E.DataIncompatibleError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleDeferBegin"/>
+    [GeneratedCodeCallable]
     public static void DataIncompatibleDeferBegin() => E.DataIncompatibleDeferBegin();
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleDeferEnd"/>
+    [GeneratedCodeCallable]
     public static string? DataIncompatibleDeferEnd() => E.DataIncompatibleDeferEnd();
 
     /// <inheritdoc cref="ExceptionEngine.FloatOverflowChecking"/>
@@ -2654,11 +2686,14 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.PushPerformFrame"/>
+    [GeneratedCodeCallable]
     public static void PushPerformFrame(PerformFrame f) => E.PushPerformFrame(f);
 
     /// <inheritdoc cref="ExceptionEngine.PopPerformFrame"/>
+    [GeneratedCodeCallable]
     public static void PopPerformFrame() => E.PopPerformFrame();
 
     /// <inheritdoc cref="ExceptionEngine.RunTopFrame"/>
+    [GeneratedCodeCallable]
     public static int RunTopFrame(string ec, string? file) => E.RunTopFrame(ec, file);
 }

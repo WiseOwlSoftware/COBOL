@@ -17,6 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// has no edition, asks <see cref="Iso2023"/>; the COBOL-2002 name-bound relation
 /// (<see cref="ArgumentConformance.NameBoundParameterViolation"/>) is §2002's by definition and asks <see cref="Iso2002"/>.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class ConformanceClauses
 {
     private ConformanceClauses(string field, string parameters, string argumentCount, string groupItems, string byReference,
