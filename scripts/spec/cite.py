@@ -306,7 +306,8 @@ KIND_NAMES = {"SR": "syntax rule", "GR": "general rule", "AR": "argument rule", 
 #: path (`GR6d.2`, `GRL2.4d.1`). The parser's own grammar (`citation.NUMBERED_DESIGNATOR`, kb/Work PB5446), never a copy.
 DESIGNATOR = re.compile(citation.NUMBERED_DESIGNATOR)
 FORMAT_DESIGNATOR = re.compile(r"Format (\d+)")
-TABLE_DESIGNATOR = re.compile(r"Table (\d+)")
+#: A table by its printed number, a body table's or an annex's (`Table 12`, `Table A.1`): `citation.TABLE_NUMBER`.
+TABLE_DESIGNATOR = re.compile(rf"Table ({citation.TABLE_NUMBER})")
 #: A unit of unnumbered text (kb/Work PB5449; citation.UNIT_RULE): a margin paragraph, a table's body row, a prose item.
 UNIT_DESIGNATOR = re.compile(citation.UNIT_RULE)
 #: The answer for a quotation in unnumbered text no row holds yet (kb/Work PB5449, PB222's repair): it names the clause
@@ -486,16 +487,16 @@ def unit_designator(label: str) -> str:
     table row `T12.2` is `Table 12 row 2`, a whole table `T1` is `Table 1`, a numbered prose item `25` is `item 25` and
     an item of a clause's second list `L2.3` is `item L2.3` (kb/Work PB5998; the item form names an item no row holds:
     a row is cited by its numbered designator, `Rule.designator`)."""
-    if m := re.fullmatch(r"T(\d+)\.(\d+)", label):
+    if m := re.fullmatch(rf"T({citation.TABLE_NUMBER})\.(\d+)", label):
         return f"Table {m[1]} row {m[2]}"
-    if m := re.fullmatch(r"T(\d+)", label):
+    if m := re.fullmatch(rf"T({citation.TABLE_NUMBER})", label):
         return f"Table {m[1]}"
     return f"item {label}" if re.fullmatch(r"\d+|L\d+\.\d+", label) else label
 
 
 def unit_label(designator: str) -> str:
     """The label of the unit a designator names (`unit_designator`'s inverse)."""
-    if m := re.fullmatch(r"Table (\d+) row (\d+)", designator):
+    if m := re.fullmatch(rf"Table ({citation.TABLE_NUMBER}) row (\d+)", designator):
         return f"T{m[1]}.{m[2]}"
     return designator.removeprefix("item ")
 
@@ -946,7 +947,7 @@ def resolve(cited: citation.Citation, text: str | None = None, repo: pathlib.Pat
     if m := FORMAT_DESIGNATOR.fullmatch(cited.rule):
         return _resolve_format(book, cited, int(m[1]), needle, text, mode)
     if m := TABLE_DESIGNATOR.fullmatch(cited.rule):
-        return _resolve_table(book, cited, int(m[1]), needle, text)
+        return _resolve_table(book, cited, m[1], needle, text)
     return Verdict("designator-not-understood", f"{shown}: {cited.rule!r} is no designator form the checker reads "
                                                 "(SRn GRn ARn RVn, GRLm.n, a glued sub-item path GR6d.2, Format n, Table n, "
                                                 "p<n>, Table <t> row <r>, item <n>, item L<m>.<n>)")
@@ -1193,7 +1194,7 @@ def _resolve_format(book: RuleBook, cited, n: int, needle, text, mode) -> Verdic
     return _elsewhere(book, cited, needle, text)
 
 
-def _resolve_table(book: RuleBook, cited, n: int, needle, text) -> Verdict:
+def _resolve_table(book: RuleBook, cited, n: str, needle, text) -> Verdict:
     """A table is no catalog row: its extent is its caption and the table it captions (kb/Work PB6015). The caption is
     the line the segmentation reads as one (`text_units.caption_number`: a short title, never a sentence that names the
     table), and it captions the table printed right above it when that table has no caption of its own above it (the
@@ -1414,7 +1415,7 @@ def _planted_two_tables_reads() -> tuple[str, ...]:
                                                        ("VII.1.2", "Second", second, len(lines))])
 
     def kind(locator: str, text: str) -> str:
-        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), 1, norm(text), text).kind
+        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), "1", norm(text), text).kind
     return kind("VII.1", "ALPHA one"), kind("VII.1", "GAMMA three"), kind("VII.1.2", "GAMMA three"), kind("VII.1.2", "BETA two")
 
 

@@ -858,7 +858,7 @@ class GateSlots:
 
 CHILD_SUBDIR = "child-slots"
 #: Names the directory a process takes its child slots from, instead of this repository's (a test's own throwaway
-#: directory); the C# harness (tests/_shared/ChildSlots.cs) reads the same variable.
+#: directory); the C# harness (tests/_shared/ChildSlotPool.cs) reads the same variable.
 CHILD_DIR_ENV = "WISEOWL_COBOL_CHILD_SLOT_DIR"
 #: A file the observer of a SUPERVISOR process (one whose children draw slots themselves: run.py) names for it: every wait
 #: for a child slot appends its milliseconds as one line, and the observer credits the sum, divided by the supervisor's

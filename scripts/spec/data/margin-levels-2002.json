@@ -397,16 +397,6 @@
   {
    "clause": "A.2.6.3",
    "follows": "GR9",
-   "digest": "5ffe6974098a",
-   "order": 0,
-   "page": 697,
-   "level": 8,
-   "x_offset_pt": 147.6,
-   "text": "Table A.3 — SEND statement indicators"
-  },
-  {
-   "clause": "A.2.6.3",
-   "follows": "GR9",
    "digest": "16164b2514a7",
    "order": 0,
    "page": 697,
