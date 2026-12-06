@@ -1075,7 +1075,14 @@ windows, labels, sections, drivers, flags and `wiseowl/` lines) run as one audit
 gate's and CI's audits before the build, so a refused test is red in seconds. Beyond them:
 
 - Every suite `test-ref` resolves; no merge driver governs a suite path.
-- Both runners report the same verdict for every test; both normalizations agree on the fixture.
+- Both runners report the same verdict for every test; both normalizations agree on the fixture. The verdict comparison is a REPLAY
+  (kb/Work PB6829): `run.py` judges what the in-process runner observed of each test (its compiles as the command prints them and
+  exits, its program's output and output file) through the REAL adapter's templates, answered by a hook, so no compiler or program
+  runs twice, and the in-process judgement of a test is made once per test host, shared with the suite test. What a replay cannot see
+  is held beside it: the command line, environment, standard input and staged files `run.py` builds for each operation equal what the
+  in-process runner compiled with (the command's own parser and `Program.ToDriverOptions` read the command line, every public option
+  compared, so an option added later is compared with no edit), and a sample of real `cobol` and program runs, a function of the git tree's
+  hash (never a clock), equals the in-process verdicts.
 - No test shows INTERFERENCE on WiseOwl: any a run sees is RED (§5). Nightly, and in the authoring validator for the
   files a lane writes, every test also runs solo, which catches a grouped PASS whose solo run FAILs; this compiles every
   test twice, so it stays out of the gate.
