@@ -1,4 +1,4 @@
-## A warm compile worker for the conformance harness (PB6808, the open half)
+## Entry 4437 — 2026-12-05 19:35 PST — A warm compile worker for the conformance harness (PB6808, the open half)
 
 A cold `cobol.exe` compile of a 40-line program costs 1.8 s of CPU even after ReadyToRun, and the same compile in a process that has already compiled once costs 0.45 s, so the runner-drift family, which started one cold compiler per program, paid the process again and again. This branch adds `cobol serve`, a compile worker that answers one JSON request per line and one answer per line, and makes `conformance-suite/harness/run.py` send the WiseOwl adapter's compile and flag operations to a few of them.
 
@@ -15,3 +15,4 @@ A cold `cobol.exe` compile of a 40-line program costs 1.8 s of CPU even after Re
 **The child budget.** With PB6807 on main, `WorkerPool.request` holds one host-wide child slot for each compile request, its hang guard starting inside the slot; an idle worker holds none. `run.py --self-test` measures the hold on a one-slot pool (a mutant without the wrap fails it), and `ChildBudgetDriftTests` pins its place.
 
 **Left open.** `scripts/guard-compile.sh`'s cold `--nist` loop.
+
