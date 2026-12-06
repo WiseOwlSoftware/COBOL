@@ -66,6 +66,9 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.CodeSet;
+
     /// <summary>§2023:13.18.13.3 SR3 a)/b) over every FD that carried a CODE-SET clause — one verdict per offending
     /// elementary record item, reported AT THAT ITEM (the FD line named the file but never the item the
     /// programmer has to change).</summary>

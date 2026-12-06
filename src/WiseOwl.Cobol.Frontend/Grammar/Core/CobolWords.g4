@@ -9,74 +9,74 @@ parser grammar CobolWords;
 options { tokenVocab = CobolLexer; }
 
 cobolWord
-    : {!nextEntryOpensHere()}? IDENTIFIER
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? APPLY
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? ARITHMETIC
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? AUTO
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? AUTOMATIC
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? AWAY_FROM_ZERO
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? BACKGROUND_COLOR
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? BACKWARD
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? BELL
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? BINARY_ENCODING
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? BLINK
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? BYTES
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? CAPACITY
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? CENTER
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? CYCLE
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? DECIMAL_ENCODING
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? END_METHOD
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? ENTRY_CONVENTION
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? EOL
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? EOS
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? ERASE
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? FLOAT_BINARY
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? FLOAT_DECIMAL
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? FOREGROUND_COLOR
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? FOREVER
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? FULL_
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? GENERIC
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? HIGHLIGHT
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? HIGH_ORDER_LEFT
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? HIGH_ORDER_RIGHT
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? IGNORING
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? IMPLEMENTS
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? INITIALIZED
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? INTERMEDIATE
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? INTRINSIC
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? LOWLIGHT
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? MANUAL
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? NEAREST_AWAY_FROM_ZERO
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? NEAREST_EVEN
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? NEAREST_TOWARD_ZERO
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? NORMAL
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? NUMBERS
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? ONLY
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? PACKED
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? PARAGRAPH
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? PARSE
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? PREVIOUS
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? PROCESSING
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? PROHIBITED
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? RECURSIVE
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? REMARKS
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? REQUIRED
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? REVERSE_VIDEO
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? ROUNDING
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? SECONDS
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? SECURE
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? SIGNED
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? STANDARD_BINARY
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? STANDARD_DECIMAL
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? STATEMENT
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? STRONG
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? TOWARD_GREATER
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? TOWARD_LESSER
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? TRUNCATION
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? UNDERLINE_
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? UNSIGNED
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? YYYYDDD
-    | {!nextEntryOpensHere() && !keywordContinuesHere()}? YYYYMMDD
+    : IDENTIFIER
+    | APPLY
+    | ARITHMETIC
+    | AUTO
+    | AUTOMATIC
+    | AWAY_FROM_ZERO
+    | BACKGROUND_COLOR
+    | BACKWARD
+    | BELL
+    | BINARY_ENCODING
+    | BLINK
+    | BYTES
+    | CAPACITY
+    | CENTER
+    | CYCLE
+    | DECIMAL_ENCODING
+    | END_METHOD
+    | ENTRY_CONVENTION
+    | EOL
+    | EOS
+    | ERASE
+    | FLOAT_BINARY
+    | FLOAT_DECIMAL
+    | FOREGROUND_COLOR
+    | FOREVER
+    | FULL_
+    | GENERIC
+    | HIGHLIGHT
+    | HIGH_ORDER_LEFT
+    | HIGH_ORDER_RIGHT
+    | IGNORING
+    | IMPLEMENTS
+    | INITIALIZED
+    | INTERMEDIATE
+    | INTRINSIC
+    | LOWLIGHT
+    | MANUAL
+    | NEAREST_AWAY_FROM_ZERO
+    | NEAREST_EVEN
+    | NEAREST_TOWARD_ZERO
+    | NORMAL
+    | NUMBERS
+    | ONLY
+    | PACKED
+    | PARAGRAPH
+    | PARSE
+    | PREVIOUS
+    | PROCESSING
+    | PROHIBITED
+    | RECURSIVE
+    | REMARKS
+    | REQUIRED
+    | REVERSE_VIDEO
+    | ROUNDING
+    | SECONDS
+    | SECURE
+    | SIGNED
+    | STANDARD_BINARY
+    | STANDARD_DECIMAL
+    | STATEMENT
+    | STRONG
+    | TOWARD_GREATER
+    | TOWARD_LESSER
+    | TRUNCATION
+    | UNDERLINE_
+    | UNSIGNED
+    | YYYYDDD
+    | YYYYMMDD
     ;
 
 // The USER-WORD home of every reservation-gated word (kb/Work PB300/PB137/PB693/PB655/PB4206). A gated word

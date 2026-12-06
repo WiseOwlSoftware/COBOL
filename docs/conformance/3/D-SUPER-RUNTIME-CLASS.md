@@ -5,7 +5,7 @@
   invoked method will be one that is defined in a superclass") is informative, and a superclass of the runtime class meets it.
   §2002:8.4.2.8.3 GR3 and §2014:8.4.2.8.3 GR3 lack the first clause, but §2002:9.3.5 makes every binding "depend on the class,
   at runtime, of the object on which the method is invoked", and the restricted search of GR3 is a binding of that clause, so
-  the three editions are read alike. The search runs over the runtime class's lineage in the §2002:9.3.5 item L2.2 order
+  the three editions are read alike. The search runs over the runtime class's lineage in the §2002:9.3.5 GRL2.2 order
   (`OoClassSymbol.Lineage`, depth-first, left to right, a class reached twice taking its first place), skipping the containing
   class and every subclass of it (`OoClassSymbol.SuperSearchAnswer`). `object-class-name-1 OF SUPER` is GR4's search, over
   object-class-name-1's methods only, and does not depend on the runtime class. In a lineage of single superclasses, and on a

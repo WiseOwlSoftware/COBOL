@@ -95,6 +95,7 @@ internal static class Program
     {
         [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
+        [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
         _ => BuildParser().Command.Parse(args),
     };
 
