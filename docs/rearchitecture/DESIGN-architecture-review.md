@@ -650,6 +650,9 @@ names as they are at the time the test runs):
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation` | the post-bind passes and the one edition gate |
 | 11 | `backend.csharp` | `WiseOwl.Cobol.Backend.CSharp`, `.DataDivision`, `.Emit`, `.Roslyn`, `.Verbs` (the assembly `WiseOwl.Cobol.Backend.CSharp`, kb/Work PB6832) | the C# back end behind `CodeGenBackend` (§2023:14.1's statements rendered) |
 | 11a | `compiler.backend` | `WiseOwl.Cobol.Compiler.Backend` | the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`) and the deployment every back end shares; in the compiler, which references no back end |
+| 11b | `backend.cil` | `WiseOwl.Cobol.Backend.Cil`, `.Catalog`, `.Families`, `.Lowering`, `.Model` (the assembly `WiseOwl.Cobol.Backend.Cil`, kb/Work PB6834) | the CIL half the two writers share: the bound tree lowered to the writer-neutral `IlModule`, the writer seam, the coverage table and the refusal; reads the bound tree, references no writer library |
+| 11c | `backend.cil.srm` | `WiseOwl.Cobol.Backend.Cil.Srm` | the System.Reflection.Metadata writer and its `CodeGenBackend`; reads only `backend.cil`'s seam and the contract |
+| 11d | `backend.cil.cecil` | `WiseOwl.Cobol.Backend.Cil.Cecil` | the Mono.Cecil writer and its `CodeGenBackend`, the same shape; no edge to `backend.cil.srm` |
 | 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and the host's `Backends.Create` after §8.3) | the driver, a composition root |
 | 13 | `cli` | `WiseOwl.Cobol.Cli` | the command line, a composition root |
 | — | (tool) | `WiseOwl.Cobol.Compiler.SourceGen` | a build-time generator with no product reference; outside the graph by rule, not by omission |

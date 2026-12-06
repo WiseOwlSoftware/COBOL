@@ -84,7 +84,7 @@ src/WiseOwl.Cobol.Compiler/
                    Verbs/*Emitter.cs, with EcEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
                    (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); CSharpEmitter.cs (+ .Oo.cs) is now only
                    the bind-host facade (Bind/EmitBound + IOoBindHost) until P9 relocates the OO bind bodies. The
-                   CIL back ends (not yet built; two writers, SRM and Cecil, over one shared lowering) slot in as assemblies
+                   CIL back ends (built; two writers, SRM and Cecil, over one shared lowering) slot in as assemblies
                    of their own beside the C# back end, behind the same abstract class (DESIGN §1.1/§18.23).
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
 
