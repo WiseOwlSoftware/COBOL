@@ -95,17 +95,19 @@ public sealed class BareVerbSentenceEvidenceTests
         Assert.True(parser.ProcedureNameReadsMade > firstPass, $"a changed stream must not be answered from the earlier pass memo: {firstPass} then {parser.ProcedureNameReadsMade}");
     }
 
-    /// <summary>Every speculative reading predicts through the one DFA (kb/Work PB6813): once a reading has learned its decisions, the same
-    /// reading in a new parser adds no DFA state, and the first reading did add some, so the readings share what they learn.</summary>
+    /// <summary>Every speculative reading predicts through the one DFA (kb/Work PB6813): two parsers' readings predict through the SAME
+    /// DFA instance, which holds what the first learned. Read through each parser's own <c>LastReadingDfa</c>, so a parallel test
+    /// class's parse cannot move what is asserted.</summary>
     [Fact]
     public void Readings_ShareOneWarmPredictionDfa()
     {
         var (first, _) = ParserOf(ReferencedGoback);
         first.procedureDivision();
-        int learned = CobolParserCore.ReadingDfaStates;
-        Assert.True(learned > 0, "the readings learned no DFA state: they predict through a private DFA");
+        var learned = first.LastReadingDfa;
+        Assert.NotNull(learned);
+        Assert.True(learned.Sum(d => d.states.Count) > 0, "the first parser's readings learned no DFA state");
         var (second, _) = ParserOf(ReferencedGoback);
         second.procedureDivision();
-        Assert.Equal(learned, CobolParserCore.ReadingDfaStates);
+        Assert.Same(learned, second.LastReadingDfa);
     }
 }

@@ -696,6 +696,7 @@ public closed class CobolParserCoreBase : Parser
         refusedAt = null;
         var stream = new CommonTokenStream(new ListTokenSource(tokens));
         var probe = new ReadingInterpreter(this, stream);
+        LastReadingDfa = probe.Dfa;
         try
         {
             var tree = probe.Parse(rule);
@@ -727,9 +728,10 @@ public closed class CobolParserCoreBase : Parser
 
     private static ProbeDfa? s_probeDfa;
 
-    /// <summary>How many DFA states the readings have learned in all, summed over the shared DFA's decisions: the witness the unit tests read
-    /// to show that a second reading predicts through what the first learned (kb/Work PB6813).</summary>
-    internal static int ReadingDfaStates => s_probeDfa?.Dfa.Sum(d => d.states.Count) ?? 0;
+    /// <summary>The prediction DFA this parser's latest <see cref="Reading"/> predicted through, or null before its first: the
+    /// per-parser witness the unit tests read to show that two parsers' readings share one DFA (kb/Work PB6813). A per-instance
+    /// seam, so no other test's parse moves it.</summary>
+    internal DFA[]? LastReadingDfa { get; private set; }
 
     /// <summary>The interpreter of a <see cref="Reading"/>: bailing on the first error, silent, and predicting through the one
     /// warm <see cref="ProbeDfa"/> in place of the empty private DFA <see cref="ParserInterpreter"/>'s constructor allocates
@@ -742,8 +744,12 @@ public closed class CobolParserCoreBase : Parser
             ErrorHandler = new BailErrorStrategy();
             RemoveErrorListeners();
             var shared = LazyInitializer.EnsureInitialized(ref s_probeDfa, () => new ProbeDfa(grammar.Atn));
-            Interpreter = new ParserATNSimulator(this, grammar.Atn, shared.Dfa, shared.Contexts);
+            Dfa = shared.Dfa;
+            Interpreter = new ParserATNSimulator(this, grammar.Atn, Dfa, shared.Contexts);
         }
+
+        /// <summary>The DFA this interpreter predicts through.</summary>
+        public DFA[] Dfa { get; }
     }
 
     /// <summary>⛔ A WORD §2023:8.9 RESERVES, WRITTEN WHERE A PROCEDURE-NAME STANDS (kb/Work PB4229) — the word and its §2023:8.9
@@ -875,8 +881,9 @@ public closed class CobolParserCoreBase : Parser
     /// it stands in, read with the word as a user-defined word, names a procedure with it
     /// (<see cref="ReadsWithTheWordAsAProcedureName"/>), so <c>FREE ptr.</c>, a statement of the same verb, is no reference.
     /// The token stream is complete when the parser runs (the rewriters fill it), so the whole program is read; the references
-    /// are gathered once per word type (<see cref="ProcedureReferencesToTheWord"/>), and a new pass forgets them
-    /// (<see cref="Reset"/>). Read-only.</summary>
+    /// are gathered once per word type (<see cref="ProcedureReferencesToTheWord"/>) and kept across passes over the same token
+    /// stream: <see cref="Reset"/> only marks the memo for a re-check, and the next pass reuses it while the stream's token types and
+    /// channels are unchanged (<see cref="ReferencesMemoForThisPass"/>). Read-only.</summary>
     internal bool NamedAsAProcedureElsewhere(IToken word)
     {
         var memo = _referencesMemoCurrent ? _procedureReferences! : ReferencesMemoForThisPass();
