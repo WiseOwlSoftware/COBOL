@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.4.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.4.3 SR5 — "If the BY REFERENCE phrase is specified or implied for an identifier-2 and
       *> identifier-2 is not an address-identifier, it is a receiving operand."
@@ -33,14 +32,20 @@
        01 WS-REF  PIC 9(4) VALUE 10.
        01 WS-BARE PIC 9(4) VALUE 20.
        01 WS-CON  PIC 9(4) VALUE 30.
+       01  WS-REF-E PIC ZZZ9.
+       01  WS-BARE-E PIC ZZZ9.
+       01  WS-CON-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "L1CBRSUB" USING BY REFERENCE WS-REF
            CALL "L1CBRSUB" USING WS-BARE
            CALL "L1CBRSUB" USING BY CONTENT WS-CON
-           DISPLAY "REF=" WS-REF
-           DISPLAY "BARE=" WS-BARE
-           DISPLAY "CON=" WS-CON
+           MOVE WS-REF TO WS-REF-E
+           DISPLAY "REF=" WS-REF-E
+           MOVE WS-BARE TO WS-BARE-E
+           DISPLAY "BARE=" WS-BARE-E
+           MOVE WS-CON TO WS-CON-E
+           DISPLAY "CON=" WS-CON-E
            STOP RUN.
        END PROGRAM L1CBRMAIN.
        IDENTIFICATION DIVISION.

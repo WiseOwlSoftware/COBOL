@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ALL ZERO WHERE THE LITERAL IS NUMERIC-RESTRICTED, AT COBOL-85 (kb/Work PB1415).
       *> ISO/IEC 1989:2023 §2023:8.3.3.6.3 SR1a admits ZERO in a numeric-restricted
@@ -27,9 +26,12 @@
        01 V4 PIC 9 VALUE 0.
           88 C4 VALUE ALL ZERO.
        01 N PIC 9(3) VALUE 5.
+       01  V6-E PIC ZZ9.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
-           DISPLAY V6
+           MOVE V6 TO V6-E
+           DISPLAY V6-E
            IF V7 = ZERO
                DISPLAY "V7 ZERO"
            ELSE
@@ -41,12 +43,14 @@
                DISPLAY "C4 FALSE"
            END-IF
            ADD ALL ZERO TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            IF ALL ZEROS IS POSITIVE
                DISPLAY "POS"
            ELSE
                DISPLAY "NOT POS"
            END-IF
            COMPUTE N = ALL ZERO
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

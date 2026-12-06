@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.6.3-1, SR-14.9.37.3-6, FMT-8.8.4.6.2]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.3 SR6 — "Condition-1 may be any conditional
       *> expression evaluated as specified in 8.8.4, Conditional
@@ -30,6 +29,7 @@
                 88 WS-K-IS-SEVEN VALUE 7.
              10 WS-V PIC X(3).
        01 WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO WS-K (1).
@@ -45,28 +45,34 @@
       *> §2023:8.8.4.2 simple relation condition. Occurrence 4 holds 7.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R1=ATEND"
+               AT END
+               DISPLAY "R1=ATEND"
                WHEN WS-K(IX) = 7
                    SET WS-N TO IX
-                   DISPLAY "R1=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R1=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.4 simple class condition. §2023:8.8.4.4.4 3)b)2: ALPHABETIC
       *> is true only for letters and space, so "abc" IS alphabetic and
       *> "a1c" is not — NOT ALPHABETIC first holds at occurrence 2.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R2=ATEND"
+               AT END
+               DISPLAY "R2=ATEND"
                WHEN WS-V(IX) IS NOT ALPHABETIC
                    SET WS-N TO IX
-                   DISPLAY "R2=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R2=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.5 simple condition-name condition. Occurrence 4.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R3=ATEND"
+               AT END
+               DISPLAY "R3=ATEND"
                WHEN WS-K-IS-SEVEN (IX)
                    SET WS-N TO IX
-                   DISPLAY "R3=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R3=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.6 simple switch-status condition, switch OFF. §2023:8.8.4.6.3
       *> makes it false at every occurrence, so the scan runs off the
@@ -74,47 +80,57 @@
            SET SW1 TO OFF.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R4=ATEND"
+               AT END
+               DISPLAY "R4=ATEND"
                WHEN SW1-ON
                    SET WS-N TO IX
-                   DISPLAY "R4=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R4=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.6 again with the switch ON: true on the first
       *> evaluation, so the scan stops where it started, occurrence 1.
            SET SW1 TO ON.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R5=ATEND"
+               AT END
+               DISPLAY "R5=ATEND"
                WHEN SW1-ON
                    SET WS-N TO IX
-                   DISPLAY "R5=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R5=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.7 simple sign condition (§2023:8.8.4.7.4 1)b): true when the
       *> value is less than zero). Occurrence 3 holds -3.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R6=ATEND"
+               AT END
+               DISPLAY "R6=ATEND"
                WHEN WS-K(IX) IS NEGATIVE
                    SET WS-N TO IX
-                   DISPLAY "R6=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R6=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.10 complex negated condition. NOT (K < 7) is first true
       *> where K is 7 — occurrence 4.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R7=ATEND"
+               AT END
+               DISPLAY "R7=ATEND"
                WHEN NOT (WS-K(IX) < 7)
                    SET WS-N TO IX
-                   DISPLAY "R7=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R7=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.11 complex combined condition with explicit parentheses.
       *> Occurrence 4 is the only one with K > 0 and V = "def".
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R8=ATEND"
+               AT END
+               DISPLAY "R8=ATEND"
                WHEN (WS-K(IX) > 0) AND (WS-V(IX) = "def")
                    SET WS-N TO IX
-                   DISPLAY "R8=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R8=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.11.3 precedence: "the order of precedence of logical
       *> operators is 'NOT', 'AND', 'EXCLUSIVE-OR' or 'XOR', 'OR'", so
@@ -124,10 +140,12 @@
       *> AT END phrase would be taken instead — the legs differ.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R9=ATEND"
+               AT END
+               DISPLAY "R9=ATEND"
                WHEN WS-K(IX) = 2 OR WS-K(IX) = 9 AND WS-V(IX) = "zzz"
                    SET WS-N TO IX
-                   DISPLAY "R9=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R9=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.12 abbreviated combined relation condition, subject AND
       *> relational operator omitted (§2023:8.8.4.12.1 SR2). §2023:8.8.4.12.4:
@@ -138,10 +156,12 @@
       *> stop at occurrence 5, so this leg can fail.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R10=ATEND"
+               AT END
+               DISPLAY "R10=ATEND"
                WHEN WS-K(IX) = 9 OR 7
                    SET WS-N TO IX
-                   DISPLAY "R10=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R10=" WS-N-E
            END-SEARCH.
       *> §2023:8.8.4.12 again with the subject alone omitted (item 1):
       *> "> 0 AND > 8" is (K > 0) AND (K > 8), first true at occurrence
@@ -150,9 +170,11 @@
       *> stop at occurrence 1, so this leg can fail too.
            SET IX TO 1.
            SEARCH WS-E
-               AT END DISPLAY "R11=ATEND"
+               AT END
+               DISPLAY "R11=ATEND"
                WHEN WS-K(IX) > 0 AND > 8
                    SET WS-N TO IX
-                   DISPLAY "R11=" WS-N
+                   MOVE WS-N TO WS-N-E
+                   DISPLAY "R11=" WS-N-E
            END-SEARCH.
            STOP RUN.

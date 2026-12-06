@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.41.3-5, 1985-SR-VIII.4.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB602 - "SHALL BE THE DATA ITEM" IS AN IDENTITY OVER DATA ITEMS. This is the POSITIVE control
       *> for it: every form below IS the item its rule names, or is a reference whose identity the standard makes
@@ -65,25 +64,30 @@
           05 WS-G2  PIC X(2).
        66 RK-ALIAS RENAMES WS-RK.
        66 G-ALIAS RENAMES WS-G1 THROUGH WS-G2.
+       01  WS-RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RLF
            MOVE 1 TO WS-RK
            MOVE "R1" TO RL-REC
-           WRITE RL-REC INVALID KEY DISPLAY "WR1=BAD" END-WRITE
+           WRITE RL-REC INVALID KEY
+           DISPLAY "WR1=BAD" END-WRITE
            CLOSE RLF
            OPEN OUTPUT IXF
            MOVE "K001" TO IX-KEY
            MOVE "K1" TO IX-VAL
-           WRITE IX-REC INVALID KEY DISPLAY "WK1=BAD" END-WRITE
+           WRITE IX-REC INVALID KEY
+           DISPLAY "WK1=BAD" END-WRITE
            CLOSE IXF
 
       *> ---- L1: SR5 satisfied by the RELATIVE KEY item itself
            OPEN INPUT RLF
            MOVE 1 TO WS-RK
            START RLF KEY IS = WS-RK
-               INVALID KEY DISPLAY "L1INV=YES"
-               NOT INVALID KEY DISPLAY "L1INV=NO"
+               INVALID KEY
+               DISPLAY "L1INV=YES"
+               NOT INVALID KEY
+               DISPLAY "L1INV=NO"
            END-START
            READ RLF NEXT AT END CONTINUE END-READ
            DISPLAY "L1V=" RL-REC
@@ -93,8 +97,10 @@
            OPEN INPUT IXF
            MOVE "K001" TO IX-KEY
            START IXF KEY IS = IX-KEY
-               INVALID KEY DISPLAY "L2INV=YES"
-               NOT INVALID KEY DISPLAY "L2INV=NO"
+               INVALID KEY
+               DISPLAY "L2INV=YES"
+               NOT INVALID KEY
+               DISPLAY "L2INV=NO"
            END-START
            READ IXF NEXT AT END CONTINUE END-READ
            DISPLAY "L2V=" IX-VAL
@@ -104,7 +110,9 @@
            MOVE "WXYZ" TO G-ALIAS
            DISPLAY "L3=" WS-G1 WS-G2
            MOVE 7 TO RK-ALIAS
-           DISPLAY "L4=" WS-RK
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "L4=" WS-RK-E
            ADD 3 TO RK-ALIAS
-           DISPLAY "L5=" WS-RK
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "L5=" WS-RK-E
            STOP RUN.

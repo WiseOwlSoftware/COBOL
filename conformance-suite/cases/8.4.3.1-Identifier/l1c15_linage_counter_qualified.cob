@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.1.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.3.1.3 SR11 — qualified-linage-counter (OF / IN
       *> file-name) selects that file's own LINAGE-COUNTER.
@@ -44,12 +43,16 @@
        WORKING-STORAGE SECTION.
        01 C1 PIC 99.
        01 C2 PIC 99.
+       01  C1-E PIC Z9.
+       01  C2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT F1 F2.
            MOVE LINAGE-COUNTER OF F1 TO C1.
            MOVE LINAGE-COUNTER IN F2 TO C2.
-           DISPLAY "O1 " C1 " " C2.
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           DISPLAY "O1 " C1-E " " C2-E.
            MOVE "AAAA" TO R1.
            WRITE R1.
            WRITE R1.
@@ -58,6 +61,8 @@
            WRITE R2.
            MOVE LINAGE-COUNTER OF F1 TO C1.
            MOVE LINAGE-COUNTER IN F2 TO C2.
-           DISPLAY "W1 " C1 " " C2.
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           DISPLAY "W1 " C1-E " " C2-E.
            CLOSE F1 F2.
            STOP RUN.

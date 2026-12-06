@@ -4,7 +4,6 @@
       *>    1985-GR-IV.4.2.2.2.3-2, 1985-GR-IV.4.2.2.2.3-5, GR-8.3.3.6.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.3.6.4 GR5/GR8/GR1 — SPACE QUOTE ZERO char values
       *>
@@ -57,19 +56,29 @@
        01 O2 PIC 999.
        01 O3 PIC 999.
        01 O4 PIC 999.
+       01  O1-E PIC ZZ9.
+       01  O2-E PIC ZZ9.
+       01  O3-E PIC ZZ9.
+       01  O4-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACE TO X3.
            DISPLAY "SP=[" X3 "]".
            DISPLAY "SP1=[" SPACE "]".
-           IF X3 = "   " DISPLAY "SPEQ=Y" ELSE DISPLAY "SPEQ=N".
+           IF X3 = "   "
+           DISPLAY "SPEQ=Y" ELSE
+           DISPLAY "SPEQ=N".
            MOVE QUOTE TO X3.
            DISPLAY "QT=[" X3 "]".
            DISPLAY "QT1=[" QUOTE "]".
-           IF X3 = """""""" DISPLAY "QTEQ=Y" ELSE DISPLAY "QTEQ=N".
+           IF X3 = """"""""
+           DISPLAY "QTEQ=Y" ELSE
+           DISPLAY "QTEQ=N".
            MOVE ZERO TO X3.
            DISPLAY "ZR=[" X3 "]".
-           IF X3 = "000" DISPLAY "ZREQ=Y" ELSE DISPLAY "ZREQ=N".
+           IF X3 = "000"
+           DISPLAY "ZREQ=Y" ELSE
+           DISPLAY "ZREQ=N".
            MOVE " " TO X1.
            COMPUTE O1 = FUNCTION ORD (X1).
            MOVE SPACE TO X1.
@@ -78,5 +87,9 @@
            COMPUTE O3 = FUNCTION ORD (X1).
            MOVE QUOTE TO X1.
            COMPUTE O4 = FUNCTION ORD (X1).
-           DISPLAY "ORD=" O1 " " O2 " " O3 " " O4.
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           MOVE O3 TO O3-E
+           MOVE O4 TO O4-E
+           DISPLAY "ORD=" O1-E " " O2-E " " O3-E " " O4-E.
            STOP RUN.

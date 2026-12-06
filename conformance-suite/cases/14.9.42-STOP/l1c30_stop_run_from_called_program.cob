@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.42.4-6]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.42.4 GR6 — STOP RUN ends the whole run unit
       *>   "6) Execution of the run unit terminates and control is

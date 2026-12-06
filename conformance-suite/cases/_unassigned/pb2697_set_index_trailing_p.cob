@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2697 - an index moved or set by a TRAILING-P amount moves by the amount's VALUE.
       *> ISO 13.18.40.4 GR14: "The symbol 'P' specifies the location of an assumed decimal point when

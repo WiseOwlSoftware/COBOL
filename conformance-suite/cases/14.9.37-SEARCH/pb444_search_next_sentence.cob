@@ -4,7 +4,6 @@
       *>    1985-SR-VI.6.22.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB444 / PB446 - the NEXT SENTENCE alternative of a SEARCH WHEN phrase, in BOTH formats, written
       *> the only way ISO/IEC 1989:2023 permits it: as the WHOLE of the WHEN phrase's body (the printed brace
@@ -31,18 +30,25 @@
        01  T REDEFINES T-INIT.
            05 E OCCURS 5 ASCENDING KEY K INDEXED BY IX.
               10 K PIC 9(2).
+       01  K-E1 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1
-           SEARCH E AT END DISPLAY "B-NONE"
-              WHEN K (IX) = 09 DISPLAY "B-NINE"
+           SEARCH E AT END
+           DISPLAY "B-NONE"
+              WHEN K (IX) = 09
+              DISPLAY "B-NINE"
               WHEN K (IX) = 02 NEXT SENTENCE.
-           DISPLAY "B-AFTER " K (IX).
+           MOVE K (IX) TO K-E1
+           DISPLAY "B-AFTER " K-E1.
            SET IX TO 1
-           SEARCH E AT END DISPLAY "C-NONE"
+           SEARCH E AT END
+           DISPLAY "C-NONE"
               WHEN K (IX) = 09 NEXT SENTENCE.
            DISPLAY "C-DONE".
-           SEARCH ALL E AT END DISPLAY "D-NONE"
+           SEARCH ALL E AT END
+           DISPLAY "D-NONE"
               WHEN K (IX) = 04 NEXT SENTENCE.
-           DISPLAY "D-AFTER " K (IX).
+           MOVE K (IX) TO K-E1
+           DISPLAY "D-AFTER " K-E1.
            STOP RUN.

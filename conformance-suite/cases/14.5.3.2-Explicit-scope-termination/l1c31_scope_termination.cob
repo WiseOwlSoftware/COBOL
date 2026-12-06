@@ -6,7 +6,6 @@
       *>    1985-GR-VII.4.7.4-11, 1985-GR-XI.4.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.5.3.2 GR2, §2023:14.5.3.3 1) 3) 4) — explicit and implicit
       *> scope termination of statements.
@@ -85,47 +84,84 @@
        01 N  PIC 999 VALUE 0.
        01 TT VALUE "ABC".
           05 TE PIC X OCCURS 3 TIMES INDEXED BY IX.
+       01  N-E PIC ZZ9.
+       01  A-E PIC X.
+       01  B-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO F. MOVE 999 TO N.
-           IF F = 1 ADD 1 TO N ON SIZE ERROR DISPLAY "S1A SE"
-           END-IF DISPLAY "S1A AFTER N=" N.
+           IF F = 1 ADD 1 TO N ON SIZE ERROR
+           DISPLAY "S1A SE"
+           END-IF
+           MOVE N TO N-E
+           DISPLAY "S1A AFTER N=" N-E.
            MOVE 5 TO N.
-           IF F = 1 ADD 1 TO N ON SIZE ERROR DISPLAY "S1B SE"
-           END-IF DISPLAY "S1B AFTER N=" N.
+           IF F = 1 ADD 1 TO N ON SIZE ERROR
+           DISPLAY "S1B SE"
+           END-IF
+           MOVE N TO N-E
+           DISPLAY "S1B AFTER N=" N-E.
            MOVE 2 TO F.
-           IF F = 1 ADD 1 TO N ON SIZE ERROR DISPLAY "S1C SE"
-           END-IF DISPLAY "S1C AFTER".
+           IF F = 1 ADD 1 TO N ON SIZE ERROR
+           DISPLAY "S1C SE"
+           END-IF
+           DISPLAY "S1C AFTER".
            MOVE 1 TO F. SET IX TO 1.
-           IF F = 1 SEARCH TE AT END DISPLAY "S1D END"
-               WHEN TE (IX) = "Z" DISPLAY "S1D FOUND"
-           END-IF DISPLAY "S1D AFTER".
+           IF F = 1 SEARCH TE AT END
+           DISPLAY "S1D END"
+               WHEN TE (IX) = "Z"
+               DISPLAY "S1D FOUND"
+           END-IF
+           DISPLAY "S1D AFTER".
            MOVE 7 TO A
                B
-           DISPLAY "S2 A=" A " B=" B.
-           DISPLAY "S2X" DISPLAY "S2Y".
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "S2 A=" A-E " B=" B-E.
+           DISPLAY "S2X"
+           DISPLAY "S2Y".
            MOVE 2 TO F.
-           IF F = 1 DISPLAY "S3 WRONG1" DISPLAY "S3 WRONG2".
+           IF F = 1
+           DISPLAY "S3 WRONG1"
+           DISPLAY "S3 WRONG2".
            DISPLAY "S3 AFTER".
            MOVE 5 TO N.
-           ADD 1 TO N ON SIZE ERROR DISPLAY "S3 SE1" DISPLAY "S3 SE2".
-           DISPLAY "S3 N=" N.
+           ADD 1 TO N ON SIZE ERROR
+           DISPLAY "S3 SE1"
+           DISPLAY "S3 SE2".
+           MOVE N TO N-E
+           DISPLAY "S3 N=" N-E.
            MOVE 1 TO F. MOVE 2 TO G.
-           IF F = 1 IF G = 1 DISPLAY "S4A P" ELSE DISPLAY "S4A Q".
+           IF F = 1 IF G = 1
+           DISPLAY "S4A P" ELSE
+           DISPLAY "S4A Q".
            MOVE 2 TO F.
-           IF F = 1 IF G = 1 DISPLAY "S4A P" ELSE DISPLAY "S4A WRONG".
+           IF F = 1 IF G = 1
+           DISPLAY "S4A P" ELSE
+           DISPLAY "S4A WRONG".
            DISPLAY "S4A DONE".
            MOVE 1 TO F.
-           IF F = 1 IF G = 1 DISPLAY "S4B X" ELSE DISPLAY "S4B Y"
-           ELSE DISPLAY "S4B Z".
+           IF F = 1 IF G = 1
+           DISPLAY "S4B X" ELSE
+           DISPLAY "S4B Y"
+           ELSE
+           DISPLAY "S4B Z".
            MOVE 2 TO F.
-           IF F = 1 IF G = 1 DISPLAY "S4B X" ELSE DISPLAY "S4B Y"
-           ELSE DISPLAY "S4B Z".
+           IF F = 1 IF G = 1
+           DISPLAY "S4B X" ELSE
+           DISPLAY "S4B Y"
+           ELSE
+           DISPLAY "S4B Z".
            MOVE 5 TO N.
-           IF F = 1 ADD 1 TO N ON SIZE ERROR DISPLAY "S4C SE"
-           ELSE DISPLAY "S4C ELSE".
+           IF F = 1 ADD 1 TO N ON SIZE ERROR
+           DISPLAY "S4C SE"
+           ELSE
+           DISPLAY "S4C ELSE".
            MOVE 1 TO F.
-           IF F = 1 ADD 1 TO N ON SIZE ERROR DISPLAY "S4C SE"
-           ELSE DISPLAY "S4C ELSE".
-           DISPLAY "S4C N=" N.
+           IF F = 1 ADD 1 TO N ON SIZE ERROR
+           DISPLAY "S4C SE"
+           ELSE
+           DISPLAY "S4C ELSE".
+           MOVE N TO N-E
+           DISPLAY "S4C N=" N-E.
            STOP RUN.

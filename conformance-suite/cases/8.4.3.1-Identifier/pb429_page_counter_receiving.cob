@@ -4,7 +4,6 @@
       *>    1985-SR-VI.6.19.3-1, 1985-SR-XIII.3.5.5-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ PAGE-COUNTER IS A LEGAL RECEIVING OPERAND, IN EVERY CONTEXT THAT ADMITS AN INTEGER DATA ITEM
       *> (kb/Work PB429). Before this, `MOVE 7 TO PAGE-COUNTER` drew COBOL0899 "PAGE-COUNTER as a
@@ -64,6 +63,7 @@
        01  WS-SRC PIC X(11) VALUE "AA,BB,CC,DD".
        01  WS-A   PIC X(2).
        01  WS-B   PIC X(2).
+       01  W-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT1 PAGE LIMIT 60 LINES.
        01  DETAIL-LINE TYPE IS DETAIL LINE PLUS 1.
@@ -74,28 +74,48 @@
            INITIATE RPT1.
            GENERATE DETAIL-LINE.
            MOVE 7 TO PAGE-COUNTER OF RPT1.
-           MOVE PAGE-COUNTER TO W. DISPLAY "MOVE=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "MOVE=" W-E.
            ADD 3 TO PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "ADD=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "ADD=" W-E.
            SUBTRACT 4 FROM PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "SUB=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "SUB=" W-E.
            MULTIPLY 2 BY PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "MUL=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "MUL=" W-E.
            DIVIDE 3 INTO PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "DIV=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "DIV=" W-E.
            COMPUTE PAGE-COUNTER = PAGE-COUNTER + 40.
-           MOVE PAGE-COUNTER TO W. DISPLAY "COMPUTE=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "COMPUTE=" W-E.
            ADD 1 2 GIVING PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "GIVING=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "GIVING=" W-E.
            INITIALIZE PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "INITIALIZE=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "INITIALIZE=" W-E.
            INSPECT WT TALLYING PAGE-COUNTER FOR ALL "X".
-           MOVE PAGE-COUNTER TO W. DISPLAY "TALLY=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "TALLY=" W-E.
            MOVE 1 TO PAGE-COUNTER.
            UNSTRING WS-SRC DELIMITED BY ","
                INTO WS-A WS-B
                WITH POINTER PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "POINTER=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "POINTER=" W-E.
            TERMINATE RPT1.
            CLOSE RPT.
            STOP RUN.

@@ -4,7 +4,6 @@
       *>    GR-13.18.54.4-12]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ A SUM COUNTER'S IDENTITY IS ITS ENTRY, AND ITS DATA-NAME IS A NAME THE PROCEDURE DIVISION MAY USE
       *> (kb/Work PB882 × PB840).  Two rules of one clause, and both of them used to be wrong.
@@ -56,6 +55,7 @@
        01  WS-SEEN  PIC 99    VALUE 99.
        01  WS-I     PIC 99    VALUE 0.
        01  WS-LINE  PIC X(30) VALUE SPACES.
+       01  WS-SEEN-E PIC Z9.
        REPORT SECTION.
        RD  R-SCI CONTROL IS FINAL PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -83,7 +83,8 @@
            END-PERFORM.
            CLOSE CHK.
            PERFORM SHOW-LINE.
-           DISPLAY "SEEN=[" WS-SEEN "]".
+           MOVE WS-SEEN TO WS-SEEN-E
+           DISPLAY "SEEN=[" WS-SEEN-E "]".
            STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A

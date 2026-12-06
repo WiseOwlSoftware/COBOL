@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-18, DOC-A.1-148, GR-13.18.43.4-17]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.43.4 18) and 17) (DOC-A.1-148) — format 3 record sizes come from each description
       *> GR18: "When format 3 of the RECORD clause is used, integer-4 and integer-5 refer to the minimum
@@ -53,6 +52,7 @@
        01  FS3 PIC XX.
        01  FSG PIC XX.
        01  LG PIC 99.
+       01  LG-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F3
@@ -65,9 +65,11 @@
            CLOSE F3
            OPEN INPUT G3
            READ G3 AT END CONTINUE END-READ
-           DISPLAY "G " FSG " L=" LG " [" RG (1:LG) "]"
+           MOVE LG TO LG-E
+           DISPLAY "G " FSG " L=" LG-E " [" RG (1:LG) "]"
            READ G3 AT END CONTINUE END-READ
-           DISPLAY "G " FSG " L=" LG " [" RG (1:LG) "]"
+           MOVE LG TO LG-E
+           DISPLAY "G " FSG " L=" LG-E " [" RG (1:LG) "]"
            READ G3 AT END
                CONTINUE
            END-READ

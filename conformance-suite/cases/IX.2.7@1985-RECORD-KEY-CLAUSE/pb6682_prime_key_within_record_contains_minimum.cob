@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6682, the accepted side of pb6682_prime_key_past_record_contains_minimum.
       *> §1985:IX.2.7.3 SR4 (cite.py OK) measures the prime record key against the minimum
@@ -29,6 +28,8 @@
            05  KK PIC XX.
            05  N  PIC 9.
            05  T  PIC X OCCURS 1 TO 9 TIMES DEPENDING ON N.
+       WORKING-STORAGE SECTION.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IX.
@@ -36,20 +37,26 @@
            MOVE "KE" TO KK.
            MOVE 1 TO N.
            MOVE "X" TO T (1).
-           WRITE R1 INVALID KEY DISPLAY "WRITE 1 FAILED".
+           WRITE R1 INVALID KEY
+           DISPLAY "WRITE 1 FAILED".
            MOVE "CD" TO A.
            MOVE "LF" TO KK.
            MOVE 9 TO N.
            MOVE "Y" TO T (1).
            MOVE "Z" TO T (9).
-           WRITE R1 INVALID KEY DISPLAY "WRITE 2 FAILED".
+           WRITE R1 INVALID KEY
+           DISPLAY "WRITE 2 FAILED".
            CLOSE IX.
            OPEN INPUT IX.
            MOVE "KE" TO KK.
-           READ IX INVALID KEY DISPLAY "READ KE FAILED".
-           DISPLAY "KE " A " " KK " " N " " T (1).
+           READ IX INVALID KEY
+           DISPLAY "READ KE FAILED".
+           MOVE N TO N-E
+           DISPLAY "KE " A " " KK " " N-E " " T (1).
            MOVE "LF" TO KK.
-           READ IX INVALID KEY DISPLAY "READ LF FAILED".
-           DISPLAY "LF " A " " KK " " N " " T (1) T (9).
+           READ IX INVALID KEY
+           DISPLAY "READ LF FAILED".
+           MOVE N TO N-E
+           DISPLAY "LF " A " " KK " " N-E " " T (1) T (9).
            CLOSE IX.
            STOP RUN.

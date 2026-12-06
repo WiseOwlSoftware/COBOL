@@ -5,7 +5,6 @@
       *>    DOC-A.1-130]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL
       *> PAGE, ON THE MEDIUM — the COBOL-85 half of the kb/Work PB523
@@ -110,6 +109,10 @@
        01 AT-A PIC 9(4) VALUE 0.
        01 AT-B PIC 9(4) VALUE 0.
        01 AT-C PIC 9(4) VALUE 0.
+       01  POSN-E PIC ZZZ9.
+       01  AT-A-E PIC ZZZ9.
+       01  AT-B-E PIC ZZZ9.
+       01  AT-C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRTA.
@@ -140,8 +143,12 @@
                END-READ
            END-PERFORM.
            CLOSE RDA.
-           DISPLAY "LINES=" POSN.
-           DISPLAY "A@=" AT-A.
-           DISPLAY "B@=" AT-B.
-           DISPLAY "C@=" AT-C.
+           MOVE POSN TO POSN-E
+           DISPLAY "LINES=" POSN-E.
+           MOVE AT-A TO AT-A-E
+           DISPLAY "A@=" AT-A-E.
+           MOVE AT-B TO AT-B-E
+           DISPLAY "B@=" AT-B-E.
+           MOVE AT-C TO AT-C-E
+           DISPLAY "C@=" AT-C-E.
            STOP RUN.

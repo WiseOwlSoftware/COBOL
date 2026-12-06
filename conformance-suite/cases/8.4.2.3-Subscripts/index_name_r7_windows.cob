@@ -4,7 +4,6 @@
       *>    1985-GR-IV.4.3.8.2.4-2, 1985-GR-IV.4.3.8.2.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work R29's legal half - 13.18.38.3 r7's windows, end-to-end: an index-name as an operand
       *> of a SUBSCRIPT expression, a SET amount, a bare RELATION operand, and PERFORM VARYING FROM.
@@ -20,15 +19,20 @@
        01 TG.
           05 T PIC 9 OCCURS 5 TIMES INDEXED BY IX.
        01 V PIC 9(4).
+       01  T-E1 PIC X.
+       01  V-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            SET IX TO 2
            MOVE 7 TO T(IX + 1)
-           DISPLAY T(IX + 1)
+           MOVE T (IX + 1) TO T-E1
+           DISPLAY T-E1
            SET IX UP BY 1
-           IF IX = 3 DISPLAY "REL-OK" END-IF
+           IF IX = 3
+           DISPLAY "REL-OK" END-IF
            PERFORM VARYING V FROM IX BY 1 UNTIL V > 4
                CONTINUE
            END-PERFORM
-           DISPLAY V.
+           MOVE V TO V-E
+           DISPLAY V-E.
            STOP RUN.

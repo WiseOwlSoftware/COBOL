@@ -3,7 +3,6 @@
       *> rules: [GR-13.4.5.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.4.5.4 GR3 — LINAGE-COUNTER of an EXTERNAL file is
       *>   external; of a GLOBAL file, a global name
@@ -63,6 +62,8 @@
        WORKING-STORAGE SECTION.
        01 W-G PIC 9(4).
        01 W-X PIC 9(4).
+       01  W-G-E PIC ZZZ9.
+       01  W-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT GF XF.
@@ -74,13 +75,17 @@
            WRITE XF-REC.
            MOVE LINAGE-COUNTER OF GF TO W-G.
            MOVE LINAGE-COUNTER OF XF TO W-X.
-           DISPLAY "MAIN GF=" W-G " XF=" W-X.
+           MOVE W-G TO W-G-E
+           MOVE W-X TO W-X-E
+           DISPLAY "MAIN GF=" W-G-E " XF=" W-X-E.
            CALL "L1C11CG".
            MOVE LINAGE-COUNTER OF GF TO W-G.
-           DISPLAY "MAIN GF=" W-G.
+           MOVE W-G TO W-G-E
+           DISPLAY "MAIN GF=" W-G-E.
            CALL "L1C11CX".
            MOVE LINAGE-COUNTER OF XF TO W-X.
-           DISPLAY "MAIN XF=" W-X.
+           MOVE W-X TO W-X-E
+           DISPLAY "MAIN XF=" W-X-E.
            CLOSE GF XF.
            STOP RUN.
        IDENTIFICATION DIVISION.
@@ -88,14 +93,17 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C-G PIC 9(4).
+       01  C-G-E PIC ZZZ9.
        PROCEDURE DIVISION.
        CG-P.
            MOVE LINAGE-COUNTER OF GF TO C-G.
-           DISPLAY "CG GF=" C-G.
+           MOVE C-G TO C-G-E
+           DISPLAY "CG GF=" C-G-E.
            MOVE "G003" TO GF-REC.
            WRITE GF-REC.
            MOVE LINAGE-COUNTER TO C-G.
-           DISPLAY "CG GF=" C-G.
+           MOVE C-G TO C-G-E
+           DISPLAY "CG GF=" C-G-E.
            EXIT PROGRAM.
        END PROGRAM L1C11CG.
        END PROGRAM L1C11C.
@@ -113,13 +121,16 @@
        01 XF-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01 C-X PIC 9(4).
+       01  C-X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        CX-P.
            MOVE LINAGE-COUNTER TO C-X.
-           DISPLAY "CX XF=" C-X.
+           MOVE C-X TO C-X-E
+           DISPLAY "CX XF=" C-X-E.
            MOVE "X002" TO XF-REC.
            WRITE XF-REC.
            MOVE LINAGE-COUNTER OF XF TO C-X.
-           DISPLAY "CX XF=" C-X.
+           MOVE C-X TO C-X-E
+           DISPLAY "CX XF=" C-X-E.
            EXIT PROGRAM.
        END PROGRAM L1C11CX.

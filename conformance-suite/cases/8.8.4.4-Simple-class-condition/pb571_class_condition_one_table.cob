@@ -3,7 +3,6 @@
       *> rules: [SR-8.8.4.4.3-4, SR-8.8.4.4.3-8, FMT-8.8.4.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The class condition's ONE alternative table (ISO 8.8.4.4.2) and its 8.8.4.4.3 operand rules, at the
       *> edition where the class condition, the SPECIAL-NAMES CLASS clause and the ALPHABET clause all

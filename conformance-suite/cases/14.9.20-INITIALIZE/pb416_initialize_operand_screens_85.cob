@@ -5,7 +5,6 @@
       *>    1985-SR-VI.6.17.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB416 — the POSITIVE side of the four §2023:14.9.20.3 screens INITIALIZE never asked, at COBOL-85,
       *> where every one of the four rules already applies (INITIALIZE, its REPLACING phrase and the five classic
@@ -56,6 +55,9 @@
           05 R1 PIC 9(3) VALUE 555.
           05 R2 PIC X(3) VALUE "def".
        66 R-BOTH RENAMES R1 THRU R2.
+       01  NU-E PIC ZZ9.
+       01  SOLO-NUM-E PIC ZZZ9.
+       01  R1-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INITIALIZE G REPLACING ALPHABETIC DATA BY "Q"
@@ -63,13 +65,17 @@
                                   ALPHANUMERIC-EDITED DATA BY "mn"
                                   NUMERIC DATA BY 42
                                   NUMERIC-EDITED DATA BY 9.
-           DISPLAY "T1=[" AB "][" AN "][" AE "][" NU "][" NE "]".
+           MOVE NU TO NU-E
+           DISPLAY "T1=[" AB "][" AN "][" AE "][" NU-E "][" NE "]".
            INITIALIZE G.
-           DISPLAY "T2=[" AB "][" AN "][" AE "][" NU "][" NE "]".
+           MOVE NU TO NU-E
+           DISPLAY "T2=[" AB "][" AN "][" AE "][" NU-E "][" NE "]".
            INITIALIZE SOLO-NUM.
-           DISPLAY "T3=[" SOLO-NUM "]".
+           MOVE SOLO-NUM TO SOLO-NUM-E
+           DISPLAY "T3=[" SOLO-NUM-E "]".
            INITIALIZE SOLO-ALPHA.
            DISPLAY "T4=[" SOLO-ALPHA "]".
            INITIALIZE REC.
-           DISPLAY "T5=[" R1 "][" R2 "]".
+           MOVE R1 TO R1-E
+           DISPLAY "T5=[" R1-E "][" R2 "]".
            STOP RUN.

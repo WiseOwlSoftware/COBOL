@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.10-2, 1985-GR-VI.6.8.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.10 GR2 — overlapping operands described by the same
       *> data description entry give the no-sharing result.
@@ -45,21 +44,31 @@
        01 TBL.
           05 E PIC X(6) OCCURS 3 TIMES.
        01 G PIC X(8) VALUE "ABCD1234".
+       01  A-E PIC ZZZ9.
+       01  B-E PIC ZZZ9.
+       01  N-E PIC ZZZ9.
+       01  C-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        MAIN-P.
            ADD A TO A.
-           DISPLAY "A=" A.
+           MOVE A TO A-E
+           DISPLAY "A=" A-E.
            MULTIPLY B BY B.
-           DISPLAY "B=" B.
+           MOVE B TO B-E
+           DISPLAY "B=" B-E.
            ADD N N N TO N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            DIVIDE N INTO N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            MOVE 10 TO N.
            SUBTRACT N FROM N.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            COMPUTE C = C * 2 + C / 5.
-           DISPLAY "C=" C.
+           MOVE C TO C-E
+           DISPLAY "C=" C-E.
            MOVE "ABC001" TO E (1).
            MOVE "XYZ042" TO E (2).
            MOVE "QQQ999" TO E (3).

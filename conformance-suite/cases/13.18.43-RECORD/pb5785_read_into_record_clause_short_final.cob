@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> READ ... INTO of a SHORT FINAL record where the RECORD clause (12) sizes the record above the only
       *> record description (5): the abnormal (status 04) path of the PB5785 connector-image arm.

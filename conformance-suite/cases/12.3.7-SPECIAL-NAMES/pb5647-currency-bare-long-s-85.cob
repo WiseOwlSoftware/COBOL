@@ -3,7 +3,6 @@
       *> rules: [SR-12.3.7.3-22, DOC-A.1-44]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5647 - the bare CURRENCY SIGN form with LATIN SMALL LETTER LONG S (U+017F). §1985:VI.4.5.4 GR11
       *> excludes the uppercase letters A, B, C, D, P, R, S, V, X, Z and the lowercase letters a through z (cite.py

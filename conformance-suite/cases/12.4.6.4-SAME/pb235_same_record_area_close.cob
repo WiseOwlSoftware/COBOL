@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.6.4.4-2, GR-14.9.6.4-7, DOC-A.1-24]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB235SRA.

@@ -59,15 +59,19 @@
        01 R2 REDEFINES R PIC X(12).
        01 W PIC X(12).
        01 DW USAGE COMP-2.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INITIALIZE G REPLACING NUMERIC DATA BY 7.5.
-           DISPLAY "T1=[" F1 "][" F2 "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "T1=[" F1 "][" F2 "][" N-E "]".
            MOVE 4.25 TO S.
            INITIALIZE G REPLACING NUMERIC DATA BY S.
-           DISPLAY "T2=[" F1 "][" F2 "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "T2=[" F1 "][" F2 "][" N-E "]".
            INITIALIZE G.
-           DISPLAY "T3=[" F1 "][" F2 "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "T3=[" F1 "][" F2 "][" N-E "]".
            INITIALIZE T REPLACING NUMERIC DATA BY 3.5.
            DISPLAY "T4=[" TE (1) "][" TE (2) "][" TE (3) "]".
            MOVE 3.5 TO RF1.

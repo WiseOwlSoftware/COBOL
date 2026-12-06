@@ -4,7 +4,6 @@
       *>    FMT-8.8.4.12.2, 1985-SR-VI.6.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.8.4.12 ABBREVIATED COMBINED RELATION CONDITIONS with an abbreviated relation after OR that the
       *> sequence then CONTINUES with AND (kb/Work PB1390). §2023:8.8.4.12.1: "any relation condition except the first
@@ -33,6 +32,8 @@
        01 D PIC 9.
        01 N-TRUE PIC 99.
        01 N-BAD  PIC 99.
+       01  N-TRUE-E PIC Z9.
+       01  N-BAD-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 0 TO N-TRUE N-BAD
@@ -55,7 +56,9 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E1 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E1 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3
@@ -76,7 +79,9 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E2 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E2 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3
@@ -97,7 +102,9 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E3 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E3 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3
@@ -118,7 +125,9 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E4 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E4 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3
@@ -141,7 +150,9 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E5 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E5 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3
@@ -162,7 +173,9 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E6 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E6 " N-TRUE-E " " N-BAD-E
            MOVE 0 TO N-TRUE N-BAD
            PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3
             PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3
@@ -183,5 +196,7 @@
            END-PERFORM
            END-PERFORM
            END-PERFORM
-           DISPLAY "E7 " N-TRUE " " N-BAD
+           MOVE N-TRUE TO N-TRUE-E
+           MOVE N-BAD TO N-BAD-E
+           DISPLAY "E7 " N-TRUE-E " " N-BAD-E
            STOP RUN.

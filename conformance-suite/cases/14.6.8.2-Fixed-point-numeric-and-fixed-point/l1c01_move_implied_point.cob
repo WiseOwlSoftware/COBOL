@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.8.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.8.2 GR3 — a receiver with no decimal point
       *> specification has its point after its rightmost digit
@@ -44,16 +43,23 @@
        01 N3 PIC 999.
        01 E3 PIC ZZ9.
        01 E4 PIC 9B99.
+       01  N5-E PIC ZZZZ9.
+       01  N2-E PIC Z9.
+       01  N3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 123.456 TO N5
-           DISPLAY "A [" N5 "]"
+           MOVE N5 TO N5-E
+           DISPLAY "A [" N5-E "]"
            MOVE S3 TO N5
-           DISPLAY "B [" N5 "]"
+           MOVE N5 TO N5-E
+           DISPLAY "B [" N5-E "]"
            MOVE 0.5 TO N2
-           DISPLAY "C [" N2 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "C [" N2-E "]"
            MOVE 12345.9 TO N3
-           DISPLAY "D [" N3 "]"
+           MOVE N3 TO N3-E
+           DISPLAY "D [" N3-E "]"
            MOVE 7.9 TO E3
            DISPLAY "E [" E3 "]"
            MOVE 123.99 TO E4

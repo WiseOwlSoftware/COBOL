@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ALL ZERO AS AN OPERAND INSIDE AN ARITHMETIC EXPRESSION, AT 85
       *> (kb/Work PB3846). ISO 8.8.1.1: "An arithmetic expression may be
@@ -37,22 +36,30 @@
        01 T    PIC X(4) VALUE "ABCD".
        01 V    PIC S9 VALUE 0.
           88 C VALUE ALL ZERO -5.
+       01  X-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE X = 1 + ALL ZERO
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = ALL ZEROS + 2
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = (ALL ZEROES) + 3
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = 4 - (ALL ZERO)
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = - ALL ZERO
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = 2 ** ALL ZERO
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            COMPUTE X = 3 * ALL ZERO + 6
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            IF X + ALL ZERO = 6
                DISPLAY "EQ"
            ELSE

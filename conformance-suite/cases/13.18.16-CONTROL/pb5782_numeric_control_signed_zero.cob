@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.16.4-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5782 - a numeric CONTROL item is compared as two numeric operands. §1985:XIII.3.7.4 GR3 (cite.py: OK):
       *> "If the control data item is a numeric data item, the relation test is for the comparison of two numeric operands";

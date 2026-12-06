@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.2.1-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3347. 8.4.6.1: "each source element may use identical user-defined words to name items independent
       *> of the use of these user-defined words by other source elements", and a reference to a name a CONTAINING

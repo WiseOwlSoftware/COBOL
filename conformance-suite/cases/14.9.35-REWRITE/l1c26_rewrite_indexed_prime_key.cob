@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.35.4-22, GR-14.9.35.4-23, 1985-GR-IX.4.6.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.35.4 GR22 GR23 — indexed REWRITE by prime key
       *> GR22: "If the access mode of the REWRITE file connector is

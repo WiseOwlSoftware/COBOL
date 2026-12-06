@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.2.3.2-2, 1985-GR-X.2.4.2-4, 1985-GR-X.3.1.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.6.2.3.2 initial state case 2 — CALLing an INITIAL
       *> program resets the static data of the programs it directly AND
@@ -70,10 +69,12 @@
        WORKING-STORAGE SECTION.
        01 M  PIC 99 VALUE 0.
        01 FS PIC XX.
+       01  M-E PIC Z9.
        PROCEDURE DIVISION.
        E-P.
            ADD 1 TO M.
-           DISPLAY "E M=" M.
+           MOVE M TO M-E
+           DISPLAY "E M=" M-E.
            OPEN OUTPUT FE.
            DISPLAY "E FS=" FS.
            CALL "L1C15F".
@@ -84,10 +85,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC 99 VALUE 0.
+       01  I-E PIC Z9.
        PROCEDURE DIVISION.
        F-P.
            ADD 1 TO I.
-           DISPLAY "F I=" I.
+           MOVE I TO I-E
+           DISPLAY "F I=" I-E.
            EXIT PROGRAM.
        END PROGRAM L1C15F.
        END PROGRAM L1C15E.
@@ -98,9 +101,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 K PIC 99 VALUE 0.
+       01  K-E PIC Z9.
        PROCEDURE DIVISION.
        G-P.
            ADD 1 TO K.
-           DISPLAY "G K=" K.
+           MOVE K TO K-E
+           DISPLAY "G K=" K-E.
            EXIT PROGRAM.
        END PROGRAM L1C15G.

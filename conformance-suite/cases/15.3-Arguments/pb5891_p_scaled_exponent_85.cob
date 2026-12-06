@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 review R2-2 (a wrong answer on main before
       *> it) - a power whose exponent is an integer BY VALUE is the
@@ -30,10 +29,13 @@
        01  U  PIC 99P VALUE 40.
        01  Z  PIC 9P VALUE 20.
        01  R  PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (3 ** U, 1000).
-           DISPLAY "A " R.
+           MOVE R TO R-E
+           DISPLAY "A " R-E.
            COMPUTE R = FUNCTION MOD (2 ** Z, 1000).
-           DISPLAY "B " R.
+           MOVE R TO R-E
+           DISPLAY "B " R-E.
            STOP RUN.

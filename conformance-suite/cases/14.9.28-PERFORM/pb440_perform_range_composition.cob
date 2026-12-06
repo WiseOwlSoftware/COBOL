@@ -4,7 +4,6 @@
       *>    GR-14.9.28.4-8, GR-14.9.28.4-9]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB440 - how an out-of-line PERFORM's SPECIFIED SET OF STATEMENTS is composed (ISO 14.9.28.4
       *> GR4/GR5/GR6). Every shape below was previously pinned ONLY by AssertSameAsLegacy differentials in
@@ -40,27 +39,34 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(4) VALUE 0.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        MAIN-P.
            MOVE 0 TO N
            PERFORM EMPTY-PARA 3 TIMES
-           DISPLAY "EMPTYPARA N=" N
+           MOVE N TO N-E
+           DISPLAY "EMPTYPARA N=" N-E
            MOVE 0 TO N
            PERFORM PA THRU PC
-           DISPLAY "PARATHRU N=" N
+           MOVE N TO N-E
+           DISPLAY "PARATHRU N=" N-E
            MOVE 0 TO N
            PERFORM WORK-SEC
-           DISPLAY "SECTION N=" N
+           MOVE N TO N-E
+           DISPLAY "SECTION N=" N-E
            MOVE 0 TO N
            PERFORM WORK-SEC THRU WORK-SEC
-           DISPLAY "SAMETHRU N=" N
+           MOVE N TO N-E
+           DISPLAY "SAMETHRU N=" N-E
            MOVE 0 TO N
            PERFORM INV-B THRU INV-A
-           DISPLAY "INVERTED N=" N
+           MOVE N TO N-E
+           DISPLAY "INVERTED N=" N-E
            MOVE 0 TO N
            PERFORM EMPTY-SEC THRU TAIL-SEC
-           DISPLAY "SPAN N=" N
+           MOVE N TO N-E
+           DISPLAY "SPAN N=" N-E
            STOP RUN.
        EMPTY-PARA.
        PA.

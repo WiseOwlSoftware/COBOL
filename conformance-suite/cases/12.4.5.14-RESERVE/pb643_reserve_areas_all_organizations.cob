@@ -4,7 +4,6 @@
       *>    1985-GR-IX.2.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB643 - RESERVE integer-1 AREAS on every organization:
       *> the areas are allocated (sequential: the connector's reader and
@@ -85,6 +84,11 @@
        01 N        PIC 9(3).
        01 FIRST-NO PIC 9(3).
        01 LAST-NO  PIC 9(3).
+       01  N-E PIC ZZ9.
+       01  FIRST-NO-E PIC ZZ9.
+       01  LAST-NO-E PIC ZZ9.
+       01  REL-NO-E PIC ZZ9.
+       01  IDX-NO-E PIC ZZ9.
        REPORT SECTION.
        RD R-P.
        01 DET TYPE DE.
@@ -112,7 +116,10 @@
                END-IF
            END-PERFORM
            CLOSE SEQ-F
-           DISPLAY "SEQ " N " FIRST " FIRST-NO " LAST " LAST-NO
+           MOVE N TO N-E
+           MOVE FIRST-NO TO FIRST-NO-E
+           MOVE LAST-NO TO LAST-NO-E
+           DISPLAY "SEQ " N-E " FIRST " FIRST-NO-E " LAST " LAST-NO-E
            OPEN OUTPUT REL-F
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 9
                MOVE I TO REL-KEY
@@ -124,7 +131,8 @@
            OPEN INPUT REL-F
            MOVE 7 TO REL-KEY
            READ REL-F INVALID KEY CONTINUE END-READ
-           DISPLAY "REL " R-ST " " REL-NO
+           MOVE REL-NO TO REL-NO-E
+           DISPLAY "REL " R-ST " " REL-NO-E
            CLOSE REL-F
            OPEN OUTPUT IDX-F
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 9
@@ -137,7 +145,8 @@
            OPEN INPUT IDX-F
            MOVE "K04" TO IDX-KEY
            READ IDX-F INVALID KEY CONTINUE END-READ
-           DISPLAY "IDX " X-ST " " IDX-NO
+           MOVE IDX-NO TO IDX-NO-E
+           DISPLAY "IDX " X-ST " " IDX-NO-E
            CLOSE IDX-F
            OPEN OUTPUT RPT-F
            INITIATE R-P
@@ -155,5 +164,6 @@
                END-IF
            END-PERFORM
            CLOSE CHK-F
-           DISPLAY "RPT " N
+           MOVE N TO N-E
+           DISPLAY "RPT " N-E
            STOP RUN.

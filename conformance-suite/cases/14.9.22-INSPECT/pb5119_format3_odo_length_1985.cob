@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5119 - a format 3 INSPECT of an OCCURS DEPENDING ON group whose TALLYING changes the DEPENDING ON item,
       *> at COBOL-85.
@@ -29,6 +28,8 @@
        01  C   PIC 99 VALUE 0.
        01  G.
            05  E  PIC X OCCURS 1 TO 6 TIMES DEPENDING ON N.
+       01  N-E PIC X.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 6 TO N.
@@ -36,7 +37,8 @@
            MOVE 3 TO N.
            INSPECT G TALLYING N FOR ALL "A"
                REPLACING CHARACTERS BY "Z".
-           DISPLAY "LENGTH " N " " G.
+           MOVE N TO N-E
+           DISPLAY "LENGTH " N-E " " G.
            MOVE 6 TO N.
            DISPLAY "FULL " G.
            MOVE "ABABAB" TO G.
@@ -44,5 +46,6 @@
            INSPECT G TALLYING C FOR ALL "A"
                REPLACING ALL "B" BY "Y".
            MOVE 6 TO N.
-           DISPLAY "CONTROL " C " " G.
+           MOVE C TO C-E
+           DISPLAY "CONTROL " C-E " " G.
            STOP RUN.

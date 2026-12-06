@@ -4,7 +4,6 @@
       *>    FMT-13.14.2, FMT-13.18.12.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1129 - the RD CODE clause (ISO 13.18.12), literal form. It was refused COBOL0899 in every form.
       *>

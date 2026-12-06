@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR3b 2 — "If identifier-2 references an
       *> integer data item, that data item is incremented by the value
@@ -26,6 +25,8 @@
           05 WS-E PIC 9 OCCURS 5 TIMES INDEXED BY IX1.
        01 WS-N PIC 9(2) VALUE 0.
        01 WS-A PIC 9 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO WS-E (1).
@@ -36,17 +37,23 @@
            MOVE 10 TO WS-N.
            SET IX1 TO 1.
            SEARCH WS-E VARYING WS-N
-               AT END DISPLAY "L32A=ATEND"
+               AT END
+               DISPLAY "L32A=ATEND"
                WHEN WS-E(IX1) = 4
                    SET WS-A TO IX1
            END-SEARCH.
-           DISPLAY "L32A IX=" WS-A " N=" WS-N.
+           MOVE WS-A TO WS-A-E
+           MOVE WS-N TO WS-N-E
+           DISPLAY "L32A IX=" WS-A-E " N=" WS-N-E.
            MOVE 10 TO WS-N.
            SET IX1 TO 3.
            SEARCH WS-E VARYING WS-N
-               AT END DISPLAY "L32B=ATEND"
+               AT END
+               DISPLAY "L32B=ATEND"
                WHEN WS-E(IX1) = 4
                    SET WS-A TO IX1
            END-SEARCH.
-           DISPLAY "L32B IX=" WS-A " N=" WS-N.
+           MOVE WS-A TO WS-A-E
+           MOVE WS-N TO WS-N-E
+           DISPLAY "L32B IX=" WS-A-E " N=" WS-N-E.
            STOP RUN.

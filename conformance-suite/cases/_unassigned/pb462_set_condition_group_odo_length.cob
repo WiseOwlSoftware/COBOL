@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.39.4 GR6 - SET condition-name-1 TO TRUE over a GROUP conditional variable, and the two halves
       *> of the rule that no test reached (kb/Work PB462):

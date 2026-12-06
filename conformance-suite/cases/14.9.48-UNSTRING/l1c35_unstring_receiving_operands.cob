@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.27.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.3 SR9 — UNSTRING INTO / DELIMITER IN are receiving
       *>   operands
@@ -66,6 +65,7 @@
        01 D1 PIC X(3) VALUE "***".
        01 D2 PIC X VALUE "*".
        01 D3 PIC X(3) VALUE "***".
+       01  N1-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            UNSTRING S1 DELIMITED BY "," OR "::"
@@ -73,7 +73,8 @@
                     J1 DELIMITER IN D2
                     A1 DELIMITER IN D3
            END-UNSTRING
-           DISPLAY "N1=" N1
+           MOVE N1 TO N1-E
+           DISPLAY "N1=" N1-E
            DISPLAY "D1=[" D1 "]"
            DISPLAY "J1=[" J1 "]"
            DISPLAY "D2=[" D2 "]"

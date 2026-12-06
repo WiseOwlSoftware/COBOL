@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-1, SR-8.3.5-9, 1985-SR-IV.4.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.5 1) and 9) — space separators; literal delimiters
       *> 1) "The COBOL character space is a separator. Anywhere a space
@@ -61,22 +60,34 @@
        01 W-TV PIC X(6) VALUE "AABBCC".
        01 W-T REDEFINES W-TV.
           05 W-E PIC XX OCCURS 3 TIMES.
+       01  N-A-E PIC ZZ9.
+       01  N-B-E PIC ZZ9.
+       01  N-C-E PIC ZZ9.
+       01  N-D-E PIC ZZ9.
+       01  N-E-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE   1   TO   N-A,    N-B;    N-C.
            ADD 1 TO N-B,   N-C;   N-C.
-           DISPLAY "N=" N-A " " N-B " " N-C.
+           MOVE N-A TO N-A-E
+           MOVE N-B TO N-B-E
+           MOVE N-C TO N-C-E
+           DISPLAY "N=" N-A-E " " N-B-E " " N-C-E.
            MOVE     4     TO     N-D.
-           DISPLAY    "D="    N-D.
-           DISPLAY "P1".    DISPLAY "P2".
+           MOVE N-D TO N-D-E
+           DISPLAY    "D="    N-D-E.
+           DISPLAY "P1".
+           DISPLAY "P2".
            MOVE " B" TO W-A.
            DISPLAY "[" W-A "]".
            DISPLAY "[" "  Z" "]".
            DISPLAY "T=" W-E( 2 ).
            DISPLAY "RM=" W-A( 2 : 1 ).
            COMPUTE N-E = ( 2 + 3 ) * 2.
-           DISPLAY "C=" N-E.
-           REPLACE == XXQ == BY == DISPLAY ==.
+           MOVE N-E TO N-E-E
+           DISPLAY "C=" N-E-E.
+           REPLACE == XXQ == BY ==
+           DISPLAY ==.
            XXQ "RP=OK".
            REPLACE OFF.
            STOP RUN.

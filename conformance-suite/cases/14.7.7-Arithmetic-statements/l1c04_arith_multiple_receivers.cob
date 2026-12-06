@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.8.4-4, 1985-GR-VI.6.26.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.7.7 GR4 — multiple resultant identifiers: one
       *>   intermediate, stored left to right, receivers identified as
@@ -83,37 +82,63 @@
           05 A1 PIC 99.
           05 A2 PIC 99.
        01 GR REDEFINES GA PIC 9(4).
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
+       01  I-E PIC X.
+       01  S1-E PIC X.
+       01  S2-E PIC Z9.
+       01  V-E PIC X.
+       01  W-E PIC X.
+       01  A1-E PIC Z9.
+       01  A2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 5 TO X. MOVE 1 TO Y.
            ADD X TO X Y.
-           DISPLAY "1 X=" X " Y=" Y.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "1 X=" X-E " Y=" Y-E.
            MOVE 5 TO X. MOVE 0 TO Y.
            COMPUTE X Y = X + 1.
-           DISPLAY "2 X=" X " Y=" Y.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "2 X=" X-E " Y=" Y-E.
            MOVE 5 TO X. MOVE 2 TO Y.
            MULTIPLY X BY X Y.
-           DISPLAY "3 X=" X " Y=" Y.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "3 X=" X-E " Y=" Y-E.
            MOVE 1 TO I. MOVE ZERO TO TG.
            ADD 1 TO I T (I).
-           DISPLAY "4 I=" I " T=" TG.
+           MOVE I TO I-E
+           DISPLAY "4 I=" I-E " T=" TG.
            MOVE 1 TO I. MOVE ZERO TO TG.
            COMPUTE I T (I) = 2.
-           DISPLAY "5 I=" I " T=" TG.
+           MOVE I TO I-E
+           DISPLAY "5 I=" I-E " T=" TG.
            MOVE 1 TO I. MOVE "200" TO TG.
            ADD T (I) TO I T (I).
-           DISPLAY "6 I=" I " T=" TG.
+           MOVE I TO I-E
+           DISPLAY "6 I=" I-E " T=" TG.
            MOVE 7 TO S1 S2.
            ADD 5 TO S1 S2
-               ON SIZE ERROR DISPLAY "7 SE"
+               ON SIZE ERROR
+               DISPLAY "7 SE"
            END-ADD.
-           DISPLAY "7 S1=" S1 " S2=" S2.
+           MOVE S1 TO S1-E
+           MOVE S2 TO S2-E
+           DISPLAY "7 S1=" S1-E " S2=" S2-E.
            MOVE 3 TO V. MOVE 4 TO W.
            COMPUTE V W = 1 / Z0
-               ON SIZE ERROR DISPLAY "8 SE"
+               ON SIZE ERROR
+               DISPLAY "8 SE"
            END-COMPUTE.
-           DISPLAY "8 V=" V " W=" W.
+           MOVE V TO V-E
+           MOVE W TO W-E
+           DISPLAY "8 V=" V-E " W=" W-E.
            MOVE 34 TO A1. MOVE 12 TO A2.
            COMPUTE A1 A2 = GR - 3400.
-           DISPLAY "9 A1=" A1 " A2=" A2.
+           MOVE A1 TO A1-E
+           MOVE A2 TO A2-E
+           DISPLAY "9 A1=" A1-E " A2=" A2-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-10]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR10 — "The words THROUGH and THRU are
       *> equivalent." (FORMAT 1.)
@@ -42,6 +41,12 @@
        01 R-LT PIC 9(4) VALUE 0.
        01 R-LH PIC 9(4) VALUE 0.
        01 K    PIC 9(2) VALUE 0.
+       01  R-FT-E PIC ZZZ9.
+       01  R-FH-E PIC ZZZ9.
+       01  R-PT-E PIC ZZZ9.
+       01  R-PH-E PIC ZZZ9.
+       01  R-LT-E PIC ZZZ9.
+       01  R-LH-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> The FULL range, both spellings.
@@ -52,9 +57,12 @@
            PERFORM P1 THROUGH P3.
            MOVE TGT TO R-FH.
            IF R-FT = R-FH
-               DISPLAY "SR10-FULL=OK " R-FT
+               MOVE R-FT TO R-FT-E
+               DISPLAY "SR10-FULL=OK " R-FT-E
            ELSE
-               DISPLAY "SR10-FULL=BAD " R-FT " " R-FH
+               MOVE R-FT TO R-FT-E
+               MOVE R-FH TO R-FH-E
+               DISPLAY "SR10-FULL=BAD " R-FT-E " " R-FH-E
            END-IF.
       *> A range that STOPS SHORT, both spellings.
            MOVE 0 TO TGT.
@@ -64,9 +72,12 @@
            PERFORM P1 THROUGH P2.
            MOVE TGT TO R-PH.
            IF R-PT = R-PH
-               DISPLAY "SR10-PART=OK " R-PT
+               MOVE R-PT TO R-PT-E
+               DISPLAY "SR10-PART=OK " R-PT-E
            ELSE
-               DISPLAY "SR10-PART=BAD " R-PT " " R-PH
+               MOVE R-PT TO R-PT-E
+               MOVE R-PH TO R-PH-E
+               DISPLAY "SR10-PART=BAD " R-PT-E " " R-PH-E
            END-IF.
       *> The range under an until-phrase, both spellings.
            MOVE 0 TO TGT.
@@ -78,9 +89,12 @@
            PERFORM Q1 THROUGH Q2 UNTIL K > 2.
            MOVE TGT TO R-LH.
            IF R-LT = R-LH
-               DISPLAY "SR10-LOOP=OK " R-LT
+               MOVE R-LT TO R-LT-E
+               DISPLAY "SR10-LOOP=OK " R-LT-E
            ELSE
-               DISPLAY "SR10-LOOP=BAD " R-LT " " R-LH
+               MOVE R-LT TO R-LT-E
+               MOVE R-LH TO R-LH-E
+               DISPLAY "SR10-LOOP=BAD " R-LT-E " " R-LH-E
            END-IF.
            STOP RUN.
 

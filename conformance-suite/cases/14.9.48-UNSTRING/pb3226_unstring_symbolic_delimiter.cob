@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-7, GR-14.9.48.4-8]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3226 - a bare symbolic-character delimiter is a figurative constant WITHOUT the word ALL
       *> (12.3.7.4 GR11 a): ONE occurrence of its character. UNSTRING DELIMITED BY symbolic-character ran as
@@ -36,22 +35,27 @@
        01 X1 PIC X(3).
        01 N2 PIC 99.
        01 X3 PIC X(3).
+       01  N2-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "zzz" TO X1 X3
            MOVE 99 TO N2
            UNSTRING SRC DELIMITED BY COMMA-CH INTO X1 N2 X3
-           DISPLAY "L1 [" X1 "][" N2 "][" X3 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "L1 [" X1 "][" N2-E "][" X3 "]"
            MOVE "zzz" TO X1 X3
            MOVE 99 TO N2
            UNSTRING SRC DELIMITED BY "," INTO X1 N2 X3
-           DISPLAY "L2 [" X1 "][" N2 "][" X3 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "L2 [" X1 "][" N2-E "][" X3 "]"
            MOVE "zzz" TO X1 X3
            MOVE 99 TO N2
            UNSTRING SRC DELIMITED BY ALL COMMA-CH INTO X1 N2 X3
-           DISPLAY "L3 [" X1 "][" N2 "][" X3 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "L3 [" X1 "][" N2-E "][" X3 "]"
            MOVE "zzz" TO X1 X3
            MOVE 99 TO N2
            UNSTRING SRC DELIMITED BY ALL "," INTO X1 N2 X3
-           DISPLAY "L4 [" X1 "][" N2 "][" X3 "]"
+           MOVE N2 TO N2-E
+           DISPLAY "L4 [" X1 "][" N2-E "][" X3 "]"
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.25.3-11]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.25.3 SR11 MOVE statement (FORMAT 2) — "The words CORR and CORRESPONDING are
       *> equivalent."
@@ -58,11 +57,17 @@
            05 F-A PIC X(3) VALUE "abc".
            05 F-B PIC 9(3) VALUE 7.
            05 F-D PIC X(2) VALUE "??".
+       01  F-B-E1 PIC ZZ9.
+       01  F-B-E2 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE CORR G1 TO G2
            MOVE CORRESPONDING G1 TO G3
-           DISPLAY "G2=[" F-A OF G2 "|" F-B OF G2 "|" F-D OF G2 "]"
-           DISPLAY "G3=[" F-A OF G3 "|" F-B OF G3 "|" F-D OF G3 "]"
-           IF G2 = G3 DISPLAY "SAME=T" ELSE DISPLAY "SAME=F" END-IF
+           MOVE F-B OF G2 TO F-B-E1
+           DISPLAY "G2=[" F-A OF G2 "|" F-B-E1 "|" F-D OF G2 "]"
+           MOVE F-B OF G3 TO F-B-E2
+           DISPLAY "G3=[" F-A OF G3 "|" F-B-E2 "|" F-D OF G3 "]"
+           IF G2 = G3
+           DISPLAY "SAME=T" ELSE
+           DISPLAY "SAME=F" END-IF
            STOP RUN.

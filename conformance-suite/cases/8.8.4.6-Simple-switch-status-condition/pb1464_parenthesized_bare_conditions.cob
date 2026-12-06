@@ -3,7 +3,6 @@
       *> rules: [FMT-8.8.4.6.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1464. ISO 1989:2023 8.8.4.2.1: "The inclusion in parentheses of simple conditions does not change
       *> the simple condition truth value." A condition-name (8.8.4.2.7 rule 2) and a switch-status condition-name
@@ -27,24 +26,44 @@
        01 X PIC 9 VALUE 1.
           88 X1 VALUE 1.
        01 N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           IF (X1) DISPLAY "T1" ELSE DISPLAY "F1".
-           IF NOT (X1) DISPLAY "T2" ELSE DISPLAY "F2".
-           IF ((X1)) DISPLAY "T3" ELSE DISPLAY "F3".
-           IF (S1-OFF) DISPLAY "T4" ELSE DISPLAY "F4".
-           IF NOT (S1-ON) DISPLAY "T5" ELSE DISPLAY "F5".
-           IF (X1) AND X = 1 DISPLAY "T6" ELSE DISPLAY "F6".
-           IF X = 1 AND (X1) DISPLAY "T7" ELSE DISPLAY "F7".
-           IF X = 2 OR (X1) DISPLAY "T8" ELSE DISPLAY "F8".
+           IF (X1)
+           DISPLAY "T1" ELSE
+           DISPLAY "F1".
+           IF NOT (X1)
+           DISPLAY "T2" ELSE
+           DISPLAY "F2".
+           IF ((X1))
+           DISPLAY "T3" ELSE
+           DISPLAY "F3".
+           IF (S1-OFF)
+           DISPLAY "T4" ELSE
+           DISPLAY "F4".
+           IF NOT (S1-ON)
+           DISPLAY "T5" ELSE
+           DISPLAY "F5".
+           IF (X1) AND X = 1
+           DISPLAY "T6" ELSE
+           DISPLAY "F6".
+           IF X = 1 AND (X1)
+           DISPLAY "T7" ELSE
+           DISPLAY "F7".
+           IF X = 2 OR (X1)
+           DISPLAY "T8" ELSE
+           DISPLAY "F8".
            EVALUATE TRUE
-              WHEN (X1) DISPLAY "T9"
-              WHEN OTHER DISPLAY "F9"
+              WHEN (X1)
+              DISPLAY "T9"
+              WHEN OTHER
+              DISPLAY "F9"
            END-EVALUATE.
            MOVE 0 TO X.
            PERFORM UNTIL (X1)
               ADD 1 TO X
               ADD 1 TO N
            END-PERFORM.
-           DISPLAY "N=" N.
+           MOVE N TO N-E
+           DISPLAY "N=" N-E.
            STOP RUN.

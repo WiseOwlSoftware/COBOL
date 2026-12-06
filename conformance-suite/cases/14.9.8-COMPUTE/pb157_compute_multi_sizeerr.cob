@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.8.4-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB157MS.
@@ -18,11 +17,17 @@
        WORKING-STORAGE SECTION.
        01 BIG PIC 9(6) VALUE 0.
        01 SML PIC 9(2) VALUE 99.
+       01  BIG-E PIC ZZZZZ9.
+       01  SML-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE BIG SML = 123456
-               ON SIZE ERROR DISPLAY "SE"
-               NOT ON SIZE ERROR DISPLAY "OK"
+               ON SIZE ERROR
+               DISPLAY "SE"
+               NOT ON SIZE ERROR
+               DISPLAY "OK"
            END-COMPUTE
-           DISPLAY "BIG=" BIG " SML=" SML
+           MOVE BIG TO BIG-E
+           MOVE SML TO SML-E
+           DISPLAY "BIG=" BIG-E " SML=" SML-E
            STOP RUN.

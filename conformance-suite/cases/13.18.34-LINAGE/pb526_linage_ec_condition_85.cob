@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.34.4-3, GR-13.18.34.4-6, DOC-A.1-110]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> The COBOL-85 EDITION TWIN of
       *> conformance-suite/cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition,
@@ -64,6 +63,8 @@
        01 FS-B  PIC XX  VALUE "??".
        01 LA    PIC 9(3).
        01 LB    PIC 9(3).
+       01  LA-E PIC ZZ9.
+       01  LB-E PIC ZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-B-SECT SECTION.
@@ -75,11 +76,13 @@
        MAIN-P.
            OPEN OUTPUT LPA.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "A-OPEN FS=" FS-A " LC=" LA.
+           MOVE LA TO LA-E
+           DISPLAY "A-OPEN FS=" FS-A " LC=" LA-E.
            MOVE "AAAA" TO A-REC.
            WRITE A-REC.
            MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "A-W1 FS=" FS-A " LC=" LA.
+           MOVE LA TO LA-E
+           DISPLAY "A-W1 FS=" FS-A " LC=" LA-E.
            CLOSE LPA.
            OPEN OUTPUT LPB.
            DISPLAY "B-OPEN FS=" FS-B.
@@ -91,13 +94,17 @@
            MOVE 3 TO WS-FT.
            OPEN OUTPUT LPB.
            MOVE LINAGE-COUNTER OF LPB TO LB.
-           DISPLAY "B-REOPEN FS=" FS-B " LC=" LB.
+           MOVE LB TO LB-E
+           DISPLAY "B-REOPEN FS=" FS-B " LC=" LB-E.
            MOVE "FFFF" TO B-REC.
            WRITE B-REC AFTER ADVANCING 2 LINES
-               AT END-OF-PAGE DISPLAY "B-EOP2"
-               NOT AT END-OF-PAGE DISPLAY "B-NOEOP2"
+               AT END-OF-PAGE
+               DISPLAY "B-EOP2"
+               NOT AT END-OF-PAGE
+               DISPLAY "B-NOEOP2"
            END-WRITE.
            MOVE LINAGE-COUNTER OF LPB TO LB.
-           DISPLAY "B-W2 FS=" FS-B " LC=" LB.
+           MOVE LB TO LB-E
+           DISPLAY "B-W2 FS=" FS-B " LC=" LB-E.
            CLOSE LPB.
            STOP RUN.

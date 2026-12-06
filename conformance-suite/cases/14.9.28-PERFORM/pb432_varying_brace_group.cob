@@ -6,7 +6,6 @@
       *>    1985-GR-VI.6.21.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB432 — the §2023:14.9.28.2 varying-phrase FROM/BY brace group, every alternative it prints,
       *> at the edition the phrase has existed at since. Rendered from the printed page 683 / PDF 713:
@@ -44,6 +43,11 @@
        01 NC PIC 9(4) VALUE 0.
        01 ND PIC 9(4) VALUE 0.
        01 NE PIC 9(4) VALUE 0.
+       01  NA-E PIC ZZZ9.
+       01  NB-E PIC ZZZ9.
+       01  NC-E PIC ZZZ9.
+       01  ND-E PIC ZZZ9.
+       01  NE-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM VARYING I FROM ZERO BY 1 UNTIL I > 3
@@ -62,5 +66,11 @@
            PERFORM VARYING I FROM P4 BY P4 UNTIL I > 12
                ADD 1 TO NE
            END-PERFORM.
-           DISPLAY "NA=" NA " NB=" NB " NC=" NC " ND=" ND " NE=" NE.
+           MOVE NA TO NA-E
+           MOVE NB TO NB-E
+           MOVE NC TO NC-E
+           MOVE ND TO ND-E
+           MOVE NE TO NE-E
+           DISPLAY "NA=" NA-E " NB=" NB-E " NC=" NC-E " ND=" ND-E " NE="
+               NE-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5069 - every edition requires the file control entries of the run unit that describe one external
       *> file connector to agree, and the RELATIVE KEY item to be the same external data item (1985:VIII.2.3.4 GR1,

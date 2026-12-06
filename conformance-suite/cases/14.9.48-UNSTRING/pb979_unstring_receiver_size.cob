@@ -4,7 +4,6 @@
       *>    GR-14.9.48.4-12, GR-14.9.48.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB979 - UNSTRING's receiving areas, stored "according to the rules for the MOVE
       *> statement" (ISO 14.9.48.4 GR11 c) and examined over "the size of the current receiving area"
@@ -52,29 +51,46 @@
        01 G.
           05 G1 PIC X(2).
           05 G2 PIC X(3).
+       01  P-E PIC Z9.
+       01  N2-E PIC +999.
+       01  N1-E PIC ZZ9.
+       01  N3-E PIC ZZ9.
+       01  N4-E PIC ZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            UNSTRING S INTO R(2:3) R(6:2)
-               ON OVERFLOW DISPLAY "RM1  [" R "] OVF"
-               NOT ON OVERFLOW DISPLAY "RM1  [" R "] NO-OVF"
+               ON OVERFLOW
+               DISPLAY "RM1  [" R "] OVF"
+               NOT ON OVERFLOW
+               DISPLAY "RM1  [" R "] NO-OVF"
            END-UNSTRING
            UNSTRING S INTO R(1:4) WITH POINTER P
-               ON OVERFLOW DISPLAY "RM2  [" R "] " P " OVF"
-               NOT ON OVERFLOW DISPLAY "RM2  [" R "] " P " NO-OVF"
+               ON OVERFLOW
+               MOVE P TO P-E
+               DISPLAY "RM2  [" R "] " P-E " OVF"
+               NOT ON OVERFLOW
+               MOVE P TO P-E
+               DISPLAY "RM2  [" R "] " P-E " NO-OVF"
            END-UNSTRING
            UNSTRING S2 DELIMITED BY "," INTO R(2:3)
            DISPLAY "RM3  [" R "]"
            UNSTRING S3 INTO N2 X3
-               ON OVERFLOW DISPLAY "SEP  " N2 " [" X3 "] OVF"
+               ON OVERFLOW
+               MOVE N2 TO N2-E
+               DISPLAY "SEP  " N2-E " [" X3 "] OVF"
            END-UNSTRING
            UNSTRING S4 DELIMITED BY "," INTO N1 N3 N4 A1
-           DISPLAY "GR8  " N1 " " N3 " " N4 " [" A1 "]"
+           MOVE N1 TO N1-E
+           MOVE N3 TO N3-E
+           MOVE N4 TO N4-E
+           DISPLAY "GR8  " N1-E " " N3-E " " N4-E " [" A1 "]"
            UNSTRING S4 DELIMITED BY "," INTO A2 A3 AJ
            DISPLAY "GR8A [" A2 "] [" A3 "] [" AJ "]"
            UNSTRING S5 DELIMITED BY ";" INTO A2 DELIMITER IN R(8:1)
                A3 DELIMITER IN R(1:1)
            DISPLAY "DLM  [" A2 "] [" A3 "] [" R "]"
            UNSTRING S INTO G
-               ON OVERFLOW DISPLAY "GRP  [" G "] OVF"
+               ON OVERFLOW
+               DISPLAY "GRP  [" G "] OVF"
            END-UNSTRING
            STOP RUN.

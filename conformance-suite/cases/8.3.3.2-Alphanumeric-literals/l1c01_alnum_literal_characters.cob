@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.2.3-2, SR-8.3.3.2.3-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.3.2.3 SR2 and r4 — format 1 literal content: any
       *> source character; the doubled delimiter is the opener's own
@@ -52,26 +51,36 @@
        01 L  PIC 9.
        01 X3 PIC X(3).
        01 X4 PIC X(4).
+       01  L-E PIC X.
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE L = FUNCTION LENGTH("é中x")
-           DISPLAY "LEN-1=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-1=" L-E
            MOVE "é中x" TO X3
            COMPUTE R = FUNCTION ORD(X3(1:1))
-           DISPLAY "ORD-E=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-E=" R-E
            COMPUTE R = FUNCTION ORD(X3(2:1))
-           DISPLAY "ORD-CJK=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-CJK=" R-E
            DISPLAY "[" X3 "]"
            COMPUTE L = FUNCTION LENGTH("A＂＂B")
-           DISPLAY "LEN-FW=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-FW=" L-E
            MOVE "A＂＂B" TO X4
            COMPUTE R = FUNCTION ORD(X4(2:1))
-           DISPLAY "ORD-FW=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-FW=" R-E
            COMPUTE L = FUNCTION LENGTH("A""B")
-           DISPLAY "LEN-DQ=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-DQ=" L-E
            MOVE "A""B" TO X3
            COMPUTE R = FUNCTION ORD(X3(2:1))
-           DISPLAY "ORD-DQ=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-DQ=" R-E
            COMPUTE L = FUNCTION LENGTH("A''B")
-           DISPLAY "LEN-AP=" L
+           MOVE L TO L-E
+           DISPLAY "LEN-AP=" L-E
            STOP RUN.

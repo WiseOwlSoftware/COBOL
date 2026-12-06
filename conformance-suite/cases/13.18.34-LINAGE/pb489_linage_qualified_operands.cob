@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.34.4-2, FMT-13.18.34.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.34.2 — the LINAGE clause's general format prints
       *> data-name-1 … data-name-4, and a data-name in a general format
@@ -148,40 +147,55 @@
        01 AT-A PIC 9(4) VALUE 0.
        01 AT-B PIC 9(4) VALUE 0.
        01 AT-C PIC 9(4) VALUE 0.
+       01  AT-A-E PIC ZZZ9.
+       01  AT-B-E PIC ZZZ9.
+       01  AT-C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRTL.
            MOVE "AAAA" TO L-REC.
            WRITE L-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "L1 EOP"
-               NOT AT END-OF-PAGE DISPLAY "L1 NOEOP"
+               AT END-OF-PAGE
+               DISPLAY "L1 EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "L1 NOEOP"
            END-WRITE.
            MOVE "BBBB" TO L-REC.
            WRITE L-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "L2 EOP"
-               NOT AT END-OF-PAGE DISPLAY "L2 NOEOP"
+               AT END-OF-PAGE
+               DISPLAY "L2 EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "L2 NOEOP"
            END-WRITE.
            MOVE "CCCC" TO L-REC.
            WRITE L-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "L3 EOP"
-               NOT AT END-OF-PAGE DISPLAY "L3 NOEOP"
+               AT END-OF-PAGE
+               DISPLAY "L3 EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "L3 NOEOP"
            END-WRITE.
            CLOSE PRTL.
            OPEN OUTPUT PRTQ.
            MOVE "AAAA" TO Q-REC.
            WRITE Q-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "Q1 EOP"
-               NOT AT END-OF-PAGE DISPLAY "Q1 NOEOP"
+               AT END-OF-PAGE
+               DISPLAY "Q1 EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "Q1 NOEOP"
            END-WRITE.
            MOVE "BBBB" TO Q-REC.
            WRITE Q-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "Q2 EOP"
-               NOT AT END-OF-PAGE DISPLAY "Q2 NOEOP"
+               AT END-OF-PAGE
+               DISPLAY "Q2 EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "Q2 NOEOP"
            END-WRITE.
            MOVE "CCCC" TO Q-REC.
            WRITE Q-REC AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "Q3 EOP"
-               NOT AT END-OF-PAGE DISPLAY "Q3 NOEOP"
+               AT END-OF-PAGE
+               DISPLAY "Q3 EOP"
+               NOT AT END-OF-PAGE
+               DISPLAY "Q3 NOEOP"
            END-WRITE.
            CLOSE PRTQ.
            MOVE 0 TO POSN. MOVE 0 TO EOF-SW.
@@ -206,7 +220,10 @@
                END-READ
            END-PERFORM.
            CLOSE RDF.
-           DISPLAY "L A=" AT-A " B=" AT-B " C=" AT-C.
+           MOVE AT-A TO AT-A-E
+           MOVE AT-B TO AT-B-E
+           MOVE AT-C TO AT-C-E
+           DISPLAY "L A=" AT-A-E " B=" AT-B-E " C=" AT-C-E.
            MOVE 0 TO POSN. MOVE 0 TO EOF-SW.
            MOVE 0 TO AT-A. MOVE 0 TO AT-B. MOVE 0 TO AT-C.
            OPEN INPUT RDG.
@@ -229,5 +246,8 @@
                END-READ
            END-PERFORM.
            CLOSE RDG.
-           DISPLAY "Q A=" AT-A " B=" AT-B " C=" AT-C.
+           MOVE AT-A TO AT-A-E
+           MOVE AT-B TO AT-B-E
+           MOVE AT-C TO AT-C-E
+           DISPLAY "Q A=" AT-A-E " B=" AT-B-E " C=" AT-C-E.
            STOP RUN.

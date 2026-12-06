@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB569 - ISO 13.18.40.3 SR7: "If the symbol ',' or the symbol '.' is the last symbol of
       *> character-string-1, the PICTURE clause shall be the last clause of the data description entry
@@ -27,9 +26,11 @@
        01 E2 USAGE DISPLAY PIC 999,.
        01 E3 PIC 999..
        01 E4 PIC 999, VALUE ZERO.
+       01  E4-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 12 TO E1 E3
            MOVE 5 TO E2
-           DISPLAY "E1=[" E1 "] E2=[" E2 "] E3=[" E3 "] E4=[" E4 "]"
+           MOVE E4 TO E4-E
+           DISPLAY "E1=[" E1 "] E2=[" E2 "] E3=[" E3 "] E4=[" E4-E "]"
            STOP RUN.

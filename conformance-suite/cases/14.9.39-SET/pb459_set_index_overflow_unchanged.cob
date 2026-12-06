@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.39.4-4, DOC-A.1-128]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB459 - the COBOL-85 leg of the index range rule, where there IS no exception-condition
       *> mechanism: no >>TURN directive, no EC-RANGE-INDEX, no declarative to reach. What remains is the OTHER
@@ -39,6 +38,7 @@
        01 T.
           05 E PIC 9(2) OCCURS 5 TIMES INDEXED BY IX.
        01 N PIC 9(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1
@@ -49,5 +49,6 @@
                SET IX DOWN BY 999999999999999999
            END-PERFORM
            SET N TO IX
-           DISPLAY "BACK-TO=" N
+           MOVE N TO N-E
+           DISPLAY "BACK-TO=" N-E
            STOP RUN.

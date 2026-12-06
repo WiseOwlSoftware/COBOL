@@ -3,7 +3,6 @@
       *> rules: [GR-8.6.7-2, 1985-GR-X.1.3.6-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.6.7 GR2 — a contained program shares the GLOBAL data of
       *> its direct AND its indirect containing programs.
@@ -37,24 +36,31 @@
        01 G1  PIC 999 VALUE 100 GLOBAL.
        01 G1T GLOBAL VALUE "AABBCC".
           05 G1E PIC XX OCCURS 3 TIMES.
+       01  G1-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            CALL "L1C31F".
-           DISPLAY "OUTER G1=" G1 " G1T=" G1T.
+           MOVE G1 TO G1-E
+           DISPLAY "OUTER G1=" G1-E " G1T=" G1T.
            MOVE 500 TO G1.
            MOVE "QQ" TO G1E (1).
            CALL "L1C31F".
-           DISPLAY "OUTER G1=" G1 " G1T=" G1T.
+           MOVE G1 TO G1-E
+           DISPLAY "OUTER G1=" G1-E " G1T=" G1T.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C31F.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G2  PIC 999 VALUE 20 GLOBAL.
+       01  G1-E PIC ZZ9.
+       01  G2-E PIC ZZ9.
        PROCEDURE DIVISION.
        MID-PARA.
            CALL "L1C31G".
-           DISPLAY "MID G1=" G1 " G2=" G2.
+           MOVE G1 TO G1-E
+           MOVE G2 TO G2-E
+           DISPLAY "MID G1=" G1-E " G2=" G2-E.
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C31G.

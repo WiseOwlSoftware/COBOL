@@ -1,8 +1,8 @@
-LC 04
-LINE 01 [       ]
-LINE 02 [       ]
-LINE 03 [RHEAD  ]
-LINE 04 [ABC XYZ]
-LINE 05 [ABC XYZ]
-LINE 06 [       ]
-LINE 07 [RFOOT  ]
+LC  4
+LINE  1 [       ]
+LINE  2 [       ]
+LINE  3 [RHEAD  ]
+LINE  4 [ABC XYZ]
+LINE  5 [ABC XYZ]
+LINE  6 [       ]
+LINE  7 [RFOOT  ]

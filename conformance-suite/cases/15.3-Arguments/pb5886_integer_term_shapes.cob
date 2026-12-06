@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5886 - the complement of the fail-closed type 6
       *> screen: integer terms, and sums, differences and products
@@ -52,31 +51,43 @@
        01  WN PIC 9 VALUE 3.
        01  S  PIC 9V9 VALUE 1.5.
        01  R  PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A), 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) * 2 + 1, 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A)
                - FUNCTION INTEGER (N), 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A)
                * FUNCTION MOD (N 3), 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) * 0.5 * 2, 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (7 / 7 + N, 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (N ** 2 + FUNCTION ORD (A), 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (- FUNCTION ORD (A) + 100, 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (FUNCTION MAX (WN / 2 * 2), 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION MAX (S * 10) - 12).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (FUNCTION MAX
                (FUNCTION MIN (WN / 2 * 2), 1), 1000).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.
