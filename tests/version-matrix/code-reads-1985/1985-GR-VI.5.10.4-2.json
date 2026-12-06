@@ -2,55 +2,62 @@
  "rule-id": "1985-GR-VI.5.10.4-2",
  "rule-digest": "34c761b986cc",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-d",
+  "pin": "0f5912ffbad48f6d90885622fcd04dffed13da75",
+  "slice": "1985-pb6827-a",
   "sources": {
-   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
-   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
+   "reader": "863e99e2711cfa03f92328a0962a677e1b89a08985f5ccce6b96b12a19f0f39e",
+   "refuter": "feda7e57b0e17d67dde1c53187d29b61729f4ca0ffa10613541445281bcba88c"
   },
   "imported": {
-   "reader": "83527c131ee3e937dc1b8aa37b686dcced8c36fa7e5237aa31b6769614b726eb"
+   "reader": "d34efd6072267851f59165a821065a1ccc141f2e761c36ac18c5f055d7b189c0",
+   "refuter": "76513546229e9b3ed695780c68468753233ff9e24ada696baf2b468aa636fa73"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.10.4-2",
-  "verdict": "PARTIAL",
-  "requirement": "Every data-name whose entry describes a character position (a REDEFINES original and each redefinition, at any level, group or elementary, inside a table or not) references that same character position, so a store through one name is seen as those characters through every other name.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ComputeTier; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#BuildBackingPath; src/WiseOwl.Cobol.Compiler/Binding/Model/RedefinesModel.cs#RedefinesTier",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Run",
-    "switches": "only the citation text of refusal diagnostics (CiteRuleByChain); the tier decision and the place built do not depend on the edition",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|CobolVersion|Has( in PlaceBuilder.cs, RedefinesModel.cs, ClassifyRedefinesClassesPass.cs: no edition comparison on the place or tier path; ReferenceResolver consults Has(2002) only for CAPACITY registers",
+  "verdict": "CONFORMS",
+  "requirement": "Every data-name whose entry describes a character position (the original entry, each REDEFINES of it at any level including level-2 nested redefinitions, subordinates of either, and the implicitly redefining record descriptions of one FD) must read and write the same storage, so a store through one name is seen through every other name at the same positions, for every usage, sign form, editing, scaling and table occurrence.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#ComputeTier; src/WiseOwl.Cobol.Compiler/Binding/Model/RedefinesModel.cs#RedefinesTier; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#BuildBackingPath",
+  "edition-consulted": [],
+  "edition-search": "grep -n 'Edition|CobolVersion|Dialect|IsInForceAt' over PlaceBuilder.cs, RedefinesModel.cs and ClassifyRedefinesClassesPass.cs: the only hits are diagnostic emission (binder.Edition.Error / At / CiteRuleByChain) for the syntax-rule screens, none in tier classification or place building; the storage aliasing path does not consult the edition",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers string-canonical (Tier B) views inside OCCURS; it does not exercise a Tier A pair of numeric items of equal width that differ in sign (unsigned vs signed, or SIGN LEADING vs TRAILING)",
+  "witnesses-cover": "part: the witnesses cover signed/unsigned DISPLAY views and redefinitions inside OCCURS (fixed and ODO tables); not COMP / COMP-3 views, SIGN LEADING SEPARATE, edited and P-scaled items, a larger 01 redefinition, level-2 nested redefinitions, or FD implicit redefinition",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/r1.cob",
-    "printed": "A 123456 123456 12|3456 / B 123457 3457 / C XY3457 / D 3499 X9 / E ABCD AB AB CD E FH / F 42CD 42 42CDEFGH / G abc3456789 3456789 9 / I 1235 / J 00000P",
-    "expected": "every name sees the same characters: matches"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6827/out/work-1985-pb6827-a/src/g1-redef-views.cob",
+    "printed": "G2 12345O|-456 ; G4 -1234|-98765 (COMP and COMP-3 bytes copied through PIC X views) ; G5 +0000 ; G6 -042|-042 ; G7 +007 ; G8   5.50 ; G9 3 ; G10 700",
+    "expected": "each name sees the same character positions: overpunch '45O' after MOVE -456, binary/packed bytes round-trip, SIGN LEADING SEPARATE '-042', edited '  5.50', 9PP holds '3' and reads 700 after '7'"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6827/out/work-1985-pb6827-a/src/g1-redef-views.cob",
+    "printed": "G1 ...|ABCDEF|F (A3(1:6), A3(6:1)) ; G3 QRSTUV|QRSTUVWXYZ ; G14 001002003 ; G15 009 (EA(2)(3:1) then EB(2))",
+    "expected": "reference modification at the bounds of a redefining item and subscripted redefinition inside OCCURS share storage; the larger 01 redefinition (SR6 no constraint at 01) overlays the original's 6 positions"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6827/out/work-1985-pb6827-a/src/g1-redef-views.cob",
+    "printed": "G11 W|XY|Z ; G12 W42Z|W4|2Z ; G13 HV",
+    "expected": "level-2 nested REDEFINES whose data-name-2 is subordinate to a REDEFINES entry (§1985:VI.5.10.3 SR12, level 2): all three views share the positions, HIGH-VALUES through the inner view seen through the outer"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6827/out/work-1985-pb6827-a/src/g2-fd-implicit.cob",
+    "printed": "F1 12|AB0034|0034|0034 ; F2 99AB|99AB0034 ; F3 99AB|0034 (after WRITE FR2 and READ)",
+    "expected": "two record descriptions of one FD share the record area, and a REDEFINES inside one record views it"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL/.claude/worktrees/pin-pb6827/conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "witness .out"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/r3.cob",
-    "printed": "FA=0003 FS=-0003 / FA NUMERIC / FA<>3 / GA=000L GS=-0003 GX=000L / GA NOT NUM / GA<>3 (same at --std 2023)",
-    "expected": "FA and GA are the same declaration (PIC 9(4) redefined by PIC S9(4)) holding the same stored -3; the character positions hold 000L (as GX shows), so FA NUMERIC must be false like GA"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/r4.cob",
-    "printed": "TT NUMERIC / UT NOT NUM / UX=}003",
-    "expected": "TT and UT both reference }003 (SIGN LEADING -3 read through a SIGN TRAILING view): both NOT NUMERIC"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/r1.cob",
-    "printed": "first version with an ODO table inside the redefined record: COBOL0855 (§1985:VI.5.10.3 SR5)",
-    "expected": "refusal is SR5's, not this GR"
+    "file": "E:/COBOL/.claude/worktrees/pin-pb6827/conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_redef_sign_views.cob",
+    "printed": "EXPECT: MATCH (FA NOT NUMERIC after MOVE -3 TO FS)",
+    "expected": "witness .out"
    }
   ],
   "citations": [
@@ -59,19 +66,26 @@
     "check": "OK  §1985:VI.5.10.4 GR2  (5.10.4 General Rules)  the text is in GR2"
    },
    {
-    "cite": "§1985:VI.6.3.1.2",
-    "check": "OK  §1985:VI.6.3.1.2  (6.3.1.2 Class Condition)  the text is in the clause; it lies in p5"
+    "cite": "§1985:VI.5.10.3 SR12",
+    "check": "OK  §1985:VI.5.10.3 SR12  (5.10.3 Syntax Rules)  the text is in SR12"
    }
   ],
-  "notes": "Tier B (string canonical) classes share one character backing and conform. ComputeTier makes a class Tier A (one typed field, every other member a pass-through over the shared VALUE) whenever all members are elementary with the same CLR type and byte width, without comparing sign presence or sign position, so an unsigned or differently-signed view reads the signed value instead of the character positions: the NUMERIC class test (defined for incompatible content, §1985:VI.6.3.1.2) answers differently for two identical declarations depending on whether a third X view exists.",
+  "notes": "The REDEFINES class is modelled as one storage (Tier A one typed field when the views are identical in type, else Tier B one byte-string backing with a typed window per view), with no edition arm on the path; every probed view at 85 read the characters another view wrote, and g1 and g2 print the same at --std 2023. The sign-blind Tier A defect (PB6836, landed) is re-witnessed by g85_redef_sign_views, which matches.",
   "seeded": true,
-  "harm": "wrong-answer",
-  "cause": "b",
-  "at-2023": "identical output: FA NUMERIC, GA NOT NUM",
-  "repro": "01 FA PIC 9(4) VALUE 0. 01 FS REDEFINES FA PIC S9(4). MOVE -3 TO FS. IF FA NUMERIC DISPLAY \"FA NUMERIC\" ELSE DISPLAY \"FA NOT NUM\".",
-  "expected": "FA NOT NUM: FA references the character positions of FS (§1985:VI.5.10.4 GR2), which hold -3 with an embedded operational sign (000L in this implementation, as an X view shows), and an unsigned item 'is determined to be numeric only if the content is numeric and an operational sign is not present' (§1985:VI.6.3.1.2)",
-  "observed": "FA NUMERIC (and DISPLAY FA prints 0003 while FA = 3 is false); adding 01 GX REDEFINES GA PIC X(4) to the identical pair gives GA NOT NUM and GA=000L",
-  "known_note": "none found (searched kb/Work for REDEFINES + Tier A/alias + sign/unsigned; PB6141 unifies the Tier-A rendering but does not address the sign)"
+  "harm": "",
+  "cause": "",
+  "at-2023": "g1-redef-views and g2-fd-implicit print the same at --std 2023",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
  },
- "work": "PB6836"
+ "refuter": {
+  "rule-id": "1985-GR-VI.5.10.4-2",
+  "refutation": "UPHELD",
+  "classes": "a,c,d,e",
+  "evidence": "Attacked the Tier A alias predicate (ClassifyRedefinesClassesPass#SameCharacterRepresentation, which ignores scale) and the reaches of 'same character position defined by more than one entry' the reader did not probe. r1-tiera (85): BLANK WHEN ZERO over PIC 999 after MOVE 0 -> numeric view '[   ]' NOT NUMERIC; PIC 9V99 / 999PP / PP999 views of 123 -> 1.23 / 12300 / .0012 (truncated to 4 decimals); MOVE 4.56 TO 9V99 view -> 999 view 456; COMP S99V99 view of 1234 -> 12.34, MOVE 1.5 -> +0150; JUSTIFIED and alphanumeric-edited views read '  AB' / 'AB CD'. r2-link: 77 N77 REDEFINES 77 W77 (1234, ADD 1 -> 1235); LINKAGE 01 LB REDEFINES LA seen through CALL USING LA (ABC|123, writes XYZ124 back to the caller); EXTERNAL record with subordinate REDEFINES across two programs (5678|5678, 5679); 66 RENAMES over a REDEFINES'd group (ABZZ). r3-sd: SD implicit redefinition through RELEASE/RETURN (111|XYZ|111|111XYZ). r4-same: SAME RECORD AREA, which §1985:VII.2.13.4 GR2 makes an implicit redefinition (S1 ABC123|123, S2 456123|456, S3 after READ 456|123). r6-index2: USAGE INDEX item inside a group redefined by PIC X(16): bytes change on SET and restoring them restores the index (Y3 0005). Every output matches GR2. The path consults the edition only for diagnostics (binder.Edition.Error / CiteRuleByChain in ClassifyRedefinesClassesPass); the storage model is one arm for every edition. cite: OK §1985:VI.5.10.4 GR2 'the data-name associated with any of those data description entries can be used to reference that character position'; OK §1985:VII.2.13.4 GR2 'This is equivalent to an implicit redefinition of the area'; OK §1985:VI.5.10.3 SR6 'there is no such constraint'. Probes: E:/COBOL-coord/scratch/reread-1985-pb6827/out/refute-1985-pb6827-a/src/r1-tiera.cob, r2-link.cob, r3-sd.cob, r4-same.cob, r6-index2.cob (runs under ../runs).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
 }
