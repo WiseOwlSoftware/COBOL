@@ -97,5 +97,27 @@
   "evidence": "rj1.cob at --std 85: P1[  300] (9PP sender, P positions counted), P3[  047] (SIGN LEADING SEPARATE, sign not moved), P5[   12.50] (numeric-edited sender, no de-editing), P6[  007] (COMP), P7[   AB CD] (alphanumeric-edited sender), P8[\"\"\"] (QUOTE), D1[  261115] D2[3312] D3[  7] D4[   26319] (ACCEPT FROM DATE/TIME/DAY-OF-WEEK/DAY into JUST items: right-aligned, leftmost truncated), U1 DELIMITER IN J3 -> [  ,], end-of-data delimiter -> [    ] (space filled), MOVE CORRESPONDING into JUST members C1[PQ  ON]. rj2.cob (Report Writer, a 1985 RPW use of JUSTIFIED): SOURCE W1 (3) into X(6) JUST -> '   ABC', SOURCE W2 (9) into X(4) JUST -> 'FGHI', VALUE \"AB\" in a JUST X(5) -> 'AB   ' (not justified). All match. cite.py: OK §1985:VI.5.6.4 GR1; OK §1985:VI.6.5.4 GR6 (ACCEPT per MOVE rules); OK §1985:XIII.3.22.4 GR1c (RW VALUE unaffected by JUSTIFIED).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#CharacterStore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#CharacterStore",
+   "digest": "193a05f0ff324763bb97ab086ef97caee23edd366a94a440e6047d4d04b52107"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#Characters",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceivingStore.cs#Characters",
+   "digest": "22d3752d3106fbde8a8d69f582b9fe55edf384b5c3ea138f6784c4ff7dfd76e7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#StrStoreAligned",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#StrStoreAligned",
+   "digest": "8d901dbc77f9fd296588178232657f860f883decb09037270c8afa8d59b2ebae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#StrStoreJustified",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#StrStoreJustified",
+   "digest": "58e0b6e73a1d21a54dac39cb278328e4740baae75defc935fe8c98b61b2fbf1e"
+  }
+ ]
 }

@@ -65,5 +65,12 @@
   "evidence": "Read §1985:VI.6.22.4 GR6 and §1985:VI.6.21.4 GR10d (a PERFORM VARYING may leave its index one past the table). Probe r6a MATCH: three index-names X1 X2 X3 with X2 left at 6 (one past a 5-element table) by PERFORM VARYING and X3=4; SEARCH ALL with X1 initially 2: success 'A X1=5 X2=6 X3=4', failure 'B-END X2=6 X3=4'; nested table with two index-names at each level: 'C GX=2 GY=1 OY=3', 'C OX=2' (only GX varied). cite.py: 'OK  §1985:VI.6.22.4 GR6 ... the text is in GR6'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitAllScan",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitAllScan",
+   "digest": "54a18548f29bf35d66553abfd099c974e56c0adb185c6373f3d5668419ffe09b"
+  }
+ ]
 }
