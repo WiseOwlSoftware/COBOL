@@ -14,10 +14,40 @@ public enum BackendId
 {
     /// <summary>Typed-native C# compiled by Roslyn (<c>WiseOwl.Cobol.Backend.CSharp</c>).</summary>
     CSharp,
-    /// <summary>Direct CIL written with System.Reflection.Metadata (<c>WiseOwl.Cobol.Backend.Cil.Srm</c>; not yet built).</summary>
+    /// <summary>Direct CIL written with System.Reflection.Metadata (<c>WiseOwl.Cobol.Backend.Cil.Srm</c>; kb/Work PB6834).</summary>
     CilSrm,
-    /// <summary>Direct CIL written with Mono.Cecil (<c>WiseOwl.Cobol.Backend.Cil.Cecil</c>; not yet built).</summary>
+    /// <summary>Direct CIL written with Mono.Cecil (<c>WiseOwl.Cobol.Backend.Cil.Cecil</c>; kb/Work PB6834).</summary>
     CilCecil,
+}
+
+/// <summary>THE NAME OF EACH BACK END (kb/Work PB6834): the one word a user selects it by (<c>--backend</c>) and a diagnostic
+/// names it by, so the command line, a refusal and the manual speak of one set.</summary>
+public static class BackendNames
+{
+    /// <summary>The name of <paramref name="backend"/>.</summary>
+    public static string Of(BackendId backend) => backend switch
+    {
+        BackendId.CSharp => "csharp",
+        BackendId.CilSrm => "srm",
+        BackendId.CilCecil => "cecil",
+        _ => throw new ArgumentOutOfRangeException(nameof(backend), backend, "a back end with no name"),
+    };
+
+    /// <summary>Every back end's name, in <see cref="BackendId"/> order.</summary>
+    public static IReadOnlyList<string> All { get; } = [.. Enum.GetValues<BackendId>().Select(Of)];
+
+    /// <summary>The back end <paramref name="name"/> names, exactly as <see cref="Of"/> spells it; false for any other text.</summary>
+    public static bool TryParse(string name, out BackendId backend)
+    {
+        foreach (BackendId id in Enum.GetValues<BackendId>())
+            if (string.Equals(Of(id), name, StringComparison.Ordinal))   // not a COBOL word: a command-line option's value
+            {
+                backend = id;
+                return true;
+            }
+        backend = default;
+        return false;
+    }
 }
 
 /// <summary>Per-compilation backend inputs (DESIGN-codegen-backend §2.2): what EVERY backend reads, so none of it is one
@@ -62,7 +92,14 @@ public sealed record BackendOptions(string OutputPath, string AssemblyName, Edit
 /// <param name="Library">The assembly is a library — the group has no main program (DESIGN-external-repository §7.2) —
 /// so a host loads it and nothing launches it.</param>
 public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Diagnostics,
-    string? GeneratedSourcePath, string? AssemblyPath, string? PdbPath, IReadOnlyList<string> OutputFiles, bool Library);
+    string? GeneratedSourcePath, string? AssemblyPath, string? PdbPath, IReadOnlyList<string> OutputFiles, bool Library)
+{
+    /// <summary>The back end REFUSED the program: it uses a construct the back end does not compile yet, and
+    /// <see cref="Diagnostics"/> names each one (kb/Work PB6834; a CIL back end's construct families). The program is not
+    /// wrong and neither is the compiler, so the driver reports <c>Outcome.BackendRefused</c>, never a back-end error.
+    /// Set only on a failed artifact, and nothing was written.</summary>
+    public bool Refused { get; init; }
+}
 
 /// <summary>
 /// THE back-end contract (kb/Work PB6832; DESIGN-backend-abstraction): everything after the Binder phase — rendering the

@@ -139,7 +139,7 @@ public static class CompilerDriver
     }
 
     /// <summary>Which phase a compilation reached (drives the CLI's exit code).</summary>
-    public enum Outcome { Success, SourceNotFound, OutputNotWritable, FrontendError, BindError, BackendError }
+    public enum Outcome { Success, SourceNotFound, OutputNotWritable, FrontendError, BindError, BackendError, BackendRefused }
 
     /// <summary>The result of a compilation.</summary>
     /// <param name="Status">The phase reached / the failure category.</param>
@@ -231,6 +231,7 @@ public static class CompilerDriver
         Outcome.FrontendError => WiseOwl.Cobol.Listing.ListingOutcome.FrontendError,
         Outcome.BindError => WiseOwl.Cobol.Listing.ListingOutcome.BindError,
         Outcome.BackendError => WiseOwl.Cobol.Listing.ListingOutcome.BackendError,
+        Outcome.BackendRefused => WiseOwl.Cobol.Listing.ListingOutcome.BackendRefused,
         Outcome.OutputNotWritable => WiseOwl.Cobol.Listing.ListingOutcome.OutputNotWritable,
         _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, "an outcome that read no source has no listing"),
     };
@@ -412,7 +413,7 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePath)));
             if (!artifact.Success)
-                return new Result(Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
+                return new Result(artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
                     artifact.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()).ToList(), warnings)
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],

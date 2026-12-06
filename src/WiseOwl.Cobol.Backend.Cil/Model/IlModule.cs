@@ -1,0 +1,300 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using System.Reflection;
+
+namespace WiseOwl.Cobol.Backend.Cil.Model;
+
+/// <summary>Whether the module is launched or loaded.</summary>
+public enum IlModuleKind
+{
+    /// <summary>A console application: it has an entry point.</summary>
+    ConsoleApplication,
+    /// <summary>A library: nothing launches it.</summary>
+    Library,
+}
+
+/// <summary>A source document the PDB names.</summary>
+/// <param name="Name">The document's name as the PDB records it (relative to the compilation's document root, with '/').</param>
+public sealed record IlDocument(string Name)
+{
+    /// <summary>The PDB's language id for COBOL (the CorSym language GUID <c>CorSym_LanguageType_Cobol</c>): every
+    /// document of a COBOL compilation is COBOL source, so a writer states this one value.</summary>
+    public static Guid CobolLanguage { get; } = new("AF046CD3-D0E1-11D2-977C-00A0C9B4D50C");
+}
+
+/// <summary>
+/// ONE ASSEMBLY AS THE WRITER SEAM STATES IT (kb/Work PB6834; DESIGN-backend-abstraction section 3.5): the definitions in
+/// the order they are to be written, every reference interned, every method body finished (<see cref="IlBody"/>). The
+/// lowering builds it; a writer (<see cref="IIlWriter"/>) reads it and changes nothing. The same object is handed to
+/// both writers by the differential, so anything that differs between their outputs is a writer's doing.
+/// </summary>
+public sealed class IlModule
+{
+    private readonly List<IlTypeDef> _types = [];
+    private readonly List<IlAttribute> _assemblyAttributes = [];
+    private readonly List<IlDocument> _documents = [];
+    private readonly Dictionary<string, IlDocument> _documentByName = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IlAssemblyRef> _assemblies = new(StringComparer.Ordinal);
+    private readonly Dictionary<(object Scope, string Namespace, string Name), IlTypeRef> _typeRefs = [];
+    private readonly Dictionary<IlType, IlArrayType> _arrays = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<IlType, IlByRefType> _byRefs = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ShapeKey, object> _shapes = [];
+
+    /// <summary>A module named <paramref name="assemblyName"/>.</summary>
+    /// <param name="assemblyName">The assembly's simple name; the module is <c>&lt;name&gt;.dll</c>.</param>
+    /// <param name="kind">Launched or loaded.</param>
+    public IlModule(string assemblyName, IlModuleKind kind)
+    {
+        AssemblyName = assemblyName;
+        Kind = kind;
+    }
+
+    /// <summary>The assembly's simple name.</summary>
+    public string AssemblyName { get; }
+
+    /// <summary>The module's name in its Module row: the file name the assembly is deployed under.</summary>
+    public string ModuleName => AssemblyName + ".dll";
+
+    /// <summary>The assembly's version: 0.0.0.0, as the C# back end's compilation states none.</summary>
+    public Version AssemblyVersion { get; } = new(0, 0, 0, 0);
+
+    /// <summary>Launched or loaded.</summary>
+    public IlModuleKind Kind { get; }
+
+    /// <summary>The method a launch starts at; required of a <see cref="IlModuleKind.ConsoleApplication"/>, null for a library.</summary>
+    public IlMethodDef? EntryPoint { get; set; }
+
+    /// <summary>The top-level types, in the order they are written. The <c>&lt;Module&gt;</c> type is the writer's own.</summary>
+    public IReadOnlyList<IlTypeDef> Types => _types;
+
+    /// <summary>The assembly's custom attributes, in order.</summary>
+    public IReadOnlyList<IlAttribute> AssemblyAttributes => _assemblyAttributes;
+
+    /// <summary>The source documents, in first-use order.</summary>
+    public IReadOnlyList<IlDocument> Documents => _documents;
+
+    /// <summary>The assemblies referenced, in first-use order.</summary>
+    public IReadOnlyCollection<IlAssemblyRef> AssemblyReferences => _assemblies.Values;
+
+    /// <summary>Define a top-level type.</summary>
+    public IlTypeDef DefineType(string @namespace, string name, TypeAttributes flags, IlType? baseType, bool isValueType = false)
+    {
+        var type = new IlTypeDef(null, @namespace, name, flags, baseType, isValueType);
+        _types.Add(type);
+        return type;
+    }
+
+    /// <summary>Attach a custom attribute to the assembly.</summary>
+    public void AddAssemblyAttribute(IlAttribute attribute) => _assemblyAttributes.Add(attribute);
+
+    /// <summary>The document named <paramref name="name"/>: one object per name.</summary>
+    public IlDocument Document(string name)
+    {
+        if (!_documentByName.TryGetValue(name, out IlDocument? document))
+        {
+            document = new IlDocument(name);
+            _documentByName.Add(name, document);
+            _documents.Add(document);
+        }
+        return document;
+    }
+
+    /// <summary>The reference to the assembly <paramref name="name"/>: one object per name. Naming it again with another
+    /// version or token is a defect and throws (one compilation references one identity of an assembly).</summary>
+    public IlAssemblyRef AssemblyRef(string name, Version version, ImmutableArray<byte> publicKeyToken)
+    {
+        if (_assemblies.TryGetValue(name, out IlAssemblyRef? existing))
+        {
+            if (existing.Version != version || !existing.PublicKeyToken.AsSpan().SequenceEqual(publicKeyToken.AsSpan()))
+                throw new IlModelException($"the assembly {name} is referenced as {existing.DisplayName} and again with another identity");
+            return existing;
+        }
+        var made = new IlAssemblyRef(name, version, publicKeyToken);
+        _assemblies.Add(name, made);
+        return made;
+    }
+
+    /// <summary>The reference to the top-level type <paramref name="namespace"/>.<paramref name="name"/> of <paramref name="assembly"/>.</summary>
+    public IlTypeRef TypeRef(IlAssemblyRef assembly, string @namespace, string name, bool isValueType) =>
+        InternTypeRef(assembly, assembly, null, @namespace, name, isValueType);
+
+    /// <summary>The reference to the type <paramref name="name"/> nested in <paramref name="enclosing"/>.</summary>
+    public IlTypeRef TypeRef(IlTypeRef enclosing, string name, bool isValueType) =>
+        InternTypeRef(enclosing, enclosing.Assembly, enclosing, "", name, isValueType);
+
+    private IlTypeRef InternTypeRef(object scope, IlAssemblyRef assembly, IlTypeRef? enclosing, string @namespace, string name, bool isValueType)
+    {
+        if (_typeRefs.TryGetValue((scope, @namespace, name), out IlTypeRef? existing))
+        {
+            if (existing.IsValueType != isValueType)
+                throw new IlModelException($"{existing} is referenced as a value type and as a reference type");
+            return existing;
+        }
+        var made = new IlTypeRef(assembly, enclosing, @namespace, name, isValueType);
+        _typeRefs.Add((scope, @namespace, name), made);
+        return made;
+    }
+
+    /// <summary>The array type <c><paramref name="element"/>[]</c>.</summary>
+    public IlArrayType ArrayOf(IlType element)
+    {
+        if (!_arrays.TryGetValue(element, out IlArrayType? array))
+            _arrays.Add(element, array = new IlArrayType(element));
+        return array;
+    }
+
+    /// <summary>The managed-pointer type <c>ref <paramref name="element"/></c>.</summary>
+    public IlByRefType ByRef(IlType element)
+    {
+        if (element is IlByRefType) throw new IlModelException("a managed pointer to a managed pointer is not a CLI type");
+        if (!_byRefs.TryGetValue(element, out IlByRefType? byRef))
+            _byRefs.Add(element, byRef = new IlByRefType(element));
+        return byRef;
+    }
+
+    /// <summary>The generic type <paramref name="definition"/> instantiated over <paramref name="arguments"/>.</summary>
+    public IlGenericInstanceType Generic(IlNamedType definition, params ImmutableArray<IlType> arguments)
+    {
+        if (arguments.IsDefaultOrEmpty) throw new IlModelException($"{definition} instantiated over no type argument");
+        var key = new ShapeKey(ShapeKind.GenericType, definition, null, "", false, 0, arguments);
+        if (!_shapes.TryGetValue(key, out object? made))
+            _shapes.Add(key, made = new IlGenericInstanceType(definition, arguments));
+        return (IlGenericInstanceType)made;
+    }
+
+    /// <summary>The reference to the method <paramref name="name"/> of <paramref name="declaringType"/> with exactly
+    /// <paramref name="signature"/> (as its definition states it: open over <see cref="IlGenericParameterType"/>s for a
+    /// member of a generic type or a generic method).</summary>
+    public IlMethodRef MethodRef(IlType declaringType, string name, IlMethodSignature signature)
+    {
+        if (declaringType is IlTypeDef)
+            throw new IlModelException($"{declaringType}::{name} is defined by this module: name the definition, not a reference to it");
+        var key = new ShapeKey(ShapeKind.Method, declaringType, signature.ReturnType, name, signature.HasThis, signature.GenericArity, signature.Parameters);
+        if (!_shapes.TryGetValue(key, out object? made))
+            _shapes.Add(key, made = new IlMethodRef(declaringType, name, signature));
+        return (IlMethodRef)made;
+    }
+
+    /// <summary>The generic method <paramref name="definition"/> instantiated over <paramref name="arguments"/>.</summary>
+    public IlMethodInstance MethodInstance(IlMethod definition, params ImmutableArray<IlType> arguments)
+    {
+        if (definition is IlMethodInstance) throw new IlModelException($"{definition} is already instantiated");
+        if (arguments.IsDefault || arguments.Length != definition.Signature.GenericArity)
+            throw new IlModelException($"{definition} takes {definition.Signature.GenericArity} type arguments");
+        var key = new ShapeKey(ShapeKind.MethodInstance, definition, null, "", false, 0, arguments);
+        if (!_shapes.TryGetValue(key, out object? made))
+            _shapes.Add(key, made = new IlMethodInstance(definition, arguments));
+        return (IlMethodInstance)made;
+    }
+
+    /// <summary>The reference to the field <paramref name="name"/> of <paramref name="declaringType"/>.</summary>
+    public IlFieldRef FieldRef(IlType declaringType, string name, IlType fieldType)
+    {
+        if (declaringType is IlTypeDef)
+            throw new IlModelException($"{declaringType}::{name} is defined by this module: name the definition, not a reference to it");
+        var key = new ShapeKey(ShapeKind.Field, declaringType, fieldType, name, false, 0, []);
+        if (!_shapes.TryGetValue(key, out object? made))
+            _shapes.Add(key, made = new IlFieldRef(declaringType, name, fieldType));
+        return (IlFieldRef)made;
+    }
+
+    private enum ShapeKind : byte { GenericType, Method, MethodInstance, Field }
+
+    /// <summary>The identity of a composed reference: its parts BY REFERENCE (each part is itself interned), so two
+    /// requests for one shape find one object.</summary>
+    private readonly struct ShapeKey(ShapeKind kind, object head, IlType? second, string name, bool hasThis, int arity, ImmutableArray<IlType> types)
+        : IEquatable<ShapeKey>
+    {
+        private readonly ShapeKind _kind = kind;
+        private readonly object _head = head;
+        private readonly IlType? _second = second;
+        private readonly string _name = name;
+        private readonly bool _hasThis = hasThis;
+        private readonly int _arity = arity;
+        private readonly ImmutableArray<IlType> _types = types.IsDefault ? [] : types;
+
+        public bool Equals(ShapeKey other)
+        {
+            if (_kind != other._kind || !ReferenceEquals(_head, other._head) || !ReferenceEquals(_second, other._second)
+                || _hasThis != other._hasThis || _arity != other._arity || _types.Length != other._types.Length
+                || !string.Equals(_name, other._name, StringComparison.Ordinal))
+                return false;
+            for (int i = 0; i < _types.Length; i++)
+                if (!ReferenceEquals(_types[i], other._types[i])) return false;
+            return true;
+        }
+
+        public override bool Equals(object? obj) => obj is ShapeKey other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add((byte)_kind);
+            hash.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_head));
+            hash.Add(_name, StringComparer.Ordinal);
+            hash.Add(_types.Length);
+            foreach (IlType t in _types) hash.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(t));
+            return hash.ToHashCode();
+        }
+    }
+}
+
+/// <summary>A custom attribute: its constructor and its arguments as typed values (ECMA-335 II.23.3). A writer encodes the
+/// blob from these alone; it never resolves an assembly to learn an argument's type.</summary>
+/// <param name="Constructor">The attribute's constructor.</param>
+/// <param name="FixedArguments">One value per constructor parameter, in order.</param>
+/// <param name="NamedArguments">The named arguments, in order.</param>
+public sealed record IlAttribute(IlMethod Constructor, ImmutableArray<IlAttributeValue> FixedArguments, ImmutableArray<IlAttributeNamedArgument> NamedArguments);
+
+/// <summary>A named argument of a custom attribute.</summary>
+/// <param name="IsField">A field; false for a property.</param>
+/// <param name="Name">The field's or the property's name.</param>
+/// <param name="Value">Its value, which states its type.</param>
+public sealed record IlAttributeNamedArgument(bool IsField, string Name, IlAttributeValue Value);
+
+/// <summary>A custom-attribute argument: a value with the type the blob must state for it.</summary>
+public abstract record IlAttributeValue;
+
+/// <summary>A built-in value: a boolean, a character, an integer, a float or a string (null allowed for a string).</summary>
+/// <param name="Kind">The built-in type; never <see cref="IlPrimitive.Void"/>, <see cref="IlPrimitive.Object"/>,
+/// <see cref="IlPrimitive.IntPtr"/> or <see cref="IlPrimitive.UIntPtr"/>.</param>
+/// <param name="Value">The value, boxed as the CLR type <paramref name="Kind"/> names.</param>
+public sealed record IlAttributePrimitive(IlPrimitive Kind, object? Value) : IlAttributeValue;
+
+/// <summary>An enumeration value. It carries the enumeration's underlying type, so no writer loads the enumeration's
+/// assembly to encode it (Mono.Cecil would; kb/Work PB6834).</summary>
+/// <param name="EnumType">The enumeration.</param>
+/// <param name="Underlying">Its underlying integer type.</param>
+/// <param name="Value">The value, widened.</param>
+public sealed record IlAttributeEnum(IlNamedType EnumType, IlPrimitive Underlying, long Value) : IlAttributeValue;
+
+/// <summary>An array value (<c>string[]</c>, <c>char[]</c>, an array of an enumeration).</summary>
+/// <param name="Element">The element type: a prototype value of it (its own value is not read), so an enumeration
+/// element states its underlying type the same way a scalar does.</param>
+/// <param name="Elements">The elements; a default array is the null array.</param>
+public sealed record IlAttributeArray(IlAttributeValue Element, ImmutableArray<IlAttributeValue> Elements) : IlAttributeValue;
+
+/// <summary>What a writer needs beyond the module to write it.</summary>
+/// <param name="PdbFileName">The PDB's file name as the assembly's debug directory names it (never a path, so the
+/// assembly's bytes do not depend on where it is written); null when no PDB is written.</param>
+public sealed record IlWriteOptions(string? PdbFileName);
+
+/// <summary>
+/// THE WRITER SEAM (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). A writer serializes one finished
+/// <see cref="IlModule"/> to a PE image and, when asked, a portable PDB. It writes exactly what the module states:
+/// every instruction in the form given (<see cref="IlBody"/>), every definition in the order given, the max stack given,
+/// the exception clauses and local scopes in the order given. It chooses nothing, and a datum it cannot encode is an
+/// <see cref="IlModelException"/>, never an omission. Two writers given one module produce assemblies that decode to the
+/// same metadata and IL (the differential, <c>CilWriterDifferentialTests</c>); only heap order and identifiers may differ.
+/// The output is deterministic: one module gives the same bytes on every run.
+/// </summary>
+public interface IIlWriter
+{
+    /// <summary>Write <paramref name="module"/>.</summary>
+    /// <param name="module">The finished module.</param>
+    /// <param name="pe">Receives the PE image.</param>
+    /// <param name="pdb">Receives the portable PDB; null for none (then <see cref="IlWriteOptions.PdbFileName"/> is null too).</param>
+    /// <param name="options">The names the image states.</param>
+    void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options);
+}

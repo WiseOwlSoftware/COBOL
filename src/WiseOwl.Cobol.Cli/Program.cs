@@ -676,6 +676,8 @@ internal static class Program
         {
             if (result.Status == CompilerDriver.Outcome.BackendError)
                 Console.Error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
+            else if (result.Status == CompilerDriver.Outcome.BackendRefused)
+                Console.Error.WriteLine(BackendRefusalHeadline);
             foreach (string e in result.Errors)
                 Console.Error.WriteLine($"  {e}");
 
@@ -700,6 +702,10 @@ internal static class Program
             ? $"error: backend compilation failed (generated C# at {generatedCsPath}):"
             : "error: backend compilation failed:";
 
+    /// <summary>The line that introduces a back end's refusal of a program it does not compile yet (kb/Work PB6834): the program
+    /// is legal and the compiler is not wrong, so the line says neither.</summary>
+    internal const string BackendRefusalHeadline = "error: the selected back end does not compile this program:";
+
     /// <summary>The exit status of <c>--run</c> given for a library: POSIX sysexits EX_USAGE, a usage error. The manual's
     /// command-line page lists it and <c>UserManualDriftTests</c> reads it from here.</summary>
     internal const int LibraryRunExitCode = 64;
@@ -707,7 +713,9 @@ internal static class Program
     /// <summary>The process exit code of a compile outcome, POSIX sysexits: 0 success, 66 no input, 73 an output that cannot be
     /// created (a path naming no file in a directory, or a file the host refuses to write; kb/Work PB4502), 65 a data/format
     /// error IN THE SOURCE (a parse error or a binding/conformance diagnostic — the program is wrong), 70 an internal
-    /// software error (the backend refused the C# this compiler generated — the compiler is wrong). Every outcome
+    /// software error (the backend refused the C# this compiler generated — the compiler is wrong), 69 a service that is
+    /// unavailable (EX_UNAVAILABLE: the selected back end does not compile a construct the program uses yet, kb/Work PB6834;
+    /// the program is legal and another back end compiles it). Every outcome
     /// is named and an unnamed one throws, never a silent 70: the binding phase's refusal of the source once fell to
     /// that default and reported a wrong program as a compiler failure (kb/Work PB3175).</summary>
     internal static int ExitCode(CompilerDriver.Outcome status) => status switch
@@ -717,6 +725,7 @@ internal static class Program
         CompilerDriver.Outcome.OutputNotWritable => 73,
         CompilerDriver.Outcome.FrontendError or CompilerDriver.Outcome.BindError => 65,
         CompilerDriver.Outcome.BackendError => 70,
+        CompilerDriver.Outcome.BackendRefused => 69,
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, "an outcome with no exit code"),
     };
 
