@@ -123,8 +123,14 @@ The diff aligns each page's text-layer words with that page's Markdown words, re
 no space, a figure an HTML block, an HTML comment no text). Every difference is classed: a rule explains it (OCR damage,
 a ledger correction, an Amendment applied in place, a table header read in another order, a renumbered marker, and the
 three mechanical spellings LIGATURE, LEADER and LINE-END-HYPHEN), or a second OCR reading arbitrates it, or a reader's
-verdict explains it (READ-EXPLAINED), or it is LEFT FOR A READER: PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED, and
-each Amendment entry a note names that was not located. `--require-zero` fails on anything left. An Amendment applied in
+verdict explains it (READ-EXPLAINED), or it is LEFT FOR A READER: PUNCT, CASE, UNCOVERED, LIKELY-ERROR, UNEXPLAINED,
+INDENT, and each Amendment entry a note names that was not located. A rule excuses only what it proves (kb/Work PB6209).
+TABLE-HEADER needs the header's cells (a `<th>` or pipe header row; a `<td>` row is a body row) laid out as printed: each
+cell's words in reading order, every cell left of or above another as the layer words' boxes place them.
+FOOTNOTE-RENUMBERED needs the marker's whole series, followed across pages, renumbered by an offset that only grows.
+INDENT measures a table's `&nbsp;` hierarchy: each body row's first word is placed at its layer word's left edge, and
+the table's column grid is fitted from its own rows. A row more than half a column off is INDENT. A row the layer cannot
+place is INDENT-UNMEASURED, which is counted but never treated as agreeing (kb/Work PB6809). `--require-zero` fails on anything left. An Amendment applied in
 place is checked against the text of the ONE change its `> ⚠ **CORRECTED` note names. That text is read from the
 Markdown's own transcription of the Amendment change lists (1985: PDF pages 831-856 and 913-960, `Run.amendments`),
 which the diff checks against their print like any other page. A note locates its change by its page, its page cell
