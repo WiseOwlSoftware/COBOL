@@ -49,9 +49,9 @@ public sealed class SignedIntegerSlotDriftTests
         string src = Body(System.IO.Path.Combine(GrammarDir(), "Core", "CobolExpressions.g4"));
         var m = Regex.Match(src, @"^\s*integerLiteral\s*:(?<body>.*?);", RegexOptions.Multiline | RegexOptions.Singleline);
         Assert.True(m.Success, "the integerLiteral rule is gone from Core/CobolExpressions.g4 — this guard is blind");
-        // The left-edge predicates admit no token, so they are set aside before the shape is read: the one that keeps the
-        // next entry's level-number out of every integer operand (kb/Work PB6011, AreaAOpeningDriftTests), and the one that
-        // takes a sign only as the literal's own leftmost character (§2023:8.3.3.3.2; kb/Work PB6021).
+        // The left-edge predicate admits no token, so it is set aside before the shape is read: the one that takes a sign only
+        // as the literal's own leftmost character (§2023:8.3.3.3.2; kb/Work PB6021). The next entry's level-number is kept out
+        // of every integer operand by the token stream (kb/Work PB6011, PB6811, AreaAOpeningDriftTests).
         Assert.Contains("{signedIntegerAhead()}?", m.Groups["body"].Value);
         string body = Regex.Replace(Regex.Replace(m.Groups["body"].Value, @"\{[^{}]*\}\?", string.Empty), @"\s+", " ").Trim();
         Assert.Equal("( (PLUS | MINUS))? INTEGERLIT", body);

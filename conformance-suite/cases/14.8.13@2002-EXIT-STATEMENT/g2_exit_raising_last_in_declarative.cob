@@ -21,7 +21,7 @@
       *>   checking is on in it. IN-DECL - ADD 1 TO N (PIC 9 VALUE 9)
       *>   stores 10 into one digit with no SIZE ERROR phrase:
       *>   §2002:14.6.4 sets EC-SIZE-TRUNCATION, a fatal condition;
-      *>   checking is on and D1 names it, so §2002:14.5.12.1.2 item 2
+      *>   checking is on and D1 names it, so §2002:14.5.12.1.2 GR2
       *>   executes D1. CALLER-DECL - D1's EXIT PROGRAM RAISING LAST
       *>   ends G2EXT02S (§2002:14.8.13.3 GR6); by §2002:14.8.13.3 GR3c.1
       *>   the raised EC-SIZE-TRUNCATION "is set to exist in the

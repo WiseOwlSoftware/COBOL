@@ -2,11 +2,11 @@
  "edition": 2002,
  "pdf_pages": 882,
  "inputs": {
-  "markdown_sha256": "86190cc839f30e68829fe8519a841b5f2a075f48ce30e4df60199c2cd46fc7fa",
+  "markdown_sha256": "1a03d8d6a884ec2a0c389a87cd9babb20b587f064fa6cadfaf0eb15b8447d84a",
   "ledger_sha256": "3f8cc196b561f9b877d0a8937685c171830d4b258991c2bf54af6a296674fd9f",
-  "script_sha256": "958b53e3c0d0fee3c6e911cb9f2a0581071e4ac3bf4bffd6c9c85f965b7b0c52",
+  "script_sha256": "1e284ee9f1b52888bc6427b163e23e0e34826ce60c09ae088719975dc28f9229",
   "reader_sha256": "74f3e4f29961ab0ec25b86af4b84499fac83f155e845a83cbc4cea33af54280b",
-  "verdicts_sha256": "6a394ab9a65bfc9b9b76a5d9d88a1a8e0b787b963b08db01d447b145ec0c1396",
+  "verdicts_sha256": "59fcf2d8d3d644368d60f359b9f9fd52159c194f08094c875ae65febab57f98c",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [
@@ -25,7 +25,9 @@
   "CASE",
   "UNCOVERED",
   "LIKELY-ERROR",
-  "UNEXPLAINED"
+  "UNEXPLAINED",
+  "INDENT",
+  "INDENT-UNMEASURED"
  ],
  "amendment_entries_not_located": 0,
  "pages": {
@@ -3806,7 +3808,7 @@
      "reason": "stray text-layer mark",
      "pdf": "pro-",
      "md": "",
-     "line": 1695,
+     "line": 1696,
      "words": [
       1,
       0
@@ -3817,7 +3819,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "need not",
-     "line": 1696,
+     "line": 1697,
      "words": [
       0,
       2
@@ -3828,7 +3830,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "need not",
      "md": "",
-     "line": 1696,
+     "line": 1697,
      "words": [
       2,
       0
@@ -3839,7 +3841,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "need not be followed",
-     "line": 1697,
+     "line": 1698,
      "words": [
       0,
       4
@@ -3850,7 +3852,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "should not",
-     "line": 1697,
+     "line": 1698,
      "words": [
       0,
       2
@@ -3861,7 +3863,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "need not be followed",
      "md": "",
-     "line": 1697,
+     "line": 1698,
      "words": [
       4,
       0
@@ -3872,7 +3874,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "standard",
-     "line": 1698,
+     "line": 1699,
      "words": [
       0,
       1
@@ -3883,7 +3885,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "cannot",
-     "line": 1698,
+     "line": 1699,
      "words": [
       0,
       1
@@ -3894,7 +3896,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "standard",
      "md": "",
-     "line": 1698,
+     "line": 1699,
      "words": [
       1,
       0
@@ -3905,7 +3907,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "is required to",
      "md": "is required to",
-     "line": 1695,
+     "line": 1696,
      "words": [
       3,
       3
@@ -3916,7 +3918,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "the standard shall",
      "md": "the standard shall",
-     "line": 1695,
+     "line": 1696,
      "words": [
       3,
       3
@@ -3927,7 +3929,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "pro- shall is required to gram,",
      "md": "pro-gram,",
-     "line": 1695,
+     "line": 1696,
      "words": [
       2,
       1
@@ -3944,7 +3946,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "",
      "md": "the standard shall shall not is required to",
-     "line": 1695,
+     "line": 1696,
      "words": [
       0,
       2
@@ -3961,7 +3963,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "the standard shall not",
      "md": "",
-     "line": 1695,
+     "line": 1696,
      "words": [
       1,
       0
@@ -3978,7 +3980,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "should not",
      "md": "",
-     "line": 1698,
+     "line": 1699,
      "words": [
       2,
       0
@@ -3995,7 +3997,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "cannot",
      "md": "",
-     "line": 1699,
+     "line": 1700,
      "words": [
       1,
       0
@@ -4020,7 +4022,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "character-strings",
      "md": "character-strings",
-     "line": 1761,
+     "line": 1762,
      "words": [
       1,
       1
@@ -4031,7 +4033,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "indicator",
-     "line": 1767,
+     "line": 1768,
      "words": [
       0,
       1
@@ -4042,7 +4044,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "indicator",
      "md": "",
-     "line": 1767,
+     "line": 1768,
      "words": [
       1,
       0
@@ -4060,7 +4062,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Program-text Area",
      "md": "",
-     "line": 1805,
+     "line": 1806,
      "words": [
       2,
       0
@@ -4071,7 +4073,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "Area Program-text",
-     "line": 1805,
+     "line": 1806,
      "words": [
       0,
       2
@@ -4089,7 +4091,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "ﬁrst",
      "md": "first",
-     "line": 1922,
+     "line": 1923,
      "words": [
       1,
       1
@@ -4100,7 +4102,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 1924,
+     "line": 1925,
      "words": [
       1,
       1
@@ -4118,7 +4120,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "logically-converted",
      "md": "logically-converted",
-     "line": 1968,
+     "line": 1969,
      "words": [
       1,
       1
@@ -4137,7 +4139,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "qualified-data-name-with-subscripts,",
      "md": "qualified-data-name-with-subscripts,",
-     "line": 2154,
+     "line": 2155,
      "words": [
       1,
       1
@@ -4148,7 +4150,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "SUPPRESS PRINTING",
      "md": "SUPPRESS PRINTING",
-     "line": 2120,
+     "line": 2121,
      "words": [
       2,
       2
@@ -4167,7 +4169,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "qualified-data-name-with-subscripts,",
      "md": "qualified-data-name-with-subscripts,",
-     "line": 2162,
+     "line": 2163,
      "words": [
       1,
       1
@@ -4178,7 +4180,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed,",
      "md": "specified,",
-     "line": 2186,
+     "line": 2187,
      "words": [
       1,
       1
@@ -4197,7 +4199,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "partial-word-2.",
      "md": "partial-word-2.",
-     "line": 2300,
+     "line": 2301,
      "words": [
       1,
       1
@@ -4208,7 +4210,7 @@
      "reason": "inside a drawn figure",
      "pdf": "TRAILING",
      "md": "",
-     "line": 2268,
+     "line": 2269,
      "words": [
       1,
       0
@@ -4219,7 +4221,7 @@
      "reason": "inside a drawn figure",
      "pdf": "",
      "md": "TRAILING",
-     "line": 2269,
+     "line": 2270,
      "words": [
       0,
       1
@@ -4238,7 +4240,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "deﬁne speciﬁed",
      "md": "define specified",
-     "line": 2456,
+     "line": 2457,
      "words": [
       2,
       2
@@ -4249,7 +4251,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "fixed-point",
      "md": "fixed-point",
-     "line": 2468,
+     "line": 2469,
      "words": [
       1,
       1
@@ -4267,7 +4269,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "Compile-time",
      "md": "Compile-time",
-     "line": 2514,
+     "line": 2515,
      "words": [
       1,
       1
@@ -4285,7 +4287,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "method-names",
      "md": "method-names",
-     "line": 2550,
+     "line": 2551,
      "words": [
       1,
       1
@@ -4303,7 +4305,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁes",
      "md": "specifies",
-     "line": 2576,
+     "line": 2577,
      "words": [
       1,
       1
@@ -4322,7 +4324,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "arithmetic-expression-2,",
      "md": "arithmetic-expression-2,",
-     "line": 2663,
+     "line": 2664,
      "words": [
       1,
       1
@@ -4333,7 +4335,7 @@
      "reason": "inside a drawn figure",
      "pdf": "boolean-expression-2",
      "md": "",
-     "line": 2640,
+     "line": 2641,
      "words": [
       1,
       0
@@ -4344,7 +4346,7 @@
      "reason": "inside a drawn figure",
      "pdf": "",
      "md": "boolean-expression-2",
-     "line": 2641,
+     "line": 2642,
      "words": [
       0,
       1
@@ -4362,7 +4364,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "ﬂagged.",
      "md": "flagged.",
-     "line": 2797,
+     "line": 2798,
      "words": [
       1,
       1
@@ -4380,7 +4382,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "LISTING",
      "md": ">>LISTING",
-     "line": 2927,
+     "line": 2928,
      "words": [
       1,
       1
@@ -4403,7 +4405,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "PAGE",
      "md": ">>PAGE",
-     "line": 2952,
+     "line": 2953,
      "words": [
       1,
       1
@@ -4426,7 +4428,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "PROPAGATE",
      "md": ">>PROPAGATE",
-     "line": 2979,
+     "line": 2980,
      "words": [
       1,
       1
@@ -4449,7 +4451,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "SOURCE",
      "md": ">>SOURCE",
-     "line": 3007,
+     "line": 3008,
      "words": [
       1,
       1
@@ -4473,7 +4475,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "TURN",
      "md": ">>TURN",
-     "line": 3033,
+     "line": 3034,
      "words": [
       1,
       1
@@ -4489,7 +4491,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "file-name.",
      "md": "file-name.",
-     "line": 3059,
+     "line": 3060,
      "words": [
       1,
       1
@@ -4508,7 +4510,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "A, B, Z",
      "md": "a, b, z",
-     "line": 3131,
+     "line": 3132,
      "words": [
       3,
       3
@@ -4524,7 +4526,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "a, b, z",
      "md": "A, B, Z",
-     "line": 3131,
+     "line": 3132,
      "words": [
       3,
       3
@@ -4542,7 +4544,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "SPECIAL-NAMES",
      "md": "SPECIAL-NAMES",
-     "line": 3234,
+     "line": 3233,
      "words": [
       1,
       1
@@ -4560,7 +4562,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "user-defined",
      "md": "user-defined",
-     "line": 3296,
+     "line": 3295,
      "words": [
       1,
       1
@@ -4578,7 +4580,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "method-names,",
      "md": "method-names,",
-     "line": 3365,
+     "line": 3364,
      "words": [
       1,
       1
@@ -4597,7 +4599,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed user-deﬁned",
      "md": "specified user-defined",
-     "line": 3395,
+     "line": 3394,
      "words": [
       2,
       2
@@ -4608,7 +4610,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "program-address-identiﬁer,",
      "md": "program-address-identifier,",
-     "line": 3397,
+     "line": 3396,
      "words": [
       1,
       1
@@ -4619,7 +4621,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own); a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "user-deﬁned",
      "md": "user-defined",
-     "line": 3397,
+     "line": 3396,
      "words": [
       1,
       1
@@ -4637,7 +4639,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-name",
      "md": "program-name",
-     "line": 3419,
+     "line": 3418,
      "words": [
       1,
       1
@@ -4655,7 +4657,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "SPECIAL-NAMES",
      "md": "SPECIAL-NAMES",
-     "line": 3477,
+     "line": 3476,
      "words": [
       1,
       1
@@ -4673,7 +4675,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-name",
      "md": "program-name",
-     "line": 3570,
+     "line": 3569,
      "words": [
       1,
       1
@@ -4684,7 +4686,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "special-character",
      "md": "special-character",
-     "line": 3610,
+     "line": 3609,
      "words": [
       1,
       1
@@ -4702,7 +4704,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed.",
      "md": "specified.",
-     "line": 3665,
+     "line": 3664,
      "words": [
       1,
       1
@@ -4720,7 +4722,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "hexadecimal-boolean,",
      "md": "hexadecimal-boolean,",
-     "line": 3683,
+     "line": 3682,
      "words": [
       1,
       1
@@ -4739,7 +4741,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 3731,
+     "line": 3730,
      "words": [
       1,
       1
@@ -4750,7 +4752,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "hex-character-sequence-1",
      "md": "hex-character-sequence-1",
-     "line": 3755,
+     "line": 3754,
      "words": [
       1,
       1
@@ -4769,7 +4771,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 3893,
+     "line": 3892,
      "words": [
       1,
       1
@@ -4780,7 +4782,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "compile-time",
      "md": "compile-time",
-     "line": 3907,
+     "line": 3906,
      "words": [
       1,
       1
@@ -4791,7 +4793,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "hex-character-sequence-1",
      "md": "hex-character-sequence-1",
-     "line": 3913,
+     "line": 3912,
      "words": [
       1,
       1
@@ -4809,7 +4811,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "symbolic-character-1",
      "md": "symbolic-character-1",
-     "line": 4059,
+     "line": 4058,
      "words": [
       1,
       1
@@ -4828,7 +4830,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "type-name",
      "md": "type-name",
-     "line": 4132,
+     "line": 4131,
      "words": [
       1,
       1
@@ -4839,7 +4841,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "deﬁned",
      "md": "defined",
-     "line": 4132,
+     "line": 4131,
      "words": [
       1,
       1
@@ -4850,7 +4852,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-name",
      "md": "data-name",
-     "line": 4134,
+     "line": 4133,
      "words": [
       1,
       1
@@ -4861,7 +4863,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 4138,
+     "line": 4137,
      "words": [
       1,
       1
@@ -4879,7 +4881,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "Address-identiﬁers deﬁned Data-address-identiﬁer Program-address-identiﬁer.",
      "md": "Address-identifiers defined Data-address-identifier Program-address-identifier.",
-     "line": 4459,
+     "line": 4458,
      "words": [
       4,
       4
@@ -4890,7 +4892,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁer deﬁned",
      "md": "identifier defined",
-     "line": 4463,
+     "line": 4462,
      "words": [
       2,
       2
@@ -4901,7 +4903,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁers deﬁned",
      "md": "identifiers defined",
-     "line": 4467,
+     "line": 4466,
      "words": [
       2,
       2
@@ -4920,7 +4922,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype-name-1",
      "md": "function-prototype-name-1",
-     "line": 4509,
+     "line": 4508,
      "words": [
       1,
       1
@@ -4931,7 +4933,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed speciﬁed",
      "md": "specified specified",
-     "line": 4533,
+     "line": 4532,
      "words": [
       2,
       2
@@ -4950,7 +4952,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed, speciﬁed",
      "md": "specified, specified",
-     "line": 4541,
+     "line": 4540,
      "words": [
       2,
       2
@@ -4961,7 +4963,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed speciﬁed",
      "md": "specified specified",
-     "line": 4543,
+     "line": 4542,
      "words": [
       2,
       2
@@ -4972,7 +4974,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed deﬁnition",
      "md": "specified definition",
-     "line": 4553,
+     "line": 4552,
      "words": [
       2,
       2
@@ -4983,7 +4985,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "user-deﬁned",
      "md": "user-defined",
-     "line": 4557,
+     "line": 4556,
      "words": [
       1,
       1
@@ -4994,7 +4996,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed, identiﬁed",
      "md": "specified, identified",
-     "line": 4559,
+     "line": 4558,
      "words": [
       2,
       2
@@ -5005,7 +5007,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype-name-1",
      "md": "function-prototype-name-1",
-     "line": 4559,
+     "line": 4558,
      "words": [
       1,
       1
@@ -5016,7 +5018,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 4559,
+     "line": 4558,
      "words": [
       1,
       1
@@ -5027,7 +5029,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "function-prototype-name-1",
      "md": "function-prototype-name-1",
-     "line": 4559,
+     "line": 4558,
      "words": [
       1,
       1
@@ -5038,7 +5040,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed,",
      "md": "specified,",
-     "line": 4561,
+     "line": 4560,
      "words": [
       1,
       1
@@ -5049,7 +5051,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed identiﬁer",
      "md": "specified identifier",
-     "line": 4563,
+     "line": 4562,
      "words": [
       2,
       2
@@ -5060,7 +5062,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed identiﬁer",
      "md": "specified identifier",
-     "line": 4565,
+     "line": 4564,
      "words": [
       2,
       2
@@ -5071,7 +5073,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 4567,
+     "line": 4566,
      "words": [
       1,
       1
@@ -5082,7 +5084,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "function-identiﬁer",
      "md": "function-identifier",
-     "line": 4569,
+     "line": 4568,
      "words": [
       1,
       1
@@ -5100,7 +5102,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "Identiﬁer-1",
      "md": "Identifier-1",
-     "line": 4603,
+     "line": 4602,
      "words": [
       1,
       1
@@ -5118,7 +5120,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-pointer",
      "md": "data-pointer",
-     "line": 4888,
+     "line": 4887,
      "words": [
       1,
       1
@@ -5129,7 +5131,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "implementor-defined",
      "md": "implementor-defined",
-     "line": 4890,
+     "line": 4889,
      "words": [
       1,
       1
@@ -5147,7 +5149,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-pointer",
      "md": "data-pointer",
-     "line": 4924,
+     "line": 4923,
      "words": [
       1,
       1
@@ -5165,7 +5167,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "implementor-defined",
      "md": "implementor-defined",
-     "line": 5038,
+     "line": 5037,
      "words": [
       1,
       1
@@ -5183,7 +5185,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "condition-names,",
      "md": "condition-names,",
-     "line": 5155,
+     "line": 5154,
      "words": [
       1,
       1
@@ -5194,7 +5196,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-address-identifier,",
      "md": "program-address-identifier,",
-     "line": 5175,
+     "line": 5174,
      "words": [
       1,
       1
@@ -5213,7 +5215,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-address-identifier:",
      "md": "program-address-identifier:",
-     "line": 5179,
+     "line": 5178,
      "words": [
       1,
       1
@@ -5224,7 +5226,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-name",
      "md": "program-name",
-     "line": 5183,
+     "line": 5182,
      "words": [
       1,
       1
@@ -5235,7 +5237,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "deﬁnition",
      "md": "definition",
-     "line": 5189,
+     "line": 5188,
      "words": [
       1,
       1
@@ -5246,7 +5248,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "deﬁnition",
      "md": "definition",
-     "line": 5193,
+     "line": 5192,
      "words": [
       1,
       1
@@ -5257,7 +5259,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "subsequently-compiled",
      "md": "subsequently-compiled",
-     "line": 5213,
+     "line": 5212,
      "words": [
       1,
       1
@@ -5275,7 +5277,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
-     "line": 5343,
+     "line": 5342,
      "words": [
       1,
       1
@@ -5293,7 +5295,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "speciﬁed",
      "md": "specified",
-     "line": 5381,
+     "line": 5380,
      "words": [
       1,
       1
@@ -5311,7 +5313,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "national-edited.",
      "md": "national-edited.",
-     "line": 5488,
+     "line": 5487,
      "words": [
       1,
       1
@@ -5329,7 +5331,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointer.",
      "md": "program-pointer.",
-     "line": 5532,
+     "line": 5531,
      "words": [
       1,
       1
@@ -5347,7 +5349,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
-     "line": 5588,
+     "line": 5587,
      "words": [
       1,
       1
@@ -5365,7 +5367,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "sort-merge",
      "md": "sort-merge",
-     "line": 5618,
+     "line": 5617,
      "words": [
       1,
       1
@@ -5383,7 +5385,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "directly-containing",
      "md": "directly-containing",
-     "line": 5684,
+     "line": 5683,
      "words": [
       1,
       1
@@ -5402,7 +5404,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "First symbol",
      "md": "First symbol",
-     "line": 5836,
+     "line": 5835,
      "words": [
       2,
       2
@@ -5413,7 +5415,7 @@
      "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
      "pdf": "",
      "md": "literal",
-     "line": 5838,
+     "line": 5837,
      "words": [
       0,
       1
@@ -5425,7 +5427,7 @@
      "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
      "pdf": "First symbol literal",
      "md": "",
-     "line": 5838,
+     "line": 5837,
      "words": [
       1,
       0
@@ -5444,7 +5446,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "float-short,",
      "md": "float-short,",
-     "line": 5868,
+     "line": 5867,
      "words": [
       1,
       1
@@ -5464,7 +5466,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "First Symbol",
      "md": "First Symbol",
-     "line": 6041,
+     "line": 6040,
      "words": [
       2,
       2
@@ -5475,7 +5477,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "B-AND",
      "md": "",
-     "line": 6043,
+     "line": 6042,
      "words": [
       1,
       0
@@ -5492,7 +5494,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "",
      "md": "literal B-AND",
-     "line": 6043,
+     "line": 6042,
      "words": [
       0,
       2
@@ -5509,7 +5511,7 @@
      "reason": "a second OCR (tesseract) reads the Markdown's words at this place, not the text layer's",
      "pdf": "First Symbol literal",
      "md": "",
-     "line": 6043,
+     "line": 6042,
      "words": [
       1,
       0
@@ -5528,7 +5530,7 @@
      "reason": "inside a drawn figure",
      "pdf": "index-name-1",
      "md": "",
-     "line": 6171,
+     "line": 6170,
      "words": [
       1,
       0
@@ -5539,7 +5541,7 @@
      "reason": "inside a drawn figure",
      "pdf": "",
      "md": "index-name-1",
-     "line": 6172,
+     "line": 6171,
      "words": [
       0,
       1
@@ -5557,7 +5559,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
-     "line": 6266,
+     "line": 6265,
      "words": [
       1,
       1
@@ -5575,7 +5577,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "zero-length",
      "md": "zero-length",
-     "line": 6284,
+     "line": 6283,
      "words": [
       1,
       1
@@ -5593,7 +5595,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁer-1",
      "md": "identifier-1",
-     "line": 6390,
+     "line": 6389,
      "words": [
       1,
       1
@@ -5604,7 +5606,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁer-1 identiﬁer-1",
      "md": "identifier-1 identifier-1",
-     "line": 6402,
+     "line": 6401,
      "words": [
       2,
       2
@@ -5623,7 +5625,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "may be immediately",
      "md": "may be immediately",
-     "line": 6566,
+     "line": 6565,
      "words": [
       3,
       3
@@ -5634,7 +5636,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "preceded by only:",
      "md": "preceded by only:",
-     "line": 6566,
+     "line": 6565,
      "words": [
       3,
       3
@@ -5645,7 +5647,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "Given the",
      "md": "Given the",
-     "line": 6564,
+     "line": 6563,
      "words": [
       2,
       2
@@ -5656,7 +5658,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "be first?",
      "md": "be first?",
-     "line": 6566,
+     "line": 6565,
      "words": [
       2,
       2
@@ -5667,7 +5669,7 @@
      "reason": "a run the layer reads in another order",
      "pdf": "be last?",
      "md": "be last?",
-     "line": 6566,
+     "line": 6565,
      "words": [
       2,
       2
@@ -5678,7 +5680,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "",
      "md": "Given the following element:",
-     "line": 6564,
+     "line": 6563,
      "words": [
       0,
       2
@@ -5695,7 +5697,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "following be first? be last?",
      "md": "",
-     "line": 6566,
+     "line": 6565,
      "words": [
       1,
       0
@@ -5712,7 +5714,7 @@
      "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
      "pdf": "may be immediately element: preceded by only:",
      "md": "",
-     "line": 6566,
+     "line": 6565,
      "words": [
       1,
       0
@@ -5736,7 +5738,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "CODE-SET",
      "md": "CODE-SET",
-     "line": 7020,
+     "line": 7019,
      "words": [
       1,
       1
@@ -5754,7 +5756,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "programmer-specified",
      "md": "programmer-specified",
-     "line": 7116,
+     "line": 7115,
      "words": [
       1,
       1
@@ -14681,7 +14683,8 @@
   "736": {
    "counts": {
     "LIGATURE": 1,
-    "TABLE-HEADER": 1
+    "OCR-NOISE": 1,
+    "READ-EXPLAINED": 2
    },
    "differences": [
     {
@@ -14689,21 +14692,55 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "ﬁle",
      "md": "file",
-     "line": 27733,
+     "line": 27734,
      "words": [
       1,
       1
      ]
     },
     {
-     "class": "TABLE-HEADER",
-     "reason": "the header's words, read by the layer in another order than the Markdown's cells",
-     "pdf": "-single multiple Manual single multiple",
-     "md": "-single multiple Manual single multiple",
-     "line": 27726,
+     "class": "OCR-NOISE",
+     "reason": "a run the layer reads in another order",
+     "pdf": "multiple Manual single multiple",
+     "md": "multiple Manual single multiple",
+     "line": 27728,
      "words": [
-      5,
-      5
+      4,
+      4
+     ]
+    },
+    {
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
+     "pdf": "",
+     "md": "-single multiple Manual single multiple",
+     "line": 27728,
+     "words": [
+      0,
+      1
+     ],
+     "tesseract": "UNLOCK Automatic for all lock modes: -single on all",
+     "read_class": "UNEXPLAINED",
+     "verdict": "TABLE/FIGURE",
+     "evidence": [
+      "Rendered page 736 prints Table E.1's last row, continued from page 735 under no header: 'UNLOCK', a Lock mode cell of six lines ('Automatic', '-single', '- multiple', 'Manual', '- single', '- multiple'), an empty cell and 'for all lock modes: - on all locked records'. The text layer reads the row line by line across its cells ('UNLOCK Automatic for all lock modes: -single ...'); the Markdown row (line 27728) holds the same words cell by cell. Until kb/Work PB5456 the row was the table part's header, whose reading the TABLE-HEADER rule explains; the page prints no header there, so it is a body row under an empty header."
+     ]
+    },
+    {
+     "class": "READ-EXPLAINED",
+     "reason": "read against the rendered page: TABLE/FIGURE (a table or figure rendered by design; the printed content is the same)",
+     "pdf": "-single",
+     "md": "",
+     "line": 27728,
+     "words": [
+      1,
+      0
+     ],
+     "tesseract": "lock modes: -single on all",
+     "read_class": "LIKELY-ERROR",
+     "verdict": "TABLE/FIGURE",
+     "evidence": [
+      "Rendered page 736 prints Table E.1's last row, continued from page 735 under no header: 'UNLOCK', a Lock mode cell of six lines ('Automatic', '-single', '- multiple', 'Manual', '- single', '- multiple'), an empty cell and 'for all lock modes: - on all locked records'. The text layer reads the row line by line across its cells ('UNLOCK Automatic for all lock modes: -single ...'); the Markdown row (line 27728) holds the same words cell by cell. Until kb/Work PB5456 the row was the table part's header, whose reading the TABLE-HEADER rule explains; the page prints no header there, so it is a body row under an empty header."
      ]
     }
    ]
@@ -14718,7 +14755,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "multi-dimensional; one-dimensional",
      "md": "multi-dimensional; one-dimensional",
-     "line": 27797,
+     "line": 27798,
      "words": [
       2,
       2
@@ -14737,7 +14774,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "END)*",
      "md": "END)",
-     "line": 27923,
+     "line": 27924,
      "words": [
       1,
       1
@@ -14753,7 +14790,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "imperative-",
      "md": "",
-     "line": 27924,
+     "line": 27925,
      "words": [
       1,
       0
@@ -14764,7 +14801,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "statement-1",
      "md": "imperative-",
-     "line": 27924,
+     "line": 27925,
      "words": [
       1,
       1
@@ -14775,7 +14812,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "statement-1",
-     "line": 27925,
+     "line": 27926,
      "words": [
       0,
       1
@@ -14786,7 +14823,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "Condition-1",
-     "line": 27932,
+     "line": 27933,
      "words": [
       0,
       1
@@ -14797,7 +14834,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "imperative-**",
      "md": "imperative-",
-     "line": 27932,
+     "line": 27933,
      "words": [
       1,
       1
@@ -14813,7 +14850,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Condition-1",
      "md": "",
-     "line": 27933,
+     "line": 27934,
      "words": [
       1,
       0
@@ -14824,7 +14861,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "Condition-2",
-     "line": 27938,
+     "line": 27939,
      "words": [
       0,
       1
@@ -14835,7 +14872,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Condition-2",
      "md": "",
-     "line": 27939,
+     "line": 27940,
      "words": [
       1,
       0
@@ -14853,7 +14890,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "x....",
      "md": "x.",
-     "line": 27983,
+     "line": 27984,
      "words": [
       1,
       1
@@ -14864,7 +14901,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "x....",
      "md": "x.",
-     "line": 28009,
+     "line": 28010,
      "words": [
       1,
       1
@@ -14875,7 +14912,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "division....",
      "md": "division.",
-     "line": 28011,
+     "line": 28012,
      "words": [
       1,
       1
@@ -14893,7 +14930,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "x....",
      "md": "x.",
-     "line": 28034,
+     "line": 28035,
      "words": [
       1,
       1
@@ -14904,7 +14941,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "division....",
      "md": "division.",
-     "line": 28036,
+     "line": 28037,
      "words": [
       1,
       1
@@ -14915,7 +14952,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "9....",
      "md": "9.",
-     "line": 28055,
+     "line": 28056,
      "words": [
       1,
       1
@@ -14926,7 +14963,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "division....",
      "md": "division.",
-     "line": 28057,
+     "line": 28058,
      "words": [
       1,
       1
@@ -14944,7 +14981,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "P-1....",
      "md": "P-1.",
-     "line": 28115,
+     "line": 28116,
      "words": [
       1,
       1
@@ -14955,7 +14992,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "P-1-2....",
      "md": "P-1-2.",
-     "line": 28121,
+     "line": 28122,
      "words": [
       1,
       1
@@ -14966,7 +15003,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "C-1....",
      "md": "C-1.",
-     "line": 28137,
+     "line": 28138,
      "words": [
       1,
       1
@@ -14977,7 +15014,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "FACTORY....",
      "md": "FACTORY.",
-     "line": 28140,
+     "line": 28141,
      "words": [
       1,
       1
@@ -14988,7 +15025,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "OBJECT....",
      "md": "OBJECT.",
-     "line": 28148,
+     "line": 28149,
      "words": [
       1,
       1
@@ -15006,7 +15043,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "Legend",
-     "line": 28172,
+     "line": 28173,
      "words": [
       0,
       1
@@ -15017,7 +15054,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Legend",
      "md": "Compilation Group",
-     "line": 28175,
+     "line": 28176,
      "words": [
       1,
       2
@@ -15028,7 +15065,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Group",
      "md": "Unit",
-     "line": 28179,
+     "line": 28180,
      "words": [
       1,
       1
@@ -15039,7 +15076,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Compilation Unit",
      "md": "",
-     "line": 28183,
+     "line": 28184,
      "words": [
       2,
       0
@@ -15057,7 +15094,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "working-storage",
      "md": "working-storage",
-     "line": 28360,
+     "line": 28361,
      "words": [
       1,
       1
@@ -15075,7 +15112,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "DUPLICATE-NAME,",
      "md": "DUPLICATE-NAME,",
-     "line": 28468,
+     "line": 28469,
      "words": [
       1,
       1
@@ -15093,7 +15130,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "address-identifiers",
      "md": "address-identifiers",
-     "line": 28557,
+     "line": 28558,
      "words": [
       1,
       1
@@ -15113,7 +15150,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "C",
-     "line": 28684,
+     "line": 28685,
      "words": [
       0,
       1
@@ -15124,7 +15161,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "o m",
-     "line": 28685,
+     "line": 28686,
      "words": [
       0,
       2
@@ -15135,7 +15172,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "m u n i c E a N",
-     "line": 28687,
+     "line": 28688,
      "words": [
       0,
       8
@@ -15146,7 +15183,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "ENABLE Communication",
      "md": "L n E",
-     "line": 28695,
+     "line": 28696,
      "words": [
       2,
       3
@@ -15157,7 +15194,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "..SEND",
      "md": "SEND",
-     "line": 28697,
+     "line": 28698,
      "words": [
       1,
       1
@@ -15168,7 +15205,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "D e s D c I r S i A p B ..SEND t L i E o",
-     "line": 28698,
+     "line": 28699,
      "words": [
       0,
       18
@@ -15179,7 +15216,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "n s",
-     "line": 28708,
+     "line": 28709,
      "words": [
       0,
       2
@@ -15190,17 +15227,6 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "C",
-     "line": 28712,
-     "words": [
-      0,
-      1
-     ]
-    },
-    {
-     "class": "CORRECTION",
-     "reason": "a ledger pair or correction note of this page accounts for this hunk",
-     "pdf": "",
-     "md": "D",
      "line": 28713,
      "words": [
       0,
@@ -15211,8 +15237,19 @@
      "class": "CORRECTION",
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
+     "md": "D",
+     "line": 28714,
+     "words": [
+      0,
+      1
+     ]
+    },
+    {
+     "class": "CORRECTION",
+     "reason": "a ledger pair or correction note of this page accounts for this hunk",
+     "pdf": "",
      "md": "Interface",
-     "line": 28717,
+     "line": 28718,
      "words": [
       0,
       1
@@ -15223,7 +15260,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Interface",
      "md": "",
-     "line": 28717,
+     "line": 28718,
      "words": [
       1,
       0
@@ -15234,7 +15271,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "Figure notes (Figure E.4 COBOL communication environment). The printed figure draws the five communication devices as pi ...",
-     "line": 28722,
+     "line": 28723,
      "words": [
       0,
       70
@@ -15245,7 +15282,7 @@
      "reason": "inside a drawn figure",
      "pdf": "SEND (CD) DISABLE Descriptions",
      "md": "t A i B o",
-     "line": 28693,
+     "line": 28694,
      "words": [
       4,
       5
@@ -15264,7 +15301,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "D",
-     "line": 28814,
+     "line": 28815,
      "words": [
       0,
       1
@@ -15275,7 +15312,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "MESSAGE",
-     "line": 28821,
+     "line": 28822,
      "words": [
       0,
       1
@@ -15286,7 +15323,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "MESSAGE",
      "md": "",
-     "line": 28822,
+     "line": 28823,
      "words": [
       1,
       0
@@ -15297,7 +15334,7 @@
      "reason": "inside a drawn figure",
      "pdf": "D",
      "md": "",
-     "line": 28817,
+     "line": 28818,
      "words": [
       1,
       0
@@ -15316,7 +15353,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "TEST-DATE-YYYYMMDD",
      "md": "TEST-DATE-YYYYMMDD",
-     "line": 28942,
+     "line": 28943,
      "words": [
       1,
       1
@@ -15327,7 +15364,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "MODE...",
      "md": "MODE.",
-     "line": 28959,
+     "line": 28960,
      "words": [
       1,
       1
@@ -15338,7 +15375,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION...",
      "md": "DIVISION.",
-     "line": 28962,
+     "line": 28963,
      "words": [
       1,
       1
@@ -15349,7 +15386,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "MODE...",
      "md": "MODE.",
-     "line": 28973,
+     "line": 28974,
      "words": [
       1,
       1
@@ -15360,7 +15397,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION...",
      "md": "DIVISION.",
-     "line": 28976,
+     "line": 28977,
      "words": [
       1,
       1
@@ -15371,7 +15408,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "type-name,",
      "md": "type-name,",
-     "line": 28986,
+     "line": 28987,
      "words": [
       1,
       1
@@ -15390,7 +15427,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-address-identifier.",
      "md": "data-address-identifier.",
-     "line": 29095,
+     "line": 29096,
      "words": [
       1,
       1
@@ -15401,7 +15438,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "data-pointer",
      "md": "data-pointer",
-     "line": 29099,
+     "line": 29100,
      "words": [
       1,
       1
@@ -15412,7 +15449,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "strongly-typed",
      "md": "strongly-typed",
-     "line": 29107,
+     "line": 29108,
      "words": [
       1,
       1
@@ -15423,7 +15460,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Get-next-record....",
      "md": "Get-next-record.",
-     "line": 29126,
+     "line": 29127,
      "words": [
       1,
       1
@@ -15441,7 +15478,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-pointers",
      "md": "program-pointers",
-     "line": 29179,
+     "line": 29180,
      "words": [
       1,
       1
@@ -15459,7 +15496,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "BIT....",
      "md": "BIT.",
-     "line": 29201,
+     "line": 29202,
      "words": [
       1,
       1
@@ -15470,7 +15507,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "1100....",
      "md": "1100.",
-     "line": 29206,
+     "line": 29207,
      "words": [
       1,
       1
@@ -15481,7 +15518,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "My-flag....",
      "md": "My-flag.",
-     "line": 29208,
+     "line": 29209,
      "words": [
       1,
       1
@@ -15492,7 +15529,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "unchanged....",
      "md": "unchanged.",
-     "line": 29211,
+     "line": 29212,
      "words": [
       1,
       1
@@ -15503,7 +15540,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "bit....",
      "md": "bit.",
-     "line": 29239,
+     "line": 29240,
      "words": [
       1,
       1
@@ -15521,7 +15558,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "9(3)....",
      "md": "9(3).",
-     "line": 29263,
+     "line": 29264,
      "words": [
       1,
       1
@@ -15539,7 +15576,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "OrderParts....",
      "md": "OrderParts.",
-     "line": 29527,
+     "line": 29528,
      "words": [
       1,
       1
@@ -15550,7 +15587,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29529,
+     "line": 29530,
      "words": [
       1,
       1
@@ -15561,7 +15598,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "UCS-Sort....",
      "md": "UCS-Sort.",
-     "line": 29533,
+     "line": 29534,
      "words": [
       1,
       1
@@ -15579,7 +15616,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29580,
+     "line": 29581,
      "words": [
       1,
       1
@@ -15590,7 +15627,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "STANDARD-1....",
      "md": "STANDARD-1.",
-     "line": 29583,
+     "line": 29584,
      "words": [
       1,
       1
@@ -15601,7 +15638,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29585,
+     "line": 29586,
      "words": [
       1,
       1
@@ -15619,7 +15656,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "CYRILLIC....",
      "md": "CYRILLIC.",
-     "line": 29634,
+     "line": 29635,
      "words": [
       1,
       1
@@ -15630,7 +15667,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "N(80)....",
      "md": "N(80).",
-     "line": 29637,
+     "line": 29638,
      "words": [
       1,
       1
@@ -15641,7 +15678,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29639,
+     "line": 29640,
      "words": [
       1,
       1
@@ -15659,7 +15696,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "locale....",
      "md": "locale.",
-     "line": 29692,
+     "line": 29693,
      "words": [
       1,
       1
@@ -15670,7 +15707,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "LOCALE....",
      "md": "LOCALE.",
-     "line": 29700,
+     "line": 29701,
      "words": [
       1,
       1
@@ -15681,7 +15718,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29702,
+     "line": 29703,
      "words": [
       1,
       1
@@ -15700,7 +15737,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "USER-DEFAULT....",
      "md": "USER-DEFAULT.",
-     "line": 29714,
+     "line": 29715,
      "words": [
       1,
       1
@@ -15711,7 +15748,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "default-locale-pointer....",
      "md": "default-locale-pointer.",
-     "line": 29732,
+     "line": 29733,
      "words": [
       1,
       1
@@ -15722,7 +15759,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "non-monetary",
      "md": "non-monetary",
-     "line": 29758,
+     "line": 29759,
      "words": [
       1,
       1
@@ -15740,7 +15777,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29770,
+     "line": 29771,
      "words": [
       1,
       1
@@ -15751,7 +15788,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "REPORT-DETAIL....",
      "md": "REPORT-DETAIL.",
-     "line": 29782,
+     "line": 29783,
      "words": [
       1,
       1
@@ -15762,7 +15799,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "8....",
      "md": "8.",
-     "line": 29784,
+     "line": 29785,
      "words": [
       1,
       1
@@ -15773,7 +15810,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "18....",
      "md": "18.",
-     "line": 29786,
+     "line": 29787,
      "words": [
       1,
       1
@@ -15784,7 +15821,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "UCS-Sort....",
      "md": "UCS-Sort.",
-     "line": 29797,
+     "line": 29798,
      "words": [
       1,
       1
@@ -15795,7 +15832,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "IndexParts....",
      "md": "IndexParts.",
-     "line": 29809,
+     "line": 29810,
      "words": [
       1,
       1
@@ -15806,7 +15843,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 29815,
+     "line": 29816,
      "words": [
       1,
       1
@@ -15817,7 +15854,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Another-file....",
      "md": "Another-file.",
-     "line": 29824,
+     "line": 29825,
      "words": [
       1,
       1
@@ -15835,7 +15872,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁer') ﬁnal",
      "md": "identifier') final",
-     "line": 29918,
+     "line": 29919,
      "words": [
       2,
       2
@@ -15853,7 +15890,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "9(8)....",
      "md": "9(8).",
-     "line": 30261,
+     "line": 30262,
      "words": [
       1,
       1
@@ -15864,7 +15901,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "deposit.....",
      "md": "deposit.",
-     "line": 30266,
+     "line": 30267,
      "words": [
       1,
       1
@@ -15875,7 +15912,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "withdraw...",
      "md": "withdraw.",
-     "line": 30270,
+     "line": 30271,
      "words": [
       1,
       1
@@ -15886,7 +15923,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION.....",
      "md": "DIVISION.",
-     "line": 30292,
+     "line": 30293,
      "words": [
       1,
       1
@@ -15904,7 +15941,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "class-name, ACTIVE-CLASS",
      "md": "class-name, ACTIVE-CLASS",
-     "line": 30310,
+     "line": 30311,
      "words": [
       2,
       2
@@ -15922,7 +15959,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "number-of-accounts.....",
      "md": "number-of-accounts.",
-     "line": 30360,
+     "line": 30361,
      "words": [
       1,
       1
@@ -15933,7 +15970,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "OBJECT.....",
      "md": "OBJECT.",
-     "line": 30364,
+     "line": 30365,
      "words": [
       1,
       1
@@ -15951,7 +15988,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "WORKING-STORAGE.....",
      "md": "WORKING-STORAGE.",
-     "line": 30410,
+     "line": 30411,
      "words": [
       1,
       1
@@ -15962,7 +15999,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "ZERO.....",
      "md": "ZERO.",
-     "line": 30414,
+     "line": 30415,
      "words": [
       1,
       1
@@ -15973,7 +16010,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION.....",
      "md": "DIVISION.",
-     "line": 30416,
+     "line": 30417,
      "words": [
       1,
       1
@@ -15984,7 +16021,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "9(8).....",
      "md": "9(8).",
-     "line": 30434,
+     "line": 30435,
      "words": [
       1,
       1
@@ -15995,7 +16032,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION.....",
      "md": "DIVISION.",
-     "line": 30436,
+     "line": 30437,
      "words": [
       1,
       1
@@ -16006,7 +16043,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION.....",
      "md": "DIVISION.",
-     "line": 30439,
+     "line": 30440,
      "words": [
       1,
       1
@@ -16017,7 +16054,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "S9(8)V99.....",
      "md": "S9(8)V99.",
-     "line": 30442,
+     "line": 30443,
      "words": [
       1,
       1
@@ -16028,7 +16065,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "balance.....",
      "md": "balance.",
-     "line": 30448,
+     "line": 30449,
      "words": [
       1,
       1
@@ -16046,7 +16083,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "newAccount.....",
      "md": "newAccount.",
-     "line": 30569,
+     "line": 30570,
      "words": [
       1,
       1
@@ -16064,7 +16101,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "9(8).....",
      "md": "9(8).",
-     "line": 30583,
+     "line": 30584,
      "words": [
       1,
       1
@@ -16075,7 +16112,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "deposit.....",
      "md": "deposit.",
-     "line": 30586,
+     "line": 30587,
      "words": [
       1,
       1
@@ -16086,7 +16123,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "withdraw.....",
      "md": "withdraw.",
-     "line": 30589,
+     "line": 30590,
      "words": [
       1,
       1
@@ -16097,7 +16134,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "balance.....",
      "md": "balance.",
-     "line": 30592,
+     "line": 30593,
      "words": [
       1,
       1
@@ -16108,7 +16145,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "balance.....",
      "md": "balance.",
-     "line": 30594,
+     "line": 30595,
      "words": [
       1,
       1
@@ -16119,7 +16156,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Account.....",
      "md": "Account.",
-     "line": 30606,
+     "line": 30607,
      "words": [
       1,
       1
@@ -16130,7 +16167,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "S9(8)V99.....",
      "md": "S9(8)V99.",
-     "line": 30612,
+     "line": 30613,
      "words": [
       1,
       1
@@ -16141,7 +16178,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "displayCharges.....",
      "md": "displayCharges.",
-     "line": 30615,
+     "line": 30616,
      "words": [
       1,
       1
@@ -16152,7 +16189,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "calculateCharges.....",
      "md": "calculateCharges.",
-     "line": 30618,
+     "line": 30619,
      "words": [
       1,
       1
@@ -16163,7 +16200,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "calculateCharges.....",
      "md": "calculateCharges.",
-     "line": 30620,
+     "line": 30621,
      "words": [
       1,
       1
@@ -16181,7 +16218,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "A....",
      "md": "A.",
-     "line": 30683,
+     "line": 30684,
      "words": [
       1,
       1
@@ -16192,7 +16229,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "M-A....",
      "md": "M-A.",
-     "line": 30685,
+     "line": 30686,
      "words": [
       1,
       1
@@ -16203,7 +16240,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "t-a....",
      "md": "t-a.",
-     "line": 30691,
+     "line": 30692,
      "words": [
       1,
       1
@@ -16214,7 +16251,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Division....",
      "md": "Division.",
-     "line": 30693,
+     "line": 30694,
      "words": [
       1,
       1
@@ -16225,7 +16262,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "B....",
      "md": "B.",
-     "line": 30701,
+     "line": 30702,
      "words": [
       1,
       1
@@ -16236,7 +16273,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "M-B....",
      "md": "M-B.",
-     "line": 30703,
+     "line": 30704,
      "words": [
       1,
       1
@@ -16247,7 +16284,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Section....",
      "md": "Section.",
-     "line": 30705,
+     "line": 30706,
      "words": [
       1,
       1
@@ -16258,7 +16295,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "active-class....",
      "md": "active-class.",
-     "line": 30709,
+     "line": 30710,
      "words": [
       1,
       1
@@ -16269,7 +16306,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Section....",
      "md": "Section.",
-     "line": 30711,
+     "line": 30712,
      "words": [
       1,
       1
@@ -16280,7 +16317,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "t-a....",
      "md": "t-a.",
-     "line": 30713,
+     "line": 30714,
      "words": [
       1,
       1
@@ -16291,7 +16328,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "a-b....",
      "md": "a-b.",
-     "line": 30715,
+     "line": 30716,
      "words": [
       1,
       1
@@ -16309,7 +16346,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "printRpt.........",
      "md": "printRpt.",
-     "line": 30821,
+     "line": 30822,
      "words": [
       1,
       1
@@ -16327,7 +16364,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "X....",
      "md": "X.",
-     "line": 30855,
+     "line": 30856,
      "words": [
       1,
       1
@@ -16338,7 +16375,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "CheckingAccount....",
      "md": "CheckingAccount.",
-     "line": 30866,
+     "line": 30867,
      "words": [
       1,
       1
@@ -16349,7 +16386,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "CheckingAccountCollection....",
      "md": "CheckingAccountCollection.",
-     "line": 30870,
+     "line": 30871,
      "words": [
       1,
       1
@@ -16360,7 +16397,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "Base....",
      "md": "Base.",
-     "line": 30893,
+     "line": 30894,
      "words": [
       1,
       1
@@ -16371,7 +16408,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "OBJECT....",
      "md": "OBJECT.",
-     "line": 30895,
+     "line": 30896,
      "words": [
       1,
       1
@@ -16382,7 +16419,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "SPACES....",
      "md": "SPACES.",
-     "line": 30904,
+     "line": 30905,
      "words": [
       1,
       1
@@ -16401,7 +16438,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "readFile....",
      "md": "readFile.",
-     "line": 30912,
+     "line": 30913,
      "words": [
       1,
       1
@@ -16412,7 +16449,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 30918,
+     "line": 30919,
      "words": [
       1,
       1
@@ -16423,7 +16460,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "object-oriented",
      "md": "object-oriented",
-     "line": 30941,
+     "line": 30942,
      "words": [
       1,
       1
@@ -16434,7 +16471,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "EXCEPTION-OBJECT",
      "md": "EXCEPTION-OBJECT",
-     "line": 30947,
+     "line": 30948,
      "words": [
       1,
       1
@@ -16452,7 +16489,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "of Form",
-     "line": 31170,
+     "line": 31171,
      "words": [
       0,
       2
@@ -16463,7 +16500,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "of Form",
      "md": "",
-     "line": 31172,
+     "line": 31173,
      "words": [
       2,
       0
@@ -16474,7 +16511,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "of Form",
-     "line": 31174,
+     "line": 31175,
      "words": [
       0,
       2
@@ -16485,7 +16522,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "of Form",
      "md": "",
-     "line": 31175,
+     "line": 31176,
      "words": [
       2,
       0
@@ -16496,7 +16533,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "Bottom of Form",
-     "line": 31202,
+     "line": 31203,
      "words": [
       0,
       3
@@ -16507,7 +16544,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "Bottom of Form",
      "md": "",
-     "line": 31208,
+     "line": 31209,
      "words": [
       3,
       0
@@ -16525,7 +16562,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 31635,
+     "line": 31636,
      "words": [
       1,
       1
@@ -16543,7 +16580,7 @@
      "reason": "a dot leader run into the word (an index or contents line's dots against its page number or its entry)",
      "pdf": "DIVISION....",
      "md": "DIVISION.",
-     "line": 31660,
+     "line": 31661,
      "words": [
       1,
       1
@@ -16561,7 +16598,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31680,
+     "line": 31681,
      "words": [
       0,
       1
@@ -16572,7 +16609,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31682,
+     "line": 31683,
      "words": [
       1,
       0
@@ -16583,7 +16620,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31690,
+     "line": 31691,
      "words": [
       0,
       1
@@ -16594,7 +16631,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31692,
+     "line": 31693,
      "words": [
       1,
       0
@@ -16605,7 +16642,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31700,
+     "line": 31701,
      "words": [
       0,
       1
@@ -16616,7 +16653,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31702,
+     "line": 31703,
      "words": [
       1,
       0
@@ -16634,7 +16671,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31720,
+     "line": 31721,
      "words": [
       0,
       1
@@ -16645,7 +16682,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31722,
+     "line": 31723,
      "words": [
       1,
       0
@@ -16656,7 +16693,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31730,
+     "line": 31731,
      "words": [
       0,
       1
@@ -16667,7 +16704,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31732,
+     "line": 31733,
      "words": [
       1,
       0
@@ -16678,7 +16715,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31740,
+     "line": 31741,
      "words": [
       0,
       1
@@ -16689,7 +16726,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31742,
+     "line": 31743,
      "words": [
       1,
       0
@@ -16707,7 +16744,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31760,
+     "line": 31761,
      "words": [
       0,
       1
@@ -16718,7 +16755,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31762,
+     "line": 31763,
      "words": [
       1,
       0
@@ -16729,7 +16766,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "no",
-     "line": 31780,
+     "line": 31781,
      "words": [
       0,
       1
@@ -16740,7 +16777,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "no",
      "md": "",
-     "line": 31782,
+     "line": 31783,
      "words": [
       1,
       0
@@ -16758,7 +16795,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31801,
+     "line": 31802,
      "words": [
       0,
       1
@@ -16769,7 +16806,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31803,
+     "line": 31804,
      "words": [
       1,
       0
@@ -16780,7 +16817,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "yes",
-     "line": 31811,
+     "line": 31812,
      "words": [
       0,
       1
@@ -16791,7 +16828,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "yes",
      "md": "",
-     "line": 31813,
+     "line": 31814,
      "words": [
       1,
       0
@@ -16809,7 +16846,7 @@
      "reason": "the header's words, read by the layer in another order than the Markdown's cells",
      "pdf": "Final Value",
      "md": "Final Value",
-     "line": 31868,
+     "line": 31869,
      "words": [
       2,
       2
@@ -16820,7 +16857,7 @@
      "reason": "the header's words, read by the layer in another order than the Markdown's cells",
      "pdf": "Final Value",
      "md": "Final Value",
-     "line": 31885,
+     "line": 31886,
      "words": [
       2,
       2
@@ -16838,7 +16875,7 @@
      "reason": "the header's words, read by the layer in another order than the Markdown's cells",
      "pdf": "Final Value",
      "md": "Final Value",
-     "line": 31906,
+     "line": 31907,
      "words": [
       2,
       2
@@ -16849,7 +16886,7 @@
      "reason": "the header's words, read by the layer in another order than the Markdown's cells",
      "pdf": "Final Value",
      "md": "Final Value",
-     "line": 31923,
+     "line": 31924,
      "words": [
       2,
       2
@@ -16867,7 +16904,7 @@
      "reason": "the header's words, read by the layer in another order than the Markdown's cells",
      "pdf": "of ITEM",
      "md": "of ITEM",
-     "line": 31946,
+     "line": 31947,
      "words": [
       2,
       2
@@ -16878,7 +16915,7 @@
      "reason": "the header's words, read by the layer in another order than the Markdown's cells",
      "pdf": "of ITEM",
      "md": "of ITEM",
-     "line": 31958,
+     "line": 31959,
      "words": [
       2,
       2
@@ -16896,7 +16933,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "True",
-     "line": 31980,
+     "line": 31981,
      "words": [
       0,
       1
@@ -16907,7 +16944,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "True",
      "md": "",
-     "line": 31981,
+     "line": 31982,
      "words": [
       1,
       0
@@ -16925,7 +16962,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "",
      "md": "True",
-     "line": 32116,
+     "line": 32117,
      "words": [
       0,
       1
@@ -16936,7 +16973,7 @@
      "reason": "a ledger pair or correction note of this page accounts for this hunk",
      "pdf": "True",
      "md": "",
-     "line": 32117,
+     "line": 32118,
      "words": [
       1,
       0
@@ -16954,7 +16991,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "program-address-identifier",
      "md": "program-address-identifier",
-     "line": 32220,
+     "line": 32221,
      "words": [
       1,
       1
@@ -16972,7 +17009,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "FUNCTION-ARGUMENT",
      "md": "FUNCTION-ARGUMENT",
-     "line": 32524,
+     "line": 32525,
      "words": [
       1,
       1
@@ -16990,7 +17027,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "upward-compatibility",
      "md": "upward-compatibility",
-     "line": 32640,
+     "line": 32641,
      "words": [
       1,
       1
@@ -17008,7 +17045,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "full-word",
      "md": "full-word",
-     "line": 32687,
+     "line": 32688,
      "words": [
       1,
       1
@@ -17027,7 +17064,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "well-defined",
      "md": "well-defined",
-     "line": 32739,
+     "line": 32740,
      "words": [
       1,
       1
@@ -17038,7 +17075,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁed",
      "md": "identified",
-     "line": 32747,
+     "line": 32748,
      "words": [
       1,
       1
@@ -17056,7 +17093,7 @@
      "reason": "a compatibility ligature (U+FB00 to U+FB06) whose NFKC form is the Markdown's letters",
      "pdf": "identiﬁed",
      "md": "identified",
-     "line": 32933,
+     "line": 32934,
      "words": [
       1,
       1
@@ -17074,7 +17111,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "numeric-edited",
      "md": "numeric-edited",
-     "line": 32971,
+     "line": 32972,
      "words": [
       1,
       1
@@ -17085,7 +17122,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "national-edited",
      "md": "national-edited",
-     "line": 32973,
+     "line": 32974,
      "words": [
       1,
       1
@@ -17103,7 +17140,7 @@
      "reason": "a hyphen printed at a line end, kept by the Markdown where a soft hyphen cannot stand: beside a digit, or in a word of the Markdown's own vocabulary (the hyphenated form spelled at least twice and more often than the joined form, or a compound whose joined form the Markdown never spells and whose continuation is a word of its own)",
      "pdf": "Text-names",
      "md": "Text-names",
-     "line": 33074,
+     "line": 33075,
      "words": [
       1,
       1
@@ -17121,7 +17158,7 @@
      "reason": "read against the rendered page: STRUCTURE (the transcription's own structure or markup, by design (a part heading, a divider, a general format's or a table's rendering of the printed words))",
      "pdf": "",
      "md": "Bibliography and index",
-     "line": 33186,
+     "line": 33187,
      "words": [
       0,
       3

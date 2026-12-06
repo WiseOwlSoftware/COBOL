@@ -68,7 +68,7 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     public bool Final { get; set; }
 
     /// <summary>The externalized names of the class's superclasses, in the order its INHERITS clause writes them (ISO §2023:11.3.2;
-    /// §2002:9.3.5 item L2.2 inspects them in that order); absent for a root class and for an interface.</summary>
+    /// §2002:9.3.5 GRL2.2 inspects them in that order); absent for a root class and for an interface.</summary>
     public string[]? Superclasses { get; set; }
 
     /// <summary>The externalized name of the superclass whose type the class's type derives from, when that is not the first of

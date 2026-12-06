@@ -47,7 +47,9 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     /// starts.</summary>
     public void ParseError(IRecognizer recognizer, IToken offending, ParseError error)
     {
-        if (_errorCount >= MaxErrors)
+        // A fault AT a virtual separator period is the missing period itself, reported once at the opening it precedes
+        // (MissingPeriodStream.Violations, kb/Work PB6811): the construct that wanted an operand there meets it instead.
+        if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offending))
             return;
 
         // Dropped BEFORE the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
@@ -69,7 +71,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         string msg,
         RecognitionException e)
     {
-        if (_errorCount >= MaxErrors)
+        if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offendingSymbol))
             return;
         _errorCount++;
         Report(recognizer, offendingSymbol, line, charPositionInLine, Diagnostics.DiagnosticDescriptors.COBOL0001.Code, msg);

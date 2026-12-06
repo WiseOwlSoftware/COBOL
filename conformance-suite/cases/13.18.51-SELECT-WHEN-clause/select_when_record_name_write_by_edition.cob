@@ -10,7 +10,7 @@
 *> 2002 (.2002.out): §2002:13.16.49.3 GR1 (cite.py --check) "Any SELECT WHEN clauses of record description entries specified in the file section are
 *> evaluated for READ, REWRITE, and WRITE statements associated with that file when a CODE-SET clause or FORMAT clause is specified", and GR4 "If no record
 *> description entry is selected, the input-output operation is unsuccessful and the I-O status is set to a value indicating a record identification
-*> failure", which is 45 (§2002:9.1.12.6 item 5): the WRITE of tag Z answers 45 and puts nothing on the medium, so the file holds only the tag B record (WRITE 00),
+*> failure", which is 45 (§2002:9.1.12.6 GR5): the WRITE of tag Z answers 45 and puts nothing on the medium, so the file holds only the tag B record (WRITE 00),
 *> and the READ of it is 00, the next 10.
 *> 2014 and 2023 (.out): §2023:13.18.51.4 GR2 (cite.py --check; §2014:13.18.51.3 GR2 prints the same) "SELECT WHEN clauses of record description entries
 *> specified in the file section have no effect for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements

@@ -24,6 +24,9 @@ internal sealed class ExpandTypesPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     // ── TYPEDEF / the TYPE clause (ISO §2023:13.18.58 / §2023:13.18.57; data-model D17) ──────────────────────────────────
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)

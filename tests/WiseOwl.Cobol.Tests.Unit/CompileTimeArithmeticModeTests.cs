@@ -148,7 +148,7 @@ public sealed class CompileTimeArithmeticModeTests
     }
 
     /// <summary>§2002:8.8.1.3.1.1: the magnitude is at most 10^1000 - 10^968, and "Underflow is treated as a SIZE ERROR and is
-    /// not rounded to zero" (§2002:8.8.1.3.1 r2). Thirty-three 31-digit factors give about 10^1023: refused with the
+    /// not rounded to zero" (§2002:8.8.1.3.1 GR2). Thirty-three 31-digit factors give about 10^1023: refused with the
     /// 2002 range named; thirty-one give about 10^961 and stay in range. Thirty-three divisors give about 10^-1023.</summary>
     [Theory]
     [InlineData(33, '*', false)]
