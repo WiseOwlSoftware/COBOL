@@ -4,7 +4,7 @@
 > typed-native C# via Roslyn; no byte substrate). The condensed cross-referenced view is
 > `docs/DESIGN.md` §5; THIS is the full design (decisions + rationale + C# mapping + hard
 > problems + edge cases). The locked invariants and cross-cutting consistency live in the SSOT.
-> **IMPLEMENTED** as `__Dispatch` in `src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs` — emitted names
+> **IMPLEMENTED** as `__Dispatch` in `src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs` — emitted names
 > are `__`-prefixed (`__Dispatch`/`__pc`/`__startPc`/`__exitPc`/`__atExit`/`__N`) to avoid collision with translated
 > COBOL names; this doc's unprefixed `Dispatch`/`pc` sketches denote the same shapes.
 
@@ -16,8 +16,8 @@ A decision-complete design for WiseOwl COBOL's control-flow engine: a single pro
 
 This deep-dive fixes the SEMANTIC control-flow model — the flattened source-order PC space, the ParagraphTable /
 EntryParagraphIndex layout, the exit-bounded recursive dispatch contract, and the two termination exceptions
-(StopRun/ProgramReturn). That model lives in the binder/bound tree and is BACKEND-NEUTRAL behind `ICodeGenBackend`
-(`--backend roslyn|cil`). The C# realizations shown here (one `switch` method, `for`/`while`/`do-while` for inline
+(StopRun/ProgramReturn). That model lives in the binder/bound tree and is BACKEND-NEUTRAL behind `CodeGenBackend`
+(three back ends, each its own assembly (DESIGN-backend-abstraction §3)). The C# realizations shown here (one `switch` method, `for`/`while`/`do-while` for inline
 PERFORM, `goto __sent_<n>` for NEXT SENTENCE) are the Roslyn backend's RENDERING of that model; the future Cecil/CIL
 backend implements the SAME bound contract with its OWN private structure-to-branch lowering (NO shared lowered IR).
 Bound control-flow nodes carry structured forms (paragraph symbols/PC indices, loop descriptors, sentence-boundary
