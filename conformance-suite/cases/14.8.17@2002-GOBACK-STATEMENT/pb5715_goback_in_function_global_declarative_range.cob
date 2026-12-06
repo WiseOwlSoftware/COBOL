@@ -31,8 +31,8 @@
       *> D-GLOB runs for the READ at end of file (no AT END phrase,
       *>   §2002:14.8.45.3 GR6). EC-FLOW-GLOBAL-EXIT is Fatal
       *>   (§2002:14.5.12.1.5); checking is on and D-FLOW applies, so
-      *>   (§2002:14.5.12.1.2 item 2) D-FLOW is executed; its STOP RUN
-      *>   is not a normal completion (§2002:14.5.12.1.1 item 1).
+      *>   (§2002:14.5.12.1.2 GR2) D-FLOW is executed; its STOP RUN
+      *>   is not a normal completion (§2002:14.5.12.1.1 GR1).
       *> DERIVATION.
       *>   IN-DECL 10 - the READ at end (status 10) runs D-GLOB.
       *>   IN-GB-P - D-GLOB's PERFORM enters D-GB's paragraph.

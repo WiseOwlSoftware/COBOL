@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="FileConnector.ProgramStatus"/> reports it through <see cref="Report"/>, so the FILE STATUS item never receives
 /// a value the edition's I-O status clause does not list. §2002:9.1.12 (and §2014:9.1.12, the same values) lists every
 /// condition of the runtime but the four COBOL-2023 adds, and gives a condition the implementor adds the form 9x: "This
-/// condition shall not duplicate any condition specified by the I-O status values 00 through 61" (§2002:9.1.12.9 item 1).
+/// condition shall not duplicate any condition specified by the I-O status values 00 through 61" (§2002:9.1.12.9 GR1).
 /// <para>Each of the four is reported by the value COBOL-85 reports it by (<see cref="IoStatus1985.OwnValues"/>, the one
 /// table of this implementation's 9x and of the conditions an older edition names under another value), so a condition has
 /// one documented value at every edition before 2023: '71' (§2023:9.1.13.10 GR1, a WRITE or REWRITE of a line-framed record

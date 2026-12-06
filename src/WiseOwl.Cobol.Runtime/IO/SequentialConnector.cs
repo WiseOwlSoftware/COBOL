@@ -127,7 +127,7 @@ public sealed partial class SequentialConnector : FileConnector
     internal long TargetReadOrdinal(bool previous) =>
         !MovesBackward(previous) || _readOrdinal == 0 || _startEstablished ? _readOrdinal + 1 : _readOrdinal - 1;
 
-    /// <summary>The file position indicator was established by a successful START (§2023:14.9.30.4 GR21 b): set by
+    /// <summary>The file position indicator was established by a successful START (§2023:14.9.30.4 GR21b): set by
     /// <see cref="StartFirstLastRecord"/> after its reposition, cleared by every reposition (<see cref="SeekToRecord"/>),
     /// by every OPEN and by the READ that consumes it, so it describes only the indicator the START itself left.</summary>
     private bool _startEstablished;

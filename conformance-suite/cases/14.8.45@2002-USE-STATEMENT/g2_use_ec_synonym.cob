@@ -11,7 +11,7 @@
       *> Flow: COMPUTE Q = 5 * 9 into PIC S9 with no SIZE ERROR phrase
       *>   sets EC-SIZE-TRUNCATION; COMPUTE Q = 5 / N with N = 0 sets
       *>   EC-SIZE-ZERO-DIVIDE (§2002:14.6.4). Checking is on, so each runs
-      *>   the declarative naming it (§2002:14.5.12.1.2 item 2), whose
+      *>   the declarative naming it (§2002:14.5.12.1.2 GR2), whose
       *>   FUNCTION EXCEPTION-STATUS is the 31-character, left-justified
       *>   exception-name (§2002:15.28.2 RV1). RESUME AT NEXT STATEMENT
       *>   continues after the interrupted COMPUTE (§2002:14.8.31.3 GR2).

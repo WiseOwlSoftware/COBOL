@@ -16,13 +16,13 @@
       *> The statuses are derived from §2002:14.8.26.3 GR9 ("If the NO
       *> REWIND phrase is ignored, the OPEN statement is successful and
       *> the I-O status associated with file-name-1 is set to '07'") and
-      *> §2002:9.1.12.1 item 5 ('07' when "an OPEN statement with the NO
+      *> §2002:9.1.12.1 GR5 ('07' when "an OPEN statement with the NO
       *> REWIND phrase references a physical file on a non-reel/unit
       *> medium"): the file is a disk file, so OUT-NR and IN-NR are 07.
       *> The read-back shows the opens took effect: §2002:14.8.26.3 GR16
       *> (OUTPUT creates the file), GR12 (INPUT sets the file position
       *> indicator to 1), so the two records read back in order, and the
-      *> third READ is '10' (§2002:9.1.12.3 item 1a). A compiler that
+      *> third READ is '10' (§2002:9.1.12.3 GR1a). A compiler that
       *> accepted the phrase but dropped the OPEN, or opened in another
       *> mode, fails the W/R lines.
        IDENTIFICATION DIVISION.

@@ -316,8 +316,8 @@ they close nothing.
      text end ".)"). A candidate CONTINUES the unit before it when that unit does not end a sentence and the candidate
      opens in lowercase (`and`, `or`, `unless`, `where` ...; a capital opens a sentence, a continuation word's too:
      §2002:14.5.4's "Unless otherwise specified, item identification is done ..." after the list item "reference
-     modification" is a paragraph of its own, kb/Work PB5456): the 2023 text breaks 42 sentences across a plain blank line this way, none across
-     furniture, among them §2023:14.9.35.4's "... TO record-name-1" / "or" / "according to the rules ..." and the
+     modification" is a paragraph of its own, kb/Work PB5456): the 2023 text breaks 42 sentences across a plain
+     blank line this way, none across furniture, among them §2023:14.9.35.4's "... TO record-name-1" / "or" / "according to the rules ..." and the
      "'PICTURE N(length)'" / "where length is the length of the literal" pairs of §2023:13.15.3 and 13.16.3
      (`review/tails.py`, a lower bound). The 42 are the join's test population, kept as `--self-test` data. A candidate
      after an unterminated unit that opens any other way does not join, and the coverage report lists it for reading
@@ -692,9 +692,9 @@ margin units' lines, each read on the span its edition's reader gives (`span`). 
 them is no unit text and stays) and rewrites the text of each numbered rule that held them from the lines the rule scan
 kept for it (`extract`'s `row_lines`, one `rule_text` for both). The row ids do not move and the units are read before
 the carve, so the carve changes only the parent rules' `text`. The same code carves 2002 now and 2023 once its
-paragraphs after a rule are measured (PB5451's mint builds nothing more). On the committed tree no margin paragraph is
-decided, so every catalog is byte-identical; decided in memory, §2002:8.8.1.3.1.3 p2 leaves `2002-GR-8.8.1.3.1.3-3` and is
-the row `2002-GR-8.8.1.3.1.3-p2`.
+paragraphs after a rule are measured (PB5451's mint builds nothing more). Since the 2002 mint (kb/Work PB5456) the 2002
+margin paragraphs are decided: §2002:8.8.1.3.1.3 p2 has left `2002-GR-8.8.1.3.1.3-3` and is the row
+`2002-GR-8.8.1.3.1.3-p2`.
 
 **Step 6 as built (kb/Work PB5452, the 1985 mint).** The campaign's records enter the manifest through ONE importer,
 `scripts/spec/import_dispositions.py` (later slices win, an OVERTURNED refuter's correction wins, a `restates` chain
@@ -713,8 +713,7 @@ takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter reco
 whose regeneration makes a decided unit a row at once, imports its whole campaign in its one mint landing (kb/Work PB5456).
 The 1985 reader then mints: a decided margin paragraph's own lines leave its rule's text (`rule_catalog_1985.carved_lines`,
 `parse(carved=...)`; a display among or after them, a `<pre>` figure, code or a format band, stays in the rule), and every
-unit disposed a row kind is a row (`rule_catalog_1985.mint`) placed among its clause's rows in text order (cite.py
-anchors a clause's rows in that order), with `shape`, `box` read on its printed lines, `level`, `definitional` and, on
+unit disposed a row kind is a row (`rule_catalog_1985.mint`) placed among its clause's rows in text order, with `shape`, `box` read on its printed lines, `level`, `definitional` and, on
 every row of a list a colon unit leads, numbered rules included, the `lead` of point 1. A paragraph or table row is cited
 by its unit designator and never by the rule number its `ordinal` shares (`cite.cited_by_number`); an ITEM's row is cited
 by the numbered rule's designator its id already is (`§1985:IV.4.2.2.1.1 GR1`); `item <n>` names only an item no row
@@ -727,6 +726,23 @@ OVERTURNED block is admitted as a rule block when its items are the rules, or el
 the 1985 catalog's outside block). The parents the carve shrank are split through `record_verdicts.py --edition 1985`,
 their pieces checked wherever they lie in the old text (`rule_moves.carved_from`). Counts: kb/Work PB5452's
 `2026-11-21-mint.md`.
+
+**Step 6 for 2002 (kb/Work PB5456, the 2002 mint).** The ISO extraction (`extract_rule_catalog.extract`) mints every unit
+disposed a row kind as a row after its clause's numbered rules, so `cite.rule_book` places a unit's row by its unit
+(`units_by_locator`), never by a text search in catalog order; a numbered rule is anchored by its number as before. A
+unit's row is cited by its unit designator (`§2002:8.8.4.1.5.2 p1`, `§2002:7 Table 2 row 1`) and an item's row by its
+rule (`§2002:9.2.3 GRL2.1`), and its `page` is the page its own first line prints on (an annex's unit included, whose
+title is no numbered heading). The margin paragraphs after a rule are measured on the 2002 PDF
+(`measure_margin_levels.py --edition 2002`, `scripts/spec/data/margin-levels-2002.json`), and so are the levels of a
+block's second and later lists (`measure_sublist_levels.py --edition 2002`, `sublist-levels-2002.json`); a block of more
+than one list takes a `sublists` kind map, one kind per list, and the importer refuses an `items` map on it. A paragraph
+CONTINUES an unterminated unit only when it opens in lowercase (point 1). An admitted rule block's own printed table
+(the special character words of §2002:8.3.1.1.3.1 SR2, §2002:8.8.1.1 Table 4, §2002:8.8.2 Table 5) is text of the rule it is printed in: its
+units, once read on their own, leave the manifest only through an importer `--skip` key of their clause, digest and
+order (`import_dispositions.clause_entries`); any other entry no unit has is refused. `audit_catalog_coverage.py` holds a
+rule block's printed ordinals to its NUMBERED rows only (`numbered_rows`), and holds sentence for sentence only a clause
+that IS its paragraph rows (`wholly_paragraph_rows`), read as the units read the body (`iso_body` over
+`citation.iso_regions`). Counts and the units left pending: kb/Work PB5456's `2026-12-05-mint.md`.
 
 **Attacked.** Run on the current `prose_paragraphs` (the code PB284 landed), on the clauses the dispositions will
 admit, and once more by an adversarial review of the design (2026-11-12, kb/Work PB479's dated file of that day):

@@ -14,11 +14,11 @@
       *> updated by references to file-name in contained programs".
       *>   cite.py --check "§2002:12.3.4.7.3 GR1" -> OK
       *> The values are the 2002 list (cite.py OK for each clause):
-      *>   00 §2002:9.1.12.1 item 1; 10 §2002:9.1.12.3 item 1a;
-      *>   38 §2002:9.1.12.5 item 6 "an OPEN statement is attempted on a
+      *>   00 §2002:9.1.12.1 GR1; 10 §2002:9.1.12.3 GR1a;
+      *>   38 §2002:9.1.12.5 GR6 "an OPEN statement is attempted on a
       *>   file connector previously closed with lock"; 46 §2002:9.1.12.6
       *>   item 6 b) (the preceding READ was unsuccessful); 42
-      *>   §2002:9.1.12.6 item 2 (CLOSE of a connector not open).
+      *>   §2002:9.1.12.6 GR2 (CLOSE of a connector not open).
       *> EC-I-O checking is not enabled, so no exception links to the
       *> status (§2002:14.5.12.1) and  each statement continues.
       *> DERIVATION OF THE EXPECTED OUTPUT (LFS reset to XX before each

@@ -203,11 +203,22 @@ def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
     expect.equal("nothing left to read on the page", M.unread(recorded), [])
     expect("the lead-ins calibrate", len(leads) > 0)
     margin = M.at_margin(after, recorded)
-    expect.equal("the 2002 margin paragraphs (read on pages 144 and 589-590)",
-                 sorted((p.clause, p.follows, p.unit.text[:30]) for p in margin),
-                 [("15.2", "AR13", "The evaluation of an ALL subsc"), ("15.2", "AR13", "The rules for a function may p"),
-                  ("15.2", "AR13", "When ALL is specified as a sub"), ("15.2", "AR13", "When the definition of a funct"),
-                  ("8.8.1.3.1.3", "GR3", "When a standard intermediate d")])
+    got = {(p.clause, p.follows, p.unit.text[:30]) for p in margin}
+    # Since the 2002 mint (kb/Work PB5456) every admitted rule block's margin is measured: the paragraphs read on pages
+    # 144 and 589-590 stay at the margin, and so does a capitalized sentence after a list item (§2002:14.5.4's
+    # "Unless otherwise specified", which the case-blind continuation join used to fold into item 7).
+    expect.equal("the 2002 margin paragraphs read on pages 144 and 589-590, and §2002:14.5.4's after GR7",
+                 sorted(got & {("15.2", "AR13", "The evaluation of an ALL subsc"),
+                               ("15.2", "AR13", "The rules for a function may p"),
+                               ("15.2", "AR13", "When ALL is specified as a sub"),
+                               ("15.2", "AR13", "When the definition of a funct"),
+                               ("8.8.1.3.1.3", "GR3", "When a standard intermediate d"),
+                               ("14.5.4", "GR7", "Unless otherwise specified, it")}),
+                 [("14.5.4", "GR7", "Unless otherwise specified, it"), ("15.2", "AR13", "The evaluation of an ALL subsc"),
+                  ("15.2", "AR13", "The rules for a function may p"), ("15.2", "AR13", "When ALL is specified as a sub"),
+                  ("15.2", "AR13", "When the definition of a funct"), ("8.8.1.3.1.3", "GR3", "When a standard intermediate d")])
+    expect.equal("every recorded level-0 paragraph is a margin paragraph, and none else",
+                 len(margin), sum(1 for e in recorded.values() if e.get("level") == 0))
 
 
 if __name__ == "__main__":
