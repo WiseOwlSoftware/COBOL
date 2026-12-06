@@ -65,5 +65,32 @@
   "evidence": "Read EmitCompute's multi-target arm: the whole RHS snapshotted once (or both operands of a root * or /), then a per-receiver Settle/Combine; no edition consult beyond EmitArith's size-error shape. Probe runs/r1arith-002 --std 85 aimed at a value that would differ if developed twice: COMPUTE RX RY = FUNCTION RANDOM (7) * 1000, = FUNCTION RANDOM, = FUNCTION RANDOM * 10 / 3, = (FUNCTION RANDOM + 1) ** 2 -> K8..KB SAME in all four (root *, bare function, root /, root **); COMPUTE X Y = (X / Z0) + 1 with no phrase continues (KC). Class c: runs/r7eq-001 COMPUTE X Y EQUAL 5 refused (COBOL0001) at 85, whose format prints only '='. cite.py: OK  §1985:VI.6.8.4 GR2 'the value of the arithmetic expression is developed'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitCompute",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitCompute",
+   "digest": "bf11c34f15df2066e1be45d800546582b4cf938b73f5f9395e8aa21d591e40f8"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#Snapshot",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#Snapshot",
+   "digest": "307aa2af0bd5cafa92dc16ce5d4c4c9a836e41b7774d1a33ab5a3f5c4dc69a59"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#GuardedStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#GuardedStore",
+   "digest": "a67c446a9b60989672580d87dc428fd6c281c7d329c8fd2a70834b3db54f1f8e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
+   "digest": "d6cc339ecda4dbd0afaf08b25900fd00ff89166864e7113f673637d214d10475"
+  }
+ ]
 }

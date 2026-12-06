@@ -90,7 +90,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#EditionArg",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#EditionArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#EditionArg",
    "digest": "cce0ca602a98807e5d5900efbadabd2500f4e3029c52b7f25cc5b34daa3ade53"
   }
  ]

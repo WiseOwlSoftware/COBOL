@@ -99,7 +99,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#CollatePrefix",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#CollatePrefix",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CollatePrefix",
    "digest": "79e634d81144499dd90def1996c85caea28a2be8bc23756f9b76a843733b234a"
   }
  ]
