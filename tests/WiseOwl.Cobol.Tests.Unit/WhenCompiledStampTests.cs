@@ -9,6 +9,7 @@ using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -62,7 +63,7 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         try
         {
             IntrinsicBinder.CompileClock = () => clock;
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), SourceFormat: format));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), SourceFormat: format), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
             Assert.NotNull(result.GeneratedCsPath);
             return File.ReadAllText(result.GeneratedCsPath!);
@@ -112,10 +113,10 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         string dir2 = Directory.CreateDirectory(Path.Combine(TempDir, "d2")).FullName;
 
         var r1 = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir1, "out.dll"), SourceFormat: TestSourceFormat.Inline));
+            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir1, "out.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r1.Success, string.Join("\n", r1.Errors));
         var r2 = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir2, "out.dll"), SourceFormat: TestSourceFormat.Inline));
+            srcPath, EditionInfo.Of(2023), OutputPath: Path.Combine(dir2, "out.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r2.Success, string.Join("\n", r2.Errors));
 
         Assert.Equal(

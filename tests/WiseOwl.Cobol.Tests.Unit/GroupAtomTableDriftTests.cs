@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -48,7 +49,7 @@ public sealed class GroupAtomTableDriftTests : WiseOwlCobolTestBase
         string source = File.ReadAllText(TestRepo.SuiteCase("pb2690_fixed_group_vlg_element_tables_call"));
         string src = Path.Combine(TempDir, "pb2690_atoms.cob");
         File.WriteAllText(src, source);
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), SourceFormat: TestSourceFormat.Inline));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(result.Success, string.Join("\n", result.Errors));
         string cs = File.ReadAllText(result.GeneratedCsPath!);
 

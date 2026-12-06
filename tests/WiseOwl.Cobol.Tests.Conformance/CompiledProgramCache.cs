@@ -10,10 +10,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -132,7 +133,7 @@ internal static class CompiledProgramCache
 
     /// <summary>The real compiler, never the cache — for a test that must observe a fresh compilation (the cache's
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
-    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options) => CompilerDriver.Compile(options);
+    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options) => CompilerDriver.Compile(options, new RoslynBackend());
 
     /// <summary>Place an in-memory program at a path that is STABLE across runs, so its compilation can hit. A
     /// harness that writes its source into a fresh random directory gets a different <c>SourcePath</c> — a

@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
-using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.CSharp.DataDivision;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

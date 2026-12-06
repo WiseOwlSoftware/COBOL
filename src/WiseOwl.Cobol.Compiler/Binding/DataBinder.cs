@@ -2122,7 +2122,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
-            && WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.EditedImageOfNumericValue(
+            && ValueClauseImage.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)
             return (null, edited);
         // A FIGURATIVE CONSTANT OR ALL LITERAL ON A NON-NUMERIC SUBJECT IS A CHARACTER VALUE (kb/Work PB5181): the fill
@@ -2132,11 +2132,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // figurative names no value (SR2 refuses it there).
         if (parent.OperandPic is not { Category: PicCategory.Numeric })
         {
-            var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
+            var fig = FigurativeConstants.Classify(raw);
             if (fig.Kind is { } kind)
             {
                 var cat = parent.OperandPic?.Category;
-                char fill = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, State.Configuration.Collating,
+                char fill = FigurativeConstants.FillChar(kind, State.Configuration.Collating,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, State.Configuration.NationalCollating);
                 return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
             }
@@ -2162,7 +2162,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private static bool IsNumericLiteralOperand(string raw)
     {
         if (StringValue(raw) is not null) return false;
-        var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw.Trim());
+        var fig = FigurativeConstants.Classify(raw.Trim());
         return fig.Kind is null && fig.AllLiteral is null;
     }
 
@@ -2281,7 +2281,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // THE one §2023:8.3.3.6.2 operand classifier (kb/Work PB461) — the private strip here fired only before a
         // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
         // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
-        if (WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
+        if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
         return decimal.TryParse(w, System.Globalization.NumberStyles.AllowDecimalPoint
                 | System.Globalization.NumberStyles.AllowLeadingSign,
             System.Globalization.CultureInfo.InvariantCulture, out decimal v) ? v : null;

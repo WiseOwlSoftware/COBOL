@@ -3,7 +3,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Backend.CSharp.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

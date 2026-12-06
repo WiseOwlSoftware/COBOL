@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp.Roslyn;
+using WiseOwl.Cobol.Backend.CSharp.Verbs;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using static WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter;
+using static WiseOwl.Cobol.Backend.CSharp.Verbs.SortEmitter;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
