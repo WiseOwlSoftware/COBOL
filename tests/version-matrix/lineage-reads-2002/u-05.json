@@ -967,8 +967,8 @@
      "observed": "abnormal run-unit termination ... EC-FUNCTION-NOT-FOUND",
      "sites": [
       "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs (notFoundEc \"EC-FUNCTION-NOT-FOUND\", lines ~554-568, 762, 945)",
-      "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs:278",
-      "src/WiseOwl.Cobol.Compiler/CodeGen/HostEntryEmitter.cs:239",
+      "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs:278",
+      "src/WiseOwl.Cobol.Backend.CSharp/HostEntryEmitter.cs:239",
       "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs:110,156-160 (EC-FUNCTION family IntroducedIn 2002)"
      ]
     },
@@ -1065,7 +1065,7 @@
      "observed": "W=[    ]",
      "sites": [
       "src/WiseOwl.Cobol.Runtime/Control/OmittedFormal.cs:53",
-      "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs:482",
+      "src/WiseOwl.Cobol.Backend.CSharp/EcEmitter.cs:482",
       "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs:941-945",
       "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs:110,156",
       "conformance-suite/cases/8.4.3.2-Function-identifier/pb971_function_arg_omitted.cob/.out (asserts the 2023 name at 2002)"
