@@ -36,14 +36,7 @@ internal static class RecordPlans
     /// image then has no fixed layout a plan can describe.</summary>
     public static bool HasVariableLayout(DataItem record) =>
         RecordLayout.IsVariableLengthRecord(record)
-        || Descendants(record).Any(d => d.OccursSpec is { IsDynamic: true } or { DependingOperand: not null } || d.IsDynamicTable);
-
-    private static IEnumerable<DataItem> Descendants(DataItem item)
-    {
-        yield return item;
-        foreach (var child in item.Children)
-            foreach (var d in Descendants(child)) yield return d;
-    }
+        || DataItem.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } or { DependingOperand: not null } || d.IsDynamicTable);
 
     /// <summary>The plan of one record description entry, whose image is <see cref="RecordLayout.PhysicalWidth"/> bytes.</summary>
     public static RecordPlanModel Of(DataItem record)

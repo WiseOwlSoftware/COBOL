@@ -200,7 +200,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             // rule written down twice always produces.
             bool alphanumericGroup = ItemCategory.IsAlphanumericGroup(item);
 
-            foreach (var sub in Subordinates(item))
+            foreach (var sub in DataItem.DescendantsOf(item))
             {
                 // Anchor at the offending entry — except where that entry is a CLONE of a type declaration's (or a
                 // SAME AS target's) member: its DeclaredAt points into the declaration, which is legal on its own,
@@ -347,15 +347,4 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             }
             : sub.Pic?.Usage;
 
-    /// <summary>Every data item subordinate to <paramref name="group"/>, at any depth, in declaration order.
-    /// SR13/SR14 say "subordinate to", not "immediately subordinate to", so the walk is the whole subtree —
-    /// a COMP leaf two levels down is as much a violation as one directly under the subject.</summary>
-    private static IEnumerable<DataItem> Subordinates(DataItem group)
-    {
-        foreach (var c in group.Children)
-        {
-            yield return c;
-            foreach (var d in Subordinates(c)) yield return d;
-        }
-    }
 }
