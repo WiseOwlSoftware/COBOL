@@ -1,4 +1,4 @@
-## PB6834: the CIL back ends, one lowering written by System.Reflection.Metadata and by Mono.Cecil
+## Entry 4448 — 2026-12-06 02:52 PST — PB6834: the CIL back ends, one lowering written by System.Reflection.Metadata and by Mono.Cecil
 
 Stage 2 of the owner's three-back-end decision (PB6832 was stage 1). `cobol --backend srm` and `cobol --backend cecil`
 compile a COBOL program straight to CIL; `csharp` stays the default and its output is unchanged.
@@ -54,3 +54,4 @@ adds a member the list does not state (proven by a plant). The type names a modu
 **Not in the seam yet.** Properties and events, generic parameters on a definition, field constants, `System.Type` and
 boxed attribute arguments, PDB constants and imports. The next family that needs one adds it to the seam and both
 writers.
+
