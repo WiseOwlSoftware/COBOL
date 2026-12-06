@@ -31,5 +31,8 @@ internal sealed class CallBindExternalAndGlobalPass(Core.ProgramUnitContext prog
     public PassViews Views => PassViews.Appends(FactSetKind.ImageForcedItems);
 
     /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder) => binder.Linkage.CallBindExternalAndGlobal(program);
 }

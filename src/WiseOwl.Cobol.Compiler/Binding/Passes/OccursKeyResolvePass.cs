@@ -29,6 +29,9 @@ internal sealed class OccursKeyResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.OccursKeys;
+
     /// <summary>Post-build OCCURS KEY pass (kb/Work PB1018): resolve every data-name-2 of every table's KEY phrase
     /// ONCE, into <see cref="OccursSpec.ResolvedKeys"/>, which SEARCH ALL and the table SORT then read.
     /// <para>The candidates are the table's OWN subtree from 2002 (<see cref="SymbolTable.IdentifyRegionOperand"/>; kb/Work PB5165 —

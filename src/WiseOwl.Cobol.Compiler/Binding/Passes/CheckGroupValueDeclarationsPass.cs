@@ -58,6 +58,9 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.GroupValue;
+
     /// <summary>The §2023:13.18.63.3 SR1/SR13/SR14 group-level VALUE restrictions — ONE verdict per offending
     /// entry (the entry the programmer must change), anchored at that entry.
     ///
