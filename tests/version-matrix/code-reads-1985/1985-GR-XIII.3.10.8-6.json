@@ -76,5 +76,10 @@
    "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#Add: registers FINAL as control index 0, so ProcessControlFootings(0) at TERMINATE applies CF FINAL's NEXT GROUP at every edition, the reading docs/conformance/3/D-85-TERMINATE-BREAK.md records"
   ],
   "corrected": "The verdict rests on a reading. If the TERMINATE break is taken at the most major control data-name (the literal words of XIII.4.7.4 GR1), the verdict is non-conforming for a report with CONTROL FINAL: CF data-name-1's NEXT GROUP is ignored when it should apply, and CF FINAL's is applied when it should be ignored. Under the recorded determination D-85-TERMINATE-BREAK it conforms."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The refuter's DOUBTFUL (slice 1985-pb2316-c) rests only on the TERMINATE break level, which the 1985 text leaves open (XIII.4.7.4 GR1 vs XIII.3.20.4 GR6); the recorded implementor determination D-85-TERMINATE-BREAK (kb/Work PB5824; IBM SC26-4301-04 3.13.3 rule 5, GnuCOBOL silent) takes it at FINAL, which the code follows. Every other arm (6a-6f) the refuter's probes uphold. PB5853's line-0 question is ruled and landed.",
+  "ref": "docs/conformance/3/D-85-TERMINATE-BREAK.md"
  }
 }
