@@ -1,14 +1,147 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
+using System.Security.Cryptography;
 using WiseOwl.Cobol.Backend.Cil.Model;
 
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
-/// <summary>The writer seam over System.Reflection.Metadata's <c>MetadataBuilder</c> (kb/Work PB6834;
-/// DESIGN-backend-abstraction section 3.5).</summary>
+/// <summary>
+/// The writer seam over System.Reflection.Metadata's <c>MetadataBuilder</c> and <c>ManagedPEBuilder</c> (kb/Work PB6834;
+/// DESIGN-backend-abstraction section 3.5). It writes exactly what the finished <see cref="IlModule"/> states:
+/// <list type="number">
+/// <item>the rows are planned first (<see cref="SrmRowPlan"/>), from the seam's order;</item>
+/// <item>the Module and Assembly rows, the assembly references in the seam's order, then <c>&lt;Module&gt;</c> and every
+/// type with its fields, methods (each body written in its final form by <see cref="SrmBodyEncoder"/>) and parameters,
+/// then the NestedClass, InterfaceImpl and MethodImpl rows in TypeDef order and the custom attributes
+/// (<see cref="SrmAttributeEncoder"/>); every reference row is made once per seam object (<see cref="SrmReferences"/>);</item>
+/// <item>when a PDB is asked for, the portable PDB (<see cref="SrmPdbEncoder"/>) and a debug directory that names it by
+/// file name (CodeView, PDB checksum and Reproducible entries);</item>
+/// <item>the identity is DETERMINISTIC: the PDB id and the PE's content id are SHA-256 hashes of their content, and the
+/// module's MVID is the PE content id's GUID, so one module gives the same bytes on every run.</item>
+/// </list>
+/// A datum the metadata cannot hold where the seam puts it throws <see cref="IlModelException"/>; nothing is dropped.
+/// </summary>
 public sealed class SrmWriter : IIlWriter
 {
     /// <inheritdoc/>
-    public void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options) =>
-        throw new NotImplementedException("kb/Work PB6834 package P1 writes this");
+    public void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+        ArgumentNullException.ThrowIfNull(pe);
+        ArgumentNullException.ThrowIfNull(options);
+        if ((pdb is null) != (options.PdbFileName is null))
+            throw new IlModelException("a PDB stream and a PDB file name are given together or not at all");
+        if (options.PdbFileName is { } name && (name.Length == 0 || Path.GetFileName(name) != name))
+            throw new IlModelException($"the PDB is named '{name}', which is not a file name");
+        if ((module.Kind == IlModuleKind.ConsoleApplication) != (module.EntryPoint is not null))
+            throw new IlModelException(module.Kind == IlModuleKind.ConsoleApplication
+                ? $"the console application {module.AssemblyName} has no entry point"
+                : $"the library {module.AssemblyName} has an entry point");
+
+        var plan = new SrmRowPlan(module);
+        var md = new MetadataBuilder();
+        var il = new BlobBuilder();
+        var bodies = new MethodBodyStreamEncoder(il);
+        SrmPdbEncoder? debug = pdb is null ? null : new SrmPdbEncoder(module);
+
+        ReservedBlob<GuidHandle> mvid = md.ReserveGuid();
+        md.AddModule(0, md.GetOrAddString(module.ModuleName), mvid.Handle, default, default);
+        md.AddAssembly(md.GetOrAddString(module.AssemblyName), module.AssemblyVersion, default, default, default, AssemblyHashAlgorithm.Sha1);
+        var references = new SrmReferences(md, module, plan);
+
+        md.AddTypeDefinition(default, default, md.GetOrAddString("<Module>"), default,
+            MetadataTokens.FieldDefinitionHandle(1), MetadataTokens.MethodDefinitionHandle(1));
+        int methodIndex = 0;
+        for (int t = 0; t < plan.Types.Count; t++)
+        {
+            IlTypeDef type = plan.Types[t];
+            md.AddTypeDefinition(type.Flags, type.Namespace.Length == 0 ? default : md.GetOrAddString(type.Namespace),
+                md.GetOrAddString(type.Name), type.BaseType is null ? default : references.Type(type.BaseType),
+                MetadataTokens.FieldDefinitionHandle(plan.FirstField[t]), MetadataTokens.MethodDefinitionHandle(plan.FirstMethod[t]));
+            foreach (IlFieldDef field in type.Fields)
+                md.AddFieldDefinition(field.Flags, md.GetOrAddString(field.Name), references.FieldSignature(field.FieldType));
+            foreach (IlMethodDef method in type.Methods)
+            {
+                MethodDefinitionHandle handle = plan.MethodOf(method);
+                int bodyOffset = -1;
+                StandaloneSignatureHandle locals = default;
+                if (method.Body is { } body)
+                {
+                    if (!SrmRowPlan.NeedsBody(method))
+                        throw new IlModelException($"{method} has a body, and its flags state it has none");
+                    bodyOffset = SrmBodyEncoder.Write(bodies, method, body, references, md, out locals);
+                }
+                else if (SrmRowPlan.NeedsBody(method))
+                    throw new IlModelException($"{method} has no body, and its flags state an IL body");
+                int firstParameter = plan.FirstParameter[methodIndex++];
+                md.AddMethodDefinition(method.Flags, method.ImplFlags, md.GetOrAddString(method.Name),
+                    references.MethodSignature(method.Signature), bodyOffset, MetadataTokens.ParameterHandle(firstParameter));
+                for (int p = 0; p < method.ParameterNames.Length; p++)
+                    md.AddParameter(ParameterAttributes.None, md.GetOrAddString(method.ParameterNames[p]), p + 1);
+                debug?.AddMethod(handle, method, locals);
+            }
+        }
+
+        foreach (IlTypeDef type in plan.Types)
+        {
+            TypeDefinitionHandle handle = plan.TypeOf(type);
+            if (type.DeclaringType is { } enclosing) md.AddNestedType(handle, plan.TypeOf(enclosing));
+            foreach (IlType implemented in type.Interfaces) md.AddInterfaceImplementation(handle, references.Type(implemented));
+            foreach (IlMethodOverride over in type.Overrides)
+                md.AddMethodImplementation(handle, plan.MethodOf(over.Body), references.MethodDefOrRef(over.Declaration));
+        }
+
+        foreach (IlAttribute attribute in module.AssemblyAttributes) AddAttribute(md, references, EntityHandle.AssemblyDefinition, attribute);
+        foreach (IlTypeDef type in plan.Types)
+        {
+            foreach (IlAttribute attribute in type.Attributes) AddAttribute(md, references, plan.TypeOf(type), attribute);
+            foreach (IlFieldDef field in type.Fields)
+                foreach (IlAttribute attribute in field.Attributes) AddAttribute(md, references, plan.FieldOf(field), attribute);
+            foreach (IlMethodDef method in type.Methods)
+                foreach (IlAttribute attribute in method.Attributes) AddAttribute(md, references, plan.MethodOf(method), attribute);
+        }
+
+        MethodDefinitionHandle entryPoint = module.EntryPoint is { } entry ? plan.MethodOf(entry) : default;
+        DebugDirectoryBuilder? debugDirectory = null;
+        if (debug is not null)
+        {
+            byte[]? pdbHash = null;
+            var pdbBuilder = new PortablePdbBuilder(debug.Builder, md.GetRowCounts(), entryPoint, content =>
+            {
+                pdbHash = Hash(content);
+                return BlobContentId.FromHash(pdbHash);
+            });
+            var pdbBlob = new BlobBuilder();
+            BlobContentId pdbId = pdbBuilder.Serialize(pdbBlob);
+            debugDirectory = new DebugDirectoryBuilder();
+            debugDirectory.AddCodeViewEntry(options.PdbFileName!, pdbId, pdbBuilder.FormatVersion);
+            debugDirectory.AddPdbChecksumEntry(HashAlgorithmName.SHA256.Name!, [.. pdbHash!]);
+            debugDirectory.AddReproducibleEntry();
+            pdbBlob.WriteContentTo(pdb!);
+        }
+
+        var header = new PEHeaderBuilder(imageCharacteristics: module.Kind == IlModuleKind.Library
+            ? Characteristics.ExecutableImage | Characteristics.Dll
+            : Characteristics.ExecutableImage);
+        var peBuilder = new ManagedPEBuilder(header, new MetadataRootBuilder(md), il, entryPoint: entryPoint, flags: CorFlags.ILOnly,
+            debugDirectoryBuilder: debugDirectory, deterministicIdProvider: static content => BlobContentId.FromHash(Hash(content)));
+        var peBlob = new BlobBuilder();
+        BlobContentId peId = peBuilder.Serialize(peBlob);
+        new BlobWriter(mvid.Content).WriteGuid(peId.Guid);
+        peBlob.WriteContentTo(pe);
+    }
+
+    private static void AddAttribute(MetadataBuilder md, SrmReferences references, EntityHandle parent, IlAttribute attribute) =>
+        md.AddCustomAttribute(parent, references.MethodDefOrRef(attribute.Constructor), SrmAttributeEncoder.Encode(md, attribute));
+
+    private static byte[] Hash(IEnumerable<Blob> content)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (Blob blob in content) hash.AppendData(blob.GetBytes());
+        return hash.GetHashAndReset();
+    }
 }
