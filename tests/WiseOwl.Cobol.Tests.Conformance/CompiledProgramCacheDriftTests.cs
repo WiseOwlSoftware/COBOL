@@ -101,6 +101,11 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         Assert.True(first.Result.Success, string.Join("\n", first.Result.Errors));
         var blobs = Directory.GetFiles(Path.Combine(Store, "blobs"), "*", SearchOption.AllDirectories);
         Assert.NotEmpty(blobs);
+        // Every stored blob is one a hit decodes: the runtime beside the program is deployed by the compiler's rule and stored
+        // with no blob, so which blob the directory lists first cannot pick one no hit reads (train perf4: the runtime's blob
+        // sorted first by its hash and the torn blob was never read).
+        string runtimeSha = CompiledProgramCache.Sha256Hex(File.ReadAllBytes(AssemblyPackager.RuntimePath));
+        Assert.DoesNotContain(blobs, b => string.Equals(Path.GetFileName(b), runtimeSha, StringComparison.OrdinalIgnoreCase));
         File.WriteAllBytes(blobs[0], [0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x13, 0x37]);   // one torn blob of the entry's files
 
         var second = Through(Options(src, runDir: "run2"));
@@ -110,6 +115,34 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         Assert.True(ok, detail);
         Assert.Equal("PLAIN", stdout);
         Assert.True(Through(Options(src, runDir: "run3")).Hit, "the real compile stores the blob again: the next one hits");
+    }
+
+    /// <summary>A hit into a directory an earlier compile deployed the runtime into leaves the compiler's own runtime image as it
+    /// was (review pb6823-perf R1-2): the hit deploys the runtime by the compiler's rule and never writes the deployed file in
+    /// place, and that file shares no bytes with the image, so even a write through it in place changes only itself.</summary>
+    [Fact]
+    public void AHitIntoADirectoryHoldingTheRuntime_LeavesTheCompilersRuntimeImageUnchanged()
+    {
+        byte[] image = File.ReadAllBytes(AssemblyPackager.RuntimePath);
+        string src = Write("src/prog.cob", Plain);
+        var first = Through(Options(src));
+        Assert.True(first.Result.Success, string.Join("\n", first.Result.Errors));
+        Assert.False(first.Hit);
+        string deployed = Path.Combine(_dir, "run", Path.GetFileName(AssemblyPackager.RuntimePath));
+        Assert.Contains(deployed, first.Result.OutputFiles);
+
+        using (var f = File.Create(deployed))   // a writer in place: through a hard link this truncated the image itself
+            f.WriteByte(0x5A);
+        Assert.Equal(image, File.ReadAllBytes(AssemblyPackager.RuntimePath));
+
+        var second = Through(Options(src));   // the SAME run directory
+        Assert.True(second.Hit, "an unchanged program must hit");
+        Assert.Contains(deployed, second.Result.OutputFiles);
+        Assert.Equal(image, File.ReadAllBytes(AssemblyPackager.RuntimePath));
+        Assert.Equal(image, File.ReadAllBytes(deployed));
+        var (ok, stdout, detail) = CutRunner.Run(second.Result.OutputDll, Path.Combine(_dir, "run"));
+        Assert.True(ok, detail);
+        Assert.Equal("PLAIN", stdout);
     }
 
     [Fact]

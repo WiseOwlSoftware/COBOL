@@ -763,7 +763,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613); every process its run.py starts holds a slot of the host-wide child budget (§3.11.3, kb/Work PB6807) |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | Linux leg only in the merge group (§1.4, kb/Work PB6591, PB6592); a REPLAY (kb/Work PB6829): `run.py` once per edition its share names, judging the in-process runner's recorded observations through a hook of the WiseOwl adapter, so it starts no program and no `cobol` but one warm compile worker for the 85 compiles the real command makes with its default listing (the in-process judgement of a test is made once per host and shared with `ConformanceSuiteTests`, `JudgedSuite`); the real two-process path runs on a sample that walks every stratum within 64 first-parent commits (`BothRunnersRealCommandDriftTests`, every leg); suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,696 in-suite tests, when an eighth was 405-759 s and each was its CI shard's Conformance wall, the merge group's critical path (kb/Work PB6581, PB6582); held above its floor of 16; a share's wall follows how many shares its shard runs at once, so the Linux leg's 16 shards hold two each (kb/Work PB6613); every process its run.py starts holds a slot of the host-wide child budget (§3.11.3, kb/Work PB6807) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
@@ -890,8 +890,11 @@ before, so a cold run keeps the historical layout.
 
 **Store, concurrency, eviction.** Default store `.cache/compiled-programs/` under the worktree root (git-ignored):
 parallel worktrees never share one, and a removed worktree takes its store with it (`WISEOWL_COBOL_COMPILE_CACHE_DIR`
-relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`) — the
-1.8 MB runtime every program deploys is stored once. Every write is temp-file-then-rename, so parallel test
+relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`). The
+1.8 MB runtime every program deploys is not stored at all: an entry names it with no blob, and a hit deploys it beside the
+program by the compiler's own rule (`AssemblyPackager.DeployRuntime`: left alone when the file there already is this
+runtime, else a copy renamed over it; never a hard link), which the key covers because it hashes the runtime's bytes
+(`RuntimePath` is one of the tool files; kb/Work PB6825, cache format 7). Every write is temp-file-then-rename, so parallel test
 collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (`CompilationInputs.ReadShared`, the ONE such read: the compiler's, and the store's key, verify and store reads call it): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (kb/Work PB6076: 1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
 correctness never depends on the cache. Once per test process, under an exclusive lock file, a store over its cap
 (`WISEOWL_COBOL_COMPILE_CACHE_MAX_MB`, default 4096) drops its least-recently-used half and every blob no survivor
