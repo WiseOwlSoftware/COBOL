@@ -128,7 +128,8 @@ class Profile:
 @dataclass(frozen=True)
 class Step:
     """What one process did: its exit code (None when it did not finish or did not start) and its output. A hook's
-    operation returns one."""
+    operation returns one, or None to decline that one operation, which the adapter's own command then performs (run.py
+    `operation`; an operation the adapter has no command for cannot be declined)."""
 
     returncode: int | None
     stdout: bytes = b""

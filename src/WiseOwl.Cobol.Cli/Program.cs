@@ -670,17 +670,45 @@ internal static class Program
             result.AddError($"{option} must be one of {string.Join(", ", OnOffSpellings)} (got {v}).");
     }
 
+    /// <summary>The options <see cref="CompilerDriver"/> compiles with for a resolved command line: the ONE mapping from
+    /// <see cref="CliOptions"/> to <see cref="CompilerDriver.Options"/>, so the conformance suite's in-process runner and its
+    /// <c>run.py</c> drift test (kb/Work PB6829) read the options the command line means from here.</summary>
+    internal static CompilerDriver.Options ToDriverOptions(CliOptions options) => new(
+        options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
+        SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
+        FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
+        RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
+        ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
+        Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking);
+
+    /// <summary>What a compile prints, and the exit code it ends with: the ONE rendering of a <see cref="CompilerDriver.Result"/> as the
+    /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
+    /// kb/Work PB1538, each to the stream it names; every warning, indented, on standard error ALWAYS, success or failure, so migration
+    /// users see them without a failing build, P2.1; on a failure the back end's failure or refusal headline and every error) and its POSIX exit code
+    /// (<see cref="ExitCode"/>). The conformance suite's replay (kb/Work PB6829) renders the in-process compiler's result through this
+    /// too, so what <c>run.py</c> reads of a replayed compile is what it reads of the command's.</summary>
+    internal static int Report(CompilerDriver.Result result, TextWriter output, TextWriter error)
+    {
+        foreach (var transfer in result.CompileOutput)
+            (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? error : output)
+                .WriteLine(transfer.Text);
+        foreach (string w in result.Warnings)
+            error.WriteLine($"  {w}");
+        if (result.Success) return 0;
+        if (result.Status == CompilerDriver.Outcome.BackendError)
+            error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
+        else if (result.Status == CompilerDriver.Outcome.BackendRefused)
+            error.WriteLine(BackendRefusalHeadline);
+        foreach (string e in result.Errors)
+            error.WriteLine($"  {e}");
+        return ExitCode(result.Status);
+    }
+
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
     {
         var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(
-            options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
-            SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
-            FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
-            RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
-            ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking), Backends.Create(options.Backend));
+        var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend));
         if (timings is not null)
         {
             timings.Stop();
@@ -694,28 +722,8 @@ internal static class Program
         if (options.Listing is { WritesFiles: false } request && result.Listing is { } document)
             WiseOwl.Cobol.Listing.ListingOutput.Write(request.Formats, document, request, Console.Out);
 
-        // What the compilation itself transferred — the lines of its DISPLAY directives (ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
-        // kb/Work PB1538) — each to the compiler stream it names, in the order the directives were met.
-        foreach (var transfer in result.CompileOutput)
-            (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? Console.Error : Console.Out)
-                .WriteLine(transfer.Text);
-
-        // Edition warnings (obsolete/archaic 0903 flags; removed constructs under --permissive) print to stderr
-        // ALWAYS — success or failure — so migration users see them without a failing build (P2.1).
-        foreach (string w in result.Warnings)
-            Console.Error.WriteLine($"  {w}");
-
-        if (!result.Success)
-        {
-            if (result.Status == CompilerDriver.Outcome.BackendError)
-                Console.Error.WriteLine(BackendFailureHeadline(result.GeneratedCsPath));
-            else if (result.Status == CompilerDriver.Outcome.BackendRefused)
-                Console.Error.WriteLine(BackendRefusalHeadline);
-            foreach (string e in result.Errors)
-                Console.Error.WriteLine($"  {e}");
-
-            return ExitCode(result.Status);
-        }
+        int exit = Report(result, Console.Out, Console.Error);
+        if (exit != 0) return exit;
 
         if (options.Run && result.Library)
         {

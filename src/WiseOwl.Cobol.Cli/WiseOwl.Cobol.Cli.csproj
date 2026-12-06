@@ -23,7 +23,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
-    <!-- CompiledProgramCache compiles with the back end Backends.Create constructs (kb/Work PB6834). -->
+    <!-- CompiledProgramCache compiles with the back end Backends.Create constructs (kb/Work PB6834); the runner-drift replay reads
+         the command's own parser, options mapping and result rendering (Program.BuildParser, ToDriverOptions, Report; kb/Work PB6829). -->
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
