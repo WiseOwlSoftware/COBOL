@@ -114,16 +114,21 @@ public sealed class CilCoverageDriftTests
         List<string> witnessed = [.. Unreachable.Keys.Where(Drawn).Select(u => $"{u.Family}: {u.Shape ?? "(the whole family)"} is listed unreachable and a witness draws it")];
         // A shape refused under the family of the statement a node wraps (StatementLowering.Visit(BoundActivationSite)) is
         // drawn under whichever family its witness's wrapped statement has.
-        missing.AddRange(WrappedShapes().Where(w => !drawn.Any(d => d.Shape == w)).Select(w => $"(the wrapped statement's family): {w}"));
+        IReadOnlyList<string> wrapped = WrappedShapes();
+        // The pattern below reads the source; one that matched nothing would make this check vacuous (it did once, when the
+        // argument of CilFamilies.Of was renamed), so the arm's existence is asserted, not assumed.
+        Assert.True(wrapped.Count > 0, "StatementLowering.cs states no refusal under the family of a wrapped statement "
+            + "(_refusals.Refuse(CilFamilies.Of(<statement>).Family, \"...\")): the arm moved or was renamed; update WrappedShapes");
+        missing.AddRange(wrapped.Where(w => !drawn.Any(d => d.Shape == w)).Select(w => $"(the wrapped statement's family): {w}"));
         Assert.True(missing.Count + stale.Count + witnessed.Count == 0, string.Join("\n", [.. missing, .. stale, .. witnessed]));
     }
 
     /// <summary>The shapes <c>StatementLowering.cs</c> refuses under the family of a statement another node wraps
-    /// (<c>_refusals.Refuse(CilFamilies.Of(n.Inner).Family, "...")</c>).</summary>
+    /// (<c>_refusals.Refuse(CilFamilies.Of(written).Family, "...")</c>, whatever the statement's local is named).</summary>
     internal static IReadOnlyList<string> WrappedShapes()
     {
         string statements = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.Cil", "Lowering", "StatementLowering.cs"));
-        return [.. Regex.Matches(statements, @"_refusals\.Refuse\(CilFamilies\.Of\(n\.Inner\)\.Family,\s*""([^""]+)""").Select(m => m.Groups[1].Value)];
+        return [.. Regex.Matches(statements, @"_refusals\.Refuse\(CilFamilies\.Of\([\w.]+\)\.Family,\s*""([^""]+)""").Select(m => m.Groups[1].Value)];
     }
 
     /// <summary>The families <paramref name="witness"/> exercises, read from its bound tree.</summary>
