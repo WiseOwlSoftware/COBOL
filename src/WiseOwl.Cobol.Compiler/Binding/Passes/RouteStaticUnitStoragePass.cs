@@ -27,6 +27,9 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>Route a RECURSIVE unit's WORKING-STORAGE onto the ONE static-field channel (the mechanism the
     /// method-WS D3 pattern established — <see cref="StorageTierSlice.StaticRootFields"/> / <see cref="StorageTierSlice.StaticIndexCells"/>,
     /// consumed by <c>RecordStructEmitter</c>): a no-op unless <see cref="DataBinder.UnitStaticWs"/>. ISO basis on the
