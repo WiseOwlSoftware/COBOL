@@ -111,7 +111,7 @@ until approved (the PB1708 workflow). kb/Work PB2118: the author is Mythos 5.1 u
 for that dispatch (R69 §4), the refuter is Opus, and the section lands as §8 of this document. It states:
 - **The layers and their allowed dependencies.** Editions → Frontend (preprocessor, lexer, parser) → syntax tree →
   Binding (data, procedure) → bound tree → Validation → Lowering → CodeGen (the Roslyn backend behind
-  `ICodeGenBackend`, keeping the CIL backend's seam) → Runtime.
+  `CodeGenBackend`, keeping the CIL backend's seam) → Runtime.
   - Each allowed edge is written down, and an **architecture drift test** fails on any other edge: a Roslyn- or
     reflection-over-metadata test, one rule in one place.
 - **Layout rules.** The namespace equals the folder path; one public type per file; a file name equals its type; and
@@ -153,7 +153,7 @@ is tracked tooling with a self-test, so the next batch is a command, never a bri
 | reference resolution (`reference-resolution`) | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/NameTables/**` | — |
 | validation and edition gating (`validation`) | `src/WiseOwl.Cobol.Compiler/Validation/**` `src/WiseOwl.Cobol.Compiler/Binding/Validation/**` | — |
 | lowering and the bound tree (`bound-tree`) | `src/WiseOwl.Cobol.Compiler/Binding/Bound/**` `src/WiseOwl.Cobol.Compiler.SourceGen/**` | — |
-| Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Compiler/CodeGen/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
+| Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Backend.CSharp/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
 | OO (`oo`) | `src/WiseOwl.Cobol.Compiler/Oo/**` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` | — |
 | runtime values and numerics (`runtime-values`) | `src/WiseOwl.Cobol.Runtime/{Values,Intrinsics,Verbs}/**` `src/WiseOwl.Cobol.Runtime/*.{cs,csproj}` | — |
 | runtime collation, Unicode and globalization (`runtime-text`) | `src/WiseOwl.Cobol.Runtime/{Collation,Unicode,Globalization}/**` | — |
@@ -619,11 +619,11 @@ parse directive fragments (`Expressions → Parsing` 1, `Preprocessor → Expres
 **What the backend reads today, and what it may read.** `DESIGN-backend-abstraction.md` §1.1 (given, §8.6) lists what
 a bound node MAY contain — resolved symbols ("References, not names"), a structural `Place`, categories and numeric
 facts, literal values, neutral runtime-data strings and the control-flow shape — and neither a binder nor a parse
-context is on that list. The input that crosses `ICodeGenBackend` carries both today: `BoundCompilation` holds
+context is on that list. The input that crosses `CodeGenBackend` carries both today: `BoundCompilation` holds
 `Core.CompilationUnitContext Tree` and `IReadOnlyDictionary<OoInterfaceSymbol, DataBinder> InterfaceData`
 (`Binding/Model/BoundCompilation.cs:34,38`); each `BoundUnit` holds `Core.ProgramUnitContext Ctx`, `DataBinder Data`
 and `ReferenceResolver Refs` (`Binding/Model/BoundUnit.cs:34,48-49`); `EmitContext` exposes `DataBinder Data`
-(`CodeGen/Emit/EmitCore.cs:19,34`), and `OoEmitter`, `ProgramEmitter` and `CSharpEmitter` call `BinderDriver`. (The emit-time
+(`Backend.CSharp/Emit/EmitCore.cs:19,34`), and `OoEmitter`, `ProgramEmitter` and `CSharpEmitter` call `BinderDriver`. (The emit-time
 `Place` calls this paragraph used to count are gone: `UnitEmitters.Refs` and the 24 `ResolveItem` calls ended with kb/Work PB2375,
 which builds every item's `Place` at bind time into `BoundUnit.Places` and `OoClassUnit.Places`.) Those are the facts §8.1's refusals rest on (kb/Work PB2293 records the leak
 against backend-abstraction §1.3, whose table does not list it), and the wave kind that removes them is an Extract
@@ -648,8 +648,8 @@ names as they are at the time the test runs):
 | 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound` | the bound tree (the seven `[BoundNode]` roots and their leaves) |
 | 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.Passes`, `.Binding.Repository`, `.Binding.Validation`, `.Binding.NameTables`, `WiseOwl.Cobol.Compiler.Oo` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table and its name tables (`Binding/NameTables/`, namespace `.Binding.NameTables` since §8.3 (10) step 1, kb/Work PB6258; the ownership unit of the name rules) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation` | the post-bind passes and the one edition gate |
-| 11 | `compiler.codegen` | `WiseOwl.Cobol.Compiler.CodeGen`, `.CodeGen.DataDivision`, `.CodeGen.Emit`, `.CodeGen.Roslyn`, `.CodeGen.Verbs` | the backends behind `ICodeGenBackend` (§2023:14.1's statements rendered) |
-| 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and `BackendFactory` after §8.3) | the driver, a composition root |
+| 11 | `compiler.codegen` | `WiseOwl.Cobol.Backend.CSharp`, `.CodeGen.DataDivision`, `.CodeGen.Emit`, `.CodeGen.Roslyn`, `.CodeGen.Verbs` | the backends behind `CodeGenBackend` (§2023:14.1's statements rendered) |
+| 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and the host's `Backends.Create` after §8.3) | the driver, a composition root |
 | 13 | `cli` | `WiseOwl.Cobol.Cli` | the command line, a composition root |
 | — | (tool) | `WiseOwl.Cobol.Compiler.SourceGen` | a build-time generator with no product reference; outside the graph by rule, not by omission |
 
@@ -709,7 +709,7 @@ the assemblies contain that the file does not place fails the test. The file's c
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Binding", "uses": 20, "removedBy": "PB2361 (DataBindResult: BoundUnit.Data and .Refs, BoundCompilation.InterfaceData, OoClassUnit's binder), PB2402 (OoMethodDataScope and OptionsModel.cs's types move with the OO symbols) and PB2399 (the rest: SymbolTable's binder, the binder statics the model calls, BoundCompilation.Turn, LinkageFormal, Table16Operand, the alphabet family); PB2399 moves NationalAlphabetDef with the alphabet family (Draft 6, G1); PB2375 (landed) built the PlaceBuilder in this layer, so OdoModel.SearchDepending, DataItem, FileModel and RecordLayout name no resolver" },
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Binding.Bound", "uses": 2, "removedBy": "PB2400 (move: BoundUnit, OoClassUnit and BoundCompilation to compiler.bound, once they hold no binder, C# chain, parse context or OO-layer answer)" },
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Compiler.Oo", "uses": 5, "removedBy": "PB2402 (move: the OO symbols with the closure they name, to compiler.model; 5 -> 2) and PB2403 (AdapterPair to compiler.model; the OoClassTable answers become BoundCompilation data; 2 -> 0)" },
-    { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Frontend.Generated", "uses": 4, "removedBy": "PB2398 (extract: BoundCompilation.Tree and BoundUnit.Ctx, BoundCompilation.cs:34, BoundUnit.cs:34, carry parse contexts across ICodeGenBackend; each reader's fact becomes a bound-node fact, DESIGN-backend-abstraction §1.1 lists no parse context)" },
+    { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Frontend.Generated", "uses": 4, "removedBy": "PB2398 (extract: BoundCompilation.Tree and BoundUnit.Ctx, BoundCompilation.cs:34, BoundUnit.cs:34, carry parse contexts across CodeGenBackend; each reader's fact becomes a bound-node fact, DESIGN-backend-abstraction §1.1 lists no parse context)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding", "uses": 33, "removedBy": "PB2347 (move: StatementBinder and its SubscriptSegments partial out of Bound/) and PB2405 (the rule families the bound nodes read move into compiler.bound); PB2420 (move: EditionContext, SortCollation, IeeeSpecial to compiler.model) and PB2419 (BoundAllLiteral.Of leaves for ConcatFolder) end the last nine pairs (Draft 6, G1)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Procedure", "uses": 39, "removedBy": "PB2347 (the same move; MoveClassifier and MoveOverlap stay in compiler.bound); the walk reads 39 at 669e32aa9, two pairs more than at 79a4b6c58 (StatementBinder -> PlacementRules, UntilExitPlacement, landed after the census; Draft 7, H1)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Validation", "uses": 1, "removedBy": "PB2347 (StatementBinder moves to Binding/Procedure, the same layer as StatementValidation; a row landed after 79a4b6c58 by the fix lane, measured by the walk at 669e32aa9, StatementBinder.cs:446; Draft 7, H1)" },
@@ -823,7 +823,7 @@ dropped: a binder that needs one adds it to this file in a reviewed change. `com
 each diagnostic as the front end's `Diagnostic` record, and the listing's builder places those records). `compiler.codegen →
 frontend.diagnostics` was added that way too (kb/Work PB4272): the seam reports the front end's `Diagnostic` (the compiler's one severity, `DiagnosticSeverity`, and the one
 diagnostic line, `Diagnostic.Render`; its own `BackendDiagnostic` was folded into it by listing step 3), so no Roslyn type
-crosses `ICodeGenBackend` and no third severity or line format is written.
+crosses `CodeGenBackend` and no third severity or line format is written.
 
 Two measured cycles are dissolved by placement rather than by refusal: `WiseOwl.Cobol.Compiler.Oo ↔ WiseOwl.Cobol.Binding` (34
 and 40 uses) is one layer, and `WiseOwl.Cobol.Frontend.Generated ↔ WiseOwl.Cobol.Frontend.Parsing` (2 and 40) is one layer, for
@@ -1011,7 +1011,7 @@ The rules (each a drift assertion, listed with the measure that shows today's di
    rule). Measured: 19 folder–namespace disagreements (R0-0216–R0-0234) covering 187 authored files (*text scan,
    provisional*), of which 83 are the runtime's `Control/`, `Control/Signals/`, `Values/`, `Values/Numeric/`,
    `Values/Tables/`, `Values/Text/`, `Intrinsics/` and `Verbs/` folders declaring the root namespace, 74 are the
-   compiler's `Binding/Procedure/Verbs/` (40), `CodeGen/Verbs/` (20) and `CodeGen/Roslyn/` and `CodeGen/DataDivision/`
+   compiler's `Binding/Procedure/Verbs/` (40), `Backend.CSharp/Verbs/` (20) and `Backend.CSharp/Roslyn/` and `Backend.CSharp/DataDivision/`
    (7 each) declaring their parent's namespace, 13 are `Oo/` declaring `WiseOwl.Cobol.Compiler.Oo` under a root of
    `WiseOwl.Cobol`, and the rest are the front end's `Common/` (2, in `WiseOwl.Cobol.Common`), `Parsing/` (3, in
    `WiseOwl.Cobol.Frontend.Generated`) and `Pipeline/` (2, in `WiseOwl.Cobol.Frontend`) and the runtime's `Collation/CLDR/`
@@ -1103,7 +1103,7 @@ The rules (each a drift assertion, listed with the measure that shows today's di
     after v1.0 the runtime is the one root spelled with dots, which PROJECT_ORG §1.1 then records as its exception.
 - *Cut 3 is more than a `using` line.* The emitted bodies name runtime types fully qualified inline — the oracle blobs
   carry `WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatalIoStatus` 6,249 times (from
-  `CodeGen/Verbs/IoStatusClass.cs`) and `WiseOwl.Cobol.Runtime.IO` 1,185 times — so Cut 3's oracle difference is every
+  `Backend.CSharp/Verbs/IoStatusClass.cs`) and `WiseOwl.Cobol.Runtime.IO` 1,185 times — so Cut 3's oracle difference is every
   case that emits an I-O status check or a qualified runtime name, not one line per case; the plan's Cut 3 already
   routes every runtime reference through the `RuntimeApi` façade and takes ONE reviewed re-baseline, which §8.3 (9)
   keeps true by making that façade the `RuntimeMembers` catalogue first.
@@ -1868,7 +1868,7 @@ stay, §8.1's bound-tree computations), PB2392 (the rule tables),
 PB2393 (the six small families) and PB2394 (`BoundStatement`'s leaves). PB2393 claims the file's §8.2 rule 2–3
 findings, so when the census computes those rules (PB2351) the generator does not file a second claim on it.
 
-**(9) `WiseOwl.Cobol.CodeGen.RuntimeApi`** — R0-0007 (`CodeGen/Roslyn/` under `WiseOwl.Cobol.CodeGen`, R0-0218);
+**(9) `WiseOwl.Cobol.CodeGen.RuntimeApi`** — R0-0007 (`Backend.CSharp/Roslyn/` under `WiseOwl.Cobol.CodeGen`, R0-0218);
 `RuntimeApiGuardTests` forbids every bare runtime name outside it (step 1, PB2302, routed the last three files,
 `NumericRenderer`, `ConditionRenderer` and `OperandText`, and emptied the ratchet's table). PB2302's guard saw only the
 `Cobol`-prefixed names; kb/Work PB6373 measured 236 spellings of 132 runtime members of other names (`ExceptionState`,
@@ -2739,7 +2739,7 @@ abstract decorators; `PlaceDenotedItemDriftTests` says every kind has an answer)
 `DeferredShape` (`RefResolutionDriftTests`), `AccessSegment` (fixed, dynamic, cell), `WindowCoding` and
 `CellWindowCoding`, `AllCount`, `BoundEoOperand` (2), `MoveKind` and `MoveStore`, `SetFormat` and `IntrinsicDomain`.
 **The numeric carrier is not a hierarchy today**: `NumXCarrier` is an enum
-(`internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }`, `CodeGen/Emit/EmitCore.cs:188`) computed from
+(`internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }`, `Backend.CSharp/Emit/EmitCore.cs:188`) computed from
 three mutually exclusive bools on the record struct `NumX(string Expr, int Scale, bool Dec, bool Real, bool U, bool
 Approximate, int Digits)` (`EmitCore.cs:178-183`), and the enum's totality is already pinned by
 `IntrinsicCarrierAgreementDriftTests`.
@@ -2880,7 +2880,7 @@ SSOTs whose seams §8.1 formalizes (`PIPELINE_DESIGN` D1 and D7; `DESIGN-codegen
 `RuntimeAbi`; `DESIGN-binder-bound-tree` §3.1;
 `DESIGN-runtime-library` §2; `DESIGN-edition-framework` §2.1; `DESIGN-version-conformance-pipeline` §1.1); every
 landed owner decision R00–R69; the oracle and the baseline as the measures; the four-edition mission (D13) and
-typed-native data (no byte substrate). The `ICodeGenBackend` seam stays (`CodeGen/ICodeGenBackend.cs:54`), so a CIL
+typed-native data (no byte substrate). The `CodeGenBackend` seam stays (`Compiler/Backend/CodeGenBackend.cs:54`), so a CIL
 backend drops in behind it; §8.1's refusal of `codegen → binding` and §8.3 (1), (4) and (9) are what make that true for
 the backend's input and for the runtime surface.
 

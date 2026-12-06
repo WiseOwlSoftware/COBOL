@@ -158,7 +158,7 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
 
 **6.1 Make the compiler-under-test edition-parameterized (prerequisite).**
 - `CompilerDriver.Options.Edition` (a validated `EditionInfo`, kb/Work PB2619) already exists and flows to the front-end. **Thread it into the BINDER only**
-  (dual-backend discipline, G4: ALL semantics live in the binder/bound tree behind `ICodeGenBackend`; emitters only
+  (dual-backend discipline, G4: ALL semantics live in the binder/bound tree behind `CodeGenBackend`; emitters only
   render): an edition-variant behavior is resolved at bind time and carried in the bound tree in edition-resolved
   form, so the Roslyn emitter AND the future Cecil/CIL backend satisfy INV-3 for free. Do NOT pass `dialectLevel`
   into `CSharpEmitter`/`OperandText`/`ConditionRenderer` for semantic decisions (the §3 INV-3 hook; not needed until
@@ -196,7 +196,7 @@ public void Construct_MatchesEditionExpectation(string caseId, int edition) {
 ```
 plus the INV-1 continuity property test (NIST corpus × {2002,2014,2023}) and a negative-corpus discovery test.
 
-When the Cecil/CIL backend lands (G4, `--backend cil`), INV-3 behavior-variant cells run per `--backend` (they
+When the Cecil/CIL backend lands (G4, a CIL back end), INV-3 behavior-variant cells run per back end (they
 exercise codegen); INV-1/INV-2 gating cells are front-end-only and run once — keep the harness's compile-and-run
 seam backend-parameterizable.
 
@@ -555,7 +555,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > (0903 ≥2023, VCR 92/128); every other alphanumeric-figurative/ALL → numeric/numeric-edited elementary move
 > rides `move-alphanumeric-figurative-removed-2023` (0902 @2023, VCR 1) with the §-mandated exemptions (ZERO
 > §2023:8.3.3.6.4 GR4; group receivers §2023:14.9.25.4 GR4; ref-mod receivers §2023:8.4.3.3.4).
-> ALL-digit folds to its GR6d3b/GR2 value compile-time (`AllDigitFill` in `MoveEmitter`, `CodeGen/Verbs/MoveEmitter.cs`;
+> ALL-digit folds to its GR6d3b/GR2 value compile-time (`AllDigitFill` in `MoveEmitter`, `Backend.CSharp/Verbs/MoveEmitter.cs`;
 > ALL "5"→9(3)=555, →9V9=5.5); non-digit fills deposit the character image via the `StoreAsImage` character-image
 > storage form (legacy-oracle-adjudicated, provisional per ratified decision 1). Two legacy NON-conformances
 > documented and not mirrored (legacy CBL0906 compile-rejects QUOTE/HIGH/LOW→numeric at every standard;

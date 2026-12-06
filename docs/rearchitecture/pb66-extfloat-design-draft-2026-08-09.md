@@ -22,8 +22,8 @@ Scope: the `E`-symbol PICTURE character-string of §2023:13.18.40 — **PICTURE 
 BLANK WHEN ZERO / VALUE / INITIALIZE interactions · `FUNCTION HIGHEST-ALGEBRAIC` and `FUNCTION LOWEST-ALGEBRAIC`
 · edition gating · diagnostics · the test plan.** Files: `src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs`,
 `Binding/Model/PicInfo.cs`, `Binding/DataBinder.cs`, `Binding/Procedure/Verbs/IntrinsicBinder.cs`,
-`CodeGen/Roslyn/RuntimeApi.cs`, `CodeGen/Emit/NumericRenderer.cs`, `CodeGen/Verbs/{Move,Arithmetic,AcceptDisplay,
-String}Emitter.cs`, `CodeGen/DataDivision/ValueInitializer.cs`, `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs`.
+`Backend.CSharp/Roslyn/RuntimeApi.cs`, `Backend.CSharp/Emit/NumericRenderer.cs`, `Backend.CSharp/Verbs/{Move,Arithmetic,AcceptDisplay,
+String}Emitter.cs`, `Backend.CSharp/DataDivision/ValueInitializer.cs`, `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs`.
 
 Companion docs (this doc defers to them and must be merged into them on landing):
 `docs/DATA_MODEL_DESIGN.md` (the category/storage register — PB66 names it as the owning doc),
@@ -975,12 +975,12 @@ decides and the divergence is recorded, not adopted.
 | `Binding/Procedure/Verbs/IntrinsicBinder.cs:1640,1698` | the float-edited fold arm ahead of the `edited` branch |
 | `Binding/Validation/*` (SIGN) | reject a `SIGN` clause on a float-edited entry (§2023:13.18.52.3 SR1) |
 | `Binding/Passes/VersionConformancePass` `GateData` | key the 2002 row on `IsFloatEdited`, drop the `SkeletonGate` carrier |
-| `CodeGen/Roslyn/RuntimeApi.cs:143-146,269-272` | `EditFormat`/`EditTryFormat` take `PicInfo` and dispatch (D-EF5) |
-| `CodeGen/Emit/NumericRenderer.cs:177` | the `DeEditFloat` arm on the `NumX.Dec` lane |
-| `CodeGen/Emit/EmitCore.cs:71` | widen `NumX.Dec`'s doc-comment (D-EF3) |
-| `CodeGen/Verbs/MoveEmitter.cs:331,337` · `ArithmeticEmitter.cs:303,307` · `AcceptDisplayEmitter.cs:181` · `StringEmitter.cs:231` | pass `PicInfo` instead of the raw mask (no per-site branching) |
-| `CodeGen/DataDivision/ValueInitializer.cs:143,159` · `GroupValueSlicer.cs:46` · `GroupImageCodec.cs:47,51` | the float VALUE arm; the image arms need no change (D-EF1) |
-| `CodeGen/DataDivision/RecordStructEmitter` | emit the per-item `static readonly CobolEdit.FloatMask` (D-EF6) |
+| `Backend.CSharp/Roslyn/RuntimeApi.cs:143-146,269-272` | `EditFormat`/`EditTryFormat` take `PicInfo` and dispatch (D-EF5) |
+| `Backend.CSharp/Emit/NumericRenderer.cs:177` | the `DeEditFloat` arm on the `NumX.Dec` lane |
+| `Backend.CSharp/Emit/EmitCore.cs:71` | widen `NumX.Dec`'s doc-comment (D-EF3) |
+| `Backend.CSharp/Verbs/MoveEmitter.cs:331,337` · `ArithmeticEmitter.cs:303,307` · `AcceptDisplayEmitter.cs:181` · `StringEmitter.cs:231` | pass `PicInfo` instead of the raw mask (no per-site branching) |
+| `Backend.CSharp/DataDivision/ValueInitializer.cs:143,159` · `GroupValueSlicer.cs:46` · `GroupImageCodec.cs:47,51` | the float VALUE arm; the image arms need no change (D-EF1) |
+| `Backend.CSharp/DataDivision/RecordStructEmitter` | emit the per-item `static readonly CobolEdit.FloatMask` (D-EF6) |
 | `Runtime/Values/Numeric/CobolEdit.cs` | `FloatMask`, `FormatFloat`, `TryFormatFloat`, `DeEditFloat`, `FloatStoreOutcome` |
 | `Runtime/Values/Numeric/CobolDec.cs:23` | note the exact-representation use beside the arithmetic-entry comment |
 | `tests/version-matrix/constructs/` | `pic-external-float-2002` → active; **fix the illegal `source` picture** |
