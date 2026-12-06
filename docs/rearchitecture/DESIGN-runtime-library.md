@@ -9,8 +9,8 @@ C# programs call. Upholds the HARD INVARIANTS (typed-native only; spec-first; ba
 pattern; four-editions-in-one; JSON/XML out of scope).
 
 Cross-dimension dependency: the *compiler-side* references to this runtime (~60 runtime members) are funnelled
-through ONE typed `RuntimeApi` façade in the emitter (`CodeGen/Roslyn/RuntimeApi.cs`, a `nameof`-anchored static
-class); the raw-string references still in `CodeGen/Emit/*` migrate onto it incrementally. Several renames/namespace
+through ONE typed `RuntimeApi` façade in the emitter (`Backend.CSharp/Roslyn/RuntimeApi.cs`, a `nameof`-anchored static
+class); the raw-string references still in `Backend.CSharp/Emit/*` migrate onto it incrementally. Several renames/namespace
 moves below are cheap because that façade exists; where a reference has not yet migrated onto it, the migration keeps
 the emitted surface byte-stable (see Migration).
 

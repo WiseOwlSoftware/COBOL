@@ -46,7 +46,7 @@ and share *one* traversal — and we do neither.
 | Bespoke `case Bound…` traversal arms, **duplicated across ~5 walkers** | **205** (emitter 101, `UsageCollectionPass` 51, `VersionConformancePass` 35, …) | grep |
 | How the parallel walkers stay in sync | a **prose comment** ("cross-checked against VersionConformancePass.Recurse") | `UsageCollectionPass.cs:60` |
 | Consequence, observed | **6 missed statement types** in `UsageCollectionPass` (this session's review) | DEVLOG 753 |
-| Emitter size | **7,941 lines / 15 partials** (79 `case Bound` in the main dispatch) | `CodeGen/` |
+| Emitter size | **7,941 lines / 15 partials** (79 `case Bound` in the main dispatch) | `Backend.CSharp/` |
 | Binder size | **18,166 lines** | `Binding/` |
 | Resolve pass pipeline | **19 entries** | `BindPipeline.cs` |
 
