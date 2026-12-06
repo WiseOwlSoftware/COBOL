@@ -2,89 +2,115 @@
  "rule-id": "1985-GR-XIII.3.2.4-4",
  "rule-digest": "f8d052abfd75",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-037",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-b",
   "sources": {
-   "reader": "b62b5a29f334b4cc7737cb6d24ba106b59ab3c44c67679e762a0c676560b5a88",
-   "refuter": "272dd08d3af3f39cc0aad5dc2dba225ff9d01969a506827e1881cb8e459e276d"
+   "reader": "e96ebbcb4ceea011c0384b89b2fe7f769af0e5dd7024516e52a1119380986bb9",
+   "refuter": "a331509e523dcc7f07d703307b1435eeaea0f6c83560bc3cfde04f9d5e9057e7"
   },
   "imported": {
-   "reader": "9a795488f22d3fc8e3932f761fda2dda7eddff626d6e58f51ece5c784e546eeb",
-   "refuter": "f4eace354d2ab1a6b4335f1bfafb6153cac7cbdd11bb2dce1627a1924dd24992"
+   "reader": "21677b804bdda478f9c937ab453ed1ed63d47a7aa2ed2a2d6ea8fefbe9cfb66c",
+   "refuter": "ae9325a660145b4f46bf26f6b1b87f14d4ccca930e10b4413844fbd28ca64203"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.2.4-4",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the REPORT clause of a report file's FD is the clause of XIII.3.3 (REPORT IS / REPORTS ARE report-name-1 ...): admitted among the 1985 report FD clauses (BLOCK, RECORD, LABEL, VALUE OF, CODE-SET) in any order, its report-names bound to the RDs, with its syntax rules enforced.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#reportClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#VisitUnrecognizedClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
+  "requirement": "At 1985 the file description entry of a report file must admit the REPORT clause as XIII-9 presents it (REPORT IS / REPORTS ARE report-name-1 ..., in any position among the FD's clauses) and apply that clause's own rules: each name the subject of an RD (XIII.3.3.3 SR1), each name in one REPORT clause only (SR2), the file referenced only by USE, CLOSE, OPEN OUTPUT/EXTEND (SR3), with the report-file FD's own constraints (sequential file, no record entries); the witnesses cover REPORTS ARE with two names on one file and the format-admission table, not the refusal half or clause-order freedom.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#reportClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows; src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportClauseNames; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs (Constructs.LabelRecordsRemoved2002 check, line 801)",
-    "switches": "LABEL RECORDS (and the other DeletedAt2002 rows of FileDescriptionFormats.Rows) admitted in the report FD at 85, refused COBOL0902 from 2002",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#FormatsIn",
+    "switches": "at 85 a row's Formats1985 replaces Formats: the DATA RECORDS clause is outside the 85 report-file format (§1985:XIII.3.2.2); the REPORT clause row has no 85 override, so the REPORT clause is admitted to the report format at 85 by the same arm as 2023",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileDescriptionClauseAdmitted",
+    "switches": "the edition picks the caption, home entry and format citation of COBOL2604 (85: XIII/VII/IX clauses); admission decision itself is FormatsIn",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportClauseNames",
+    "switches": "Edition.CiteRule chooses the §1985:XIII.3.3.3 or §2023:13.18.46.3 citation of COBOL2714 only",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel in FileDescriptionFormats.cs and ResolveReports: none; the only edition switch is the removal gate of the COBOL-85 FD clauses",
-  "behaviour-differs-by-edition": "yes: the 1985 report FD also admits LABEL RECORDS / VALUE OF beside the REPORT clause; at 2023 LABEL RECORDS is refused COBOL0902",
-  "witnesses-cover": "part: pb1050 covers REPORTS ARE with two names; clause order, REPORTS without ARE, the 1985-only FD clauses beside REPORT and the SR1/SR2/SR3 refusals are not exercised (probed here)",
+  "edition-search": "read FileDescriptionFormats.Rows (IntroducedIn, DeletedAt2002, Formats1985 columns) and grepped Edition/Year/Has( in FileControlBinder.FileSection.cs and ReportSectionBinder.ScreenReportClauseNames; grepped XIII.3.3.3 across src/WiseOwl.Cobol.Compiler.",
+  "behaviour-differs-by-edition": "no for the REPORT clause itself; the companion clauses of a report-file FD differ (LABEL RECORDS/VALUE OF admitted at 85 with the obsolete warning, DATA RECORDS outside the 85 report format)",
+  "witnesses-cover": "part: pb1050 runs REPORTS ARE with two reports on one file and pb1238 the format admission; REPORT IS among other clauses, and the refusal half (unknown report-name, name in two REPORT clauses, REPORT on an indexed file, record entries under a report FD, OPEN INPUT of a report file, DATA RECORDS in a report FD at 85) are not exercised",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_valueof.cob",
-    "printed": "runs: [AAA 1 ] [BBB 1 ] [BBB 2 ] [AAA 2 ] with REPORTS ARE first, CODE-SET, LABEL RECORDS STANDARD, VALUE OF FILE-ID, RECORD, BLOCK",
-    "expected": "§1985:XIII.3.2.2 format, SR2 any order: accepted"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep.cob",
-    "printed": "--std 2023 compile: error COBOL0902: the LABEL RECORDS clause was removed in COBOL-2002",
-    "expected": "later edition refuses the 85-only clause (contrast arm)"
+    "class": "d,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fd1.cob",
+    "printed": "[AAA 1       ] / [AAA 2       ] (EXPECT: MATCH, run fd1-002)",
+    "expected": "FD with BLOCK CONTAINS, REPORT IS R-A, RECORD CONTAINS in any order (XIII.3.2.3 SR2) compiles; two DE lines written"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_linage.cob",
-    "printed": "error COBOL2604: the LINAGE clause ... is not a clause of Format 3 (report) of the file description entry",
-    "expected": "LINAGE is not in the 1985 report FD format: refusal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb1.cob",
+    "printed": "COBOL2714: the REPORT clause names 'R-C', which is not the subject of a report description entry ... (§1985:XIII.3.3.3 SR1)",
+    "expected": "refused (SR1)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_undecl.cob",
-    "printed": "error COBOL2714: the REPORT clause names 'R-C', which is not the subject of a report description entry",
-    "expected": "§1985:XIII.3.3.3 SR1 refusal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb2.cob",
+    "printed": "COBOL2714: 'R-B' already named by the REPORT clause of file 'RPT' (§1985:XIII.3.3.3 SR2)",
+    "expected": "refused (SR2)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_twice.cob",
-    "printed": "error COBOL2714: the REPORT clause names 'R-A', which is already named by the REPORT clause of file 'PRT'",
-    "expected": "§1985:XIII.3.3.3 SR2 refusal"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_recdesc.cob",
-    "printed": "error COBOL2578: file description entry 'PRT' specifies a REPORT clause and has 1 record description",
-    "expected": "§1985:XIII.3.2.3 SR4 refusal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb7.cob",
+    "printed": "COBOL2714 (SR2) and COBOL2423 the clause is written 2 times",
+    "expected": "refused: two REPORT clauses in one FD"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_openin.cob",
-    "printed": "error COBOL2371: OPEN INPUT 'PRT' — a report file shall not be opened INPUT or I-O",
-    "expected": "§1985:XIII.3.3.3 SR3 refusal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb3.cob",
+    "printed": "COBOL2604: the REPORT clause is not a clause of the indexed-file form of the file description entry (§1985:IX.3.2.2)",
+    "expected": "refused (XIII.3.2.3 SR3: a report file is sequential)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb4.cob",
+    "printed": "COBOL2578: FD 'RPT' specifies a REPORT clause and has 1 record description ... (§1985:XIII.3.2.3 SR4)",
+    "expected": "refused (SR4)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb6.cob",
+    "printed": "COBOL2371: OPEN INPUT 'RPT' — a report file shall not be opened INPUT or I-O (§1985:XIII.4.5.3 SR1)",
+    "expected": "refused (XIII.3.3.3 SR3)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-037/src/fdrep_noare.cob",
-    "printed": "runs (REPORTS R-A R-B without ARE)",
-    "expected": "ARE is optional in the format: accepted"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-b/fdb5.cob",
+    "printed": "COBOL0903 obsolete warning, COBOL2604: the DATA RECORDS clause is not a clause of the report-file form ... (§1985:XIII.3.2.1)",
+    "expected": "refused: the 85 report-file FD format prints no DATA RECORDS clause"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.2.4 GR4",
     "check": "OK  §1985:XIII.3.2.4 GR4  (3.2.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.3.3.3 SR1",
+    "check": "OK  §1985:XIII.3.3.3 SR1  (3.3.3 Syntax Rules)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:XIII.3.3.3 SR2",
+    "check": "OK  §1985:XIII.3.3.3 SR2  (3.3.3 Syntax Rules)  the text is in SR2"
+   },
+   {
+    "cite": "§1985:XIII.3.2.3 SR4",
+    "check": "OK  §1985:XIII.3.2.3 SR4  (3.2.3 Syntax Rules)  the text is in SR4"
+   },
+   {
+    "cite": "§1985:XIII.3.2.3 SR3",
+    "check": "OK  §1985:XIII.3.2.3 SR3  (3.2.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "GR4 is a cross-reference to the REPORT clause; the clause is parsed by reportClause, admitted only in Format 3 by FileDescriptionFormats.Rows, and its syntax rules are enforced at 85. The diagnostics at 85 cite §2023 clauses (COBOL2604 lists the 2023 Format 3 clause set, omitting LABEL/VALUE OF that 85 admits); the verdicts are right, the citations are another edition's.",
+  "notes": "GR4 is a cross-reference rule: it places the REPORT clause in the report-file FD and defers its semantics to XIII-9. The grammar's reportClause is a fileDescriptionClause alternative (any order), FileDescriptionFormats.Of makes the FD Format 3 when it is written, and ScreenReportClauseNames enforces XIII.3.3.3 SR1/SR2; every probe matched the 1985 text. -- edition_consulted counts the three sites listed.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -98,10 +124,8 @@
   "rule-id": "1985-GR-XIII.3.2.4-4",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "GR4 is only a pointer ('The REPORT clause is presented on page XIII-9') and the REPORT clause works at 85 (reader's probes, plus fd_ext-001 and fd_range-001 ran with REPORTS ARE R-A R-B; fd_rel-001: a RELATIVE report file is refused COBOL2604, §1985:XIII.3.2.3 SR3). SIBLING FINDING (not this rule): the printed page (rendered PDF page 589, folio XIII-7) shows the report FD's RECORD clause with only 'CONTAINS integer-3 CHARACTERS' and 'CONTAINS integer-4 TO integer-5 CHARACTERS', and §1985:XIII.3.2.4 GR3 limits the other clauses to those 'shown on page XIII-7', yet fd_varying-001 (FD PRT RECORD IS VARYING IN SIZE FROM 1 TO 12 CHARACTERS REPORTS ARE R-A R-B) compiles and runs at --std 85 (under-rejects; at --std 2023 only LABEL RECORDS is refused, so VARYING has no 85 arm). That belongs to the 3.2.2 format / 3.2.4 GR3 row. cite.py: 'OK  §1985:XIII.3.2.4 GR4  (3.2.4 General Rules)  the text is in GR4'; 'OK  §1985:XIII.3.2.4 GR3  (3.2.4 General Rules)  the text is in GR3'.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Binding/FileDescriptionFormats.cs#Rows: Format 3 (report) admits the RECORD clause's VARYING format at every edition; the 1985 report FD (XIII.3.2.2) has none"
-  ],
+  "evidence": "At --std 85: fl1 LINAGE in a report FD (not in §1985:XIII.3.2.2 nor X.4.2.2 Format 3) -> COBOL2604; fv1 RECORD IS VARYING in a report FD (admitted by the IPC Format 3, §1985:X.4.2.2) compiles and runs (OK); fr1 READ of a report file -> COBOL2577 (SR3); fs1 SORT ... GIVING report file -> COBOL2577; fm1 MERGE USING report file -> COBOL2577; fo1 OPEN I-O -> COBOL2371; fa1 REPORTS without ARE first in the FD, USE AFTER STANDARD ERROR ON the report file, OPEN EXTEND, CLOSE WITH LOCK -> runs (OK; COBOL0903 obsolete warning for LABEL RECORDS only); fd9 REPORT clause in an SD -> COBOL0001; far REPORT ARE (format pairs REPORT IS / REPORTS ARE) -> COBOL5506; fx1 GR3: EXTERNAL report file whose nested-program FD omits the REPORT clause -> COBOL6847 (§1985:XIII.3.3.4 GR3). cite.py: OK §1985:XIII.3.2.4 GR4 (the text is in GR4); OK §1985:XIII.3.3.3 SR3 (SR3); OK §1985:XIII.3.3.4 GR3 (GR3); OK §1985:X.4.2.2 (the clause). Every SR and GR of the REPORT clause the pointer rule reaches holds at 85.",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

@@ -2,97 +2,104 @@
  "rule-id": "1985-GR-X.5.2.4-16",
  "rule-digest": "baba02ce1d02",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-200",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-a",
   "sources": {
-   "reader": "26bb19fe1d4bb01c88a769c3a58463eeb8ab46fea462e5c6064d202818529b52",
-   "refuter": "ba0b579a4bec30e41782e838b8dd6d1f645c1ed0730b967486861cfa537b810b"
+   "reader": "28d3dcc59b0a8317dc69a8d5ad56767aa67be8bf3e07b8d8a7d63e4863d7861a",
+   "refuter": "53fbabb57d97b7b50f7ceaaa337609d3c22db9c4ab52e6406fee6aa20d086db8"
   },
   "imported": {
-   "reader": "ac6862ca2a6ba9265655c199acc61011fe73ace27ce8f54d6797dd49344c4579",
-   "refuter": "c5e84b8f720a150ac7d21fc854ecd5a530b301003dde804b90fe2d96aa637edb"
+   "reader": "c44850428404fba804758316ce5a013c6b787201e8351cb4cc0f251e4a18b122",
+   "refuter": "ca91ddd0d61354647c3fa0d5529aa7e651e0c19ce51774d54af977ad5db18b0e"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-X.5.2.4-16",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 END-CALL must close the CALL statement it follows (the most recent unterminated CALL when CALLs nest), making it a delimited scope statement usable where an imperative statement is required, so that statements and conditional phrases written after END-CALL belong to the enclosing statement; without END-CALL a CALL with ON OVERFLOW / [NOT] ON EXCEPTION is conditional, ends at the containing statement's next phrase or the period, and is refused in an imperative slot; an END-CALL no CALL owns is refused; the witness covers one delimited CALL form only.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#callStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#Associates; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#MayAssociate; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#UnownedScopeTerminator; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#MayAssociate",
+    "switches": "ConstructRegistry.IsAvailable(edition, format construct): which CALL conditional-phrase formats exist at the edition (85: ON OVERFLOW format and ON EXCEPTION / NOT ON EXCEPTION format); the END-CALL scope logic itself is edition-blind",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
+    "switches": "citation text only (§1985:IV.6.4.2.1.1 GR8 for CALL)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+    "switches": "the externalized program-name spelling and the not-found exception name per DialectLevel, not the scope",
+    "same-arm-as-latest": true
+   }
+  ],
   "edition-search": "",
+  "behaviour-differs-by-edition": "no: END-CALL's scope closing and the imperative-slot screen are the same code at every edition.",
+  "witnesses-cover": "part: g85_f21_07 exercises a delimited CALL; nesting, phrase association after END-CALL, implicit termination by ELSE or the period, and the refusals are not witnessed",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c7_legal.cob",
+    "printed": "E1 A1 E2 A2 E3 IN-E3 ELSE4 IN-SUBOK E5-TAIL A5 IN-SUBOK E6 N6-TAIL OVF7 SE7-TAIL IN-SUBOK E8 P8",
+    "expected": "after a FAILED call the statement after END-CALL runs (A1, A2); without END-CALL the next statement is in the ON EXCEPTION imperative (IN-E3) and ELSE ends the CALL (ELSE4); an inner END-CALL closes the inner CALL and NOT ON EXCEPTION goes to the outer (E5-TAIL, no BAD5); delimited CALL inside NOT ON EXCEPTION, inside ON SIZE ERROR with ON OVERFLOW (NOT ON SIZE ERROR goes to ADD), bare CALL ... END-CALL, and inside an inline PERFORM"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c7_cond_in_perform.cob",
+    "printed": "error COBOL2796 this CALL statement is written without its explicit scope terminator END-CALL, so it is a conditional statement (§1985:IV.6.4.2.1.1 GR8)",
+    "expected": "refused: an inline PERFORM holds imperative statements"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c7_orphan.cob",
+    "printed": "error COBOL0306 END-CALL appears without a matching CALL statement",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c7_two_endcall.cob",
+    "printed": "error COBOL0306 at the second END-CALL",
+    "expected": "refused: the first END-CALL already closed the CALL"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c7_cond_in_atend.cob",
+    "printed": "E9 / AFTER9",
+    "expected": "END-CALL closes the inner (most recent) CALL; DISPLAY AFTER9 is the outer CALL's ON EXCEPTION tail, closed by the period"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.2.4 GR16",
+    "check": "OK  §1985:X.5.2.4 GR16  (5.2.4 General Rules)  the text is in GR16"
+   },
+   {
+    "cite": "§1985:IV.6.4.3",
+    "check": "OK  §1985:IV.6.4.3  (6.4.3 Scope of Statements)  the text is in the clause; it lies in p3"
+   },
+   {
+    "cite": "§1985:IV.6.4.3",
+    "check": "OK  §1985:IV.6.4.3  (6.4.3 Scope of Statements)  the text is in the clause; it lies in p4"
+   }
+  ],
+  "notes": "callStatement ends at its optional END_CALL, conditionalPhrases' association predicate (ConditionalPhrases.Associates) hands a phrase after END-CALL to the enclosing statement, and ProcedureFormatPass.OnStatementBlock refuses an undelimited conditional CALL in an imperative slot. The seed member ProcedureFormatPass#VisitStatementBlock is now OnStatementBlock (PB6816); CobolErrorStrategy#UnownedScopeTerminator is a member of the ParseErrorDiagnoses class in the same file.",
+  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "seeded": true,
-  "rule-id": "1985-GR-X.5.2.4-16",
-  "verdict": "CONFORMS",
-  "requirement": "At 85 an END-CALL closes the CALL begun by the most recently preceding unterminated CALL (either format, with or without ON OVERFLOW / [NOT] ON EXCEPTION), so a statement after END-CALL belongs to the enclosing statement and a CALL ... END-CALL is an imperative (delimited scope) statement admissible inside another statement's imperative-statement; a CALL with a conditional phrase and no END-CALL is a conditional statement there and is refused; a stray END-CALL is a syntax error.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#callStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#Associates; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#VisitStatementBlock; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#UnownedScopeTerminator; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#MayAssociate",
-    "switches": "ConstructRegistry.IsAvailable(edition, call-on-overflow-removed-2023): at 85 the CALL ON OVERFLOW format associates under the Proved reading; at 2023 only by the superset last-resort reading, then refused",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCallStatement",
-    "switches": "CallOnOverflowRemoved2023 check (COBOL0882 at 2023, silent at 85); END-CALL itself is not gated",
-    "same-arm-as-latest": false
-   }
-  ],
-  "behaviour-differs-by-edition": "yes: only the ON OVERFLOW phrase the delimited CALL may carry (accepted at 85, COBOL0882 at 2023); the END-CALL scope delimiting, nesting and the conditional-statement refusal are the same code at every edition",
-  "witnesses-cover": "part: g85_f21_07 and 1985-GR-X_5_2_4-16 cover only a successful CALL inside IF; not covered: nested CALL ... END-CALL inside another CALL's ON OVERFLOW / NOT ON EXCEPTION, END-CALL after a failed CALL, END-CALL with no phrase, a delimited CALL inside another verb's imperative-statement, and the refusal halves",
-  "probes": [
-   {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr16a.cob",
-    "printed": "OVF1 / EXC2 / AFTER INNER / AFTER OUTER / IN SUB / PLAIN END-CALL / EXC3 / IN IF AFTER 3 / IN SUB / NOT4 / IN SUB / STILL NOT4 / DONE (run gr16a-001)",
-    "expected": "each END-CALL closes the most recent unterminated CALL (§1985:IV.6.4.3): the inner CALL's END-CALL leaves AFTER INNER in the outer ON OVERFLOW; a CALL inside NOT ON EXCEPTION closed by END-CALL leaves STILL NOT4 in the outer phrase"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr16b.cob",
-    "printed": "error COBOL2796: ADD ON SIZE ERROR: this CALL statement is written without its explicit scope terminator END-CALL, so it is a conditional statement ...",
-    "expected": "refused: ON SIZE ERROR takes an imperative-statement and an undelimited CALL ON OVERFLOW is conditional"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr16c.cob",
-    "printed": "error COBOL0306: unexpected 'END-CALL'. END-CALL appears without a matching CALL statement.",
-    "expected": "refused: no CALL to delimit"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr16d.cob",
-    "printed": "OVF1 / SIZE ERR TAIL / DONE",
-    "expected": "CALL ... END-CALL is imperative inside ON SIZE ERROR; the DISPLAY after END-CALL belongs to the ADD's phrase"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr16a.cob",
-    "printed": "--std 2023: COBOL0882 CALL ON OVERFLOW was removed in COBOL-2023 at both ON OVERFLOW sites (run gr16a-002, compile-only)",
-    "expected": "85 accepts ON OVERFLOW (Format 1); 2023 has no such phrase"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.5.2.4 GR16",
-    "check": "OK  §1985:X.5.2.4 GR16  (cite.py --check with \"The END-CALL phrase delimits the scope of the CALL statement\")"
-   },
-   {
-    "cite": "§1985:IV.6.4.3",
-    "check": "OK  §1985:IV.6.4.3  (cite.py --check with \"each explicit scope terminator terminates the statement begun by the most recently preceding\")"
-   }
-  ],
-  "notes": "Both witnesses MATCH at 85. The grammar closes a CALL with END_CALL? after the one conditionalPhrases loop, ConditionalStatements.IsConditional treats a CALL with a phrase and its END-CALL as imperative, and ProcedureFormatPass refuses the undelimited form inside an imperative-statement. Aside, not this rule: COBOL2796's message cites §2023:14.5.1 at --std 85 instead of the 1985 text."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-X.5.2.4-16",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Probes at --std 85 under refute-1985-200/src: g16mix1 (ON OVERFLOW + NOT ON EXCEPTION ... END-CALL) refused COBOL2269; g16mix3 (ON EXCEPTION + ON OVERFLOW) refused COBOL2269; g16mix2 (NOT ON EXCEPTION before ON EXCEPTION, a 2002 phrase order) refused COBOL0900; g16ret (2002 RETURNING) refused COBOL0884; g16cond (undelimited CALL ON EXCEPTION inside another CALL's ON EXCEPTION) and g16cond2 (undelimited IF inside ON OVERFLOW) refused COBOL2796; g16nest (CALL...END-CALL inside IF/ELSE, inside an inner IF in ON EXCEPTION, inside inline PERFORM, inside NOT ON EXCEPTION) printed OVF2/IN INNER IF/IN EXC1/IN OUTER IF/SUB/LOOP/SUB/LOOP/SUB/EXC3/TAIL OF NOT/DONE, each END-CALL closing the nearest CALL. cite.py: OK §1985:X.5.2.4 GR16 the text is in GR16; OK §1985:IV.2.1 the text is in the clause.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitConditionalPhrases: conditional-phrases-any-order-2002 refuses NOT ON EXCEPTION before ON EXCEPTION at 85 (COBOL0900), accepts it from 2002"
-  ],
+  "classes": "b,c,e",
+  "evidence": "c7_nest2 (a CALL with END-CALL inside the ON EXCEPTION phrase of another CALL with END-CALL, where the call fails) printed E-OUT E-IN TAIL-OUT AFTER: the inner END-CALL closes the inner CALL, and TAIL-OUT stays in the outer phrase. c7_ifelse (a delimited CALL in the IF THEN branch, followed by ELSE) printed E1 THEN-TAIL AFTER. c7_evalwhen (the same inside an EVALUATE WHEN) printed E1 W1-TAIL AFTER. c7_callok (a successful CALL with NOT ON EXCEPTION ... END-CALL, then a DISPLAY on the same line) printed IN-SUBOK NOEXC AFTER. c7_disp_endcall (END-CALL after a DISPLAY) was refused with COBOL0306. c7_ovf_notexc (ON OVERFLOW beside NOT ON EXCEPTION) was refused with COBOL2269. cite.py: OK  §1985:X.5.2.4 GR16  (5.2.4 General Rules)  the text is in GR16",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }
