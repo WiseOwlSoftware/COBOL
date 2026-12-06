@@ -152,8 +152,12 @@ WiseOwl COBOL's test assembly `tests/WiseOwl.Cobol.Tests.Conformance` runs the s
 of `suites/wiseowl/manifest.json` (both trees, at every edition each names) through `ConformanceSuiteRunner`, which
 judges exactly as `run.py` does with the WiseOwl adapter, red on FAIL or NO VERDICT; and it compiles every refusal of
 `wiseowl/diagnostics/` at its editions, which must be refused with its code or text. `BothRunnersVerdictDriftTests`
-(partitioned) runs `run.py` through the WiseOwl adapter on the same generated suites and requires both runners to give every suite
-test the same verdict, and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json`, and
+(partitioned) has `run.py` JUDGE what the in-process runner observed of every suite test (a replay: a hook of the WiseOwl adapter, with its
+compile server dropped, answers compile, flag and run from the recording, so nothing is compiled or run twice), requires both runners to give
+every suite test the same verdict, and requires the command line, environment, standard input and files `run.py` builds for each operation to be
+the ones the in-process runner compiled with (the command's own parser and options mapping read the command line); `BothRunnersRealCommandDriftTests`
+runs `run.py` with the real `cobol` command and program runs on a sample that rotates with the git tree (a function of its hash, never of a clock);
+and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json`, and
 holds the WiseOwl adapter's locale pin (a program's default locales are its environment's) to the in-process one.
 
 ### Writing an adapter for another compiler
