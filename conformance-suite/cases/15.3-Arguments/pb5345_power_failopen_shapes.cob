@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5345, PB5886 - the complement of the literal-base
       *> arm of the §2023:15.3 type 6 power screen: a literal integer
@@ -27,10 +26,13 @@
        01  M PIC S9 VALUE -2.
        01  U PIC 9 VALUE 2.
        01  R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (2 ** U, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (1 ** M, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

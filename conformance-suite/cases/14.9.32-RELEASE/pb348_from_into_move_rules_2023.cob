@@ -4,7 +4,6 @@
       *>    GR-14.9.35.4-2, GR-14.9.35.4-7, GR-14.9.51.4-5]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 14.9.32.4 GR4 a), 14.9.51.4 GR5 a), 14.9.35.4 GR7 a) -- each makes a ... FROM
       *> phrase EXACTLY "MOVE identifier-1 TO record-name-1 according to the rules specified for the

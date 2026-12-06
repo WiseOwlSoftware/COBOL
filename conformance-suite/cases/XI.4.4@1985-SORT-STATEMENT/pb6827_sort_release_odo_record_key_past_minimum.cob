@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.4.4.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6827. SD SW RECORD CONTAINS 57 TO 60 over SR1 (X(5), N, a
       *> table OCCURS 1 TO 10 DEPENDING ON N) and SR2 (60, the key SK at

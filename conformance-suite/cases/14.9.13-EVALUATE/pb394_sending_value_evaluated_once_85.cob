@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
@@ -30,7 +29,7 @@
       *>
       *> GR1-EX-B / GR1-EX-C5   The standard's own example with A(1..5) = 1,2,5,4,9 and B = 3.
       *>                        temp = A(3) = 5; MOVE temp TO B makes B = 5; MOVE temp TO C(B) identifies C(5)
-      *>                        with the NEW B and stores the TEMP, so C(5) = 5 => B=5, C5=00005.
+      *>                        with the NEW B and stores the TEMP, so C(5) = 5 => B=5, C5=    5.
       *>                        (Re-reading A(B) after the first store gives A(5) = 9 - the defect.)
       *> GR1-RECV-K / -T3       The receiver half, which stays as it is: MOVE 3 TO K, T(K) with K = 1 stores
       *>                        K = 3 and then identifies T(K) with the NEW K, so T(3) = 3.
@@ -110,6 +109,12 @@
        01 J1             PIC X(5) JUSTIFIED RIGHT.
        01 J2             PIC X(5) JUSTIFIED RIGHT.
        01 J3             PIC X(5) JUSTIFIED RIGHT.
+       01  B-E PIC X.
+       01  C-E1 PIC ZZZZ9.
+       01  K-E PIC X.
+       01  T-E1 PIC ZZ9.
+       01  W-P-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 1 TO A(1)
@@ -119,13 +124,17 @@
            MOVE 9 TO A(5)
            MOVE 3 TO B
            MOVE A(B) TO B, C(B)
-           DISPLAY "GR1-EX-B=" B
-           DISPLAY "GR1-EX-C5=" C(5)
+           MOVE B TO B-E
+           DISPLAY "GR1-EX-B=" B-E
+           MOVE C (5) TO C-E1
+           DISPLAY "GR1-EX-C5=" C-E1
 
            MOVE 1 TO K
            MOVE 3 TO K, T(K)
-           DISPLAY "GR1-RECV-K=" K
-           DISPLAY "GR1-RECV-T3=" T(3)
+           MOVE K TO K-E
+           DISPLAY "GR1-RECV-K=" K-E
+           MOVE T (3) TO T-E1
+           DISPLAY "GR1-RECV-T3=" T-E1
 
            MOVE "ABCDEF" TO W-G
            MOVE W-G TO G2, W-R1
@@ -133,7 +142,8 @@
            DISPLAY "GR1-OVER-R=" W-R1
 
            MOVE W-S(W-P:2) TO W-P, W-RM2
-           DISPLAY "GR1-REFMOD-P=" W-P
+           MOVE W-P TO W-P-E
+           DISPLAY "GR1-REFMOD-P=" W-P-E
            DISPLAY "GR1-REFMOD-R=" W-RM2
 
            COMPUTE F0 = FUNCTION RANDOM(1)
@@ -158,7 +168,8 @@
 
            MOVE 3 TO N
            MOVE ODO-G TO N, J3
-           DISPLAY "GR1-ODO-N=" N
+           MOVE N TO N-E
+           DISPLAY "GR1-ODO-N=" N-E
            DISPLAY "GR1-ODO-J3=[" J3 "]"
 
            COMPUTE F0 = FUNCTION RANDOM(1)

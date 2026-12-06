@@ -20,13 +20,15 @@ rewrite and the lint agree on what a numeric item is. A numeric DISPLAY item tha
 shows itself: an unsigned integer (zero suppression; a single position cannot be edited and stay a digit, so a one-digit
 item goes through a one-character alphanumeric item, the move of an integer item to an alphanumeric one being legal,
 §1985:VI.6.19.4 GR3e, with the digit as the output), a decimal item (the point shown as `.`), an item with a SIGN SEPARATE
-clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c), BLANK WHEN ZERO kept on the
-edited item; the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
+clause (`+9999`, `99.9+`: the sign and digits as the item holds them, §1985:VI.5.12.4 GR6c); the items of a communication description entry (§1985:XIV.2.2.4), a 66-level entry renaming one item, the
 special registers DEBUG-SUB-n and LINAGE-COUNTER (the digits of the LINAGE integer); and GLOBAL items in a contained
 program. Each PROGRAM-ID paragraph to the next is a unit with its own edited items. An operand may be qualified
 (`A OF G`, each reference its own edited item, the qualifiers kept in the MOVE) and SUBSCRIPTED (`CNT (1)`, any subscripts
 on the one line), a DISPLAY may span lines (it ends at a period, or where the next line begins a statement), a line the
-rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one.
+rewrite makes pass column 72 is broken between words, and a unit with no WORKING-STORAGE SECTION is given one. An item
+with a BLANK WHEN ZERO clause is numeric edited already (§1985:VI.5.4.4 GR2) and is DISPLAYed as written; moving it to
+another numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids. Only a DISPLAY the rewrite changes is moved to a line
+of its own; the test's other text keeps its layout, and pseudo-text (`== ... ==`) is never read as statements.
 It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
 lines, a reference modification, a subscript that spans lines, a name declared in two forms, a name too long for its edited
 item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
@@ -235,40 +237,98 @@ def fit(line: str) -> list[str]:
     return out + [line]
 
 
-def split_displays(lines: list[str]) -> tuple[list[str], list[int]]:
-    """The lines of the PROCEDURE DIVISION with every DISPLAY that follows another statement on its line (`COMPUTE K = 1.
-    DISPLAY K.`) moved to a line of its own at the same indent, so the MOVE the rewrite needs can precede it and follow
-    the statements before it, and for each line the index of the line of `lines` it comes from (so a Skip names the
-    test's own line). A text is separated freely between statements (§1985:IV.7.2.2); only a DISPLAY outside a
-    literal and outside a continuation or debugging line is moved."""
+def _outside_literals(line: str) -> list[tuple[int, str]]:
+    """The pieces of a code line's program text (columns 8 to 72) outside its literals, each with its offset in that
+    text. A continuation line's first quote continues the literal of the line before (§1985:IV.7.2.3), so its text up
+    to the quote that closes that literal is literal too (all of it when none does)."""
+    body = _body(line)
+    start = 0
+    if line[6:7] == "-":
+        q = re.search("[\"']", body)
+        if q:
+            close = body.find(q.group(0), q.end())
+            start = close + 1 if close >= 0 else len(body)
+    pieces, at = [], start
+    for k, part in enumerate(LITERAL.split(body[start:])):
+        if k % 2 == 0:
+            pieces.append((at, part))
+        at += len(part)
+    return pieces
+
+
+def pseudo_text_marks(lines: list[str]) -> list[bool]:
+    """For each line, whether it begins inside pseudo-text: the text between a pair of `==` of a REPLACE statement or a
+    COPY ... REPLACING phrase (§1985:XII.2.2, XII.3.2), which holds any text words and is never a statement, so no
+    DISPLAY in it is rewritten or moved."""
+    marks, inside = [], False
+    for line in lines:
+        marks.append(inside)
+        if _code(line):
+            for _, piece in _outside_literals(line):
+                inside ^= piece.count("==") % 2 == 1
+    return marks
+
+
+def _rewrites(text: str, nums: Numerics) -> bool:
+    """Whether the DISPLAY operands in `text` (the statement past its verb) hold a numeric operand the rewrite routes
+    through an edited item (`_operands`, the same reach)."""
+    try:
+        return bool(_operands(text, nums, 0, lambda base, ref, item: base + "-E")[1])
+    except Skip:
+        return True   # the rewrite meets the same operand and skips the whole test, the split with it
+
+
+def split_displays(lines: list[str], nums: Numerics) -> tuple[list[str], list[int], list[bool]]:
+    """The lines of the PROCEDURE DIVISION with every DISPLAY the rewrite routes (one with a numeric operand, `_rewrites`)
+    that follows another statement on its line (`COMPUTE K = 1. DISPLAY K.`) moved to a line of its own at the same
+    indent, so the MOVE the rewrite needs can precede it and follow the statements before it; for each line the index of
+    the line of `lines` it comes from (so a Skip names the test's own line), and whether it begins inside pseudo-text.
+    A text is separated freely between statements (§1985:IV.7.2.2), but the layout is the test's own (`DISPLAY "P1".
+    DISPLAY "P2".` may witness a separator, §2023:8.3.5 SR1), so a DISPLAY the rewrite leaves alone stays where it is,
+    and so does one in a literal, in pseudo-text, or on a continuation or debugging line."""
     out: list[str] = []
     origin: list[int] = []
+    inert: list[bool] = []
+    marks = pseudo_text_marks(lines)
     in_procedure = False
     for number, line in enumerate(lines):
-        origin.extend([number - 1] * (len(out) - len(origin)))
         if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I):
             in_procedure = True
-        if not (in_procedure and _code(line) and line[6] not in "-D"):
-            out.append(line)
-            continue
         body = _body(line)
-        indent = len(body) - len(body.lstrip())
-        cut = []
-        parts = LITERAL.split(body)
-        for k in range(0, len(parts), 2):
-            for m in re.finditer(r"(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])", parts[k], re.I):
-                at = sum(len(x) for x in parts[:k]) + m.start()
-                if body[:at].strip():
-                    cut.append(at)
+        cut: list[int] = []
+        if in_procedure and _code(line) and line[6] not in "-D":
+            inside = marks[number]
+            for at, piece in _outside_literals(line):
+                for m in re.finditer(r"==|(?<![A-Z0-9-])DISPLAY(?![A-Z0-9-])", piece, re.I):
+                    if m.group(0) == "==":
+                        inside = not inside
+                    elif not inside and body[:at + m.start()].strip():
+                        cut.append(at + m.start())
+            if cut:
+                # the last DISPLAY on the line may go on over the lines that follow it, to its end; one the rewrite
+                # cannot follow (a continuation line inside it) is moved, and the rewrite then SKIPs it by that reason
+                try:
+                    rest = "" if body.rstrip().endswith(".") else " ".join(
+                        _body(lines[k]) for k in range(number + 1, _statement_end(lines, number) + 1) if _code(lines[k]))
+                except Skip:
+                    rest = None
+                ends = cut[1:] + [len(body)]
+                cut = [a for a, b in zip(cut, ends) if (rest is None and b == len(body)) or _rewrites(
+                    body[a + len("DISPLAY"):b] + (" " + rest if b == len(body) and rest else ""), nums)]
         if not cut:
             out.append(line)
+            origin.append(number)
+            inert.append(marks[number])
             continue
-        bounds = [0] + cut + [len(body)]
+        indent = len(body) - len(body.lstrip())
         out.append(line[:7] + body[:cut[0]].rstrip() + line[72:])
-        for a, b in zip(cut, bounds[2:]):
+        origin.append(number)
+        inert.append(marks[number])
+        for a, b in zip(cut, cut[1:] + [len(body)]):
             out.append(" " * 7 + " " * indent + body[a:b].rstrip())
-    origin.extend([len(lines) - 1] * (len(out) - len(origin)))
-    return out, origin
+            origin.append(number)
+            inert.append(False)
+    return out, origin, inert
 
 
 UNIT = re.compile(r"^.{6} +PROGRAM-ID\b", re.I)
@@ -326,7 +386,7 @@ def _rewrite_unit(unit: list[str], first: int, text: str,
     """The lines of one source unit, its first the line at index `first` of the text, with each numeric DISPLAY operand
     routed through an edited item; None when the unit DISPLAYs no numeric item."""
     nums = Numerics(unit, outer)
-    lines, origin = split_displays(unit)
+    lines, origin, inert = split_displays(unit, nums)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
     used: dict[str, str] = {}       # edited item -> its PICTURE
     counts: dict[str, int] = {}
@@ -350,7 +410,7 @@ def _rewrite_unit(unit: list[str], first: int, text: str,
     i = 0
     while i < len(lines):
         line = lines[i]
-        if _code(line) and line[6] not in "-D" and re.match(r"\s*DISPLAY\b", _body(line), re.I):
+        if _code(line) and line[6] not in "-D" and not inert[i] and re.match(r"\s*DISPLAY\b", _body(line), re.I):
             j = _statement_end(lines, i)
             block = lines[i:j + 1]
             if any("UPON" in _body(x).upper() for x in block if _code(x)):

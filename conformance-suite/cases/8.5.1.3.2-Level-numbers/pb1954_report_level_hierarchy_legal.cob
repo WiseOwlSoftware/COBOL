@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.1.3.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1954 - COMPILE-ONLY positive. ISO 8.5.1.3.2 (cite.py OK) asks numerically equal level-numbers of
       *> the items immediately subordinate to ONE group item, so each group chooses its own: D1's members are 03 and

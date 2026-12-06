@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5086 - the X3.23-1985 multiple file reel rules, from
       *> the legal side. The MULTIPLE FILE TAPE clause is the source

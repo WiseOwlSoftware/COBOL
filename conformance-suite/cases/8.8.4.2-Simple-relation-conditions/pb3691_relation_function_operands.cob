@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.2.1-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3691 - THE POSITIVE CONTROL for the pb3691-* refusals: a
       *> refusal's failure mode is reaching source the rule ADMITS, so each

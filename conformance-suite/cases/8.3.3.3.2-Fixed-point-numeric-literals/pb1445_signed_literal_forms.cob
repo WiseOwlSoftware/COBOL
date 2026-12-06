@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.3.2-2, 1985-SR-IV.4.2.2.2.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A SIGN ABUTTING ITS DIGITS IS PART OF THE LITERAL; A SEPARATED SIGN IN AN
       *> EXPRESSION IS A UNARY OPERATOR (kb/Work PB1445).

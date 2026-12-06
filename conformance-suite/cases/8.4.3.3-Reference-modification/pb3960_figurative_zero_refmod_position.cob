@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.3.4-5, SR-8.4.3.3.3-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE FIGURATIVE ZERO IN A REFERENCE-MODIFICATION POSITION IS THE
       *> INTEGER 0 (kb/Work PB3960). ISO 8.4.3.3.3 SR4 makes the

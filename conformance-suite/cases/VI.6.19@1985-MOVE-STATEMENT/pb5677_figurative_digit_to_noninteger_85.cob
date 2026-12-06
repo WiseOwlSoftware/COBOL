@@ -55,11 +55,13 @@
        01 NI   PIC 9(3).
        01 NP   PIC 9(3)V99 COMP-3.
        01 NB   PIC 9(3)V99 COMP.
+       01  NI-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE LOW-VALUE TO NV NE NEB NS NI NP NB.
            DISPLAY "NV=" X5 " NE=[" NE "] NEB=[" NEB "]".
-           DISPLAY "NS=" XS " NI=" NI " NP=" NP " NB=" NB.
+           MOVE NI TO NI-E
+           DISPLAY "NS=" XS " NI=" NI-E " NP=" NP " NB=" NB.
            MOVE ZERO TO NV NE.
            MOVE "55555" TO NV.
            MOVE "555555" TO NE.

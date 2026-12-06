@@ -4,7 +4,6 @@
       *>    SR-14.9.51.3-5, FMT-14.9.32.2]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 §2023:14.9.32.3 SR1 / §2023:14.9.51.3 SR5 / §2023:14.9.35.3 SR1 - the ACCEPT side of the
       *> record-name-1 operand rule: the operand IS a logical record of a file description entry, and all
@@ -34,12 +33,14 @@
        01  WS-EOF  PIC X VALUE "N".
        01  WS-N    PIC 9(3) VALUE 0.
        01  WS-ST   PIC X(2).
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SRTF ASCENDING KEY SR-KEY
                 INPUT PROCEDURE IS IN-PROC
                 OUTPUT PROCEDURE IS OUT-PROC.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            PERFORM FD-PARA.
            STOP RUN.
        IN-PROC.

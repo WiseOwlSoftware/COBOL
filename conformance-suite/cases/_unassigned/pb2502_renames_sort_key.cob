@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2502 - a level-66 RENAMES item named as a SORT key data-name. The same record-layout reader
       *> that places an indexed file's RECORD KEY answered "no position" for a RENAMES alias, which the SORT

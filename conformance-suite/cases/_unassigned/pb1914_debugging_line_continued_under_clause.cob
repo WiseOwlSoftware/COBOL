@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1914 - the continuation of a DEBUGGING line belongs to it. With WITH DEBUGGING MODE the
       *> debugging line is source (docs/CONFORMANCE.md D-DEBUG), so the continuation line after it continues

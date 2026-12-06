@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING, the DEBUG-ITEM members
       *> a data-name trigger sets (docs/CONTROL_FLOW_DESIGN.md D20).

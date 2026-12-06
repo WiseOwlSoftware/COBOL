@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-5]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5412 - the LEGAL side of 1985:VII.4.7.3 SR1 ("Record-
       *>   name-1 and identifier-1 must not reference the same storage

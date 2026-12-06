@@ -43,6 +43,10 @@
        01 WX20 PIC X(20).
        01 W2   PIC X(2) VALUE "02".
        01 K    PIC 9 VALUE 0.
+       01  LINAGE-COUNTER-E PIC Z9.
+       01  LINAGE-COUNTER-E1 PIC Z9.
+       01  WLENGTH1-E PIC X.
+       01  K-E PIC X.
        REPORT SECTION.
        RD R1 PAGE LIMIT 10 LINES HEADING 1 FIRST DETAIL 2
              LAST DETAIL 8 FOOTING 9.
@@ -55,8 +59,10 @@
            OPEN OUTPUT LPF.
            MOVE "AA" TO P-REC.
            WRITE P-REC.
-           DISPLAY "LNC=" LINAGE-COUNTER.
-           DISPLAY "LNC-OF=" LINAGE-COUNTER OF LPF.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "LNC=" LINAGE-COUNTER-E.
+           MOVE LINAGE-COUNTER OF LPF TO LINAGE-COUNTER-E1
+           DISPLAY "LNC-OF=" LINAGE-COUNTER-E1.
            MOVE LINAGE-COUNTER TO WX4.
            DISPLAY "LNC-MOVE=[" WX4 "]".
            MOVE SPACES TO WX20.
@@ -67,7 +73,8 @@
            ELSE
                DISPLAY "LNC-REL=NE".
            COMPUTE WLENGTH1 = FUNCTION LENGTH(LINAGE-COUNTER)
-           DISPLAY "LNC-LENGTH=" WLENGTH1.
+           MOVE WLENGTH1 TO WLENGTH1-E
+           DISPLAY "LNC-LENGTH=" WLENGTH1-E.
            CLOSE LPF.
       *> PAGE-COUNTER is 1 after INITIATE; LINE-COUNTER is the line of the
       *> detail just printed, 2 (FIRST DETAIL 2). Their image is 10 digits.
@@ -86,9 +93,11 @@
            PERFORM PAGE-COUNTER TIMES
                ADD 1 TO K
            END-PERFORM.
-           DISPLAY "PC-TIMES=" K.
+           MOVE K TO K-E
+           DISPLAY "PC-TIMES=" K-E.
            COMPUTE WLENGTH1 = FUNCTION LENGTH(PAGE-COUNTER)
-           DISPLAY "PC-LENGTH=" WLENGTH1.
+           MOVE WLENGTH1 TO WLENGTH1-E
+           DISPLAY "PC-LENGTH=" WLENGTH1-E.
            TERMINATE R1.
            CLOSE RPTF.
            STOP RUN.

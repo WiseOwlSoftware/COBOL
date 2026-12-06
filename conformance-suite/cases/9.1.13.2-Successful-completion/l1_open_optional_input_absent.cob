@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.2-4, GR-14.9.27.4-13]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR13 — "If the file is not present, and the
       *> INPUT phrase is specified in the OPEN statement, and the

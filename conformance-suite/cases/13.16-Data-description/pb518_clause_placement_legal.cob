@@ -5,7 +5,6 @@
       *>    1985-SR-X.4.3.3-2, 1985-SR-X.4.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 - the LEGAL placements of the data-description clauses the clause-placement screen
       *> governs (kb/Work PB507 / PB512 / PB518 / PB519), each at the edition that introduced it (all 85-era):

@@ -3,7 +3,6 @@
       *> rules: [GR-14.5.3.3-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3830, branch review R1-1. ISO 14.5.3.3: "Any phrase
       *> encountered is the next phrase of the most-recently preceding

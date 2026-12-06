@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3428 - the positive control of
       *> pb3428-memory-size-unit-word: the X3.23-1985 MEMORY SIZE clause

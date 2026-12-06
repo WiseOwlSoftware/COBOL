@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.27.4-9]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR9 — "Execution of the OPEN statement does not
       *> obtain or release the first record."

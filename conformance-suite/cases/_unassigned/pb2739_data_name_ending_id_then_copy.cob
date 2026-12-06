@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB2739ID.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2739 - a data name that merely ENDS in -ID (CUSTOMER-ID)
       *> is not a PROGRAM-ID / CLASS-ID / ... paragraph header, so a MOVE

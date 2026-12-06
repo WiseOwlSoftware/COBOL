@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4919 - the X3.23-1985 RERUN clause's optional words.
       *> The printed general format (§1985:VII.2.12.2, page VII-17):

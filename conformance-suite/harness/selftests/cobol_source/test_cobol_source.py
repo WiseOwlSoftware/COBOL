@@ -26,6 +26,15 @@ def _issues(data, *shows, environment=()):
                            "           STOP RUN."))
 
 
+def case_blank_when_zero_makes_a_numeric_item_numeric_edited(expect):
+    # §1985:VI.5.4.4 GR2, §2023:13.18.8.4 GR2: "the category of the item is considered to be numeric edited"
+    ws = ["       WORKING-STORAGE SECTION.", "       01 B1 PIC 9(3) BLANK WHEN ZERO.", "       01 B2 PIC 99V9 BLANK ZERO.",
+          "       01 B3 PIC S99 SIGN LEADING SEPARATE BLANK WHEN ZERO.", "       01 N PIC 999."]
+    expect.equal("only the item without the clause is refused", _issues(ws, "B1", "B2", "B3", "N"), ["N"])
+    expect.equal("no BLANK WHEN ZERO item is offered to the rewrite", sorted(T.editable_items(
+        [t for u in T.source_units(_toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.",
+                                         "       DATA DIVISION.", *ws)) for t in u.data])), ["N"])
+
 def case_cd_clauses_define_items_with_the_standard_pictures(expect):
     cd = ["       COMMUNICATION SECTION.", "       CD C FOR INPUT", "           SYMBOLIC QUEUE IS Q", "           MESSAGE COUNT IS MC",
           "           STATUS KEY IS SK", "           TEXT LENGTH IS TL.", "       CD O FOR OUTPUT", "           ERROR KEY IS EK",

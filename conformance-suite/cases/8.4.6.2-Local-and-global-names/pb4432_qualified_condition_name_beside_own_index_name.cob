@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4432 review R2-1 - ISO 8.4.6.2.1 2): "If only one item is identified, it is the referenced item." Rule 1
       *> applies qualification over the whole set before rule 3 ranks it by source element. PB4432AG declares the GLOBAL

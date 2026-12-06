@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.27.4-6, GR-14.9.35.4-3, GR-14.9.51.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR6 — "When a file connector is not open, no
       *> statement shall be executed that references the associated

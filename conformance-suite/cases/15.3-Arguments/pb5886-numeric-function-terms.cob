@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5886 refused S2 - FUNCTION MAX (S2) as a real term
       *> that does not cancel.
@@ -26,8 +25,10 @@
        WORKING-STORAGE SECTION.
        01  S2 PIC 9V9 VALUE 0.2.
        01  R  PIC 9(18).
+       01  R-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION FACTORIAL (S2 - FUNCTION MAX (S2)).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

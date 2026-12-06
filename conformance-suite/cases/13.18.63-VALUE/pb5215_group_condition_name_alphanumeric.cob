@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.63.3-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5215 - the legal side. An alphanumeric group item has class
       *> and category alphanumeric (§2023:8.5.2.1), and a condition-name takes its conditional
