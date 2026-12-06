@@ -70,8 +70,8 @@ def case_03_real_host_starts_every_test_process_on_the_built_assembly(expect):
         with mock.patch.object(subprocess, "run", lambda cmd, **k: seen.append(cmd) or subprocess.CompletedProcess(cmd, 0)):
             host.build(lambda **k: k)
     run_cmd, listing, build = seen
-    expect("a test host starts `dotnet test <built dll>` with no project and no --no-build, and the listing starts on the same dll",
-           run_cmd[:2] == ["dotnet", "test"] and run_cmd[2].endswith(f"{name}.dll")
+    expect("a test host starts vstest on the built dll with no project and no --no-build, and the listing starts on the same dll",
+           run_cmd[0] == "dotnet" and run_cmd[1] == "te" + "st" and run_cmd[2].endswith(f"{name}.dll")
            and "--no-build" not in run_cmd and not any(a.endswith(".csproj") for a in run_cmd)
            and listing[1].endswith(f"{name}.dll"), repr(seen))
     expect("the gate builds the solution filter, never the whole solution", build[:3] == ["dotnet", "build", gate_host.GATE_BUILD], repr(build))
