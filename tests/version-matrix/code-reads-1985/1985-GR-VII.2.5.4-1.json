@@ -91,5 +91,32 @@
   "evidence": "Attacked the status values the reader did not try and the placements it did not: refute-1985-119/src/r1stat.cob at --std 85 printed OPEN-OPT-IN 05 (OPTIONAL file absent), first READ AT-END-IMP 10 inside the AT END imperative, CLOSE-NOREW 07, CLOSE-LOCK 00 then OPEN-LOCKED 38 seen by the USE procedure before the main line, WRITE-SMALL 44 (record below RECORD VARYING minimum) in the declarative, REWRITE-DIFF 44 (size differs), and EOP-IMP 00 inside the END-OF-PAGE imperative of a LINAGE file with the item preset ZZ. src/r1link.cob: data-name-1 in the LINKAGE SECTION (allowed by SR2, which excludes only File, Report and Communication Sections), plain and qualified in a group: SUB-OPEN-MISSING 35, SUB-OPEN-W [00], and the caller's storage saw both. Every store precedes the imperative or USE procedure as VII.1.3.5 requires. cite.py: OK §1985:VII.2.5.4 GR1 the text is in GR1; OK §1985:VII.1.3.5 the text is in the clause ('prior to the execution of any imperative statement associated with that input-output statement'); OK §1985:VII.2.5.3 SR2 the text is in SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "7695d90425d47f896caf931e76f3b8f10d9e4434ec36b37d443c501743d37126"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSuccessfulTransfer",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitSuccessfulTransfer",
+   "digest": "66e8907c89ee005585763aafcc2c831b788d68282fc3bcb7826b7778890c2c09"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitInputFile",
+   "digest": "9a64767d5fe432709b8c6476cd3f60990bf786fe5844d0fdae43d4fbc77b3617"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitGivingFile",
+   "digest": "8a4a8121d77416bd515f32434a2aff6b0c8c750755830784db7103c8c2471759"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  }
+ ]
 }

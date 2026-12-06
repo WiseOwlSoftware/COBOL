@@ -196,7 +196,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// (kb/Work PB208), the level-88 literals of format 3 and the report-section literals of format 4 (kb/Work
     /// PB586 — the first called here directly and the second not at all, and that is how SR2's range half never
     /// reached either), and directly by exactly one other kind of site: the
-    /// group-level VALUE (<c>DataBinder.GroupValue</c>). A NEW direct caller inherits only ONE of SR2's
+    /// group-level VALUE (<c>CheckGroupValueDeclarationsPass</c>). A NEW direct caller inherits only ONE of SR2's
     /// two halves — the CLASS half here, never the RANGE half <see cref="ValidateNumericValue"/> carries —
     /// so route it through the funnel unless its subject cannot be of category numeric at all, which is the
     /// group arm's standing reason (§2023:8.5.2.1 gives a group item category alphanumeric, national or
@@ -226,7 +226,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // validator, the VALUE initializer, the SET store and the condition test all part the same text the same
         // way. NULL/NULLS stays out (includeNull: false) — it is not a character figurative and this rule's
         // national/alphanumeric allowance never covered it.
-        var figOp = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw, includeNull: false);
+        var figOp = FigurativeConstants.Classify(raw, includeNull: false);
         string? allRaw = figOp.AllLiteral;
         LiteralClass? allLit = allRaw is null ? null : CobolLiteral.ClassOf(allRaw);
         bool isNatLit = lit is LiteralClass.National || allLit is LiteralClass.National;
@@ -350,7 +350,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                     // fold (EmitText.RepeatToWidth → the runtime's CobolString.FigToWidth), which is where
                     // MoveEmitter.AllDigitFill takes the same rule from. It was open-coded here (kb/Work PB461):
                     // a second copy of GR2 that could drift from the runtime the emitted code measures against.
-                    content = WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText.RepeatToWidth(content, Math.Max(pic.Digits, 1));
+                    content = WiseOwl.Cobol.Runtime.CobolString.FigToWidth(content, Math.Max(pic.Digits, 1));
                 if (IsNumericLiteralForm(content))
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "

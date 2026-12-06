@@ -108,5 +108,17 @@
   "evidence": "rf1.cob at --std 85 (E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-184/runs/rf1-001): P-scaled integer items RANGE(NP 1) NP PIC 9PP=100 -> 99, RANGE(NF 1) NF PIC PP9=.009 -> 0.991; 19-digit range RANGE(A B)/2 with A=+18 nines, B=-18 nines -> 999999999999999999 (exact); real argument RANGE(SQRT(16) 1) -> 3; CHAR(RANGE(NP 34)) admitted as integer -> A. rf11 (rf11-002): RANGE(A .000000000000000017) - A -> -.000000000000000017 (scale 0 vs 18 aligned exactly). rf9: FUNCTION RANGE with no argument refused COBOL1504. cite.py: OK §1989:A.2.36.4 RV1 'greatest value of argument-1 minus the least value of argument-1'. cite.py: OK §1989:A.2.2 AR3 'A data item of the class alphabetic or alphanumeric or a nonnumeric literal must be specified'; OK §1989:A.2.3 'A numeric function may not be referenced where an integer operand is required'; OK §1985:IV.4.3.8.3.3 SR2 'A reference-modifier may be specified only for functions of the category alphanumeric'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AlignedArgs",
+   "digest": "c7b13e5fc71948f92f11e168d553f9922a16a8369cf25f7226f97d45829c8653"
+  }
+ ]
 }

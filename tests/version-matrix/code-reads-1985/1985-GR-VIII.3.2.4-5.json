@@ -91,5 +91,12 @@
   "evidence": "Attacked the sequential RECORD clause rules the reader did not carry onto a relative FD: GR10c (no DEPENDING ON, size from the ODO count), GR9, GR11 and GR12. Probe r4_rel.cob at --std 85 (runs/r4_rel-001), relative random: FD RECORD IS VARYING FROM 2 TO 8 with no DEPENDING ON over C PIC 9 + T OCCURS 1 TO 7 DEPENDING ON C: WRITE C=1 and C=7 -> 00, 00; read through a second FD with DEPENDING ON L: R1 L=02 [1A], READ INTO L=08 W=[7BCDEFGH    ] (GR11, GR12 a), READ INTO of the 2-position record L=02 W=[1A          ]; an INVALID KEY READ (23) leaves L=55 (GR9); WRITE with L=5 -> 00 and L unchanged; WRITE L=1 -> 44 (INVALID KEY not taken), REWRITE L=9 -> 44. The relative clause behaves as the sequential one. cite.py: 'OK  §1985:VIII.3.2.4 GR5  (3.2.4 General Rules)  the text is in GR5'; 'OK  §1985:VII.3.8.4 GR9  (3.8.4 General Rules)  the text is in GR9'; 'OK  §1985:VII.3.8.4 GR12  (3.8.4 General Rules)  the text is in GR12'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

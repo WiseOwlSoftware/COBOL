@@ -92,7 +92,7 @@ FROZEN_BANNER = (
 # its uses kept them alive (census 79a4b6c58 counted 141 DiagnosticDescriptors members used whose only callers were the
 # legacy engine, PB2194). A project that is neither census nor reader is refused, so nothing is ever measured short.
 CENSUS_PREFIX = "WiseOwl.Cobol."
-# The assembly generated programs call: CodeGen/AssemblyPackager.cs copies WiseOwl.Cobol.Runtime.dll beside every compiled
+# The assembly generated programs call: Backend/AssemblyPackager.cs copies WiseOwl.Cobol.Runtime.dll beside every compiled
 # program, and the emitter writes calls to it as TEXT, so its members are reached by names inside string literals.
 EMITTED_SURFACE = ["WiseOwl.Cobol.Runtime"]
 

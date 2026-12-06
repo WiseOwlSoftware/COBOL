@@ -20,9 +20,13 @@ using Core = CobolParserCore;
 /// <paramref name="Factory"/>, its factory half) or an interface. A computed object (a view, a function) arrives as an
 /// instance <paramref name="Receiver"/> with no roster, and the roster is read from the receiver's description.
 /// <paramref name="Described"/> is that description for a PROBE of a computed object whose temporary does not exist
-/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.</summary>
+/// yet (a function's result, kb/Work PB2073): the function's RETURNING item, read without binding the activation.
+/// <paramref name="SuperFrom"/> is the class containing the method of a SUPER object, whose SUPER selections a class with
+/// several superclasses checks (<see cref="OoClassSymbol.RecordSuperSelection"/>; kb/Work PB5580); its <paramref name="Form"/>
+/// says whether the SUPER names no object-class-name-1 (<see cref="InvokeForm.Super"/>, §2023:8.4.3.8.4 GR3) or one
+/// (<see cref="InvokeForm.SuperOf"/>, GR4).</summary>
 internal readonly record struct PropertyReceiver(InvokeForm Form, Place? Receiver, OoClassSymbol? Class,
-    OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null);
+    OoInterfaceSymbol? Interface, bool Factory, DataItem? Described = null, OoClassSymbol? SuperFrom = null);
 
 /// <summary>
 /// ⛔ <b>§2023:8.4.3.1.2 FORMAT 7 — <c>property-name-1 OF identifier-3</c> — RESOLVED BY THE ORDINARY IDENTIFIER RESOLVER</b>
@@ -256,6 +260,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // the category the sniff asks about — with NO temp, NO pending op and NO diagnostics. The committing resolution
         // that follows does all three exactly once.
         if (refs.Probing) return (model, null);
+        foreach (var accessor in new[] { get, set })
+            if (accessor is not null) receiver.SuperFrom?.RecordSuperSelection(accessor, unqualified: receiver.Form is InvokeForm.Super);
 
         // A property reference invokes the get / set accessor METHOD (§2023:8.4.3.9.4 GR1/GR2): the source element
         // "invokes any method" for ISO §2023:7.3.14.4 GR4 b, though the text is a qualified data reference.

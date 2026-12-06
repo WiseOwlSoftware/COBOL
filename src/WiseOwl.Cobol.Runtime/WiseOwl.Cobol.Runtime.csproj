@@ -72,12 +72,18 @@
       runtime's sources or build files change; an unchanged runtime costs two up-to-date checks.
     * Each image is a content item copied to ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll in the output of every project
       that references this one (the compiler, the CLI, the test hosts) and in the CLI's publish output, which is
-      what the tool package packs. CodeGen/AssemblyPackager.cs picks this platform's image.
+      what the tool package packs. The compiler's Backend/AssemblyPackager.cs picks this platform's image.
     * RuntimeIdentifiers + PublishReadyToRun are static so restore fetches the crossgen2 pack and each platform's
       runtime pack; the portable build itself is unchanged.
     * CobolRuntimeReadyToRun=false turns it off: the portable assembly is then the one programs load.
+    * The assembly a referencing project compiles against is the portable one, whatever RuntimeIdentifier that project
+      builds for (IsRidAgnostic). RuntimeIdentifiers alone would make the SDK hand a referencer's RuntimeIdentifier to
+      this project, and a referencer's RID-specific build (the CLI's ReadyToRun publish, kb/Work PB6808) would then look
+      for obj/<configuration>/<tfm>/<rid>/ref/WiseOwl.Cobol.Runtime.dll, which no build makes (CS0006, merge group
+      47590423133). The per-platform images above are this project's own publish, under its own global properties.
   -->
   <PropertyGroup>
+    <IsRidAgnostic>true</IsRidAgnostic>
     <RuntimeIdentifiers>$(CobolRuntimeReadyToRunIdentifiers)</RuntimeIdentifiers>
     <PublishReadyToRun>true</PublishReadyToRun>
     <SelfContained>false</SelfContained>

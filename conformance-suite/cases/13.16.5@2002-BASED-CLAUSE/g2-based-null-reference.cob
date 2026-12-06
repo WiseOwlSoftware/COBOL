@@ -12,7 +12,7 @@
       *> data-address pointer "has an initial value of NULL".
       *> Checking is enabled by >>TURN (§2002:7.2.19.3 GR4); Table 14
       *> makes EC-DATA-PTR-NULL Fatal, so the statement is interrupted
-      *> and the USE declarative runs (§2002:14.5.12.1.2 rule 2); the
+      *> and the USE declarative runs (§2002:14.5.12.1.2 GR2); the
       *> RESUME AT NEXT STATEMENT (§2002:14.8.31.3 GR2) keeps the run
       *> unit alive and continues after the interrupted statement.
       *> Derivation, one line per leg:

@@ -2,70 +2,85 @@
  "rule-id": "1985-GR-XIII.3.20.4-1",
  "rule-digest": "2133f024d904",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-148",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-e",
   "sources": {
-   "reader": "cd63eeb9ed9709933e7a904755c89e9c66dcc37e523cc5c55ebba2d2eec5793c",
-   "refuter": "81637a99046fc20383bc9651dbe773c4bc246f732873a7dcede1deb6bd379c64"
+   "reader": "efffe29f075ee2bf532b68bca4e6ec0601f554c64521c9ade68b7d9346bbb008",
+   "refuter": "2e08655a29f901b1cc6c5a277c686a1901954b4672eea876a59a6cb932932164"
   },
   "imported": {
-   "reader": "23debf1e738279bc7d246e31f47855223258d2b487af3c96faa67cb75d05de95",
-   "refuter": "22d7e78d096c7829dad10231088efdfa17ec8643a65575dee951e2880fcc8225"
+   "reader": "b8ec8ccd67c21e74cfd3ebced84438c2b068cd85924b6ec536a73178dcd70ccb",
+   "refuter": "a6236440014d49f2ea503edaebb684ee3c69232ba04b411e36337453a52a0cb6"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.20.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a detail report group is processed only as the result of a GENERATE naming it (or GENERATE report-name), every other report group type is processed automatically by the report writer, no statement can name a non-detail group in GENERATE, and with no GENERATE nothing is processed.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+  "requirement": "Only a GENERATE statement causes a detail report group to be processed (a detail never generated never appears, and its USE procedure never runs); every other group type (RH, PH, CH, CF, PF, RF) is processed automatically by the RWCS at the times the GENERATE, TERMINATE and page advance rules give, and cannot be the operand of GENERATE (§1985:XIII.4.3.3 SR1).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ProcessControlFootings; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOpeningHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentControlHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentClosingFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#AdvancePage; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#TryDetail; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes the --std DialectLevel into CobolReport.Edition, the argument of every DialectBehaviors.IsActive question of the engine",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
-    "switches": "DialectLevel < 2002 refuses GENERATE report-name for a report with more than one detail (§1985:XIII.3.20.3 SR6)",
+    "switches": "DialectBehavior.GenerateReportNameSingleDetail (from 2002): at 85 GENERATE report-name of a report with more than one detail is refused (§1985:XIII.3.20.3 SR6, COBOL6823); 2023 accepts it",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
-    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (GROUP INDICATE bookkeeping after the detail), not which groups are processed",
+    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (from 2002): whether an unpresented detail consumes its GROUP INDICATE occasion; not which group is processed",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+    "switches": "DialectBehavior.TerminateDiscardsSavedNextGroup (from 2002): the save location at TERMINATE; at 85 TERMINATE's first footing meets it",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#WithPageGroupControlValues",
+    "switches": "DialectBehavior.ControlFootingPageGroupsSeePriorControlValues (from 2002): at 85 a page heading/footing processed during a control footing phase (or TERMINATE's last page footing) sees the CURRENT control values (§1985:XIII.3.20.4 GR13c), at 2002+ the prior ones",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectLevel/IsActive in ReportWriterBinder.cs and ReportWriter.cs",
-  "behaviour-differs-by-edition": "no: which groups GENERATE processes and which are automatic is the same code; the edition arms touch only the SR6 refusal and GROUP INDICATE",
-  "witnesses-cover": "part: g85_f29_04 covers the automatic RH/CH/CF/RF processing and detail processing per GENERATE; the GENERATE-of-a-non-detail refusal and the no-GENERATE report are not exercised there",
+  "edition-search": "grep DialectBehavior|Edition over ReportWriter.cs, ReportGroupPresentation.cs, ReportControlBreaks.cs and BindGenerate; the dispatch of which groups run when consults no edition",
+  "behaviour-differs-by-edition": "no: the processing triggers are the same at every edition; the edition arms on the path change details of processing (saved NEXT GROUP at TERMINATE, control values page groups see, GROUP INDICATE consumption, the report-name form's detail count)",
+  "witnesses-cover": "part: g85_f29_04 exercises detail and automatic groups in one report; not a never-generated detail with a USE procedure, INITIATE/TERMINATE with no GENERATE, or GENERATE of a non-detail group",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/b4gencf.cob",
-    "printed": "error COBOL0899: GENERATE CFG: the named report group is not a DETAIL group",
-    "expected": "refused (§1985:XIII.4.3.3 SR1)"
-   },
-   {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/b5genrn.cob",
-    "printed": "error COBOL6823: ... must include no more than one detail report group (ISO §1985:XIII.3.20.3 SR6)",
-    "expected": "refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/type1.cob",
+    "printed": "MATCH type1.out: RH, PH, CH FINAL, CH, DE on the first GENERATE; CF then CH on the break; PF and PH on the page advance; CF, CF FINAL, PF, RF at TERMINATE; the never-generated DE-X prints nothing and its USE never runs; R14 INITIATE then TERMINATE prints nothing",
+    "expected": "§1985:XIII.3.20.4 GR1 with §1985:XIII.4.3.4 GR5/GR6 and §1985:XIII.4.7.4 GR1/GR2"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/c4nogen.cob",
-    "printed": "report file 0 bytes",
-    "expected": "INITIATE then TERMINATE with no GENERATE processes no group"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p7pagb.cob",
-    "printed": "PH, CH, CF, CFF, PF and RF all printed with no statement naming them; one DE line per GENERATE DTL (report identical at --std 2023)",
-    "expected": "non-detail groups automatic, details per GENERATE"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-e/src/typerefA.cob",
+    "printed": "GENERATE of a CF, CH, RH and PF: COBOL0899 each, EXIT 65",
+    "expected": "refused per §1985:XIII.4.3.3 SR1"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.20.4 GR1",
     "check": "OK  §1985:XIII.3.20.4 GR1  (3.20.4 General Rules)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:XIII.4.3.3 SR1",
+    "check": "OK  §1985:XIII.4.3.3 SR1  (4.3.3 Syntax Rules)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:XIII.4.3.4 GR5",
+    "check": "OK  §1985:XIII.4.3.4 GR5  (4.3.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:XIII.4.7.4 GR1",
+    "check": "OK  §1985:XIII.4.7.4 GR1  (4.7.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "GenerateCore presents RH/PH/CH on the first GENERATE and CF/CH on a break, AdvancePage presents PF/PH, TerminateCore presents CF/PF/RF only if a GENERATE ran, and only the named or sole detail is presented. BindGenerate refuses a non-detail operand.",
+  "notes": "The engine presents a detail only from GenerateCore's TryDetail path; every other group is reached from the first-GENERATE, control-break, page-advance and TERMINATE sequences. The binder refuses a non-detail GENERATE operand.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -79,8 +94,15 @@
   "rule-id": "1985-GR-XIII.3.20.4-1",
   "refutation": "UPHELD",
   "classes": "b,c",
-  "evidence": "Read §1985:XIII.3.20.4 GR1-GR8 and XIII.4.3.3 SR1-SR2. Refusal probes at --std 85, compile-only (r5gSUB-002, r5gPH-002, r5gRH-002, r5gRF-002, r5gPF-002, r5gWS-002, r5gSC-002): GENERATE of a subordinate LINE entry of a detail, of a working-storage item and of a sum counter refused COBOL1757; GENERATE of PH, RH, RF and PF groups refused COBOL0899 (the reader tried only CF). The first runs (-001) were refused for PAGE LIMIT 20 with no HEADING/FIRST DETAIL (COBOL2199), a probe fault fixed in -002. Positive r5gok-001 (GENERATE DA, GENERATE RPT, GENERATE DA OF RPT): RH, PH, DA, DA, CF 003, PF at line 19, RF, i.e. every non-detail group processed with no statement naming it, the detail presented only for the two GENERATE data-name, and the summary GENERATE still subtotalled. cite.py: 'OK  §1985:XIII.3.20.4 GR1  (3.20.4 General Rules)  the text is in GR1'; 'OK  §1985:XIII.4.3.3 SR1  (4.3.3 Syntax Rules)  the text is in SR1'. The refusal diagnostics cite §2023:14.9.16.3 at --std 85 (cosmetic, already noted by the reader).",
+  "evidence": "Refusals (--std 85, compile-only): GENERATE of a printable item inside a detail (gpr.cob), of a sum counter (gsc.cob), of a LINE group entry inside a detail (ggl.cob) -> COBOL1757 'names neither a detail report group (§1985:XIII.4.3.3 SR1) nor a report description entry (SR2)'. Probes rfa/rfb/rfc: CF, PF, PH and RF appear only at the break, page advance and TERMINATE points, and no detail appears except from a GENERATE. The reader's type1 covers a never-generated detail and INITIATE/TERMINATE with no GENERATE. cite.py: OK §1985:XIII.3.20.4 GR1; OK §1985:XIII.4.3.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
+using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
@@ -17,25 +17,15 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// </summary>
 internal static class ServerDefinitions
 {
-    /// <summary>The definition file of the MCS directory.</summary>
-    internal const string FileName = "mcs.json";
-
-    /// <summary>The definitions of the MCS directory <paramref name="mcsDirectory"/>, as a lookup by normalized server name.</summary>
+    /// <summary>The definitions of the MCS directory <paramref name="mcsDirectory"/>, as a lookup by normalized server name; the file is read by
+    /// <see cref="McsDefinitionsFile.Read"/>, and a <c>servers</c> member of the wrong shape is an <see cref="IOException"/> that names the file.</summary>
     internal static Func<string, ServerDefinition?> Read(string mcsDirectory)
     {
-        string path = Path.Combine(mcsDirectory, FileName);
-        byte[] bytes;
-        try { bytes = File.ReadAllBytes(path); }
-        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return static _ => null; }
-        try
+        if (McsDefinitionsFile.Read(mcsDirectory) is not { } file) return static _ => null;
+        try { return From(file.Root); }
+        catch (Exception e) when (e is FormatException or InvalidOperationException)
         {
-            if (JsonNode.Parse(bytes, nodeOptions: null, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip }) is not JsonObject root)
-                throw new FormatException("the top level is not an object");
-            return From(root);
-        }
-        catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException)
-        {
-            throw new IOException($"cannot use '{path}': {e.Message}", e);
+            throw new IOException($"cannot use '{file.Path}': {e.Message}", e);
         }
     }
 

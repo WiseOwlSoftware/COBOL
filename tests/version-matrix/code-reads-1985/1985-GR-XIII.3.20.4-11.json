@@ -2,83 +2,103 @@
  "rule-id": "1985-GR-XIII.3.20.4-11",
  "rule-digest": "7816ba8c29bd",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-148",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-g",
   "sources": {
-   "reader": "cd63eeb9ed9709933e7a904755c89e9c66dcc37e523cc5c55ebba2d2eec5793c",
-   "refuter": "81637a99046fc20383bc9651dbe773c4bc246f732873a7dcede1deb6bd379c64"
+   "reader": "1877c961e697ac095e7563673ecafefbfad05256779bb10ae8de6dacf708287d",
+   "refuter": "51655567fd1d5e03787c58a47f7302f50c412ab4efe9b90f933655bc7a21e0b3"
   },
   "imported": {
-   "reader": "e0436550d3f2b4165f247bf1a27c19f87c610ec134965a93efe61354b2cfebe1",
-   "refuter": "14f177fcb00ac1bf717e36959e265b30c6f60cc590319edd8765e804e966886c"
+   "reader": "dab5f6ff793945a17a8c6ff5f4ff37bd7151b295bb41dbb02e800e845061d34c",
+   "refuter": "882b93c0d82ab8e15d639a651f9565b2d62d3724f64a94c7e38d2cc630469488"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.3.20.4-11",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, on GENERATE data-name (and on GENERATE report-name for a report's sole detail) the detail's subtotalling is done first, then its USE BEFORE REPORTING procedure, then nothing more if SUPPRESS ran, the group is not printable or the statement is GENERATE report-name, otherwise the detail is presented; a report with no detail gets only the subtotalling on GENERATE report-name.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateSummary; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SuppressPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody",
+  "requirement": "At 85, GENERATE data-name runs detail processing 11a subtotalling, 11b the detail's USE BEFORE REPORTING procedure, 11c stop after SUPPRESS or for a non-printable group, 11e present it; GENERATE report-name of a report with exactly one detail runs 11a-11d as though GENERATE data-name for that detail (subtotalling incl. its UPON sums, its USE procedure, no presentation); with no detail group only 11a (non-UPON subtotalling) is performed.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateSummary; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#AccumulateOnGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ProcessWithoutPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#SuppressPrinting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
-    "switches": "DialectLevel < 2002 SR6 refusal of GENERATE report-name with more than one detail; SummaryDetail chosen at every edition",
+    "switches": "DialectBehavior.GenerateReportNameSingleDetail (from 2002): at 85 GENERATE report-name of a report with more than one detail group is refused COBOL6823 (§1985:XIII.3.20.3 SR6); 2002+ accept it",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes Edition = the --std dialect level into each CobolReport engine (the argument every runtime DialectBehaviors.IsActive question is asked with)",
+    "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
-    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate: at 85 a suppressed detail leaves GROUP INDICATE owed",
+    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (from 2002): at 85 a detail that did not present (SUPPRESS, not printable) leaves the GROUP INDICATE occasion owed; 2002+ consume it with the issued GENERATE",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CheckControlDataReferences",
-    "switches": "DialectLevel >= 2002 skips the §1985 SR5 USE-statement control-data check",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#Accumulate",
+    "switches": "DialectBehavior.SumSizeErrorRaisedAtAddition (2014+): whether a subtotalling size error raises EC-REPORT-SUM-SIZE at the addition; at 85 only the indicator is set",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (from 2002): at 85 a saved absolute NEXT GROUP integer is met only after the ordinary page-fit test fails (§1985:XIII.3.10.8 GR3); 2002+ force the advance",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectLevel/IsActive in ReportWriterBinder.cs, ReportWriterEmitter.cs and ReportWriter.cs",
-  "behaviour-differs-by-edition": "no for the 11a-11e sequence (same code at 85 and 2023, probe output identical); the edition arms are the SR6 refusal and GROUP INDICATE",
-  "witnesses-cover": "part: g85_f29_04 covers a-e for a printable detail and GENERATE report-name; a nonprintable detail and the report with no detail group are not exercised",
+  "edition-search": "grep of DialectBehaviors.IsActive / Edition / DialectLevel over src/WiseOwl.Cobol.Runtime/IO/{ReportWriter,ReportGroupPresentation,ReportControlBreaks,SumCounters,PageAdvance,ReportLinePlacement}.cs and the GENERATE binder/emitter; every hit on the rule's path is listed.",
+  "behaviour-differs-by-edition": "yes: at 85 GENERATE report-name with two detail groups is refused (p4two: COBOL6823 citing §1985:XIII.3.20.3 SR6; exit 0 at 2023); after a SUPPRESSed detail the GROUP INDICATE occasion stays owed at 85 (p3c: DE 4 GI at 85, not at 2023). The 11a-11e sequence itself is the same code at every edition (p2upon, p6dummy identical at 2023).",
+  "witnesses-cover": "part: g85_f29_04 covers 11a-11e with one detail and SUPPRESS; not exercised there: a report with NO detail group (11a only), UPON subtotalling via GENERATE report-name, a non-printable (dummy) detail group, the multi-detail refusal",
   "probes": [
    {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p1nodet.cob",
+    "printed": "no detail group, CONTROLS FINAL WS-K, GENERATE RPT x3: CFK A 03, CFK B 04, CFF 07",
+    "expected": "11a only: non-UPON SUM subtotalled on each GENERATE report-name, no detail line"
+   },
+   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p5gr11.cob",
-    "printed": "USE DA SEES TA 00005 / 00012 (suppressed, not printed) / USE DN SEES TN 00003 (nonprintable DN) / 00013; TA 00013 TN 00003 TALL 00016; report lines DA 005, DA 001, footing",
-    "expected": "a before b (USE sees the counter already incremented), c suppresses only presentation, nonprintable detail still subtotalled and its USE run"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p2summ.cob",
-    "printed": "USE DA 1, 2, 3; DA presented once",
-    "expected": "GENERATE report-name runs a and b, stops at d"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/p6nodet.cob",
-    "printed": "A 00012, B -00004, ALL 00008; TALL 00008",
-    "expected": "no detail group: GENERATE report-name subtotals as though one detail existed"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p2upon.cob",
+    "printed": "one detail with SUM WS-V UPON DE-G: GENERATE RPT ran U-DE, printed no DE line; CFK A 03 03 (UPON and plain sums both took V=1 and V=2)",
+    "expected": "11a-11d as though GENERATE DE-G: UPON subtotalling done, USE run, no presentation"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-148/src/b5genrn.cob",
-    "printed": "error COBOL6823 (SR6)",
-    "expected": "refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p6dummy.cob",
+    "printed": "GENERATE DX-G on a detail with no LINE (not printable): U-DX ran, nothing printed, sum counted (CFN a 03 includes V=1)",
+    "expected": "11a, 11b run; 11c no further processing"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p3c.cob",
+    "printed": "SUPPRESS in detail USE: DE 3 not printed; next printed DE 4 carries GI",
+    "expected": "11c: no presentation; §1985:XIII.3.13.4 GR1 keyed to presentation"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p4two.cob",
+    "printed": "--std 85: error COBOL6823 GENERATE RPT ... holds 2 detail report groups (§1985:XIII.3.20.3 SR6); --std 2023: EXIT 0",
+    "expected": "85 refuses; later edition accepts"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:XIII.3.20.4 GR11a",
-    "check": "OK  §1985:XIII.3.20.4 GR11a  (3.20.4 General Rules)  the text is in GR11a"
+    "cite": "§1985:XIII.3.20.4 GR11",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.20.4 GR11\" \"These steps are performed as though a GENERATE data-name statement were being executed\" -> OK §1985:XIII.3.20.4 GR11 the text is in GR11"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR11c",
-    "check": "OK  §1985:XIII.3.20.4 GR11c  (3.20.4 General Rules)  the text is in GR11c"
+    "cite": "§1985:XIII.3.19.4 GR9",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.19.4 GR9\" \"the addends which are not sum counters are subtotalled when any GENERATE data-name statement is executed\" -> OK §1985:XIII.3.19.4 GR9 the text is in GR9"
    },
    {
-    "cite": "§1985:XIII.3.20.4 GR11d",
-    "check": "OK  §1985:XIII.3.20.4 GR11d  (3.20.4 General Rules)  the text is in GR11d"
+    "cite": "§1985:XIII.3.20.3 SR6",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.20.3 SR6\" \"the corresponding report description entry must include no more than one detail report group\" -> OK §1985:XIII.3.20.3 SR6 the text is in SR6"
+   },
+   {
+    "cite": "§1985:XIII.3.13.4 GR1",
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.3.13.4 GR1\" \"On the first presentation of the detail report group after every control break\" -> OK §1985:XIII.3.13.4 GR1 the text is in GR1"
    }
   ],
-  "notes": "GenerateCore runs the SUM loop before PresentBody/BeginGroup, and BeginGroup runs RunBeforeReporting and returns false (no presentation) on SUPPRESS, on no present line, or with print false (the GenerateSummary path). Probes at --std 2023 print the same.",
+  "notes": "GenerateCore accumulates (AccumulateOnGenerate, after control-break processing) then either PresentBody (data-name) or ProcessWithoutPrinting (report-name with the sole detail, bound by BindGenerate); BeginGroup runs the USE procedure and stops for SUPPRESS or no present line. A no-detail report passes a null detail, so only non-UPON terms fire (SumTerm.Fires).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -92,8 +112,20 @@
   "rule-id": "1985-GR-XIII.3.20.4-11",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "Probe r6gr11-001 at --std 85: two reports on one FD; RPT with detail DA (USE BEFORE REPORTING DA that SUPPRESSes on its 2nd and 3rd run) and CF SUM WS-AMT UPON DA; RPU with an UNNAMED detail and a CF SUM without UPON, driven only by GENERATE RPU. Sequence GENERATE DA(5), DA(3), RPT(-4), RPU(-4), DA(10), RPU(10) printed USE DA 1 TA 5, 2 TA 8, 3 TA 4, 4 TA 14 (11a before 11b each time, including GENERATE report-name with a negative addend), TA 14, TU 6, and the report DA 005, DA 010, CFG 14, CFU 6: the suppressed DA (11c) and the GENERATE RPT run (11d) not presented, the unnamed detail of RPU never presented, both subtotalled. cite.py: 'OK  §1985:XIII.3.20.4 GR11a  (3.20.4 General Rules)  the text is in GR11a'; 'OK  §1985:XIII.3.20.4 GR11c ...'; 'OK  §1985:XIII.3.20.4 GR11d ...'.",
+  "evidence": "Read GR11 whole and §1985:XIII.3.19.4 GR9c/GR10 (UPON subtotalling, repeated UPON data-name). Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/src/q1upon2.cob (run E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/runs/q1upon2-001): SUM WS-V UPON DE-G DE-G plus plain SUM WS-V, GENERATE RPT with V=1, V=2, GENERATE DE-G with V=3 -> 'CFK A 12 06': the report-name form of the sole detail adds the UPON term twice per GENERATE, as GR11 'as though a GENERATE data-name statement were being executed' with GR10 requires; no DE line for the report-name GENERATEs. Probe q9blank.cob (-002): a detail that is a bare print line (LINE PLUS 2, no items) is printable (definition 'Printable Group ... at least one print line') and is presented (LC 2 -> 4, DA 2 at line 5); the FILLER/VALUE-without-COLUMN form is refused at 85 (COBOL2247, COBOL0900). Code: ReportWriter.cs#GenerateCore runs SumCounters.cs#AccumulateOnGenerate (SumTerm.Fires counts UPON repetitions) before ProcessWithoutPrinting/PresentBody. cite.py --check \"§1985:XIII.3.20.4 GR11\" \"the detail-related processing that the report writer control system executes in response to a GENERATE report-name statement is described in paragraph 11a\" -> OK §1985:XIII.3.20.4 GR11 the text is in its rule; cite.py --check \"§1985:XIII.3.19.4 GR10\" \"the incrementing occurs repeatedly, as many times as data-name appears in the UPON phrase\" -> OK §1985:XIII.3.19.4 GR10 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "digest": "21435a4f17e2932ec122e063fc9f0b23c515655f1dfa02264c1fca43d8986695"
+  }
+ ]
 }

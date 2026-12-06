@@ -2,65 +2,62 @@
  "rule-id": "1985-GR-VI.6.4.6-1",
  "rule-digest": "a1b9eca396d7",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-022",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-c",
   "sources": {
-   "reader": "b4dc09eedfbd7b49c984491593390a3668618bbd6b562ba2120a0b2476979d7a",
-   "refuter": "0195d2811228bbe91c9c39dfacd1cf762db94dc3f53580199a91ba4b46c11e51"
+   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
+   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
   },
   "imported": {
-   "reader": "23a951626b71d4254bd6afd28dd514367a83a1f13007879e33c9e14fee544b4b",
-   "refuter": "7818b5de975647a3721144946f726473839a4209e5b047c6e7614297f04102ef"
+   "reader": "247d28ba0ae73bc90452814b2da4fe434a565bcffecbefd78d02dc2aea2be26e",
+   "refuter": "5676838190fc886b23e7838bec53f43d93da1f861f768b17ab48041e450f476d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.4.6-1",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 an arithmetic statement with multiple results must first access every item of its initial evaluation, compute that once into a temporary, before any resultant is stored, for ADD/SUBTRACT/MULTIPLY/DIVIDE in-place and GIVING forms and COMPUTE; the witnesses cover ADD TO, MULTIPLY BY, COMPUTE and DIVIDE REMAINDER but not SUBTRACT FROM, DIVIDE INTO, or GIVING forms of ADD/SUBTRACT/MULTIPLY/DIVIDE with aliasing receivers.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitInPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitGiving; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitMultiplyGiving; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivide; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#Snapshot",
+  "requirement": "An ADD, COMPUTE, DIVIDE, MULTIPLY or SUBTRACT with several resultant identifiers must first access every item of its initial evaluation, combine them and keep the result in a temporary, then combine or transfer that temporary with each receiver left to right, so a receiver that aliases a sender cannot change what later receivers get and a later receiver's subscript sees earlier stores; the witnesses cover ADD, COMPUTE, MULTIPLY BY and subscripted receivers, not SUBTRACT, DIVIDE INTO/GIVING or GIVING aliasing.",
+  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitInPlace; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitGiving; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitMultiplyGiving; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitDivide; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#Snapshot; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#GuardedStore; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#IdentifiesAtRunTime",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal: 1985 wraps an unphrased statement in the catch-every-condition two-phase shape; the initial-evaluation snapshot and the per-receiver loop inside are the same code",
+    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal: at 1985 an arithmetic statement without ON SIZE ERROR takes the catch-every-condition two-phase shape (each receiver in its own try, the next receiver still stored); from 2002 the plain unchecked store. It governs size-error handling, not the order initial evaluation -> temporary -> left-to-right stores, which is the same Snapshot/GuardedStore code at every edition",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
+    "switches": "nothing edition-dependent (receiver count and run-time identification only)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel|DialectBehaviors|EditionContext|CobolVersion over ArithmeticEmitter.cs, ReceiverBracketEmitter.cs, SendingValueTemp.cs, ExpressionBinder.cs#ResolveReceivingAtStore: no edition test governs the snapshot or the receiver order",
-  "behaviour-differs-by-edition": "no: the probe prints identical lines at --std 85 and --std 2023",
-  "witnesses-cover": "part: SUBTRACT FROM, DIVIDE INTO and the GIVING forms of ADD, SUBTRACT, MULTIPLY and DIVIDE with a receiver that aliases an operand are not exercised",
+  "edition-search": "grep DialectBehavior|DialectLevel|Edition|CobolVersion over ArithmeticEmitter.cs (hits: EmitArith UnphrasedSizeErrorIsFatal; DivideRemainderSignedSubsidiary in the REMAINDER kernel only) and ItemIdentification.cs (none)",
+  "behaviour-differs-by-edition": "no: the initial-evaluation snapshot and the left-to-right stores are one code path; only an unphrased size error is handled differently at 1985 (caught, statement continues), which this rule does not govern",
+  "witnesses-cover": "part: SUBTRACT FROM several receivers, DIVIDE INTO several receivers, ADD/SUBTRACT/MULTIPLY/DIVIDE GIVING with a receiver aliasing an operand, an ODO receiver whose DEPENDING item is an earlier receiver, and 18-digit operands are not exercised by the witnesses (probed here)",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p2multi.cob",
-    "printed": "3 X=-09.0 Z=-15.0 | 4 X=+01.0 Y=+01.5 | 5 X=+01.5 Y=+01.5 Z=+01.5 | 6 X=+15.0 Y=+15.0 Z=+15.0 | 7 X=+54.0 Y=+54.0 Z=+54.0 | 8 X=+03.0 Y=+03.0 Z=+03.0 | 9 X=-03.0 Y=-03.0 Z=-03.0",
-    "expected": "one temporary per statement (X=6, Y=9): SUBTRACT X Y FROM X Z -> -9, -15; DIVIDE X INTO X Y -> 1, 1.5; GIVING X Y Z forms all store the value of the senders before the first store"
+    "class": "a,d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p1mult.cob",
+    "printed": "A1 X=+00 Y=+15 | A2 X=+01 Y=+04 | A3 X=+05 Y=+05 | A4 X=+05 Y=+05 | A5 X=+12 Y=+12 | A6 X=+07 Y=+07 | A7 I=2 T=545 | A8 I=2 T=121 | A9 I=1 T=222 | B1 N=4 D=0001 | B2 BX=-000000000000000001 BY=+999999999999999992 | B3 X=-14 Y=-14 | B4 SE / S1=7 S2=12",
+    "expected": "temporary formed once, then combined with each receiver left to right (GR1, GR2): exactly these values; a size error on one receiver leaves only it unchanged"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p2multi.cob",
-    "printed": "10 N=3 O=010102",
-    "expected": "ADD 1 TO N, OE (N) with OE OCCURS DEPENDING ON N: temp 1, N=3, OE(3)=2"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p2multi.cob",
-    "printed": "11 S2=12 S3=6",
-    "expected": "ADD 5 TO S1 S2 S3 with S1 PIC 9 overflowing (no phrase, 1985: S1 undefined) leaves the other receivers stored from the one temp"
-   },
-   {
-    "class": "b,c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-022/p2ref.cob",
-    "printed": "COBOL0001 at EQUAL (COMPUTE X Y EQUAL 3); COBOL1689 for literal receiver in ADD 1 TO X 5; COBOL0803 ROUNDED MODE IS requires COBOL-2014",
-    "expected": "refusals at 85: EQUAL in COMPUTE and ROUNDED MODE are later-edition forms; a literal is not a resultant"
+    "class": "b,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p1mult.cob",
+    "printed": "B5 SE / X=+03 Y=+04 (DIVIDE Z0 INTO X Y ON SIZE ERROR)",
+    "expected": "zero divisor: size error, no receiver changed"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.4.6 GR1",
-    "check": "OK  §1985:VI.6.4.6 GR1  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in GR1"
+    "check": "OK  §1985:VI.6.4.6 GR1  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in GR1 -- \"stores the result of this operation in a temporary location\""
+   },
+   {
+    "cite": "§1985:VI.6.4.6 GR2",
+    "check": "OK  §1985:VI.6.4.6 GR2  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in GR2 -- \"in the same left-to-right sequence that the multiple results are specified\""
    }
   ],
-  "notes": "Each arithmetic emitter evaluates the senders once and Snapshots them into a local before the receiver loop whenever there is more than one receiver or a run-time-identified receiver, so aliasing receivers cannot change the stored value. Probes over every verb's multiple-receiver forms at --std 85 gave the one-temporary result; --std 2023 prints the same.",
+  "notes": "Every multi-receiver arithmetic emitter snapshots the initial evaluation into an __ie local (Snapshot) before the per-receiver GuardedStore loop, and each receiver's subscript is evaluated at its own store, so d (c) addresses the new c. All five verbs probed at --std 85 with aliasing, subscripted, ODO and 18-digit receivers give the GR1/GR2 values.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -73,8 +70,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.4.6-1",
   "refutation": "UPHELD",
-  "classes": "a,b,c,d,f",
-  "evidence": "Read §1985:VI.6.6.4 GR1-2 and VI.6.11.4 GR1 (1985 DIVIDE format 1 stores identifier-1 in the temporary). refute-1985-022/r2multb-001 at --std 85, forms the reader did not try: ADD I TO T (I), I with I=2 -> T(2)=3, I=4 (temp taken from I before I is stored); COMPUTE I, T (I) = I + 1 -> I=3, T(3)=3; MULTIPLY 1.5 BY I ROUNDED, T (I) (I=3) -> I=5, T(5)=3; MULTIPLY AA (I) BY I, AA (I) ON SIZE ERROR with I overflowing -> I=3 kept, AA(3)=25 from the one temp; r2mfix2-001 ADD I K TO K, T (K), I (I=2,K=1) -> K=4, T(4)=4, I=5. Class b/c: r2ref-001 ADD T (I) TO I, T (I) GIVING K refused COBOL1689 (1985 format 2 has one operand after TO), r2mfix-001 SUBTRACT I FROM K, T (K), I GIVING I refused COBOL1689. cite.py: OK  §1985:VI.6.4.6 GR1  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in GR1",
+  "classes": "a,b,d,f",
+  "evidence": "Read ArithmeticEmitter EmitInPlace/EmitGiving/EmitMultiplyGiving/EmitDivide/MaterializesInitialEvaluation/Snapshot/EmitArith at the pin: with more than one receiver every arm snapshots the initial evaluation (operand sum, GIVING value, both MULTIPLY/DIVIDE operands) into an __ie local before the per-receiver GuardedStore loop; the one edition consult is DialectBehavior.UnphrasedSizeErrorIsFatal in EmitArith (1985 catches every raise: a size-error matter, not the GR1/GR2 order). Probe runs/r1arith-002 --std 85: the standard's own two examples (ADD a, b, c, TO c, d (c), e -> C=4 D(4)=03 E=13; MULTIPLY T (I) BY I, T (I) -> I=2 T(2)=06), DIVIDE T (I) INTO I T (I) -> I=2 T(2)=04, SUBTRACT T (I) FROM I T (I) -> I=2 T(2)=00, ADD T (I) TO I GIVING I J T (I) -> I=3 J=03 T(3)=03 (a subscripted SENDER whose subscript is a receiver: not in the reader's probes), unphrased size error ADD 5 TO S1 S2 S3 -> S2=12, ADD S1 TO S1 S2 -> S2=14, zero divisor with no phrase and two receivers continues (KD). All match GR1/GR2. cite.py: OK  §1985:VI.6.4.6 GR1 'stores the result of this operation in a temporary location'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

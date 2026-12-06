@@ -9,11 +9,11 @@ Five terms, each read from its own tool and each a count of what is still owed:
     points          coverage points no test credits                                coverage.py `unmet(edition)` (PB6050)
     NIST            units neither dispositioned nor subsumed                       crosswalk.py `unmet(edition)` (PB6049)
     second compiler tests with no recorded verdict + failures with no cause       measurements.py (PB6054)
-    transcription   the findings of the last full second pass of the edition's     the ledger's `second_pass` (PB6051):
-                    text, or the pages it has not swept                            {"pages_swept": [...], "findings": n}
+    transcription   the rows of the edition's text-layer diff left for a reader    TEXT-LAYER-DIFF-<edition>.json, read by
+                    (kb/Work PB6135, PB6051's closing measure)                     text_layer_diff.py (PB6791)
 
 A term whose tool does not exist yet prints UNMEASURED, never 0. A tool that exists and cannot answer fails loudly
-(exit 2). The line reads `=== SUITE 85: COMPLETE ===` only when every term is a number and every number is zero;
+(exit 2): so does a text-layer result that is not committed or no longer matches its inputs (STALE). The line reads `=== SUITE 85: COMPLETE ===` only when every term is a number and every number is zero;
 otherwise `=== SUITE 85: INCOMPLETE ...` with each term, and exit status 1.
 """
 from __future__ import annotations
@@ -34,8 +34,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts
 from standard_streams import ensure_utf8  # noqa: E402
 
 UNMEASURED = "UNMEASURED"
-#: edition -> the ledger of its text's reconciliation against the rendered pages (spec-reconciliation README).
-LEDGERS = {"85": REPO / "docs/rearchitecture/spec-reconciliation/LEDGER-1985.json"}
+#: edition -> the edition its transcription's text-layer diff measures (a key of text_layer_diff.RUNS)
+TRANSCRIPTIONS = {"85": 1985}
 #: the second-compiler measurement's compiler (adapters/<compiler>.json), read for every edition it records
 SECOND_COMPILER = "gnucobol"
 TERMS = ("rows", "points", "NIST", "second compiler", "transcription")
@@ -59,20 +59,29 @@ def module_term(module: str, edition: str, root: Path) -> int | str:
     return n
 
 
-def transcription_term(ledger: Path | None) -> int | str:
-    """The findings of the last full second pass of the text (PB6051), plus its pages not yet swept; UNMEASURED while
-    the ledger records no second pass."""
-    if ledger is None or not ledger.is_file():
+def transcription_term(run: Any | None) -> int | str:
+    """What the edition's text-layer diff leaves for a reader (`text_layer_diff.left_for_a_reader`, the count its
+    `--check --require-zero` closes on: kb/Work PB6135, PB6791); UNMEASURED for an edition the diff does not measure.
+    `run` is the edition's `text_layer_diff.Run`: its committed `result` and the inputs that result is bound to. A result
+    not committed, or STALE against its inputs, fails loudly: a count measured from other text is not this text's."""
+    if run is None:
         return UNMEASURED
-    data = json.loads(ledger.read_text(encoding="utf-8"))
-    second = data.get("second_pass")
-    if second is None:
-        return UNMEASURED
-    if not isinstance(second, dict) or not isinstance(second.get("findings"), int) \
-            or not isinstance(second.get("pages_swept"), list) or not isinstance(data.get("book_pages"), int):
-        raise StatusError(f"{ledger.name}: second_pass is {{pages_swept: [...], findings: n}} beside book_pages")
-    unswept = data["book_pages"] - len(set(second["pages_swept"]) & set(range(1, data["book_pages"] + 1)))
-    return second["findings"] + unswept
+    import text_layer_diff
+    if not run.result.is_file():
+        raise StatusError(f"{run.result.name} is not committed: measure it with {run.rerun}")
+    result = json.loads(run.result.read_text(encoding="utf-8"))
+    changed = text_layer_diff.stale(run, result)
+    if changed:
+        raise StatusError(f"{run.result.name} is STALE ({', '.join(changed)} changed since it was measured): re-run {run.rerun}")
+    return text_layer_diff.left_for_a_reader(result)
+
+
+def transcription_run(edition: str) -> Any | None:
+    """The `text_layer_diff.Run` of an edition's transcription; None for an edition the diff does not measure."""
+    if edition not in TRANSCRIPTIONS:
+        return None
+    import text_layer_diff
+    return text_layer_diff.RUNS[TRANSCRIPTIONS[edition]]
 
 
 def second_compiler_term(root: Path, edition: str, population: set[str]) -> int:
@@ -89,7 +98,7 @@ def verdict_line(edition: str, terms: dict[str, int | str]) -> str:
 
 
 def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Callable[[], set[str]],
-           root: Path = SUITE, ledger: Path | None = None) -> tuple[dict[str, int | str], dict[str, str]]:
+           root: Path = SUITE, transcription: Any | None = None) -> tuple[dict[str, int | str], dict[str, str]]:
     """The five terms of `edition` and a line of detail for each."""
     counts = rows()
     terms: dict[str, int | str] = {"rows": counts["unmet"]}
@@ -105,9 +114,9 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
     m = measurements.unmet(root, SECOND_COMPILER, edition, ids)
     detail["second compiler"] = (f"{m['unrecorded']} of {m['population']} tests have no {SECOND_COMPILER} verdict, "
                                  f"{m['unclassified']} recorded failures have no cause")
-    terms["transcription"] = transcription_term(ledger)
+    terms["transcription"] = transcription_term(transcription)
     why = {"points": "coverage.py (PB6050) does not exist yet", "NIST": "crosswalk.py (PB6049) does not exist yet",
-           "transcription": "the ledger records no second pass (PB6051)"}
+           "transcription": "the text-layer diff does not measure this edition (PB6135)"}
     for name in why:
         detail[name] = f"{UNMEASURED}: {why[name]}" if terms[name] == UNMEASURED else f"{terms[name]} owed"
     return terms, detail
@@ -125,7 +134,7 @@ def main(argv: list[str]) -> int:
         if args.edition not in held:
             raise StatusError(f"{args.edition} is no held edition older than the newest ({', '.join(held)})")
         terms, detail = status(args.edition, rows=lambda: obligations.counts(facts), population=lambda: held[args.edition],
-                               ledger=LEDGERS.get(args.edition))
+                               transcription=transcription_run(args.edition))
     except (StatusError, RuntimeError, ValueError) as e:
         print(f"=== SUITE {args.edition}: ERROR — {e} ===")
         return 2

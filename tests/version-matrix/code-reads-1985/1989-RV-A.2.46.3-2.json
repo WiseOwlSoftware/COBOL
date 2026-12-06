@@ -75,5 +75,27 @@
   "evidence": "Read §1989:A.2.46.3 RV1-RV3 whole and the emit path (ProgramEmitter._whenCompiledStamp Lazy per Emit, CompilationInputs.ReadCompilationTime, IntrinsicRenderer 'WhenCompiled' arm emitting a C# string constant; RoslynBackend deterministic PE so object code carries no other time). Attack on RV2's FIRST sentence (each source program its own compilation time), which the reader never separated from the containment half: WCSUB (with contained WCSUBIN) compiled alone (runs/WCSUB-002, baked 2026111604163345-0800), then WCMAIN compiled ~6 s later with WCSUB.dll beside it and run (runs/wcmain-001): ME=2026111604163909-0800, SUB=SUBI=2026111604163345-0800, 'SUB COMPILED EARLIER OK', COMMON contained program 'COMMON SAME', FUNCTION REVERSE (FUNCTION WHEN-COMPILED) round-trips 'REVERSE OK'. Class c: FUNCTION WHEN-COMPILED () refused at 85, COBOL0900 empty argument list requires COBOL-2002 (runs/wc3-001). No edition site beyond the binder's IntroducedIn window. cite.py: 'OK  §1989:A.2.46.3 RV2  (2.46.3 Returned Values)  the text is in RV2'; 'OK  §1989:A.2.46.3 RV3  (2.46.3 Returned Values)  the text is in RV3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#_whenCompiledStamp",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs#_whenCompiledStamp",
+   "digest": "823d5540cc7075980fc2918f1f7a75514c80ed77a6ea939ac803d1b5167fe97d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#BeginUnit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs#BeginUnit",
+   "digest": "d22fb72aa02140ca773fcc974cf658b8c1a74c377d3d80b1f4d33acbe7a0d98b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#WhenCompiledStamp",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#WhenCompiledStamp",
+   "digest": "b4d9eab34e7b500b040d937cdcc5ab3f8aa283cfa624fdee22ac6bf93f403639"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderStringValue",
+   "digest": "c1bc4c349c8b8e3f57d521f0b2590eec0cfe4b3602f03c2a776cb47cd3f2c4d8"
+  }
+ ]
 }

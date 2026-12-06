@@ -57,9 +57,11 @@ def case_01_host_whose_tools_not_toolchain_env_s(expect):
     root, sink, gate, said = fixtures.world()
     o, h = gate("toolchain", plant={"toolchain"})
     expect("a host whose tools are not toolchain.env's is NOT RUN [toolchain] before anything runs, naming the tool, "
-        "exit 2, an ENVIRONMENT cause (kb/Work PB4007)",
+        "exit 2, an ENVIRONMENT cause (kb/Work PB4007); it tells no worker to install a tool or edit the manifest, "
+        "naming the toolchain bump as the one way a host's tools move (kb/Work PB5459)",
         o.verdict == NOT_RUN_CAUSES["toolchain"].verdict and o.exit_code == 2 and h.toolchain_checked
         and "jdk 23.0.2 (toolchain.env 27.0.1)" in o.line and h.events == [] and not o.runs
+        and "A worker installs nothing and edits no toolchain.env" in o.line and "Install" not in o.line
         and not read_verdict(o.line[len(VERDICT):]).branch_carried, o.line)
 
 

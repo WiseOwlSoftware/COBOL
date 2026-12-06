@@ -65,5 +65,12 @@
   "evidence": "r1 D (P preset 3 used as given, P=06), r2 E (PTR preset 1, P=10), r3 C (P preset 6, T preset 0: P=07 T=1); reader's 0 and -1 probes. Nothing in the emitted path initializes either item. cite.py: OK §1985:VI.6.27.4 GR14.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
+  }
+ ]
 }

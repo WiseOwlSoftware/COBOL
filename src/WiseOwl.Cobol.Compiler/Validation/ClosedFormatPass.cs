@@ -37,7 +37,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// format cannot parse into silence and a stale row cannot linger. Adding a closed format is the error production (the
 /// form its follow set calls for, which the drift test checks) plus a table row — no code here changes. (The pass owns one
 /// more error production of the same posture, <c>misplacedSpecialNamesForPhrase</c> — a known phrase written in a
-/// position no format prints; see <see cref="VisitMisplacedSpecialNamesForPhrase"/> — and the punctuation half of
+/// position no format prints; see <see cref="OnMisplacedSpecialNamesForPhrase"/> — and the punctuation half of
 /// five paragraph formats, their separator periods, read through <see cref="ParagraphPeriods"/>; see
 /// <see cref="ScreenParagraphPeriods"/>.)</para>
 ///
@@ -55,39 +55,42 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// construct of another edition (§2023:8.9) — it is source no edition of the standard admits, and there is no
 /// permissive reading of it that is not "compile something the programmer did not write".</para>
 /// </summary>
-internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowingVisitor(edition)
+internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkParticipant
 {
     private readonly EditionContext _edition = edition;
 
-    public static void Run(GroupBindContext group, EditionContext edition)
-    {
-        var pass = new ClosedFormatPass(edition);
-        foreach (var text in group.Texts) pass.VisitPositioned(text);   // an expansion's text read from the repository too (kb/Work PB4483)
-    }
+    /// <summary>The screen for the fused post-bind walk of every text of the group (an expansion's text read from the repository too, kb/Work
+    /// PB4483, PB6816). It registers ONE every-rule handler: the old walk ran <c>VisitChildren</c> (the clause-repetition and paragraph-period
+    /// screens) at every node whose own override did not prune, which is this handler's order of tests.</summary>
+    public static ClosedFormatPass For(EditionContext edition) => new(edition);
 
-    /// <summary>Do not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.OnEveryRule(OnRule);
+
+    /// <summary>The every-rule handler. It does not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
     /// identification division, the environment division and the data division (every row of
     /// <see cref="ClosedFormats.ByContext"/> is in one of those three), so the largest part of a real compilation
     /// unit carries none. ⚠ The same verification <see cref="DeclinedFacilityPass"/> records applies and is what
     /// makes the skip safe rather than a silent hole: a nested program's divisions are SIBLINGS of
     /// <c>procedureDivision</c> in <c>programUnit</c>, a method's <c>dataDivision?</c> is a sibling of its
     /// <c>procedureDivision?</c> inside <c>methodDefinition</c>, and the FACTORY / OBJECT paragraphs spell their
-    /// method list with literal tokens rather than the <c>procedureDivision</c> rule.</summary>
-    public override object? VisitProcedureDivision(CobolParserCore.ProcedureDivisionContext ctx) => null;
-
-    /// <summary>⛔ THE OTHER HALF OF A CLOSED FORMAT — an element the figure prints ONCE, written twice (kb/Work
+    /// method list with literal tokens rather than the <c>procedureDivision</c> rule.
+    /// <para>⛔ THE OTHER HALF OF A CLOSED FORMAT — an element the figure prints ONCE, written twice (kb/Work
     /// PB917). Every rule node's clause children are screened against <see cref="ClauseCardinalities"/>: the
     /// parse-tree walk reaches every written entry (level-88 and level-66 entries, which return from
-    /// <c>BindEntry</c> early, included), and a new clause list is one table row.</summary>
-    public override object? VisitChildren(Antlr4.Runtime.Tree.IRuleNode node)
+    /// <c>BindEntry</c> early, included), and a new clause list is one table row.</para></summary>
+    private bool OnRule(ParserRuleContext node)
     {
-        if (node is ParserRuleContext container)
+        switch (node)
         {
-            ScreenClauseRepetition(container);
-            if (ParagraphPeriods.ByContext.TryGetValue(container.GetType(), out var periods))
-                ScreenParagraphPeriods(container, periods);
+            case CobolParserCore.ProcedureDivisionContext: return false;
+            case CobolParserCore.UnrecognizedClauseContext c: return Refuse(c);
+            case CobolParserCore.UnrecognizedDataClauseContext d: return Refuse(d);
+            case CobolParserCore.MisplacedSpecialNamesForPhraseContext m: return OnMisplacedSpecialNamesForPhrase(m);
         }
-        return base.VisitChildren(node);
+        ScreenClauseRepetition(node);
+        if (ParagraphPeriods.ByContext.TryGetValue(node.GetType(), out var periods))
+            ScreenParagraphPeriods(node, periods);
+        return true;
     }
 
     /// <summary>⛔ THE PUNCTUATION HALF OF A CLOSED FORMAT (kb/Work PB2727). ISO §2023:12.4.6.2, §2023:12.3.7.2 and §2023:12.3.8.2
@@ -215,33 +218,13 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// run's OPENING item as written, a word or a whole literal (kb/Work PB3373: <c>OBJECT-COMPUTER. XYZ "LIT".</c>
     /// quotes "LIT", <c>01 A PIC X -1.</c> quotes -1 rather than its sign). The production has two forms, the data
     /// division's holding no unsigned integer (kb/Work PB3390); both are refused here, the same way.</summary>
-    public override object? VisitUnrecognizedClause(CobolParserCore.UnrecognizedClauseContext ctx) => Refuse(ctx);
-
-    /// <inheritdoc cref="VisitUnrecognizedClause"/>
-    public override object? VisitUnrecognizedDataClause(CobolParserCore.UnrecognizedDataClauseContext ctx) => Refuse(ctx);
-
-    private object? Refuse(ParserRuleContext ctx)
+    private bool Refuse(ParserRuleContext ctx)
     {
-        var format = ClosedFormats.Of(ctx.Parent?.GetType());
-        // The drift test makes a missing row impossible; refuse anyway rather than return silently, because a
-        // silent return here is precisely the defect this pass exists to end.
-        string word = ctx.GetChild(0) is ParserRuleContext opening ? WrittenSource.Of(opening) : WrittenSource.Of(ctx);
-        if (format is null)
-        {
-            _edition.Error(DiagnosticCatalog.ClosedFormatUnrecognizedClause,
-                $"'{word}' is not a clause of the general format it is written in — and that format has no row "
-                + "in ClosedFormats.ByContext, which ClosedFormatDriftTests exists to prevent");
-            return null;
-        }
-        // A run written where a paragraph's computer-name stands is the NAME written as something that is none, and the
-        // refusal says so (COBOL7654, kb/Work PB5920) rather than calling it a stray paragraph or clause.
-        if (ctx is CobolParserCore.UnrecognizedClauseContext run && ClosedFormats.ComputerNameSlotOf(run) is { } paragraph)
-        {
-            _edition.Error(DiagnosticCatalog.ComputerNameNotASystemName, ClosedFormats.ComputerNameRefusal(word, paragraph, _edition.Edition));
-            return null;
-        }
-        _edition.Error(format.Diagnostic, format.Refusal(word, ClosedFormats.OwnerName(ctx), _edition.Edition));
-        return null;   // nothing below an error production is diagnosed — one diagnostic per word run
+        // The one refusal of the node, shared with the missing-period report (ClosedFormats.RefusalOf, kb/Work PB6811): a
+        // row-less list, the computer-name slot (COBOL7654, kb/Work PB5920) and the row's own sentence.
+        var (diagnostic, message) = ClosedFormats.RefusalOf(ctx, _edition.Edition);
+        _edition.Error(diagnostic, message);
+        return false;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 
     /// <summary>A SPECIAL-NAMES FOR phrase written AFTER its clause's definition (kb/Work PB977) — the second error
@@ -251,7 +234,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// trailing spelling is owned by no dialect (CLAUDE.md rule 1's precedence — GnuCOBOL takes the phrase only
     /// before IS). ONE visitor for all three clauses: the ALPHABET one used to be ACCEPTED as a "historical
     /// superset" and the CLASS one drew a bare parse error — one spelling, two answers.</summary>
-    public override object? VisitMisplacedSpecialNamesForPhrase(CobolParserCore.MisplacedSpecialNamesForPhraseContext ctx)
+    private bool OnMisplacedSpecialNamesForPhrase(CobolParserCore.MisplacedSpecialNamesForPhraseContext ctx)
     {
         string clause = ctx.Parent switch
         {
@@ -265,6 +248,6 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
         string words = string.Join(" ", Enumerable.Range(0, phrase.ChildCount).Select(i => phrase.GetChild(i).GetText()));
         _edition.Error(DiagnosticCatalog.SpecialNamesForPhraseMisplaced, $"{clause}: the phrase '{words}' "
             + $"follows the clause's definition — the FOR phrase belongs {where} (ISO §2023:12.3.7.2 general format)");
-        return null;
+        return false;
     }
 }

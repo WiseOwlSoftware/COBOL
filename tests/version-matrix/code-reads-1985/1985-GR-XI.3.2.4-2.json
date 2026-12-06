@@ -148,5 +148,17 @@
   "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-233/src: sd_gr6.cob (Format 2 with no FROM/TO, DEPENDING ON, records of 3 and 6): RELEASE at C-LEN 2 (below the least described length) and 7 (above the greatest) are unsuccessful, only C (4) and D (3) are returned; a RETURN at end leaves C-LEN at 8 (GR9). sd_odo_sr2.cob (fixed 2 + OCCURS 1 TO 4 X(2), FROM 2 TO 8): COBOL2010 '4 to 10 bytes ... more than integer-3 = 8' (SR2 with GR5b maximum elements). sd_odo_sr1.cob (RECORD CONTAINS 6, same ODO record): COBOL2010 SR1. sd_sr4edit.cob (PIC Z9), sd_sr4grp.cob (group), sd_sr4tab.cob (item under OCCURS): refused COBOL2922/COBOL2922/COBOL2270. sd_merge.cob (MERGE USING two variable FDs, RETURN INTO): C-LEN 2,3,5,1 and INTO moves exactly that many characters (GR11, GR12). cite.py: OK §1985:VII.3.8.4 GR6 the text is in GR6; OK §1985:VII.3.8.4 GR9 the text is in GR9; OK §1985:VII.3.8.4 GR5 the text is in GR5; OK §1985:VII.3.8.4 GR11 the text is in GR11.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease",
+   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
+   "digest": "32d25267b0e3e1a1e161b417db1fabb98207cfe919c6272aef78fc718e4b2d7a"
+  }
+ ]
 }

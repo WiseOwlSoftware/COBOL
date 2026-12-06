@@ -106,9 +106,9 @@ public sealed class ProcedureNameReaderDriftTests
     [Fact]
     public void NoCompilerSourceReadsAProcedureNameNodeByGetText()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
         var found = new List<string>();
         int scanned = 0;
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');

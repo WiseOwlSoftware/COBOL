@@ -83,29 +83,32 @@ internal static class ItemLength
 
     /// <summary>⛔ THE LAYOUT OF A FIXED GROUP IN STANDARD DATA FORMAT (§1985:IV.4.3.4; kb/Work PB5378), or null when the group's storage
     /// image already IS its standard characters (no item of it is stored as binary or packed decimal) or has no fixed byte layout (a
-    /// variable-length group, one holding a USAGE BIT item). WiseOwl COBOL lays no SYNCHRONIZED padding, so each item follows the
-    /// last at the sum of the widths before it; a redefining entry is no part of the size
-    /// (<see cref="StandardDataFormatCharacters"/>). The runtime composes the characters from it
-    /// (<c>CobolStandardData.Image</c>).</summary>
+    /// variable-length group, one holding a USAGE BIT item). Each part sits where the one offset walk places it
+    /// (<see cref="RecordLayout.OffsetsInGroupWithEveryIndexOne"/>, kb/Work PB6685), measured from one occurrence of its enclosing group;
+    /// a redefining entry is no part of the size (<see cref="StandardDataFormatCharacters"/>). The runtime composes the characters from
+    /// it (<c>CobolStandardData.Image</c>).</summary>
     internal static IReadOnlyList<StandardPart>? StandardLayout(DataItem group)
     {
         if (!group.IsGroup || DataItem.HasVariableLengthSubordinate(group) || group.HasBitDescendant) return null;
-        var parts = PartsOf(group);
+        var parts = PartsOf(group, RecordLayout.OffsetsInGroupWithEveryIndexOne(group));
         return parts.Any(ConvertsSomething) ? parts : null;
 
         static bool ConvertsSomething(StandardPart part) => part.Converted is not null || (part.Members?.Any(ConvertsSomething) ?? false);
     }
 
-    private static List<StandardPart> PartsOf(DataItem group)
+    /// <summary>The parts of one occurrence of <paramref name="group"/>, each at its offset in <paramref name="offsets"/> (the walk rooted at
+    /// the outermost group) less the group's own.</summary>
+    private static List<StandardPart> PartsOf(DataItem group, IReadOnlyDictionary<DataItem, int> offsets)
     {
         var parts = new List<StandardPart>();
-        int offset = 0;
-        foreach (var child in group.Children.Where(c => c.RedefinesTarget is null))
+        int origin = offsets[group];
+        foreach (var child in group.StorageChildren)
         {
+            int offset = offsets[child] - origin;
             int count = RecordLayout.Occurrences(child);
             int width = child.ByteWidth;
             if (child.IsGroup)
-                parts.Add(new StandardPart(offset, width, null, count, PartsOf(child)));
+                parts.Add(new StandardPart(offset, width, null, count, PartsOf(child, offsets)));
             else if (child.Pic is { } pic && IsStoredAsDigits(pic))
                 parts.Add(new StandardPart(offset, width, child, count, null));
             // An item stored as its own characters runs on from the plain run before it when no table sits between (the run's storage is contiguous).
@@ -113,7 +116,6 @@ internal static class ItemLength
                 parts[^1] = run with { Width = run.Width + width };
             else
                 parts.Add(new StandardPart(offset, width, null, count, null));
-            offset = RecordLayout.ItemSize(RecordLayout.Plus(offset, RecordLayout.OccupiedBytes(child)));
         }
         return parts;
     }

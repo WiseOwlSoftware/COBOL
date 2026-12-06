@@ -65,5 +65,17 @@
   "evidence": "d3.cob (d3-002): DISPLAY \"9[\" NE \"]\" 12 \"]\" -> 9[  7]12] (no separator between five operands); d4.cob (d4-001): DISPLAY \"O2\" \"O3\" UPON OUTDEV -> O2O3 contiguous after an O1 NO ADVANCING. 1985 phrase order checked: UPON after WITH NO ADVANCING refused (COBOL2269, d3-001), matching the 1985 format. cite.py --check \"§1985:VI.6.10.4 GR6\" \"without modifying the positioning of the hardware device between the successive operands\" -> OK",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+  }
+ ]
 }

@@ -176,6 +176,11 @@ public sealed class DisplayUsageUnionDriftTests
             // rejected BY THE STANDARD.
             ["Binding/Procedure/Verbs/StringUnstringBinder.cs"] = (0, 1),
 
+            // DISPLAY-ONLY and PAIR — SPEC-REQUIRED, verbatim (kb/Work PB5577). §2002:13.16.16.3 GR1a "the item is implicitly or
+            // explicitly of usage display or national and contains all spaces" (the pair) and b) "all the item's subordinate elementary
+            // data items are implicitly or explicitly of usage display" (display-only): when a VALIDATE default is established.
+            ["Binding/Procedure/Verbs/ValidateBinder.cs"] = (1, 1),
+
             // PAIR — SPEC-REQUIRED, verbatim (kb/Work PB1468). §2023:8.8.4.2.5: "The numeric integer operand shall be an
             // integer literal or an integer numeric data item of usage display or national." A COMP/packed/float
             // item against an alphanumeric operand is not §2023:8.8.4.2.1 GR6's pair — refused COBOL2532.
@@ -185,13 +190,13 @@ public sealed class DisplayUsageUnionDriftTests
             // display image over a NATIVE local, which is genuinely the DISPLAY-only question. Its twin for every
             // other byte form (native box over an IMAGE local) is OoUnivNativeBoxOverImage, which reads
             // HasImageByteForm — kb/Work PB187.
-            ["CodeGen/Verbs/OoEmitter.cs"] = (1, 0),
+            ["Verbs/OoEmitter.cs"] = (1, 0),
 
             // ⛔ TWO FILES LEFT THIS INVENTORY WITH kb/Work PB646, both because the question they ask is the
             // IMAGE-FORM one and it now has a single definition:
-            //  CodeGen/Verbs/StringEmitter.cs (was 1) — WriteImage's guard read PicInfo.IsCharacterFormNumeric until
+            //  Verbs/StringEmitter.cs of the C# back end (was 1) — WriteImage's guard read PicInfo.IsCharacterFormNumeric until
             //      kb/Work PB4089 deleted the arm (a numeric receiver is a character channel, promoted to its image).
-            //  CodeGen/DataDivision/GroupValueSlicer.cs (was 2) — its member placement (MemberFromSlice since kb/Work PB5851) reads it
+            //  DataDivision/GroupValueSlicer.cs of the C# back end (was 2) — its member placement (MemberFromSlice since kb/Work PB5851) reads it
             //      too, and that was a LIVE silent wrong answer rather than a tidy-up: §2023:13.18.63.3 SR14's
             //      usage-DISPLAY requirement is written about items "subordinate to an alphanumeric group
             //      item" and does not reach a GROUP-USAGE NATIONAL group, whose subordinates §2023:13.18.29.3 SR3
@@ -203,7 +208,7 @@ public sealed class DisplayUsageUnionDriftTests
         };
 
         var actual = new Dictionary<string, (int DisplayOnly, int Pair)>();
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');

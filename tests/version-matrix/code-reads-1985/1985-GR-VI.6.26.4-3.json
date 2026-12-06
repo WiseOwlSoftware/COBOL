@@ -80,5 +80,22 @@
   "evidence": "Probe at --std 85 (rsub3-001) aimed at §1985:VI.6.4.3 items the reader did not try: G1.X.A vs G2.A (qualifiers differ) not paired, A=50; G1.X.Q vs G2.X.Q paired, Q=49; item under OCCURS group T ignored, B=50; G1.R1.C vs G2.C not paired, C=50; item under REDEFINES group ignored, D=50; USAGE INDEX item ignored, IX=50; numeric-edited item on the identifier-1 side ignored, E=50; group K vs elementary K ignored, K=50; pairs N1 9(10) and N2 V9(10) (union 20 digits, each pair 10) compile and give 0000000049 and .2500000000 (§1985:VI.6.26.3 SR3c per pair); RR 0-0.5 ROUNDED -> -1. SUBTRACT CORR H1 FROM H1 -> P=00 W=+0. A single pair spanning 20 digits is refused (rc4-001, COBOL0805). cite.py: OK §1985:VI.6.4.3 (it lies in GR2).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CorrespondingEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CorrespondingEmitter.cs#Emit",
+   "digest": "6ee2a02601d96d9a5a706c81d105b1b3542cb089bd42ed1a18d072575225113e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
+  }
+ ]
 }

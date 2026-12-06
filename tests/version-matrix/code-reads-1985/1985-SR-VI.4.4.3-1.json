@@ -2,74 +2,131 @@
  "rule-id": "1985-SR-VI.4.4.3-1",
  "rule-digest": "07f0bdfa7fee",
  "read": {
-  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
-  "slice": "1985-57f1-c",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-a",
   "sources": {
-   "reader": "86778d48b7d95a294722fce9a07c9a3dcd3c18aa0c1a5c12d4c6bbb1433c4be0",
-   "refuter": "a9e8164bf0c67649f85c72a0d9fe66c3282d68fb1f8e333c665f0ad076318d47"
+   "reader": "28d3dcc59b0a8317dc69a8d5ad56767aa67be8bf3e07b8d8a7d63e4863d7861a",
+   "refuter": "53fbabb57d97b7b50f7ceaaa337609d3c22db9c4ab52e6406fee6aa20d086db8"
   },
   "imported": {
-   "reader": "8f2be7dad4b364d77182f6300fb618c2922f4f64420e7be7519dcf3d5e92d299",
-   "refuter": "af8624747dc8a6112decea2fda73e9d55faaac2bb387544efb8443620cd597fa"
+   "reader": "b3c0b9280cd1294f91f1a5245218a8bfb4a514e6dda1d6ef5257c5cc8d646f58",
+   "refuter": "553f3a537a4e4b91736cdf00c954ecdaf28ef6c383d448c53da00a4647fd4e17"
   }
  },
  "reader": {
-  "edition-search": "",
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": "",
-  "seeded": true,
   "rule-id": "1985-SR-VI.4.4.3-1",
   "verdict": "CONFORMS",
-  "requirement": "The OBJECT-COMPUTER computer-name must be a system-name: a COBOL word of at most 30 characters from A-Z, 0-9 and hyphen (not first or last), not a reserved word, and (the system-name types being disjoint) not one of the implementation's implementor-names; anything else is refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateComputerName; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph; src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameRegistry.cs#Lookup; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#MaxLength; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#gatedWordFreeHere",
+  "requirement": "At COBOL-85 the OBJECT-COMPUTER computer-name must be a system-name: a COBOL word of at most 30 characters formed of letters, digits and hyphen with no leading or trailing hyphen (IV.4.2.2.1, IV.4.2.2.1.2), never a reserved word (IV.4.2.2.1.3; LENGTH, RANDOM, SUM by name), never a literal, disjoint from this implementation's implementor-names (IV.4.2.2.1.2 disjoint sets), while it may share its spelling with a user-defined word or a function-name (IV.4.2.2.1 intersecting sets); witnesses cover the implementor-name refusal and later-edition reserved words used as names, not the reserved-word, length, character-set or literal refusals.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#computerName; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#objectComputerParagraph; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#gatedWordFreeHere; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateComputerName; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitObjectComputerParagraph; src/WiseOwl.Cobol.Compiler/Binding/ImplementorNameRegistry.cs#Lookup; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ComputerNameRefusal; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#ResidueRefusal; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#MaxLength",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateComputerName",
-    "switches": "the 1985-only implementor-name disjointness refusal (COBOL7624); returns at year >= 2002",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#MaxLength",
-    "switches": "COBOL word length 30 at 85 (31 at 2002, 63 at 2023)",
+    "switches": "returns at Year >= 2002; at 85 refuses a computer-name that is a row of ImplementorNameRegistry (COBOL7624)",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#gatedWordFreeHere",
-    "switches": "which reservation-gated words are free (user words) at the edition, e.g. TYPEDEF free at 85",
+    "switches": "whether a reservation-gated word is reserved at the targeted edition (free at 85: CLASS-ID, FUNCTION-ID, REPOSITORY are names)",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#MaxLength",
+    "switches": "30 characters at 85, 31 at 2002/2014, 63 at 2023",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ComputerNameRefusal",
+    "switches": "the cited rule text only (1985 SR1 and IV.4.2.2.1 SR2b vs later clauses)",
+    "same-arm-as-latest": true
    }
   ],
-  "behaviour-differs-by-edition": "yes: at 85 an implementor-name is refused as computer-name (COBOL7624), the word limit is 30 and the underscore is refused; later editions skip the disjointness gate",
-  "witnesses-cover": "part: no witnesses; probes cover legal names, implementor-names, reserved words, numbers, length 30 and 31, underscore, edge hyphen, lowercase",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 an implementor-name spelling (CONSOLE) is refused as computer-name (COBOL7624), at 2023 it runs; the word-length ceiling is 30 at 85; later-edition reserved words (CLASS-ID, REPOSITORY) are legal names at 85.",
+  "witnesses-cover": "part: the reserved-word, literal, 31-character, hyphen-position and underscore refusals and the function-name and lower-case acceptances are not exercised by the witnesses",
   "probes": [
    {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_legal.cob",
+    "printed": "RAN (COBOL0903 obsolete warning for MEMORY SIZE)",
+    "expected": "IBM-370 with the 1985 MEMORY SIZE and PROGRAM COLLATING SEQUENCE clauses is legal"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_reserved.cob",
+    "printed": "error COBOL7654 'MOVE' ... a reserved word is never one",
+    "expected": "refused: a reserved word must not appear as a system-name"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_reserved2.cob",
+    "printed": "error COBOL5506 missing token before '.' expected DIVISION; COBOL0001 unexpected 'DATA'",
+    "expected": "refused (DATA is reserved)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_length.cob",
+    "printed": "error COBOL7654 'LENGTH' ... IV.4.2.2.1 SR2b",
+    "expected": "refused: LENGTH may not be used as a system-name"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_random.cob",
+    "printed": "error COBOL7654 'RANDOM'",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_len31.cob",
+    "printed": "error COBOL1567 31 characters exceeding the 30-character maximum for COBOL-85",
+    "expected": "refused: a COBOL word is not more than 30 characters"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_len30.cob",
+    "printed": "RAN",
+    "expected": "30 characters accepted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_trailhyph.cob",
+    "printed": "error COBOL2773 hyphen as its last character",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_underscore.cob",
+    "printed": "error COBOL0900 the underscore in a COBOL word requires COBOL-2002",
+    "expected": "refused: system-name characters are A-Z, 0-9 and hyphen"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_digits.cob",
+    "printed": "error COBOL7654 '370' ... never a literal or a number",
+    "expected": "refused: a system-name is a COBOL word"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_console.cob",
+    "printed": "85: error COBOL7624 CONSOLE is one of this implementation's implementor-names; 2023: RAN",
+    "expected": "85 refuses: the three types of system-names form disjoint sets"
+   },
+   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/c_OBJECT_IBM_370.cob",
-    "printed": "IBM-370, X, TYPEDEF, ibm-pc and a 30-character name (d_OBJECT_ABCDEFGHIJ_ABCDEFGHIJ_ABCDEFGH.cob): EXIT 0",
-    "expected": "accepted: well-formed system-names (lowercase equivalent to uppercase)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_samedataname.cob",
+    "printed": "RAN",
+    "expected": "accepted: system-names and user-defined words intersect (W is also a data-name)"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/c_OBJECT_CONSOLE.cob",
-    "printed": "COBOL7624 the OBJECT-COMPUTER computer-name CONSOLE is one of this implementation's implementor-names (also DISK, and lowercase console)",
-    "expected": "refused: §1985:IV.4.2.2.1.2 the system-name types are disjoint"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_funcname.cob",
+    "printed": "RAN",
+    "expected": "accepted: a function-name other than LENGTH/RANDOM/SUM may be a system-name"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/c_OBJECT_MOVE.cob",
-    "printed": "MOVE: COBOL7654 a reserved word is never a system-name; DEBUG-ITEM, MEMORY, SEGMENT-LIMIT: COBOL0901; ENTER: COBOL0001 cannot parse construct near '.'",
-    "expected": "refused: §1985:IV.4.2.2.1.3"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-c/c_OBJECT_370.cob",
-    "printed": "370: COBOL7654 never a literal or a number; IBM_370: COBOL0900 underscore requires 2002; 31-character name: COBOL1567; A-: COBOL2773 hyphen last",
-    "expected": "refused: system-name characters A-Z, 0-9 and '-' not first or last, a COBOL word of at most 30 characters"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-a/c1_lower.cob",
+    "printed": "RAN",
+    "expected": "accepted: lower-case letters are equivalent to upper-case"
    }
   ],
   "citations": [
@@ -79,20 +136,28 @@
    },
    {
     "cite": "§1985:IV.4.2.2.1.2",
-    "check": "OK  §1985:IV.4.2.2.1.2  (4.2.2.1.2 System-Names)  the text is in the clause; it lies in p3"
+    "check": "OK  §1985:IV.4.2.2.1.2  (4.2.2.1.2 System-Names)  the text is in the clause; it lies in p1"
    },
    {
     "cite": "§1985:IV.4.2.2.1.3",
     "check": "OK  §1985:IV.4.2.2.1.3  (4.2.2.1.3 Reserved Words)  the text is in the clause; it lies in p1"
    }
   ],
-  "notes": "computerName admits a cobolWord or a reservation-gated word free at the edition; GateComputerName adds the 1985 disjointness check against the one ImplementorNameRegistry. Every malformed form probed is refused; ENTER (reserved at 85) is refused only by a generic COBOL0001 parse error and A- draws a stray second parse error (diagnostic quality only)."
+  "notes": "Every formation and disjointness clause of a system-name is enforced at 85: reserved words (COBOL7654 via the parse layer, or a parse error for DATA, which opens the next division), length 30, hyphen position, underscore, literals, and the 1985-only implementor-name disjointness (COBOL7624). Later-edition reserved words, function-names, lower case and a data-name spelling are accepted. The DATA case's message names a missing DIVISION rather than the system-name rule, but it is refused.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-SR-VI.4.4.3-1",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "Attack from §1985:IV.4.2.2.1 (1)/(2), which the reader did not account for: (2)b bars LENGTH, RANDOM and SUM as system-names, and (1)b makes function-names, system-names and user-defined words intersecting sets. cn_<w>.cob, SOURCE-COMPUTER and OBJECT-COMPUTER both <w>: LENGTH, RANDOM, SUM -> COBOL7654 (reserved at 85, never a system-name); UPPER-CASE, MAX (function-names) -> accepted and run; WR and IBM-370, each also declared as a data-name in the same program -> accepted, data items display 'YZ'; EBCDIC (ALPHABET code-name), LINE-SEQUENTIAL (RECORD DELIMITER name), PRINTER (ASSIGN device class) -> COBOL7624 disjointness. cw_<w>.cob: 2002+ words not reserved at 85 (RAISE, SCREEN, NATIONAL, LOCAL-STORAGE, VALIDATE, INTRINSIC, PRESENT) accepted as computer-names; FUNCTION (reserved by Amendment 1) -> COBOL7654. Read VersionConformancePass#GateComputerName and ImplementorNameRegistry: no language-name is specified (ENTER not provided), so that disjointness has no set to test. A reading under which every ASSIGN word is an implementor-name (registry leaves the one-operand ASSIGN open) would make every computer-name collide; formation of system-names is implementor-defined (§1985:IV.4.2.2.1.2), so this is not decisive. cite.py: OK  §1985:IV.4.2.2.1  (4.2.2.1 COBOL Words)  the text is in the clause; it lies in SR2b | OK  §1985:IV.4.2.2.1.2  (4.2.2.1.2 System-Names)  the text is in the clause; it lies in p3 | OK  §1985:VI.4.4.3 SR1  (4.4.3 Syntax Rules)  the text is in SR1",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-pb6816/out/refute-1985-pb6816-a/src/: c1_370x (a word that starts with digits and has a letter) RAN; c1_object, c1_property, c1_format and c1_typedef (words reserved only in later editions) RAN; c1_lower (ibm-pc) RAN; c1_dup (same spelling as the data-name W) RAN; c1_numlast (ABC-1) RAN. c1_function, c1_true and c1_pointer (1985 reserved words; FUNCTION through the applied amendment) were refused with COBOL7654. c1_lit (\"IBM\") was refused with COBOL7654, 'never a literal'. c1_hyphlead (-ABC) was refused with COBOL2773. c1_sysout, c1_switch (SWITCH-1) and c1_c01 (implementor-names) were refused with COBOL7624 under the IV.4.2.2.1.2 disjoint-sets rule. No form was found that the rule admits and the compiler refuses, or the reverse. cite.py: OK  §1985:VI.4.4.3 SR1  (4.4.3 Syntax Rules)  the text is in SR1",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -379,6 +379,7 @@ CLASSIFICATION = Classification(inert={
                      "scripts/hooks/test_forbidden_commands.py",
        "Directory.Build.props": "scripts/abi_pin.py (settling the ABI pin)",
        "LICENSE": "scripts/arch/census.py (read on Linux)",
+       "WiseOwl.Cobol.Gate.slnf": "scripts/selftests/gate/test_host.py",
        "WiseOwl.Cobol.sln": "scripts/arch/census.py, scripts/linux-gate.sh, scripts/orchestrator/test_orchestrate_account.ps1",
        "conformance-suite/adapters/": "scripts/differential_fuzz.py (the GnuCOBOL and WiseOwl adapter files), "
                                       "scripts/orchestrator/run_probe.py (the WiseOwl adapter's environment)",
@@ -406,6 +407,8 @@ CLASSIFICATION = Classification(inert={
        "tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json": "scripts/spec/citation.py --self-test (the vectors it shares "
                                                                      "with the listing's C# reader, DESIGN-listing.md section 7.3)",
        "tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj": "scripts/linux-gate.sh",
+       "tests/_shared/HostLoad.cs": "scripts/host_resources.py (its self-test renders the host-load line the starved-child row reads, kb/Work PB6643)",
+       "tests/_shared/ProcessObserver.cs": "scripts/host_resources.py (its self-test renders the non-observation the starved-child row reads, kb/Work PB6643)",
        "tests/_shared/SpecClauseText.cs": "scripts/spec/spec_headings.py",
        "tests/_shared/TestRepo.cs": "scripts/spec/drift_rules.py",
        "tests/_shared/one-leg-families.json": "scripts/one_leg_families.py (its self-test reads the committed declaration; "
@@ -448,6 +451,7 @@ CLASSIFICATION = Classification(inert={
                                       "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
+       "scripts/gate_slot.py": "imported by conformance-suite/harness/run.py (the host-wide child budget its every process draws from, kb/Work PB6807: the runner both runner-drift tests start) and run by Conformance's ChildSlotCrossLanguageTests (`child-run`, the cross-language proof)",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-constructs.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-diagnostics-doc.ps1": "a generator whose output a compiler drift test checks",
@@ -461,6 +465,7 @@ CLASSIFICATION = Classification(inert={
                                "blob reads, kb/Work PB4992)",
        "scripts/guard*.sh": "CorpusManifestTests, which LISTS scripts/ for every guard*.sh: a pattern, so a guard script "
                             "added later is the code lane too",
+       "scripts/host_resources.py": "imported by scripts/gate_slot.py, which conformance-suite/harness/run.py imports (kb/Work PB6807)",
        "scripts/live_tools.py": "imported by scripts/standard_streams.py, scratch_repo.py and test_population.py",
        "scripts/one_leg_families.py": "imported by scripts/test_population.py (the gate's population check reads the "
                                       "one-leg families, kb/Work PB6592)",
@@ -471,6 +476,7 @@ CLASSIFICATION = Classification(inert={
        # Data the scripts above read, seen only by the watch (measured on Linux 2026-11-01, kb/Work PB4395 review R2-1).
        "scripts/orchestrator/model_rules.json": "scripts/orchestrator/coord.py (RULES_PATH) for scripts/arch/r2_cost.py's "
                                                 "self-test, which ArchReviewFleetDriftTests runs",
+       "scripts/process_job.py": "imported by scripts/gate_slot.py, which conformance-suite/harness/run.py imports (kb/Work PB6807)",
        "scripts/rendered_views.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, ArchReviewFleetDriftTests)",
        "scripts/scratch_repo.py": "imported by conformance-suite/harness/generate.py (SuiteManifest) and "
                                   "test_population.py",

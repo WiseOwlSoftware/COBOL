@@ -697,7 +697,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// the resolved item: a reference modifier rides on the <see cref="RefModPlace"/> DECORATOR and
     /// <c>PlaceDecorator.Item</c> answers with the INNER item, so a ref-modified group passed the group test
     /// and the prohibition went unchecked — the same blindness kb/Work PB347 measured at RELEASE. What caught
-    /// it instead was an accident of the access-path factory (<c>CorrAccess.Create</c>'s default arm), under a
+    /// it instead was an accident of the access-path factory (<c>CorrOperand.Create</c>'s default arm), under a
     /// storage-shape message naming neither the rule nor reference modification; and once that factory started
     /// switching on <c>Place.Undecorated</c> (kb/Work PB393) the accident stopped catching it at all, so
     /// <c>MOVE CORRESPONDING G1(1:3) TO G2</c> silently moved the WHOLE group with the modifier discarded. The
@@ -1454,7 +1454,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckComposite(string verb, IEnumerable<BoundExpr> operands, IEnumerable<Receiver> receivers,
         CompositeMembers members = CompositeMembers.AllOperands)
     {
-        if (data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies to native only
+        if (data.Procedure.InForce(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies only where native arithmetic is in force for the statement (§2002:8.8.1.3; kb/Work PB5648)
         int maxInt = 0, maxFrac = 0;
         void Shape(int digits, int scale)
         {
@@ -1488,7 +1488,7 @@ internal sealed class StatementValidation(DataBinder data)
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
                 // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>` (kb/Work PB155). The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
-                // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 rule 2 excludes only intrinsic
+                // 2014 Annex lists it as the change from the previous standard): §2002:14.6.6 SR2 excludes only intrinsic
                 // functions and the binary and floating-point usages, so at COBOL-2002 a floating-point literal counts,
                 // by the digits of its significand (kb/Work PB5642).
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014

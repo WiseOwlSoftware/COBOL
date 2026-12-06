@@ -65,5 +65,37 @@
   "evidence": "Probes at --std 85 (rsub1-001) aimed at a carrier that would wrap: 20 x S9(18) COMP 999999999999999999 (sum 1.99999e19, beyond Int64 and beyond 2^64 modulo would fit 18 digits) FROM 0 -> SIZE, receiver unchanged +0 (S11); same into GIVING COMP-3 -> SIZE (S12); FROM -999999999999999999 -> SIZE, unchanged (S13); 20 x S9(18) COMP-3 -> SIZE (S14). No significant digit lost in the temporary. The 18-digit operand cap (COBOL0802) and composite cap (COBOL0805) are refused at 85, so no larger form reaches the rule. cite.py: OK §1985:VI.6.26.4 GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Fold",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Fold",
+   "digest": "86d300c9f9a5c5e641f66165282259db52a15d4c9702c02b788c2832d600380b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Combine",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Combine",
+   "digest": "3e63b48c32d0299d3bfb2df4cd403fefc191229392435722f2a82868b1e005d3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#CombineCore",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#CombineCore",
+   "digest": "9c85d2ef9d62ded2064eb77bb5ae8aefa3bffcfb4c73d10e530a5985489606d1"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#CombineAdditive",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#CombineAdditive",
+   "digest": "3e9e068c962ffc50de97d71376ac5f5f648b9a5e5e7645ef6a4115d306fd7ada"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitInPlace",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitInPlace",
+   "digest": "11f2cdd4d865d6a544e35a90cc7827c441b65d9d07a659aa325b4d4dadedbeec"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitGiving",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitGiving",
+   "digest": "15052ce810b01c50143b65c7b931b8dd04f420fec3d287017f7873e2d25ebcde"
+  }
+ ]
 }

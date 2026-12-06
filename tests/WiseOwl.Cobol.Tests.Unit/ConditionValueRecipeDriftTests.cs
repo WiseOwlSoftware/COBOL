@@ -36,7 +36,7 @@ public sealed class ConditionValueRecipeDriftTests
 {
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (f.Contains("Generated", StringComparison.Ordinal)) continue;
@@ -101,7 +101,10 @@ public sealed class ConditionValueRecipeDriftTests
     /// of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS the edited image —
     /// §2023:8.8.4.2.1's NOTE, "<i>All comparisons involving numeric-edited data items are alphanumeric or national
     /// comparisons, including when the associated VALUE clause is a numeric literal</i>". A screen that composed
-    /// its own image would be the very drift this test exists to catch.</para></summary>
+    /// its own image would be the very drift this test exists to catch.</para>
+    /// <para>The rule itself lives in the binder, <c>ValueClauseImage</c> (kb/Work PB6832 took it out of the emitter's
+    /// <c>ValueInitializer</c> so the binder's screens do not reach into the C# back end); its file is listed as the home,
+    /// not as a fourth reader.</para></summary>
     [Fact]
     public void TheNumericEditedValueImage_HasExactlyThreeReaders()
     {
@@ -110,7 +113,7 @@ public sealed class ConditionValueRecipeDriftTests
             .Select(s => Path.GetFileName(s.Rel))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["ConditionRenderer.cs", "DataBinder.cs", "ValueInitializer.cs"], callers);
+        Assert.Equal(["ConditionRenderer.cs", "DataBinder.cs", "ValueClauseImage.cs", "ValueInitializer.cs"], callers);
     }
 
     /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT (kb/Work PB920). SR6 is asked during BINDING as
@@ -123,7 +126,7 @@ public sealed class ConditionValueRecipeDriftTests
     public void TheNumericEditedValueImage_IsPhaseNeutral()
     {
         string values = CompilerSources()
-            .Single(s => s.Rel.EndsWith("ValueInitializer.cs", StringComparison.Ordinal)).Text;
+            .Single(s => s.Rel.EndsWith("ValueClauseImage.cs", StringComparison.Ordinal)).Text;
         Assert.Contains("EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)",
             values, StringComparison.Ordinal);
     }

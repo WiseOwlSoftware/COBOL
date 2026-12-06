@@ -65,5 +65,22 @@
   "evidence": "d4.cob (d4-001): DISPLAY \"E1\" UPON ERRDEV (SYSERR) WITH NO ADVANCING then \"E2\" -> stderr E1E2; same on SYSOUT -> O1O2O3; d3.cob: UPON CONS WITH NO ADVANCING then DISPLAY \"]\" -> 8[]. The non-console devices take the same Write arm. cite.py --check \"§1985:VI.6.10.4 GR8\" \"will remain positioned at the character position immediately following the last character\" -> OK",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#FieldAsString",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#FieldAsString",
+   "digest": "cdc2f4f7212edd1df90d8da8793c8a52e18f8f74e3e42a2736d8c58f5ce0b8e2"
+  }
+ ]
 }

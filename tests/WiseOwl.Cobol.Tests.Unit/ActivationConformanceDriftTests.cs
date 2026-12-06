@@ -233,7 +233,7 @@ public sealed class ActivationConformanceDriftTests
         // No DataItem comparator survives beside the relation (CLAUDE.md rule 4: deleted, not shimmed).
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string sep = Path.DirectorySeparatorChar.ToString();
-        var comparators = Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories)
+        var comparators = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(sep + "obj" + sep) && !f.Contains(sep + "bin" + sep))
             .Where(f => Regex.IsMatch(CodeOf(f),
                 @"\b(DescriptionMismatch|AsIfElementaryGroupMismatch|CategoryArmMismatch|PrototypeBisimulation)\b"))

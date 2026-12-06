@@ -23,5 +23,8 @@ internal sealed class CheckGlobalNameUniquenessPass : IBindPass
     public PassViews Views => PassViews.None;
 
     /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder) => binder.ScreenGlobalNameUniqueness();
 }

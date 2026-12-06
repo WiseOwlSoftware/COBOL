@@ -30,8 +30,7 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void OnlyTheClassifier_BuildsAnOverlapStore()
     {
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "MoveOverlap.cs") continue;
@@ -44,8 +43,7 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void OnlyTheClassifier_AsksWhetherTwoOperandsStaticallyOverlap()
     {
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs",
-                     SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "MoveOverlap.cs" or "StorageExtent.cs") continue;
@@ -58,7 +56,7 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void TheEmitterRendersEveryStoreKind_AndPassesTheStoresOverlap()
     {
-        string emitter = Src("CodeGen", "Verbs", "MoveEmitter.cs");
+        string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "MoveEmitter.cs"));
         foreach (var kind in Enum.GetValues<OverlapStoreKind>().Where(k => k is not OverlapStoreKind.None))
             Assert.Contains($"case OverlapStoreKind.{kind}:", emitter);
         Assert.Equal(2, Regex.Matches(emitter, @"m\.Stores\[i\]\.Overlap").Count);
@@ -69,7 +67,7 @@ public sealed class MoveOverlapDriftTests
     [Fact]
     public void EveryInPlaceKind_IsARuntimeAlgorithm_AndHasItsRuntimeApiSpelling()
     {
-        string api = Src("CodeGen", "Roslyn", "RuntimeApi.cs");
+        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "RuntimeApi.cs"));
         foreach (var kind in Enum.GetValues<OverlapStoreKind>().Where(k => new OverlapStore(k).IsInPlace))
         {
             Assert.NotNull(typeof(WiseOwl.Cobol.Runtime.OverlappingMove).GetMethod(kind.ToString()));

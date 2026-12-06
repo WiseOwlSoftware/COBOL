@@ -1374,54 +1374,48 @@
     },
     {
      "unit": "p2",
-     "digest": "6a2f8794916b",
-     "order": 0,
-     "disposition": "pending"
-    },
-    {
-     "unit": "p3",
      "digest": "200002df9d0e",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p4",
+     "unit": "p3",
      "digest": "fcf3ad1d6f05",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p5",
+     "unit": "p4",
      "digest": "2bf19bc687c6",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p6",
+     "unit": "p5",
      "digest": "2ada08028fe4",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p7",
+     "unit": "p6",
      "digest": "4ee090679fab",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p8",
+     "unit": "p7",
      "digest": "01ae34c5aa81",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p9",
+     "unit": "p8",
      "digest": "40d55220c2c2",
      "order": 0,
      "disposition": "pending"
     },
     {
-     "unit": "p10",
+     "unit": "p9",
      "digest": "d45e8fa58cb5",
      "order": 0,
      "disposition": "pending"
@@ -5124,14 +5118,14 @@
     },
     {
      "unit": "T2.1",
-     "digest": "8fb230fcb908",
+     "digest": "e1e919720291",
      "order": 0,
      "disposition": "pending"
     },
     {
      "unit": "T2.2",
-     "digest": "8fb230fcb908",
-     "order": 1,
+     "digest": "0688b68c55e8",
+     "order": 0,
      "disposition": "pending"
     }
    ]
@@ -9112,8 +9106,32 @@
      "disposition": "pending"
     },
     {
-     "unit": "T11",
-     "digest": "138137d9e8c4",
+     "unit": "T11.1",
+     "digest": "6fe6bd5e0a15",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "T11.2",
+     "digest": "bfe347cc1787",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "T11.3",
+     "digest": "84d2102c5ad2",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "T11.4",
+     "digest": "f76b857c6c69",
+     "order": 0,
+     "disposition": "pending"
+    },
+    {
+     "unit": "T11.5",
+     "digest": "d5d540d01a48",
      "order": 0,
      "disposition": "pending"
     }
@@ -18621,7 +18639,7 @@
    "units": [
     {
      "unit": "p1",
-     "digest": "75f29272fff0",
+     "digest": "8f3fb676ec74",
      "order": 0,
      "disposition": "pending"
     },

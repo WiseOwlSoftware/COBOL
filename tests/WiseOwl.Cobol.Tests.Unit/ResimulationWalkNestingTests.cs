@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -91,7 +92,7 @@ public sealed class ResimulationWalkNestingTests
             string src = Path.Combine(dir, "pb3489u.cob");
             File.WriteAllText(src, source);
             var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2014), Path.Combine(dir, "pb3489u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free));
+                src, EditionInfo.Of(2014), Path.Combine(dir, "pb3489u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
             Assert.False(result.Success, "the source is non-conforming and must be rejected");
             return result;
         }

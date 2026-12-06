@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 /// (<see cref="IPassInfo.Requires"/>/<see cref="IPassInfo.Produces"/>) is verified at startup by
 /// <see cref="ValidateDag"/> over the FULL chain (<see cref="ValidateFullChainOnce"/>).
 /// <para><b>Two sections, one chain:</b> <see cref="Build"/> is the per-UNIT resolve prefix (run by
-/// <c>DataBinder.BindResolve</c> against each unit/class forest, up to <see cref="PassPhase.FilesResolved"/>);
+/// <c>DataBinder.BindResolve</c> against each unit/class forest, up to <see cref="PassPhase.FileRecordImageLeavesMarked"/>);
 /// <see cref="GroupTail"/> is the whole-GROUP middle-end (run by <c>BinderDriver.Bind</c> once per compilation —
 /// procedure binding, usage collection, the storage-form computation; the passes that need every unit's BOUND
 /// tree). The concatenation is validated as ONE monotone chain, so a group pass reading a resolve-produced fact
@@ -77,7 +77,7 @@ internal static class BindPipeline
     public static IReadOnlyList<GroupBindPass> GroupTail() => new GroupBindPass[]
     {
         // Every unit's PROCEDURE DIVISION binds (user-function signature table first — §2023:8.4.3.2.4 GR1 forward refs).
-        new("ProcedureBinding", PassPhase.FilesResolved, PassPhase.ProcedureBound, BinderDriver.BindProcedures)
+        new("ProcedureBinding", PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound, PassFacility.Always, BinderDriver.BindProcedures)
         {
             // MoveBinder's figurative-fill and ref-mod-store receivers; the resolver's NumericImagePlace wrap reads the
             // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites; an EVALUATE WHEN
@@ -89,14 +89,14 @@ internal static class BindPipeline
                 readsEarly: [FactSetKind.ImageForcedItems], readsWhole: []),
         },
         // Whole-group operand collection from the BOUND trees + boundary formals (PHASE-05 Step 5; DEVLOG 752/753).
-        new("UsageCollectionPass", PassPhase.ProcedureBound, PassPhase.UsageCollected, UsageCollectionPass.Run)
+        new("UsageCollectionPass", PassPhase.ProcedureBound, PassPhase.UsageCollected, PassFacility.Always, UsageCollectionPass.Run)
         {
             Views = PassViews.Appends(FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems,
                 FactSetKind.NumericStores),
         },
         // Classify every elementary item's StorageForm from the collected image facts (promoted union → classify →
         // negative-zero promotion → OO crossing harmonize); StoreAsImage is its projection.
-        new("StorageFormPass", PassPhase.UsageCollected, PassPhase.StorageComputed, StorageFormPass.Run)
+        new("StorageFormPass", PassPhase.UsageCollected, PassPhase.StorageComputed, PassFacility.Always, StorageFormPass.Run)
         {
             Views = PassViews.Of(appends: [], readsEarly: [],
                 readsWhole: [FactSetKind.ImageForcedItems, FactSetKind.WholeGroupReferenced, FactSetKind.CharacterChannelItems,
@@ -104,12 +104,12 @@ internal static class BindPipeline
         },
         // Every Place the backend asks of an ITEM (not of a written reference) is built here, once, in the model layer
         // (kb/Work PB2375): the storage-form pass settled the early-image facts the builder reads.
-        new("PlaceTablePass", PassPhase.StorageComputed, PassPhase.PlacesBuilt, PlaceTablePass.Run),
+        new("PlaceTablePass", PassPhase.StorageComputed, PassPhase.PlacesBuilt, PassFacility.Always, PlaceTablePass.Run),
         // THE edition gate (P3's two-arm pass, now the NAMED terminal pass — P6 Step 4): the parse-tree arm fires
         // every syntactic introduction/removal/phrase gate on RECOGNITION; the bound-tree arm fires the
         // genuinely-semantic gates. Reports through the session's edition sink, so the Bind result carries every
         // edition diagnostic for BOTH a full compile and a CheckOnly verdict.
-        new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked,
+        new("VersionConformancePass", PassPhase.StorageComputed, PassPhase.EditionConformanceChecked, PassFacility.Always,
             // Fully qualified: WiseOwl.Cobol.Compiler.Binding.Validation (StatementValidation, P7 Step 10c) shadows the
             // relative `Validation.` lookup from inside WiseOwl.Cobol.Compiler.Binding.*.
             ctx => WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),

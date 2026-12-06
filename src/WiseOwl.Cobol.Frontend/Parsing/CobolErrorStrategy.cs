@@ -157,7 +157,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         _fault.NamedAReservedWordUse = violation is not null && named == at.Token;
         // A refusal about an earlier token stands at that token (ParseErrorDiagnoses.DiagnosticHint.Subject, kb/Work PB4301).
         var subject = violation is null ? hints.OrderBy(h => h.Rank).FirstOrDefault().Subject : null;
-        if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
+        // A word that ends in a hyphen is refused once, as a word (COBOL2773, WordCharacterScreen); the parse's death at the token after
+        // its split-off hyphen is that fault's consequence, recovered from as any fault is, counted, and never reported twice (kb/Work PB6714).
+        if (at.FollowsAHyphenEdgeWord) ((CobolParserCoreBase)recognizer).CountUnreportedParseError();
+        else if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
             Notify(recognizer, subject ?? named,
                 violation is not null ? new ParseError(EditionCodes.ReservedWord, violation)
                     // ⛔ ONE FAULT, ONE WORDING (kb/Work PB4818): which decision met the word after a dangling level-number is the
@@ -576,21 +579,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     protected override void ReportInputMismatch(Parser recognizer, InputMismatchException e)
         => Report(recognizer, e.OffendingToken ?? recognizer.CurrentToken, e, ErrorKind.InputMismatch);
 
-    /// <summary>⛔ THE AREA-A GUARD REFUSES ITS TOKEN, NEVER THE GRAMMAR (kb/Work PB6018). A rule whose one alternative opens with
-    /// <c>{!nextEntryOpensHere()}?</c> (<c>integerLiteral</c>, <c>signedIntegerLiteral</c>) asserts it on entry where the
-    /// enclosing decision could not see it (a required operand: <c>PERFORM</c> then <c>100.</c> in area A), and ANTLR's
-    /// default report is the raw COBOL0001 "rule … failed predicate". The guard's refusal is the token's (the reference format
-    /// puts it after a separator period), so it is reported as the token's mismatch, and the recovery's own reading of the
-    /// same fact (<see cref="OffendingPosition.OpensTheNextEntry"/>) names the period. Every other predicate keeps the
-    /// default report.</summary>
-    protected override void ReportFailedPredicate(Parser recognizer, FailedPredicateException e)
-    {
-        if (e.Predicate is { } predicate && predicate.Contains("nextEntryOpensHere", StringComparison.Ordinal))
-            Report(recognizer, e.OffendingToken ?? recognizer.CurrentToken, e, ErrorKind.InputMismatch);
-        else
-            base.ReportFailedPredicate(recognizer, e);
-    }
-
     protected override void ReportMissingToken(Parser recognizer)
     {
         if (errorRecoveryMode) return;
@@ -702,6 +690,20 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// the next statement's verb, kb/Work PB4207) is never deleted as a refused name.</summary>
     private static bool IsReservedOperand(Parser recognizer, IToken token)
         => ReservedWordUse(recognizer, new OffendingPosition(recognizer, token)) is not null;
+
+    /// <summary>⛔ A WORD SLOT IS A DECISION AMONG ITS WORDS, NEVER A TOKEN THE RECOVERY CONJURES (kb/Work PB6811). <c>cobolWord</c>
+    /// lists a user-defined word and each context-sensitive word, one token an alternative; without a predicate on its
+    /// alternatives ANTLR collapses them into ONE set match, whose mismatch is the inline repair
+    /// (<see cref="DefaultErrorStrategy.RecoverInline"/>): single-token insertion conjures the word wherever what follows
+    /// it may follow a name, so <c>DISPLAY W-Y UPON.</c> drew "missing token before '.'" and the recovery went on with a
+    /// conjured mnemonic-name. The slot is the decision the grammar writes, and a word that no alternative takes is
+    /// refused where it stands, unrepaired: the mismatch the base repair throws when neither deletion nor insertion applies
+    /// ("unexpected '.'", the operand still due), reported and recovered as it was while the alternatives carried their
+    /// predicates. Every other inline match keeps ANTLR's repair.</summary>
+    public override IToken RecoverInline(Parser recognizer)
+        => recognizer.Context.RuleIndex == CobolParserCore.RULE_cobolWord
+            ? throw new InputMismatchException(recognizer)
+            : base.RecoverInline(recognizer);
 
     /// <summary><para>The other half of the same rule: single-token deletion never deletes a '(' (kb/Work PB2152). Deleting
     /// one paren of a balanced pair (§2023:8.3.5 SR4) orphans the other, so <c>DISPLAY (W-S).</c> recovered by dropping the

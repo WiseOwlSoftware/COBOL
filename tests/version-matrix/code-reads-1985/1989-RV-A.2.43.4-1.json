@@ -86,5 +86,17 @@
   "evidence": "rtrig1-003 (--std 85), receiver S9(10)V9(8): TAN(0) = 0; TAN(-0.5*3) = -14.10141994 (mpmath -14.1014199471717); TAN(S9(18) COMP -999999999999999999) = -0.82440601 (mpmath -0.82440601619578); next to pi/2: TAN(1.57079632679489661) low digits 9979200620 of 108326849979200620 (mpmath 108326849979200637.25, 17 significant digits right), TAN(1.57079632679489670) -> ...7067143532 (mpmath -12381037067143532.2), TAN(-4.7123889803846) -> ...8707580551.432 (mpmath -11128707580551.4329); TAN(2*1.57079632679489656) -> 0 (exact -3.3E-18); TAN(ACOS(-1)/4) = .99999999 (binary64 pi). Each is an approximation of the tangent. FUNCTION PI refused COBOL1502 and floating literal 2.5E-1 refused COBOL0900 at 85; MULTIPLY FUNCTION TAN(X) BY R refused COBOL0900 (rplace1-001). cite.py: 'OK  §1989:A.2.43.4 RV1  (2.43.4 Returned Values)  the text is in RV1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#WholeRangeBodies",
+   "digest": "699242cc5154bb67dc942996d21890c981e1df9b79c84cb51ad846ae619df5a0"
+  }
+ ]
 }

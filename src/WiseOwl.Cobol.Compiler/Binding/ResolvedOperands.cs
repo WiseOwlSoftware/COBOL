@@ -32,6 +32,7 @@ internal sealed class ResolvedOperands
     private readonly Dictionary<ParserRuleContext, FileModel> _files = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Core.ReportNameContext, ReportModel> _reports = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ParserRuleContext, ProcedureElement> _elements = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Core.ValueOperandContext, Core.ValueOperandContext> _insertedSubjects = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>An empty record whose appends <paramref name="gate"/> checks (<see cref="FactSetKind.ResolvedOperands"/>).</summary>
     internal ResolvedOperands(AppendGate gate) => _gate = gate;
@@ -50,6 +51,7 @@ internal sealed class ResolvedOperands
             foreach (var (k, v) in part._files) union._files.TryAdd(k, v);
             foreach (var (k, v) in part._reports) union._reports.TryAdd(k, v);
             foreach (var (k, v) in part._elements) union._elements.TryAdd(k, v);
+            foreach (var (k, v) in part._insertedSubjects) union._insertedSubjects.TryAdd(k, v);
         }
         return union;
     }
@@ -119,6 +121,15 @@ internal sealed class ResolvedOperands
         _elements.TryAdd(element, state);
     }
 
+    /// <summary>The written subject the condition binder inserted before <paramref name="obj"/>, the object of a relation whose
+    /// subject is omitted: an abbreviated combined relation (§2023:8.8.4.12.4 GR1 — "as if the last preceding stated subject were inserted in
+    /// place of the omitted subject") or an EVALUATE relational partial-expression (§2023:14.9.13.3 SR8, the selection subject).</summary>
+    internal void RecordInsertedSubject(Core.ValueOperandContext obj, Core.ValueOperandContext subject)
+    {
+        Require();
+        _insertedSubjects.TryAdd(obj, subject);
+    }
+
     // ── The reads, by node. ──
 
     /// <summary>The data item <paramref name="dref"/> identified, or null (no data item, or never bound).</summary>
@@ -135,6 +146,11 @@ internal sealed class ResolvedOperands
 
     /// <summary>The file a file-name or record-name operand named, or null.</summary>
     public FileModel? FileOf(ParserRuleContext? operand) => operand is null ? null : _files.GetValueOrDefault(operand);
+
+    /// <summary>The written subject inserted before the object <paramref name="obj"/> of a relation whose subject is omitted, or
+    /// null (a stated relation, a refused one, or an operand that is no such object).</summary>
+    public Core.ValueOperandContext? InsertedSubjectOf(Core.ValueOperandContext? obj) =>
+        obj is null ? null : _insertedSubjects.GetValueOrDefault(obj);
 
     /// <summary>The report a report-name operand named, or null.</summary>
     public ReportModel? ReportOf(Core.ReportNameContext name) => _reports.GetValueOrDefault(name);

@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Backend.CSharp.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -266,7 +266,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void EveryReceiverBoundAlignment_NamesItsLandingForm()
     {
-        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "RuntimeApi.cs"));
+        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "RuntimeApi.cs"));
         Assert.Matches(new Regex(@"public static string NumRescaleStore\(string value, string fromScale, "
             + @"string toScale, CobolRounding mode, bool checkedPath\)"), api);
         Assert.Contains("nameof(CobolNum.RescaleStoreCap)", api);
@@ -276,8 +276,8 @@ public sealed class CarrierLandingFormTests
         // The edited receiver's landing is ONE helper (kb/Work PB2163: the masked and LOCALE arms of StoreArith each
         // spelled the carrier switch): NumericRenderer.EditedLanding is the only receiver-bound rescale render, and
         // both edited arms, checked and unchecked, call it.
-        string ae = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "ArithmeticEmitter.cs"));
-        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string ae = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ArithmeticEmitter.cs"));
+        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
         Assert.DoesNotContain("RuntimeApi.NumRescaleStore(", ae);
         Assert.Single(Regex.Matches(nr, @"RuntimeApi\.NumRescaleStore\("));
         Assert.Equal(4, Regex.Matches(ae, @"NumericRenderer\.EditedLanding\(").Count);
@@ -292,9 +292,9 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void NoEmitterSpellsItsOwnNumericStore()
     {
-        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "OoEmitter.cs", "StringEmitter.cs" })
+        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "MovedRecordBuilder.cs", "OoEmitter.cs", "StringEmitter.cs" })
         {
-            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", file));
+            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", file));
             Assert.DoesNotContain("nameof(CobolNum.Store)", src);
             Assert.DoesNotContain("CobolNum.Rescale(", src);
         }
@@ -306,7 +306,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void FloatToScaled_TakesTheLandingForm_WithNoDefault()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "RuntimeApi.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "RuntimeApi.cs"));
         var m = Regex.Match(src, @"public static string FloatToScaled\(string value, bool approximation, string scale, CobolRounding mode, bool checkedLanding\)");
         Assert.True(m.Success, "RuntimeApi.FloatToScaled must take `bool approximation` (kb/Work PB4516) and `bool checkedLanding` "
             + "(kb/Work PB77), both with NO default — the value's kind and the landing form are the caller's statements to make.");
@@ -331,7 +331,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void EveryFloatToScaledSite_PassesTheValuesApproximateFlag()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string root = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
         int sites = 0;
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
@@ -357,8 +357,8 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void EveryWorkingScaleRender_CarriesTheCheckedFlag()
     {
-        string ir = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
-        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        string ir = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
+        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
         foreach (Match m in Regex.Matches(ir + nr, @"RuntimeApi\.Intrinsic\(""FromDouble"",[^;]*;"))
             Assert.True(m.Value.Contains("{CheckedFlag}", StringComparison.Ordinal),
                 $"a FromDouble render without the landing form (kb/Work PB77): {m.Value}");

@@ -23,6 +23,9 @@ internal sealed class OdoResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Occurs;
+
     /// <summary>
     /// Post-build OCCURS DEPENDING ON pass (runs once the whole forest and the redefines classes exist): resolve
     /// each Format-2 table's data-name-1 and enforce the structural syntax rules the GR8 character-prefix model
@@ -55,7 +58,7 @@ internal sealed class OdoResolvePass : IBindPass
                 + binder.Edition.Edition.Cite(
                     "\"One through seven subscripts are permitted in level 2\" (§1985:VI.1.3.4)",
                     "\"as long as the number of subscripts required does not exceed seven\" (ISO §2023:13.18.38.3 SR10) — at most seven subscripts may be specified (§2023:8.4.2.3.3 SR3)")
-                + DataBinder.ViaReference(table));
+                + table.ViaReference);
         }
 
         foreach (var item in binder.ClauseResolutionForest())
@@ -112,7 +115,7 @@ internal sealed class OdoResolvePass : IBindPass
             // declaration. SR16 above is a fact of the written phrase and stays at the entry that holds it.
             var placedAt = item.ReferenceSite;
             using var __ = binder.Edition.At(placedAt);
-            string via = DataBinder.ViaReference(item);
+            string via = item.ViaReference;
             // ⛔ A FACT OF THE DECLARATION IS NOT REPORTED AGAIN AT A LEGAL REFERENCE (kb/Work PB1629 review round 1). The
             // copied description is itself screened — a TYPE declaration above, a SAME AS source as the written record it is
             // — so a fault whose every involved entry lies inside this one copy is reported where it is written; the

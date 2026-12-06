@@ -750,7 +750,8 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
-  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations. Shipped: WiseOwl and
+  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
+  returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
@@ -768,6 +769,17 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   suite test that declares it. Case files run in parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
   (`<library>/<file>`) keeps its library; `run.py` (`Run.staged`) and the in-process runner (`ConformanceSuiteRunner.Stage`)
   stage it the same way.
+- **A compiler that is slow to start may name a warm compile worker** (kb/Work PB6808; DESIGN-test-build-ci.md §3.20): the adapter's
+  optional `compile-server` is `{"command": [argv template], "operations": [compile and/or flag]}`, a process that reads one JSON
+  request per line on standard input (`{"args": [...], "cwd": "...", "env": {...}}`: what a cold start of the operation would get after
+  its program name, the directory it would run in and its whole environment) and answers one per line (`{"exit": N, "stdout":
+  "<base64>", "stderr": "<base64>"}`: what that cold process would have exited with and written). `run.py` starts at most
+  `--compile-workers` of them (default a quarter of `--jobs`, at least one; 0 starts none and every compile is its own process), sends
+  each served operation to an idle worker, and never sends a `run`: a program is its own process, so its crash or hang cannot touch
+  another test. A worker that ends before it answers, or does not answer within the hang guard, ends that one request, which is
+  NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
+  test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
+  The WiseOwl adapter's worker is `cobol serve`.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
@@ -1013,13 +1025,16 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    cleared accepted test WiseOwl passes at 85), points (every alternative of every 1985 general format, decisions 1 and
    7), NIST (every unit dispositioned and subsumed, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
    verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero
-   and the 1985 transcription's second independent pass has found nothing (owner 2026-11-22).
+   and the 1985 transcription's text-layer diff leaves nothing for a reader (owner 2026-11-22; the measure that replaced
+   a second full pass, kb/Work PB6135).
    The line names each term, read from its own tool: rows from `obligations.py` (the observable rows no cleared test
    witnesses), second compiler from `measurements.py` (tests with no recorded verdict plus failures with no cause),
    points from `coverage.py` `unmet(edition)` (PB6050), NIST from `crosswalk.py` `unmet(edition)` (PB6049) and the
-   transcription from the ledger's `second_pass` `{pages_swept, findings}` (PB6051). A term whose tool does not exist
-   yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a tool that exists and cannot answer fails the line
-   loudly (exit 2). Today: rows 2,961 · points 994 · NIST 6,931 · second compiler 0 · transcription UNMEASURED.
+   transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
+   an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
+   on; PB6791). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
+   inputs. Today: rows 1,036 · points 1,006 · NIST 6,661 · second compiler 6 · transcription 0.
 1. **The pilot** (PB3178, re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
    test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
    **Measured 2026-11-23** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
@@ -1061,7 +1076,23 @@ windows, labels, sections, drivers, flags and `wiseowl/` lines) run as one audit
 gate's and CI's audits before the build, so a refused test is red in seconds. Beyond them:
 
 - Every suite `test-ref` resolves; no merge driver governs a suite path.
-- Both runners report the same verdict for every test; both normalizations agree on the fixture.
+- Both runners report the same verdict for every test; both normalizations agree on the fixture. The verdict comparison is a REPLAY
+  (kb/Work PB6829): `run.py` judges what the in-process runner observed of each test (its compiles as the command prints them and
+  exits, a compiler fault as the command reports one, exit 70, its program's output and output file) through the REAL adapter's
+  templates, answered by a hook, so no program runs twice, and the in-process judgement of a test is made once per test host, shared
+  with the suite test. One compile is not replayed: at 85 the command writes the default source listing (§1985:IV.7.1), which the
+  in-process compile omits (a listing reads the compile clock, so a compile that writes one is never cached, and the listing would make
+  every 85 compile of every gate cold); the hook declines each such compile and the real command makes it through the adapter's warm
+  compile server, so the command's listing path is compiled and judged for every 85 test. What a replay cannot see is held beside it:
+  the command line, standard input and staged files `run.py` builds for each operation equal what the in-process runner used (the
+  command's own parser and `Program.ToDriverOptions` read the command line, every public option compared, so an option added later is
+  compared with no edit; the default listing is the one difference, accepted only for the compiles the command made); the WHOLE
+  environment, both ways: every variable `run.py` sets, changes or removes of the environment it inherited equals what the in-process
+  runner changes of its own (a run's locale and MCS pins, `CutRunner.ProgramPins`), with one stated exception: `run.py` gives a compile
+  the adapter's one environment, pins included, which the in-process compile inside the test host cannot carry and does not read; and
+  real `cobol` and program runs on a sample that walks every stratum (edition by kind, in windows sized by the stratum and picked by the
+  commit's first-parent count, never a clock or a random draw), so every in-suite test runs through both real processes within 64
+  consecutive commits, equal the in-process verdicts.
 - No test shows INTERFERENCE on WiseOwl: any a run sees is RED (§5). Nightly, and in the authoring validator for the
   files a lane writes, every test also runs solo, which catches a grouped PASS whose solo run FAILs; this compiles every
   test twice, so it stays out of the gate.
@@ -1139,7 +1170,7 @@ lesson from 1985, 2026-11-22), so the point catalog (S14, S15) moves into Stage 
 **Revision 4's stage notes** (kb/Work, cluster PB3160; the notes hold status, §8 scope): Stage 0 is PB6047 (the status
 line and the 1985 completeness count), PB6048 (the 1985 row obligations and the 647 unnamed rows), PB6049 (the NIST-85
 unit list and its mechanical map, S17's first half), PB6050 (the 1985 coverage-point catalog and its credit from the
-parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent pass of `specs/ANSI_COBOL_1985.md`). Stage 1 is
+parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent check of `specs/ANSI_COBOL_1985.md`, closed on PB6135's text-layer diff). Stage 1 is
 PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
 below that revision 4 did not name are revision 3's, planned with the editions after 85.
 

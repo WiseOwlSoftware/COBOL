@@ -49,7 +49,7 @@ ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "variables",
                             "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
-                            "crash-exit-codes", "environment", "assign", "hook"})
+                            "crash-exit-codes", "environment", "assign", "hook", "compile-server"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "implementor-defined",
                             "extra-reserved-words"})
 BASELINE_FIELDS = frozenset({"$comment", "compiler", "verdicts"})
@@ -83,9 +83,26 @@ class Adapter:
     assign_environment: dict[str, str]
     hook: ModuleType | None
     path: Path
+    #: the warm compile worker (§5), or None: one process that serves many compiles (see `CompileServer`).
+    compile_server: "CompileServer | None" = None
 
     def placeholders(self) -> frozenset[str]:
         return BUILTIN_PLACEHOLDERS | frozenset(self.variables)
+
+
+@dataclass(frozen=True)
+class CompileServer:
+    """A warm compile worker (kb/Work PB6808; DESIGN-conformance-suite.md §5): a process that reads one request per line
+    on standard input and answers one per line on standard output, so a run pays a compiler's start-up cost once per
+    worker instead of once per program. Protocol: a request is a JSON object `{"args": [...], "cwd": "...", "env":
+    {...}}`, the argument list a cold start of the same operation would get after its program name, the directory it
+    would run in and its whole environment; the answer is `{"exit": N, "stdout": "<base64>", "stderr": "<base64>"}`,
+    what that cold process would have exited with and written."""
+
+    #: the worker's argv template; its first word is the compiler's command, shared with every served operation.
+    command: tuple[str, ...]
+    #: the operations (of `compile` and `flag`) sent to the worker; `run` never is: a program runs as its own process.
+    operations: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -111,7 +128,8 @@ class Profile:
 @dataclass(frozen=True)
 class Step:
     """What one process did: its exit code (None when it did not finish or did not start) and its output. A hook's
-    operation returns one."""
+    operation returns one, or None to decline that one operation, which the adapter's own command then performs (run.py
+    `operation`; an operation the adapter has no command for cannot be declined)."""
 
     returncode: int | None
     stdout: bytes = b""
@@ -121,6 +139,9 @@ class Step:
     overflowed: bool = False
     #: why it could not start, when it could not.
     error: str | None = None
+    #: how a compile worker ended before it answered (its exit status), when it did: the compile crashed it (run.py:
+    #: NO VERDICT, as a crash of a cold process).
+    died: str | None = None
 
     def text(self) -> str:
         return (self.stdout + b"\n" + self.stderr).decode("utf-8", errors="replace")
@@ -236,6 +257,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
                     problems.append(f"{name}: {op} uses {{{p}}}, which is neither a harness placeholder "
                                     f"({', '.join(sorted(BUILTIN_PLACEHOLDERS))}) nor one of its variables")
         commands[op] = tuple(template)
+    server = _load_compile_server(name, raw.get("compile-server"), commands, allowed, problems)
     diagnostic = re.compile(r"(?!)")
     pattern = raw.get("diagnostic")
     try:
@@ -268,7 +290,30 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats=dict(formats),
                    variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
-                   assign_environment=assign_env, hook=hook, path=path), []
+                   assign_environment=assign_env, hook=hook, path=path, compile_server=server), []
+
+
+def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], allowed: frozenset[str],
+                         problems: list[str]) -> CompileServer | None:
+    """The adapter's `compile-server`, or None when it names none; each problem is appended to `problems`."""
+    if raw is None:
+        return None
+    command, operations = (raw.get("command"), raw.get("operations")) if isinstance(raw, dict) else (None, None)
+    if (not isinstance(raw, dict) or set(raw) - {"command", "operations"} or not _template(command) or not command
+            or not isinstance(operations, list) or not operations or len(set(operations)) != len(operations)
+            or not all(op in ("compile", "flag") for op in operations)):
+        problems.append(f"{name}: compile-server is {{\"command\": [argv template], \"operations\": [compile and/or flag]}}")
+        return None
+    for arg in command:
+        for p in PLACEHOLDER.findall(arg):
+            if p not in allowed:
+                problems.append(f"{name}: compile-server uses {{{p}}}, which is neither a harness placeholder nor one of its variables")
+    for op in operations:
+        template = commands.get(op)
+        if template is None or template[0] != command[0]:
+            problems.append(f"{name}: compile-server serves {op}, whose command must start with the server's own "
+                            f"{command[0]!r} (the worker is that compiler, warm)")
+    return CompileServer(tuple(command), tuple(operations))
 
 
 def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: frozenset[str] | None = None,

@@ -2,53 +2,51 @@
  "rule-id": "1985-GR-VI.6.10.4-3",
  "rule-digest": "b2f7be3db837",
  "read": {
-  "pin": "b5ce697aecd99d4fd62dc2f42e4c9991b0936f36",
-  "slice": "1985-57f1-b",
+  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
+  "slice": "1985-pb6832-d",
   "sources": {
-   "reader": "de68b7fe830b29826bfa34cc42b50301517be9ba24a7837ad86ed479be163fa6",
-   "refuter": "0d4f015501b0c44d0b44a779672f7a50200813c3c4eb95f715e77825758bf43b"
+   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
+   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
   },
   "imported": {
-   "reader": "1a1912cc2337deff488ce8db1ff562dca897fafade758c8f52a3b1d09c7cfa23",
-   "refuter": "d86e0aaba67fdfb8cf2c05c89c04a6e4ac2c1e3cc284630a64616bf8c15e27fd"
+   "reader": "edfd7dc60d5623778a7de451a974fc05645085d79a5e1d8d82862d88f530bb45",
+   "refuter": "a486e5250f2e94d6a574217433306c2b3d4a94ca8dcd46ef53b3595d67c88774"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.10.4-3",
   "verdict": "CONFORMS",
-  "requirement": "A figurative constant written as a DISPLAY operand (ZERO, SPACE, QUOTE, HIGH-/LOW-VALUE, ALL literal, and a level-2 symbolic-character) transfers exactly one occurrence of its character(s), whatever its plural spelling or the other operands.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/DisplayDeviceText.cs#Of; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsTransferString; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsString",
+  "requirement": "A figurative constant operand of DISPLAY (ZERO, SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, a symbolic-character, each with or without ALL, and an ALL literal) is displayed once: one character, or for ALL literal the literal once (§1985:IV.4.2.2.2.3 GRL2.3), alone or among other operands.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitDisplayStatement",
-    "switches": "END-DISPLAY (EndDisplay2002) and a signed or non-integer numeric literal operand (DisplayNumericLiteral2002, SR2); neither touches the transfer, positioning or figurative rendering",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay",
+    "switches": "only the citation text of DISPLAY/ACCEPT refusals (index-name operands, device class); the figurative operand's rendering is not switched",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Edition|CobolVersion|Std in AcceptDisplayEmitter.cs and DisplayDeviceText.cs: none; the emitter reads only ctx.NumericDisplay (a compile option, not the edition) and d.NoAdvancing / d.ToStdErr",
+  "edition-search": "grep Edition|DialectBehavior in AcceptDisplayEmitter.cs: none; OperandText.AsString renders a bare figurative as new string(fill, 1) and an ALL literal as the literal once at every edition",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witness at the edition; probes cover every 1985 figurative incl. an ALL literal and a SYMBOLIC CHARACTERS name",
+  "witnesses-cover": "part: the witness covers ALL literals, a symbolic character with and without ALL, ALL ZEROES, ALL SPACES and ALL QUOTES; the probe adds HIGH-VALUE and LOW-VALUE (with and without ALL), a figurative as the only operand and figuratives between data operands",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/d1.cob (run runs/d1-003)",
-    "printed": "[ ] / [0] / [AB] (ALL \"AB\") / [\"] / [0 ] (ZEROS SPACES) / [U+FFFF] (HIGH-VALUE UPON a CONSOLE mnemonic)",
-    "expected": "one occurrence of each figurative"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-57f1/probe-b/src/d2.cob (run runs/d2-002)",
-    "printed": "[*] (SYMBOLIC CHARACTERS STAR IS 43) / [A] (ALL \"A\") / [NUL][ ] (LOW-VALUE, ALL SPACES)",
-    "expected": "one occurrence each"
+    "class": "c,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/d1.cob",
+    "printed": "raw stdout bytes: EF BF BF (HIGH-VALUE U+FFFF, one character) / [NUL] / 0 / [EF BF BF][NUL] / abc abc\"0*AB*",
+    "expected": "one occurrence of each figurative (HIGH-VALUE is U+FFFF by DOC-A.1-31; the device conversion is implementor-defined, §1985:VI.6.10.4 GR1), ALL \"AB\" once"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.10.4 GR3",
-    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.10.4 GR3\" \"only a single occurrence of the figurative constant is displayed\" -> OK"
+    "check": "OK  §1985:VI.6.10.4 GR3  (6.10.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.2.3 GRL2.3",
+    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.3"
    }
   ],
-  "notes": "AsString intercepts a bare figurative and renders new string(fill, 1); a BoundAllLiteral renders the literal once. HIGH-VALUE prints U+FFFF (the native character), which is GR1's implementor-defined device conversion, not a GR3 matter. No edition switch on the path.",
+  "notes": "DISPLAY operands reach the device through OperandText.AsDeviceString, whose figurative arm is the one-character AsString rendering through the program collating sequence; ALL figurative words and symbolic characters bind to one-character forms. No edition switch on the rendering path.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,8 +59,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.10.4-3",
   "refutation": "UPHELD",
-  "classes": "a,c,d",
-  "evidence": "d3.cob (runs d3-002, --std 85): DISPLAY ALL STAR (symbolic-character 43) -> [*], ALL QUOTES -> [\"], ALL ZEROES -> [0], LOW-VALUES -> [NUL], SPACE ZERO QUOTE STAR UPON CONS -> [ 0\"*]: one occurrence each, in every plural/ALL spelling and via a device mnemonic. Side observation, not GR3's subject (GR3 governs the count, not the character): HIGH-VALUES under PROGRAM COLLATING SEQUENCE IS STANDARD-1 prints U+FFFF, which rests on GR1's implementor-defined device conversion and the native-set model (kb/Work PB1093). cite.py --check \"§1985:VI.6.10.4 GR3\" \"only a single occurrence of the figurative constant is displayed\" -> OK",
+  "classes": "c,d",
+  "evidence": "src/la.cob (runs/la-002): DISPLAY ZERO SPACE QUOTE STAR ALL STAR UPON CONS -> '0 \"**' (each once); DISPLAY \"Z\" ALL QUOTES \"Z\" WITH NO ADVANCING then \"|\" -> 'Z\"Z|'. OK  §1985:VI.6.10.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  }

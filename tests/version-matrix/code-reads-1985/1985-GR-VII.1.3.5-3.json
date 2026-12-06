@@ -95,5 +95,17 @@
   "evidence": "Read FileConnector#Status setter (records a 3x on an open connector), #PermanentErrorReplay and docs/conformance/7/DOC-A.1-105.md (CLOSE is the documented implementor-defined correction; a failed OPEN leaves the connector closed = corrected). Probe refute-1985-118/r3a.cob at --std 85 (r3a-001): ODO READ 34 then READ AT END (34, AT END not run), READ INTO (34, INTO target untouched), WRITE on the input file (34 not 48), REWRITE (34 not 49), each running USE ... ON INPUT; CLOSE 00; OPEN I-O 00, READ 34, REWRITE 34, READ 34 each running USE ... ON I-O; USES 08. cite.py: OK §1985:VII.1.3.5 GR3 (the text is in GR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+   "digest": "5a60775ba0772978e588cc2cbad45a77ee9b445da8348251494773d11ca0f1a1"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  }
+ ]
 }

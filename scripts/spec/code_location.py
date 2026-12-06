@@ -48,6 +48,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 import grammar_source  # noqa: E402  (THE grammar reader: a rule's declaration and text, kb/Work PB3204, PB6683)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
+import git_batch  # noqa: E402  (scripts/: one git process for many objects; a partial clone's blobs in one fetch)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ANCHOR_KINDS = REPO / "tests" / "doc-facts" / "inventory-anchor-kinds.json"
@@ -65,6 +66,8 @@ true try typeof unchecked unsafe using virtual volatile while""".split())
 #: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py, kb/Work PB6170).
 MODIFIERS = csharp_modifiers.DECLARATION
 LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
+#: The accessibility modifiers: no part of a member's text digest (`CSharpSymbols.member_digest`, kb/Work PB6669).
+ACCESS = csharp_modifiers.ACCESS
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
 #: The two-character operators kept whole (never `>>`: a generic argument list closes one `>` at a time).
@@ -759,12 +762,15 @@ class CSharpSymbols:
         """THE DIGEST OF A MEMBER'S TEXT (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
         every span the declared name `symbol` has in this file (overloads and partial parts alike, the outermost span of each),
         declaration and body, attributes included, as the lexer reads them: comments, white space, indentation and line endings
-        are no token, so they cannot change it and nothing else can. None when the file declares no such name."""
+        are no token, so they cannot change it. Nor can an ACCESSIBILITY modifier (`ACCESS`: public, private, protected and
+        internal, reserved words that stand nowhere else): a member moved out of the type it was private to must widen its
+        access to be called from the type it left, and access does not change what the member computes, which is what the read
+        judged (kb/Work PB6669). Nothing else can. None when the file declares no such name."""
         spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
         spans = [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
         if not spans:
             return None
-        body = "\n".join(" ".join(self.tokens[a:b]) for a, b in spans)
+        body = "\n".join(" ".join(t for t in self.tokens[a:b] if t not in ACCESS) for a, b in spans)
         return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     def words(self) -> list[str]:
@@ -914,6 +920,7 @@ class PinnedTree(Tree):
 
     def __init__(self, root: pathlib.Path, pin: str):
         self._proc: subprocess.Popen[bytes] | None = None
+        self._ahead: dict[str, str] = {}   # path -> blob id, named by `read_ahead` and not yet in hand (`take_ahead`)
         self.root, self.pin = root, pin
         super().__init__(self._cat, f"the pin {pin[:10]}")
 
@@ -922,19 +929,69 @@ class PinnedTree(Tree):
             self._proc = subprocess.Popen(["git", "-C", str(self.root), "cat-file", "--batch"],
                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         assert self._proc.stdin is not None and self._proc.stdout is not None
-        self._proc.stdin.write(f"{self.pin}:{path}\n".encode("utf-8"))
-        self._proc.stdin.flush()
-        header = self._proc.stdout.readline().decode("utf-8").split()
-        if len(header) != 3 or header[1] != "blob":
-            return None   # `<object> missing`, or a tree
-        data = self._proc.stdout.read(int(header[2]))
-        self._proc.stdout.read(1)   # the newline after the object
+        spec = f"{self.pin}:{path}"
+        try:
+            self._proc.stdin.write(f"{spec}\n".encode("utf-8"))
+            self._proc.stdin.flush()
+        except OSError:   # BrokenPipeError; EINVAL on Windows
+            raise self._died(spec) from None
+        line = self._proc.stdout.readline()
+        if not line.endswith(b"\n"):
+            raise self._died(spec)
+        if line.rstrip(b"\n").endswith((b" missing", b" ambiguous")):
+            return None   # the pin has no such path
+        header = line.split()
+        if len(header) != 3 or header[1] != b"blob":
+            return None   # a tree or a submodule's commit: no file
+        size = int(header[2])
+        data = self._proc.stdout.read(size)
+        if len(data) != size or self._proc.stdout.read(1) != b"\n":
+            raise self._died(spec)
         return _decode(data)
+
+    def _died(self, spec: str) -> git_batch.GitError:
+        """The error of a `git cat-file` that stopped answering (kb/Work PB6776): an unanswered read is never "no such file".
+        In a partial clone it fetches an absent blob by itself, and a failed fetch ends it; git's own message is on stderr."""
+        assert self._proc is not None
+        if self._proc.stdin is not None:
+            try:
+                self._proc.stdin.close()
+            except OSError:   # BrokenPipeError; EINVAL on Windows
+                pass   # the process is gone: there is nothing left to tell it
+        code = self._proc.wait()
+        self._proc = None
+        return git_batch.GitError(f"git cat-file --batch in {self.root} ended (exit {code}) before answering {spec}: "
+                                  "its own message is above (a partial clone's lazy fetch of an absent blob failing ends it)")
+
+    def read_ahead(self, paths: Iterable[str]) -> list[str]:
+        """The blob ids of the files `paths` names at the pin that no read has asked for yet, each path's text cached
+        through `git_batch.path_ids` (trees only: no blob is fetched) once its blob is in hand: the caller reads the blobs
+        of many pins in ONE `git_batch.blobs` (`PinnedTrees.read_ahead`). A path the pin lacks is cached as None now."""
+        asked = [p for p in dict.fromkeys(paths) if p not in self._texts]
+        if not asked:
+            return []
+        ids = git_batch.path_ids(self.root, self.pin, asked)
+        if ids is None:
+            raise git_batch.GitError(f"the pin {self.pin} is no commit of the repository at {self.root}")
+        for p in asked:
+            if p not in ids:
+                self._texts[p] = None
+        self._ahead.update({p: ids[p] for p in asked if p in ids})
+        return [ids[p] for p in asked if p in ids]
+
+    def take_ahead(self, data: dict[str, bytes]) -> None:
+        """Cache the text of every path `read_ahead` named from the blobs read for it (`data`, by blob id)."""
+        for p, oid in self._ahead.items():
+            self._texts[p] = _decode(data[oid])
+        self._ahead = {}
 
     def close(self) -> None:
         if self._proc is not None:
             assert self._proc.stdin is not None
-            self._proc.stdin.close()
+            try:
+                self._proc.stdin.close()
+            except OSError:   # BrokenPipeError; EINVAL on Windows
+                pass   # it ended already; a read that it left unanswered raised then (`_died`)
             self._proc.wait()
             self._proc = None
 
@@ -958,6 +1015,22 @@ class PinnedTrees:
         if pin not in self._trees:
             self._trees[pin] = PinnedTree(self.root, pin)
         return self._trees[pin]
+
+    def read_ahead(self, wanted: Iterable[tuple[str, str]]) -> None:
+        """Read every `(pin, path)` a caller is about to ask for, the blobs of all the pins in ONE `git_batch.blobs`
+        (kb/Work PB6776). CI checks out a `filter: blob:none` partial clone, and a `PinnedTree` read fetches each absent
+        blob by itself, one round trip per blob: the ledger's re-read plan read 608 blobs that way, and one failed fetch
+        ended the reader mid-audit (merge-group run 47489961478). Read ahead, the absent blobs come in one request
+        (`git_batch.fetch_missing`) and the reads after it touch no network. A pin that is no commit is left to the
+        caller's own `is_commit` refusal."""
+        paths: dict[str, list[str]] = {}
+        for pin, path in wanted:
+            paths.setdefault(pin, []).append(path)
+        trees = [self.at(pin) for pin in paths if self.is_commit(pin)]
+        oids = [oid for t in trees for oid in t.read_ahead(paths[t.pin])]
+        data = dict(git_batch.blobs(self.root, oids))
+        for t in trees:
+            t.take_ahead(data)
 
     def close(self) -> None:
         for t in self._trees.values():

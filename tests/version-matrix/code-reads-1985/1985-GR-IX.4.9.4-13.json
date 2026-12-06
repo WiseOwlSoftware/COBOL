@@ -63,5 +63,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-010/k13.cob at --std 85 (dynamic indexed file; nine key-setting forms the reader did not try), sequential read-back printed: saSA01SRA (key set through the SAME RECORD AREA partner record S-REC, then WRITE R-REC), rmRF02RMD (reference modification R-REC(3:4)), inII03INS (INSPECT REPLACING on the key), stST04STR (STRING INTO key), adAD06ADD (ADD 1 to the numeric key subordinate, AD05 -> AD06), clCL06CAL (nested program CALL BY REFERENCE sets the key through LINKAGE), mcMC44MCR (MOVE CORRESPONDING into the key group), unUN07UNS (UNSTRING into the subordinates), reRE08RDF (rest of the record set through REDEFINES). Every record is stored under the value the key positions held when WRITE executed. cite.py: 'OK §1985:IX.4.9.4 GR13 (4.9.4 General Rules) the text is in GR13' [must be set by the program to the desired value].",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

@@ -93,7 +93,7 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
     public void NoWholeTableIsBuiltOutsideTheResolver()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string name = Path.GetFileName(file);
             if (name is "PlaceBuilder.cs" or "ReferenceResolver.cs") continue;

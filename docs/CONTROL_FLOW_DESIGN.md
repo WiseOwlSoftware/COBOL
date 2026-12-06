@@ -4,7 +4,7 @@
 > typed-native C# via Roslyn; no byte substrate). The condensed cross-referenced view is
 > `docs/DESIGN.md` §5; THIS is the full design (decisions + rationale + C# mapping + hard
 > problems + edge cases). The locked invariants and cross-cutting consistency live in the SSOT.
-> **IMPLEMENTED** as `__Dispatch` in `src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs` — emitted names
+> **IMPLEMENTED** as `__Dispatch` in `src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs` — emitted names
 > are `__`-prefixed (`__Dispatch`/`__pc`/`__startPc`/`__exitPc`/`__atExit`/`__N`) to avoid collision with translated
 > COBOL names; this doc's unprefixed `Dispatch`/`pc` sketches denote the same shapes.
 
@@ -16,8 +16,8 @@ A decision-complete design for WiseOwl COBOL's control-flow engine: a single pro
 
 This deep-dive fixes the SEMANTIC control-flow model — the flattened source-order PC space, the ParagraphTable /
 EntryParagraphIndex layout, the exit-bounded recursive dispatch contract, and the two termination exceptions
-(StopRun/ProgramReturn). That model lives in the binder/bound tree and is BACKEND-NEUTRAL behind `ICodeGenBackend`
-(`--backend roslyn|cil`). The C# realizations shown here (one `switch` method, `for`/`while`/`do-while` for inline
+(StopRun/ProgramReturn). That model lives in the binder/bound tree and is BACKEND-NEUTRAL behind `CodeGenBackend`
+(three back ends, each its own assembly (DESIGN-backend-abstraction §3)). The C# realizations shown here (one `switch` method, `for`/`while`/`do-while` for inline
 PERFORM, `goto __sent_<n>` for NEXT SENTENCE) are the Roslyn backend's RENDERING of that model; the future Cecil/CIL
 backend implements the SAME bound contract with its OWN private structure-to-branch lowering (NO shared lowered IR).
 Bound control-flow nodes carry structured forms (paragraph symbols/PC indices, loop descriptors, sentence-boundary
@@ -25,7 +25,7 @@ markers) — never pre-rendered C#-specific fragments (SSOT §18 #23).
 
 ## Decisions
 
-### D1. Single PC-dispatch method per program unit: paragraphs/sections are `case` labels in one `int Dispatch(int startPc, int exitPc) { int pc=startPc; while ((uint)pc < (uint)N) { bool atExit = pc==exitPc; switch(pc){ case 0:...pc=1;break; ... } __xfer: ; if (atExit && pc==exitPc+1) return pc; } return pc; }`. NOT paragraph-per-method. (`__xfer` is the planted landing of D1a — every transfer OUT of a paragraph jumps there; the `pc=1;break;` shown is the sequential fall-through epilogue of D2, which is the only `break` the dispatcher writes.)
+### D1. Single PC-dispatch method per program unit: paragraphs/sections are `case` labels in one `int Dispatch(int startPc, int exitPc) { int pc=startPc; while ((uint)pc < (uint)N) { bool atExit = pc==exitPc; switch(pc){ case 0:...pc=1;break; ... } __xfer: ; if (atExit && pc==exitPc+1) return pc; } return pc; }`. NOT paragraph-per-method. **Measured, not assumed (kb/Work PB6821):** the full compile of the NIST programs SQ146A, NC211A and IX113A (1.5k, 5.6k and 18k lines of emitted C#) costs about 0.2, 0.18 and 0.09 ms of warm wall time per emitted line, so the single dispatch method shows no superlinear Roslyn pass, and paragraph-per-method is not adopted; the cost to cut is lines emitted. (`__xfer` is the planted landing of D1a — every transfer OUT of a paragraph jumps there; the `pc=1;break;` shown is the sequential fall-through epilogue of D2, which is the only `break` the dispatcher writes.)
 
 **Rationale.** Owner-LOCKED: 'paragraphs/sections are LABELS (PC cases) in one flow, NOT separate methods. GO TO sets the PC; fall-through is PC++; PERFORM range is a recursive bounded dispatch.' The legacy semantics (return-address model, exit-bounded Dispatch) are proven (364 NIST) and port directly; only the realization changes from CIL-with-method-per-paragraph to one C# switch. The exit-bounded full switch handles arbitrary GO TO and inverted THRU ranges by construction (follow pc, not physical extent).
 

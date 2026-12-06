@@ -14,11 +14,18 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <!-- The back ends this host ships and composes (Backends.cs, selected by the backend option; kb/Work PB6832, PB6834). -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil.Srm\WiseOwl.Cobol.Backend.Cil.Srm.csproj" />
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil.Cecil\WiseOwl.Cobol.Backend.Cil.Cecil.csproj" />
     <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <!-- CompiledProgramCache compiles with the back end Backends.Create constructs (kb/Work PB6834); the runner-drift replay reads
+         the command's own parser, options mapping and result rendering (Program.BuildParser, ToDriverOptions, Report; kb/Work PB6829). -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
   <!-- THE PACKAGE SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish
@@ -36,6 +43,54 @@
     </ItemGroup>
     <Error Condition="'@(_CobolReadyToRunMissing)' != ''"
            Text="The WiseOwl COBOL publish lacks the ReadyToRun runtime image(s) @(_CobolReadyToRunMissing, ', ') (kb/Work PB2528): src/WiseOwl.Cobol.Runtime builds one per platform of CobolRuntimeReadyToRunIdentifiers and the publish output must carry each." />
+  </Target>
+
+  <!--
+    THE COMPILER PROCESS IS PRECOMPILED (kb/Work PB6808, owner 2026-12-05: compiler performance is the top priority). A cold
+    `cobol` run costs ~4 s of CPU on a 40-line program and ~3 s of that is the JIT compiling the compiler itself: Roslyn
+    (Microsoft.CodeAnalysis*), ANTLR, System.CommandLine and the WiseOwl assemblies are plain IL, so every process JITs the
+    parser, binder and Roslyn emit again. The ordinary build therefore also produces them ReadyToRun (DESIGN-test-build-ci
+    §3.19), and the images REPLACE the IL beside cobol.exe in this project's output, which is the compiler every harness, the
+    gate and `run_probe.py` start (TestRepo.CobolCommand, run_probe.compiler_of), at any configuration.
+    * The images come from the SDK's own ReadyToRun publish of THIS project for the host platform, framework-dependent, into
+      obj/r2r/ (not bin/), as the runtime's images do (src/WiseOwl.Cobol.Runtime): a nested build of the project itself
+      (BuildProjectReferences=false, src/Directory.Build.props), its crossgen incremental per assembly, so Roslyn and ANTLR
+      are compiled once per checkout and the WiseOwl assemblies only when they change.
+    * The copy back is SkipUnchangedFiles: when the outer build recopies a newer IL assembly it replaces that file again.
+    * One image directory per configuration (obj/r2r/<configuration>/): the publish copies into it by timestamp, so a
+      shared directory would hand a Release build the Debug images.
+    * The platform is the SDK host's portable RuntimeIdentifier, and only one restore knows (RuntimeIdentifiers): a
+      host outside that list keeps the IL and says so, rather than fail the ordinary build on assets restore never fetched.
+    * The publish compiles against the references' portable assemblies the outer build made: every referenced src project
+      is RID-agnostic (the runtime says so with IsRidAgnostic, the compiler by having no RuntimeIdentifiers), so the
+      publish's RuntimeIdentifier is not handed to them (ReadyToRunCompilerDriftTests pins both).
+    * CobolCliReadyToRun=false leaves the IL (no crossgen on the build; the compiler JITs as before).
+  -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>$(CobolRuntimeReadyToRunIdentifiers)</RuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <SelfContained>false</SelfContained>
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
+    <!-- A process that lives 2 s never reaches the tier where dynamic PGO pays for its instrumented code: measured -0.4 s CPU on a cold compile (kb/Work PB6808). -->
+    <TieredPGO>false</TieredPGO>
+    <CobolCliReadyToRun Condition="'$(CobolCliReadyToRun)' == ''">true</CobolCliReadyToRun>
+    <CobolCliReadyToRunDir>$(MSBuildProjectDirectory)$([System.IO.Path]::DirectorySeparatorChar)obj$([System.IO.Path]::DirectorySeparatorChar)r2r$([System.IO.Path]::DirectorySeparatorChar)$(Configuration)$([System.IO.Path]::DirectorySeparatorChar)</CobolCliReadyToRunDir>
+    <_CobolCliReadyToRunHostKnown>$([System.String]::Copy(';$(RuntimeIdentifiers);').Contains(';$(NETCoreSdkPortableRuntimeIdentifier);'))</_CobolCliReadyToRunHostKnown>
+  </PropertyGroup>
+
+  <Target Name="CobolCliReadyToRunHostUnknown" AfterTargets="Build"
+          Condition="'$(RuntimeIdentifier)' == '' and '$(CobolCliReadyToRun)' == 'true' and '$(_CobolCliReadyToRunHostKnown)' != 'true'">
+    <Message Importance="high" Text="cobol: no ReadyToRun images for host platform '$(NETCoreSdkPortableRuntimeIdentifier)', which is not in RuntimeIdentifiers ($(RuntimeIdentifiers)); the compiler stays IL and JITs (kb/Work PB6808)." />
+  </Target>
+
+  <Target Name="CobolCliReadyToRunImages" AfterTargets="Build"
+          Condition="'$(RuntimeIdentifier)' == '' and '$(CobolCliReadyToRun)' == 'true' and '$(_CobolCliReadyToRunHostKnown)' == 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" BuildInParallel="false"
+             Properties="RuntimeIdentifier=$(NETCoreSdkPortableRuntimeIdentifier);PublishDir=$(CobolCliReadyToRunDir);EnableSourceControlManagerQueries=false;IncludeSourceRevisionInInformationalVersion=false;BuildProjectReferences=false" />
+    <ItemGroup>
+      <_CobolCliImage Include="$(CobolCliReadyToRunDir)*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_CobolCliImage)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <!-- Opt-in build hook for the Obsidian vault code-reference notes (kb/Reference/, a GITIGNORED build output).

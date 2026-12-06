@@ -17,8 +17,9 @@ It measures four parts and prints a verdict line. An edition is COMPLETE only wh
      else OTHER; the first test that fits decides. A non-terminal note that declares no editions makes the part NOT
      MEASURED, naming it: a note the measure cannot place is never read as blocking nothing (a false COMPLETE).
   4. CATALOG PROSE HOLES: the printed paragraphs of the transcription's normative region in no catalog row at or under
-     their locator, none discounted until kb/Work PB5452 records dispositions, with the deontic sentences among them as a
-     labelled floor (`catalog_prose_holes`, kb/Work PB479's measure; measured for 1985 only).
+     their locator and in no unit or block disposed on its UPHELD refuter record, with the deontic sentences among them
+     as a labelled floor and, while any is counted, why each is (`catalog_prose_holes`, kb/Work PB479's measure; its
+     per-edition table `READERS` reads 1985 and 2002, kb/Work PB6775).
 
 A part that cannot be measured (an edition the inventory does not hold, a transcription the hole reader does not read) is
 NOT a zero: it prints `not measured` with why, and the verdict is NOT COMPLETE with that reason. Exit status 0 when
@@ -160,6 +161,7 @@ def work_part(year: int, work_dir: pathlib.Path = work.WORK) -> Part:
 def holes_part(year: int) -> Part:
     h = catalog_prose_holes.holes(year)
     d = h.as_doc()
+    why = ("counted because: " + " · ".join(f"{n} {w}" for w, n in h.by_why().items()),) if h.count else ()
     return Part("catalog prose holes", h.count,
                 lines=(f"{h.count} printed paragraphs of the normative region are covered by nothing: in no catalog row "
                        f"at or under their locator, and in no unit or block disposed on its UPHELD record "
@@ -167,10 +169,10 @@ def holes_part(year: int) -> Part:
                        f"{len(h.rowless)} numbered paragraphs have no row at all)",
                        "covered: " + " · ".join(f"{n} by {c}" for c, n in h.discounted.items()) + " (kb/Work PB6001)",
                        f"floor inside it: {h.deontic} deontic sentences in no row; lead: {h.elsewhere} of the paragraphs are "
-                       "in a row of another clause"),
+                       "in a row of another clause", *why),
                 data={k: d[k] for k in ("printed-paragraphs", "uncovered-paragraphs", "deontic-floor",
                                         "rowless-paragraphs", "elsewhere-lead", "paragraphs-with-holes", "by-section",
-                                        "discounted")})
+                                        "discounted", "uncovered-by-why") if k in d})
 
 
 #: The four sources of `status`, as callables of the year: a self-test plants others.

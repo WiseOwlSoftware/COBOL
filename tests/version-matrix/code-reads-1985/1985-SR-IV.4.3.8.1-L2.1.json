@@ -2,94 +2,142 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
  "rule-digest": "eace164249d2",
  "read": {
-  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
-  "slice": "1985-sa01",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-g",
   "sources": {
-   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
-   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
+   "reader": "e82da476704c35b10329d90ed9189c01954493152ca88e7aa725c29de49fe662",
+   "refuter": "f1d1f215ab840195a0bf01788477ba2628afe8fe63883f098483972f9597d0f0"
   },
   "imported": {
-   "reader": "0a5853ca12bdca4f8325045b1b0622ac98088a73884d31dc891942bba7c5ab50",
-   "refuter": "c17cd6fa4301821b1872913d59be43b99af327612c31c6469b184dc5bc3271ce"
+   "reader": "de835a64687ffb5a7d3783062b8751c1d2865fdb9c8e282176b7cc2d32c0b497",
+   "refuter": "344936120b84d81fb412f6e7a621d4fec3aaf974c40b6d142367883129c082dc"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
   "verdict": "CONFORMS",
-  "requirement": "Every explicitly referenced nonunique user-defined name must be made unique by its written qualifiers: exactly one declaration (data items and condition-names counted together at 1985, in the procedure division and in data division clause operands such as OCCURS DEPENDING ON, KEY and RENAMES) may survive, otherwise the reference is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyEntryClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesRivalingData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataItemsRivalingCondition; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf",
+  "requirement": "For each nonunique user-defined name explicitly referenced, the compiler must accept a qualifier sequence (OF/IN, partial, over group, record, file, conditional variable, section for paragraphs) that leaves exactly one candidate and must refuse a reference whose qualifiers (none or some) leave more than one; at 85 condition-names rival data-names, and data-description clause operands get no implicit qualifiers.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesRivalingData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataItemsRivalingCondition; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNamed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesShareTheDataNameSet",
-    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a level-88 of the same spelling and tier counts as a rival of a data item (ConditionNamesRivalingData, DataItemsRivalingCondition), the 1985 fourth disjoint set",
+    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#ConditionNamesShareTheDataNameSet",
+    "switches": "Year<2002: condition-names count as rivals of data-names (one disjoint set, IV.4.2.2.1.1) in SymbolTable#ConditionNamesRivalingData / #DataItemsRivalingCondition / #DataItemsRivalingSwitch",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ClauseOperandsTakeImplicitQualifiers",
-    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an OCCURS DEPENDING/KEY or RENAMES operand is counted over the whole scope, with no implicit qualification by the groups above the subject",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (2002+): below 2002 an entry-clause operand (ODO, KEY, RENAMES) gets no implicit qualifiers, so the whole scope is counted",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName",
+    "switches": "ConstructRegistry.Check QualifiedIndexName2002: a qualified index-name is refused below 2002",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-    "switches": "Edition.Cite: only the rule quoted in the COBOL1639 text; the verdict is the same code",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
-    "switches": "Edition.Cite: only the rule named in the COBOL1639 text",
+    "switches": "citation text only (Edition.Cite); Permissive picks first-declared",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002)",
-  "behaviour-differs-by-edition": "yes: at 1985 an entry-clause operand (ODO, KEY, RENAMES) takes no implicit qualifier, so KEY IS K or RENAMES A nonunique in the program is refused at 85 and accepted at 2023; the level-88/data-item rivalry is 1985-only",
-  "witnesses-cover": "part: no witnesses; probes cover procedure-division references and the ODO/KEY/RENAMES clause operands",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: below 2002 condition-names count as rivals of data-names and entry-clause operands (ODO, KEY, RENAMES) take no implicit qualifiers; from 2002 both differ (EditionInfo.ConditionNamesShareTheDataNameSet, DialectBehavior.EntryClauseImplicitQualifiers)",
+  "witnesses-cover": "part: the witnesses cover condition-name/data-name rivalry, switch condition-names and index-names; partial qualifier sequences still ambiguous, subscripted elements, paragraph qualification by section and ODO objects are this read's probes",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qneg.cob",
-    "printed": "compile-only qneg-001 EXIT 65: COBOL1639 at each of X, X OF G1, X OF R1 OF G1 (wrong order), X OF Y (sibling), ONE-X, ONE-X OF Y OF R1, FA, FA OF F1 OF FREC, DUP (data item and level-88 of one spelling), G1",
-    "expected": "each nonunique or misqualified reference refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u1.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u1-001)",
+    "printed": "error COBOL1639: 'F1' does not uniquely identify a data item (§1985:IV.4.3.8.1 SRL2.1)",
+    "expected": "refuse: unqualified data-name declared in two records"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u2.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u2-001)",
+    "printed": "error COBOL1639: the condition-name 'C-ON' does not uniquely identify a level-88",
+    "expected": "refuse: unqualified duplicated condition-name"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u3.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u3-001)",
+    "printed": "error COBOL1639: 'XX' ... 1 data declaration and 1 condition-name of 'XX' match (§1985:IV.4.2.2.1.1 ...)",
+    "expected": "refuse at 85: data-name and condition-name share one disjoint set (at --std 2023 the declaration itself is refused, COBOL2692, run u3-002)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u4.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u4-001)",
+    "printed": "error COBOL2121: PERFORM 'PA': the reference is not unique",
+    "expected": "refuse: paragraph-name duplicated in two sections, referenced unqualified from a third"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u5.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u5-001)",
+    "printed": "error COBOL1639: 'Abc-D' does not uniquely identify a data item",
+    "expected": "refuse: lower/upper case spellings are one name (IV.4.2.2.1 equivalence)"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qpos.cob",
-    "printed": "run qpos-002 EXIT 0: UNIQ / 1 / 3 / 3 / 2 / 2 / 2 / 4 / W / W / W / C1 / NC2 / C3 / ABCGHI / W",
-    "expected": "unique names unqualified, nonunique names qualified (gaps allowed, record and file qualifiers, condition-names via the conditional variable and its groups) resolve to the item the qualifiers name"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u6.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u6-001)",
+    "printed": "R1F R2F R1F / 123 / R1-ON R2-ON / TU / S1-PA S2-PA via PERFORM PA OF S1, PA IN S2",
+    "expected": "accept: full and partial qualification (OF/IN), condition-name qualified by its variable or record, subscripted qualified table elements, AB-C ABC A-BC distinct by hyphenation, unreferenced duplicates legal"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occneg.cob",
-    "printed": "--std 85 occneg-002 EXIT 65: COBOL1639 DEPENDING ON N (2 declarations); COBOL1639 KEY IS K (K also in another record); COBOL2353 second key E2 names the entry itself; COBOL2353 KEY OUTK outside the table; COBOL2353 K4 OF T3 not under the table",
-    "expected": "unqualified nonunique operands refused at 1985 (no implicit qualification before 2002); both halves of SR3 enforced"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u7.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u7-001)",
+    "printed": "error COBOL2634: file-name 'FA' is specified in a second SELECT clause",
+    "expected": "refuse: file-name has no qualifier"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occneg.cob",
-    "printed": "--std 2023 occneg-003: KEY IS K accepted (implicit qualification); the other four errors unchanged",
-    "expected": "the later edition's implicit qualification is that edition's; 1985 must refuse KEY K"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u8.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u8-001)",
+    "printed": "error COBOL2121: PERFORM 'S1': the reference is not unique",
+    "expected": "refuse: duplicated section-name referenced"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/renpos.cob",
-    "printed": "--std 85 renpos-001 EXIT 65: COBOL1639 'RA' RENAMES 'A' and 'RAC' RENAMES 'A' (A also in R2); --std 2023 renpos-002 EXIT 0",
-    "expected": "at 1985 an unqualified RENAMES operand that is nonunique in the program is ambiguous; at 2023 the record is the implicit qualifier"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u9.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u9-001)",
+    "printed": "error COBOL1639: OCCURS DEPENDING ON data-name-1 of 'T1' 'CNT' does not uniquely identify a data item",
+    "expected": "refuse at 85: ODO object not unique without qualification (no implicit qualifiers before 2002)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u10.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u10-001)",
+    "printed": "error COBOL1639: 'E1 (1)' does not uniquely identify a data item",
+    "expected": "refuse: subscripted nonunique table element"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u11.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u11-001)",
+    "printed": "error COBOL1639: 'F1 OF G1' ... write further qualifiers",
+    "expected": "refuse: a qualifier sequence that still matches two items"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u12.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u12-001)",
+    "printed": "error COBOL4250: the alphabet-name 'AL1' is declared a second time",
+    "expected": "refuse: alphabet-name cannot be qualified"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/u13.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/u13-001)",
+    "printed": "S2-PA",
+    "expected": "accept: duplicated paragraph-name referenced unqualified from within its own section (SRL2.6)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SRL2.1",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1 SRL2.1\" \"uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference\")"
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (4.3.8.1 Qualification)  the text is in SRL2.1"
    },
    {
-    "cite": "§1985:IV.4.3.8.1",
-    "check": "OK  §1985:IV.4.3.8.1  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1\" \"uniqueness must then be established through qualification for each user-defined name explicitly referenced, except in the case of redefinition\")"
+    "cite": "§1985:IV.4.3.8.1 SRL2.6",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.6  (4.3.8.1 Qualification)  the text is in SRL2.6"
    },
    {
-    "cite": "§1985:IV.4.2.2.1.1",
-    "check": "OK  §1985:IV.4.2.2.1.1  (python scripts/spec/cite.py --check \"§1985:IV.4.2.2.1.1\" \"can belong to one and only one of these disjoint sets\")"
+    "cite": "§1985:IV.4.3.8.1 SR1",
+    "check": "OK  §1985:IV.4.3.8.1 SR1  (4.3.8.1 Qualification)  the text is in SR1"
    }
   ],
-  "notes": "The candidate set is counted and any count other than one is refused (COBOL1639); the 1985 arm counts level-88 rivals and takes no implicit qualifier for clause operands, both as the 1985 text reads (the only exception it grants is redefinition).",
+  "notes": "u11 shows a qualifier sequence that still matches two items is refused and u6 that full and partial sequences resolve, including condition-names qualified by their variable or record and paragraphs by section. u9 shows the 85 arm counting the whole scope for an ODO object, as the 1985 text requires (only REDEFINES is excepted).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -102,15 +150,9 @@
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: operand classes the reader did not try, each nonunique in the program at 1985: envops (RECORD KEY, ALTERNATE RECORD KEY, FILE STATUS x2, RELATIVE KEY, RECORD VARYING DEPENDING ON, LINAGE): seven COBOL1639; sortk (SORT and MERGE KEY K over an SD item and a WS item): COBOL1639 each; rwk (RD CONTROL K, SOURCE K, SUM AMT): COBOL1639 each; okeyamb (ODO DEPENDING ON N in an FD record, N also in WS): COBOL1639; cdqneg (Q1 under two CDs unqualified, and wrongly qualified): COBOL1639; qnestneg (X OF G reaching two items, XON OF G, XON OF X): COBOL1639. cite.py: OK §1985:IV.4.3.8.1 SRL2.1 'uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference'.",
+  "classes": "a,b,c,d",
+  "evidence": "Aimed at qualifier sequences the reader did not try, --std 85, refute-1985-r75-g/runs: q3-001 'C OF A' that is a complete qualification of A.C and a partial one of A.B.C is refused COBOL1639 '2 declarations of C match the written qualifiers (§1985:IV.4.3.8.1 SRL2.1)', the 1985 reading (no later-edition complete-qualification preference; grep found no such arm in Binding); q5-001 qualifiers written in the wrong order 'A OF G1 OF G2' (G2 under G1) refused; q1-001 a qualifier that names both a file-name and a group refused; q6-001 a nonunique paragraph-name refused unqualified in five statement contexts and accepted as 'PA OF S2' in SORT OUTPUT PROCEDURE / 'PA OF S1' in PERFORM; q7-002 and q8-001 refuse unqualified nonunique data-names in FILE-CONTROL, RECORD VARYING, SORT KEY, OCCURS KEY and RENAMES. cite.py: OK §1985:IV.4.3.8.1 SRL2.1 'uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "adjudication": {
-  "verdict": "PARTIAL",
-  "reason": "SRL2.1 is enforced for level-88 versus data item but not for a SPECIAL-NAMES switch condition-name versus data item: IF SW-ON is accepted with no qualifier, and none can be written for the switch. Re-probed at the train C head.",
-  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
- },
- "work": "PB6497"
+ }
 }

@@ -1,0 +1,208 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
+
+/// <summary>What a back end does with one run-time address fragment <see cref="ItemIdentification.Freeze"/> finds: it evaluates the
+/// fragment into a local of its own and answers what the frozen place reads instead.</summary>
+internal interface IIdentificationHoist
+{
+    /// <summary>The position that reads the local <paramref name="position"/> (never self-evaluating) was evaluated into.</summary>
+    Position Hoist(Position position);
+
+    /// <summary>The local the storage cell <paramref name="root"/> names was read into.</summary>
+    MethodLocal HoistCell(RootFieldSegment root);
+}
+
+/// <summary>
+/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4; kb/Work PB1123): the structural half, which the binder asks and every back
+/// end drives. <see cref="Freeze"/> walks a <see cref="Place"/> whose address is computed from RUN-TIME values (a subscript, a
+/// reference-modification start or length, a Tier-B window offset, a storage cell) and hands each such fragment to a back end's
+/// <see cref="IIdentificationHoist"/>, returning the place rewritten to read the locals; <see cref="IdentifiesAtRunTime(Place)"/>
+/// is the same walk asked whether it finds any. A fragment that is self-evaluating is left alone. A place kind this does not
+/// know how to rewrite (a leaf with no run-time address, or a decoration that answers a question about the operand's extent)
+/// is returned unchanged.
+/// </summary>
+internal static class ItemIdentification
+{
+    /// <summary>⛔ DOES IDENTIFYING THIS OPERAND EVALUATE ANYTHING AT RUN TIME? — the question a sender-first store
+    /// asks of each side. A field operand answers by its <see cref="Place"/>; a literal, a figurative constant, the
+    /// predefined NULL and an operand already refused evaluate nothing; every other operand (a function-identifier's
+    /// value, an arithmetic expression, a record area) is evaluated when it is read, and answers true.</summary>
+    public static bool IdentifiesAtRunTime(BoundOperand operand) => operand switch
+    {
+        BoundFieldOperand f => IdentifiesAtRunTime(f.Place),
+        BoundStringLiteral or BoundNumericLiteral or BoundFigurative or BoundAllLiteral or BoundPredefinedNull
+            or BoundOperandError => false,
+        _ => true,
+    };
+
+    /// <summary>True when identifying <paramref name="place"/> evaluates something at run time: an address fragment
+    /// <see cref="Freeze(Place, IIdentificationHoist)"/> would hoist (a subscript, a reference modifier, a window
+    /// offset — asked of Freeze itself, so the two cannot drift), an occurs-depending length (§2023:14.6.4 step 6, which
+    /// reads the DEPENDING ON item and may raise EC-BOUND-ODO), a reference modification's range test, or the guard
+    /// of a formal that may be omitted (EC-PROGRAM-ARG-OMITTED).
+    /// <para>⛔ A REFERENCE MODIFICATION IS RANGE-TESTED AT RUN TIME WHATEVER ITS POSITIONS (kb/Work PB3261 review
+    /// R1-1). ISO §2023:8.4.3.3.4 GR5c: "The sum of leftmost-position and length minus the value one shall be less than or
+    /// equal to the number of positions in the data item referenced by identifier-1", and every read and splice of a
+    /// <see cref="RefModPlace"/> tests it when it executes (<c>StrRefMod</c> / <c>StrSpliceInto</c>), raising
+    /// EC-BOUND-REF-MOD. Integer-literal positions are no exception: over a DYNAMIC LENGTH or ANY LENGTH identifier-1
+    /// the number of positions is the item's current one, so <c>MOVE DL(1:5) TO T(I)</c> with DL holding two
+    /// characters failed the sender's test only after the receiver's subscript, and over a fixed-size item a literal
+    /// out of range binds (with its warning) where EC-BOUND-REF-MOD checking is on
+    /// (<c>RefModBinder.LiteralRefModRangeViolation</c>). Answering "can this test fail?" would restate that
+    /// screen here; a test that cannot fail costs the hoist one block-scoped local, so the answer is the rule's,
+    /// true.</para></summary>
+    public static bool IdentifiesAtRunTime(Place place)
+    {
+        var probe = new Probe();
+        Freeze(place, probe);
+        return probe.Hoisted || EvaluatesBesidesItsAddress(place);
+    }
+
+    /// <summary>The run-time steps of identification that leave no fragment for <see cref="Freeze(Place,
+    /// IIdentificationHoist)"/> to hoist. ⛔ A LITERAL SUBSCRIPT IS STILL TESTED AT RUN TIME WHERE THE TABLE'S EXTENT IS (kb/Work
+    /// PB370): §2023:13.18.38.4 GR7 — "At the time the subject of entry is referenced or any data item subordinate or
+    /// superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall
+    /// fall within the bounds from integer-1 through integer-2" — is tested by the table step itself
+    /// (<see cref="OdoReferenceCheck"/>), and an OCCURS DYNAMIC element is located against the table's current capacity
+    /// (§2023:8.5.1.9.3), so <c>MOVE N (I) TO O (1)</c> over an occurs-depending O raised the receiver's EC-BOUND-ODO before
+    /// the sender's EC-BOUND-SUBSCRIPT while Freeze, which leaves a bare literal alone, answered "nothing".</summary>
+    private static bool EvaluatesBesidesItsAddress(Place place) => place switch
+    {
+        OdoGroupPlace or RefModPlace or DynTablePlace => true,
+        PlaceDecorator d => EvaluatesBesidesItsAddress(d.Inner),
+        MemberPlace m => PathEvaluates(m.Path),
+        RedefViewPlace v => PathEvaluates(v.Backing),
+        _ => false,
+    };
+
+    /// <summary>A path step that evaluates whatever its subscript: a formal's omitted-argument guard
+    /// (EC-PROGRAM-ARG-OMITTED), an occurs-depending bound test, an OCCURS DYNAMIC element.</summary>
+    private static bool PathEvaluates(AccessPath path) =>
+        path.Segments is [RootSegment { Guard: not null }, ..]
+        || path.Segments.Any(s => s is FixedTableSegment { Odo: not null } or DynTableSegment);
+
+    /// <summary>The place with every run-time address fragment hoisted through <paramref name="hoist"/>, which returns what the
+    /// frozen place reads in the fragment's stead (a local of the back end's own).</summary>
+    public static Place Freeze(Place place, IIdentificationHoist hoist) => place switch
+    {
+        MemberPlace m => m with { Path = FreezePath(m.Path, hoist) },
+        DynTablePlace d => d with { Path = FreezePath(d.Path, hoist) },
+        RedefViewPlace v => FreezeView(v, hoist),
+        // The decorations that carry an address of their own: the slice, and the occurs-depending wrapper whose INNER
+        // is the addressed storage. A reference modifier is evaluated AFTER its identifier's subscripts (§2023:14.6.4
+        // steps 6/7), so the inner is frozen first.
+        RefModPlace r => FreezeRefMod(r, hoist),
+        OdoGroupPlace o => o with { Inner = Freeze(o.Inner, hoist) },
+        // Any other decoration (a table(ALL) enumeration …) answers a question about the operand, not its address.
+        PlaceDecorator => place,
+        _ => place,
+    };
+
+    /// <summary>A window's address fragments, and — for a window over a class's own STORAGE CELL — the CELL ITSELF.
+    /// ⛔ THE CELL A CLASS LIVES IN IS A RUN-TIME ADDRESS FRAGMENT TOO (kb/Work PB2087). The root that names it is a
+    /// member the activation machinery RE-SEATS: a method's per-activation cell (LOCAL-STORAGE claimed onto a cell) and an
+    /// area formal's data-address pointer are instance members saved and re-seeded at every activation of the method
+    /// (§2023:8.6.4), and a BASED item's cell follows its pointer. A place that rendered the root at each access therefore
+    /// followed it: an INVOKE of the same method, while the argument's view was still live as the formal of the
+    /// activated element, redirected the view to the INNER activation's storage — although ISO §2023:14.2.3 GR8 makes the
+    /// formal occupy "the same storage area as the argument", the area identified when the statement began (§2023:14.6.4 7;
+    /// §2023:14.9.23.4 GR7a / §2023:14.9.4.4 GR3a). So the cell is held in a statement-local, and the backing — the cell's image,
+    /// <c>Ref</c>, in every cell-backed class — and every coding that names the same cell are re-anchored on it. A
+    /// formal's *-ARG-OMITTED guard stays on the new root (the hoist reads the cell without it, because §2023:14.9.4.4 GR12 /
+    /// §2023:14.9.23.4 GR10 exempt a reference "as an argument", and an omitted formal's cell is a real, blank one), so a
+    /// reference through the place is still checked where it was. A cell reached through a dynamic-capacity table's
+    /// element (more than a root) keeps its own rendering: its receiving accessor grows the table (§2023:8.5.1.9.3). A cell
+    /// rooted at a method LOCAL (<see cref="LocalRootSegment"/>: a cell this hoist already holds, a recreated table's
+    /// element cell) is no member any activation re-seats, so it is the statement's own already and is not hoisted again
+    /// (kb/Work PB4380).</summary>
+    private static RedefViewPlace FreezeView(RedefViewPlace v, IIdentificationHoist hoist)
+    {
+        var frozen = v with
+        {
+            Backing = FreezePath(v.Backing, hoist),
+            Offset = Hoist(v.Offset, hoist),
+            Coding = FreezeCoding(v.Coding, hoist),
+            Cell = v.Cell is { } cell ? FreezePath(cell, hoist) : null,
+            DynOrdinal = v.DynOrdinal is { } ordinal ? Hoist(ordinal, hoist) : null,
+        };
+        if (v.Cell is not { Segments: [RootFieldSegment root] }) return frozen;
+        // The hoist reads the cell's storage, never through the guard; the local is the back end's own (never a name on a
+        // member root: kb/Work PB4380).
+        var local = hoist.HoistCell(root);
+        var anchored = new AccessPath([new LocalRootSegment(local, root.Guard is { } g ? g with { PassesCarrier = true } : null)]);
+        return frozen with
+        {
+            Backing = anchored.Add(CellBackingSegment.Instance),
+            Cell = anchored,
+            Coding = frozen.Coding is CellWindowCoding c && c.Cell is { Segments: [RootFieldSegment cr] }
+                     && cr.MemberClrName == root.MemberClrName
+                ? c with { Cell = anchored } : frozen.Coding,
+        };
+    }
+
+    private static RefModPlace FreezeRefMod(RefModPlace r, IIdentificationHoist hoist)
+    {
+        var inner = Freeze(r.Inner, hoist);
+        var start = Hoist(r.Start, hoist);
+        var length = r.Length is null ? null : Hoist(r.Length, hoist);
+        return r with { Inner = inner, Start = start, Length = length };
+    }
+
+    /// <summary>A cell window's own address fragments (kb/Work PB1042): the cell path — which, inside a
+    /// dynamic-capacity table's element, carries that table's subscript — and the component ordinal, which carries a
+    /// subscript term per enclosing fixed table.
+    /// <para>A <see cref="BitWindow"/>'s offset is not hoisted, because no verb that identifies its operands here can
+    /// receive a USAGE BIT item with a run-time subscript: a BY REFERENCE bit argument's subscripts "consist of only
+    /// fixed-point numeric literals or arithmetic expressions … in which all operands are numeric literals" (ISO
+    /// §2023:14.9.4.3 SR6, COBOL1683; INVOKE's twin is §2023:14.9.23.3 SR12), and INSPECT, STRING and UNSTRING take only
+    /// usage display or national operands (§2023:14.9.22.3 SR1, §2023:14.9.43.3 SR1, §2023:14.9.48.3 SR4). The view's byte <see cref="RedefViewPlace.Offset"/>, which every other coding reads, is
+    /// hoisted above.</para></summary>
+    private static WindowCoding? FreezeCoding(WindowCoding? coding, IIdentificationHoist hoist) => coding switch
+    {
+        SlotWindow s => s with { Cell = FreezePath(s.Cell, hoist) },
+        DynSlotWindow d => d with { Cell = FreezePath(d.Cell, hoist), Ordinal = Hoist(d.Ordinal, hoist) },
+        VarGroupWindow g => g with { Cell = FreezePath(g.Cell, hoist), DynBase = Hoist(g.DynBase, hoist) },
+        _ => coding,
+    };
+
+    private static AccessPath FreezePath(AccessPath path, IIdentificationHoist hoist)
+    {
+        if (!path.HasIndex) return path;
+        var segments = new List<AccessSegment>(path.Segments.Count);
+        foreach (var s in path.Segments)
+            segments.Add(s switch
+            {
+                FixedTableSegment f => f with { OneBasedIndex = Hoist(f.OneBasedIndex, hoist) },
+                DynTableSegment d => d with { OneBasedIndex = Hoist(d.OneBasedIndex, hoist) },
+                CellTableSegment c => c with { Ordinal = Hoist(c.Ordinal, hoist) },   // kb/Work PB1042
+                _ => s,
+            });
+        return new AccessPath(segments);
+    }
+
+    /// <summary>A self-evaluating position (<see cref="Position.IsSelfEvaluating"/>) is the same at any time; everything
+    /// else is a run-time read, hoisted into a statement local (kb/Work PB2151: the constancy test is structural, never
+    /// a scan of text).</summary>
+    private static Position Hoist(Position position, IIdentificationHoist hoist) =>
+        position.IsSelfEvaluating ? position : hoist.Hoist(position);
+
+    /// <summary>The hoist of <see cref="IdentifiesAtRunTime(Place)"/>: it evaluates nothing and records that it was asked.</summary>
+    private sealed class Probe : IIdentificationHoist
+    {
+        public bool Hoisted { get; private set; }
+
+        public Position Hoist(Position position) { Hoisted = true; return position; }
+
+        public MethodLocal HoistCell(RootFieldSegment root) { Hoisted = true; return ProbedCell.Instance; }
+    }
+}
+
+/// <summary>The local <see cref="ItemIdentification.IdentifiesAtRunTime(Place)"/>'s probe answers for a cell: it names nothing, since the
+/// probed place is discarded. Top-level, so the generated walks can name every kind of <see cref="MethodLocal"/> in this assembly.</summary>
+internal sealed record ProbedCell : MethodLocal
+{
+    public static readonly ProbedCell Instance = new();
+}

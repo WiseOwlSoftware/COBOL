@@ -24,6 +24,10 @@ the text really sits under:
   2. the locator names a region of it (`no-clause`; citation.validate);
   3. the quotation carries at least MIN_WORDS real words (`quote-too-short`): the comparison is on words after `norm`
      (punctuation, underline markup and spacing are typography), and a shorter quotation occurs in almost any clause;
+     the one exception (kb/Work PB6803) is a quotation that EQUALS the whole normalized text of the one unit its
+     designator names (a rule or sub-item, an item, `p<n>`, a table row: `§2002:8.1.2 Table 2 row 2` "Basic digits |
+     0, 1, ... 9 | digits"), its printed label optional, which cannot match by accident; a short quotation of part of
+     a unit, or against a clause, a `Format n` or a captioned `Table n`, still fails;
   4. with a rule designator, the clause has a rule list of that kind (`no-rule-list`; when a subclause has it, the
      suggestion names the subclause: `§2023:14.9.39 SR17` is `§2023:14.9.39.3 SR17`), that list has a rule with the (citation-audit: example)
      ordinal (`no-ordinal`, with the count), and the rule has the sub-item the designator names (`no-sub-item`, with
@@ -61,7 +65,8 @@ label above it.
 
 ⛔ A CHECK THAT CANNOT BE VALID FAILS, IT NEVER ANSWERS OK (kb/Work PB308). A quotation made entirely of punctuation
 normalizes to the EMPTY string, which is a substring of everything; one of fewer than MIN_WORDS real words is nearly
-as weak. Both are refused before anything is compared.
+as weak. The first is refused before anything is compared; the second too, unless its designator names one unit, and
+then it passes only as that unit's whole text (kb/Work PB6803).
 
 THE CORRECTED TEXT AND THE PRINTED TEXT BOTH PASS (R66, specs/README.md "Corrections"). Where the transcription
 corrects a defect of the printed standard, the corrected line is followed by a `> ⚠ **CORRECTED — see the
@@ -229,6 +234,47 @@ def real_words(needle: str) -> list[str]:
     """The REAL words of a normalized quotation: two characters or more, at least one a letter (`x`, `9`, `5` are not)."""
     return [w for w in needle.split() if len(w) >= 2 and re.search(r"[^\W\d_]", w)]
 
+
+# ⛔ A WHOLE SHORT UNIT IS NO ACCIDENT (kb/Work PB6803). MIN_WORDS stops a short quotation matching by accident somewhere
+# in a clause. A unit that is itself shorter (a table row `| Basic digits | 0, 1, ... 9 | digits |`, §2002:8.1.2 Table 2
+# row 2; a one-line rule or item) could then never be quoted at all. So a quotation of fewer than MIN_WORDS real words
+# passes exactly when the designator names ONE unit (a rule or its sub-item, an item, a paragraph `p<n>`, a table row)
+# and the quotation EQUALS that unit's whole normalized text, its own printed label optional; any other short quotation
+# (part of a unit, or against a clause, a `Format n`, a captioned `Table n`) still fails `quote-too-short`.
+
+def _names_one_unit(book: "RuleBook", cited: citation.Citation) -> bool:
+    """Does the designator of `cited` name one unit whose whole text a short quotation can equal: a numbered rule
+    (`GR2`, `GR6d.2`), an item (`item 3`), a unit of unnumbered text (`p3`, `Table 1 row 2`) or a data table's row cited
+    `Table <t>`? A clause, a `Format n` and a captioned `Table n` name more than one."""
+    d = cited.rule
+    return d is not None and bool(ITEM.fullmatch(d) or UNIT_DESIGNATOR.fullmatch(d) or DESIGNATOR.fullmatch(d)
+                                  or any(r.unit and r.designator == d for r in book.rules.get(cited.locator, ())))
+
+
+def quoted(needle: str, texts: list[str], short: bool, label: str = "") -> bool:
+    """Is the normalized quotation `needle` the cited unit's, whose normalized texts are `texts`? One of MIN_WORDS real
+    words or more lies inside one of them; a shorter one (`short`) IS one of them whole, or one of them after the unit's
+    own printed `label` (`3` of `(3)`, `a` of `a)`) that opens it."""
+    if not short:
+        return any(needle in t for t in texts)
+    return any(needle == t or (label and t.startswith(label + " ") and needle == t[len(label) + 1:]) for t in texts)
+
+
+def _too_short(text: str, needle: str, unit: str | None = None) -> Verdict:
+    """The refusal of a quotation of fewer than MIN_WORDS real words: against `unit` (one unit), because it is not that
+    unit's whole text; else because the designator names no single unit."""
+    n = len(real_words(needle))
+    why = (f"it is not the whole text of {unit}, and a shorter quotation is checked only as the whole text of the one "
+           f"unit it cites" if unit else "a shorter one occurs in almost any clause, and is checked only as the whole "
+           "text of the one unit (rule, item, p<n>, table row) its designator names")
+    return Verdict("quote-too-short", f"{text!r} has {n} real word(s); a quotation is checked on at least {MIN_WORDS}: "
+                                      f"{why}")
+
+
+def _held_by(short: bool, unit: str) -> str:
+    """The OK answer's words for where the quotation lies: inside `unit`, or (a short one) its whole text."""
+    return f"the text is the whole of {unit}" if short else f"the text is in {unit}"
+
 #: The mark on a verdict reached in an edition with no rule catalog (see the module docstring, LABEL MODE).
 LABEL_MODE_MARK = "[LABEL MODE: no rule catalog for this edition; rule boundaries read from the printed labels]"
 
@@ -248,7 +294,8 @@ FAILURE_KINDS = {
     "no-item": "the clause prints no numbered list item with that designator (item <n>, item L<m>.<n>)",
     "item-is-a-rule": "the cited item is a numbered rule of the catalog, cited by that rule's designator (GR2, SRL2.1)",
     "unanchored": "the catalog row the citation names was not found in the transcription (a drift of the catalog)",
-    "quote-too-short": f"the quotation has fewer than {MIN_WORDS} real words",
+    "quote-too-short": f"the quotation has fewer than {MIN_WORDS} real words and is not the whole text of the one unit "
+                       "its designator names",
     "text-not-in-rule": "the quotation is in the clause, but not inside the cited rule, sub-item, format or table",
     "text-not-in-clause": "the quotation is in the standard, but in another clause",
     "text-not-found": "the quotation is nowhere in the edition's transcription",
@@ -259,7 +306,8 @@ KIND_NAMES = {"SR": "syntax rule", "GR": "general rule", "AR": "argument rule", 
 #: path (`GR6d.2`, `GRL2.4d.1`). The parser's own grammar (`citation.NUMBERED_DESIGNATOR`, kb/Work PB5446), never a copy.
 DESIGNATOR = re.compile(citation.NUMBERED_DESIGNATOR)
 FORMAT_DESIGNATOR = re.compile(r"Format (\d+)")
-TABLE_DESIGNATOR = re.compile(r"Table (\d+)")
+#: A table by its printed number, a body table's or an annex's (`Table 12`, `Table A.1`): `citation.TABLE_NUMBER`.
+TABLE_DESIGNATOR = re.compile(rf"Table ({citation.TABLE_NUMBER})")
 #: A unit of unnumbered text (kb/Work PB5449; citation.UNIT_RULE): a margin paragraph, a table's body row, a prose item.
 UNIT_DESIGNATOR = re.compile(citation.UNIT_RULE)
 #: The answer for a quotation in unnumbered text no row holds yet (kb/Work PB5449, PB222's repair): it names the clause
@@ -286,6 +334,18 @@ def norm(s: str) -> str:
 
 #: The transcription's underline markup (`<u>`, `</u>`): typography, never words.
 _UNDERLINE = re.compile(r"</?u>")
+#: The dashes the transcriptions print for one minus sign (§2002:8.7.1's en dash where §2023's is `-`).
+_DASHES = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-", "\u2010": "-"})
+
+
+def symbol_form(s: str) -> str:
+    """THE SYMBOLS OF A TEXT (kb/Work PB6830): what `norm` drops, cell by cell. `norm` keeps words only, so a table row of
+    symbols (§2002:13.16.38.5 Table 12 row 4, `| + |  |  |  |  |  |`) normalizes to nothing and no quotation of it could
+    be checked. Its symbol form keeps each cell's punctuation and symbols (a dash folded to `-`; the escaping backslash,
+    the underline markup and spacing dropped), the cells that hold any joined by one space: "+" for that row."""
+    cells = ("".join(c for c in _UNDERLINE.sub(" ", cell).replace("\\", "").translate(_DASHES)
+                     if not c.isalnum() and c != "_" and not c.isspace()) for cell in s.split("|"))
+    return " ".join(c for c in cells if c)
 
 
 def _indent(line: str) -> int:
@@ -439,16 +499,16 @@ def unit_designator(label: str) -> str:
     table row `T12.2` is `Table 12 row 2`, a whole table `T1` is `Table 1`, a numbered prose item `25` is `item 25` and
     an item of a clause's second list `L2.3` is `item L2.3` (kb/Work PB5998; the item form names an item no row holds:
     a row is cited by its numbered designator, `Rule.designator`)."""
-    if m := re.fullmatch(r"T(\d+)\.(\d+)", label):
+    if m := re.fullmatch(rf"T({citation.TABLE_NUMBER})\.(\d+)", label):
         return f"Table {m[1]} row {m[2]}"
-    if m := re.fullmatch(r"T(\d+)", label):
+    if m := re.fullmatch(rf"T({citation.TABLE_NUMBER})", label):
         return f"Table {m[1]}"
     return f"item {label}" if re.fullmatch(r"\d+|L\d+\.\d+", label) else label
 
 
 def unit_label(designator: str) -> str:
     """The label of the unit a designator names (`unit_designator`'s inverse)."""
-    if m := re.fullmatch(r"Table (\d+) row (\d+)", designator):
+    if m := re.fullmatch(rf"Table ({citation.TABLE_NUMBER}) row (\d+)", designator):
         return f"T{m[1]}.{m[2]}"
     return designator.removeprefix("item ")
 
@@ -679,33 +739,40 @@ def rule_book(edition: int, repo: pathlib.Path = spec_pdf.REPO, catalog: pathlib
     # ran on to the next row's anchor swallowed every later unit with no row (a lead-in disposed `not-a-rule`, a
     # `restates`, a pending unit), so a quotation of one answered "it lies in" the row printed before it.
     unit_lines = {loc: {u.label: tuple(i - 1 for i in u.lines) for u in us}
-                  for loc, us in erc.units_by_locator(edition, lines, rows, repo).items()}
+                  for loc, us in erc.units_by_locator(edition, lines, repo).items()}
     for loc, rs in by_loc.items():
         ids = spans.get(loc, [])
         own = unit_lines.get(loc, {})
         held = {i for extent in own.values() for i in extent}
         anchors: list[tuple[int, dict]] = []
+        placed: dict[str, Rule] = {}
         pos = 0
         for r in rs:
+            unit = _unit_of(r)
+            if unit:
+                # A unit row is placed by its unit, never by a text search in catalog order: since an edition's mint a
+                # rule block holds its margin paragraphs' rows AFTER its numbered rules in the catalog (kb/Work PB5456,
+                # the 2002 mint), and a search from the last numbered rule's line could not find a paragraph printed
+                # before it. A unit the segmentation no longer yields is the catalog's drift (the drift test).
+                if unit not in own:
+                    unanchored.append(r["id"])
+                placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], own.get(unit, ()),
+                                       r["text"], r.get("provisional", "none") != "none", unit)
+                continue
             at = _anchor(lines, ids, pos, r, ordinal)
             if at is None:
                 unanchored.append(r["id"])
-                rules.setdefault(loc, []).append(Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], (), r["text"],
-                                                      r.get("provisional", "none") != "none", _unit_of(r)))
+                placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], (), r["text"],
+                                       r.get("provisional", "none") != "none", "")
                 continue
             anchors.append((at, r))
             pos = at + 1
         for k, (at, r) in enumerate(anchors):
             end = anchors[k + 1][0] if k + 1 < len(anchors) else len(ids)
-            unit = _unit_of(r)
-            if unit and unit not in own:
-                # A unit row whose unit the segmentation no longer yields: the catalog has drifted (the drift test).
-                unanchored.append(r["id"])
-                extent: tuple[int, ...] = ()
-            else:
-                extent = own[unit] if unit else tuple(i for i in ids[at:end] if i not in held)
-            rules.setdefault(loc, []).append(Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], extent,
-                                                  r["text"], r.get("provisional", "none") != "none", unit))
+            extent = tuple(i for i in ids[at:end] if i not in held)
+            placed[r["id"]] = Rule(edition, loc, r["kind"], r["ordinal"], r["sublist"], extent, r["text"],
+                                   r.get("provisional", "none") != "none", "")
+        rules[loc] = [placed[r["id"]] for r in rs]   # the catalog's order
     return RuleBook(edition, catalog, lines, regions, rules, formats, unanchored, units=unit_lines)
 
 
@@ -861,15 +928,17 @@ def resolve(cited: citation.Citation, text: str | None = None, repo: pathlib.Pat
         return Verdict("no-clause", citation.validate(cited, repo) or f"there is no {clause_shown} in the "
                                                                        f"{cited.edition} transcription")
     title = regions[0][1]
-    needle = None
+    needle, short = None, False
     if text is not None:
         needle = norm(text)
         if not needle:
-            return Verdict("quote-too-short", EMPTY_NEEDLE)
-        real = real_words(needle)
-        if len(real) < MIN_WORDS:
-            return Verdict("quote-too-short", f"{text!r} has {len(real)} real word(s); a quotation is checked on at least "
-                                              f"{MIN_WORDS}, because a shorter one occurs in almost any clause")
+            if not (sym := symbol_form(text)):
+                return Verdict("quote-too-short", EMPTY_NEEDLE)
+            mode = "" if book.catalog is not None else f" {LABEL_MODE_MARK}"
+            return _resolve_symbols(book, cited, text, sym, regions[0][1], repo, mode)
+        short = len(real_words(needle)) < MIN_WORDS
+        if short and not _names_one_unit(book, cited):
+            return _too_short(text, needle)
     mode = "" if book.catalog is not None else f" {LABEL_MODE_MARK}"
     if cited.rule is None:
         if needle is None:
@@ -890,23 +959,23 @@ def resolve(cited: citation.Citation, text: str | None = None, repo: pathlib.Pat
         under = f"; it lies in {holder}{mode}" if holder else ""
         return Verdict("ok", f"{shown}  ({title})  the text is in the clause{under}{mark}", excerpt=book.lines[at].strip()[:220])
     if m := ITEM.fullmatch(cited.rule):
-        return _resolve_item(book, cited, m, needle, text, title, regions, mode)
+        return _resolve_item(book, cited, m, needle, text, title, regions, mode, short)
     if UNIT_DESIGNATOR.fullmatch(cited.rule) or any(r.unit and r.designator == cited.rule
                                                     for r in book.rules.get(cited.locator, ())):
         # (a whole data table's row is cited `Table <t>` too, numbered by its place when the clause captions none)
-        return _resolve_unit(book, cited, needle, text, title, regions, repo, mode)
+        return _resolve_unit(book, cited, needle, text, title, regions, repo, mode, short)
     if m := DESIGNATOR.fullmatch(cited.rule):
-        return _resolve_rule(book, cited, m, needle, text, title, regions, mode)
+        return _resolve_rule(book, cited, m, needle, text, title, regions, mode, short)
     if m := FORMAT_DESIGNATOR.fullmatch(cited.rule):
         return _resolve_format(book, cited, int(m[1]), needle, text, mode)
     if m := TABLE_DESIGNATOR.fullmatch(cited.rule):
-        return _resolve_table(book, cited, int(m[1]), needle, text)
+        return _resolve_table(book, cited, m[1], needle, text)
     return Verdict("designator-not-understood", f"{shown}: {cited.rule!r} is no designator form the checker reads "
                                                 "(SRn GRn ARn RVn, GRLm.n, a glued sub-item path GR6d.2, Format n, Table n, "
                                                 "p<n>, Table <t> row <r>, item <n>, item L<m>.<n>)")
 
 
-def _resolve_item(book: RuleBook, cited, m: re.Match, needle, text, title, regions, mode) -> Verdict:
+def _resolve_item(book: RuleBook, cited, m: re.Match, needle, text, title, regions, mode, short: bool) -> Verdict:
     """A numbered list item (kb/Work PB5449 item 4), resolved against `RuleBook.printed_items`: an item the catalog holds
     as a numbered rule is that rule's to cite (`item-is-a-rule`, naming it: one spelling per printed thing); else the
     item exists (`no-item`, naming the items the clause prints), its sub-item path is one it prints (`no-sub-item`) and
@@ -937,8 +1006,10 @@ def _resolve_item(book: RuleBook, cited, m: re.Match, needle, text, title, regio
     unit = item.designator + render_path(path)
     if needle is None:
         return Verdict("ok", f"{shown}  ({title})  {unit} exists; no quotation checked{mode}{mark}")
-    if any(needle in t for t in book.text_of(item, path)):
-        return Verdict("ok", f"{shown}  ({title})  the text is in {unit}{mode}{mark}", excerpt=item.text[:220])
+    if quoted(needle, book.text_of(item, path), short, path[-1] if path else str(n)):
+        return Verdict("ok", f"{shown}  ({title})  {_held_by(short, unit)}{mode}{mark}", excerpt=item.text[:220])
+    if short:
+        return _too_short(text, needle, unit)
     return _not_in_unit(book, cited, needle, text, regions, mode)
 
 
@@ -994,7 +1065,7 @@ def cited_by_number(rule: Rule) -> bool:
     return not rule.unit or re.fullmatch(r"\d+|L\d+\.\d+", rule.unit) is not None
 
 
-def _resolve_rule(book: RuleBook, cited, m: re.Match, needle, text, title, regions, mode) -> Verdict:
+def _resolve_rule(book: RuleBook, cited, m: re.Match, needle, text, title, regions, mode, short: bool) -> Verdict:
     shown, loc = citation.render(cited), cited.locator
     clause_shown = citation.render(dataclasses.replace(cited, rule=None))
     kind, sub = m["kind"], int(m["list"] or 1)
@@ -1043,8 +1114,10 @@ def _resolve_rule(book: RuleBook, cited, m: re.Match, needle, text, title, regio
     unit = rule.designator + render_path(path)
     if needle is None:
         return Verdict("ok", f"{shown}  ({title})  {unit} exists; no quotation checked{mode}{mark}")
-    if any(needle in t for t in book.text_of(rule, path)):
-        return Verdict("ok", f"{shown}  ({title})  the text is in {unit}{mode}{mark}", excerpt=rule.text[:220])
+    if quoted(needle, book.text_of(rule, path), short, path[-1] if path else str(n)):
+        return Verdict("ok", f"{shown}  ({title})  {_held_by(short, unit)}{mode}{mark}", excerpt=rule.text[:220])
+    if short:
+        return _too_short(text, needle, unit)
     if (where := book.where(loc, needle) or book.unit_holding(loc, needle)) is not None:
         return Verdict("text-not-in-rule", f"{clause_shown} has {text!r} under {where}, not {cited.rule}{mode}",
                        f"{clause_shown} {where}")
@@ -1059,7 +1132,7 @@ def text_units_pending(edition: int, locator: str, repo: pathlib.Path = spec_pdf
     return "pending" in pending_units(edition, repo).get(locator, {}).values()
 
 
-def _resolve_unit(book: RuleBook, cited, needle, text, title, regions, repo, mode) -> Verdict:
+def _resolve_unit(book: RuleBook, cited, needle, text, title, regions, repo, mode, short: bool) -> Verdict:
     """A unit of unnumbered text (`p3`, `Table 12 row 2`; kb/Work PB5449). A unit that is a row is read as every rule
     is, its extent the catalog's (`rule_book`). A unit with no row yet exists when the content-keyed manifest disposes of
     it; its quotation is checked against the clause and the answer says it is pending."""
@@ -1070,8 +1143,11 @@ def _resolve_unit(book: RuleBook, cited, needle, text, title, regions, repo, mod
     if row is not None:
         if needle is None:
             return Verdict("ok", f"{shown}  ({title})  {cited.rule} exists; no quotation checked{mode}")
-        if any(needle in t for t in book.text_of(row)):
-            return Verdict("ok", f"{shown}  ({title})  the text is in {cited.rule}{mode}", excerpt=row.text[:220])
+        if quoted(needle, book.text_of(row), short,
+                  str(item_key(row.unit)[1]) if ITEM_LABEL.fullmatch(row.unit) else ""):
+            return Verdict("ok", f"{shown}  ({title})  {_held_by(short, cited.rule)}{mode}", excerpt=row.text[:220])
+        if short:
+            return _too_short(text, needle, cited.rule)
         return _not_in_unit(book, cited, needle, text, regions, mode)
     units = pending_units(cited.edition, repo).get(loc, {})
     if label not in units:
@@ -1085,14 +1161,50 @@ def _resolve_unit(book: RuleBook, cited, needle, text, title, regions, repo, mod
     if needle is None:
         return Verdict("ok", f"{shown}  ({title})  {cited.rule} exists{state}; no quotation checked{mode}")
     if (extent := book.units.get(loc, {}).get(label)) is not None:
-        if needle in norm(" ".join(book.lines[i] for i in extent)):
-            return Verdict("ok", f"{shown}  ({title})  the text is in {cited.rule}{state}{mode}",
+        if quoted(needle, [norm(" ".join(book.lines[i] for i in extent))], short,
+                  str(item_key(label)[1]) if ITEM_LABEL.fullmatch(label) else ""):
+            return Verdict("ok", f"{shown}  ({title})  {_held_by(short, cited.rule)}{state}{mode}",
                            excerpt=book.lines[extent[0]].strip()[:220])
+        if short:
+            return _too_short(text, needle, cited.rule)
         return _not_in_unit(book, cited, needle, text, regions, mode)
+    if short:
+        # A unit the segmentation does not yield has no whole text to hold a short quotation to.
+        return _too_short(text, needle, cited.rule)
     if (at := _hit(book.lines, regions, needle)) is not None:
         return Verdict("ok", f"{shown}  ({title})  the text is in the clause{state}{mode}",
                        excerpt=book.lines[at].strip()[:220])
     return _elsewhere(book, cited, needle, text)
+
+
+def _resolve_symbols(book: RuleBook, cited, text: str, sym: str, title, repo, mode) -> Verdict:
+    """A quotation of symbols alone (`+ | | | | |`, kb/Work PB6830): it passes exactly as the WHOLE text of the one unit
+    of unnumbered text the designator names, a row whose own text holds no word either and whose symbols (`symbol_form`)
+    are the quotation's: nothing else can be compared, for `norm` keeps no word of either. A unit with words, a
+    rule, a clause, a format or a captioned table fails `quote-too-short`: a symbol occurs in every clause."""
+    shown, loc = citation.render(cited), cited.locator
+    named = cited.rule is not None and bool(UNIT_DESIGNATOR.fullmatch(cited.rule) or any(
+        r.unit and r.designator == cited.rule for r in book.rules.get(loc, ())))
+    if not named:
+        return _too_short(text, sym)
+    row = next((r for r in book.rules.get(loc, ()) if r.designator == cited.rule), None)
+    if row is not None:
+        whole, at = row.text, (row.lines[0] if row.lines else None)
+    else:
+        label = unit_label(cited.rule)
+        units = pending_units(cited.edition, repo).get(loc, {})
+        if label not in units:
+            have = ", ".join(unit_designator(u) for u in units) or "none"
+            return Verdict("no-unit", f"{citation.render(dataclasses.replace(cited, rule=None))} has no unit {cited.rule} "
+                                      f"of unnumbered text (its units: {have}){mode}")
+        extent = book.units.get(loc, {}).get(label)
+        if extent is None:
+            return _too_short(text, sym, cited.rule)
+        whole, at = " ".join(book.lines[i] for i in extent), extent[0]
+    if not norm(whole) and symbol_form(whole) == sym:
+        return Verdict("ok", f"{shown}  ({title})  {_held_by(True, cited.rule)}{mode}",
+                       excerpt=book.lines[at].strip()[:220] if at is not None else whole[:220])
+    return _too_short(text, sym, cited.rule)
 
 
 def _not_in_unit(book: RuleBook, cited, needle, text, regions, mode) -> Verdict:
@@ -1134,7 +1246,7 @@ def _resolve_format(book: RuleBook, cited, n: int, needle, text, mode) -> Verdic
     return _elsewhere(book, cited, needle, text)
 
 
-def _resolve_table(book: RuleBook, cited, n: int, needle, text) -> Verdict:
+def _resolve_table(book: RuleBook, cited, n: str, needle, text) -> Verdict:
     """A table is no catalog row: its extent is its caption and the table it captions (kb/Work PB6015). The caption is
     the line the segmentation reads as one (`text_units.caption_number`: a short title, never a sentence that names the
     table), and it captions the table printed right above it when that table has no caption of its own above it (the
@@ -1355,7 +1467,7 @@ def _planted_two_tables_reads() -> tuple[str, ...]:
                                                        ("VII.1.2", "Second", second, len(lines))])
 
     def kind(locator: str, text: str) -> str:
-        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), 1, norm(text), text).kind
+        return _resolve_table(book, citation.parse(f"§1985:{locator} Table 1"), "1", norm(text), text).kind
     return kind("VII.1", "ALPHA one"), kind("VII.1", "GAMMA three"), kind("VII.1.2", "GAMMA three"), kind("VII.1.2", "BETA two")
 
 
@@ -1546,9 +1658,39 @@ def self_test() -> int:
          (got := v("§1985:VII.1.3.5 GR4", q85l)).kind == "text-not-in-rule" and got.suggestion is not None
          and (s := got.suggestion.split(" ", 1)[1]).startswith("GRL2.4") and len(s) > len("GRL2.4")
          and v(got.suggestion, q85l).ok and fails(got.suggestion.split(" ")[0] + " GRL2.4z", q85l, "no-sub-item")),  # citation-audit: example
-        ("fires EMPTY-NEEDLE (check)", fails("§2023:7.1", "| + | + | - |", "quote-too-short", EMPTY_NEEDLE)),
+        ("fires EMPTY-NEEDLE (check)", fails("§2023:7.1", "| | |", "quote-too-short", EMPTY_NEEDLE)),
+        # kb/Work PB6830: a quotation of symbols alone is the whole text of one symbol-only unit, and nothing else.
+        ("a whole row of symbols passes as that row, in 2002 and 2023, whole or as its symbols alone (kb/Work PB6830)",
+         v("§2002:13.16.38.5 Table 12 row 4", "+ | | | | |").ok and v("§2002:13.16.38.5 Table 12 row 4", "+").ok
+         and v("§2023:13.18.40.6 Table 11 row 4", "| + |  |  |  |  |  |").ok),
+        ("a quotation of symbols fails against another row, a clause or a captioned table (kb/Work PB6830)",
+         fails("§2002:13.16.38.5 Table 12 row 3", "+", "quote-too-short")
+         and fails("§2002:13.16.38.5", "+", "quote-too-short")
+         and fails("§2002:13.16.38.5 Table 12", "+", "quote-too-short")),
         ("fires EMPTY-NEEDLE (find)", find(lines, cls, "| + | - |", 2023)[0] == 1),
         ("fires on a table row of two real words", fails("§2023:15.43.4", "| S999 | +999 |", "quote-too-short")),
+        # kb/Work PB6803: a quotation shorter than MIN_WORDS passes only as the WHOLE text of the one unit it cites.
+        ("a whole short table row passes, in every edition (kb/Work PB6803)",
+         v("§2002:8.1.2 Table 2 row 2", "Basic digits | 0, 1, ... 9 | digits").ok
+         and v("§1985:III.2 Table 7 row 2", "- | minus sign").ok
+         and v("§2002:7 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
+             "the text is the whole of Table 2 row 1")
+         and v("§2023:7.1 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
+             "the text is the whole of Table 2 row 1 (unnumbered prose, pending)")),
+        ("a whole short rule passes, its printed label optional (kb/Work PB6803)",
+         v("§2023:6.3.4 SR3", "All spaces.").ok and v("§1985:II.6.5.1 GR1", "A GO TO statement.").ok
+         and v("§1985:II.6.5.1 GR1", "(1) A GO TO statement.").ok),
+        ("a short quotation that is only PART of a short unit fails (kb/Work PB6803)",
+         fails("§2002:8.1.2 Table 2 row 2", "Basic digits", "quote-too-short", "not the whole text of Table 2 row 2")
+         and fails("§2023:6.3.4 SR3", "spaces", "quote-too-short", "not the whole text of SR3")
+         and fails("§1985:II.6.5.1 GR1", "GO TO statement", "quote-too-short")),
+        ("a whole short unit cited under ANOTHER unit fails (kb/Work PB6803)",
+         fails("§1985:II.6.5.1 GR2", "A GO TO statement.", "quote-too-short")
+         and fails("§1985:III.2 Table 7 row 2", "+ | plus sign", "quote-too-short")),
+        ("a whole short unit against a clause or a captioned table fails (kb/Work PB6803)",
+         fails("§2002:8.1.2", "Basic digits | 0, 1, ... 9 | digits", "quote-too-short", "names")
+         and fails("§2002:8.1.2 Table 2", "Basic digits | 0, 1, ... 9 | digits", "quote-too-short")
+         and fails("§2023:6.3.4", "All spaces.", "quote-too-short")),
         ("pins 14.9.8.4 1) b)", find(lines, cls, q23, 2023)[1][0].startswith("§2023:14.9.8.4 1) b)  (")),  # citation-audit: example
         ("pins 14.7.7 2) bare (trailing paragraph)",
          find(lines, cls, "The composite of operands is a hypothetical data item", 2023)[1][0].startswith("§2023:14.7.7 2)  (")),  # citation-audit: example

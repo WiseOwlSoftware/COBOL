@@ -22,7 +22,7 @@
       *>        national by §2002:8.5.2 Table 3), delimiter N"*", into PIC N;
       *>   NUMN PIC 9(3) USAGE NATIONAL beside alphanumeric literals into
       *>        PIC X: the item is usage national, which the first sentence
-      *>        admits, and class numeric (§2002:8.5.2.9 item 1; kb/Work
+      *>        admits, and class numeric (§2002:8.5.2.9 GR1; kb/Work
       *>        PB5625 reading B), so no operand is of class national and
       *>        the second sentence does not apply.
       *> Values by §2002:14.8.39.3 GR1, GR3 and GR7 (characters moved left

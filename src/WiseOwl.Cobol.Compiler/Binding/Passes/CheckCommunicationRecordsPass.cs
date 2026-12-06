@@ -21,5 +21,8 @@ internal sealed class CheckCommunicationRecordsPass : IBindPass
     public PassViews Views => PassViews.None;
 
     /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Communication;
+
+    /// <inheritdoc/>
     public void Run(DataBinder binder) => binder.Communication.CheckRecords();
 }

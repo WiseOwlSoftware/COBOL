@@ -2,64 +2,74 @@
  "rule-id": "1985-GR-XIII.4.3.4-5",
  "rule-digest": "a78f35e1aa33",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-152",
+  "pin": "575132cefd5a1dd608dbbf9d87f007878867ce9b",
+  "slice": "1985-pb2316-g",
   "sources": {
-   "reader": "e23968e2da2f5939c191162db081a26142102b77a144c60e66035875b49ed1cc",
-   "refuter": "0995353eb593187f7e77ec4afc286a6cfb37fedc44c04577cfd233b48b895a05"
+   "reader": "1877c961e697ac095e7563673ecafefbfad05256779bb10ae8de6dacf708287d",
+   "refuter": "51655567fd1d5e03787c58a47f7302f50c412ab4efe9b90f933655bc7a21e0b3"
   },
   "imported": {
-   "reader": "c5b7f5261e9cbd04171a99b05878d50c418be84afb8a302364b8fd1da13b002e",
-   "refuter": "7eb77d39adc11d658e59b0a218f06167f19e1daa78f90ca5e74d2652eceef72a"
+   "reader": "c08f0a8ac35399344d65fe10a562ccc955a68b3a07056f19e34dc51b54b25007",
+   "refuter": "9211890f5d75a16f3476e37cfc49d4998f1a838f20140ff1302db8c22b7c20d1"
   }
  },
  "reader": {
   "rule-id": "1985-GR-XIII.4.3.4-5",
   "verdict": "CONFORMS",
-  "requirement": "On the chronologically first GENERATE after INITIATE (either form), the report writer control system must process, in order and only where defined, the report heading, the page heading, every control heading major to minor, and then the detail processing (presentation for GENERATE data-name; the detail's non-presenting steps for GENERATE report-name), with page heading/footing handling per GR4.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyNextGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+  "requirement": "At 85, the chronologically first GENERATE for a report processes, in order and if defined, the report heading, the page heading, all control headings major to minor (FINAL first), then the detail processing (full for GENERATE data-name, the GR11 subset for GENERATE report-name), with PF/PH processing around any page advance.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentOpeningHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentControlHeadings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginGroup; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody; src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#SavePriors",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
-    "switches": "DialectLevel < 2002 refuses GENERATE report-name on an RD with more than one detail (SR6 of XIII.3.20.3); not on the GR5 ordering path",
+    "switches": "DialectBehavior.GenerateReportNameSingleDetail (from 2002): at 85 GENERATE report-name of a report with more than one detail group is refused COBOL6823 (§1985:XIII.3.20.3 SR6); 2002+ accept it",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore",
-    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate after the detail presentation (GROUP INDICATE bookkeeping, not the a-d order)",
+    "switches": "DialectBehavior.GroupIndicateConsumedByIssuedGenerate (from 2002): at 85 a detail that did not present (SUPPRESS, not printable) leaves the GROUP INDICATE occasion owed; 2002+ consume it with the issued GENERATE",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+    "switches": "DialectBehavior.SavedNextGroupForcesPageAdvance (from 2002): at 85 a saved absolute NEXT GROUP integer is met only after the ordinary page-fit test fails (§1985:XIII.3.10.8 GR3); 2002+ force the advance",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+    "switches": "bakes Edition = the --std dialect level into each CobolReport engine (the argument every runtime DialectBehaviors.IsActive question is asked with)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior in ReportWriter.cs (lines 734, 964, 1080, 1490, 1510) and ReportWriterBinder.cs; the first-GENERATE block (RH, PH, control priors, CHs) has no edition test",
-  "behaviour-differs-by-edition": "no: the first-GENERATE order RH, PH, CH major to minor, detail is one code path at 85 and 2023 (gr5sum printed identically at both)",
-  "witnesses-cover": "part: g85_f29_05 covers GENERATE data-name with RH, PH, two CHs; not the report-name form's first GENERATE, nor an RH with NEXT GROUP NEXT PAGE",
+  "edition-search": "grep of DialectBehaviors.IsActive / Edition / DialectLevel over src/WiseOwl.Cobol.Runtime/IO/{ReportWriter,ReportGroupPresentation,ReportControlBreaks,SumCounters,PageAdvance,ReportLinePlacement}.cs and the GENERATE binder/emitter; every hit on the rule's path is listed.",
+  "behaviour-differs-by-edition": "no for the order: PresentOpeningHeadings and PresentControlHeadings consult no edition; p2upon prints the same at 85 and 2023",
+  "witnesses-cover": "part: g85_f29_05 covers the first-GENERATE order; a first GENERATE of the report-name form and the PH placement are covered by the probes",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-152/gr5sum.cob",
-    "printed": "U-RH U-PH U-CHF U-CHK U-DA LC 06 U-DA LC 06; file lines 1 RH, 2 PH, 5 CHF, 6 CHK, no detail line",
-    "expected": "GR5 a-c in order, then d's report-name arm: detail processed (its USE runs) but not presented"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p2upon.cob",
+    "printed": "first statement GENERATE RPT: U-RH, U-CHK K=A, U-DE V=1; lines RH, CHK A, no DE",
+    "expected": "RH, CHs, then the GR11 subset for report-name"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-152/gr5np.cob",
-    "printed": "RH alone on page 1 (RH FF), PH line 2 of page 2, CHF 5, CHK 6, DE-A 7, DE-A 8",
-    "expected": "RH processed first (NEXT GROUP NEXT PAGE leaves it on its own page), then PH, CHs, detail on the next page"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p3page.cob",
+    "printed": "first GENERATE DE-G: U-PH, U-CHK, then PH 01 at line 1, CHK A at line 3, DE 1 at line 4",
+    "expected": "PH, CH, then the detail"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-152/gr5sum.cob (--std 2023)",
-    "printed": "identical to the --std 85 run",
-    "expected": "same order"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb2316/out/work-1985-pb2316-g/src/p6dummy.cob",
+    "printed": "first GENERATE of a dummy detail with CONTROLS FINAL M N: no heading groups defined, U-DX ran, nothing printed",
+    "expected": "only groups that are defined are processed"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.4.3.4 GR5",
-    "check": "OK  §1985:XIII.4.3.4 GR5  (4.3.4 General Rules)  the text is in GR5"
+    "check": "python scripts/spec/cite.py --check \"§1985:XIII.4.3.4 GR5\" \"ALL control heading report groups are processed from major to minor\" -> OK §1985:XIII.4.3.4 GR5 the text is in GR5"
    }
   ],
-  "notes": "GenerateCore's !_started block presents the RH, then the PH, saves control priors, presents every CH in _controlHeadings order (major to minor), then the detail via PresentBody or, for the report-name form, BeginGroup(print:false). Classes a, e and f do not reach this rule (no variable-length data, no file organization choice, no numeric operand).",
+  "notes": "GenerateCore's first-GENERATE arm: PresentOpeningHeadings (RH then PH), SavePriors, PresentControlHeadings(0), then the detail step. The CH FINAL before CH data-name order is exercised by g85_f29_04 (U-CHF then U-CHK).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,9 +82,16 @@
  "refuter": {
   "rule-id": "1985-GR-XIII.4.3.4-5",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Read GR5 a-d with GR4 and GenerateCore's !_started block (RH, PH, priors, _controlHeadings.Values, then detail). refute-1985-152/rgr5.cob (--std 85): CH groups written in the source minor first (CHB, then CHA, then CHF) and RH/PH written last; the first GENERATE processed U-RH U-PH U-CHF U-CHA U-CHB U-DA, so the order is the control hierarchy, not source order; a second INITIATE cycle opened with GENERATE report-name processed RH, PH, CHF, CHA, CHB again and ran the detail USE without presenting it. rgr5b.cob (PAGE LIMIT 9, LAST DETAIL 5, PF LINE 8): RH 1, PH 2, CHF 3, CHA 4, CHB 5, then the first detail does not fit: PF on line 8, page advance, PH, detail on line 3 (GR4's page heading/footing processing inside the first GENERATE). Grep of DialectBehavior/Edition in ReportWriter.cs finds no site on the first-GENERATE ordering path (only lines 734, 964, 1080, 1490, none in the !_started block). cite.py: OK  §1985:XIII.4.3.4 GR5  (4.3.4 General Rules)  the text is in GR5.",
+  "classes": "d,e",
+  "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb2316/out/refute-1985-pb2316-g/src/q8chord.cob (q8chord-001): groups declared out of order (CH minor, DE, CH major, PH, CH FINAL, RH) with CONTROLS FINAL WS-M WS-N -> RH, PH, CHF, CHM, CHN, DE 1: the order follows the rule and the CONTROL clause, not the declaration order; a later break prints only CHN. q5rh: RH on a page by itself, then PH on page 2 before the first detail. cite.py --check \"§1985:XIII.4.3.4 GR5\" \"ALL control heading report groups are processed from major to minor\" -> OK §1985:XIII.4.3.4 GR5 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

@@ -6,7 +6,8 @@ ecfe312f6d; their entries beside this one describe the mechanisms. This entry is
 
 **Conflicts.** Main had added DialectBehavior members 62-77 and VCR rows 7.118-7.133 since the NUMVAL branch was cut (77 and 7.133,
 PB5612's SORT/MERGE disposition, arrived at the finisher's merge of f6c9b6da28), so its `NumvalFExponentRules` became member 78
-and VCR row 7.134 (the note, the 2002 inventory row and `compiler-facts.json` follow).
+and VCR row 7.134 (the note, the 2002 inventory row and `compiler-facts.json` follow); main took 78-84 and 7.134-7.140 before
+this branch landed (the merge of 371f0fc214), so it is member 85 and VCR row 7.141.
 `IntrinsicRenderer` had moved to the `IntrinsicBody` enum and COBOL names; the branch's `ExponentDigitsFlag`, `CapacityExponentFlag` and
 INTEGER-PART's arithmetic argument were re-applied on main's form. The PB6219 sites in `SymbolTable.ClassNames.cs` were re-applied where
 main moved them (`ObjectClassNames`, `OoNameResolution`), and the PB2410 grammar move carried main's three comment renames into the new

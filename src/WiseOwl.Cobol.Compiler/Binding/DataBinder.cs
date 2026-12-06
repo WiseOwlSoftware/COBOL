@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -298,6 +300,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// direct construction, which then behaves as an empty group (every typed reference is unknown-class).</summary>
     public OoClassTable? OoClasses { get; set; }
 
+    /// <summary>The compilation group's per-source-element tier (<see cref="SourceElementScopes"/>: the entry store, the §2023:8.3.2.2
+    /// censuses), seeded by <c>BindSession.NewDataBinder</c>. Null only for a binder outside every compilation group (a unit test's,
+    /// a TYPE expansion's, the parameter-name screen of <c>OoExpansion</c>), which is a group of its own.</summary>
+    internal SourceElementScopes? Elements { get; set; }
+
+    /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers (<see cref="RepositorySpecifierAnswers"/>),
+    /// seeded by <c>BindSession.NewDataBinder</c>; null for a binder outside every compilation group, which asks none.</summary>
+    internal RepositorySpecifierAnswers? RepositoryAnswers { get; set; }
+
     /// <summary>The unit's OO role, set ONCE by <c>Oo/OoDriver</c> when it makes the binder of a class's OBJECT or FACTORY half or
     /// of an interface (init-only, so a mid-bind mutation cannot compile); null for a program or a function unit.
     /// Read through <see cref="Oo"/>.</summary>
@@ -348,6 +359,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// does every NAME REGISTRATION of an item (<see cref="NameScopeOf"/>), at its bind or at a post-build copy.</summary>
     internal Model.Scope ScopeOf(DataItem anchorRoot) =>
         Oo.RootOwner.TryGetValue(anchorRoot, out var m) ? new Model.Scope(m.DataScope) : Model.Scope.Program;
+
+    /// <summary>Resolve as the source element that declares <paramref name="item"/> does, until the returned scope is disposed: the
+    /// active method scope (<see cref="ProcedureBindState.ActiveMethodScope"/>) becomes the method that owns the item's root
+    /// (<see cref="ScopeOf"/>'s owner), or none for a program's, object's or factory's item. For a reference a data description entry wrote
+    /// and the procedure phase resolves (the DEFAULT and DESTINATION operands, kb/Work PB5577 review R1-1): it names what its own
+    /// element sees (§2023:11.7.4 GR5), whichever method's statement asks.</summary>
+    internal Cursor<OoMethodDataScope?>.RestoreScope EnterScopeOf(DataItem item) =>
+        Procedure.ActiveMethodScope.Enter(Oo.RootOwner.GetValueOrDefault(item.Root)?.DataScope);
 
     /// <summary>⛔ THE ONE ANSWER TO "WHOSE NAME INDEX DOES <paramref name="item"/>'S NAME JOIN?" (kb/Work PB3192): the
     /// owning METHOD's scope when its record is the method's (<see cref="ScopeOf"/> of its root), else null — this
@@ -470,11 +489,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
                 Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
-                // §2023:12.3.8.3 SR16: checked once every class's roster is complete (OoClassTable.CheckPropertySpecifiers, run by BinderDriver).
+                // §2023:12.3.8.3 SR16: checked once every class's roster is complete (RepositorySpecifierAnswers.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
                 // so a REPO-1 sentence over it would say what the source never said (kb/Work PB4773).
                 if (propertyExternalized is not null)
-                    OoClasses?.DeferPropertySpecifier(re, pn.GetText(), re.externalizedNamePhrase() is null ? null : propertyExternalized);
+                    RepositoryAnswers?.DeferPropertySpecifier(re, pn.GetText(), re.externalizedNamePhrase() is null ? null : propertyExternalized);
             }
             // §2023:12.3.8.2's program-specifier (kb/Work PB237): `PROGRAM program-prototype-name-1 [AS literal-3]`.
             else if (re.PROGRAM() is not null && re.programPrototypeName() is { } ppn)
@@ -490,7 +509,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (re.externalizedNamePhrase() is null) classExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR6: without EXPANDS, "there shall be information in the external repository for the class" — REPO-1
                 // at the specifier when the group defines no such class and the repository publishes none (kb/Work PB2104).
-                if (!classLiteralRefused && re.expandsPhrase() is null && OoClasses?.UnansweredClassSpecifier(re, cn.GetText(), classExternalized) is { } searched)
+                if (!classLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredClassSpecifier(re, cn.GetText(), classExternalized) is { } searched)
                     using (Edition.At(re))
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY CLASS {cn.GetText()}{(classExternalized is null ? "" : $" AS \"{classExternalized}\"")} names no class: no class "
@@ -504,7 +523,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 bool interfaceLiteralRefused = interfaceExternalized is null;   // SR2 reported it (kb/Work PB4773)
                 if (re.externalizedNamePhrase() is null) interfaceExternalized = null;   // the declared word is the identity (§2023:12.3.8.4 GR2)
                 // §2023:12.3.8.3 SR9: the interface twin of SR6 — REPO-1 at the specifier when nothing answers (kb/Work PB2104).
-                if (!interfaceLiteralRefused && re.expandsPhrase() is null && OoClasses?.UnansweredInterfaceSpecifier(re, inm.GetText(), interfaceExternalized) is { } searched)
+                if (!interfaceLiteralRefused && re.expandsPhrase() is null && RepositoryAnswers?.UnansweredInterfaceSpecifier(re, inm.GetText(), interfaceExternalized) is { } searched)
                     using (Edition.At(re))
                         Edition.Error(DiagnosticCatalog.RepositorySpecifierUnanswered,
                             $"REPOSITORY INTERFACE {inm.GetText()}{(interfaceExternalized is null ? "" : $" AS \"{interfaceExternalized}\"")} names no interface: no "
@@ -642,10 +661,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void BindResolve(Core.ProgramUnitContext program)
     {
         BindPipeline.ValidateFullChainOnce();
+        var presence = new FacilityPresence();
         foreach (var pass in BindPipeline.Build(program))
         {
             State.Require(pass.Requires, pass.Name);   // watermark gate: the declared prerequisite actually RAN (P6 Step 6)
-            using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
+            // kb/Work PB6810: the one span of a resolve pass, its facility check included, so every declared pass has a row and
+            // one the unit's facilities skip shows what deciding that cost.
+            using (PhaseTimings.BeginPass(pass.Name))
+            {
+                // A pass whose facility the unit lacks would visit nothing, and entering it JIT-compiles its whole body (kb/Work PB6817).
+                // Under the drift witness (PassFacilityDriftTests) the skipped pass is entered anyway and what it did is recorded.
+                if (presence.Serves(this, pass.Serves))
+                    using (State.Gate.Running(pass)) pass.Run(this);   // the pass appends only to the fact sets its Views declare (PB2352)
+                else if (FacilityWitness.Current is { } witness)
+                {
+                    int records = Edition.Records.Count, appends = State.Gate.Appends;
+                    using (State.Gate.Running(pass)) pass.Run(this);
+                    witness.Add(pass.Name, [.. Edition.Records.Skip(records).Select(d => d.ToString())], State.Gate.Appends - appends);
+                }
+            }
             State.MarkProduced(pass.Produces);
         }
     }
@@ -1452,7 +1486,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (§2023:8.4.6.1: each element "may use identical user-defined words") — until it also USES it, which
     /// <see cref="UserWordDeclarations.RecordConfigurationNameUse"/> records here (kb/Work PB3153). The constructing driver passes the
     /// element's census from
-    /// <see cref="Compiler.Oo.OoClassTable.CensusOf"/>, the object the element's class-name references record into too
+    /// <see cref="SourceElementScopes.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
     internal UserWordCensus OwnWords { get; init; } = new();
 
@@ -2088,14 +2122,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// national comparisons, including when the associated VALUE clause is a numeric literal</i>" — and
     /// §2023:8.8.4.5.3 GR2 makes the condition-name test one of those comparisons. So the edited image IS the value,
     /// and it is composed by the ONE SR6 composer the VALUE initializer and the membership test already share
-    /// (<c>ValueInitializer.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
+    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
     /// readers). A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
     /// a figurative ZERO below 2023 — falls back to the literal's own value rather than guessing.</para>
     /// </summary>
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
-            && WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.EditedImageOfNumericValue(
+            && ValueClauseImage.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)
             return (null, edited);
         // A FIGURATIVE CONSTANT OR ALL LITERAL ON A NON-NUMERIC SUBJECT IS A CHARACTER VALUE (kb/Work PB5181): the fill
@@ -2105,11 +2139,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // figurative names no value (SR2 refuses it there).
         if (parent.OperandPic is not { Category: PicCategory.Numeric })
         {
-            var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
+            var fig = FigurativeConstants.Classify(raw);
             if (fig.Kind is { } kind)
             {
                 var cat = parent.OperandPic?.Category;
-                char fill = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, State.Configuration.Collating,
+                char fill = FigurativeConstants.FillChar(kind, State.Configuration.Collating,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, State.Configuration.NationalCollating);
                 return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
             }
@@ -2135,7 +2169,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private static bool IsNumericLiteralOperand(string raw)
     {
         if (StringValue(raw) is not null) return false;
-        var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw.Trim());
+        var fig = FigurativeConstants.Classify(raw.Trim());
         return fig.Kind is null && fig.AllLiteral is null;
     }
 
@@ -2254,7 +2288,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // THE one §2023:8.3.3.6.2 operand classifier (kb/Work PB461) — the private strip here fired only before a
         // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
         // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
-        if (WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
+        if (FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
         return decimal.TryParse(w, System.Globalization.NumberStyles.AllowDecimalPoint
                 | System.Globalization.NumberStyles.AllowLeadingSign,
             System.Globalization.CultureInfo.InvariantCulture, out decimal v) ? v : null;
@@ -2343,6 +2377,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
+        Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one, kb/Work PB5577)
+        Core.ValidateDestinationClauseContext? validateDestination = null;  // DESTINATION (§2002:13.16.17; its stage two)
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES (kb/Work PB487). ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2495,6 +2531,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
+                else if (clause.validationClause() is { } vc && (vc.validateDefaultClause() is not null || vc.validateDestinationClause() is not null))
+                {
+                    // DEFAULT and DESTINATION (§2002:13.16.16, §2002:13.16.17; docs/rearchitecture/DESIGN-validate-facility.md S2): captured as
+                    // written, their operands resolved in the procedure phase (ValidateBinder.ScreenClauses). The general format brackets each
+                    // clause once (§2002:13.14.1), so the first one written is the entry's and ClosedFormatPass refuses a second. The other clauses
+                    // of the validation group are still DeclinedFacilityPass's (COBOL1708) until their stages land.
+                    validateDefault ??= vc.validateDefaultClause();
+                    validateDestination ??= vc.validateDestinationClause();
+                }
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1; kb/Work PB487). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitAlignedClause; §2023:13.18.1.3 SR1 (a bit group item or an
@@ -2619,7 +2664,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause is written in "
                 + (!Oo.IsClassUnit ? "a source element that is not a class definition"
                     : Oo.BindingMethodScope is not null ? "a method definition"
-                    : $"the {SectionWords(section)} of a class definition")
+                    : $"the {section.Words()} of a class definition")
                 + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
                 + "definition or an instance definition (ISO §2023:13.18.42.3 SR1)");
         bool hasGlobal = (written & ~placementRefused & DataClauseKind.Global) != 0;
@@ -3053,6 +3098,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
+        if (validateDefault is not null || validateDestination is not null)
+            State.Clauses.RecordValidationClauses(new ValidationClauses(item, validateDefault, validateDestination));
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration
         // band is exhausted, the 1521 precedent). Violations clear the flag so the item binds as ordinary storage
@@ -4444,30 +4491,65 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
     /// subordinates are legal clause operands) OUTSIDE any global record whose storage a program contained in this one reaches through a
-    /// GLOBAL file of this one: the items the file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE
-    /// KEY, ASSIGN USING, RECORD VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's
-    /// I-O statements on the file read although ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454).
+    /// GLOBAL name of this one without naming it:
+    /// <list type="bullet">
+    /// <item>the items a GLOBAL file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE KEY, ASSIGN USING, RECORD
+    /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
+    /// ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454);</item>
+    /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
+    /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b; kb/Work PB5577 review
+    /// R2-1): DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>
+    /// </list>
     /// They are bridged and placed like a global root and are NOT inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
     /// <c>InheritStep</c>'s bridges and its member-name reservation all read it.</summary>
-    internal IReadOnlyList<DataItem> GlobalFileOperandRoots()
+    internal IReadOnlyList<DataItem> GlobalOperandRoots()
     {
         var roots = new List<DataItem>();
+        void Add(DataItem item)
+        {
+            if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root)) roots.Add(root);
+        }
         foreach (var file in State.Files.Declared)
             if (file.IsGlobal)
-                foreach (var item in file.ClauseOperandItems)
-                    if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root))
-                        roots.Add(root);
+                foreach (var item in file.ClauseOperandItems) Add(item);
+        foreach (var clauses in State.Clauses.ValidationClauseEntries)
+            if (clauses.Item.IsGlobalName)
+                foreach (var item in ValidationOperandItems(clauses)) Add(item);
         return roots;
+    }
+
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier or DESTINATION identifiers names - the identifier
+    /// itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
+    /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
+    /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
+    private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
+    {
+        var references = new List<Core.DataReferenceContext>();
+        if (clauses.Default?.dataReference() is { } d) references.Add(d);
+        if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
+        foreach (var reference in references)
+        {
+            var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (!SubscriptBinder.IsNameToken(tokens[i])) continue;
+                var written = WrittenQualifiedName.Of(tokens, i, SubscriptBinder.IsNameToken, out int last);
+                if (Symbols.IdentifyDataName(written, report: false).Single is { } item) yield return item;
+                else if (Symbols.IdentifyIndexName(written, report: false) is { Single: { } index })
+                    yield return index.Table;
+                i = last;
+            }
+        }
     }
 
     /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
     /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
-    /// record it is) and the ones of a root a GLOBAL file's own clauses name (<see cref="GlobalFileOperandRoots"/>, kb/Work
+    /// record it is) and the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>, kb/Work
     /// PB4454). A contained program's <c>PlaceTable</c> takes these from each container and no others (kb/Work PB2375,
     /// review round 1 R1-3: a table over every container item built places no contained program could ask for).</summary>
     internal IEnumerable<DataItem> GlobalPlaceableItems()
     {
-        var operandRoots = GlobalFileOperandRoots();
+        var operandRoots = GlobalOperandRoots();
         return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root));
     }
 
@@ -4499,7 +4581,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// takes <see cref="CompositionForest"/> instead; that distinction is why the §2023:13.18.63.3 SR13/SR14 screen
     /// missed the whole TYPE population on its first landing.</para>
     /// </summary>
-    public IEnumerable<DataItem> ConformanceForest() => DeclaredForest().Where(IsWrittenEntry);
+    public IEnumerable<DataItem> ConformanceForest() => WalkForest(writtenOnly: true);
 
     /// <summary>Is <paramref name="item"/> an entry the programmer WROTE — no TYPE clone (its <c>TypeAnchor</c> is
     /// null)? The one filter <see cref="ConformanceForest"/> applies, asked of a single subtree by
@@ -4530,21 +4612,41 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <see cref="ForestSlice.Roots"/> as well (LinkageBinder.cs: "LINKAGE 01/77 items bind into the ordinary storage
     /// forest"), so walking both yielded every linkage item TWICE to every per-item pass (measured on a two-root
     /// LINKAGE SECTION: four items; found by kb/Work PB516's drift test).</summary>
-    internal IEnumerable<DataItem> DeclaredForest()
+    internal IEnumerable<DataItem> DeclaredForest() => WalkForest(writtenOnly: false);
+
+    /// <summary>The ONE walk of both forests (kb/Work PB6820): an explicit stack, one iterator for the whole forest, never a recursive
+    /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: kb/Work PB4302, <see cref="DataItem.DescendantsOf"/>).
+    /// <paramref name="writtenOnly"/> is <see cref="ConformanceForest"/>'s filter, <see cref="IsWrittenEntry"/> (no TYPE anchor among the item and
+    /// its ancestors) answered by carrying the anchor DOWN the walk instead of walking up from every item: a typed item and everything below it
+    /// is skipped whole. Children are read after the consumer has resumed from their parent, so a pass that composes children under an item it was
+    /// just handed (ExpandTypes) still has them walked.</summary>
+    private IEnumerable<DataItem> WalkForest(bool writtenOnly)
     {
         var temps = Temps.Clones.Count == 0 ? null
             : new HashSet<DataItem>(Temps.Clones.Select(t => t.Temp));
-        IEnumerable<DataItem> Walk(DataItem d)
+        var pending = new Stack<DataItem>();
+        // The roots first, then the TYPE declarations, read when the roots are done (a declaration registered during the root walk is seen).
+        bool rootsDone = false;
+        foreach (var root in State.Forest.Roots.Reverse()) pending.Push(root);
+        while (true)
         {
+            if (pending.Count == 0)
+            {
+                if (rootsDone) yield break;
+                rootsDone = true;
+                foreach (var decl in AllTypeDecls().Reverse()) pending.Push(decl);
+                continue;
+            }
+            var d = pending.Pop();
             // Prune a synthesized compiler temp's WHOLE subtree: a group temp (a UDF group-RETURNING result)
             // clones the callee's already-gated children — re-yielding them would double-fire the per-item
             // data-attribute gates in the CALLER's unit (the same exclusion the elementary temp always had).
-            if (temps is not null && temps.Contains(d)) yield break;
+            if (temps is not null && temps.Contains(d)) continue;
+            if (writtenOnly && d.TypeName is not null) continue;   // a TYPE clone: this item and every descendant has a TypeAnchor
             yield return d;
-            foreach (var c in d.Children)
-                foreach (var x in Walk(c)) yield return x;
+            var children = d.Children;
+            for (int i = children.Count - 1; i >= 0; i--) pending.Push(children[i]);
         }
-        return State.Forest.Roots.SelectMany(Walk).Concat(AllTypeDecls().SelectMany(Walk));
     }
 
     /// <summary>Whether a candidate condition-name is a TYPE DECLARATION's own member — one that §2023:8.4.2.2.1 SR4

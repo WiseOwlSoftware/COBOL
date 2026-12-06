@@ -13,10 +13,9 @@
       *> this fix the runtime threw uncaught: no statement guard was emitted around an INVOKE, so the
       *> declarative could not select and the run unit died with the condition unhandled.
       *>
-      *> ⚠ The raise stays UNCONDITIONAL whether or not checking is enabled — GR5 terminates the INVOKE and a
-      *> typed-native model has no conforming value to return from an invocation that did not happen. What
-      *> checking ON adds is the guard that lets the named condition reach a declarative, which is what this
-      *> golden proves.
+      *> The condition is raised only because checking for it is enabled here (§2023:14.6.13.1.1); with checking
+      *> off no condition is raised and the run unit ends (kb/Work PB6353, golden
+      *> pb6353_unchecked_oo_null_raises_no_condition).
       >>TURN EC-OO-NULL CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ECOONULL.
