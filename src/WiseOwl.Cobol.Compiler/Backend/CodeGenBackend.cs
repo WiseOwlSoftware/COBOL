@@ -30,6 +30,7 @@ public static class BackendNames
         BackendId.CSharp => "csharp",
         BackendId.CilSrm => "srm",
         BackendId.CilCecil => "cecil",
+        // An enum switch cannot exclude an unnamed value (CS8524), so this arm is over an open domain (kb/Work PB6169).
         _ => throw new ArgumentOutOfRangeException(nameof(backend), backend, "a back end with no name"),
     };
 
