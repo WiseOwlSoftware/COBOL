@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.CodeGen;
 /// Packages a successfully-emitted assembly into a runnable deployment (P7 Step 2 — the side-effecting
 /// packaging split out of <see cref="RoslynBackend"/>, whose <c>Compile</c> stays pure C#→assembly): writes the
 /// <c>.runtimeconfig.json</c> so the output launches via <c>dotnet &lt;name&gt;.dll</c>, and deploys
-/// <c>WiseOwl.Cobol.Runtime.dll</c> next to it (already there, a hard link, else a copy) so the generated program's runtime calls resolve.
+/// <c>WiseOwl.Cobol.Runtime.dll</c> next to it (left alone when it already is this runtime, else a copy) so the generated program's runtime calls resolve.
 /// </summary>
 public static class AssemblyPackager
 {
@@ -100,11 +100,17 @@ public static class AssemblyPackager
         return written;
     }
 
-    /// <summary>Put <see cref="RuntimePath"/> next to the compiled program, as <c>WiseOwl.Cobol.Runtime.dll</c>, so it
-    /// resolves at run time (kb/Work PB6825). Three steps, cheapest first: a file already there that IS this runtime
-    /// (<see cref="IsDeployed"/>) is left alone, writing nothing; else the file is made a hard link of the compiler's
-    /// own image (<see cref="HardLink"/>), writing no bytes; else, where the volume has no such link, a copy.</summary>
-    private static string? DeployRuntime(string outputDllPath)
+    /// <summary>Put <see cref="RuntimePath"/> next to the compiled program at <paramref name="outputDllPath"/>, as
+    /// <c>WiseOwl.Cobol.Runtime.dll</c>, so it resolves at run time (kb/Work PB6825), and return its path (null when the
+    /// program's directory is the compiler's own). A file already there that IS this runtime (<see cref="IsDeployed"/>) is
+    /// left alone, writing nothing; any other is replaced by a COPY of the compiler's image, renamed over it.
+    /// <para>⛔ Never a hard link (review pb6823-perf R1-2): a link shares its bytes with the compiler's own image, so any
+    /// writer that opens the deployed file in place (a build tool's copy over it, a cache that materializes it with
+    /// <c>File.Create</c>, the user's own program) rewrites the compiler's runtime, and a write torn by a crash or a kill
+    /// leaves every later compile deploying a corrupt runtime. A copy is a file of its own whatever writes it.</para>
+    /// <para>Public because the Conformance runner's compiled-program cache deploys the runtime of a cache hit through this
+    /// same rule rather than writing a stored copy of it.</para></summary>
+    public static string? DeployRuntime(string outputDllPath)
     {
         string dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputDllPath))!, RuntimeFileName);
         if (string.Equals(RuntimePath, dest, StringComparison.OrdinalIgnoreCase)   // not a COBOL word: two file-system paths
@@ -115,8 +121,7 @@ public static class AssemblyPackager
         // §7.5: replaced by rename, never written in place — a program of the directory may be running on the old copy.
         OutputFileProtocol.Replace(dest, temporary =>
         {
-            if (!HardLink.TryCreate(temporary, RuntimePath))
-                File.Copy(RuntimePath, temporary, overwrite: true);
+            File.Copy(RuntimePath, temporary, overwrite: true);
             return true;
         });
         return dest;

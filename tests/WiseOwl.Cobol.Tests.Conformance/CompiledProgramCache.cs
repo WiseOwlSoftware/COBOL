@@ -425,6 +425,15 @@ internal static class CompiledProgramCache
             foreach (var file in entry.Files)
             {
                 string dest = Path.Combine(outDir, file.Name);
+                // The runtime beside the program is deployed by the compiler's own rule (left alone when it already is this
+                // runtime, else a copy renamed over it), never written in place from the stored blob: the key holds the
+                // runtime's bytes (CompilerClosure + RuntimePath), so the blob IS that image, and writing a deployed file
+                // in place is what review pb6823-perf R1-2 found rewriting the compiler's own image through a shared link.
+                if (string.Equals(file.Name, Path.GetFileName(AssemblyPackager.RuntimePath), StringComparison.OrdinalIgnoreCase))   // not a COBOL word: a file name
+                {
+                    if (AssemblyPackager.DeployRuntime(options.OutputDll()) is { } runtime) written.Add(runtime);
+                    continue;
+                }
                 using (var blob = File.OpenRead(BlobPath(root, file.Blob)))
                 using (var inflate = new BrotliStream(blob, CompressionMode.Decompress))
                 using (var output = File.Create(dest))
