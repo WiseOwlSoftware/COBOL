@@ -100,6 +100,25 @@ def _no_slot(**kwargs) -> dict:
     return kwargs
 
 
+def killed_by_signal(rc: int | None) -> int | None:
+    """The signal that ended a child, or None when it exited by itself (kb/Work PB6833): POSIX reports a signal as a negative
+    code, and a shell (Git Bash, WSL) reports it as 128 plus the number, which is how the gate of 2026-12-05 read a
+    SIGTERM (exit 143) as an ordinary RED with no word of the cause. A child that exits 130 on its own is read as signal 2
+    too: the name says `exit N` beside it, so the reader sees both."""
+    if rc is None:
+        return None
+    if rc < 0:
+        return -rc
+    return rc - 128 if 128 < rc <= 128 + 64 else None
+
+
+def killed_line(what: str, rc: int, secs: float) -> str:
+    """The verdict line of a step that was TERMINATED from outside: it names the signal and the time, so a log that ends
+    here says who is not to blame (the step did not fail), where `RED (exit 143)` read as the step's own failure."""
+    return (f"=== {what}: KILLED by signal {killed_by_signal(rc)} after {secs:.1f} s (exit {rc}) — terminated from outside, "
+            f"not failed; the step's own checks did not finish (kb/Work PB6833) ===")
+
+
 class _Live:
     """The audit processes of one `Host.audits()` call (kb/Work PB3061), so the first RED can stop the rest. `add` under
     the lock stops a process that starts after `stop_all` ran, so no audit slips through the gap between its spawn and
@@ -497,6 +516,8 @@ class Host:
                 say(f"--- audit {name} ({secs:.1f}s) ---")
                 for line in text.rstrip().splitlines():
                     say(line)
+                if killed_by_signal(rc) is not None:
+                    say(killed_line(f"audit {name}", rc, secs))
                 if rc != 0:
                     state = "HANG" if name == "SELF-TESTS" and rc == SELF_TESTS_HANG_EXIT else "RED"
                     say(f"=== {name}: {state} (see above) ===")
@@ -512,6 +533,8 @@ class Host:
         the output lines): the gate prints them when it joins this, so they never interleave with a leg's report."""
         rc, text, secs = self._captured(BUILT_SELF_TESTS, spawn)
         lines = [f"--- post-build self-tests ({secs:.1f}s) ---", *text.rstrip().splitlines()]
+        if killed_by_signal(rc) is not None:   # a step terminated from outside is named, and the gate goes on to its verdict
+            lines.append(killed_line("POST-BUILD SELF-TESTS", rc, secs))
         return ([] if rc == 0 else ["POST-BUILD SELF-TESTS RED"]), lines
 
     def fetch_corpus(self, spawn: Spawn, say: Callable[[str], None]) -> list[str]:
