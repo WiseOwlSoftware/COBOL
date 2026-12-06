@@ -2901,18 +2901,24 @@ flow analysis in parallel.
 | nullable flow analysis off (`#nullable enable annotations`) | 1.8-2.0 s (inside the noise of a loaded host: the pass ran on a worker thread; it is removed, not measured apart) |
 
 - **Mechanism.** `WiseOwl.Cobol.Cli.csproj` target `CobolCliReadyToRunImages` (after Build) runs the SDK's ReadyToRun publish of the
-  CLI itself for the host platform (a nested build, `BuildProjectReferences=false`, as the runtime's images are, §3.16) into
-  `obj/r2r/`, then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
+  CLI itself for the host's portable platform (`NETCoreSdkPortableRuntimeIdentifier`; a host outside `RuntimeIdentifiers`, which
+  restore fetched, keeps the IL and the build says so) as a nested build (`BuildProjectReferences=false`, as the runtime's images
+  are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: the publish copies by timestamp), then copies those assemblies over the IL beside `cobol.exe` in the project's output. That directory is the compiler every
   harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
   Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
   WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
   copies and are unchanged.
+- **The references stay portable.** The publish builds no references, so it compiles against the portable assemblies the outer
+  build made. A library that names `RuntimeIdentifiers` (the runtime, for its own per-platform publish) is RID-specific to the SDK
+  unless it sets `IsRidAgnostic`, and would be handed the publish's RuntimeIdentifier and looked for at
+  `obj/<configuration>/<tfm>/<rid>/ref/`, which no build makes (CS0006 on a clean checkout: merge group 47590423133). So the
+  runtime sets `IsRidAgnostic=true`, and the guard below requires it of every src library that names `RuntimeIdentifiers`.
 - **`TieredPGO` is off** in the command's runtime configuration: a process that lives two seconds pays for the instrumentation and
   never reaches the tier that profits from it.
 - **Generated code keeps `T?` annotations but no nullable warning context** (`#nullable enable annotations`): `RoslynBackend` sets
   `NullableContextOptions.Disable` because the driver discards the generated code's warnings, but a bare `#nullable enable` overrode
   it and ran Roslyn's nullable flow pass over every program. The emitted assemblies are byte-identical (compared on three programs).
 - **Guard: `ReadyToRunCompilerDriftTests`** (RepoDrift) reads the PE headers of every managed assembly beside `cobol.exe` and requires
-  zero IL-only ones, and requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`. A count, never a time.
+  zero IL-only ones, requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`, and requires `IsRidAgnostic` of every src library naming `RuntimeIdentifiers`. A count, never a time.
 - **Not done here (named in kb/Work PB6808):** a warm compile worker for the harnesses (`cobol serve`), optimizing the Debug src build,
   the remaining ~1.8 s (ANTLR first-time prediction ~0.6 s, Roslyn ~0.8 s), reference-assembly set and runtime copy per compile.
