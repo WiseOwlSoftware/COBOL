@@ -24,10 +24,13 @@ in-process runner does (options, environment, input), and normalisation (a separ
 - `JudgedSuite`: the in-process judgement of a manifest test is made once per host and shared by `ConformanceSuiteTests` and the drift
   partitions, so a host that runs both judges each test once.
 
-**What the structural check found.** The in-process compile at `--std 85` did not ask for the source listing the command writes by default
+**What the structural check found.** The in-process compile at `--std 85` asked for no source listing, where the command writes one by default
 there (§1985:IV.7.1), and passed no `ReferencePaths` where the command passes an empty list. The verdicts agreed, so the old comparison never
-saw it. The in-process options now take the edition's default listing (`EditionInfo.RequiresSourceListing`, as `BuildParser` does); the empty
-and absent reference lists are the same list (`CompilerDriver` reads `ReferencePaths ?? []`).
+saw either. The empty and absent reference lists are the same list (`CompilerDriver` reads `ReferencePaths ?? []`). The listing stays a stated,
+narrow difference: giving the in-process compile the default listing made `CompiledProgramCacheDriftTests.TheOutputDirectory_DoesNotReachTheOutput`
+red (the listing's bytes carry the output directory, which the compiled-program cache keeps out of a compile's output), and no verdict reads it, so the
+comparison accepts exactly "the command's default listing, where the edition requires one" against none, and requires the command to resolve that
+default and no other. A fault in listing generation at 85 is then seen only by the rotating real-command sample and the listing's own tests.
 
 **Planted faults** (each built, the BothRunners family run, then reverted; `git status` clean after): (1) run.py never feeds a test's declared
 stdin: 2 partitions red; (2) the in-process runner does not normalise the expected output: 33 red; (3) the adapter's compile command drops
@@ -36,9 +39,10 @@ real-command test red, the replay green (the case the sample exists for); (5) th
 normalise program output: the rotating real-command test red, 1 test. Two plants the old test could not have caught either (a flagged test
 passing on a diagnostic at any line; a requires-based NOT APPLICABLE) stayed green: no in-suite test exercises them.
 
-**Cost** (Debug, this host, other work running, `ProcessJob.cpu_seconds` over the whole `dotnet test` tree): old family alone 330 s wall,
-3,131 CPU s; new family alone 81 s, 547 CPU s (the in-process judgement the family now pays alone is most of it); `ConformanceSuiteTests`
-alone 200 s, 1,502 CPU s; both together 142 s, 1,547 CPU s (the family adds about 45 CPU s when the suite has judged the tests; the
-old family's cost was additive, as it judged and ran every test itself).
+**Cost** (Debug, this host with other work running, `ProcessJob.cpu_seconds` over the whole `dotnet test` tree, warm compile cache): old
+family alone 330 s wall, 3,131 CPU s; new family alone 81 to 135 s wall (host load), 445 to 547 CPU s (the in-process judgement the family now
+pays alone is most of it); `ConformanceSuiteTests` alone 200 s, 1,502 CPU s; the suite with the new family 1,503 CPU s (303 s wall on a busy
+host, 142 s on a quieter run): with the suite in the host, the family adds nothing measurable, where the old family's cost was additive (it judged
+and ran every test itself, so about 1,502 + 3,131 CPU s, inferred, not measured).
 
-Targeted tests and audits: see the report. run.py `--self-test` ALL GREEN (a new arm for `--adapters`).
+Targeted tests (all green): the BothRunners family 36, ConformanceSuiteTests partitions with it 20,578, ConformancePartitioning/TestPartitionAudit/ArchOracle/CompiledProgramCache/ConformanceSuiteRunnerDrift 60, RepoDrift 297 (it found, and this change fixed, the run.py observation budget and the CompileWorkerDriftTests reader list for the new files), Unit Cli 396; `scripts/gate.py --audits-only` GREEN after the `build_targets.json` judgement of the git read. run.py `--self-test` ALL GREEN (a new arm for `--adapters`).
