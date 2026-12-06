@@ -257,8 +257,12 @@ internal sealed class ProgramLowering
         return true;
     }
 
+    /// <summary>The value the item starts at: its VALUE, or zero with none. <see cref="Unlowered"/> admits only an integer
+    /// literal, so any other VALUE here is an admission the lowering did not make, and it throws rather than store zero.</summary>
     private static BigInteger InitialValue(DataItem item) =>
-        item.RawValue is { } raw && IntegerLiteral(raw, out BigInteger value) ? value : BigInteger.Zero;
+        item.RawValue is not { } raw ? BigInteger.Zero
+        : IntegerLiteral(raw, out BigInteger value) ? value
+        : throw new IlModelException($"{item.Name}: the VALUE {raw} was admitted but is not an integer literal");
 
     /// <summary>Push the integer <paramref name="value"/> as an <see cref="Int128"/> (<paramref name="wide"/>) or a
     /// <see cref="long"/>.</summary>
@@ -603,8 +607,8 @@ internal sealed class ProgramLowering
                 {
                     case null: EmitDefault(il, parameter.ParameterType); break;
                     case string text: il.Emit(IlOp.Ldstr, text); break;
-                    case bool flag: il.Emit(IlOp.Ldc_I4, flag ? 1 : 0); break;
-                    case int number: il.Emit(IlOp.Ldc_I4, number); break;
+                    case bool flag when parameter.ParameterType == typeof(bool): il.Emit(IlOp.Ldc_I4, flag ? 1 : 0); break;
+                    case int number when parameter.ParameterType == typeof(int): il.Emit(IlOp.Ldc_I4, number); break;
                     case var other:
                         throw new IlModelException($"{method.DeclaringType!.Name}.{method.Name}: the default of {parameter.Name} is a {other.GetType().Name}, which the lowering states no push for");
                 }
