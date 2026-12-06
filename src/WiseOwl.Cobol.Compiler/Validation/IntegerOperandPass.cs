@@ -72,7 +72,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
     /// <summary>The screen of every <c>integer-n</c> operand in the group's raw parse tree, for the fused pre-bind walk (kb/Work PB6816).</summary>
     internal static IntegerOperandPass For(EditionContext edition) => new(edition);
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules) => rules.On<Core.IntegerLiteralContext>(OnIntegerLiteral);
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.On<Core.IntegerLiteralContext>(OnIntegerLiteral);
 
     private bool OnIntegerLiteral(Core.IntegerLiteralContext ctx)
     {

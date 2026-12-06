@@ -64,7 +64,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// screens) at every node whose own override did not prune, which is this handler's order of tests.</summary>
     public static ClosedFormatPass For(EditionContext edition) => new(edition);
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules) => rules.OnEveryRule(OnRule);
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.OnEveryRule(OnRule);
 
     private bool OnRule(ParserRuleContext node)
     {

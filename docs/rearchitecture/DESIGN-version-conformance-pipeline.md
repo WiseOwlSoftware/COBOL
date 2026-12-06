@@ -230,7 +230,7 @@ makes it impossible for a bind-time failure on the malformed structure to preemp
 
 **The raw-tree screens share ONE walk (kb/Work PB6816).** A walk of the generated visitor costs a generic-virtual `Accept`, a base
 `VisitXxx` virtual and the cursor's push and pop per rule node, and the binder used to make seven or more whole-tree walks per text.
-`ParseTreeWalk` (`Validation/ParseTreeWalk.cs`) walks a text ONCE for every screen that is independent of the others and of the binder:
+`FusedRuleWalk` (`Binding/FusedRuleWalk.cs`, in the binding layer beside `EditionContext`, whose lanes it fills, so the driver and the screens both depend down on it) walks a text ONCE for every screen that is independent of the others and of the binder:
 each screen is an `IRuleWalkParticipant` that registers handlers by context type (`On<T>`), for every rule (`OnEveryRule`) or for every
 terminal (`OnTerminal`); a handler returns `false` to prune its own screen's subtree. Two fused walks remain, each over independent
 screens only:

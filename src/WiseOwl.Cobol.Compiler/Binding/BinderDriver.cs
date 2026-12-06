@@ -80,12 +80,12 @@ internal sealed class BinderDriver
         // consume the bound model; this one has no such reason to wait. kb/Work PB485.
         // ⛔ ONE FUSED WALK for the four raw-tree screens (LevelNumberPass, AreaPlacementPass, IntegerOperandPass, ProcedureFormatPass;
         // kb/Work PB6816): they are independent of one another and of the binder, so the tree is walked once, each screen reporting into a
-        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (ParseTreeWalk).
+        // lane of its own, and the lanes are replayed below in the order the four separate walks reported in (FusedRuleWalk).
         var level = global::WiseOwl.Cobol.Compiler.Validation.LevelNumberPass.For(edition);
         var area = global::WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass.For(edition);
         var integer = global::WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass.For(edition);
         var procedureFormat = global::WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass.For(edition);
-        var preBind = global::WiseOwl.Cobol.Compiler.Validation.ParseTreeWalk.Run(edition, [tree],
+        var preBind = FusedRuleWalk.Run(edition, [tree],
             area is null ? [level, integer, procedureFormat] : [level, area, integer, procedureFormat]);
         int lane = 0;
         edition.Replay(preBind[lane++]);   // LevelNumberPass
@@ -273,7 +273,7 @@ internal sealed class BinderDriver
         var formation = global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.For(edition);
         var declinedScreen = global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.For(edition);
         var closedScreen = global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.For(edition);
-        var postBind = global::WiseOwl.Cobol.Compiler.Validation.ParseTreeWalk.Run(edition, ctx.Texts,
+        var postBind = FusedRuleWalk.Run(edition, ctx.Texts,
             declinedScreen is null ? [formation, closedScreen] : [formation, declinedScreen, closedScreen]);
         edition.Replay(postBind[0]);   // ExpressionFormationPass
 

@@ -67,7 +67,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
         return ConstructRegistry.IsAvailable(edition.Edition, Constructs.ValidationClauses2002) ? new DeclinedFacilityPass(edition) : null;
     }
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules)
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
     {
         rules.On<CobolParserCore.ProcedureDivisionContext>(_ => false);
         rules.On<CobolParserCore.ValidationClauseContext>(OnValidationClause);

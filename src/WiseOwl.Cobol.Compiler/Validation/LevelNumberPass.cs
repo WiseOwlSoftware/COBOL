@@ -306,7 +306,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
     /// <summary>The screen of every level-number in the group's raw parse tree, for the fused pre-bind walk (kb/Work PB6816).</summary>
     internal static LevelNumberPass For(WiseOwl.Cobol.Compiler.Binding.EditionContext edition) => new(edition, edition.Edition);
 
-    public void Register(ParseTreeWalk.RuleSetBuilder rules) => rules.On<CobolParserCore.LevelNumberContext>(OnLevelNumber);
+    public void Register(FusedRuleWalk.RuleSetBuilder rules) => rules.On<CobolParserCore.LevelNumberContext>(OnLevelNumber);
 
     /// <summary>ISO §2023:13.18.33.3 SR2 / SR4 / SR5 / SR6 (the section axis) and, for a data description entry,
     /// §2023:13.18.33.4 GR2b/GR2c + §2023:13.16.3 SR1/SR2 (the format axis).</summary>
