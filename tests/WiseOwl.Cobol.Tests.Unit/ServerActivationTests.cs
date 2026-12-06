@@ -114,6 +114,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
     private ActivationEnded LaunchWhilePoolIsStarved(string[] arguments, CancellationToken? stop = null)
     {
         var release = new ManualResetEventSlim();                       // never disposed: a blocker that starts late still waits on it, and a set event holds no handle
+        // child-budget-exempt: thread-pool blockers that starve the pool by construction, no child process.
         int blockers = Environment.ProcessorCount * 8 + 16;
         for (int i = 0; i < blockers; i++) ThreadPool.UnsafeQueueUserWorkItem(static state => ((ManualResetEventSlim)state!).Wait(), release, preferLocal: false);
         try
