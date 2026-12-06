@@ -242,6 +242,13 @@ internal static class Program
         };
         conformanceCheckingOption.Validators.Add(result => ValidateOnOff(result, "--conformance-checking"));
 
+        // kb/Work PB6810: the compile's per-phase wall time and JIT cost, a table on standard error after the compile.
+        var timingsOption = new Option<bool>("--timings")
+        {
+            Description = "Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, Roslyn compile and emit, "
+                + "write, listing) and each bind pass's time to standard error after the compile.",
+        };
+
         // kb/Work PB2100: ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
         // update the external repository when a compilation unit is compiled." This is that mechanism
         // (DESIGN-external-repository §9.1): on (the default) writes every published unit's signature into the module, off
@@ -359,7 +366,7 @@ internal static class Program
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -429,7 +436,8 @@ internal static class Program
                 parse.GetValue(copyOption) ?? [], parse.GetValue(runOption),
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
-                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking);
+                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking,
+                parse.GetValue(timingsOption));
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -646,6 +654,7 @@ internal static class Program
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
     {
+        var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
         var result = CompilerDriver.Compile(new CompilerDriver.Options(
             options.SourcePath, options.Edition, options.OutputPath, options.NistTestName, options.CopyPaths,
             SignEncoding: options.SignEncoding, SourceFormat: options.SourceFormat,
@@ -653,6 +662,11 @@ internal static class Program
             RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
             ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
             Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking));
+        if (timings is not null)
+        {
+            timings.Stop();
+            Console.Error.Write(timings.Render());
+        }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)

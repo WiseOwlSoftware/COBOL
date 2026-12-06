@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Globalization;
+using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
@@ -28,7 +30,9 @@ internal sealed class RoslynBackend : ICodeGenBackend
     /// (<see cref="Neutral"/>; kb/Work PB4272).</remarks>
     public BackendArtifact Emit(Binding.Model.BoundCompilation program, BackendOptions options)
     {
-        string csharp = _emitter.EmitBound(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        string csharp;
+        using (PhaseTimings.Begin(CompilePhase.EmitCSharp)) csharp = _emitter.EmitBound(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        var writeSpan = PhaseTimings.Begin(CompilePhase.Write);
         var written = new List<string>();
 
         string outDir = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath)) is { Length: > 0 } d ? d : ".";
@@ -36,6 +40,7 @@ internal sealed class RoslynBackend : ICodeGenBackend
         string csPath = Path.ChangeExtension(options.OutputPath, ".g.cs");
         File.WriteAllText(csPath, csharp);
         written.Add(Path.GetFullPath(csPath));
+        writeSpan.Dispose();
 
         // A group with a main program is an executable; one without is a LIBRARY (DESIGN-external-repository §7.2): no
         // Main, no runtimeconfig.json, reached through its host entries and the sibling probe. ModuleRegistrarEmitter.MainUnit is
@@ -49,7 +54,8 @@ internal sealed class RoslynBackend : ICodeGenBackend
         {
             written.Add(Path.GetFullPath(options.OutputPath));
             if (pdbPath is not null) written.Add(Path.GetFullPath(pdbPath));
-            written.AddRange(AssemblyPackager.Package(options.OutputPath, library));   // P7 Step 2 — packaging off Compile
+            using (PhaseTimings.Begin(CompilePhase.Write))
+                written.AddRange(AssemblyPackager.Package(options.OutputPath, library));   // P7 Step 2 — packaging off Compile
         }
         return new BackendArtifact(result.Success, Neutral(result.Diagnostics, options.DocumentRoot), csPath,
             result.Success ? options.OutputPath : null, written, library);
@@ -122,6 +128,7 @@ internal sealed class RoslynBackend : ICodeGenBackend
     public static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
         IReadOnlyList<string> repositoryReferences)
     {
+        var compileSpan = PhaseTimings.Begin(CompilePhase.RoslynCompile);
         var syntaxTree = CSharpSyntaxTree.ParseText(
             csharpSource, new CSharpParseOptions(LanguageVersion.Latest));
 
@@ -154,6 +161,8 @@ internal sealed class RoslynBackend : ICodeGenBackend
         // partial assembly, and a failed Emit — which leaves a partial/0-byte file, the swept phantom-RUNERR class
         // (ST133A/ST134A/SQ203A) — deletes only its temporary and leaves the previous build in place.
         // The PDB follows the same protocol: written to its own temporary in the same emit, renamed over its target after the assembly.
+        compileSpan.Dispose();
+        using var emitSpan = PhaseTimings.Begin(CompilePhase.RoslynEmit);
         EmitResult? emit = null;
         if (pdbPath is null)
             OutputFileProtocol.Replace(outputDllPath, temporary => (emit = compilation.Emit(temporary)).Success);
