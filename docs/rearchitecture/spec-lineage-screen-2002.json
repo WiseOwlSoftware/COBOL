@@ -313,7 +313,7 @@
      "newer": "is in effect and whose content"
     },
     {
-     "older": "notes 1 if the value of the exponent is greater than 31 the value of the standard intermediate data item is an integer --- --- 2 if the value of the exponent is less than 1 then the value of the standard intermediate data item is not an integer c if native arithmetic is in effect the implementor shall define when an arithmetic expression is an integer",
+     "older": "notes --- --- 1 if the value of the exponent is greater than 31 the value of the standard intermediate data item is an integer 2 if the value of the exponent is less than 1 then the value of the standard intermediate data item is not an integer c if native arithmetic is in effect the implementor shall define when an arithmetic expression is an integer",
      "newer": ""
     }
    ]

@@ -951,7 +951,7 @@ For a typed numeric field the value is always a valid number, so IS NUMERIC is t
 
 ### ON SIZE ERROR semantics across multiple receivers and the initial-evaluation step (ISO rule 4, p595).
 
-Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end.
+Two-phase per the spec: (a) evaluate the expression into the intermediate CobolInt — if SIZE ERROR here (Int128 overflow / exponentiation EC), NO receiver changes and the ON SIZE ERROR imperative runs. (b) store left-to-right into each receiver via TryStore — if a single receiver overflows, only THAT receiver is left unchanged and processing continues to the next receiver; ON SIZE ERROR runs if ANY store failed. Generated C# accumulates a `bool __sizeErr` across the per-receiver TryStore calls and branches once at the end. A COBOL-85 statement without the phrase declares no flag unless a store reads it (`ArithmeticEmitter.EmitArith`, kb/Work PB6821).
 
 ## Edge cases
 

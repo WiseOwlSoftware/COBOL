@@ -67,6 +67,11 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         return terminated;
     }
 
+    /// <summary>Whether any bracket the statement being emitted stands in has CLOSE steps: <see cref="Receive"/> then gates them on the
+    /// statement's size-error flag (§2023:14.7.7 GR4b), so the arithmetic statement must declare one. Conservative over the enclosing
+    /// statements' brackets, which only costs a flag the statement did not need.</summary>
+    public bool ClosesAfterStore => _scopes.Any(s => s.Brackets.Any(b => b.Close.Count > 0));
+
     /// <summary>The statement identifies its receivers as its first operation (ISO §2023:14.6.4 GR7): emit the OPEN steps of the
     /// brackets of <paramref name="receivers"/> now, in the order given (the statement's left-to-right order), so a later
     /// change to a subscript of identifier-3 — an earlier receiver of the same statement, a BY REFERENCE argument — does not

@@ -44,13 +44,18 @@ never noise: they are UNEXPLAINED.
   TABLE-HEADER  a header row's words the layer reads in another order than the Markdown's cells (a header cell that wraps is
               read line by line across the columns, `2ND 3RD ELEMENT STD STD` for `ELEMENT | 2ND STD | 3RD STD`): the
               words left over beside the header row's place are the same words, as a bag, as the header row's words left
-              over in the Markdown (`table_header_groups`, kb/Work PB6135). A header the Markdown holds once and the
-              print repeats on each page of the table shows as the same reading. No bag on one side only, no page-wide bag;
-  FOOTNOTE-RENUMBERED  a marker (`(3)`, `8.`) the transcription numbers differently from the print by one constant
-              offset, with the words either side of it equal on the print and the Markdown (an Amendment inserted
-              a footnote or a rule before it, so every later one moves); the offsets of the page's markers never fall
-              (kb/Work PB6135). A marker whose offset changes direction, a marker with other words in the hunk, or one with
-              words that differ beside it, is none of it;
+              over in the Markdown (`table_header_groups`, kb/Work PB6135), and the header's whole reading holds the
+              printed layout of the Markdown's cells (`header_layout_holds`, kb/Work PB6209): each layer word placed in
+              one cell of the header's grid (rowspan and colspan counted), each cell's words in its order as the page reads
+              them, and every two cells where the grid puts them on the page (left of, or above, by each word's printed
+              box). A swap of two cells is the same bag and no reading. A `<td>` row is no header: the transcription marks
+              a printed header `<th>`;
+  FOOTNOTE-RENUMBERED  a marker (`(3)`, `8.`) the transcription numbers higher than the print, with the words either
+              side of it equal on the print and the Markdown, whose whole series proves it (`proven_renumberings`, kb/Work
+              PB6209): the Markdown's line-leading markers of its shape consecutive from the series' 1 across every page,
+              the print numbering the same text (its next words), and the offset rising only across a marker the print
+              does not number (an Amendment inserted a footnote or a rule before it, so every later one moves). In-page
+              evidence alone is none of it: a renumbering wrong on the page after the insertion reads the same there;
   FIGURE      the difference lies inside a `<pre>` figure: the box and bracket glyphs have no text-layer words, so the
               confidence is lower and it is reported apart;
   LIGATURE, LEADER, LINE-END-HYPHEN  the words are the same letters and digits and one mechanical rule makes the PDF word
@@ -74,6 +79,13 @@ never noise: they are UNEXPLAINED.
               LIKELY-ERROR (two readings without words the Markdown adds), and otherwise it stays UNCOVERED;
   UNEXPLAINED anything else, including a word the PDF has and the Markdown dropped, a moved single word, and a different
               word;
+  INDENT, INDENT-UNMEASURED  a row of a table that sets its hierarchy by indent (`table_indents`: a first cell opening
+              with `&nbsp;`, one printed column each; the summary tables) printed at another indent than the Markdown's
+              (`indent_rows`: the left edge of the layer word the diff aligned with the row's first word, against the
+              column grid fitted from the table's own rows): INDENT, left for a reader (kb/Work PB6135's table-row indent
+              check). A row the layer gives no left edge for, or a table it gives no grid for, is INDENT-UNMEASURED:
+              counted and named in the verdict line, never passed as agreeing, and not gated (kb/Work PB6809 says what
+              covers it);
   READ-EXPLAINED  a PUNCT, CASE, LIKELY-ERROR, UNEXPLAINED or UNCOVERED row of an arbitrated measure that a reader judged
               against the rendered page (`<edition>/TEXT-LAYER-RESIDUAL-VERDICTS.json`, `apply_verdicts`): the print agrees with the
               Markdown (LAYER-ERROR, ORDER, TABLE/FIGURE, AMENDMENT with its C-numbers, STRUCTURE, SOURCE). The row keeps its
@@ -130,7 +142,8 @@ import text_layer  # noqa: E402  (the page furniture rule of the converter that 
 RECONCILIATION = REPO / "docs" / "rearchitecture" / "spec-reconciliation"
 RESERVED = REPO / "tests" / "version-matrix" / "reserved-words.json"
 CLASSES = ("OCR-NOISE", "OCR-ARBITRATED", "CORRECTION", "AMENDMENT-APPLIED", "TABLE-HEADER", "FOOTNOTE-RENUMBERED", "FIGURE",
-           "LIGATURE", "LEADER", "LINE-END-HYPHEN", "READ-EXPLAINED", "PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED")
+           "LIGATURE", "LEADER", "LINE-END-HYPHEN", "READ-EXPLAINED", "PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED",
+           "INDENT", "INDENT-UNMEASURED")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -317,6 +330,23 @@ MARKUP = set("<>*|`\\#&")
 
 # ---------------------------------------------------------------- the PDF side
 
+class Word(str):
+    """A text-layer word with the box the page prints it in, `(x0, y0, x1, y1)` in points: the layout a table header's
+    reading is checked against (`header_layout_holds`). A word made by joining two (`join_leaders`,
+    `join_line_end_hyphens`) is a plain `str`: it has no one box, and a rule that needs one fails closed on it."""
+
+    box: tuple[float, float, float, float]
+
+    def __new__(cls, text: str, box: tuple[float, float, float, float]) -> "Word":
+        word = super().__new__(cls, text)
+        word.box = box
+        return word
+
+
+def box_of(word: str) -> tuple[float, float, float, float] | None:
+    return getattr(word, "box", None)
+
+
 def pdf_pages(run: Run, pages: list[int]) -> dict[int, list[str]]:
     import pymupdf  # noqa: PLC0415  (only the measurement needs it)
     out = {}
@@ -326,8 +356,8 @@ def pdf_pages(run: Run, pages: list[int]) -> dict[int, list[str]]:
             if run.converted:
                 words = converted_words(text_layer.read_spans(page)[0], page.rect.width, page.rect.height)
             else:
-                words = [w[4] for w in page.get_text("words")]
-            out[n] = drop_licence_stamp([x for w in words for x in w.translate(QUOTES).split()])
+                words = [Word(x, tuple(w[:4])) for w in page.get_text("words") for x in w[4].translate(QUOTES).split()]
+            out[n] = drop_licence_stamp(words)
     return out
 
 
@@ -344,7 +374,29 @@ def converted_words(spans: list, width: float, height: float) -> list[str]:
     body = [s for r in rows if not (text_layer.is_header(r, height) or text_layer.footer_of(r, height, r is lowest))
             for s in r.spans]
     columns = text_layer.split_columns(body, width) if text_layer.two_columns(body, width) else [body]
-    return [w for column in columns for r in text_layer.rows_of(column) for w in text_layer.set_apart(r.spans, PRINTED_GAP).split()]
+    return [w for column in columns for r in text_layer.rows_of(column) for w in placed_words(r.spans)]
+
+
+def placed_words(spans: list) -> list[Word]:
+    """A printed row's words as `text_layer.set_apart` reads them (`PRINTED_GAP`), each with its box: the spans' own boxes,
+    a word's horizontal edges taken at its characters' share of the span they stand in. set_apart's text is the spans' texts
+    in order with a space set between two only, so each span is found at the cursor, after one such space at most; a row
+    that does not read so is a fault of this reading, never a guess."""
+    text = text_layer.set_apart(spans, PRINTED_GAP).translate(QUOTES)  # QUOTES maps one character to one
+    at: list[tuple[float, float, float, float] | None] = []
+    for s in spans:
+        if not text[len(at):].startswith(s.text.translate(QUOTES)):
+            if text[len(at):len(at) + 1] != " ":
+                raise AssertionError(f"set_apart's row does not hold its span {s.text!r} at {len(at)}: {text!r}")
+            at.append(None)
+        step = (s.x1 - s.x0) / max(len(s.text), 1)
+        at.extend((s.x0 + step * k, s.y0, s.x0 + step * (k + 1), s.y1) for k in range(len(s.text)))
+    words: list[Word] = []
+    for m in re.finditer(r"\S+", text):
+        boxes = [b for b in at[m.start():m.end()] if b is not None]
+        words.append(Word(m.group(0), (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                                       max(b[2] for b in boxes), max(b[3] for b in boxes))))
+    return words
 
 
 #: The gap, in font sizes, over which the diff reads a space between two spans of a row: finer than the converter's
@@ -360,8 +412,28 @@ LICENCE_WORDS = re.compile(r"licen[cs]ed|downloaded|copyright by|networking|sing
 
 
 def drop_licence_stamp(words: list[str]) -> list[str]:
-    """The purchaser's stamp on every page (`Copyright by INCITS. Licensed to ... prohibited.`) is no page text."""
-    return STAMP.sub(" ", " ".join(words)).split()
+    """The purchaser's stamp on every page (`Copyright by INCITS. Licensed to ... prohibited.`) is no page text. The words
+    outside it are kept as they are (a `Word` keeps its box); a word the stamp cuts keeps its part outside, as text."""
+    text = " ".join(words)
+    cuts = [m.span() for m in STAMP.finditer(text)]
+    if not cuts:
+        return list(words)
+    out: list[str] = []
+    start = 0
+    for w in words:
+        end = start + len(w)
+        inside = [(max(s, start), min(e, end)) for s, e in cuts if s < end and e > start]
+        if not inside:
+            out.append(w)
+        else:
+            kept, cur = [], start
+            for s, e in inside:
+                kept.append(text[cur:s])
+                cur = e
+            kept.append(text[cur:end])
+            out.extend(" ".join(kept).split())
+        start = end + 1
+    return out
 
 
 # ---------------------------------------------------------------- the lexicon (which side of a difference is well-formed)
@@ -724,15 +796,33 @@ def entry_accounts_for(entry: Entry, pdf_hunk: list[str], md_hunk: list[str],
 HEADER_CELL = re.compile(r"<th[\s>]")
 TAG_ONLY = re.compile(r"^</?(?:tr|thead)>$")
 SEPARATOR = re.compile(r"^\s*\|\s*:?-")
-CORROBORATED = 2  # markers of one page at one offset that make a renumbering
 MARKER = re.compile(r"^(?:\((\d{1,3})\)|(\d{1,3})\.)$")
 
 
-def table_header_groups(text: str) -> dict[int, list[tuple[int, int]]]:
-    """page -> the Markdown lines of each table header: the first and last line of a run of header lines (a pipe row that
-    the separator row follows, or a line with a `<th>` cell), the lines between them only `<tr>`, `</tr>`, `<thead>` tags.
-    A header that wraps over several rows is one group: the layer reads a wrapped cell line by line across the columns."""
-    out: dict[int, list[tuple[int, int]]] = {}
+@dataclasses.dataclass(frozen=True)
+class Cell:
+    """One header cell as the Markdown places it in the header's grid (rows and columns half-open, a `rowspan` and a
+    `colspan` counted) and the alignment keys of its words, in its order."""
+    rows: tuple[int, int]
+    cols: tuple[int, int]
+    keys: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class HeaderGroup:
+    """The Markdown lines `lo` to `hi` of one table header and its cells (`header_cells`; None when its lines do not read
+    as a grid of cells, and then no reading of it is excused)."""
+    lo: int
+    hi: int
+    cells: tuple[Cell, ...] | None
+
+
+def table_header_groups(text: str) -> dict[int, list[HeaderGroup]]:
+    """page -> each table header of the page: a run of header lines (a pipe row that the separator row follows, or a line
+    with a `<th>` cell), the lines between them only `<tr>`, `</tr>`, `<thead>` tags, with its cells (`header_cells`). A
+    header that wraps over several rows is one group: the layer reads a wrapped cell line by line across the columns. A
+    `<td>` row is a body row, wherever it stands: the transcription marks a printed header `<th>`."""
+    spans: dict[int, list[list[int]]] = {}
     lines = text.splitlines()
     page = None
     open_group: list[int] | None = None
@@ -746,33 +836,90 @@ def table_header_groups(text: str) -> dict[int, list[tuple[int, int]]]:
         if header and page:
             if open_group is None:
                 open_group = [no, no]
-                out.setdefault(page, []).append((no, no))
+                spans.setdefault(page, []).append(open_group)
             else:
                 open_group[1] = no
-                out[page][-1] = (open_group[0], no)
         elif s and not TAG_ONLY.match(s):
             open_group = None
-    return out
+    return {p: [HeaderGroup(lo, hi, header_cells(lines[lo - 1:hi])) for lo, hi in groups] for p, groups in spans.items()}
 
 
-def _header_reading(blocks: list[list], b: list[tuple[str, str]], line: list[int],
-                    groups: list[tuple[int, int]]) -> list[tuple[list, list, int]]:
+HTML_CELL = re.compile(r"<(t[hd])\b([^>]*)>(.*?)</\1\s*>", re.S | re.I)
+ROW_TAG = re.compile(r"</?tr\b[^>]*>", re.I)
+SPAN_ATTR = re.compile(r"""\b(rowspan|colspan)\s*=\s*["']?(\d+)""", re.I)
+
+
+def header_cells(lines: list[str]) -> tuple[Cell, ...] | None:
+    """The cells of a header's Markdown lines placed in their grid: a pipe row is one grid row, its cells split at the pipes;
+    HTML rows are split at `<tr>`/`</tr>`, each `<th>`/`<td>` cell taking the next free column of its row and holding the
+    rows and columns its `rowspan` and `colspan` name (the HTML table model). None when the lines mix the two forms or hold
+    text outside a cell: the header's grid is then not known."""
+    if all(line.strip().startswith("|") for line in lines):
+        cells = []
+        for r, line in enumerate(lines):
+            parts = line.strip().strip("|").split("|")
+            cells.extend(Cell((r, r + 1), (c, c + 1), tuple(_cell_keys(p))) for c, p in enumerate(parts))
+        return tuple(cells)
+    text = "\n".join(lines)
+    if "|" in HTML_CELL.sub("", text) or words_of_markdown(ROW_TAG.sub(" ", HTML_CELL.sub(" ", text))):
+        return None
+    rows: list[list[tuple[int, int, list[str]]]] = [[]]
+    for piece in re.split(r"(</?tr\b[^>]*>)", text, flags=re.I):
+        if ROW_TAG.fullmatch(piece.strip()) and piece.strip():
+            if rows[-1]:
+                rows.append([])
+            continue
+        for m in HTML_CELL.finditer(piece):
+            spans = {k.lower(): int(v) for k, v in SPAN_ATTR.findall(m.group(2))}
+            rows[-1].append((spans.get("rowspan", 1), spans.get("colspan", 1), _cell_keys(m.group(3))))
+    taken: set[tuple[int, int]] = set()
+    cells: list[Cell] = []
+    for r, row in enumerate(rows):
+        c = 0
+        for rowspan, colspan, keys in row:
+            while (r, c) in taken:
+                c += 1
+            taken.update((r + dr, c + dc) for dr in range(rowspan) for dc in range(colspan))
+            cells.append(Cell((r, r + rowspan), (c, c + colspan), tuple(keys)))
+            c += colspan
+    return tuple(cells)
+
+
+def _cell_keys(content: str) -> list[str]:
+    return [k for k in (lite(w) for w in words_of_markdown(content)) if k]
+
+
+def _header_reading(blocks: list[list], a: list[tuple[str, str]], b: list[tuple[str, str]], line: list[int],
+                    groups: list[HeaderGroup], opcodes: list, boxes: list, damaged: dict) -> list[tuple[list, list, int]]:
     """The leftover words that are one table header read in another order. For each header group of the page, the Markdown
     words of the group's lines still unexplained and the text-layer words still unexplained at the group's place (a block
-    whose Markdown position lies in the group, or just after it) must be the same words as a bag, and both non-empty: then
-    they are one reading of the header (a wrapped cell read line by line across the columns). Words are taken from the
-    blocks; the groups found are returned as (layer words, Markdown words, Markdown position). A bag that differs, or one side
-    with nothing, is no reading: the words stay where they were."""
+    whose Markdown position lies in the group, or just after it) must be the same words as a bag, and both non-empty. That is
+    necessary, not enough (kb/Work PB6209): a bag passes any permutation, so a swap of two header cells would pass. The
+    header's whole reading must also hold its printed layout (`header_layout_holds`): every word of the header in the layer
+    (the leftovers, the words aligned with the header's own words, and the layer's damaged reading of one, `damaged`: the
+    Markdown word's id -> the layer word paired with it as OCR-NOISE, read at the Markdown's key) is placed in one cell of the Markdown's grid, each
+    cell's words in its order, and the cells where the grid puts them on the page. Then they are one reading of the header
+    (a wrapped cell read line by line across the columns). Words are taken from the blocks; the groups found are returned as
+    (layer words, Markdown words, Markdown position). Anything less is no reading: the words stay where they were."""
     where = {id(item): n for n, item in enumerate(b)}
+    index = {id(item): n for n, item in enumerate(a)}
+    aligned = {j1 + k: i1 + k for tag, i1, i2, j1, j2 in opcodes if tag == "equal" for k in range(j2 - j1)}
     found: list[tuple[list, list, int]] = []
-    for lo, hi in groups:
-        place = [n for n in range(len(b)) if lo <= line[n] <= hi]
-        if not place:
+    for g in groups:
+        place = [n for n in range(len(b)) if g.lo <= line[n] <= g.hi]
+        if not place or g.cells is None:
             continue
         first, last = place[0], place[-1]
-        md_words = [x for bl in blocks for x in bl[1] if lo <= line[where[id(x)]] <= hi]
+        md_words = [x for bl in blocks for x in bl[1] if g.lo <= line[where[id(x)]] <= g.hi]
         pdf_words = [x for bl in blocks if first <= bl[3] <= last + 1 for x in bl[0]]
         if not md_words or not pdf_words or collections.Counter(k for _, k in md_words) != collections.Counter(k for _, k in pdf_words):
+            continue
+        if [k for c in g.cells for k in c.keys] != [b[n][1] for n in place]:
+            continue  # the cells do not hold the header's words as the page reads them: no grid to check against
+        reading = [(a[index[id(x)]][1], boxes[index[id(x)]]) for x in pdf_words] + \
+                  [(a[aligned[n]][1], boxes[aligned[n]]) for n in place if n in aligned] + \
+                  [(b[n][1], boxes[index[id(damaged[id(b[n])])]]) for n in place if id(b[n]) in damaged]
+        if not header_layout_holds(g.cells, reading):
             continue
         gone_md, gone_pdf = {id(x) for x in md_words}, {id(x) for x in pdf_words}
         for bl in blocks:
@@ -782,32 +929,167 @@ def _header_reading(blocks: list[list], b: list[tuple[str, str]], line: list[int
     return found
 
 
-def _renumbered_hunks(opcodes: list, a: list[tuple[str, str]], b: list[tuple[str, str]], lex: Lexicon) -> dict[int, int]:
-    """opcode index -> the offset, for each hunk of the page that is a renumbered marker (`_renumbering`) with the words
-    on each side of it (the aligned word before and after) equal on the print and the Markdown, so the text it numbers
-    matches. Per shape of marker (`(n)` footnotes, `n.` rules) the page's offsets, in order, never fall: an Amendment's
-    insertion moves every later marker up, and an offset that goes down or around is a different difference, so the
-    hunks that carry it are not excused. An offset seen once on the page is a lone difference, not a renumbering
-    (CORROBORATED): a typed `15` for `13` looks the same, so it needs a second marker of the page at the same offset."""
-    found: dict[int, dict[str, int]] = {}
+#: The most placements `header_layout_holds` tries before it gives up (fails closed): a header is a few dozen words.
+LAYOUT_BUDGET = 200_000
+
+
+def header_layout_holds(cells: tuple[Cell, ...], reading: list[tuple[str, tuple | None]]) -> bool:
+    """The layer's words of a header, each (key, box), are the Markdown's cells as printed (kb/Work PB6209): each word is
+    placed in one cell so that
+      * each cell's words, in the page's reading order (printed line by printed line, top to bottom, each line left to
+        right), are the cell's words in the cell's order: the layer's reading is an interleaving of the cells' word runs,
+        every printed line taking them in column order;
+      * two cells the grid puts in columns that do not overlap stand in that order on the page: each word of the left one
+        left of each word of the right one (their horizontal centres);
+      * two cells whose columns overlap stand in their rows' order: each word of the upper one above each word of the lower.
+    A word with no box (a word the reading joined) fails it, as does a search past `LAYOUT_BUDGET`. So a swap of two cells,
+    a word of one cell read in another, or a cell's words in another order is no reading of the header."""
+    if any(box is None for _, box in reading) or sum(len(c.keys) for c in cells) != len(reading):
+        return False
+    lines = printed_lines([box for _, box in reading])
+    order = sorted(range(len(reading)), key=lambda i: (lines[i], reading[i][1][0]))
+    xc = [(box[0] + box[2]) / 2 for _, box in reading]
+    yc = [(box[1] + box[3]) / 2 for _, box in reading]
+    placed: list[list[int]] = [[] for _ in cells]
+    budget = [LAYOUT_BUDGET]
+
+    def fits(c: int, i: int) -> bool:
+        for d, words in enumerate(placed):
+            if d == c or not words:
+                continue
+            p, q = cells[c], cells[d]
+            if p.cols[1] <= q.cols[0]:
+                ok = all(xc[i] < xc[j] for j in words)
+            elif q.cols[1] <= p.cols[0]:
+                ok = all(xc[j] < xc[i] for j in words)
+            elif p.rows[1] <= q.rows[0]:
+                ok = all(yc[i] < yc[j] for j in words)
+            elif q.rows[1] <= p.rows[0]:
+                ok = all(yc[j] < yc[i] for j in words)
+            else:
+                ok = False  # two cells of one grid place: no grid
+            if not ok:
+                return False
+        return True
+
+    def place(n: int) -> bool:
+        budget[0] -= 1
+        if budget[0] < 0:
+            return False
+        if n == len(order):
+            return True
+        i = order[n]
+        for c, cell in enumerate(cells):
+            k = len(placed[c])
+            if k < len(cell.keys) and cell.keys[k] == reading[i][0] and fits(c, i):
+                placed[c].append(i)
+                if place(n + 1):
+                    return True
+                placed[c].pop()
+        return False
+
+    return place(0)
+
+
+def printed_lines(boxes: list[tuple[float, float, float, float]]) -> list[int]:
+    """The printed line of each box, numbered top to bottom: boxes whose vertical centres lie within half a word's height
+    of the line's first box are one line (an OCR layer's baseline jitters by a point or two; a line is twelve)."""
+    order = sorted(range(len(boxes)), key=lambda i: (boxes[i][1] + boxes[i][3]) / 2)
+    out = [0] * len(boxes)
+    line, top = -1, None
+    for i in order:
+        y, h = (boxes[i][1] + boxes[i][3]) / 2, boxes[i][3] - boxes[i][1]
+        if top is None or y - top > h / 2:
+            line, top = line + 1, y
+        out[i] = line
+    return out
+
+
+#: Words after a marker that must be the same on the print and the Markdown for the two to number the same text.
+NUMBERED_TEXT = 3
+
+
+def proven_renumberings(md: dict[int, list[tuple[str, bool, int]]], pdf: dict[int, list[str]]) -> dict[int, tuple[int, int]]:
+    """Markdown line of a rule or footnote marker -> (its number, the number the print gives the text it numbers), for each
+    marker whose higher number the whole series proves is a renumbering (kb/Work PB6209: the evidence runs across pages,
+    not within one).
+
+    A marker is the first word of a Markdown line outside a figure, of the shape `(n)` or `n.` (`_marker`). The markers of a
+    shape form a series in the document's order; a marker numbered 1 starts one. A marker is proven when
+      * its series is consecutive from its 1 to it, across every page between (a marker that is not the one before it plus
+        one breaks the series until the next 1: no later number of it is evidence);
+      * the print numbers the same text (`_counterpart`: the one print marker of the page followed by the Markdown's next
+        `NUMBERED_TEXT` words) by a number lower than the Markdown's;
+      * its offset (Markdown number less print number) is at least the offset of the series' last marker with a print
+        counterpart (0 at the series' 1, where the print's series starts too), and exceeds it by no more than the series'
+        markers between the two that have none: an Amendment's insertion is a marker the print does not number, and each
+        one moves every later marker up by one.
+    The Markdown's number is then its place in the series and the print's its place in the print: the difference is the
+    insertions, whose own text other rows explain. A page the measure did not read gives no counterpart."""
+    proven: dict[int, tuple[int, int]] = {}
+    series: dict[str, dict] = {}
+    for page in sorted(md):
+        words = [(w, f, ln) for w, f, ln in md[page] if lite(w)]
+        layer = [w for w in pdf.get(page, []) if lite(w)]
+        seen_lines: set[int] = set()
+        for n, (w, figure, ln) in enumerate(words):
+            if ln in seen_lines:
+                continue
+            seen_lines.add(ln)
+            mark = None if figure else _marker(w)
+            if mark is None:
+                continue
+            shape, number = mark
+            s = series.get(shape)
+            if number == 1:
+                s = series[shape] = {"md": 1, "offset": 0, "between": 0, "broken": False}
+            elif s is None or s["broken"] or number != s["md"] + 1:
+                series[shape] = {"md": number, "offset": None, "between": 0, "broken": True}
+                continue
+            s["md"] = number
+            printed_no = _counterpart(shape, [fold(x) for x, _, _ in words[n + 1:n + 1 + NUMBERED_TEXT]], layer)
+            if printed_no is None:
+                s["between"] += 1
+                continue
+            offset = number - printed_no
+            if offset > 0 and s["offset"] is not None and s["offset"] <= offset <= s["offset"] + s["between"]:
+                proven[ln] = (number, printed_no)
+            s["offset"], s["between"] = offset, 0
+    return proven
+
+
+def _counterpart(shape: str, numbered: list[str], layer: list[str]) -> int | None:
+    """The number of the one print marker of `shape` whose next words are `numbered` (the Markdown's next `NUMBERED_TEXT`
+    words, each compared under the OCR's known confusions, `fold`: the print's `identifier-l,` is the Markdown's
+    `identifier-1,`), or None when no print marker, or more than one, numbers that text."""
+    if len(numbered) < NUMBERED_TEXT:
+        return None
+    found = [m[1] for i, w in enumerate(layer) if (m := _marker(w)) is not None and m[0] == shape
+             and [fold(x) for x in layer[i + 1:i + 1 + NUMBERED_TEXT]] == numbered]
+    return found[0] if len(found) == 1 else None
+
+
+def _renumbered_hunks(opcodes: list, a: list[tuple[str, str]], b: list[tuple[str, str]], line: list[int], lex: Lexicon,
+                      proven: dict[int, tuple[int, int]]) -> dict[int, int]:
+    """opcode index -> the offset, for each hunk of the page that is renumbered markers (`_renumbering`) with the words on
+    each side of it (the aligned word before and after) equal on the print and the Markdown, and every marker of it proven
+    by its series (`proven_renumberings`: the Markdown marker's line is proven, at the print number this hunk reads). The
+    in-page evidence alone (one offset, seen twice on the page) is no proof: a renumbering that is wrong on the page after
+    an Amendment's insertion reads the same on its own page (kb/Work PB6209)."""
+    found: dict[int, int] = {}
     for n, (tag, i1, i2, j1, j2) in enumerate(opcodes):
         if tag != "replace":
             continue
         shapes = _renumbering(a[i1:i2], b[j1:j2], lex)
         sides = (a[i1 - 1][1] if i1 > 0 else None, a[i2][1] if i2 < len(a) else None)
         around = (b[j1 - 1][1] if j1 > 0 else None, b[j2][1] if j2 < len(b) else None)
-        if shapes and None not in sides and sides == around:
-            found[n] = shapes
-    last: dict[str, int] = {}
-    broken: set[int] = set()
-    for n, shapes in found.items():
-        for shape, d in shapes.items():
-            if d < last.get(shape, d):
-                broken.add(n)
-            last[shape] = max(d, last.get(shape, d))
-    held = {n: shapes for n, shapes in found.items() if n not in broken}
-    seen = collections.Counter(pair for shapes in held.values() for pair in shapes.items())
-    return {n: max(shapes.values()) for n, shapes in held.items() if all(seen[pair] >= CORROBORATED for pair in shapes.items())}
+        if not shapes or None in sides or sides != around:
+            continue
+        pairs = [((_marker(m[0])[1], _marker(p[0])[1]), line[j1 + k]) for k, (p, m) in enumerate(zip(a[i1:i2], b[j1:j2]))
+                 if _marker(m[0])]
+        if all(proven.get(ln) == numbers for numbers, ln in pairs):
+            found[n] = max(shapes.values())
+    return found
 
 
 def _marker(word: str) -> tuple[str, int] | None:
@@ -838,6 +1120,98 @@ def _renumbering(pa: list[tuple[str, str]], mb: list[tuple[str, str]], lex: Lexi
     if not offsets or any(len(d) != 1 or min(d) <= 0 for d in offsets.values()):
         return None
     return {shape: next(iter(d)) for shape, d in offsets.items()}
+
+
+# ---------------------------------------------------------------- the printed indent of a table row (kb/Work PB6135, PB6209)
+
+INDENT_UNIT = "&nbsp;"
+#: The printed columns a row's measured indent may differ from its Markdown indent and still be the same column: half
+#: of one (the OCR's word edges jitter by a point or two; a column of these tables is five to six points).
+INDENT_TOLERANCE = 0.5
+#: The column widths, in points, a table's fit may find: outside them the fit read no column grid (a few rows at one
+#: indent, or a word the alignment placed in another table), and the table's rows are not measured.
+PITCH = (4.0, 9.0)
+
+
+def table_indents(text: str) -> dict[int, dict[int, tuple[int, int]]]:
+    """page -> Markdown line -> (its table, its indent), for each body row of a pipe table that sets its hierarchy by
+    indent: a table any body row of which opens its first cell with `&nbsp;` (the transcription's one printed column;
+    the summary-of-elements and summary-of-differences tables, kb/Work PB6051). The header row (the one the separator row
+    follows) and a row whose first cell holds no word are none of it. A table's id is its first line."""
+    out: dict[int, dict[int, tuple[int, int]]] = {}
+    lines = text.splitlines()
+    page, table, rows = None, None, []
+
+    def close():
+        if rows and any(n > 0 for _, n in rows):
+            out.setdefault(page, {}).update((no, (table, n)) for no, n in rows)
+        rows.clear()
+
+    for no, line in enumerate(lines, 1):
+        m = PAGE_HEADING.match(line)
+        if m or not line.startswith("|"):
+            close()
+            table = None
+            if m:
+                page = int(m.group(1))
+            continue
+        if table is None:
+            table = no
+        if SEPARATOR.match(line) or (no < len(lines) and SEPARATOR.match(lines[no])):
+            continue
+        cell = line[1:].split("|")[0]
+        lead = re.match(r"\s*((?:&nbsp;)*)", cell).group(1)
+        words = words_of_markdown(cell)
+        if any(lite(w) for w in words):
+            # a row whose cell opens with a mark of no letter or digit (`" ( ) . , ; space`, `: (colon)`) has no aligned
+            # word at its left edge: its indent is not measured (a negative indent says so)
+            rows.append((no, len(lead) // len(INDENT_UNIT) if lite(words[0]) else -1))
+    close()
+    return out
+
+
+def indent_rows(indents: dict[int, tuple[int, int]], b: list, line: list[int], placed: dict[int, tuple]) -> list[dict]:
+    """The rows of this page's indented tables (`table_indents`) whose printed indent is not their Markdown indent. A row's
+    printed left edge is the box of the layer word the diff aligned with the row's first Markdown word (`placed`: Markdown
+    word index -> its layer word's box; a word the layer damaged is placed at its damaged reading). Per table, the column
+    grid is fitted from the rows themselves (the median slope over every two rows of different indent, the median offset:
+    one row read wrong moves neither), and a row more than `INDENT_TOLERANCE` columns from its Markdown indent is an INDENT
+    row, for a reader of the page. A table with fewer than three measured rows, or one indent only, or a fitted column
+    outside `PITCH` is not measured; its rows are counted (`INDENT-UNMEASURED` rows), never passed as agreeing."""
+    first: dict[int, int] = {}
+    for j, ln in enumerate(line):
+        if ln in indents and ln not in first:
+            first[ln] = j
+    tables: dict[int, list[tuple[int, int, float | None, int]]] = {}
+    for ln, (table, n) in indents.items():
+        j = first.get(ln)
+        box = placed.get(j) if j is not None and n >= 0 else None
+        tables.setdefault(table, []).append((ln, n, box[0] if box else None, j if j is not None else -1))
+    out: list[dict] = []
+
+    def row(cls: str, reason: str, ln: int, j: int, printed_: str, n: int) -> dict:
+        words = " ".join(w for w, _ in b[j:j + 3]) if j >= 0 else ""
+        return {"class": cls, "reason": reason, "pdf": f"{printed_}: {words}", "md": f"column {n}: {words}", "line": ln,
+                "words": [0, 0]}
+
+    for rows in tables.values():
+        pts = [(n, x) for _, n, x, _ in rows if x is not None]
+        slopes = [(x2 - x1) / (n2 - n1) for k, (n1, x1) in enumerate(pts) for n2, x2 in pts[k + 1:] if n2 != n1]
+        pitch = sorted(slopes)[len(slopes) // 2] if slopes else 0.0
+        if len(pts) < 3 or not PITCH[0] <= pitch <= PITCH[1]:
+            out.extend(row("INDENT-UNMEASURED", "an indented table whose column grid the layer gives no fit for", ln, j,
+                           "not measured", n) for ln, n, _, j in rows)
+            continue
+        offsets = sorted(x - n * pitch for n, x in pts)
+        base = offsets[len(offsets) // 2]
+        for ln, n, x, j in rows:
+            if x is None:
+                out.append(row("INDENT-UNMEASURED", "the row's first word has no aligned layer word (or the row opens "
+                               "with a mark of no letter)", ln, j, "not measured", n))
+            elif abs((x - base) / pitch - n) > INDENT_TOLERANCE:
+                out.append(row("INDENT", "the row's printed indent is not its Markdown indent", ln, j,
+                               f"column {round((x - base) / pitch)}", n))
+    return out
 
 
 # ---------------------------------------------------------------- the diff
@@ -1016,20 +1390,26 @@ def _longest_run(x: list[str], y: list[str]) -> tuple[int, int, int]:
 
 def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list[Entry], lex: Lexicon,
                   removed: bool = False, amendments: list[Amendment] | None = None,
-                  headers: list[tuple[int, int]] | None = None, typeset: bool = False) -> list[dict]:
+                  headers: list[HeaderGroup] | None = None, typeset: bool = False,
+                  proven: dict[int, tuple[int, int]] | None = None,
+                  indents: dict[int, tuple[int, int]] | None = None) -> list[dict]:
     """The residual differences of one page, each a record {class, reason, pdf, md, line, words}.
 
     `typeset` is a page whose layer is typeset, not OCR (`Run.converted`): its spacing is the print's, so words the
     Markdown joins or splits against it (`thatTYPEDEF` for the printed `that TYPEDEF`, 2002 p105) are a difference, never
     the layer's spacing noise.
     `amendments` is the page's `amendment_notes`: a hunk one of them governs is AMENDMENT-APPLIED.
-    `headers` is the page's `table_header_groups`: header words the layer reads in another order are TABLE-HEADER.
+    `headers` is the page's `table_header_groups`: header words the layer reads in another order, as the header's printed
+    layout holds them, are TABLE-HEADER.
+    `proven` is the document's `proven_renumberings`: a marker hunk it proves is FOOTNOTE-RENUMBERED.
+    `indents` is the page's `table_indents`: a row printed at another indent is INDENT (`indent_rows`).
     `removed` is a page whose printed content the transcription deliberately holds elsewhere (the base index, PDF pages
     807 to 819, replaced by Amendment 2's: Errata C337): its text-layer words are CORRECTION."""
     import difflib  # noqa: PLC0415
     md_keys = {lite(w) for w, _, _ in md}
     joined = [w for w in join_line_end_hyphens(join_leaders(pdf), md_keys) if lite(w)]
     a = [(w.replace(JOIN, ""), lite(w)) for w in joined]  # a line-end join read as a soft hyphen, except by the spelling rules
+    boxes = [box_of(w) for w in joined]
     keep = [i for i, (w, _, _) in enumerate(md) if lite(w)]
     b = [(md[i][0], lite(md[i][0])) for i in keep]
     figure = [md[i][1] for i in keep]
@@ -1047,8 +1427,9 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
         rows.append(row)
 
     blocks: list[list] = []  # [left_p, left_m, figure, j]: what a differing block still owes after the tolerated readings
+    damaged: dict[int, tuple[str, str]] = {}  # a Markdown word's id -> the layer word paired with it as its damaged reading
     opcodes = sm.get_opcodes()
-    renumbered = _renumbered_hunks(opcodes, a, b, lex)
+    renumbered = _renumbered_hunks(opcodes, a, b, line, lex, proven or {})
     for op, (tag, i1, i2, j1, j2) in enumerate(opcodes):
         if tag == "equal":
             rows.extend(exact_differences(joined[i1:i2], [w for w, _ in b[j1:j2]], line[j1:j2], lex))
@@ -1082,6 +1463,7 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
                     left_m.remove(cand)
                     paired.append((item, cand))
                     break
+        damaged.update((id(m), p) for p, m in paired)
         if paired:
             emit("OCR-NOISE", "the layer's damaged reading of a well-formed word", [p for p, _ in paired], [m for _, m in paired], j1)
         strays = [x for x in left_p if is_stray(x[0], lex)]
@@ -1095,7 +1477,7 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
             blocks.append([left_p, left_m, fig, j1, src, (pa, mb)])
 
     # a table header read in another order is that reading, whole, before the generic moved-run pairing sees part of it
-    for pw, mw, at in _header_reading(blocks, b, line, headers or []):
+    for pw, mw, at in _header_reading(blocks, a, b, line, headers or [], opcodes, boxes, damaged):
         emit("TABLE-HEADER", "the header's words, read by the layer in another order than the Markdown's cells", pw, mw, at)
 
     # words that moved as a matched block: a run of two or more words left over on both sides, in another place (two
@@ -1130,6 +1512,11 @@ def classify_page(pdf: list[str], md: list[tuple[str, bool, int]], entries: list
             emit("UNEXPLAINED", "text layer has words the Markdown lacks", left_p, left_m, j, src, shown=shown)
         else:
             emit("UNEXPLAINED", "a different word", left_p, left_m, j, src, shown=shown)
+    if indents:
+        index = {id(item): n for n, item in enumerate(a)}
+        placed = {j1 + k: boxes[i1 + k] for tag, i1, i2, j1, j2 in opcodes if tag == "equal" for k in range(j2 - j1)}
+        placed.update((j, boxes[index[id(damaged[id(item)])]]) for j, item in enumerate(b) if id(item) in damaged)
+        rows.extend(indent_rows(indents, b, line, {j: x for j, x in placed.items() if x is not None}))
     return rows
 
 
@@ -1244,7 +1631,7 @@ def arbitrate_rows(rows: list[dict], tess_text: str) -> None:
 
 #: The classes a reader's verdict may explain: the rows no rule of this script explains and `--arbitrate` leaves open (every
 #: `OPEN` class: the punctuation and case rows were read page by page too, kb/Work PB6135, PB6764).
-READ_CLASSES = ("PUNCT", "CASE", "LIKELY-ERROR", "UNEXPLAINED", "UNCOVERED")
+READ_CLASSES = ("PUNCT", "CASE", "LIKELY-ERROR", "UNEXPLAINED", "UNCOVERED", "INDENT")
 #: The verdicts that explain a row: the print agrees with the Markdown and the difference is the layer's or the reading's.
 EXPLAINING = {
     "LAYER-ERROR": "the print agrees with the Markdown; the text layer misread it",
@@ -1344,21 +1731,34 @@ def stale(run: Run, result: dict) -> list[str]:
 
 
 #: The classes a reader still owes: the rows neither a rule nor a reader's verdict explains (`--require-zero`).
-OPEN = ("PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED")
+OPEN = ("PUNCT", "CASE", "UNCOVERED", "LIKELY-ERROR", "UNEXPLAINED", "INDENT")
+
+
+def class_totals(result: dict) -> dict[str, int]:
+    """The rows of each class over every measured page of a result."""
+    return {c: sum(p["counts"].get(c, 0) for p in result["pages"].values()) for c in CLASSES}
+
+
+def left_for_a_reader(result: dict) -> int:
+    """What a result leaves for a reader: every row of an `OPEN` class and every Amendment entry a note names that was not
+    located (its rows have nothing to be checked against). The one count `--require-zero` and the SUITE 85 line's
+    transcription term (conformance-suite/harness/suite_status.py, kb/Work PB6791) read."""
+    totals = class_totals(result)
+    return sum(totals[c] for c in OPEN) + result.get("amendment_entries_not_located", 0)
 
 
 def verdict(result: dict) -> int:
-    """Print the class counts and the verdict line; return what is left for a reader: every row of an `OPEN` class and
-    every Amendment entry a note names that was not located (its rows have nothing to be checked against)."""
+    """Print the class counts and the verdict line; return `left_for_a_reader(result)`."""
     pages = result["pages"]
-    totals = {c: sum(p["counts"].get(c, 0) for p in pages.values()) for c in CLASSES}
+    totals = class_totals(result)
     on = sum(1 for p in pages.values() if any(p["counts"].get(c, 0) for c in OPEN))
     print("  " + "  ".join(f"{c}={totals[c]}" for c in CLASSES))
     not_located = result.get("amendment_entries_not_located", 0)
-    left = sum(totals[c] for c in OPEN) + not_located
+    left = left_for_a_reader(result)
     print(f"=== TEXT LAYER DIFF {result['edition']}: {totals['LIKELY-ERROR']} likely error(s) · {totals['UNEXPLAINED']} "
           f"unexplained · {totals['UNCOVERED']} uncovered · {totals['PUNCT'] + totals['CASE']} punctuation/case no rule "
-          f"explains · amendment entry not located: {not_located} · {totals['READ-EXPLAINED']} read-explained · "
+          f"explains · {totals['INDENT']} indent(s) not as printed ({totals['INDENT-UNMEASURED']} row(s) unmeasured) · "
+          f"amendment entry not located: {not_located} · {totals['READ-EXPLAINED']} read-explained · "
           f"left for a reader: {left}, the rows on {on} page(s) ===")
     return left
 
@@ -1404,10 +1804,12 @@ def main() -> int:
     headers = table_header_groups(text)
     amended, not_located = with_cited_text(amended, amendment_entries(text, run.amendments))
     lex = Lexicon.of([w for words in md.values() for w, _, _ in words], reserved_words())
+    proven = proven_renumberings(md, pdf)
+    indents = table_indents(text)
     result = {"edition": run.edition, "pdf_pages": total, "inputs": inputs(run), "classes": list(CLASSES),
               "amendment_entries_not_located": not_located, "pages": {}}
     measured = {n: classify_page(pdf[n], md[n], ledger.get(n, []) + notes.get(n, []), lex, n in run.removed,
-                                  amended.get(n), headers.get(n), run.converted) for n in pages}
+                                  amended.get(n), headers.get(n), run.converted, proven, indents.get(n)) for n in pages}
     if args.arbitrate:
         exe = tesseract_exe()
         result["inputs"]["tesseract"] = tesseract_version(exe)
