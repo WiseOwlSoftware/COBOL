@@ -92,11 +92,15 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// at or under a subordinate entry that writes its own SIGN clause (§2023:13.18.52.4 GR2/GR3).</summary>
     private static IEnumerable<DataItem> SignedSubordinatesTheClauseReaches(DataItem group)
     {
-        foreach (var c in group.Children)
+        // An explicit stack (kb/Work PB4302, PB6820); a subordinate with its own SIGN clause ends its branch.
+        var pending = new Stack<DataItem>();
+        for (int i = group.Children.Count - 1; i >= 0; i--) pending.Push(group.Children[i]);
+        while (pending.Count > 0)
         {
+            var c = pending.Pop();
             if (c.OwnSign is not null) continue;
             if (IsSignedNumericEntry(c)) yield return c;
-            foreach (var d in SignedSubordinatesTheClauseReaches(c)) yield return d;
+            for (int i = c.Children.Count - 1; i >= 0; i--) pending.Push(c.Children[i]);
         }
     }
 

@@ -1009,11 +1009,18 @@ longest first by the committed weights file. The growth trigger of kb/Work/PB432
 
 #### 3.14.3 How the hosts run on this runner (xunit 2.9.2 · xunit.runner.visualstudio 2.8.2 · Test.Sdk 17.11.1)
 
-- **One host per assembly, three at once**: `dotnet test <project> --no-build --results-directory <run> --logger
-  trx;LogFileName=<assembly>.trx`, its whole output to `<run>/<assembly>.log`, inside the gate slot (`Slot.spawn_kwargs`)
+- **One host per assembly, three at once**: `dotnet test <built dll> --results-directory <run> --logger
+  trx;LogFileName=<assembly>.trx` (kb/Work PB6824: on the BUILT assembly, `Host.test_dll`, so no MSBuild evaluation of the project runs at any of an assembly's up to three starts: listing, preflight, population; `HOST_STARTS_PER_ASSEMBLY`), its whole output to `<run>/<assembly>.log`, inside the gate slot (`Slot.spawn_kwargs`)
   at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
   (`Host.stop_hosts`, kb/Work PB4326). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output; kb/Work PB1573), in a fixed order.
+- **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf` (kb/Work PB6824): the solution less the Benchmarks project, which
+  no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
+  private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
+  (about 8 %), and leaves a VBCSCompiler of about 1 GB behind the build for the slot's job to kill; the saving does not pay for a
+  server whose lifetime a Linux gate does not bound. **What remains the dominant fixed cost** is xunit discovery of the
+  Conformance suite (about 55-65 s per start, three starts a gate: listing, preflight, population); see the PB6824 lead of
+  2026-12-05.
 - ⛔ **THE ONLY PLACE A TEST HOST'S ENVIRONMENT IS MADE** (`gate_host.host_env`): the scrubbed environment
   (`test_population.scrubbed_env`: no `WISEOWL_COBOL_GATE_*`, `WISEOWL_COBOL_SHARD`, `VSTest*` or `RunSettingsFilePath`),
   in English, with the gate's own `WISEOWL_COBOL_GATE_FIRST` when it has first classes and the harness observation log
