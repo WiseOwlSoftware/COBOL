@@ -60,8 +60,9 @@ BACKEND_NAMES_SOURCE = df.REPO / "src/WiseOwl.Cobol.Compiler/Backend/CodeGenBack
 THEY_CRASH = "THEY_CRASH"
 #: the classes that are a disagreement of the two sides (a lead), pair mode's reading of differential_fuzz.LEAD_CLASSES
 LEADS = (*df.LEAD_CLASSES, THEY_CRASH)
-#: a back end refusing a program it does not compile yet (src/WiseOwl.Cobol.Backend.Cil/Families/CilRefusal.cs)
-CIL_REFUSAL = re.compile(r"\bCIL\d{4}\b")
+#: One reason a back end gives for not compiling a program yet (src/WiseOwl.Cobol.Backend.Cil/Families/CilRefusal.cs): `error CIL0001:
+#: the cecil back end does not compile the MOVE statement: a receiving operand ... yet; ...`. The reason is the text up to the second colon.
+CIL_REASON = re.compile(r"error CIL\d{4}: (the \w+ back end does not compile [^:\n]*)")
 
 
 def parse_pair(text: str) -> tuple[str, str]:
@@ -116,6 +117,18 @@ class PairMode:
                 return "UNDEFINED_RESULT"       # A disagrees with itself: nothing to hold against B
         return verdict
 
+    @staticmethod
+    def refusals(diagnostics: str) -> list[str]:
+        """The distinct reasons B's diagnostics give for not compiling the program yet, with the parenthesised item name taken out
+        so one reason is one entry however many items it names."""
+        return sorted({re.sub(r"\s*\([^)]*\)", "", m.group(1)).strip() for m in CIL_REASON.finditer(diagnostics)})
+
+    def annotate(self, row: dict[str, Any], they: Observation) -> None:
+        """What a pair row records beyond a GnuCOBOL row: the pair, and about side B its codes, whether it crashed and the reasons
+        it refused the program."""
+        row["pair"] = self.names()
+        row["they"].update(codes=they.codes, crashed=they.crashed, refusals=self.refusals(they.diagnostics))
+
     def repair_request(self, we: Observation, program: str) -> str:
         """The correction asked when both sides refuse a program: side A's first errors beside their source lines."""
         errors = df.with_source(df.error_lines(we.diagnostics, df.REPAIR_WISEOWL_LINES), program) or we.diagnostics.strip()[:600]
@@ -129,6 +142,8 @@ class PairMode:
 
 #: a correction round's earlier program, `fz00007.r0.cob`: superseded by the program the row's verdict is about
 ROUND_FILE = re.compile(r"\.r\d+\.cob$")
+#: the recorded verdicts of a program the model wrote badly: both compilers refused it, or no program came back
+MODEL_REFUSED = ("BOTH_REJECT", "NO_PROGRAM")
 
 
 class Stored(typing.NamedTuple):
@@ -136,6 +151,7 @@ class Stored(typing.NamedTuple):
     digest: str         # SHA-256 of the text, line ends read as LF
     path: Path
     clause: str         # the row's clause when its run recorded one, else ""
+    recorded: str       # the verdict its run recorded (the GnuCOBOL differential's), else ""
 
 
 def text_digest(text: bytes) -> str:
@@ -143,21 +159,21 @@ def text_digest(text: bytes) -> str:
 
 
 def stored_programs(dirs: list[Path]) -> tuple[list[Stored], int]:
-    """The distinct programs under the run directories, in path order, and how many files were duplicates of an earlier one.
-    A run's own record (`results.jsonl`) supplies each program's clause; a `.cob` it does not list is still a program."""
+    """The distinct programs under the directories (a run directory, or a folder of them), in path order, and how many files were
+    duplicates of an earlier one. Each run's own record (`results.jsonl`, wherever under a directory) supplies its programs'
+    clause and recorded verdict; a `.cob` no record lists is still a program."""
     seen: dict[str, Stored] = {}
     duplicates = 0
     for root in dirs:
         if not root.is_dir():
             raise SystemExit(f"--replay: {root} is not a directory")
-        clauses: dict[str, str] = {}
-        record = root / "results.jsonl"
-        if record.is_file():
+        recorded: dict[str, tuple[str, str]] = {}
+        for record in sorted(root.rglob("results.jsonl")):
             for line in record.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     row = json.loads(line)
                     if row.get("source"):
-                        clauses[(root / row["source"]).as_posix()] = row.get("clause", "")
+                        recorded[(record.parent / row["source"]).as_posix()] = (row.get("clause", ""), row.get("verdict", ""))
         for path in sorted(root.rglob("*.cob")):
             relative = path.relative_to(root).parts
             if ROUND_FILE.search(path.name) or "work" in relative[:-1]:
@@ -166,7 +182,7 @@ def stored_programs(dirs: list[Path]) -> tuple[list[Stored], int]:
             if digest in seen:
                 duplicates += 1
                 continue
-            seen[digest] = Stored(digest, path, clauses.get(path.as_posix(), ""))
+            seen[digest] = Stored(digest, path, *recorded.get(path.as_posix(), ("", "")))
     return list(seen.values()), duplicates
 
 
@@ -216,8 +232,10 @@ def tree_families(cobol: str, source: Path, run: Callable[..., Any] = subprocess
 # ── the run ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def is_admission_gap(row: dict[str, Any]) -> bool:
-    """A THEY_REJECT that is the back end saying it does not compile this program YET (a CIL code), not a disagreement."""
-    return row["verdict"] == "THEY_REJECT" and bool(CIL_REFUSAL.search(row["they"].get("first_error", "")))
+    """A THEY_REJECT that is the back end saying it does not compile this program YET, not a disagreement: every error code B gave
+    is a CIL code. A refusal that also carries a front-end code (COBOLnnnn, CBLnnnn) is a lead."""
+    codes = row["they"].get("codes") or []
+    return row["verdict"] == "THEY_REJECT" and bool(codes) and all(c.startswith("CIL") for c in codes)
 
 
 def observed(obs: Observation) -> dict[str, Any]:
@@ -237,6 +255,7 @@ def replay_one(pair: PairMode, sides: tuple[df.suite_run.Run, df.suite_run.Run],
         they = df.observe_fresh(sides[1], entry, name)
         verdict = pair.judge(we, they, lambda: df.observe_fresh(sides[0], entry, name))
         row.update(verdict=verdict, signature=f"{verdict}:{program.clause or '-'}", we=observed(we), they=observed(they))
+        pair.annotate(row, they)
     except Exception as e:  # noqa: BLE001 — a failure of the harness itself is recorded, never a verdict
         row.update(verdict="RUNNER_ERROR", reason=f"harness: {e!r}")
     if not keep:
@@ -255,11 +274,13 @@ def render_pair_report(rows: list[dict[str, Any]], pair: PairMode, extra: dict[s
              " · ".join(f"{k}: {v}" for k, v in extra.items()) + (" · " if extra else "") + f"judged: {len(rows)}", "",
              "## Verdict counts", ""]
     lines += [f"- {k}: {counts[k]}" for k in sorted(counts, key=lambda k: (-counts[k], k))]
-    lines += ["", f"## B refused a program it does not compile yet (admission gaps, not disagreements): {len(gaps)}", ""]
-    by_error: dict[str, int] = {}
+    lines += ["", f"## B refused a program it does not compile yet (admission gaps, not disagreements): {len(gaps)}",
+              "", "Programs per reason (a program counts under each reason it was given):", ""]
+    by_reason: dict[str, int] = {}
     for r in gaps:
-        by_error[r["they"]["first_error"][:160]] = by_error.get(r["they"]["first_error"][:160], 0) + 1
-    lines += [f"- {n} x {msg}" for msg, n in sorted(by_error.items(), key=lambda kv: (-kv[1], kv[0]))[:25]]
+        for reason in r["they"].get("refusals") or ["(no reason read)"]:
+            by_reason[reason] = by_reason.get(reason, 0) + 1
+    lines += [f"- {n} x {msg}" for msg, n in sorted(by_reason.items(), key=lambda kv: (-kv[1], kv[0]))[:30]]
     lines += ["", f"## Disagreements, each a lead: {len(leads)}", ""]
     for r in sorted(leads, key=lambda r: (r["verdict"], r["id"])):
         lines.append(f"- {r['id']} {r['verdict']} clause {r.get('clause') or '-'} · {r['origin']}"
@@ -276,7 +297,9 @@ def write_pair_report(out: Path, pair: PairMode, extra: dict[str, Any]) -> Path:
 
 
 def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, out: Path) -> int:
-    corpus, duplicates = stored_programs([Path(d) for d in a.replay])
+    stored, duplicates = stored_programs([Path(d) for d in a.replay])
+    # A program both compilers refused when it was written is the model's failure, not a program to run through two back ends.
+    corpus = [p for p in stored if p.recorded not in MODEL_REFUSED]
     if a.families:
         wanted = {f.strip() for f in a.families.split(",") if f.strip()}
         require_emit_tree(a.cobol)
@@ -289,8 +312,8 @@ def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, o
     sides = (side_run(pair.a, out, out / "work" / pair.a, str(Path(a.cobol).resolve()), a.keep),
              side_run(pair.b, out, out / "work" / pair.b, str(Path(a.cobol).resolve()), a.keep))
     todo = [p for p in chosen if p.digest not in done]
-    print(f"replay {pair.names()}: {len(chosen)} distinct programs ({duplicates} duplicates left out of {len(corpus) + duplicates} "
-          f"files), {len(done)} already judged, {len(todo)} to judge · jobs {a.jobs} · out {out}", flush=True)
+    print(f"replay {pair.names()}: {len(stored)} distinct programs in {len(stored) + duplicates} files ({len(stored) - len(corpus)} "
+          f"recorded as refused by both compilers left out), {len(chosen)} chosen, {len(done)} already judged, {len(todo)} to judge · jobs {a.jobs} · out {out}", flush=True)
     lock = threading.Lock()
     count = 0
 
@@ -307,7 +330,9 @@ def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, o
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 count += 1
                 print(f"[{count}/{len(todo)}] {row['id']} {row['verdict']}", flush=True)
-    report = write_pair_report(out, pair, {"programs stored": len(corpus) + duplicates, "distinct": len(corpus), "sampled": len(chosen)})
+    report = write_pair_report(out, pair, {"program files": len(stored) + duplicates, "distinct": len(stored),
+                                                  "recorded as refused by both compilers, left out": len(stored) - len(corpus),
+                                                  "sampled": len(chosen)})
     print(f"report: {report}")
     return 0
 

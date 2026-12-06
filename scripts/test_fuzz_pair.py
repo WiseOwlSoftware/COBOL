@@ -119,13 +119,17 @@ def main() -> int:
         (r1 / "work" / "x" / "fz00000.cob").write_bytes(b"STAGED COPY\n")
         (r2 / "programs" / "fz00007.cob").write_bytes(b"A\r\nB\r\n")       # fz00000 with CRLF line ends: the same program
         (r2 / "programs" / "fz00008.cob").write_bytes(b"D\n")
+        (r2 / "programs" / "fz00009.cob").write_bytes(b"E\n")
+        (r2 / "results.jsonl").write_text(json.dumps({"id": "fz00009", "source": "programs/fz00009.cob", "clause": "8.8", "verdict": "BOTH_REJECT"}) + "\n",
+                                          encoding="utf-8")
         (r1 / "results.jsonl").write_text(json.dumps({"id": "fz00000", "source": "programs/fz00000.cob", "clause": "14.9.25"}) + "\n", encoding="utf-8")
         found, dupes = fp.stored_programs([r1, r2])
-        expect("REPLAY: three distinct programs, one duplicate; the round file and the work copy are not programs",
-               [p.path.name for p in found] == ["fz00000.cob", "fz00001.cob", "fz00008.cob"] and dupes == 1,
+        expect("REPLAY: four distinct programs, one duplicate; the round file and the work copy are not programs; a record's verdict is kept",
+               [p.path.name for p in found] == ["fz00000.cob", "fz00001.cob", "fz00008.cob", "fz00009.cob"] and dupes == 1
+               and found[3].recorded == "BOTH_REJECT" and found[3].clause == "8.8",
                ([p.path.name for p in found], dupes))
         expect("REPLAY: the clause comes from the run's record", found[0].clause == "14.9.25" and found[1].clause == "", found[0])
-        many = [fp.Stored(f"{i:064x}", Path(f"p{i}.cob"), "") for i in range(50)]
+        many = [fp.Stored(f"{i:064x}", Path(f"p{i}.cob"), "", "") for i in range(50)]
         expect("REPLAY: a sample is seeded, bounded, and the whole corpus when the limit covers it",
                fp.sample(many, 10, 1) == fp.sample(many, 10, 1) and len(fp.sample(many, 10, 1)) == 10
                and fp.sample(many, 10, 1) != fp.sample(many, 10, 2) and fp.sample(many, 99, 1) is many and fp.sample(many, None, 1) is many)
@@ -145,7 +149,8 @@ def main() -> int:
             seen.append(f"{side}:{name}")
             text = (run.root / entry["source"]).read_text(encoding="utf-8")
             if side == "B" and text.startswith("D"):
-                return Observation(False, 1, "x.cob(1,1): error CIL0001: not yet", ["CIL0001"])
+                return Observation(False, 1, "error: the selected back end does not compile this program:\n  x.cob(1,1): error CIL0001: "
+                                   "the cecil back end does not compile the MOVE statement: a receiving operand (WS-A) yet; use csharp", ["CIL0001"])
             return ran("1\n" if side == "A" or not text.startswith("C") else "2\n")
 
         out = Path(d) / "out"
@@ -161,12 +166,12 @@ def main() -> int:
             df.observe_fresh = saved
         rows = [json.loads(line) for line in (out / "results.jsonl").read_text(encoding="utf-8").splitlines()]
         by = {r["origin"].rsplit("/", 1)[-1]: r["verdict"] for r in rows}
-        expect("REPLAY: each distinct program is judged once, by both sides, with the verdict classes", rc == 0 and by == {
+        expect("REPLAY: each distinct program is judged once, by both sides, with the verdict classes, and the one recorded BOTH_REJECT is left out", rc == 0 and by == {
             "fz00000.cob": "AGREE", "fz00001.cob": "OUTPUT_DIFFERS", "fz00008.cob": "THEY_REJECT"} and len(rows) == 3, by)
         expect("REPLAY: a second run over the same --out judges nothing again", len(seen) == first and len(rows) == 3, (first, len(seen)))
         report = (out / "pair-report.md").read_text(encoding="utf-8")
         expect("REPORT: the CIL refusal is an admission gap, the output difference the one disagreement",
-               "admission gaps, not disagreements): 1" in report and "Disagreements, each a lead: 1" in report
+               "admission gaps, not disagreements): 1" in report and "1 x the cecil back end does not compile the MOVE statement" in report and "Disagreements, each a lead: 1" in report
                and "OUTPUT_DIFFERS clause -" in report and "THEY_REJECT clause" not in report, report)
 
     # ── GENERATION: Fuzz._one under the pair judge, over a stub writer and stub observations (no model, no compiler)
@@ -218,9 +223,10 @@ def main() -> int:
            and fp.tree_families("cobol", Path("x.cob"), runner(dump, 1)) == set())
 
     # ── REPORT
-    gap = {"verdict": "THEY_REJECT", "they": {"first_error": "a.cob(1,1): error CIL0001: refused"}}
-    front = {"verdict": "THEY_REJECT", "they": {"first_error": "a.cob(1,1): error COBOL0001: unexpected"}}
-    expect("REPORT: THEY_REJECT with a CIL code is a gap, without one a lead", fp.is_admission_gap(gap) and not fp.is_admission_gap(front))
+    gap = {"verdict": "THEY_REJECT", "they": {"codes": ["CIL0001"]}}
+    front = {"verdict": "THEY_REJECT", "they": {"codes": ["CIL0001", "COBOL3146"]}}
+    expect("REPORT: a THEY_REJECT whose codes are all CIL is a gap; one with a front-end code too, or with none, is a lead",
+           fp.is_admission_gap(gap) and not fp.is_admission_gap(front) and not fp.is_admission_gap({"verdict": "THEY_REJECT", "they": {}}))
     expect("REPORT: THEY_CRASH is a lead class and AGREE is not", fp.THEY_CRASH in fp.LEADS and "AGREE" not in fp.LEADS)
 
     # ── FLAGS

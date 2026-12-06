@@ -1,7 +1,7 @@
 # DESIGN — the differential fuzz: the night, the morning's triage, and the filing of GnuCOBOL's side
 
 Status: current design of `scripts/differential_fuzz.py`, `scripts/fuzz_ollama.py`, `scripts/fuzz_claude.py`,
-`scripts/fuzz_night.ps1`, `scripts/fuzz_triage.py` and `.claude/workflows/fuzz-triage.js` (kb/Work PB3463 the harness, PB3561
+`scripts/fuzz_night.ps1`, `scripts/fuzz_pair.py`, `scripts/fuzz_triage.py` and `.claude/workflows/fuzz-triage.js` (kb/Work PB3463 the harness, PB3561
 the pause, PB3838 the upstream register, PB3972 the triage tool, PB4504 the Claude writer). Implemented FROM this document (CLAUDE.md rule 2); a change to the triage updates it in the same change set.
 The nightly experiment records (what each night found) are `docs/rearchitecture/evidence/fleet-optimization/*differential-fuzz*.md`
 and are frozen; this document describes the machinery only.
@@ -290,6 +290,22 @@ survived in the triaging sessions' scratch. Every night's notes were then rebuil
 hand-copied lists missed PB3523, PB3569 and PB3570; branch review R1-1). Nights 1 and 2 were triaged before verdict files existed,
 so their records carry no tally (`verdicts: null`) and the pages mark them "not itemized". Night 1's report.md was regenerated
 after PB3490 changed the classes, so its survivor counts are that file's, not the first-night record's.
+
+## 6a. Pair mode: two back ends of the one compiler (kb/Work PB6847)
+
+`scripts/fuzz_pair.py`, reached through `differential_fuzz.py --pair wiseowl:csharp,wiseowl:cecil`, replaces GnuCOBOL by a second back end
+of the WiseOwl compiler. Both sides run through `adapters/wiseowl.json` with `--backend NAME` added to its compile and flag commands
+(`side_run`); side A is `we` and side B is `they` in every `classify` class, so THEY_REJECT is "B refused what A compiled". Pair mode adds
+`THEY_CRASH` and reads a difference that A does not reproduce on a second run as `UNDEFINED_RESULT` (CURRENT-DATE, a random number); it
+applies no display fold and no `undefined_results` analysis, because the sides are one compiler. A THEY_REJECT whose first error carries
+a `CIL` code is the back end naming a program it does not compile yet (an admission gap), counted apart from the disagreements in
+`pair-report.md`; every other lead class is a csharp/cecil disagreement to be read. `Settings.pair` is the one hook in `Fuzz` (the compilers it loads,
+its judge and its correction text); the cadence rule of section 1 does not bind a pair run, whose leads are not GnuCOBOL's.
+`--replay DIR...` judges the programs stored under run directories with no model call, one judgement per distinct program text (SHA-256 of
+the text with LF line ends), a correction round's `.rN.cob` excluded, `--limit N` taking a seeded sample (`--seed`) and a rerun over the same
+`--out` skipping what it holds. Generation is the Ollama writer's only (`--writer claude` and `files` are refused). `--families F` keeps a
+replayed program only when `cobol --emit-tree` shows a node of family F; the compiler without that hidden option (PB6838 W1-2) stops the run
+naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump. `scripts/test_fuzz_pair.py` is its self-test.
 
 ## 7. Tests and drift
 
