@@ -29,7 +29,7 @@ public sealed class RoslynBackend : CodeGenBackend
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>; kb/Work PB4272).</remarks>
-    internal override BackendArtifact Emit(Compiler.Binding.Model.BoundCompilation program, BackendOptions options)
+    internal override BackendArtifact Emit(Binding.Model.BoundCompilation program, BackendOptions options)
     {
         string csharp;
         using (PhaseTimings.Begin(CompilePhase.EmitCSharp)) csharp = _emitter.EmitBound(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
