@@ -58,7 +58,7 @@ internal sealed record GroupBindContext(
 /// <c>BinderDriver.Bind</c>; the order is validated together with the per-unit prefix by
 /// <c>BindPipeline.ValidateFullChainOnce</c>.
 /// </summary>
-internal sealed record GroupBindPass(string Name, PassPhase Requires, PassPhase Produces, Action<GroupBindContext> Body)
+internal sealed record GroupBindPass(string Name, PassPhase Requires, PassPhase Produces, PassFacility Serves, Action<GroupBindContext> Body)
     : IPassInfo
 {
     /// <inheritdoc/>
