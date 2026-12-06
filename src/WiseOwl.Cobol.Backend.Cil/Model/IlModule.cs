@@ -40,6 +40,9 @@ public sealed class IlModule
     private readonly Dictionary<IlType, IlArrayType> _arrays = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<IlType, IlByRefType> _byRefs = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ShapeKey, object> _shapes = [];
+    private IlAssemblyRef? _coreLibrary;
+    private IlMethodDef? _entryPoint;
+    private IlFinishedModule? _finished;
 
     /// <summary>A module named <paramref name="assemblyName"/>.</summary>
     /// <param name="assemblyName">The assembly's simple name; the module is <c>&lt;name&gt;.dll</c>.</param>
@@ -66,10 +69,52 @@ public sealed class IlModule
     /// names a built-in type through a TypeRef into it (namespace System, the type's CLR name) wherever an instruction,
     /// an exception clause or a member's parent names that type as a token: ECMA-335 II.23.2.14 has no TypeSpec form for
     /// one. Null when the module never does; a writer that meets such a site with none throws.</summary>
-    public IlAssemblyRef? CoreLibrary { get; set; }
+    public IlAssemblyRef? CoreLibrary
+    {
+        get => _coreLibrary;
+        set
+        {
+            ThrowIfFinished();
+            _coreLibrary = value;
+        }
+    }
 
     /// <summary>The method a launch starts at; required of a <see cref="IlModuleKind.ConsoleApplication"/>, null for a library.</summary>
-    public IlMethodDef? EntryPoint { get; set; }
+    public IlMethodDef? EntryPoint
+    {
+        get => _entryPoint;
+        set
+        {
+            ThrowIfFinished();
+            _entryPoint = value;
+        }
+    }
+
+    /// <summary>The PDB's file name as the assembly's debug directory names it: the assembly's name with <c>.pdb</c>, never
+    /// a path, so the assembly's bytes do not depend on where it is written. A back end writes the PDB under this name
+    /// beside the assembly (the assembly's name is the output file's base name).</summary>
+    public string PdbFileName => AssemblyName + ".pdb";
+
+    /// <summary>
+    /// CHECK THE MODULE ONCE AND FREEZE IT (kb/Work PB6834): <see cref="IlModuleValidator"/> runs here and nowhere else,
+    /// and its success is the only way to the <see cref="IlFinishedModule"/> a writer (<see cref="IIlWriter"/>) accepts.
+    /// After it every mutator of this module and of the types, fields and methods it defines throws, so the module a
+    /// writer reads is the module that was checked. A second call returns the same finished module.
+    /// </summary>
+    public IlFinishedModule Finish()
+    {
+        if (_finished is not null) return _finished;
+        IlModuleValidator.Validate(this);
+        _finished = new IlFinishedModule(this);
+        return _finished;
+    }
+
+    /// <summary>Refuse a change once the module is finished.</summary>
+    internal void ThrowIfFinished()
+    {
+        if (_finished is not null)
+            throw new IlModelException($"the module {AssemblyName} is finished; a finished module and what it defines do not change");
+    }
 
     /// <summary>The top-level types, in the order they are written. The <c>&lt;Module&gt;</c> type is the writer's own.</summary>
     public IReadOnlyList<IlTypeDef> Types => _types;
@@ -86,17 +131,23 @@ public sealed class IlModule
     /// <summary>Define a top-level type.</summary>
     public IlTypeDef DefineType(string @namespace, string name, TypeAttributes flags, IlType? baseType, bool isValueType = false)
     {
-        var type = new IlTypeDef(null, @namespace, name, flags, baseType, isValueType);
+        ThrowIfFinished();
+        var type = new IlTypeDef(this, null, @namespace, name, flags, baseType, isValueType);
         _types.Add(type);
         return type;
     }
 
     /// <summary>Attach a custom attribute to the assembly.</summary>
-    public void AddAssemblyAttribute(IlAttribute attribute) => _assemblyAttributes.Add(attribute);
+    public void AddAssemblyAttribute(IlAttribute attribute)
+    {
+        ThrowIfFinished();
+        _assemblyAttributes.Add(attribute);
+    }
 
     /// <summary>The document named <paramref name="name"/>: one object per name.</summary>
     public IlDocument Document(string name)
     {
+        ThrowIfFinished();
         if (!_documentByName.TryGetValue(name, out IlDocument? document))
         {
             document = new IlDocument(name);
@@ -110,6 +161,7 @@ public sealed class IlModule
     /// version or token is a defect and throws (one compilation references one identity of an assembly).</summary>
     public IlAssemblyRef AssemblyRef(string name, Version version, ImmutableArray<byte> publicKeyToken)
     {
+        ThrowIfFinished();
         if (_assemblies.TryGetValue(name, out IlAssemblyRef? existing))
         {
             if (existing.Version != version || !existing.PublicKeyToken.AsSpan().SequenceEqual(publicKeyToken.AsSpan()))
@@ -131,6 +183,7 @@ public sealed class IlModule
 
     private IlTypeRef InternTypeRef(object scope, IlAssemblyRef assembly, IlTypeRef? enclosing, string @namespace, string name, bool isValueType)
     {
+        ThrowIfFinished();
         if (_typeRefs.TryGetValue((scope, @namespace, name), out IlTypeRef? existing))
         {
             if (existing.IsValueType != isValueType)
@@ -145,6 +198,7 @@ public sealed class IlModule
     /// <summary>The array type <c><paramref name="element"/>[]</c>.</summary>
     public IlArrayType ArrayOf(IlType element)
     {
+        ThrowIfFinished();
         if (!_arrays.TryGetValue(element, out IlArrayType? array))
             _arrays.Add(element, array = new IlArrayType(element));
         return array;
@@ -153,6 +207,7 @@ public sealed class IlModule
     /// <summary>The managed-pointer type <c>ref <paramref name="element"/></c>.</summary>
     public IlByRefType ByRef(IlType element)
     {
+        ThrowIfFinished();
         if (element is IlByRefType) throw new IlModelException("a managed pointer to a managed pointer is not a CLI type");
         if (!_byRefs.TryGetValue(element, out IlByRefType? byRef))
             _byRefs.Add(element, byRef = new IlByRefType(element));
@@ -162,6 +217,7 @@ public sealed class IlModule
     /// <summary>The type <paramref name="element"/> under the custom modifier <paramref name="modifier"/>.</summary>
     public IlModifiedType Modified(IlType element, IlNamedType modifier, bool required)
     {
+        ThrowIfFinished();
         var key = new ShapeKey(ShapeKind.Modified, element, null, "", required, 0, [modifier]);
         if (!_shapes.TryGetValue(key, out object? made))
             _shapes.Add(key, made = new IlModifiedType(element, modifier, required));
@@ -171,6 +227,7 @@ public sealed class IlModule
     /// <summary>The generic type <paramref name="definition"/> instantiated over <paramref name="arguments"/>.</summary>
     public IlGenericInstanceType Generic(IlNamedType definition, params ImmutableArray<IlType> arguments)
     {
+        ThrowIfFinished();
         if (arguments.IsDefaultOrEmpty) throw new IlModelException($"{definition} instantiated over no type argument");
         var key = new ShapeKey(ShapeKind.GenericType, definition, null, "", false, 0, arguments);
         if (!_shapes.TryGetValue(key, out object? made))
@@ -183,6 +240,7 @@ public sealed class IlModule
     /// member of a generic type or a generic method).</summary>
     public IlMethodRef MethodRef(IlType declaringType, string name, IlMethodSignature signature)
     {
+        ThrowIfFinished();
         if (declaringType is IlTypeDef)
             throw new IlModelException($"{declaringType}::{name} is defined by this module: name the definition, not a reference to it");
         var key = new ShapeKey(ShapeKind.Method, declaringType, signature.ReturnType, name, signature.HasThis, signature.GenericArity, signature.Parameters);
@@ -194,7 +252,9 @@ public sealed class IlModule
     /// <summary>The generic method <paramref name="definition"/> instantiated over <paramref name="arguments"/>.</summary>
     public IlMethodInstance MethodInstance(IlMethod definition, params ImmutableArray<IlType> arguments)
     {
+        ThrowIfFinished();
         if (definition is IlMethodInstance) throw new IlModelException($"{definition} is already instantiated");
+        if (definition.Signature.GenericArity == 0) throw new IlModelException($"{definition} is not a generic method, and only a generic method is instantiated");
         if (arguments.IsDefault || arguments.Length != definition.Signature.GenericArity)
             throw new IlModelException($"{definition} takes {definition.Signature.GenericArity} type arguments");
         var key = new ShapeKey(ShapeKind.MethodInstance, definition, null, "", false, 0, arguments);
@@ -206,6 +266,7 @@ public sealed class IlModule
     /// <summary>The reference to the field <paramref name="name"/> of <paramref name="declaringType"/>.</summary>
     public IlFieldRef FieldRef(IlType declaringType, string name, IlType fieldType)
     {
+        ThrowIfFinished();
         if (declaringType is IlTypeDef)
             throw new IlModelException($"{declaringType}::{name} is defined by this module: name the definition, not a reference to it");
         var key = new ShapeKey(ShapeKind.Field, declaringType, fieldType, name, false, 0, []);
@@ -306,26 +367,68 @@ public sealed record IlAttributeEnum(IlNamedType EnumType, IlPrimitive Underlyin
 /// <param name="Elements">The elements; a default array is the null array.</param>
 public sealed record IlAttributeArray(IlAttributeValue Element, ImmutableArray<IlAttributeValue> Elements) : IlAttributeValue;
 
-/// <summary>What a writer needs beyond the module to write it.</summary>
-/// <param name="PdbFileName">The PDB's file name as the assembly's debug directory names it (never a path, so the
-/// assembly's bytes do not depend on where it is written); null when no PDB is written.</param>
-public sealed record IlWriteOptions(string? PdbFileName);
+/// <summary>
+/// A MODULE THAT PASSED <see cref="IlModuleValidator"/> AND NO LONGER CHANGES (kb/Work PB6834): the one thing a writer
+/// (<see cref="IIlWriter"/>) accepts, made only by <see cref="IlModule.Finish"/>. It states the module read-only; the
+/// types, fields and methods it lists refuse every change, so what a writer reads is what was checked. A writer that
+/// needs to intern does so in its own tables.
+/// </summary>
+public sealed class IlFinishedModule
+{
+    private readonly IlModule _module;
+
+    internal IlFinishedModule(IlModule module) => _module = module;
+
+    /// <summary>The assembly's simple name.</summary>
+    public string AssemblyName => _module.AssemblyName;
+
+    /// <summary>The module's name in its Module row.</summary>
+    public string ModuleName => _module.ModuleName;
+
+    /// <summary>The assembly's version.</summary>
+    public Version AssemblyVersion => _module.AssemblyVersion;
+
+    /// <summary>Launched or loaded.</summary>
+    public IlModuleKind Kind => _module.Kind;
+
+    /// <summary>The assembly that defines the built-in types (<see cref="IlModule.CoreLibrary"/>).</summary>
+    public IlAssemblyRef? CoreLibrary => _module.CoreLibrary;
+
+    /// <summary>The method a launch starts at; null for a library.</summary>
+    public IlMethodDef? EntryPoint => _module.EntryPoint;
+
+    /// <summary>The PDB's file name as the debug directory names it (<see cref="IlModule.PdbFileName"/>).</summary>
+    public string PdbFileName => _module.PdbFileName;
+
+    /// <summary>The top-level types, in the order they are written.</summary>
+    public IReadOnlyList<IlTypeDef> Types => _module.Types;
+
+    /// <summary>The assembly's custom attributes, in order.</summary>
+    public IReadOnlyList<IlAttribute> AssemblyAttributes => _module.AssemblyAttributes;
+
+    /// <summary>The source documents, in first-use order.</summary>
+    public IReadOnlyList<IlDocument> Documents => _module.Documents;
+
+    /// <summary>The assemblies referenced, in first-use order.</summary>
+    public IReadOnlyCollection<IlAssemblyRef> AssemblyReferences => _module.AssemblyReferences;
+}
 
 /// <summary>
-/// THE WRITER SEAM (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). A writer serializes one finished
-/// <see cref="IlModule"/> to a PE image and, when asked, a portable PDB. It writes exactly what the module states:
-/// every instruction in the form given (<see cref="IlBody"/>), every definition in the order given, the max stack given,
-/// the exception clauses and local scopes in the order given. It chooses nothing, and a datum it cannot encode is an
-/// <see cref="IlModelException"/>, never an omission. Two writers given one module produce assemblies that decode to the
-/// same metadata and IL (the differential, <c>CilWriterDifferentialTests</c>); only heap order and identifiers may differ.
-/// The output is deterministic: one module gives the same bytes on every run.
+/// THE WRITER SEAM (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). A writer serializes one
+/// <see cref="IlFinishedModule"/> to a PE image and, when asked, a portable PDB that the image's debug directory names
+/// <see cref="IlFinishedModule.PdbFileName"/>. It writes exactly what the module states: every instruction in the form
+/// given (<see cref="IlBody"/>), every body under the header form given (<see cref="IlBody.TinyHeader"/>), every definition
+/// in the order given, the max stack given, the exception clauses and local scopes in the order given. It chooses
+/// nothing. The module has passed <see cref="IlModuleValidator"/>, so a writer refuses only what its own library forces
+/// (an <see cref="IlModelException"/>, never an omission). Two writers given one module produce assemblies that decode to
+/// the same metadata and IL (the differential, <c>CilWriterDifferentialTests</c>); only heap order and identifiers may
+/// differ. The output is deterministic: one module gives the same bytes on every run.
 /// </summary>
 public interface IIlWriter
 {
     /// <summary>Write <paramref name="module"/>.</summary>
     /// <param name="module">The finished module.</param>
     /// <param name="pe">Receives the PE image.</param>
-    /// <param name="pdb">Receives the portable PDB; null for none (then <see cref="IlWriteOptions.PdbFileName"/> is null too).</param>
-    /// <param name="options">The names the image states.</param>
-    void Write(IlModule module, Stream pe, Stream? pdb, IlWriteOptions options);
+    /// <param name="pdb">Receives the portable PDB; null for none (the image then has no debug directory).</param>
+    void Write(IlFinishedModule module, Stream pe, Stream? pdb);
 }

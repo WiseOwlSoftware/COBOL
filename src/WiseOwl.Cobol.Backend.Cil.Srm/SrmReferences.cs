@@ -20,7 +20,7 @@ internal sealed class SrmReferences
     private readonly MetadataBuilder _md;
     private readonly SrmRowPlan _plan;
     private readonly Dictionary<IlAssemblyRef, AssemblyReferenceHandle> _assemblies;
-    private readonly IlModule _module;
+    private readonly IlFinishedModule _module;
     private readonly Dictionary<IlPrimitive, TypeReferenceHandle> _primitiveRefs = [];
     private readonly Dictionary<IlTypeRef, TypeReferenceHandle> _typeRefs = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<IlType, TypeSpecificationHandle> _typeSpecs = new(ReferenceEqualityComparer.Instance);
@@ -30,7 +30,7 @@ internal sealed class SrmReferences
 
     /// <summary>The references of a write over <paramref name="md"/>; the module's assembly references are added now, in
     /// the seam's order.</summary>
-    public SrmReferences(MetadataBuilder md, IlModule module, SrmRowPlan plan)
+    public SrmReferences(MetadataBuilder md, IlFinishedModule module, SrmRowPlan plan)
     {
         _md = md;
         _module = module;
@@ -65,12 +65,12 @@ internal sealed class SrmReferences
         return handle;
     }
 
-    /// <summary>A built-in type named as a token: a TypeRef into <see cref="IlModule.CoreLibrary"/>, namespace System, the
-    /// type's CLR name (ECMA-335 II.23.2.14 has no TypeSpec form for one); one row per built-in type.</summary>
+    /// <summary>A built-in type named as a token: a TypeRef into <see cref="IlFinishedModule.CoreLibrary"/> spelled by
+    /// <see cref="IlPrimitiveType.ClrName"/> (ECMA-335 II.23.2.14 has no TypeSpec form for one); one row per built-in type.</summary>
     private TypeReferenceHandle PrimitiveRef(IlPrimitiveType primitive)
     {
         if (_primitiveRefs.TryGetValue(primitive.Kind, out TypeReferenceHandle handle)) return handle;
-        handle = _md.AddTypeReference(_assemblies[_module.CoreLibrary!], _md.GetOrAddString("System"), _md.GetOrAddString(primitive.Kind.ToString()));
+        handle = _md.AddTypeReference(_assemblies[_module.CoreLibrary!], _md.GetOrAddString(IlPrimitiveType.ClrNamespace), _md.GetOrAddString(primitive.ClrName));
         _primitiveRefs.Add(primitive.Kind, handle);
         return handle;
     }

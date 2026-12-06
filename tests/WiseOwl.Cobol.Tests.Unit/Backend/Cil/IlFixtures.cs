@@ -85,12 +85,12 @@ internal static class IlFixtures
             Module = module;
             Runtime = Ref("System.Runtime");
             module.CoreLibrary = Runtime;
-            Object = Type("System", "Object");
+            Object = IlPrimitiveType.Of(IlPrimitive.Object);
         }
 
         public IlModule Module { get; }
         public IlAssemblyRef Runtime { get; }
-        public IlTypeRef Object { get; }
+        public IlPrimitiveType Object { get; }
 
         public IlAssemblyRef Ref(string name)
         {
