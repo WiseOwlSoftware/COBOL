@@ -2958,13 +2958,13 @@ flow analysis in parallel.
   build made. A library that names `RuntimeIdentifiers` (the runtime, for its own per-platform publish) is RID-specific to the SDK
   unless it sets `IsRidAgnostic`, and would be handed the publish's RuntimeIdentifier and looked for at
   `obj/<configuration>/<tfm>/<rid>/ref/`, which no build makes (CS0006 on a clean checkout: merge group 47590423133). So the
-  runtime sets `IsRidAgnostic=true`, and the guard below requires it of every src library that names `RuntimeIdentifiers`.
+  runtime sets `IsRidAgnostic=true`, and the guard below requires MSBuild's evaluation of every src library to say `IsRidAgnostic` true.
 - **`TieredPGO` is off** in the command's runtime configuration: a process that lives two seconds pays for the instrumentation and
   never reaches the tier that profits from it.
 - **Generated code keeps `T?` annotations but no nullable warning context** (`#nullable enable annotations`): `RoslynBackend` sets
   `NullableContextOptions.Disable` because the driver discards the generated code's warnings, but a bare `#nullable enable` overrode
   it and ran Roslyn's nullable flow pass over every program. The emitted assemblies are byte-identical (compared on three programs).
 - **Guard: `ReadyToRunCompilerDriftTests`** (RepoDrift) reads the PE headers of every managed assembly beside `cobol.exe` and requires
-  zero IL-only ones, requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`, and requires `IsRidAgnostic` of every src library naming `RuntimeIdentifiers`. A count, never a time.
+  zero IL-only ones, requires `System.Runtime.TieredPGO` false in `cobol.runtimeconfig.json`, and requires every src library's evaluated `IsRidAgnostic` true. A count, never a time.
 - **Not done here (named in kb/Work PB6808):** a warm compile worker for the harnesses (`cobol serve`), optimizing the Debug src build,
   the remaining ~1.8 s (ANTLR first-time prediction ~0.6 s, Roslyn ~0.8 s), reference-assembly set and runtime copy per compile.

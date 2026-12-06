@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
 using System.Reflection.PortableExecutable;
 using System.Text.Json;
 using WiseOwl.Cobol.Tests.Shared;
@@ -15,8 +16,12 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// correctly, JIT-compiled, and only these checks see it. They read the PE headers (a ReadyToRun image carries a managed native
 /// header), as <see cref="ReadyToRunRuntimeDriftTests"/> does for the runtime, and count: no assembly of the CLI's closure is IL-only.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ReadyToRunCompilerDriftTests
 {
+    /// <summary>The project files under <c>src/</c> (declared, kb/Work PB3531, so the drift-rule index names this class for each).</summary>
+    private static readonly TreeScope SrcProjects = new(Under: ["src/"], Kinds: [".csproj"]);
+
     /// <summary>Every managed assembly beside <c>cobol.exe</c> (the closure it loads), found by listing the CLI's output so a new
     /// dependency is covered with no second edit. The runtime's ReadyToRun images under <c>ReadyToRun/</c> are the other test's.</summary>
     private static IReadOnlyList<string> ClosureAssemblies() =>
@@ -61,23 +66,36 @@ public sealed class ReadyToRunCompilerDriftTests
     }
 
     /// <summary>Arm 3: the CLI's ReadyToRun publish runs under a RuntimeIdentifier and builds no references, so it must compile
-    /// against the portable assemblies the outer build made. The SDK hands a referencer's RuntimeIdentifier to any library that
-    /// names RuntimeIdentifiers unless it says <c>IsRidAgnostic</c>; such a library is then looked for at
-    /// <c>obj/&lt;configuration&gt;/&lt;tfm&gt;/&lt;rid&gt;/ref/</c>, which no build makes (CS0006 in merge group 47590423133, a clean
-    /// checkout's first build). So every src library that names RuntimeIdentifiers (for its own per-platform publish) is RID-agnostic.</summary>
+    /// against the portable assemblies the outer build made. The SDK hands a referencer's RuntimeIdentifier to every project whose
+    /// evaluated <c>IsRidAgnostic</c> is false (an executable, or a library naming RuntimeIdentifiers), and such a library is then
+    /// looked for at <c>obj/&lt;configuration&gt;/&lt;tfm&gt;/&lt;rid&gt;/ref/</c>, which no build makes (CS0006 in merge group 47590423133,
+    /// a clean checkout's first build). So MSBuild's own evaluation of every src library says IsRidAgnostic true.</summary>
     [Fact]
-    public void EverySrcLibraryNamingRuntimeIdentifiers_IsRidAgnostic()
+    public void EverySrcLibrary_IsRidAgnostic()
     {
-        var libraries = Directory.EnumerateFiles(Path.Combine(TestRepo.Root, "src"), "*.csproj", SearchOption.AllDirectories)
-            .Select(path => (Path: path, Properties: System.Xml.Linq.XDocument.Load(path).Descendants()
-                .Where(e => e.Parent?.Name.LocalName == "PropertyGroup")
-                .GroupBy(e => e.Name.LocalName).ToDictionary(g => g.Key, g => g.Last().Value.Trim())))
-            .Where(p => p.Properties.ContainsKey("RuntimeIdentifiers") && p.Properties.GetValueOrDefault("OutputType") != "Exe")
-            .ToList();
-        Assert.Contains(libraries, p => Path.GetFileName(p.Path) == "WiseOwl.Cobol.Runtime.csproj");
-        string[] offenders = [.. libraries.Where(p => p.Properties.GetValueOrDefault("IsRidAgnostic") != "true")
-            .Select(p => Path.GetRelativePath(TestRepo.Root, p.Path))];
-        Assert.True(offenders.Length == 0, $"{string.Join(", ", offenders)} name RuntimeIdentifiers without <IsRidAgnostic>true</IsRidAgnostic>: "
-            + "the CLI's ReadyToRun publish would look for a RID-specific reference assembly no build makes (kb/Work PB6808).");
+        IReadOnlyList<string> projects = TrackedTree.Files(SrcProjects);
+        Assert.Contains("src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj", projects);
+        var evaluations = new (string Project, string OutputType, string IsRidAgnostic)[projects.Count];
+        Parallel.For(0, projects.Count, i => evaluations[i] = Evaluate(projects[i]));
+        Assert.Contains(evaluations, e => e.OutputType == "Exe");   // the CLI: the one project the rule does not bind
+        string[] offenders = [.. evaluations
+            .Where(e => e.OutputType != "Exe" && !e.IsRidAgnostic.Equals("true", StringComparison.OrdinalIgnoreCase))   // not a COBOL word: an MSBuild boolean
+            .Select(e => $"{e.Project} (IsRidAgnostic '{e.IsRidAgnostic}')")];
+        Assert.True(offenders.Length == 0, $"{string.Join(", ", offenders)}: a src library the CLI's ReadyToRun publish would hand its "
+            + "RuntimeIdentifier, looking for a RID-specific reference assembly no build makes; set <IsRidAgnostic>true</IsRidAgnostic> (kb/Work PB6808).");
+    }
+
+    private static (string Project, string OutputType, string IsRidAgnostic) Evaluate(string project)
+    {
+        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = TestRepo.Root };
+        psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
+        psi.Environment["DOTNET_NOLOGO"] = "1";
+        foreach (string arg in (string[])["msbuild", TestRepo.At(project.Split('/')), "-nologo", "-getProperty:OutputType", "-getProperty:IsRidAgnostic"])
+            psi.ArgumentList.Add(arg);
+        var run = ProcessObserver.ObserveOrThrow(psi);   // a tool, not a compiled program: dotnet msbuild evaluating a project
+        Assert.True(run.ExitCode == 0, $"MSBuild could not evaluate {project}: exit {run.ExitCode}\n{run.Stdout}\n{run.Stderr}");
+        using var json = JsonDocument.Parse(run.Stdout);
+        var properties = json.RootElement.GetProperty("Properties");
+        return (project, properties.GetProperty("OutputType").GetString() ?? "", properties.GetProperty("IsRidAgnostic").GetString() ?? "");
     }
 }
