@@ -295,11 +295,16 @@ class WorkerPool:
         self._guard = threading.Lock()
 
     def request(self, args: list[str], cwd: Path, environment: dict[str, str], timeout: float) -> Step:
+        """Serve one compile on an idle worker. ⛔ The request holds ONE slot of the host-wide child budget while the worker
+        compiles it (`child_slots`, kb/Work PB6807), as `execute` holds one for a process's life, and its hang guard starts
+        when it holds the slot: a wait for a slot is never charged to the compile. An idle worker holds no slot: it uses no
+        processor between requests."""
         worker = self._idle.get()
         try:
             with self._guard:
                 self.requests += 1
-            return worker.request(args, cwd, environment, timeout)
+            with child_slots().acquire(f"run.py compile worker (pid {os.getpid()})"):
+                return worker.request(args, cwd, environment, timeout)
         finally:
             self._idle.put(worker)
 
@@ -1241,6 +1246,37 @@ def self_test() -> int:
         check("arm: a worker that does not answer within the hang guard is ended, that compile NO VERDICT, the next test judged",
               hung.get("hangs", ("", ""))[0] == NO_VERDICT and "exceeded the hang guard (3 s)" in hung["hangs"][1]
               and hung.get("passes", ("",))[0] == PASS, hung)
+
+        # A compile request holds one slot of the host-wide child budget while its worker compiles it (kb/Work PB6807): with a
+        # pool of one slot, the slot is taken for the whole request and free again after it.
+        class _SlotProbe:
+            def __init__(self):
+                self.held_during: list[bool] = []
+
+            def request(self, args, cwd, environment, timeout) -> Step:
+                probe = _child_slots.try_acquire("self-test probe", 1)
+                self.held_during.append(probe is None)
+                if probe is not None:
+                    probe.release()
+                return Step(0)
+
+        global _child_slots
+        (root / "worker-slots").mkdir()
+        saved_slots, _child_slots = _child_slots, gate_slot.ChildSlots(root / "worker-slots", cap=1)
+        try:
+            probe_pool = WorkerPool(None, ("unused",), 1)   # type: ignore[arg-type]  (the server is only carried)
+            fake = _SlotProbe()
+            probe_pool._idle, probe_pool._all = queue.Queue(), []
+            probe_pool._idle.put(fake)   # type: ignore[arg-type]
+            for _ in range(2):
+                probe_pool.request(["x.cob"], root, {}, 5.0)
+            after = _child_slots.try_acquire("self-test probe", 1)
+            check("arm: a warm worker's compile request holds a slot of the host-wide child budget, and frees it after",
+                  fake.held_during == [True, True] and after is not None, (fake.held_during, after))
+            if after is not None:
+                after.release()
+        finally:
+            _child_slots = saved_slots
 
         # The baseline and the CHANGES (§5).
         whole = ["--compiler", "stub", "--out", str(out)]
