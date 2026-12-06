@@ -1,4 +1,4 @@
-## One host-wide budget for every child process the tests and run.py start
+## Entry 4434 — 2026-12-05 17:04 PST — One host-wide budget for every child process the tests and run.py start
 
 **Defect (kb/Work PB6807).** One Conformance test host ran 31 `conformance-suite/harness/run.py --jobs 8` processes, 203 `cobol.exe` on
 32 processors at 100% CPU: each of the runner-drift comparison's 32 partitions sized its own parallelism, and nothing bounded the sum.
@@ -33,3 +33,4 @@ above 32 in 107 of 376 samples; after peak 32, wall 1,020 s, above 32 in 0 of 49
 **Tests.** Unit `ChildSlotPoolTests` (6: cap, threads, cap file,
 the leaf/supervisor split, the credited budget, the ledger sum), Conformance `ChildSlotCrossLanguageTests` (a Python holder excluding the C# pool and freed by the OS when killed; the git common directory); `gate_slot.py --self-test` arm 17;
 RepoDrift `ChildBudgetDriftTests` (4); `run.py --self-test` (its stub processes draw slots from a pool of their own).
+
