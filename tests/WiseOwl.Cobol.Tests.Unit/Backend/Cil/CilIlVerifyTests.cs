@@ -178,6 +178,27 @@ public sealed class CilIlVerifyTests
         AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
     }
 
+    /// <summary>A by-ref parameter whose FUNCTION POINTER type has an <c>in</c> parameter (<c>ref delegate*&lt;in int, void&gt;</c>) is a plain
+    /// <c>ref</c>: <c>modreq(InAttribute)</c> inside the pointer's signature is not the by-ref parameter's own modifier, so the address of a
+    /// readonly static passed to it is not the address-of class (kb/Work PB6857, a Contains over the whole parameter type read it as <c>in</c>).</summary>
+    [Fact]
+    public void TheAddressOfAnInitOnlyFieldPassedToARefOfAFunctionPointerWithAnInParameter_IsNotTheTaggedClass()
+    {
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            ModuleDefinition m = p.Module;
+            var pointer = new FunctionPointerType { ReturnType = m.TypeSystem.Void };
+            var inInt = new RequiredModifierType(m.ImportReference(typeof(System.Runtime.InteropServices.InAttribute)), new ByReferenceType(m.TypeSystem.Int32));
+            pointer.Parameters.Add(new ParameterDefinition(inInt));
+            var sink = new MethodDefinition("Sink", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, m.TypeSystem.Void);
+            sink.Parameters.Add(new ParameterDefinition("target", ParameterAttributes.None, new ByReferenceType(pointer)));
+            sink.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+            p.Dispatcher.DeclaringType.Methods.Add(sink);
+            return [Instruction.Create(OpCodes.Ldsflda, p.InitOnly), Instruction.Create(OpCodes.Call, sink)];
+        });
+        AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
+    }
+
     /// <summary>An <c>init</c> accessor of a readonly struct called through the address of a readonly static writes the field,
     /// so the <c>ldsflda</c> is not the address-of class, though the struct carries <c>[IsReadOnly]</c> (review R2-1).</summary>
     [Fact]

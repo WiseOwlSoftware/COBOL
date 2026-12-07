@@ -79,7 +79,7 @@ The review rounds' cases the narrowing made inexpressible (round 5's probe, `w20
 
 ## 9. Writing a fix
 
-Converted family: open `using (b.Family(EmitFamily.X))`, build nodes through the builder, never text. Unconverted emitter: edit the text as before; the member is already on the list, and the ratchet allows the edit but not a new member. To convert a family: replace its writer calls by builder calls, delete its members from the sites file by the prune run, and keep the emitted C# identical (PB2116 oracle).
+Converted family: open `using (b.Family(EmitFamily.X))`, build nodes through the builder, never text. The build enforces it: analyzer WOCA0006 (`ConvertedFamilyRawTextAnalyzer`) refuses a `CodeWriter` or `CSharpRecorder` call in a file listed in `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt` (one repository-relative path per line, the files of every Converted or Lowered family), and WOCA0007 refuses a src project whose compilation lacks the table, so a lost file cannot stop the check silently. A Converted family's file goes on the list in the change that converts it; until `EmitFamilies.Sources` exists (PB6838 W1-3) the list is written by hand, and W1-3 replaces that with a drift test that holds the list equal to the Converted and Lowered rows' sources. Unconverted emitter: edit the text as before; the member is already on the list, and the ratchet allows the edit but not a new member. To convert a family: replace its writer calls by builder calls, delete its members from the sites file by the prune run, and keep the emitted C# identical (PB2116 oracle).
 
 ## 10. Deviations from the plan and what is deferred
 
@@ -87,4 +87,4 @@ Converted family: open `using (b.Family(EmitFamily.X))`, build nodes through the
 - The declaration nodes are narrower than the plan's §2.1 (kb/Work PB6848, the narrowing decision): no base type, module interface, generic parameter declaration, event, method modifier beyond static, explicit implementation, `Synthesis` flag, setter, `init` accessor or by-ref parameter, and no field initializer; a constant is `ConstDecl`. Each arrives with the family that needs it, together with its rules (§6). P2 is the first: the program class's explicit interface implementations (methods and properties, including one through a base interface) and its readonly fields with initializers.
 - `ModuleType` is by qualified name, resolved against the module's declarations.
 - No `VerbEndColumn` on `StatementSpan` use here; extra primitives (`Void`, `Object` and others) are present.
-- Holes (P1a) are deferred; `EmitFamilies.Sources` and the WOC analyzer belong to PB6838 W1-3 and W1-11.
+- Holes (P1a) are deferred; `EmitFamilies.Sources` belongs to PB6838 W1-3. The analyzer is WOCA0006 (PB6857, W1-11), reading a committed table; W1-3's hookup is the drift test that writes the table from `EmitFamilies.Sources`.
