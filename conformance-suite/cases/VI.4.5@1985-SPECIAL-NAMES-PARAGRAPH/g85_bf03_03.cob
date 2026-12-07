@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VI.4.5.4-7]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VI.4.5.4 GR7 - HIGH-VALUE and LOW-VALUE written as
       *> literals in the SPECIAL-NAMES paragraph are the characters with

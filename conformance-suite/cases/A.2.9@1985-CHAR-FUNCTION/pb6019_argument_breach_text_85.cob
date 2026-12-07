@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.9.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6019 - at COBOL-85 a function whose result is
       *> alphanumeric takes the same one path as a numeric one when
@@ -12,8 +13,9 @@
       *> §1989:A.2.9.3 AR2 (cite.py --check): "The value of
       *> argument-1 must be greater than zero and less than or equal
       *> to the number of positions in the collating sequence."
-      *> N - 1 is 0. §1989:A.2.2 p3 makes the returned value
-      *> undefined, and the Correction Amendment's clarification
+      *> N - 1 is 0. §1989:A.2.2 p5 makes "the result of the
+      *> reference to the function-identifier" undefined, and the
+      *> Correction Amendment's clarification
       *> "allows an implementation of amended third Standard COBOL
       *> to terminate processing" (§1993:p.B-46).
       *> EXPECTED: CHAR (66) is "A" in the native collating sequence

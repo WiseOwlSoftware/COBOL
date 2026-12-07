@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VI.5.10.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VI.5.10.4 GR2 - "the data-name associated with any of
       *>   those data description entries can be used to reference

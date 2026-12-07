@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.3.2-3, GR-8.3.3.3.2-4, 1985-GR-IV.4.2.2.2.2-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1446 - ISO 8.3.3.3.2 3) and 4) under DECIMAL-POINT IS COMMA, at the
       *>   rule's introducing edition (unchanged since COBOL-85).
@@ -32,19 +31,28 @@
        01  R4 PIC 9V9 VALUE ZERO.
            88 HALF-OR-ONE VALUE 1 ,5.
        01  R5 PIC S9(18) VALUE -000000000000000012.
+       01  R5-E PIC +999999999999999999.
+       01  R1-E PIC +999,99.
+       01  R2-E PIC +999,99.
+       01  R3-E PIC +999,99.
        PROCEDURE DIVISION.
        PB4305-LEAD.
-           DISPLAY R1
-           DISPLAY R2
+           MOVE R1 TO R1-E
+           DISPLAY R1-E
+           MOVE R2 TO R2-E
+           DISPLAY R2-E
            COMPUTE R3 = 1,25 * -2
-           DISPLAY R3
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
            COMPUTE R3 = 10 - -1,5
-           DISPLAY R3
+           MOVE R3 TO R3-E
+           DISPLAY R3-E
            MOVE ,5 TO R4
            IF HALF-OR-ONE DISPLAY "0,5 IN LIST" END-IF
            MOVE 1 TO R4
            IF HALF-OR-ONE DISPLAY "1 IN LIST" END-IF
            MOVE 1,5 TO R4
            IF NOT HALF-OR-ONE DISPLAY "1,5 NOT IN LIST" END-IF
-           DISPLAY R5
+           MOVE R5 TO R5-E
+           DISPLAY R5-E
            STOP RUN.

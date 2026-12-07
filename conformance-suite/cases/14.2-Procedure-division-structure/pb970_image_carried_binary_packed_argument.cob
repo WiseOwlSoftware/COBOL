@@ -3,6 +3,7 @@
       *> rules: [GR-14.2.3-8, GR-14.2.3-9]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       * kb/Work PB970 - a BINARY / PACKED-DECIMAL argument crossing the
       * CALL boundary where EITHER side sees it through a REDEFINES

@@ -3,6 +3,7 @@
       *> rules: [GR-12.3.7.4-6, DOC-A.1-8, 1985-GR-III.2-p179]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:12.3.7.4 GR6 (SPECIAL-NAMES) — native ordinal positions
       *> THE RULE (A.1 item 8; documented choice: docs/CONFORMANCE.md

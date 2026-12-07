@@ -3,6 +3,7 @@
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5889 - at COBOL-85 an integer argument the screen
       *> neither proves nor refutes is accepted, and a value that is

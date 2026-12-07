@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:8.5.1.6.1 — an alphanumeric group starts at its first
       *> item, with no slack bytes (A.1 item 6)

@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-32]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:8.1.2 (A.1 item 32) — the alphanumeric coded character
       *>   values of COBOL items

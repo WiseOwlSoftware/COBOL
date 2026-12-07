@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-1, GR-14.9.43.4-5, GR-14.9.43.4-6]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB664 - THE POSITIVE CONTROL FOR ISO 14.9.43.3 SR1 AND 14.9.48.3 SR2.  The fix those rules
       *> needed is a REJECTION (a class-pointer / COMP / index / numeric-literal operand of STRING or UNSTRING
@@ -57,11 +56,13 @@
        01 OUT1 PIC X(30).
        01 OUT2 PIC X(4).
        01 OUT3 PIC X(4).
+       01  PTR4-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE SPACES TO OUT1
            STRING A4 DELIMITED BY D1 INTO OUT1 WITH POINTER PTR4
-           DISPLAY "L1=[" OUT1 "] " PTR4
+           MOVE PTR4 TO PTR4-E
+           DISPLAY "L1=[" OUT1 "] " PTR4-E
            MOVE SPACES TO OUT1
            STRING N3 DELIMITED BY SIZE INTO OUT1
            DISPLAY "L2=[" OUT1 "]"

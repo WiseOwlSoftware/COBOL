@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.4.3.8.4.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       * §1985:IV.4.3.8.4.4 GR3 - the order in which a reference modifier
       *    is evaluated, one leg per lettered branch:

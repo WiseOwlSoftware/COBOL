@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-110, DOC-A.1-187]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1542CS.

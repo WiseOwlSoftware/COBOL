@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.25.4-4, RV-15.13.4-1, GR-15.2-2]
 *> accept: [2002, 2014, 2023]
 *> source-format: free
+*> portable: unverified
 *>---
 *> kb/Work PB3562. A MOVE to an ALPHANUMERIC GROUP is ISO 14.9.25.4
 *> GR4's group move:

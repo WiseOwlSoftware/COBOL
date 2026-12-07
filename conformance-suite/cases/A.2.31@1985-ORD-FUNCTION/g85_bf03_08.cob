@@ -3,6 +3,7 @@
       *> rules: [1989-FMT-A.2.31.2, 1989-RV-A.2.31.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1989:A.2.31.2 - the format FUNCTION ORD ( argument-1 ), with a
       *> literal, an alphanumeric and an alphabetic argument

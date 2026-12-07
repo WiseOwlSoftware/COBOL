@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.44.4-2]
       *> accept: [2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:13.18.44.4 GR2 - "the data-name associated with any of
       *>   those data description entries may be used to reference

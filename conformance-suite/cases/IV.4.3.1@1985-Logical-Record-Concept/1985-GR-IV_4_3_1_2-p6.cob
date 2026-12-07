@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.4.3.1.2-p6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:IV.4.3.1.2 p6 (Logical Record Concept). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

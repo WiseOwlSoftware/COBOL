@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VI.6.5.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VI.6.5.4 GR6 - format 2 ACCEPT stores DATE, DAY,
       *> DAY-OF-WEEK and TIME in identifier-2 by the MOVE rules, and the

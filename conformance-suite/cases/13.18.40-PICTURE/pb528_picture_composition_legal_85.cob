@@ -5,7 +5,6 @@
       *>    SR-13.18.40.3-26, 1985-SR-IV.4.2.2.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB528 - THE DRIFT TEST OVER THE LEGAL SHAPES. Closing the 13.18.40.3 composition gap means
       *> writing down prohibitions, and a prohibition written one symbol too wide REJECTS LEGAL SOURCE, which
@@ -77,6 +76,10 @@
        01 L21 PIC S9(5).
        01  L04-E PIC +999.
        01  L19-E PIC Z9.9.
+       01  L02-E PIC ZZZ9.
+       01  L03-E PIC .9999.
+       01  L06-E PIC .9999.
+       01  L05-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 12 TO L01
@@ -98,12 +101,16 @@
            MOVE -12 TO L18
            MOVE 1.2 TO L19
            DISPLAY "L01=[" L01 "]"
-           DISPLAY "L02=[" L02 "]"
-           DISPLAY "L03=[" L03 "]"
+           MOVE L02 TO L02-E
+           DISPLAY "L02=[" L02-E "]"
+           MOVE L03 TO L03-E
+           DISPLAY "L03=[" L03-E "]"
            MOVE L04 TO L04-E
            DISPLAY "L04=[" L04-E "]"
-           DISPLAY "L05=[" L05 "]"
-           DISPLAY "L06=[" L06 "]"
+           MOVE L05 TO L05-E
+           DISPLAY "L05=[" L05-E "]"
+           MOVE L06 TO L06-E
+           DISPLAY "L06=[" L06-E "]"
            DISPLAY "L07=[" L07 "]"
            DISPLAY "L08=[" L08 "]"
            DISPLAY "L09=[" L09 "]"

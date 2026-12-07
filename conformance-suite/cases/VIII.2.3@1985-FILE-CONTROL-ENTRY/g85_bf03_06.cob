@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VIII.2.3.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VIII.2.3.4 GR2 - the native character set is assumed for
       *> data on the external media of a relative file (it has no
