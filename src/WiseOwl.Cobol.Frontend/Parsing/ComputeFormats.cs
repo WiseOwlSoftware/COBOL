@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
+
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
@@ -31,6 +34,21 @@ public static class ComputeFormats
         var literal = SoleNonNumericLiteral(b);
         return literal?.figurativeConstant()?.zeroWord() is not null ? literal : null;
     }
+
+    /// <summary>Whether the edition prints COMPUTE Format 2 (boolean-compute): COBOL-2002 introduced boolean data and
+    /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression"; §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2
+    /// (kb/Work PB6851, PB6858).</summary>
+    [EditionDerived]
+    public static bool PrintsBooleanFormat(EditionInfo edition) => edition.Has(2002);
+
+    /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
+    /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions
+    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). A null edition (none
+    /// known: a diagnostic's wording) reads the figurative ZERO only. The ONE reading both the conditional-phrase selector
+    /// and the binder's re-route ask (kb/Work PB6858).</summary>
+    public static CobolParserCore.NonNumericLiteralContext? SoleFormat1Literal(CobolParserCore.BooleanExpressionContext? b,
+        EditionInfo? edition) =>
+        edition is { } e && !PrintsBooleanFormat(e) ? SoleNonNumericLiteral(b) : SoleFigurativeZero(b);
 
     /// <summary>The nonnumeric literal (a quoted or hexadecimal literal, a figurative constant, NULL) a parsed boolean
     /// right side consists of alone, or null for any other right side. Below COBOL-2002, where the boolean alternative is no

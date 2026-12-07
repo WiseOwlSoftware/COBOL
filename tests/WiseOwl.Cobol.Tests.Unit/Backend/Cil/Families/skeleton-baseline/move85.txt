@@ -1,0 +1,9 @@
+Cobol.move85._PRG_MOVE85::__Dispatch instance default int32(int32, int32, boolean) @ move85.cob (11,12)-(11,20) Member
+  roslyn: [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.StopRun::.ctor instance default void() ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ProgramReturn::.ctor instance default void()
+  cil:    [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.StopRun::.ctor instance default void()
+Cobol.move85._PRG_MOVE85::__Dispatch instance default int32(int32, int32, boolean) @ move85.cob (12,12)-(12,33) Member
+  roslyn: 
+  cil:    [System.Console]System.Console::WriteLine default void(string) ; [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ProgramReturn::.ctor instance default void()
+Cobol.move85._PRG_MOVE85::__Dispatch instance default int32(int32, int32, boolean) @ move85.cob (12,12)-(12,33) String
+  roslyn: 
+  cil:    "NOT REACHED"

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <para>The table of hole nodes lives for one lowering (<see cref="Begin"/>, opened by <c>Lowerer.Lower</c>); a marker that outlives it cannot be resolved and is refused
 /// loudly. A text that holds a marker is NOT a C# fragment until the printer has printed it: nothing may measure it, compare it or parse it. The markers are control characters
 /// because no text of a program holds one raw (<c>CSharpLiteral</c> escapes every control character of a COBOL literal, and a name or a comment holds none), while a private-use
-/// character, which it writes as it is, can stand in a COBOL literal; a control character that does not begin a well-formed marker (digits, then the closing one) is text.</para>
+/// character, which it writes as it is, can stand in a COBOL literal. A marker character that is not part of a well-formed marker of this lowering's table is refused where the text enters a recording (<see cref="Check"/>).</para>
 /// </summary>
 public static class EmitHole
 {
@@ -55,7 +55,7 @@ public static class EmitHole
     }
 
     /// <summary>⛔ A MARKER COLLISION IS IMPOSSIBLE, NOT UNLIKELY (kb/Work PB6863, review R1-2): the marker characters are control characters, and every C# string-literal renderer
-    /// escapes them (<c>CSharpLiteral</c>; a test over the full-alphabet programs proves it), but the guarantee that matters is checked where the text enters a recording
+    /// escapes them (<c>CSharpLiteral</c>; <c>EmitHoleTests.AProgramWhoseLiteralsCarryEveryControlCharacter_CompilesAndWritesNoneRaw</c> compiles literals holding U+0000 to U+001F), but the guarantee that matters is checked where the text enters a recording
     /// (<c>CodeWriter.Line</c>, <see cref="EmitBuilder.Text"/>): a marker character that is not part of a marker this lowering's table made is refused, so no text can make a
     /// hole the writer did not.</summary>
     /// <exception cref="InvalidOperationException">The text holds a marker character outside a well-formed marker of this lowering's table.</exception>

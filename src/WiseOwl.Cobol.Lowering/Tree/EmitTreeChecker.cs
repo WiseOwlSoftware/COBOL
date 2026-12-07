@@ -35,7 +35,7 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// parameters, constants, accessibility, attributes), and every body names a module member as it is declared (B1);</item>
 /// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
 /// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
-/// states, and every constant, in a body or a declaration, holds a value of its type;</item>
+/// states, one marked implicit stands only at a typed target (B2), and every constant, in a body or a declaration, holds a value of its type;</item>
 /// <item>every <see cref="Goto"/> names a label of an enclosing block of its own method body and does not leave a <c>finally</c>, a <see cref="Return"/> does not either, and a
 /// <see cref="Rethrow"/> lies in a catch;</item>
 /// <item>every local is declared once, used only inside the block that declares it, and definitely assigned where it is read;</item>

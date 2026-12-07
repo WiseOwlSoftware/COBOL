@@ -165,7 +165,7 @@ public sealed class EmitTreeCheckerTests
     {
         var widen = new MethodRef(new PrimitiveType(Primitive.Int128), "op_Implicit", [Long], new PrimitiveType(Primitive.Int128), true, 0);
         var wide = new PrimitiveType(Primitive.Int128);
-        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Convert(b.Constant(Long, 1L), wide, ConversionKind.UserDefined, isImplicit: true, userMethod: widen))))));
+        Assert.Empty(Findings(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("w", wide), b.Convert(b.Constant(Long, 1L), wide, ConversionKind.UserDefined, isImplicit: true, userMethod: widen))))));
         AssertFinding(Wrap(b => b.Block(b.Do(b.Convert(b.Constant(Long, 1L), wide, ConversionKind.UserDefined)))), "names no operator");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Convert(b.Constant(Int, 1), wide, ConversionKind.UserDefined, userMethod: widen)))), "the operand of 'op_Implicit' is int, expected long");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Convert(b.Constant(Long, 1L), Int, ConversionKind.NumericWiden, userMethod: widen)))), "names an operator");
@@ -396,7 +396,7 @@ public sealed class EmitTreeCheckerTests
     public void TheOperatorsCSharpAndTheCliDisagreeOn_AreRefused()
     {
         AssertFinding(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Negate, b.Constant(UIntT, 1u))))), "Negate of uint: no operator of the tree takes it");
-        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Negate, b.Convert(b.Constant(UIntT, 1u), Long, ConversionKind.NumericWiden, isImplicit: true)))))));
+        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Negate, b.Convert(b.Constant(UIntT, 1u), Long, ConversionKind.NumericWiden)))))));   // an operand's widening is explicit (B2)
         AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Add, b.Constant(ByteT, (byte)1), b.Constant(UIntT, 1u))))), "the operands are one type after promotion");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Add, b.Constant(DoubleT, 1d), b.Constant(DoubleT, 2d), isChecked: true)))), "Add of double has no checked form");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Equal, b.Constant(new PrimitiveType(Primitive.Decimal), 1m), b.Constant(new PrimitiveType(Primitive.Decimal), 1m))))),

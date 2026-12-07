@@ -44,6 +44,7 @@ public sealed class EmittedGlobalNameDriftTests
         ("Binding/PictureAnalyzer.cs", "System.Decimal is a different", "a diagnostic message a user reads"),
         ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace a runtime type is compared with (the generated file's using), never written into a program"),
         ("Tree/EmitTreeChecker.cs", "WiseOwl.Cobol.Lowering.CheckEmitTree", "an AppContext switch name the test hosts set, never written into a program"),
+        ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace a runtime type's TypeRef is compared with, whose types the generated file names unqualified (its using); never written"),
     ];
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()
