@@ -19,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 public sealed class EmitDeclarationRulesTests
 {
     private static readonly RuntimeType Disposable = new(new TypeRef("System.Runtime", "System", "IDisposable", 0));
-    private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
     private static readonly RuntimeType Equatable = new(new TypeRef("System.Runtime", "System", "IEquatable`1", 1));
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
@@ -164,10 +163,14 @@ public sealed class EmitDeclarationRulesTests
     [Fact]
     public void EveryDeclarationProperty_HasARuleRowOrANoRuleRow()
     {
+        // Every state-bearing property: a primary-constructor parameter, and any public property with a setter or init accessor declared in a record's body
+        // (review round 6, R6-2), less the inherited Origin and the compiler's EqualityContract. A computed property (PropertyDecl.GetterName) has neither.
         var properties = typeof(EmitDecl).Assembly.GetTypes()
             .Where(t => t.IsSubclassOf(typeof(EmitDecl)) && !t.IsAbstract)
-            .SelectMany(t => t.GetConstructors(BindingFlags.Public | BindingFlags.Instance).MaxBy(c => c.GetParameters().Length)!.GetParameters()
-                .Select(p => $"{t.Name}.{p.Name}"))
+            .SelectMany(t => t.GetConstructors(BindingFlags.Public | BindingFlags.Instance).MaxBy(c => c.GetParameters().Length)!.GetParameters().Select(p => p.Name!)
+                .Concat(t.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod is not null && p.Name is not ("Origin" or "EqualityContract"))
+                    .Select(p => p.Name))
+                .Select(name => $"{t.Name}.{name}"))
             .ToHashSet(StringComparer.Ordinal);
         Assert.Contains("TypeDecl.Kind", properties);       // the reflection sees the nodes
         var ids = EmitDeclarationChecker.Rules.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
@@ -194,7 +197,8 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D14")]
     public void TheRoundFiveProbeCasesStillStatable_AreRefused(string rule) => Assert.NotEmpty(EmitTreeChecker.Check(Planted(rule)));
 
-    /// <summary>A module of the shapes the pilot declares is clean: a public sealed program class implementing a runtime interface, with a constant, static, readonly
+    /// <summary>A module of the shapes the narrowed set states is clean (the interface is listed only: implementing its members is P2's form and rule): a public
+    /// sealed program class listing a runtime interface, with a constant, static, readonly
     /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
     /// a private method and created by <c>new</c>, an attribute; and an internal static class.</summary>
     [Fact]
@@ -204,7 +208,7 @@ public sealed class EmitDeclarationRulesTests
         var rec = M("Prog.Rec");
         var module = Module(b =>
         [
-            TypeOf(b, "Prog", interfaces: [Program],
+            TypeOf(b, "Prog", interfaces: [Disposable],
                 constants: [b.Stamp(new ConstDecl("N", Visibility.Private, b.Constant(Int, 3)))],
                 fields: [FieldOf(b, "count", Int), FieldOf(b, "total", Long, isStatic: true), FieldOf(b, "name", Str, isReadOnly: true, nullability: Nullability.Nullable)],
                 properties: [Property(b, "Ready", Bool, isStatic: true, visibility: Visibility.Private, getter: b.Block(b.Return(b.Constant(Bool, true))))],
