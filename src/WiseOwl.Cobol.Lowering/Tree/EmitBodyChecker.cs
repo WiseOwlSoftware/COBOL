@@ -377,7 +377,6 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The type of a value-position expression: a void expression is no value.</summary>
     /// <summary>⛔ B2 (kb/Work PB6863, review round 3): <paramref name="expr"/> is the value of a TYPED TARGET (a store, a local's initializer, a method's return, an array
     /// element, a member initializer), whose type the checker holds equal to the target's. There, and only there, C# applies the same implicit conversion the tree states,
     /// so the value may be an implicit <see cref="Conversion"/>, which the C# printer prints as its operand. Anywhere else (an operand, an argument, a receiver, a condition, a hole)
@@ -391,6 +390,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         finally { _target = saved; }
     }
 
+    /// <summary>The type of a value-position expression: a void expression is no value.</summary>
     private EmitType Value(EmitExpr expr)
     {
         var type = expr.Accept(this);
