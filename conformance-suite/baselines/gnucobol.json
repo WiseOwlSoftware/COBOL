@@ -2268,8 +2268,6 @@
       "pb6008_return_through_fall_through_85": "PASS",
       "pb6011-value-list-continued-in-area-b-85": "PASS",
       "pb6018-statement-continued-in-area-b-85": "PASS",
-      "pb6019_argument_breach_85": "FAIL",
-      "pb6019_argument_breach_text_85": "FAIL",
       "pb6024_column_past_999_accepted_85": "FAIL",
       "pb6025_relative_next_group_past_page_limit_85": "FAIL",
       "pb602_start_key_identity": "PASS",

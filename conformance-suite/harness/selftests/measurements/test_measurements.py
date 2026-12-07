@@ -127,6 +127,23 @@ def case_06_a_malformed_measurement_is_refused(expect):
     ok["editions"]["85"]["failures"]["b"].update(cause="gnucobol-nonconformance", citation="§1985:II.1")
     (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
     expect("a conformance cause with a 1985 citation is accepted", not T.load(planted / "stub.json")[1])
+    ok["editions"]["85"]["failures"]["b"].update(citation="§1989:A.2.9.1")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("so is one of the 1989 amendment, part of the 85 edition's text", not T.load(planted / "stub.json")[1])
+
+
+def case_07_the_population_is_the_tests_naming_a_row_of_the_editions_catalog(expect):
+    class Case:
+        def __init__(self, test_id, accept, rules, tree="cases"):
+            self.test_id, self.accept, self.rules, self.tree = test_id, accept, rules, tree
+
+    cases = [Case("t85", ["85"], ["1985-GR-VI.1.2-p2"]), Case("t89", ["85"], ["1989-AR-A.2.2-p4"]),
+             Case("t23", ["85", "2023"], ["GR-14.7.6-3"]), Case("other", ["2023"], ["1985-GR-VI.1.2-p2"]),
+             Case("own", ["85"], ["1989-AR-A.2.2-p4"], tree="wiseowl")]
+    rows = {"1985-GR-VI.1.2-p2", "1989-AR-A.2.2-p4"}
+    expect.equal("a test naming a 1989-amendment row of the 85 catalog is in the 85 population (PB6843 review R1-4); "
+                 "a test naming only a 2023 row, accepting no 85, or outside cases/ is not",
+                 T.population(cases, "85", rows), ["t85", "t89"])
 
 
 if __name__ == "__main__":

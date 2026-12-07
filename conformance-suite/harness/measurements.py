@@ -13,7 +13,7 @@ rows name and the test accepts there (the POPULATION, `population()`), recorded 
 
 A bucket is the mechanical key of the failure: for a compile failure the first diagnostic, its quoted names and numbers
 normalised; for an output difference the test's clause folder; for a crash or a hang the kind. The CAUSE is the
-adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 citation that shows it), `non-portable-test`
+adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 or 1989 citation that shows it), `non-portable-test`
 or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is `unclassified`, and the status line counts it.
 
 This is not `baselines/<compiler>.json`: a baseline names only tests the edition's SUITE holds (a cleared test,
@@ -47,25 +47,27 @@ CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", "non-portable-test", "wiseowl
 FIELDS = frozenset({"$comment", "compiler", "version", "editions"})
 EDITION_FIELDS = frozenset({"verdicts", "failures"})
 FAILURE_FIELDS = frozenset({"bucket", "cause", "citation"})
-#: A citation of the held 1985 text, checked with `python scripts/spec/cite.py --edition 1985 --check` before it is recorded.
-CITATION = re.compile(r"^§1985:\S")
+#: A citation of the held 85 edition's text: the 1985 standard or its 1989 amendment (the intrinsic function module, whose
+#: rows are rows of the 85 catalog), checked with `python scripts/spec/cite.py --edition 1985 --check` before it is recorded.
+CITATION = re.compile(r"^§(?:1985|1989):\S")
 
 
 def path_of(root: Path, compiler: str) -> Path:
     return root / DIRECTORY / f"{compiler}.json"
 
 
-def population(cases: Iterable[Any], edition: str, spelling: str) -> list[str]:
-    """The ids of the tests of `cases/` that accept `edition` and whose header names a row of that edition's own text
-    (a rule id opening `<spelling>-`, as `1985-GR-...`), sorted."""
+def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
+    """The ids of the tests of `cases/` that accept `edition` and whose header names a row of that edition's catalog
+    (`rows`, its rule ids: at 85 the 1985 text's `1985-...` rows and its 1989 amendment's `1989-...` rows), sorted."""
     return sorted(c.test_id for c in cases
-                  if c.tree == "cases" and edition in c.accept and any(r.startswith(f"{spelling}-") for r in c.rules))
+                  if c.tree == "cases" and edition in c.accept and any(r in rows for r in c.rules))
 
 
 def populations(cases: Iterable[Any], schema: Any) -> dict[str, set[str]]:
-    """edition spelling -> its population, for every held edition older than the newest (whose catalog is its own)."""
+    """edition spelling -> its population, for every held edition older than the newest (whose catalog is its own); an
+    edition's rows are its catalog's rules (`Edition.rules`), the rows its inventory holds."""
     cases = list(cases)
-    return {ed.spelling: set(population(cases, ed.spelling, str(ed.year)))
+    return {ed.spelling: set(population(cases, ed.spelling, {r["id"] for r in ed.rules()}))
             for ed in schema.all_editions if ed.held and not ed.newest}
 
 
@@ -154,7 +156,7 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
             elif (f["cause"] == "gnucobol-nonconformance") != ("citation" in f):
                 problems.append(f"{path.name}: {edition} {t}: a citation goes with the cause gnucobol-nonconformance, and only with it")
             elif "citation" in f and not CITATION.match(f["citation"]):
-                problems.append(f"{path.name}: {edition} {t}: the citation names no clause of the held 1985 text (§1985:...)")
+                problems.append(f"{path.name}: {edition} {t}: the citation names no clause of the held 85 text (§1985:... or §1989:...)")
     return (None if problems else raw), problems
 
 
