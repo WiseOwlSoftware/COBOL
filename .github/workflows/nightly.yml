@@ -370,9 +370,7 @@ jobs:
   # twin). `scripts/arch/cil_census.py` builds the host, runs it and reports the promotion bar per family over E_F, the
   # compiles admitted under the explicit policy: red on a census error or an admitted program that fails the bar, and green
   # while no family is Converted (E_F is empty, which the report says as NO EVIDENCE). The population is partitioned by
-  # position into 8 legs; each leg's artifact is the census a promotion note cites. The legs' limit is a first estimate from
-  # 82 cases in 20 s at 8 threads on the dev host (24,315 cases is about 100 min there, so about 13 min a leg at 8 legs on 8
-  # threads, more on a runner); re-measure from the first runs (ci_bounds.py --durations). Never part of the gate. ──
+  # position into 8 legs; each leg's artifact is the census a promotion note cites. Measured 2026-12-07 on the dev host: every 8th case (3,040 cases) in 59 s at 16 threads, so the whole population is about 8 min there and a leg about 1 min of census beside its build; re-measure from the first runs (ci_bounds.py --durations). Never part of the gate. ──
   cil-census:
     name: CIL census, shard ${{ matrix.shard }}/8 (the oracle population under csharp, cecil and srm)
     runs-on: windows-2025-vs2026
