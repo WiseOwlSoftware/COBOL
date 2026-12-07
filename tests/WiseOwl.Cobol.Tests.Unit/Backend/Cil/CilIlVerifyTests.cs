@@ -162,19 +162,23 @@ public sealed class CilIlVerifyTests
     }
 
     /// <summary>A native int stored into an ordinary <c>object</c> local (a reference forged from an integer) is not the unpin
-    /// idiom (R1-1).</summary>
-    [Fact]
-    public void AnIntegerStoredIntoAnObjectLocal_IsNotTheUnpinIdiom()
+    /// idiom (R1-1), zero or not.</summary>
+    [Theory]
+    [InlineData(0)]   // the idiom's own value: only the local differs
+    [InlineData(1234)]
+    public void AnIntegerStoredIntoAnObjectLocal_IsNotTheUnpinIdiom(int value)
     {
-        byte[] planted = PlantInDispatcher(p => StoreNativeInt(1234, p.Local(p.Module.TypeSystem.Object)));
+        byte[] planted = PlantInDispatcher(p => StoreNativeInt(value, p.Local(p.Module.TypeSystem.Object)));
         AssertUntaggedInDispatcher(planted, "StackUnexpected");
     }
 
-    /// <summary>A native int stored into an UNPINNED by-ref local is not the unpin idiom (R1-1).</summary>
-    [Fact]
-    public void AnIntegerStoredIntoAnUnpinnedByRefLocal_IsNotTheUnpinIdiom()
+    /// <summary>A native int stored into an UNPINNED by-ref local is not the unpin idiom (R1-1), zero or not.</summary>
+    [Theory]
+    [InlineData(0)]   // the idiom's own value: only the local differs
+    [InlineData(1234)]
+    public void AnIntegerStoredIntoAnUnpinnedByRefLocal_IsNotTheUnpinIdiom(int value)
     {
-        byte[] planted = PlantInDispatcher(p => StoreNativeInt(1234, p.Local(new ByReferenceType(p.Module.TypeSystem.Int32))));
+        byte[] planted = PlantInDispatcher(p => StoreNativeInt(value, p.Local(new ByReferenceType(p.Module.TypeSystem.Int32))));
         AssertUntaggedInDispatcher(planted, "StackUnexpected");
     }
 
