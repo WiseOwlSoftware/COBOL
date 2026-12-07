@@ -373,8 +373,11 @@ public static class ArchOracle
     /// token streams (<c>&lt;id&gt;.tokens.txt.gz</c>) and parse-tree shapes (<c>&lt;id&gt;.trees.txt.gz</c>), gzipped (the
     /// NIST programs' streams are large), and <c>cases.tsv</c>: id, population, SHA-256 of the tokens text, SHA-256 of the
     /// trees text (each of the uncompressed text).
+    /// <c>memberrefs --out FILE [--only IDS] [--jobs N]</c> is drift test D3's whole-population census
+    /// (<see cref="MemberReferenceCensus.Run"/>; the nightly's <c>member-census</c> job runs it).
     /// <c>list</c> prints the population (id TAB population) without compiling. Exit 0 on success; 2 on a usage
-    /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw.
+    /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw; 5 when
+    /// <c>memberrefs</c> finds a member reference the generated catalogue lacks.
     /// </summary>
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
@@ -418,16 +421,7 @@ public static class ArchOracle
         }
 
         if (verb == "memberrefs")
-        {
-            // D3's CENSUS (kb/Work PB6850): every member reference to the runtime or the base library that the population's
-            // assemblies hold and the generated catalogue (RuntimeMembers) does not, one per line: the paste-ready key, a TAB,
-            // the first case that has it. An empty file is a complete catalogue.
-            var missing = MemberReferenceCensus.Missing(cases, jobs, out int compiled);
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outDir))!);
-            File.WriteAllText(outDir, missing.Count == 0 ? "" : string.Join("\n", missing.Select(m => $"{m.Key}\t{m.Value}")) + "\n");
-            stdout.WriteLine($"{missing.Count} member references of {compiled} assemblies are not in the catalogue; written to {outDir}");
-            return 0;
-        }
+            return MemberReferenceCensus.Run(cases, jobs, MemberReferenceCensus.Catalogued(), outDir, stdout);
 
         var lines = new string[cases.Count];
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();

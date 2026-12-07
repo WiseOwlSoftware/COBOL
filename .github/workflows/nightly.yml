@@ -13,6 +13,9 @@ name: Nightly
 #               a tooling path (the merge group runs them there only when one did), and the `--built` phase on both.
 #   differential  the GnuCOBOL differential (scripts/battery.sh, its phase 3 and the phases it needs): the external corpus
 #               through the built compiler, red on any per-case verdict flip against the committed baseline.
+#   member-census  drift test D3 over the WHOLE oracle population (`WiseOwl.Cobol.ArchOracle memberrefs`, kb/Work PB6850): every
+#               member reference to the runtime or the base library a compiled program holds is a catalogue entry. The
+#               merge group runs every 60th case of it; this job compiles all of them, red on any miss.
 #   shard-spread  how evenly the day's merge-group shards divided the test work (scripts/shard_weights.py report): above
 #               1.5 times the mean is the signal that the weights file needs regenerating (kb/Work PB4323, R7;
 #               `python scripts/shard_weights.py generate`); live since the merge group shards by it (PB4329).
@@ -301,6 +304,60 @@ jobs:
         with:
           name: nightly-runner-drift-windows-${{ matrix.leg }}
           path: runner-drift-out/
+
+  # ── D3, THE MEMBER-REFERENCE CENSUS OF THE WHOLE ORACLE POPULATION (kb/Work PB6850 R1-1; DESIGN-backend-abstraction.md
+  # §2.3). Every member reference to the runtime or the base library that an assembly of the population holds must be an
+  # entry of the generated catalogue (RuntimeMembers), or a CIL lowering of that program has nothing to import. The gate
+  # and the merge group run D3 on every 60th case (RuntimeMemberCatalogueDriftTests); this job compiles all of them through
+  # `WiseOwl.Cobol.ArchOracle memberrefs`, which exits 5 on any miss and writes each missing member with the first case
+  # that holds it (uploaded). Measured 2026-12-06 on the dev host: 24,291 cases, 9,399 assemblies, 146 s at 8 threads.
+  # It runs where the oracle's capture runs, in the Conformance host's output directory (the default library searches the
+  # working directory first), with the compiled-program cache off (the census observes the compiler). ──
+  member-census:
+    name: D3 member-reference census (the whole oracle population)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 60
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Build the solution (Debug, the local gate's configuration)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      - name: The census (ArchOracle memberrefs; exit 5 names each member the catalogue lacks)
+        shell: bash
+        env:
+          WISEOWL_COBOL_COMPILE_CACHE: "off"
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/member-census-out"
+          mkdir -p "$out"
+          oracle=$(ls "$GITHUB_WORKSPACE"/tests/WiseOwl.Cobol.ArchOracle/bin/Debug/*/WiseOwl.Cobol.ArchOracle.dll)
+          host=$(dirname "$(ls "$GITHUB_WORKSPACE"/tests/WiseOwl.Cobol.Tests.Conformance/bin/Debug/*/WiseOwl.Cobol.Tests.Conformance.dll)")
+          cd "$host"
+          dotnet "$oracle" memberrefs --out "$out/missing.tsv"
+      - name: Upload the census
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: nightly-member-census
+          path: member-census-out/
 
   # ── How evenly the merge group divided the work (scripts/shard_weights.py report): the slowest shard's wall over the
   # mean shard wall of one OS in one run, the worst of the newest 8 shard runs of the last 24 hours (one run's artifacts

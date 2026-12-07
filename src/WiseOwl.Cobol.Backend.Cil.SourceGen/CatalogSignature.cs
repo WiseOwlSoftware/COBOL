@@ -17,14 +17,16 @@ namespace WiseOwl.Cobol.Backend.Cil.SourceGen;
 /// <item>primitives <c>void bool char i1 u1 i2 u2 i4 u4 i8 u8 r4 r8 string object i u</c> (<c>i</c> and <c>u</c> are the native integers);</item>
 /// <item>a named type <c>[assembly]Namespace.Name`arity+Nested`arity</c>, prefixed <c>~</c> for a value type;
 /// an instantiation appends <c>&lt;argument,argument&gt;</c>;</item>
-/// <item><c>T[]</c>, <c>T&amp;</c>, <c>!n</c> (a type's parameter), <c>!!n</c> (a method's), and <c>T modreq([assembly]Name)</c> / <c>modopt</c>;</item>
+/// <item><c>T[]</c>, <c>T&amp;</c>, <c>T*</c> (a pointer: written, refused at import), <c>!n</c> (a type's parameter), <c>!!n</c> (a method's), and <c>T modreq([assembly]Name)</c> / <c>modopt</c>;</item>
 /// <item>a method <c>static|instance [assembly]Declaring::name`arity(parameter,parameter)return</c> (a constructor is <c>.ctor</c> returning <c>void</c>);</item>
 /// <item>a field <c>field static|instance [assembly]Declaring::name:type</c>.</item>
 /// </list>
 /// </summary>
 internal static class CatalogSignature
 {
-    /// <summary>A member whose shape the seam cannot state (a pointer, a multi-dimensional array): the catalogue holds no entry for it.</summary>
+    /// <summary>A member whose shape the grammar cannot state (a multi-dimensional array, a function pointer, <c>dynamic</c>): the
+    /// catalogue holds no entry for it. A pointer is stated (<c>T*</c>): its member gets an entry, so the census matches it, and
+    /// <c>SignatureReader</c> refuses that entry at import, since the seam has no pointer type.</summary>
     public sealed class UnsupportedShapeException(string message) : InvalidOperationException(message);
 
     /// <summary>The text of <paramref name="type"/> as a signature element.</summary>

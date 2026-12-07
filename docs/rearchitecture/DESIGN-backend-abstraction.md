@@ -247,20 +247,31 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   Each entry is `MemberEntry(Signature, Parameters)` or `TypeEntry(Signature)`: the **canonical signature text** and the
   parameters' names and defaults. `RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding`,
   `RuntimeMembers.Types.Int128` and `RuntimeMembers.AllMembers` are generated names; a runtime member that is renamed or
-  re-shaped stops the build of `Backend.Cil`.
+  re-shaped stops the build of `Backend.Cil`. **A name is a function of its member's own signature, never of its place among
+  its overloads:** an overloaded member adds its parameter types' simple names (and its return type's, when overloads share
+  their parameters); entries that still meet on a name all take their types' namespace-qualified names; a name that meets
+  another even then is a build error, never a number. So a new overload can take a name away (the old name stops compiling)
+  but never give it to another member. `RuntimeMemberNamesDriftTests` pins every name (`runtime-member-names.txt`).
 - **The canonical signature text** is `static|instance [assembly]Declaring::name`arity(parameters)return`, a field
   `field static|instance [assembly]Declaring::name:type`, with `~` for a value type, `<…>` for an instantiation, `!n` and `!!n`
   for generic parameters, `T[]`, `T&` and `modreq(…)`/`modopt(…)`. Three writers state the one grammar:
   `CatalogSignature` (the generator, from a symbol), `SignatureReader` (the importer, into the seam's references) and
   `CanonicalSignatures` (the drift test, from a built assembly's metadata).
 - **`ReferenceImporter` imports by signature.** `Type(TypeEntry, arguments)`, `Method(MemberEntry, declaringArguments,
-  methodArguments)` and `Field(MemberEntry)` parse the text into `IlType`/`IlMethod`/`IlFieldRef` (a core-library built-in is
-  the seam's primitive), naming the assembly by the reference assembly of its simple name. The few places where the
+  methodArguments)` and `Field(MemberEntry, declaringArguments)` parse the text into `IlType`/`IlMethod`/`IlFieldRef` (a
+  core-library built-in is the seam's primitive), naming the assembly by the reference assembly of its simple name. A
+  declaring type is instantiated over exactly the arity its text states (`Func`2` takes two; a non-generic type none), or the
+  import throws `IlModelException`: a reference to the open definition would pass the module validator and fail only when
+  the program ran. `Named(TypeEntry)` is the one way to the open definition. The few places where the
   compiler's own data names a runtime member (the repository attributes the binder builds, the members of a `NumProfile` its
   picture states) go through `CatalogIndex`, which answers an entry or fails loudly.
 - **D3, `RuntimeMemberCatalogueDriftTests`:** every member reference to the runtime or the base library in the assemblies of
-  the oracle population is a catalogue entry. `WiseOwl.Cobol.ArchOracle memberrefs --out FILE` runs it over the whole
-  population and writes the paste-ready line of each missing member. `CilCatalogueDriftTests` holds every catalogue entry to
+  the oracle population is a catalogue entry. The gate and the merge group check every 60th case; the nightly's
+  `member-census` job (`.github/workflows/nightly.yml`) runs `WiseOwl.Cobol.ArchOracle memberrefs --out FILE` over the whole
+  population every day, writing the paste-ready line of each missing member and exiting 5 on any miss. The whole census does
+  not ride the gate's program-differential capture: that capture compiles only the cases it cannot carry, and by design never
+  decides a verdict (`scripts/gate_differential.py`), so a census there would be neither whole nor loud. Its cost, 146 s at 8
+  threads for 24,291 cases on the dev host, is a nightly's. `CilCatalogueDriftTests` holds every catalogue entry to
   a definition in the reference assemblies and the runtime.
 
 The C# printer keeps emitting text (`RuntimeApi` names members with `nameof`), and the emit tree of PB6838 will call

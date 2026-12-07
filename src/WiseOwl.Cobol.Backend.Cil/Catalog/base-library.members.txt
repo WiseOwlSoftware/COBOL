@@ -1,6 +1,6 @@
 # THE BASE-LIBRARY MEMBERS A LOWERED MODULE MAY NAME (kb/Work PB6850, plan W1-9).
 # One canonical signature a line (the grammar is WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader's); `type ` names a type.
-# WiseOwl.Cobol.Compiler.SourceGen resolves each line against the compilation's reference assemblies, so a line naming a
+# WiseOwl.Cobol.Backend.Cil.SourceGen resolves each line against the compilation's reference assemblies, so a line naming a
 # member no reference defines is a build error. The runtime's own members are not listed here: the runtime marks them
 # [GeneratedCodeCallable]. RuntimeMemberCatalogueDriftTests (D3) holds this list to what generated assemblies reference.
 type [System.Runtime]System.Object

@@ -8,12 +8,13 @@ namespace WiseOwl.Cobol.Backend.Cil.Catalog;
 
 /// <summary>
 /// THE READER OF A CANONICAL SIGNATURE TEXT (kb/Work PB6850): the text the catalogue's generator writes from a compiled symbol
-/// (<c>CatalogSignature</c> in <c>WiseOwl.Cobol.Compiler.SourceGen</c>; both state the grammar) becomes the seam's references.
+/// (<c>CatalogSignature</c> in <c>WiseOwl.Cobol.Backend.Cil.SourceGen</c>; both state the grammar) becomes the seam's references.
 /// <list type="bullet">
 /// <item>a type: <c>i4</c> (a primitive: <c>void bool char i1 u1 i2 u2 i4 u4 i8 u8 r4 r8 string object i u</c>),
 /// <c>~[System.Runtime]System.Int128</c> (<c>~</c> a value type), <c>[asm]Ns.Outer`1+Inner</c> (a value-type enclosing type is
 /// written <c>Ns.~Outer</c>), <c>[asm]Ns.Type`1&lt;i4&gt;</c>, <c>T[]</c>, <c>T&amp;</c>, <c>!0</c>, <c>!!0</c>,
-/// <c>T modreq([asm]Ns.Name)</c> and <c>modopt</c>;</item>
+/// <c>T modreq([asm]Ns.Name)</c> and <c>modopt</c>; a pointer <c>T*</c> is in the grammar (the generator writes it, so the census
+/// matches a member that takes one) and refused at import, since the seam has no pointer type;</item>
 /// <item>a method: <c>static|instance DECLARING::name`arity(PARAMETERS)RETURN</c>; a field: <c>field static|instance DECLARING::name:TYPE</c>.</item>
 /// </list>
 /// </summary>
