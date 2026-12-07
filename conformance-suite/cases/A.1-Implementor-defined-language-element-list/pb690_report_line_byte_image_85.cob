@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690RPT.
@@ -58,6 +57,8 @@
        01  WS-N    PIC 9     VALUE 0.
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(30) VALUE SPACES.
+       01  WS-N-E PIC X.
+       01  WORD1-E PIC ZZZZZZZZ9.
        REPORT SECTION.
        RD  R-A PAGE LIMIT 20 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -95,11 +96,14 @@
        SHOW-LINE.
            ADD 1 TO WS-N.
            IF WS-I = 0
-               DISPLAY "LINE " WS-N " BLANK"
+               MOVE WS-N TO WS-N-E
+               DISPLAY "LINE " WS-N-E " BLANK"
            ELSE
                COMPUTE WORD1 = FUNCTION ORD(WS-LINE(2:1))
-               DISPLAY "LINE " WS-N " [" WS-LINE(1:WS-I) "] "
-                   WORD1
+               MOVE WS-N TO WS-N-E
+               MOVE WORD1 TO WORD1-E
+               DISPLAY "LINE " WS-N-E " [" WS-LINE(1:WS-I) "] "
+                   WORD1-E
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

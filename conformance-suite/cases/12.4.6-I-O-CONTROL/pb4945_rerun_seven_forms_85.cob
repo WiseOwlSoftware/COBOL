@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4945 - the seven forms of the X3.23-1985 RERUN clause
       *> (§1985:VII.2.12.4 GR2 a-g), each written once, and every

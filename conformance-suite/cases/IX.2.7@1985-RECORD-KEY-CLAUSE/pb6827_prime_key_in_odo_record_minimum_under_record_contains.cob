@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table
       *> OCCURS 1 TO 10 DEPENDING ON N). §1985:VII.3.8.4 GR15 (cite.py OK)

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.44.3-10, 1985-SR-VI.5.10.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2518 - ISO/IEC 1989:2023 section 13.18.44.3 SR10: "The entries giving the new descriptions of the
       *> storage area shall follow the entries defining the area of data-name-2, without intervening entries that

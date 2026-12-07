@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1146. ISO 14.2.1 at --std 85: Format 1 (with-sections) is the procedure division header,
       *> an optional DECLARATIVES portion made of sections, then sections only; each section is "[ sentence ]

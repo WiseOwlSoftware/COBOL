@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5069 - 1985:VII.2.7.4 GR6: "all PADDING CHARACTER clauses in the run unit which are associated with that
       *> file connector must have the same specifications. If data-name-1 is specified, it must reference an external data

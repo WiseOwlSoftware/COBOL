@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.28.3-10]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.28.3 SR10 — "The words THROUGH and THRU are
       *> equivalent." (FORMAT 1.)
@@ -19,15 +18,15 @@
       *>
       *> The paragraphs add distinct decimal weights (100 / 10 / 1), so
       *> the printed total NAMES the paragraphs that ran:
-      *>   FULL  P1 THRU P3 -> 0111 (all three; §2023:14.9.28.4 GR5b
+      *>   FULL  P1 THRU P3 -> 111 (all three; §2023:14.9.28.4 GR5b
       *>         returns "after the last statement of procedure-name-2")
-      *>   PART  P1 THRU P2 -> 0110 (P3 must NOT run — a range that
-      *>         ran to the end of the source unit would print 0111)
+      *>   PART  P1 THRU P2 -> 110 (P3 must NOT run — a range that
+      *>         ran to the end of the source unit would print 111)
       *>   LOOP  Q1 THRU Q2 UNTIL K > 2 — the range combined with the
       *>         Format-1 until-phrase, so the equivalence is asserted
       *>         where the range is RE-ENTERED. Q2 bumps K, so
       *>         §2023:14.9.28.4 GR10 gives three passes before K > 2 holds:
-      *>         3 x 110 = 0330.
+      *>         3 x 110 = 330.
       *>
       *> The rule is worded identically in COBOL-85/2002/2014/2023.
        IDENTIFICATION DIVISION.
@@ -42,6 +41,12 @@
        01 R-LT PIC 9(4) VALUE 0.
        01 R-LH PIC 9(4) VALUE 0.
        01 K    PIC 9(2) VALUE 0.
+       01  R-FT-E PIC ZZZ9.
+       01  R-FH-E PIC ZZZ9.
+       01  R-PT-E PIC ZZZ9.
+       01  R-PH-E PIC ZZZ9.
+       01  R-LT-E PIC ZZZ9.
+       01  R-LH-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
       *> The FULL range, both spellings.
@@ -52,9 +57,12 @@
            PERFORM P1 THROUGH P3.
            MOVE TGT TO R-FH.
            IF R-FT = R-FH
-               DISPLAY "SR10-FULL=OK " R-FT
+               MOVE R-FT TO R-FT-E
+               DISPLAY "SR10-FULL=OK " R-FT-E
            ELSE
-               DISPLAY "SR10-FULL=BAD " R-FT " " R-FH
+               MOVE R-FT TO R-FT-E
+               MOVE R-FH TO R-FH-E
+               DISPLAY "SR10-FULL=BAD " R-FT-E " " R-FH-E
            END-IF.
       *> A range that STOPS SHORT, both spellings.
            MOVE 0 TO TGT.
@@ -64,9 +72,12 @@
            PERFORM P1 THROUGH P2.
            MOVE TGT TO R-PH.
            IF R-PT = R-PH
-               DISPLAY "SR10-PART=OK " R-PT
+               MOVE R-PT TO R-PT-E
+               DISPLAY "SR10-PART=OK " R-PT-E
            ELSE
-               DISPLAY "SR10-PART=BAD " R-PT " " R-PH
+               MOVE R-PT TO R-PT-E
+               MOVE R-PH TO R-PH-E
+               DISPLAY "SR10-PART=BAD " R-PT-E " " R-PH-E
            END-IF.
       *> The range under an until-phrase, both spellings.
            MOVE 0 TO TGT.
@@ -78,9 +89,12 @@
            PERFORM Q1 THROUGH Q2 UNTIL K > 2.
            MOVE TGT TO R-LH.
            IF R-LT = R-LH
-               DISPLAY "SR10-LOOP=OK " R-LT
+               MOVE R-LT TO R-LT-E
+               DISPLAY "SR10-LOOP=OK " R-LT-E
            ELSE
-               DISPLAY "SR10-LOOP=BAD " R-LT " " R-LH
+               MOVE R-LT TO R-LT-E
+               MOVE R-LH TO R-LH-E
+               DISPLAY "SR10-LOOP=BAD " R-LT-E " " R-LH-E
            END-IF.
            STOP RUN.
 

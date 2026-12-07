@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.27.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5150 - the LEGAL side of the global-subordinate uniqueness rule. SUB-G is subordinate to the GLOBAL record GLB,
       *>   so it is a global name (§2023:13.18.27.4 GR1, cite.py: OK) and the contained program reads it. No other item of the

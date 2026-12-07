@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 and 14.9.35.4 GR15 (Annex A.2
       *> items 64 and 49): when the number of bytes to be written is greater
@@ -74,6 +73,7 @@
        01  RL-KEY            PIC 9(4).
        01  VF-LEN            PIC 99.
        01  WS-SRC            PIC X(20) VALUE "0123456789ABCDEFGHIJ".
+       01  VF-LEN-E PIC Z9.
        PROCEDURE DIVISION.
       *> Relative file: WRITE, WRITE FROM, REWRITE, REWRITE FROM.
        PB4305-LEAD.
@@ -139,7 +139,8 @@
            CLOSE VF
            OPEN I-O VF
            READ VF AT END CONTINUE END-READ
-           DISPLAY "V1 READ=" VF-ST " LEN=" VF-LEN
+           MOVE VF-LEN TO VF-LEN-E
+           DISPLAY "V1 READ=" VF-ST " LEN=" VF-LEN-E
                    " [" VF-LONG (1:VF-LEN) "]"
            MOVE ALL "Q" TO VF-LONG
            MOVE "vwxyz" TO VF-SHORT
@@ -149,7 +150,8 @@
            CLOSE VF
            OPEN INPUT VF
            READ VF AT END CONTINUE END-READ
-           DISPLAY "V1 READ2=" VF-ST " LEN=" VF-LEN
+           MOVE VF-LEN TO VF-LEN-E
+           DISPLAY "V1 READ2=" VF-ST " LEN=" VF-LEN-E
                    " [" VF-LONG (1:VF-LEN) "]"
            CLOSE VF
            STOP RUN.

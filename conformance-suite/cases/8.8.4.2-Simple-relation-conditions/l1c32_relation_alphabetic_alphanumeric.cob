@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.2.1-2, GR-8.8.4.2.1-3, GR-8.8.4.2.1-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.8.4.2.1 2) 3) 7) — relations between alphabetic and alphanumeric operands
       *>

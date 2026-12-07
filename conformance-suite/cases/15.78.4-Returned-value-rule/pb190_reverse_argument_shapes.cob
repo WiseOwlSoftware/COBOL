@@ -3,7 +3,6 @@
       *> rules: [RV-15.78.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB190 - FUNCTION REVERSE, ISO 15.78.4 r1: "If argument-1 is a character string of length n, the
       *> returned value is a character string of length n such that for 1 <= j <= n, the character in position j

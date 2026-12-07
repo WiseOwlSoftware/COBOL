@@ -4,7 +4,6 @@
       *>    FMT-15.49.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.44.4 RV1 — FUNCTION INTEGER returns "the greatest integer less than or equal to the value of
       *> argument-1", exercised at --std 85 (the edition leg conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes cannot

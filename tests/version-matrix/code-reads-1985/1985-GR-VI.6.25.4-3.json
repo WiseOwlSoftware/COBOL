@@ -2,67 +2,75 @@
  "rule-id": "1985-GR-VI.6.25.4-3",
  "rule-digest": "8e668ac78738",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-b",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
-   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "b9eebbff07773cb57424f4183184a4999fd6be10347cfa0211d0285888591780",
-   "refuter": "1d11b190b3d561d2190afa9c4c0047026b5e3ffbfcbcea2f0a9ebd31e492c66b"
+   "reader": "0d6d399ccf91989d44c9e589a7fc3890ca831df66314a324e928668a98104924",
+   "refuter": "ed30e6a429f528bae43a3548450e3dc4a249a14462c3df09ae4b0bfa98955af3"
   }
  },
  "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "rule-id": "1985-GR-VI.6.25.4-3",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 a figurative constant (ZERO/ZEROS/ZEROES, SPACE/SPACES, HIGH-VALUE(S), LOW-VALUE(S), QUOTE(S), or a symbolic-character) written as a STRING sending literal-1 or as a DELIMITED BY literal-2 stands for exactly one DISPLAY character of its value (plural spellings included); the ALL-literal forms are excluded by SR1 and must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString",
+  "requirement": "At --std 85, a figurative constant (SPACE, ZERO, QUOTE, HIGH-VALUE, LOW-VALUE, a symbolic-character) written as a STRING sending literal-1 or delimiter literal-2 must act as one DISPLAY character whose value is the figurative's character (HIGH/LOW-VALUE from the program collating sequence), and an ALL figurative there is refused by SR1; the witness covers SPACE, QUOTE and ZERO senders.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#ReadOperand; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
-    "switches": "diagnostic wording and citation only (Edition.Cite / CiteRuleByChain: 'must not be' vs 'shall not be', §1985:VI.6.25.3 SR1 vs §2023:14.9.43.3 SR2); the ALL screen itself is edition-blind",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement",
+    "switches": "registry row string-delimited-omitted-2002: a STRING whose last sending phrase has no DELIMITED phrase is refused COBOL0900 at 85; from 2002 DELIMITED BY SIZE is implied",
+    "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr1Offence",
-    "switches": "usage/class requirement wording for the operand-class screen (SR2 at 1985); does not touch the figurative one-character image",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+    "switches": "citation text only (must not be / shall not be; §1985 vs §2023 rule numbers) for the SR1/SR2 refusals; delimiter and sender binding are edition-invariant",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|Version|CobolVersion in StringEmitter.cs, OperandText.cs AsString figurative arm, FigurativeLiterals.cs and FigurativeConstants.FillChar: none; the only edition-dependent input on the run-time path is BoundStringStmt.CharacterCategory (National vs Alphanumeric from identifier-3's class), which is Alphanumeric at 1985 since 1985 has no national class.",
-  "behaviour-differs-by-edition": "no: the one-character image is the same; later editions add a national context (2023 GR2 takes identifier-3's usage) which 1985 lacks",
-  "witnesses-cover": "part: the witnesses exercise ZEROS as literal-1 only; not exercised are SPACE/QUOTE/HIGH-VALUE/LOW-VALUE/symbolic-character as literal-1, any figurative as literal-2 (delimiter), and the SR1 ALL refusals",
+  "edition-search": "grep Edition/Version/ConstructRegistry over StringEmitter.cs and CobolStringOps.cs (none) and StringUnstringBinder#BindString (Cite/CiteRule wording only); VersionConformancePass#VisitStringStatement is the one behaviour gate.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf02_03 covers SPACE/QUOTE/ZERO as literal-1 and SPACE/ZERO as literal-2; not HIGH-VALUE/LOW-VALUE (with and without a PROGRAM COLLATING SEQUENCE), plural spellings, symbolic-characters, or the ALL refusal.",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c1str.cob",
-    "printed": "[0 \"*0 \"-----] P=08 / P=05 / HL OK / [AB----------] / [AB----------] / [AB CD12X----] / [12GHIGHI----]",
-    "expected": "each figurative (ZERO SPACE QUOTE STAR(symbolic 43) ZEROES SPACES QUOTES) transfers one character, pointer advances by 7; HIGH-VALUE LOW-VALUE HIGH-VALUES LOW-VALUES transfer one character each (P=05); DELIMITED BY SPACE and BY SPACES both delimit at the single space of 'AB CD*EF'; STAR, ZERO, QUOTE, ZEROS, HIGH-VALUE, LOW-VALUE each delimit on one character"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5str.cob",
+    "printed": "T7 [ABCD*XY.....] (QUOTE and symbolic STAR one character, as sender and delimiter); T8 OK (HIGH-VALUE LOW-VALUE senders one character each, the rest untouched); T10 [ 0\".........] (SPACES ZEROES QUOTES senders one character each); T9 and T11 plural delimiters one character",
+    "expected": "an implicit one character DISPLAY item (§1985:VI.6.25.4 GR3)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c6pcs.cob",
+    "printed": "P1 OK (STRING HIGH-VALUE LOW-VALUE under PROGRAM COLLATING SEQUENCE STANDARD-1 equals MOVE HIGH-VALUE/LOW-VALUE to X(1)); P3 [AB..] (DELIMITED BY HIGH-VALUE)",
+    "expected": "the one character is the collating sequence's extreme, as in any other association"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c1bad1.cob",
-    "printed": "error COBOL1757: STRING sending operand 'ALL SPACES' is a figurative constant that begins with the word ALL, which literal-1 must not be (§1985:VI.6.25.3 SR1)",
-    "expected": "refused (SR1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5r2.cob",
+    "printed": "COBOL1757 STRING sending ALL \"*\" refused (§1985:VI.6.25.3 SR1)",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c1bad2.cob",
-    "printed": "error COBOL1757: STRING DELIMITED BY 'ALL ZERO': the delimiter is a figurative constant that begins with the word ALL, which literal-2 must not be (§1985:VI.6.25.3 SR1)",
-    "expected": "refused (SR1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5r1.cob",
+    "printed": "COBOL1757 DELIMITED BY ALL SPACES refused",
+    "expected": "refused"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c1bad3.cob",
-    "printed": "error COBOL1757: STRING sending operand 'ALL \"AB\"' is a figurative constant that begins with the word ALL ... (§1985:VI.6.25.3 SR1)",
-    "expected": "refused (SR1)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c1str.cob (first run, c1str-001)",
-    "printed": "error COBOL0900: the apostrophe-delimited literal requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "1985 delimits nonnumeric literals by quotation marks only (§1985:IV.4.2.2.2.1); a later-edition literal form refused"
+    "class": "witness",
+    "file": "conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the .out"
    }
   ],
   "citations": [
@@ -73,23 +81,19 @@
    {
     "cite": "§1985:VI.6.25.3 SR1",
     "check": "OK  §1985:VI.6.25.3 SR1  (║6.25.3 Syntax Rules║)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.2.3 GRL2.2",
+    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.2  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.2"
    }
   ],
-  "notes": "The binder binds a figurative to BoundFigurative (or a symbolic-character to a BoundAllLiteral without the ALL word) and OperandText.AsString renders a BoundFigurative as new string(fill,1) through FigurativeConstants.FillChar under the program collating sequence; the delimiter path uses the same operand binder. Every figurative spelling, as sender and delimiter, gave one character; the ALL forms are refused at bind time.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Every figurative form probed is one character as sender and as delimiter; the character comes from the one FillChar rule, so HIGH/LOW-VALUE under a PCS agree with MOVE. FUNCTION ORD of that HIGH-VALUE under STANDARD-1 printed 536 (the implementor's extension of the sequence over the native set; not this rule)."
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.25.4-3",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "Probes under E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-b/src. r1hv.cob/r1hv2.cob: STRING HIGH-VALUE LOW-VALUE (and a symbolic-character) DELIMITED BY SIZE under PROGRAM COLLATING SEQUENCE IS REV (ALPHABET REV IS 256 THROUGH 1): the pointer advances one per figurative (P=04), the STRING image of HIGH-VALUE equals the MOVE image (SAME), and STRING ... DELIMITED BY HIGH-VALUE delimits on one character. HIGH-VALUE came out as U+FFFF, not NUL. I checked this against the documented native coded character set (docs/conformance/7/DOC-A.1-31.md: 65,536 BMP code units). Under that set a 256-character alphabet leaves U+0100..U+FFFF after it in native order, so U+FFFF IS the highest character in the program collating sequence. That is not a defect, and the value of HIGH-VALUE belongs to IV.4.2.2.2.3 item 3, not to this rule. r1bad.cob: STRING ALL STAR (symbolic) -> COBOL1757 (SR1); r1bad2.cob: DELIMITED BY ALL HIGH-VALUES -> COBOL1757 (SR1); r1bad3.cob: numeric literal sender -> COBOL1626 (SR2). cite.py: OK §1985:VI.6.25.4 GR3 'it refers to an implicit one character data item whose usage is DISPLAY'; OK §1985:VI.6.25.3 SR1 'must not be a figurative constant that begins with the word ALL'; OK §1985:IV.4.2.2.2.3 (lies in GR3) 'highest ordinal position in the program collating sequence'.",
+  "classes": "b,d",
+  "evidence": "Attacked the one-character size through the POINTER and OVERFLOW arithmetic and a user-defined collating sequence (the reader used STANDARD-1 only). refute-1985-pb6839-a/src/f1.cob (runs/f1-001, --std 85, PROGRAM COLLATING SEQUENCE IS A1, ALPHABET A1 IS \"Q\" \"B\", SYMBOLIC CHARACTERS STAR IS 43): STRING SPACE ZERO QUOTE STAR LOW-VALUE DELIMITED BY SIZE WITH POINTER 2 -> [. 0\"*Q] P=07 (five figuratives, five characters, pointer +1 each); the LOW-VALUE written is the user sequence's first character Q and equals MOVE LOW-VALUE (F2 SAME, F3 Q); STRING \"AB\" ZEROS ZEROES into X(3) -> ON OVERFLOW with [AB0] P=04 (each plural figurative is one character, the second overflows); DELIMITED BY LOW-VALUES (=Q under A1) on ABQC -> [AB]; STAR as delimiter of an identifier and of a literal containing '*' -> [ABQCX]. ALL figuratives are refused by SR1 (reader c5r1/c5r2). cite.py: OK  §1985:VI.6.25.4 GR3 (6.25.4 General Rules) the text is in GR3; OK  §1985:VI.6.25.4 GR7 (6.25.4 General Rules) the text is in GR7. Side note outside this rule: the reader's FUNCTION ORD(HIGH-VALUE) = 536 under STANDARD-1 concerns the HIGH-VALUE definition (§1985:IV.4.2.2.2.3), not GR3; STRING and MOVE agree on the character.",
   "edition-sites-missed": [],
   "corrected": ""
  }

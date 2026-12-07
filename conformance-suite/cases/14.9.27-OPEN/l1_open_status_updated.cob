@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.27.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR1 — "The execution of the OPEN statement
       *> causes the value of the I-O status associated with file-name-1

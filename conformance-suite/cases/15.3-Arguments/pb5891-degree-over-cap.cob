@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5891 refused (N ** 13 - N) / 13, whose degree
       *> passes the grid test's cap.
@@ -28,8 +27,10 @@
        WORKING-STORAGE SECTION.
        01  N  PIC 99 VALUE 2.
        01  R  PIC 9(18).
+       01  R-E PIC ZZZZZZZZZZZZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD ((N ** 13 - N) / 13, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * kb/Work PB2734 - a grouping parenthesis around a CONDITION is
       * not an arithmetic context, so a ZERO beside it keeps its

@@ -3,7 +3,6 @@
       *> rules: [SR-13.16.3-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 13.16.3 SR10 (kb/Work PB515) forbids a VALUE clause on a data item of class index;
       *> an index data item takes its value from SET (14.9.39.4 GR1). This is the legal spelling beside the

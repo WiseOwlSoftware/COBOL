@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table
       *> OCCURS 1 TO 10 DEPENDING ON N) and R2 (60, the prime key FK at
@@ -18,7 +17,7 @@
       *> DERIVATION: KEY01 and KEY02 are distinct prime keys, both 00 (GR12);
       *> a third WRITE of KEY01 is the invalid key condition, 22
       *> (§1985:IX.1.3.4, the INVALID KEY phrase runs after the status is set,
-      *> §1985:IX.1.3.5). READ KEY02 finds BBBBB 01 YYYYY. A REWRITE of it
+      *> §1985:IX.1.3.5). READ KEY02 finds BBBBB  1 YYYYY. A REWRITE of it
       *> at N = 1 (FK still KEY02) is 00; a REWRITE and a READ of the absent
       *> KEY09 are 23. READ KEY01 and KEY02 give their own records.
       *> Fails if: W2 answers 22 or a READ answers 23 for KEY01 or KEY02 (the
@@ -46,6 +45,7 @@
            05  FILLER PIC X(36).
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
@@ -73,7 +73,8 @@
            OPEN I-O F.
            MOVE "KEY02" TO FK.
            READ F INVALID KEY DISPLAY "R1 INVALID".
-           DISPLAY "R1 " FS " " XX " " N " " T (1) " " FK.
+           MOVE N TO N-E
+           DISPLAY "R1 " FS " " XX " " N-E " " T (1) " " FK.
            MOVE "DDDDD" TO XX.
            MOVE 1 TO N.
            REWRITE R1 INVALID KEY DISPLAY "RW1 INVALID".

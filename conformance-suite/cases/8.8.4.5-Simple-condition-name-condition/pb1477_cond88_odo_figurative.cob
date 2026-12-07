@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.5.3-2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1477 - a level-88 condition-name on an occurs-depending group item compares
       *> the conditional variable at its CURRENT extent, exactly as the relation condition does.

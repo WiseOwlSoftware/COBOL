@@ -4,7 +4,6 @@
       *>    FMT-13.18.45.2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.16.3 SR22 data description entry, FORMAT 2 (renames) —
       *> "The words THROUGH and THRU are equivalent."

@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.34.3-4]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.34.3 SR4 LINAGE clause — "Integer-3, integer-4 may
       *> be zero."
@@ -101,34 +100,44 @@
        WORKING-STORAGE SECTION.
        01 LZ PIC 9(3).
        01 LN PIC 9(3).
+       01  LZ-E PIC ZZ9.
+       01  LN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRTZ.
            OPEN OUTPUT PRTN.
            MOVE LINAGE-COUNTER OF PRTZ TO LZ.
            MOVE LINAGE-COUNTER OF PRTN TO LN.
-           DISPLAY "OPEN Z=" LZ " N=" LN.
+           MOVE LZ TO LZ-E
+           MOVE LN TO LN-E
+           DISPLAY "OPEN Z=" LZ-E " N=" LN-E.
            MOVE "AAAA" TO Z-REC.
            MOVE "AAAA" TO N-REC.
            WRITE Z-REC.
            WRITE N-REC.
            MOVE LINAGE-COUNTER OF PRTZ TO LZ.
            MOVE LINAGE-COUNTER OF PRTN TO LN.
-           DISPLAY "W1 Z=" LZ " N=" LN.
+           MOVE LZ TO LZ-E
+           MOVE LN TO LN-E
+           DISPLAY "W1 Z=" LZ-E " N=" LN-E.
            MOVE "AAAA" TO Z-REC.
            MOVE "AAAA" TO N-REC.
            WRITE Z-REC.
            WRITE N-REC.
            MOVE LINAGE-COUNTER OF PRTZ TO LZ.
            MOVE LINAGE-COUNTER OF PRTN TO LN.
-           DISPLAY "W2 Z=" LZ " N=" LN.
+           MOVE LZ TO LZ-E
+           MOVE LN TO LN-E
+           DISPLAY "W2 Z=" LZ-E " N=" LN-E.
            MOVE "AAAA" TO Z-REC.
            MOVE "AAAA" TO N-REC.
            WRITE Z-REC.
            WRITE N-REC.
            MOVE LINAGE-COUNTER OF PRTZ TO LZ.
            MOVE LINAGE-COUNTER OF PRTN TO LN.
-           DISPLAY "W3 Z=" LZ " N=" LN.
+           MOVE LZ TO LZ-E
+           MOVE LN TO LN-E
+           DISPLAY "W3 Z=" LZ-E " N=" LN-E.
            CLOSE PRTZ.
            CLOSE PRTN.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.17.3-2, SR-14.9.42.3-1, 1985-SR-VI.6.15.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2610 - a Format 1 GO TO (and a STOP RUN) written directly before a CONDITIONAL statement is the
       *> last statement of its consecutive sequence of imperative statements, so it is legal. The rules carry no

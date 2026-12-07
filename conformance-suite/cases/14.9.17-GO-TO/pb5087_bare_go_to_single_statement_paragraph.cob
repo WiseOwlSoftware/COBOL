@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.17.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5087 - 1985 VI.6.15.3 SR3: "A format 1 GO TO
       *>   statement, without procedure-name-1, can only appear in a

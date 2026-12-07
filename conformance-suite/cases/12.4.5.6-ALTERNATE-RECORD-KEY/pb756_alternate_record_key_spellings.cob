@@ -3,7 +3,6 @@
       *> rules: [FMT-12.4.5.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB756 - the ALTERNATE RECORD KEY clause's printed spellings, which the tightening of
       *> `RECORD?` to `RECORD` must keep. ISO 12.4.5.6.2 prints `ALTERNATE RECORD KEY IS data-name-1 ...`

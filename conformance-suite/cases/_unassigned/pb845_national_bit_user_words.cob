@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB845. COBOL-85's 8.9 list does not reserve NATIONAL or
       *> BIT (both were added in COBOL-2002), so at this edition each is

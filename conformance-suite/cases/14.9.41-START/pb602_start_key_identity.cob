@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.41.3-5, 1985-SR-VIII.4.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB602 - "SHALL BE THE DATA ITEM" IS AN IDENTITY OVER DATA ITEMS. This is the POSITIVE control
       *> for it: every form below IS the item its rule names, or is a reference whose identity the standard makes
@@ -32,10 +31,10 @@
       *> L2INV=NO / L2V=K1   SR6 a) is satisfied by the prime record key itself.
       *> L3=WXYZ             GR2 - the THROUGH alias is an alphanumeric group item spanning WS-G1 and WS-G2, so
       *>                     a four-character move fills both.
-      *> L4=0007             GR1 - the non-THROUGH alias has WS-RK's attributes (PIC 9(4)) and WS-RK's storage,
+      *> L4=   7             GR1 - the non-THROUGH alias has WS-RK's attributes (PIC 9(4)) and WS-RK's storage,
       *>                     so MOVE 7 TO RK-ALIAS makes WS-RK 0007. Splitting the IDENTITY question out of the
       *>                     place must not disturb either.
-      *> L5=0010             GR1 again, as a RECEIVING arithmetic operand: ADD 3 TO RK-ALIAS is arithmetic on
+      *> L5=  10             GR1 again, as a RECEIVING arithmetic operand: ADD 3 TO RK-ALIAS is arithmetic on
       *>                     WS-RK's own numeric description.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB602KEYID85.
@@ -65,6 +64,7 @@
           05 WS-G2  PIC X(2).
        66 RK-ALIAS RENAMES WS-RK.
        66 G-ALIAS RENAMES WS-G1 THROUGH WS-G2.
+       01  WS-RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RLF
@@ -104,7 +104,9 @@
            MOVE "WXYZ" TO G-ALIAS
            DISPLAY "L3=" WS-G1 WS-G2
            MOVE 7 TO RK-ALIAS
-           DISPLAY "L4=" WS-RK
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "L4=" WS-RK-E
            ADD 3 TO RK-ALIAS
-           DISPLAY "L5=" WS-RK
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "L5=" WS-RK-E
            STOP RUN.

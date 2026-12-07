@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.4-1, SR-14.9.39.3-5, AR-15.67.3-5]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB60 (AR-15.67.3-5), the edition-invariant half at COBOL-85: a container's CONFIGURATION SECTION
       *> applies to its contained programs (12.3.4 GR1; 12.3.3 SR1 - the containee cannot restate it).
