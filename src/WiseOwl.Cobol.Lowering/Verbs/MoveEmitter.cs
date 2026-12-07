@@ -692,7 +692,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <c>long</c>; more (COBOL-2002+ wide receivers, ISO §2023:8.3.3.3.2, and a 1985 edited picture) decode through the ONE
     /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128 — numeric design D1).</summary>
     private NumX? AllLiteralNumber(BoundOperand source, DataItem target) => FillNumber(ctx, source, target) is { } fill
-        ? fill.Digits.Length <= 18
+        ? fill.Digits.Length <= ArithmeticEmitter.LongDigits
             ? new NumX($"{long.Parse(fill.Digits)}L", fill.Scale)
             : new NumX(RuntimeApi.NumDigitMagnitude(CsLiteral(fill.Digits)), fill.Scale)
         : null;
@@ -722,7 +722,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     /// <summary>True when a MOVE source carries a NUMERIC VALUE for the §2023:14.9.25.4 GR5 editing path into a
     /// numeric-edited receiver: a numeric literal/expression, figurative ZERO, a numeric data item, OR a
-    /// numeric-EDITED data item (GR5 + GR6d1 — a numeric-edited sender is DE-EDITED to its numeric value, which may be
+    /// numeric-EDITED data item (GR5 + GR6d.1 — a numeric-edited sender is DE-EDITED to its numeric value, which may be
     /// signed, before being re-edited into the receiver mask). A plain alphanumeric source is NOT numeric — it moves
     /// as characters (the §2023:14.9.25.3 Table-16 unsigned-integer edit at the fall-through arm).</summary>
     private bool IsNumericOperand(BoundOperand source, DataItem target) => source switch

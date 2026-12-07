@@ -11,6 +11,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
+/// <summary>How a store's <c>Int128</c> result reaches a receiver's carrier (<see cref="ArithmeticEmitter.NarrowingOf"/>): the explicit narrowing to <c>long</c>
+/// (at most <see cref="ArithmeticEmitter.LongDigits"/> digits), none for a wide signed item, to <c>ulong</c> for an unsigned 8-byte binary item, and the
+/// <c>unchecked</c> reinterpretation as <c>UInt128</c> for an unsigned 16-byte one.</summary>
+internal enum StoreNarrowing { Long, Wide, UnsignedLong, UnsignedWide }
+
 /// <summary>The arithmetic emitter (P7 Step 9h — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the orchestrator partial): ADD/SUBTRACT/MULTIPLY/DIVIDE/COMPUTE
 /// bodies plus the shared services every numeric-storing verb consumes — the <c>EmitArith</c> ON SIZE ERROR /
@@ -967,12 +972,26 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// container BITS as <c>UInt128</c> (<c>CobolNum.WrapBinary</c>'s documented 16-byte contract — kb/Work R10);
     /// a signed 19+-digit item (the 2002+ wide tier) stores the Int128 directly. Keyed on the CARRIER, never the
     /// digit count — the digit-count key is exactly how the F75 fold/storage disagreement shipped.</summary>
-    public static string Narrow(string expr, DataItem item) => item.Pic switch
+    public static string Narrow(string expr, DataItem item) => NarrowingOf(item.Pic) switch
     {
-        { IsUnsignedWideBinary: true } => $"unchecked((UInt128)({expr}))",
-        { IsUnsignedLongBinary: true } => $"(ulong)({expr})",
-        { Digits: > 18 } => expr,
+        StoreNarrowing.UnsignedWide => $"unchecked((UInt128)({expr}))",
+        StoreNarrowing.UnsignedLong => $"(ulong)({expr})",
+        StoreNarrowing.Wide => expr,
         _ => $"(long)({expr})",
+    };
+
+    /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: a store's narrowing (<see cref="NarrowingOf"/>) and a fill's
+    /// <c>long</c> constant (<c>MoveEmitter.AllLiteralNumber</c>, <c>NumericMove</c>) read it.</summary>
+    public const int LongDigits = 18;
+
+    /// <summary>⛔ THE ONE rule for how the <c>Int128</c> a store returns reaches the receiver's carrier, read by <see cref="Narrow"/>'s text and by
+    /// <c>NumericMove</c>'s nodes (kb/Work PB6872), so the two cannot narrow differently.</summary>
+    public static StoreNarrowing NarrowingOf(PicInfo? pic) => pic switch
+    {
+        { IsUnsignedWideBinary: true } => StoreNarrowing.UnsignedWide,
+        { IsUnsignedLongBinary: true } => StoreNarrowing.UnsignedLong,
+        { Digits: > LongDigits } => StoreNarrowing.Wide,
+        _ => StoreNarrowing.Long,
     };
 
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed
