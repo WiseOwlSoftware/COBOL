@@ -22,6 +22,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly RuntimeType Equatable = new(new TypeRef("System.Runtime", "System", "IEquatable`1", 1));
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
+    private static readonly MethodRef SumParams = new(ConsoleT, "Sum", [new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Int])], VoidT, true, 0, MethodRole.Ordinary, [], true);
     private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
@@ -104,6 +105,9 @@ public sealed class EmitDeclarationRulesTests
         { "B2", "an implicit conversion to long stands where C# would not apply it" },
         { "B2b", "an implicit conversion to double stands where C# would not apply it" },
         { "B2c", "an implicit conversion to long stands where C# would not apply it" },
+        { "B2d", "names the explicit operator 'op_Explicit'" },
+        { "B3", "the params elements of 'Sum' are long, the parameter's are int" },
+        { "B3b", "which has no params element type" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -160,8 +164,12 @@ public sealed class EmitDeclarationRulesTests
             b.Convert(K(b, 4), Long, ConversionKind.NumericWiden, isImplicit: true)))), ret: Long, isStatic: true),
         "B2b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "WriteLine", [DoubleT], VoidT, true, 0), null,
             b.Convert(K(b, 1), DoubleT, ConversionKind.NumericWiden, isImplicit: true)))), isStatic: true),
+        "B2d" => Wrap(b => b.Block(b.Return(b.Convert(b.Load(b.LocalAt(b.NewLocal("x", new PrimitiveType(Primitive.Int128)))), Long, ConversionKind.UserDefined, isImplicit: true,
+            userMethod: new MethodRef(new PrimitiveType(Primitive.Int128), "op_Explicit", [new PrimitiveType(Primitive.Int128)], Long, true, 0)))), ret: Long, isStatic: true),
         "B2c" => Wrap(b => b.Block(b.Do(b.Lambda(null, [], b.Block(b.Return(b.Convert(K(b, 1), Long, ConversionKind.NumericWiden, isImplicit: true))), FuncOfLong, isStatic: true))),
             isStatic: true),
+        "B3" => Wrap(b => b.Block(b.Do(b.Call(SumParams, null, b.ArrayInit(Long, b.Constant(Long, 1L)))))),
+        "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
 
@@ -197,7 +205,7 @@ public sealed class EmitDeclarationRulesTests
         // Every state-bearing property: a primary-constructor parameter, and any public property with a setter or init accessor declared in a record's body
         // (review round 6, R6-2), less the inherited Origin and the compiler's EqualityContract. A computed property (PropertyDecl.GetterName) has neither.
         var properties = typeof(EmitDecl).Assembly.GetTypes()
-            .Where(t => t.IsSubclassOf(typeof(EmitDecl)) && !t.IsAbstract)
+            .Where(t => (t.IsSubclassOf(typeof(EmitDecl)) && !t.IsAbstract) || t == typeof(MethodRef) || t == typeof(CtorRef))   // and the references a call carries (B1, B2)
             .SelectMany(t => t.GetConstructors(BindingFlags.Public | BindingFlags.Instance).MaxBy(c => c.GetParameters().Length)!.GetParameters().Select(p => p.Name!)
                 .Concat(t.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod is not null && p.Name is not ("Origin" or "EqualityContract"))
                     .Select(p => p.Name))

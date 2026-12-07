@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using WiseOwl.Cobol.Lowering;
@@ -135,15 +136,55 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(Store n) => $"{Print(n.Place)} = {Target(n.Value)}";
 
+    /// <summary>A call prints as the C# that names it: <c>Type.Method(args)</c> or <c>receiver.Method(args)</c>; a property accessor prints as the property (<c>receiver.Prop</c>,
+    /// <c>receiver[args]</c>, <c>receiver.Prop = value</c>), since C# cannot call <c>get_Prop</c> by name. A user-defined operator has no arm until a family builds one, and an init accessor never is one (a <see cref="PropertyInit"/> sets it).</summary>
     string IEmitExprVisitor<string>.Visit(Call n)
     {
         var method = n.Target.Definition;
-        string callee = n.Receiver is { } receiver ? Operand(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        string callee = n.Receiver is { } receiver ? ReceiverText(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        switch (method.Role)
+        {
+            case MethodRole.Getter:
+                return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
+            case MethodRole.Setter:
+                string value = Print(n.Args[^1]);
+                return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
+            case MethodRole.Initializer:
+                throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit (kb/Work PB6838, PB6870)");
+            case MethodRole.Operator:
+                throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
+        }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", n.Args.Select(Print))})";
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.Defaults, method.IsParams))})";
     }
 
-    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", n.Args.Select(Print))})";
+    /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
+    /// emitters wrote, since the runtime member declares the default). Only trailing arguments can be left out, never one with another after it.</summary>
+    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<ParameterDefault> defaults, bool isParams)
+    {
+        // a params call's expanded form (rule B3): the elements are the last arguments, as every emitter wrote them
+        if (isParams && args is [.., ArrayInit expanded])
+            return args.Take(args.Length - 1).Select(Print).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
+        int count = args.Length;
+        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
+        return args.Take(count).Select(Print);
+    }
+
+    /// <summary>One element of a params call's expanded form. A lone element that could convert to the params collection itself (a null, an <c>object</c>, an array) would bind the NORMAL
+    /// form in C# (<c>MaxString(null)</c> is the empty span, not a span of one null), so it prints cast to the element type, which only the expanded form accepts.</summary>
+    private string ExpandedElement(EmitExpr element, EmitType elementType, int count) =>
+        count == 1 && (element is Constant { Value: null } || EmitTypeText.Is(elementType, Primitive.Object) || elementType is ArrayType)
+            ? $"({CSharpTypeText.Of(elementType)}){Operand(element)}"
+            : Print(element);
+
+    /// <summary>A receiver is the value the member is read from; a struct receiver the tree states as its address (<c>ref x</c>) is the place itself in C#, which takes the address.</summary>
+    private string ReceiverText(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
+
+    /// <summary>The property an accessor belongs to (<c>get_Numeric</c> is <c>Numeric</c>; an indexer's is never printed by name).</summary>
+    private static string PropertyName(MethodRef accessor) =>
+        accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
+
+    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.Defaults, n.Ctor.IsParams))})";
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 
@@ -209,7 +250,8 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         BinaryOp.Less => "<",
         BinaryOp.LessOrEqual => "<=",
         BinaryOp.Greater => ">",
-        _ => op == BinaryOp.GreaterOrEqual ? ">=" : throw new InvalidOperationException($"no C# operator for {op}"),
+        BinaryOp.GreaterOrEqual => ">=",
+        _ => throw new InvalidOperationException($"no C# operator for {op}"),
     };
 }
 

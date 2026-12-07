@@ -38,10 +38,11 @@ internal static class EmitDeclarationChecker
         new("D14", "a field, property, method return or parameter type names a module type less accessible than the member", "CS0050, CS0051, CS0052, CS0053", "(C# only)"),
         new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, or an argument is no attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum)", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature)"),
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a parameterless constructor of a type that is no static class), reads a constant through a field reference, or stores to a readonly field or takes its address by ref or out", "CS0117, CS1061, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
-        new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload)", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
+        new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
+        new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
     ];
 
-    /// <summary>For every property of every declaration node (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
+    /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
     public static readonly FrozenDictionary<string, string> PropertyRules = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["ModuleDecl.Name"] = "none: the output assembly's name, which the driver chooses; no printer spells it in a declaration",
@@ -65,6 +66,20 @@ internal static class EmitDeclarationChecker
         ["FieldDecl.Nullability"] = "D11",
         ["FieldDecl.IsStatic"] = "D5 B1",
         ["FieldDecl.IsReadOnly"] = "B1",
+        // the member references a body's calls carry: a reference to a module member is checked against its declaration (B1); the call's argument rule is B2
+        ["MethodRef.DeclaringType"] = "B1",
+        ["MethodRef.Name"] = "B1",
+        ["MethodRef.ParameterTypes"] = "B1 B3",
+        ["MethodRef.ReturnType"] = "B1",
+        ["MethodRef.IsStatic"] = "B1",
+        ["MethodRef.GenericArity"] = "none: the call's own check (type arguments given as the arity states), not a declaration rule",
+        ["MethodRef.Role"] = "none: presentation for the C# printer (accessor, init accessor, operator); no declaration states it",
+        ["MethodRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
+        ["MethodRef.IsParams"] = "B3",
+        ["CtorRef.DeclaringType"] = "B1",
+        ["CtorRef.ParameterTypes"] = "B1 B3",
+        ["CtorRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
+        ["CtorRef.IsParams"] = "B3",
         ["FieldDecl.Visibility"] = "D14",
         ["FieldDecl.Attributes"] = "D15",
         ["MethodDecl.Name"] = "D3 D6 D7 B1",
