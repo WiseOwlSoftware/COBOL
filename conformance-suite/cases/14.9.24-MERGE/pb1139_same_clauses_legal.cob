@@ -3,6 +3,7 @@
       *> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1139 - THE LEGAL SPELLINGS NEXT TO THE SAME-CLAUSE RULES COMPILE (compile-only; the refusals are the
       *> negatives pb1139-sort-same-sort-area, -sort-giving-same-area, -merge-same-area, -merge-same-record-area).

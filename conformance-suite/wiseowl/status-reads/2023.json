@@ -1,0 +1,241 @@
+{
+ "reading": "50aae5e4f323",
+ "tests": {
+  "l1_linage_zero_margins": {
+   "inputs": "a76240b81c56",
+   "verdict": "none"
+  },
+  "l1_open_no_first_record": {
+   "inputs": "e4181beeba3c",
+   "verdict": "none"
+  },
+  "l1_open_optional_create": {
+   "inputs": "05f02327c099",
+   "verdict": "none"
+  },
+  "l1_open_optional_input_absent": {
+   "inputs": "48409486ec97",
+   "verdict": "none"
+  },
+  "l1_release_from_sender_available": {
+   "inputs": "80c13f88f383",
+   "verdict": "none"
+  },
+  "l1_release_same_record_area": {
+   "inputs": "5d65ead87f85",
+   "verdict": "none"
+  },
+  "l1_write_indexed_every_key": {
+   "inputs": "33fe45ab912e",
+   "verdict": "none"
+  },
+  "pb1840_before_after_open_line": {
+   "inputs": "e81764094b66",
+   "verdict": "none"
+  },
+  "pb292_record_delimiter_witness": {
+   "inputs": "0c0c1024c8be",
+   "verdict": "none"
+  },
+  "pb3212-external-fd-item-relative-key": {
+   "inputs": "736508199254",
+   "verdict": "none"
+  },
+  "pb3212-external-fd-key-invalid-key": {
+   "inputs": "b0cfa2cc0c7d",
+   "verdict": "none"
+  },
+  "pb339_into_current_record_2023": {
+   "inputs": "eb8b16c6006b",
+   "verdict": "none"
+  },
+  "pb344_use_mode_invalid_key_2023": {
+   "inputs": "3d892f33dc99",
+   "verdict": "none"
+  },
+  "pb347_record_name_identity": {
+   "inputs": "9a0c1ea99f2b",
+   "verdict": "none"
+  },
+  "pb348_from_into_move_rules_2023": {
+   "inputs": "f756673ceeb3",
+   "verdict": "none"
+  },
+  "pb3511_sort_merge_procedure_ends_at_last_paragraph": {
+   "inputs": "df838f287387",
+   "verdict": "none"
+  },
+  "pb3830_phrase_association": {
+   "inputs": "14d90a99552e",
+   "verdict": "none"
+  },
+  "pb3830_phrase_format_selectors": {
+   "inputs": "cbda21a531ce",
+   "verdict": "none"
+  },
+  "pb4196-contained-data-item-nearer-than-global-report-entry": {
+   "inputs": "e8c6e2c24647",
+   "verdict": "none"
+  },
+  "pb4196-contained-qualified-reference-reaches-global-data-item-beside-report-entry": {
+   "inputs": "98493fd5f9e9",
+   "verdict": "none"
+  },
+  "pb440_sort_procedure_range": {
+   "inputs": "3801dd443524",
+   "verdict": "none"
+  },
+  "pb5069_external_entries_agree": {
+   "inputs": "b993a7918c75",
+   "verdict": "none"
+  },
+  "pb5071_sort_merge_entry_organization": {
+   "inputs": "e031a789a6b7",
+   "verdict": "none"
+  },
+  "pb5076_keyed_statements_without_phrases_covered_by_use_io": {
+   "inputs": "69fe30fd1266",
+   "verdict": "none"
+  },
+  "pb5076_sequential_read_without_at_end_covered_by_use": {
+   "inputs": "bf9f5819b744",
+   "verdict": "none"
+  },
+  "pb5077_from_into_outside_the_record_area": {
+   "inputs": "935a703d2f1d",
+   "verdict": "none"
+  },
+  "pb5079-reset-higher-control": {
+   "inputs": "1207fd9ebc96",
+   "verdict": "none"
+  },
+  "pb5079-source-redefinition-disjoint-legal": {
+   "inputs": "ff7f31822d3d",
+   "verdict": "none"
+  },
+  "pb5079-source-table-disjoint-legal": {
+   "inputs": "a88b46553ecb",
+   "verdict": "none"
+  },
+  "pb5128_terminate_footing_control_values": {
+   "inputs": "05b8ea7fa0b2",
+   "verdict": "none"
+  },
+  "pb5211-read-into-edited-refmod": {
+   "inputs": "e86f3fecd352",
+   "verdict": "none"
+  },
+  "pb5238_read_inside_record_clause_is_no_length_conflict": {
+   "inputs": "e127f17af0a8",
+   "verdict": "none"
+  },
+  "pb5240_source_function_identifier": {
+   "inputs": "eaa77a453895",
+   "verdict": "none"
+  },
+  "pb5245_terminate_saved_next_group": {
+   "inputs": "812503ebe2eb",
+   "verdict": "none"
+  },
+  "pb5248_sum_size_error_presentation": {
+   "inputs": "e0242092245c",
+   "verdict": "none"
+  },
+  "pb5249_generate_report_name_sum_upon": {
+   "inputs": "dd9317d3e88f",
+   "verdict": "none"
+  },
+  "pb5250_same_record_area_partly_in_sort_area": {
+   "inputs": "a58f71b2c12e",
+   "verdict": "none"
+  },
+  "pb5316-level-01-format-3-clauses-legal": {
+   "inputs": "36ead3fac09a",
+   "verdict": "none"
+  },
+  "pb5316_level_49_format_3": {
+   "inputs": "6000e6810de0",
+   "verdict": "none"
+  },
+  "pb5337_generate_report_name_runs_detail_use": {
+   "inputs": "f7cc2d443163",
+   "verdict": "none"
+  },
+  "pb5386_read_into_subscript_after_read": {
+   "inputs": "b926069da4fc",
+   "verdict": "none"
+  },
+  "pb5386_return_into_subscript_after_return": {
+   "inputs": "5d6c1ce8f434",
+   "verdict": "none"
+  },
+  "pb5412_from_part_of_the_record_area": {
+   "inputs": "da9cfb5c5b65",
+   "verdict": "none"
+  },
+  "pb5413_use_extend_covers_sequential_access_file": {
+   "inputs": "07090f8066fb",
+   "verdict": "none"
+  },
+  "pb5423_reset_on_qualified_control": {
+   "inputs": "871898b60c50",
+   "verdict": "none"
+  },
+  "pb5424-use-control-name-in-footing-legal": {
+   "inputs": "3b08900cd170",
+   "verdict": "none"
+  },
+  "pb5733_external_alternate_keys_agree": {
+   "inputs": "a297442ff586",
+   "verdict": "none"
+  },
+  "pb5785_read_into_record_clause_larger": {
+   "inputs": "b8e358fa8d3a",
+   "verdict": "none"
+  },
+  "pb5785_read_into_record_clause_short_final": {
+   "inputs": "d6f3e86658b5",
+   "verdict": "none"
+  },
+  "pb5785_read_into_varying_depending_larger": {
+   "inputs": "a3f00b2fbc18",
+   "verdict": "none"
+  },
+  "pb5785_relative_read_return_into_larger": {
+   "inputs": "3ae3a19a5a9e",
+   "verdict": "none"
+  },
+  "pb5786_own_data_item_beside_container_global_file_record": {
+   "inputs": "7b64360f76fb",
+   "verdict": "none"
+  },
+  "pb5786_own_file_name_beside_container_global_data_item": {
+   "inputs": "f245bc9990e9",
+   "verdict": "none"
+  },
+  "pb5807_report_source_group_sender": {
+   "inputs": "ec737b981b5c",
+   "verdict": "none"
+  },
+  "pb5823_saved_next_group_fit_test": {
+   "inputs": "d23041dbfb0a",
+   "verdict": "none"
+  },
+  "pb6074_same_record_area_redefines_in_second_record": {
+   "inputs": "086469e586aa",
+   "verdict": "none"
+  },
+  "pb6277-own-report-name-beside-container-global-report-sum-counter": {
+   "inputs": "68c2b6ecaae7",
+   "verdict": "none"
+  },
+  "pb6778_report_footing_next_page_empty_page": {
+   "inputs": "d0fa650d5657",
+   "verdict": "none"
+  },
+  "read-previous-after-open-indexed": {
+   "inputs": "7abb7f78dd8f",
+   "verdict": "none"
+  }
+ }
+}

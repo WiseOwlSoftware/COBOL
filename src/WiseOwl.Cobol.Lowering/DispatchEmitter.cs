@@ -524,13 +524,30 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // the fatal-in-scope mark are EC-model facts — and the first two are §2023:14.9.40.4 GR17's question when another
             // element's SORT is active (kb/Work PB1177). GR17 arrives with the 2002 exception model, so a 1985 program's
             // void form keeps its shape.
+            w.Line(EnterDeclarativeLine);
             w.Line($"try {{ {dispatchState.DispatchName}(__startPc, __endPc); }}");
             w.Line(UseProcedureExitFilter(inMethod, ""));
-            w.Line("finally { __useActive[__id] = false; }");
+            w.Line($"finally {{ {LeaveDeclarativeStatement} __useActive[__id] = false; }}");
         }
         else
-            w.Line($"try {{ {dispatchState.DispatchName}(__startPc, __endPc); }} finally {{ __useActive[__id] = false; }}");
+        {
+            w.Line(EnterDeclarativeLine);
+            w.Line($"try {{ {dispatchState.DispatchName}(__startPc, __endPc); }} finally {{ {LeaveDeclarativeStatement} __useActive[__id] = false; }}");
+        }
     }
+
+    /// <summary>The EC-free <c>__RunUse</c>'s activation record of a declarative (kb/Work PB6883): the EC model opens one to answer
+    /// §2023:14.6.13.1.2 GR1; an EC-free group opens it too, so the I-O status trace (<c>IoStatusTrace</c>) knows whether the run
+    /// unit is inside a USE procedure when it goes on, whatever the edition. Every id of an EC-free group is a declarative.</summary>
+    private static readonly string EnterDeclarativeLine =
+        $"int __tok = {QualifiedExceptions}{RuntimeApi.Access.ExceptionStateEnterDeclarative}(__useActive);   // the declarative's activation record (kb/Work PB6883)";
+
+    /// <summary>The close of <see cref="EnterDeclarativeLine"/>'s record, first in the <c>finally</c>.</summary>
+    private static readonly string LeaveDeclarativeStatement = $"{QualifiedExceptions}{RuntimeApi.Access.ExceptionStateLeaveDeclarative}(__tok);";
+
+    /// <summary>The namespace qualifier an EC-free program spells: it imports no <c>Runtime.Exceptions</c> (the zero-scaffolding
+    /// invariant keeps the directive for the EC model and for classes), so the activation record is named in full.</summary>
+    private const string QualifiedExceptions = "global::WiseOwl.Cobol.Runtime.Exceptions.";
 
     /// <summary>The declining exception filter a declarative's <c>__RunUse</c> puts on its element's return signal —
     /// <c>MethodReturn</c> in a method, <c>ProgramReturn</c> otherwise — for §2023:14.9.40.4 GR17 (kb/Work PB1177): an EXIT
