@@ -585,13 +585,16 @@ class SourceUnit:
     environment: list[Token] = field(default_factory=list)
     data: list[Token] = field(default_factory=list)
     procedure: list[Token] = field(default_factory=list)
+    container: int | None = None  # the index, in `source_units`' list, of the unit that directly contains this one
 
 
 def source_units(tokens: list[Token]) -> list[SourceUnit]:
     """The source units of `tokens` (COPY already expanded), in order. A contained program is a unit of its own (it
-    follows its container's procedure division, and its end marker ends it). Text before any unit paragraph, such
-    as a fragment that is only a division, forms one unit."""
+    follows its container's procedure division, and its end marker ends it), and its `container` names the unit it
+    sits in: a unit opened before the open units' end markers is contained in the innermost of them. Text before any
+    unit paragraph, such as a fragment that is only a division, forms one unit."""
     units = [SourceUnit()]
+    open_units: list[int] = []  # the units opened and not yet ended by their end marker, innermost last
     division: str | None = None
     i = 0
     while i < len(tokens):
@@ -608,10 +611,16 @@ def source_units(tokens: list[Token]) -> list[SourceUnit]:
             last = units[-1]
             if last.environment or last.data or last.procedure:
                 units.append(SourceUnit())
+            elif open_units and open_units[-1] == len(units) - 1:
+                open_units.pop()  # a unit with no division of its own contains none: this one takes its place
+            units[-1].container = open_units[-1] if open_units else None
+            open_units.append(len(units) - 1)
             division = None
             i += 1
             continue
         if tok.kind == WORD and tok.upper == "END" and nxt is not None and nxt.upper in _UNIT_ENDS:
+            if open_units:
+                open_units.pop()
             division = None
             i += 2
             continue
@@ -688,7 +697,7 @@ def picture_class(picture: str, currency: frozenset[str] = frozenset()) -> str:
     uppercase letters, the lowercase letters, the space and twelve special characters (§1985:VI.4.5.4 GR11), so
     "N" is a currency symbol there and no national picture symbol (kb/Work PB6844)."""
     symbols = set(re.sub(r"\([0-9]+\)", "", picture.upper()))
-    edited = bool(symbols & currency)  # a currency symbol makes the picture numeric-edited (§1985:VI.5.4.4)
+    edited = bool(symbols & currency)  # a currency symbol makes the picture numeric-edited (§1985:VI.5.9.4 GR6)
     symbols -= currency
     if "N" in symbols:
         return NATIONAL_CLASS
@@ -785,9 +794,11 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
         rest = rest[1:]
     e = _Entry(level, name, screen=screen)
     words = [t.upper for t in rest]
-    operands: set[int] = set()  # the positions of words that are names a clause takes, not clause words
+    operands = _name_operands(rest, screen)  # the positions of words that are names a clause takes, not clause words
     for i, tok in enumerate(rest):
         w = words[i]
+        if i in operands:
+            continue
         if tok.kind == PICTURE:
             e.picture = tok.text
         elif w == "RENAMES":
@@ -795,10 +806,8 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             e.rename_from = words[i + 1] if i + 1 < len(words) else None
             thru = [j for j in range(i + 2, len(words)) if words[j] in ("THRU", "THROUGH")]
             e.rename_thru = words[thru[0] + 1] if thru and thru[0] + 1 < len(words) else None
-            operands.update(range(i + 1, thru[0] + 2 if thru else i + 2))
         elif w == "REDEFINES" and i + 1 < len(words):
             e.redefines = words[i + 1]
-            operands.add(i + 1)
         elif w in ("SYNC", "SYNCHRONIZED"):
             e.synchronized = True
         elif w in ("LEADING", "TRAILING") and e.sign is None:
@@ -815,17 +824,12 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             j = i + 2 if words[i + 1] == "IS" and i + 2 < len(words) else i + 1
             e.group_usage = NATIONAL_CLASS if words[j] == "NATIONAL" else BOOLEAN_CLASS if words[j] == "BIT" else None
         elif w == "INDEXED":
-            j = i + 1
-            if j < len(words) and words[j] == "BY":
-                j += 1
-            while j < len(rest) and rest[j].kind == WORD and not _is_clause_word(words, j):
-                e.indexes.append(words[j])
-                operands.add(j)
-                j += 1
-    e.blank_when_zero = "BLANK" in words
-    e.sum_counter = "SUM" in words
-    e.is_global = "GLOBAL" in words
-    e.usage = _usage_class([w for i, w in enumerate(words) if w not in ("USAGE", "IS") and i not in operands])
+            e.indexes.extend(words[j] for j in _slot_names(rest, i, screen))
+    clause_words = [w for i, w in enumerate(words) if i not in operands]
+    e.blank_when_zero = "BLANK" in clause_words
+    e.sum_counter = "SUM" in clause_words
+    e.is_global = "GLOBAL" in clause_words
+    e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
     return e
 
 
@@ -883,6 +887,69 @@ _CLAUSE_WORDS = frozenset({
     "PRESENT", "CLASS", "INDEXED", "ASCENDING", "DESCENDING", "KEY", "DEPENDING", "TIMES", "TO", "ON", "BY", "IS",
     "LEADING", "TRAILING", "SEPARATE", "CHARACTER", "ZERO", "WHEN", "THRU", "THROUGH", "FALSE", "TRUE",
 })
+
+
+#: The phrases of a data description entry whose operand is a name (§1985:VI.5.2 general format; the 2002 and later
+#: formats add their own): the phrase's leading word, the optional words that may follow it, and whether a list of
+#: names follows. A word in such a slot is a user-defined word wherever it sits, though it spells a clause word at
+#: another edition: `INDEXED BY NATIONAL` names an index at 85, where NATIONAL is no reserved word
+#: (§1985:IV.4.2.2.1.1 p1).
+_NAME_SLOTS: dict[str, tuple[frozenset[str], bool]] = {
+    "REDEFINES": (frozenset(), False),
+    "RENAMES": (frozenset(), False),
+    "THRU": (frozenset(), False), "THROUGH": (frozenset(), False),  # RENAMES ... THRU data-name-3
+    "DEPENDING": (frozenset({"ON"}), False),  # OCCURS ... DEPENDING ON data-name-1
+    "ASCENDING": (frozenset({"KEY", "IS"}), True), "DESCENDING": (frozenset({"KEY", "IS"}), True),
+    "INDEXED": (frozenset({"BY"}), True),
+    "SOURCE": (frozenset({"IS"}), False),  # report section (§1985:XIII report group description entry)
+    "SUM": (frozenset(), True),
+    "UPON": (frozenset(), True),
+    "RESET": (frozenset({"ON"}), False),
+    "TYPE": (frozenset({"IS", "TO"}), False),  # the 2002 TYPE clause names a type
+    "SAME": (frozenset({"AS"}), False),
+    "LENGTH": (frozenset({"OF"}), False), "BYTE-LENGTH": (frozenset({"OF"}), False),  # CONSTANT AS LENGTH OF name
+    "VARYING": (frozenset(), False),  # the 2002 report VARYING clause
+    "DESTINATION": (frozenset({"IS"}), True),  # the 2014 data validation DESTINATION clause
+}
+#: In a screen description entry FROM, TO and USING take an identifier (§2002:13.16.40 format).
+_SCREEN_NAME_SLOTS: dict[str, tuple[frozenset[str], bool]] = {
+    "FROM": (frozenset(), False), "TO": (frozenset(), False), "USING": (frozenset(), False),
+}
+
+
+def _slot_names(rest: list[Token], i: int, screen: bool) -> list[int]:
+    """The positions of the names the phrase that `rest[i]` leads takes (`_NAME_SLOTS`), qualifiers included, or none
+    when `rest[i]` leads no such phrase. The first word after the phrase's optional words is a name whatever it
+    spells; a list continues while the next word is no clause word. A qualifier (IN or OF and a name) belongs to the
+    name it follows."""
+    slots = _SCREEN_NAME_SLOTS if screen and rest[i].upper in _SCREEN_NAME_SLOTS else _NAME_SLOTS
+    slot = slots.get(rest[i].upper)
+    if slot is None:
+        return []
+    noise, listed = slot
+    words = [t.upper for t in rest]
+    j = i + 1
+    while j < len(rest) and words[j] in noise:
+        j += 1
+    names: list[int] = []
+    while j < len(rest) and rest[j].kind == WORD and (not names or (listed and not _is_clause_word(words, j))):
+        names.append(j)
+        j += 1
+        while j + 1 < len(rest) and words[j] in ("IN", "OF") and rest[j + 1].kind == WORD:
+            names.append(j + 1)
+            j += 2
+    return names
+
+
+def _name_operands(rest: list[Token], screen: bool) -> set[int]:
+    """The positions in an entry's words (after its data-name) of every name a clause takes (`_slot_names`), so that
+    no such name is read as a clause word: an OCCURS DEPENDING ON OBJECT or a KEY IS NATIONAL names a data item. A word
+    that is itself such a name leads no phrase."""
+    operands: set[int] = set()
+    for i in range(len(rest)):
+        if i not in operands:
+            operands.update(_slot_names(rest, i, screen))
+    return operands
 
 
 def _is_clause_word(words: list[str], j: int) -> bool:
@@ -1276,19 +1343,36 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
     whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's."""
     units = source_units(tokens)
-    own = [data_classes(u.data, same_record_areas(u.environment), currency_symbols(u.environment)) for u in units]
+    configuration = [configuration_environment(units, k) for k in range(len(units))]
+    own = [data_classes(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]))
+           for k, u in enumerate(units)]
     every: dict[str, set[str]] = {}
     for classes in own:
         for name, found in classes.items():
             every.setdefault(name, set()).update(found)
     issues: list[DisplayIssue] = []
-    for unit, classes in zip(units, own):
-        symbolic = symbolic_characters(unit.environment)
-        portable = PORTABLE_CLASSES | ({COLLATED_CLASS} if standard_collating(unit.environment) else set())
+    for unit, classes, environment in zip(units, own, configuration):
+        symbolic = symbolic_characters(environment)
+        portable = PORTABLE_CLASSES | ({COLLATED_CLASS} if standard_collating(environment) else set())
         issues.extend(_unit_display_issues(
             unit.procedure, lambda name, c=classes, y=symbolic: c.get(name) or every.get(name) or (
                 {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name)), portable))
     return issues
+
+
+def configuration_environment(units: list[SourceUnit], k: int) -> list[Token]:
+    """The environment division tokens whose configuration entries apply to `units[k]`: those of every unit that
+    contains it, outermost first, then its own. "The entries explicitly or implicitly stated in the Configuration
+    Section of a program which contains other programs apply to each contained program" (§1985:VI.4.2), and "All
+    clauses specified in the SPECIAL-NAMES paragraph for a program also apply to programs contained within that
+    program" (§1985:VI.4.5.4 GR1), so a contained program's PICTURE reads its container's CURRENCY SIGN and its
+    DISPLAY its container's symbolic characters."""
+    chain: list[int] = []
+    j: int | None = k
+    while j is not None:
+        chain.append(j)
+        j = units[j].container
+    return [t for j in reversed(chain) for t in units[j].environment]
 
 
 def currency_symbols(environment: list[Token]) -> frozenset[str]:
@@ -1547,12 +1631,13 @@ STDIN_DEVICES = frozenset({"CONSOLE", "SYSIN"})
 def device_accepts(tokens: list[Token]) -> list[Token]:
     """The ACCEPT tokens of the procedure divisions in `tokens` (a compilation group, COPY already expanded) that begin a
     statement reading standard input: an ACCEPT with no FROM phrase, or FROM a device-name of `STDIN_DEVICES` or a
-    mnemonic-name its unit's SPECIAL-NAMES binds to one. An ACCEPT of a screen item, or FROM DATE, DAY, TIME,
-    DAY-OF-WEEK or any other source, reads no standard input."""
+    mnemonic-name its unit's SPECIAL-NAMES, or a containing unit's (`configuration_environment`), binds to one. An
+    ACCEPT of a screen item, or FROM DATE, DAY, TIME, DAY-OF-WEEK or any other source, reads no standard input."""
     found: list[Token] = []
-    for unit in source_units(tokens):
+    units = source_units(tokens)
+    for k, unit in enumerate(units):
         mnemonics: set[str] = set()
-        env = unit.environment
+        env = configuration_environment(units, k)
         for k, tok in enumerate(env):
             if tok.kind == WORD and tok.upper in STDIN_DEVICES:
                 j = k + 1
