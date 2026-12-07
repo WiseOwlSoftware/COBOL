@@ -124,7 +124,7 @@ internal static class ModuleRegistrarEmitter
     private static void EmitMain(BoundUnit? mainUnit, CodeWriter w, bool anyFiles)
     {
         if (mainUnit is null) return;   // a library: no Main (§2023:7.2)
-        using (w.Block("internal static class Program"))
+        using (w.Block($"internal static class {ModuleNamespace.MainClass}"))
         using (w.Block("private static void Main()"))
         {
             w.Line($"{RuntimeApi.Access.ProgramRegistryReset}();");

@@ -3944,12 +3944,6 @@ internal static class RuntimeApi
         public const string NotImplementedRun = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Run)}";
         public const string NotImplementedValue = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Value)}";
 
-        public const string NumericByteFormZoned = $"{nameof(NumericByteForm)}.{nameof(NumericByteForm.Zoned)}";
-
-        public const string NumericSignTrailingOverpunch = $"{nameof(NumericSign)}.{nameof(NumericSign.TrailingOverpunch)}";
-
-        public const string NumericTruncationDigitCount = $"{nameof(NumericTruncation)}.{nameof(NumericTruncation.DigitCount)}";
-
         public const string OpenTapePhraseNone = $"{nameof(OpenTapePhrase)}.{nameof(OpenTapePhrase.None)}";
 
         public const string ProgramPointerNull = $"{nameof(ProgramPointer)}.{nameof(ProgramPointer.Null)}";
