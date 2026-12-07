@@ -67,3 +67,102 @@ accepts `§1989:` (the amendment is the 85 edition's text). Causes recorded (eve
 - after: `=== SUITE 85: INCOMPLETE — rows 744 · points 1006 · NIST 6651 · second compiler 0 · transcription 0 ===` (0 of 1961 unrecorded)
 
 The rows and NIST terms rose because 20 tests left the portable suite (18 swept, pb6019 x2).
+
+## Review round 2 (finisher round 2 of the R2 findings)
+
+- **R2-1, R2-5 (one mechanism):** `_StorageFlow` now records every copy without conversion as a `_Transfer` and carries
+  them to a fixed point (`_settle`), both ways: an item of any description that receives the bytes of an item whose
+  representation is the implementor's (or of one already foreign) is refused where it is read ("an item holding bytes
+  whose representation is the implementor's"). The copies: a MOVE with a group operand or a reference-modified sender,
+  READ/RETURN INTO, WRITE/REWRITE/RELEASE FROM, a MOVE CORRESPONDING pair with a group in it (§1985:VI.6.4.3 GR2), an
+  UNSTRING into a group, a STRING of a group, ACCEPT, INSPECT REPLACING/CONVERTING, a CALL whose callee in the
+  compilation group describes the argument another way (§1985:X.5.2.4 GR13, both ways BY REFERENCE), and the entries
+  of one shared area (REDEFINES, a file's records, SAME RECORD AREA). The 66-level RENAMES rule is the flow's too (a
+  span is a group operand), so `_Tree.representation_elsewhere` is deleted. Self-tests:
+  `case_storage_bytes_flow_out_of_a_representation`, `case_storage_other_copies`.
+- **R2-3:** a copy between two identical layouts (PICTURE, usage, SIGN, SYNCHRONIZED, OCCURS item for item; COMP and
+  COMPUTATIONAL one usage) maps item to twin and passes only a foreign value; a shared area counts only when another
+  of its descriptions is written (a VALUE clause, a name a procedure division names, a READ of its file). The
+  receiver of a MOVE is a write, not a read. 1985-GR-VI_5_14_4-8 and -9 are back in the 85 suite: WiseOwl (run.py
+  --compiler wiseowl, this tree's Debug build) PASS 2 of 2; GnuCOBOL 3.2 -std=cobol85 (WSL) PASS 2 of 2, their baseline
+  PASS restored.
+- **R2-2:** `collating_issues` refuses ORD, CHAR, and ORD-MAX, ORD-MIN, MAX, MIN of arguments not all numeric, wherever
+  the result goes, unless the unit's sequence fixes the place read (STANDARD-1 or STANDARD-2; an alphabet of literals
+  for literals of the characters it lists before its first THRU or numeric literal, §1985:VI.4.5.4 GR4d). The DISPLAY
+  lint's collated class is gone: CHAR's and MAX's results are alphanumeric there, their place is this rule's.
+  Self-test `case_collating_functions_are_portable_only_under_a_fixed_sequence` (must-accept: ORD('B'), CHAR(3), MAX
+  and ORD-MIN of listed literals under `ALPHABET AL IS 'C' 'B' 'A'`; must-refuse: the g85_bf03_08 shape, ORD('D')).
+- **R2-4:** RENAMES THRU is §1985:VI.5.11.4 GR1, without THRU GR2; the 2023 wording is gone with the method that quoted it.
+- **R2-6:** `rewrite.probe_runner` raises on any non-zero run, a timeout (124) or an abend after partial output included.
+- **R2-7:** `account.main_checkout`, `prune_worktrees.survey` and `land_lane` read the common dir through
+  `gate_slot.git_common_dir`.
+
+The sweep (every `cases/` test, the lint at 3cca270c88 against this one, `generate.main(["--check"])` with each test
+judged whatever its `portable` field): 57 tests newly refused, each restored to `portable: unverified` and its GnuCOBOL
+85 baseline entry dropped (56; pb3587 accepts no 85); 2 newly admitted (the R2-3 witnesses above). Five older
+`portable: unverified` tests the new lint no longer refuses (intrinsic_max_collating, pb1175_table_sort_shared_storage,
+pb178_convert_any_redefines_group, pb560_condition_value_is_the_value_clause_85,
+pb6259_options_initialize_alias_index_float) carried the marker before this branch, so they stay unverified until a
+verification of their own. The 57:
+
+- `1985-GR-III_2-p143` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `1985-GR-III_2-p180` (85): FUNCTION ORD: collating sequence
+- `1985-GR-III_2-p6` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `1985-GR-III_2-p7` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `1985-GR-IV_4_3_1_2-p6` (85): FUNCTION ORD: collating sequence
+- `1989-GR-A_2_23_1-T1_1` (85): FUNCTION MAX: collating sequence; FUNCTION MIN: collating sequence
+- `1989-GR-A_2_23_1-T1_2` (85): FUNCTION MAX: collating sequence
+- `1989-GR-A_2_27_1-T1_1` (85): FUNCTION MIN: collating sequence
+- `1989-GR-A_2_27_1-T1_2` (85): FUNCTION MIN: collating sequence
+- `1989-GR-A_2_31_1-p1` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `1989-GR-A_2_32_1-p1` (85): FUNCTION ORD-MAX: collating sequence
+- `1989-GR-A_2_33_1-p1` (85): FUNCTION ORD-MIN: collating sequence
+- `1989-GR-A_2_4-p1` (85): FUNCTION CHAR: collating sequence; FUNCTION MIN: collating sequence; FUNCTION ORD: collating sequence
+- `1989-GR-A_2_9_1-p1` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `1989-RV-A_2_9_4-2` (85): FUNCTION CHAR: collating sequence
+- `func_expr_arg` (2014, 85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `g85_bf03_05` (85): FUNCTION ORD: collating sequence
+- `g85_bf03_06` (85): FUNCTION ORD: collating sequence
+- `g85_bf03_07` (85): FUNCTION ORD: collating sequence
+- `g85_bf04_03` (85): FUNCTION MAX: collating sequence
+- `g85_bf04_07` (85): FUNCTION MAX: collating sequence; FUNCTION ORD-MAX: collating sequence
+- `g85_bf05_01` (85): FUNCTION MAX: collating sequence; FUNCTION ORD-MIN: collating sequence
+- `g85_bf12_05` (85): FUNCTION ORD: collating sequence; XB: holds implementor bytes
+- `g85_bf12_06` (85): FUNCTION ORD: collating sequence; XB: holds implementor bytes; XC: holds implementor bytes; XU: holds implementor bytes
+- `g85_bf40_05` (85): FUNCTION ORD-MAX: collating sequence
+- `g85_bf40_06` (85): FUNCTION ORD-MIN: collating sequence
+- `g85_bf42_01` (85): FUNCTION ORD-MAX: collating sequence
+- `g85_bf42_02` (85): FUNCTION ORD-MIN: collating sequence
+- `g85_f33_04` (85): FUNCTION ORD-MAX: collating sequence
+- `g85_f33_05` (85): FUNCTION ORD-MIN: collating sequence
+- `g85_f37_05` (85): FUNCTION ORD-MAX: collating sequence
+- `g85_f37_06` (85): FUNCTION ORD-MIN: collating sequence
+- `g85_f38_06` (85): FUNCTION ORD-MAX: collating sequence
+- `l1c01_alnum_literal_characters` (2002, 85): FUNCTION ORD: collating sequence
+- `l1c01_native_ordinal_positions` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `l1c05_coded_character_values` (85): FUNCTION ORD: collating sequence
+- `l1c10_figurative_space_quote_zero_chars` (85): FUNCTION ORD: collating sequence
+- `l1c20_occurs_usage_per_occurrence` (2002, 2014, 2023, 85): X: holds implementor bytes
+- `pb1542_code_set_unrepresentable_85` (85): FUNCTION ORD: collating sequence
+- `pb190_reverse_argument_shapes` (2002, 85): W-IMG: holds implementor bytes
+- `pb3587_content_group_formal_usage_values` (2002, 2014, 2023): LB: value read from bytes written another way; LM: value read from bytes written another way
+- `pb430_gr4_no_conversion` (85): WS-GA: holds implementor bytes; WS-GB: holds implementor bytes; WS-IMG1: holds implementor bytes; WS-IMG2A: holds implementor bytes; WS-RA: holds implementor bytes; WS-RB: holds implementor bytes
+- `pb4978_debug_all_subscript_85` (85): FUNCTION MAX: collating sequence
+- `pb5162_ord_numeric_edited_85` (85): FUNCTION ORD: collating sequence
+- `pb5209_all_subscript_reference_modified_85` (85): FUNCTION MAX: collating sequence; FUNCTION MIN: collating sequence
+- `pb5833-all-refmod-alphanumeric-max-min-85` (85): FUNCTION MAX: collating sequence; FUNCTION MIN: collating sequence
+- `pb5886_integer_term_shapes` (2002, 2014, 2023, 85): FUNCTION MAX: collating sequence; FUNCTION ORD: collating sequence
+- `pb5889_run_time_check_85` (85): FUNCTION ORD: collating sequence
+- `pb5891_polynomial_integer_arguments` (2014, 2023, 85): FUNCTION CHAR: collating sequence
+- `pb5915_line_delimited_rewrite_medium_85` (85): HE: holds implementor bytes; HL: holds implementor bytes
+- `pb690_file_character_set_85` (85): FUNCTION ORD: collating sequence
+- `pb690_report_line_byte_image_85` (2002, 85): FUNCTION ORD: collating sequence
+- `g85_bf03_03` (85): FUNCTION ORD: collating sequence
+- `g85_bf03_08` (85): FUNCTION ORD: collating sequence
+- `g85_f06_09` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+- `g85_f34_02` (85): FUNCTION CHAR: collating sequence
+- `pb1557_full_alphabet_ordinals_85` (85): FUNCTION CHAR: collating sequence; FUNCTION ORD: collating sequence
+
+suite_status --edition 85: before (3cca270c88) `rows 744 · points 1006 · NIST 6651 · second compiler 0 · transcription 0`;
+after `=== SUITE 85: INCOMPLETE — rows 791 · points 1006 · NIST 6651 · second compiler 0 · transcription 0 ===` (0 of 1961
+unrecorded). The rows term rose by the rows only the withdrawn tests witnessed.

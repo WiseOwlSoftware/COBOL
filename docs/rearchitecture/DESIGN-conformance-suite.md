@@ -325,16 +325,19 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
   edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
   national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
-  CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE and REVERSE by their arguments, §2023:15.97.1; but a
-  character the program collating sequence chooses is the implementor's, as a symbolic-character's is: CHAR's, "the
-  character in the alphanumeric program collating sequence having the ordinal position specified by argument-1"
-  (§2023:15.15.4 RV1), MAX's and MIN's of alphanumeric arguments, whose "comparisons used to determine the greatest value
-  are made according to the rules for simple conditions" (§2023:15.59.4 RV1), and a function of one of them, since "If
-  the current program collating sequence was not specified by an ALPHABET clause, the implementor determines the value"
-  (§1989:A.2.9.4 RV2). The lint passes them only in a unit whose PROGRAM COLLATING SEQUENCE clause names an alphabet
-  that is STANDARD-1 (§2023:12.3.7.4 GR7c); a test without one proves CHAR by `FUNCTION ORD (FUNCTION CHAR (n)) = n`
-  and DISPLAYs the outcome; WiseOwl
-  prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A number is MOVEd to a numeric-edited item
+  CURRENT-DATE, WHEN-COMPILED and CHAR always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments,
+  §2023:15.97.1; WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming).
+- **The lint judges a place in the collating sequence wherever it is read** (`cobol_source.collating_issues`, kb/Work
+  PB6843 review R2-2). ORD returns "the ordinal position of argument-1 in the collating sequence for the program"
+  (§1989:A.2.31.4 RV1), CHAR the character at a place, and ORD-MAX, ORD-MIN, MAX and MIN of arguments that are not all
+  numeric compare them "according to the rules for simple conditions" (§2023:15.59.4 RV1). Without a PROGRAM COLLATING
+  SEQUENCE clause "the program collating sequence is the native collating sequence" (§1985:VI.4.4.4 GR6), and "If the
+  current program collating sequence was not specified by the ALPHABET clause, the implementor determines the value"
+  (§1985:C.2 item 83). So the lint refuses every such reference, wherever its result goes (a DISPLAY, a MOVE, a
+  comparison), unless the unit's sequence fixes the place it reads: an alphabet that is STANDARD-1 or STANDARD-2 fixes
+  every place; an alphabet of literals fixes the characters it lists before its first THRU phrase or numeric literal,
+  since the characters it does not list follow in native order (§1985:VI.4.5.4 GR4d), so ORD and the comparing functions
+  pass only literals of listed characters and CHAR only a literal place among them (an identifier's value is not read). A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
   allowed characters are portable, since "The character that has the highest ordinal position in the program collating
@@ -364,14 +367,24 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   §1985:VI.5.14.4 GR3, GR4; §2023:13.18.60.4 GR4, GR6) has a portable value only while its own description writes it, so
   an edited item can show it portably only then. The lint refuses ANY reference to such an item (a MOVE to an edited
   item, a comparison, a subscript) when its bytes may be written another way: another entry describes its storage
-  (REDEFINES either way, the records of one file, SAME RECORD AREA), a 66-level entry renames a span or a group holding
-  it, or a statement writes it as characters (a MOVE to a group holding it or to it from a group, §1985:VI.6.19.4 GR5;
-  READ or RETURN INTO; ACCEPT; INSPECT REPLACING or CONVERTING; WRITE, REWRITE or RELEASE FROM). INITIALIZE and MOVE
-  CORRESPONDING write each elementary item by its own description (§1985:VI.6.17.4 GR2) and are no such write; a plain
-  READ is judged by the declarations alone. It also refuses a MOVE whose sender and receiver may share storage and are
-  not one entry, whose result is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). `rewrite.py` reads the same analysis
-  (`data_items`) and offers no such item for routing. The sweep at its introduction restored `portable: unverified` on
-  18 tests (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
+  the program writes (a VALUE clause, a name it holds that a procedure division names, a READ of its file), or a
+  statement copies bytes into it with no conversion. The flow runs both ways (review R2-1): an item of ANY description
+  that receives the bytes of such an item, or of one already foreign, holds the implementor's representation too, and a
+  reference reading it is refused. The copies it follows: a MOVE with a group sender or receiver (a 66-level span is a
+  group) or a reference-modified operand, "treated exactly as if it were an alphanumeric to alphanumeric elementary move,
+  except that there is no conversion of data" (§1985:VI.6.19.4 GR5); READ or RETURN INTO; WRITE, REWRITE or RELEASE
+  FROM; a MOVE CORRESPONDING pair with a group in it; an UNSTRING into a group and a STRING of one; ACCEPT; INSPECT
+  REPLACING or CONVERTING; a CALL whose callee in the compilation group describes the argument another way
+  (§1985:X.5.2.4 GR13), both ways BY REFERENCE. A copy between two identical layouts (the same PICTURE, usage, SIGN,
+  SYNCHRONIZED and OCCURS item for item) maps each item to its twin and passes only a foreign value over, so the
+  witness of §1985:VI.5.14.4 GR8 ("no conversion of the index data item takes place") stays portable (review R2-3); an
+  elementary sender to a reference-modified receiver is a conversion and passes no bytes. INITIALIZE and a MOVE
+  CORRESPONDING pair of elementary items write each item by its own description (§1985:VI.6.17.4 GR2). The receiver of
+  a MOVE or of a copy is written there, not read. The flow is read from the text, not one execution, and carried to a
+  fixed point. It also refuses a MOVE whose sender and receiver may share storage and are not one entry, whose result
+  is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). `rewrite.py` reads the same analysis (`data_items`) and offers no
+  such item for routing. The sweep at its introduction restored `portable: unverified` on 18 tests, and review round 2's
+  on 57 more while it re-cleared two (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
 - **Alphanumeric output is portable only by a profile statement.** GR 1 covers alphanumeric operands too, so a profile
   states its alphanumeric DISPLAY conversion as the encoding the adapter decodes stdout with (`identity` for WiseOwl
   and GnuCOBOL); a profile stating none gets UNDOCUMENTED on every accepted test.
