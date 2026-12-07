@@ -312,10 +312,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     private AccessPath? BuildBackingPath(RedefinesClass cls, IReadOnlyList<Position> outerIndexExprs)
     {
         if (cls.Canonical.Parent is not { } parent)
-            return new AccessPath([StorageRoot(cls.BackingLocal, cls.BackingClrName, StorageType.Characters, OmittedFormalGuard.Of(cls.Canonical))]);
+            return new AccessPath([BackingRoot(cls, OmittedFormalGuard.Of(cls.Canonical))]);
         // The enclosing element carries the same §2023:13.18.38.4 GR7 OCCURS DEPENDING check every other element path does.
         return BuildAccessPath(parent, outerIndexExprs, OdoReferenceCheckFor) is { } parentPath
-            ? parentPath.Add(new MemberSegment(cls.BackingClrName, StorageType.Characters)) : null;
+            ? parentPath.Add(MemberSegment.Backing(cls)) : null;
     }
 
     /// <summary>The STRUCTURAL access path to the <c>StorageCell</c> behind a CELL-BACKED class's backing —
@@ -330,7 +330,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         cls is { IsCellBacked: true, Canonical.Parent: null }
             // The cell is a reference-type StorageCell held in a READONLY field, so its guard passes it through
             // rather than taking it by ref (kb/Work PB971).
-            ? new AccessPath([new RootFieldSegment(cls.BackingCellClrName, new StorageType.Cell(),
+            ? new AccessPath([RootFieldSegment.ForCell(cls,
                 OmittedFormalGuard.Of(cls.Canonical) is { } g ? g with { PassesCarrier = true } : null)])
             : null;
 
@@ -393,12 +393,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         var guard = OmittedFormalGuard.Of(root);
         if (root.ResidentCarrier is { } carrier)
         {
-            var value = StorageType.OfElement(root);
-            segs.Add(carrier.Root(guard, new StorageType.CarrierPointer(value)));
-            segs.Add(new CarrierValueSegment(value));
+            segs.Add(carrier.Root(guard, root));
+            segs.Add(new CarrierValueSegment(root));
         }
         else
-            segs.Add(StorageRoot(root.ActivationLocal, root.ClrName, StorageType.OfField(root), guard));
+            segs.Add(FieldRoot(root, guard));
     }
 
     /// <summary>⛔ THE ONE CHOICE OF A STORAGE ROOT'S KIND (kb/Work PB4416): a local of the generated method when the storage
@@ -406,8 +405,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// Tier-B class backing, <see cref="RedefinesClass.BackingLocal"/>), else the program class's member named
     /// <paramref name="memberClrName"/> (DESIGN-backend-abstraction §1.2: a local is referenced by its identity, never its
     /// name).</summary>
-    private static RootSegment StorageRoot(MethodLocal? local, string memberClrName, StorageType type, OmittedFormalGuard? guard) =>
-        local is not null ? new LocalRootSegment(local, type, guard) : new RootFieldSegment(memberClrName, type, guard);
+    private static RootSegment FieldRoot(DataItem root, OmittedFormalGuard? guard) =>
+        root.ActivationLocal is { } local ? LocalRootSegment.ForField(local, root, guard) : RootFieldSegment.ForField(root, guard);
+
+    /// <summary>The root of a Tier-B class's character backing: a local of the method when the class has one (<see cref="RedefinesClass.BackingLocal"/>), else the program class's member.</summary>
+    private static RootSegment BackingRoot(RedefinesClass cls, OmittedFormalGuard? guard) =>
+        cls.BackingLocal is { } local ? LocalRootSegment.ForCharacters(local, guard) : RootFieldSegment.ForCharacters(cls, guard);
 
     /// <summary>The STRUCTURAL access path for an item — the <see cref="MemberPlace"/>/<see cref="DynTablePlace"/>
     /// twin of the string <see cref="AccessPath"/>: each chain node is a field segment, each OCCURS level a fixed or

@@ -47,7 +47,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     public WindowScope? Cross(DataItem level, Position index, OccurrenceBound? bound)
     {
         if (level.IsDynamicTable)
-            return TableIn(level)?.Add(new DynTableSegment(index, new StorageType.Cell())) is { } element
+            return TableIn(level)?.Add(DynTableSegment.OfCell(index)) is { } element
                 ? new WindowScope(element, element.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: level)
                 : null;
         return this with

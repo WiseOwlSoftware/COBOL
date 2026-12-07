@@ -187,7 +187,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
     public void EveryPositionShape_PrintsAsThePositionRendererWritesIt()
     {
         var item = new DataItem { Level = 1, CobolName = "S", ClrName = "S", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
-        var read = new AccessPath([new RootFieldSegment("S", StorageType.OfField(item))]);
+        var read = new AccessPath([TestSegments.RootField("S", StorageType.OfField(item))]);
         var counter = new StatementLocal(StatementLocalRole.InitializeOccurrence, 1);
         var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 2));
         var b = new EmitBuilder();
