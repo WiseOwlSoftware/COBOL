@@ -17,9 +17,20 @@
       *> refused). The file is the container's, so the status of each
       *> I-O statement is stored in the container's SST.
       *> Expected, by the rules: WRITE of "FIRST" and "SECOND" -> 00;
-      *> REWRITE of the record last read ("FIRST") with "CHANGED" -> 00.
-      *> Each leg fails if the compiler crashes (no place for SST) or
-      *> leaves SST unset.
+      *> REWRITE of the record last read ("FIRST") with "CHANGED" -> 00;
+      *> a WRITE on a file open INPUT -> 48 (§1985:VII.1.3.5 GRL2.4g: "The
+      *> execution of a WRITE statement is attempted on a file not open in
+      *> the output or extend mode."); a REWRITE with no READ before it
+      *> -> 43 (§1985:VII.1.3.5 GRL2.4c: "the last input-output statement
+      *> executed for the associated file prior to the execution of a
+      *> REWRITE statement was not a successfully executed READ
+      *> statement"). The two failed statements change no record.
+      *> Every leg sets SST to "ZZ" before the contained program runs, so
+      *> a status that never reaches the container's item shows as "ZZ"
+      *> (a leg that follows an OPEN or READ would print "00" either way
+      *> otherwise); each leg fails if the compiler crashes (no place for
+      *> SST) or leaves SST unset. W3 and R2 end non-zero, so they show
+      *> the store of an unsuccessful statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6752S.
        ENVIRONMENT DIVISION.
@@ -38,14 +49,17 @@
        MAIN-PARA.
            OPEN OUTPUT SF.
            MOVE "FIRST   " TO STAGE.
+           MOVE "ZZ" TO SST.
            CALL "PB6752SW".
            DISPLAY "W1 " SST.
            MOVE "SECOND  " TO STAGE.
+           MOVE "ZZ" TO SST.
            CALL "PB6752SW".
            DISPLAY "W2 " SST.
            CLOSE SF.
            OPEN I-O SF.
            READ SF AT END DISPLAY "EOF".
+           MOVE "ZZ" TO SST.
            CALL "PB6752SR".
            DISPLAY "R1 " SST.
            CLOSE SF.
@@ -54,6 +68,17 @@
            DISPLAY "[" SREC "]".
            READ SF AT END DISPLAY "EOF".
            DISPLAY "[" SREC "]".
+           CLOSE SF.
+           OPEN INPUT SF.
+           MOVE "THIRD   " TO STAGE.
+           MOVE "ZZ" TO SST.
+           CALL "PB6752SW".
+           DISPLAY "W3 " SST.
+           CLOSE SF.
+           OPEN I-O SF.
+           MOVE "ZZ" TO SST.
+           CALL "PB6752SR".
+           DISPLAY "R2 " SST.
            CLOSE SF.
            STOP RUN.
        IDENTIFICATION DIVISION.
