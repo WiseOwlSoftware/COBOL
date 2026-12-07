@@ -558,9 +558,22 @@ diagnose and have their diagnostic list snapshotted. The snapshots are the commi
 - `EmittedCSharpSnapshotTests` emits the C# for each positive program and asserts equality with `Snapshots/<name>.g.cs.txt`
   (line endings normalized). Roslyn is NOT invoked: it snapshots the emitter's output string, which is cheap and
   deterministic.
-- **Re-baselining** is a deliberate, reviewed action: `WISEOWL_COBOL_UPDATE_SNAPSHOTS=1 dotnet test …/Characterization`
-  rewrites the files and the diff shows in the pull request. Gate (1) proves the re-baseline preserves behavior. Never run
-  in CI; CI always compares. The corpus stays small and representative (one program per feature family), not the NIST set.
+- **Re-baselining** is a deliberate, reviewed action, never run in CI (CI always compares), and THE ONE RULE for every
+  re-recordable pinned file (kb/Work PB6889; `cobol-implementer.md` rule 8 points here). A re-record is legitimate when the
+  change INTENDS the output change (a codegen or diagnostic fix, a new construct, a model property): the report says so, the
+  DEVLOG names each re-recorded file, and the diff shows in the pull request. A behaviour-neutral change (a conversion, a
+  refactor) re-records nothing unless the oracle or a test first proved the IL identical (gate (1) proves the re-baseline
+  preserves behavior). Run the switch on a filtered `dotnet test` of the one class, never on the whole run:
+
+  | Switch (`=1`) | Class | Pinned file | Preflight class |
+  |---|---|---|---|
+  | `WISEOWL_COBOL_UPDATE_SNAPSHOTS` | `EmittedCSharpSnapshotTests` | `Characterization/Snapshots/*.g.cs.txt` | yes |
+  | `WISEOWL_COBOL_UPDATE_SNAPSHOTS` | `DiagnosticSnapshotTests` | `Characterization/Snapshots/*.diag.txt` | yes |
+  | `WISEOWL_COBOL_UPDATE_LISTING_SCHEMA` | `ListingJsonSchemaDriftTests` | `src/WiseOwl.Cobol.Listing/Json/listing-v1.schema.json` (also decide the schema version, DESIGN-listing.md 7.3) | yes |
+  | `WISEOWL_COBOL_UPDATE_NIST_FILES` | `NistDifferentialTests` | `tests/nist/valid-files` | no |
+
+  `scripts/gate_host.host_env` clears every `WISEOWL_COBOL_*` variable from a gate host, and `scripts/preflight.py` uses it, so
+  a switch left in a shell never turns a comparison into a re-record that passes.
 
 ### 3.5 Diagnostic-code registry
 The compiler's diagnostics are a first-class catalogue, `DiagnosticCatalog` (`src/WiseOwl.Cobol.Editions/Diagnostics/`): each
@@ -2205,13 +2218,14 @@ line rule.
 
 **An implementer runs the preflight before READY (kb/Work PB6889).** On 2026-12-07 four of six branches reported READY and
 their gates ended `PREFLIGHT RED` in seconds (a new architecture edge twice, an emitted-C# snapshot not re-recorded twice), each
-costing a whole gate run and a fix round. `python scripts/preflight.py`, run after `dotnet build WiseOwl.Cobol.sln -c Debug`,
-runs exactly the declared classes, read through `buildgraph.Graph.preflight` (no list of its own), one `dotnet test --no-build
---filter` per declaring project, concurrently, and prints one `=== PREFLIGHT: GREEN|RED ... ===` line naming each red class. RED
-covers a failed case, a host red with no failed case, and a declared class that ran no case; an empty declaration is exit 2. It
-removes `WISEOWL_COBOL_UPDATE_SNAPSHOTS` from the hosts' environment, since a re-recording run passes every snapshot. It is a
+costing a whole gate run and a fix round. `python scripts/preflight.py` runs the declared classes the way the gate does: it
+BUILDS first (`Host.build`), so the verdict is of the tree as it stands; it starts each declaring assembly's host with
+`Host.run_host` on the gate's retry file and `host_env`; and it reads the trx through `gate_legs.read_preflight`, the one copy of
+the RED rules the gate also uses (a failed case, a host red with no failed case, an unreadable trx, a declared class that ran no
+case). It prints one `=== PREFLIGHT: GREEN|RED ... ===` line naming each red class; an empty declaration is exit 2. It is a
 targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a second gate shape, and this records nothing and
-carries nothing into a gate. The implementer rule 8, the dispatch-spec template and the report template name it.
+carries nothing into a gate. The implementer runs it LAST, on the committed head, beside `gate.py --audits-only`
+(`cobol-implementer.md` rule 8, enforced by `check_practices.py`); the dispatch-spec and report templates name it.
 
 #### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
 

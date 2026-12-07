@@ -347,8 +347,6 @@ def failed_texts(paths: list[str | Path]) -> dict[str, str]:
 TRX_WRITERS: dict[str, tuple[str | None, str]] = {
     "scripts/gate_host.py": ("TestResults/build-local", "the previous run (`Gate.previous_run`): its red classes run first"),
     "scripts/linux-gate.sh": ("TestResults/linux-gate", "the hand-run Linux gate's newest run: its red classes run first"),
-    "scripts/preflight.py": (None, "none: an implementer's pre-READY run writes into its own temp directory, never a worktree "
-                                   "(kb/Work PB6889)"),
     "scripts/battery.sh": (None, "none: the battery runs in its own detached worktree at a batch head, never a gate "
                                  "of a branch"),
 }
