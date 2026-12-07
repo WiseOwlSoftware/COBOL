@@ -33,3 +33,8 @@ GR3) and C that does not compile for a contained program writing the container's
 **Tests.** WiseOwl passed all 54 on the first run (`run.py --compiler wiseowl --editions 85`, PASS 54, FAIL 0). The expected
 outputs were written before any run, so the first-run agreement is the check on the derivation. `generate.py --check` GREEN,
 `status_reads.py --edition 85 --record` (now use-ends-run 76, none 938), `coverage.py --edition 85 --record`.
+
+Groups B and C landed through this branch: train.py had dropped both on conflicts in the generated records, which were
+re-recorded from the merged tree by their own tools. Three test ids collided across the groups (a sequential test and its
+relative or indexed sibling took the same `<withdrawn id>-use-85`), so the later siblings carry the organization in the id.
+Together the groups take the 85 rows term from 936 to 787.
