@@ -13,9 +13,9 @@ family, `FUNCTION HIGHEST-ALGEBRAIC (S)`) converts too, as `CobolNum.DeviceFunct
 `--numeric-display` form is read once by `EmitDisplay` and handed to both paths (`NumericDisplayFormDriftTests`); the SYSERR citation
 is §2023:14.9.11.3 SR2.
 
-Proof: `python scripts/arch/compare_oracle.py --conversion --families Display` printed `=== ARCH-ORACLE: CONVERSION — 7603 of 24324
+Proof: `python scripts/arch/compare_oracle.py --conversion --families Display` printed `=== ARCH-ORACLE: CONVERSION — 7607 of 24324
 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 70b5f0184e5e, new
-64b4203335d5-dirty) ===`, exit 0 (7,603 CONVERTED, no IL or diagnostics change).
+c86316a69c05) ===`, exit 0 (7,607 CONVERTED, no IL or diagnostics change).
 
 Re-recorded after the oracle showed the Roslyn IL identical (DESIGN-test-build-ci section 3.3), each moved only by the explicit
 `(Int128)(…)` widening B2 writes into `CobolNum.DisplayDecimal`'s argument (and one subscript's `(Occurrence)` cast):
