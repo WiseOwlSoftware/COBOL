@@ -243,6 +243,7 @@ public sealed class RunUnit
     public void Terminate()
     {
         lock (_openRunUnits) _openRunUnits.Remove(this);
+        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event (kb/Work PB6883)
         try
         {
             // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user

@@ -140,8 +140,15 @@ public sealed class ExceptionEngine
     /// invoker was running something that is not a declarative — is a no-op.</summary>
     public void LeaveDeclarative(int token)
     {
-        if (token >= 0 && token < _declaratives.Count) _declaratives.RemoveRange(token, _declaratives.Count - token);
+        if (token >= 0 && token < _declaratives.Count)
+        {
+            _declaratives.RemoveRange(token, _declaratives.Count - token);
+            IO.IoStatusTrace.Leave(_declaratives.Count);
+        }
     }
+
+    /// <summary>How many declaratives are executing now (the I-O status trace's USE-procedure depth, kb/Work PB6883).</summary>
+    internal int DeclarativeDepth => _declaratives.Count;
 
     /// <summary>Did the declarative <paramref name="token"/> names fail to complete normally (§2023:14.6.13.1.2 GR1)?
     /// False for the −1 token of a non-declarative.</summary>

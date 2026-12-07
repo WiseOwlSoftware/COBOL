@@ -12,5 +12,5 @@ public sealed class StopRun : Exception
 {
     /// <summary>The signal, thrown by a program's own code.</summary>
     [GeneratedCodeCallable]
-    public StopRun() { }
+    public StopRun() => IO.IoStatusTrace.Stop();   // the I-O status trace's record of where STOP RUN begins (kb/Work PB6883)
 }
