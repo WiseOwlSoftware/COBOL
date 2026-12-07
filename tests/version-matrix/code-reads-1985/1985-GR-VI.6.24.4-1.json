@@ -2,77 +2,19 @@
  "rule-id": "1985-GR-VI.6.24.4-1",
  "rule-digest": "d9c3cb353f91",
  "read": {
-  "pin": "46f114475374ff718bacedf589cdb370b6ee6767",
-  "slice": "1985-pb6834-a",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-c",
   "sources": {
-   "reader": "580216c9c2ff29cbb6816ff33d2ea8c4529eea625cbd1362a3ac0ed89d48b2c9",
-   "refuter": "5aae7a9441e305088e17733f7bc5f974a7eb213ca7a1ce3dfdb9cb4852923f81"
+   "reader": "aa1399aaf82becf2578b7c1ab8c1b365f582f7e12a2e7fd21e2701fa8970d5da",
+   "refuter": "37606047efc16014cc99ef423ce02d11b86341b4c24b3d305be6fecac38bdf6d"
   },
   "imported": {
-   "reader": "68b4b3277565e78b292301f3ecce9842f4671ebf517cef97f27e6f76d5bc9746",
-   "refuter": "9ac1563b0f731e064c3b0b387704e5efaf1666537536d0d696dab6ee045c0f39"
+   "reader": "0c3fa3352fdf0ab7062b6140c7ccf3e8882d02c069e1774518c0de5098f6585d",
+   "refuter": "a9b3fb80420a312ec48952d3bd7720f9d48245d707ca7710d990f42a1145fb52"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VI.6.24.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At 1985, executing STOP RUN anywhere in the run unit (main program, a separately compiled or contained CALLed program at any depth, inside PERFORM ranges, inline PERFORMs, conditional phrases, declaratives, SORT input/output procedures) ends execution of the whole run unit, no later statement of any program runs, and control returns to the operating system; the 1985 format has no status phrase, so the 2002 WITH ERROR/NORMAL STATUS form must be refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#stopStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop; src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Backend.CSharp/ModuleRegistrarEmitter.cs#EmitMain; src/WiseOwl.Cobol.Runtime/Control/Signals/StopRun.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunModule; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunOnThisThread; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#NoteEnding; src/WiseOwl.Cobol.Backend.Cil/Lowering/StatementLowering.cs#Visit; src/WiseOwl.Cobol.Backend.Cil/Lowering/ProgramLowering.cs#LowerMain",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStopStatement",
-    "switches": "refuses the STOP RUN WITH NORMAL/ERROR STATUS phrase below 2002 (Constructs.StopRunStatus2002, COBOL0900) and the STOP literal form from 2002; bare STOP RUN passes untouched at every edition",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "Grepped StopRun/BoundStop across src (binder, both back ends, runtime); the only edition consultation on the STOP RUN path is VersionConformancePass#VisitStopStatement (status-phrase gate). StatementEmitter Visit(BoundStop), ModuleRegistrarEmitter EmitMain, ProgramTable RunModule/RunOnThisThread and RunUnit NoteEnding consult no EditionContext/CobolVersion; grep for Edition|CobolVersion in ProgramTable.cs, RunUnit.cs, ModuleRegistrarEmitter.cs returned nothing.",
-  "behaviour-differs-by-edition": "no: bare STOP RUN emits the same throw new StopRun() caught at Main at every edition; only the status phrase (2002+) is gated, refused at 85 and setting the exit code at 2023.",
-  "witnesses-cover": "part: the witness covers STOP RUN from a CALLed program under a PERFORM; contained (nested) programs, inline PERFORM/IF nesting, declaratives after a failed OPEN, SORT input procedure and conditional SIZE ERROR phrase are covered only by this read's probes.",
-  "probes": [
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6834/out/work-1985-pb6834-a/l1c30_stop_run_from_called_program.cob",
-    "printed": "MAIN-BEFORE / SUB-BEFORE, exit 0, MATCH",
-    "expected": "run unit ends at the CALLed program's STOP RUN; no caller statement runs"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6834/out/work-1985-pb6834-a/p2nest.cob",
-    "printed": "LOOP 01 / LOOP 02 / LOOP 03 / INNER 03, exit 0, MATCH; p2out.dat holds REC1 (implicit close)",
-    "expected": "STOP RUN in a contained program's PERFORMed paragraph, called from inside an inline PERFORM VARYING over an ODO table, ends the run unit: no DEEP-AFTER, INNER-AFTER-PERFORM, AFTER-CALL, LOOP 04 or AFTER-LOOP"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6834/out/work-1985-pb6834-a/p3decl.cob",
-    "printed": "BEFORE-OPEN / DECL FS=35, exit 0, MATCH",
-    "expected": "STOP RUN in a USE AFTER ERROR declarative entered by a failed OPEN INPUT ends the run unit; AFTER-OPEN never prints"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6834/out/work-1985-pb6834-a/p6sort.cob",
-    "printed": "SIZE-ERROR -005, exit 0 (no IN-AFTER-ADD, OUT-PROC, AFTER-SORT)",
-    "expected": "STOP RUN in the ON SIZE ERROR phrase of ADD to a full PIC 9(18) inside a SORT input procedure ends the run unit; neither the output procedure nor the statement after SORT runs (the -005 rendering of the signed item is a DISPLAY matter, not this rule)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6834/out/work-1985-pb6834-a/p5bare.cob",
-    "printed": "COBOL5506: the separator period ends the STOP statement where an operand is still due: expected a user-defined word, RUN or a literal",
-    "expected": "degenerate STOP with no RUN or literal-1 is not a 1985 format: refused"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6834/out/work-1985-pb6834-a/p4status.cob",
-    "printed": "--std 85: COBOL0900 STOP RUN WITH status requires COBOL-2002; --std 2023: runs, prints X, exit 4",
-    "expected": "1985 format has no status phrase: refused at 85; the later edition's phrase works at 2023"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:VI.6.24.4 GR1",
-    "check": "OK  §1985:VI.6.24.4 GR1  (6.24.4 General Rules)  the text is in GR1"
-   }
-  ],
-  "notes": "STOP RUN binds to BoundStop and emits throw new StopRun(), which unwinds through every activation (CALLed, contained, PERFORM, declarative, SORT procedure) to the catch in the generated Main around ProgramTable.RunModule; RunOnThisThread's finally runs RunUnit.Terminate and RunModule sets the process exit code (0 with no status). Probes ran on the default C# back end; the CIL back end's StatementLowering Visit(BoundStop)/ProgramLowering LowerMain implement the same throw/catch but were read, not probed. The input's seed site src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs does not exist at this tree; the member is in src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -80,16 +22,64 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "rule-id": "1985-GR-VI.6.24.4-1",
+  "requirement": "At 1985 STOP RUN executed anywhere in the run unit (main program, a PERFORMed paragraph, a nested program, a separately compiled called program, inside an inline PERFORM) ends the whole run unit at once and returns to the operating system, with no statement of any caller run afterwards; the 2002 WITH STATUS phrase is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Runtime/Control/Signals/StopRun.cs#StopRun; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunModule; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunOnThisThread; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#NoteEnding; src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#EmitMain; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStopStatement",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStopStatement",
+    "switches": "StopRunStatus2002 gate on the WITH STATUS phrase; StopLiteralRemoved2002 on the literal form; plain STOP RUN ungated",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop",
+    "switches": "ScreenStopLiteral/BindStopWord ask ConstructRegistry about the 85-only literal form; the RUN arm returns BoundStop with no edition test",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|IsAvailable in StatementEmitter#Visit(BoundStop) (throw new StopRun), StopRun.cs, ProgramTable.cs (its one IsAvailable is ActivationStack, not an edition): the RUN path has no edition arm.",
+  "behaviour-differs-by-edition": "no: STOP RUN unwinds the same StopRun signal at every edition; 85 refuses only the 2002 status phrase",
+  "witnesses-cover": "part: the witness covers STOP RUN from a called program; not from a nested program inside a PERFORM, from a callee inside an inline PERFORM loop, or the refusals",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/stop1.cob",
+    "printed": "MAIN START / IN SUBA / MAIN AFTER SUBA / IN NESTB / B1 I=1 / B1 I=2 (exit 0)",
+    "expected": "STOP RUN in a nested program's PERFORMed paragraph ends the run unit: no further B1 iteration, no NESTB or MAIN line after it"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/stop3.cob",
+    "printed": "MAIN START / IN SUBC (exit 0)",
+    "expected": "STOP RUN in a separately compiled callee, called from an inline PERFORM, ends the run unit"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/stop2.cob",
+    "printed": "error COBOL0900: STOP RUN WITH status requires COBOL-2002; error COBOL2968 (§1985:VI.6.24.3 SR2): STOP RUN followed by DISPLAY",
+    "expected": "2002 phrase and SR2 violation refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.24.4 GR1",
+    "check": "OK  §1985:VI.6.24.4 GR1  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VI.6.24.3 SR2",
+    "check": "OK  §1985:VI.6.24.3 SR2  the text is in SR2"
+   }
+  ],
+  "notes": "BoundStop lowers to `throw new StopRun();`, which unwinds every activation to the entry wrapper (ProgramTable) and sets the exit code from the run unit's status (0 at 85). The run directories hold .g.cs, so the C# backend was exercised; the Backend.Cil seed was not probed separately."
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.24.4-1",
   "refutation": "UPHELD",
-  "classes": "a,b,c,e,f",
-  "evidence": "Read §1985:VI.6.24 whole (format STOP {RUN|literal-1}, SR1-3, GR1-4) and §1985:II CALL concept text ('If control reaches a STOP RUN statement, this signals the logical end of the run unit'). cite.py: 'OK  §1985:VI.6.24.4 GR1  (6.24.4 General Rules)  the text is in GR1'; 'OK  §1985:II  ()  the text is in the clause; it lies in item L3.5'. Read StopRun.cs, ModuleRegistrarEmitter EmitMain catch(StopRun), ProgramTable RunModule/RunOnThisThread, ActivationStack RunOnRunUnitThread (catches and rethrows on the calling thread), RunUnit NoteEnding; grepped every catch in Runtime and Backend.CSharp emitted text for a handler that could swallow StopRun: none (ProgramCatalog.RegisterModule's catch-all wraps registrar faults only; CALL catches only CobolCallException; SORT/USE/debug/segment emit finally blocks that restore bookkeeping only). Probes at --std 85 through run_probe.py, all exit 0 with no statement after STOP RUN: c r1seg.cob (1985-only segmentation: SEGMENT-LIMIT, independent segment 60 reached by an ALTERed GO TO out of a PERFORM THRU range; STOP RUN there) printed M1/IND-ENTER; c r3dbg.cob (1985-only USE FOR DEBUGGING ON P2 with WITH DEBUGGING MODE, STOP RUN in the debugging declarative) printed P1/DEBUG-DECL, no P2-BODY/AFTER-P2; e r4rw.cob (Report Writer USE BEFORE REPORTING, STOP RUN during the 2nd GENERATE with the report initiated) printed BEFORE-DL 1/BEFORE-DL 2, no AFTER-GEN-2, no abnormal diagnostic, report file holds the first DLINE; e r5sortout.cob (STOP RUN in a SORT OUTPUT procedure after the 2nd RETURN) printed OUT AAAA/OUT BBBB, no OUT-END/AFTER-SORT; b,f r2ovf.cob (CALL identifier ON OVERFLOW to a contained program that STOPs RUN: the overflow handler must not catch it) printed MAIN-BEFORE/SUB-STOP, no OVERFLOW-TAKEN/MAIN-AFTER; a r6main.cob + r6sub.dll (a SEPARATELY COMPILED module found as a sibling assembly, CALLed in an inline PERFORM 3 TIMES; STOP RUN on the 2nd call) printed SUB 1/BACK 1/SUB 2, no BACK 2/MAIN-END. The reader's class-c refusal (STOP RUN WITH ... STATUS refused at 85 by COBOL0900) and degenerate bare STOP (COBOL5506) stand. Not probed: the srm and cecil back ends (run_probe.py has no back-end switch; read ProgramLowering.LowerMain: same try/catch(StopRun) around RunModule). Runs under E:/COBOL-coord/scratch/reread-1985-pb6834/out/refute-1985-pb6834-a/runs/.",
+  "classes": "c,e",
+  "evidence": "Read §1985:VI.6.24 whole. rstop1-001: STOP RUN in a CALLed program whose CALL carries ON OVERFLOW (85's CALL phrase) -> 'MAIN START / IN RSUBX': the OVERFLOW imperative is not run and no caller line follows (StopRun is not caught by the CALL's handler). rstop2-002: STOP RUN in a SORT OUTPUT PROCEDURE after the first RETURN -> 'OUT AAAA' only, no 'AFTER SORT'. rstop4-001: STOP RUN in the SORT INPUT PROCEDURE -> 'MAIN START / IN PIN', no output procedure line. rstop3-001: STOP RUN in a USE AFTER STANDARD ERROR declarative after a failed OPEN (FS=35) -> 'IN DECL FS=35', no 'AFTER OPEN'. All exit 0. cite.py: 'OK  §1985:VI.6.24.4 GR1  (6.24.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatchMethod: at 85 a segmented program's dispatch is wrapped in try/finally restoring __seg (§1985:XVI.1.4.3); STOP RUN unwinds through it harmlessly (probe r1seg)",
-   "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher: the 1985 USE FOR DEBUGGING dispatch (try __Dispatch finally restore __dbg*) is on the STOP RUN unwind path at 85 only; harmless (probe r3dbg)"
+   "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody: DialectLevel >= 2002 wraps a declarative's run in try/UseProcedureExitFilter; at 85 the void form runs, the path a STOP RUN inside a USE procedure takes (probe rstop3 shows it still ends the run unit)"
   ],
   "corrected": ""
  }
