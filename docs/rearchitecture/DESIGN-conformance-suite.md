@@ -385,6 +385,11 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). `rewrite.py` reads the same analysis (`data_items`) and offers no
   such item for routing. The sweep at its introduction restored `portable: unverified` on 18 tests, and review round 2's
   on 57 more while it re-cleared two (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
+- **The lint refuses an implementor usage** (`cobol_source.usage_issues`, kb/Work PB6852). The USAGE clause names BINARY,
+  COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL and no other usage in 1985 (§1985:VI.5.14.3 SR3, SR4), and no
+  edition's format names COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n, so a test whose data description writes one is not a
+  portable test and a second compiler at the edition's own dialect refuses it. `_entry` reads the word once
+  (`_Entry.implementor_usage`, a name-slot word excluded); the sweep restored `portable: unverified` on 3 tests.
 - **Alphanumeric output is portable only by a profile statement.** GR 1 covers alphanumeric operands too, so a profile
   states its alphanumeric DISPLAY conversion as the encoding the adapter decodes stdout with (`identity` for WiseOwl
   and GnuCOBOL); a profile stating none gets UNDOCUMENTED on every accepted test.
