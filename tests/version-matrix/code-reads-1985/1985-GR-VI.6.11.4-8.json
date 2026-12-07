@@ -2,49 +2,49 @@
  "rule-id": "1985-GR-VI.6.11.4-8",
  "rule-digest": "9cce72409f6f",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-193",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-b",
   "sources": {
-   "reader": "eae6d14c6d368e86e72a72f9c7a1a4202a67d8f178fa4af9d42e57273d386c39",
-   "refuter": "749ba570009cf3d3f58a8ebcbdfcde9d03f3fb5eaee484f0cf11a686ed824448"
+   "reader": "8d84ce2d8aabd35d54dc0d6bbb38c88390ae7d1643ff3eba0978c78caba16256",
+   "refuter": "1f83d8f8d48ab7dfd94c8ec4a22c9ae1583a49ab6afcf40884a5040c01f3fd8b"
   },
   "imported": {
-   "reader": "2bc32223d71808612a169b780d160ea2f09cea88e36997a11de778513c30b61b",
-   "refuter": "e51fb1af4c2a3d7d803650feab7e7672c301a374f10bdfe97497983eac7fb80d"
+   "reader": "b3c4e55cf9897ca09b4702d291628eeee3f1994a3bbc0c2e44bfc00a59ae5f7b",
+   "refuter": "b96597385727bf6e9a8fe1b34b08b6da2b14121c18f2491d149b535b11ae383a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.11.4-8",
   "verdict": "CONFORMS",
-  "requirement": "At 85, in DIVIDE formats 4 and 5 with ON SIZE ERROR, a size error on the quotient (overflow, ROUNDED overflow, zero divisor) must leave identifier-3 and identifier-4 unchanged, and a size error on the remainder alone must leave identifier-4 unchanged while the quotient is stored; the ON SIZE ERROR branch runs and NOT ON SIZE ERROR does not.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#GuardedStore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
+  "requirement": "In DIVIDE formats 4 and 5 with ON SIZE ERROR specified, a size error on the quotient (overflow, ROUNDED-induced overflow, or a zero divisor) leaves both identifier-3 and identifier-4 unchanged, and a size error on the remainder alone stores the quotient but leaves identifier-4 unchanged; in both cases the ON SIZE ERROR imperative runs.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#GuardedStore; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#WriteSizeCatches",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal (2002+): only a statement with NO size-error phrase; with the phrase the two-phase shape is the same at every edition",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
+    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal (2002+): only a statement WITHOUT a SIZE ERROR phrase takes the 1985 catch-every-condition arm; with the phrase (GR8's case) the arm is the latest edition's",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
-    "switches": "1985 unsigned-subsidiary arm for the remainder value (not the store decision)",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
+    "switches": "DialectBehavior.DivideRemainderSignedSubsidiary (2002+): the 1985 subsidiary quotient takes identifier-3's absence of a sign (GR6); it shapes the remainder value, not GR8's store gating",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: div8.cob prints the same 16 lines at --std 85 and --std 2023",
-  "witnesses-cover": "part: g85_f04_04 covers quotient overflow, zero divisor and remainder overflow; the probes add ROUNDED-caused quotient overflow, a numeric-edited remainder overflow, a signed negative overflow, NOT ON SIZE ERROR alone with a zero divisor, and a remainder subscripted by identifier-3",
+  "edition-search": "grep of Dialect/Version/Edition in ArithmeticEmitter.cs and the DialectBehaviors.IsActive call sites of the two behaviours",
+  "behaviour-differs-by-edition": "no: with the phrase present the remainder store is gated on the statement's size-error flag at every edition; 1985 differs only without the phrase and in GR6's unsigned subsidiary quotient",
+  "witnesses-cover": "part: g85_f04_04 covers format 4 with quotient overflow, zero divisor and remainder overflow on unsigned DISPLAY items; not format 5, a ROUNDED-induced quotient overflow, a subscripted identifier-4, binary or edited quotients, negative operands",
   "probes": [
    {
     "class": "b,d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/div8.cob",
-    "printed": "A SE / A 5 3 / B SE / B 1 3 / C 1 3 / D SE / D 1.1 2.2 / E SE / E 1 [ 7] / F NSE / F 4 2 / G 4 0000000200 / H SE / H 1 0000000200 / I SE / I -1 -2",
-    "expected": "quotient size error (A, D ROUNDED 10.0, I negative): both unchanged; remainder size error (B, E edited): quotient stored, remainder unchanged; zero divisor with only NOT ON (C): NOT ON not run; G remainder stored at RT(4) after IX=4 (GR4); H quotient size error leaves IX and table unchanged"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/div8.cob",
+    "printed": "A SE / A +11 +22 (format 5, -500 BY 2 into S99); B SE / B 7 6 (96/10 ROUNDED into PIC 9 overflows only by rounding); E SE / E +0033 +0044 (zero divisor, COMP items); F SE / F  1.5 +22 (edited quotient overflow); H SE / H +11 +22 (18-digit dividend)",
+    "expected": "GR8a: identifier-3 and identifier-4 both unchanged, ON SIZE ERROR runs"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/div8.cob",
-    "printed": "--std 2023: identical",
-    "expected": "same disposition"
+    "class": "a,b,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/div8.cob",
+    "printed": "C SE / C 1 +4+4+4 (95 BY 50: quotient 1 stored, remainder 45 into TR(I) PIC S9 overflows, TR(2) keeps 4); G SE / G +0009 6 (remainder 999 into PIC 9 keeps 6, binary quotient 9 stored); D NSE / D 2 +1",
+    "expected": "GR8b: quotient stored, identifier-4 unchanged; no size error: both stored and NOT ON SIZE ERROR runs"
    }
   ],
   "citations": [
@@ -54,10 +54,10 @@
    },
    {
     "cite": "§1985:VI.6.4.2",
-    "check": "OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in GR3"
+    "check": "OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in GR2 / GR3"
    }
   ],
-  "notes": "The quotient stores through GuardedStore, which sets the size-error flag on overflow without storing; the remainder store is emitted inside if(!sizeErr), so a quotient size error skips it, and its own GuardedStore leaves it unchanged on its own overflow. A zero divisor raises before either store.",
+  "notes": "EmitDivideRemainder stores the quotient through GuardedStore, then under a SIZE ERROR phrase stores the remainder only inside `if (!sizeErrFlag)` and through its own guarded try, so a quotient size error (a zero divisor raises before either store) skips the remainder and a remainder size error leaves identifier-4 through the catch. Every probe printed the value the text requires.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -70,31 +70,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.11.4-8",
   "refutation": "UPHELD",
-  "classes": "b,d,f",
-  "evidence": "div8r.cob at --std 85 and 2023 (runs/div8r-001/-002, identical): quotient 15 into PIC 9 BINARY -> SE, both unchanged (5 6) per VI.6.4.2(3) PICTURE limit; remainder 49 into PIC 9 BINARY -> SE, quotient stored 01, remainder unchanged 6 (GR8b); 99.9 into 9P -> quotient 90 stored by low-order truncation (VI.6.4.1), remainder 99 overflows PIC 9 -> SE, remainder unchanged; ROUNDED 95 -> 100 into 9P -> quotient SE, both unchanged (80 5) (GR8a); no size error -> NOT ON branch. cites: OK  §1985:VI.6.11.4 GR8  (6.11.4 General Rules)  the text is in GR8; OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in GR3.",
+  "classes": "b,c,d,f",
+  "evidence": "Read ArithmeticEmitter.cs#EmitDivideRemainder (quotient through GuardedStore, remainder under `if (!sizeErr)` through its own GuardedStore) and #UnsignedSubsidiary (the 1985 arm). Probe refute-1985-pb6849-b/src/rdiv.cob at --std 85 (runs/rdiv-001): A quotient 10000 into 9(4) BINARY (PICTURE limit, 6.4.2(3)) -> 'A SE', QB4 0033 RB4 0044 unchanged; B remainder 49 into 9 BINARY -> 'B SE', quotient 1 stored, RB1 6 unchanged; C 1985-only arm: DIVIDE -11 BY 3 GIVING unsigned QU REMAINDER S9 -> subsidiary quotient unsigned 3, remainder -20 overflows -> 'C SE', QU 3, RS2 +5 unchanged (GR6+GR8b); D quotient overflow into the subscript I of REMAINDER TR(I) -> 'D SE', I 2 and every TR unchanged; E subscript evaluated after the quotient store -> TR(5)=+02; F NOT ON SIZE ERROR only with a quotient size error -> NSE skipped, execution continues; H ROUNDED quotient 2 fits, truncated subsidiary 1 gives remainder 49 -> 'H SE', QU 2, RS 6; I -9 / 2.5 into unsigned 9 -> 3 stored, remainder -16.5 overflows S9V9 -> 'I SE', RV 8.8 unchanged. Every output is what GR8a/GR8b require. cite.py: OK §1985:VI.6.11.4 GR8 (the text is in GR8); OK §1985:VI.6.11.4 GR6 (the text is in GR6); OK §1985:VI.6.4.2 (it lies in GR3).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
-   "digest": "b6908ec4dcf3bb95042e5858457d2aef5ebe91e0c4547afebec36d35fb514709"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#GuardedStore",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#GuardedStore",
-   "digest": "a67c446a9b60989672580d87dc428fd6c281c7d329c8fd2a70834b3db54f1f8e"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
-  }
- ]
+ }
 }

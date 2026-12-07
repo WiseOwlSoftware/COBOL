@@ -2,18 +2,57 @@
  "rule-id": "1985-GR-X.1.3.7-1",
  "rule-digest": "423247b91906",
  "read": {
-  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
-  "slice": "1985-pe2",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-c",
   "sources": {
-   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
-   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
+   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
+   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
   },
   "imported": {
-   "reader": "cacf879a4fbc606f66489ae0d6432821655a11a0022fc0b9c32ad41b18283f75",
-   "refuter": "f8230bff9a17d3164e6540120ac04439c788d00bcd908f08d8b20c50238ee6ad"
+   "reader": "879e36e703daec055de15ed6a93d5f08348c1432894aa6bf6205f1c529a961de",
+   "refuter": "7600572f150723f820c8d6b705b68d47689571754293f1b52dbd86788dc3be3f"
   }
  },
  "reader": {
+  "rule-id": "1985-GR-X.1.3.7-1",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, every program of the run unit whose file description entry for a file-name carries EXTERNAL (outermost, separately compiled sibling, or contained) references the one external file connector of that name, so an OPEN, WRITE, START, READ or CLOSE in any describer acts on the same open mode and position, while a same-named internal file in another program stays a separate connector.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#ExternalFileBand; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#ShareAdvancing; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+    "switches": "DialectLevel: which describer-agreement rules are screened (FILE STATUS external from 2023, LINAGE operands at 85 and 2023, file-description lengths below 2002) and the rule cited; these are the agreement syntax rules, not the sharing of the connector",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep IsCobol85|DialectBehavior|DialectLevel|Edition in ExternalFileConnectorRules.cs, NamingConvention.cs, FileRegistry.Register and the binder's ExternalFileBand assignment (BinderDriver): the ::EXT:: key that makes every describer reach one registry connector is assigned at every edition; only the agreement screens in Check read the edition.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf24_04 covers a sequential external file shared by an outermost program and two contained programs; not exercised: a non-nested sibling program in the compilation group, an indexed external file with START and READ NEXT positioning shared, each describer's own FILE STATUS, a same-named internal file kept apart",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/extshare2.cob",
+    "printed": "SEP OPEN 00 / MAIN AFTER SUB OPEN, MY FS (spaces) / MAIN WRITE 00 / INTERNAL XI CLOSE 42 / CONTAINED READ K001AAAA 00 / MAIN NEXT K002BBBB 00 / MAIN CLOSE 00",
+    "expected": "a sibling program OPENs I-O the external indexed XI; the outer program WRITEs K002 to it without opening it; a third program's internal XI is another connector (CLOSE 42, not open); a contained describer STARTs at K001 and reads it; the outer program's READ NEXT continues from that position (K002); the outer program CLOSEs the one connector"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/extshare.cob",
+    "printed": "COBOL6847 external file 'XI': entries differ in the RECORD KEY clause",
+    "expected": "the run-unit agreement rules for an external indexed file (IX.2.3.4 GR1) are screened; the probe's first draft named the key differently in each describer"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.1.3.7 GR1",
+    "check": "OK  §1985:X.1.3.7 GR1  (║1.3.7 Sharing Files║)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:X.4.5.4 GR4",
+    "check": "OK  §1985:X.4.5.4 GR4  (║4.5.4 General Rules║)  the text is in GR4"
+   }
+  ],
+  "notes": "The binder keys an EXTERNAL file under ::EXT::<name> and FileRegistry.Register keeps the live run-unit connector for any later describer, so every describer shares open mode and position (probe extshare2). Not probed: a describer in a separately compiled module loaded by the sibling-module probe (run_probe compiles one source). Side observation for another rule: COBOL6847 refuses describers whose RECORD KEY data-names differ though description and location match; whether IX.2.3.4 GR1f's 'same data description entry' includes the name was not decided here.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -21,67 +60,16 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": "",
-  "rule-id": "1985-GR-X.1.3.7-1",
-  "verdict": "CONFORMS",
-  "requirement": "An EXTERNAL file connector is one per run unit and every program that describes the file (FD ... IS EXTERNAL), separately compiled or contained, reaches that same connector (open mode, position, record area); a program that does not describe it cannot reference it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Model/NamingConvention.cs#ExternalFileBand; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#ShareAdvancing; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
-    "switches": "the edition stamped on the connector (Edition = edition) selects the I-O status vocabulary it reports; the sharing and keying logic (::EXT:: band, CloseDisplaced) is one arm for every edition",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
-    "switches": "is2023 / EditionSeverityPolicy: the FILE STATUS and LINAGE external-agreement rules new in 2023; the sharing itself is unswitched",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep DialectLevel|Edition|CobolVersion|DialectBehavior over FileRegistry.cs, ExternalFileConnectorRules.cs, FileModel.cs, ProgramClassEmitter.cs, DispatchEmitter.cs",
-  "behaviour-differs-by-edition": "no: connector keying by ::EXT:: plus the name is edition-neutral; only the 2023 agreement checks of the describers' operands differ",
-  "witnesses-cover": "part: g85_bf24_04 covers a sequential file shared by separately compiled programs; not exercised: a contained describer, relative and indexed organizations, a describer that opens the file, variable-length records",
-  "probes": [
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext1.cob",
-    "printed": "sequential EXTERNAL file opened by SUBOPEN, written by main, INITSUB and its contained NESTX: READ S001 M001 M002 I001 N001 M003 EOF; relative: MAIN R R001 / SUB R R002 / MAIN R R003; indexed dynamic: MAIN K 01AA / SUB K 02BB / MAIN K 03CC 00",
-    "expected": "one shared connector: each describer's WRITE/READ continues the same file and position"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext8.cob",
-    "printed": "RECORD VARYING 2 TO 6 EXTERNAL file: READ [M1    ] [SUB2XX] [M3    ] [EOF   ]",
-    "expected": "records of both lengths written in order through the one connector by two describers"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext7.cob",
-    "printed": "compile-only: COBOL1639 'XR' is not defined; COBOL1639 'XF' is not defined as a file (contained program that does not describe the file)",
-    "expected": "a program that does not describe the connector cannot reference it"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.1.3.7 GR1",
-    "check": "OK  §1985:X.1.3.7 GR1  the text is in GR1: \"An external file connector may be referenced from any program which describes that file connector\""
-   }
-  ],
-  "notes": "External connectors register under the run-unit ::EXT:: key, and Register keeps an existing live external connector for a later describer, so a separately compiled or contained describer of any organization sees the same open mode and position. Sharing across two separately built assemblies rides the same run-unit registry and was not probed in a two-module run."
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-X.1.3.7-1",
   "refutation": "UPHELD",
-  "classes": "e,b",
-  "evidence": "The unprobed gap, attacked: XSUB built alone to xsub.dll (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xsub-001), XMAIN built separately and run with xsub.dll beside it (dynamic CALL located the sibling module) (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xmain-001): SUB OPEN 00 / SUB WRITE 00 / MAIN WRITE 00 / SUB WRITE 00 / MAIN WRITE2 00 (after CANCEL XSUB) / READ S001 M001 S002 M002 EOF. So one connector across two assemblies. xmainl-001: the second describer spells the FD name in lowercase (xf) in its own assembly, same result. xmain2-001: main's INTERNAL file XF of the same name and the other assembly's EXTERNAL XF stay distinct connectors (internal file holds M001 M002 only; xshared.dat holds S001 S002). Code: BinderDriver keys internal files by unit.RegistryKey::name (the outermost key is the externalized name) and external ones by ::EXT::+name; FileRegistry._files uses CobolNames.Comparer; Register keeps an existing ::EXT:: connector. cite: OK §1985:X.1.3.7 GR1 \"An external file connector may be referenced from any program which describes that file connector\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
-  "edition-sites-missed": [],
+  "classes": "b,c,e",
+  "evidence": "Read §1985:X.1.3.7 (1) and VII.4.3.4 GR2 (one record area per external connector in the run unit). Probe src/xs.cob (runs/xs-002): three programs spell the EXTERNAL file-name ext-file, EXT-FILE and Ext-File. A callee WRITEs BBBB between the outer program's AAAA and CCCC without opening the file, and a third program reads AAAA, BBBB, CCCC, so all three use one connector. src/xr.cob (runs/xr-001): a callee READs through its own record name and the caller sees AAAA in its record; the caller's MOVE ZZZZ is seen by the callee, so there is one record area. Refusal half: describers with different ASSIGN clauses are refused (runs/xs-001, COBOL6847), and the 2002 EXTERNAL AS form is refused at 85 (src/xas.cob, runs/xas-001, COBOL0900). cite.py: OK §1985:X.1.3.7 GR1 (the text is in GR1); OK §1985:VII.4.3.4 GR2 (the text is in GR2).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing: DialectBehavior.FileSharingFacility; at 85 run-unit OPEN conflicts are keyed to the physical file (41), which governs a same-named INTERNAL file opened beside the external one, not the connector sharing itself"
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
-   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass",
-   "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
-  }
- ]
+ }
 }

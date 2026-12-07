@@ -983,14 +983,14 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                     // A non-decimal sender cannot exceed binary64 (a fixed-point item caps at 31 digits, a float
                     // item is already binary64), so it keeps the double-domain single-precision check.
                     string fval = fsrcNum.Dec
-                        ? $"({pic.ClrType})({RuntimeApi.FloatStoreDecChecked(fsrcNum.Expr, pic.IsSingle)})"
+                        ? $"({pic.EmitType()})({RuntimeApi.FloatStoreDecChecked(fsrcNum.Expr, pic.IsSingle)})"
                         : pic.IsSingle
                             ? fsrcNum.Real
                                 ? RuntimeApi.FloatStoreSingleChecked(NumericRenderer.Real(fsrcNum))
                                 // A fixed-point sender converts to binary32 in ONE rounding (kb/Work PB1110): narrowing its
                                 // binary64 is a second one, and a value just above a binary32 midpoint lands on the midpoint.
                                 : RuntimeApi.FloatStoreScaledSingleChecked(NumericRenderer.ScaledSingle(fsrcNum))
-                            : $"({pic.ClrType})({NumericRenderer.Real(fsrcNum)})";
+                            : $"({pic.EmitType()})({NumericRenderer.Real(fsrcNum)})";
                     // A WINDOWED float receiver (Tier-B / image-stored — the Step D arm-1 dissolution) re-encodes
                     // as its IEEE window bytes.
                     return target.StoreAsImage ? RuntimeApi.NumFormatImageFloat(fval, target.ProfileName, pic.IsSingle) : fval;

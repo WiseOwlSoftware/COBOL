@@ -1025,7 +1025,7 @@ OBJECT GROUP + OCCURS per-instance (from oo_object_group.cob):
 
 OBJECT REFERENCE storage — the §2023:13.18.60.2 general format is a TUPLE (kind × FACTORY × ONLY × name),
 carried by ONE `ObjectRefDescriptor` on PicInfo.ObjectRef; `ObjectRefDescriptor.ClrTypeName` is the SINGLE
-derivation of the emitted type (PicInfo.ClrType and StorageForm.ObjectRef both read it):
+derivation of the emitted type (PicInfo.Carrier and StorageForm.ObjectRef both read it):
   01 U USAGE OBJECT REFERENCE.                     → private CobolObject? U = null;   // GR22 b) universal (D-U1)
   01 R USAGE OBJECT REFERENCE IFOO.                → private IFOO? R = null;          // GR22 c) interface-name-1
   01 G USAGE OBJECT REFERENCE GREETER.             → private GREETER? G = null;       // GR22 d)1.b.

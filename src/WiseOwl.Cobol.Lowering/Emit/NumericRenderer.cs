@@ -1449,8 +1449,8 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// <c>FormatImage</c>.</summary>
     internal static string CarrierOfImage(string image, DataItem item) =>
         item.Pic!.IsFloat
-            ? $"({item.Pic.ClrType}){RuntimeApi.NumParseImageFloat(image, item.ProfileName, binary32Carrier: item.Pic.IsSingle)}"
-            : RuntimeApi.NumStoreImage(image, item.ProfileName, $"default({item.Pic.ClrType})");
+            ? $"({item.Pic.EmitType()}){RuntimeApi.NumParseImageFloat(image, item.ProfileName, binary32Carrier: item.Pic.IsSingle)}"
+            : RuntimeApi.NumStoreImage(image, item.ProfileName, $"default({item.Pic.EmitType()})");
 
     /// <summary>The item's STORAGE image encoded from a native carrier value — the inverse of
     /// <see cref="CarrierOfImage"/> (the float lane on its own encoder, keyed on the ITEM's width, kb/Work PB961).</summary>

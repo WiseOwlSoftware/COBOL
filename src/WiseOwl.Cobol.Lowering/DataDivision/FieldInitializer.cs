@@ -46,14 +46,14 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
         // unreferenced locations in the new table element and the content of the other new occurrences are
         // undefined", and the initial-state seed is a conforming choice for it (docs/CONFORMANCE.md DOC-A.1-61).
         if (item.IsDynamicTable)
-            return ValueInitializer.DynTableNew(item, item.ElementType, (o, r) => ElementInit(item, outer.With(o), r), recipe,
+            return ValueInitializer.DynTableNew(item, item.EmitElementType(), (o, r) => ElementInit(item, outer.With(o), r), recipe,
                 valuesSeedInitialState: true, outer);
         // ⛔ A FIXED TABLE IS BUILT AT RUN TIME FROM ITS OCCURRENCE RUNS (kb/Work PB1722): one element composed per
         // run period (TableValueRuns — one uniform run when no table VALUE is in the subtree), never one array-literal
         // element per occurrence. The literal grew with the element count whether or not a VALUE was written: a
         // 1000 x 1000 table emitted 20 MB of C# and took 35 s and 1.9 GB to compile.
         if (item.Occurs is { } n)
-            return OccurrenceRunEmit.Array(item.ElementType, n, TableValueRuns.Of(item, outer, n),
+            return OccurrenceRunEmit.Array(item.EmitElementType(), n, TableValueRuns.Of(item, outer, n),
                 o => ElementInit(item, outer.With(o), recipe), outer.Count);
         return ElementInit(item, outer, recipe);
     }

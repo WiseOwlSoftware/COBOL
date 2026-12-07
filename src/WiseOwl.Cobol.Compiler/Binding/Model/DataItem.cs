@@ -792,7 +792,7 @@ public sealed class DataItem
     /// sites are deleted; <c>StorageFormPass</c> computes the decision ONCE from the collected facts. NULL-Storage
     /// (i.e. pre-group-tail) reads answer <c>false</c>, exactly the flag's early value for every legal read (the
     /// bind-time early consumers use <see cref="IReadsEarly{T}.RecordedSoFar"/> of <see cref="DataBindState.ImageForcedItems"/> instead).</para>
-    /// <para>⛔ A PER-OCCURRENCE QUESTION, like <see cref="ElementType"/> (kb/Work PB1939, PB2004): for an OCCURS
+    /// <para>⛔ A PER-OCCURRENCE QUESTION, like <see cref="Carrier"/> (kb/Work PB1939, PB2004): for an OCCURS
     /// DYNAMIC elementary item it asks the ELEMENT's form inside <see cref="Model.StorageForm.DynamicTable"/>, the
     /// same answer a fixed-OCCURS item gives for each of its occurrences — every reader of it (the numeric
     /// pipeline over a <c>DynTablePlace</c>, the table codec's element decode) holds one occurrence.</para>
@@ -1868,28 +1868,29 @@ public sealed class DataItem
     /// <summary>⛔ THE ONE CARRIER DECISION'S ITEM HALF (kb/Work PB3255): true when this ELEMENTARY item (one occurrence of
     /// it) is held in a C# <see cref="string"/> — its PICTURE/USAGE is a string carrier (<see cref="PicInfo.IsStringCarrier"/>:
     /// alphanumeric, numeric-edited, national, boolean) or it is a numeric leaf the binder stores as its character image
-    /// (<see cref="StoreAsImage"/>). <see cref="ElementType"/> answers <c>"string"</c> for an elementary item exactly when
+    /// (<see cref="StoreAsImage"/>). <see cref="Carrier"/> answers <see cref="CarrierKind.String"/> for an elementary item exactly when
     /// this is true, and every "is this leaf string-carried" consumer (the character-image codec, the activation-boundary
     /// crossing form, the CALL marshaling, the group VALUE distribution) reads it, keeping only its own extra arms (a group,
     /// a REDEFINES view, a character-form numeric). A group answers false: it is carried as its record struct.</summary>
     public bool IsStringCarrier => IsElementary && (StoreAsImage || Pic is { IsStringCarrier: true });
 
-    /// <summary>The C# type of a single occurrence (a record-struct type name for a group, a <see cref="string"/> for
-    /// a <see cref="IsStringCarrier"/> leaf, else the PIC's CLR type).</summary>
-    public string ElementType => IsGroup ? StructName : IsStringCarrier ? "string" : Pic?.ClrType ?? "object";
+    /// <summary>The carrier of a single occurrence of this ELEMENTARY item (kb/Work PB6849): <see cref="CarrierKind.String"/> for an
+    /// <see cref="IsStringCarrier"/> leaf, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
+    /// its record struct, <see cref="StructName"/>) and for a description with no picture.</summary>
+    public Carrier Carrier => IsGroup ? Carrier.Unstored : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
 
-    /// <summary>The C# type name for this item's field — <c>CobolDynTable&lt;T&gt;</c> for a DYNAMIC table (D9), an
-    /// array of <see cref="ElementType"/> for a fixed OCCURS table, else the scalar <see cref="ElementType"/>.</summary>
-    public string FieldType =>
-        IsDynamicTable ? $"CobolDynTable<{ElementType}>"
-        : Occurs is not null ? ElementType + "[]"
-        : ElementType;
-
-    /// <summary>The type the listing's data map names for this item's field (<see cref="FieldType"/> for every item but a table of
-    /// dynamic capacity): a dynamic table is the COBOL fact, a dynamic table of its element type, never the runtime's generic class
-    /// that holds it (kb/Work PB6354; the map's OCCURS DYNAMIC phrases say the rest).</summary>
-    public string ListedFieldType => IsDynamicTable ? $"dynamic table of {ElementType}" : FieldType;
-    // (The ClrType back-compat alias is DELETED — P5.10: zero readers, grep-proven by the topology audit.)
+    /// <summary>The type the listing's data map names for this item's field: the type of one occurrence (a group's record-struct
+    /// name, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table
+    /// of dynamic capacity the COBOL fact, a dynamic table of that type, never the runtime's generic class that holds it (kb/Work
+    /// PB6354; the map's OCCURS DYNAMIC phrases say the rest).</summary>
+    public string ListedFieldType
+    {
+        get
+        {
+            string element = IsGroup ? StructName : Carrier.KeyText;
+            return IsDynamicTable ? $"dynamic table of {element}" : Occurs is not null ? element + "[]" : element;
+        }
+    }
 
     /// <summary>
     /// Convert a COBOL word (or another name, such as an assembly simple name) to the BASE of a CLR name, the same for

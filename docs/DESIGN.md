@@ -281,7 +281,7 @@ preprocessor (`>>IF`/`>>DEFINE`, COPY REPLACING, NIST placeholders) runs BEFORE 
 
 ### 3.1 The substrate (LOCKED — and the one doc correction)
 
-`PicInfo.ClrType` already maps fixed-point → `long`-unscaled (no `decimal`). **The `docs/ARCHITECTURE.md`
+`PicInfo.Carrier` already maps fixed-point → `long`-unscaled (no `decimal`). **The `docs/ARCHITECTURE.md`
 §3 table rows that say scaled/`COMP-3` → `decimal` are SUPERSEDED by this document and by `PicInfo.cs`:** scaled and
 `COMP-3` are `long`-unscaled (scale is compile-time metadata); 19–38 digits → `Int128` via a `WidePrecision` flag.
 This correction must be applied to the architecture doc in the same change set (no two SSOTs).
@@ -2036,7 +2036,7 @@ The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToke
 | **primary constructors** | a class/struct whose ctor just captures collaborators into fields | when the param needs validation/transformation before storing | `readonly struct BlockScope(CodeWriter writer)`; apply to the new emitters: `sealed class MoveEmitter(EmissionContext ctx)` |
 | **collection expressions `[]`** | initializing lists/arrays | — (always clearer than `new List<T>()`) | `List<Para> _paras = [];`, `_copySearchPaths = []` |
 | **property / list patterns** | inspecting the bound model without temp vars | deeply nested patterns that out-clever the reader | `is { Pic: { Category: PicCategory.Numeric, IsFloat: false } } t` |
-| **switch expressions** | total mapping from one closed set to another | side-effecting branches (use a `switch` statement) | `RelationalOperators.Negated`, `Combine`, `PicInfo.ClrType` |
+| **switch expressions** | total mapping from one closed set to another | side-effecting branches (use a `switch` statement) | `RelationalOperators.Negated`, `Combine`, `PicInfo.Carrier` |
 | **file-scoped namespaces** | every file (one ns per file here) | — | every `.cs` in the project |
 | **`using` aliases** | taming a long generated type name | aliasing for brevity's sake | `using Core = CobolParserCore;` |
 | **`required` members** | a non-nullable field with no sensible default | optional/defaulted state | `DataItem.Level`/`.ClrName` are `required` |
