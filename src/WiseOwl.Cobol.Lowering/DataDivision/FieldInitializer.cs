@@ -64,7 +64,7 @@ internal sealed class FieldInitializer(EmitContext ctx, PhysicalModel phys, Valu
     /// this occurrence.</summary>
     private string ElementInit(DataItem item, Subscripts subs, SeedRecipe recipe) =>
         item.IsGroup ? ComposedInit(item, subs, recipe)
-        : AlphanumericSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var seed) ? EmitHole.Text(seed)   // a node in the field's text (kb/Work PB6882, decision 1)
+        : StringSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var seed) ? EmitHole.Text(seed)   // a node in the field's text (kb/Work PB6882, decision 1)
         : NumericSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var number) ? EmitHole.Text(number)
         : vals.InitializerFor(item, subs, recipe);
 
