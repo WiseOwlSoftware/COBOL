@@ -6,6 +6,8 @@
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
+      *> §1985:X.5.3.4 GR10: "an implicit CLOSE statement without any
+      *> optional phrases is executed for each file in the open mode"
       *> §1985:VII.4.2.4 GR4: "The execution of the CLOSE statement
       *> causes the value of the I-O status associated with
       *> file-name-1 to be updated"

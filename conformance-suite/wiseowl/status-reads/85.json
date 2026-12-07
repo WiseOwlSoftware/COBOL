@@ -2486,7 +2486,7 @@
    "verdict": "use-ends-run"
   },
   "g85_f18_03-use-85": {
-   "inputs": "f28b1ff92b11",
+   "inputs": "df4740df8d80",
    "verdict": "use-ends-run"
   },
   "g85_f19_01": {
@@ -3099,10 +3099,6 @@
   },
   "pb322_release_short_record_fixed_sd": {
    "inputs": "2e6efc7d116d",
-   "verdict": "none"
-  },
-  "pb3256_fd_record_size_redefiners_add_nothing-use-85": {
-   "inputs": "97457cb5ee2f",
    "verdict": "none"
   },
   "pb333_start_general_relation_operators": {
@@ -3770,11 +3766,11 @@
    "verdict": "none"
   },
   "pb5847_cancel_implicit_close_status-use-85": {
-   "inputs": "ca119eef281a",
+   "inputs": "0ef29ffcd5b4",
    "verdict": "none"
   },
   "pb5847_initial_exit_implicit_close_status-use-85": {
-   "inputs": "d1bb1bca6b04",
+   "inputs": "90a22e48c272",
    "verdict": "none"
   },
   "pb5850-report-element-blank-when-zero": {
@@ -3840,10 +3836,6 @@
   "pb5914_line_delimited_advancing_keeps_size_85": {
    "inputs": "2de26237a43c",
    "verdict": "none"
-  },
-  "pb5915_line_delimited_rewrite_size-use-85": {
-   "inputs": "367473b45bff",
-   "verdict": "use-ends-run"
   },
   "pb5924-declaratives-first-85": {
    "inputs": "44225496ac2b",
@@ -4007,6 +3999,10 @@
   },
   "pb686_linage_gr26_boundary_85": {
    "inputs": "6eb06bc23a8b",
+   "verdict": "none"
+  },
+  "pb6888-redefines-record-size-85": {
+   "inputs": "d9d4616416c9",
    "verdict": "none"
   },
   "pb704_sort_duplicates_in_order_85": {
