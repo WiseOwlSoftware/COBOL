@@ -36,6 +36,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from standard_streams import ensure_utf8
+
 REPO = Path(__file__).resolve().parents[1]
 TARGETS = "scripts/build_targets.json"
 FACTS = "tests/doc-facts/compiler-facts.json"
@@ -181,4 +183,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main(sys.argv[1:]))

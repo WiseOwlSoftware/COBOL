@@ -3,13 +3,11 @@
 family is at its floor, RED once one is (the per-program run is P3's), the checks of the declaration and the facts, and the
 repository's own declaration. Pure but for the last case, which reads the tree."""
 import json
-import shutil
 import sys
-import tempfile
-from pathlib import Path
 
 import printer_lanes
 import selftest_cases
+from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 Lane = printer_lanes.Lane
@@ -65,15 +63,12 @@ def case_02_a_malformed_declaration_or_facts_are_refused(expect):
 
 
 def case_03_a_lane_path_naming_nothing_is_red(expect):
-    root = Path(tempfile.mkdtemp(prefix="printer-lanes-"))
-    try:
-        (root / "src" / "WiseOwl.Cobol.Backend.Cil.Cecil").mkdir(parents=True)
-        (root / "src" / "WiseOwl.Cobol.Lowering").mkdir()
-        expect("a prefix that names a directory, or the start of one's name, is found; one that names nothing is listed",
-               printer_lanes.missing_prefixes(root, LANES) == ["csharp: src/WiseOwl.Cobol.Backend.CSharp/"],
-               printer_lanes.missing_prefixes(root, LANES))
-    finally:
-        shutil.rmtree(root, ignore_errors=True)
+    root = scratch_dir("printer-lanes-")   # removed at exit
+    (root / "src" / "WiseOwl.Cobol.Backend.Cil.Cecil").mkdir(parents=True)
+    (root / "src" / "WiseOwl.Cobol.Lowering").mkdir()
+    expect("a prefix that names a directory, or the start of one's name, is found; one that names nothing is listed",
+           printer_lanes.missing_prefixes(root, LANES) == ["csharp: src/WiseOwl.Cobol.Backend.CSharp/"],
+           printer_lanes.missing_prefixes(root, LANES))
 
 
 def case_04_the_repository_declares_the_three_lanes(expect):
