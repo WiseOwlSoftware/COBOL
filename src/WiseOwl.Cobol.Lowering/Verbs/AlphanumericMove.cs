@@ -42,9 +42,9 @@ internal static class AlphanumericMove
         using var family = b.Family(EmitFamily.Move);
         var value = Sent(ctx, b, tree.Places, sender, target.Item);
         if (value is null) return false;
-        if (!senderFirst || !(ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(target)))
+        if (!senderFirst || !PlaceIdentification.SenderFirstApplies(sender, target))
             return tree.Places.TryWrite(target, value, out statement);
-        var sending = b.NewLocal("__sending", StringType);
+        var sending = b.NewLocal(PlaceIdentification.SendingValueLocal, StringType);
         if (!tree.Places.TryWrite(target, b.Load(b.LocalAt(sending)), out var store)) return false;
         statement = b.Block(b.LocalDecl(sending, value), store);
         return true;

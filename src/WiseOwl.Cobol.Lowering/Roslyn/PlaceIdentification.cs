@@ -63,13 +63,19 @@ internal static class PlaceIdentification
     /// <para>A caller whose verb identifies the receiver FIRST (§2023:14.6.4 GR7)'s left-to-right default with the receiver
     /// written first, as INITIALIZE's identifier-1) does not call this.</para></summary>
     public static string SenderFirst(BoundOperand sender, Place receiver, string value, Func<string, string> store) =>
-        ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver)
+        SenderFirstApplies(sender, receiver)
             ? $"{{ var {SendingValueLocal} = {value}; {store(SendingValueLocal)} }}"
             : store(value);
 
-    /// <summary>The block-scoped local <see cref="SenderFirst"/> evaluates the sending value into. Each use is its own
+    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB3261, PB6874): both the sender and the receiver identify an item at run time, so
+    /// §2023:14.9.25.4 GR1's order (the sending operand is identified before the receiving one) is observable. The text (<see cref="SenderFirst"/>) and every converted family
+    /// (<c>AlphanumericMove</c>, <c>SetNodes</c>) ask this, so the rule is stated once.</summary>
+    public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
+        ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
+
+    /// <summary>The block-scoped local <see cref="SenderFirst"/> evaluates the sending value into, in text and in nodes. Each use is its own
     /// block, and no store nests another, so one name serves every statement.</summary>
-    private const string SendingValueLocal = "__sending";
+    internal const string SendingValueLocal = "__sending";
 
     /// <summary>The operand with its data reference frozen — a field operand's <see cref="Place"/>; a literal, a
     /// figurative or a function result has no run-time address of its own and is returned unchanged. ⛔ A FUNCTION
