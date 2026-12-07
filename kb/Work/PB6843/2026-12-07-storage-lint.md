@@ -144,7 +144,11 @@ verification of their own. The 57:
 - `l1c10_figurative_space_quote_zero_chars` (85): FUNCTION ORD: collating sequence
 - `l1c20_occurs_usage_per_occurrence` (2002, 2014, 2023, 85): X: holds implementor bytes
 - `pb1542_code_set_unrepresentable_85` (85): FUNCTION ORD: collating sequence
-- `pb190_reverse_argument_shapes` (2002, 85): W-IMG: holds implementor bytes
+- `pb190_reverse_argument_shapes` (2002, 85): W-IMG: holds implementor bytes. It does not print the same everywhere
+  (review R3-4): its group G2 is X(3) and S9(4) COMP-5, five positions only when the binary item takes 2 bytes, which
+  is the implementor's; with 4 bytes G2 is 7 positions and REVERSE(G2)'s first position is G2's seventh, not the fifth
+  W-IMG keeps, so it prints GRP=R1-FAILS. COMP-5 is no 1985 usage either (§1985:VI.5.14.2 names BINARY, COMPUTATIONAL,
+  DISPLAY, INDEX and PACKED-DECIMAL; PB6852), so its 85 row RV-15.78.4-1 rests on an extension.
 - `pb3587_content_group_formal_usage_values` (2002, 2014, 2023): LB: value read from bytes written another way; LM: value read from bytes written another way
 - `pb430_gr4_no_conversion` (85): WS-GA: holds implementor bytes; WS-GB: holds implementor bytes; WS-IMG1: holds implementor bytes; WS-IMG2A: holds implementor bytes; WS-RA: holds implementor bytes; WS-RB: holds implementor bytes
 - `pb4978_debug_all_subscript_85` (85): FUNCTION MAX: collating sequence
