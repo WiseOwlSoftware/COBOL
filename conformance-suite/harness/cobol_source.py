@@ -687,6 +687,10 @@ _HOLDING, _SHARING = "holding ", "sharing storage with "
 #: reserved word, so no data-name can match it.
 _COMPUTATIONAL = re.compile(r"^(COMP(UTATIONAL)?(-[1-5X])?|BINARY(-(CHAR|SHORT|LONG|DOUBLE))?|PACKED-DECIMAL"
                             r"|FLOAT-(SHORT|LONG|EXTENDED|BINARY-(32|64|128)|DECIMAL-(16|34)))$")
+#: The implementor's computational usage words: COMP-1 to COMP-5, COMP-X and COMPUTATIONAL-n. No edition's USAGE clause
+#: names one (§1985:VI.5.14.2 format: BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL; the 2002 to 2023
+#: formats list their own usages and none of these), so a program writing one is no portable program (kb/Work PB6852).
+_IMPLEMENTOR_USAGE = re.compile(r"^COMP(UTATIONAL)?-[1-5X]$")
 _POINTER_USAGES = frozenset({"POINTER", "PROGRAM-POINTER", "FUNCTION-POINTER"})
 _SECTIONS = frozenset({"FILE", "WORKING-STORAGE", "LOCAL-STORAGE", "LINKAGE", "REPORT", "SCREEN", "COMMUNICATION"})
 #: An explicit USAGE DISPLAY: it decides the item's usage (no group usage is inherited past it) without a class of
@@ -759,6 +763,7 @@ class _Entry:
     occurs: tuple[str, ...] = ()  # the words of an OCCURS clause's integers and DEPENDING phrase, which a layout compares
     value: bool = False  # a VALUE clause gives the item its initial content
     usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
+    implementor_usage: Token | None = None  # the token of an implementor usage word (COMP-3, ...) its clauses write
 
 
 def _entries(tokens: list[Token]) -> list[_Entry]:
@@ -841,6 +846,8 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
     e.value = level != 88 and bool({"VALUE", "VALUES"} & set(clause_words))
     e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
     e.usage_word = next((w for w in clause_words if w not in ("USAGE", "IS") and _usage_class([w]) is not None), None)
+    e.implementor_usage = next((tok for i, tok in enumerate(rest)
+                                if i not in operands and _IMPLEMENTOR_USAGE.match(words[i])), None)
     return e
 
 
@@ -1983,6 +1990,25 @@ _NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUM
 #: §1989:A.2.31.4 RV1), so a pair, the inner the outer's whole argument, reads no place.
 _INVERSE = {"ORD": "CHAR", "CHAR": "ORD"}
 _QUOTES = "\"'"
+
+
+def usage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Every data description entry in the data divisions of `tokens` (a compilation group, COPY already expanded) that
+    writes an implementor usage word, COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n (§3.3). The USAGE clause names
+    BINARY, COMPUTATIONAL (COMP), DISPLAY, INDEX and PACKED-DECIMAL and no other usage in 1985 (§1985:VI.5.14.3 SR3,
+    SR4), and no later edition's names these either, so a program using one is no portable program and a second
+    compiler at the edition's own dialect refuses it (kb/Work PB6852). A word in a name slot of another clause (an
+    index-name, a REDEFINES subject) is a user word and is no usage (`_name_operands`)."""
+    issues: list[PortabilityIssue] = []
+    for unit in source_units(tokens):
+        for e in _entries(unit.data):
+            if e.implementor_usage is not None:
+                t = e.implementor_usage
+                issues.append(PortabilityIssue(
+                    t.line, t.source, f"USAGE {t.upper}",
+                    f"{t.upper} is an implementor usage: the USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, "
+                    f"INDEX and PACKED-DECIMAL and no other usage in 1985 (§1985:VI.5.14.3 SR3, SR4)"))
+    return issues
 
 
 def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
