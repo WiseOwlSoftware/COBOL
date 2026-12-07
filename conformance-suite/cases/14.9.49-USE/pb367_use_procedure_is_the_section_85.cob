@@ -4,7 +4,6 @@
       *>    1985-GR-IX.4.8.4-6, 1985-GR-XIII.4.8.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB367 - a USE procedure is the whole remainder of its declarative section, at
       *> --std 85. The full derivation is in tests/conformance/2023/pb367_use_procedure_is_the_

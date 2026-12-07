@@ -26,11 +26,11 @@
       *>       GR6b makes literal-1 the sender. The implicit MOVE into F1 (COMP-1) and F2 (COMP-2) stores the
       *>       algebraic value: 7.5 is exactly representable in both IEEE binary32 and binary64, so both read
       *>       back 7.5. The implicit MOVE into N (PIC 9(3)) aligns by decimal point and truncates the
-      *>       fraction the receiver has no positions for (14.6.8.2) -> 007.
+      *>       fraction the receiver has no positions for (14.6.8.2) -> 7.
       *>   T2  REPLACING NUMERIC DATA BY S, an identifier-2 sender (COMP-2 holding 4.25, again exact in both
-      *>       precisions). Same GR6b arm, the other operand form -> 4.25 / 4.25 / 004.
+      *>       precisions). Same GR6b arm, the other operand form -> 4.25 / 4.25 / 4.
       *>   T3  the bare form: no VALUE and no REPLACING phrase, so GR5c4 makes every possible receiving-operand
-      *>       one, and GR6c's table gives a NUMERIC receiver "Figurative constant ZEROES" -> 0 / 0 / 000.
+      *>       one, and GR6c's table gives a NUMERIC receiver "Figurative constant ZEROES" -> 0 / 0 / 0.
       *>   T4  a TABLE of COMP-2. GR5b2: "If the elementary data item is a table element, each occurrence of
       *>       the elementary data item is a possible receiving-operand" -> every occurrence takes 3.5.
       *>   T5  the BYTE IDENTITY the one-seam repair must preserve. W holds the twelve window characters an
@@ -59,15 +59,19 @@
        01 R2 REDEFINES R PIC X(12).
        01 W PIC X(12).
        01 DW USAGE COMP-2.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            INITIALIZE G REPLACING NUMERIC DATA BY 7.5.
-           DISPLAY "T1=[" F1 "][" F2 "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "T1=[" F1 "][" F2 "][" N-E "]".
            MOVE 4.25 TO S.
            INITIALIZE G REPLACING NUMERIC DATA BY S.
-           DISPLAY "T2=[" F1 "][" F2 "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "T2=[" F1 "][" F2 "][" N-E "]".
            INITIALIZE G.
-           DISPLAY "T3=[" F1 "][" F2 "][" N "]".
+           MOVE N TO N-E
+           DISPLAY "T3=[" F1 "][" F2 "][" N-E "]".
            INITIALIZE T REPLACING NUMERIC DATA BY 3.5.
            DISPLAY "T4=[" TE (1) "][" TE (2) "][" TE (3) "]".
            MOVE 3.5 TO RF1.

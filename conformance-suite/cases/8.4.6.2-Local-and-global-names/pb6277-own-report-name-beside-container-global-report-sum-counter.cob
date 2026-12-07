@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6277. The container P77O declares the GLOBAL report
       *> R1 (its FD names R1) with the sum counter TOT under CFG. The
@@ -19,7 +18,7 @@
       *> P77I's own R1 hides the container's report-NAME. TOT, and TOT
       *> OF CFG, identify exactly one item, the container's counter
       *> (GR2): it has summed the one DETAIL with WS-N 4, so P77I
-      *> displays 04 for both. The container then reads its counter: 04.
+      *> displays " 4" for both. The container then reads its counter: " 4".
       *> A compiler that drops the container report from P77I's names
       *> because the spelling R1 is P77I's own refuses TOT at
       *> translation. 1985:X.1.3.8.2 (GR1, GR2, GR3a) is the same rule
@@ -36,6 +35,7 @@
        WORKING-STORAGE SECTION.
        01 WS-N PIC 9 VALUE 0 GLOBAL.
        01 WS-T PIC 99 VALUE 0 GLOBAL.
+       01  WS-T-E PIC Z9.
        REPORT SECTION.
        RD R1 GLOBAL CONTROL FINAL.
        01 DET TYPE DE LINE PLUS 1.
@@ -50,7 +50,8 @@
            GENERATE DET
            CALL "P77I"
            MOVE TOT TO WS-T
-           DISPLAY "O TOT=" WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY "O TOT=" WS-T-E
            TERMINATE R1
            CLOSE RPF
            STOP RUN.
@@ -63,6 +64,8 @@
        DATA DIVISION.
        FILE SECTION.
        FD RPG REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  WS-T-E PIC Z9.
        REPORT SECTION.
        RD R1.
        01 DETI TYPE DE LINE PLUS 1.
@@ -70,9 +73,11 @@
        PROCEDURE DIVISION.
        I-1.
            MOVE TOT TO WS-T
-           DISPLAY "I TOT=" WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY "I TOT=" WS-T-E
            MOVE TOT OF CFG TO WS-T
-           DISPLAY "I TOTCFG=" WS-T
+           MOVE WS-T TO WS-T-E
+           DISPLAY "I TOTCFG=" WS-T-E
            EXIT PROGRAM.
        END PROGRAM P77I.
        END PROGRAM P77O.

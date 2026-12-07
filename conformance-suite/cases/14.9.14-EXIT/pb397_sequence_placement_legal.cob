@@ -4,7 +4,6 @@
       *>    1985-SR-VI.6.15.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB397 - the three syntax rules stated over a statement SEQUENCE, in every LEGAL position they leave
       *> open. They are present unchanged at all four editions (the three rules carry no edition qualifier in ISO/IEC 1989:2023), so this

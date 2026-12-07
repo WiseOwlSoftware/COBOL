@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.43.3-6, GR-13.18.43.4-7, GR-13.18.43.4-12]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.43.4 7) and 12) — VARYING min/max bounds; DEPENDING item untouched by I-O verbs
       *> GR7: "Format 2 is used to specify variable-length records. Integer-2 specifies the minimum
@@ -29,24 +28,24 @@
       *> Every file is VARYING IN SIZE FROM 5 TO 20.  Checking is off, so an EC only fails the statement.
       *> EXPECTED OUTPUT, derived (GR7 = the 44/00 outcomes at the bounds; GR12 = the L= value printed
       *> after each DELETE/RELEASE/REWRITE/START/WRITE and each unsuccessful READ/RETURN):
-      *>   W4 44 L=04       4 < integer-2 (5): unsuccessful, 44; WRITE leaves L (GR12).
-      *>   W5 00 L=05       5 = minimum: written; L unaltered.
+      *>   W4 44 L= 4       4 < integer-2 (5): unsuccessful, 44; WRITE leaves L (GR12).
+      *>   W5 00 L= 5       5 = minimum: written; L unaltered.
       *>   W20 00 L=20      20 = maximum: written; L unaltered.
       *>   W21 44 L=21      21 > integer-3 (20): 44; L unaltered.
-      *>   R 00 L=05 [ABCDE]                first record read back: 5 bytes (GR15 sets L).
+      *>   R 00 L= 5 [ABCDE]                first record read back: 5 bytes (GR15 sets L).
       *>   R 00 L=20 [ABCDEFGHIJKLMNOPQRST] second record: 20 bytes.
       *>   E 10 L=99        unsuccessful READ (at end, status 10) leaves the 99 moved beforehand.
       *>   S 00 L=77        indexed START: L (77) unaltered.
       *>   RF 23 L=66       unsuccessful keyed READ (no record ZZZ, 23): L unaltered.
-      *>   RK 00 L=05       successful keyed READ of AAA (written with L=5): GR15 L=05.
+      *>   RK 00 L= 5       successful keyed READ of AAA (written with L=5): GR15 L= 5.
       *>   RW 00 L=15       REWRITE at 15 bytes (within 5..20): succeeds; L unaltered.
       *>   RW 44 L=25       REWRITE at 25 > 20: 44; L unaltered.
       *>   D 00 L=55        DELETE of BBB: L unaltered.
       *>   RK 00 L=15       AAA read back: the successful REWRITE made it 15 bytes.
-      *>   RL 05            RELEASE with LS = 5: LS unaltered.
-      *>   RL 07            RELEASE with LS = 7: LS unaltered.
-      *>   RT 07 AAA        RETURN in key order: AAA first, released at 7 bytes (GR15).
-      *>   RT 05 BBB        then BBB at 5 bytes.
+      *>   RL  5            RELEASE with LS = 5: LS unaltered.
+      *>   RL  7            RELEASE with LS = 7: LS unaltered.
+      *>   RT  7 AAA        RETURN in key order: AAA first, released at 7 bytes (GR15).
+      *>   RT  5 BBB        then BBB at 5 bytes.
       *>   RE 88            unsuccessful RETURN (at end) leaves the 88 moved beforehand.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C23O.
@@ -87,6 +86,9 @@
        01  L2 PIC 99.
        01  LS PIC 99.
        01  EOF-S PIC X VALUE "N".
+       01  L1-E PIC Z9.
+       01  L2-E PIC Z9.
+       01  LS-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -94,27 +96,34 @@
            MOVE "ABCDEFGHIJKLMNOPQRST" TO R1
            MOVE 4 TO L1
            WRITE R1
-           DISPLAY "W4 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W4 " FS1 " L=" L1-E
            MOVE 5 TO L1
            WRITE R1
-           DISPLAY "W5 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W5 " FS1 " L=" L1-E
            MOVE 20 TO L1
            WRITE R1
-           DISPLAY "W20 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W20 " FS1 " L=" L1-E
            MOVE 21 TO L1
            WRITE R1
-           DISPLAY "W21 " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "W21 " FS1 " L=" L1-E
            CLOSE F1
            OPEN INPUT F1
            READ F1 AT END CONTINUE END-READ
-           DISPLAY "R " FS1 " L=" L1 " [" R1 (1:L1) "]"
+           MOVE L1 TO L1-E
+           DISPLAY "R " FS1 " L=" L1-E " [" R1 (1:L1) "]"
            READ F1 AT END CONTINUE END-READ
-           DISPLAY "R " FS1 " L=" L1 " [" R1 (1:L1) "]"
+           MOVE L1 TO L1-E
+           DISPLAY "R " FS1 " L=" L1-E " [" R1 (1:L1) "]"
            MOVE 99 TO L1
            READ F1 AT END
                CONTINUE
            END-READ
-           DISPLAY "E " FS1 " L=" L1
+           MOVE L1 TO L1-E
+           DISPLAY "E " FS1 " L=" L1-E
            CLOSE F1.
        M2.
            OPEN OUTPUT F2
@@ -129,29 +138,36 @@
            MOVE "AAA" TO K2
            MOVE 77 TO L2
            START F2 KEY IS EQUAL TO K2 INVALID KEY CONTINUE END-START
-           DISPLAY "S " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "S " FS2 " L=" L2-E
            MOVE "ZZZ" TO K2
            MOVE 66 TO L2
            READ F2 KEY IS K2 INVALID KEY
                CONTINUE
            END-READ
-           DISPLAY "RF " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RF " FS2 " L=" L2-E
            MOVE "AAA" TO K2
            READ F2 KEY IS K2 INVALID KEY CONTINUE END-READ
-           DISPLAY "RK " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RK " FS2 " L=" L2-E
            MOVE 15 TO L2
            REWRITE R2 INVALID KEY CONTINUE END-REWRITE
-           DISPLAY "RW " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RW " FS2 " L=" L2-E
            MOVE 25 TO L2
            REWRITE R2 INVALID KEY CONTINUE END-REWRITE
-           DISPLAY "RW " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RW " FS2 " L=" L2-E
            MOVE "BBB" TO K2
            MOVE 55 TO L2
            DELETE F2 INVALID KEY CONTINUE END-DELETE
-           DISPLAY "D " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "D " FS2 " L=" L2-E
            MOVE "AAA" TO K2
            READ F2 KEY IS K2 INVALID KEY CONTINUE END-READ
-           DISPLAY "RK " FS2 " L=" L2
+           MOVE L2 TO L2-E
+           DISPLAY "RK " FS2 " L=" L2-E
            CLOSE F2.
        M3.
            SORT S1 ON ASCENDING KEY SK
@@ -163,23 +179,28 @@
            MOVE "BBBBBBBBBBBBBBBBBBBB" TO SR
            MOVE 5 TO LS
            RELEASE SR
-           DISPLAY "RL " LS
+           MOVE LS TO LS-E
+           DISPLAY "RL " LS-E
            MOVE "AAAAAAAAAAAAAAAAAAAA" TO SR
            MOVE 7 TO LS
            RELEASE SR
-           DISPLAY "RL " LS.
+           MOVE LS TO LS-E
+           DISPLAY "RL " LS-E.
        OUT-P SECTION.
        O1.
            RETURN S1 AT END
                MOVE "Y" TO EOF-S
            END-RETURN
-           DISPLAY "RT " LS " " SK
+           MOVE LS TO LS-E
+           DISPLAY "RT " LS-E " " SK
            RETURN S1 AT END
                MOVE "Y" TO EOF-S
            END-RETURN
-           DISPLAY "RT " LS " " SK
+           MOVE LS TO LS-E
+           DISPLAY "RT " LS-E " " SK
            MOVE 88 TO LS
            RETURN S1 AT END
                MOVE "Y" TO EOF-S
            END-RETURN
-           DISPLAY "RE " LS.
+           MOVE LS TO LS-E
+           DISPLAY "RE " LS-E.

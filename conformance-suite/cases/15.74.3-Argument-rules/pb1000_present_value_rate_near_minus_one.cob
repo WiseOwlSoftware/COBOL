@@ -4,7 +4,6 @@
       *>    1989-RV-A.2.34.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1000 - PRESENT-VALUE of a LEGAL rate whose binary64 image is the ILLEGAL -1.
       *> 15.74.3 r2: "The value of argument-1 shall be greater than -1." -0.99999999999999999 (17 nines,

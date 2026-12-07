@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4514 - de-editing a numeric-edited item recovers the sign of a FLOATING '+' string as
       *> well as of a floating '-' one.

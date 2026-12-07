@@ -3,7 +3,6 @@
       *> rules: [GR-13.7.4-2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.7.4 GR2 — linkage correspondence; index-names separate
       *> "The mechanism by which a correspondence is established between

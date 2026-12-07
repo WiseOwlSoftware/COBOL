@@ -4,7 +4,6 @@
       *>    SR-8.7.5.2-8, SR-8.7.5.2-10]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.7.5.2 SR1 SR3 SR5 SR7 SR8 SR10 — relop spellings agree
       *> SR1:  "Format 1 specifies simple relational operators."

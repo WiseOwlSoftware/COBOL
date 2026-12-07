@@ -4,7 +4,6 @@
       *>    1985-GR-X.4.6.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.27.4 GR1-GR3: a GLOBAL FD with several record descriptions and
       *>   GLOBAL REDEFINES entries are reachable from a contained program.
@@ -55,12 +54,16 @@
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1523B.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        SUB-P.
            MOVE "ABCDE" TO R1.
            DISPLAY R2A "/" R2B.
            ADD 1 TO WS-B.
-           DISPLAY WS-B.
+           MOVE WS-B TO WS-B-E
+           DISPLAY WS-B-E.
            CALL "PB1523C".
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.

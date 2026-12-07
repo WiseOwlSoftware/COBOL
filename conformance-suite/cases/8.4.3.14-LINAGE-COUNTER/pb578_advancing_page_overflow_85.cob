@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-28]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB578 -- WRITE ADVANCING PAGE on a logical page IS A
       *> PAGE OVERFLOW, so the end-of-page condition occurs and a NOT
@@ -39,12 +38,12 @@
       *> EXPECTED, from the rules (page size 5, no FOOTING phrase):
       *> W1  OPEN OUTPUT set the counter to one (GR7 d); AFTER
       *>     ADVANCING 1 LINE adds one (GR7 c) 2): 2 fits the page
-      *>     body, no end-of-page, so the NOT arm runs: W1 NOT-EOP, 002.
+      *>     body, no end-of-page, so the NOT arm runs: W1 NOT-EOP, 2.
       *> W2  AFTER ADVANCING PAGE: overflow, the NOT arm does not run;
-      *>     the counter is one on the next page (GR7 c) 1): W2 001.
-      *> W3  BEFORE ADVANCING PAGE: the same: W3 001.
+      *>     the counter is one on the next page (GR7 c) 1): W2   1.
+      *> W3  BEFORE ADVANCING PAGE: the same: W3   1.
       *> W4  a plain WRITE adds one (GR7 c) 3) and fits: W4 NOT-EOP,
-      *>     002 -- the NOT arm is live, so W2/W3's silence is the
+      *>     2 -- the NOT arm is live, so W2/W3's silence is the
       *>     end-of-page condition and not a dead branch.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB578P85.
@@ -58,6 +57,7 @@
        01 P-REC PIC X(4).
        WORKING-STORAGE SECTION.
        01 LC PIC 9(3).
+       01  LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LPF.
@@ -66,24 +66,28 @@
                NOT AT END-OF-PAGE DISPLAY "W1 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W1 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W1 " LC-E.
            MOVE "BBBB" TO P-REC.
            WRITE P-REC AFTER ADVANCING PAGE
                NOT AT END-OF-PAGE DISPLAY "W2 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W2 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W2 " LC-E.
            MOVE "CCCC" TO P-REC.
            WRITE P-REC BEFORE ADVANCING PAGE
                NOT AT EOP DISPLAY "W3 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W3 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W3 " LC-E.
            MOVE "DDDD" TO P-REC.
            WRITE P-REC
                NOT AT END-OF-PAGE DISPLAY "W4 NOT-EOP"
            END-WRITE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "W4 " LC.
+           MOVE LC TO LC-E
+           DISPLAY "W4 " LC-E.
            CLOSE LPF.
            STOP RUN.

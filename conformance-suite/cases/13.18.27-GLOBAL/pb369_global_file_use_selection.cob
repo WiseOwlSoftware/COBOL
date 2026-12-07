@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.27.3-1, GR-14.9.49.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.4 GR4 (FORMATS 1 AND 2), the Format-1 half: for an
       *> I-O exception raised by a statement in a contained program the

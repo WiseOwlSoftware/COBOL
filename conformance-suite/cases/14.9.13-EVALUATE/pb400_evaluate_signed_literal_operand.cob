@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.13.4-1, GR-14.9.13.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.13.4 GR1 — "If an operand of the EVALUATE statement consists of a
       *> single literal, that operand is treated as a literal, not as an expression" —

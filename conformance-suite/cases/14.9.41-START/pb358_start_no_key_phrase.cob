@@ -5,7 +5,6 @@
       *>    1985-GR-IX.4.7.4-11, 1985-GR-IX.4.7.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 §2023:14.9.41.4 GR15 — "If the KEY phrase is not
       *> specified, the behavior is the same as if KEY IS EQUAL TO

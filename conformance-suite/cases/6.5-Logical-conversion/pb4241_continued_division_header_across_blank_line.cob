@@ -3,7 +3,6 @@
       *> rules: [GR-6.5-6]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 6.3.6: "A blank line may be written as any line of
       *> a compilation group", and 6.5 2): a blank line is logically

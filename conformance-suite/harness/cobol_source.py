@@ -925,6 +925,11 @@ class _Tree:
             return usage
         if pic == NUMERIC_DISPLAY_CLASS and ("S" in e.picture.upper() and self.sign[i] != "separate" or e.sum_counter):
             return NUMERIC_SIGNED_CLASS  # "a compiler-generated numeric data item with an operational sign" (§1985:XIII.3.19.4 GR1)
+        if pic == NUMERIC_DISPLAY_CLASS and e.blank_when_zero:
+            # "When the BLANK WHEN ZERO clause is used for an item whose PICTURE is numeric, the category of the item is
+            # considered to be numeric edited" (§1985:VI.5.4.4 GR2; in 2023 "the BLANK WHEN ZERO clause defines the item as
+            # numeric-edited", §2023:13.18.8.4 GR2): its display form is fixed
+            return NUMERIC_EDITED_CLASS
         return pic
 
     def _own_storage(self, i: int) -> set[str]:
@@ -1078,7 +1083,8 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
 @dataclass(frozen=True)
 class EditableItem:
     """A numeric display item a numeric-edited item can show character for character: the PICTURE of that edited item
-    (with BLANK WHEN ZERO as a clause when the item has it) and whether the item is GLOBAL."""
+    and whether the item is GLOBAL. An item with a BLANK WHEN ZERO clause is numeric-edited already (`_Tree.elementary_class`),
+    never one of these."""
 
     picture: str
     is_global: bool
@@ -1127,9 +1133,9 @@ def editable_items(tokens: list[Token]) -> dict[str, EditableItem | None]:
         if e.level in (66, 88) or tree.is_group(i) or e.picture is None or tree.elementary_class(i) != NUMERIC_DISPLAY_CLASS:
             continue
         pic = edited_picture(e.picture, tree.sign[i], tree.sign_position[i])
-        if pic is None or (e.blank_when_zero and pic == "X"):
+        if pic is None:
             continue
-        note(e.name, EditableItem(pic + (" BLANK WHEN ZERO" if e.blank_when_zero else ""), tree.is_global[i]))
+        note(e.name, EditableItem(pic, tree.is_global[i]))
     for i, e in enumerate(tree.entries):
         if e.level == 66 and e.rename_thru is None:
             target = tree._renamed(i, e.rename_from)

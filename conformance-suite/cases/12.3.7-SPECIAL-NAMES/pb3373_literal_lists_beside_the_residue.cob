@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2, FMT-12.3.7.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3373 - the error production of a closed clause list now opens at a literal as it
       *> does at a word, so a literal LIST that a clause of the list owns (an ALPHABET or CLASS clause's

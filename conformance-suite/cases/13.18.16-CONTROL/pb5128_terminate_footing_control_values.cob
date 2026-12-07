@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5128, PB5424 - the control footing and report footing half of
       *> pb5128_terminate_page_footing_control_values, legal at every edition: its page footing USE procedure is
@@ -27,6 +26,7 @@
        FD  RPT-FILE REPORT IS TRM-RPT.
        WORKING-STORAGE SECTION.
        01  WS-KEY    PIC 9 VALUE 0.
+       01  WS-KEY-E PIC X.
        REPORT SECTION.
        RD  TRM-RPT CONTROLS ARE WS-KEY
            PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 2
@@ -46,11 +46,13 @@
        U-CF SECTION.
            USE BEFORE REPORTING CF-K.
        U-CF-1.
-           DISPLAY "CF-K " WS-KEY.
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "CF-K " WS-KEY-E.
        U-RF SECTION.
            USE BEFORE REPORTING RF-GRP.
        U-RF-1.
-           DISPLAY "RF " WS-KEY.
+           MOVE WS-KEY TO WS-KEY-E
+           DISPLAY "RF " WS-KEY-E.
        END DECLARATIVES.
        MAIN-PROC SECTION.
        MAIN-1.

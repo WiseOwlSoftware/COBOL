@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5132 item 2 - the SORT side of the multiple file reel
       *> rules (PB5086). §1985:XI.4.1.3 SR6 bars two files of one MERGE

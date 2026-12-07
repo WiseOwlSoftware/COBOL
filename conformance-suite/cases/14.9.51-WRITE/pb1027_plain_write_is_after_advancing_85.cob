@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-25]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1027 -- a WRITE with no ADVANCING phrase acts as
       *> AFTER ADVANCING 1 LINE in EVERY state of the device, not only

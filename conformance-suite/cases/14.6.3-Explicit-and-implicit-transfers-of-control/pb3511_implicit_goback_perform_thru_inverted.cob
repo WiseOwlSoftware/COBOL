@@ -3,7 +3,6 @@
       *> rules: [GR-14.6.3-3, GR-14.9.28.4-5, GR-14.9.28.4-6]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PB3511 - a PERFORM THRU whose procedure-name-2 is written BEFORE
       *>   procedure-name-1, with procedure-name-1 the last paragraph: control

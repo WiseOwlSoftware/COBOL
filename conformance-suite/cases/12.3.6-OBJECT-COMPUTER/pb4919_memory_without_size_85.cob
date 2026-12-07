@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4919 - the X3.23-1985 MEMORY SIZE clause with its
       *> optional word SIZE omitted. The printed general format

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-4, GR-14.9.51.4-5, GR-14.9.35.4-7, GR-14.9.32.4-4, GR-14.9.34.4-5]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5077 - the LEGAL side of the record-area operand rule (1985:VII.4.4.3 SR1, VII.4.7.3 SR1, VII.4.5.3 SR1, XI.4.2.3 SR3,
       *>   XI.4.3.3 SR1; 2002:14.8.29.2 SR2 and four siblings; cite.py: OK): every FROM and INTO operand is a Working-Storage item, never the

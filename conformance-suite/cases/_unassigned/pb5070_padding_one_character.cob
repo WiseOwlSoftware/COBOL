@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.2.7.3 SR1 "Literal-1 must be a one-character nonnumeric literal." and SR3 "Data-name-1
       *> must be defined in the Data Division as a one-character data item of the category alphanumeric" (2002:12.3.4.10.2

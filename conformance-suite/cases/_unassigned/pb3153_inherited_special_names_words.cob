@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3153 - the SPECIAL-NAMES words a containing program
       *>   declares, as two contained programs see them (the legal half of

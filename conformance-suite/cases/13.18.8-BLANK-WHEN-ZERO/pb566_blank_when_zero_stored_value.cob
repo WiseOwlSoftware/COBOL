@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.8.4-1, 1985-GR-VI.5.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB566 - BLANK WHEN ZERO blanks on THE VALUE BEING STORED, not on the sending value.
       *> ISO/IEC 1989:2023 13.18.8.4 GR1: "When the BLANK WHEN ZERO clause is specified for a data item, the
@@ -37,7 +36,7 @@
       *>   it is pinned at 2023 by pb3566_numeric_edited_value_zero_2023, item ZB.)
       *>   INIT-VERB    INITIALIZE moves ZEROES to the item (14.9.20.4 GR6 c) -> 3 spaces.
       *>   DEEDIT-BACK  13.18.8.4 GR3 - the blanked item is a sending operand and the object of the operation
-      *>                is numeric, so its value is zero -> "00000".
+      *>                is numeric, so its value is zero -> "000.00", shown "  0.00".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB566BWZ.
        DATA DIVISION.
@@ -51,6 +50,7 @@
        01 WS-NSRC   PIC S9V9    VALUE -0.4.
        01 WS-BIG    PIC 9(3)    VALUE 100.
        01 WS-BACK   PIC 9(3)V99 VALUE 55.
+       01  WS-BACK-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE WS-SRC TO WS-E
@@ -76,5 +76,6 @@
            DISPLAY "INIT-VERB[" WS-VZ "]"
            MOVE WS-SRC TO WS-P
            MOVE WS-P TO WS-BACK
-           DISPLAY "DEEDIT-BACK[" WS-BACK "]"
+           MOVE WS-BACK TO WS-BACK-E
+           DISPLAY "DEEDIT-BACK[" WS-BACK-E "]"
            STOP RUN.

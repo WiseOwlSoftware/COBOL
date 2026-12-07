@@ -3,7 +3,6 @@
       *> rules: [GR-11.10.4-3, 1985-GR-X.2.4.2-4, 1985-GR-X.3.1.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.10.4 GR3 — INITIAL program and its containees restart
       *> "The INITIAL clause specifies that the program is initial
@@ -75,11 +74,13 @@
        WORKING-STORAGE SECTION.
        01 ECNT PIC 9 VALUE 0.
        01 EST PIC XX VALUE SPACES.
+       01  ECNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO ECNT
            OPEN OUTPUT EF
-           DISPLAY "E " ECNT " " EST
+           MOVE ECNT TO ECNT-E
+           DISPLAY "E " ECNT-E " " EST
            CALL "L1C21F"
            EXIT PROGRAM.
 
@@ -88,10 +89,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FCNT PIC 9 VALUE 0.
+       01  FCNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO FCNT
-           DISPLAY "F " FCNT
+           MOVE FCNT TO FCNT-E
+           DISPLAY "F " FCNT-E
            EXIT PROGRAM.
        END PROGRAM L1C21F.
        END PROGRAM L1C21E.
@@ -101,10 +104,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 GCNT PIC 9 VALUE 0.
+       01  GCNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO GCNT
-           DISPLAY "G " GCNT
+           MOVE GCNT TO GCNT-E
+           DISPLAY "G " GCNT-E
            EXIT PROGRAM.
        END PROGRAM L1C21G.
        END PROGRAM L1C21D.
