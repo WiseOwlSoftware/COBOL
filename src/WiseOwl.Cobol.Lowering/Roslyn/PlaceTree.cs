@@ -43,16 +43,19 @@ internal sealed class PlaceTree
     private readonly ModuleType _self;
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
+    private readonly IReadOnlySet<string> _ownProfiles;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
-    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells)
+    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="ownProfiles"/> are the <c>NumProfile</c> fields the class declares
+    /// (<c>RecordStructEmitter.ProfiledItems</c>): a profile outside them is a containing program's, which no tree names yet.</summary>
+    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlySet<string> ownProfiles)
     {
         _b = builder;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
+        _ownProfiles = ownProfiles;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
@@ -262,8 +265,22 @@ internal sealed class PlaceTree
         }
         var use = form == PositionReadForm.RefMod ? RuntimeRefs.Types.PositionUse_RefMod : RuntimeRefs.Types.PositionUse_Subscript;
         var read = PositionRead(value.Type)?.On(use) ?? throw Unbuilt($"a position read of a {EmitTypeText.Format(value.Type)}");
-        var profile = _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In);
-        return _b.Call(read, null, value, profile);
+        return _b.Call(read, null, value, Profile(item));
+    }
+
+    /// <summary>The numeric profile of <paramref name="item"/> (the program class's static <c>NumProfile</c> field the text names <c>_P_n</c>), passed by <c>in</c> reference as
+    /// every runtime member that takes a profile declares it. A profile the class does not declare (a GLOBAL item of a containing program, §2023:13.18.27.4 GR2, whose
+    /// profile is the container's, which the text reaches by C#'s lookup through the enclosing class) is refused (<see cref="UnbuiltPlaceException"/>): the tree names a
+    /// field by the type that declares it, and the model states no owner for a container's profile yet (kb/Work PB6872).</summary>
+    public EmitExpr Profile(DataItem item) => _ownProfiles.Contains(item.ProfileName)
+        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In)
+        : throw Unbuilt($"the profile of {item.CobolName}, which a containing program's class declares (kb/Work PB6872)");
+
+    /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>
+    public bool TryProfile(DataItem item, [NotNullWhen(true)] out EmitExpr? profile)
+    {
+        try { profile = Profile(item); return true; }
+        catch (UnbuiltPlaceException) { profile = null; return false; }
     }
 
     private EmitExpr ToOccurrence(EmitExpr e) =>

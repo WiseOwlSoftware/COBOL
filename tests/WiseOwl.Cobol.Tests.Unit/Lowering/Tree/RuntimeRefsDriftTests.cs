@@ -142,9 +142,29 @@ public sealed class RuntimeRefsDriftTests
     [Fact]
     public void TheTreeCatalogue_AndTheCilCatalogue_HoldTheSameRuntimeMembers()
     {
-        int tree = References.Count(r => r.Reference is MethodRef or CtorRef or FieldRef);
+        int tree = References.Count(r => r.Reference is MethodRef or CtorRef or FieldRef && IsRuntimeMember(r.Reference));
         int cil = RuntimeMembers.AllMembers.Count(m => m.Declaring.Assembly == RuntimeAssemblyName);
         Assert.Equal(cil, tree);
+    }
+
+    /// <summary>The base-library members the tree names (the Lowering project's <c>base-library.members.txt</c>, kb/Work PB6872) are members the IL printers resolve too: each is a
+    /// member of the CIL catalogue's base-library list, so a lowering never names one an IL printer has no reference for.</summary>
+    [Fact]
+    public void EveryBaseLibraryReference_IsInTheCilCatalogue()
+    {
+        var baseLibrary = References.Where(r => r.Reference is MethodRef or CtorRef or FieldRef && !IsRuntimeMember(r.Reference)).ToList();
+        Assert.NotEmpty(baseLibrary);
+        var cil = RuntimeMembers.AllMembers.Where(m => m.Declaring.Assembly != RuntimeAssemblyName).Select(m => (m.Declaring.FullName, m.Name, m.Parameters.Length)).ToHashSet();
+        foreach ((string name, EmitValue reference) in baseLibrary)
+            Assert.True(cil.Contains((TypeOf(reference), NameOfMember(reference), ParameterCount(reference))), $"{name} names a base-library member the CIL catalogue does not hold");
+    }
+
+    private static int ParameterCount(EmitValue reference) => reference switch { MethodRef m => m.ParameterTypes.Length, CtorRef c => c.ParameterTypes.Length, _ => 0 };
+
+    private static bool IsRuntimeMember(EmitValue reference)
+    {
+        EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException() };
+        return ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type.Assembly == RuntimeAssemblyName;
     }
 
     // ── reading a reference against reflection ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -165,11 +185,13 @@ public sealed class RuntimeRefsDriftTests
         _ => throw new InvalidOperationException(),
     };
 
+    /// <summary>The reflected type a reference's declaring type names: a runtime type from the built runtime, a base-library type (a line of the Lowering project's
+    /// <c>base-library.members.txt</c>) from the base library the tests run on.</summary>
     private static Type DeclaringOf(EmitType declaring)
     {
         TypeRef type = ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type;
-        Assert.Equal(RuntimeAssemblyName, type.Assembly);
-        return Runtime.GetType((type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name, throwOnError: true)!;
+        string fullName = (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
+        return type.Assembly == RuntimeAssemblyName ? Runtime.GetType(fullName, throwOnError: true)! : typeof(object).Assembly.GetType(fullName, throwOnError: true)!;
     }
 
     private static void Check(EmitValue reference, List<string> findings, string name)
