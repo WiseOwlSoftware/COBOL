@@ -1,4 +1,4 @@
-## COMPUTE of a sole nonnumeric literal with a size-error phrase is Format 1 below 2002, and the duplicated-section refusal has a witness
+## Entry 4475 — 2026-12-07 02:31 PST — COMPUTE of a sole nonnumeric literal with a size-error phrase is Format 1 below 2002, and the duplicated-section refusal has a witness
 
 **PB6858.** At `--std 85`, `COMPUTE A = "5" ON SIZE ERROR DISPLAY "SE".` was refused COBOL2269 "this COMPUTE statement
 specifies a boolean-expression" by the conditional-phrase selector before binding, though 1985 has no Format 2 (§2002:14.8.7.1
@@ -16,3 +16,4 @@ editions).
 
 Targeted: Conformance Refusal1985CitationTests+pb6498+ConditionalPhrase filter 29 passed; ConformanceSuiteTests 20579 passed,
 0 failed; Unit ConditionalPhrase/EditionCite 114 passed; `generate.py --check` GREEN.
+
