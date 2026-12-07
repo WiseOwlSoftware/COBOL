@@ -17,6 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// run unit compiled under different options interoperate exactly as two vendors' programs do — each reads storage
 /// by its own convention. A data file's convention is whatever wrote it.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public enum SignEncoding
 {
     /// <summary>THE DEFAULT. The IBM / Micro Focus zoned-decimal convention as it lands on an ASCII host: the

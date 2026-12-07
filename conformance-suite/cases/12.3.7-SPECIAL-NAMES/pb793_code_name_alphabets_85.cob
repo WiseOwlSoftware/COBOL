@@ -17,6 +17,9 @@
       *> referenced as the SORT-free control: 12.3.7.4 GR7 c's ISO/IEC 646 IRV order IS the native order, so
       *> a PROGRAM COLLATING SEQUENCE naming it must leave "A" < "0" FALSE, which the second (sibling, not
       *> contained - 12.3.7.4 GR1 would otherwise pass the containing unit's SPECIAL-NAMES down) unit shows.
+      *> Each relation compares a data item holding the left character with a literal: a relation condition
+      *> must reference a variable (§1985:VI.6.3.1.1 p3), and the item compares under the same program
+      *> collating sequence as a literal would (kb/Work PB6844).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB793CN85.
        ENVIRONMENT DIVISION.
@@ -24,13 +27,17 @@
        OBJECT-COMPUTER. XCOMP PROGRAM COLLATING SEQUENCE IS A-EBC.
        SPECIAL-NAMES.
            ALPHABET A-EBC IS EBCDIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-LA PIC X VALUE "a".
+       01 W-UA PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-85.
-           IF "a" < "A"
+           IF W-LA < "A"
                DISPLAY "EBC a-LT-A=Y"
            ELSE
                DISPLAY "EBC a-LT-A=N".
-           IF "A" < "0"
+           IF W-UA < "0"
                DISPLAY "EBC A-LT-0=Y"
            ELSE
                DISPLAY "EBC A-LT-0=N".
@@ -45,13 +52,17 @@
        OBJECT-COMPUTER. XCOMP PROGRAM COLLATING SEQUENCE IS A-ASC.
        SPECIAL-NAMES.
            ALPHABET A-ASC IS ASCII.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-LA PIC X VALUE "a".
+       01 W-UA PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-ASC.
-           IF "a" < "A"
+           IF W-LA < "A"
                DISPLAY "ASC a-LT-A=Y"
            ELSE
                DISPLAY "ASC a-LT-A=N".
-           IF "A" < "0"
+           IF W-UA < "0"
                DISPLAY "ASC A-LT-0=Y"
            ELSE
                DISPLAY "ASC A-LT-0=N".

@@ -17,6 +17,8 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// (<see cref="RuntimeAbi.Version"/> at its compile).</param>
 /// <param name="callAbi">The boundary layout the module was compiled for (<see cref="RuntimeAbi.CallAbi"/> at its
 /// compile).</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [AttributeUsage(AttributeTargets.Assembly, Inherited = false, AllowMultiple = false)]
 public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVersion, int callAbi) : Attribute
 {

@@ -38,7 +38,10 @@
       *>   (ZZ, Z1) (aa, 11) (BB, a1) (11, B1)
       *> Derivation:
       *>   PCS aa<11=Y   the relation uses AL-R ("a" ranks first), so
-      *>                 the program sequence really is in effect.
+      *>                 the program sequence really is in effect. Its
+      *>                 subject is the item W-AA holding "aa": a relation
+      *>                 condition must reference a variable
+      *>                 (§1985:VI.6.3.1.1 p3; kb/Work PB6844).
       *>   PRIME 11 BB ZZ aa  READ NEXT from OPEN by the prime key in
       *>                 native order ("1"<"B"<"Z"<"a"); under AL-R it
       *>                 would be aa ZZ 11 BB.
@@ -73,9 +76,10 @@
        01 W-LINE PIC X(20).
        01 W-PTR  PIC 99.
        01 W-EOF  PIC X.
+       01 W-AA   PIC XX VALUE "aa".
        PROCEDURE DIVISION.
        MAIN-P.
-           IF "aa" < "11"
+           IF W-AA < "11"
                DISPLAY "PCS aa<11=Y"
            ELSE
                DISPLAY "PCS aa<11=N"

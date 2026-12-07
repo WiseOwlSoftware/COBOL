@@ -459,6 +459,8 @@ WiseOwl.Cobol.Runtime.FunctionValueField.ByteLength.get -> long
 WiseOwl.Cobol.Runtime.FunctionValueField.DeviceText(bool commaMode) -> string!
 WiseOwl.Cobol.Runtime.FunctionValueField.FunctionValueField() -> void
 WiseOwl.Cobol.Runtime.FunctionValueField.Length.get -> long
+WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute
+WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute.GeneratedCodeCallableAttribute() -> void
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Base.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Canonical.get -> string!

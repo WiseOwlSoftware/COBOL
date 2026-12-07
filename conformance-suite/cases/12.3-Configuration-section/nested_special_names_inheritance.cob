@@ -9,7 +9,9 @@
       *> DP: the inherited DECIMAL-POINT IS COMMA - a comma numeric literal (12.3.7 GR14a) and a comma-decimal
       *>     PICTURE (GR14b) in the contained program: 12,5 edited as "12,50".
       *> CUR: the inherited CURRENCY SIGN "#" in the contained program's PICTURE: #1.234,50.
-      *> CLASS / PCS / SW: the inherited CLASS, PROGRAM COLLATING SEQUENCE and switch condition.
+      *> CLASS / PCS / SW: the inherited CLASS, PROGRAM COLLATING SEQUENCE and switch condition. The PCS
+      *>     relation's subject is the item XA holding "A": a relation condition must reference a variable
+      *>     (§1985:VI.6.3.1.1 p3; kb/Work PB6844).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CFG85OUTER.
        ENVIRONMENT DIVISION.
@@ -36,6 +38,7 @@
        01 E    PIC Z9,99.
        01 ED   PIC ##.##9,99.
        01 X    PIC X(4) VALUE "1A9F".
+       01 XA   PIC X VALUE "A".
        PROCEDURE DIVISION.
        PB4305-LEAD.
            MOVE 12,5 TO E.
@@ -47,7 +50,7 @@
            ELSE
                DISPLAY "CLASS=NO"
            END-IF.
-           IF "A" > "B"
+           IF XA > "B"
                DISPLAY "PCS=REV"
            ELSE
                DISPLAY "PCS=NATIVE"

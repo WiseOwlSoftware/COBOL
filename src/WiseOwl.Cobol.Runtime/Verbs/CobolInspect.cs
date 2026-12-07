@@ -25,6 +25,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// forward, one position left of the match's leftmost character backward), and where a BEFORE/AFTER delimiter is
 /// first ENCOUNTERED (<see cref="Region"/>).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolInspect
 {
     /// <summary>TALLYING operand kinds (§2023:14.9.22.2 Format 1) — the binder's <c>InspectTallyKind</c> ordinals.</summary>
@@ -199,6 +200,7 @@ public static class CobolInspect
     /// <see cref="TallyAll"/>/<see cref="TallyLeading"/>/<see cref="TallyCharacters"/>; a CHARACTERS operand has a
     /// null pattern.
     /// </summary>
+    [GeneratedCodeCallable]
     public static long[] Tally(
         string? text, int[] kinds, string?[] patterns, string?[] befores, string?[] afters, bool backward = false,
         bool beforeFromLeftmost = false)
@@ -246,6 +248,7 @@ public static class CobolInspect
     /// deterministic outcome is: the mis-sized operand never matches, and a CHARACTERS replacement contributes its
     /// first character.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Replace(
         string? text, int[] kinds, string?[] patterns, string?[] replacements,
         string?[] befores, string?[] afters, bool backward = false, bool[]? figurative = null,
@@ -322,6 +325,7 @@ public static class CobolInspect
     /// sets EC-RANGE-INSPECT-SIZE (Table 13 fatal) before any character is converted; with checking off the results
     /// are undefined and the deterministic outcome maps only the common prefix.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static string Convert(
         string? text, string fromSet, string toSet, string? before, string? after, bool backward = false,
         bool toFigurative = false, bool beforeFromLeftmost = false)
