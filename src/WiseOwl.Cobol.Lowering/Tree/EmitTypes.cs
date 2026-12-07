@@ -71,6 +71,11 @@ public sealed record RuntimeType(TypeRef Type) : EmitType;
 /// module's <see cref="TypeDecl"/>s. A name and not the declaration, so a type that mentions itself is no cycle of the tree.</summary>
 public sealed record ModuleType(string QualifiedName) : EmitType;
 
+/// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
+/// states and an IL printer drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
+/// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, and only over a reference type.</summary>
+public sealed record NullableType(EmitType Inner) : EmitType;
+
 /// <summary>A single-dimension zero-based array.</summary>
 public sealed record ArrayType(EmitType Element) : EmitType;
 
@@ -256,6 +261,7 @@ public static class EmitTypeText
         public string Visit(ByRefType n) => $"{n.Kind.ToString().ToLowerInvariant()} {Format(n.Element)}";
         public string Visit(GenericInstance n) => $"{Format(n.Definition)}<{string.Join(", ", n.Args.Select(Format))}>";
         public string Visit(GenericParameter n) => (n.Owner == GenericOwner.Type ? "!" : "!!") + n.Position;
+        public string Visit(NullableType n) => Format(n.Inner) + "?";
     }
 
     /// <summary>Whether two types are the same type: equal canonical text.</summary>
@@ -278,6 +284,7 @@ public static class EmitTypeText
         ArrayType a => new ArrayType(Substitute(a.Element, typeArgs, methodArgs)),
         ByRefType b => new ByRefType(Substitute(b.Element, typeArgs, methodArgs), b.Kind),
         GenericInstance g => new GenericInstance(g.Definition, [.. g.Args.Select(x => Substitute(x, typeArgs, methodArgs))]),
+        NullableType n => new NullableType(Substitute(n.Inner, typeArgs, methodArgs)),
         _ => type,
     };
 

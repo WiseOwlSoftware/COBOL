@@ -122,6 +122,16 @@ public sealed class EmitBuilder
     public AsType AsType(EmitExpr operand, EmitType target) => new(operand, target) { Origin = Current };
     /// <summary>A string concatenation.</summary>
     public StringConcat Concat(params ImmutableArray<EmitExpr> parts) => new(parts) { Origin = Current };
+    /// <summary>A constant pattern.</summary>
+    public ConstantPattern ConstantPattern(Constant value) => new(value) { Origin = Current };
+    /// <summary>A relational pattern.</summary>
+    public RelationalPattern RelationalPattern(BinaryOp op, Constant bound) => new(op, bound) { Origin = Current };
+    /// <summary>A conjunction of two patterns.</summary>
+    public AndPattern AndPattern(EmitPattern left, EmitPattern right) => new(left, right) { Origin = Current };
+    /// <summary>A switch-expression arm.</summary>
+    public SwitchArm SwitchArm(EmitPattern pattern, EmitExpr value) => new(pattern, value) { Origin = Current };
+    /// <summary>A switch expression.</summary>
+    public SwitchExpr SwitchExpr(EmitExpr subject, ImmutableArray<SwitchArm> arms, EmitExpr @default) => new(subject, arms, @default) { Origin = Current };
     /// <summary>A lambda.</summary>
     public Lambda Lambda(int? environment, ImmutableArray<ParameterDecl> parameters, Block body, EmitType delegateType, bool isStatic) =>
         new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
