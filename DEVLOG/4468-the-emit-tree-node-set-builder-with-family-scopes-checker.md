@@ -1,4 +1,4 @@
-## The emit tree: node set, builder with family scopes, checker, canonical dump, and the hatch ratchet (PB6848)
+## Entry 4468 — 2026-12-06 23:37 PST — The emit tree: node set, builder with family scopes, checker, canonical dump, and the hatch ratchet (PB6848)
 
 W1-2 of the PB6838 plan. `WiseOwl.Cobol.Lowering/Tree/` now holds the back-end-neutral emit tree: sealed-record nodes for types and member identities, declarations, places, expressions and statements (closures as `DisplayClassDecl` plus `Lambda` environments), each stamped with an `EmitFamily` origin. No family converts: `CodeWriter` still records text, and `ToModule(name)` wraps each unit's recording in `UnconvertedStatements(Recording, Site)` (family `Unconverted`, site = the emitter's `file#member`). `EmitModule` is now `(Units, ModuleDecl)`; the C# printer replays the hatch and refuses any other node until a family package prints it.
 
@@ -11,3 +11,4 @@ Mechanisms:
 - `docs/rearchitecture/DESIGN-emit-tree.md` is the canonical doc; DESIGN.md section 1.1's "bound tree is the single model" rule is replaced and the doc is listed in section 0.5 and DOC_INDEX.
 
 Verification: `compare_oracle.py` IDENTICAL, 24291 cases. Targeted tests: Unit Lowering.Tree, CodeWriter, CSharpDirective, ThrowArm, DocumentedFacts, Bound: Passed 1754, Failed 0. RepoDrift EmitTree, Unconverted, ArchitectureEdges, ThrowArm: Passed 17, Failed 0. Self-review: the ratchet's family rule waits for EmitFamilies.Sources (W1-3); holes wait for P1a.
+
