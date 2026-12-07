@@ -288,7 +288,7 @@ internal static class IlIdioms
             bool hasThis = sig.Header.IsInstance && !isNewobj;
             int parameter = hasThis ? index - 1 : index;
             if (parameter >= 0 && !sig.ParameterTypes[parameter].EndsWith('&')) return false;
-            if (parameter >= 0 && sig.ParameterTypes[parameter].Contains(InAttribute, StringComparison.Ordinal)) return true;
+            if (parameter >= 0 && sig.ParameterTypes[parameter].StartsWith(InAttribute, StringComparison.Ordinal)) return true;
             if (Definition(MetadataTokens.EntityHandle(token)) is not (MetadataReader reader, MethodDefinitionHandle handle)) return false;
             MethodDefinition method = reader.GetMethodDefinition(handle);
             if (parameter < 0)   // a constructor and an init accessor write this, whatever the type declares (review R2-1)
