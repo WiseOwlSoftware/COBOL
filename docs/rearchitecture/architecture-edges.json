@@ -112,7 +112,8 @@
     {
       "id": "backend.csharp",
       "namespaces": [
-        "WiseOwl.Cobol.Backend.CSharp"
+        "WiseOwl.Cobol.Backend.CSharp",
+        "WiseOwl.Cobol.Backend.CSharp.Printing"
       ]
     },
     {

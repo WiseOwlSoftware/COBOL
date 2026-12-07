@@ -35,7 +35,7 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// parameters, constants, accessibility, attributes), and every body names a module member as it is declared (B1);</item>
 /// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
 /// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
-/// states, and every constant, in a body or a declaration, holds a value of its type;</item>
+/// states, one marked implicit stands only at a typed target (B2), and every constant, in a body or a declaration, holds a value of its type;</item>
 /// <item>every <see cref="Goto"/> names a label of an enclosing block of its own method body and does not leave a <c>finally</c>, a <see cref="Return"/> does not either, and a
 /// <see cref="Rethrow"/> lies in a catch;</item>
 /// <item>every local is declared once, used only inside the block that declares it, and definitely assigned where it is read;</item>
@@ -80,11 +80,24 @@ public static class EmitTreeChecker
         {
             shape.Walk(unit.Body, "unit " + unit.Name);
             new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null).CheckBody(unit.Body);
+            CheckFragments(shape, types, findings, "unit " + unit.Name);
         }
         foreach (var (qualified, type) in types)
             foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method).CheckBody(method.Body);
+        CheckFragments(shape, types, findings, "module " + module.Declaration.Name);
         return [.. findings];
+    }
+
+    /// <summary>⛔ The converted fragments the recordings met so far hold (<see cref="RecordedOperation.Node"/> and <see cref="RecordedOperation.Holes"/>; kb/Work PB6863): each
+    /// is walked for its origins and checked as a fragment (<see cref="EmitBodyChecker.ForFragment"/>); a recording a fragment holds is queued and checked in its turn.</summary>
+    private static void CheckFragments(ShapeWalker shape, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    {
+        while (shape.TakeFragment() is { } fragment)
+        {
+            shape.WalkFragment(fragment, where);
+            EmitBodyChecker.ForFragment(types, findings, where + " (fragment)").CheckFragment(fragment);
+        }
     }
 
     /// <summary>Check <paramref name="module"/> and throw an <see cref="EmitTreeCheckException"/> naming every finding.</summary>
@@ -122,12 +135,25 @@ public static class EmitTreeChecker
         private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span, string Where);
 
         private readonly Stack<Frame> _stack = new();
+        private readonly Queue<EmitNode> _fragments = new();      // the converted nodes the recordings met hold, to be checked as fragments
         private string _root = "";
+        private bool _inFragment;                                 // a fragment of unconverted text: the type its fields name may be the program class, which the module does not declare yet
 
         public void Walk(object node, string root)
         {
             _root = root;
             EmitShape.Describe(node, this);
+        }
+
+        /// <summary>The next converted node a recording held, or null.</summary>
+        public EmitNode? TakeFragment() => _fragments.Count > 0 ? _fragments.Dequeue() : null;
+
+        /// <summary>The structural pass over one fragment: its nodes' origins; a module type it names that the module does not declare is the text's (the program class is not a declaration until P2).</summary>
+        public void WalkFragment(EmitNode fragment, string root)
+        {
+            _inFragment = true;
+            try { Walk(fragment, root + " (fragment)"); }
+            finally { _inFragment = false; }
         }
 
         public void Begin(string kind)
@@ -151,7 +177,7 @@ public static class EmitTreeChecker
                     top = top with { Where = top.Where + "." + declared };
                     break;
                 case ("QualifiedName", string qualified) when top.Kind == nameof(ModuleType):
-                    if (!types.ContainsKey(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
+                    if (!_inFragment && !types.ContainsKey(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
                     break;
                 case ("Span", StatementSpan span): top = top with { Span = span }; break;
             }
@@ -169,6 +195,12 @@ public static class EmitTreeChecker
 
         public void Item(object? node) => Child("", node);
 
-        public void ScalarItem(object? value) { }
+        public void ScalarItem(object? value)
+        {
+            if (value is not RecordedOperation op) return;
+            if (op.Node is not null) _fragments.Enqueue(op.Node);
+            if (!op.Holes.IsDefaultOrEmpty)
+                foreach (var hole in op.Holes) _fragments.Enqueue(hole);
+        }
     }
 }

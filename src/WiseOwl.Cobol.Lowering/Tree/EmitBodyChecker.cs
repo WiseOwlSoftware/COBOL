@@ -41,6 +41,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly bool _isLambda;
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
+    private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
     private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
@@ -54,15 +55,31 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private Flow _flow = new();
     private StatementSpan? _span;
     private EmitFamily _family;
+    private EmitExpr? _target;                                          // the value now checked at a typed target, the one place an implicit conversion may stand (B2)
 
     public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method)
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, []) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments)
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false)
     {
-        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments) =
-            (types, findings, where, selfType, method, isLambda, parameters, returns, environments);
+        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open) =
+            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open);
+    }
+
+    /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
+    /// it checks (every type, argument, operator, conversion and constant rule, and the members of declared module types); what only the text around it knows, it does not
+    /// state: a local, label, parameter or <c>this</c> the text declares.</summary>
+    public static EmitBodyChecker ForFragment(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where) =>
+        new(types, findings, where, null, null, isLambda: false, [], null, [], open: true);
+
+    /// <summary>Check <paramref name="fragment"/>, a statement or an expression, by the rules of <see cref="ForFragment"/>.</summary>
+    public void CheckFragment(EmitNode fragment)
+    {
+        _localScopes.Add([]);
+        if (fragment is EmitStmt statement) Statement(statement);
+        else if (fragment is EmitExpr expression) expression.Accept(this);
+        _localScopes.RemoveAt(_localScopes.Count - 1);
     }
 
     /// <summary>Check <paramref name="body"/> as this checker's whole body.</summary>
@@ -114,7 +131,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         _localScopes[^1].Add(n.Local.Id);
         if (n.Init is { } init)
         {
-            Same(n, Value(init), n.Local.Type, $"the initializer of local '{n.Local.Name}'");
+            Same(n, TargetValue(init), n.Local.Type, $"the initializer of local '{n.Local.Name}'");
             _flow.Assigned.Add(n.Local.Id);
         }
         return default;
@@ -205,7 +222,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         int depth = -1;
         for (int i = _blockLabels.Count - 1; i >= 0 && depth < 0; i--)
             if (_blockLabels[i].Contains(n.Target.Id)) depth = i;
-        if (depth < 0) Report(n, $"goto '{n.Target.Name}' names no label of an enclosing block of this body");
+        if (depth < 0) { if (!_open) Report(n, $"goto '{n.Target.Name}' names no label of an enclosing block of this body"); }
         else if (_finallyDepthMarks.Count > 0 && depth < _finallyDepthMarks.Peek()) Report(n, $"goto '{n.Target.Name}' leaves a finally block");
         if (!_labelsSeen.Contains(n.Target.Id))
             _forward[n.Target.Id] = _forward.TryGetValue(n.Target.Id, out var earlier) ? Flow.Join(earlier, _flow) : _flow.Copy();
@@ -221,7 +238,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             bool isVoid = EmitTypeText.Is(returns, Primitive.Void);
             if (isVoid && n.Value is not null) Report(n, "a return of a void method has a value");
             else if (!isVoid && n.Value is null) Report(n, $"a return of a method returning {T(returns)} has no value");
-            else if (n.Value is { } value) Same(n, Value(value), returns, "the returned value");
+            else if (n.Value is { } value) Same(n, TargetValue(value), returns, "the returned value");
         }
         else if (n.Value is { } lambdaValue) Value(lambdaValue);
         _flow = new Flow { Dead = true };
@@ -237,7 +254,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
-        if (_catchDepth == 0) Report(n, "a rethrow outside a catch");
+        if (_catchDepth == 0 && !_open) Report(n, "a rethrow outside a catch");
         _flow = new Flow { Dead = true };
         return default;
     }
@@ -303,6 +320,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (place is LocalPlace local)
         {
+            if (_open && !InScope(local.Local)) return local.Type;      // declared by the text around the fragment
             if (!InScope(local.Local)) Report(place, $"local '{local.Local.Name}' is used outside the scope that declares it");
             else if (reading && !_flow.Dead && !_flow.Assigned.Contains(local.Local.Id)) Report(place, $"local '{local.Local.Name}' is read before it is definitely assigned");
             return local.Type;
@@ -314,6 +332,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ParamPlace n)
     {
+        if (_open) return n.Type;
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
         else Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
         return n.Type;
@@ -321,6 +340,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ThisPlace n)
     {
+        if (_open) return n.Type;
         if (_method is null || _method.IsStatic || _selfType is null) Report(n, "this is used where there is no instance");
         else Same(n, n.SelfType, new ModuleType(_selfType), "this");
         return n.Type;
@@ -356,6 +376,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ B2 (kb/Work PB6863, review round 3): <paramref name="expr"/> is the value of a TYPED TARGET (a store, a local's initializer, a method's return, an array
+    /// element, a member initializer), whose type the checker holds equal to the target's. There, and only there, C# applies the same implicit conversion the tree states,
+    /// so the value may be an implicit <see cref="Conversion"/>, which the C# printer prints as its operand. Anywhere else (an operand, an argument, a receiver, a condition, a hole)
+    /// C# would type the operand by its own type (<c>(long)x * (long)y</c> printed <c>x * y</c> multiplies ints; <c>M((double)i)</c> printed <c>M(i)</c> binds <c>M(int)</c>),
+    /// so the lowering writes an explicit conversion, which prints as a cast.</summary>
+    private EmitType TargetValue(EmitExpr expr)
+    {
+        var saved = _target;
+        _target = expr;
+        try { return Value(expr); }
+        finally { _target = saved; }
+    }
 
     /// <summary>The type of a value-position expression: a void expression is no value.</summary>
     private EmitType Value(EmitExpr expr)
@@ -439,7 +472,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Store n)
     {
-        var value = Value(n.Value);
+        var value = TargetValue(n.Value);
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
@@ -491,7 +524,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(ArrayInit n)
     {
-        foreach (var element in n.Elements) Same(element, Value(element), n.Element, "an array element");
+        foreach (var element in n.Elements) Same(element, TargetValue(element), n.Element, "an array element");
         return n.Type;
     }
 
@@ -519,19 +552,23 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         ModuleProperty(n, n.Property);
         if (n.Property.Setter is null) Report(n, $"property '{n.Property.Name}' has no setter");
-        Same(n, Value(n.Value), n.Property.Type, $"the value of property '{n.Property.Name}'");
+        Same(n, TargetValue(n.Value), n.Property.Type, $"the value of property '{n.Property.Name}'");
         return default;
     }
 
     Unit IMemberInitVisitor<Unit>.Visit(FieldInit n)
     {
         ModuleField(n, n.Field, writes: true);
-        Same(n, Value(n.Value), n.Field.Type, $"the value of field '{n.Field.Name}'");
+        Same(n, TargetValue(n.Value), n.Field.Type, $"the value of field '{n.Field.Name}'");
         return default;
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Conversion n)
     {
+        bool atTarget = ReferenceEquals(n, _target);
+        _target = null;
+        if (n.Implicit && !atTarget)
+            Report(n, $"B2: an implicit conversion to {T(n.To)} stands where C# would not apply it (only the value of a store, a local's initializer, a return, an array element or a member initializer; elsewhere the conversion is explicit)");
         var from = Value(n.Operand);
         bool numeric = from is PrimitiveType f && EmitOperators.IsConvertibleNumeric(f.Kind) && n.To is PrimitiveType t && EmitOperators.IsConvertibleNumeric(t.Kind);
         switch (n.Kind)
