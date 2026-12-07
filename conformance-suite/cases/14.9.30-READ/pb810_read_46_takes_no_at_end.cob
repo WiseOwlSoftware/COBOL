@@ -5,7 +5,6 @@
       *>    1985-GR-IX.4.5.4-4, 1985-GR-IX.4.7.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB810 -- a sequential READ whose I-O status is '46'
       *> takes NEITHER the AT END nor the NOT AT END phrase; it reaches

@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.2-4, GR-9.1.13.4-1, GR-14.9.27.4-17]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.27.4 GR17 — "If the file is not present, and the
       *> EXTEND or I-O phrase is specified in the OPEN statement, and

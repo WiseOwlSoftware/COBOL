@@ -2,53 +2,57 @@
  "rule-id": "1985-GR-VI.6.24.4-2",
  "rule-digest": "9c54d6875d0d",
  "read": {
-  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
-  "slice": "1985-pe1",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-b",
   "sources": {
-   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
-   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
+   "reader": "e68f6fb3e83ca1b156d2189cf372e916bec83d226492e232c1267721af69a6f4",
+   "refuter": "007751fa2b4f4fa0db204f656d785a8feeaa629dd2f2e37971ccd29705410091"
   },
   "imported": {
-   "reader": "8577f3f86c04dc99c9012703b1222f6d663b1c77594ebf6660af3c22439a70fe",
-   "refuter": "90a26acf9930a599f6dc136c24e11dd2e2712b17737c4f1b5a879f52b02371b9"
+   "reader": "1040a606b0d9889bea673b73f833d54fb419d86487079fa162d7a7c5fcb4b9b8",
+   "refuter": "c14c670d6bebf15d41288d7b1970770b6a3caf35ac435d570fe89e2e59853285"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.24.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At 85, STOP RUN executes an implicit phrase-less CLOSE of every file in the open mode anywhere in the run unit (every organization, files of contained/called programs included), and runs no USE procedure for those closes.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunOnThisThread; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseAll; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseIfOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
+  "requirement": "At 85, executing STOP RUN anywhere in the run unit performs an implicit CLOSE with no optional phrases on every file in the open mode in the run unit (every organization, files of called programs included) and runs no USE procedure for those files.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunOnThisThread; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseAll; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseIfOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat",
   "edition-consulted": [],
-  "edition-search": "grep Edition|Dialect|CobolVersion in RunUnit.cs (none) and in FileRegistry Close/CloseByFormat/CloseIfOpen/CloseAll (none; c.Edition is read only by CloseWithLock, not on this path); the implicit CLOSE is runtime-side and the USE dispatch exists only in emitted code (DispatchEmitter/EcEmitter), so the runtime close cannot select a declarative at any edition",
+  "edition-search": "grep for DialectLevel, Edition, DialectBehavior in StatementEmitter#Visit(BoundStop), ProgramTable#RunOnThisThread, RunUnit#Terminate, FileRegistry#CloseAll/CloseIfOpen/Close/CloseByFormat/CloseCell and CloseTable14.cs: none on this path (FileRegistry#CloseWithLock consults DialectBehavior.CloseWithLockLocksFileConnector but the implicit CLOSE never takes the LOCK form)",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_z07 covers the close of a main-program file; the probes add relative, indexed and a contained program's file, and STOP RUN from inside a USE procedure",
+  "witnesses-cover": "part: the witness covers one sequential file of the main program with a debugging USE; indexed and relative files, a called program's file, STOP RUN executed in a called program and inside a USE procedure after a failed OPEN are covered by probes",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/stop1.cob",
-    "printed": "files left open (sequential, relative, indexed in main; sequential in contained SUBP) at STOP RUN; USE on F1 F2 F3 and on INPUT never printed USE-RAN; s1out.dat=AAAAAAAAAA, s1sub.dat=SUBRECORD1",
-    "expected": "each open file closed without optional phrases; no USE procedure executed"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p5w.cob",
+    "printed": "MAIN WROTE 000000 / SUB WROTE 00 / SUB USE INPUT RAN 35 STOP RUN FROM USE; files P5SQ.DAT 12 bytes, P5SB.DAT 6 bytes, P5IX.DAT and P5RL.DAT written; MAIN USE OUTPUT RAN and SUB USE SB RAN absent",
+    "expected": "sequential, indexed and relative files of the main program and the called program's file, never closed, are closed by STOP RUN (executed in a USE procedure of the callee after a FAILED OPEN); no USE procedure of those files runs"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/stop2.cob",
-    "printed": "reopening the four files INPUT: OPEN 00000000, F1 00 AAAAAAAAAA, F2 00 BBBBBBBBBB, F3 00 K001DDDDDD, F4 00 SUBRECORD1",
-    "expected": "records written before STOP RUN are durable after the implicit close (relative and indexed persisted)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p5r.cob",
+    "printed": "OPEN 00 00 00 00 / SQ SQREC1 / SQ SQREC2 / IX K01A01 / IX K02B02 / RL RLREC1 / RL RLREC2 / SB SBREC1",
+    "expected": "a second run unit reads every record written before STOP RUN in every organization"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/stop4.cob",
-    "printed": "failed OPEN INPUT (35) runs USE-F1, whose STOP RUN closes the open output F2 (s4out.dat=ZZZZZZZZZZ); the OUTPUT USE procedure is not run",
-    "expected": "implicit close after a failed open; no USE executed"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/r2stopstatus.cob",
+    "printed": "error COBOL0900: STOP RUN WITH status requires COBOL-2002",
+    "expected": "the 2002 phrase is refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.24.4 GR2",
-    "check": "OK  §1985:VI.6.24.4 GR2  (6.24.4 General Rules)  the text is in GR2"
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.24.4 GR2\" \"an implicit CLOSE statement without any optional phrases is executed for each file that is in the open mode in the run unit\" -> OK, the text is in GR2"
+   },
+   {
+    "cite": "§1985:VI.6.24.4 GR2",
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.24.4 GR2\" \"Any USE procedures associated with any of these files are not executed\" -> OK, the text is in GR2"
    }
   ],
-  "notes": "RunOnThisThread's finally calls RunUnit.Terminate, whose Files.CloseAll closes every open connector of the run unit through CloseIfOpen, the plain CLOSE entry; it reaches files of separately compiled programs too because the registry is run-unit wide. A close failure that would select a USE cannot be provoked on this host, so 'no USE executed' rests on the structural fact that the runtime close has no path to emitted declaratives, plus probes where USE procedures existed and did not run.",
+  "notes": "STOP RUN throws StopRun; the run-unit boundary's finally calls RunUnit.Terminate -> FileRegistry.CloseAll, which closes every registered open connector run-unit wide through CloseIfOpen -> Close (CloseFormat.Normal). USE procedures are only selected by the emitted __IoCheck after an explicit statement, and the runtime registry has no path to them, so none runs; no probe could force an implicit CLOSE to fail with a status, so the no-USE half on an error status rests on that code reading.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,16 +65,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.24.4-2",
   "refutation": "UPHELD",
-  "classes": "e",
-  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/r1.cob + r1chk.cob (runs r1-003, r1chk-003): a file opened EXTEND in main and a file opened OUTPUT by a separately compiled program that then EXIT PROGRAMed were both left open at a STOP RUN executed in a third program's SORT input procedure; r1chk reads EXTENDREC1, EXTENDREC2, AT END 10 and SUBBRECORD (both implicitly closed and durable). The GIVING file of the interrupted SORT was never opened, so nothing to close. Report file INITIATEd-not-TERMINATEd not probed (§1985 requires TERMINATE before CLOSE, so undefined). cite: OK  §1985:VI.6.24.4 GR2.",
+  "classes": "c,e",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q3w.cob at --std 85: STOP RUN in a contained program, with an EXTERNAL file opened and written by a separately compiled callee, a sequential file reopened EXTEND and a LINAGE file, none explicitly closed, and a USE ERROR declarative on all three (never printed). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q3r.cob read back XTN001 XTN002 and EXT001 EXT002; the LINAGE file image is byte-identical (cmp) to the one an explicit CLOSE gives (E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q3wc.cob). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q4can.cob: a relative file of an INITIAL program left open across its EXIT PROGRAM and an indexed file of a CANCELed program, then STOP RUN; E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q4r.cob reads INIT01 and K01D01 with status 00. WRITE FROM literal refused at 85 (COBOL0871). FileRegistry#CloseAll walks every registered connector run-unit wide and has no path to a declarative. cite.py --check \"§1985:VI.6.24.4 GR2\" \"Any USE procedures associated with any of these files are not executed\" -> OK, the text is in GR2",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
-   "digest": "d0f0f8785b17e17453c648555f46e1c5063e15827f7a77f3a3e30be8822c1ddf"
-  }
- ]
+ }
 }

@@ -3,7 +3,6 @@
       *> rules: [GR-8.5.2.8-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.5.2.8 GR1 — an item IMPLICITLY usage index (inherited
       *>   from its group) is an index data item, like an explicit one.

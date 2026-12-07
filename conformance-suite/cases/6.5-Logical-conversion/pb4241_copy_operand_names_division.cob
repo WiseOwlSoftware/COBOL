@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB4241RO.cpy, PB4241RP.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4241 - the operands of a COPY or REPLACE statement are
       *> words to match or to write, not text that stands in a division

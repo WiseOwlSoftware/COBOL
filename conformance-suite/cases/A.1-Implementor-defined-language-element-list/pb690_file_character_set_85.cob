@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-31, 1985-GR-IX.1.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690FCS.
@@ -94,13 +93,17 @@
        01 FC PIC XX.
        01 RK PIC 9(4).
        01 N  PIC 99.
+       01  WORD1-E PIC ZZZZZZZZ9.
+       01  RK-E PIC ZZZ9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT SQ.
            MOVE "A€BC" TO SR.
            WRITE SR.
            COMPUTE WORD1 = FUNCTION ORD(SR(2:1))
-           DISPLAY "SQ-EURO=" FS " " WORD1.
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "SQ-EURO=" FS " " WORD1-E.
            MOVE "AéBC" TO SR.
            WRITE SR.
            DISPLAY "SQ-E=" FS.
@@ -109,7 +112,8 @@
            READ SQ AT END CONTINUE END-READ
            .
            COMPUTE WORD1 = FUNCTION ORD(SR(2:1))
-           DISPLAY "SQ-READ=" FS " " WORD1.
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "SQ-READ=" FS " " WORD1-E.
            READ SQ AT END CONTINUE END-READ
            .
            DISPLAY "SQ-READ2=" FS.
@@ -125,7 +129,8 @@
            READ SQ AT END CONTINUE END-READ
            .
            COMPUTE WORD1 = FUNCTION ORD(SR(2:1))
-           DISPLAY "SQ-AGAIN=" FS " " WORD1.
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "SQ-AGAIN=" FS " " WORD1-E.
            CLOSE SQ.
            OPEN OUTPUT RL.
            MOVE 1 TO RK.
@@ -140,7 +145,9 @@
            READ RL NEXT RECORD AT END CONTINUE END-READ
            .
            COMPUTE WORD1 = FUNCTION ORD(RR(2:1))
-           DISPLAY "RL-READ=" FR " " RK " " WORD1.
+           MOVE RK TO RK-E
+           MOVE WORD1 TO WORD1-E
+           DISPLAY "RL-READ=" FR " " RK-E " " WORD1-E.
            READ RL NEXT RECORD AT END DISPLAY "RL-READ2 AT END".
            CLOSE RL.
            OPEN OUTPUT IX.
@@ -176,10 +183,13 @@
                    ADD 1 TO N
                    IF CR NOT = SYM-X0D AND CR NOT = SYM-X0A
                        COMPUTE WORD1 = FUNCTION ORD(CR)
-                       DISPLAY "PR-BYTE " N "=" WORD1
+                       MOVE N TO N-E
+                       MOVE WORD1 TO WORD1-E
+                       DISPLAY "PR-BYTE " N-E "=" WORD1-E
                    END-IF
                END-IF
            END-PERFORM.
-           DISPLAY "PR-END=" FC " " N.
+           MOVE N TO N-E
+           DISPLAY "PR-END=" FC " " N-E.
            CLOSE CK.
            STOP RUN.

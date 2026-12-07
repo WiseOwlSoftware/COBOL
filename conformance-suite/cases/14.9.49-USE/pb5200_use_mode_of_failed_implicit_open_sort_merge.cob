@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.49.4-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5200 -- the implicit OPEN of a SORT or MERGE USING file is an OPEN INPUT of that file, so when it
       *> fails the open-mode procedure of the INPUT mode runs: the file is "in the process of being opened in the

@@ -94,11 +94,32 @@ def case_07_a_display_after_another_statement_on_its_line_moves_to_a_line_of_its
     got = T.rewrite(_prog(["01  K PIC 99."], ["COMPUTE K = 5. DISPLAY K.", "STOP RUN."]))
     expect("the MOVE comes after the COMPUTE and before the DISPLAY, both on lines of their own", all(s in got for s in (
         "COMPUTE K = 5.\n", "MOVE K TO K-E\n", "DISPLAY K-E.\n")) and got.index("COMPUTE") < got.index("MOVE K"), got)
+    text = ["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.", "           MOVE \"X DISPLAY Y\" TO A."]
     expect.equal("a DISPLAY in a literal or before the PROCEDURE DIVISION is not moved",
-                 T.split_displays(["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.",
-                                   "           MOVE \"X DISPLAY Y\" TO A."])[0],
-                 ["       01  A PIC X VALUE \"DISPLAY\".", "       PROCEDURE DIVISION.",
-                  "           MOVE \"X DISPLAY Y\" TO A."])
+                 T.split_displays(text, T.Numerics(text, {}))[0], text)
+
+
+def case_07b_only_a_display_the_rewrite_routes_is_moved(expect):
+    # kb/Work PB6841 review R1-2: `DISPLAY "P1".    DISPLAY "P2".` witnesses a period and spaces ending one sentence
+    # with the next on the same line (§2023:8.3.5 SR1); a DISPLAY the rewrite does not change keeps the test's layout
+    text = _prog(["01  K PIC 99."], ['DISPLAY "P1".    DISPLAY "P2".', 'MOVE 1 TO K. DISPLAY "K=" K.', "STOP RUN."])
+    got = T.rewrite(text)
+    expect("the two literal DISPLAYs stay on their one line", '           DISPLAY "P1".    DISPLAY "P2".\n' in got, got)
+    expect("the numeric one is moved, its MOVE between", "MOVE 1 TO K.\n" in got and "MOVE K TO K-E\n" in got
+           and 'DISPLAY "K=" K-E.' in got and got.index("MOVE 1 TO K.") < got.index("MOVE K TO K-E"), got)
+    spans = _prog(["01  K PIC 99."], ['MOVE 1 TO K. DISPLAY "K="', "    K.", "STOP RUN."])
+    got = T.rewrite(spans)
+    expect("a DISPLAY whose numeric operand is on the next line is moved", "MOVE K TO K-E\n" in got
+           and 'MOVE 1 TO K.\n' in got and "    K-E." in got, got)
+
+
+def case_07c_a_display_in_pseudo_text_is_neither_moved_nor_rewritten(expect):
+    text = _prog(["01  K PIC 99."], ["REPLACE == XXQ == BY == DISPLAY ==.", 'XXQ "RP=OK".', "REPLACE OFF.",
+                                     "REPLACE == YYQ == BY ==", "DISPLAY K ==.", "DISPLAY K."])
+    got = T.rewrite(text)
+    expect("the one-line REPLACE keeps its pseudo-text", "REPLACE == XXQ == BY == DISPLAY ==." in got, got)
+    expect("a DISPLAY that begins a line inside pseudo-text is not rewritten", "           DISPLAY K ==." in got, got)
+    expect("the DISPLAY after the pseudo-text is", "           DISPLAY K-E." in got, got)
 
 
 def case_08_the_output_may_change_only_by_zero_suppression(expect):
@@ -194,11 +215,15 @@ def case_15_a_separate_sign_and_a_decimal_point_are_kept_by_the_edited_picture(e
                  _skipped(_prog(["01  A PIC S9(4)."], ["DISPLAY A."])), "no numeric operand found")
 
 
-def case_16_blank_when_zero_is_kept_on_the_edited_item(expect):
-    got = T.rewrite(_prog(["01  W PIC 9(3) BLANK WHEN ZERO."], ["DISPLAY W."]))
-    expect("the edited item blanks a zero as the item did", "01  W-E PIC ZZ9 BLANK WHEN ZERO." in got, got)
-    expect.equal("a one-digit item cannot go through an alphanumeric item and keep BLANK WHEN ZERO",
-                 _skipped(_prog(["01  W PIC 9 BLANK WHEN ZERO."], ["DISPLAY W."])), "no numeric operand found")
+def case_16_an_item_with_blank_when_zero_is_numeric_edited_and_left_alone(expect):
+    # §1985:VI.5.4.4 GR2: the item is numeric edited, so its DISPLAY is portable as written, and a MOVE of it to another
+    # numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids (kb/Work PB6841 review R1-1)
+    for clause in ("BLANK WHEN ZERO", "BLANK ZERO"):
+        for pic in ("9(3)", "9", "99V9"):
+            expect.equal(f"PIC {pic} {clause} is not rewritten",
+                         _skipped(_prog([f"01  W PIC {pic} {clause}."], ["DISPLAY W."])), "no numeric operand found")
+    got = T.rewrite(_prog(["01  W PIC 9(3) BLANK WHEN ZERO.", "01  N PIC 99."], ["DISPLAY W N."]))
+    expect("beside a plain numeric item only the plain item is routed", "DISPLAY W N-E." in got and "W-E" not in got, got)
 
 
 def case_17_a_global_item_is_edited_in_the_contained_program(expect):

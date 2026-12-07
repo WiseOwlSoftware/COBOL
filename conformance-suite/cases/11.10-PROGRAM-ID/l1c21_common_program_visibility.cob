@@ -3,7 +3,6 @@
       *> rules: [GR-11.10.4-2, 1985-GR-X.3.1.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.10.4 GR2 — a COMMON program is callable beyond parent
       *> "The COMMON clause specifies that the program is common. A
@@ -64,10 +63,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD 1 TO CNT
-           DISPLAY "C RUNS " CNT
+           MOVE CNT TO CNT-E
+           DISPLAY "C RUNS " CNT-E
            EXIT PROGRAM.
        END PROGRAM L1C21C.
 

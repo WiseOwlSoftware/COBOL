@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.52.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.52.3 SR1: "The SIGN clause may be specified only for: - a numeric data or screen description
       *> entry whose picture character-string contains the symbol 'S' - a numeric report group description
@@ -49,15 +48,21 @@
        01 EOF-SW PIC 9 VALUE 0.
        01 NIMG PIC 99 VALUE 0.
        01 IMG PIC X(10) VALUE SPACES.
+       01  A-E PIC +999.
+       01  GN-E PIC 99+.
+       01  B-E PIC 99+.
        REPORT SECTION.
        RD R-1 PAGE LIMIT IS 10 LINES.
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC S9(3) SIGN IS LEADING SEPARATE SOURCE WN.
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "A=" A.
-           DISPLAY "GX=" GX " GN=" GN.
-           DISPLAY "B=" B.
+           MOVE A TO A-E
+           DISPLAY "A=" A-E.
+           MOVE GN TO GN-E
+           DISPLAY "GX=" GX " GN=" GN-E.
+           MOVE B TO B-E
+           DISPLAY "B=" B-E.
            OPEN OUTPUT PRT.
            INITIATE R-1.
            GENERATE DET-A.

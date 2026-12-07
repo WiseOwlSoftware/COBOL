@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1668. ISO 1989:2023 14.9.13: EVALUATE's selection subject and selection object may each be the
       *> word TRUE or FALSE (Table 15: the TRUE-or-FALSE row against the TRUE-or-FALSE column is 'Y').

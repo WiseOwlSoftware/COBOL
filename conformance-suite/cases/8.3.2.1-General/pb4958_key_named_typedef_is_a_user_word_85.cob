@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> TYPEDEF IS A USER-DEFINED WORD AT COBOL-85 (kb/Work PB4958). ISO 8.9 reserves it
       *> from COBOL-2002 only, and only a reserved word is refused as a user-defined word
@@ -23,6 +22,7 @@
              10 K PIC X.
              10 TYPEDEF PIC X.
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE "A" TO K (1).
@@ -36,5 +36,6 @@
                    DISPLAY "NOT FOUND"
                WHEN K (IX) = "B" AND TYPEDEF (IX) = "2"
                    SET N TO IX
-                   DISPLAY N.
+                   MOVE N TO N-E
+                   DISPLAY N-E.
            STOP RUN.

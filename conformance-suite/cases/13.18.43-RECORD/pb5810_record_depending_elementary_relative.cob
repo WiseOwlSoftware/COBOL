@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.43.3-6, FMT-13.18.43.2, FMT-13.4.6.2, SR-13.4.5.3-5, SR-13.4.5.3-7]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5810 - the accepted sibling of pb5810-record-depending-table-element-relative: the same relative file with an
       *> ELEMENTARY unsigned integer DEPENDING item, the one §2023:13.18.43.3 SR6 admits. The length register is used:

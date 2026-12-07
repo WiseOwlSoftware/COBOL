@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS1. ISO 14.9.22.4 GR13
       *> and Annex A.2 item 21 d): what WiseOwl COBOL does when
@@ -52,7 +51,7 @@
       *>   C1  counters in separate records overlap nothing: the ONE
       *>       cycle of GR8 runs, ALL "BC" is tried first at each
       *>       position and fails, ALL "AB" matches at 1 and 4:
-      *>       BC=0 AB=2 (ISO 14.9.22.4 GR8 a), b))        [00,02]
+      *>       BC=0 AB=2 (ISO 14.9.22.4 GR8 a), b))        [ 0, 2]
       *>   C2  the counter is in a REDEFINES of the INSPECT item's
       *>       record, so the compiler cannot prove it disjoint, but
       *>       it sits over a different part: S2RT is S2T, S2D is
@@ -85,6 +84,11 @@
        01 S2R REDEFINES S2.
           05 S2RT PIC 9.
           05 S2RD PIC X(4).
+       01  C3-E PIC X.
+       01  C4-E PIC Z9.
+       01  C6-E PIC X.
+       01  C8A-E PIC Z9.
+       01  C8B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT G1 TALLYING G1T FOR ALL "A"
@@ -92,16 +96,21 @@
            INSPECT G2 TALLYING G2T FOR ALL "A" G2T FOR ALL "2"
            DISPLAY "D2=[" G2 "]"
            INSPECT T3 TALLYING C3 FOR ALL "A" C3 FOR ALL C3
-           DISPLAY "D3=[" C3 "]"
+           MOVE C3 TO C3-E
+           DISPLAY "D3=[" C3-E "]"
            INSPECT C4 TALLYING C4 FOR ALL "1"
-           DISPLAY "D4=[" C4 "]"
+           MOVE C4 TO C4-E
+           DISPLAY "D4=[" C4-E "]"
            INSPECT T6 TALLYING C6 FOR ALL "A" C6 FOR CHARACTERS
                       BEFORE C6
-           DISPLAY "D5=[" C6 "]"
+           MOVE C6 TO C6-E
+           DISPLAY "D5=[" C6-E "]"
            INSPECT G7(1:3) TALLYING G7T FOR ALL "A" G7T FOR ALL "2"
            DISPLAY "RM=[" G7 "]"
            INSPECT T8 TALLYING C8A FOR ALL "BC" C8B FOR ALL "AB"
-           DISPLAY "C1=[" C8A "," C8B "]"
+           MOVE C8A TO C8A-E
+           MOVE C8B TO C8B-E
+           DISPLAY "C1=[" C8A-E "," C8B-E "]"
            INSPECT S2D TALLYING S2RT FOR ALL "A" S2RT FOR ALL "X"
            DISPLAY "C2=[" S2 "]"
            STOP RUN.

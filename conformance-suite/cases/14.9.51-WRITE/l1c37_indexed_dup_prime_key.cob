@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-36, 1985-GR-IX.4.9.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR36 — a WRITE whose prime record key equals an
       *>   existing record's prime key is refused ('22', INVALID KEY)

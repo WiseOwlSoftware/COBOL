@@ -120,6 +120,11 @@
        01 K2 REDEFINES K1.
           05 FILLER PIC X.
           05 KP PIC 9(5) PACKED-DECIMAL.
+       01  CN-E PIC ZZZ9.
+       01  DN-E PIC ZZZ9.
+       01  EN-E PIC ZZZ9.
+       01  FS-E PIC +9999.
+       01  IN-D-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE AD TO AP
@@ -127,19 +132,24 @@
            MOVE BD TO BP
            DISPLAY "PK-TAIL=" BP
            MOVE CS6 TO CN
-           DISPLAY "SMEAR-N=" CN
+           MOVE CN TO CN-E
+           DISPLAY "SMEAR-N=" CN-E
            MOVE DX TO DN
-           DISPLAY "SMEAR-X=" DN
+           MOVE DN TO DN-E
+           DISPLAY "SMEAR-X=" DN-E
            MOVE EX TO EN
-           DISPLAY "SMEAR-X4=" EN
+           MOVE EN TO EN-E
+           DISPLAY "SMEAR-X4=" EN-E
            MOVE FP TO FS
-           DISPLAY "P-SIGN=" FS
+           MOVE FS TO FS-E
+           DISPLAY "P-SIGN=" FS-E
            MOVE GD TO GP
            DISPLAY "PP-TAIL=" GP
            MOVE HD TO HP
            DISPLAY "PP-SEND=" HP
            MOVE IP TO IN-D
-           DISPLAY "PP-PACK=" IN-D
+           MOVE IN-D TO IN-D-E
+           DISPLAY "PP-PACK=" IN-D-E
            MOVE JD TO JP
            DISPLAY "PP-OUT=" JP
            MOVE KD TO KP

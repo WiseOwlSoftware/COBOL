@@ -14,7 +14,7 @@
       *> the name is declared in program A" (§1985:X.1.3.8.2 GR3b.1), so
       *> P5787D's unqualified reference is the counter of the NEAREST
       *> container's file, BF (B's own reference is BF's too): BF is
-      *> opened (1) and written three times, so both DISPLAYs show "04".
+      *> opened (1) and written three times, so both DISPLAYs show " 4".
       *> AF, written once, would show "02".
       *> Fails if the resolver counts every visible LINAGE file (COBOL5997).
       *> From 2014 the visible count applies (pb5787-linage-counter-nearest-container-2014).
@@ -45,11 +45,14 @@
        FILE SECTION.
        FD BF IS GLOBAL LINAGE IS 20 LINES.
        01 BR PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E PIC Z9.
        PROCEDURE DIVISION.
        PB.
            OPEN OUTPUT BF.
            MOVE "BBBB" TO BR. WRITE BR. WRITE BR. WRITE BR.
-           DISPLAY "B UNQ=" LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "B UNQ=" LINAGE-COUNTER-E.
            CALL "P5787D".
            CLOSE BF.
            EXIT PROGRAM.

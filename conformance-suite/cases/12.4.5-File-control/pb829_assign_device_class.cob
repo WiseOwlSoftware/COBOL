@@ -6,7 +6,6 @@
       *>    1985-GR-IX.2.3.4-6, 1985-FMT-IX.2.4.2, 1985-SR-XIII.2.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB829 (finisher) - ISO 12.4.5.1 prints the ASSIGN clause's TO phrase as a LIST,
       *>   ASSIGN [TO] {device-name-1 | literal-1} ...

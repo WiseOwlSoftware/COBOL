@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-24]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5076 - the LEGAL side of 1985:VII.4.4.3 SR2 ("The AT END phrase must be specified if no applicable USE AFTER STANDARD
       *>   EXCEPTION procedure is specified for file-name-1", cite.py: OK): a USE AFTER STANDARD EXCEPTION procedure ON SF is applicable,
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  FS   PIC XX.
        01  HITS PIC 9 VALUE 0.
+       01  HITS-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SF-USE SECTION.
@@ -42,8 +42,10 @@
            CLOSE SF.
            OPEN INPUT SF.
            READ SF.
-           DISPLAY "FIRST " SREC " " FS " " HITS.
+           MOVE HITS TO HITS-E
+           DISPLAY "FIRST " SREC " " FS " " HITS-E.
            READ SF.
-           DISPLAY "SECOND " FS " " HITS.
+           MOVE HITS TO HITS-E
+           DISPLAY "SECOND " FS " " HITS-E.
            CLOSE SF.
            STOP RUN.

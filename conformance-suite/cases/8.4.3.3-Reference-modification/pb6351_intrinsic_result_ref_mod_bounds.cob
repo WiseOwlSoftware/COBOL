@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.3.4-5]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6351. ISO 8.4.3.3.4 GR5b and GR5c (cite.py OK): a
       *> reference modifier of an intrinsic function result whose last
@@ -22,6 +21,7 @@
        01 B PIC X(5).
        01 C PIC X(1).
        01 N PIC 99.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION UPPER-CASE (A) (6:5) TO B.
@@ -29,5 +29,6 @@
            MOVE FUNCTION REVERSE (A) (10:1) TO C.
            DISPLAY C.
            COMPUTE N = FUNCTION LENGTH (FUNCTION CURRENT-DATE (21:1)).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.

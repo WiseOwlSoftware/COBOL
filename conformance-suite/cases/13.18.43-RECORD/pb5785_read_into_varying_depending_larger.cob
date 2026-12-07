@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-16, GR-14.9.30.4-14, GR-9.1.13.2-3]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> READ ... INTO of a RECORD IS VARYING ... DEPENDING ON file whose record descriptions (6 and 10
       *> positions) are all shorter than the clause's maximum (20) and than the record read (15).
@@ -38,6 +37,7 @@
        01 DW PIC 99.
        01 DR PIC 99.
        01 W PIC X(20).
+       01  DR-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT FW.
@@ -48,6 +48,7 @@
            OPEN INPUT FR.
            MOVE ALL "*" TO W.
            READ FR INTO W AT END DISPLAY "EOF".
-           DISPLAY "FS=" FS " DR=" DR " W=[" W "] R10=[" R10 "]".
+           MOVE DR TO DR-E
+           DISPLAY "FS=" FS " DR=" DR-E " W=[" W "] R10=[" R10 "]".
            CLOSE FR.
            STOP RUN.

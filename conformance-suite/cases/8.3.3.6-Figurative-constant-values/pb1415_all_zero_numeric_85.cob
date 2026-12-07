@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ALL ZERO WHERE THE LITERAL IS NUMERIC-RESTRICTED, AT COBOL-85 (kb/Work PB1415).
       *> ISO/IEC 1989:2023 §2023:8.3.3.6.3 SR1a admits ZERO in a numeric-restricted
@@ -11,12 +10,12 @@
       *> row 7.28), and at 85 the word ALL before a figurative word is redundant: CCVS-85
       *> writes VALUE ALL ZEROS on PIC 999 (NC201A). So each ALL ZERO below IS the
       *> figurative ZERO (§2023:8.3.3.6.4 GR4, the numeric value 0):
-      *>   V6 PIC 9(3) VALUE ALL ZEROES      -> 000
+      *>   V6 PIC 9(3) VALUE ALL ZEROES      -> 0
       *>   V7 packed VALUE ALL ZEROS          -> V7 ZERO
       *>   88 C4 VALUE ALL ZERO over V4 = 0   -> C4 TRUE
-      *>   ADD ALL ZERO TO N (N = 5)          -> 005
+      *>   ADD ALL ZERO TO N (N = 5)          -> 5
       *>   IF ALL ZEROS IS POSITIVE (0 > 0)   -> NOT POS
-      *>   COMPUTE N = ALL ZERO (N = 5)       -> 000 (kb/Work PB3830 R2-1:
+      *>   COMPUTE N = ALL ZERO (N = 5)       -> 0 (kb/Work PB3830 R2-1:
       *>     the COMPUTE re-route reads its operand through the same gate)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1415AZ.
@@ -27,9 +26,12 @@
        01 V4 PIC 9 VALUE 0.
           88 C4 VALUE ALL ZERO.
        01 N PIC 9(3) VALUE 5.
+       01  V6-E PIC ZZ9.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
-           DISPLAY V6
+           MOVE V6 TO V6-E
+           DISPLAY V6-E
            IF V7 = ZERO
                DISPLAY "V7 ZERO"
            ELSE
@@ -41,12 +43,14 @@
                DISPLAY "C4 FALSE"
            END-IF
            ADD ALL ZERO TO N
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            IF ALL ZEROS IS POSITIVE
                DISPLAY "POS"
            ELSE
                DISPLAY "NOT POS"
            END-IF
            COMPUTE N = ALL ZERO
-           DISPLAY N
+           MOVE N TO N-E
+           DISPLAY N-E
            STOP RUN.

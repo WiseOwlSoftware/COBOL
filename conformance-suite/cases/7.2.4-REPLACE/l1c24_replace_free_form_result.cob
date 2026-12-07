@@ -3,7 +3,6 @@
       *> rules: [GR-7.2.4.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:7.2.4.4 GR10 — REPLACE result is free-form text; spaces
       *> only where they already exist

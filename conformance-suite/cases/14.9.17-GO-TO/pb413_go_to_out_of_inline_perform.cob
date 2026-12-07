@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.15.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB413 - a format-1 GO TO (and the format-2 DEPENDING form) written INSIDE an inline PERFORM.
       *> The inline PERFORM lowers to a REAL C# loop, so the transfer has to leave that loop AND re-enter the
@@ -50,12 +49,16 @@
        01 I PIC 9(4) VALUE 0.
        01 J PIC 9(4) VALUE 0.
        01 K PIC 9(4) VALUE 0.
+       01  N-E PIC ZZZ9.
+       01  I-E PIC ZZZ9.
+       01  J-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "START".
            GO TO T1-TIMES.
        BACK-P.
-           DISPLAY "BACK " N.
+           MOVE N TO N-E
+           DISPLAY "BACK " N-E.
            GO TO T6-DEP.
        T1-TIMES.
            DISPLAY "T1".
@@ -64,11 +67,13 @@
                IF N = 2
                    GO TO T2-BARE
                END-IF
-               DISPLAY "T1-IT " N
+               MOVE N TO N-E
+               DISPLAY "T1-IT " N-E
            END-PERFORM.
            DISPLAY "T1-TAIL-MUST-NOT".
        T2-BARE.
-           DISPLAY "T2 " N.
+           MOVE N TO N-E
+           DISPLAY "T2 " N-E.
            PERFORM
                ADD 1 TO N
                IF N > 0
@@ -78,37 +83,45 @@
            END-PERFORM.
            DISPLAY "T2-TAIL-MUST-NOT".
        T3-VARYING.
-           DISPLAY "T3 " N.
+           MOVE N TO N-E
+           DISPLAY "T3 " N-E.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
                PERFORM VARYING J FROM 1 BY 1 UNTIL J > 3
                    IF I = 2 AND J = 2
                        GO TO T4-UNTIL
                    END-IF
-                   DISPLAY "T3-IT " I " " J
+                   MOVE I TO I-E
+                   MOVE J TO J-E
+                   DISPLAY "T3-IT " I-E " " J-E
                END-PERFORM
            END-PERFORM.
            DISPLAY "T3-TAIL-MUST-NOT".
        T4-UNTIL.
-           DISPLAY "T4 " I " " J.
+           MOVE I TO I-E
+           MOVE J TO J-E
+           DISPLAY "T4 " I-E " " J-E.
            PERFORM UNTIL N > 99
                ADD 1 TO N
                EVALUATE N
                    WHEN 5
                        GO TO T5-AFTER
                    WHEN OTHER
-                       DISPLAY "T4-IT " N
+                       MOVE N TO N-E
+                       DISPLAY "T4-IT " N-E
                END-EVALUATE
            END-PERFORM.
            DISPLAY "T4-TAIL-MUST-NOT".
        T5-AFTER.
-           DISPLAY "T5 " N.
+           MOVE N TO N-E
+           DISPLAY "T5 " N-E.
            PERFORM WITH TEST AFTER UNTIL N > 99
                ADD 1 TO N
                GO TO BACK-P
            END-PERFORM.
            DISPLAY "T5-TAIL-MUST-NOT".
        T6-DEP.
-           DISPLAY "T6 " N.
+           MOVE N TO N-E
+           DISPLAY "T6 " N-E.
            MOVE 2 TO K.
            PERFORM 3 TIMES
                GO TO D-ONE D-TWO DEPENDING ON K

@@ -5,7 +5,6 @@
       *>    DOC-A.1-130]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL
       *> PAGE, ON THE MEDIUM — the COBOL-85 half of the kb/Work PB523
@@ -73,7 +72,7 @@
       *> feed, the last one (line 12) at CLOSE, so the reader sees 12 line
       *> feeds; the first A is on the line after the 4 that ended blank,
       *> the first B after 10 and the first C after 11:
-      *> LINES=0012, A@=0005, B@=0011, C@=0012. A compiler that keeps the
+      *> LINES=  12, A@=   5, B@=  11, C@=  12. A compiler that keeps the
       *> margins in the LINAGE-COUNTER but not on the medium writes the 5
       *> margin lines between AAAA and BBBB as ONE, and produces LINES=0004,
       *> A@=0002, B@=0003, C@=0004 — every one of the four values differs,
@@ -110,6 +109,10 @@
        01 AT-A PIC 9(4) VALUE 0.
        01 AT-B PIC 9(4) VALUE 0.
        01 AT-C PIC 9(4) VALUE 0.
+       01  POSN-E PIC ZZZ9.
+       01  AT-A-E PIC ZZZ9.
+       01  AT-B-E PIC ZZZ9.
+       01  AT-C-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRTA.
@@ -140,8 +143,12 @@
                END-READ
            END-PERFORM.
            CLOSE RDA.
-           DISPLAY "LINES=" POSN.
-           DISPLAY "A@=" AT-A.
-           DISPLAY "B@=" AT-B.
-           DISPLAY "C@=" AT-C.
+           MOVE POSN TO POSN-E
+           DISPLAY "LINES=" POSN-E.
+           MOVE AT-A TO AT-A-E
+           DISPLAY "A@=" AT-A-E.
+           MOVE AT-B TO AT-B-E
+           DISPLAY "B@=" AT-B-E.
+           MOVE AT-C TO AT-C-E
+           DISPLAY "C@=" AT-C-E.
            STOP RUN.

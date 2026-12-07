@@ -3,7 +3,6 @@
       *> rules: [FMT-13.18.39.2, GR-13.18.39.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3751 - every spelling of the PAGE clause's
       *> [ LIMIT IS | LIMITS ARE ] bracket sets the same page limit.
@@ -41,7 +40,7 @@
       *>   updated by 1 during each page advance".
       *>   OK  8.4.3.15.4 2)  (General rules)
       *> Each line is "<report> <PAGE-COUNTER>/<LINE-COUNTER>" after one
-      *> GENERATE, so every report prints 1/01 1/02 1/03 2/01.
+      *> GENERATE, so every report prints 1/ 1 1/ 2 1/ 3 2/ 1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3751PG.
        ENVIRONMENT DIVISION.
@@ -66,6 +65,8 @@
        WORKING-STORAGE SECTION.
        01 PC PIC 9.
        01 LC PIC 99.
+       01  PC-E PIC X.
+       01  LC-E PIC Z9.
        REPORT SECTION.
        RD R1 PAGE 3 LINES.
        01 D1 TYPE DE LINE PLUS 1.
@@ -106,34 +107,48 @@
            GENERATE D1.
            MOVE PAGE-COUNTER OF R1 TO PC.
            MOVE LINE-COUNTER OF R1 TO LC.
-           DISPLAY "R1 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R1 " PC-E "/" LC-E.
        G2.
            GENERATE D2.
            MOVE PAGE-COUNTER OF R2 TO PC.
            MOVE LINE-COUNTER OF R2 TO LC.
-           DISPLAY "R2 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R2 " PC-E "/" LC-E.
        G3.
            GENERATE D3.
            MOVE PAGE-COUNTER OF R3 TO PC.
            MOVE LINE-COUNTER OF R3 TO LC.
-           DISPLAY "R3 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R3 " PC-E "/" LC-E.
        G4.
            GENERATE D4.
            MOVE PAGE-COUNTER OF R4 TO PC.
            MOVE LINE-COUNTER OF R4 TO LC.
-           DISPLAY "R4 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R4 " PC-E "/" LC-E.
        G5.
            GENERATE D5.
            MOVE PAGE-COUNTER OF R5 TO PC.
            MOVE LINE-COUNTER OF R5 TO LC.
-           DISPLAY "R5 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R5 " PC-E "/" LC-E.
        G6.
            GENERATE D6.
            MOVE PAGE-COUNTER OF R6 TO PC.
            MOVE LINE-COUNTER OF R6 TO LC.
-           DISPLAY "R6 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R6 " PC-E "/" LC-E.
        G7.
            GENERATE D7.
            MOVE PAGE-COUNTER OF R7 TO PC.
            MOVE LINE-COUNTER OF R7 TO LC.
-           DISPLAY "R7 " PC "/" LC.
+           MOVE PC TO PC-E
+           MOVE LC TO LC-E
+           DISPLAY "R7 " PC-E "/" LC-E.

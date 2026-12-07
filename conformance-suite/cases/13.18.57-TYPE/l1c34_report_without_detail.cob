@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.57.3-16]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.57.3 SR16 — no GENERATE data-name, so no DETAIL is
       *>   needed

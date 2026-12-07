@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.49.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.49.3 SR10/SR11 (kb/Work PB363) restrict a USE BEFORE
       *> REPORTING procedure: no GENERATE, INITIATE or TERMINATE in its
@@ -32,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01 WS-GRP PIC 9 VALUE 1.
        01 WS-SEQ PIC 9 VALUE 0.
+       01  WS-SEQ-E PIC X.
        REPORT SECTION.
        RD R-1 CONTROL IS WS-GRP
            PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
@@ -45,7 +45,8 @@
            USE BEFORE REPORTING DET-A.
        BR-P.
            ADD 1 TO WS-SEQ.
-           DISPLAY "BEFORE-REPORTING SEQ=" WS-SEQ.
+           MOVE WS-SEQ TO WS-SEQ-E
+           DISPLAY "BEFORE-REPORTING SEQ=" WS-SEQ-E.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -56,5 +57,6 @@
            GENERATE DET-A.
            TERMINATE R-1.
            CLOSE RPT.
-           DISPLAY "WS-SEQ=" WS-SEQ.
+           MOVE WS-SEQ TO WS-SEQ-E
+           DISPLAY "WS-SEQ=" WS-SEQ-E.
            STOP RUN.

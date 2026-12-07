@@ -6,7 +6,6 @@
       *>    GR-14.9.49.4-6, DOC-A.1-103]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1515OC.
@@ -94,6 +93,7 @@
        WORKING-STORAGE SECTION.
        01 WS-F PIC XX.
        01 WS-USE PIC 9 VALUE 0.
+       01  WS-USE-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IO-ERR SECTION.
@@ -104,56 +104,81 @@
        MAIN SECTION.
        M1.
            OPEN INPUT F WITH NO REWIND
-           DISPLAY "ABSENT=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "ABSENT=" WS-F " USE=" WS-USE-E
            OPEN OUTPUT F
-           DISPLAY "OUT=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "OUT=" WS-F " USE=" WS-USE-E
            MOVE "AAAA" TO F-REC
            WRITE F-REC
-           DISPLAY "W1=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "W1=" WS-F " USE=" WS-USE-E
            MOVE "BBBB" TO F-REC
            WRITE F-REC
-           DISPLAY "W2=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "W2=" WS-F " USE=" WS-USE-E
            OPEN OUTPUT F WITH NO REWIND
-           DISPLAY "REOPEN=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "REOPEN=" WS-F " USE=" WS-USE-E
            MOVE "CCCC" TO F-REC
            WRITE F-REC
-           DISPLAY "W3=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "W3=" WS-F " USE=" WS-USE-E
            CLOSE F WITH NO REWIND
-           DISPLAY "CLOSE-NR=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "CLOSE-NR=" WS-F " USE=" WS-USE-E
            CLOSE F WITH NO REWIND
-           DISPLAY "CLOSE-NR2=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "CLOSE-NR2=" WS-F " USE=" WS-USE-E
            CLOSE F REEL
-           DISPLAY "CLOSE-RL=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "CLOSE-RL=" WS-F " USE=" WS-USE-E
            CLOSE F UNIT FOR REMOVAL
-           DISPLAY "CLOSE-UR=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "CLOSE-UR=" WS-F " USE=" WS-USE-E
            OPEN INPUT F WITH NO REWIND
-           DISPLAY "IN-NR=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "IN-NR=" WS-F " USE=" WS-USE-E
            READ F
-           DISPLAY "R1=" WS-F " " F-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R1=" WS-F " " F-REC " USE=" WS-USE-E
            READ F AT END DISPLAY "R2 AT END RAN" END-READ
-           DISPLAY "R2=" WS-F " " F-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R2=" WS-F " " F-REC " USE=" WS-USE-E
            READ F
-           DISPLAY "R3=" WS-F " " F-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R3=" WS-F " " F-REC " USE=" WS-USE-E
            READ F
-           DISPLAY "R4=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R4=" WS-F " USE=" WS-USE-E
            READ F AT END DISPLAY "R5 AT END RAN" END-READ
-           DISPLAY "R5=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R5=" WS-F " USE=" WS-USE-E
            CLOSE F UNIT FOR REMOVAL
-           DISPLAY "UNIT-FR=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "UNIT-FR=" WS-F " USE=" WS-USE-E
            READ F
-           DISPLAY "R6=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "R6=" WS-F " USE=" WS-USE-E
            CLOSE F
-           DISPLAY "CLOSE=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "CLOSE=" WS-F " USE=" WS-USE-E
            OPEN INPUT F
-           DISPLAY "IN2=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "IN2=" WS-F " USE=" WS-USE-E
            READ F
-           DISPLAY "S1=" WS-F " " F-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "S1=" WS-F " " F-REC " USE=" WS-USE-E
            READ F
-           DISPLAY "S2=" WS-F " " F-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "S2=" WS-F " " F-REC " USE=" WS-USE-E
            READ F
-           DISPLAY "S3=" WS-F " " F-REC " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "S3=" WS-F " " F-REC " USE=" WS-USE-E
            READ F AT END DISPLAY "S4 AT END RAN" END-READ
-           DISPLAY "S4=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "S4=" WS-F " USE=" WS-USE-E
            CLOSE F
-           DISPLAY "CLOSE2=" WS-F " USE=" WS-USE
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "CLOSE2=" WS-F " USE=" WS-USE-E
            STOP RUN.

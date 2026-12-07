@@ -5,7 +5,6 @@
       *>    1985-SR-XI.4.4.3-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB994 - SORT AND MERGE USE AND GIVE RELATIVE AND INDEXED FILES.
       *>   cite.py --check 14.9.40.3 "If file-name-2 references a relative or an indexed file, its access mode shall
@@ -25,11 +24,11 @@
       *>      read of IXF returns A1yy, B2zz, C3xx.
       *>   2  SORT DESCENDING KEY SK USING IXF GIVING RLG. IXF is read in prime-key order (GR12 b, §2023:12.4.5.5.3 GR2c;
       *>      the sorted order is C3xx, B2zz, A1yy, and RLG (ACCESS DYNAMIC) receives them as relative records 1, 2,
-      *>      3 (GR15 b): REL 01 C3xx, REL 02 B2zz, REL 03 A1yy, and after the statement the relative key data item
-      *>      "indicates the last record returned": RK2 = 03.
+      *>      3 (GR15 b): REL  1 C3xx, REL  2 B2zz, REL  3 A1yy, and after the statement the relative key data item
+      *>      "indicates the last record returned": RK2 = 3.
       *>   3  MERGE ASCENDING KEY SK USING IXF IXH GIVING RLH (RLH ACCESS SEQUENTIAL). IXH holds A2aa and D4dd, so
       *>      the merged order is A1yy, A2aa, B2zz, C3xx, D4dd, written as relative records 1..5 (GR12 b), and RK3
-      *>      reads 05.
+      *>      reads 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB994KEY.
        ENVIRONMENT DIVISION.
@@ -76,6 +75,8 @@
        01 RK2 PIC 99.
        01 RK3 PIC 99.
        01 EOF-FLAG PIC X VALUE "N".
+       01  RK2-E PIC Z9.
+       01  RK3-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RLF
@@ -95,12 +96,14 @@
            END-PERFORM
            CLOSE IXF
            SORT SW DESCENDING KEY SK USING IXF GIVING RLG
-           DISPLAY "2 RK2 " RK2
+           MOVE RK2 TO RK2-E
+           DISPLAY "2 RK2 " RK2-E
            MOVE "N" TO EOF-FLAG
            OPEN INPUT RLG
            READ RLG NEXT RECORD AT END MOVE "Y" TO EOF-FLAG END-READ
            PERFORM UNTIL EOF-FLAG = "Y"
-               DISPLAY "2 REL " RK2 " " R2R
+               MOVE RK2 TO RK2-E
+               DISPLAY "2 REL " RK2-E " " R2R
                READ RLG NEXT RECORD AT END MOVE "Y" TO EOF-FLAG END-READ
            END-PERFORM
            CLOSE RLG
@@ -111,12 +114,14 @@
            WRITE IXR2 INVALID KEY CONTINUE END-WRITE
            CLOSE IXH
            MERGE SW ASCENDING KEY SK USING IXF IXH GIVING RLH
-           DISPLAY "3 RK3 " RK3
+           MOVE RK3 TO RK3-E
+           DISPLAY "3 RK3 " RK3-E
            MOVE "N" TO EOF-FLAG
            OPEN INPUT RLH
            READ RLH NEXT RECORD AT END MOVE "Y" TO EOF-FLAG END-READ
            PERFORM UNTIL EOF-FLAG = "Y"
-               DISPLAY "3 REL " RK3 " " R3R
+               MOVE RK3 TO RK3-E
+               DISPLAY "3 REL " RK3-E " " R3R
                READ RLH NEXT RECORD AT END MOVE "Y" TO EOF-FLAG END-READ
            END-PERFORM
            CLOSE RLH
