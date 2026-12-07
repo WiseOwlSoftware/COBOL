@@ -26,6 +26,12 @@ internal sealed record IlFinding(string Text, string? Class)
 /// when it was compiled. The system module is <c>System.Runtime</c>, the reference identity every compile names.</para>
 /// <para>Nothing is filtered: every finding is returned, and a finding of one of the two classes the C# compiler's own
 /// output carries is TAGGED (<see cref="IlFinding.Class"/>), so a test asserts the rest empty and still counts the tagged.</para>
+/// <para>ILVerify stops at a basic block that reported a finding: it verifies the rest of that block but never the blocks reached
+/// only through it (<c>ILImporter.PropagateControlFlow</c> returns while the block's error count is non-zero). A tagged site
+/// would therefore hide whatever follows it, so an image with a tagged site is verified twice: as written, and as the copy
+/// <see cref="IlIdioms.Neutralize"/> makes, in which no tagged site is a finding; the second run's findings join the first's.
+/// What neutralizing removes from the copy (a non-idiom access of a field whose idiom site was neutralized) the first run must
+/// have reported, or the access is reported here as unreached.</para>
 /// </summary>
 internal static class IlVerifier
 {
@@ -33,13 +39,14 @@ internal static class IlVerifier
     private const string SystemModule = "System.Runtime";
 
     /// <summary>The two classes of finding that are the C# compiler's own idiom, so the Roslyn image of the same program
-    /// carries them too (<c>CilIlVerifyTests.TheCSharpImage_CarriesOnlyTheTaggedClasses</c> proves it), each recognized by the
-    /// instruction the verifier names, never by its code alone:
+    /// carries them too (<c>CilIlVerifyTests.TheCSharpImage_CarriesOnlyTheTaggedClasses</c> proves it). A finding is tagged only
+    /// when it falls on a site <see cref="IlIdioms"/> located by its exact shape (kb/Work PB6846 review R1-1, R1-2):
     /// <list type="bullet">
-    /// <item><see cref="AddressOfInitOnly"/>: <c>ldflda</c>/<c>ldsflda</c> of a <c>readonly</c> field outside its constructor,
+    /// <item><see cref="AddressOfInitOnly"/>: <c>ldsflda</c> of a <c>readonly</c> static field outside its static constructor,
     /// how an <c>in</c> argument (a readonly address of a static profile) is passed. ECMA-335 III.4.12 leaves it unverifiable;
-    /// nothing is written through the address (a <c>stfld</c>/<c>stsfld</c> is not this class).</item>
-    /// <item><see cref="UnpinIdiom"/>: <c>stloc</c> of a native-int zero into a pinned by-ref local, how a <c>fixed</c> ends.</item>
+    /// the address is consumed only by a read (an <c>in</c> parameter, a readonly member's <c>this</c>, <c>ldobj</c>,
+    /// <c>ldfld</c>), never written through.</item>
+    /// <item><see cref="UnpinIdiom"/>: <c>ldc.i4 0; conv.u; stloc</c> into a pinned by-ref local, how a <c>fixed</c> ends.</item>
     /// </list></summary>
     public const string AddressOfInitOnly = "address-of-initonly", UnpinIdiom = "unpin-idiom";
 
@@ -62,33 +69,44 @@ internal static class IlVerifier
         MetadataReader reader = self.GetMetadataReader();
         string selfName = reader.GetString(reader.GetAssemblyDefinition().Name);
         using var resolver = new Resolver(selfName, self);
-        var verifier = new Verifier(resolver);
-        verifier.SetSystemModuleName(new AssemblyNameInfo(SystemModule));
-        var findings = new List<IlFinding>();
-        foreach (VerificationResult r in verifier.Verify(self))
-            findings.Add(new IlFinding($"{Where(reader, r)}: {r.Code}: {r.Message}{Arguments(r)}", ClassOf(self, reader, r)));
-        return findings;
+        IlIdioms.Sites sites = IlIdioms.Locate(self, name => resolver.ResolveAssembly(new AssemblyNameInfo(name)));
+        var findings = new List<Located>(Run(self, resolver, sites));
+        if (!sites.Any) return [.. findings.Select(f => f.Finding)];
+
+        using var neutral = new PEReader(ImmutableArray.Create(IlIdioms.Neutralize(image, self, sites)));
+        using var neutralResolver = new Resolver(selfName, neutral);
+        var seen = findings.Select(f => f.Finding.Text).ToHashSet(StringComparer.Ordinal);
+        findings.AddRange(Run(neutral, neutralResolver, sites).Where(f => seen.Add(f.Finding.Text)));
+        foreach (IlInitOnlyAccess access in sites.NeutralizedFieldAccesses)
+            if (!findings.Any(f => f.Method == access.Method && f.Offset == access.Offset && f.Code == VerifierError.InitOnly))
+                findings.Add(new Located(new IlFinding($"{Where(reader, access.Method)}: InitOnly: {access.OpCode} of a readonly static field "
+                    + $"outside its static constructor, unreached by the verifier [Offset={access.Offset}]", null), access.Method, access.Offset, VerifierError.InitOnly));
+        return [.. findings.Select(f => f.Finding)];
     }
 
     /// <summary>The findings no known class explains: what a test asserts empty.</summary>
     public static IReadOnlyList<IlFinding> Unexpected(IEnumerable<IlFinding> findings) => [.. findings.Where(f => f.Class is null)];
 
-    private static string? ClassOf(PEReader pe, MetadataReader reader, VerificationResult r)
+    /// <summary>A finding with the method and the IL offset it names.</summary>
+    private sealed record Located(IlFinding Finding, MethodDefinitionHandle Method, int? Offset, VerifierError Code);
+
+    /// <summary>One verifier run over <paramref name="pe"/>, each finding tagged when it falls on a located idiom site of its class.</summary>
+    private static List<Located> Run(PEReader pe, Resolver resolver, IlIdioms.Sites sites)
     {
-        if (r.Method.IsNil || r.ErrorArguments is not { } args) return null;
-        if (args.FirstOrDefault(a => a.Name == "Offset")?.Value is not int offset) return null;
-        MethodDefinition method = reader.GetMethodDefinition(r.Method);
-        if (method.RelativeVirtualAddress == 0) return null;
-        byte[] il = pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes()!;
-        if (offset >= il.Length) return null;
-        byte op = il[offset];
-        bool ldflda = op is 0x7C or 0x7F;   // ldflda, ldsflda
-        bool stloc = op is 0x0A or 0x0B or 0x0C or 0x0D or 0x13   // stloc.0-3, stloc.s
-            || (op == 0xFE && offset + 1 < il.Length && il[offset + 1] == 0x0E);   // stloc
-        if (r.Code == VerifierError.InitOnly && ldflda) return AddressOfInitOnly;
-        if (r.Code == VerifierError.StackUnexpected && stloc
-            && args.FirstOrDefault(a => a.Name == "Found")?.Value?.ToString() == "Native Int") return UnpinIdiom;
-        return null;
+        MetadataReader reader = pe.GetMetadataReader();
+        var verifier = new Verifier(resolver);
+        verifier.SetSystemModuleName(new AssemblyNameInfo(SystemModule));
+        var findings = new List<Located>();
+        foreach (VerificationResult r in verifier.Verify(pe))
+        {
+            int? offset = r.ErrorArguments?.FirstOrDefault(a => a.Name == "Offset")?.Value as int?;
+            string? cls = r.Method.IsNil || offset is not int at ? null
+                : r.Code == VerifierError.InitOnly && sites.Idioms.Contains(new IlIdiomSite(r.Method, at, AddressOfInitOnly)) ? AddressOfInitOnly
+                : r.Code == VerifierError.StackUnexpected && sites.Idioms.Contains(new IlIdiomSite(r.Method, at, UnpinIdiom)) ? UnpinIdiom
+                : null;
+            findings.Add(new Located(new IlFinding($"{Where(reader, r)}: {r.Code}: {r.Message}{Arguments(r)}", cls), r.Method, offset, r.Code));
+        }
+        return findings;
     }
 
     /// <summary>The verifier's named arguments (the offending IL offset, the expected and found types), which its message
@@ -99,8 +117,12 @@ internal static class IlVerifier
     private static string Where(MetadataReader reader, VerificationResult r)
     {
         if (r.Method.IsNil && r.Type.IsNil) return "(module)";
-        if (r.Method.IsNil) return reader.GetString(reader.GetTypeDefinition(r.Type).Name);
-        MethodDefinition method = reader.GetMethodDefinition(r.Method);
+        return r.Method.IsNil ? reader.GetString(reader.GetTypeDefinition(r.Type).Name) : Where(reader, r.Method);
+    }
+
+    private static string Where(MetadataReader reader, MethodDefinitionHandle handle)
+    {
+        MethodDefinition method = reader.GetMethodDefinition(handle);
         return $"{reader.GetString(reader.GetTypeDefinition(method.GetDeclaringType()).Name)}::{reader.GetString(method.Name)}";
     }
 
