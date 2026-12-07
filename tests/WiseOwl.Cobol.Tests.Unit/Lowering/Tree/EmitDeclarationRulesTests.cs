@@ -95,6 +95,9 @@ public sealed class EmitDeclarationRulesTests
         { "D15", "is no runtime type" },
         { "D15b", "takes 1 positional argument(s), 0 given" },
         { "D15c", "an argument of decimal is no attribute argument type" },
+        { "D16", "implements System.IDisposable.Dispose explicitly but neither lists" },
+        { "D17", "implements neither System.IDisposable.Dispose" },
+        { "D18", "the initializer of field 'f' is string, expected int" },
         { "B1", "declares no field 'nope'" },
         { "B1b", "readonly field 'count' is written" },
         { "B1c", "constant 'K' is read through a field reference" },
@@ -146,6 +149,9 @@ public sealed class EmitDeclarationRulesTests
         "D15" => Module(b => [TypeOf(b, "A"), TypeOf(b, "C", attributes: [Attribute(b, M("A"), [])])]),
         "D15b" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [Str])])]),
         "D15c" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))])]),
+        "D16" => Module(b => [TypeOf(b, "C", methods: [b.Stamp(new MethodDecl("Dispose", [], VoidT, Nullability.Oblivious, false, Visibility.Private, b.Block(), [], Disposable))])]),
+        "D17" => Module(b => [TypeOf(b, "C", interfaces: [Disposable])]),
+        "D18" => Module(b => [TypeOf(b, "C", fields: [b.Stamp(new FieldDecl("f", Int, Nullability.Oblivious, false, false, Visibility.Public, [], b.Constant(Str, "x")))])]),
         "B1" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "nope", Int, false)))))),
         "B1b" => Wrap(b => b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)), b.Constant(Int, 1)))),
             fields: b => [FieldOf(b, "count", Int, isReadOnly: true)]),
@@ -237,7 +243,7 @@ public sealed class EmitDeclarationRulesTests
     public void TheRoundFiveProbeCasesStillStatable_AreRefused(string rule) => Assert.NotEmpty(EmitTreeChecker.Check(Planted(rule)));
 
     /// <summary>A module of the shapes the narrowed set states is clean: a public sealed program class listing a runtime interface and implementing its one
-    /// member implicitly (a public <c>Dispose</c>; the explicit form and the CS0535 rule are P2's), with a constant, static, readonly
+    /// member implicitly (a public <c>Dispose</c>; the explicit form and its rules are InterfaceImplementationRulesTests'), with a constant, static, readonly
     /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
     /// a private method and created by <c>new</c>, an attribute; and an internal static class.</summary>
     [Fact]
