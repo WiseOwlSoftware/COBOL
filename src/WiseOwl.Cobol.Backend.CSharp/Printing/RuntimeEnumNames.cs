@@ -18,7 +18,7 @@ internal static class RuntimeEnumNames
     public static string Member(TypeRef type, object value)
     {
         var assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == type.Assembly)
-            ?? Assembly.Load(type.Assembly);
+            ?? Assembly.Load(type.Assembly);   // not a compilation input: a runtime enum is a type of the runtime or base library the compiler references, which the compiled-program cache keys as the compiler's own closure
         var enumType = assembly.GetType((type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name, throwOnError: false)
             ?? throw new InvalidOperationException($"the runtime enum {type.Namespace}.{type.Name} is not in {type.Assembly}");
         if (!enumType.IsEnum) throw new InvalidOperationException($"{type.Namespace}.{type.Name} is not an enum");

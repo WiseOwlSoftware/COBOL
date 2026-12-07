@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Immutable;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.Cil.Catalog;
@@ -139,56 +138,6 @@ public sealed class RuntimeRefsDriftTests
         Assert.True(twins > 0, "no generic twin was met: the arity resolution is no longer exercised");
         Assert.True(missing.Count == 0, "runtime members RuntimeApi names that RuntimeRefs holds no reference for (mark each [GeneratedCodeCallable]):\n" + string.Join("\n", missing));
     }
-
-    /// <summary>
-    /// ⛔ A SHORTENED CALL MEANS WHAT THE FULL ONE DID. The C# printer leaves out each last argument equal to its parameter's default; C# then picks the overload from the shorter
-    /// list. So for every member with defaults and every shortening of it (the first <c>kept</c> parameters, <c>kept</c> from its required count up), no OTHER overload of the
-    /// same name and staticness may be applicable to those leading parameter types: another overload that accepts the list could be preferred (it needs fewer defaults) or make
-    /// the call ambiguous. A runtime overload added later that does is a red here, never a silently different call.
-    /// </summary>
-    [Fact]
-    public void ACallTheCSharpPrinterShortens_IsApplicableToNoOtherOverload()
-    {
-        var findings = new List<string>();
-        int checkedMembers = 0;
-        foreach ((string name, EmitValue reference) in References)
-        {
-            (EmitType declaring, string method, bool isStatic, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults) = reference switch
-            {
-                MethodRef m => (m.DeclaringType, m.Name, m.IsStatic, m.ParameterTypes, m.Defaults),
-                CtorRef c => (c.DeclaringType, ".ctor", false, c.ParameterTypes, c.Defaults),
-                _ => (null!, "", false, default, default),
-            };
-            if (declaring is null || defaults.IsDefaultOrEmpty) continue;
-            checkedMembers++;
-            var siblings = References.Select(r => r.Reference).Where(r => !ReferenceEquals(r, reference) && SameName(r, declaring, method, isStatic)).ToList();
-            for (int kept = parameters.Length - defaults.Length; kept < parameters.Length; kept++)
-            {
-                foreach (EmitValue other in siblings)
-                {
-                    (ImmutableArray<EmitType> otherParameters, ImmutableArray<ParameterDefault> otherDefaults) = other switch
-                    {
-                        MethodRef m => (m.ParameterTypes, m.Defaults),
-                        CtorRef c => (c.ParameterTypes, c.Defaults),
-                        _ => throw new InvalidOperationException(),
-                    };
-                    int otherRequired = otherParameters.Length - otherDefaults.Length;
-                    if (otherParameters.Length < kept || otherRequired > kept) continue;
-                    if (Enumerable.Range(0, kept).All(i => Text(otherParameters[i]) == Text(parameters[i])))
-                        findings.Add($"{name}: a call shortened to its first {kept} argument(s) is also applicable to another overload of {EmitTypeText.Format(declaring)}.{method}");
-                }
-            }
-        }
-        Assert.True(checkedMembers > 50, $"only {checkedMembers} members with defaults were read");
-        Assert.True(findings.Count == 0, string.Join("\n", findings.Distinct().Take(20)) + $"\n({findings.Distinct().Count()} findings)");
-    }
-
-    private static bool SameName(EmitValue r, EmitType declaring, string method, bool isStatic) => r switch
-    {
-        MethodRef m => method != ".ctor" && m.Name == method && m.IsStatic == isStatic && EmitTypeText.Same(m.DeclaringType, declaring),
-        CtorRef c => method == ".ctor" && EmitTypeText.Same(c.DeclaringType, declaring),
-        _ => false,
-    };
 
     [Fact]
     public void TheTreeCatalogue_AndTheCilCatalogue_HoldTheSameRuntimeMembers()

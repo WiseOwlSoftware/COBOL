@@ -45,6 +45,7 @@ public sealed class EmittedGlobalNameDriftTests
         ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace the generated file imports, compared with a type's metadata namespace, never written into a program"),
         ("Printing/CallStyle.cs", "WiseOwl.Cobol.Runtime", "a runtime type's metadata namespace, compared with a call target's, never written into a program"),
         ("Tree/EmitTreeChecker.cs", "WiseOwl.Cobol.Lowering.CheckEmitTree", "an AppContext switch name the test hosts set, never written into a program"),
+        ("Printing/CSharpTypeText.cs", "WiseOwl.Cobol.Runtime", "the namespace a runtime type's TypeRef is compared with, whose types the generated file names unqualified (its using); never written"),
     ];
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()
