@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE MOVE OF AN ELEMENTARY ALPHANUMERIC SENDER TO AN ELEMENTARY ALPHANUMERIC RECEIVER IS EMIT-TREE NODES (kb/Work PB6871; the plan's P1a-3). Each MOVE of the class is one recorded
-/// statement node of family <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the assignment of the receiving fit of §2023:14.9.25.4 GR6 a)
-/// (alignment and space filling as §2023:14.6.8 defines: left-justified, or right-justified for a JUSTIFIED receiver, §2023:14.9.25.4 GR6 c). Every MOVE outside the class keeps
+/// statement node of family <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the assignment of the receiving fit of §2023:14.9.25.4 GR6
+/// (alignment and space filling as 14.6.8 defines; right-justified for a JUSTIFIED receiver, §2023:13.18.32.4 GR2). Every MOVE outside the class keeps
 /// the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is unchanged by the conversion (PB2116's
 /// <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
@@ -71,7 +71,7 @@ public sealed class AlphanumericMoveTests
         Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
     }
 
-    /// <summary>The printed statements are the receiving fit of GR6 a) and c): the sender's characters, the receiver's width, right-justified when JUSTIFIED; an ALL literal and a figurative are
+    /// <summary>The printed statements are the receiving fit of §2023:14.9.25.4 GR6 (§2023:13.18.32.4 GR2 for a JUSTIFIED receiver): the sender's characters, the receiver's width, right-justified when JUSTIFIED; an ALL literal and a figurative are
     /// the whole-width fill of §2023:8.3.3.6.4 GR2; two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheReceivingFit()
@@ -95,7 +95,18 @@ public sealed class AlphanumericMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>A numeric sender (§2023:14.9.25.4 GR6 a: its operational sign is not moved), a group sender or receiver (GR4), an edited receiver (GR6 editing) and a
+    /// <summary>The census walks the converted nodes a recording holds (kb/Work PB6861 review R3-1): the MOVE family is a family used, with nodes, and the recordings are still raw nodes.</summary>
+    [Fact]
+    public void TheCensus_SeesTheConvertedNodes_WhereTheRecordingStands()
+    {
+        var census = EmitCensus.Of(EmitTreeLoweringTests.Lowered(Source));
+        Assert.Contains(EmitFamily.Move, census.FamiliesUsed);
+        Assert.True(census.Families[EmitFamily.Move].Nodes >= 7 * 5, "each of the seven stores is a statement over a place and a call");
+        Assert.Equal(0, census.Families[EmitFamily.Move].RawNodes);
+        Assert.True(census.RawNodes > 0, "the text of the program is still raw");
+    }
+
+    /// <summary>A numeric sender (§2023:14.9.25.4 GR6: its operational sign is not moved), a group sender or receiver (GR4), an edited receiver (GR6 editing) and a
     /// reference-modified sender or receiver (§2023:8.4.3.3.4 GR6) are not the class: each stays the text its emitter writes.</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()

@@ -83,13 +83,19 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // store, which is why the route could only ever serve the numeric receivers it was filtered to).
             var fig = MoveClassifier.ZeroLengthItemFigurative(zlSend);
             ctx.Writer.Line($"if ({len} == 0) {{");
-            EmitStore(identified, fig, MoveClassifier.Kind(fig, target), MoveSenderOrigin.ZeroLengthItem, senderFirst, identifiedAtStore: !ReferenceEquals(identified, target));
+            EmitStore(identified, fig, MoveClassifier.Kind(fig, target), MoveSenderOrigin.ZeroLengthItem, senderFirst);
             ctx.Writer.Line("} else {");
-            EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap, !ReferenceEquals(identified, target));
+            EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
             ctx.Writer.Line("}");
             return;
         }
-        EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap, !ReferenceEquals(identified, target));
+        // The elementary alphanumeric to alphanumeric store is emit-tree nodes (kb/Work PB6871). A receiver identified again at its store (a debugging section describes it) names the
+        // statement's text locals, which no tree builder states, so it keeps the text; so does every other store.
+        if (kind is MoveKind.Convert && ReferenceEquals(identified, target) && m.Stores[i].Overlap.Kind == OverlapStoreKind.None
+            && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node))
+            ctx.Writer.Node(node);
+        else
+            EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
         EmitElementMoves(m, i);
     }
 
@@ -124,10 +130,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <see cref="Emit"/> so §2023:14.9.25.4 GR1's zero-length-item test can place the statement's REAL store in its
     /// else arm (kb/Work PB896). Every arm is the one it always was; the only change is that the dispatch has a
     /// name and two callers.</summary>
-    /// <param name="identifiedAtStore">The receiver is the written reference identified again where it is stored (<see cref="DebugTriggerEmitter.IdentifiedAtStore"/>):
-    /// its fragments are the statement's text locals, which the tree builders state nothing for, so the store stays text.</param>
     private void EmitStore(Place target, BoundOperand source, MoveKind kind, MoveSenderOrigin origin, bool senderFirst,
-        OverlapStore overlap = default, bool identifiedAtStore = false)
+        OverlapStore overlap = default)
     {
         // An overlapping MOVE (D-OVL1/D-OVL2): an in-place kind IS the whole store; a prefill is written first.
         if (EmitOverlapStore(target, source, overlap)) return;
@@ -151,12 +155,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // wrong rule in a loud is the misattribution kb/Work PB393 measured, one verb over — and the
                 // provenance rides the STORE, because it is a bind-time fact and reading m.Source to recover
                 // it is the scalar read this shape exists to remove.
-                // The elementary alphanumeric to alphanumeric store is emit-tree nodes (kb/Work PB6871); every other elementary store is text.
-                if (kind is MoveKind.Convert && !identifiedAtStore && overlap.Kind == OverlapStoreKind.None
-                    && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node))
-                    ctx.Writer.Node(node);
-                else
-                    ctx.Writer.Line(ElementaryStore(target, source, kind, origin, senderFirst));
+                ctx.Writer.Line(ElementaryStore(target, source, kind, origin, senderFirst));
                 break;
         }
     }
