@@ -37,7 +37,7 @@ public sealed class EmitTreeShapeDriftTests
         "MethodRef.Name", "FieldRef.Name", "PropertyRef.Name", "Local.Name", "LabelRef.Name",
         "ModuleDecl.Name", "TypeDecl.Name", "ConstDecl.Name", "FieldDecl.Name", "MethodDecl.Name", "ParameterDecl.Name", "PropertyDecl.Name",
         "NamedArg.Name", "StringSwitchSection.Values",
-        "UnconvertedStatements.Site", "UnconvertedExpr.Site", "EmitUnit.Name",
+        "UnconvertedStatements.Site", "UnconvertedExpr.Site", "EmitUnit.Name", "EmitUnit.SelfType",
     };
 
     /// <summary>The members that hold a type outside the rule, as <c>Type.Member</c>: a constant's value (typed by the checker) and the hatch's recording, which is the

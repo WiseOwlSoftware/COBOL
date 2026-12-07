@@ -29,7 +29,7 @@ public static class EmitTreeDump
         sink.BeginList("Units", module.Units.Count);
         foreach (var unit in module.Units)
         {
-            sink.Line($"- unit {Quote(unit.Name)}");
+            sink.Line($"- unit {Quote(unit.Name)}" + (unit.SelfType is null ? "" : $" in {Quote(unit.SelfType)}"));
             sink.Depth++;
             sink.Child("Body", unit.Body);
             sink.Depth--;
@@ -92,7 +92,9 @@ public static class EmitTreeDump
 
     private static string Operation(RecordedOperation op, string? documentRoot) => op.Kind switch
     {
-        RecordedKind.Line => $"Line {Quote(op.Text!)}",
+        RecordedKind.Line => op.Holes.IsDefaultOrEmpty ? $"Line {Quote(op.Text!)}"
+            : $"Line {Quote(op.Text!)} holes [{string.Join(", ", op.Holes.Select(h => Quote(Dump(h, documentRoot))))}]",
+        RecordedKind.Statement => $"Statement {Quote(Dump(op.Node!, documentRoot))}",
         RecordedKind.HideUnmappedLines => $"HideUnmappedLines {(op.Text is null ? "null" : documentRoot is not null && op.Text == documentRoot ? "<document root>" : Quote(op.Text))}",
         RecordedKind.BeginStatement => $"BeginStatement {Scalar(op.Span, documentRoot)}",
         _ => op.Kind.ToString(),
