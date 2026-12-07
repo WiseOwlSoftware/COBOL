@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
@@ -68,18 +69,24 @@ public sealed class EmitTreeLoweringTests
     [Fact]
     public void ThePrintedText_IsTheReplayOfTheRecording()
     {
-        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds.
+        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds,
+        // a converted statement (the DISPLAY, kb/Work PB6892) standing as its one printed line.
         var module = Lowered();
         string printed = CSharpPrinter.Print(module);
-        var recorded = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording).Where(o => o.Kind == RecordedKind.Line).Select(o => o.Text!.TrimEnd()).Where(t => t.Length > 0).Select(t => t.Trim()).ToList();
+        // a converted statement prints as its one line (an exact match); a recorded line that holds a node (a field's initializer, kb/Work PB6882) prints the node
+        // where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
+        var expected = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording.Select(o => (o, u.SelfType)))
+            .Where(r => r.o.Kind is RecordedKind.Line or RecordedKind.Statement)
+            .Select(r => r.o.Kind == RecordedKind.Statement
+                ? "^" + Regex.Escape(CSharpStmtPrinter.OneLine(r.o.Node!, new CSharpExprPrinter(r.SelfType)).Trim()) + "$"
+                : r.o.Text!.Trim() is { Length: > 0 } t
+                    ? "^" + string.Concat(EmitHole.Split(t).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"
+                    : null)
+            .OfType<string>().ToList();
         var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal)).ToList();
-        Assert.Equal(recorded.Count, printedLines.Count);
-        for (int i = 0; i < recorded.Count; i++)
-        {
-            // a line that holds a node (a field's initializer, kb/Work PB6882) prints the node where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
-            string pattern = "^" + string.Concat(EmitHole.Split(recorded[i]).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$";
-            Assert.Matches(pattern, printedLines[i]);
-        }
+        Assert.Equal(expected.Count, printedLines.Count);
+        for (int i = 0; i < expected.Count; i++)
+            Assert.Matches(expected[i], printedLines[i]);
     }
 
     [Fact]
