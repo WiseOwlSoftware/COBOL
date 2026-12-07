@@ -39,3 +39,5 @@ The sibling sweep over the 176 gating parse visitors and the grammar's repeatabl
 PROGRAM out of a USE, another statement outside a USE, STOP RUN outside a USE, a 9x; must-keep: USE then STOP RUN, chained USE ending in
 STOP RUN, no critical status, RESUME; the record's refusals); `ChoiceIndicatorsEditionGateTests` (exactly one gate error per construct at
 the lower edition, and the GOBACK and EXIT PROGRAM RAISING text at 85); `generate.py --check` GREEN (2263 in the suites).
+
+**Finisher (the gate's two reds).** The trace wrote with `File.AppendAllText` (`FileShare.Read`, an `IOException` inside the `FileConnector.Status` setter that a connector reads as its own failure): it now writes through `SharedAppendLog`, the message server's multi-writer log moved to `Control/` and renamed, one sink per process, and an unwritable trace is a `CobolImplementorFatalException` (`IoStatusTraceTests`). Row 1985-FMT-X.5.4.2 retired the deleted `VisitRaisingPhrase` witness through `record_verdicts.py --edition 1985`; no code read is owed (kb/Work/PB6883/2026-12-07-finisher-trace-sink-and-raising-row.md).
