@@ -109,12 +109,17 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
         null => $"{CSharpTypeText.Of(n.Field.DeclaringType)}.{n.Field.Name}",
         Load { Place: ThisPlace } => n.Field.Name,
-        var instance => $"{Operand(instance)}.{n.Field.Name}",
+        var instance => $"{Receiver(instance)}.{n.Field.Name}",
     };
+
+    /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL printer takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
+    /// struct place by name; any other receiver is an operand.</summary>
+    private string Receiver(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
 
     string IEmitPlaceVisitor<string>.Visit(ElementPlace n) => $"{Operand(n.Array)}[{Print(n.Index)}]";
 
-    string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => throw Unbuilt(n);
+    /// <summary>The place a by-reference value refers to prints as the value itself: a call that returns <c>ref T</c> is an lvalue in C#.</summary>
+    string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => Print(n.ByRef);
 
     string IEmitPlaceVisitor<string>.Visit(CapturedPlace n) => n.Variable.Name;
 
@@ -141,7 +146,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(Call n)
     {
         var method = n.Target.Definition;
-        string callee = n.Receiver is { } receiver ? ReceiverText(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        string callee = n.Receiver is { } receiver ? Receiver(receiver) : CSharpTypeText.Of(method.DeclaringType);
         switch (method.Role)
         {
             case MethodRole.Getter:
@@ -155,20 +160,24 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
         }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.Defaults, method.IsParams))})";
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams))})";
     }
 
     /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
     /// emitters wrote, since the runtime member declares the default). Only trailing arguments can be left out, never one with another after it.</summary>
-    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<ParameterDefault> defaults, bool isParams)
+    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, bool isParams)
     {
         // a params call's expanded form (rule B3): the elements are the last arguments, as every emitter wrote them
         if (isParams && args is [.., ArrayInit expanded])
-            return args.Take(args.Length - 1).Select(Print).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
+            return args.Take(args.Length - 1).Select((a, i) => Argument(parameters[i], a)).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
         int count = args.Length;
         while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
-        return args.Take(count).Select(Print);
+        return args.Take(count).Select((a, i) => Argument(parameters[i], a));
     }
+
+    /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it.</summary>
+    private string Argument(EmitType parameter, EmitExpr argument) =>
+        parameter is ByRefType { Kind: EmitRefKind.In } && argument is AddressOf address ? Print(address.Place) : Print(argument);
 
     /// <summary>One element of a params call's expanded form. A lone element that could convert to the params collection itself (a null, an <c>object</c>, an array) would bind the NORMAL
     /// form in C# (<c>MaxString(null)</c> is the empty span, not a span of one null), so it prints cast to the element type, which only the expanded form accepts.</summary>
@@ -177,14 +186,11 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
             ? $"({CSharpTypeText.Of(elementType)}){Operand(element)}"
             : Print(element);
 
-    /// <summary>A receiver is the value the member is read from; a struct receiver the tree states as its address (<c>ref x</c>) is the place itself in C#, which takes the address.</summary>
-    private string ReceiverText(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
-
     /// <summary>The property an accessor belongs to (<c>get_Numeric</c> is <c>Numeric</c>; an indexer's is never printed by name).</summary>
     private static string PropertyName(MethodRef accessor) =>
         accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
 
-    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.Defaults, n.Ctor.IsParams))})";
+    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams))})";
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 
