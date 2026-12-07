@@ -337,7 +337,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // right side that is no arithmetic expression lands, and for a sole nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`,
         // `= ALL "1"`) the program breaks §1985:VI.6.2.1's operand rule, not a boolean one. The operand takes the numeric
         // reading every arithmetic operand takes, so it is refused as a non-numeric arithmetic operand citing 1985.
-        if (!ctx.Edition.Edition.Has(2002) && compute.computeStore().Length > 0
+        if (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition) && compute.computeStore().Length > 0
             && ComputeFormats.SoleNonNumericLiteral(boolExpr) is { } sole)
             return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Expr.Receivers(compute.computeStore()),
                 host.BindSizeError(compute.conditionalPhrases()));
