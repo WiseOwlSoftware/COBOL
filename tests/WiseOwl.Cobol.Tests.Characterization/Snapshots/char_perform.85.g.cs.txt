@@ -89,7 +89,7 @@ internal sealed class _PRG_CHAR_PERFORM : ICobolProgram
 #line hidden
                     return ElementReturn.Returned;
 #line (16, 12) - (16, 20) 21 "char_perform.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(T, _P_1, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(T), _P_1, false));
 #line (17, 12) - (17, 19) 21 "char_perform.cob"
                     throw new StopRun();
 #line hidden
