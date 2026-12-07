@@ -708,14 +708,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary><paramref name="type"/>, then each base the module declares for it, outermost last; a non-module base ends the walk after it is given, and so does a
-    /// cycle.</summary>
+    /// cycle. Only a class's base is followed: a struct, interface or delegate that declares one is rule D2 (<see cref="EmitDeclarationChecker"/>), and a value of it
+    /// reaches no base member.</summary>
     private IEnumerable<EmitType> SelfAndBases(EmitType type)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (EmitType? t = type; t is not null;)
         {
             yield return t;
-            if (t is not ModuleType m || !seen.Add(m.QualifiedName) || !_types.TryGetValue(m.QualifiedName, out var decl)) yield break;
+            if (t is not ModuleType m || !seen.Add(m.QualifiedName) || !_types.TryGetValue(m.QualifiedName, out var decl) || decl.Kind != TypeDeclKind.Class) yield break;
             t = decl.Base;
         }
     }

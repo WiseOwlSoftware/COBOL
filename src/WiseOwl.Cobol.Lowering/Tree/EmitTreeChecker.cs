@@ -30,8 +30,8 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// lowering's terms. It checks that
 /// <list type="bullet">
 /// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type;</item>
-/// <item>no two types of the module have one qualified name, and no two methods of a type have one signature (name, generic arity and parameter types, a
-/// <c>ref</c>, <c>in</c> and <c>out</c> parameter counting as one by-ref: C# overloads on none of them);</item>
+/// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state (<see cref="EmitDeclarationChecker"/>, rules D1-D20:
+/// bases, interface lists, type and method modifiers, overrides, member names, explicit implementations, struct layout);</item>
 /// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
 /// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
 /// states, and every constant, in a body or a declaration, holds a value of its type;</item>
@@ -58,10 +58,10 @@ public static class EmitTreeChecker
         var findings = new List<EmitTreeFinding>();
         var types = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
         foreach (var type in module.Declaration.Types) Declare(type, null, types, findings);
+        EmitDeclarationChecker.Check(types, findings);
         DeclarationConstants(module.Declaration.AssemblyAttributes, types, findings, "module " + module.Declaration.Name);
         foreach (var (qualified, type) in types)
         {
-            Signatures(type, qualified, findings);
             DeclarationConstants(type.Attributes, types, findings, qualified);
             foreach (var field in type.Fields)
             {
@@ -89,10 +89,6 @@ public static class EmitTreeChecker
                 string where = qualified + "." + method.Name;
                 if (method.Body is { } body)
                     new EmitBodyChecker(types, findings, where, qualified, method).CheckBody(body);
-                else if (!method.Modifiers.HasFlag(MethodModifiers.Abstract) && type.Kind is not (TypeDeclKind.Interface or TypeDeclKind.Delegate))
-                    findings.Add(new(method.Origin, null, where, "a method that is not abstract has no body"));
-                if (method.Body is not null && method.Modifiers.HasFlag(MethodModifiers.Abstract))
-                    findings.Add(new(method.Origin, null, where, "an abstract method has a body"));
             }
         return [.. findings];
     }
@@ -102,18 +98,6 @@ public static class EmitTreeChecker
     {
         var findings = Check(module);
         if (!findings.IsEmpty) throw new EmitTreeCheckException(findings);
-    }
-
-    /// <summary>No two methods of <paramref name="type"/> share a signature: name, generic arity and parameter types, by-ref parameters alike whatever their kind.</summary>
-    private static void Signatures(TypeDecl type, string qualified, List<EmitTreeFinding> findings)
-    {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var method in type.Methods)
-        {
-            string signature = $"{method.Name}`{method.GenericParameters.Length}("
-                + string.Join(", ", method.Parameters.Select(p => (p.RefKind == EmitRefKind.None ? "" : "byref ") + EmitTypeText.Format(EmitTypeText.Unref(p.Type)))) + ")";
-            if (!seen.Add(signature)) findings.Add(new(method.Origin, null, qualified + "." + method.Name, $"two methods of the type have the signature {signature}"));
-        }
     }
 
     /// <summary>The constants a declaration holds (attribute arguments, a field's value, a parameter's default) obey the body's constant rule.</summary>
@@ -134,7 +118,7 @@ public static class EmitTreeChecker
     private static void Declare(TypeDecl type, string? outer, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)
     {
         string qualified = outer is null ? type.Name : outer + "." + type.Name;
-        if (!into.TryAdd(qualified, type)) findings.Add(new(type.Origin, null, qualified, "two types of the module have this name"));
+        if (!into.TryAdd(qualified, type)) findings.Add(new(type.Origin, null, qualified, "D1: two types of the module have this name"));
         foreach (var nested in type.Nested) Declare(nested, qualified, into, findings);
     }
 
