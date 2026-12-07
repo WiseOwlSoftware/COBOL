@@ -1,4 +1,4 @@
-## The family table and admission move to Lowering; auto is the default back end
+## Entry 4474 — 2026-12-07 02:06 PST — The family table and admission move to Lowering; auto is the default back end
 
 PB6838 plan r2 W1-3, kb/Work PB6855. Mechanisms, in the order they landed on the branch:
 
@@ -15,3 +15,4 @@ PB6838 plan r2 W1-3, kb/Work PB6855. Mechanisms, in the order they landed on the
 - **Deferred to P3**, recorded in PB6855: the `CheckTree`, `PrintIl`, `WriteIl` phases and the `CIL0003` crash wrapping, which no program reaches before a family is Lowered.
 
 Targeted tests: Unit AutoBackend/BackendLoading/CliParser/PhaseTimings/Listing/EmitFamilies/Admission, Conformance CompiledProgramCache/GeneratedCsAlwaysPrinted/Listing, RepoDrift ArchitectureEdges/UnconvertedCSharp, the fuzz_pair self-test: all green on the branch.
+
