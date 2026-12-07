@@ -82,7 +82,9 @@ internal sealed record SkeletonReport(int Ranges, int HiddenLeft, int HiddenRigh
 /// the top has the condition where the <c>br</c> would be. Roslyn and a hand writer place it differently, and a writer may put
 /// the bottom condition under the last body statement's point. The condition block of a bottom-tested loop (from the <c>br</c>'s
 /// target to the backward branch) is attributed to the range of the entry <c>br</c>, appended after that range's other code,
-/// which is where a top-tested loop's condition is read. A rotated but equivalent loop then compares equal.</item>
+/// which is where a top-tested loop's condition is read. A rotated but equivalent loop then compares equal. A condition block
+/// in which a visible point starts is NOT moved: it is already a statement's own range (Roslyn's layout of every <c>while</c>,
+/// the loop's point at the condition and none on the entry <c>br</c>), where a top-tested loop holds it too.</item>
 /// </list>
 /// </summary>
 internal static class StatementSkeleton
@@ -163,7 +165,7 @@ internal static class StatementSkeleton
                 owner[i] = current;
             }
             bool[] moved = new bool[code.Length];
-            Rotate(code, owner, moved);
+            Rotate(code, owner, moved, visible);
 
             // A range is a STATEMENT's: the points of one span (the C# back end writes one per C# statement a COBOL statement
             // lowers to, a CIL back end one) are one range, their code concatenated in IL order.
@@ -202,8 +204,9 @@ internal static class StatementSkeleton
 
     /// <summary>Attribute the condition block of each bottom-tested loop to the range of its entry branch (see the type's
     /// summary): the instruction before a backward branch's target is an unconditional <c>br</c> to a label C inside the loop,
-    /// and the instructions from C to the backward branch are the condition.</summary>
-    private static void Rotate(ImmutableArray<IlDecodedView.Instruction> code, int[] owner, bool[] moved)
+    /// and the instructions from C to the backward branch are the condition. A condition in which a visible point starts is the
+    /// loop's own range already and stays where it is.</summary>
+    private static void Rotate(ImmutableArray<IlDecodedView.Instruction> code, int[] owner, bool[] moved, List<SequencePoint> visible)
     {
         for (int back = 0; back < code.Length; back++)
         {
@@ -215,6 +218,7 @@ internal static class StatementSkeleton
             if (!entry.IsUnconditionalBranch || entry.Targets.Length != 1) continue;
             int condition = entry.Targets[0];
             if (condition < code[head].Offset || condition > branch.Offset || owner[head - 1] < 0) continue;
+            if (visible.Exists(p => p.Offset >= condition && p.Offset <= branch.Offset)) continue;
             for (int j = IndexAt(code, condition); j >= 0 && j <= back; j++)
             {
                 owner[j] = owner[head - 1];
