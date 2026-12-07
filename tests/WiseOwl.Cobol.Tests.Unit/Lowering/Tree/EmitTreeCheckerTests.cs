@@ -416,6 +416,64 @@ public sealed class EmitTreeCheckerTests
         Assert.Empty(Findings(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("z", Int), b.Binary(BinaryOp.Add, b.Constant(ByteT, (byte)1), b.Constant(new PrimitiveType(Primitive.Int16), (short)2)))))));
     }
 
+    /// <summary>R2-1: <c>==</c> and <c>!=</c> of a non-primitive are an identity comparison only on a class C# compares by reference and the CLI by <c>ceq</c> on
+    /// <c>O</c>: object, an array, a module interface, a module class with no equality operator. A struct, a record struct, a record class, a delegate, a class that
+    /// declares <c>op_Equality</c>, a generic parameter, a runtime type and a string are each a finding (their equality is a call).</summary>
+    [Theory]
+    [InlineData("struct", false)]
+    [InlineData("record struct", false)]
+    [InlineData("record class", false)]
+    [InlineData("delegate", false)]
+    [InlineData("class with op_Equality", false)]
+    [InlineData("generic parameter", false)]
+    [InlineData("runtime type", false)]
+    [InlineData("string", false)]
+    [InlineData("by-ref", false)]
+    [InlineData("class", true)]
+    [InlineData("interface", true)]
+    [InlineData("array", true)]
+    [InlineData("object", true)]
+    public void AnEqualityOfNonPrimitives_IsIdentityOnlyOnAReferenceClass(string shape, bool identity)
+    {
+        EmitType operand = shape switch
+        {
+            "generic parameter" => new GenericParameter(0, GenericOwner.Type),
+            "runtime type" => ExceptionT,
+            "string" => Str,
+            "by-ref" => new ByRefType(Int, EmitRefKind.Ref),
+            "array" => new ArrayType(Int),
+            "object" => Obj,
+            _ => new ModuleType("Prog.T"),
+        };
+        var module = Wrap(b =>
+        {
+            var (x, y) = (b.NewLocal("x", operand), b.NewLocal("y", operand));
+            return b.Block(b.LocalDecl(x, b.Default(operand)), b.LocalDecl(y, b.Default(operand)),
+                b.Do(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y)))), b.Do(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y)))));
+        }, extraTypes: b =>
+        {
+            var (kind, synthesis) = shape switch
+            {
+                "struct" => (TypeDeclKind.Struct, Synthesis.None),
+                "record struct" => (TypeDeclKind.Struct, Synthesis.RecordMembers),
+                "record class" => (TypeDeclKind.Class, Synthesis.RecordMembers),
+                "delegate" => (TypeDeclKind.Delegate, Synthesis.None),
+                "interface" => (TypeDeclKind.Interface, Synthesis.None),
+                _ => (TypeDeclKind.Class, Synthesis.None),
+            };
+            var self = new ModuleType("Prog.T");
+            ImmutableArray<MethodDecl> methods = shape == "class with op_Equality"
+                ? [b.Stamp(new MethodDecl("op_Equality", [b.Stamp(new ParameterDecl("a", self, Nullability.Oblivious, EmitRefKind.None, null)),
+                    b.Stamp(new ParameterDecl("c", self, Nullability.Oblivious, EmitRefKind.None, null))], Bool, Nullability.Oblivious, MethodModifiers.Static,
+                    Visibility.Public, [], null, b.Block(b.Return(b.Constant(Bool, true))), []))]
+                : [];
+            return [b.Stamp(new TypeDecl("T", kind, Visibility.Public, null, [], [], [], methods, [], [], [], [], synthesis))];
+        });
+        var findings = Findings(module).Where(f => f.Message.Contains("compared for identity", StringComparison.Ordinal)).ToList();
+        if (identity) Assert.Empty(findings);
+        else Assert.Equal(2, findings.Count);       // the == and the !=
+    }
+
     /// <summary>R1-2: a local ends with the block that declares it; a catch variable with its clause.</summary>
     [Fact]
     public void ALocal_IsUsedOnlyInsideTheBlockThatDeclaresIt()

@@ -575,7 +575,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (left is not PrimitiveType l || right is not PrimitiveType r || !IsOperand(l.Kind) || !IsOperand(r.Kind))
         {
             if (!(n.Op is BinaryOp.Equal or BinaryOp.NotEqual && EmitTypeText.Same(left, right) && IsReferenceComparison(left)))
-                Report(n, $"{n.Op} of {T(left)} and {T(right)}: an operator works on primitives only (Int128, UInt128, decimal and string operators are calls of their operator methods)");
+                Report(n, $"{n.Op} of {T(left)} and {T(right)}: an operator works on primitives only, and == and != of anything else only on a class compared for identity "
+                    + "(object, an array, an interface, a module class with no equality operator); a struct, a record, a delegate, a generic parameter, a runtime type, and "
+                    + "Int128, UInt128, decimal and string compare by a call of their operator or Equals method");
             return fallback;
         }
         if (EmitOperators.BinaryResult(n.Op, l.Kind, r.Kind) is not { } result)
@@ -666,7 +668,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// operators are methods), not string or object.</summary>
     private static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
 
-    /// <summary>A reference comparison: two values of one type compared for identity (the one operator a non-primitive takes). Of the primitives only <c>object</c> is
-    /// compared so: <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c> equality is a call of <c>op_Equality</c>.</summary>
-    private static bool IsReferenceComparison(EmitType type) => type is not PrimitiveType || EmitTypeText.Is(type, Primitive.Object);
+    /// <summary>An identity comparison: <c>==</c> or <c>!=</c> of two references of one type, which C# binds to reference equality and the CLI executes as <c>ceq</c>
+    /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, a module
+    /// interface, and a module class with no user equality (not a record, whose synthesized <c>op_Equality</c> C# binds, and declaring no <c>op_Equality</c>).
+    /// Everything else is refused: a struct or record struct (C# binds <c>op_Equality</c> or refuses with CS0019; <c>ceq</c> has no value-type form), a delegate (C#
+    /// binds <c>Delegate.op_Equality</c>), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type (whose kind and operators the tree
+    /// does not state), and <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, whose equality is a call. Such an equality is an explicit <see cref="Call"/>.</summary>
+    private bool IsReferenceComparison(EmitType type) => type switch
+    {
+        PrimitiveType p => p.Kind == Primitive.Object,
+        ArrayType => true,
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl)
+            && (decl.Kind == TypeDeclKind.Interface
+                || (decl.Kind == TypeDeclKind.Class && decl.Synthesis == Synthesis.None && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"))),
+        _ => false,
+    };
 }
