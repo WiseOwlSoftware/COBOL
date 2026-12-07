@@ -448,13 +448,21 @@ class Gate:
             reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree))
         except Exception:
             out.audit_reds = ["AUDITS FAILED"]
-            self.host.stop_hosts()
+            self._stop_hosts(lines)
             raise
         out.timings["audits_s"] = round(time.monotonic() - t, 1)
         out.audit_reds = reds
         if reds:
-            self.host.stop_hosts()
+            self._stop_hosts(lines)
         return reds, lines
+
+    def _stop_hosts(self, lines: list[str]) -> None:
+        """`Host.stop_hosts`, for a gate that already has its verdict (a RED audit) or its exception: a host tree that SURVIVES the kill is
+        a line of the audits' output, never an exception that replaces the verdict or the audit's own failure (kb/Work PB6856)."""
+        try:
+            self.host.stop_hosts()
+        except OSError as survived:
+            lines.append(f"=== stopping the test hosts FAILED: {survived} (kb/Work PB6856); the gate goes on to its verdict ===")
 
     @staticmethod
     def _audits_known_red(out: Outcome) -> bool:

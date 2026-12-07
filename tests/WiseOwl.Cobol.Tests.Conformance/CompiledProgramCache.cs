@@ -64,14 +64,20 @@ internal static class CompiledProgramCache
     /// the architecture oracle observes the COMPILER, and a hit returns a result whose <see cref="CompilerDriver.Result.Inputs"/>
     /// is empty, so an observation made through a warm store would differ from one made through a cold store. Staging
     /// (<see cref="StageSource"/>) is unchanged: its directory is named by the staged content alone.</summary>
-    internal static IDisposable Cold()
+    internal static IDisposable Cold(bool emitTree = false)
     {
-        bool outer = s_cold.Value;
+        bool outer = s_cold.Value, outerTree = s_emitTree.Value;
         s_cold.Value = true;
-        return new Restore(() => s_cold.Value = outer);
+        s_emitTree.Value = emitTree;
+        return new Restore(() => { s_cold.Value = outer; s_emitTree.Value = outerTree; });
     }
 
     private static readonly AsyncLocal<bool> s_cold = new();
+
+    /// <summary>Whether a cold compile also asks the back end that prints C# (csharp, or auto, the default) for the emit tree file (<c>--emit-tree</c>, kb/Work PB6848), which the
+    /// architecture oracle hashes as its TreeHash (kb/Work PB6856). Only a cold scope sets it, so nothing stored or replayed ever carries
+    /// the file and the entry layout is unchanged.</summary>
+    private static readonly AsyncLocal<bool> s_emitTree = new();
 
     private sealed class Restore(Action undo) : IDisposable
     {
@@ -143,8 +149,13 @@ internal static class CompiledProgramCache
 
     /// <summary>The real compiler, never the cache — for a test that must observe a fresh compilation (the cache's
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
-    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId? backend = null) =>
-        CompilerDriver.Compile(options, Backends.Create(backend ?? DefaultBackend));
+    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId? backend = null)
+    {
+        BackendId chosen = backend ?? DefaultBackend;
+        // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the back ends that lower through it: csharp, and
+        // auto, which is the cache's default (kb/Work PB6855) and prints by C# from the same tree. An explicit IL back end has none to write.
+        return CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto));
+    }
 
     /// <summary>The assemblies <see cref="CompilerClosure"/> walks from: the compiler (the front end, the binder, the driver) and
     /// the back end <see cref="CompileCold"/> hands it for <paramref name="backend"/>. The compiler references no back end

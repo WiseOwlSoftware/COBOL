@@ -343,6 +343,7 @@ def case_08_pair_mode_refuses_the_flags_it_cannot_honour(expect):
                 ("--replay without --pair", ("--replay", empty, "--model", "m", "--count", "5"), "modes of --pair"),
                 ("--families without --pair", ("--families", "Move", "--model", "m", "--count", "5"), "modes of --pair"),
                 ("--limit without --pair", ("--limit", "5", "--model", "m", "--count", "5"), "modes of --pair"),
+                ("an empty --families without --pair", ("--families", "", "--model", "m", "--count", "5"), "modes of --pair"),
                 ("an empty --families", ("--pair", both, "--replay", empty, "--families", ","), "names no family"),
                 ("an unknown family", ("--pair", both, "--replay", empty, "--families", "Move,Dispaly"), "unknown family Dispaly"),
                 ("a model without --count", ("--pair", both, "--model", "m"), "--count or --hours"),

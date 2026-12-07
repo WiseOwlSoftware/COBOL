@@ -145,13 +145,21 @@ class _Live:
             self.procs.discard(p)
 
     def stop_all(self) -> int:
-        """Stop every registered process still running, and every one registered from now on; returns how many."""
+        """Stop every registered process still running, and every one registered from now on; returns how many. EVERY process is
+        killed even when one's tree survives its kill (`ProcessJob.kill` raises OSError for that): the failures are raised together
+        once the loop has ended (kb/Work PB6856), so one stuck tree neither leaves its siblings running nor hides what was stopped."""
         with self.lock:
             self.stopping.set()
             running = [p for p in self.procs if p.popen.poll() is None]
+            survived: list[str] = []
             for p in running:
                 self.stopped.add(p.pid)
-                p.kill()
+                try:
+                    p.kill()
+                except OSError as e:
+                    survived.append(str(e))
+            if survived:
+                raise OSError("; ".join(survived))
             return len(running)
 
     def stopped_any(self) -> bool:
@@ -532,11 +540,22 @@ class Host:
                     state = "HANG" if name == "SELF-TESTS" and rc == SELF_TESTS_HANG_EXIT else "RED"
                     say(f"=== {name}: {state} (see above) ===")
                     reds[name] = f"{name} {state}"
-                    stopped = live.stop_all()
-                    if stopped:
-                        say(f"=== {name} is {state}: {stopped} audit(s) still running stopped, process trees and all "
-                            f"(kb/Work PB3061) ===")
+                    self._stop_the_rest(live, name, state, say)
         return [reds[name] for name, _ in commands if name in reds]
+
+    @staticmethod
+    def _stop_the_rest(live: "_Live", name: str, state: str, say: Callable[[str], None]) -> None:
+        """Stop the audits still running after `name` went `state`, and say so. A tree that SURVIVES its kill (`_Live.stop_all`
+        raises OSError) is reported as a line of its own and the gate goes on: the audit that was RED is already in the verdict, and
+        the exception must not replace it with `AUDITS FAILED` and a log that never names the red audit (kb/Work PB6856)."""
+        try:
+            stopped = live.stop_all()
+        except OSError as survived:
+            say(f"=== {name} is {state}: stopping the audits still running FAILED: {survived} (kb/Work PB6856); the gate goes on to its verdict ===")
+            return
+        if stopped:
+            say(f"=== {name} is {state}: {stopped} audit(s) still running stopped, process trees and all "
+                f"(kb/Work PB3061) ===")
 
     def built_self_tests(self, spawn: Spawn) -> tuple[list[str], list[str]]:
         """The self-tests that read the built assemblies (BUILT_SELF_TESTS), after the build. Returns (the RED reasons,
