@@ -32,9 +32,6 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)WiseOwl.Cobol.Analyzers/WiseOwl.Cobol.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"
                       SetConfiguration="Configuration=Release" />
-    <!-- ConvertedFamilyRawTextAnalyzer (WOCA0006, kb/Work PB6857) reads which source files belong to a Converted emit family from this
-         table; WOCA0007 refuses a compilation that has none. -->
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt" Link="ConvertedFamilySources.txt" />
   </ItemGroup>
 
 </Project>

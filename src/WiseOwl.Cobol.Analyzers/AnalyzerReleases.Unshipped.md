@@ -11,3 +11,4 @@ WOCA0004 | WiseOwl.Editions | Error | EditionCiteSlotAnalyzer: a citation writte
 WOCA0005 | WiseOwl.Messages | Error | InterpolatedMethodGroupAnalyzer: a method group spliced into a string
 WOCA0006 | WiseOwl.Emit | Error | ConvertedFamilyRawTextAnalyzer: a text-recording call in a file of a Converted emit family
 WOCA0007 | WiseOwl.Emit | Error | ConvertedFamilyRawTextAnalyzer: the table of Converted emit families' files is missing
+WOCA0008 | WiseOwl.Emit | Error | ConvertedFamilyRawTextAnalyzer: a table entry of the Converted emit families names no source file

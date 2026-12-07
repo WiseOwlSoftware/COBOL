@@ -1,12 +1,16 @@
 ## The fix-lane idiom, enforced: analyzer WOCA0006 refuses a text-recorder call in a Converted emit family's file
 
 PB6857, W1-11 of the PB6838 plan. `ConvertedFamilyRawTextAnalyzer` (src/WiseOwl.Cobol.Analyzers) reports WOCA0006 for a call of a
-method of `CodeWriter` or `CSharpRecorder` (namespace `WiseOwl.Cobol.Lowering`) in a file named by the additional file
-`src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`, and WOCA0007 when a compilation has no such file (a lost table must not
-read as "nothing converted"). `src/Directory.Build.props` hands the table to every src project. `EmitFamilies.Sources` does not exist yet
-(W1-3, PB6855), so the table is committed and empty; W1-3's one-line hookup is a drift test that writes and checks the table from
-that source table. Six planted tests (`ConvertedFamilyRawTextAnalyzerTests`) cover a refusal through either recorder and a static
-method, backslash paths, an unlisted file and a suffix-only name, an empty table, and a missing table.
+method of `CodeWriter` or `CSharpRecorder` (namespace `WiseOwl.Cobol.Lowering`), or a method group of one, in a file named by the additional file
+`src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`, WOCA0007 when the lowering compilation has no such file (a lost table must not
+read as "nothing converted"), and WOCA0008 for an entry that names no source file of the compilation (a rename, a move or a
+letter-case difference must not switch the check off). The table is an additional file of `WiseOwl.Cobol.Lowering.csproj` alone,
+the one project that holds emit families; handed to every src project, it broke the copied-tree runtime build of
+`AnalyzerBuildsOnceDriftTests` (CS2001), which copies only the runtime and the analyzers. `EmitFamilies.Sources` does not exist yet
+(W1-3, PB6855), so the table is committed and empty; W1-3's hookup is a drift test that writes and checks the table from
+that source table (kb/Work/PB6855/2026-12-07-converted-family-table-drift-test.md). Ten planted tests (`ConvertedFamilyRawTextAnalyzerTests`) cover a refusal through either recorder and a static
+method, a method group, backslash paths, an unlisted file and a suffix-only name, an empty table, a missing table in the
+lowering compilation and in another, and a stale entry by path and by letter case.
 The cobol-implementer brief, the land-a-fix skill and DESIGN-emit-tree.md section 9 state the idiom.
 
 Ride-along fixes. (1) `IlIdioms.CallResolver` tested `modreq(InAttribute)` with Contains over the whole parameter type, so
