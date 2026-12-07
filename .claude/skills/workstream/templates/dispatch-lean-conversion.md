@@ -1,8 +1,11 @@
-<!-- The default dispatch prompt for one emit-tree conversion row (kb/Work PB6885: five measured pairs, lean against the
-prescribed brief; every pre-registered criterion held, kb/Work/PB6885/2026-12-07-runs-4-5.md). Substitute the braces and
-send the text below the rule as the whole prompt of one cobol-implementer. Keep it short: what the run measured is a
-goal and a definition of done, not a procedure. The lines added after the measurement are marked (+) with the finding
-class they answer; add a line only for a class the reviews keep finding, and record why here. -->
+<!-- The default dispatch for one hand-dispatched emit-tree conversion row (kb/Work/PB6885/2026-12-07-runs-4-5.md).
+Dispatch it as a `general-purpose` agent (no `model`: it inherits the session's Opus), NOT `cobol-implementer`, whose
+frontmatter pins Sonnet at medium effort and whose standing rules (StructuredOutput as the result, no alloc.py) contradict
+this prompt. That bundle, agent type plus prompt, is what five paired runs measured; the prompt alone was not isolated.
+The prompt is sent inline as the whole prompt, the measured shape; it is the dispatch itself, not a brief to point at
+(SKILL.md §6). Lines added after the measurement are marked (+) with the finding they answer: the false-reason check, the
+most frequent blocking finding on both arms; and the stray-output check, found once but at high severity (r5 committed
+compiler listings carrying a local path). Add a line only for a finding class that recurs or is severe, and say which. -->
 ---
 Goal: convert the code generation for {CONSTRUCT} to emit-tree nodes, with no change in behaviour. The scope is {SCOPE}.
 
@@ -23,7 +26,7 @@ Done means:
 - `python scripts/arch/compare_oracle.py --conversion --families <family>` passes: Roslyn IL and diagnostics are
   identical over the whole oracle population.
 - The build, the affected tests, `python scripts/gate.py --audits-only` and `python scripts/line_endings.py --check`
-  pass, and `git status` shows nothing you did not mean to commit (+, a committed compiler listing).
+  pass, and `git status` shows nothing you did not mean to commit (+).
 - `python scripts/preflight.py` prints GREEN on your committed head. Re-record a snapshot your change moves only after
   the oracle shows identical IL (DESIGN-test-build-ci §3.3), and name it in the DEVLOG.
 - kb/Work/{ID}.md and DEVLOG/pending-{SLUG}.md describe what you did.
