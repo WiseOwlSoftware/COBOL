@@ -138,8 +138,8 @@ internal static class RuntimeRefsRenderer
             return ("FieldRef", $"new({declaring}, {RuntimeMembersGenerator.Literal(field.Name)}, {TypeExpression(field.Type, registry)}, {Bool(field.IsStatic)})");
         IMethodSymbol method = member.Method!;
         string parameters = "[" + string.Join(", ", method.Parameters.Select(p => ByRef(TypeExpression(p.Type, registry), p.RefKind))) + "]";
-        string defaults = Defaults(method);
-        if (method.MethodKind == MethodKind.Constructor) return ("CtorRef", $"new({declaring}, {parameters}, {defaults})");
+        string defaults = Defaults(method), isParams = Bool(method.Parameters.Length > 0 && method.Parameters[method.Parameters.Length - 1].IsParams);
+        if (method.MethodKind == MethodKind.Constructor) return ("CtorRef", $"new({declaring}, {parameters}, {defaults}, {isParams})");
         string returns = ByRef(TypeExpression(method.ReturnType, registry), method.RefKind);
         string role = method.MethodKind switch
         {
@@ -148,7 +148,7 @@ internal static class RuntimeRefsRenderer
             MethodKind.UserDefinedOperator or MethodKind.Conversion => $"{TreeAlias}.MethodRole.Operator",
             _ => $"{TreeAlias}.MethodRole.Ordinary",
         };
-        return ("MethodRef", $"new({declaring}, {RuntimeMembersGenerator.Literal(method.Name)}, {parameters}, {returns}, {Bool(method.IsStatic)}, {method.Arity.ToString(CultureInfo.InvariantCulture)}, {role}, {defaults})");
+        return ("MethodRef", $"new({declaring}, {RuntimeMembersGenerator.Literal(method.Name)}, {parameters}, {returns}, {Bool(method.IsStatic)}, {method.Arity.ToString(CultureInfo.InvariantCulture)}, {role}, {defaults}, {isParams})");
     }
 
     private static string Defaults(IMethodSymbol method) => "[" + string.Join(", ", method.Parameters.Where(p => p.HasExplicitDefaultValue).Select(p =>

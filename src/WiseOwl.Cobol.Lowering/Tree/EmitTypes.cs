@@ -174,14 +174,16 @@ public sealed record ParameterDefault(int Position, string Name, object? Value) 
 /// <summary>A method by exact identity: parameter types (a <see cref="ByRefType"/> states <c>ref</c>, <c>in</c> and <c>out</c>), return type, staticness and
 /// generic arity. A runtime or BCL member comes from the generated catalogue (<c>RuntimeRefs</c>, kb/Work PB6870), never from text. A member of a generic type
 /// is held on its open definition (<c>DeclaringType</c> a <see cref="RuntimeType"/>, its parameters <see cref="GenericParameter"/>s); <see cref="On"/> applies it to
-/// the arguments of the receiver it is called on.</summary>
+/// the arguments of the receiver it is called on. <c>IsParams</c> states that the last parameter is a <c>params</c> parameter (<c>params ReadOnlySpan&lt;T&gt;</c>, <c>params T[]</c>): a call
+/// then passes that argument either as a value of the parameter's type or as an <see cref="ArrayInit"/> of its element type, the one expanded form (checker rule B2; the C# printer
+/// prints the elements as the argument list, and an IL printer builds the array and converts it to the parameter's type).</summary>
 public sealed record MethodRef(EmitType DeclaringType, string Name, ImmutableArray<EmitType> ParameterTypes, EmitType ReturnType, bool IsStatic, int GenericArity,
-    MethodRole Role, ImmutableArray<ParameterDefault> Defaults)
+    MethodRole Role, ImmutableArray<ParameterDefault> Defaults, bool IsParams)
     : MethodTarget
 {
     /// <summary>An ordinary method with no optional parameter.</summary>
     public MethodRef(EmitType declaringType, string name, ImmutableArray<EmitType> parameterTypes, EmitType returnType, bool isStatic, int genericArity)
-        : this(declaringType, name, parameterTypes, returnType, isStatic, genericArity, MethodRole.Ordinary, [])
+        : this(declaringType, name, parameterTypes, returnType, isStatic, genericArity, MethodRole.Ordinary, [], false)
     {
     }
 
@@ -208,10 +210,10 @@ public sealed record MethodInstance(MethodRef Method, ImmutableArray<EmitType> T
 }
 
 /// <summary>A constructor by exact identity.</summary>
-public sealed record CtorRef(EmitType DeclaringType, ImmutableArray<EmitType> ParameterTypes, ImmutableArray<ParameterDefault> Defaults) : EmitValue
+public sealed record CtorRef(EmitType DeclaringType, ImmutableArray<EmitType> ParameterTypes, ImmutableArray<ParameterDefault> Defaults, bool IsParams) : EmitValue
 {
     /// <summary>A constructor with no optional parameter.</summary>
-    public CtorRef(EmitType declaringType, ImmutableArray<EmitType> parameterTypes) : this(declaringType, parameterTypes, [])
+    public CtorRef(EmitType declaringType, ImmutableArray<EmitType> parameterTypes) : this(declaringType, parameterTypes, [], false)
     {
     }
 
