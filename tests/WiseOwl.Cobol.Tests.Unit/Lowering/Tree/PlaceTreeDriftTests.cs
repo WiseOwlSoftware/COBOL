@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -21,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// ⛔ THE TREE PLACE IS THE TEXT PLACE (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4). <see cref="PlaceTree"/> builds the read, the write and the path of an elementary place as
 /// emit-tree nodes typed from the access path's own facts; <see cref="PlaceRenderer"/> still writes them as text for the families not yet converted. For every elementary and table-element
-/// place of a FIXED witness set of programs (the NIST programs named below, which hold every kind of table, subscript and root the compiler binds, and the one program of
+/// place of a FIXED witness set of programs (the conformance-suite cases named in <c>PlaceTreeWitnesses.txt</c>, which hold every kind of table, subscript and root the compiler binds, and the one program of
 /// <c>ModelAccessStructureTests</c> that holds a carrier-resident formal), the C# printer's text of the tree must be the text, so the conversion of a caller is behaviour-neutral
 /// by construction (the PB2116 oracle then holds the whole file). The census floors guard against a witness set that stopped witnessing: every segment kind the builder supports is
 /// seen, and at least 3,000 places are compared.
@@ -47,9 +48,11 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         """;
 
 
-    /// <summary>Every <see cref="Stride"/>th conformance-suite case, in ordinal path order, that accepts an edition: a fixed RULE over the committed suite, the same on every machine, which grows with
-    /// the suite; the census floors say when it stopped witnessing.</summary>
-    private const int Stride = 12;
+    /// <summary>The fixed witness set: the conformance-suite cases (paths under <c>conformance-suite/cases</c>) <c>PlaceTreeWitnesses.txt</c> names, one per line. It does not move when the suite
+    /// grows; a case is added by a line, and a line whose case is gone fails the test. The census floors say when the set stopped witnessing.</summary>
+    private static List<string> Witnesses() =>
+        [.. File.ReadAllLines(TestRepo.At("tests", "WiseOwl.Cobol.Tests.Unit", "Lowering", "Tree", "PlaceTreeWitnesses.txt")).Where(l => l.Length > 0 && l[0] != '#')
+            .Select(l => TestRepo.At(["conformance-suite", "cases", .. l.Split('/')]))];
 
     private static readonly ModuleType Self = new("PlaceTreeWitness");
 
@@ -60,8 +63,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
     public void EveryElementaryPlaceOfTheWitnessSet_PrintsAsThePlaceRendererWritesIt()
     {
         var census = new Census();
-        var cases = Directory.EnumerateFiles(TestRepo.At("conformance-suite", "cases"), "*.cob", SearchOption.AllDirectories)
-            .OrderBy(f => f, StringComparer.Ordinal).Where((_, i) => i % Stride == 0).ToList();
+        var cases = Witnesses();
+        Assert.All(cases, c => Assert.True(File.Exists(c), $"the witness case {c} is gone"));
         int bound = 0;
         foreach (string path in cases)
         {
@@ -81,15 +84,36 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         output.WriteLine($"compared {census.Compared}, exact {census.Exact}, segments {string.Join(",", census.SegmentKinds.Order())}");
         foreach (var (why, count) in census.Declined.OrderByDescending(d => d.Value)) output.WriteLine($"declined {count}: {why}");
         Assert.True(census.Mismatches.Count == 0, census.Mismatches.Count + " places print differently:\n" + string.Join("\n", census.Mismatches.Take(20)));
+        Assert.True(census.TypesChecked >= 1000, $"only {census.TypesChecked} places had their segment types checked");
         Assert.True(census.Compared >= 3000, $"only {census.Compared} places compared; the witness set stopped witnessing");
         foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment) })
             Assert.True(census.SegmentKinds.Contains(kind), $"no place of the witness set has a {kind}");
         Assert.True(census.Exact >= census.Compared * 9 / 10, $"only {census.Exact} of {census.Compared} places print exactly as the text does");
     }
 
+    /// <summary>The types the segments carry are the item's declared ones: the segment naming the item's own field has the type its field is declared with
+    /// (<c>EmitFieldType</c>), and a table step (or a field with no table) the type of one occurrence (<c>EmitElementType</c>). The printer never prints these, so the text comparison
+    /// cannot see a producer that used the field type where the element type belongs.</summary>
+    private static void CheckTypes(Census census, string program, DataItem item, AccessPath path)
+    {
+        var segments = path.Segments.ToArray();
+        int owner = -1;
+        for (int i = 0; i < segments.Length; i++) if (segments[i] is RootFieldSegment or MemberSegment or LocalRootSegment) owner = i;
+        if (owner < 0 || segments[owner].Type is StorageType.CarrierPointer) return;   // a carrier-resident formal's field is the pointer, not the item's own type
+        static string Text(StorageType t) => CSharpTypeText.Of(StorageTypes.Of(t)).Replace("WiseOwl.Cobol.Runtime.", "");
+        // an object reference is declared nullable in the text; the tree type is the class
+        static string Declared(string text) => text.TrimEnd('?');
+        string field = Text(segments[owner].Type);
+        if (field != Declared(item.EmitFieldType())) census.Mismatches.Add($"{program} {item.ClrName}: the field segment is {field}, declared {item.EmitFieldType()}");
+        var last = segments[^1];
+        if (last is FixedTableSegment or DynTableSegment && Text(last.Type) != Declared(item.EmitElementType()))
+            census.Mismatches.Add($"{program} {item.ClrName}: the table step is {Text(last.Type)}, declared {item.EmitElementType()}");
+        census.TypesChecked++;
+    }
+
     private sealed class Census
     {
-        public int Compared, Exact;
+        public int Compared, Exact, TypesChecked;
         public readonly HashSet<string> SegmentKinds = [];
         public readonly List<string> Mismatches = [];
         public readonly Dictionary<string, int> Declined = [];
@@ -145,6 +169,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             return;
         }
         foreach (var segment in path.Segments) census.SegmentKinds.Add(segment.GetType().Name);
+        CheckTypes(census, program, item, path);
         foreach (var (text, built, what) in new[] { (readText, readTree, "read"), (writeText, writeTree, "write") })
         {
             census.Compared++;
