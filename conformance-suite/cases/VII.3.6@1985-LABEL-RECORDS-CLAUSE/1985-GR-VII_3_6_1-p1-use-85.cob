@@ -11,9 +11,17 @@
       *> §1985:VII.1.3.5: "an OPEN statement is attempted on a file
       *> previously closed with lock"
       *> Label records, OPEN of two files, the CLOSE forms (REEL,
-      *> UNIT FOR REMOVAL, NO REWIND, LOCK), OPEN REVERSED and NO
-      *> REWIND; an OPEN of a file closed with lock ends 38 in the
-      *> USE procedure.
+      *> UNIT FOR REMOVAL, NO REWIND, LOCK); an OPEN of a file closed
+      *> with lock ends 38 in the USE procedure. Whether the file is on
+      *> a reel/unit medium is the implementor's mapping of the ASSIGN
+      *> literal (§1985:VII.2.3.4 GR3), and the status of a CLOSE REEL,
+      *> UNIT or NO REWIND is 07 only on a non-reel/unit medium
+      *> (§1985:VII.1.3.5: "the referenced file is on a non-reel/unit
+      *> medium"), 00 otherwise: the test shows the status class, 0,
+      *> successful either way. OPEN REVERSED and OPEN NO REWIND are
+      *> left out: §1985:VII.4.3.4 GR10, "The NO REWIND and REVERSED
+      *> phrases will be ignored if they do not apply to the storage
+      *> medium", so what they read depends on the medium.
       *> Sibling of the withdrawn 1985-GR-VII_3_6_1-p1 (kb/Work
       *> PB6880, PB6883, PB6888): the critical I-O status is
       *> displayed inside a USE procedure that ends the run unit by
@@ -57,26 +65,17 @@
            MOVE "P2" TO PREC. WRITE PREC AFTER ADVANCING PAGE.
            CLOSE PFILE.
            CLOSE SFILE REEL.
-           DISPLAY "CLOSE REEL " WS-STAT.
+           DISPLAY "CLOSE REEL " WS-STAT(1:1).
            CLOSE SFILE UNIT FOR REMOVAL.
-           DISPLAY "CLOSE UNIT REMOVAL " WS-STAT.
+           DISPLAY "CLOSE UNIT REMOVAL " WS-STAT(1:1).
            CLOSE SFILE.
            DISPLAY "CLOSE " WS-STAT.
            OPEN EXTEND SFILE.
            MOVE "CCCC" TO SREC. WRITE SREC.
            CLOSE SFILE WITH NO REWIND.
-           DISPLAY "CLOSE NO REWIND " WS-STAT.
-           OPEN INPUT SFILE REVERSED.
-           DISPLAY "OPEN REVERSED " WS-STAT.
-           READ SFILE AT END DISPLAY "END".
-           DISPLAY "REV READ1 " SREC.
-           READ SFILE AT END DISPLAY "END".
-           DISPLAY "REV READ2 " SREC.
-           CLOSE SFILE.
-           OPEN INPUT SFILE WITH NO REWIND.
-           DISPLAY "OPEN NO REWIND " WS-STAT.
-           READ SFILE AT END DISPLAY "END".
-           DISPLAY "NR READ1 " SREC.
+           DISPLAY "CLOSE NO REWIND " WS-STAT(1:1).
+           OPEN INPUT SFILE.
+           DISPLAY "OPEN INPUT " WS-STAT.
            CLOSE SFILE WITH LOCK.
            DISPLAY "CLOSE LOCK " WS-STAT.
            OPEN INPUT SFILE.

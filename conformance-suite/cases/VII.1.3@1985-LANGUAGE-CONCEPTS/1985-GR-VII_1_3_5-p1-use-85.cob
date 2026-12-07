@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_1_3_5-p1-use-85
-      *> rules: [1985-GR-VII.1.3.5-p1]
+      *> rules: [1985-GR-VII.1.3.5-p1, 1985-GR-VII.1.3.5-p5]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -8,6 +8,10 @@
       *> taken"
       *> §1985:VII.1.3.5: "The I-O status is a two-character
       *> conceptual entity"
+      *> §1985:VII.1.3.5 p5: "The following is a list of the values
+      *> placed in the I-O status": each status shown (00, 10, 35) is
+      *> the value that list gives the statement, and only one value
+      *> applies to each.
       *> The I-O status is set by each OPEN, READ, WRITE and CLOSE
       *> before any USE procedure runs: 00, 10 and, for the absent
       *> file G, 35 shown inside its USE procedure.

@@ -8,8 +8,13 @@
       *> taken"
       *> §1985:VII.1.3.5: "The execution of a WRITE statement is
       *> attempted on a file not open in the output"
-      *> A WRITE continues an output file after CLOSE REEL (07);
-      *> EXTEND appends; a WRITE after CLOSE ends 48.
+      *> A WRITE continues an output file after CLOSE REEL; EXTEND
+      *> appends; a WRITE after CLOSE ends 48. The CLOSE REEL shows
+      *> only its status class, 0: it is 07 on a non-reel/unit medium
+      *> and 00 on a reel/unit one (§1985:VII.1.3.5, "the referenced
+      *> file is on a non-reel/unit medium"), and which medium the
+      *> ASSIGN literal names is the implementor's (§1985:VII.2.3.4
+      *> GR3).
       *> Sibling of the withdrawn 1985-GR-III_2-p205 (kb/Work PB6880,
       *> PB6883, PB6888): the critical I-O status is displayed inside
       *> a USE procedure that ends the run unit by STOP RUN, so the
@@ -45,7 +50,7 @@
            WRITE R.
            MOVE FS TO RES(1:2).
            CLOSE F REEL.
-           MOVE FS TO RES(4:2).
+           MOVE FS(1:1) TO RES(4:1).
            MOVE "BBBB" TO R.
            WRITE R.
            MOVE FS TO RES(7:2).

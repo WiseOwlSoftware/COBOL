@@ -15,8 +15,13 @@
       *> (kb/Work PB4995).
       * 1985 XIII.4.2.1 / XIII.4.2.4: CLOSE of a report file, with
       * REEL, UNIT (synonyms: same status), FOR REMOVAL, NO REWIND
-      * and LOCK. A disk file is non-reel/unit (D-MEDIUM-85): REEL,
-      * UNIT, NO REWIND give 07; LOCK forbids a reopen (38).
+      * and LOCK; LOCK forbids a reopen (38). REEL, UNIT and NO REWIND
+      * show only their status class, 0: the status is 07 on a
+      * non-reel/unit medium and 00 on a reel/unit one
+      * (§1985:VII.1.3.5, "the referenced file is on a non-reel/unit
+      * medium"), and which medium the ASSIGN literal names is the
+      * implementor's (§1985:VII.2.3.4 GR3); WiseOwl's choice, 07 for
+      * a disk file, is its own determination (D-MEDIUM-85).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P04U.
        ENVIRONMENT DIVISION.
@@ -48,17 +53,17 @@
            INITIATE RPT.
            GENERATE DTL.
            CLOSE RPT-FILE REEL.
-           DISPLAY "REEL " WS-ST.
+           DISPLAY "REEL " WS-ST(1:1).
            CLOSE RPT-FILE UNIT.
-           DISPLAY "UNIT " WS-ST.
+           DISPLAY "UNIT " WS-ST(1:1).
            CLOSE RPT-FILE REEL FOR REMOVAL.
-           DISPLAY "REEL REMOVAL " WS-ST.
+           DISPLAY "REEL REMOVAL " WS-ST(1:1).
            CLOSE RPT-FILE UNIT FOR REMOVAL.
-           DISPLAY "UNIT REMOVAL " WS-ST.
+           DISPLAY "UNIT REMOVAL " WS-ST(1:1).
            GENERATE DTL.
            TERMINATE RPT.
            CLOSE RPT-FILE WITH NO REWIND.
-           DISPLAY "NO REWIND " WS-ST.
+           DISPLAY "NO REWIND " WS-ST(1:1).
            OPEN EXTEND RPT-FILE.
            DISPLAY "REOPEN " WS-ST.
            CLOSE RPT-FILE WITH LOCK.

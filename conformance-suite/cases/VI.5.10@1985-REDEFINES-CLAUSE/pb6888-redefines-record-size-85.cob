@@ -13,12 +13,11 @@
       *> each occupy four positions, so the three records written
       *> through F are read back through a four-position record of G
       *> as 12AB, 56CD and EFGH, and then the end of the file.
-      *> Sibling of the withdrawn
-      *> pb3256_fd_record_size_redefiners_add_nothing_85 (kb/Work
-      *> PB6880, PB6883, PB6888): the critical I-O status is
-      *> displayed inside a USE procedure that ends the run unit by
-      *> STOP RUN, so the implementor action after a critical status
-      *> (§1985:VII.1.3.5) has nothing left to decide.
+      *> Sibling of the withdrawn pb3256_fd_record_size_redefiners_add_nothing_85
+      *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
+      *> status: every I-O statement it runs is successful or an
+      *> at end condition, so nothing is left to the implementor
+      *> action after a critical status (§1985:VII.1.3.5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6888RD.
        ENVIRONMENT DIVISION.

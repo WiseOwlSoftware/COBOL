@@ -14,12 +14,11 @@
       *> The CANCEL of a program with a file left open closes it as a
       *> CLOSE would and updates its I-O status (00), also when the
       *> file belongs to a program contained in the cancelled one.
-      *> Sibling of the withdrawn
-      *> pb5847_cancel_implicit_close_status_85 (kb/Work PB6880,
-      *> PB6883, PB6888): the critical I-O status is displayed inside
-      *> a USE procedure that ends the run unit by STOP RUN, so the
-      *> implementor action after a critical status (§1985:VII.1.3.5)
-      *> has nothing left to decide.
+      *> Sibling of the withdrawn pb5847_cancel_implicit_close_status_85
+      *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
+      *> status: every I-O statement it runs is successful or an
+      *> at end condition, so nothing is left to the implementor
+      *> action after a critical status (§1985:VII.1.3.5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. V5847M.
        DATA DIVISION.
@@ -59,22 +58,6 @@
            READ WF AT END CONTINUE.
            EXIT PROGRAM.
        END PROGRAM V5847S.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. V5847N.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT NF ASSIGN TO "V5847B.DAT"
-               FILE STATUS IS GST.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  NF.
-       01  NR PIC X(4).
-       PROCEDURE DIVISION.
-       P-NOPEN.
-           OPEN OUTPUT NF. CLOSE NF. CLOSE NF.
-           EXIT PROGRAM.
-       END PROGRAM V5847N.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. V5847C.
        PROCEDURE DIVISION.

@@ -16,11 +16,11 @@
       *> DELETE and START; the READ that takes AT END runs none. The
       *> READ that ends the file with no AT END phrase is 10 here, so
       *> no critical status arises.
-      *> Sibling of the withdrawn 1985-GR-XV_3_2_4-2 (kb/Work PB6880,
-      *> PB6883, PB6888): the critical I-O status is displayed inside
-      *> a USE procedure that ends the run unit by STOP RUN, so the
-      *> implementor action after a critical status (§1985:VII.1.3.5)
-      *> has nothing left to decide.
+      *> Sibling of the withdrawn 1985-GR-XV_3_2_4-2
+      *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
+      *> status: every I-O statement it runs is successful or an
+      *> at end condition, so nothing is left to the implementor
+      *> action after a critical status (§1985:VII.1.3.5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DBGFILEU.
        ENVIRONMENT DIVISION.

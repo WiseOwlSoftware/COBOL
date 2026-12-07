@@ -11,7 +11,7 @@
       *> §1985:VIII.4.3.4 GR1 - the file "must be open in the I-O mode
       *> at the time of the execution of this statement".  Every DEL
       *> line below is the statement succeeding in the I-O mode (00).
-      *> D49, the program's LAST I-O statement: a DELETE on F open INPUT
+      *> D49, the program's LAST I-O statement: a DELETE on F open INPUT, of record 2, which exists (an absent record would make 23 apply too, §1985:VIII.1.3.4 p5),
       *> is status 49 (§1985:VIII.1.3.4, "a file not open in the I-O
       *> mode"), not an invalid key (no D49-IK line), so the USE
       *> procedure on F runs (§1985:VIII.1.3.5 GRL2.1, §1985:VIII.4.8.4
@@ -152,6 +152,6 @@
            CLOSE Q.
       * GR1: not open in the I-O mode.  The last I-O statement.
            OPEN INPUT F.
-           MOVE 1 TO KF.
+           MOVE 2 TO KF.
            DELETE F RECORD INVALID KEY DISPLAY "D49-IK".
            STOP RUN.

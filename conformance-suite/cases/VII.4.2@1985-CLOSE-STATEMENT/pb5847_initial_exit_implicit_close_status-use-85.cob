@@ -14,12 +14,11 @@
       *> The EXIT PROGRAM of an INITIAL program closes the files it
       *> left open as a CLOSE would and updates their I-O status
       *> (00).
-      *> Sibling of the withdrawn
-      *> pb5847_initial_exit_implicit_close_status_85 (kb/Work
-      *> PB6880, PB6883, PB6888): the critical I-O status is
-      *> displayed inside a USE procedure that ends the run unit by
-      *> STOP RUN, so the implementor action after a critical status
-      *> (§1985:VII.1.3.5) has nothing left to decide.
+      *> Sibling of the withdrawn pb5847_initial_exit_implicit_close_status_85
+      *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
+      *> status: every I-O statement it runs is successful or an
+      *> at end condition, so nothing is left to the implementor
+      *> action after a critical status (§1985:VII.1.3.5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. U5847X.
        DATA DIVISION.

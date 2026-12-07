@@ -16,9 +16,14 @@
       *> §1985:VII.1.3.5: "A CLOSE statement is attempted for a file
       *> not in the open mode"
       *> A CLOSE without REEL or UNIT removes the file from the open
-      *> mode (it may be opened again), CLOSE UNIT of a non-reel file
-      *> leaves it open (07), CLOSE of an optional absent file is
-      *> successful, and a CLOSE of a file that is not open ends 42.
+      *> mode (it may be opened again), CLOSE UNIT leaves it open (a
+      *> CLOSE follows it successfully), CLOSE of an optional absent
+      *> file is successful, and a CLOSE of a file that is not open
+      *> ends 42. CLOSE UNIT shows only its status class, 0: it is 07
+      *> on a non-reel/unit medium and 00 on a reel/unit one
+      *> (§1985:VII.1.3.5, "the referenced file is on a non-reel/unit
+      *> medium"), and which medium the ASSIGN literal names is the
+      *> implementor's (§1985:VII.2.3.4 GR3).
       *> Sibling of the withdrawn pb140_close_status (kb/Work PB6880,
       *> PB6883, PB6888): the critical I-O status is displayed inside
       *> a USE procedure that ends the run unit by STOP RUN, so the
@@ -61,7 +66,7 @@
            OPEN INPUT S
            DISPLAY "REOPEN=" WS-ST
            CLOSE S UNIT
-           DISPLAY "UNIT=" WS-ST
+           DISPLAY "UNIT CLASS " WS-ST (1:1)
            CLOSE S
            DISPLAY "CLOSE3=" WS-ST
            OPEN INPUT G
