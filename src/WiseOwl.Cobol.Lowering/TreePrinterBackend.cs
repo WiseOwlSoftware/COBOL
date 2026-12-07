@@ -12,12 +12,17 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 public abstract class TreePrinterBackend : CodeGenBackend
 {
+    /// <summary>Told, once per compile and before the module is printed, what the compile lowered (kb/Work PB6861): the module and the bound program's MOVE coverage. The architecture
+    /// oracle's CIL census sets it; the product never does, and an unset observer costs nothing (the coverage is not computed).</summary>
+    public Action<LoweredProgram>? Lowered { get; init; }
+
     /// <inheritdoc/>
     internal sealed override BackendArtifact Emit(BoundCompilation program, BackendOptions options)
     {
         EmitModule module;
         using (PhaseTimings.Begin(CompilePhase.Lower))
             module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        Lowered?.Invoke(new LoweredProgram(module, MoveCoverage.Of(program)));
         return Print(module, program, options);
     }
 
