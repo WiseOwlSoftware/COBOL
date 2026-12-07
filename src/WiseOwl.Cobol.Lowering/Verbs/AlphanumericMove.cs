@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics.CodeAnalysis;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -79,9 +78,7 @@ internal static class AlphanumericMove
             case BoundAllLiteral all:
                 return b.Constant(StringType, EmitText.RepeatToWidth(all.Literal, width));
             case BoundFigurative f:
-                var context = IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(target));
-                char fill = FigurativeConstants.FillChar(f.Kind, ctx.Data.Configuration.Collating, context, ctx.Data.Configuration.NationalCollating);
-                return b.New(StringOfFill, b.Constant(CharType, fill), b.Constant(IntType, width));
+                return b.New(StringOfFill, b.Constant(CharType, MoveEmitter.ReceiverFillChar(ctx, f.Kind, target)), b.Constant(IntType, width));
             case BoundStringLiteral s:
                 return Fit(b, b.Constant(StringType, s.Value), target);
             case BoundFieldOperand field:

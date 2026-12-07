@@ -188,9 +188,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         }
     }
 
-    /// <summary>Every shape of position an elementary place's subscript can take (the census witnesses constants, index cells and item reads; the arithmetic, the locals and the wide constant
-    /// are the compiler's own loops and the largest literals, which the suite's cases rarely reach): the tree's print is <see cref="PositionRenderer"/>'s text, the arithmetic as the same
-    /// expression with the parentheses the structure needs.</summary>
+    /// <summary>The comparison that lets the tree's print differ from the text only by the conversions the text leaves to C# (<c>SameAsTree</c>) is not blind: a tree that drops a
+    /// widening the text writes, or adds one the text does not write, is a mismatch.</summary>
     [Fact]
     public void ADroppedWidening_AndASpuriousCast_AreNotTakenForTheTextsConversions()
     {
@@ -209,6 +208,9 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.False(SameAsTree("i + 8", printer.Print(spurious), spurious));
     }
 
+    /// <summary>Every shape of position an elementary place's subscript can take (the census witnesses constants, index cells and item reads; the arithmetic, the locals and the wide constant
+    /// are the compiler's own loops and the largest literals, which the suite's cases rarely reach): the tree's print is <see cref="PositionRenderer"/>'s text, the arithmetic as the same
+    /// expression with the parentheses the structure needs.</summary>
     [Fact]
     public void EveryPositionShape_PrintsAsThePositionRendererWritesIt()
     {
