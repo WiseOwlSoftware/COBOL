@@ -36,7 +36,7 @@ internal sealed class ReportWriterEmitter(
     private DataEmitter Data => _data ??= new DataEmitter(ctx);
 
     /// <summary>Emit the per-report class members: the engine field, the NumProfile statics of the numeric
-    /// printable items (synthetic items live outside the storage forest, so <c>FieldEmitter.EmitProfiles</c>
+    /// printable items (synthetic items live outside the storage forest, so <c>RecordStructEmitter.ProfiledItems</c>
     /// never sees them), and the per-line compose methods.</summary>
     public void EmitReportMembers(CodeWriter w)
     {
@@ -47,7 +47,7 @@ internal sealed class ReportWriterEmitter(
             w.Line($"private CobolReport __RPT_{r.CsIndex} = null!;   // RD {r.Name} (ISO §2023:13.14) — constructed in __Activate");
         // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
         // data item that behaves as a data item of the category numeric"). Like a printable item, the register
-        // lives OUTSIDE the storage forest, so FieldEmitter.EmitProfiles never sees it — and unlike a printable
+        // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
         // item it is a RECEIVER too (GR12), so the store needs its profile emitted here (kb/Work PB840).
         // ONE profile per SUM ENTRY: a repeating entry's occurrences share the one register (kb/Work PB1271).
         foreach (var r in reports)
