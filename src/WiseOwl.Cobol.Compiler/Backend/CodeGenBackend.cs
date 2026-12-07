@@ -12,6 +12,9 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 /// selection, a diagnostic and a test speak of one set.</summary>
 public enum BackendId
 {
+    /// <summary>Chooses per program (kb/Work PB6855; <c>WiseOwl.Cobol.Lowering.AutoBackend</c>): the C# back end, or the IL writer for a program whose every construct family is Lowered.
+    /// While no family is Lowered it is the C# back end exactly. The default.</summary>
+    Auto,
     /// <summary>Typed-native C# compiled by Roslyn (<c>WiseOwl.Cobol.Backend.CSharp</c>).</summary>
     CSharp,
     /// <summary>Direct CIL written with System.Reflection.Metadata (<c>WiseOwl.Cobol.Backend.Cil.Srm</c>; kb/Work PB6834).</summary>
@@ -27,6 +30,7 @@ public static class BackendNames
     /// <summary>The name of <paramref name="backend"/>.</summary>
     public static string Of(BackendId backend) => backend switch
     {
+        BackendId.Auto => "auto",
         BackendId.CSharp => "csharp",
         BackendId.CilSrm => "srm",
         BackendId.CilCecil => "cecil",
@@ -100,6 +104,14 @@ public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Dia
     /// wrong and neither is the compiler, so the driver reports <c>Outcome.BackendRefused</c>, never a back-end error.
     /// Set only on a failed artifact, and nothing was written.</summary>
     public bool Refused { get; init; }
+
+    /// <summary>The back end that produced (or refused) the artifact, when a composite chose one (<c>auto</c>, kb/Work PB6855): <see cref="BackendId.CSharp"/>, or the IL writer.
+    /// Null for a back end that is no composite. Reported by <c>--timings</c> and the listing.</summary>
+    public BackendId? Chosen { get; init; }
+
+    /// <summary>Why <c>auto</c> chose <see cref="Chosen"/> and not the IL writer, in a few words; null when no composite chose or it chose IL.
+    /// A decline is not a diagnostic: the program compiles.</summary>
+    public string? ChosenReason { get; init; }
 }
 
 /// <summary>
@@ -117,6 +129,13 @@ public abstract class CodeGenBackend
 {
     /// <summary>Which back end this is.</summary>
     public abstract BackendId Id { get; }
+
+    /// <summary>The back end as the compilation cache keys it (kb/Work PB6855, the plan's F8): a string that changes whenever what this back end would write for one source changes
+    /// without its assemblies changing: its name, and for a composite its parts, its admission floor and the fingerprint of the family statuses it reads.</summary>
+    public virtual string Composition => BackendNames.Of(Id);
+
+    /// <summary>The assemblies whose code this back end runs, the roots of the cache's tool closure (<c>CompiledProgramCache</c>): its own, and for a composite every part's.</summary>
+    public virtual IReadOnlyList<System.Reflection.Assembly> ClosureAssemblies => [GetType().Assembly];
 
     /// <summary>Render <paramref name="program"/> and produce the executable per <paramref name="options"/>.</summary>
     internal abstract BackendArtifact Emit(BoundCompilation program, BackendOptions options);

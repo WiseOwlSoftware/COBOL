@@ -19,8 +19,10 @@ public enum CompilePhase
     Bind,
     /// <summary>Validation: the edition/version conformance gate.</summary>
     Validate,
-    /// <summary>Lowering the bound tree to C# text.</summary>
-    EmitCSharp,
+    /// <summary>Lowering the bound tree to the emit tree every back end prints (kb/Work PB6855).</summary>
+    Lower,
+    /// <summary>Printing the emit tree as C# text (the C# printer; no Roslyn).</summary>
+    PrintCSharp,
     /// <summary>Roslyn: parse the generated C# and build the compilation.</summary>
     RoslynCompile,
     /// <summary>Roslyn: emit the PE and PDB.</summary>
