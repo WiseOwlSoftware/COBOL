@@ -2252,8 +2252,8 @@ path lies under (a change that cannot be listed triggers every lane):
 
 | Lane | Triggered by | Runs | Selects |
 |---|---|---|---|
-| `cecil` | `src/WiseOwl.Cobol.Backend.Cil*` (the CIL lowering, both writers) | explicit `cecil` | the programs `Admission.Decide` admits under the explicit policy (every node's family `Converted` or above) |
-| `csharp` | `src/WiseOwl.Cobol.Backend.CSharp/` | explicit `csharp` | the programs `auto` prints by IL (every family `Lowered`), the only ones the hosts do not already print by C# |
+| `cecil` | `src/WiseOwl.Cobol.Backend.Cil*` (the CIL lowering, both writers), or a change of the families at or above `Converted` | explicit `cecil` | the programs `Admission.Decide` admits under the explicit policy (every node's family `Converted` or above) |
+| `csharp` | `src/WiseOwl.Cobol.Backend.CSharp/`, or a change of the families at or above `Lowered` | explicit `csharp` | the programs `auto` prints by IL (every family `Lowered`), the only ones the hosts do not already print by C# |
 | `auto` | `src/WiseOwl.Cobol.Lowering/` | `auto` | the population: the gate's own hosts (`CompiledProgramCache.DefaultBackend`) |
 
 A program is admitted only when every node of its tree is of a family at or above the policy's floor, so while no family is at
@@ -2268,13 +2268,21 @@ program of the population, decide its admission, print the admitted ones under t
 expected output) needs the IL printer over the emit tree, which PB6838 P3 builds: until then an explicit `cecil` or `srm` lowers
 from the bound tree and never consults `Admission`. So once a family reaches a lane's floor the static zero no longer holds, and a
 gate whose change triggers that lane ends `RED — PRINTER LANE RED — <lane> … is not built: it is PB6838 P3's … — no test host
-ran` before the slot: the package that converts the first family meets the lane and builds its run. A malformed declaration, a
-facts file with no statuses, or a lane prefix that names nothing in the tree (a renamed project would silence its lane) is RED
-the same way. The `auto` lane's oracle half (the `.g.cs` and tree hashes of every compile in the PB2116 oracle) is PB6838
-W1-10's. The nightly census of both printers over every admitted program is P4's.
+ran` before the slot. A status flip changes only Lowering and the facts, so an `admitted` lane is triggered by its printer's paths
+AND by a change of the families at or above its floor: the gate reads `emitFamilyStatuses` at the change's base (`git show`; a
+base whose facts predate the fact has every family Unconverted, and facts git cannot read trigger every admitted lane) against
+the measured tree's (kb/Work PB6855 review R2-1). So the change that converts the first family meets the lane on its own gate
+and builds the run there; a later, unrelated printer change never inherits the red. A demotion below a floor triggers the lane
+too, which then selects 0 again. A flip whose facts were not regenerated is the Unit preflight's red first
+(DocumentedFactsDriftTests). A malformed declaration, a facts file with no statuses, or a lane prefix that names nothing in the
+tree (a renamed project would silence its lane) is RED the same way. The `auto` lane's oracle half, the `.g.cs`, emit-tree and
+IL hashes of every compile in the PB2116 oracle, landed with PB6856 (TreeHash and RoslynIlHash; `CompiledProgramCache.CompileCold`
+asks for the tree under auto, the default, as well as csharp). The nightly census of both printers over every admitted program
+is P4's.
 
 **Its witnesses.** scripts/selftests/printer_lanes/test_decide.py: each lane triggered by its own paths and no other, the zero
-selection while no family is at the floor, RED once one is (a Converted family is below `auto`'s floor), the declaration's and
+selection while no family is at the floor, RED once one is, a flip that touches no printer path triggering exactly the lanes
+whose floor it moves (Converted: cecil; Converted to Lowered: csharp), a demotion, unreadable base facts (a Converted family is below `auto`'s floor), the declaration's and
 the facts' refusals, a prefix naming nothing, and the repository's three lanes. scripts/selftests/gate/test_printer_lanes.py:
 the fragment on a GREEN verdict line and in the record, a lane the gate cannot run RED before the slot, the build and any host,
 and the inert and tooling lanes deciding no lane.
