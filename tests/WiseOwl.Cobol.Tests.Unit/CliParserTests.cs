@@ -19,16 +19,26 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class CliParserTests
 {
-    private static CliOptions Resolve(params string[] args)
+    /// <summary>No environment variable is set: a test states the one it reads (<see cref="Under"/>), so the host's own environment never decides a case.</summary>
+    private static string? Unset(string name) => null;
+
+    private static CliOptions Resolve(params string[] args) => ResolveUnder(Unset, args);
+
+    private static CliOptions ResolveUnder(Func<string, string?> environment, params string[] args)
     {
-        var (command, resolve) = Program.BuildParser();
+        var (command, resolve) = Program.BuildParser(environment);
         var parse = command.Parse(args);
         Assert.True(parse.Errors.Count == 0, string.Join("; ", parse.Errors.Select(e => e.Message)));
         return resolve(parse);
     }
 
-    private static IReadOnlyList<string> Errors(params string[] args)
-        => Program.BuildParser().Command.Parse(args).Errors.Select(e => e.Message).ToList();
+    private static IReadOnlyList<string> Errors(params string[] args) => ErrorsUnder(Unset, args);
+
+    private static IReadOnlyList<string> ErrorsUnder(Func<string, string?> environment, params string[] args)
+        => Program.BuildParser(environment).Command.Parse(args).Errors.Select(e => e.Message).ToList();
+
+    /// <summary>An environment in which <c>WISEOWL_COBOL_BACKEND</c> is <paramref name="value"/> and nothing else is set.</summary>
+    private static Func<string, string?> Under(string value) => name => name == BackendSelection.EnvironmentVariable ? value : null;
 
     private static string HelpOf(params string[] args)
     {
@@ -283,6 +293,33 @@ public sealed class CliParserTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Backends.Create((BackendId)99));
         string help = HelpOf("--help");
         Assert.Contains("--backend <auto|csharp|srm|cecil>", help);
+    }
+
+    /// <summary>kb/Work PB6855 — the variable <c>WISEOWL_COBOL_BACKEND</c>: without <c>--backend</c> it selects each back end <see cref="BackendNames"/> spells; a value that is no
+    /// back end is a CLI argument error naming the VARIABLE (never a silent auto), with or without another option that reads the selection; <c>--backend</c> wins over it, a valid
+    /// option over an invalid variable too, and an empty variable is unset.</summary>
+    [Fact]
+    public void BackendVariable_SelectsWithoutTheOption_FailsLoudlyWhenInvalid_AndTheOptionWins()
+    {
+        foreach (BackendId id in Enum.GetValues<BackendId>())
+            Assert.Equal(id, ResolveUnder(Under(BackendNames.Of(id)), "a.cob").Backend);
+        Assert.Equal(BackendId.Auto, ResolveUnder(Under(""), "a.cob").Backend);
+
+        foreach (string[] args in new[] { new[] { "a.cob" }, ["a.cob", "--emit-csharp"], ["a.cob", "--run"] })
+        {
+            Assert.Contains(ErrorsUnder(Under("bogus"), args),
+                m => m.Contains("WISEOWL_COBOL_BACKEND must be one of auto, csharp, srm, cecil (got bogus)", StringComparison.Ordinal));
+        }
+        Assert.Throws<InvalidOperationException>(() => Program.BuildParser(Under("bogus")).Resolve(Program.BuildParser(Under("bogus")).Command.Parse(["a.cob"])));
+
+        Assert.Equal(BackendId.CSharp, ResolveUnder(Under("cecil"), "a.cob", "--backend", "csharp").Backend);
+        Assert.Equal(BackendId.CilSrm, ResolveUnder(Under("bogus"), "a.cob", "--backend", "srm").Backend);
+        Assert.Contains(ErrorsUnder(Under("csharp"), "a.cob", "--backend", "bogus"),
+            m => m.Contains("--backend must be one of auto, csharp, srm, cecil (got bogus)", StringComparison.Ordinal));
+        Assert.DoesNotContain(ErrorsUnder(Under("csharp"), "a.cob", "--backend", "bogus"), m => m.Contains("WISEOWL_COBOL_BACKEND", StringComparison.Ordinal));
+        // The variable's selection is judged as the option's is: --emit-csharp needs auto or csharp, whichever names the back end.
+        Assert.NotEmpty(ErrorsUnder(Under("cecil"), "a.cob", "--emit-csharp"));
+        Assert.Empty(ErrorsUnder(Under("cecil"), "a.cob", "--emit-csharp", "--backend", "auto"));
     }
 
     /// <summary>ISO §2023:4.2.10's warning mechanism is an OPT-IN: absent, a compile asks for nothing new; present

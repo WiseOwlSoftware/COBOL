@@ -47,10 +47,13 @@ internal static class CompiledProgramCache
     internal const string DirVariable = "WISEOWL_COBOL_COMPILE_CACHE_DIR";
     internal const string MaxMbVariable = "WISEOWL_COBOL_COMPILE_CACHE_MAX_MB";
 
-    /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    /// <summary>The back end a compile through the cache uses when the caller names none: the command line's own default, auto (kb/Work PB6855).</summary>
-    internal const BackendId DefaultBackend = BackendId.Auto;
+    /// <summary>The back end a compile through the cache uses when the caller names none: the one the command line selects without <c>--backend</c> (kb/Work PB6855,
+    /// <c>BackendSelection</c>): <c>WISEOWL_COBOL_BACKEND</c> when it is set, else auto. A value that names no back end fails the host loudly, as it fails the command line, so
+    /// the in-process compile and the command <c>run.py</c> builds (RunnerReplay) read the one variable the same way.</summary>
+    internal static BackendId DefaultBackend { get; } =
+        BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
+    /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
     private const int FormatVersion = 8;   // 2: an entry carries the compilation's own output (kb/Work PB2116); 3: whether the assembly is a library (kb/Work PB2099); 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11, kb/Work PB5947); 6: each record's catalog descriptor (kb/Work PB2652), so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
@@ -102,10 +105,10 @@ internal static class CompiledProgramCache
     /// have written them and returns the stored result; anything else compiles for real (and stores what it may).
     /// Result-equivalent to <see cref="CompilerDriver.Compile"/> for every caller, except that a hit's
     /// <see cref="CompilerDriver.Result.Inputs"/> is empty (the inputs were verified, not re-read).</summary>
-    /// <para>The program is compiled by the back end <paramref name="backend"/> names (kb/Work PB6834), constructed as the
+    /// <para>The program is compiled by the back end <paramref name="backend"/> names (null: <see cref="DefaultBackend"/>; kb/Work PB6834), constructed as the
     /// command line constructs it (<see cref="Backends.Create"/>); the key carries it, so one source compiled by two back ends
     /// is two entries.</para>
-    public static CompilerDriver.Result Compile(CompilerDriver.Options options, BackendId backend = DefaultBackend)
+    public static CompilerDriver.Result Compile(CompilerDriver.Options options, BackendId? backend = null)
     {
         if (!Enabled || s_cold.Value) return CompileCold(options, backend);
         EnsureMaintained();
@@ -116,7 +119,7 @@ internal static class CompiledProgramCache
     /// <see cref="Root"/>; the drift tests pass a private one, so they exercise the cache even where it is OFF.
     /// <c>Hit</c> says whether the result came from the store.</summary>
     internal static (CompilerDriver.Result Result, bool Hit) CompileThrough(CompilerDriver.Options options, string root,
-        BackendId backend = DefaultBackend)
+        BackendId? backend = null)
     {
         if (!File.Exists(options.SourcePath)) return (CompileCold(options, backend), false);
         string key;
@@ -140,8 +143,8 @@ internal static class CompiledProgramCache
 
     /// <summary>The real compiler, never the cache — for a test that must observe a fresh compilation (the cache's
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
-    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId backend = DefaultBackend) =>
-        CompilerDriver.Compile(options, Backends.Create(backend));
+    public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId? backend = null) =>
+        CompilerDriver.Compile(options, Backends.Create(backend ?? DefaultBackend));
 
     /// <summary>The assemblies <see cref="CompilerClosure"/> walks from: the compiler (the front end, the binder, the driver) and
     /// the back end <see cref="CompileCold"/> hands it for <paramref name="backend"/>. The compiler references no back end
@@ -228,7 +231,7 @@ internal static class CompiledProgramCache
     /// (<see cref="AssemblyPackager.RuntimePath"/>). That file is not the runtime loaded into this process: it is the
     /// ReadyToRun image for this platform (kb/Work PB2528), built from the same sources in Release, so a change that
     /// reaches only the image (a crossgen or Release-only build setting) would otherwise replay a stale one.</summary>
-    internal static IReadOnlyList<string> ToolFiles(BackendId backend = DefaultBackend) =>
+    internal static IReadOnlyList<string> ToolFiles(BackendId? backend = null) =>
         [.. CompilerClosure(backend).Select(a => a.Location).Append(AssemblyPackager.RuntimePath)
             .Append(typeof(Backends).Assembly.Location)   // the host that composes the back end (kb/Work PB6855, F8): its own bits, never its references, which name every back end
             .Concat(AssemblyPackager.ReferenceAssemblyPaths)
@@ -250,11 +253,11 @@ internal static class CompiledProgramCache
     /// <summary>The compiler's reference closure outside the shared framework: <c>WiseOwl.Cobol.Compiler</c>, the back end
     /// <paramref name="backend"/> names (<see cref="ClosureRoots"/>) and every assembly they transitively reference that is not a framework assembly. Anything the compiler can execute is
     /// in here — <c>CompilationInputsDriftTests</c> forbids it loading code by name (<c>Assembly.Load*</c>).</summary>
-    internal static IReadOnlyList<Assembly> CompilerClosure(BackendId backend = DefaultBackend)
+    internal static IReadOnlyList<Assembly> CompilerClosure(BackendId? backend = null)
     {
         string framework = Path.GetFullPath(RuntimeEnvironment.GetRuntimeDirectory());
         var seen = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
-        var queue = new Queue<Assembly>(ClosureRoots(backend));
+        var queue = new Queue<Assembly>(ClosureRoots(backend ?? DefaultBackend));
         while (queue.Count > 0)
         {
             var asm = queue.Dequeue();
@@ -276,16 +279,16 @@ internal static class CompiledProgramCache
     /// the back end that compiles it (<paramref name="backend"/>, kb/Work PB6834), every option (reflected — see
     /// <see cref="KeyValue"/>) and the source's content hash. The ambient inputs
     /// only the compiler can name (copybooks, probes, environment) are recorded in the entry and verified on hit.</summary>
-    internal static string PrimaryKey(CompilerDriver.Options options, BackendId backend = DefaultBackend) =>
+    internal static string PrimaryKey(CompilerDriver.Options options, BackendId? backend = null) =>
         Sha256Hex(Encoding.UTF8.GetBytes(KeyText(options, backend)));
 
     /// <summary>The text <see cref="PrimaryKey"/> hashes, line by line (a drift test reads the lines it must hold).</summary>
-    internal static string KeyText(CompilerDriver.Options options, BackendId backend = DefaultBackend)
+    internal static string KeyText(CompilerDriver.Options options, BackendId? backend = null)
     {
         var sb = new StringBuilder();
         sb.Append("format ").Append(FormatVersion).Append('\n');
-        sb.Append("backend ").Append(Backends.Create(backend).Composition).Append('\n');
-        sb.Append("tool ").Append(ToolFingerprintOf(backend)).Append('\n');
+        sb.Append("backend ").Append(Backends.Create(backend ?? DefaultBackend).Composition).Append('\n');
+        sb.Append("tool ").Append(ToolFingerprintOf(backend ?? DefaultBackend)).Append('\n');
         foreach (var property in OptionProperties)
             sb.Append(property.Name).Append(' ').Append(KeyValue(property.Name, property.GetValue(options))).Append('\n');
         sb.Append("source ").Append(Sha256Hex(CompilationInputs.ReadShared(options.SourcePath))).Append('\n');
@@ -324,7 +327,7 @@ internal static class CompiledProgramCache
     // ───────────────────────────── cacheability ─────────────────────────────
 
     /// <summary>Why <paramref name="result"/> must NOT be stored, or null when it may be.</summary>
-    internal static string? Cacheability(CompilerDriver.Result result, CompilerDriver.Options options, BackendId backend = DefaultBackend)
+    internal static string? Cacheability(CompilerDriver.Result result, CompilerDriver.Options options, BackendId? backend = null)
     {
         if (result.Status is not (CompilerDriver.Outcome.Success or CompilerDriver.Outcome.FrontendError
                 or CompilerDriver.Outcome.BindError))
@@ -347,9 +350,9 @@ internal static class CompiledProgramCache
     /// compiles the program against every trusted-platform assembly of the test host — which includes the TEST
     /// assemblies, whose bits are deliberately not keyed (a test-only fix must hit). Binding to one of them would be
     /// the only way they could shape the output, and it would show up here as an assembly reference.</summary>
-    internal static string? ForeignReference(string dllPath, BackendId backend = DefaultBackend)
+    internal static string? ForeignReference(string dllPath, BackendId? backend = null)
     {
-        var allowed = s_closureNames[backend].Value;
+        var allowed = s_closureNames[backend ?? DefaultBackend].Value;
         string framework = RuntimeEnvironment.GetRuntimeDirectory();
         using var stream = File.OpenRead(dllPath);
         using var pe = new PEReader(stream);
