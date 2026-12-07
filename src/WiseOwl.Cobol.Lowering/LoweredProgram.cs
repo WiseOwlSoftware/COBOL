@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -13,71 +11,43 @@ namespace WiseOwl.Cobol.Lowering;
 /// facts of the bound program the architecture oracle's CIL census reads and no output file carries.
 /// </summary>
 /// <param name="Module">The lowered module, the tree <see cref="Tree.Admission"/> and <see cref="Tree.EmitTreeChecker"/> read.</param>
-/// <param name="Moves">How many MOVE stores of the program each (<see cref="MoveKind"/>, sending position, receiving position) cell holds, keyed by <see cref="MoveCell.Key"/>.</param>
+/// <param name="Moves">Every MOVE store of the program with its receiving place (<see cref="MoveStores"/>).</param>
 /// <param name="AfterUnconditionalEnd">The span of every statement that follows an unconditional STOP RUN or GOBACK in its paragraph (<see cref="StatementReachability"/>): the
 /// statements PB6834 decision 11 gives a CIL sequence point the Roslyn image lacks.</param>
 /// <param name="EndsBeforeUnreachable">The span of each unconditional STOP RUN or GOBACK that such a statement follows: the statement whose range in the Roslyn image also holds
 /// the paragraph's code after the unreachable statements, which a CIL image places in the unreachable statements' own ranges.</param>
-public sealed record LoweredProgram(EmitModule Module, ImmutableSortedDictionary<string, int> Moves, ImmutableArray<StatementSpan> AfterUnconditionalEnd,
+public sealed record LoweredProgram(EmitModule Module, ImmutableArray<MoveStoreSite> Moves, ImmutableArray<StatementSpan> AfterUnconditionalEnd,
     ImmutableArray<StatementSpan> EndsBeforeUnreachable);
 
-/// <summary>One cell of the MOVE coverage: the dispatch kind <see cref="MoveClassifier"/> chose for a store, and the ISO §2023:14.9.25.3 Table 16 position of the sending operand
-/// and of the receiving place (<see cref="Table16Category"/>; <see cref="Table16Category.None"/> is a group, a figurative constant or a class SR1 governs).</summary>
-public static class MoveCell
-{
-    /// <summary>The cell's key, <c>Kind|sender|receiver</c>.</summary>
-    public static string Key(MoveKind kind, Table16Category sender, Table16Category receiver) => $"{kind}|{sender}|{receiver}";
-}
+/// <summary>One MOVE store of a bound program, with the place it writes: the <see cref="MoveStore"/> (its sender and the <see cref="MoveKind"/> <see cref="MoveClassifier"/>
+/// chose) and the receiving <see cref="Place"/>. The census reads each one's ISO §2023:14.9.25.3 Table 16 positions (the MOVE coverage, the plan's F5); the lowering only
+/// collects them, so it depends on no binding rule.</summary>
+public readonly record struct MoveStoreSite(MoveStore Store, Place Target);
 
 /// <summary>
-/// THE MOVE CLASSIFIER'S COVERAGE OF A BOUND PROGRAM (kb/Work PB6861; the plan's F5 and section 4.5 item 7): every <see cref="MoveStore"/> of every <see cref="BoundMove"/> the
-/// bound tree holds (the explicit MOVE and every implicit phrase move alike: they are one node), counted by the <see cref="MoveKind"/> <see cref="MoveClassifier"/> chose and the
-/// two Table 16 positions; and the <see cref="Universe"/> of cells the classifier can produce, so a family's promotion lists the cells the replay and generated corpora never reached.
+/// EVERY MOVE STORE OF A BOUND PROGRAM (kb/Work PB6861; the plan's F5 and section 4.5 item 7): each <see cref="MoveStore"/> of every <see cref="BoundMove"/> the bound tree holds
+/// (the explicit MOVE and every implicit phrase move alike: they are one node), in statement order.
 /// </summary>
-public static class MoveCoverage
+internal static class MoveStores
 {
-    /// <summary>
-    /// Every cell the binder can produce, derived, never listed: each <see cref="MoveKind"/> by each pair of <see cref="Table16Category"/> positions that Table 16 admits
-    /// (<see cref="MoveValidity.Table16Refusal"/> answers no refusal) and that the kind's arm of <see cref="MoveClassifier.Kind"/> can answer
-    /// (<see cref="MoveClassifier.CanClassify"/>). A new kind, a new heading or a new table cell reaches it with no edit here.
-    /// </summary>
-    public static ImmutableSortedSet<string> Universe { get; } = BuildUniverse();
-
-    private static ImmutableSortedSet<string> BuildUniverse()
+    /// <summary>The stores of every statement of <paramref name="program"/>: units, and each class unit's object and factory halves.</summary>
+    public static ImmutableArray<MoveStoreSite> Of(BoundCompilation program)
     {
-        var cells = ImmutableSortedSet.CreateBuilder<string>(StringComparer.Ordinal);
-        foreach (MoveKind kind in Enum.GetValues<MoveKind>())
-            foreach (Table16Category sender in Enum.GetValues<Table16Category>())
-                foreach (Table16Category receiver in Enum.GetValues<Table16Category>())
-                    if (MoveValidity.Table16Refusal(sender, receiver, MoveCitations.Iso2023) is null && MoveClassifier.CanClassify(kind, sender, receiver))
-                        cells.Add(MoveCell.Key(kind, sender, receiver));
-        return cells.ToImmutable();
-    }
-
-    /// <summary>The coverage of every statement of <paramref name="program"/>: units, class units (object and factory halves), declaratives and methods.</summary>
-    internal static ImmutableSortedDictionary<string, int> Of(BoundCompilation program)
-    {
-        var cells = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var sites = ImmutableArray.CreateBuilder<MoveStoreSite>();
         foreach (BoundProgram bound in StatementReachability.Programs(program))
             foreach (BoundParagraph paragraph in bound.Paragraphs)
                 foreach (BoundStatement statement in paragraph.Statements)
-                    Visit(statement, cells);
-        return cells.ToImmutableSortedDictionary(StringComparer.Ordinal);
+                    Visit(statement, sites);
+        return sites.ToImmutable();
     }
 
-    private static void Visit(BoundStatement statement, SortedDictionary<string, int> cells)
+    private static void Visit(BoundStatement statement, ImmutableArray<MoveStoreSite>.Builder sites)
     {
         if (statement is BoundMove move)
-        {
             for (int i = 0; i < move.Stores.Count; i++)
-            {
-                MoveStore store = move.Stores[i];
-                string key = MoveCell.Key(store.Kind, MoveTable16.SenderPosition(store.Sender).Heading, Table16Operand.Of(move.Targets[i]).Heading);
-                cells[key] = cells.GetValueOrDefault(key) + 1;
-            }
-        }
+                sites.Add(new MoveStoreSite(move.Stores[i], move.Targets[i]));
         foreach (BoundStatement child in statement.StatementChildren())
-            Visit(child, cells);
+            Visit(child, sites);
     }
 }
 

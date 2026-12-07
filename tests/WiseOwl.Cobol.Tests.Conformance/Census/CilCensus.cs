@@ -103,7 +103,7 @@ internal sealed class CensusOptions
 /// <param name="Check">The tree checker's findings, one line each.</param>
 /// <param name="Auto">The verdict under <see cref="AdmissionPolicy.Auto"/>.</param>
 /// <param name="Explicit">The verdict under <see cref="AdmissionPolicy.Explicit"/>.</param>
-/// <param name="Moves">The MOVE classification coverage (<see cref="MoveCell.Key"/> to count).</param>
+/// <param name="Moves">The MOVE classification coverage (<see cref="MoveCoverage.Key"/> to count).</param>
 /// <param name="Unreachable">The statements after an unconditional STOP RUN or GOBACK, and the ending statements they follow (<see cref="PointRules.Of"/>).</param>
 internal sealed record TreeFacts(EmitTreeCensus Census, string Hash, IReadOnlyList<string> Check, AdmissionResult Auto, AdmissionResult Explicit, ImmutableSortedDictionary<string, int> Moves,
     Unreachable Unreachable);
@@ -242,7 +242,7 @@ internal static class CilCensus
         EmitModule module = lowered.Module;
         AdmissionResult Decide(AdmissionPolicy policy) => options.Decide?.Invoke(module, policy) ?? Admission.Decide(module, policy, options.Statuses);
         return new TreeFacts(EmitCensus.Of(module), ArchOracle.Sha256(ArchOracle.Portable(EmitTreeDump.Dump(module), scratch)),
-            [.. EmitTreeChecker.Check(module).Select(f => f.ToString())], Decide(AdmissionPolicy.Auto), Decide(AdmissionPolicy.Explicit), lowered.Moves, PointRules.Of(lowered));
+            [.. EmitTreeChecker.Check(module).Select(f => f.ToString())], Decide(AdmissionPolicy.Auto), Decide(AdmissionPolicy.Explicit), MoveCoverage.Of(lowered.Moves), PointRules.Of(lowered));
     }
 
     /// <summary>The skeleton column of <paramref name="reference"/> against <paramref name="writer"/>, both with a PDB (<see cref="StatementSkeleton.Compare"/>, kb/Work PB6862): a
