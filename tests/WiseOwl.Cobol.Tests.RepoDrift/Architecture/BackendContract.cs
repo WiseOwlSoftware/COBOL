@@ -320,7 +320,7 @@ internal static class BackendContract
         // L9: C# source text, runtime type and member spellings, and C# operators on the model and the bound tree.
         new("L9", ["PB3252"],
         [
-            "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
+            "Model.PicInfo.DefaultInitializer",
             "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",

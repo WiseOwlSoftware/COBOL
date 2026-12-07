@@ -88,6 +88,21 @@ public static class EmitHole
         return true;
     }
 
+    /// <summary>Whether two texts are the same code: equal character for character, a hole standing for its node's canonical dump (<see cref="EmitTreeDump"/>), so two holes made for equal nodes are equal though they are two holes.</summary>
+    public static bool SameText(string a, string b) => string.Equals(a, b, StringComparison.Ordinal) || (Has(a) || Has(b)) && string.Equals(Canonical(a), Canonical(b), StringComparison.Ordinal);
+
+    private static string Canonical(string text)
+    {
+        var sb = new StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] != Open || !TryMarker(text, i, out int global, out int next)) { sb.Append(text[i]); continue; }
+            sb.Append(Open).Append(EmitTreeDump.Dump(Table[global])).Append(Close);
+            i = next - 1;
+        }
+        return sb.ToString();
+    }
+
     /// <summary>The text with each marker renumbered to its place among the holes it returns: the recording of a line is self-contained, whatever the table held before.</summary>
     public static string Resolve(string text, out ImmutableArray<EmitNode> holes)
     {

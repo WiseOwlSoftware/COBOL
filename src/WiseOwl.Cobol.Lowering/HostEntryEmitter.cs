@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -41,12 +42,12 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 /// <param name="atoms">The module's one §2023:8.5.1.12 atom table (<c>ProgramEmitter._atoms</c>, emitted after the entries): the
 /// shape a variable-length record's area states, so the activated program's formal is laid over it.</param>
-/// <param name="dataEmitterFor">A unit's data-division emitter, which states the DESCRIPTION'S fresh cell of a formal
+/// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named (its numeric profiles are that class's), which states the DESCRIPTION'S fresh cell of a formal
 /// (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
 /// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
 /// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>; kb/Work PB6107).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,
-    Func<DataBindResult, DataEmitter> dataEmitterFor, int editionYear)
+    Func<DataBindResult, string, DataEmitter> dataEmitterFor, int editionYear)
 {
     /// <summary>Emit the host-entry class of every unit the compilation publishes (<paramref name="entryUnits"/>,
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
@@ -85,7 +86,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (memberProfiles.TryGetValue(leaf, out var field)) return field;
             field = $"__hm{memberProfiles.Count}";
             memberProfiles.Add(leaf, field);
-            profiles.Add((field, leaf.Pic!.ProfileInitializer(signEncoding)));
+            profiles.Add((field, EmitHole.Text(NumProfileTree.Of(leaf.Pic!, signEncoding))));
             return field;
         }
         var records = new List<(DataItem Group, string Name)>();
@@ -109,10 +110,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(description) && PublishedRecordEmitter.HoldsComponents(description))
             {
                 seed = $"__hs{n}";
-                seeds.Add((seed, dataEmitterFor(unit.Data).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
+                seeds.Add((seed, dataEmitterFor(unit.Data, className).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
                 foreach (var leaf in DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }))
                     if (seedProfiles.Add(leaf.ProfileName))
-                        profiles.Add((leaf.ProfileName, leaf.Pic!.ProfileInitializer(signEncoding)));
+                        profiles.Add((leaf.ProfileName, EmitHole.Text(NumProfileTree.Of(leaf.Pic!, signEncoding))));
             }
             return new Item(description, activation, type, csType, name, $"__hc{n}", profile, byValue, optional, seed);
         }
@@ -391,7 +392,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 : $", Area: {RuntimeApi.ArgArea(f.Cell, "0")}";
         }
         string built = $"new CobolArg({RuntimeApi.PassModeText(mode)}, {carrier}, {f.Profile ?? "null"}{area})";
-        string? description = f.Activation is { } d ? RuntimeApi.ActivationDescriptionNew(d) : null;
+        string? description = f.Activation is { } d ? EmitHole.Text(ActivationDescriptionTree.Of(d)) : null;
         return CallEmitter.Described(built, StorageLength(f), description);
     }
 

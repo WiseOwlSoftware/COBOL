@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 
@@ -120,10 +121,10 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     /// the string backing its REDEFINES class shares. Two entry points would have been two places for the rule
     /// to drift apart, which is the exact defect this type exists to end (kb/Work PB152 — the fill was written
     /// in three places and one of them disagreed).</para></summary>
-    public string? Seed(DataItem item, PicInfo pic)
+    public EmitExpr? Seed(EmitBuilder b, DataItem item, PicInfo pic)
     {
         if (FillFor(item) is not { } fill) return null;
-        if (CharacterFormed(pic)) return FillRun(fill, pic.Length);
+        if (CharacterFormed(pic)) return SeedNodes.FillRunOrEmpty(b, fill, pic.Length);
         if (pic.Category is not PicCategory.Numeric) return null;
         // A USAGE INDEX data item holds EIGHT bytes — its value is the signed big-endian integer of those bytes (the INDEX
         // byte form, PicInfo.StorageWidth) — so every one of them takes the fill character's BYTE (kb/Work PB1134).
@@ -133,19 +134,19 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         if (pic.Usage is Usage.Index && item.IsPlainMember)
         {
             ulong bytes = WiseOwl.Cobol.Runtime.StorageByte.ToByte(fill) * 0x0101010101010101UL;
-            return $"unchecked((long)0x{bytes:X16}UL)";
+            return b.Constant(SeedNodes.LongType, unchecked((long)bytes));
         }
         // A numeric item's storage takes the fill too (owner decision R53): DISPLAY storage holds the fill
         // CHARACTER, a byte form holds the fill character's BYTE (the storage-byte law — HIGH-VALUES is 0xFF).
         char unit = pic.Usage is Usage.Display ? fill : WiseOwl.Cobol.Runtime.StorageByte.ToChar(WiseOwl.Cobol.Runtime.StorageByte.ToByte(fill));
         // Image storage — promoted by StorageFormPass for exactly these items, or a Tier-B REDEFINES window.
         if (item.StoreAsImage || (!item.IsPlainMember && !pic.IsFloat && pic.HasImageByteForm))
-            return FillRun(unit, item.ImageWidth);
+            return SeedNodes.FillRunOrEmpty(b, unit, item.ImageWidth);
         // A floating-point item's native carrier holds every IEEE bit pattern: the value its fill bytes encode.
         if (pic.IsFloat)
         {
-            string image = FillRun(unit, item.ImageWidth);
-            return !item.IsPlainMember ? image : RuntimeApi.NumParseImageFloat(image, item.ProfileName, pic.IsSingle);
+            var image = SeedNodes.FillRunOrEmpty(b, unit, item.ImageWidth);
+            return !item.IsPlainMember ? image : SeedNodes.ParseImageFloat(ctx, b, image, item, pic.IsSingle);
         }
         return null;   // a Numeric shape with no image form and no native seed here
     }
@@ -160,11 +161,6 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         PicCategory.Boolean => pic.Usage is not Usage.Bit,
         _ => false,
     };
-
-    /// <summary>The fill run as a C# expression. A zero-width item (a zero-length picture) yields the empty
-    /// string rather than a <c>new string(c, 0)</c> allocation.</summary>
-    private static string FillRun(char fill, int length) =>
-        length <= 0 ? "\"\"" : $"new string({EmitText.CsCharLiteral(fill)}, {length})";
 
     /// <summary>The §2023:14.9.3.4 GR8/GR9 ALLOCATE background as a C# char literal (kb/Work PB151's arm, now reading
     /// the resolved model instead of re-decoding the literal). ⛔ GR8/GR9 key on the CLAUSE, not on its section

@@ -463,7 +463,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             // <para>What the private recipe deleted here could not answer, each MEASURED on its own probe:
             // a NUMERIC-EDITED variable took the raw literal text (`88 E-TEN VALUE 10` over `PIC ZZ9.99` stored
             // `10    `, not ` 10.00` — §2023:13.18.63.3 SR6 converts it "according to the rules for the MOVE
-            // statement"); a FLOAT variable took `UnscaledAtScale(…, 0)`, dropping the fraction (`VALUE 0.5`
+            // statement"); a FLOAT variable took the literal's unscaled integer at scale 0, dropping the fraction (`VALUE 0.5`
             // stored 0 — §2023:13.18.63.4 GR17/GR1's "approximation of the arithmetic value"); BLANK WHEN ZERO was
             // ignored (`88 B-ZERO VALUE 0` over `PIC ZZ9 BLANK WHEN ZERO` stored `0  `, not spaces —
             // §2023:13.18.63.3 SR8 NOTE 2); a PICTURE format-2 (LOCALE) variable had no runtime compose at all

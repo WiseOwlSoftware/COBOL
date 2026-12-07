@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -72,12 +73,20 @@ public sealed class EmitTreeLoweringTests
         // a converted statement (the DISPLAY, kb/Work PB6892) standing as its one printed line.
         var module = Lowered();
         string printed = CSharpPrinter.Print(module);
-        var recorded = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording.Select(o => (o, u.SelfType)))
+        // a converted statement prints as its one line (an exact match); a recorded line that holds a node (a field's initializer, kb/Work PB6882) prints the node
+        // where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
+        var expected = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording.Select(o => (o, u.SelfType)))
             .Where(r => r.o.Kind is RecordedKind.Line or RecordedKind.Statement)
-            .Select(r => r.o.Kind == RecordedKind.Statement ? CSharpStmtPrinter.OneLine(r.o.Node!, new CSharpExprPrinter(r.SelfType)) : r.o.Text!.TrimEnd())
-            .Where(t => t.Length > 0);
-        var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
-        Assert.Equal(recorded.Select(t => t.Trim()), printedLines);
+            .Select(r => r.o.Kind == RecordedKind.Statement
+                ? "^" + Regex.Escape(CSharpStmtPrinter.OneLine(r.o.Node!, new CSharpExprPrinter(r.SelfType)).Trim()) + "$"
+                : r.o.Text!.Trim() is { Length: > 0 } t
+                    ? "^" + string.Concat(EmitHole.Split(t).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"
+                    : null)
+            .OfType<string>().ToList();
+        var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal)).ToList();
+        Assert.Equal(expected.Count, printedLines.Count);
+        for (int i = 0; i < expected.Count; i++)
+            Assert.Matches(expected[i], printedLines[i]);
     }
 
     [Fact]

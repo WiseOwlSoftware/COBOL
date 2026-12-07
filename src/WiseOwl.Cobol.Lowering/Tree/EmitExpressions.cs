@@ -311,6 +311,30 @@ public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
     public override EmitType Type => new PrimitiveType(Primitive.String);
 }
 
+/// <summary>A pattern a <see cref="SwitchExpr"/> arm tests its subject against (§ C# 9 patterns, the three forms an occurrence-run table needs): a constant, a relational bound, and the conjunction of two.</summary>
+[EmitNode]
+public abstract record EmitPattern : EmitNode;
+
+/// <summary>The subject equals <paramref name="Value"/> (<c>0 =&gt;</c>).</summary>
+public sealed record ConstantPattern(Constant Value) : EmitPattern;
+
+/// <summary>The subject compares to <paramref name="Bound"/> by <paramref name="Op"/>, one of <see cref="BinaryOp.Less"/>, <see cref="BinaryOp.LessOrEqual"/>, <see cref="BinaryOp.Greater"/> or <see cref="BinaryOp.GreaterOrEqual"/> (<c>&lt;= 5 =&gt;</c>).</summary>
+public sealed record RelationalPattern(BinaryOp Op, Constant Bound) : EmitPattern;
+
+/// <summary>Both patterns hold (<c>&gt;= 3 and &lt;= 5 =&gt;</c>).</summary>
+public sealed record AndPattern(EmitPattern Left, EmitPattern Right) : EmitPattern;
+
+/// <summary>One arm of a <see cref="SwitchExpr"/>: the value when the subject matches the pattern.</summary>
+public sealed record SwitchArm(EmitPattern Pattern, EmitExpr Value) : EmitNode;
+
+/// <summary>⛔ A SWITCH EXPRESSION: <c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>. Arms are tried in order; <paramref name="Default"/> is the discard arm, so the switch is
+/// total. Every arm value has the type of <paramref name="Default"/>. A chain of <see cref="Conditional"/> is another IL, so a dispatch the source states as a switch is stated as one here.</summary>
+public sealed record SwitchExpr(EmitExpr Subject, ImmutableArray<SwitchArm> Arms, EmitExpr Default) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Default.Type;
+}
+
 /// <summary>A lambda of <paramref name="DelegateType"/>. <paramref name="EnvironmentId"/> is the <see cref="DisplayClassDecl"/> it captures through (null: it captures
 /// nothing, and <paramref name="IsStatic"/> says whether it may be cached as a static delegate).</summary>
 public sealed record Lambda(int? EnvironmentId, ImmutableArray<ParameterDecl> Parameters, Block Body, EmitType DelegateType, bool IsStatic) : EmitExpr
