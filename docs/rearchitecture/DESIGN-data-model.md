@@ -9,11 +9,14 @@
 > the italic note); `StoreAsImage` is retained as the named read-only projection of `Storage` (one definition
 > over its pattern repetitions); the §2.4 image-fact caching is not yet materialized (the ordering hazard died
 > with the mutable flag); §2.5's pipeline is realized as `BindPipeline` + `GroupTail`, one validated DAG; and the carrier
-> type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `ElementType` bullet): the one carrier
+> type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `Carrier` bullet): the one carrier
 > decision is `DataItem.IsStringCarrier` (`PicInfo.IsStringCarrier`, the category half, or `StoreAsImage`, the form's
-> projection) under `DataItem.ElementType` / `PicInfo.ClrType`, every "is this leaf string-carried" consumer reads it, and
+> projection) under `DataItem.Carrier` / `PicInfo.Carrier`, every "is this leaf string-carried" consumer reads it, and
 > `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member (kb/Work PB3255; `StringCarrierDriftTests`,
 > `StorageFormEquivalenceTests`).
+>
+> **The carrier is a typed fact, not a type name (kb/Work PB6849).** `Carrier` (`Binding/Model/Carrier.cs`: a `CarrierKind` and, for an object reference, the class's emitted name) replaces the C# text `PicInfo.ClrType` and `DataItem.ElementType`/`FieldType`. `Carrier.KeyText` is the one frozen, printer-independent spelling table the type-identity key (`StrongTypeModel`), `HostSurface` and `OoConformance` read (`CarrierKeyTextDriftTests` holds it to a census captured from the former `ClrType`); the C# printer spells a carrier in the lowering's `CSharpTypes` (`EmitType`, `EmitElementType`, `EmitFieldType`), and `DataItem.ListedFieldType` is the listing's own text. The key keeps the label `ClrType` for its carrier member, so every key already carried is unchanged.
+>
 > **Scope:** the typed-native storage model spanning `DataItem` / `PicInfo` / `Place` / `NumProfile`, from
 > bind → emit → runtime. Companion designs (pass-pipeline, emitter decomposition, diagnostics registry, editions)
 > are cross-referenced but owned elsewhere.
@@ -31,11 +34,11 @@ facts scattered across three layers and, for the pivotal case, **mutated late**:
 
 | Representation | Where it lives today | Decided by |
 |---|---|---|
-| Native `long` / `ulong` / `Int128` / `UInt128` | `PicInfo.ClrType` → `DataItem.ElementType` (`DataItem.cs:242,304`); the unsigned carriers are the R10 full-container-range rule (`PicInfo.IsUnsignedLongBinary` / `IsUnsignedWideBinary`) | PICTURE analysis (early) |
-| Native `float` / `double` | `PicInfo.ClrType` (`PicInfo.cs:244`) | PICTURE/USAGE analysis (early) |
-| `string` character image | `DataItem.StoreAsImage` flips `ElementType` to `"string"` (`DataItem.cs:304`) | **late mutation** |
+| Native `long` / `ulong` / `Int128` / `UInt128` | `PicInfo.Carrier` → `DataItem.Carrier` (`DataItem.cs:242,304`); the unsigned carriers are the R10 full-container-range rule (`PicInfo.IsUnsignedLongBinary` / `IsUnsignedWideBinary`) | PICTURE analysis (early) |
+| Native `float` / `double` | `PicInfo.Carrier` (`PicInfo.cs:244`) | PICTURE/USAGE analysis (early) |
+| `string` character image | `DataItem.StoreAsImage` flips `Carrier` to `CarrierKind.String` (`DataItem.cs:304`) | **late mutation** |
 | Tier-B `(offset,width)` window over one shared `string` | `RedefViewPlace` + `RedefinesClass.Tier` (`Place.cs:82`, `RedefinesModel.cs:46`) | REDEFINES classification pass |
-| Out-of-line `CobolDynTable<T>` | `DataItem.FieldType` (`DataItem.cs:309`) | OCCURS DYNAMIC (early) |
+| Out-of-line `CobolDynTable<T>` | `DataItem.ListedFieldType`, the lowering's `EmitFieldType()` | OCCURS DYNAMIC (early) |
 | ~~(declared, unimplemented) Tier-C `byte[]`~~ | **RESOLVED — no such representation exists.** `RedefinesTier.ByteCanonical` and `StorageForm.TierCWindow` are DELETED (Step D, kb/Work PB164): a mixed-USAGE pun is an ordinary Tier-B byte window, because every numeric usage has a pinned `NumericByteForm`. | — |
 
 ### 1.1 The pivotal defect: `StoreAsImage` is a late-mutated, cross-layer flag
@@ -156,7 +159,7 @@ public abstract record StorageForm
 `DynamicTable(Element)` wraps the element's PROMOTED form: an elementary numeric table whose item a character channel
 writes, or that sits under a whole-group operand, is `DynamicTable(CharImage(Numeric))` — a `CobolDynTable<string>`
 — so an occurrence holds the spaces §2023:14.6.9.2 GR2 / §2023:14.6.9.4 leave in it and the negative zero §2023:14.9.22.4 GR4d
-retains. `DataItem.StoreAsImage` asks the element form (a per-occurrence question, like `ElementType`), a
+retains. `DataItem.StoreAsImage` asks the element form (a per-occurrence question, like `Carrier`), a
 `DynTablePlace` is a channel and a whole-group operand like any other place (`UsageCollectionPass`), and a group
 element's members are promoted through the ordinary whole-group recursion.
 

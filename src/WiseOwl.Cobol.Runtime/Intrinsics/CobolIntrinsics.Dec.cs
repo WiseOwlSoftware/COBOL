@@ -55,11 +55,12 @@ public static partial class CobolIntrinsics
     public static CobolDec FloorDec(CobolDec a) => a.FloorToInteger();
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (<see cref="CobolDec.TruncateToInteger"/>; the same
-    /// no-landing rule as <see cref="FloorDec"/>, so FRACTION-PART and the MOD/REM equivalent expressions inherit it).</summary>
-    public static CobolDec TruncDec(CobolDec a) => a.TruncateToInteger();
+    /// no-landing rule as <see cref="FloorDec"/>), by its equivalent arithmetic expression under ARITHMETIC IS STANDARD
+    /// (<see cref="DecArithmetic.IntegerPart"/>, kb/Work PB6069), so FRACTION-PART and REM inherit it.</summary>
+    public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) => ar.IntegerPart(a);
 
     /// <summary>§2023:15.42 FRACTION-PART — argument − INTEGER-PART(argument), exact (aligned subtraction).</summary>
-    public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) => ar.Sub(a, TruncDec(a));
+    public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) => ar.Sub(a, TruncDec(ar, a));
 
     /// <summary>§2023:15.64 MOD — argument-1 − argument-2 × INTEGER(argument-1 / argument-2) (§2023:15.64.4 RV1's EAE).
     /// A zero divisor violates §2023:15.64.3 AR2 → the one raise site shared with the exact carrier.</summary>
@@ -74,7 +75,8 @@ public static partial class CobolIntrinsics
         // Not under ARITHMETIC IS STANDARD: there the expression's 32-digit quotient is the value (§2002:15.52.3 RV1), and
         // MOD (-99999999999999999999999999999997, 3) is -1 where the exact remainder is 2 (kb/Work PB5575).
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib)) return CobolDec.From(ModScaled(ia, ib), 0);
-        return ar.Sub(a, ar.Mul(b, FloorDec(ar.Div(a, b))));
+        // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer, kb/Work PB6069).
+        return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
     }
 
     /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2).
@@ -85,7 +87,7 @@ public static partial class CobolIntrinsics
         if (b.Sig == 0) return CobolDec.From(RemZeroDivisor(), 0);
         if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib))
             return CobolDec.From(RemScaled(ia, ib), 0);   // kb/Work PB69; not the 32-digit model's value, as MOD's
-        return ar.Sub(a, ar.Mul(b, TruncDec(ar.Div(a, b))));
+        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
     }
 
     /// <summary>Both SDIDIs are integers whose values fit the Int128 carrier — the exact-remainder precondition.</summary>

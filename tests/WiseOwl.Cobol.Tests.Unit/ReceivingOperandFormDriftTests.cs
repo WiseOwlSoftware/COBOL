@@ -27,7 +27,8 @@ public sealed class ReceivingOperandFormDriftTests
 {
     private static readonly string[] GrammarFiles =
     [
-        "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4",
+        "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4",
+        "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4",

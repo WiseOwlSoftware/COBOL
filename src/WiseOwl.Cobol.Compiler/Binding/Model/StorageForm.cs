@@ -76,7 +76,7 @@ public closed record StorageForm
     }
 
     /// <summary>A .NET object reference. Carries the WHOLE §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
-    /// name) rather than a class name, so the storage form and <c>PicInfo.ClrType</c> derive the emitted type
+    /// name) rather than a class name, so the storage form and <c>PicInfo.Carrier</c> derive the emitted type
     /// from ONE place — <c>ObjectRefDescriptor.ClrTypeName</c> (kb/Work PB389; before it, the derivation was
     /// written twice and the FACTORY singleton type could not be spelled at all). Zero character positions.</summary>
     public sealed record ObjectRef(ObjectRefDescriptor Desc) : StorageForm

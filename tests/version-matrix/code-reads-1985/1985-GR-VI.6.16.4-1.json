@@ -92,5 +92,22 @@
   "evidence": "Probe E:/COBOL-coord/scratch/reread-1985-pb6816/out/refute-1985-pb6816-d/src/i3.cob at --std 85 (EXIT 0): (1) IF A=1 ADD 5 TO N ON SIZE ERROR DISPLAY '1S' END-IF: the END-IF ends both the ADD's SIZE ERROR phrase and the IF, giving 1S then 1AFTER (N 8+5 size error); (2)/(3) a SIZE ERROR phrase holding a delimited inner IF ... END-IF and then a DISPLAY, closed by the outer END-IF: 2AFTER9 without a size error, 3X 3Y 3AFTER with one, so the inner END-IF bound the inner IF and the outer END-IF the outer; (4)/(5) a SEARCH ... AT END ... WHEN inside IF statement-1, ended by the outer ELSE (GR1c): 4ELSE/4AFTER and 5W/5AFTER; (6) IF A IF B ... END-IF ELSE ... END-IF: the ELSE matches the outer IF after the inner one ends explicitly (6AFTER only). Everything agrees with GR1a/b/c and the amended GR3 matching. Reader probes covered period termination, ELSE climbing and unmatched ELSE/END-IF refusals. cite.py: 'OK  §1985:VI.6.16.4 GR1  (6.16.4 General Rules)  the text is in GR1'; 'OK  §1985:VI.6.16.4 GR3  (6.16.4 General Rules)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence",
+   "digest": "4d9d335e779232331062ee70b3e8dbf4c0e3f21d22ab16ca4e62a2eda28d8aa3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

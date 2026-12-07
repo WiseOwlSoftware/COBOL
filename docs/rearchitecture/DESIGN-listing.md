@@ -883,9 +883,9 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   (minimum, maximum, the DEPENDING ON object), `Indexes`, `RedefinesTarget`, `Renames`, GLOBAL, EXTERNAL, BASED, the offset
   (`RecordLayout.OffsetInRootWithEveryIndexOne`: the first occurrence's, none in a table of dynamic capacity), the length
   (`ItemLength.Positions`) and the bytes (`RecordLayout.OccupiedBytes`).
-- **The .NET type has one spelling already (correction).** It is `DataItem.ElementType` (over `DataItem.IsStringCarrier`
-  and `PicInfo.ClrType`, the one carrier decision, kb/Work PB3255), which `DataItem.FieldType` wraps for a table; the data
-  map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell `long`, the type the record struct's field and a
+- **The .NET type has one spelling already (correction).** It is `DataItem.Carrier` (over `DataItem.IsStringCarrier`
+  and `PicInfo.Carrier`, the one carrier decision, kb/Work PB3255), which `DataItem.ListedFieldType` composes for a table (a binder-owned `Carrier`, kb/Work PB6849); the data
+  map prints `DataItem.ClrName` and `ListedFieldType`, and an index-name's cell `long`, the type the record struct's field and a
   method's per-activation local are declared with (`SymbolTableFinish.IndexCellNativeType`). Both are the binder's decision,
   the same for every backend; `StorageForm` carries no spelling of its own.
 - **What the table holds.** Every name a source element declared, in definition order: each record's entries in the order

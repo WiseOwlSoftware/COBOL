@@ -2,38 +2,55 @@
  "rule-id": "1985-GR-VI.6.10.4-3",
  "rule-digest": "b2f7be3db837",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-d",
+  "pin": "1ead6311c27be9be9b02b882d34e4ab289d8a0e2",
+  "slice": "1985-pb5575-a",
   "sources": {
-   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
-   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
+   "reader": "e71bda6a6e1b6591feefea73dd397f4078b1541beea2c34c1b7330b73c41b3e5",
+   "refuter": "bc1341eadc6f4f7f8389dbd0c9cad6e1f7174fcb639abb13c6197e788c1aef9e"
   },
   "imported": {
-   "reader": "edfd7dc60d5623778a7de451a974fc05645085d79a5e1d8d82862d88f530bb45",
-   "refuter": "a486e5250f2e94d6a574217433306c2b3d4a94ca8dcd46ef53b3595d67c88774"
+   "reader": "6e3dc2ef86d835e3db83113b3baa17463fd3f35eb35d3e929c027672631b2d7e",
+   "refuter": "7675e372430eb01eb1d1a4c67306cc991170d1bb00555ab013735119e4536bca"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.10.4-3",
   "verdict": "CONFORMS",
-  "requirement": "A figurative constant operand of DISPLAY (ZERO, SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, a symbolic-character, each with or without ALL, and an ALL literal) is displayed once: one character, or for ALL literal the literal once (§1985:IV.4.2.2.2.3 GRL2.3), alone or among other operands.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+  "requirement": "At 85, a figurative constant written as a DISPLAY operand is transferred as ONE occurrence: ZERO/SPACE/QUOTE/HIGH-VALUE/LOW-VALUE (singular, plural or with the redundant ALL) and a symbolic-character as one character, and ALL literal as the literal once (IV.4.2.2.2.3 rules 2 and 3); the witness covers only ALL literal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Backend.CSharp/Emit/DisplayDeviceText.cs#Of; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsTransferString; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay",
-    "switches": "only the citation text of DISPLAY/ACCEPT refusals (index-name operands, device class); the figurative operand's rendering is not switched",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#DisplayClassCite",
+    "switches": "only the citation text of the operand-class refusal (index data item); not the figurative transfer",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#FoldAllLiteral",
+    "switches": "takes the EditionContext only to report; the concatenation form of literal-1 is refused at 85 by the construct gate (COBOL0900), not by the folding arm",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition|DialectBehavior in AcceptDisplayEmitter.cs: none; OperandText.AsString renders a bare figurative as new string(fill, 1) and an ALL literal as the literal once at every edition",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers ALL literals, a symbolic character with and without ALL, ALL ZEROES, ALL SPACES and ALL QUOTES; the probe adds HIGH-VALUE and LOW-VALUE (with and without ALL), a figurative as the only operand and figuratives between data operands",
+  "edition-search": "grep of the DISPLAY path (AcceptDisplayBinder.BindDisplay, ExpressionBinder.FigurativeOperand, OperandText.AsString/AsTransferString, DisplayDeviceText.Of) for Edition/CobolVersion/Cite: the figurative arm (new string(fill,1)) and the ALL-literal arm (literal once) carry no edition switch; one code path for every edition.",
+  "behaviour-differs-by-edition": "no: the single-occurrence transfer is the same arm at every edition; only the forms of literal-1 differ (the & concatenation exists from 2002 and is refused at 85)",
+  "witnesses-cover": "part: pb243 exercises ALL literal only; the one-character figuratives, the redundant ALL forms, symbolic-character and HIGH/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are exercised only by the probes",
   "probes": [
    {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/d1.cob",
-    "printed": "raw stdout bytes: EF BF BF (HIGH-VALUE U+FFFF, one character) / [NUL] / 0 / [EF BF BF][NUL] / abc abc\"0*AB*",
-    "expected": "one occurrence of each figurative (HIGH-VALUE is U+FFFF by DOC-A.1-31; the device conversion is implementor-defined, §1985:VI.6.10.4 GR1), ALL \"AB\" once"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb5575/out/work-1985-pb5575-a/disp1.cob",
+    "printed": "[0] x3, [ ] x2, [\"] x2, ALL ZERO [0], ALL SPACES [ ], ALL QUOTE [\"], ALL \"AB\" [AB], ALL \"X\" [X], STAR (SYMBOLIC 43) [*], ALL STAR [*], HIGH-VALUE one char U+FFFF, LOW-VALUES one NUL; 'DISPLAY ZERO W SPACE ALL \"CD\" W' -> '0ab    CDab   '; NO ADVANCING ALL \"Q\" -> 'Q|'",
+    "expected": "one occurrence of each figurative; ALL literal the literal once (§1985:VI.6.10.4 GR3; §1985:IV.4.2.2.2.3 rules 2, 3)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb5575/out/work-1985-pb5575-a/disp2.cob",
+    "printed": "[U+FFFF][A] and ALL HIGH-VALUES [U+FFFF] under PROGRAM COLLATING SEQUENCE alphabet \"A\" THRU \"Z\", \"0\" THRU \"9\"",
+    "expected": "one character each; LOW-VALUE the alphabet's first character A"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb5575/out/work-1985-pb5575-a/disp3.cob",
+    "printed": "COBOL0900: concatenation expression (&) requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "refused: 1985 has no concatenation expression for literal-1 of ALL"
    }
   ],
   "citations": [
@@ -42,11 +59,15 @@
     "check": "OK  §1985:VI.6.10.4 GR3  (6.10.4 General Rules)  the text is in GR3"
    },
    {
-    "cite": "§1985:IV.4.2.2.2.3 GRL2.3",
-    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.3"
+    "cite": "§1985:IV.4.2.2.2.3",
+    "check": "OK  §1985:IV.4.2.2.2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in the clause; it lies in GRL2.2 (DISPLAY: length one character)"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.2.3",
+    "check": "OK  §1985:IV.4.2.2.2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in the clause; it lies in GRL2.3 (ALL literal: length of the literal)"
    }
   ],
-  "notes": "DISPLAY operands reach the device through OperandText.AsDeviceString, whose figurative arm is the one-character AsString rendering through the program collating sequence; ALL figurative words and symbolic characters bind to one-character forms. No edition switch on the rendering path.",
+  "notes": "The binder makes a bare figurative a BoundFigurative and ALL literal / symbolic-character a BoundAllLiteral; DISPLAY renders the first through OperandText.AsString's entry arm as new string(fill, 1) with the program's collating tables, and the second as the literal once. Every 1985 figurative form, the redundant-ALL forms and level-2 symbolic-characters printed one occurrence at --std 85.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -54,13 +75,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "none found (grep of kb/Work for VI.6.10.4 GR3 and the rule id)"
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.10.4-3",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "src/la.cob (runs/la-002): DISPLAY ZERO SPACE QUOTE STAR ALL STAR UPON CONS -> '0 \"**' (each once); DISPLAY \"Z\" ALL QUOTES \"Z\" WITH NO ADVANCING then \"|\" -> 'Z\"Z|'. OK  §1985:VI.6.10.4 GR3.",
+  "classes": "b,c,d",
+  "evidence": "Read §1985:VI.6.10.4 GR1-GR9 and §1985:IV.4.2.2.2.3 (length rules 2 and 3, items 1-7 incl. symbolic-character IN alphabet-name) and AcceptDisplayEmitter.EmitDisplay + DisplayDeviceText.Of: one operand path, the UPON SYSERR arm changes only the sink (Console.Error), no edition switch. Probes at --std 85 (runs under refute-1985-pb5575-a/runs): E:/COBOL-coord/scratch/reread-1985-pb5575/out/refute-1985-pb5575-a/src/rd1.cob printed one occurrence for ZERO, ALL QUOTES, ALL \"A\"\"B\" (-> A\"B) UPON a SYSERR mnemonic (stderr), SPACES and ALL ZEROES UPON CONSOLE mnemonic with NO ADVANCING, SYMBOLIC CHARACTERS SQ IS 2 IN ALPH (alphabet \"Q\" \"R\" \"S\") -> [R][R], STAR SLASH ALL SLASH STAR -> [*//*], HIGH-VALUES alone with NO ADVANCING -> one character, SPACE W SPACE W SPACE -> ' ab  ab  ', QUOTE -> one quote. Class c refusals: rd2 DISPLAY ALL 5 -> COBOL5506 (IV.4.2.2.2.3 item 6: literal must be nonnumeric); rd3 ALL X\"41\" -> COBOL0900 hex literal requires 2002; rd4 ALL \"A\" & \"B\" and ALL N\"A\" -> COBOL0900. Citations: OK §1985:VI.6.10.4 GR3 (the text is in GR3); OK §1985:IV.4.2.2.2.3 (it lies in GRL2.2).",
   "edition-sites-missed": [],
   "corrected": ""
  },
@@ -68,12 +89,17 @@
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
-   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+   "digest": "69a2b68fe87dd30682b2008cd4141bde2c19797a515ec23003fb3accf811a970"
   },
   {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsDeviceString",
-   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/DisplayDeviceText.cs#Of",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs#Of",
+   "digest": "9443827393bb1eb4d2dbd1b20fb6a99b87f17263292ae9c74d7ebd9e5b98780d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsTransferString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsTransferString",
+   "digest": "ffd51cbc8e0da83fa6a084117cd66bca8d7181c6f203917d5bf5b67f11cf05ee"
   },
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",

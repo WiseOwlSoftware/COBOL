@@ -111,6 +111,7 @@ internal static class CilAdmissionCensusPins
             "BlankWhenZero: Boolean",
             "BoundaryImageCapable: Boolean",
             "ByteWidth: Int32",
+            "Carrier: Carrier",
             "Children: IReadOnlyList<DataItem>",
             "Class: RedefinesClass",
             "ClassBitOffset: Int32",
@@ -131,10 +132,8 @@ internal static class CilAdmissionCensusPins
             "ElementImageCapable: Boolean",
             "ElementRecordImageCapable: Boolean",
             "ElementTransferImageCapable: Boolean",
-            "ElementType: String",
             "ExternalFromType: Boolean",
             "ExternalizedAs: String",
-            "FieldType: String",
             "FunctionDeviceDigits: Nullable<Int32>",
             "FunctionValueSeparator: Nullable<Char>",
             "GroupUsage: GroupUsage",
@@ -247,9 +246,9 @@ internal static class CilAdmissionCensusPins
             "BlankWhenZeroSigned: Boolean",
             "ByteForm: NumericByteForm",
             "BytesPerPosition: Int32",
+            "Carrier: Carrier",
             "Category: PicCategory",
             "Clause: PictureClauseIdentity",
-            "ClrType: String",
             "CurrencyClass: Nullable<LiteralClass>",
             "CurrencyString: String",
             "DecimalPointIsComma: Boolean",
@@ -433,6 +432,7 @@ internal static class CilAdmissionCensusPins
         ["Receiver"] =
         [
             "Place: Place",
+            "Rounded: Boolean",
             "Rounding: CobolRounding",
         ],
         ["BoundNumLiteral"] =
