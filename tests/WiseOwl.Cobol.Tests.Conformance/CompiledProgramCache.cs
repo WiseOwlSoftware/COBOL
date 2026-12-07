@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
@@ -151,11 +152,28 @@ internal static class CompiledProgramCache
     /// own drift tests). ⛔ The ONLY direct <see cref="CompilerDriver.Compile"/> call in this assembly.</summary>
     public static CompilerDriver.Result CompileCold(CompilerDriver.Options options, BackendId? backend = null)
     {
-        BackendId chosen = backend ?? DefaultBackend;
+        BackendId chosen = backend ?? s_census.Value?.Backend ?? DefaultBackend;
+        // The CIL census (kb/Work PB6861) states the C# printer it compiles with itself, so it can hear what the compile lowered (TreePrinterBackend.Lowered).
+        if (chosen == BackendId.CSharp && s_census.Value?.Lowered is { } lowered)
+            return CompilerDriver.Compile(options, new RoslynBackend { Lowered = lowered });
         // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the back ends that lower through it: csharp, and
         // auto, which is the cache's default (kb/Work PB6855) and prints by C# from the same tree. An explicit IL back end has none to write.
         return CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto));
     }
+
+    /// <summary>A scope in which every cold compile that names no back end uses <paramref name="backend"/> (kb/Work PB6861): the CIL census compiles one case under each writer, so the
+    /// case's own compile (its option builders and harness) is reused as it is and only the back end changes. <paramref name="lowered"/>, for the C# back end, is told what each compile
+    /// lowered. Meaningful only inside <see cref="Cold"/>: a stored result is no compile by the named back end.</summary>
+    internal static IDisposable Census(BackendId backend, Action<WiseOwl.Cobol.Lowering.LoweredProgram>? lowered = null)
+    {
+        var outer = s_census.Value;
+        s_census.Value = new CensusScope(backend, lowered);
+        return new Restore(() => s_census.Value = outer);
+    }
+
+    private sealed record CensusScope(BackendId Backend, Action<WiseOwl.Cobol.Lowering.LoweredProgram>? Lowered);
+
+    private static readonly AsyncLocal<CensusScope?> s_census = new();
 
     /// <summary>The assemblies <see cref="CompilerClosure"/> walks from: the compiler (the front end, the binder, the driver) and
     /// the back end <see cref="CompileCold"/> hands it for <paramref name="backend"/>. The compiler references no back end

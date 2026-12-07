@@ -32,11 +32,11 @@ public sealed class CilMetadataSurfaceTests
         {
             foreach (CilCompilation c in compilations) Assert.True(c.Result.Success, CilWitness.Describe(c));
             CilCompilation reference = compilations[0];
-            IReadOnlyList<string> expected = Surface(reference.Dll);
+            IReadOnlyList<string> expected = CilSurface.Of(reference.Dll);
             Assert.Contains(expected, line => line.StartsWith("type ", StringComparison.Ordinal));
             foreach (CilCompilation c in compilations.Skip(1))
             {
-                IReadOnlyList<string> actual = Surface(c.Dll);
+                IReadOnlyList<string> actual = CilSurface.Of(c.Dll);
                 Assert.True(expected.SequenceEqual(actual), $"{CilWitness.Describe(c)}: the public surface differs from csharp's\n"
                     + $"only csharp:\n  {string.Join("\n  ", expected.Except(actual))}\nonly {BackendNames.Of(c.Backend)}:\n  {string.Join("\n  ", actual.Except(expected))}");
             }
@@ -117,54 +117,6 @@ public sealed class CilMetadataSurfaceTests
         Assert.True(read.Failure == RepositoryReadFailure.None, $"{CilWitness.Describe(c)}: {read.Failure}: {read.Detail}");
         return [.. read.Records];
     }
-
-    /// <summary>The public surface of the assembly at <paramref name="path"/>, one line per public type and per public
-    /// member of it, sorted: a type's line names its kind facts (abstract, sealed, interface, value type), a member's its
-    /// name and signature.</summary>
-    internal static IReadOnlyList<string> Surface(string path)
-    {
-        using var assembly = new CilMetadata(path);
-        MetadataReader md = assembly.Reader;
-        var lines = new List<string>();
-        foreach (TypeDefinitionHandle h in md.TypeDefinitions)
-        {
-            TypeDefinition type = md.GetTypeDefinition(h);
-            if (!Visible(md, type)) continue;
-            string typeName = CilMetadata.FullName(md, h);
-            const TypeAttributes Shape = TypeAttributes.Abstract | TypeAttributes.Sealed | TypeAttributes.Interface | TypeAttributes.VisibilityMask;
-            lines.Add($"type {typeName} [{type.Attributes & Shape}] : {BaseName(md, type.BaseType)}");
-            foreach (MethodDefinitionHandle m in type.GetMethods())
-            {
-                MethodDefinition method = md.GetMethodDefinition(m);
-                if ((method.Attributes & MethodAttributes.MemberAccessMask) is not (MethodAttributes.Public or MethodAttributes.Family or MethodAttributes.FamORAssem)) continue;
-                const MethodAttributes Facts = MethodAttributes.MemberAccessMask | MethodAttributes.Static | MethodAttributes.Virtual | MethodAttributes.Abstract;
-                lines.Add($"  {typeName}::{md.GetString(method.Name)} [{method.Attributes & Facts}] {CilMetadata.MethodSignature(md, method.Signature)}");
-            }
-            foreach (FieldDefinitionHandle f in type.GetFields())
-            {
-                FieldDefinition field = md.GetFieldDefinition(f);
-                if ((field.Attributes & FieldAttributes.FieldAccessMask) is not (FieldAttributes.Public or FieldAttributes.Family or FieldAttributes.FamORAssem)) continue;
-                lines.Add($"  {typeName}::{md.GetString(field.Name)} field {CilMetadata.FieldSignature(md, field.Signature)}");
-            }
-        }
-        lines.Sort(StringComparer.Ordinal);
-        return lines;
-    }
-
-    private static bool Visible(MetadataReader md, TypeDefinition type) => (type.Attributes & TypeAttributes.VisibilityMask) switch
-    {
-        TypeAttributes.Public => true,
-        TypeAttributes.NestedPublic or TypeAttributes.NestedFamily or TypeAttributes.NestedFamORAssem => Visible(md, md.GetTypeDefinition(type.GetDeclaringType())),
-        _ => false,
-    };
-
-    private static string BaseName(MetadataReader md, EntityHandle handle) => handle.Kind switch
-    {
-        HandleKind.TypeReference => CilMetadata.FullName(md, (TypeReferenceHandle)handle),
-        HandleKind.TypeDefinition => CilMetadata.FullName(md, (TypeDefinitionHandle)handle),
-        HandleKind.TypeSpecification => "a constructed type",
-        _ => "",
-    };
 
     /// <summary>Every repository-schema attribute of the assembly at <paramref name="path"/>, decoded, one line each: its owner
     /// (the assembly, or a type and member), its name, and every fixed and named argument's type and value.</summary>
