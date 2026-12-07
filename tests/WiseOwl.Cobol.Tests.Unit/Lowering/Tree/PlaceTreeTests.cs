@@ -90,7 +90,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, _ => "P"), b, new CSharpExprPrinter("P"), scope);
     }
 
     /// <summary>The path of a cell-backed area's dynamic-capacity table element's backing (kb/Work PB1042): a method local that is the area's cell, the table component, the element's

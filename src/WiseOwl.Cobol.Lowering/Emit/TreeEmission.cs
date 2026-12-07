@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -22,9 +23,11 @@ internal sealed class TreeEmission
     /// <param name="selfType">The qualified name of the program class the unit's code stands in.</param>
     /// <param name="staticRootFields">The unit's static root fields (<c>StorageTierSlice.StaticRootFields</c>): a name in neither set is an instance member.</param>
     /// <param name="staticIndexCells">The unit's static index cells (<c>StorageTierSlice.StaticIndexCells</c>).</param>
-    public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells)
+    /// <param name="profileOwner">The qualified name of the class that declares the numeric profile (<c>_P_n</c>) of an item: the program class that declares the item, which a contained program's
+    /// GLOBAL item of a containing program is not (the contained class reaches it through its container, lexically in C#, by name in the tree).</param>
+    public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, Func<DataItem, string> profileOwner)
     {
         Builder = new EmitBuilder();
-        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells);
+        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, profileOwner);
     }
 }
