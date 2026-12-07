@@ -132,7 +132,8 @@ public sealed class ExceptionEngine
     public int EnterDeclarative(object owner)
     {
         _declaratives.Add((owner, false));
-        IO.IoStatusTrace.Enter(_declaratives.Count);
+        IO.IoStatusTrace.Enter(_declaratives.Count, SelectedBy);
+        SelectedBy = null;   // taken: a declarative this one runs was not selected by that status
         return _declaratives.Count - 1;
     }
 
@@ -147,6 +148,10 @@ public sealed class ExceptionEngine
             IO.IoStatusTrace.Leave(_declaratives.Count);
         }
     }
+
+    /// <summary>The file whose I-O status selected the USE procedure the I-O hook is invoking now, or null: the I-O status trace's
+    /// pairing of a declarative with its status (<c>IoStatusTrace.Select</c>, kb/Work PB6883 review R2-1).</summary>
+    internal string? SelectedBy { get; set; }
 
     /// <summary>How many declaratives are executing now (the I-O status trace's USE-procedure depth, kb/Work PB6883).</summary>
     internal int DeclarativeDepth => _declaratives.Count;

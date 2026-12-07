@@ -14,12 +14,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// depends on that determination out of the portable suites (<c>conformance-suite/harness/status_reads.py</c>).
 /// <para>Off unless <see cref="Variable"/> names a file; then each event is one tab-separated line appended to it:
 /// <c>status</c> (file, the status the PROGRAM is told, 1 when <see cref="ExceptionCatalog.IsFatalIoStatus"/> calls it
-/// critical, the USE-procedure depth), <c>use</c> (the generated I-O hook selected a USE procedure for that file's status and
-/// invokes it: file, the depth it is selected at; <see cref="CobolFile.UseSelected"/>), <c>enter</c> (a declarative begins; the
-/// depth it runs at), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c> (a RESUME statement executes; the
-/// depth), <c>stop</c> (STOP RUN, or a main program's GOBACK, begins; the depth it begins at) and <c>end</c> (the run unit
-/// terminates; the depth). <c>use</c> is what ties a declarative to the status it applies to: without it a later, unrelated
-/// declarative (an EC-SIZE one, another file's) would read as the procedure the status invoked (kb/Work PB6883 review R1-1). A
+/// critical, the USE-procedure depth), <c>enter</c> (a declarative begins: the depth it runs at, and the file whose I-O status
+/// selected it, or <c>-</c>; <see cref="CobolFile.UseSelected"/>), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c>
+/// (a RESUME statement executes; the depth), <c>stop</c> (STOP RUN, or a main program's GOBACK, begins; the depth it begins at) and
+/// <c>end</c> (the run unit terminates; the depth). The file on <c>enter</c> is what ties a declarative to the status it applies to:
+/// without it a later, unrelated
+/// declarative (an EC-SIZE one, another file's, one entered after its own was declined) would read as the procedure the status
+/// invoked (kb/Work PB6883 review R1-1, R2-1). A
 /// trace that cannot be opened or written stops the run (<see cref="Sink.Write"/>), never a silent gap.</para>
 /// </summary>
 internal static class IoStatusTrace
@@ -34,18 +35,26 @@ internal static class IoStatusTrace
     /// <summary>Whether this process traces (a caller with work to do before an event asks first).</summary>
     internal static bool On => Trace is not null;
 
-    /// <summary>A USE procedure was selected for <paramref name="connector"/>'s I-O status and is about to be invoked.</summary>
-    internal static void UseSelected(FileConnector connector)
+    /// <summary>A USE procedure was selected for <paramref name="connector"/>'s I-O status; the invocation that follows runs inside
+    /// the returned scope. The selection is run-unit state (<see cref="ExceptionEngine.SelectedBy"/>), set for the length of the
+    /// invocation and taken by the declarative's own start (<see cref="ExceptionEngine.EnterDeclarative"/>), so a procedure the
+    /// invoker declines to run (§2023:14.9.49.4 GR2: it is already active) names nothing, and a later, unrelated declarative cannot be
+    /// read as the one the status selected (kb/Work PB6883 review R2-1).</summary>
+    internal static UseSelection Select(FileConnector connector)
     {
-        if (Trace is null) return;
-        Write($"use\t{connector.HostPath}\t{Depth()}");
+        RunUnit.Current.Exceptions.SelectedBy = connector.HostPath;
+        return new UseSelection(true);
     }
 
-    /// <summary>A declarative began executing: <paramref name="depth"/> are now running, it among them.</summary>
-    internal static void Enter(int depth)
+    /// <summary>The invocation <see cref="Select"/> began has ended, whether the procedure ran or was declined.</summary>
+    internal static void EndSelection() => RunUnit.Current.Exceptions.SelectedBy = null;
+
+    /// <summary>A declarative began executing: <paramref name="depth"/> are now running, it among them; <paramref name="selectedBy"/>
+    /// is the file whose I-O status selected it, or null when no I-O status did (an EC declarative raised by another statement).</summary>
+    internal static void Enter(int depth, string? selectedBy)
     {
         if (Trace is null) return;
-        Write($"enter\t{depth}");
+        Write($"enter\t{depth}\t{selectedBy ?? "-"}");
     }
 
     /// <summary>An I-O status was assigned to a connector (the <c>FileConnector.Status</c> setter, the one assignment path).</summary>
@@ -119,5 +128,23 @@ internal static class IoStatusTrace
         {
             if (_log.IsValueCreated) _log.Value.Dispose();
         }
+    }
+}
+
+/// <summary>The scope of one invocation of a USE procedure an I-O status selected (<see cref="CobolFile.UseSelected"/>; the I-O status
+/// trace, kb/Work PB6883): on its end the selection is gone, whether the procedure ran or was declined. The default value (the trace is
+/// off) does nothing.</summary>
+[GeneratedCodeCallable]
+public readonly struct UseSelection : IDisposable
+{
+    private readonly bool _active;
+
+    internal UseSelection(bool active) => _active = active;
+
+    /// <summary>Ends the invocation.</summary>
+    [GeneratedCodeCallable]
+    public void Dispose()
+    {
+        if (_active) IoStatusTrace.EndSelection();
     }
 }

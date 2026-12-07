@@ -2177,10 +2177,11 @@ internal static class RuntimeApi
     public static string FileStatus(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.Status)}({name})";
 
-    /// <summary>The I-O hook has selected a USE procedure for the file's I-O status (the I-O status trace's <c>use</c> event,
-    /// kb/Work PB6883) — <c>CobolFile.UseSelected</c>; a statement.</summary>
-    public static string FileUseSelected(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.UseSelected)}({name});";
+    /// <summary>The I-O hook invokes a USE procedure its file's I-O status selected: <paramref name="invocation"/> (statements ending
+    /// in a <c>return</c> or a <c>break</c>) runs inside the selection's scope (<c>CobolFile.UseSelected</c>, the I-O status trace,
+    /// kb/Work PB6883), so the declarative's start names the file and a declined invocation names nothing. A block.</summary>
+    public static string FileUseSelected(string name, string invocation) =>
+        $"{{ using var __sel_u = {nameof(CobolFile)}.{nameof(CobolFile.UseSelected)}({name}); {invocation} }}";
 
     /// <summary>Terminate the run unit on a fatal I-O status that nothing covers (a file with no FILE STATUS clause
     /// and no applicable USE procedure; A.1 item 103) — <c>CobolFile.TerminateOnUncoveredFatalStatus</c>.

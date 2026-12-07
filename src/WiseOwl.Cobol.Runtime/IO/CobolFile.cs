@@ -211,16 +211,14 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static string Status(string name) => _reg.Status(name);
 
-    /// <summary>The generated I-O hook has selected a USE procedure for <paramref name="name"/>'s I-O status and is about to
-    /// invoke it: every selection of a file's USE procedure (the file-name and open-mode tiers <c>UseTierEmitter</c> renders for
+    /// <summary>The generated I-O hook invokes a USE procedure <paramref name="name"/>'s I-O status selected, inside the returned
+    /// scope: every selection of a file's USE procedure (the file-name and open-mode tiers <c>UseTierEmitter</c> renders for
     /// <c>__IoCheck</c>, <c>__IoCheckEc</c> and <c>__RunGlobalUse</c>, and the EC-I-O tier behind them in <c>__IoCheckEc</c>). It
-    /// changes nothing: it is the I-O status trace's <c>use</c> event (<see cref="IoStatusTrace"/>, kb/Work PB6883), which tells a
-    /// USE procedure that applies to a status from a later, unrelated one.</summary>
+    /// changes nothing: the declarative that starts inside the scope names the file on the I-O status trace's <c>enter</c> event
+    /// (<see cref="IoStatusTrace"/>, kb/Work PB6883), which tells the USE procedure that applies to a status from a later, unrelated one.</summary>
     [GeneratedCodeCallable]
-    public static void UseSelected(string name)
-    {
-        if (IoStatusTrace.On) _reg.TraceUseSelected(name);
-    }
+    public static UseSelection UseSelected(string name) =>
+        IoStatusTrace.On ? _reg.TraceUseSelected(name) : default;
 
     /// <summary>The EC-I-O level-3 exception-name the file's last I-O operation set to exist, or null — the
     /// generated <c>__IoCheckEc</c> hook's source for the raised name (ISO §2023:9.1.13.1 + the rules that name their

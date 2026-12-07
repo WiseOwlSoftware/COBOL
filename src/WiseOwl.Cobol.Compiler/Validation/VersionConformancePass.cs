@@ -914,30 +914,42 @@ internal sealed class VersionConformancePass
     {
         private readonly VersionConformancePass _p = p;
 
-        /// <summary>⛔ ONE REFUSAL PER CONSTRUCT PER STATEMENT OR ENTRY (kb/Work PB6883 item 5 and review R1-4). A clause or phrase the
-        /// grammar lets a program write more than once in one statement or one entry (GOBACK's <c>(raisingPhrase | statusPhrase)*</c>,
-        /// a data description entry's clauses in any order) is ONE construct the edition lacks, whose repetition is the binder's own
-        /// error (<c>AtMostOnce</c>, COBOL2423); reporting it per occurrence drew one COBOL0879/COBOL0900 per copy. So every gate of
-        /// this arm is asked through here: the first refusal of a construct in a statement or entry is reported and a later one in
-        /// the same statement or entry is not. The owner is the nearest rule node, the gated node itself included, whose grammar rule
-        /// is a statement (<c>…Statement</c>) or an entry (<c>…Entry</c>), so two statements, or a statement nested in another, are
-        /// each refused. A gate outside any statement or entry reports every occurrence.</summary>
+        /// <summary>⛔ A FORMAT PHRASE WRITTEN TWICE IS ONE CONSTRUCT (kb/Work PB6883 item 5, review R1-4 and R2-2). A phrase or clause the
+        /// general format allows once in a statement or entry, written twice there (GOBACK's <c>(raisingPhrase | statusPhrase)*</c>, a
+        /// data description entry's clauses in any order), is one construct the edition lacks, whose repetition is the binder's own error
+        /// (<c>ChoiceIndicators.AtMostOnce</c> counts the same parsed arrays); reporting it per copy drew one COBOL0879/COBOL0900 each.
+        /// Every gate of this arm is asked through here, and the first refusal of a construct among the format phrases of one statement
+        /// or entry (<see cref="PhraseOwnerOf"/>) is reported, a later one not. Any other occurrence is independent and refused where it
+        /// stands: a subscript, a function call or a literal at another site, a gate fired from a statement or entry's own visitor.</summary>
         private readonly HashSet<(Antlr4.Runtime.RuleContext Owner, string Construct)> _refused = [];
 
         private void Check(string constructId, string where)
         {
-            if (OwnerOf(Current) is { } owner && !_refused.Add((owner, constructId))) return;
+            if (PhraseOwnerOf(Current) is { } owner && !_refused.Add((owner, constructId))) return;
             _p.Check(constructId, where);
         }
 
-        /// <summary>The statement or entry <paramref name="node"/> belongs to (itself, if it is one), or null.</summary>
-        internal static Antlr4.Runtime.RuleContext? OwnerOf(Antlr4.Runtime.RuleContext? node)
+        /// <summary>The statement or entry whose format phrase <paramref name="node"/> is, or null. A format phrase is a node of a
+        /// <c>…Phrase</c> or <c>…Clause</c> grammar rule that is one of the statement's or entry's own phrases: between it and the
+        /// nearest <c>…Statement</c> or <c>…Entry</c> rule node above it there is at most one node with more than one child (the
+        /// phrase list, as an entry's <c>dataDescriptionBody</c>; a single-child node is an alternatives wrapper such as
+        /// <c>dataDescriptionClause</c>). A phrase nested inside an operand, an expression or another phrase is not one.</summary>
+        internal static Antlr4.Runtime.RuleContext? PhraseOwnerOf(Antlr4.Runtime.RuleContext? node)
         {
-            for (var n = node; n is not null; n = n.Parent)
+            if (node is null) return null;
+            string rule = node.GetType().Name;
+            if (!rule.EndsWith("PhraseContext", StringComparison.Ordinal) && !rule.EndsWith("ClauseContext", StringComparison.Ordinal)) return null;
+            bool list = false;
+            for (var n = node.Parent; n is not null; n = n.Parent)
             {
-                string rule = n.GetType().Name;
-                if (rule.EndsWith("StatementContext", StringComparison.Ordinal) || rule.EndsWith("EntryContext", StringComparison.Ordinal))
+                string name = n.GetType().Name;
+                if (name.EndsWith("StatementContext", StringComparison.Ordinal) || name.EndsWith("EntryContext", StringComparison.Ordinal))
                     return n;
+                if (n.ChildCount > 1)
+                {
+                    if (list) return null;
+                    list = true;
+                }
             }
             return null;
         }
