@@ -2203,6 +2203,16 @@ exits 0 with no trx and one that exits 0 a case short (each RED, nothing recorde
 declaration. `buildgraph.py --self-test` plants the drift rule's findings, and `test_population.py --self-test` the one
 line rule.
 
+**An implementer runs the preflight before READY (kb/Work PB6889).** On 2026-12-07 four of six branches reported READY and
+their gates ended `PREFLIGHT RED` in seconds (a new architecture edge twice, an emitted-C# snapshot not re-recorded twice), each
+costing a whole gate run and a fix round. `python scripts/preflight.py`, run after `dotnet build WiseOwl.Cobol.sln -c Debug`,
+runs exactly the declared classes, read through `buildgraph.Graph.preflight` (no list of its own), one `dotnet test --no-build
+--filter` per declaring project, concurrently, and prints one `=== PREFLIGHT: GREEN|RED ... ===` line naming each red class. RED
+covers a failed case, a host red with no failed case, and a declared class that ran no case; an empty declaration is exit 2. It
+removes `WISEOWL_COBOL_UPDATE_SNAPSHOTS` from the hosts' environment, since a re-recording run passes every snapshot. It is a
+targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a second gate shape, and this records nothing and
+carries nothing into a gate. The implementer rule 8, the dispatch-spec template and the report template name it.
+
 #### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
 
 **Why.** Train 20261129T182540Z's gate printed `tests running, 2 of 3 test host(s) finished` for 110 minutes while its Unit host sat at
