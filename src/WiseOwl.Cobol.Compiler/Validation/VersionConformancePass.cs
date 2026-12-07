@@ -1444,6 +1444,9 @@ internal sealed class VersionConformancePass
         /// 5/6) — the dual-obligation window rows; EXIT PROGRAM — ARCHAIC in 2023 (0903 warning; VCR 89).</summary>
         public override object? VisitExitStatement(CobolParserCore.ExitStatementContext ctx)
         {
+            // The RAISING phrase of Formats 2 to 4 (§2023:14.9.14.2), written once at most; GOBACK's is gated in VisitGobackStatement (PB6883).
+            if (ctx.raisingPhrase() is not null)
+                _p.Check(Constructs.StatementRaising2002, "the GOBACK / EXIT … RAISING phrase");
             if (ctx.methodKeyword() is not null)
                 _p.Check(Constructs.ExitMethodWindow, "the EXIT METHOD statement");
             else if (ctx.FUNCTION() is not null)
@@ -2783,6 +2786,13 @@ internal sealed class VersionConformancePass
             // check above stays a null test because `stopStatement` still writes `(statusPhrase)?`.
             if (ctx.statusPhrase().Length > 0)
                 _p.Check(Constructs.GobackStatus2023, "the GOBACK … WITH NORMAL/ERROR STATUS phrase");
+            // The statement-level RAISING phrase (ISO §2023:14.9.18.2; the EXIT forms' §2023:14.9.14.2 F2 share the rule) — 2002+ exception
+            // propagation, distinct from the PROCEDURE DIVISION header RAISING clause (raisingClause → procedure-raising-2002). ⛔ ONE
+            // REFUSAL PER CONSTRUCT (kb/Work PB6883): the tail is a choice-indicator group, so GOBACK may write the phrase more than once
+            // (`(raisingPhrase | statusPhrase)*`, the binder's AtMostOnce judging the repetition); the gate is asked of the STATEMENT, as the
+            // status phrase's is just above and OPEN … SHARING's is, never of each phrase, which drew one COBOL0879 per occurrence.
+            if (ctx.raisingPhrase().Length > 0)
+                _p.Check(Constructs.StatementRaising2002, "the GOBACK / EXIT … RAISING phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -3048,12 +3058,6 @@ internal sealed class VersionConformancePass
         /// below-edition occurrence names its edition even when the statement would also fail SR31/SR32.</summary>
         public override object? VisitSetContentStatement(CobolParserCore.SetContentStatementContext ctx)
         { _p.Check(Constructs.SetNumericContent2014, "the SET CONTENT OF … TO … statement (numeric-content, Format 15)"); return base.VisitChildren(ctx); }
-
-        /// <summary>The statement-level RAISING phrase (ISO §2023:14.9.18.2 / §2023:14.9.14.2 F2 — the ONE rule GOBACK and
-        /// the EXIT forms share) — 2002+ exception propagation. Distinct from the PROCEDURE DIVISION header
-        /// RAISING clause (<c>raisingClause</c> → procedure-raising-2002).</summary>
-        public override object? VisitRaisingPhrase(CobolParserCore.RaisingPhraseContext ctx)
-        { _p.Check(Constructs.StatementRaising2002, "the GOBACK / EXIT … RAISING phrase"); return base.VisitChildren(ctx); }
 
         /// <summary>The AS externalized-name phrase (ISO §2023:8.3.2.2 2)) wherever an identification-division
         /// paragraph prints it — PROGRAM-ID §2023:11.10.2, FUNCTION-ID §2023:11.5.2, CLASS-ID §2023:11.3.2, INTERFACE-ID

@@ -387,7 +387,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   on 57 more while it re-cleared two (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
 - **The lint refuses a usage outside the accepted editions' USAGE format** (`cobol_source.usage_issues`, kb/Work PB6852,
   PB6880). Each held edition's USAGE format names its usages and no others (`USAGE_FORMATS`, the one table, read once per
-  edition: §1985:VI.5.14.2 BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL; §2002:13.16.58 adds the sized
+  edition: §1985:VI.5.14.2 BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL; §2002:13.16.58.1 adds the sized
   binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT REFERENCE, POINTER and PROGRAM-POINTER;
   §2014:13.18.60.1 adds FLOAT-BINARY-n, FLOAT-DECIMAL-n and FUNCTION-POINTER; §2023:13.18.60.2 adds MESSAGE-TAG), and no
   format names COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n. A test is held to the format of every edition it is accepted at;
@@ -397,17 +397,35 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   words once (`_Entry.usage_words`; a name-slot word and the word a GROUP-USAGE clause names excluded). The sweeps restored
   `portable: unverified` on 3 tests (PB6852) and none for the later editions' usages (PB6880: no accepted test wrote one
   below its edition).
-- **An implementor's action after a critical status is no portable expectation** (kb/Work PB6880). "Certain classes of I-O
-  status values indicate critical error conditions. These are: any that begin with the digit 3 or 4, and any that begin
-  with the digit 9 that the implementor defines as critical. If the value of the I-O status for an input-output operation
-  indicates such an error condition, the implementor determines what action is taken after the execution of any applicable
-  USE AFTER STANDARD EXCEPTION procedure" (§1985:IX.1.3.4; §1985:C.2 item 43). Whether the run unit goes on to the next
-  statement, ends, or does anything else is not an enumerated A.1 value, so no `implementor-defined` section can name it,
-  and a test whose expected output was produced by the run unit going on past a critical status is `portable: unverified`
-  (WiseOwl's determination, DOC-A.1-103). A status that is not critical (a `1x` AT END, `2x` invalid key; `21` is
-  not critical) pins nothing, and a test whose USE procedure ends the run unit itself (STOP RUN in the declaratives)
-  leaves the implementor's action nothing to decide. The sweep reads the program's own DISPLAY of a FILE STATUS item
-  against the expected output (kb/Work PB6880 addendum `2026-12-07-implementor-action-after-critical-status.md`).
+- **An implementor's action after a critical status is no portable expectation, and the run says whether a test pins it**
+  (`status_reads.py`, kb/Work PB6880, PB6883). "Certain classes of I-O status values indicate critical error conditions. These are:
+  any that begin with the digit 3 or 4, and any that begin with the digit 9 that the implementor defines as critical. If the value
+  of the I-O status for an input-output operation indicates such an error condition, the implementor determines what action is
+  taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure" (§1985:IX.1.3.4; §1985:C.2 item 43). The
+  later editions say it of the fatal exception conditions: "The implementor may either continue or terminate the execution of the
+  run unit" (§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1). Whether the run unit goes on, ends, or does anything else is not an
+  enumerated A.1 value, so no `implementor-defined` section can name it, and a test whose expected output was produced by the run
+  unit going on past a critical status is `portable: unverified` (WiseOwl's determination, DOC-A.1-103). A status that is not
+  critical (a `1x` AT END, `2x` invalid key; `21` is not critical) pins nothing.
+  **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
+  STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
+  is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
+  USE procedure's end, per RESUME, per STOP RUN (or a main program's GOBACK) and the run unit's end. The USE procedure's activation
+  record that the EC model opens (`ExceptionState.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
+  same at every edition (the EC-free program names it in full, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`, and
+  still imports no exception namespace). `status_reads.classify` reads the lines: after a critical status the run unit may do exactly
+  one of two things and stay portable, `use-ends-run` (a USE procedure it invoked executes STOP RUN or GOBACK, so the implementor's
+  action has nothing left to decide) or `resume` (RESUME transfers control by §2023:14.9.33.4 GR2, GR3); anything else is
+  `continues` (the USE procedure returned, by falling off its end or EXIT PROGRAM; another input-output statement ran outside a
+  USE procedure; STOP RUN or the end of the run unit came outside one), and a status the USE procedure merely counts and returns
+  from is as much a continuation as one the program displays. The reading's output is a RECORD, `wiseowl/status-reads/<edition>.json`
+  (one entry per portable test the edition accepts whose program declares a file: the digest of its source, declared files and
+  standard input, its verdict and why), recorded with `status_reads.py --edition E --record` on a built tree and read by
+  `generate.py --check` (`status_reads.check_tree`, as the coverage record is read): a portable test with no current entry, a
+  stale one, or a verdict of `continues` is refused, so a new test cannot enter a portable suite in this shape. `--survey OUT.json`
+  runs every test an edition accepts and records nothing, the sweep that finds what to withdraw. An output-matching sweep (what the
+  program DISPLAYs of a FILE STATUS item against the expected text) is no reading of this rule: it missed a status that is only
+  counted and a USE procedure that leaves by EXIT PROGRAM (PB6883), so the run replaced it.
 - **Alphanumeric output is portable only by a profile statement.** GR 1 covers alphanumeric operands too, so a profile
   states its alphanumeric DISPLAY conversion as the encoding the adapter decodes stdout with (`identity` for WiseOwl
   and GnuCOBOL); a profile stating none gets UNDOCUMENTED on every accepted test.

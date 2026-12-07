@@ -115,6 +115,37 @@ public sealed class ChoiceIndicatorsEditionGateTests
             $"{construct} at {edition}: COBOL2104 judges a construct the edition refuses:\n" + string.Join("\n", errors));
     }
 
+    /// <summary>⛔ ONE CONSTRUCT, ONE REFUSAL (kb/Work PB6883): a phrase written twice is one construct the edition refuses, and the
+    /// gate reports it once, not once per occurrence (GOBACK RAISING … RAISING drew COBOL0879 twice).</summary>
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void ARepeatedConstructTheEditionRefuses_IsRefusedExactlyOnce(string construct, string source, int edition, string gateCode)
+    {
+        var errors = ErrorsAt(source, edition);
+        Assert.True(errors.Count(e => e.Contains(gateCode, StringComparison.Ordinal)) == 1,
+            $"{construct} at {edition}: {gateCode} must be reported once:\n" + string.Join("\n", errors));
+    }
+
+    private const string ExitProgramRaising = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PEX.
+        PROCEDURE DIVISION.
+        MAIN.
+            EXIT PROGRAM RAISING EXCEPTION EC-ALL.
+        """;
+
+    /// <summary>The diagnostic text at 85, for the construct the GOBACK and EXIT forms share: the edition that introduced it and
+    /// the rule, once per statement, whether GOBACK writes the phrase once, twice or EXIT PROGRAM writes it.</summary>
+    [Theory]
+    [InlineData(GobackRaising, "GOBACK RAISING written twice")]
+    [InlineData(ExitProgramRaising, "EXIT PROGRAM RAISING")]
+    public void TheRaisingPhraseAt85_IsOneCobol0879NamingItsEdition(string source, string what)
+    {
+        var errors = ErrorsAt(source, 85).Where(e => e.Contains("COBOL0879", StringComparison.Ordinal)).ToList();
+        Assert.True(errors.Count == 1, $"{what}: one COBOL0879 expected, got {errors.Count}:\n" + string.Join("\n", errors));
+        Assert.Contains("the GOBACK / EXIT ... RAISING phrase requires COBOL-2002 (targeting COBOL-85)", errors[0], StringComparison.Ordinal);
+    }
+
     /// <summary>The control: where the construct is in force, a real repetition still draws COBOL2104.</summary>
     [Theory]
     [MemberData(nameof(Cases))]
