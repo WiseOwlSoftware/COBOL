@@ -10,7 +10,7 @@ import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
-T = selftest_cases.subject(__file__)   # conformance-suite/harness/status_reads.py
+T = selftest_cases.subject(__file__)   # conformance-suite/harness/critical_status.py
 
 F = "run/f.dat"
 
@@ -86,10 +86,10 @@ class _Case:
 def _tree(root, cases, entries, reading=None):
     for c in cases:
         (root / c.path).parent.mkdir(parents=True, exist_ok=True)
-        (root / c.path).write_text(f"       PROGRAM-ID. {c.test_id}.\n", encoding="utf-8")
+        (root / c.path).write_text(f"       PROGRAM-ID. {c.test_id}.\n", encoding="utf-8", newline="\n")
     path = T.path_of(root, "85")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"reading": reading or T.reading(), "tests": entries}), encoding="utf-8")
+    path.write_text(json.dumps({"reading": reading or T.reading(), "tests": entries}), encoding="utf-8", newline="\n")
 
 
 def _entry(root, case, verdict, why=""):
@@ -114,7 +114,7 @@ def case_06_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expec
     found = T.check_tree(root, cases, ["85"])
     expect("a portable test with no entry is refused, so a new test must be read", [p for p, _ in found] == ["cases/c/bad.cob"]
            and "no current status reading" in found[0][1], found)
-    (root / ok.path).write_text("       PROGRAM-ID. changed.\n", encoding="utf-8")
+    (root / ok.path).write_text("       PROGRAM-ID. changed.\n", encoding="utf-8", newline="\n")
     found = T.check_tree(root, cases, ["85"])
     expect("a changed source makes its entry stale", sorted(p for p, _ in found) == ["cases/c/bad.cob", "cases/c/ok.cob"], found)
     _tree(root, cases, {})   # the sources as first written
@@ -135,14 +135,14 @@ def case_07_a_declared_file_and_the_standard_input_are_inputs_of_the_reading(exp
     root = scratch_dir("status-reads-inputs")
     case = _Case("with", files=("data.dat",), stdin="in.txt")
     (root / "cases/c").mkdir(parents=True)
-    (root / case.path).write_text("source\n", encoding="utf-8")
-    (root / "cases/c/data.dat").write_text("one\n", encoding="utf-8")
-    (root / "cases/c/in.txt").write_text("in\n", encoding="utf-8")
+    (root / case.path).write_text("source\n", encoding="utf-8", newline="\n")
+    (root / "cases/c/data.dat").write_text("one\n", encoding="utf-8", newline="\n")
+    (root / "cases/c/in.txt").write_text("in\n", encoding="utf-8", newline="\n")
     first = T.case_inputs(root, case)
-    (root / "cases/c/data.dat").write_text("two\n", encoding="utf-8")
+    (root / "cases/c/data.dat").write_text("two\n", encoding="utf-8", newline="\n")
     expect("a declared file's content changes the digest", T.case_inputs(root, case) != first)
-    (root / "cases/c/data.dat").write_text("one\n", encoding="utf-8")
-    (root / "cases/c/in.txt").write_text("other\n", encoding="utf-8")
+    (root / "cases/c/data.dat").write_text("one\n", encoding="utf-8", newline="\n")
+    (root / "cases/c/in.txt").write_text("other\n", encoding="utf-8", newline="\n")
     expect("so does the standard input", T.case_inputs(root, case) != first)
 
 

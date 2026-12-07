@@ -398,7 +398,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   `portable: unverified` on 3 tests (PB6852) and none for the later editions' usages (PB6880: no accepted test wrote one
   below its edition).
 - **An implementor's action after a critical status is no portable expectation, and the run says whether a test pins it**
-  (`status_reads.py`, kb/Work PB6880, PB6883). "Certain classes of I-O status values indicate critical error conditions. These are:
+  (`critical_status.py` and `status_reads.py`, kb/Work PB6880, PB6883). "Certain classes of I-O status values indicate critical error conditions. These are:
   any that begin with the digit 3 or 4, and any that begin with the digit 9 that the implementor defines as critical. If the value
   of the I-O status for an input-output operation indicates such an error condition, the implementor determines what action is
   taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure" (§1985:IX.1.3.4; §1985:C.2 item 43). The
@@ -413,15 +413,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   USE procedure's end, per RESUME, per STOP RUN (or a main program's GOBACK) and the run unit's end. The USE procedure's activation
   record that the EC model opens (`ExceptionState.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
   same at every edition (the EC-free program names it in full, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`, and
-  still imports no exception namespace). `status_reads.classify` reads the lines: after a critical status the run unit may do exactly
+  still imports no exception namespace). `critical_status.classify` reads the lines: after a critical status the run unit may do exactly
   one of two things and stay portable, `use-ends-run` (a USE procedure it invoked executes STOP RUN or GOBACK, so the implementor's
   action has nothing left to decide) or `resume` (RESUME transfers control by §2023:14.9.33.4 GR2, GR3); anything else is
   `continues` (the USE procedure returned, by falling off its end or EXIT PROGRAM; another input-output statement ran outside a
   USE procedure; STOP RUN or the end of the run unit came outside one), and a status the USE procedure merely counts and returns
   from is as much a continuation as one the program displays. The reading's output is a RECORD, `wiseowl/status-reads/<edition>.json`
   (one entry per portable test the edition accepts whose program declares a file: the digest of its source, declared files and
-  standard input, its verdict and why), recorded with `status_reads.py --edition E --record` on a built tree and read by
-  `generate.py --check` (`status_reads.check_tree`, as the coverage record is read): a portable test with no current entry, a
+  standard input, its verdict and why), recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
+  `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
   stale one, or a verdict of `continues` is refused, so a new test cannot enter a portable suite in this shape. `--survey OUT.json`
   runs every test an edition accepts and records nothing, the sweep that finds what to withdraw. An output-matching sweep (what the
   program DISPLAYs of a FILE STATUS item against the expected text) is no reading of this rule: it missed a status that is only
