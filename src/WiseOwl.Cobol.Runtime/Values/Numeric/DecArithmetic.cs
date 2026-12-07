@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// expression" (§2002:15.3.1), so a body that spells its expression through these members IS the function's value in both
 /// models, and the next body written that way is right in both without a second copy.
 /// </summary>
+[GeneratedCodeCallable]
 public readonly struct DecArithmetic
 {
     private DecArithmetic(CobolRounding mode, bool standardIntermediate, CobolRounding? integerArgumentRounding)
@@ -45,11 +46,13 @@ public readonly struct DecArithmetic
     public CobolRounding? IntegerArgumentRounding { get; }
 
     /// <summary>The standard-decimal model (§2023:8.8.1.5.2): 34 digits, each result rounded by <paramref name="mode"/>.</summary>
+    [GeneratedCodeCallable]
     public static DecArithmetic Sdidi(CobolRounding mode) => new(mode, standardIntermediate: false, integerArgumentRounding: null);
 
     /// <summary>The ARITHMETIC IS STANDARD model (§2002:8.8.1.3): 32 digits, each result truncated; <paramref name="mode"/> is the
     /// engine's own operation mode, TRUNCATION or PROHIBITED, and <paramref name="integerArgumentRounding"/> the 31-digit rounding
     /// of an INTEGER argument (<see cref="IntegerArgumentRounding"/>; null at 2002).</summary>
+    [GeneratedCodeCallable]
     public static DecArithmetic Standard(CobolRounding mode, CobolRounding? integerArgumentRounding) =>
         new(mode, standardIntermediate: true, integerArgumentRounding);
 

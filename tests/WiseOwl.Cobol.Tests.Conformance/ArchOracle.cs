@@ -239,9 +239,14 @@ public static class ArchOracle
             anyClock ? ClockProgram : anyAmbient ? AmbientProgram : anyProgram ? Sha256(program.ToString()) : null, [.. absent]);
     }
 
+    /// <summary>Told the path of each assembly an observed compile wrote, before its scratch directory is removed (kb/Work PB6850:
+    /// the member-reference census of drift test D3 reads the population's assemblies through it). Unset, nothing is told.</summary>
+    internal static readonly AsyncLocal<Action<string>?> AssemblySink = new();
+
     /// <summary>The canonical observation of one driver result whose outputs went to <paramref name="scratch"/>.</summary>
     internal static Observation Observe(string scratch, CompilerDriver.Result r)
     {
+        if (r.Success && !string.IsNullOrEmpty(r.OutputDll) && File.Exists(r.OutputDll)) AssemblySink.Value?.Invoke(r.OutputDll);
         var diagnostics = new StringBuilder();
         diagnostics.Append("outcome=").Append(r.Status).Append('\n');
         foreach (var line in r.CompileOutput)
@@ -368,8 +373,11 @@ public static class ArchOracle
     /// token streams (<c>&lt;id&gt;.tokens.txt.gz</c>) and parse-tree shapes (<c>&lt;id&gt;.trees.txt.gz</c>), gzipped (the
     /// NIST programs' streams are large), and <c>cases.tsv</c>: id, population, SHA-256 of the tokens text, SHA-256 of the
     /// trees text (each of the uncompressed text).
+    /// <c>memberrefs --out FILE [--only IDS] [--jobs N]</c> is drift test D3's whole-population census
+    /// (<see cref="MemberReferenceCensus.Run"/>; the nightly's <c>member-census</c> job runs it).
     /// <c>list</c> prints the population (id TAB population) without compiling. Exit 0 on success; 2 on a usage
-    /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw.
+    /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw; 5 when
+    /// <c>memberrefs</c> finds a member reference the generated catalogue lacks.
     /// </summary>
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
@@ -382,7 +390,7 @@ public static class ArchOracle
             switch (args[i])
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
-                case "--only" when i + 1 < args.Length && verb is "digests" or "parse": only = args[++i]; break;
+                case "--only" when i + 1 < args.Length && verb is "digests" or "parse" or "memberrefs": only = args[++i]; break;
                 // child-budget-exempt: the oracle's own thread count, see `jobs` above.
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
@@ -396,8 +404,8 @@ public static class ArchOracle
             return 0;
         }
 
-        if (verb is not ("capture" or "parse" or "digests") || outDir is null)
-            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR' or 'digests --out FILE'");
+        if (verb is not ("capture" or "parse" or "digests" or "memberrefs") || outDir is null)
+            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR', 'digests --out FILE' or 'memberrefs --out FILE'");
         if (CompiledProgramCache.Enabled)
         {
             stderr.WriteLine($"error: the compiled-program cache is on; run with {CompiledProgramCache.SwitchVariable}=off");
@@ -411,6 +419,9 @@ public static class ArchOracle
             var wanted = File.ReadAllLines(only).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal);
             cases = [.. cases.Where(c => wanted.Contains(c.Id))];
         }
+
+        if (verb == "memberrefs")
+            return MemberReferenceCensus.Run(cases, jobs, MemberReferenceCensus.Catalogued(), outDir, stdout);
 
         var lines = new string[cases.Count];
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
@@ -473,7 +484,7 @@ public static class ArchOracle
     private static int Usage(TextWriter stderr, string message)
     {
         stderr.WriteLine($"error: {message}");
-        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N]");
+        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N]");
         return 2;
     }
 

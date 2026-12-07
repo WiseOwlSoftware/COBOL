@@ -22,6 +22,7 @@ public static partial class CobolIntrinsics
     /// <summary>The rational bounds a §15.x.3 "The value of argument-1 shall be …" rule states for the §2023:15.4.1
     /// binary64 family — the whole set, read off the standard (<c>IntrinsicArgumentDomainDriftTests</c> keeps the
     /// catalog's <c>Domain</c> column equal to it).</summary>
+    [GeneratedCodeCallable]
     public enum ArgumentDomain
     {
         /// <summary>[−1, +1] — ACOS §2023:15.8.3 AR2, ASIN §2023:15.10.3 rule 2.</summary>
@@ -50,6 +51,7 @@ public static partial class CobolIntrinsics
     /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="RealResult"/>,
     /// which the renderer wraps around every domain row's result and no other (kb/Work PB6042), hands back the §2023:15.3
     /// documented default exactly as for every other rejected argument.</returns>
+    [GeneratedCodeCallable]
     public static double DomainScaled(Int128 unscaled, int scale, ArgumentDomain domain, string function, string rule) =>
         Admits(domain, CompareScaled(unscaled, scale, -1), (int)Int128.Sign(unscaled),
                CompareScaled(unscaled, scale, 1))
@@ -57,6 +59,7 @@ public static partial class CobolIntrinsics
             : DomainViolation(domain, function, rule);
 
     /// <inheritdoc cref="DomainScaled"/>
+    [GeneratedCodeCallable]
     public static double DomainDec(CobolDec value, ArgumentDomain domain, string function, string rule) =>
         AdmitsDec(value, domain) ? value.ToDouble() : DomainViolation(domain, function, rule);
 
@@ -67,6 +70,7 @@ public static partial class CobolIntrinsics
     /// LEGAL argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
     /// argument raises exactly as <c>DomainDec</c> does and comes back <c>null</c> — the carrier's NaN — which the
     /// body turns into the NaN every rejected argument becomes on its way to the §2023:15.3 default.</summary>
+    [GeneratedCodeCallable]
     public static CobolDec? DomainDecAdmitted(CobolDec value, ArgumentDomain domain, string function, string rule)
     {
         if (AdmitsDec(value, domain)) return value;
@@ -79,6 +83,7 @@ public static partial class CobolIntrinsics
                Math.Sign(CobolDec.Compare(value, OneDec)));
 
     /// <inheritdoc cref="DomainScaled"/>
+    [GeneratedCodeCallable]
     public static double DomainReal(double value, ArgumentDomain domain, string function, string rule) =>
         !double.IsNaN(value) && Admits(domain, value.CompareTo(-1d), Math.Sign(value),
                value.CompareTo(1d))
@@ -130,11 +135,17 @@ public static partial class CobolIntrinsics
     // (IntrinsicRenderer.FloatBody applies it from the catalog row's Domain column). A second test here, on the
     // double, would be the partial copy PB952 removed — and for a legal argument rounded onto a bound it would
     // raise where the rule does not.
+    [GeneratedCodeCallable]
     public static double Acos(double x) => Math.Acos(x);     // §2023:15.8.4 RV1 — arccos in [0, π]
+    [GeneratedCodeCallable]
     public static double Asin(double x) => Math.Asin(x);     // §2023:15.10.4 RV1 — arcsin in [−π/2, π/2]
+    [GeneratedCodeCallable]
     public static double Atan(double x) => Math.Atan(x);     // §2023:15.11 — arctan in (−π/2, π/2)
+    [GeneratedCodeCallable]
     public static double Cos(double x) => Math.Cos(x);       // §2023:15.20
+    [GeneratedCodeCallable]
     public static double Sin(double x) => Math.Sin(x);       // §2023:15.82
+    [GeneratedCodeCallable]
     public static double Tan(double x) => Math.Tan(x);       // §2023:15.89
     /// <summary>SQRT (§2023:15.84) on the NATIVE carrier.</summary>
     /// <remarks><para>§2023:15.84.3 <b>rule 2</b> ("The value of argument-1 shall be zero or positive") is decided by the
@@ -149,8 +160,11 @@ public static partial class CobolIntrinsics
     /// IEEE-faithful and prints the sign. <c>Math.Abs</c> IS rule 4, and it is the only input on which it does
     /// any work.</para>
     /// <para>The APPROXIMATION half needs nothing: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded.</para></remarks>
+    [GeneratedCodeCallable]
     public static double Sqrt(double x) => Math.Abs(Math.Sqrt(x));   // §2023:15.84.4 RV4 — the ABSOLUTE value (|−0.0| = +0.0)
+    [GeneratedCodeCallable]
     public static double Log(double x) => Math.Log(x);       // §2023:15.55 — domain: the screen (§2023:15.55.3 AR2)
+    [GeneratedCodeCallable]
     public static double Log10(double x) => Math.Log10(x);   // §2023:15.56 — domain: the screen (§2023:15.56.3 AR2)
 
     // ── The EXACT-INTAKE bodies: an exact argument taken UNNARROWED (kb/Work PB999, PB1041) ─────────────────────
@@ -176,6 +190,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.55 LOG of an exact argument: ln(Sig·10^Exp) = ln Sig + Exp·ln 10 off the normal binary64 range
     /// (|result| ≥ ~700 there, so the sum loses nothing to cancellation), and ln(1 + u) of the EXACT u = x − 1 near 1
     /// (<see cref="LogOnePlus"/>), where ln is ill-conditioned. <c>null</c> = rejected by §2023:15.55.3 r2.</summary>
+    [GeneratedCodeCallable]
     public static double Log(CobolDec? x) =>
         x is not { } v ? double.NaN
         : NearOne(v, out double u) ? LogOnePlus(u)
@@ -183,6 +198,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.56 LOG10 of an exact argument: log10 Sig + Exp off the normal binary64 range, and log10(1 + u)
     /// of the EXACT u = x − 1 near 1. <c>null</c> = rejected by §2023:15.56.3 r2.</summary>
+    [GeneratedCodeCallable]
     public static double Log10(CobolDec? x) =>
         x is not { } v ? double.NaN
         : NearOne(v, out double u) ? Log10OnePlus(u)
@@ -218,6 +234,7 @@ public static partial class CobolIntrinsics
     /// <see cref="SqrtDec"/>). Off the normal binary64 range the root is taken on the exact carrier
     /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed — SQRT(10^−400) is the representable 10^−200, not the
     /// root of an underflowed +0.0. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    [GeneratedCodeCallable]
     public static double Sqrt(CobolDec? x) =>
         x is not { } v ? double.NaN
         : v.ToDouble() is var d && (v.Sig == 0 || double.IsNormal(d)) ? Sqrt(d)
@@ -226,6 +243,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.8 ACOS of an exact argument: past |x| = ½ it is 2·asin(√((1 − |x|)/2)) (π minus that for a
     /// negative x) over the EXACT 1 − |x| — at ±1 the arccosine is ill-conditioned, and ACOS(1 − 10^−26) is
     /// 1.414·10^−13, where the arccosine of its binary64, 1.0, is 0. <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
+    [GeneratedCodeCallable]
     public static double Acos(CobolDec? x)
     {
         if (x is not { } v) return double.NaN;
@@ -237,6 +255,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.10 ASIN of an exact argument: past |x| = ½ it is ±(π/2 − arccos |x|) over the EXACT 1 − |x|
     /// (<see cref="AcosOfMagnitude"/>). <c>null</c> = rejected by §2023:15.10.3 r2.</summary>
+    [GeneratedCodeCallable]
     public static double Asin(CobolDec? x)
     {
         if (x is not { } v) return double.NaN;
@@ -259,6 +278,7 @@ public static partial class CobolIntrinsics
     /// (<see cref="ReduceQuarterTurns"/>) — sin(10^400) is an ordinary value in [−1, +1], not sin(+∞), sin(10^40) is
     /// sin of 10^40, not of the binary64 nearest it, and sin(3.14159265358979323) is the 8.46·10^−18 its residue
     /// makes it.</summary>
+    [GeneratedCodeCallable]
     public static double Sin(CobolDec x)
     {
         double d = x.ToDouble();
@@ -275,6 +295,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.20 COS of an exact argument (<see cref="ReduceQuarterTurns"/>).</summary>
+    [GeneratedCodeCallable]
     public static double Cos(CobolDec x)
     {
         double d = x.ToDouble();
@@ -294,6 +315,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.89 TAN of an exact argument: tan r in an even quadrant, −cot r in an odd one — TAN of an argument
     /// just below π/2 is the reciprocal of its residue, not tan of the binary64 nearest π/2
     /// (<see cref="ReduceQuarterTurns"/>).</summary>
+    [GeneratedCodeCallable]
     public static double Tan(CobolDec x)
     {
         double d = x.ToDouble();
@@ -358,10 +380,12 @@ public static partial class CobolIntrinsics
         v.TryBinary64(out double binary64) ? binary64 : InBinary64Range(v.ToDouble(), v.Sign != 0, function);
 
     /// <summary>§2023:15.34 EXP of a floating argument — e^x is never zero, so a finite argument's zero is an underflow.</summary>
+    [GeneratedCodeCallable]
     public static double Exp(double x) =>                      // §2023:15.34 — e ** argument (COBOL-2002+)
         double.IsFinite(x) ? InBinary64Range(Math.Exp(x), nonzero: true, "EXP") : Math.Exp(x);
 
     /// <summary>§2023:15.35 EXP10 of a floating argument — as <see cref="Exp(double)"/>.</summary>
+    [GeneratedCodeCallable]
     public static double Exp10(double x) =>                    // §2023:15.35 — 10 ** argument (COBOL-2002+)
         double.IsFinite(x) ? InBinary64Range(Math.Pow(10, x), nonzero: true, "EXP10") : Math.Pow(10, x);
 
@@ -371,6 +395,7 @@ public static partial class CobolIntrinsics
     /// amplified and the overload IS the double body; past |x| = 1000 the result is outside binary64 whatever the
     /// argument's digits, which <see cref="InBinary64Range"/> makes the size error condition (kb/Work PB1566) — an
     /// SDIDI argument past binary64's own range narrows to ±∞ and lands there too, correctly.</summary>
+    [GeneratedCodeCallable]
     public static double Exp(CobolDec x)
     {
         double d = x.ToDouble();
@@ -381,6 +406,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.35 EXP10 of an exact argument: 10^i · 10^f, as <see cref="Exp(CobolDec)"/> (condition number
     /// |x|·ln 10).</summary>
+    [GeneratedCodeCallable]
     public static double Exp10(CobolDec x)
     {
         double d = x.ToDouble();
@@ -396,9 +422,11 @@ public static partial class CobolIntrinsics
         CobolDec.Sub(x, CobolDec.From((Int128)integer, 0), CobolRounding.NearestEven).ToDouble();
 
     /// <summary>E (§2023:15.27, COBOL-2002+): the value of e — 2.718281828459045235360287… approximated in double.</summary>
+    [GeneratedCodeCallable]
     public static double E() => Math.E;
 
     /// <summary>PI (§2023:15.73, COBOL-2002+): the value of π — 3.141592653589793238462643… approximated in double.</summary>
+    [GeneratedCodeCallable]
     public static double Pi() => Math.PI;
 
     // ── Financial (ISO §2023:15.9 / §2023:15.74) ─────────────────────────────────────────────────────────────────────────
@@ -426,6 +454,7 @@ public static partial class CobolIntrinsics
     /// exactly 1.0 for every rate below 2^−53: ANNUITY(1E−17, 12) divided by 0 and stored 0 where the value is
     /// 1/12 + 13/24·rate. <see cref="LogOnePlus"/> and <see cref="ExpMinusOne"/> carry the rate at its own relative
     /// precision, so the result is the ordinary §2023:15.4.1 approximation for every legal rate.</remarks>
+    [GeneratedCodeCallable]
     public static double Annuity(double rate, double periods) =>
         periods <= 0 ? AnnuityDomain(rate, periods)          // r2 (rate ≥ 0) is the screen's (kb/Work PB952)
         : rate == 0 ? 1d / periods : rate / -ExpMinusOne(-periods * LogOnePlus(rate));
@@ -449,6 +478,7 @@ public static partial class CobolIntrinsics
     /// base from a NARROWED rate divided by 0 and answered ±∞ (then EC-ARGUMENT-FUNCTION) for a rate §2023:15.74.3 AR2
     /// admits, where the base is 10^−20 and the value 100 · 10^20. Formed on the exact carrier and only then
     /// narrowed, the base keeps binary64's RELATIVE error, which is the §2023:15.4.1 native approximation.</remarks>
+    [GeneratedCodeCallable]
     public static double PresentValue(double discountBase, params ReadOnlySpan<double> amounts)
     {
         RequireArguments(amounts.Length, "PRESENT-VALUE");
@@ -463,16 +493,19 @@ public static partial class CobolIntrinsics
     /// <summary>PRESENT-VALUE's discount base <c>1 + argument-1</c> formed on the rate's EXACT carrier (an SDIDI, or
     /// a scaled operand lifted exactly by <c>CobolDec.From</c>) and only then narrowed (kb/Work PB1000).
     /// <c>null</c> = rejected by the ONE screen (<see cref="DomainDecAdmitted"/>) — the carrier's NaN.</summary>
+    [GeneratedCodeCallable]
     public static double PresentValueBase(CobolDec? rate) =>
         rate is not { } r ? double.NaN : CobolDec.Add(OneDec, r, CobolRounding.NearestEven).ToDouble();
 
     /// <summary>The discount base of a FLOATING rate: the operand IS its binary64, so <c>1 + rate</c> is its own
     /// value (exact by Sterbenz's lemma for every rate in [−1, −½], where the cancellation lives).</summary>
+    [GeneratedCodeCallable]
     public static double PresentValueBase(double rate) => 1 + rate;
 
     // ── Statistics over doubles (ISO §2023:15.86 / §2023:15.98) ─────────────────────────────────────────────────────────
 
     /// <summary>VARIANCE (§2023:15.98.4): the mean of the squared deviations from the arguments' arithmetic mean.</summary>
+    [GeneratedCodeCallable]
     public static double Variance(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -499,6 +532,7 @@ public static partial class CobolIntrinsics
     /// bodies composed — <see cref="Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
     /// §2023:15.84.4 RV4's absolute value are inherited from the ONE SQRT body rather than re-decided (kb/Work
     /// PB246/PB257).</summary>
+    [GeneratedCodeCallable]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -522,6 +556,7 @@ public static partial class CobolIntrinsics
     // whose EAE is evaluated in binary64 (CONFORMANCE.md DOC-A.1-92b, the exact family's determination for the same case).
 
     /// <summary>§2023:15.98 VARIANCE of an all-exact argument list: §2023:15.98.4's EAE on the exact values, then narrowed.</summary>
+    [GeneratedCodeCallable]
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -531,6 +566,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.86 STANDARD-DEVIATION of an all-exact argument list: §2023:15.86.4 RV1's
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c> on the exact values (<see cref="StdDevExact"/>), then
     /// narrowed.</summary>
+    [GeneratedCodeCallable]
     public static double StandardDeviation(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -542,6 +578,7 @@ public static partial class CobolIntrinsics
     /// on exact arguments decides it — <see cref="PresentValueExact"/>'s exact test of the discount base, through the ONE
     /// <see cref="PresentValueDomain"/> raise site, whose §2023:15.3 default 0 comes back unchanged — so a leading
     /// table(ALL) rate needs no nullable element inside the enumerated <c>CobolExact[]</c>.</summary>
+    [GeneratedCodeCallable]
     public static double PresentValue(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
         RequireArguments(amounts.Length, "PRESENT-VALUE");
@@ -556,6 +593,7 @@ public static partial class CobolIntrinsics
     /// static here let a second run unit in one process continue the first's seeded sequence (kb/Work PB307).
     /// The spec form (one current sequence that seeded calls restart and argument-less calls
     /// continue) is implemented here per the scout brief §4.1; it also satisfies the 0 ≤ r &lt; 1 NIST range checks.</summary>
+    [GeneratedCodeCallable]
     public static double Random() => RunUnit.Current.Random.Next();
 
     /// <summary>RANDOM (seed) (§2023:15.75.3 rules 2/3): starts a NEW sequence from the seed and returns its first
@@ -583,6 +621,7 @@ public static partial class CobolIntrinsics
     /// with a wide margin — and folds every wider seed onto that window, which r3 permits: the subset yielding
     /// DISTINCT sequences need only include the floor, not exhaust the domain.</para>
     /// </remarks>
+    [GeneratedCodeCallable]
     public static double Random(Int128 seed)
     {
         if (seed < 0)

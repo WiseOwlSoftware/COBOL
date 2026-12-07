@@ -31,6 +31,7 @@ public static partial class CobolNum
     /// <see cref="NumProfile.ByteForm"/>. The result is EXACTLY the item's image width: its
     /// <see cref="NumProfile.StorageLength"/> for a binary/packed form, its digit run (plus a separate sign
     /// position) for the zoned form.</summary>
+    [GeneratedCodeCallable]
     public static string FormatImage(Int128 unscaled, in NumProfile item) => item.ByteForm switch
     {
         NumericByteForm.Zoned => FormatDisplay(unscaled, item),
@@ -48,6 +49,7 @@ public static partial class CobolNum
     /// the store never changes a sign). BINARY and PACKED-DECIMAL images write the value's sign, the representation
     /// this implementation documents for them. From 2014 the compiler never calls this (the sign is "the sign of the
     /// numeric value", §2014:14.9.24.3 GR6d.2.a).</summary>
+    [GeneratedCodeCallable]
     public static string FormatImageSendersSign(Int128 unscaled, bool senderNegative, in NumProfile item) =>
         unscaled == 0 && senderNegative && item.Signed && item.ByteForm is NumericByteForm.Zoned
             ? FormatDisplaySigned(Int128.Zero, true, item)
@@ -56,32 +58,41 @@ public static partial class CobolNum
     /// <summary>Is a sending VALUE negative? The one sign test of <see cref="FormatImageSendersSign"/>'s
     /// <c>senderNegative</c> over every carrier a sending value is rendered on, so the compiler reads the sender ONCE
     /// and asks its sign before the store truncates it.</summary>
+    [GeneratedCodeCallable]
     public static bool IsNegative(long value) => value < 0;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(Int128 value) => value < 0;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(UInt128 value) => false;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(ulong value) => false;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(double value) => value < 0;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(CobolDec value) => value.Sig < 0;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(CobolWide value) => value.Sign < 0;
 
     /// <inheritdoc cref="IsNegative(long)"/>
+    [GeneratedCodeCallable]
     public static bool IsNegative(CobolExact value) => value.Sign < 0;
 
     /// <summary>Storage-shape bridge (the <see cref="FormatDisplay(string, in NumProfile)"/> pattern): a field whose
     /// backing the whole-group analysis already turned into its character IMAGE is in image form — pass it
     /// through. Lets the compiler emit ONE expression whose field storage is decided later.</summary>
+    [GeneratedCodeCallable]
     public static string FormatImage(string image, in NumProfile item) => image;
 
     /// <summary>Store a (possibly spliced) record image back into a numeric field — the write half of an image
@@ -89,12 +100,15 @@ public static partial class CobolNum
     /// dummy selects the conversion for the field's ACTUAL storage, the same overload bridge
     /// <see cref="StoreDisplay(string, in NumProfile, long)"/> is: a native field decodes, an image-stored field
     /// keeps the image.</summary>
+    [GeneratedCodeCallable]
     public static long StoreImage(string image, in NumProfile item, long current) => (long)ParseImage(image, item);
 
     /// <inheritdoc cref="StoreImage(string, in NumProfile, long)"/>
+    [GeneratedCodeCallable]
     public static Int128 StoreImage(string image, in NumProfile item, Int128 current) => ParseImage(image, item);
 
     /// <inheritdoc cref="StoreImage(string, in NumProfile, long)"/>
+    [GeneratedCodeCallable]
     public static string StoreImage(string image, in NumProfile item, string current) => image;
 
     /// <summary>The UNSIGNED carrier lanes (kb/Work PB164): a <c>ulong</c>/<c>UInt128</c>-carried
@@ -112,16 +126,19 @@ public static partial class CobolNum
     /// <c>00…01</c>. Measured, not deduced — a windowed <c>PIC 9(31) COMP-5</c> round trip came back 1.
     /// The 8-byte lane never tripped it (every <c>ulong</c> is a non-negative <c>Int128</c>), but it routes
     /// through the same door so the fix cannot rot back in.</para></summary>
+    [GeneratedCodeCallable]
     public static string FormatImage(ulong unscaled, in NumProfile item) =>
         FormatImage((UInt128)unscaled, item);
 
     /// <inheritdoc cref="FormatImage(ulong, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static string FormatImage(UInt128 unscaled, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Binary
             ? BinaryBytes(Mask(unscaled, Width(item)), Width(item))
             : FormatImage(unchecked((Int128)unscaled), item);
 
     /// <inheritdoc cref="FormatImage(ulong, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static ulong StoreImage(string image, in NumProfile item, ulong current) =>
         unchecked((ulong)ParseImage(image, item));
 
@@ -132,10 +149,12 @@ public static partial class CobolNum
     /// Without it, a wide unsigned COMP-5 window decoded SIGNED — a silent wrong answer above Int128.MaxValue's
     /// bit pattern. A ulong-carried item needs no twin: the signed lane already returns its full width as a
     /// non-negative Int128 (the ulong twin had no emitter and was deleted, kb/Work PB2181).</summary>
+    [GeneratedCodeCallable]
     public static UInt128 ParseImageU128(string image, in NumProfile item) =>
         unchecked((UInt128)ParseImage(image, item));
 
     /// <inheritdoc cref="FormatImage(ulong, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static UInt128 StoreImage(string image, in NumProfile item, UInt128 current) =>
         unchecked((UInt128)ParseImage(image, item));
 
@@ -148,6 +167,7 @@ public static partial class CobolNum
     /// Ieee32 profile narrows to binary32 first (the item's own precision).
     /// DISTINCTLY NAMED (not FormatImage overloads): an integer argument converts implicitly to BOTH Int128
     /// and float, so overloading made every integer call site ambiguous (CS0121).</summary>
+    [GeneratedCodeCallable]
     public static string FormatImageFloat(double value, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Ieee32
             ? FormatIeeeBits(BitConverter.SingleToUInt32Bits((float)value), 4, item.FloatLittleEndian)
@@ -162,6 +182,7 @@ public static partial class CobolNum
     /// group image round trip quieted one that §2023:14.9.25.4 GR6c says "is transferred to the receiving data
     /// item without change". The emitter picks this lane from the ITEM (<c>RuntimeApi.NumFormatImageFloat</c>'s
     /// <c>single</c> argument), never from the value's C# type. Distinctly named for its twin's CS0121 reason.</summary>
+    [GeneratedCodeCallable]
     public static string FormatImageSingle(float value, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Ieee32
             ? FormatIeeeBits(BitConverter.SingleToUInt32Bits(value), 4, item.FloatLittleEndian)
@@ -171,12 +192,14 @@ public static partial class CobolNum
     /// binary32 bits reinterpreted as a <c>float</c>, never through <see cref="ParseImageFloat"/>'s <c>double</c>,
     /// whose Ieee32 arm widens and so quiets a signaling NaN (kb/Work PB961). <see cref="ParseImageFloat"/> stays
     /// the ARITHMETIC read, where the widening is the operation.</summary>
+    [GeneratedCodeCallable]
     public static float ParseImageSingle(string image, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Ieee32
             ? BitConverter.UInt32BitsToSingle((uint)ImageFloatBits(image, item))
             : (float)ParseImageFloat(image, item);
 
     /// <inheritdoc cref="FormatImageFloat(double, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static double ParseImageFloat(string image, in NumProfile item)
     {
         ulong bits = ImageFloatBits(image, item);
@@ -203,10 +226,12 @@ public static partial class CobolNum
     }
 
     /// <inheritdoc cref="FormatImageFloat(double, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static float StoreImage(string image, in NumProfile item, float current) =>
         ParseImageSingle(image, item);
 
     /// <inheritdoc cref="FormatImageFloat(double, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static double StoreImage(string image, in NumProfile item, double current) =>
         ParseImageFloat(image, item);
 
@@ -220,6 +245,7 @@ public static partial class CobolNum
 
     /// <summary>Decode an item's record-image bytes back to its unscaled value — the inverse of
     /// <see cref="FormatImage(Int128, in NumProfile)"/>.</summary>
+    [GeneratedCodeCallable]
     public static Int128 ParseImage(string image, in NumProfile item) => item.ByteForm switch
     {
         NumericByteForm.Zoned => ParseDisplay(image, item),
@@ -262,6 +288,7 @@ public static partial class CobolNum
     /// <para>With checking OFF the flag test short-circuits before the O(digits) scan and the caller's tolerant
     /// value stands — byte-behaviour-identical to a pre-slice build, which is conformant because the standard
     /// makes the result of the reference UNDEFINED in exactly this case.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 ParseImageSending(string image, in NumProfile item)
     {
         if (ExceptionState.DataIncompatibleChecking && !IsNumericImage(image, item))
@@ -276,6 +303,7 @@ public static partial class CobolNum
         + "(ISO §2023:14.6.13.2 rule 2 — it would evaluate to false in a numeric class condition)";
 
     /// <inheritdoc cref="ParseImageSending(string, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static UInt128 ParseImageU128Sending(string image, in NumProfile item) =>
         unchecked((UInt128)ParseImageSending(image, item));
 
@@ -286,6 +314,7 @@ public static partial class CobolNum
     /// execution of a statement" with no numeric-context qualification, so <c>DISPLAY N</c> and
     /// <c>MOVE N TO alphanumeric-item</c> reference it exactly as <c>ADD 1 TO N</c> does — the same two
     /// exemptions, the same raise, the same verbatim value once it has been reported.</summary>
+    [GeneratedCodeCallable]
     public static string SendingImage(string image, in NumProfile item)
     {
         if (ExceptionState.DataIncompatibleChecking && !IsNumericImage(image, item))
@@ -298,6 +327,7 @@ public static partial class CobolNum
     /// that is NOT a valid representation — a numeric item still holding the spaces it was initialized with, such as an unused DEBUG-SUB-n — is
     /// copied as it stands, its separate sign character dropped, because the standard leaves the content of such a sender undefined and
     /// GnuCOBOL's display-to-alphanumeric MOVE copies the characters; decoding it would fabricate the digits <c>0000</c> for spaces.</summary>
+    [GeneratedCodeCallable]
     public static string DeSignImage(string image, in NumProfile item, int digits)
     {
         if (IsNumericImage(image, item)) return FormatUnsignedDisplay(ParseImage(image, item), digits);
@@ -307,6 +337,7 @@ public static partial class CobolNum
 
     /// <summary><see cref="DeSignImage"/> as the checked sending read of §2023:14.6.13.2 GR2 (the twin of <see cref="SendingImage"/>): invalid content
     /// raises EC-DATA-INCOMPATIBLE under checking, and the verbatim digits stand once it has been reported.</summary>
+    [GeneratedCodeCallable]
     public static string DeSignImageSending(string image, in NumProfile item, int digits)
     {
         if (ExceptionState.DataIncompatibleChecking && !IsNumericImage(image, item))
@@ -345,6 +376,7 @@ public static partial class CobolNum
     /// here keeps the fixed-point raise off a float operand rather than double-reporting it.</item>
     /// </list>
     /// </summary>
+    [GeneratedCodeCallable]
     public static bool IsNumericImage(string? image, in NumProfile item) => item.ByteForm switch
     {
         NumericByteForm.Zoned => IsNumericZonedImage(image, item),

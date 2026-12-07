@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>⛔ GR6c IS THE RULE FROM COBOL-2002 (kb/Work PB5186): §1985:VI.6.2.3 GR5c refuses a negative base only when no real number is the
 /// result, which is <see cref="Binary64(double, CobolExact)"/>; that edition's zero-base rule (§1985:VI.6.2.3 GR5a) is GR6a's.</para>
 /// </remarks>
+[GeneratedCodeCallable]
 public static class CobolPower
 {
     /// <summary>Which §2023:8.8.1.2 rule-6 refusal, if any, the four facts of an operand pair state: GR6a for a zero base whose exponent
@@ -60,6 +61,7 @@ public static class CobolPower
 
     /// <summary>Native <c>**</c> on the FLOATING carrier: the §2023:8.8.1.3 implementor-defined approximation, screened by rule 6 first.
     /// From COBOL-2002; the COBOL-85 rule for a negative base is <see cref="Binary64(double, CobolExact)"/>'s.</summary>
+    [GeneratedCodeCallable]
     public static double Binary64(double b, double e)
     {
         ScreenRule6(b, e);
@@ -71,6 +73,7 @@ public static class CobolPower
     /// (<see cref="CobolFloat.InBinary64Range"/>, kb/Work PB1581): <c>C ** 2</c> over a COMP-2 holding 1.0E+300 is EC-SIZE-OVERFLOW, not
     /// +Infinity. A nonzero base's power is never zero. <paramref name="taken"/>: the conditions whose checking is enabled
     /// (kb/Work PB4092).</summary>
+    [GeneratedCodeCallable]
     public static double Binary64Checked(double b, double e, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, e), b, e, taken);
 
@@ -84,6 +87,7 @@ public static class CobolPower
     /// is the one rule 6 states, and a non-negative base is <see cref="Binary64(double, double)"/> unchanged. GR5b (the positive of two
     /// real results) needs no step: for an odd denominator the real root is unique, and <c>Math.Pow</c> of a positive base returns the
     /// positive one.</summary>
+    [GeneratedCodeCallable]
     public static double Binary64(double b, CobolExact exponent)
     {
         double e = exponent.AsBinary64();
@@ -98,6 +102,7 @@ public static class CobolPower
 
     /// <summary><see cref="Binary64(double, CobolExact)"/> where a range condition's checking is ENABLED, through the one range check
     /// <see cref="Binary64Checked(double, double, SizeChecks)"/> applies.</summary>
+    [GeneratedCodeCallable]
     public static double Binary64Checked(double b, CobolExact exponent, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, exponent), b, exponent.AsBinary64(), taken);
 

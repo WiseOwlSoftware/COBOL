@@ -59,8 +59,8 @@ internal static class CilLowering
         if (Admit(program, options, refusals) is not { } unit) return new CilLoweringResult(null, refusals.All, library);
 
         var module = new IlModule(options.AssemblyName, IlModuleKind.ConsoleApplication);
-        var catalog = new RuntimeCatalog(new ReferenceImporter(module));
-        new ProgramLowering(module, catalog, program, unit, options, refusals).Lower();
+        var imports = new ReferenceImporter(module);
+        new ProgramLowering(module, imports, program, unit, options, refusals).Lower();
         return refusals.Any ? new CilLoweringResult(null, refusals.All, library) : new CilLoweringResult(module, [], library);
     }
 
