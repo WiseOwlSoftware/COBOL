@@ -2,53 +2,19 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-2",
  "rule-digest": "bbc9afa11d3f",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-d",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-c",
   "sources": {
-   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
-   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
+   "reader": "aa1399aaf82becf2578b7c1ab8c1b365f582f7e12a2e7fd21e2701fa8970d5da",
+   "refuter": "37606047efc16014cc99ef423ce02d11b86341b4c24b3d305be6fecac38bdf6d"
   },
   "imported": {
-   "reader": "a42b59992adec4f3b71fffd7b91beaa44d9729669900b2cf9dc6850931a12711",
-   "refuter": "3c844c73f0b07d359f6043f129e34d93aa16bc8d8ef01fb8bb3aa3e08bc4029f"
+   "reader": "fd99c50f68c3f62c607d041415875fc070f6b01c117e902cc37d27e570dbe770",
+   "refuter": "63c6c66890ff3e5da2edbf82d3261c9634d576faca09f693958daebc6865bc1d"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-IV.4.2.2.2.3-2",
   "verdict": "CONFORMS",
-  "requirement": "SPACE, SPACES, ALL SPACE and ALL SPACES (equivalent spellings) each stand for one or more space characters: a run filling the associated item where it is associated (MOVE, comparison, VALUE, INSPECT pattern) and one space where it is not (DISPLAY, STRING); a numeric receiver of SPACE is refused by the MOVE and VALUE rules.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/FigurativeLiterals.cs#FillText",
-  "edition-consulted": [],
-  "edition-search": "grep Edition|Has( in Binding/FigurativeConstants.cs and Backend Roslyn/FigurativeLiterals.cs: none; the SPACE character is the same at every edition",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness displays SPACE, QUOTE and ZERO; the probes add ALL SPACES, alphabetic, group and edited receivers, comparisons, STRING, INSPECT TALLYING/REPLACING and the numeric refusals",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/sp1.cob",
-    "printed": "1[    ][ ][ ] 2[   ] 3[    ] 4[     ] 5 EQ 6 EQ 7[A B*******] 04 8 02 9[a-b-c] 10 EQ",
-    "expected": "VALUE SPACE fills X(4); DISPLAY SPACE and ALL SPACES show one space; MOVE fills alphabetic, group and edited items; comparisons equal; STRING sends one space; INSPECT counts and replaces single spaces"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/sp2.cob",
-    "printed": "COBOL0819 ... the figurative constant SPACE shall not be moved to a numeric or numeric-edited item (§1985:VI.6.19.4 GR3a)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/sp3.cob",
-    "printed": "COBOL1657 ... the VALUE of a numeric item shall be numeric or ZERO (§1985:VI.5.15.4 GR1a)",
-    "expected": "refused"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:IV.4.2.2.2.3 GR2",
-    "check": "OK  §1985:IV.4.2.2.2.3 GR2  (4.2.2.2.3 Figurative Constant Values)  the text is in GR2"
-   }
-  ],
-  "notes": "Classify maps every spelling (with or without ALL, singular or plural) to the one SPACE kind, whose fill character is the space; its length follows the context rules, checked here in associated and non-associated positions. No edition switch on the path.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -56,13 +22,45 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "rule-id": "1985-GR-IV.4.2.2.2.3-2",
+  "requirement": "At 1985 SPACE/SPACES (with or without ALL) stand for a string of space characters whose length follows the context: the associated item's size in a VALUE, MOVE or comparison (before JUSTIFIED), one character in DISPLAY/STOP/STRING/UNSTRING; admitted where a nonnumeric literal is, refused where only a numeric literal or a numeric receiver is allowed.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#KindOf; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#FillText",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|DialectLevel|Year|IsAvailable in FigurativeConstants.cs and FigurativeLiterals.cs: zero hits; FillChar's only non-space arm for SPACE is the Boolean category (D-B2), a category 1985 does not have.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness checks the space character in a MOVE/DISPLAY; not ALL SPACES, JUSTIFIED, group/edited receivers, comparisons, STRING/INSPECT/STOP, or the numeric refusals",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/sp1.cob",
+    "printed": "V=[   ] W=[   ] / X=[     ] / X2=[     ] / J=[     ] / G=[    ] / AE=[   ] / EQ1 / NE2 / NE3 / EQ4 / EQ5 / [ ][ ] / S=[A B***] P=04 / Y=[A A A] / C=002 / GT / REFMOD SP / AFTER STOP",
+    "expected": "VALUE and MOVE fill the item with spaces (JUSTIFIED, group, edited); comparisons against SPACE/ALL SPACE in either order; one character in DISPLAY and STRING; INSPECT BY/FOR SPACE; a reference-modified operand; STOP SPACE continues"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-c/src/sp2.cob",
+    "printed": "error COBOL0819 x2: the figurative constant SPACE shall not be moved to a numeric or numeric-edited item (§1985:VI.6.19.4 GR3a); error COBOL0844: figurative constant 'SPACE' is not a numeric operand",
+    "expected": "SPACE refused against numeric and numeric-edited receivers and as an arithmetic operand (only ZERO stands for a numeric literal)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.2.2.2.3 GR2",
+    "check": "OK  §1985:IV.4.2.2.2.3 GR2  the text is in GR2"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.2.3 GRL2.2",
+    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.2  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.2"
+   }
+  ],
+  "notes": "KindOf maps SPACE/SPACES to 'S', Classify strips the optional ALL, and FillChar/Fill repeat ' ' to the anchor's length. sp2's other diagnostic (COBOL0900 on VALUE 1 for a numeric-edited item) belongs to the VALUE clause rule, not this one."
  },
  "refuter": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-2",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "src/sa.cob (runs/sa-001, sa-002): VALUE SPACES on ZZ9.9 -> 5 spaces, VALUE ALL SPACE on A(3), IF N3 = SPACE (NE), IF X5 = SPACE with an inner A (NE), SPACES = X5(1:2) (EQ), INITIALIZE REPLACING ALPHANUMERIC BY SPACE ('  12'), MOVE SPACE to ref-mod (A  D), NOT EQUAL ALL SPACES; MOVE SPACES TO 9(3) refused COBOL0819 (§1985:VI.6.19.4 GR3a). OK  §1985:IV.4.2.2.2.3 GR2.",
+  "classes": "b,c,d",
+  "evidence": "Read §1985:IV.4.2.2.2.3 whole (the context-length rules with the Amendment 2 correction, the ZERO-only numeric-literal exception) and the 85 rules SPACE meets: VALUE GR1b (a numeric-edited item takes nonnumeric literals), relation 6.3.1.1.2 (integer numeric against nonnumeric compares as alphanumeric), MOVE GR3 (SPACE is category alphabetic). Class c (85 forms): rsp1-001: VALUE SPACE and VALUE ALL SPACES on numeric-edited ZZ9 and ZZ9.99 accepted and fill '[   ]' '[      ]'; a PIC 9(3) integer holding spaces compared with SPACE in either order -> 'NUMEQ', 'NUMEQ2', and 'NUMNE3' after MOVE 7; SPACE to alphabetic A(4) and alphanumeric-edited XBX; UNSTRING DELIMITED BY SPACE and ALL SPACES -> '[AB ][CD ][EF ]', '[A  ][B  ][C  ] K=03'. rsp2-001: INSPECT REPLACING ALL 'XY' BY SPACE takes the literal's size ('[  A  B]'); 88 VALUE SPACES and EVALUATE WHEN SPACE hold. cite.py: 'OK  §1985:IV.4.2.2.2.3 GR2  (4.2.2.2.3 Figurative Constant Values)  the text is in GR2'; 'OK  §1985:VI.5.15.4 GR1b'; 'OK  §1985:VI.6.3.1.1.2 ... it lies in GR1'; 'OK  §1985:VI.6.19.4 GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
