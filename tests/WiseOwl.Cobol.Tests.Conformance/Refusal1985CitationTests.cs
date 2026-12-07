@@ -85,6 +85,58 @@ public sealed class Refusal1985CitationTests
         Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
     }
 
+    /// <summary>kb/Work PB6868 R1-3: COBOL-2002 introduced Format 2 (§2002:14.8.7 p1: "assigns to one or more data items the
+    /// value of an arithmetic or boolean expression"), so from 2002 a sole nonnumeric literal is a Format 2 right side that
+    /// owns no SIZE ERROR phrase: the boundary of <c>ComputeFormats.PrintsBooleanFormat</c> is 2002, not 2014 or 2023.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ComputeOfASoleNonNumericLiteralWithASizeErrorPhrase_From2002_KeepsItsPhraseRefusal(int edition)
+    {
+        string d = Joined("       01 A PIC S9(3).", "           COMPUTE A = \"5\" ON SIZE ERROR DISPLAY \"SE\".", edition);
+        Assert.Contains("COBOL2269", d);
+        Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
+        Assert.DoesNotContain("COBOL0844", d);
+    }
+
+    /// <summary>kb/Work PB6868 R1-4: 1985 has no boolean operator, so a size-error phrase beside one is refused as the
+    /// operator 1985 lacks (COBOL0900, as the same COMPUTE without the phrase is), never as a boolean-expression COMPUTE
+    /// that owns no phrase (§1985:IV.2.1: "Clauses must be written in the sequence given in the general formats").</summary>
+    [Theory]
+    [InlineData("ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData("NOT ON SIZE ERROR DISPLAY \"NSE\".")]
+    [InlineData(".")]
+    public void ComputeWithABooleanOperatorAndASizeErrorPhrase_At85_IsRefusedForTheOperator(string tail)
+    {
+        string d = Joined("       01 A PIC 9(4).\n       01 X PIC 9(4).", $"           COMPUTE A = X B-AND \"1\" {tail}", 85);
+        Assert.Contains("COBOL0900", d);
+        Assert.Contains("boolean operators", d);
+        Assert.DoesNotContain("COBOL2269", d);
+    }
+
+    [Fact]
+    public void ComputeWithABooleanOperatorAndASizeErrorPhrase_At2002_KeepsItsPhraseRefusal()
+    {
+        string d = Joined("       01 A PIC 9(4).\n       01 X PIC 9(4).",
+            "           COMPUTE A = X B-AND \"1\" ON SIZE ERROR DISPLAY \"SE\".", 2002);
+        Assert.Contains("COBOL2269", d);
+        Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
+    }
+
+    /// <summary>Every legal 1985 COMPUTE right side with its size-error phrases compiles without a diagnostic.</summary>
+    [Theory]
+    [InlineData("ZERO")]
+    [InlineData("ALL ZERO")]
+    [InlineData("7")]
+    [InlineData("- B")]
+    [InlineData("B + 1")]
+    public void LegalComputeFormsWithSizeErrorPhrases_At85_Compile(string rhs)
+    {
+        string d = Joined("       01 A PIC S9(3).\n       01 B PIC S9(3).",
+            $"           COMPUTE A ROUNDED = {rhs}\n               ON SIZE ERROR DISPLAY \"SE\"\n               NOT ON SIZE ERROR DISPLAY \"NSE\"\n           END-COMPUTE.", 85);
+        Assert.DoesNotContain("error", d, StringComparison.OrdinalIgnoreCase);
+    }
+
     private const string StringWs = "       01 DV PIC 9V9.\n       01 X PIC X(5).\n       01 R PIC X(10).";
     private const string StringBody = "           STRING X DELIMITED BY DV INTO R.";
 

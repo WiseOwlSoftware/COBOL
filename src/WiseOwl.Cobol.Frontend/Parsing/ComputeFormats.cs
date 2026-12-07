@@ -43,12 +43,19 @@ public static class ComputeFormats
 
     /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
     /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions
-    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). A null edition (none
-    /// known: a diagnostic's wording) reads the figurative ZERO only. The ONE reading both the conditional-phrase selector
-    /// and the binder's re-route ask (kb/Work PB6858).</summary>
+    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). The ONE reading both
+    /// the conditional-phrase selector (through <see cref="IsFormat1"/>) and the binder's re-route ask (kb/Work PB6858,
+    /// PB6868).</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFormat1Literal(CobolParserCore.BooleanExpressionContext? b,
-        EditionInfo? edition) =>
-        edition is { } e && !PrintsBooleanFormat(e) ? SoleNonNumericLiteral(b) : SoleFigurativeZero(b);
+        EditionInfo edition) =>
+        PrintsBooleanFormat(edition) ? SoleFigurativeZero(b) : SoleNonNumericLiteral(b);
+
+    /// <summary>Whether a parsed boolean right side is written in Format 1 at <paramref name="edition"/>, so it selects no
+    /// COMPUTE format and the SIZE ERROR pair may associate with the statement (§2023:14.5.3.3): below the editions that
+    /// print Format 2 every such right side is (there is no boolean COMPUTE to select, and a boolean operator in it is
+    /// refused as 1985 lacking it, kb/Work PB6868); from COBOL-2002 only a <see cref="SoleFormat1Literal"/> is.</summary>
+    public static bool IsFormat1(CobolParserCore.BooleanExpressionContext? b, EditionInfo edition) =>
+        !PrintsBooleanFormat(edition) || SoleFormat1Literal(b, edition) is not null;
 
     /// <summary>The nonnumeric literal (a quoted or hexadecimal literal, a figurative constant, NULL) a parsed boolean
     /// right side consists of alone, or null for any other right side. Below COBOL-2002, where the boolean alternative is no

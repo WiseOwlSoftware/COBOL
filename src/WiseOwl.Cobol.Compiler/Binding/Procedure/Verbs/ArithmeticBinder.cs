@@ -308,7 +308,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // `valueOperand` leaf admits the figurative. `BindBoolExpr` then normalises it to `BoundBoolAll("0")`
         // (§2023:8.3.3.6.4 GR4's boolean reading), indistinguishable from `ALL B"0"` by the time SR3 runs.
         // ⚠ THE TEST IS ON THE PARSE TREE, NOT THE BOUND NODE, precisely because that normalisation is lossy:
-        // `ComputeFormats.SoleFigurativeZero` asks whether the SOURCE wrote a sole figurative ZERO, so `ALL B"0"`
+        // `ComputeFormats.SoleFormat1Literal` asks whether the SOURCE wrote a sole figurative ZERO, so `ALL B"0"`
         // keeps its Format-2 verdict. It is the ONE reading: §2023:14.5.3.3's phrase association asks it too, so the SIZE
         // ERROR pair a Format-1 reading admits was associated with this COMPUTE at parse (kb/Work PB3830 review
         // R2-1). The operand is then read by the ONE arithmetic-operand reading (ComputeZeroOperand), so `ALL ZERO`
@@ -321,7 +321,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // the GIVING forms, IF and MOVE all have their own operand rules that admit the figurative. COMPUTE is
         // the one verb whose RHS is a bare `arithmeticExpression`, which is why this is a targeted re-route and
         // not the grammar re-architecture the queue entry proposed.
-        if (ComputeFormats.SoleFigurativeZero(boolExpr) is { } zero
+        if (ComputeFormats.SoleFormat1Literal(boolExpr, ctx.Edition.Edition) is { } sole
             && compute.computeStore().Length > 0
             // OperandPic (kb/Work PB157): a GROUP-USAGE BIT receiver is boolean (§2023:13.18.29.4 GR1b) — raw Pic
             // read it as non-boolean and misrouted `COMPUTE <bit-group> = ZERO` to the arithmetic channel.
@@ -329,18 +329,13 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                 || ctx.Refs.Probe(r0) is not { Item.OperandPic.Category: PicCategory.Boolean }))
         {
             // §2023:8.3.3.6.4 GR4 — "the numeric value '0' … depending on context"; a numeric receiver IS that context.
-            return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(zero), host.Expr.Receivers(compute.computeStore()),
-                host.BindSizeError(compute.conditionalPhrases()));
-        }
-
-        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 (kb/Work PB6851): the grammar's boolean alternative is only where a
-        // right side that is no arithmetic expression lands, and for a sole nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`,
-        // `= ALL "1"`) the program breaks §1985:VI.6.2.1's operand rule, not a boolean one. The operand takes the numeric
-        // reading every arithmetic operand takes, so it is refused as a non-numeric arithmetic operand citing 1985.
-        if (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition) && compute.computeStore().Length > 0
-            && ComputeFormats.SoleNonNumericLiteral(boolExpr) is { } sole)
+            // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 (kb/Work PB6851, PB6868): SoleFormat1Literal then also returns a sole
+            // nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`, `= ALL "1"`), whose program breaks §1985:VI.6.2.1's operand
+            // rule, not a boolean one; the operand takes the numeric reading every arithmetic operand takes and is refused
+            // as a non-numeric arithmetic operand citing 1985.
             return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Expr.Receivers(compute.computeStore()),
                 host.BindSizeError(compute.conditionalPhrases()));
+        }
 
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
         // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, HasBoolOp on the F2
