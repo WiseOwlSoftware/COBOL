@@ -207,16 +207,24 @@ internal static class Program
         var backendOption = new Option<string?>("--backend")
         {
             Description = $"The back end that generates the assembly, one of {string.Join(", ", BackendNames.All)} (default: "
-                + $"{BackendNames.Of(Backends.Default)}, C# compiled by Roslyn; the others write CIL directly). A back end refuses, "
+                + $"{BackendNames.Of(Backends.Default)}: chooses per program, and prints C# for Roslyn while no construct family is lowered to IL; csharp is C# compiled by Roslyn; "
+                + $"srm and cecil write CIL directly). Without the option the environment variable {BackendSelection.EnvironmentVariable} selects it. An explicit srm or cecil refuses, "
                 + "by name, a program it does not compile yet (exit "
                 + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",
             HelpName = string.Join("|", BackendNames.All),
         };
         backendOption.Validators.Add(result =>
         {
-            if (result.GetValueOrDefault<string?>() is { } v && !BackendNames.TryParse(v, out _))
-                result.AddError($"--backend must be one of {string.Join(", ", BackendNames.All)} (got {v}).");
+            if (BackendSelection.Resolve(result.GetValueOrDefault<string?>(), out string? problem) is null && problem is not null)
+                result.AddError(problem);
         });
+
+        // kb/Work PB6855: write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
+        // back end does once it prints the emit tree (PB6838 P3); until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
+        var emitCSharpOption = new Option<bool>("--emit-csharp")
+        {
+            Description = "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.",
+        };
 
         // kb/Work PB6848: the emit tree the C# back end lowered (DESIGN-emit-tree.md §6), written beside the assembly as BASE.tree.txt. A debugging
         // aid for the lowering's authors, so it is hidden from the help and the manual; it needs the back end that lowers through the tree today.
@@ -391,7 +399,7 @@ internal static class Program
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -406,9 +414,13 @@ internal static class Program
 
         root.Validators.Add(result =>
         {
-            if (result.GetValue(emitTreeOption)
-                && (BackendNames.TryParse(result.GetValue(backendOption) ?? "", out var named) ? named : Backends.Default) != BackendId.CSharp)
-                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)}: the CIL back ends do not lower through the emit tree yet.");
+            // An option with no argument is the option's own error; this validator then judges the default selection.
+            var named = result.GetResult(backendOption);
+            BackendId selected = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), out _) ?? Backends.Default;
+            if (result.GetValue(emitTreeOption) && selected is not (BackendId.CSharp or BackendId.Auto))
+                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
+            if (result.GetValue(emitCSharpOption) && selected is not (BackendId.CSharp or BackendId.Auto))
+                result.AddError($"--emit-csharp needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
         });
 
         CliOptions Resolve(ParseResult parse)
@@ -440,8 +452,8 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
             // Likewise: on, the documented default (kb/Work PB6127).
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
-            // Likewise: false can only be the absent option, the default back end (kb/Work PB6834).
-            BackendId backend = BackendNames.TryParse(parse.GetValue(backendOption) ?? "", out var namedBackend) ? namedBackend : Backends.Default;
+            // Likewise: a value the validator accepted (an option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855).
+            BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), out _) ?? Backends.Default;
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 

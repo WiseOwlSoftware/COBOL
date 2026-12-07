@@ -248,12 +248,12 @@ internal static class RunnerReplay
         }
         CliOptions resolved = Parser.Value.Resolve(parse);
         CompilerDriver.Options theirs = Program.ToDriverOptions(resolved), ours = seen.Options!;
-        // The back end is the compile's other input, beside its options (CompilerDriver.Compile, kb/Work PB6834): the in-process
-        // runner compiles with the cache's default back end (ConformanceSuiteRunner, CompiledProgramCache.Compile), so the command
-        // run.py builds must select that one.
-        if (resolved.Backend != BackendId.CSharp)
-            yield return $"  {at}: run.py's command selects the back end {BackendNames.Of(resolved.Backend)}, the in-process compile "
-                + $"{BackendNames.Of(BackendId.CSharp)}";
+        // The back end is the compile's other input, beside its options (CompilerDriver.Compile, kb/Work PB6834): the in-process runner compiles with the cache's default back end
+        // (ConformanceSuiteRunner, CompiledProgramCache.Compile), so the command run.py builds must select a back end of the same COMPOSITION (kb/Work PB6855, F8: auto and csharp
+        // write the same program today, and are two compositions).
+        string theirComposition = Backends.Create(resolved.Backend).Composition, ourComposition = Backends.Create(CompiledProgramCache.DefaultBackend).Composition;
+        if (theirComposition != ourComposition)
+            yield return $"  {at}: run.py's command selects the back end {theirComposition}, the in-process compile {ourComposition}";
         foreach (PropertyInfo property in typeof(CompilerDriver.Options).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             object? a = property.GetValue(theirs), b = property.GetValue(ours);

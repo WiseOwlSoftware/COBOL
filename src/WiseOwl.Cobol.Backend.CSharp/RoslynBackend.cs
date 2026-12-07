@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 /// Roslyn, and deploys it (<see cref="AssemblyPackager"/>) so the result runs with <c>dotnet &lt;name&gt;.dll</c>. A host
 /// composes it: <c>CompilerDriver.Compile(options, new RoslynBackend())</c>.
 /// </summary>
-public sealed class RoslynBackend : CodeGenBackend
+public sealed class RoslynBackend : TreePrinterBackend
 {
     /// <inheritdoc/>
     public override BackendId Id => BackendId.CSharp;
@@ -41,19 +41,15 @@ public sealed class RoslynBackend : CodeGenBackend
     }
 
     /// <inheritdoc/>
-    /// <remarks>Lower the bound tree and print it as C# (<see cref="Render"/>), write the <c>.g.cs</c> beside the
+    /// <remarks>Print the lowered module as C# (<see cref="CSharpPrinter"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
-    /// (<see cref="Neutral"/>; kb/Work PB4272).</remarks>
-    internal override BackendArtifact Emit(Binding.Model.BoundCompilation program, BackendOptions options)
+    /// (<see cref="Neutral"/>; kb/Work PB4272). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
+    internal override BackendArtifact Print(EmitModule module, Binding.Model.BoundCompilation program, BackendOptions options)
     {
         string csharp;
-        EmitModule module;
-        using (PhaseTimings.Begin(CompilePhase.EmitCSharp))
-        {
-            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        using (PhaseTimings.Begin(CompilePhase.PrintCSharp))
             csharp = CSharpPrinter.Print(module);
-        }
         var writeSpan = PhaseTimings.Begin(CompilePhase.Write);
         var written = new List<string>();
 

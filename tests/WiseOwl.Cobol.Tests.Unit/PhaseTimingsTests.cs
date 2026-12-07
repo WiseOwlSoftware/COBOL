@@ -19,7 +19,7 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
     [Fact]
     public void ThePhaseList_IsPinned() =>
         Assert.Equal(
-            ["Preprocess", "LexParse", "Bind", "Validate", "EmitCSharp", "RoslynCompile", "RoslynEmit", "Write", "Listing"],
+            ["Preprocess", "LexParse", "Bind", "Validate", "Lower", "PrintCSharp", "RoslynCompile", "RoslynEmit", "Write", "Listing"],
             Enum.GetNames<CompilePhase>());
 
     [Fact]
