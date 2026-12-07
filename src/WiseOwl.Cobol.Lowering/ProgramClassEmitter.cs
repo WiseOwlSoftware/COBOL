@@ -168,7 +168,7 @@ internal sealed class ProgramClassEmitter
                 if (f.IsArea)
                 {
                     if (f.Item.OmittedGuard is { } aog)
-                        w.Line($"private bool {aog.Presence} => {f.CarrierField}.IsNull;   "
+                        w.Line($"private bool {aog.Presence.Name} => {f.CarrierField}.IsNull;   "
                             + "// the omitted-argument condition of this formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11)");
                     continue;
                 }
@@ -199,7 +199,7 @@ internal sealed class ProgramClassEmitter
                 // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
                 // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
                 if (f.Item.OmittedGuard is { } og)
-                    w.Line($"private bool {og.Presence} => {f.CarrierField}.IsNull;   "
+                    w.Line($"private bool {og.Presence.Name} => {f.CarrierField}.IsNull;   "
                         + "// the omitted-argument condition of this formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11)");
             }
             w.Line();

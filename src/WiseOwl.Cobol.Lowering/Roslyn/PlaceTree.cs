@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <para><b>Ownership.</b> The text members <c>PlaceRenderer.Read</c>, <c>PlaceRenderer.Write</c>, <c>PlaceRenderer.RenderPath</c> and <c>PositionRenderer.Render</c> stay until the
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
-/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition (kb/Work PB971: its presence flag is still C# text on the model, so no typed access to it exists), a
+/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (kb/Work PB6872 built the program and function formal's), a
 /// window or view place, a decorator, a bit or national group, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
@@ -34,6 +34,9 @@ internal sealed class PlaceTree
     private static readonly MethodRef OccurrenceOfLiteral = RuntimeRefs.Occurrence.OfLiteral;
     private static readonly MethodRef DigitsOfString = RuntimeRefs.CobolPosition.Digits_String;
     private static readonly MethodRef DigitsOfLong = RuntimeRefs.CobolPosition.Digits_Int64;
+    private static readonly MethodRef OmittedRef = RuntimeRefs.OmittedFormal.Ref;
+    private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
+    private static readonly PrimitiveType BoolType = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
     private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -122,8 +125,7 @@ internal sealed class PlaceTree
     /// <summary>One step of a path. <see cref="AccessSegment"/> is closed, so a segment kind added to the model is a compile error here (CS8509) until it has its arm.</summary>
     private Access Step(Access at, AccessSegment segment, AccessDir dir) => segment switch
     {
-        RootSegment { Guard: not null } =>
-            throw Unbuilt("a root guarded by a *-ARG-OMITTED condition (kb/Work PB971; its presence flag is C# text on the model)"),
+        RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
         LocalRootSegment local => Placed(_b.LocalAt(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
@@ -140,6 +142,34 @@ internal sealed class PlaceTree
         CellTableSegment cellTable => new Access(null, _b.Call(DynTableAt, Loaded(at),
             _b.Convert(ToLong(PositionOf(cellTable.Ordinal)), Int, ConversionKind.NumericNarrowUnchecked),
             _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
+    };
+
+    /// <summary>A root guarded by a *-ARG-OMITTED condition (kb/Work PB971; §2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's storage passed
+    /// through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's <c>ref</c> result is the place; a
+    /// carrier-resident formal's root IS its carrier, which the guard passes through as a value (<see cref="OmittedFormalGuard.PassesCarrier"/>) and the step to the carrier's value then reads.</summary>
+    private Access Guarded(RootSegment root, OmittedFormalGuard guard)
+    {
+        var storage = root switch
+        {
+            RootFieldSegment field => RootField(field),
+            LocalRootSegment local => Placed(_b.LocalAt(Local(local.Local)), root),
+            _ => throw Unbuilt($"a guarded {root.GetType().Name}"),
+        };
+        var type = StorageTypes.Of(root.Type);
+        var presence = Presence(guard.Presence);
+        var kind = _b.Constant(RuntimeRefs.Types.ActivatedElementKind, (int)guard.Kind);
+        var formal = _b.Constant(new PrimitiveType(Primitive.String), guard.FormalName);
+        if (guard.PassesCarrier)
+            return new Access(null, _b.Call(new MethodInstance(OmittedCarrier, [type]), null, Loaded(storage), presence, kind, formal), null, root.Type);
+        return Placed(_b.DerefAt(_b.Call(new MethodInstance(OmittedRef, [type]), null, _b.AddressOf(Place(storage, "a guarded root"), EmitRefKind.Ref), presence, kind, formal)), root);
+    }
+
+    /// <summary>The boolean that is true when the argument was omitted: a program or function formal's presence member of the program class, read through its getter. A method formal's presence is a
+    /// parameter of the method, which no program class's code can name: the OO classes keep their text (no <see cref="TreeEmission"/>), so it refuses rather than prints a name no tree declares.</summary>
+    private EmitExpr Presence(OmittedPresence presence) => presence switch
+    {
+        OmittedPresence.Member member => _b.Call(new MethodRef(_self, "get_" + member.Name, [], BoolType, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
+        OmittedPresence.Parameter parameter => throw Unbuilt($"the presence parameter {parameter.Name} of a method formal (the OO classes carry no tree)"),
     };
 
     private Access RootField(RootFieldSegment root)

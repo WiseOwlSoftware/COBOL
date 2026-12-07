@@ -17,9 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// (<c>TurnState.AnyEnabledFor</c>): with no such >>TURN the reference renders exactly as before — the
 /// zero-scaffolding invariant — because the raise could never fire.</para>
 /// </summary>
-/// <param name="Presence">The C# boolean expression, valid in any class that can reference the formal, that is
-/// TRUE when the argument was omitted: a program/function formal's <c>__omit{Uid}</c> member (a Uid-keyed name, so
-/// a contained program's GLOBAL bridge of it cannot collide with its own formals), a method formal's
+/// <param name="Presence">Where the boolean that is TRUE when the argument was omitted lives (<see cref="OmittedPresence"/>): a program/function formal's
+/// <c>__omit{Uid}</c> member (a Uid-keyed name, so a contained program's GLOBAL bridge of it cannot collide with its own formals), a method formal's
 /// <c>__omittedN</c> presence parameter.</param>
 /// <param name="Kind">Which of the three conditions a reference raises: the kind of the activated element that owns the formal from 2014,
 /// and <see cref="ActivatedElementKind.Program"/> for every element at 2002, whose one condition is EC-PROGRAM-ARG-OMITTED
@@ -29,11 +28,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// through the guard rather than taken by <c>ref</c>: a carrier-resident formal's <c>ManagedPointer</c> carrier (whose
 /// <see cref="CarrierValueSegment"/> then applies to what the guard hands back) or a cell-backed class's
 /// <c>StorageCell</c>. A fact about the root, never a piece of its text (kb/Work PB4320).</param>
-public sealed record OmittedFormalGuard(string Presence, ActivatedElementKind Kind, string FormalName,
+public sealed record OmittedFormalGuard(OmittedPresence Presence, ActivatedElementKind Kind, string FormalName,
     bool PassesCarrier = false)
 {
     /// <summary>The program/function arm's presence member name for <paramref name="formal"/>.</summary>
-    public static string PresenceMember(DataItem formal) => $"__omit{formal.Uid}";
+    public static OmittedPresence PresenceMember(DataItem formal) => new OmittedPresence.Member($"__omit{formal.Uid}");
 
     /// <summary>The guard a root segment over <paramref name="root"/> carries: the item's own, else — for a
     /// Tier-A/Tier-B view of a REDEFINES class whose canonical is the formal — the canonical's (a redefinition

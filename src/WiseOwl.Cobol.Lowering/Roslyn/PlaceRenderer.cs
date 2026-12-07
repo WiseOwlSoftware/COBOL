@@ -429,7 +429,7 @@ internal static class PlaceRenderer
     /// renderer of a root, so the guard's rendering is here with it.</para></summary>
     private static string GuardedRoot(OmittedFormalGuard g, string rootText)
     {
-        string tail = $"{g.Presence}, {nameof(ActivatedElementKind)}.{g.Kind}, \"{g.FormalName}\")";
+        string tail = $"{g.Presence.Name}, {nameof(ActivatedElementKind)}.{g.Kind}, \"{g.FormalName}\")";
         return g.PassesCarrier
             ? $"{nameof(OmittedFormal)}.{nameof(OmittedFormal.Carrier)}({rootText}, {tail}"
             : $"{nameof(OmittedFormal)}.{nameof(OmittedFormal.Ref)}(ref {rootText}, {tail}";
@@ -458,7 +458,7 @@ internal static class PlaceRenderer
     /// which is a reference to it, while the value is stored only when the activated program delivers it, inside an
     /// activation whose own checking scope the raise would no longer be in.</summary>
     internal static string OmittedReferenceRaise(OmittedFormalGuard guard) =>
-        $"if ({guard.Presence}) {nameof(OmittedFormal)}.{nameof(OmittedFormal.Raise)}({nameof(ActivatedElementKind)}.{guard.Kind}, \"{guard.FormalName}\");";
+        $"if ({guard.Presence.Name}) {nameof(OmittedFormal)}.{nameof(OmittedFormal.Raise)}({nameof(ActivatedElementKind)}.{guard.Kind}, \"{guard.FormalName}\");";
 
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
     /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2; kb/Work PB4320). The path renderer's root and the

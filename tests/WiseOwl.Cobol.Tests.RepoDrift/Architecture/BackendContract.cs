@@ -98,6 +98,8 @@ internal static class BackendContract
         ]),
         new(NeutralKind.ClrName,
         [
+            // where a guarded formal's omitted boolean lives: the identifier the compiler allocated (kb/Work PB6872)
+            "Model.OmittedPresence.Name", "Model.OmittedPresence+Member.MemberName", "Model.OmittedPresence+Member.Name", "Model.OmittedPresence+Parameter.ParameterName", "Model.OmittedPresence+Parameter.Name",
             // the generated operand walk's manifest: the field and property names of each walked node, read by its drift test only
             // (BoundOperandWalkDriftTests, kb/Work PB6224)
             "Bound.BoundOperandWalk.Manifest()",
@@ -322,7 +324,6 @@ internal static class BackendContract
         [
             "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
             "Model.ObjectRefDescriptor.ClrTypeName",
-            "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",
             "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ListedFieldType",
             "Model.HostType.CsType",
