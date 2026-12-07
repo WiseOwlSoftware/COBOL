@@ -44,7 +44,7 @@ internal static class ConstantEvaluator
         ["bool"] = typeof(bool), ["string"] = typeof(string),
     };
 
-    /// <summary>The widening conversions of the C# numeric types (ECMA-334 §10.2.3), the ones that are not user-defined operators.</summary>
+    /// <summary>The widening conversions of the C# numeric types (the C# language specification, implicit numeric conversions), the ones that are not user-defined operators.</summary>
     private static readonly Dictionary<Type, Type[]> Widening = new()
     {
         [typeof(sbyte)] = [typeof(short), typeof(int), typeof(long), typeof(float), typeof(double), typeof(decimal)],
@@ -286,7 +286,7 @@ internal static class ConstantEvaluator
         if (args.Positional.Length <= ps.Length && TryBindForm(ps, args, paramsExpanded: false, out callArgs, out cost)) return true;
         if (paramsLast && args.Named is null && args.Positional.Length >= last && TryBindForm(ps, args, paramsExpanded: true, out callArgs, out int c2))
         {
-            cost = c2 + 1;   // the expanded form of a params array is the worse match (ECMA-334 §12.6.4.3)
+            cost = c2 + 1;   // the expanded form of a params array is the worse match (the C# language specification, better function member)
             return true;
         }
         return false;
@@ -340,7 +340,7 @@ internal static class ConstantEvaluator
         return named is null || used == named.Count;
     }
 
-    /// <summary>Does <paramref name="from"/> convert implicitly to <paramref name="target"/> (ECMA-334 §10.2), and at what rank: 0 identical, 1 a
+    /// <summary>Does <paramref name="from"/> convert implicitly to <paramref name="target"/> (the C# language specification, implicit conversions), and at what rank: 0 identical, 1 a
     /// reference or widening numeric conversion, 2 a user-defined implicit operator, 3 a collection expression into an array?</summary>
     private static bool TryCoerce(Typed from, Type target, out object? converted, out int cost)
     {
@@ -364,7 +364,7 @@ internal static class ConstantEvaluator
         }
         if (value is Array carried && SpanElement(target) is { } spanOf && carried.GetType() == spanOf.MakeArrayType())
         {
-            converted = carried;   // the array-to-span conversion (ECMA-334 §10.2.x: implicit span conversion)
+            converted = carried;   // the array-to-span conversion (the C# language specification, implicit span conversion)
             cost = 2;
             return true;
         }
@@ -412,7 +412,7 @@ internal static class ConstantEvaluator
 
     private static Typed Negate(Typed v) => v.Value switch
     {
-        // The literal 2147483648 is a uint here and, negated, the int minimum: the C# rule for the one literal it admits (ECMA-334 §12.9.3).
+        // The literal 2147483648 is a uint here and, negated, the int minimum: the C# rule for the one literal it admits (the C# language specification, unary minus).
         uint u when u == 2147483648u => new Typed(int.MinValue, typeof(int)),
         ulong ul when ul == 9223372036854775808UL => new Typed(long.MinValue, typeof(long)),
         int i when i != int.MinValue => new Typed(-i, typeof(int)),
