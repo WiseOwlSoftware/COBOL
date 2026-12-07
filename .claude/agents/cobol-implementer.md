@@ -49,6 +49,8 @@ its whole context uncached after every one.
    for EVERY § you write into code, a golden or the report, the notes' own included; a citation you did not --check is not a citation.
 5. FIX at the ONE place the rule belongs: `docs/DESIGN.md` §0.5 names the subsystem deep-dive; implement FROM it, correct it in the same change when it is wrong,
    and cite the §/GR in the code. A deferral, a GAP or rejecting legal source is debt only a recorded decision note takes (CLAUDE.md rule 3).
+   THE EMIT IDIOM (kb/Work PB6857, `docs/rearchitecture/DESIGN-emit-tree.md` section 9): a fix in an emitter of a CONVERTED or Lowered family (the files `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt` lists) is written with `EmitBuilder`, never a `CodeWriter`/`CSharpRecorder` call;
+   analyzer WOCA0006 fails the build on one. A fix in an Unconverted family is written as today, and the ratchet allows the edit but not a new member.
    SIBLING SWEEP (CLAUDE.md rule 4): every bug is a pattern; say which ARM of the dispatch you fixed, sweep for the other with a grep you paste, and fix every sibling the same way.
    FIX WHAT YOU FIND (I9, owner 2026-09-30): an issue in a file you have already read and understood is fixed in this change with its golden and sweep, unless it needs a redesign
    beyond your slice or would blow your turn budget; only then file a kb/Work note (id from the orchestrator's allocation) with its repro path and its
