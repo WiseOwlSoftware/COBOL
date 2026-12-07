@@ -1,4 +1,4 @@
-## MOVE and SET as emit-tree nodes: the mixed recording, the C# printer's node arms (PB6863, plan r2 P1a, first checkpoint)
+## Entry 4477 — 2026-12-07 04:11 PST — MOVE and SET as emit-tree nodes: the mixed recording, the C# printer's node arms (PB6863, plan r2 P1a, first checkpoint)
 
 **What this entry covers.** PB6838's first family conversion (P1a: MOVE and SET). This checkpoint builds the mechanism a family needs to convert while its callers still compose text, and measures what the conversion costs. No emitter is converted yet; the PB2116 oracle reports `.g.cs`, `RoslynIlHash` and diagnostics identical over all 24,315 cases, and only `TreeHash` moves (the dump now names a unit's self type).
 
@@ -21,3 +21,4 @@ This branch lands as P1a's scaffold: the text/tree bridge, the C# printer's arms
 - R3-2: an implicit conversion printed as nothing in every position, so `(long)x * (long)y` printed `x * y` (an int multiply) and `M((double)i)` printed `M(i)` (binding `M(int)`). New checker rule B2: an implicit conversion stands only as the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# applies the same conversion; anywhere else, an argument included, the lowering writes it explicit and it prints as a cast. The C# printer prints an implicit one only through `CSharpExprPrinter.Target` and throws on one met elsewhere.
 - R3-3: the design's precedence rule and its marker-safety argument now name `EmitHole.Check`; a whole-compile test lowers literals carrying every control character and finds none raw in the C#.
 - The gate's four drift reds of checkpoint 2: the runtime enum lookup's `Assembly.Load` is annotated as no compilation input (the runtime is in the compiler closure the cache keys), the namespace constant of `CSharpTypeText` is listed as not emitted, the printer's throw arms over open domains are pinned with their reasons, and the operand scanner's `char.IsLetterOrDigit` is annotated as reading C# text, not a COBOL character.
+
