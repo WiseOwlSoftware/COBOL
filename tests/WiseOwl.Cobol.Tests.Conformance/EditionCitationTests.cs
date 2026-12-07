@@ -537,4 +537,39 @@ public sealed class EditionCitationTests
         Assert.Contains(computerNameRule, error, StringComparison.Ordinal);
         Assert.Contains(reservedRule, error, StringComparison.Ordinal);
     }
+
+    /// <summary>kb/Work PB6498, PB6488: a paragraph qualified by a section-name declared twice, under both of which the paragraph
+    /// lies, is a nonunique reference no qualifier separates; the refusal names the qualification rule of the edition in force:
+    /// §1985:IV.4.3.8.1 SRL2.1 "uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of
+    /// reference"; §2002:8.4.1.1.2 SR1 and §2014:8.4.1.1.2 SR1 "uniqueness shall be established through a sequence of qualifiers
+    /// that precludes any ambiguity of reference"; §2023:8.4.2.2.3 SR1 the same words. Each checked with cite.py --check.</summary>
+    [Theory]
+    [InlineData(85, "§1985:IV.4.3.8.1 SRL2.1", "§2023:")]
+    [InlineData(2002, "§2002:8.4.1.1.2 SR1", "§2023:")]
+    [InlineData(2014, "§2014:8.4.1.1.2 SR1", "§2023:")]
+    [InlineData(2023, "§2023:8.4.2.2.3 SR1", "§1985:")]
+    public void ParagraphQualifiedByADuplicatedSection_CitesTheRuleOfTheEditionInForce(int std, string cites, string never)
+    {
+        string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. ECTQ.
+                   PROCEDURE DIVISION.
+                   S0 SECTION.
+                   P0.
+                       PERFORM P2 OF S1.
+                       STOP RUN.
+                   S1 SECTION.
+                   P2.
+                       DISPLAY "S1 P2".
+                   S1 SECTION.
+                   P2.
+                       DISPLAY "S1B P2".
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2121", StringComparison.Ordinal));
+        Assert.Contains("'P2 OF S1': the paragraph reference is not unique", error, StringComparison.Ordinal);
+        Assert.Contains(cites, error, StringComparison.Ordinal);
+        Assert.DoesNotContain(never, error, StringComparison.Ordinal);
+    }
 }
