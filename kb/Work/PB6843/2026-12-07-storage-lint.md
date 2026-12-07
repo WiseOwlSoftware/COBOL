@@ -6,14 +6,14 @@ Finisher round 2 of branch `worktree-wf_730b9d1b-fff-1` (review round 1 FINDINGS
 
 Routing a COMPUTATIONAL, BINARY or PACKED-DECIMAL item (or a signed one whose sign is not separate) through an edited item
 shows its VALUE, which is portable only while its own description writes it: its representation is the implementor's
-(§1985:VI.5.14.4 GR3, GR4; §2023:13.18.60.4 GR4, GR6). `cobol_source._StorageFlow` (one reader, used by the lint
+(§1985:VI.5.14.4 GR3, GR4). `cobol_source._StorageFlow` (one reader, used by the lint
 `storage_issues` and by `data_items`, so `rewrite.py` no longer offers such an item for routing) marks an item whose bytes
 may be written another way: another entry describes its storage (REDEFINES either way, a file's records, SAME RECORD AREA),
 a 66-level entry renames a span or group holding it, or a statement writes it as characters (MOVE to a group holding it or
 from a group to it, §1985:VI.6.19.4 GR5; READ/RETURN INTO; ACCEPT; INSPECT REPLACING/CONVERTING; WRITE/REWRITE/RELEASE FROM).
 INITIALIZE and MOVE CORRESPONDING write by the item's own description (§1985:VI.6.17.4 GR2) and are not such writes. Any
 reference to a marked item is refused. A MOVE whose operands may share storage and are not one entry is refused as well:
-its result is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). Self-tests: `selftests/cobol_source` six `storage_` cases,
+its result is undefined (§1985:VI.6.4.5). Self-tests: `selftests/cobol_source` six `storage_` cases,
 among them the must-accept case (an item written only arithmetically, INITIALIZE, MOVE CORRESPONDING).
 
 The sweep (`generate.py --check` over every `cases/` test with the new rule) refused 18 tests; each has
