@@ -1,0 +1,248 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
+using System.Text;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>
+/// ⛔ THE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL CHANGES NO OUTPUT (kb/Work PB6898; owner 2026-12-07: "the compiler should fold anything it can
+/// at compile time, rather than do it at runtime"; docs/INTRINSICS_DESIGN.md, "Compile-time fold").
+/// </summary>
+/// <remarks>
+/// <para>The fold changes the generated program on purpose, so the proof is the program's behaviour: every call of
+/// <c>TestData/intrinsic-fold-corpus.tsv</c> (a constant-argument call of every catalogued function that has a constant call, boundaries and
+/// argument errors among them, at each edition that has the function) is compiled once with the fold and once without it
+/// (<see cref="ConstantFold.Disabled"/>, the baseline), both programs are run, and the standard output and the exit code must be identical byte for
+/// byte. A call that raises, or answers an argument error, under some edition is a program of its own at COBOL-85 (where the body terminates the
+/// run unit) and at COBOL-2023 (where it answers the default), so one call's termination hides no other's output.</para>
+/// <para>The corpus is held to the catalog: a function the catalog gains fails <see cref="EveryCataloguedFunction_HasACallInTheCorpus_OrIsExempt"/> until
+/// it has a call (which then runs both ways) or an exemption that says why none can.</para>
+/// </remarks>
+public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
+{
+    private sealed record Sample(string Function, int From, int To, string Kind, string Call)
+    {
+        public bool Raises => Kind is "R" or "RV";
+        public bool Numeric => Kind is "N" or "IN" or "R";
+        public bool Impure => Kind is "I" or "IN";
+        public bool IsIn(int edition) => edition >= From && (To == 0 || edition <= To);
+    }
+
+    private static readonly Lazy<IReadOnlyList<Sample>> Corpus = new(() =>
+        File.ReadAllLines(TestRepo.At("tests", "WiseOwl.Cobol.Tests.Unit", "TestData", "intrinsic-fold-corpus.tsv"))
+            .Where(l => l.Length > 0 && l[0] != '#')
+            .Select(l => l.Split('\t'))
+            .Select(c => new Sample(c[0], int.Parse(c[1], CultureInfo.InvariantCulture), int.Parse(c[2], CultureInfo.InvariantCulture), c[3], c[4]))
+            .ToList());
+
+    /// <summary>The functions with no call in the corpus, and why none can be written there.</summary>
+    private static readonly Dictionary<string, string> Exempt = new(StringComparer.Ordinal)
+    {
+        ["HIGHEST-ALGEBRAIC"] = "its argument is a data item; the binder folds it from the PICTURE (AlgebraicFoldContainerAgreementTests)",
+        ["LOWEST-ALGEBRAIC"] = "its argument is a data item; the binder folds it from the PICTURE",
+        ["SMALLEST-ALGEBRAIC"] = "its argument is a data item; the binder folds it from the PICTURE",
+        ["LOCALE-COMPARE"] = "the host's locale and collation data: never folded",
+        ["LOCALE-DATE"] = "the host's locale data: never folded",
+        ["LOCALE-TIME"] = "the host's locale data: never folded",
+        ["LOCALE-TIME-FROM-SECONDS"] = "the host's locale data: never folded",
+        ["EXCEPTION-FILE"] = "the run unit's last exception; EXCEPTION-STATUS stands for the family",
+        ["EXCEPTION-FILE-N"] = "the run unit's last exception; EXCEPTION-STATUS stands for the family",
+        ["EXCEPTION-LOCATION-N"] = "the run unit's last exception; EXCEPTION-STATUS stands for the family",
+        ["MODULE-NAME"] = "the run unit's call stack",
+        ["SECONDS-PAST-MIDNIGHT"] = "the clock: its value differs between the two runs",
+        ["FORMATTED-CURRENT-DATE"] = "the clock: its value differs between the two runs",
+        ["INTEGER-OF-FORMATTED-DATE"] = "argument-2 shall be a data item (ISO 15.48.3 AR3), so no call of it is constant",
+    };
+
+    private static IEnumerable<IntrinsicSig> Catalog() =>
+        ((System.Collections.IDictionary)typeof(IntrinsicCatalog)
+            .GetField("Table", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!)
+            .Values.Cast<IntrinsicSig>().OrderBy(s => s.Name, StringComparer.Ordinal);
+
+    [Fact]
+    public void EveryCataloguedFunction_HasACallInTheCorpus_OrIsExempt()
+    {
+        var inCorpus = Corpus.Value.Select(s => s.Function).ToHashSet(StringComparer.Ordinal);
+        var wrong = new List<string>();
+        foreach (var sig in Catalog())
+        {
+            bool exempt = Exempt.ContainsKey(sig.Name);
+            if (!inCorpus.Contains(sig.Name) && !exempt)
+                wrong.Add($"{sig.Name}: no call in TestData/intrinsic-fold-corpus.tsv and no entry in Exempt");
+            if (inCorpus.Contains(sig.Name) && exempt)
+                wrong.Add($"{sig.Name}: has a call in the corpus and an entry in Exempt");
+        }
+        foreach (var name in Corpus.Value.Select(s => s.Function).Concat(Exempt.Keys).Distinct())
+            if (!IntrinsicCatalog.TryGet(name, out _)) wrong.Add($"{name}: the catalog has no such function");
+        foreach (var s in Corpus.Value)
+            if (IntrinsicCatalog.TryGet(s.Function, out var sig) && s.From < sig.IntroducedIn)
+                wrong.Add($"{s.Call}: written from edition {s.From}, the function is from {sig.IntroducedIn}");
+        Assert.True(wrong.Count == 0, "the fold's differential corpus and the catalog disagree (kb/Work PB6898):\n  " + string.Join("\n  ", wrong));
+    }
+
+    public static TheoryData<int> Editions() => new() { 85, 2002, 2014, 2023 };
+
+    /// <summary>Every call that does not raise, at one edition: one program, both ways.</summary>
+    [Theory]
+    [MemberData(nameof(Editions))]
+    public void TheCallsOfTheCorpus_PrintTheSameFoldedAsUnfolded(int edition)
+    {
+        var samples = Corpus.Value.Where(s => !s.Raises && s.IsIn(edition)).ToList();
+        string source = Program(samples, edition);
+        long foldedBefore = ConstantFold.Folded;
+        var folded = CompileAndRunAs(source, edition, "folded", fold: true);
+        long foldedHere = ConstantFold.Folded - foldedBefore;
+        var baseline = CompileAndRunAs(source, edition, "baseline", fold: false);
+
+        Assert.True(folded.Ok && baseline.Ok, $"edition {edition}: the corpus program did not compile or run\n  folded: {folded.Detail}\n  baseline: {baseline.Detail}");
+        Assert.Equal(baseline.Stdout, folded.Stdout);
+        Assert.Equal(baseline.Exit, folded.Exit);
+        Assert.True(foldedHere > 0, $"edition {edition}: the compile folded no call at all");
+        // The generated source is what the fold changes: the baseline names a runtime body for a call the fold removed.
+        Assert.NotEqual(File.ReadAllText(baseline.GeneratedCs), File.ReadAllText(folded.GeneratedCs));
+    }
+
+    /// <summary>The same corpus under each standard arithmetic: the float-family functions are SDIDI bodies there (<c>CobolDec</c>, software decimal), which
+    /// fold, and the integer-valued ones return through the same carrier as before.</summary>
+    [Theory]
+    [InlineData(2002, "STANDARD")]
+    [InlineData(2014, "STANDARD")]
+    [InlineData(2014, "STANDARD-DECIMAL")]
+    [InlineData(2023, "STANDARD-DECIMAL")]
+    public void TheCallsOfTheCorpus_PrintTheSameFoldedAsUnfolded_UnderAStandardArithmetic(int edition, string arithmetic)
+    {
+        var samples = Corpus.Value.Where(s => !s.Raises && s.IsIn(edition)).ToList();
+        string source = Program(samples, edition, arithmetic);
+        var folded = CompileAndRunAs(source, edition, "folded", fold: true);
+        var baseline = CompileAndRunAs(source, edition, "baseline", fold: false);
+        Assert.True(folded.Ok && baseline.Ok, $"edition {edition} ARITHMETIC IS {arithmetic}: the corpus program did not compile or run\n  folded: {folded.Detail}\n  baseline: {baseline.Detail}");
+        Assert.Equal(baseline.Stdout, folded.Stdout);
+        Assert.NotEqual(File.ReadAllText(baseline.GeneratedCs), File.ReadAllText(folded.GeneratedCs));
+    }
+
+    /// <summary>One theory row per call that raises or answers an argument error: COBOL-85 terminates the run unit, a later edition answers the
+    /// default result, and the unfolded call must still do exactly that.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2023)]
+    public void TheCallsThatRaise_KeepTheirRunTimeBehaviour(int edition)
+    {
+        var failures = new List<string>();
+        int n = 0;
+        foreach (var s in Corpus.Value.Where(s => s.Raises && s.IsIn(edition)))
+        {
+            string source = Program([s], edition);
+            var folded = CompileAndRunAs(source, edition, $"r{n}f", fold: true);
+            var baseline = CompileAndRunAs(source, edition, $"r{n}b", fold: false);
+            n++;
+            if (!folded.Compiled || !baseline.Compiled) { failures.Add($"{s.Call}: does not compile at {edition}: {folded.Detail}"); continue; }
+            if (folded.Stdout != baseline.Stdout || folded.Exit != baseline.Exit || FirstLine(folded.Stderr) != FirstLine(baseline.Stderr))
+                failures.Add($"{s.Call} at {edition}: folded exit {folded.Exit} '{folded.Stdout}' '{FirstLine(folded.Stderr)}' / baseline exit {baseline.Exit} '{baseline.Stdout}' '{FirstLine(baseline.Stderr)}'");
+        }
+        Assert.True(n > 0 && failures.Count == 0, string.Join("\n", failures));
+    }
+
+    /// <summary>The calls this change exists for leave no runtime body behind: the generated C# of each carries no <c>CobolIntrinsics</c>,
+    /// <c>CobolDate</c> or <c>FunctionValueField</c> call, while the baseline's does (the test would otherwise pass over a fold that never ran).</summary>
+    [Theory]
+    [InlineData(2023, "FUNCTION ABS(-5)")]
+    [InlineData(2023, "FUNCTION MOD(17, 5)")]
+    [InlineData(2023, "FUNCTION UPPER-CASE(\"abc\")")]
+    [InlineData(2023, "FUNCTION REVERSE(FUNCTION LOWER-CASE(\"ABC\"))")]
+    [InlineData(2023, "FUNCTION MAX(3, 7, 5)")]
+    [InlineData(2023, "FUNCTION SUM(1, 2, 3.5)")]
+    [InlineData(2023, "FUNCTION MEAN(1, 2, 4)")]
+    [InlineData(2023, "FUNCTION FACTORIAL(5)")]
+    [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20240229)")]
+    [InlineData(2023, "FUNCTION NUMVAL(\"12.5\")")]
+    [InlineData(2023, "FUNCTION CONCAT(\"ab\", \"cd\")")]
+    [InlineData(2023, "FUNCTION TRIM(\"  ab  \")")]
+    [InlineData(2023, "FUNCTION SUBSTITUTE(\"abcabc\", \"b\", \"XX\")")]
+    [InlineData(2023, "FUNCTION ORD(\"A\")")]
+    [InlineData(2023, "FUNCTION DATE-TO-YYYYMMDD(240229, 50, 2024)")]
+    [InlineData(2002, "FUNCTION SIGN(-3)")]
+    [InlineData(2002, "FUNCTION LENGTH(FUNCTION UPPER-CASE(\"abcd\"))")]
+    public void AConstantCall_LeavesNoRuntimeBodyInTheGeneratedSource(int edition, string call)
+    {
+        string source = Program([new Sample("-", 85, 0, "V", call)], edition);
+        var folded = CompileAndRunAs(source, edition, "folded", fold: true);
+        var baseline = CompileAndRunAs(source, edition, "baseline", fold: false);
+        Assert.True(folded.Ok && baseline.Ok, $"{call}: {folded.Detail} / {baseline.Detail}");
+        Assert.Equal(baseline.Stdout, folded.Stdout);
+        string[] bodies = ["CobolIntrinsics.", "CobolDate.", "FunctionValueField."];
+        string foldedCs = File.ReadAllText(folded.GeneratedCs), baselineCs = File.ReadAllText(baseline.GeneratedCs);
+        Assert.Contains(bodies, b => baselineCs.Contains(b, StringComparison.Ordinal));
+        Assert.DoesNotContain(bodies, b => foldedCs.Contains(b, StringComparison.Ordinal));
+    }
+
+    /// <summary>The calls that must not fold, the ones whose value is the run's: they keep their runtime body (the clock, the random sequence, the
+    /// last exception) or raise (an argument error), at any value of the constants.</summary>
+    [Theory]
+    [InlineData(2023, "FUNCTION RANDOM(5)", "CobolIntrinsics.Random")]
+    [InlineData(2023, "FUNCTION LENGTH(FUNCTION CURRENT-DATE)", "CobolDate.CurrentDate")]
+    [InlineData(2023, "FUNCTION EXCEPTION-STATUS", "EcFunctions.Status")]
+    [InlineData(2023, "FUNCTION YEAR-TO-YYYY(24)", "CobolDate.YearToYyyy")]
+    [InlineData(2023, "FUNCTION SQRT(-1)", "CobolIntrinsics.Sqrt")]
+    [InlineData(2023, "FUNCTION SQRT(2)", "CobolIntrinsics.Sqrt")]
+    [InlineData(2023, "FUNCTION MOD(5, 0)", "CobolIntrinsics.Mod")]
+    [InlineData(2023, "FUNCTION FACTORIAL(-1)", "CobolIntrinsics.Factorial")]
+    [InlineData(2023, "FUNCTION CHAR(0)", "CobolIntrinsics.Char")]
+    [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20230229)", "CobolDate.IntegerOfDate")]
+    public void AValueTheRunFixes_IsNotFolded(int edition, string call, string body)
+    {
+        string source = Program([new Sample("-", 85, 0, "V", call)], edition);
+        var folded = CompileAndRunAs(source, edition, "folded", fold: true);
+        Assert.True(folded.Compiled, $"{call}: {folded.Detail}");
+        Assert.Contains(body, File.ReadAllText(folded.GeneratedCs), StringComparison.Ordinal);
+    }
+
+    // ── The harness ────────────────────────────────────────────────────────────────────────────────────────────
+
+    private static string FirstLine(string text) => text.Split('\n')[0].Trim();
+
+    private static string Program(IReadOnlyList<Sample> samples, int edition, string? arithmetic = null)
+    {
+        var sb = new StringBuilder();
+        sb.Append("IDENTIFICATION DIVISION.\nPROGRAM-ID. FOLDCORPUS.\n");
+        if (arithmetic is not null) sb.Append($"OPTIONS.\nARITHMETIC IS {arithmetic}.\n");
+        sb.Append("DATA DIVISION.\nWORKING-STORAGE SECTION.\n01 N1 PIC S9(9)V9(9).\nPROCEDURE DIVISION.\nMAIN.\n");
+        int i = 0;
+        foreach (var s in samples)
+        {
+            i++;
+            // A numeric function is not an operand of DISPLAY or MOVE at COBOL-85 (it is a COBOL-2002 construct): there it is an arithmetic operand only.
+            bool arithmeticOnly = edition == 85 && s.Numeric;
+            if (!arithmeticOnly) sb.Append($"DISPLAY \"{i} \" {s.Call}\n");
+            if (!s.Numeric) continue;
+            if (edition != 85) sb.Append($"MOVE {s.Call} TO N1\nDISPLAY \"{i}m \" N1\n");
+            sb.Append($"COMPUTE N1 = {s.Call} + 1\nDISPLAY \"{i}c \" N1\n");
+        }
+        sb.Append("STOP RUN.\n");
+        return sb.ToString();
+    }
+
+    private sealed record Outcome(bool Compiled, bool Ok, string Stdout, string Stderr, int Exit, string Detail, string GeneratedCs);
+
+    private Outcome CompileAndRunAs(string source, int edition, string name, bool fold)
+    {
+        string dir = Path.Combine(TempDir, name);
+        Directory.CreateDirectory(dir);
+        string src = Path.Combine(dir, "prog.cob"), dll = Path.Combine(dir, "prog.dll");
+        File.WriteAllText(src, source);
+        CompilerDriver.Result result;
+        using (fold ? null : ConstantFold.Disabled())
+            result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+        if (!result.Success) return new Outcome(false, false, "", "", -1, $"{result.Status}: {string.Join("\n", result.Errors)}", "");
+        var psi = new System.Diagnostics.ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = dir };
+        var obs = ProcessObserver.ObserveOrThrow(psi, runDirectory: dir);
+        return new Outcome(true, obs.ExitCode == 0, obs.Stdout.Replace("\r\n", "\n"), obs.Stderr, obs.ExitCode, obs.Stderr.Trim(), result.GeneratedCsPath ?? "");
+    }
+}
