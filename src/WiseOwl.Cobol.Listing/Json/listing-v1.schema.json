@@ -56,6 +56,22 @@
             "Parsed",
             "Recovered"
           ]
+        },
+        "backend": {
+          "description": "The back end that produced the assembly when a composite back end (auto) chose one, by the name --backend spells; null when none chose (kb/Work PB6855).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "backendReason": {
+          "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
         }
       },
       "required": [

@@ -50,6 +50,25 @@ public sealed class AutoBackendTests
             Assert.Equal("no construct family is lowered to IL yet", result.BackendReason);
             Assert.True(File.Exists(Path.ChangeExtension(result.OutputDll, ".g.cs")), "auto always prints the .g.cs");
             Assert.Equal(0, constructed);
+            Assert.Equal("back end: csharp (auto: no construct family is lowered to IL yet)", Program.BackendLine(result));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    [Fact]
+    public void TheListingHeader_NamesTheBackEndAutoChose_AndWhy()
+    {
+        string dir = ScratchDirectory.Create("auto-listing-");
+        try
+        {
+            string source = Path.Combine(dir, CilWitnesses.Cil2.SourceFile);
+            File.WriteAllText(source, CilWitnesses.Cil2.Source);
+            var options = new CompilerDriver.Options(source, EditionInfo.Of(CilWitnesses.Cil2.Edition), Path.Combine(dir, CilWitnesses.Cil2.AssemblyFile),
+                SourceFormat: CilWitnesses.Cil2.Format) { Listing = new WiseOwl.Cobol.Listing.ListingRequest(OutputBase: Path.Combine(dir, "lst")) };
+            CompilerDriver.Result result = CompilerDriver.Compile(options, Backends.Create(BackendId.Auto));
+            Assert.Equal("csharp", result.Listing!.Header.Backend);
+            Assert.Equal("no construct family is lowered to IL yet", result.Listing.Header.BackendReason);
+            Assert.Null(CompilerDriver.Compile(options, Backends.Create(BackendId.CSharp)).Listing!.Header.Backend);
         }
         finally { ScratchDirectory.Remove(dir); }
     }
