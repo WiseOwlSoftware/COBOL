@@ -5,6 +5,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>Which storage type an elementary item's value is held in (kb/Work PB6849).</summary>
 public enum CarrierKind
 {
+    /// <summary>⛔ NOT A CARRIER: the zero value, so <c>default(Carrier)</c> (an uninitialized field, array slot or out-parameter)
+    /// names no storage type. <see cref="Carrier.KeyText"/> and every printer refuse it loudly; no factory builds it.</summary>
+    None,
     /// <summary>The 1–18 digit fixed-point numeric and the signed binary containers of up to 8 bytes.</summary>
     Int64,
     /// <summary>The 19–38 digit fixed-point numeric (the 2002+ wide tier).</summary>
@@ -38,15 +41,40 @@ public enum CarrierKind
 }
 
 /// <summary>The emitted type name of the class an object reference is bound to (<see cref="ObjectRefDescriptor.ClrTypeName"/>), a
-/// value so two carriers of one class compare equal whoever built them.</summary>
-public readonly record struct ClassRef(string TypeName);
+/// value so two carriers of one class compare equal whoever built them. A built one always names a class; <c>default(ClassRef)</c>
+/// names none, and <see cref="Carrier.ObjectReference"/> refuses it.</summary>
+public readonly record struct ClassRef
+{
+    public ClassRef(string typeName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
+        TypeName = typeName;
+    }
+
+    public string TypeName { get; }
+}
 
 /// <summary>⛔ THE TYPE AN ELEMENTARY ITEM'S VALUE IS HELD IN, AS A FACT (kb/Work PB6849, plan finding F7). The binder decides it
 /// once (<see cref="PicInfo.Carrier"/>, <see cref="DataItem.Carrier"/>); a printer spells it from the kind (the lowering's
 /// <c>CSharpTypes</c>), and the type-identity key and the host surface read <see cref="KeyText"/>. Before it, the decision was a C#
 /// type NAME in a string every reader had to spell the same.</summary>
-public readonly record struct Carrier(CarrierKind Kind, ClassRef Class = default)
+/// <remarks>Closed: the one constructor is private, so a carrier is built only through the static scalar members and
+/// <see cref="ObjectReference"/>; a scalar kind never carries a class, and an object reference always names one.
+/// <c>default(Carrier)</c> is <see cref="CarrierKind.None"/>, which no reader accepts, so it can never stand for <c>long</c>.</remarks>
+public readonly record struct Carrier
 {
+    private Carrier(CarrierKind kind, ClassRef cls = default)
+    {
+        Kind = kind;
+        Class = cls;
+    }
+
+    /// <summary>Which storage type the value is held in.</summary>
+    public CarrierKind Kind { get; }
+
+    /// <summary>The class an <see cref="CarrierKind.ObjectReference"/> is bound to; <c>default</c> for every other kind.</summary>
+    public ClassRef Class { get; }
+
     public static Carrier Int64 { get; } = new(CarrierKind.Int64);
     public static Carrier Int128 { get; } = new(CarrierKind.Int128);
     public static Carrier UInt64 { get; } = new(CarrierKind.UInt64);
@@ -61,10 +89,12 @@ public readonly record struct Carrier(CarrierKind Kind, ClassRef Class = default
     public static Carrier MessageTag { get; } = new(CarrierKind.MessageTag);
     public static Carrier Unstored { get; } = new(CarrierKind.Unstored);
 
-    /// <summary>An object reference to <paramref name="descriptor"/>'s class (nullable: the COBOL initial state is NULL,
-    /// §2023:13.18.63).</summary>
-    public static Carrier ObjectReference(ObjectRefDescriptor descriptor) =>
-        new(CarrierKind.ObjectReference, new ClassRef(descriptor.ClrTypeName));
+    /// <summary>An object reference to <paramref name="cls"/> (nullable: the COBOL initial state is NULL, §2023:13.18.63). A
+    /// <c>default(ClassRef)</c> names no class and is refused.</summary>
+    public static Carrier ObjectReference(ClassRef cls) =>
+        cls.TypeName is null
+            ? throw new ArgumentException("an object-reference carrier needs a class; default(ClassRef) names none", nameof(cls))
+            : new(CarrierKind.ObjectReference, cls);
 
     /// <summary>⛔ THE TYPE-IDENTITY KEY TEXT: one frozen, compiler-owned switch, independent of every printer. Its spellings are the
     /// ones the key carried before the carrier was a fact; §2023:14.8.2.2 compares keys across separately compiled programs, so a
@@ -86,6 +116,8 @@ public readonly record struct Carrier(CarrierKind Kind, ClassRef Class = default
         CarrierKind.FunctionPointer => "FunctionPointer",
         CarrierKind.MessageTag => "MessageTag",
         CarrierKind.Unstored => "object",
+        CarrierKind.None => throw new InvalidOperationException(
+            "default(Carrier) is not a carrier: it was read before the binder decided the item's storage type"),
         _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "a carrier kind with no key text"),
     };
 

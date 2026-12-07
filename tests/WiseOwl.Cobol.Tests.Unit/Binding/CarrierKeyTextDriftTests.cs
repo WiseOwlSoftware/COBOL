@@ -65,12 +65,14 @@ public sealed class CarrierKeyTextDriftTests
         Assert.True(golden == actual, FirstDifference(golden, actual));
     }
 
-    /// <summary>The census reaches every carrier kind, so the golden pins every row of the key-text table.</summary>
+    /// <summary>The census reaches every carrier kind, so the golden pins every row of the key-text table; and no profile
+    /// reaches <see cref="CarrierKind.None"/>, which is not a carrier (<c>CarrierClosedTests</c>).</summary>
     [Fact]
     public void TheCensus_ReachesEveryCarrierKind()
     {
         var reached = Census().Select(r => r.Pic.Carrier.Kind).ToHashSet();
-        foreach (var kind in Enum.GetValues<CarrierKind>()) Assert.Contains(kind, reached);
+        foreach (var kind in Enum.GetValues<CarrierKind>().Where(k => k != CarrierKind.None)) Assert.Contains(kind, reached);
+        Assert.DoesNotContain(CarrierKind.None, reached);
     }
 
     /// <summary>The C# printer's spelling (<c>CSharpTypes</c>) and the key text are two tables of one set of spellings: a change
