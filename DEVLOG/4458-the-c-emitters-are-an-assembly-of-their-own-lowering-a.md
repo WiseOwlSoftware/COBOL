@@ -1,4 +1,4 @@
-## The C# emitters are an assembly of their own: Lowering, a recorder and a printer (PB6839, W1-1 of PB6838)
+## Entry 4458 — 2026-12-06 16:38 PST — The C# emitters are an assembly of their own: Lowering, a recorder and a printer (PB6839, W1-1 of PB6838)
 
 kb/Work PB6838 decided one emit tree and two printers. This is its first package: the structure that makes the C# text and the later CIL printer meet in one place, with no change to a byte of generated C#.
 
@@ -13,3 +13,4 @@ kb/Work PB6838 decided one emit tree and two printers. This is its first package
 **Code reads.** `resite --all` found 464 of the 1985 reads refused. Root cause: the emitters moved twice (CodeGen, Backend.CSharp, Lowering), and `renamed_unchanged` read git's rename record from the entry's FIRST spelling, so the second move was never found. `resite_options`, `resite_check` and `resited_wrong` now ask from the file the entry is sited in (`sited_entries`; self-test case 36b fails without the fix). 288 reads are now re-sited. The first cut named the recorder `CSharpRecorder` and left `CodeWriter` on the printer's half: every emitter member taking the writer changed by one token, and 175 reads were refused, 146 for that token alone. The emitters' writer therefore keeps the name `CodeWriter` and the printer's half became `CSharpDirectiveWriter` (kb/Work PB6839): `resite --all` then re-sited 146 more reads, and 29 are owed a re-read (`CSharpLiteral` replacing `SymbolDisplay.FormatLiteral`, the `ProgramEmitter` signature, members their pin declares twice or nowhere, bare paths). `code_reads.py` also gained the third lawful move: a member whose tokens differ only by declarations the change renamed in place re-sites, the renames named (DESIGN-spec-conformance-review.md 10.6.1 (2b); self-tests case_38 to case_40, each condition held by a mutant).
 
 **Evidence.** `compare_oracle.py` against the baseline captured at 1f48072b344a: `=== ARCH-ORACLE: IDENTICAL — 24291 cases (baseline 1f48072b344a, new 2435ff004130) ===`. RepoDrift 302/302. Targeted Unit tests 535 pass, plus the NameTableOwnership pair after the GlobalUsings fix. The semgrep counts did not move (`verify.py` PASS).
+
