@@ -66,7 +66,7 @@ internal static class MemberReferenceCensus
         }
         if (missing.Count == 0) return 0;
         stdout.WriteLine("error: a runtime member: mark it [GeneratedCodeCallable] in the runtime. A base-library member: add the line to "
-            + "src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt.");
+            + "src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt (the base-library manifest)");
         foreach ((string key, string first) in missing) stdout.WriteLine($"missing: {key}    (first in {first})");
         return 5;
     }
