@@ -47,7 +47,7 @@ public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrName
 
 /// <summary>One class of the pass-1 table: identity, base link, and the method roster (name → symbol,
 /// case-insensitive per §2023:8.3.2.2). <see cref="ClrName"/> is the emitted C# type name — the SAME mapping
-/// <c>PicInfo.ClrType</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
+/// <c>PicInfo.Carrier</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
 public sealed class OoClassSymbol
 {
     /// <summary>A class of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a CLASS-ID of this group, whose definition
@@ -64,7 +64,7 @@ public sealed class OoClassSymbol
     /// CLASS-ID <c>AS literal-1</c>; else <see cref="Name"/>. An object-class-name is only ever referenced
     /// by a user-defined WORD (§2023:8.4.6.4 — the containing definition or a REPOSITORY entry), so nothing
     /// in COBOL resolves against this, and <see cref="ClrName"/> deliberately does NOT derive from it: the
-    /// emitted type name is a WIRE CONTRACT with <c>PicInfo.ClrType</c>, which maps a declared
+    /// emitted type name is a WIRE CONTRACT with <c>PicInfo.Carrier</c>, which maps a declared
     /// object-class-name to a C# type with no access to this table. kb/Work PB303.</summary>
     public string ExternalizedName { get; init; }
 
@@ -288,7 +288,7 @@ public sealed class OoClassSymbol
     /// <summary>⛔ THE root of every RUN-UNIT key this class owns — its factory and object file connectors and its
     /// SORT stores (<c>BinderDriver.QualifyClassFiles</c>) — formed by the run-time table's own former
     /// (<see cref="ProgramTable.ClassPath"/>) from the EXTERNALIZED name, never from <see cref="ClrName"/>: the C# name
-    /// is a wire contract with <c>PicInfo.ClrType</c> and is the DECLARED name, which two separately compiled modules
+    /// is a wire contract with <c>PicInfo.Carrier</c> and is the DECLARED name, which two separately compiled modules
     /// may both use for different classes (kb/Work PB2920; ISO §2023:8.3.2.2 2)).</summary>
     public string RunUnitKey => ProgramTable.ClassPath(ExternalizedName);
 

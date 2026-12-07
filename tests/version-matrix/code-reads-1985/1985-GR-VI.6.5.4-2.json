@@ -2,57 +2,41 @@
  "rule-id": "1985-GR-VI.6.5.4-2",
  "rule-digest": "16f8de0a059a",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-216",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-b",
   "sources": {
-   "reader": "3b7646bf42922a2658edef0fcc3fd548476033cb695823d8bb6c07271ee84524",
-   "refuter": "137fede05aeb2c66926551a20dcf1510fe229ca8aa9a65013918339e4f77b5f8"
+   "reader": "8d84ce2d8aabd35d54dc0d6bbb38c88390ae7d1643ff3eba0978c78caba16256",
+   "refuter": "1f83d8f8d48ab7dfd94c8ec4a22c9ae1583a49ab6afcf40884a5040c01f3fd8b"
   },
   "imported": {
-   "reader": "20af59a972fcde61cbd6c1b2a022e3839bb1674a38991d22d499481a377e6baa",
-   "refuter": "6315526fbc322ae42df12f6c3f4aedf0811de01c2d397c31011ab558dfce33ca"
+   "reader": "7bfe3dbbb53b86c162f7168aa096ece812bfe0135a657b9fe4d6f0049de37224",
+   "refuter": "e11b53b0cbd1702df314e5fa0f33870a1dc8729a021f2be22c36ec7f4f687186"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.5.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, the implementor must define the size of a data transfer for each hardware device ACCEPT reaches, and the compiler must transfer that size: WiseOwl documents one 80-character record for every input device (CONSOLE, SYSIN and the FROM-omitted default), a shorter line padded and a longer line split into consecutive records (DOC-A.1-5).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#RecordSize; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#DeviceNumeric; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+  "requirement": "For every hardware device a format 1 ACCEPT can name (the FROM-omitted standard device and every input mnemonic), the implementor defines and documents the size of one data transfer.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#RecordSize; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
   "edition-consulted": [],
-  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior in AcceptDisplayEmitter.cs, AcceptSource.cs and ReceivingStore.cs: no hit; the conversion form is the --numeric-display compile option, not the edition (DOC-A.1-1: 'at every --std').",
+  "edition-search": "grep of Dialect|Version|Edition|CobolVersion|IsAtLeast in AcceptDisplayEmitter.cs, ReceivingStore.cs and AcceptSource.cs (none); AcceptDisplayBinder.cs reads ctx.Edition only to choose the citation text of refusal diagnostics (CiteRule) and for the screen form, never for the device transfer",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_z08 covers elementary alphanumeric receivers; not exercised: a COMP receiver (one whole record) and a receiver spanning three records",
+  "witnesses-cover": "part: g85_z08 exercises the standard device only; the SYSIN mnemonic was probed here",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_size.cob",
-    "printed": "5[01234]; 6[the 90-character line, 70 spaces, then 'WXYZ      ']",
-    "expected": "a 90-character line is two 80-character records, the second padded; X(170) takes both and requests a third record (WXYZ) for its last 10 positions"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_size.cob",
-    "printed": "7[012.50] from the record '         12.5'",
-    "expected": "a COMP receiver converts one whole record (DOC-A.1-1, DOC-A.1-5)"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-216/acc_size.cob",
-    "printed": "run with empty input: every receiver spaces, 7[000.00]",
-    "expected": "end of input leaves spaces, converting to zero (DOC-A.1-5)"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/acc.cob (+ acc.in)",
+    "printed": "A[ABCDE] (X(5) from a 10-character line); B[1234...7890] (X(80) FROM DEV-IN, SYSIN, takes one whole 80-character record); C[80 a's + 20 B's] (X(100): a 105-character line is two 80-character records, the second supplies 20); E[12   ] group; F[XYZ] ODO group of 3; G[**PQRS****] ref-mod (3:4); with standard input closed every receiver is spaces or zero",
+    "expected": "one transfer is the implementor's documented size (an 80-character record, docs/conformance/7/DOC-A.1-5.md) for both the default device and SYSIN"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.5.4 GR2",
     "check": "OK  §1985:VI.6.5.4 GR2  (6.5.4 General Rules)  the text is in GR2"
-   },
-   {
-    "cite": "§1985:VI.6.5.4 GR4a",
-    "check": "OK  §1985:VI.6.5.4 GR4a  (6.5.4 General Rules)  the text is in GR4a"
    }
   ],
-  "notes": "The size is the implementor's, documented in docs/conformance/7/DOC-A.1-5.md and implemented by the one constant AcceptSource.RecordSize for every device. Input runs used the run_probe-built program with input redirected (acc_size.in, acc_size2.in), as for GR1.",
+  "notes": "The transfer size is AcceptSource.RecordSize = 80 for every input device (CONSOLE and SYSIN both name standard input), documented in docs/conformance/7/DOC-A.1-5.md; a longer line is consecutive records, as the probe shows. run_probe.py runs the program with standard input closed, so each ACCEPT program was compiled and run by run_probe.py (the end-of-input leg) and then its built dll was run again in that same new run directory with the .in file on standard input.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -65,16 +49,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.5.4-2",
   "refutation": "UPHELD",
-  "classes": "a,f",
-  "evidence": "The size is the implementor's (DOC-A.1-5: one 80-character record for every input device; output-only devices are refused for ACCEPT, so they need no input size). Probe acc_lines (CRLF input, runs/acc_lines-001, run with acc_lines.in redirected): a 100-character line into X(10) keeps 0123456789 and the next ACCEPT Y(10) starts at the NEXT line (NEXTLINE01), as DOC-A.1-5 says; a 100-character line into X(100) takes record 1 (80) plus 20 characters of record 2; CRLF terminators never reach the receiver; '42' into PIC 9(3) is 042. The behaviour matches the documented size at every case tried. cite.py: 'OK  §1985:VI.6.5.4 GR2  (6.5.4 General Rules)  the text is in GR2'.",
+  "classes": "a,c,d",
+  "evidence": "Probe refute-1985-pb6849-b/src/racc.cob at --std 85 (runs/racc-001: compiled and run by run_probe.py with standard input closed, every receiver spaces/zero; then racc.dll run again in that run directory with src/racc2.in on standard input). Input line 1 is 105 characters (80 '1's + 'SECONDREC-ABCDEFGHIJKLMNO'), line 2 105 characters, line 4 90 characters. Printed: A[80 '1's] (X(80) takes record 1 whole); B[abcdexxxxxxxxxxxxxxxxxxxx] (the next ACCEPT X(25) receives LINE 2: record 2 of line 1, 'SECONDREC-...', is never delivered to any ACCEPT); C[LINE3] (FROM CONSOLE mnemonic, the second record of line 2 discarded the same way); D[25 'P's]; E[LINE5 + 75 spaces + '0123-'] (X(85): record of a 5-character line padded to 80, additional data requested from the next line, its first 5 characters stored, the rest of that line ignored); F[F-LIN]; G[0123+] (S9(4) SIGN TRAILING SEPARATE from '0123-XYZ': the leftmost 5 characters are the window; the trailing '-' is dropped by the GR1 conversion CobolNum.ParseDeviceDecimal, documented as GnuCOBOL's form in DOC-A.1-1, so GR1's latitude, not GR3/GR4). Read AcceptSource.cs#Device: it reads a LINE per request, splits it into 80-character records, appends records until the width is filled and drops every record of that line the receiver did not take; docs/conformance/7/DOC-A.1-5.md states both 'One 80-character card-image record per transfer ... a longer line is CONSECUTIVE records ... never one oversized transfer' and 'Every ACCEPT begins at a new line of the device: the records of a line that the receiver did not take are ignored'. Binder AcceptDisplayBinder.cs#MnemonicDevice admits only input-capable devices (CONSOLE, SYSIN), both standard input. The implementor's definition exists and is documented for every input device an ACCEPT can name (the default and both mnemonics share one stream and one record size), which is all GR2 asks; the oddity of discarding a line's untaken records bears on GR4b, not on the existence of a definition. cite.py: OK §1985:VI.6.5.4 GR2 (the text is in GR2).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
-   "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
-  }
- ]
+ }
 }

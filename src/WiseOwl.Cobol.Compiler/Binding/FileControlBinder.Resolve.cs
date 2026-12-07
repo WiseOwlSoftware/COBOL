@@ -398,8 +398,8 @@ public sealed partial class FileControlBinder
 
     /// <summary>The citation of ASSIGN USING's data-name-1 rule in the edition compiled: "Data-name-1 shall reference an alphanumeric data
     /// item and shall not be subordinate to the file description entry for file-name-1" (§2002:12.3.4.2 SR7, §2014:12.4.4.2 SR7,
-    /// §2023:12.4.5.2 SR7); the clause has no COBOL-85 form, so the row of COBOL-85 is the 2023 one (kb/Work PB5871).</summary>
-    private string AssignUsingRule => Edition.Edition.CiteRule("§2023:12.4.5.2 SR7", "§2023:12.4.5.2 SR7", "§2002:12.3.4.2 SR7", "§2014:12.4.4.2 SR7");
+    /// §2023:12.4.5.2 SR7); the clause has no COBOL-85 form, so the introducing edition's rule stands for COBOL-85 (kb/Work PB5871, PB6219).</summary>
+    private string AssignUsingRule => Edition.Edition.CiteRuleFrom2002("§2002:12.3.4.2 SR7", "§2023:12.4.5.2 SR7", "§2014:12.4.4.2 SR7");
 
     /// <summary>
     /// Resolve the ASSIGN … USING data-name-1 (ISO §2023:12.4.5.3 GR3 b — dynamic file assignment, §2023:9.1.21) and enforce

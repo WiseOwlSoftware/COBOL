@@ -108,7 +108,7 @@ public sealed class NationalUnitDriftTests
         var nodes = CompilerNodes().ToList();
         var sites = nodes.Select(n => (n.Rel, n.Line, n.Node, Op: UnitOperationOf(n.Node))).Where(s => s.Op is not null).ToList();
         // The walk finds what it guards — a walk that matched nothing would pass vacuously.
-        Assert.Contains(sites, s => s.Op == "NatBytes" && s.Rel.EndsWith("OperandText.cs", StringComparison.Ordinal));
+        Assert.Contains(sites, s => s.Op == "NatBytes" && s.Rel.EndsWith("StorageImage.cs", StringComparison.Ordinal));
         Assert.Contains(sites, s => s.Op == "NatFromStorage" && s.Rel.EndsWith("ReceivingStore.cs", StringComparison.Ordinal));
         Assert.Contains(sites, s => s.Op == "BytesPerNational" && s.Rel.EndsWith("PicInfo.cs", StringComparison.Ordinal));
         var categoryKeyed = sites

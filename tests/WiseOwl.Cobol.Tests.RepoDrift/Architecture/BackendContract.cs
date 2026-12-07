@@ -104,6 +104,7 @@ internal static class BackendContract
             // where an expansion's types live and what this module calls them (kb/Work PB2104)
             "Model.ExpansionPlacement.ClrNamespace", "Model.ExpansionPlacement.FactoryTypeName", "Model.ExpansionPlacement.LocalFactoryName",
             "Model.ExpansionPlacement.LocalName", "Model.ExpansionPlacement.TypeName", "Model.ExpansionPlacements.ByName",
+            "Model.ClassRef.TypeName",   // the emitted name of an object reference's class, a CLR name (kb/Work PB6849)
             "Model.ClrTypeName.Name",   // the key of ExpansionPlacements.ByName (kb/Work PB5932)
             "Model.BoundUnit.ClassName", "Model.DataItem.StructName", "Model.DataItem.ProfileName",
             // the factory type a published class record names, as metadata names it (kb/Work PB4319)
@@ -272,6 +273,8 @@ internal static class BackendContract
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
             "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.AnalyzedProfileKey()",
             "Model.StrongTypeModel.TypeIdentityKey()", "Model.StrongTypeModel+TypeRestriction.Key",
+            // the type-identity key's carrier text, one frozen switch compared across run units, never a printer's spelling (kb/Work PB6849)
+            "Model.Carrier.KeyText",
             "Model.StrongTypeModel.ElementaryLayoutKey()", "Model.DynamicLengthStructure.DefinitionKey",
             "Model.DynamicLengthStructure.KeyOf()", "Model.ObjectRefDescriptor.Identity",
             // a method's dispatch key: the roster's identity of a method, compared, never emitted as C# (kb/Work PB2402)
@@ -316,11 +319,11 @@ internal static class BackendContract
         // L9: C# source text, runtime type and member spellings, and C# operators on the model and the bound tree.
         new("L9", ["PB3252"],
         [
-            "Model.PicInfo.ClrType", "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
+            "Model.PicInfo.DefaultInitializer", "Model.PicInfo.ProfileInitializer()",
             "Model.ObjectRefDescriptor.ClrTypeName",
             "Model.OmittedFormalGuard.Presence", "Model.OmittedFormalGuard.PresenceMember()",
             "Model.OmittedProbe+Carrier.CarrierField",
-            "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ElementType", "Model.DataItem.FieldType", "Model.DataItem.ListedFieldType",
+            "Model.OmittedProbe+MethodFlag.FlagParam", "Model.DataItem.ListedFieldType",
             "Model.HostType.CsType",
         ]),
         new("L9", [],

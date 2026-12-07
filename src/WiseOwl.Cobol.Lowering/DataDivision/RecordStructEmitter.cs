@@ -116,7 +116,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// LINKAGE/LOCAL-STORAGE mapping) — the same composed initializer a field declaration gets, so a group
     /// local's OCCURS arrays and VALUE seeds are identical to field semantics (§2023:8.6.4: LOCAL-STORAGE
     /// re-initializes on every activation — a C# local declaration does exactly that).</summary>
-    public (string Type, string Init) RootDecl(DataItem item) => (item.FieldType, fields.FieldInit(item));
+    public (string Type, string Init) RootDecl(DataItem item) => (item.EmitFieldType(), fields.FieldInit(item));
 
     /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's ONE string backing when
     /// <paramref name="root"/> is that class's canonical (M2-OO-1h step 3). The class-level field loop suppresses
@@ -236,7 +236,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                 // §2023:14.6.9.2's recreation in the receiver's description; the occurrences the sender carried are at least
                 // the FROM minimum (the two tables are one type's), so the blank part is never asked for.
                 ? $"__s.{f.Name} = __s.{f.Name}.Recreated((object?[]){v}!, (object?)null, static (__e, __p) => __p is null ? __e : "
-                  + (m.IsGroup ? "__e.WithLeaves((object?[])__p)" : $"({m.ElementType})__p") + ");"
+                  + (m.IsGroup ? "__e.WithLeaves((object?[])__p)" : $"({m.EmitElementType()})__p") + ");"
                 : (f.IsGroupStruct, f.Occurs > 0) switch
                 {
                     (false, false) => $"__s.{f.Name} = ({f.Type}){v}!;",

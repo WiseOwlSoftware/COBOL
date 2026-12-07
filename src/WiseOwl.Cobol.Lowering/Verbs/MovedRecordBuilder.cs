@@ -30,7 +30,7 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, M
     /// conversion <see cref="MoveEmitter.ConvertSource"/>, editing and alignment included (GR6).</para></summary>
     public string RecordValue(BoundOperand source, DataItem record) =>
         MoveClassifier.IsGroupSender(source)
-            ? GroupRecord(record, OperandText.NonElementaryMoveSender(source, num, "group MOVE into"))
+            ? GroupRecord(record, StorageImage.GroupMoveSender(source, num, "group MOVE into"))
             : move.ConvertSource(source, record);
 
     /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY (kb/Work PB2587) — the C# expression of

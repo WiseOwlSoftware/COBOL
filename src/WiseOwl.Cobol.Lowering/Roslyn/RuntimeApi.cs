@@ -1180,8 +1180,13 @@ internal static class RuntimeApi
     /// <summary>The arithmetic a decimal intrinsic body evaluates its equivalent arithmetic expression in — <c>DecArithmetic</c>: the
     /// 32-digit standard intermediate data item of ARITHMETIC IS STANDARD (<paramref name="standardIntermediate"/>, §2002:8.8.1.3)
     /// or the 34-digit SDIDI (§2023:8.8.1.5.2), each operation at <paramref name="modeExpr"/> (kb/Work PB5575).</summary>
-    public static string DecArithmeticOf(string modeExpr, bool standardIntermediate) =>
-        $"{nameof(DecArithmetic)}.{(standardIntermediate ? nameof(DecArithmetic.Standard) : nameof(DecArithmetic.Sdidi))}({modeExpr})";
+    public static string DecArithmeticOf(string modeExpr, bool standardIntermediate, string? integerArgumentRoundingExpr)
+    {
+        if (!standardIntermediate)
+            return $"{nameof(DecArithmetic)}.{nameof(DecArithmetic.Sdidi)}({modeExpr})";
+        string integerArgumentRounding = integerArgumentRoundingExpr ?? "null";
+        return $"{nameof(DecArithmetic)}.{nameof(DecArithmetic.Standard)}({modeExpr}, {integerArgumentRounding})";
+    }
 
     /// <summary>A standard intermediate data item ROUNDED to 31 digits — <c>CobolDec.ToSidiRounded</c> — where the rounding rules
     /// of standard arithmetic apply (§2002:8.8.1.3.1.3: a comparison, a function argument with no equivalent expression, a move
@@ -1941,7 +1946,7 @@ internal static class RuntimeApi
     /// <summary>⛔ THE ONE SPELLING of the record area's EXTENT TABLE argument (determination D-FRA (v); kb/Work
     /// PB1053) on every <c>CobolFile</c> entry that takes a record-area image: a NAMED trailing argument, so it can
     /// follow whichever optional arguments an entry has; nothing at all when the record is not a variable-length
-    /// group (<see cref="Emit.OperandText.RecordAreaExtents"/> answered null).</summary>
+    /// group (<see cref="Emit.RecordAreaImage.Extents"/> answered null).</summary>
     private static string AreaExtentsArg(string? areaExtents) => areaExtents is null ? "" : $", areaExtents: {areaExtents}";
 
     /// <summary>The WRITE / REWRITE statement's record category argument (§2023:14.9.51.4 GR21 / GR22, §2023:14.9.35.4 GR17):
@@ -2793,7 +2798,7 @@ internal static class RuntimeApi
     //    nor the character image can carry it — see CobolArgAdapt.Slot.
 
     /// <summary>A LINKAGE formal of class pointer or object-reference adopting the caller's carrier —
-    /// <c>CobolArgAdapt.Slot&lt;T&gt;</c> over the formal's OWN <c>PicInfo.ClrType</c> (ISO §2023:14.2.3 GR8's
+    /// <c>CobolArgAdapt.Slot&lt;T&gt;</c> over the formal's OWN <c>PicInfo.Carrier</c> (ISO §2023:14.2.3 GR8's
     /// "same storage area"; §2023:14.8.2.3.2 forces the same category/class on both sides, so T matches).</summary>
     public static string ArgAdaptSlot(string args, int position, string carrier) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Slot)}<{carrier}>({args}, {position})";
@@ -2824,7 +2829,7 @@ internal static class RuntimeApi
 
     /// <summary>The ACTIVATING element's §2023:14.2.3 GR9/GR10 argument crossing — <c>CobolArgAdapt.LandForFormal</c>
     /// wrapped around a built <c>CobolArg</c> (kb/Work PB640). <paramref name="carrier"/> is the FORMAL's
-    /// <c>PicInfo.ClrType</c> and <paramref name="profile"/> / <paramref name="scale"/> come from the same
+    /// <c>PicInfo.Carrier</c> and <paramref name="profile"/> / <paramref name="scale"/> come from the same
     /// <c>PicInfo</c>, so the landing's rescale target and its capacity discipline cannot disagree;
     /// <paramref name="checking"/> is this statement's <c>&gt;&gt;TURN EC-SIZE</c> state, which selects the
     /// raising kernel exactly as the arithmetic store's <c>checkedLanding</c> does.</summary>
@@ -2934,7 +2939,7 @@ internal static class RuntimeApi
     public const string UnstatedBoundaryItem = "new " + nameof(BoundaryItem) + "(null)";
 
     /// <summary>The registered CARRIER of a numeric formal (<see cref="WiseOwl.Cobol.Runtime.CarrierLanding{T}"/>; kb/Work PB2549):
-    /// <paramref name="clrType"/> is the formal's <c>PicInfo.ClrType</c>, the type argument <see cref="ArgLandForFormal"/>
+    /// <paramref name="clrType"/> is the formal's <c>PicInfo.Carrier</c>, the type argument <see cref="ArgLandForFormal"/>
     /// lands with.</summary>
     public static string CarrierLanding(string clrType) =>
         $"{nameof(WiseOwl.Cobol.Runtime.CarrierLanding)}<{clrType}>.{nameof(WiseOwl.Cobol.Runtime.CarrierLanding<long>.Instance)}";
@@ -2969,7 +2974,7 @@ internal static class RuntimeApi
     /// <paramref name="computed"/> marks a numeric function's returned value that the binder folded to a literal
     /// (<see cref="MoveSending.Computed"/>, kb/Work PB3969).
     /// <para>⛔ <paramref name="image"/> IS REQUIRED, AND NULL IS AN ANSWER (kb/Work PB3587): it is the sender's representation
-    /// when that is not its characters (<see cref="MoveSending.StorageImage"/>; <c>OperandText.StorageImageIfDiffers</c>), so a
+    /// when that is not its characters (<see cref="MoveSending.StorageImage"/>; <c>StorageImage.IfDiffers</c>), so a
     /// producer of a sending operand cannot be written without deciding whether a plain-group formal reads something else.</para></summary>
     public static string MoveSendingNew(string characters, string? image, bool group = false, bool fill = false,
         (string Unscaled, int Scale)? value = null, string? real = null, bool computed = false)

@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// start at the same relative byte positions within their groups"), and only when it describes the very
 /// characters received; any other record is split by the D-FRA take step.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class RecordExtents
 {
     /// <summary>A table of <paramref name="fixedAt"/>.Length components. The arrays are owned by the table from
@@ -49,10 +50,12 @@ public sealed class RecordExtents
     /// DYNAMIC LENGTH STRUCTURE lays out framed by its length field and delimiter (ISO §2023:12.3.7.4 GR18, GR19), which is
     /// what a WRITE / REWRITE / RELEASE hands the file or sort store. A table with no layout, or whose layout has no
     /// structured component, answers the image itself.</summary>
+    [GeneratedCodeCallable]
     public string MediumImage(string image) => Layout is { HasStructure: true } layout ? layout.MediumImage(image, this) : image;
 
     /// <summary>The table of that medium image (<see cref="CobolContiguousLayout.MediumExtents"/>) — each structured
     /// component's length widened by its length field and delimiter; this table itself when nothing is structured.</summary>
+    [GeneratedCodeCallable]
     public RecordExtents Medium() => Layout is { HasStructure: true } layout ? layout.MediumExtents(this) : this;
 
     /// <summary>Component k's offset in the record's FIXED run.</summary>
