@@ -33,7 +33,7 @@ internal sealed class DataEmitter
         _values = new ValueInitializer(ctx);
         _images = new ImageInitializer(ctx, _values);
         var slicer = new GroupValueSlicer(ctx, _images);
-        var fields = new FieldInitializer(phys, _values, _images, slicer);
+        var fields = new FieldInitializer(ctx, phys, _values, _images, slicer);
         var codec = new GroupImageCodec(phys);
         GroupImageCodec.Observer.Value?.Invoke(codec);
         _structs = new RecordStructEmitter(ctx, phys, codec, _images, fields);
