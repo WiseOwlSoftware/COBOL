@@ -87,10 +87,17 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// the group operands' subscripts, is done at the START of the statement, not per implied statement): a
     /// <c>ref var</c> local aliases a member-path group (evaluating the ref-returning table-subscript accessor
     /// (<c>At</c>) exactly once, so the alias is a true lvalue the pair stores write through); a
-    /// <c>long</c> local pins a Tier-B REDEFINES view group's computed window offset.</summary>
+    /// <c>long</c> local pins a Tier-B REDEFINES view group's computed window offset. The <c>ref</c> local is an emit-tree node (<see cref="GroupMove.TryAnchor"/>,
+    /// kb/Work PB6873), declared to the unit's <c>PlaceTree</c> so the pairs rooted at it build as nodes too; a view's offset and a group with no tree keep their text.</summary>
     private void EmitHoists(IReadOnlyList<CorrespondingHoist> hoists)
     {
         foreach (var h in hoists)
+        {
+            if (GroupMove.TryAnchor(ctx, h, out var anchor))
+            {
+                ctx.Writer.Node(anchor);
+                continue;
+            }
             ctx.Writer.Line(h switch
             {
                 { RefGroup: { } g } => $"ref var {LocalNames.Of(h.Local)} = ref {PlaceRenderer.Read(g)};",
@@ -98,5 +105,6 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                 _ => throw new System.InvalidOperationException(
                     $"CorrespondingHoist '{LocalNames.Of(h.Local)}' sets neither RefGroup nor ViewOffset — exactly one is set by construction"),
             });
+        }
     }
 }
