@@ -34,11 +34,37 @@ def _manifest(directory: Path, cases: dict[str, list[str]], kind: str | None) ->
     return path
 
 
-def _compare(old: Path, new: Path, show: bool = False, presentation: bool = False) -> tuple[int, str]:
+def _compare(old: Path, new: Path, show: bool = False, presentation: bool = False,
+             conversion: bool = False) -> tuple[int, str]:
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-        code = co.compare(old, new, show, presentation)
+        code = co.compare(old, new, show, presentation, conversion)
     return code, out.getvalue()
+
+
+def case_a_conversion_is_accepted_only_with_its_il_and_diagnostics_unchanged(expect) -> None:
+    """kb/Work PB6871: --conversion accepts a moved tree and/or C# whose IL is a real equal hash and whose diagnostics are equal."""
+    with tempfile.TemporaryDirectory() as td:
+        old = _manifest(Path(td, "old"), {"a": ["c1", "d1", "t1", _h("i1")], "b": ["c2", "d2", "t2", _h("i2")], "c": ["c3", "d3", "t3", _h("i3")],
+                                          "d": ["c4", "d4", "t4", _h("i4")], "e": ["c5", "d5", "t5", _h("i5")]}, "emit")
+        good = _manifest(Path(td, "good"), {"a": ["c1x", "d1", "t1x", _h("i1")], "b": ["c2", "d2", "t2x", _h("i2")], "c": ["c3", "d3", "t3", _h("i3")],
+                                            "d": ["c4x", "d4", "t4", _h("i4")], "e": ["c5", "d5", "t5", _h("i5")]}, "emit")
+        code, text = _compare(old, good, conversion=True)
+        expect.equal("only conversions: accepted", code, 0)
+        expect("tree and C# moved: CONVERTED", "CONVERTED a" in text and "CONVERTED b" in text and "CONVERTED d" in text)
+        expect("an unchanged case is not listed", "CONVERTED c" not in text and "CONVERTED e" not in text)
+        expect("the verdict counts the converted cases", "=== ARCH-ORACLE: CONVERSION — 3 of 5 cases" in text)
+        code, text = _compare(old, good)
+        expect.equal("without --conversion the same change is DIFFERENT", code, 1)
+        bad_il = _manifest(Path(td, "bad_il"), {"a": ["c1x", "d1", "t1x", _h("i1x")]}, "emit")
+        base = _manifest(Path(td, "base"), {"a": ["c1", "d1", "t1", _h("i1")]}, "emit")
+        code, text = _compare(base, bad_il, conversion=True)
+        expect.equal("a changed IL fails", code, 1)
+        expect("and names IL", "IL a" in text and "CONVERTED" not in text)
+        bad_dx = _manifest(Path(td, "bad_dx"), {"a": ["c1x", "d1x", "t1x", _h("i1")]}, "emit")
+        code, text = _compare(base, bad_dx, conversion=True)
+        expect.equal("a changed diagnostic stream fails", code, 1)
+        expect("and names DIAGNOSTICS", "DIAGNOSTICS a" in text and "CONVERTED" not in text)
 
 
 def case_a_manifest_without_a_kind_is_an_emit_capture(expect) -> None:
@@ -100,6 +126,25 @@ def case_a_presentation_change_is_accepted_only_with_its_il_unchanged(expect) ->
         code, text = _compare(base, only)
         expect.equal("without --presentation the same change is DIFFERENT", code, 1)
         expect("and names the C#", "CSHARP a" in text and "PRESENTATION" not in text)
+
+
+def case_conversion_needs_a_real_il_hash_on_both_sides(expect) -> None:
+    with tempfile.TemporaryDirectory() as td:
+        old = _manifest(Path(td, "old"), {"n": ["c1", "d1", "t1", "-"], "k": ["c2", "d2", "t2", "clock"], "o": ["c3", "d3", "t3", "-"],
+                                          "same": ["c4", "d4", "t4", "-"]}, "emit")
+        new = _manifest(Path(td, "new"), {"n": ["c1x", "d1", "t1x", "-"], "k": ["c2x", "d2", "t2", "clock"], "o": ["c3x", "d3", "t3", _h("i3")],
+                                          "same": ["c4", "d4", "t4", "-"]}, "emit")
+        code, text = _compare(old, new, conversion=True)
+        expect.equal("a moved case with no IL hash to prove it fails", code, 1)
+        expect("no assembly: NOIL", "NOIL n" in text and "CONVERTED n" not in text)
+        expect("a placeholder: NOIL", "NOIL k" in text and "CONVERTED k" not in text)
+        expect("an assembly on one side only: IL differs, never accepted", "\nIL o" in text and "CONVERTED o" not in text)
+        expect("a case with no difference needs no IL", "same" not in text)
+        older = _manifest(Path(td, "older"), {"a": ["c1", "d1"]}, "emit")
+        newer = _manifest(Path(td, "newer"), {"a": ["c1x", "d1", "t1", _h("i")]}, "emit")
+        code, text = _compare(older, newer, conversion=True)
+        expect.equal("a baseline with no hashes: usage error", code, 2)
+        expect("the refusal names the hashes", "RoslynIlHash" in text and "--conversion" in text)
 
 
 def case_presentation_needs_a_real_il_hash_on_both_sides(expect) -> None:
