@@ -148,13 +148,15 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
         }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.Defaults))})";
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.Defaults, method.IsParams))})";
     }
 
     /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
     /// emitters wrote, since the runtime member declares the default). Only trailing arguments can be left out, never one with another after it.</summary>
-    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<ParameterDefault> defaults)
+    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<ParameterDefault> defaults, bool isParams)
     {
+        // a params call's expanded form (rule B2): the elements are the last arguments, as every emitter wrote them
+        if (isParams && args is [.., ArrayInit expanded]) return args.Take(args.Length - 1).Select(Print).Concat(expanded.Elements.Select(Print));
         int count = args.Length;
         while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
         return args.Take(count).Select(Print);
@@ -167,7 +169,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     private static string PropertyName(MethodRef accessor) =>
         accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
 
-    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.Defaults))})";
+    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.Defaults, n.Ctor.IsParams))})";
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 

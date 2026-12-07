@@ -136,10 +136,23 @@ public sealed class RuntimeRefsPrinterTests
         using var scope = family;
         var list = new GenericInstance(new RuntimeType(new TypeRef("System.Collections", "System.Collections.Generic", "List`1", 1)), [Int]);
         var generic = new GenericParameter(0, GenericOwner.Type);
-        var get = new MethodRef(list, "get_Item", [Int], generic, false, 0, MethodRole.Getter, []);
-        var set = new MethodRef(list, "set_Item", [Int, generic], VoidT, false, 0, MethodRole.Setter, []);
+        var get = new MethodRef(list, "get_Item", [Int], generic, false, 0, MethodRole.Getter, [], false);
+        var set = new MethodRef(list, "set_Item", [Int, generic], VoidT, false, 0, MethodRole.Setter, [], false);
         Assert.Equal("xs[i]", Print(b.Call(get, Name(b, "xs", list), Name(b, "i", Int))));
         Assert.Equal("xs[i] = 5", Print(b.Call(set, Name(b, "xs", list), Name(b, "i", Int), b.Constant(Int, 5))));
+    }
+
+    [Fact]
+    public void AParamsCall_InItsExpandedForm_PrintsTheElementsAsTheArgumentList()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var sum = RuntimeRefs.CobolIntrinsics.SumScaled;
+        Assert.True(sum.IsParams);
+        var element = ((GenericInstance)sum.ParameterTypes[^1]).Args[0];
+        var call = b.Call(sum, null, b.ArrayInit(element, Name(b, "a", element), Name(b, "b", element), Name(b, "c", element)));
+        Assert.Equal("CobolIntrinsics.SumScaled(a, b, c)", Print(call));
+        Assert.Equal("CobolIntrinsics.SumScaled()", Print(b.Call(sum, null, b.ArrayInit(element))));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.Cil.Catalog;
@@ -54,6 +55,7 @@ public sealed class RuntimeRefsDriftTests
         Assert.Contains(references, r => r is MethodRef { GenericArity: > 0 });
         Assert.Contains(references, r => r is MethodRef { Defaults.Length: > 0 });
         Assert.Contains(references, r => r is MethodRef m && m.ParameterTypes.Any(p => p is ByRefType { Kind: EmitRefKind.Out }));
+        Assert.Contains(references, r => r is MethodRef { IsParams: true });
         Assert.Contains(references, r => r is CtorRef);
         Assert.Contains(references, r => r is CtorRef { Defaults.Length: > 0 });
         Assert.Contains(references, r => r is FieldRef { IsStatic: true });
@@ -89,31 +91,104 @@ public sealed class RuntimeRefsDriftTests
 
     // ── the runtime members RuntimeApi names ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>A runtime member as <c>RuntimeApi</c> names it: <c>nameof(Type.Member)</c> or the text it writes (<c>CobolDec.FromParsed(</c>, <c>CarrierLanding&lt;long&gt;.Instance</c>), also in a comment.</summary>
     private static readonly Regex NameofAnchor = new(@"nameof\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)", RegexOptions.Compiled);
 
-    [Fact]
-    public void EveryRuntimeMember_RuntimeApiAnchorsWithNameof_HasACatalogueReference()
+    /// <summary>A string literal's text, escapes and interpolation holes included (a hole's own quotes end the literal early, which only shortens what is read).</summary>
+    private static readonly Regex StringLiteral = new(@"""(?:[^""\x5C\n]|\x5C.)*""", RegexOptions.Compiled);
+
+    private static readonly Regex MemberName = new(@"\b([A-Z][A-Za-z0-9_]*)(?:<[^<>]*>)?\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\b", RegexOptions.Compiled);
+
+    /// <summary>Runtime members <c>RuntimeApi</c> READS while it lowers, inside an interpolation hole, and writes only their VALUE into the text: the program carries the
+    /// number, never a call. Each is named with why.</summary>
+    private static readonly HashSet<string> CompileTimeReads = new(StringComparer.Ordinal)
     {
+        "RuntimeAbi.Version",   // the registered ABI version, written as a string literal
+        "RuntimeAbi.CallAbi",   // the registered call ABI, written as its number
+    };
+
+    [Fact]
+    public void EveryRuntimeMember_RuntimeApiNames_HasACatalogueReference()
+    {
+        // a generic type and its twin of another arity share a simple name: every candidate that declares the member must hold its reference
         var typesByName = Runtime.GetExportedTypes().Where(t => !t.IsNested).GroupBy(t => t.Name.Split('`')[0]).ToDictionary(g => g.Key, g => g.ToList());
-        var referencesByType = References.GroupBy(r => TypeOf(r.Reference)).ToDictionary(g => g.Key, g => g.Select(r => MemberName(r.Reference)).ToHashSet(StringComparer.Ordinal));
+        var referencesByType = References.GroupBy(r => TypeOf(r.Reference)).ToDictionary(g => g.Key, g => g.Select(r => NameOfMember(r.Reference)).ToHashSet(StringComparer.Ordinal));
         string text = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Lowering"), "Roslyn", "RuntimeApi.cs"));
         var missing = new SortedSet<string>(StringComparer.Ordinal);
-        int anchors = 0;
-        foreach (Match m in NameofAnchor.Matches(text))
+        int anchors = 0, twins = 0;
+        // the names the emitted text carries: a nameof anchor anywhere in code, and a Type.Member written inside a string literal; a comment, and a call the compiler itself
+        // makes while it lowers (CobolCallException.CanCarry), is no emitted reference
+        string code = string.Join('\n', text.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+        var named = NameofAnchor.Matches(code).Concat(StringLiteral.Matches(code).SelectMany(l => MemberName.Matches(l.Value))).ToList();
+        foreach (Match m in named)
         {
-            if (!typesByName.TryGetValue(m.Groups[1].Value, out var candidates) || candidates.Count != 1) continue;   // not a runtime type (a lowering's own, an enum of Lowering)
-            Type type = candidates[0];
+            if (!typesByName.TryGetValue(m.Groups[1].Value, out var candidates)) continue;   // not a runtime type (a lowering's own, a BCL one)
             string member = m.Groups[2].Value;
-            MemberInfo[] found = type.GetMember(member, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
-            if (found.Length == 0 || found.All(f => f is Type or FieldInfo { IsLiteral: true })) continue;   // a nested type, an enum member or a const: a Constant of the tree, never a reference
-            anchors++;
-            string key = type.Namespace + "." + type.Name;
-            if (!referencesByType.TryGetValue(key, out var names) || !(names.Contains(member) || names.Contains("get_" + member)))
-                missing.Add($"{type.Name}.{member}");
+            if (CompileTimeReads.Contains(m.Groups[1].Value + "." + member)) continue;
+            foreach (Type type in candidates)
+            {
+                MemberInfo[] found = type.GetMember(member, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
+                if (found.Length == 0 || found.All(f => f is Type or FieldInfo { IsLiteral: true })) continue;   // a nested type, an enum member or a const: a Constant of the tree, never a reference
+                anchors++;
+                if (candidates.Count > 1) twins++;
+                if (!referencesByType.TryGetValue(type.Namespace + "." + type.Name, out var names) || !(names.Contains(member) || names.Contains("get_" + member)))
+                    missing.Add($"{type.Name}.{member}");
+            }
         }
-        Assert.True(anchors > 500, $"only {anchors} anchors were read: the pattern no longer reads RuntimeApi");
+        Assert.True(anchors > 500, $"only {anchors} names were read: the pattern no longer reads RuntimeApi");
+        Assert.True(twins > 0, "no generic twin was met: the arity resolution is no longer exercised");
         Assert.True(missing.Count == 0, "runtime members RuntimeApi names that RuntimeRefs holds no reference for (mark each [GeneratedCodeCallable]):\n" + string.Join("\n", missing));
     }
+
+    /// <summary>
+    /// ⛔ A SHORTENED CALL MEANS WHAT THE FULL ONE DID. The C# printer leaves out each last argument equal to its parameter's default; C# then picks the overload from the shorter
+    /// list. So for every member with defaults and every shortening of it (the first <c>kept</c> parameters, <c>kept</c> from its required count up), no OTHER overload of the
+    /// same name and staticness may be applicable to those leading parameter types: another overload that accepts the list could be preferred (it needs fewer defaults) or make
+    /// the call ambiguous. A runtime overload added later that does is a red here, never a silently different call.
+    /// </summary>
+    [Fact]
+    public void ACallTheCSharpPrinterShortens_IsApplicableToNoOtherOverload()
+    {
+        var findings = new List<string>();
+        int checkedMembers = 0;
+        foreach ((string name, EmitValue reference) in References)
+        {
+            (EmitType declaring, string method, bool isStatic, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults) = reference switch
+            {
+                MethodRef m => (m.DeclaringType, m.Name, m.IsStatic, m.ParameterTypes, m.Defaults),
+                CtorRef c => (c.DeclaringType, ".ctor", false, c.ParameterTypes, c.Defaults),
+                _ => (null!, "", false, default, default),
+            };
+            if (declaring is null || defaults.IsDefaultOrEmpty) continue;
+            checkedMembers++;
+            var siblings = References.Select(r => r.Reference).Where(r => !ReferenceEquals(r, reference) && SameName(r, declaring, method, isStatic)).ToList();
+            for (int kept = parameters.Length - defaults.Length; kept < parameters.Length; kept++)
+            {
+                foreach (EmitValue other in siblings)
+                {
+                    (ImmutableArray<EmitType> otherParameters, ImmutableArray<ParameterDefault> otherDefaults) = other switch
+                    {
+                        MethodRef m => (m.ParameterTypes, m.Defaults),
+                        CtorRef c => (c.ParameterTypes, c.Defaults),
+                        _ => throw new InvalidOperationException(),
+                    };
+                    int otherRequired = otherParameters.Length - otherDefaults.Length;
+                    if (otherParameters.Length < kept || otherRequired > kept) continue;
+                    if (Enumerable.Range(0, kept).All(i => Text(otherParameters[i]) == Text(parameters[i])))
+                        findings.Add($"{name}: a call shortened to its first {kept} argument(s) is also applicable to another overload of {EmitTypeText.Format(declaring)}.{method}");
+                }
+            }
+        }
+        Assert.True(checkedMembers > 50, $"only {checkedMembers} members with defaults were read");
+        Assert.True(findings.Count == 0, string.Join("\n", findings.Distinct().Take(20)) + $"\n({findings.Distinct().Count()} findings)");
+    }
+
+    private static bool SameName(EmitValue r, EmitType declaring, string method, bool isStatic) => r switch
+    {
+        MethodRef m => method != ".ctor" && m.Name == method && m.IsStatic == isStatic && EmitTypeText.Same(m.DeclaringType, declaring),
+        CtorRef c => method == ".ctor" && EmitTypeText.Same(c.DeclaringType, declaring),
+        _ => false,
+    };
 
     [Fact]
     public void TheTreeCatalogue_AndTheCilCatalogue_HoldTheSameRuntimeMembers()
@@ -129,10 +204,10 @@ public sealed class RuntimeRefsDriftTests
     {
         EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException() };
         TypeRef type = ((RuntimeType)declaring).Type;
-        return type.Namespace + "." + type.Name.Split('`')[0];
+        return type.Namespace + "." + type.Name;
     }
 
-    private static string MemberName(EmitValue reference) => reference switch
+    private static string NameOfMember(EmitValue reference) => reference switch
     {
         MethodRef m => m.Name,
         CtorRef => ".ctor",
@@ -159,6 +234,7 @@ public sealed class RuntimeRefsDriftTests
                 var found = type.GetMethods(Declared).Where(m => m.Name == method.Name && m.IsStatic == method.IsStatic && Matches(m, method.ParameterTypes, method.ReturnType, method.GenericArity)).ToList();
                 if (found.Count != 1) { Fail($"{found.Count} methods of {type.Name} match {method.Name}"); return; }
                 CheckDefaults(found[0].GetParameters(), method.Defaults, Fail);
+                if (IsParams(found[0].GetParameters()) != method.IsParams) Fail("params-ness differs");
                 MethodRole expected = RoleOf(found[0]);
                 if (expected != method.Role) Fail($"role {method.Role}, the member is {expected}");
                 break;
@@ -169,6 +245,7 @@ public sealed class RuntimeRefsDriftTests
                 var found = type.GetConstructors(Declared).Where(c => !c.IsStatic && Matches(c, ctor.ParameterTypes, null, 0)).ToList();
                 if (found.Count != 1) { Fail($"{found.Count} constructors of {type.Name} match"); return; }
                 CheckDefaults(found[0].GetParameters(), ctor.Defaults, Fail);
+                if (IsParams(found[0].GetParameters()) != ctor.IsParams) Fail("params-ness differs");
                 break;
             }
             case FieldRef field:
@@ -192,6 +269,9 @@ public sealed class RuntimeRefsDriftTests
             default: Fail("not a member reference"); break;
         }
     }
+
+    private static bool IsParams(ParameterInfo[] parameters) =>
+        parameters.Length > 0 && parameters[^1].GetCustomAttributes(inherit: false).Any(a => a.GetType().Name is "ParamArrayAttribute" or "ParamCollectionAttribute");
 
     private static MethodRole RoleOf(MethodInfo method) =>
         method.IsSpecialName && method.Name.StartsWith("get_", StringComparison.Ordinal) ? MethodRole.Getter

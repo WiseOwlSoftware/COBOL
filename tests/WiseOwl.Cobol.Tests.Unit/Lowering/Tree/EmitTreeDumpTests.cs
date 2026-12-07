@@ -43,7 +43,7 @@ public sealed class EmitTreeDumpTests
                     Comments[0]
                     Expr: Call
                       Origin = Display
-                      Target: MethodRef(DeclaringType=System.Console:System.Console, Name="WriteLine", ParameterTypes=[string], ReturnType=void, IsStatic=true, GenericArity=0, Role=Ordinary, Defaults=[])
+                      Target: MethodRef(DeclaringType=System.Console:System.Console, Name="WriteLine", ParameterTypes=[string], ReturnType=void, IsStatic=true, GenericArity=0, Role=Ordinary, Defaults=[], IsParams=false)
                       Receiver: null
                       Args[1]
                         - Constant
@@ -62,7 +62,7 @@ public sealed class EmitTreeDumpTests
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Display);
         string text = EmitTreeDump.Dump(b.Call(instance, null, b.Constant(Int, 1)), Root);
-        Assert.Contains("Target: MethodInstance(Method=MethodRef(DeclaringType=System.Console:System.Console, Name=\"Id\", ParameterTypes=[!!0], ReturnType=!!0, IsStatic=true, GenericArity=1, Role=Ordinary, Defaults=[]), TypeArgs=[in int])", text, StringComparison.Ordinal);
+        Assert.Contains("Target: MethodInstance(Method=MethodRef(DeclaringType=System.Console:System.Console, Name=\"Id\", ParameterTypes=[!!0], ReturnType=!!0, IsStatic=true, GenericArity=1, Role=Ordinary, Defaults=[], IsParams=false), TypeArgs=[in int])", text, StringComparison.Ordinal);
     }
 
     [Fact]
