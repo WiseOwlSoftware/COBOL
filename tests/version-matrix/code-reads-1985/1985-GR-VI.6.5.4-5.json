@@ -2,47 +2,69 @@
  "rule-id": "1985-GR-VI.6.5.4-5",
  "rule-digest": "3dde81f2f649",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-217",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-a",
   "sources": {
-   "reader": "3d8d8fecb598225035e5e6749b0c7173f8d1dcd382d76160b8315c7de9be5edf",
-   "refuter": "fb0c4b4dc25370e003c23c6e442ad683a8ed15c0b7ef4f3fab4062d8e4dbe37c"
+   "reader": "77cff5dd34ac2d6304e80f26b22be292da44a411db003115a66af50ae6efc6d5",
+   "refuter": "9dbb2ee5af718d63105415421025e3de6db940b8952a5353fdf9725f87eb6340"
   },
   "imported": {
-   "reader": "c732d2ee3eaeb9bc0c80d911e9fac2d79de9747f1493774324aab0d067edef8f",
-   "refuter": "29e1a243af95fb62c7b7509454ea6ab7b9246008882756df825164bfca2ce3d3"
+   "reader": "4932361567c8b675f6b1ed7a29a35a6aee64a53802b9c415b4db2909066123a6",
+   "refuter": "06a74b893c1803f7f3361d7057e5b724be798700a057c69001b0059f77cb2b99"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.5.4-5",
   "verdict": "CONFORMS",
-  "requirement": "An ACCEPT format 1 with no FROM phrase reads from the implementor's standard device, which this implementation documents as standard input (DOC-A.1-2), the same stream CONSOLE and SYSIN name.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build",
-  "edition-consulted": [],
-  "edition-search": "BindAccept returns BoundAccept(target, AcceptKind.Device) when acceptSource() is null with no edition test; grep 'Edition|CobolVersion|Dialect|Construct' in AcceptDisplayEmitter.cs, AcceptSource.cs, ImplementorNames.cs: no hit; VersionConformancePass.VisitAcceptStatement gates only END-ACCEPT and YYYYMMDD/YYYYDDD.",
+  "requirement": "At 1985, a format 1 ACCEPT with no FROM phrase must take its data from the device the implementor specifies as standard (and the implementor must name it).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build; src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice",
+    "switches": "only the citation text (the 1985 rule SR1 passed as rule1985) of the FROM refusal",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "BindAccept: FROM omitted returns BoundAccept(AcceptKind.Device) at every edition; grep -i edition|CobolVersion|DialectBehavior over AcceptDisplayEmitter.cs, AcceptSource.cs and ImplementorNames.cs found no switch (the device table has no per-edition row)",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "all of the rule's range at this edition",
+  "witnesses-cover": "part: g85_z05 exercises the FROM-omitted device; the documented default (standard input) and its equality with the CONSOLE and SYSIN mnemonics are not compared by the witness",
   "probes": [
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-217/runs/p2dflt-001/p2dflt.cob",
-    "printed": "A[FIRST     ] B[SECOND    ] C[THIRD     ] (ACCEPT, ACCEPT FROM CONSOLE mnemonic, ACCEPT, one input stream in order); with empty input all three space-filled",
-    "expected": "the implementor's standard device (standard input, DOC-A.1-2) is used when FROM is omitted"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1.cob",
+    "printed": "ACCEPT A10 (no FROM) read the first stdin line HELLO; ACCEPT NS FROM MYIN (SYSIN) and ACCEPT NE FROM MYCON (CONSOLE) read the following lines of the same stream",
+    "expected": "FROM omitted uses the implementor's standard device: standard input per docs/conformance/7/DOC-A.1-2.md"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1.cob",
+    "printed": "stdin DEVNULL (runs/acc1-001): ACCEPT with no FROM ends the transfer at end of input, receivers space-filled, no abend",
+    "expected": "implementor-defined end of the standard device"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-217/runs/p2out-001/p2out.cob",
-    "printed": "error COBOL0817: ACCEPT FROM 'OUTD': device 'SYSOUT' is not capable of input",
-    "expected": "§1985:VI.6.5.3 SR1: the mnemonic must be associated with a (input) hardware device; GR5 itself has no refusal half"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1b.cob",
+    "printed": "FROM MYOUT (SYSOUT, output only) and FROM NOSUCH refused COBOL0817",
+    "expected": "only an input-capable device may be named (§1985:VI.6.5.3 SR1)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/acc1b.cob",
+    "printed": "END-ACCEPT refused COBOL0816 at 85",
+    "expected": "a 2002 phrase refused at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.5.4 GR5",
     "check": "OK  §1985:VI.6.5.4 GR5  (6.5.4 General Rules)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VI.6.5.3 SR1",
+    "check": "OK  §1985:VI.6.5.3 SR1  (6.5.3 Syntax Rules)  the text is in SR1"
    }
   ],
-  "notes": "The default device is standard input, documented as DOC-A.1-2 and read by the same AcceptSource.Device as the CONSOLE/SYSIN mnemonics, so omitted-FROM and FROM-mnemonic ACCEPTs share one stream. The COBOL0817 message cites §2023 clause numbers at --std 85 (a diagnostic-text matter, not GR5). Input runs: compiled with run_probe.py --compile-only, the dll run in that fresh directory with the input redirected.",
+  "notes": "The standard device is standard input, documented as the implementor's choice in docs/conformance/7/DOC-A.1-2.md, and the FROM-omitted arm of BindAccept binds straight to it at every edition. The with-input run used the assembly run_probe.py compiled (runs/acc1-001), run with stdin redirected because run_probe.py feeds DEVNULL.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,16 +77,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.5.4-5",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "r2sysin-001 at --std 85 (SPECIAL-NAMES SYSIN IS IN-DEV; ACCEPT A1 FROM IN-DEV, ACCEPT B1 with no FROM, ACCEPT C1 FROM IN-DEV; input ONE/TWO/THREE): 'A[ONE   ] B[TWO   ] C[THREE ]': the omitted-FROM ACCEPT reads the same standard-input stream, in order, as the SYSIN mnemonic (the reader tried CONSOLE). DOC-A.1-2 names standard input as the implementor's standard device and AcceptDisplayBinder.BindAccept yields AcceptKind.Device with no edition test. Class c r2nosn-001: 'ACCEPT A1 FROM CONSOLE' with no SPECIAL-NAMES entry is refused at 85 (COBOL0817), so the 1985 path does not take an implementor-name as a FROM operand (§1985:VI.6.5.3 SR1: cite.py 'OK  §1985:VI.6.5.3 SR1 ... the text is in SR1'). cite.py 'OK  §1985:VI.6.5.4 GR5  (6.5.4 General Rules)  the text is in GR5' for 'the device that the implementor specifies as standard is used'. GR5 itself has no refusal half and no edition arm; the size defect found under GR4 (binary receivers) is GR4's, not GR5's. COBOL0817's text cites §2023 clause numbers at --std 85, a message matter.",
+  "classes": "b,c,e",
+  "evidence": "§1985:VI.6.5.4 GR5 only requires the FROM-omitted ACCEPT to use the device the implementor specifies as standard; docs/conformance/7/DOC-A.1-2.md names standard input (CONSOLE and SYSIN its input mnemonics). Probes at --std 85: ra5-001 (stdin DEVNULL) ACCEPT A10 / ACCEPT N with no FROM gave [          ] and [0000] (end of the standard device, DOC-A.1-5); ra8-001 run with stdin redirected read each FROM-less ACCEPT from the next line of standard input. Refusals at 85: FROM CONSOLE without a SPECIAL-NAMES mnemonic COBOL0817 (§1985:VI.6.5.3 SR1), FROM ENVIRONMENT and AT refused, ON EXCEPTION COBOL2269. No edition consultation on the FROM-less path beyond diagnostic citation text. cite.py: OK §1985:VI.6.5.4 GR5 (the text is in GR5); OK §1985:VI.6.5.3 SR1 (in SR1).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
-   "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
-  }
- ]
+ }
 }

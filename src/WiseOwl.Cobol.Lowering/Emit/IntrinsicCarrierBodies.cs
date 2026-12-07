@@ -71,7 +71,7 @@ internal static class IntrinsicCarrierBodies
         Numval,
         /// <summary>NUMVAL-C's string and currency (or LOCALE) operand and its flags.</summary>
         NumvalC,
-        /// <summary>NUMVAL-F's mode, string, comma flag and digit cap.</summary>
+        /// <summary>NUMVAL-F's mode, string, comma flag, digit cap and exponent width (kb/Work PB5719).</summary>
         NumvalF,
         /// <summary>COMBINED-DATETIME's mode, integer date, SDIDI seconds and LEAP-SECOND state (a date body).</summary>
         CombinedDatetime,
@@ -205,7 +205,7 @@ internal static class IntrinsicCarrierBodies
         },
         ["INTEGER-PART"] = new()
         {
-            Sdidi = new(RuntimeApi.IntrinsicBody.TruncDec, SdidiIntake.Dec, SdidiResult.Sdidi),
+            Sdidi = new(RuntimeApi.IntrinsicBody.TruncDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi),   // the arithmetic: INTEGER-PART's equivalent expression under ARITHMETIC IS STANDARD (kb/Work PB6069)
             Exact = new(RuntimeApi.IntrinsicBody.TruncateExact, ExactShape.Integral),
             Wide = new(RuntimeApi.IntrinsicBody.TruncateWide, WideShape.Truncate),
         },

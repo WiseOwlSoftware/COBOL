@@ -177,7 +177,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     public BoundStatement Bind(Core.MoveStatementContext move)
     {
         if (move.CORRESPONDING() is not null || move.CORR() is not null)   // Format 2 — BOTH tokens (§2023:14.9.25.3 SR11)
-            return corr.Bind(CorrVerb.Move, move.dataReference(), move.receivingIdentifier(), CobolRounding.Truncation, null);
+            return corr.Bind(CorrVerb.Move, move.dataReference(), move.receivingIdentifier(), CobolRounding.Truncation, rounded: false, null);
         // ⛔ THE MESSAGE NO LONGER NAMES "MOVE CORRESPONDING" (kb/Work PB421). It used to read "MOVE
         // CORRESPONDING / unsupported MOVE form", and that was the arm `MOVE <sending> CORRESPONDING id-3 TO
         // id-4` reached — a shape §2023:14.9.25.2 prints no format for, which `moveReceivingPhrase`'s deleted second

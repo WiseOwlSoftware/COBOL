@@ -23,7 +23,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public readonly struct DecArithmetic
 {
-    private DecArithmetic(CobolRounding mode, bool standardIntermediate) { Mode = mode; StandardIntermediate = standardIntermediate; }
+    private DecArithmetic(CobolRounding mode, bool standardIntermediate, CobolRounding? integerArgumentRounding)
+    {
+        Mode = mode;
+        StandardIntermediate = standardIntermediate;
+        IntegerArgumentRounding = integerArgumentRounding;
+    }
 
     /// <summary>The mode the engine's own operation rounds each result by (the INTERMEDIATE ROUNDING mode; under ARITHMETIC IS
     /// STANDARD, TRUNCATION or PROHIBITED).</summary>
@@ -32,12 +37,21 @@ public readonly struct DecArithmetic
     /// <summary>Whether this is the 32-digit standard intermediate data item of ARITHMETIC IS STANDARD (§2002:8.8.1.3.1.1).</summary>
     public bool StandardIntermediate { get; }
 
+    /// <summary>The rounding the argument of FUNCTION INTEGER takes where an equivalent arithmetic expression names that function, or
+    /// null where it is not rounded (kb/Work PB6069). Under ARITHMETIC IS STANDARD from 2014 a standard intermediate data item that "is
+    /// the argument of a function and there is no equivalent arithmetic expression defined for the rules of the function" is rounded to
+    /// 31 digits (§2014:8.8.1.3.1.3.1 situation 2), and the 2014 INTEGER function has none; §2002:15.34.3 RV1 says that "argument-1 is not
+    /// rounded" (<c>DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic</c>). The SDIDI rounds no argument.</summary>
+    public CobolRounding? IntegerArgumentRounding { get; }
+
     /// <summary>The standard-decimal model (§2023:8.8.1.5.2): 34 digits, each result rounded by <paramref name="mode"/>.</summary>
-    public static DecArithmetic Sdidi(CobolRounding mode) => new(mode, standardIntermediate: false);
+    public static DecArithmetic Sdidi(CobolRounding mode) => new(mode, standardIntermediate: false, integerArgumentRounding: null);
 
     /// <summary>The ARITHMETIC IS STANDARD model (§2002:8.8.1.3): 32 digits, each result truncated; <paramref name="mode"/> is the
-    /// engine's own operation mode, TRUNCATION or PROHIBITED.</summary>
-    public static DecArithmetic Standard(CobolRounding mode) => new(mode, standardIntermediate: true);
+    /// engine's own operation mode, TRUNCATION or PROHIBITED, and <paramref name="integerArgumentRounding"/> the 31-digit rounding
+    /// of an INTEGER argument (<see cref="IntegerArgumentRounding"/>; null at 2002).</summary>
+    public static DecArithmetic Standard(CobolRounding mode, CobolRounding? integerArgumentRounding) =>
+        new(mode, standardIntermediate: true, integerArgumentRounding);
 
     /// <summary>A value as this model's intermediate holds it: unchanged on the SDIDI, the 32-digit standard intermediate data item
     /// otherwise (<see cref="CobolDec.ToSidi"/>).</summary>
@@ -58,6 +72,22 @@ public readonly struct DecArithmetic
     /// <summary>operand-1 ** operand-2 (§2002:8.8.1.3.6; §2023:8.8.1.5.4).</summary>
     public CobolDec Pow(CobolDec b, CobolDec e) =>
         StandardIntermediate ? Item(CobolDec.PowStandard(b, e, Mode)) : CobolDec.Pow(b, e, Mode);
+
+    /// <summary>FUNCTION INTEGER as an equivalent arithmetic expression names it (MOD's, §2014:15.60.3 RV1: "(argument-1) -
+    /// ((argument-2) * FUNCTION INTEGER ((argument-1) / (argument-2)))"): the greatest integer not greater than its argument, the
+    /// argument first rounded to 31 digits where <see cref="IntegerArgumentRounding"/> says so.</summary>
+    public CobolDec Integer(CobolDec v) =>
+        (IntegerArgumentRounding is { } r ? v.ToSidiRounded(r) : v).FloorToInteger();
+
+    /// <summary>FUNCTION INTEGER-PART by its equivalent arithmetic expression, "(FUNCTION SIGN (argument-1) * FUNCTION INTEGER
+    /// (FUNCTION ABS (argument-1)))" (§2014:15.45.3 RV1; §2002:15.38.3 RV1 the same), so its inner INTEGER rounds its argument as
+    /// <see cref="Integer"/> does; truncation toward zero where nothing is rounded. REM and FRACTION-PART name it in theirs.</summary>
+    public CobolDec IntegerPart(CobolDec v)
+    {
+        if (IntegerArgumentRounding is null) return v.TruncateToInteger();
+        CobolDec whole = Integer(v.Sig < 0 ? new CobolDec(-v.Sig, v.Exp) : v);
+        return v.Sig < 0 ? new CobolDec(-whole.Sig, whole.Exp) : whole;
+    }
 
     /// <summary>The square root: the 34-digit root rounded by <see cref="Mode"/> on the SDIDI (§2023:15.84.4 RV2), and under
     /// ARITHMETIC IS STANDARD "the absolute value of the exact square root of argument-1 truncated to 32 digits"

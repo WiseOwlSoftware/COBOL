@@ -253,7 +253,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         string name = written.GetText();
         string nameWritten = WrittenSource.Of(written);
         // A TYPED reference (spine part 2 — LIVE): the declared name must resolve — its emitted C# field type
-        // IS the named class's or interface's emitted type (PicInfo.ClrType), so an unresolved name would
+        // IS the named class's or interface's emitted type (PicInfo.Carrier), so an unresolved name would
         // surface as a Roslyn CS0246 on user source (a loud-failure violation). §2023:13.18.60.2: the operand is
         // an interface-name or an object-class-name, so the funnel is asked for `Either`.
         // ⛔ The set is the REFERRING SOURCE ELEMENT's (§2023:8.4.6.4), NOT the compilation group's: this site

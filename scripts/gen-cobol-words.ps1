@@ -7,7 +7,7 @@
 # The set of tokens that are keywords in context yet legal user-defined words elsewhere was maintained by HAND
 # in two physically separate grammar sources that a CobolLexer.g4 comment literally instructed a maintainer to
 # keep mirrored:
-#   - the parser  cobolWord rule        (CobolParserCore.g4 — admits the word in a user-defined-name slot),
+#   - the parser  cobolWord rule        (CobolWords.g4 — admits the word in a user-defined-name slot),
 #   - the lexer's reference-paren trigger set (a '(' after one of these opens a reference's parenthesized tail).
 # This script makes BOTH a generated artifact of the ONE declarative source tests/version-matrix/cobol-words.json,
 # exactly parallel to how scripts/gen-reserved-words.ps1 single-sources the §2023:8.9 ReservedWords table. A silent

@@ -297,7 +297,7 @@ internal static class OoClassTableBuilder
         {
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
-            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.ClrType's mapping
+            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.Carrier's mapping
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
             {
@@ -415,7 +415,7 @@ internal static class OoClassTableBuilder
                 $"class '{sym.Name}' inherits {string.Join(", ", uncopyable)}, whose definitions this compilation does not hold (the "
                 + "standard class BASE, or a class imported from the external repository), and no one superclass's lineage holds "
                 + "them all in the order this class's lineage inspects them, so one would have to be copied into the subclass "
-                + $"({edition.Edition.Cite("§2002:9.3.9", "§2023:9.3.9", y2002: "§2002:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
+                + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
         }
         foreach (var sym in table.Classes)
             foreach (var carried in sym.CopiedSuperclasses())

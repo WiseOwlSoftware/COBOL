@@ -299,7 +299,9 @@ public enum DialectBehavior
     /// the 2014 INTEGER function (§2014:15.40.3 RV1) has no equivalent expression and no exception, so its argument is rounded.
     /// §2002:15.34.3 RV1 is that exception at 2002: "When standard arithmetic is specified, argument-1 is not rounded", so at
     /// <c>--std 2002</c> FUNCTION INTEGER (1 - 1 / 10 ** 32) is 0 and from 2014 it is 1 (kb/Work PB5575; VCR row 7.81). Both editions
-    /// are QUOTED. The consumer is <c>IntrinsicRenderer</c>'s argument intake.</summary>
+    /// are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s argument intake and <c>NumericRenderer.DecArithmetic</c>, which hands the
+    /// rounding to the INTEGER that MOD's, REM's, INTEGER-PART's and FRACTION-PART's equivalent arithmetic expressions name
+    /// (<c>DecArithmetic.Integer</c>, kb/Work PB6069).</summary>
     IntegerArgumentRoundedUnderStandardArithmetic = 25,
     /// <summary>§2023:13.18.37.4 GR4a — the integer placed in the save location by an absolute NEXT GROUP lets LINE-COUNTER
     /// be set to FOOTING, "causing a page advance to take place just before any other non-dummy body group is printed for
@@ -787,6 +789,16 @@ public enum DialectBehavior
     /// page footing already on the page still sends it to a new one (kb/Work PB6778; VCR row 7.140). Both editions are QUOTED.
     /// The consumer is <c>ReportGroupPresentation.PresentHeadingFooting</c>.</summary>
     ReportFootingNextPageAlwaysAdvances = 84,
+    /// <summary>§2014:15.64.2 AR1 — the exponent of a NUMVAL-F argument: "n is one, two, three, or four digits representing the
+    /// exponent" (§2023:15.69.3 AR1 the same), and §2014:15.88.3 RV1 NOTE 6 gives TEST-NUMVAL-F a magnitude leg under the standard
+    /// modes: "the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data item used
+    /// for that mode of arithmetic, the returned value is the position of the first digit of the exponent". §2002:15.56.2 AR1 says
+    /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
+    /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
+    /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION (kb/Work PB5719;
+    /// VCR row 7.141). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
+    NumvalFExponentRules = 85,
 }
 
 /// <summary>
@@ -1196,6 +1208,11 @@ public static class DialectBehaviors
             "a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current page holds "
             + "only from COBOL-2002; COBOL-85 presents it on the page the report is positioned to when no other report group has "
             + "been presented on that page, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
+        new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
+            "7.141", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
+            "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
+            + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
+            + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
     ];
 
     static DialectBehaviors()
