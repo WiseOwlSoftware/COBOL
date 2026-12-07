@@ -542,7 +542,7 @@ CobolIntrinsics.NationalOf	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.C
 CobolIntrinsics.NumvalCDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::NumvalCDec(string,string,bool,bool,i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Globalization.LocaleFacts,bool)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 CobolIntrinsics.NumvalCLocaleDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::NumvalCLocaleDec(string,string,bool,i4)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 CobolIntrinsics.NumvalDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::NumvalDec(string,bool,i4)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
-CobolIntrinsics.NumvalFDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::NumvalFDec(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,string,bool,i4)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
+CobolIntrinsics.NumvalFDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::NumvalFDec(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,string,bool,i4,i4)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 CobolIntrinsics.OrdMaxAt	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::OrdMaxAt(~[System.Runtime]System.ReadOnlySpan`1<~[System.Runtime]System.Int128>,~[System.Runtime]System.ReadOnlySpan`1<i4>)i8
 CobolIntrinsics.OrdMaxDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::OrdMaxDec(~[System.Runtime]System.ReadOnlySpan`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec>)i8
 CobolIntrinsics.OrdMaxExact	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::OrdMaxExact(~[System.Runtime]System.ReadOnlySpan`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolExact>)i8
@@ -613,9 +613,9 @@ CobolIntrinsics.Tan_Double	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.C
 CobolIntrinsics.TestNumval	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TestNumval(string,bool,i4)i8
 CobolIntrinsics.TestNumvalC	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TestNumvalC(string,string,bool,bool,i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Globalization.LocaleFacts,bool)i8
 CobolIntrinsics.TestNumvalCLocale	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TestNumvalCLocale(string,string,bool,i4)i8
-CobolIntrinsics.TestNumvalF	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TestNumvalF(string,bool,i4)i8
+CobolIntrinsics.TestNumvalF	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TestNumvalF(string,bool,i4,i4,~[System.Runtime]System.Nullable`1<i4>)i8
 CobolIntrinsics.Trim	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::Trim(string,i8,~[System.Runtime]System.ReadOnlySpan`1<string>)string
-CobolIntrinsics.TruncDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TruncDec(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
+CobolIntrinsics.TruncDec	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TruncDec(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 CobolIntrinsics.Truncate	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::Truncate(~[System.Runtime]System.Int128,i4)~[System.Runtime]System.Int128
 CobolIntrinsics.TruncateExact	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TruncateExact(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolExact)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolExact
 CobolIntrinsics.TruncateReal	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolIntrinsics::TruncateReal(r8)r8
@@ -967,7 +967,7 @@ DebugItem.get_DebugSub3	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.De
 DebugItem.get_Image	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DebugItem::get_Image()string
 DebuggableAttribute.New	instance [System.Runtime]System.Diagnostics.DebuggableAttribute::.ctor(~[System.Runtime]System.Diagnostics.DebuggableAttribute+DebuggingModes)void
 DecArithmetic.Sdidi	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic::Sdidi(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic
-DecArithmetic.Standard	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic::Standard(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic
+DecArithmetic.Standard	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic::Standard(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,~[System.Runtime]System.Nullable`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding>)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DecArithmetic
 DispatchResult.ForHandledWarning	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::ForHandledWarning(i4)i4
 DispatchResult.IsTransfer	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::IsTransfer(i4)bool
 DispatchResult.RanAHandler	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Exceptions.DispatchResult::RanAHandler(i4)bool
