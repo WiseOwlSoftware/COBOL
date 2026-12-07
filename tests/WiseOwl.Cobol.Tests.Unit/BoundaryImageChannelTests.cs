@@ -203,7 +203,8 @@ public sealed class BoundaryImageChannelTests
         string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
         // The figurative fill reads the slice's Table 2 CLASS (kb/Work PB442), through ClassOfPlace, which asks
         // RefModPlace.Category — the OperandPic reader — so a bit-group slice is still class boolean.
-        Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(slice)", move);
+        Assert.Contains("MoveClassifier.FillFor(fig, slice)", move);
+        Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(receiver)", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));
         Assert.Contains("Inner.Item.OperandPic is { } ip", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Model", "Place.cs")));
         Assert.DoesNotContain("slice.Inner.Item.Pic?.Category", move);
         string acc = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs"));

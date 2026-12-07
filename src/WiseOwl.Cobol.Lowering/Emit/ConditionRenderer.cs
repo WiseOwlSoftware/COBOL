@@ -687,7 +687,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
     /// ⛔ No width here by construction: sizing is <c>CobolString.CompareFig</c>'s (kb/Work PB297).</summary>
     private string FigSeed(BoundOperand op, PicCategory? anchorCat) => op switch
     {
-        BoundFigurative f => FigurativeLiterals.FillText(f.Kind, ctx.Data.Configuration.Collating, anchorCat, ctx.Data.Configuration.NationalCollating),
+        BoundFigurative f => FigurativeLiterals.TextLiteral(MoveClassifier.FillFor(f, anchorCat ?? PicCategory.Alphanumeric)),
         BoundAllLiteral a => EmitText.CsLiteral(a.Literal),
         // Unreachable by construction — both call sites select an operand that already satisfied IsFig. Loud
         // rather than a silent fall-through to the operand's own text, which would look like a working

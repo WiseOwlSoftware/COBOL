@@ -866,7 +866,16 @@ public sealed record BoundFigurative(char Kind) : BoundOperand
     /// class reads its HIGH-VALUE and LOW-VALUE there), or null — what a USAGE NATIONAL numeric-edited receiver is sent
     /// (kb/Work PB5677's 2002 case: <c>ALPHABET NAT7 FOR NATIONAL IS N"7"</c> makes LOW-VALUE 777 there).</summary>
     public char? NationalDigit { get; init; }
+
+    /// <summary>The fill CHARACTER of this figurative in each receiving character context, a bind-time fact of the program's collating sequences
+    /// (kb/Work PB6871; as <see cref="AlphanumericDigit"/> is), set by the binder's one producer of a written figurative
+    /// (<c>ExpressionBinder.FigurativeOperand</c>) through the one fill rule; null on a figurative the compiler synthesizes (SPACE or ZERO, whose
+    /// character no sequence changes). A consumer asks <see cref="MoveClassifier.FillFor(BoundFigurative, DataItem)"/> and never re-derives the rule.</summary>
+    public FigurativeFills? Fills { get; init; }
 }
+
+/// <summary>A figurative's fill character per receiving character context (<see cref="BoundFigurative.Fills"/>).</summary>
+public readonly record struct FigurativeFills(char Alphanumeric, char National, char Boolean);
 
 /// <summary>The predefined NULL — an IDENTIFIER (ISO §2023:8.4.3.1.2 Format 8 predefined-address, and the NULL arm of
 /// Format 6 predefined-object), never a figurative constant or a literal: "a predefined address of class pointer or
