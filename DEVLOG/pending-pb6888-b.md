@@ -31,7 +31,7 @@ where §1985:VII.1.3.5 GRL2.1 d requires 07).
 
 **Not done, with the reason.** `pb5878-report-file-both-modes-85` stays `portable: unverified`: its two USE procedures both apply to an
 OPEN EXTEND of a file open OUTPUT and the standard orders neither (an implementor choice). Row-by-row mapping and the no-sibling
-withdrawn tests are in `kb/Work/PB6888/2026-12-07-rows-B.md`.
+withdrawn tests are in `kb/Work/PB6888/2026-12-07-rows-b.md`.
 
 **Verdicts.** `generate.py --check` GREEN (11674 tests); `generate.py --self-test` ALL GREEN; `dotnet test` over the new ids Passed 36,
 Failed 0; `gate.py --audits-only` see the report.
