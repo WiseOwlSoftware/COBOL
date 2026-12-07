@@ -430,6 +430,14 @@ compile clock has a real IL hash, its WHEN-COMPILED stamp masked in the decoded 
 text's layout, which a presentation change moves. The host process is
 `tests/WiseOwl.Cobol.ArchOracle`, a member of the solution that holds no logic of its own.
 
+**`--conversion`: a family conversion package's proof (kb/Work PB6871).** A package that turns a family's statements into emit-tree nodes moves
+the tree by definition and may move the C# text (rule B2 prints an explicit cast where the text converted implicitly); it is neutral exactly
+when the IL and the diagnostics are unchanged. With `compare_oracle.py --conversion` a case whose `CSHARP` and/or `TREE` differ, whose
+diagnostics are equal and whose `RoslynIlHash` is a SHA-256 on both sides and equal is printed `CONVERTED <id>` and accepted (verdict
+`=== ARCH-ORACLE: CONVERSION …`, exit 0); a case that differs in nothing is identical and unlisted. A changed diagnostic stream or IL is still
+`DIAGNOSTICS`/`IL`, and a moved case with no real IL hash on both sides (null, a placeholder) is printed `NOIL <id>` and is a difference: with no
+IL there is nothing to prove the move neutral. A baseline without the hashes is exit 2. The option excludes `--presentation` and `--parse`.
+
 **Drift.** `ArchOracleDriftTests` holds every `[PartitionedRowSource]` of the Conformance assembly enrolled, every
 non-sentinel row a case, no two rows one case, and an observation free of machine paths and the clock. It pins the
 enumerator; no capture is committed for it to pin (kb/Work PB3107, `landing_rules.py --self-test` keeps it so).
