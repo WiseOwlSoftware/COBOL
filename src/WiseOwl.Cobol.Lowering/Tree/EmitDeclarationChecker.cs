@@ -39,7 +39,7 @@ internal static class EmitDeclarationChecker
         new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, or an argument is no attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum)", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature)"),
         new("D16", "an explicit implementation names an interface that neither the type lists nor a listed interface inherits, or a member that interface does not declare with that name and signature, is static or has an access of its own, or repeats another's", "CS0540, CS0539, CS0106, CS0111", "II.22.27 (a MethodImpl names a method of an interface the type implements; the body is private virtual final)"),
         new("D17", "a listed interface (or one it inherits) declares an abstract member the type implements neither explicitly nor by a public instance member of the same name and signature, or declares a setter a get-only property cannot implement", "CS0535, CS0737, CS0738", "II.12.2 (a class implements every virtual abstract member of every interface it names)"),
-        new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists)", "CS0029, CS0236, CS0103", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
+        new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists), or is an instance field's in a record struct (the node set declares no constructor to run it)", "CS0029, CS0236, CS0103, CS8983", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a parameterless constructor of a type that is no static class), reads a constant through a field reference, or stores to a readonly field or takes its address by ref or out", "CS0117, CS1061, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
@@ -262,6 +262,8 @@ internal static class EmitDeclarationChecker
             foreach (var c in type.Constants) Constant(c);
             foreach (var f in type.Fields)
             {
+                if (f.Initializer is not null && !f.IsStatic && type.Kind == TypeDeclKind.RecordStruct)
+                    Report(f, At(f.Name), $"D18: the instance field '{f.Name}' of a record struct has an initializer (CS8983): the node set declares no constructor to run it, and default(T) runs none");
                 Declared(f, At(f.Name), f.Type, f.Nullability, "field", isReturn: false, f.Visibility);
                 Attributes(f.Attributes, findings, At(f.Name));
             }
@@ -328,10 +330,14 @@ internal static class EmitDeclarationChecker
             foreach (var p in type.Properties.Where(p => p.ExplicitInterface is not null))
                 Explicit(p, p.ExplicitInterface!, p.Name, true, [], p.Type, p.IsStatic, p.Visibility);
 
+            // an interface member a derived interface of the set gives a body (C#: `interface IProg : ISel { int ISel.D(string s) => -1; }`) is implemented by default (review R1-1)
+            var byDefault = closure.Keys.SelectMany(k => RuntimeInterfaceMembers.DefaultBodiesOf(k)).ToHashSet(StringComparer.Ordinal);
             foreach (var (key, members) in closure.OrderBy(c => c.Key, StringComparer.Ordinal))
                 foreach (var member in members.Where(m => m.IsAbstract))
                 {
                     string name = $"{key}.{member.Name}";
+                    if (member.IsStaticAbstract) { Report(type, qualified, $"D17: {name} is static abstract, which the checker does not model: a type that lists its interface is refused rather than passed"); continue; }
+                    if (byDefault.Contains(key + "|" + member.Name)) continue;
                     if (member.IsProperty && member.HasSetter) { Report(type, qualified, $"D17: {name} has a setter, which a get-only property cannot implement"); continue; }
                     bool Fits(MethodDecl m) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.Type)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
                     bool FitsProperty(PropertyDecl p) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;

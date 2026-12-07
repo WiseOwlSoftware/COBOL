@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// </summary>
 public sealed class InterfaceImplementationRulesTests
 {
+    private const string ProgramName = "ICobolProgram";
     private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
     private static readonly RuntimeType Selector = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Exceptions", "INonfatalSelector", 0));
     private static readonly RuntimeType Arg = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "CobolArg", 0));
@@ -59,13 +60,54 @@ public sealed class InterfaceImplementationRulesTests
 
     private static EmitModule Sound() => Module(b => [ProgramClass(b)]);
 
+    /// <summary>⛔ Review R1-1: a unit with no Format-3 selection machinery emits no <c>NonfatalDispatch</c> (zero scaffolding), because <c>ICobolProgram</c> gives its base member a default
+    /// body (<c>int INonfatalSelector.NonfatalDispatch(string) =&gt; NoHandler</c>). That class is legal C# and the checker passes it: a base member a derived interface of the set
+    /// implements by default needs no implementation.</summary>
+    [Fact]
+    public void ANoSelectionProgramClass_NeedsNoNonfatalDispatch()
+    {
+        var module = Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles")])]);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Assert.Empty(CSharpErrors(CSharpPrinter.Print(module)));
+    }
+
+    /// <summary>The same member is required where nothing gives it a body: a type that lists the base interface alone.</summary>
+    [Fact]
+    public void ABaseInterfaceListedAlone_StillNeedsItsMember()
+    {
+        var module = Module(b => [ProgramClass(b, interfaces: [Selector], methods: [], properties: [])]);
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains("implements neither WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector.NonfatalDispatch", StringComparison.Ordinal));
+        Assert.Contains("CS0535", CSharpErrors(CSharpPrinter.Print(module)));
+    }
+
+    /// <summary>Review R1-2: an instance field of a record struct has no constructor to run its initializer (C# CS8983), so D18 refuses it; a static one, and a sealed class's instance field, stand.</summary>
+    [Fact]
+    public void AnInstanceInitializerInARecordStruct_IsRefused_AStaticOneIsNot()
+    {
+        FieldDecl Field(EmitBuilder b, bool isStatic) => b.Stamp(new FieldDecl("x", Int, Nullability.Oblivious, isStatic, false, Visibility.Public, [], K(b, 7)));
+        var instance = Module(b => [TypeOf(b, "Prog", TypeDeclKind.RecordStruct, fields: [Field(b, false)])]);
+        Assert.Contains(EmitTreeChecker.Check(instance), f => f.Message.StartsWith("D18:", StringComparison.Ordinal) && f.Message.Contains("CS8983", StringComparison.Ordinal));
+        Assert.Contains("CS8983", CSharpErrors(CSharpPrinter.Print(instance)));
+        var staticOne = Module(b => [TypeOf(b, "Prog", TypeDeclKind.RecordStruct, fields: [Field(b, true)])]);
+        Assert.Empty(EmitTreeChecker.Check(staticOne));
+        Assert.Empty(CSharpErrors(CSharpPrinter.Print(staticOne)));
+    }
+
+    /// <summary>A static abstract interface member (the runtime has one, <c>IPositionUse.NotAnInteger</c>) is not modelled: a type that lists its interface is refused, never passed.</summary>
+    [Fact]
+    public void AnInterfaceWithAStaticAbstractMember_IsRefusedLoudly()
+    {
+        var module = Module(b => [TypeOf(b, "C", interfaces: [new RuntimeType(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "IPositionUse", 0))])]);
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.StartsWith("D17:", StringComparison.Ordinal) && f.Message.Contains("static abstract", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void TheProgramClassShape_IsClean_AndItsPrintedCSharpCompiles()
     {
         var module = Sound();
         Assert.Empty(EmitTreeChecker.Check(module));
         string text = CSharpPrinter.Print(module);
-        Assert.Contains("void ICobolProgram.Activate()", text);
+        Assert.Contains("void " + ProgramName + ".Activate()", text);
         Assert.Contains("int global::WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector.NonfatalDispatch(string ec)", text);
         Assert.Contains("bool ICobolProgram.IsCobol85", text);
         Assert.Contains("private readonly int __limit = 7;", text);
