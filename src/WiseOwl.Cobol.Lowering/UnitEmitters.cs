@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Verbs;
 
@@ -62,7 +63,8 @@ internal sealed class UnitEmitters
     {
         Places = places;
         Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations,
-            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells));
+            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells,
+                RecordStructEmitter.ProfiledItems(data).Select(i => i.ProfileName).ToHashSet(StringComparer.Ordinal)));
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);

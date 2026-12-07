@@ -103,7 +103,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
 
     /// <summary>The physical fields a run of sibling items emits: skip REDEFINES views; substitute a Tier-B class's ONE
     /// string backing (emitted once, at the canonical) for the whole class; a Tier-A view forwards to its canonical's
-    /// field. The class's numeric <c>NumProfile</c>s are still emitted elsewhere (EmitProfiles — D9).</summary>
+    /// field. The class's numeric <c>NumProfile</c>s are still emitted elsewhere (RecordStructEmitter.ProfiledItems — D9).</summary>
     private IEnumerable<Physical> BuildPhysicals(IEnumerable<DataItem> items)
     {
         // D19/PB43 — the §2023:8.5.1.6.3 bit RUNS in this sibling list, keyed by the leaf that starts each one. A run is
