@@ -217,7 +217,8 @@ def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool 
         elif case_id not in old_cases:
             print(f"ADDED {case_id}")
         else:
-            pairs = list(zip(old_cases[case_id], new_cases[case_id]))
+            # Only the observed columns: a row may carry metadata beyond them (the families of a tree), which is no observation of the program.
+            pairs = list(zip(old_cases[case_id], new_cases[case_id]))[:len(observed)]
             if all(a == b for a, b in pairs):
                 continue
             differences = [(label, suffix) for (label, suffix), (a, b) in zip(observed, pairs) if a != b]

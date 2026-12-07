@@ -1639,7 +1639,7 @@
       "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 49,
-      "walkUses": 46,
+      "walkUses": 45,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1691,16 +1691,6 @@
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Lowering.Verbs.MoveEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
-          "removedBy": [
-            "PB2418",
-            "PB2399",
-            "PB2405",
             "PB2420"
           ]
         },

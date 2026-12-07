@@ -78,7 +78,7 @@ internal static class AlphanumericMove
             case BoundAllLiteral all:
                 return b.Constant(StringType, EmitText.RepeatToWidth(all.Literal, width));
             case BoundFigurative f:
-                return b.New(StringOfFill, b.Constant(CharType, MoveEmitter.ReceiverFillChar(ctx, f.Kind, target)), b.Constant(IntType, width));
+                return b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, target)), b.Constant(IntType, width));
             case BoundStringLiteral s:
                 return Fit(b, b.Constant(StringType, s.Value), target);
             case BoundFieldOperand field:

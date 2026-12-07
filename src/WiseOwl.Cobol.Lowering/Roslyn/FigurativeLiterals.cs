@@ -9,10 +9,11 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// rule (the binder asks it too), rendered through Roslyn's literal formatter.</summary>
 internal static class FigurativeLiterals
 {
-    /// <summary>The fill CHARACTER of a figurative kind, <see cref="FigurativeConstants.FillChar"/> reached through this one lowering helper so a
-    /// converted node builds its constant from the same rule the text twins render (the node carries the character, never the rule).</summary>
-    public static char FillCharacter(char kind, AlphabetDef? collate, PicCategory? cat = null, AlphabetDef? natCollate = null) =>
-        FigurativeConstants.FillChar(kind, collate, cat, natCollate);
+    /// <summary>The C# <c>char</c>-literal FRAGMENT of a fill character the binder recorded (<c>BoundFigurative.FillFor</c>).</summary>
+    public static string Literal(char fill) => CSharpLiteral.Format(fill, quote: true);
+
+    /// <summary>The C# <c>string</c>-literal FRAGMENT of one fill character the binder recorded.</summary>
+    public static string TextLiteral(char fill) => CSharpLiteral.Format(fill.ToString(), quote: true);
 
     /// <summary>The C# <c>char</c>-literal FRAGMENT a figurative kind fills with — <see cref="FigurativeConstants.FillChar"/> rendered through
     /// Roslyn's <see cref="CSharpLiteral.Format(char, bool)"/>, which escapes the control and noncharacter

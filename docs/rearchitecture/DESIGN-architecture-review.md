@@ -439,8 +439,10 @@ diagnostics are equal and whose `RoslynIlHash` is a SHA-256 on both sides and eq
 IL there is nothing to prove the move neutral. The package names what it converted (`--conversion --families Move`, comma-separated `EmitFamily`
 names, required): the capture host writes the families that built a node of each case's tree (`<out>.families.txt` beside the `.tree.txt`, the
 seventh column of `cases.tsv`, from `EmitCensus`), and a case whose tree moved with no node of the named families is printed `NOFAMILY <id>` and is
-a difference, so a tree that moved for another reason cannot hide in the count. A baseline without the hashes, or a new capture without the
-families column, is exit 2. The option excludes `--presentation` and `--parse`.
+a difference, so a tree that moved for another reason cannot hide in the count. The families column is metadata, never an observation: only the four observed columns decide IDENTICAL or DIFFERENT, in every mode. A baseline
+without the hashes, or a new capture without the families column, is exit 2. What the column does not prove is that every moved statement is
+of the named family: the base tree holds an unconverted family's statements as recorded text with no origin, so a masked-tree comparison cannot
+name which text became a node (the IL equality is the neutrality proof; PB6838's family rule, which tags each recorded statement, is what would close it). The option excludes `--presentation` and `--parse`.
 
 **Drift.** `ArchOracleDriftTests` holds every `[PartitionedRowSource]` of the Conformance assembly enrolled, every
 non-sentinel row a case, no two rows one case, and an observation free of machine paths and the clock. It pins the

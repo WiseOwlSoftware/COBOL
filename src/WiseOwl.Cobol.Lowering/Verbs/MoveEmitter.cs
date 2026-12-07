@@ -91,7 +91,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         }
         // The elementary alphanumeric to alphanumeric store is emit-tree nodes (kb/Work PB6871). A receiver identified again at its store (a debugging section describes it) names the
         // statement's text locals, which no tree builder states, so it keeps the text; so does every other store.
-        if (kind is MoveKind.Convert && ReferenceEquals(identified, target) && m.Stores[i].Overlap.Kind == OverlapStoreKind.None
+        if (kind is MoveKind.Convert && ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
             && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node))
             ctx.Writer.Node(node);
         else
@@ -259,13 +259,6 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             : Ordered(senderFirst, source, target, ConvertSource(source, target.Item,
                 target.Item.IsAnyLength ? ReceivingStore.AnyLengthWidth(target) : null), v => PlaceRenderer.Write(target, v));
 
-    /// <summary>The fill character a figurative sender stores into <paramref name="target"/>: the figurative's kind in the receiver's CLASS context
-    /// (§2023:14.9.25.4 GR7 Table 17; kb/Work PB442). The one place a Verbs node reads the binder's class rules, so the converted store and the
-    /// text stores agree.</summary>
-    internal static char ReceiverFillChar(EmitContext ctx, char kind, DataItem target) =>
-        FigurativeLiterals.FillCharacter(kind, ctx.Data.Configuration.Collating,
-            IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(target)), ctx.Data.Configuration.NationalCollating);
-
     /// <summary>The elementary-move store into a REFERENCE-MODIFIED receiver — ISO §2023:8.4.3.3.4 GR6's unique data
     /// item, "an elementary data item without the JUSTIFIED clause" of <see cref="RefModPlace.Category"/>'s
     /// category (alphanumeric, national or boolean; never numeric or edited). It differs from
@@ -282,8 +275,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     private string SliceStore(RefModPlace slice, BoundOperand source, bool senderFirst) => source switch
     {
         BoundFigurative fig => PlaceRenderer.WriteFill(slice,
-            FigurativeLiterals.FillText(fig.Kind, ctx.Data.Configuration.Collating,
-                IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(slice)), ctx.Data.Configuration.NationalCollating)),
+            FigurativeLiterals.TextLiteral(MoveClassifier.FillFor(fig, slice))),
         BoundAllLiteral all => PlaceRenderer.WriteFill(slice, CsLiteral(all.Literal)),
         _ => Ordered(senderFirst, source, slice, SendingCharacters(source), v => PlaceRenderer.Write(slice, v)),
     };
@@ -331,7 +323,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         string image = source switch
         {
             BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } f =>
-                $"new string({FigurativeLiterals.Fill(f.Kind, ctx.Data.Configuration.Collating)}, {target.Item.ImageWidth})",
+                $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(f, PicCategory.Alphanumeric))}, {target.Item.ImageWidth})",
             BoundAllLiteral { IsDigitOnly: false } a =>
                 CsLiteral(EmitText.RepeatToWidth(a.Literal, target.Item.ImageWidth)),
             _ => throw new InvalidOperationException(
@@ -507,7 +499,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // ALL "literal" repeats to the RECEIVER width (ISO §2023:8.3.3.6.4 GR2) — space-padding it would fill the group's
         // tail leaves with blanks instead of the repeated pattern (NC243A's 7-dim table seed).
         string image = source is BoundFigurative f
-            ? $"new string({FigurativeLiterals.Fill(f.Kind, ctx.Data.Configuration.Collating)}, {width})"
+            ? $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(f, PicCategory.Alphanumeric))}, {width})"
             : source is BoundAllLiteral all
             ? CsLiteral(EmitText.RepeatToWidth(all.Literal, width))
             : RuntimeApi.StrStore(StorageImage.GroupMoveSender(source, num, "MOVE to group"), $"{width}");
@@ -824,7 +816,6 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         var pic = target.OperandPic!;   // an elementary receiver's picture, or a bit / national group's as-if picture (D20/PB79)
         // The figurative's CATEGORY is the receiver's character context — §2023:14.9.25.4 GR7 Table 17, i.e. its Table 2
         // CLASS (kb/Work PB442): a numeric-edited USAGE NATIONAL receiver makes HIGH-/LOW-VALUE NATIONAL.
-        var figContext = IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(target));
         // A DYNAMIC LENGTH receiver (ISO §2023:8.5.1.10.4 / §2023:13.18.19): store the sender's DISPLAY image, replacing the
         // old content, with the new length = the SENDING length TRUNCATED ON THE RIGHT to the LIMIT and NO padding
         // (the minimum length is zero, §2023:13.18.19.4 GR1). A figurative constant OTHER THAN `ALL literal` has a
@@ -855,7 +846,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // Category-aware fill: a national/boolean receiver's HIGH/LOW-VALUE reads its OWN sequence — the
             // explicit national PCS extremes when declared, else the D-N3 pin — never the ALPHANUMERIC
             // program collating sequence's extreme (§2023:8.3.3.6.4 GR6/GR7 over the national sequence).
-            return $"new string({FigurativeLiterals.Fill(f.Kind, ctx.Data.Configuration.Collating, figContext, ctx.Data.Configuration.NationalCollating)}, {wN})";
+            return $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(f, target))}, {wN})";
         // ALL "literal" repeats the literal to the receiver width (ISO §2023:8.3.3.6.4 GR2). An ANY LENGTH
         // receiver's width exists only at runtime — repeat at runtime, then width-fit (§2023:13.18.2.4 GR1).
         // (A digit-only ALL into a numeric-EDITED receiver is a numeric value to edit, never the image: AllLiteralNumber, kb/Work PB5176.)
@@ -883,7 +874,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             string aeSrc = source switch
             {
                 BoundFigurative ff =>
-                    $"new string({FigurativeLiterals.Fill(ff.Kind, ctx.Data.Configuration.Collating, figContext, ctx.Data.Configuration.NationalCollating)}, {pic.Length})",
+                    $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(ff, target))}, {pic.Length})",
                 BoundAllLiteral al => CsLiteral(EmitText.RepeatToWidth(al.Literal, pic.Length)),
                 _ => SendingCharacters(source),
             };
