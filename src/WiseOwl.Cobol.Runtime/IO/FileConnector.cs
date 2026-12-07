@@ -144,6 +144,7 @@ public abstract class FileConnector
             // '34') can forget to start it. Only an OPEN connector keeps one: a failed OPEN leaves the connector
             // closed, which already is the corrected state (docs/CONFORMANCE.md DOC-A.1-105).
             if (value.Length > 0 && value[0] == '3' && IsOpen) _permanentError = value;
+            IoStatusTrace.Status(this);   // the implementor's I-O status trace (PB6883), off unless WISEOWL_COBOL_IO_TRACE names a file
         }
     }
     private string _status = FileStatusCode.Success;

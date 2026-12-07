@@ -69,6 +69,7 @@ import cobol_source as cobol  # noqa: E402  (this directory's: the program-text 
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
+import status_reads  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
 import inventory_view  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
@@ -1532,6 +1533,10 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
                                           suite_ids(reader.cases, inputs.editions)):
+        reader.refuse(rel, 1, message)
+    # The run's own reading of every portable test that declares a file: none may go on past a critical I-O status, which the
+    # implementor determines (§3.3, kb/Work PB6883).
+    for rel, message in status_reads.check_tree(root, reader.cases, inputs.editions):
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     for rel, message in measurements.check_tree(root, measurements.populations(reader.cases, inputs.schema)):

@@ -145,6 +145,12 @@ public static class RuntimeConfig
             "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run (kb/Work PB5918); read once per run unit, at the first keyed file's registration",
             typeof(FileRegistry), "IO/FileRegistry.cs"),
 
+        // ── the I-O status trace (IO/IoStatusTrace.cs — what a run unit does after a critical I-O status; kb/Work PB6883) ──
+        new(IoStatusTrace.Variable, "files",
+            "the I-O STATUS TRACE: the file the run unit appends one tab-separated line to for each I-O status a file connector is told (the status the program is told, whether it is critical, the USE-procedure depth) and for each USE procedure's end, STOP RUN's start and the run unit's end — the conformance suite's reading of whether a program goes on past a critical status, which §1985:IX.1.3.4 (Annex C item 43) leaves to the implementor",
+            "a file path (created or appended to); unset or empty = no trace; a path that cannot be written stops the run",
+            typeof(IoStatusTrace), "IO/IoStatusTrace.cs"),
+
         // ── sort-merge store (IO/SortMemory.cs — the bounded memory and temporary runs, kb/Work PB3339) ──
         new(SortMemory.MemoryVariable, "files",
             "the most memory one SORT or MERGE statement keeps its records in (docs/CONFORMANCE.md §3 D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",

@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Whether a portable test goes on past a critical I-O status, read from the run's trace (DESIGN-conformance-suite.md section 3.3,
+kb/Work PB6883): what the implementor leaves open after a critical status (§1985:IX.1.3.4, §1985:C.2 item 43; §2002:9.1.12,
+§2014:9.1.12, §2023:9.1.13.1) is what a portable test must not pin; the record and the refusal that keeps such a test out."""
+import json
+import sys
+from pathlib import Path
+
+import selftest_cases
+from scratch_repo import scratch_dir
+from standard_streams import ensure_utf8
+
+T = selftest_cases.subject(__file__)   # conformance-suite/harness/status_reads.py
+
+F = "run/f.dat"
+
+
+def _trace(*lines):
+    return T.parse("\n".join("\t".join(str(p) for p in line) for line in lines) + "\n")
+
+
+def _status(told, critical, depth=0):
+    return ("status", F, told, 1 if critical else 0, depth)
+
+
+def _verdict(*lines):
+    return T.classify(_trace(*lines))[0]
+
+
+def case_01_a_run_unit_that_goes_on_past_a_critical_status_continues(expect):
+    expect.equal("a status shown and the run goes on to its end (the program DISPLAYs the status, then ends)",
+                 _verdict(_status("46", True), ("end", 0)), T.CONTINUES)
+    expect.equal("a status only counted by a USE procedure that returns (PB6883 item 1: the READ after AT END)",
+                 _verdict(_status("10", False), _status("46", True), ("leave", 0), _status("00", False), ("end", 0)), T.CONTINUES)
+    expect.equal("a USE procedure left by EXIT PROGRAM, and the run goes on (item 2): the leave arrives, then the caller's statements",
+                 _verdict(_status("46", True), ("leave", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("another input-output statement outside a USE procedure after the status",
+                 _verdict(_status("35", True), _status("00", False), ("stop", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("STOP RUN written after the statement, outside any USE procedure",
+                 _verdict(_status("42", True), ("stop", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("a 9x the runtime calls critical is critical too",
+                 _verdict(_status("92", True), ("end", 0)), T.CONTINUES)
+    expect.equal("the run unit ends abnormally inside the USE procedure that was running (no STOP RUN begins there)",
+                 _verdict(_status("46", True), ("end", 1)), T.CONTINUES)
+    why = T.classify(_trace(_status("46", True), ("leave", 0), ("end", 0)))[1]
+    expect("the reason names the status, the file and what followed", "46 on f.dat" in why and "USE procedure returns" in why, why)
+
+
+def case_02_a_use_procedure_that_ends_the_run_unit_leaves_nothing_to_the_implementor(expect):
+    expect.equal("USE procedure, then STOP RUN inside it",
+                 _verdict(_status("46", True), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+    expect.equal("chained USE procedures, the second raised by a critical status inside the first, ending in STOP RUN",
+                 _verdict(_status("46", True), _status("42", True, 1), ("stop", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+    expect.equal("the first USE procedure does its own input-output (a CLOSE, status 00) before STOP RUN",
+                 _verdict(_status("46", True), _status("00", False, 1), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+    expect.equal("a USE procedure whose nested USE procedure returns, and which then ends the run unit itself",
+                 _verdict(_status("46", True), _status("42", True, 1), ("leave", 1), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+
+
+def case_03_a_run_with_no_critical_status_pins_nothing(expect):
+    expect.equal("successful statements, an AT END and an INVALID KEY (1x, 2x: not critical)",
+                 _verdict(_status("00", False), _status("10", False), _status("23", False), _status("21", False), ("stop", 0), ("end", 0)), T.NONE)
+    expect.equal("no statement at all", _verdict(("end", 0)), T.NONE)
+    expect.equal("a USE procedure for a status that is not critical returns", _verdict(_status("10", False), ("leave", 0), ("end", 0)), T.NONE)
+
+
+def case_04_a_resume_is_a_transfer_the_standard_defines(expect):
+    expect.equal("RESUME in the USE procedure (§2023:14.9.33.4 GR2): the run goes on by a rule of the standard, not the implementor",
+                 _verdict(_status("46", True), ("resume", 1), ("leave", 0), _status("00", False), ("end", 0)), T.RESUME)
+    expect.equal("a status after the RESUME is judged afresh",
+                 _verdict(_status("46", True), ("resume", 1), ("leave", 0), _status("35", True), ("end", 0)), T.CONTINUES)
+
+
+def case_05_a_run_that_never_ends_has_no_verdict(expect):
+    expect.equal("no run-unit end in the trace", _verdict(_status("00", False)), T.UNRUN)
+    expect.equal("a USE procedure that ends the run unit needs no run-unit end in the trace", _verdict(_status("46", True), ("stop", 1)), T.USE_ENDS_RUN)
+    expect.equal("a critical status inside no USE procedure, the trace cut off", _verdict(_status("46", True)), T.UNRUN)
+
+
+class _Case:
+    def __init__(self, test_id, accept=("85",), words=("SELECT",), in_suite=True, files=(), stdin=None):
+        self.test_id, self.accept, self.words, self.in_suite = test_id, list(accept), frozenset(words), in_suite
+        self.path, self.files, self.stdin = Path("cases/c") / f"{test_id}.cob", tuple(files), stdin
+
+
+def _tree(root, cases, entries, reading=None):
+    for c in cases:
+        (root / c.path).parent.mkdir(parents=True, exist_ok=True)
+        (root / c.path).write_text(f"       PROGRAM-ID. {c.test_id}.\n", encoding="utf-8")
+    path = T.path_of(root, "85")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"reading": reading or T.reading(), "tests": entries}), encoding="utf-8")
+
+
+def _entry(root, case, verdict, why=""):
+    return {"inputs": T.case_inputs(root, case), "verdict": verdict, "why": why}
+
+
+def case_06_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expect):
+    root = scratch_dir("status-reads-record")
+    ok, bad, blind = _Case("ok"), _Case("bad"), _Case("nofile", words=("DISPLAY",))
+    unverified, later = _Case("unverified", in_suite=False), _Case("later", accept=("2002",))
+    cases = [ok, bad, blind, unverified, later]
+    _tree(root, cases, {})
+    entries = {"ok": _entry(root, ok, T.USE_ENDS_RUN), "bad": _entry(root, bad, T.CONTINUES, "46 on f.dat, then STOP RUN outside any USE procedure")}
+    _tree(root, cases, entries)
+    expect.equal("the population is the portable tests of the edition that declare a file",
+                 [c.test_id for c in T.population(cases, "85")], ["bad", "ok"])
+    found = T.check_tree(root, cases, ["85"])
+    expect.equal("one refusal: the test that goes on, at its own path", [p for p, _ in found], ["cases/c/bad.cob"])
+    expect("the refusal names the status, the rule of each edition and the way out",
+           all(w in found[0][1] for w in ("46 on f.dat", "§1985:IX.1.3.4", "§2002:9.1.12", "§2023:9.1.13.1", "portable: unverified")), found[0][1])
+    _tree(root, cases, {"ok": entries["ok"]})
+    found = T.check_tree(root, cases, ["85"])
+    expect("a portable test with no entry is refused, so a new test must be read", [p for p, _ in found] == ["cases/c/bad.cob"]
+           and "no current status reading" in found[0][1], found)
+    (root / ok.path).write_text("       PROGRAM-ID. changed.\n", encoding="utf-8")
+    found = T.check_tree(root, cases, ["85"])
+    expect("a changed source makes its entry stale", sorted(p for p, _ in found) == ["cases/c/bad.cob", "cases/c/ok.cob"], found)
+    _tree(root, cases, {})   # the sources as first written
+    _tree(root, cases, {"ok": _entry(root, ok, T.NONE), "bad": _entry(root, bad, T.NONE), "gone": _entry(root, ok, T.NONE),
+                        "unverified": _entry(root, unverified, T.NONE)})
+    found = T.check_tree(root, cases, ["85"])
+    expect("an entry for a test that is withdrawn (not portable) or does not exist is refused", sorted(m.split(":")[0] for _, m in found) == ["85 gone", "85 unverified"], found)
+    _tree(root, cases, {"ok": _entry(root, ok, T.UNRUN, "the hang guard"), "bad": _entry(root, bad, T.NONE)})
+    found = T.check_tree(root, cases, ["85"])
+    expect("a run with no verdict is refused", len(found) == 1 and "no verdict" in found[0][1], found)
+    _tree(root, cases, {"ok": _entry(root, ok, T.NONE), "bad": _entry(root, bad, T.NONE)}, reading="000000000000")
+    found = T.check_tree(root, cases, ["85"])
+    expect("a record made by another reading is refused whole", len(found) == 1 and "another reading" in found[0][1], found)
+    expect("an edition with no record is refused at its first test", len(T.check_tree(root, cases, ["2002"])) == 1)
+
+
+def case_07_a_declared_file_and_the_standard_input_are_inputs_of_the_reading(expect):
+    root = scratch_dir("status-reads-inputs")
+    case = _Case("with", files=("data.dat",), stdin="in.txt")
+    (root / "cases/c").mkdir(parents=True)
+    (root / case.path).write_text("source\n", encoding="utf-8")
+    (root / "cases/c/data.dat").write_text("one\n", encoding="utf-8")
+    (root / "cases/c/in.txt").write_text("in\n", encoding="utf-8")
+    first = T.case_inputs(root, case)
+    (root / "cases/c/data.dat").write_text("two\n", encoding="utf-8")
+    expect("a declared file's content changes the digest", T.case_inputs(root, case) != first)
+    (root / "cases/c/data.dat").write_text("one\n", encoding="utf-8")
+    (root / "cases/c/in.txt").write_text("other\n", encoding="utf-8")
+    expect("so does the standard input", T.case_inputs(root, case) != first)
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))
