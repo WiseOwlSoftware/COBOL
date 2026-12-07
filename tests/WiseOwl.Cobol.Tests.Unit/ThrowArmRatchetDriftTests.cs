@@ -29,6 +29,8 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundAccept.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundExceptionSelector.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs"] = 1,
+        // MoveClassifier.CanClassify, a switch over the MoveKind enum whose unnamed values its discard arm refuses (kb/Work PB6861).
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/NumericLanes.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs"] = 1,
