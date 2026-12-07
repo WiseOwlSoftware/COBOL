@@ -1,0 +1,141 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+
+namespace WiseOwl.Cobol.Lowering.Tree;
+
+/// <summary>One defect <see cref="EmitTreeChecker"/> found: the family that built the node, the COBOL statement it belongs to, where in the module it is and what is wrong.</summary>
+/// <param name="Family">The <see cref="EmitNode.Origin"/> of the node the finding names.</param>
+/// <param name="Span">The COBOL statement the node lies in, or null outside every <see cref="StatementScope"/>.</param>
+/// <param name="Where">The declaration it lies in, <c>Type.Method</c>, or the unit's name.</param>
+/// <param name="Message">What is wrong, in terms of the tree's own rules.</param>
+public sealed record EmitTreeFinding(EmitFamily Family, StatementSpan? Span, string Where, string Message)
+{
+    /// <inheritdoc/>
+    public override string ToString() =>
+        $"[{Family}] {Where}{(Span is null ? "" : $" ({Span.File}:{Span.Line})")}: {Message}";
+}
+
+/// <summary>The tree failed its check: an internal error of the lowering, never of the COBOL program (kb/Work PB6838, PB6848).</summary>
+public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findings)
+    : InvalidOperationException($"the emit tree failed its check, {findings.Length} finding(s): {string.Join(" | ", findings.Take(5))}")
+{
+    /// <summary>Every finding.</summary>
+    public ImmutableArray<EmitTreeFinding> Findings { get; } = findings;
+}
+
+/// <summary>
+/// ⛔ THE EMIT TREE'S OWN CHECK (kb/Work PB6838, PB6848; the plan's section 3, D7): what the IL printer would otherwise discover as a corrupt image, found in the tree, in the
+/// lowering's terms. It checks that
+/// <list type="bullet">
+/// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type;</item>
+/// <item>argument types equal parameter types, a store's value equals its place's type, and every operator, conversion and constant has the operands its kind states
+/// (the tree has no implicit conversion: each is a <see cref="Conversion"/>);</item>
+/// <item>every <see cref="Goto"/> names a label of an enclosing block of its own method body and does not leave a <c>finally</c>, a <see cref="Return"/> does not either, and a
+/// <see cref="Rethrow"/> lies in a catch;</item>
+/// <item>every local is declared once, before its use, and definitely assigned where it is read;</item>
+/// <item>every closure variable is reached through the environment that holds it.</item>
+/// </list>
+/// It never throws on a defective tree: it reports. <see cref="CheckOrThrow"/> is the mode a test host runs on every compile.
+/// </summary>
+public static class EmitTreeChecker
+{
+    /// <summary>Every defect of <paramref name="module"/>; empty when the tree is sound.</summary>
+    public static ImmutableArray<EmitTreeFinding> Check(EmitModule module)
+    {
+        var findings = new List<EmitTreeFinding>();
+        var types = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
+        foreach (var type in module.Declaration.Types) Declare(type, null, types, findings);
+
+        var shape = new ShapeWalker(types, findings);
+        shape.Walk(module.Declaration, "module " + module.Declaration.Name);
+        foreach (var unit in module.Units)
+        {
+            shape.Walk(unit.Body, "unit " + unit.Name);
+            new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null).CheckBody(unit.Body);
+        }
+        foreach (var (qualified, type) in types)
+            foreach (var method in type.Methods)
+            {
+                string where = qualified + "." + method.Name;
+                if (method.Body is { } body)
+                    new EmitBodyChecker(types, findings, where, qualified, method).CheckBody(body);
+                else if (!method.Modifiers.HasFlag(MethodModifiers.Abstract) && type.Kind is not (TypeDeclKind.Interface or TypeDeclKind.Delegate))
+                    findings.Add(new(method.Origin, null, where, "a method that is not abstract has no body"));
+                if (method.Body is not null && method.Modifiers.HasFlag(MethodModifiers.Abstract))
+                    findings.Add(new(method.Origin, null, where, "an abstract method has a body"));
+            }
+        return [.. findings];
+    }
+
+    /// <summary>Check <paramref name="module"/> and throw an <see cref="EmitTreeCheckException"/> naming every finding.</summary>
+    public static void CheckOrThrow(EmitModule module)
+    {
+        var findings = Check(module);
+        if (!findings.IsEmpty) throw new EmitTreeCheckException(findings);
+    }
+
+    private static void Declare(TypeDecl type, string? outer, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)
+    {
+        string qualified = outer is null ? type.Name : outer + "." + type.Name;
+        if (!into.TryAdd(qualified, type)) findings.Add(new(type.Origin, null, qualified, "two types of the module have this name"));
+        foreach (var nested in type.Nested) Declare(nested, qualified, into, findings);
+    }
+
+    /// <summary>The structural pass over everything the module holds: origins, and every type a node names. It reads each kind's state from <see cref="EmitShape"/>.</summary>
+    private sealed class ShapeWalker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings) : IEmitShapeSink
+    {
+        private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span, string Where);
+
+        private readonly Stack<Frame> _stack = new();
+        private string _root = "";
+
+        public void Walk(object node, string root)
+        {
+            _root = root;
+            EmitShape.Describe(node, this);
+        }
+
+        public void Begin(string kind)
+        {
+            var top = _stack.Count > 0 ? _stack.Peek() : new Frame("", EmitFamily.None, null, _root);
+            _stack.Push(top with { Kind = kind });
+        }
+
+        public void End() => _stack.Pop();
+
+        public void Scalar(string name, object? value)
+        {
+            var top = _stack.Pop();
+            switch (name, value)
+            {
+                case ("Origin", EmitFamily origin):
+                    if (origin == EmitFamily.None) findings.Add(new(top.Family, top.Span, top.Where, $"a {top.Kind} was built outside every EmitBuilder.Family scope"));
+                    top = top with { Family = origin };
+                    break;
+                case ("Name", string declared) when top.Kind is nameof(TypeDecl) or nameof(MethodDecl):
+                    top = top with { Where = top.Where + "." + declared };
+                    break;
+                case ("QualifiedName", string qualified) when top.Kind == nameof(ModuleType):
+                    if (!types.ContainsKey(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
+                    break;
+                case ("Span", StatementSpan span): top = top with { Span = span }; break;
+            }
+            _stack.Push(top);
+        }
+
+        public void Child(string name, object? node)
+        {
+            if (node is not null) EmitShape.Describe(node, this);
+        }
+
+        public void BeginList(string name, int count) { }
+
+        public void EndList() { }
+
+        public void Item(object? node) => Child("", node);
+
+        public void ScalarItem(object? value) { }
+    }
+}

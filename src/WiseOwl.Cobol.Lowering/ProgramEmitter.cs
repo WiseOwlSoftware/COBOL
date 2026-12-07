@@ -174,7 +174,7 @@ internal sealed class ProgramEmitter
             using (w.Block("internal static class Program"))
             using (w.Block("private static void Main()")) { }
             _atoms.Emit(w);
-            return w.ToModule();
+            return w.ToModule(assemblySimpleName);
         }
 
         foreach (var unit in units)
@@ -199,7 +199,7 @@ internal sealed class ProgramEmitter
         w.StartUnit("module trailer");
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
-        return w.ToModule();
+        return w.ToModule(assemblySimpleName);
     }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained

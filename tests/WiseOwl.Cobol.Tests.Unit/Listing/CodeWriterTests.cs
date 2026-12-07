@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// </summary>
 public sealed class CodeWriterTests
 {
-    private static string Print(CodeWriter w) => CSharpPrinter.Print(w.ToModule());
+    private static string Print(CodeWriter w) => CSharpPrinter.Print(w.ToModule("test"));
 
     /// <summary>The printer's replay names every <see cref="RecordedKind"/> in a <c>switch</c> with no default (a hand throw arm over a closed
     /// enum is the shape kb/Work PB6169 forbids): a seventh kind must be named there, and this pin is the red that says so.</summary>
@@ -57,15 +57,15 @@ public sealed class CodeWriterTests
             w.Line("// trailer");
         }
         Assert.Equal(Print(whole), Print(split));
-        Assert.Equal(["a", "b", "c"], split.ToModule().Units.Select(u => u.Name));
-        Assert.Equal(["module"], whole.ToModule().Units.Select(u => u.Name));
+        Assert.Equal(["a", "b", "c"], split.ToModule("test").Units.Select(u => u.Name));
+        Assert.Equal(["module"], whole.ToModule("test").Units.Select(u => u.Name));
         Assert.Equal(["module", "a"], Units(w => { w.Line("x"); w.StartUnit("a"); w.Line("y"); }));
 
         static string[] Units(System.Action<CodeWriter> write)
         {
             var w = new CodeWriter();
             write(w);
-            return [.. w.ToModule().Units.Select(u => u.Name)];
+            return [.. w.ToModule("test").Units.Select(u => u.Name)];
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class CodeWriterTests
             using (w.MapStatement(span)) w.Line("F();");
             using (w.MapStatement(null)) w.Line("G();");
         }
-        var kinds = w.ToModule().Units.SelectMany(u => u.Statements.Operations).Select(o => o.Kind).ToList();
+        var kinds = w.ToModule("test").Units.SelectMany(u => ((WiseOwl.Cobol.Lowering.Tree.UnconvertedStatements)u.Body).Recording).Select(o => o.Kind).ToList();
         Assert.Equal([RecordedKind.BeginStatement, RecordedKind.Line, RecordedKind.Line, RecordedKind.EndStatement], kinds);
     }
 

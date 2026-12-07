@@ -1,0 +1,13 @@
+## The emit tree: node set, builder with family scopes, checker, canonical dump, and the hatch ratchet (PB6848)
+
+W1-2 of the PB6838 plan. `WiseOwl.Cobol.Lowering/Tree/` now holds the back-end-neutral emit tree: sealed-record nodes for types and member identities, declarations, places, expressions and statements (closures as `DisplayClassDecl` plus `Lambda` environments), each stamped with an `EmitFamily` origin. No family converts: `CodeWriter` still records text, and `ToModule(name)` wraps each unit's recording in `UnconvertedStatements(Recording, Site)` (family `Unconverted`, site = the emitter's `file#member`). `EmitModule` is now `(Units, ModuleDecl)`; the C# printer replays the hatch and refuses any other node until a family package prints it.
+
+Mechanisms:
+- `EmitNodeGenerator` (Compiler.SourceGen) reads the `[EmitNode]` roots and generates the visitors, `IEmitShapeSink` and `EmitShape.Describe`. The dump, the checker's structural walk and the shape test share that walk. Referencing the analyzer from Lowering loaded `BoundVisitorGenerator` there too and declared the compiler's marker attributes twice; the bound generator now serves only the `WiseOwl.Cobol.Compiler` assembly and finds its marker attributes by syntax name.
+- `EmitBuilder.Family(...)` scopes stamp `Origin`; misnested or outside-scope use throws.
+- `EmitTreeChecker` / `EmitBodyChecker`: origin, module-type resolution, canonical-text argument and parameter types, primitive-only operators, definite assignment, label and goto scoping, no jump out of a finally, closure environments. About 30 planted-defect tests.
+- `EmitTreeDump` (deterministic, invariant, document-root-relative) and the hidden `--emit-tree` (C# back end only; writes `<out>.tree.txt` with the checker verdict). It is not in `CompilerDriver.Options`, so no cache key moves.
+- `EmitTreeShapeDriftTests` (no presentation or back-end types, a string allowlist, sealed records, marked roots, no Roslyn/Cecil/SRM/back-end reference from Lowering) and `UnconvertedCSharpRatchetDriftTests` with `Architecture/UnconvertedCSharpSites.json` (273 members seeded; may leave, may not join).
+- `docs/rearchitecture/DESIGN-emit-tree.md` is the canonical doc; DESIGN.md section 1.1's "bound tree is the single model" rule is replaced and the doc is listed in section 0.5 and DOC_INDEX.
+
+Verification: `compare_oracle.py` IDENTICAL, 24291 cases. Targeted tests: Unit Lowering.Tree, CodeWriter, CSharpDirective, ThrowArm, DocumentedFacts, Bound: Passed 1754, Failed 0. RepoDrift EmitTree, Unconverted, ArchitectureEdges, ThrowArm: Passed 17, Failed 0. Self-review: the ratchet's family rule waits for EmitFamilies.Sources (W1-3); holes wait for P1a.

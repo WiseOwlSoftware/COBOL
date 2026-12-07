@@ -24,4 +24,11 @@
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Build-time source generator: the exhaustive I{Root}Visitor<T> + Accept<T> and the EmitShape walk over the [EmitNode] roots of the
+         emit tree (kb/Work PB6848). Analyzer-only, never a runtime dependency. -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>
