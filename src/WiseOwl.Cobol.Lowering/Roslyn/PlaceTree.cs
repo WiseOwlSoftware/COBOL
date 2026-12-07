@@ -20,21 +20,21 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </summary>
 internal sealed class PlaceTree
 {
-    private static readonly MethodRef TableAt = RuntimeRefs.Method(typeof(CobolTable), nameof(CobolTable.At), m => m.GetParameters().Length == 2);
-    private static readonly MethodRef TableAtOdo = RuntimeRefs.Method(typeof(CobolTable), nameof(CobolTable.At), m => m.GetParameters().Length == 5);
-    private static readonly MethodRef RefSending = RuntimeRefs.Method(typeof(CobolDynTable<>), nameof(CobolDynTable<int>.RefSending), m => true);
-    private static readonly MethodRef RefReceiving = RuntimeRefs.Method(typeof(CobolDynTable<>), nameof(CobolDynTable<int>.RefReceiving), m => true);
-    private static readonly MethodRef DynTableAt = RuntimeRefs.Method(typeof(StorageCell), nameof(StorageCell.DynTableAt), typeof(int), typeof(int), typeof(int));
-    private static readonly FieldRef CellRef = RuntimeRefs.Field(typeof(StorageCell), nameof(StorageCell.Ref));
-    private static readonly MethodRef CarrierGet = RuntimeRefs.Method(typeof(ManagedPointer<>), "get_" + nameof(ManagedPointer<int>.Value), m => true);
-    private static readonly MethodRef CarrierSet = RuntimeRefs.Method(typeof(ManagedPointer<>), "set_" + nameof(ManagedPointer<int>.Value), m => true);
-    private static readonly MethodRef OccurrenceOfLong = RuntimeRefs.Conversion(typeof(Occurrence), typeof(long), typeof(Occurrence));
-    private static readonly MethodRef LongOfOccurrence = RuntimeRefs.Conversion(typeof(Occurrence), typeof(Occurrence), typeof(long));
-    private static readonly MethodRef OccurrenceOfLiteral = RuntimeRefs.Method(typeof(Occurrence), nameof(Occurrence.OfLiteral), typeof(string));
-    private static readonly MethodRef DigitsOfString = RuntimeRefs.Method(typeof(CobolPosition), nameof(CobolPosition.Digits), typeof(string));
-    private static readonly MethodRef DigitsOfLong = RuntimeRefs.Method(typeof(CobolPosition), nameof(CobolPosition.Digits), typeof(long));
-    private static readonly EmitType OccurrenceType = RuntimeRefs.TypeOf(typeof(Occurrence));
-    private static readonly EmitType NumProfileType = RuntimeRefs.TypeOf(typeof(NumProfile));
+    private static readonly MethodRef TableAt = RuntimeRefs.CobolTable.At_TArray_Occurrence;
+    private static readonly MethodRef TableAtOdo = RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32;
+    private static readonly MethodRef RefSending = RuntimeRefs.CobolDynTable_1.RefSending;
+    private static readonly MethodRef RefReceiving = RuntimeRefs.CobolDynTable_1.RefReceiving;
+    private static readonly MethodRef DynTableAt = RuntimeRefs.StorageCell.DynTableAt;
+    private static readonly FieldRef CellRef = RuntimeRefs.StorageCell.Ref;
+    private static readonly MethodRef CarrierGet = RuntimeRefs.ManagedPointer_1.get_Value;
+    private static readonly MethodRef CarrierSet = RuntimeRefs.ManagedPointer_1.set_Value;
+    private static readonly MethodRef OccurrenceOfLong = RuntimeRefs.Occurrence.op_Implicit_Int64;
+    private static readonly MethodRef LongOfOccurrence = RuntimeRefs.Occurrence.op_Implicit_Occurrence_Returns_Int64;
+    private static readonly MethodRef OccurrenceOfLiteral = RuntimeRefs.Occurrence.OfLiteral;
+    private static readonly MethodRef DigitsOfString = RuntimeRefs.CobolPosition.Digits_String;
+    private static readonly MethodRef DigitsOfLong = RuntimeRefs.CobolPosition.Digits_Int64;
+    private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
+    private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
 
@@ -119,9 +119,9 @@ internal sealed class PlaceTree
             new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, StorageTypes.Of(segment.Type), false)), segment),
         CarrierValueSegment => CarrierValue(at, segment),
         CellBackingSegment => Placed(_b.FieldAt(Loaded(at), CellRef), segment),
-        FixedTableSegment { Odo: null } table => Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAt, StorageTypes.Of(segment.Type)), null,
+        FixedTableSegment { Odo: null } table => Placed(_b.DerefAt(_b.Call(new MethodInstance(TableAt, [StorageTypes.Of(segment.Type)]), null,
             Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)))), segment),
-        FixedTableSegment { Odo: { } odo } table => Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAtOdo, StorageTypes.Of(segment.Type)), null,
+        FixedTableSegment { Odo: { } odo } table => Placed(_b.DerefAt(_b.Call(new MethodInstance(TableAtOdo, [StorageTypes.Of(segment.Type)]), null,
             Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)), CountRead(odo.Depending), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs))), segment),
         DynTableSegment dynamic => Placed(_b.DerefAt(_b.Call(Instance(dir == AccessDir.Sending ? RefSending : RefReceiving, (GenericInstance)StorageTypes.Of(at.Type)),
             Loaded(at), ToOccurrence(PositionOf(dynamic.OneBasedIndex)))), segment),
@@ -144,7 +144,7 @@ internal sealed class PlaceTree
     }
 
     /// <summary><paramref name="method"/>, a member of an open generic runtime type, as the member of that type applied to <paramref name="declaring"/>'s arguments.</summary>
-    private static MethodRef Instance(MethodRef method, GenericInstance declaring) => method with { DeclaringType = declaring };
+    private static MethodRef Instance(MethodRef method, GenericInstance declaring) => method.On([.. declaring.Args]);
 
     private static Access Placed(EmitPlace place, AccessSegment segment) => new(place, null, null, segment.Type);
 
@@ -215,6 +215,17 @@ internal sealed class PlaceTree
         _ => throw new InvalidOperationException($"PlaceTree has no operator for {op}"),
     };
 
+    /// <summary>The <c>CobolPosition&lt;TUse&gt;.Read</c> overload that takes a value of <paramref name="type"/>, or null when the runtime has none.</summary>
+    private static MethodRef? PositionRead(EmitType type) => type switch
+    {
+        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolPosition_1.Read_Int64_RefNumProfile,
+        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolPosition_1.Read_UInt64_RefNumProfile,
+        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolPosition_1.Read_Int128_RefNumProfile,
+        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolPosition_1.Read_UInt128_RefNumProfile,
+        PrimitiveType { Kind: Primitive.String } => RuntimeRefs.CobolPosition_1.Read_String_RefNumProfile,
+        _ => null,
+    };
+
     /// <summary>A numeric item <paramref name="value"/> read as a position through its own profile (§2023:14.6.13.2 GR2), or by its digits: <c>PositionRenderer</c>'s item read.</summary>
     private EmitExpr PositionOfItem(EmitExpr value, DataItem item, PositionReadForm form)
     {
@@ -224,11 +235,8 @@ internal sealed class PlaceTree
                 : EmitTypeText.Is(value.Type, Primitive.Int64) ? _b.Call(DigitsOfLong, null, value)
                 : throw Unbuilt($"the digits of a {EmitTypeText.Format(value.Type)}");
         }
-        var use = form == PositionReadForm.RefMod ? typeof(PositionUse.RefMod) : typeof(PositionUse.Subscript);
-        var reader = typeof(CobolPosition<>).MakeGenericType(use);
-        var read = RuntimeRefs.Methods(reader, nameof(CobolPosition<PositionUse.Subscript>.Read))
-            .FirstOrDefault(m => EmitTypeText.Same(m.ParameterTypes[0], value.Type))
-            ?? throw Unbuilt($"a position read of a {EmitTypeText.Format(value.Type)}");
+        var use = form == PositionReadForm.RefMod ? RuntimeRefs.Types.PositionUse_RefMod : RuntimeRefs.Types.PositionUse_Subscript;
+        var read = PositionRead(value.Type)?.On(use) ?? throw Unbuilt($"a position read of a {EmitTypeText.Format(value.Type)}");
         var profile = _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In);
         return _b.Call(read, null, value, profile);
     }

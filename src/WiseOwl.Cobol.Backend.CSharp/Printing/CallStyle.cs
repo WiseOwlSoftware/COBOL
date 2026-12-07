@@ -19,12 +19,4 @@ internal static class CallStyle
     /// one (<c>CobolTable.At(table, i)</c>), since the argument is the table's own element type.</summary>
     private static bool Infers(MethodRef method) =>
         method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" or "OmittedFormal" } };
-
-    /// <summary>The name of the property whose accessor <paramref name="method"/> is, else null: a runtime member named <c>get_X</c> (no parameter) or <c>set_X</c> (one) is the accessor of
-    /// <c>X</c>, which C# spells as a property access and an assignment, never as a call (C# declares no method of those names).</summary>
-    public static string? PropertyOf(MethodRef method) =>
-        method.DeclaringType is RuntimeType or GenericInstance && method.Name.Length > 4
-        && ((method.Name.StartsWith("get_", StringComparison.Ordinal) && method.ParameterTypes.Length == 0)
-            || (method.Name.StartsWith("set_", StringComparison.Ordinal) && method.ParameterTypes.Length == 1))
-            ? method.Name[4..] : null;
 }

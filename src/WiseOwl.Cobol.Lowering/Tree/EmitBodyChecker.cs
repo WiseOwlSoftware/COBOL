@@ -474,24 +474,32 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
         ModuleMethod(n, method);
         if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
-        Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args);
+        Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams);
         return n.Type;
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
     {
         ModuleCtor(n, n.Ctor);
-        Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args);
+        Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args, n.Ctor.IsParams);
         return n.Type;
     }
 
     /// <summary>Each argument's type equals its parameter's, a by-ref parameter taking a by-ref argument of the same element (an <c>in</c> parameter also takes a <c>ref</c>).</summary>
-    private void Arguments(EmitNode node, string callee, ImmutableArray<EmitType> parameters, ImmutableArray<EmitType> typeArgs, ImmutableArray<EmitType> methodArgs, ImmutableArray<EmitExpr> args)
+    private void Arguments(EmitNode node, string callee, ImmutableArray<EmitType> parameters, ImmutableArray<EmitType> typeArgs, ImmutableArray<EmitType> methodArgs, ImmutableArray<EmitExpr> args, bool isParams)
     {
         if (parameters.Length != args.Length) { Report(node, $"'{callee}' takes {parameters.Length} argument(s), {args.Length} given"); foreach (var a in args) Value(a); return; }
         for (int i = 0; i < args.Length; i++)
         {
             var expected = EmitTypeText.Substitute(parameters[i], typeArgs, methodArgs);
+            if (isParams && i == args.Length - 1 && args[i] is ArrayInit expanded)
+            {
+                // B2: the expanded form of a params call: the elements of the last parameter's element type
+                Value(expanded);
+                if (ParamsElement(expected) is not { } element) Report(expanded, $"B2: the last parameter of '{callee}' is {T(expected)}, which has no params element type");
+                else if (!EmitTypeText.Same(expanded.Element, element)) Report(expanded, $"B2: the params elements of '{callee}' are {T(expanded.Element)}, the parameter's are {T(element)}");
+                continue;
+            }
             var actual = Value(args[i]);
             if (expected is ByRefType want)
             {
@@ -501,6 +509,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else Same(args[i], actual, expected, $"argument {i + 1} of '{callee}'");
         }
     }
+
+    /// <summary>The element type of a params parameter: <c>T</c> of <c>T[]</c>, <c>ReadOnlySpan&lt;T&gt;</c> and <c>Span&lt;T&gt;</c>.</summary>
+    private static EmitType? ParamsElement(EmitType parameter) => parameter switch
+    {
+        ArrayType a => a.Element,
+        GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "ReadOnlySpan`1" or "Span`1" } }, Args: [var element] } => element,
+        _ => null,
+    };
 
     EmitType IEmitExprVisitor<EmitType>.Visit(NewArray n)
     {

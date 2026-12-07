@@ -26,10 +26,10 @@ internal static class CarrierTypes
         CarrierKind.Decimal => new PrimitiveType(Primitive.Decimal),
         CarrierKind.String => new PrimitiveType(Primitive.String),
         CarrierKind.ObjectReference => new ModuleType(carrier.Class.TypeName),
-        CarrierKind.Pointer => RuntimeRefs.TypeOf(typeof(ManagedPointer)),
-        CarrierKind.ProgramPointer => RuntimeRefs.TypeOf(typeof(ProgramPointer)),
-        CarrierKind.FunctionPointer => RuntimeRefs.TypeOf(typeof(FunctionPointer)),
-        CarrierKind.MessageTag => RuntimeRefs.TypeOf(typeof(MessageTag)),
+        CarrierKind.Pointer => RuntimeRefs.Types.ManagedPointer,
+        CarrierKind.ProgramPointer => RuntimeRefs.Types.ProgramPointer,
+        CarrierKind.FunctionPointer => RuntimeRefs.Types.FunctionPointer,
+        CarrierKind.MessageTag => RuntimeRefs.Types.MessageTag,
         CarrierKind.Unstored => new PrimitiveType(Primitive.Object),
         // None is no carrier: it was read before the binder decided the item's storage type. A kind cast in from outside the enum has no type either.
         CarrierKind.None => throw new InvalidOperationException("default(Carrier) is not a carrier: it was read before the binder decided the item's storage type"),
@@ -47,8 +47,8 @@ internal static class StorageTypes
         StorageType.Scalar s => CarrierTypes.Of(s.Carrier),
         StorageType.Record r => new ModuleType(r.StructName),
         StorageType.Array a => new ArrayType(Of(a.Element)),
-        StorageType.DynTable d => new GenericInstance(RuntimeRefs.TypeOf(typeof(CobolDynTable<>)), [Of(d.Element)]),
-        StorageType.Cell => RuntimeRefs.TypeOf(typeof(StorageCell)),
-        StorageType.CarrierPointer p => new GenericInstance(RuntimeRefs.TypeOf(typeof(ManagedPointer<>)), [Of(p.Value)]),
+        StorageType.DynTable d => new GenericInstance(RuntimeRefs.Types.CobolDynTable_1, [Of(d.Element)]),
+        StorageType.Cell => RuntimeRefs.Types.StorageCell,
+        StorageType.CarrierPointer p => new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [Of(p.Value)]),
     };
 }
