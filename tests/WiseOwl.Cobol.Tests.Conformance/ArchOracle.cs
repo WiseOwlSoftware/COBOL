@@ -43,16 +43,18 @@ public static class ArchOracle
     /// <see cref="ClockProgram"/> instead. <c>TreeHash</c> is the SHA-256 of the emit tree's canonical dump (<c>EmitTreeDump</c>, the
     /// <c>--emit-tree</c> file the cold compile asked for; kb/Work PB6856; null when no tree was lowered) and <c>IlHash</c> that of the
     /// assembly's <see cref="IlDecodedView"/> without its PDB (null when no assembly was written): what a presentation-only change to the
-    /// C# text leaves unchanged, so <c>compare_oracle.py --presentation</c> can prove it neutral. Both are derived from the one compile.</summary>
+    /// C# text leaves unchanged, so <c>compare_oracle.py --presentation</c> can prove it neutral. Both are derived from the one compile. <c>Families</c> is the
+    /// comma-separated, ordinal-sorted set of <c>EmitFamily</c> names that built a node of the case's tree (the <c>.families.txt</c> beside it; null when none was
+    /// written): not an equality observation of the tree, the family a moved tree must belong to for <c>compare_oracle.py --conversion --families</c>.</summary>
     internal sealed record Observation(string? CSharp, string Diagnostics, string? Program = null,
-        IReadOnlyList<string>? Absent = null, string? TreeHash = null, string? IlHash = null)
+        IReadOnlyList<string>? Absent = null, string? TreeHash = null, string? IlHash = null, string? Families = null)
     {
         /// <summary>Value equality over the absent probes too (a record compares a list by reference).</summary>
         public bool Equals(Observation? other) => other is not null && CSharp == other.CSharp
-            && Diagnostics == other.Diagnostics && Program == other.Program && TreeHash == other.TreeHash && IlHash == other.IlHash
+            && Diagnostics == other.Diagnostics && Program == other.Program && TreeHash == other.TreeHash && IlHash == other.IlHash && Families == other.Families
             && (Absent ?? []).SequenceEqual(other.Absent ?? [], StringComparer.Ordinal);
 
-        public override int GetHashCode() => HashCode.Combine(CSharp, Diagnostics, Program, TreeHash, IlHash);
+        public override int GetHashCode() => HashCode.Combine(CSharp, Diagnostics, Program, TreeHash, IlHash, Families);
     }
 
     /// <summary>One compile configuration the suites perform, by its stable identity.</summary>
@@ -224,11 +226,13 @@ public static class ArchOracle
         var il = new StringBuilder();
         bool anyCSharp = false, anyProgram = false, anyClock = false, anyAmbient = false, anyTree = false, anyIl = false;
         var absent = new SortedSet<string>(StringComparer.Ordinal);
+        SortedSet<string>? families = null;
         foreach (var (label, o) in parts)
         {
             anyClock |= o.Program == ClockProgram;
             anyAmbient |= o.Program == AmbientProgram;
             absent.UnionWith(o.Absent ?? []);
+            if (o.Families is not null) (families ??= new SortedSet<string>(StringComparer.Ordinal)).UnionWith(o.Families.Split(',', StringSplitOptions.RemoveEmptyEntries));
             diagnostics.Append("== ").Append(label).Append('\n').Append(o.Diagnostics);
             if (o.Program is not null)
             {
@@ -254,7 +258,7 @@ public static class ArchOracle
 
         return new(anyCSharp ? csharp.ToString() : null, diagnostics.ToString(),
             anyClock ? ClockProgram : anyAmbient ? AmbientProgram : anyProgram ? Sha256(program.ToString()) : null, [.. absent],
-            anyTree ? Sha256(trees.ToString()) : null, anyIl ? Sha256(il.ToString()) : null);
+            anyTree ? Sha256(trees.ToString()) : null, anyIl ? Sha256(il.ToString()) : null, families is null ? null : string.Join(',', families));
     }
 
     /// <summary>Told the path of each assembly an observed compile wrote, before its scratch directory is removed (kb/Work PB6850:
@@ -291,7 +295,17 @@ public static class ArchOracle
         // named ClockProgram, repeatably, and the differential never carries it (kb/Work PB4333).
         return new(csharp is null ? null : Portable(csharp, scratch), Portable(diagnostics.ToString(), scratch),
             r.Inputs.ReadsCompilationTime && r.Success ? ClockProgram : Ambient(r, scratch) ? AmbientProgram : ProgramDigest(r),
-            AbsentOutside(r, scratch), TreeHash(r, scratch), RoslynIlHash(r, scratch));
+            AbsentOutside(r, scratch), TreeHash(r, scratch), RoslynIlHash(r, scratch), FamiliesUsed(r));
+    }
+
+    /// <summary>The families that built a node of the tree (kb/Work PB6871): the lines of the <c>.families.txt</c> the cold compile wrote beside the tree, ordinal-sorted
+    /// and comma-joined; <c>(none)</c> when the tree holds no node, null when the compile wrote no such file.</summary>
+    private static string? FamiliesUsed(CompilerDriver.Result r)
+    {
+        string? file = r.OutputFiles.FirstOrDefault(f => f.EndsWith(".families.txt", StringComparison.Ordinal));
+        if (file is null) return null;
+        string[] names = [.. File.ReadAllLines(file).Where(l => l.Length > 0).Order(StringComparer.Ordinal)];
+        return names.Length == 0 ? "(none)" : string.Join(',', names);
     }
 
     /// <summary>THE EMIT TREE'S HASH (kb/Work PB6856): SHA-256 of the <c>.tree.txt</c> the cold compile wrote beside the assembly
@@ -413,8 +427,8 @@ public static class ArchOracle
     /// <summary>
     /// <c>capture --out DIR [--jobs N]</c> compiles every case and writes, under DIR, each case's emitted C#
     /// (<c>&lt;id&gt;.g.cs</c>) and diagnostic stream (<c>&lt;id&gt;.diag.txt</c>), <c>cases.tsv</c> — one line
-    /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics, the TreeHash and the
-    /// RoslynIlHash (<c>-</c> when none; kb/Work PB6856).
+    /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics, the TreeHash, the
+    /// RoslynIlHash (<c>-</c> when none; kb/Work PB6856) and the families of the tree (kb/Work PB6871).
     /// <c>digests --out FILE [--only IDS] [--jobs N]</c> compiles every case (or only those the file IDS names, one id a line) and writes FILE alone, one line per case: id, population,
     /// the C# digest, the diagnostics digest and the PROGRAM digest (<c>-</c> when none, <c>clock</c> for a compilation
     /// that read the compile clock, <c>ambient</c> for one that read another ambient input; <c>!</c> for each when the case
@@ -536,7 +550,7 @@ public static class ArchOracle
             Directory.CreateDirectory(Path.GetDirectoryName(stem)!);
             File.WriteAllText(stem + ".diag.txt", o.Diagnostics);
             if (o.CSharp is not null) File.WriteAllText(stem + ".g.cs", o.CSharp);
-            lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}\t{o.TreeHash ?? "-"}\t{o.IlHash ?? "-"}";
+            lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}\t{o.TreeHash ?? "-"}\t{o.IlHash ?? "-"}\t{o.Families ?? "-"}";
         });
 
         if (!failures.IsEmpty)

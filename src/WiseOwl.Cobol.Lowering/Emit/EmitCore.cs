@@ -18,8 +18,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// the H1 staleness class by construction.
 /// </summary>
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
-    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations)
+    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null)
 {
+    /// <summary>The unit's emit-tree builder and place builder (<see cref="TreeEmission"/>), or null for a unit that stands in no program class: a converted
+    /// family writes its nodes through it and keeps its text where it is null.</summary>
+    public TreeEmission? Tree { get; } = tree;
+
     /// <summary>The C# output writer.</summary>
     public CodeWriter Writer { get; } = writer;
 

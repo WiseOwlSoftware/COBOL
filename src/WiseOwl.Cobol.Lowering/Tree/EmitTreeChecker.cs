@@ -31,7 +31,7 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// <list type="bullet">
 /// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type;</item>
 /// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state that the narrowed declaration node set can break
-/// (<see cref="EmitDeclarationChecker"/>, its rule table D1-D15 and B1: names, interface lists, static classes, signatures, record structs, layout, declared types,
+/// (<see cref="EmitDeclarationChecker"/>, its rule table D1-D18 and B1: names, interface lists, static classes, signatures, record structs, layout, declared types,
 /// parameters, constants, accessibility, attributes), and every body names a module member as it is declared (B1);</item>
 /// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
 /// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
@@ -65,7 +65,11 @@ public static class EmitTreeChecker
         {
             DeclarationConstants(type.Attributes, types, findings, qualified);
             foreach (var constant in type.Constants) DeclaredConstant(constant.Value, types, findings, qualified + "." + constant.Name);
-            foreach (var field in type.Fields) DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
+            foreach (var field in type.Fields)
+            {
+                DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
+                if (field.Initializer is { } initializer) CheckInitializer(types, findings, qualified, field, initializer);
+            }
             foreach (var method in type.Methods)
             {
                 DeclarationConstants(method.Attributes, types, findings, qualified + "." + method.Name);
@@ -105,6 +109,15 @@ public static class EmitTreeChecker
     {
         var findings = Check(module);
         if (!findings.IsEmpty) throw new EmitTreeCheckException(findings);
+    }
+
+    /// <summary>⛔ D18 (kb/Work PB6879): a field's initializer is checked as an expression of no method: of the field's type, naming no <c>this</c>, parameter or local. The findings
+    /// that are no body rule's (B1, B2) are stated as the rule's.</summary>
+    private static void CheckInitializer(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string qualified, FieldDecl field, EmitExpr initializer)
+    {
+        var own = new List<EmitTreeFinding>();
+        new EmitBodyChecker(types, own, qualified + "." + field.Name, qualified, method: null).CheckInitializer(field, initializer);
+        foreach (var finding in own) findings.Add(finding.Message.StartsWith('B') ? finding : finding with { Message = "D18: " + finding.Message });
     }
 
     /// <summary>The constants a declaration holds (attribute arguments, a field's value, a parameter's default) obey the body's constant rule.</summary>

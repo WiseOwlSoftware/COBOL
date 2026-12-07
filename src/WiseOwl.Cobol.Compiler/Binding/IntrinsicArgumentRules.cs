@@ -748,6 +748,20 @@ internal static partial class IntrinsicArgumentRules
         }
         : PicCategory.Alphanumeric;
 
+    /// <summary>The character a figurative of a kind NO collating sequence changes fills a receiver of character context <paramref name="context"/> with
+    /// (§2023:14.9.25.4 Table 17; §2023:8.3.3.6.4 GR4 ZERO, GR5 SPACE, GR8 QUOTE): ZERO is '0', QUOTE is '"', SPACE is ' ' and, against a BOOLEAN receiver, '0'
+    /// (DETERMINATION D-B2, <see cref="FigurativeConstants.FillChar"/>'s remarks); null for HIGH-VALUE and LOW-VALUE, which a sequence decides, and
+    /// the NULL kinds the caller has already mapped. <see cref="FigurativeConstants.FillChar"/> reads this, so the rule is written once.</summary>
+    public static char? ConstantFill(char kind, PicCategory? context) => kind switch
+    {
+        'Z' => '0',
+        'S' when context is PicCategory.Boolean => '0',
+        'S' => ' ',
+        'Q' => '"',
+        'H' or 'L' => null,
+        _ => ' ',
+    };
+
     /// <summary>ISO §2023:8.5.2.1 Table 2, read as written.</summary>
     private static CobolClass? ClassOfCategory(PicCategory category) => category switch
     {

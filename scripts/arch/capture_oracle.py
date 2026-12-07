@@ -64,8 +64,8 @@ RESULTS = REPO / "TestResults" / "arch-oracle"
 SCHEMA = 1
 
 #: The fields of one `cases.tsv` line per kind: id, population, then the kind's observations (emit: C#, diagnostics, TreeHash,
-#: RoslynIlHash; parse: tokens, trees).
-ROW_FIELDS = {"emit": 6, "parse": 4}
+#: RoslynIlHash, the comma-separated families of the tree's nodes; parse: tokens, trees).
+ROW_FIELDS = {"emit": 7, "parse": 4}
 
 #: The two observations of one population: kind -> (the captures' root, the host's verb). A manifest written before the
 #: parse kind existed names no kind, and is an emit capture.
