@@ -13,14 +13,14 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE DISPLAY STATEMENT AS EMIT-TREE NODES (kb/Work PB6892; the plan's P1b; DESIGN-emit-tree.md section 4). The statement is one call of the display device's write:
-/// <c>Console.Write</c> or <c>Console.WriteLine</c> (the standard display device; <c>Console.Error</c>'s for a mnemonic bound to SYSERR, §2023:14.9.11.4 GR8) of the operands'
-/// characters concatenated in order (§2023:14.9.11.4 GR3), WITH NO ADVANCING choosing <c>Write</c> (GR4). Each operand's characters are <see cref="DisplayDeviceText.Of"/>'s,
+/// <c>Console.Write</c> or <c>Console.WriteLine</c> (the standard display device, §2023:14.9.11.4 GR8; <c>Console.Error</c>'s for a mnemonic bound to SYSERR,
+/// §2023:14.9.11.3 SR2) of the operands' characters concatenated in order (§2023:14.9.11.4 GR1 and GR6), WITH NO ADVANCING choosing <c>Write</c> (GR9 and GR10). Each operand's characters are <see cref="DisplayDeviceText.Of"/>'s,
 /// built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every member, with no hole and no text of its own.
-/// <para><b>What it converts.</b> Every operand that is an alphanumeric or numeric literal, an <c>ALL literal</c> (once, GR3c), a figurative constant (one character of the alphanumeric
-/// collating sequence, §2023:8.3.3.6.4 GR3b and GR6), or an elementary data item held in its own carrier (not stored as its image, not a REDEFINES view, not reference-modified):
-/// an alphanumeric, numeric-edited or national item is its characters; a boolean item its checked characters (<c>CobolBool.Sending</c>, §2023:14.6.13.2 rule 1); a fixed-point numeric
+/// <para><b>What it converts.</b> Every operand that is an alphanumeric or numeric literal, an <c>ALL literal</c> (its literal once), a figurative constant (a single occurrence, in its
+/// alphanumeric representation, §2023:14.9.11.4 GR3), or an elementary data item held in its own carrier (not stored as its image, not a REDEFINES view, not reference-modified):
+/// an alphanumeric, numeric-edited or national item is its characters; a boolean item its checked characters (<c>CobolBool.Sending</c>, §2023:14.6.13.2 GR1); a fixed-point numeric
 /// item DISPLAY's GR1 device form (<c>CobolNum.DisplayDecimal</c> under <c>--numeric-display decimal</c>, <c>CobolNum.FormatDisplay</c> under <c>digits</c>; kb/Work PB3505); a
-/// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 rule 3).</para>
+/// floating-point item <c>CobolFloat.Display</c> of its read, checked for a standard floating-point usage (§2023:14.6.13.2 GR3).</para>
 /// <para><b>What it refuses, and keeps as text.</b> The statement is built whole or not at all: one operand of another shape keeps the whole statement on
 /// <see cref="AcceptDisplayEmitter"/>'s text. Refused, with the owner kb/Work PB6892 names: a numeric function's returned value (<see cref="FunctionDeviceText"/>: every arm reads its
 /// value from <see cref="NumericRenderer"/>'s text), a counter register, an arithmetic or boolean expression, a group (its record image), the current record, a reference-modified
