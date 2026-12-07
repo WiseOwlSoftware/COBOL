@@ -199,12 +199,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public void EmitSaveLocale(BoundSaveLocale s)
     {
         if (SetNodes.TrySaveLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
-        EmitSaveLocaleText(s);
-    }
-
-    private void EmitSaveLocaleText(BoundSaveLocale s) =>
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"{RuntimeApi.Access.RunUnitCurrent}.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
             + $"   // SET … TO LOCALE {(s.UserDefault ? "USER-DEFAULT" : "LC_ALL")} (ISO §2023:14.9.39 Format 12)");
+    }
 
     /// <summary>The name of the local one SET pointer UP/DOWN BY carries its amount in, from the unit's pointer-statement number.</summary>
     internal static string PointerAmountName(int id) => $"__ptrBy{id}";
