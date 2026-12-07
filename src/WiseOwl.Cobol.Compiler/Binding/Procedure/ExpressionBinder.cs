@@ -1342,10 +1342,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A COMPUTE right side that parsed as a boolean-expression but is a sole figurative ZERO
     /// (<see cref="ComputeFormats.SoleFigurativeZero"/>), read as the Format 1 arithmetic expression §2023:8.8.1.1 makes it:
     /// through the ONE numeric-context reading every arithmetic operand takes, so <c>ALL ZERO</c> meets the same
-    /// §2023:8.3.3.6.3 SR1a edition gate as in <c>ADD ALL ZERO TO X</c> (kb/Work PB1415; PB3830 review R2-1).</summary>
-    internal BoundExpr ComputeZeroOperand(Core.NonNumericLiteralContext zero) =>
-        NonNumericInNumericContext(zero, zero.GetText(), positionRule: null)
-        ?? throw new InvalidOperationException("a sole figurative ZERO right side has no nonnumeric-literal node");
+    /// §2023:8.3.3.6.3 SR1a edition gate as in <c>ADD ALL ZERO TO X</c> (kb/Work PB1415; PB3830 review R2-1).
+    /// <para>Below COBOL-2002 the same reading takes EVERY sole nonnumeric-literal right side (<c>COMPUTE A = "5"</c>,
+    /// <c>= SPACE</c>, <c>= ALL "1"</c>): 1985 has no boolean COMPUTE, so the parse's boolean alternative is no Format 2
+    /// there and the operand is refused as the non-numeric arithmetic operand it is (§1985:VI.6.2.1; kb/Work PB6851).</para></summary>
+    internal BoundExpr ComputeSoleLiteralOperand(Core.NonNumericLiteralContext literal) =>
+        NonNumericInNumericContext(literal, literal.GetText(), positionRule: null)
+        ?? throw new InvalidOperationException("a sole COMPUTE literal right side has no nonnumeric-literal node");
 
     /// <summary>⛔ THE ONE NUMERIC READING OF THE FIGURATIVE ZERO AS AN ARITHMETIC OPERAND (ISO §2023:8.8.1.1: "the
     /// figurative constant ZERO (ZEROS, ZEROES)"), for both forms the parse gives it: the figurative-constant node of a
