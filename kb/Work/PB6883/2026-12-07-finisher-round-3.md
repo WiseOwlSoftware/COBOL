@@ -10,7 +10,7 @@ FA's procedure is selected and declined (already active), the run DISPLAYs "AFTE
 depth 2 and STOPs RUN, read `use-ends-run`.
 
 **Mechanism.** The `use` event is gone. The hook invokes a selected procedure inside `CobolFile.UseSelected`'s scope (a public
-`UseSelection` struct, disposed at the end of the invocation: `RuntimeApi.FileUseSelected` wraps every case `UseTierEmitter` renders,
+`UseSelection` struct, ended by `UseSelection.End` in a `finally` (no `using`: an interface dispatch would reference `IDisposable::Dispose`, no catalogue entry): `RuntimeApi.FileUseSelected` wraps every case `UseTierEmitter` renders,
 for `__IoCheck`, `__IoCheckEc` and `__RunGlobalUse`, and the EC-I-O tier of `__IoCheckEc`). The scope sets the run unit's
 "selected by" file (`ExceptionEngine.SelectedBy`); `ExceptionEngine.EnterDeclarative` takes it, so `enter <depth> <file>` names the file whose status selected the
 declarative, or `-`. A declined invocation enters nothing and its scope's end clears the selection, so no later declarative can carry
