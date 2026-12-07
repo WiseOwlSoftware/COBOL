@@ -108,5 +108,17 @@
   "evidence": "Read the 1985 format (VI.4.5.2: STATUS and IS are optional words, four arms, ON/OFF either order) and the grammar CobolSpecialNames.g4#implementorSwitchEntry/#switchStatusPhrases/#switchOnClause (STATUS? IS?, each phrase at most once by shape). Probes at --std 85 under refute-1985-pb6839-a: src/s1.cob (runs/s1-001) uses the 1985 short spellings `SWITCH-1 IS SW1 ON C1-ON OFF C1-OFF`, `SWITCH-2 ON IS C2-ON`, `SWITCH-3 OFF STATUS C3-OFF`, a SECOND entry for the same switch (`SWITCH-1 ON STATUS IS C1-ON-B`) and a mnemonic-only entry: all accepted; S1 NOT-ON / S2 OFF / S3 NOT-ON / S4 OFF at the default status; after SET SW1 TO ON the second entry's C1-ON-B tests ON (S5) - both entries interrogate the one switch; PERFORM UNTIL C3-OFF loops once and stops after SET SW3 TO OFF (S7 1); a SEPARATELY compiled program with its own SPECIAL-NAMES naming SWITCH-1 sees the caller's ON (S8 ON) and its SET OFF is seen by the caller (S9 NOT-ON). Refusals: src/s2.cob the same condition-name for ON and OFF -> COBOL4250; src/s3.cob two ON phrases -> COBOL1970. No form of a later edition is wider than 1985's here. cite.py: OK  §1985:VI.4.5.4 GR2 (4.5.4 General Rules) the text is in GR2; OK  §1985:VI.4.5.4 GR1 (4.5.4 General Rules) the text is in GR1; OK  §1985:VI.4.5.3 SR2 (4.5.3 Syntax Rules) the text is in SR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4#implementorSwitchEntry",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#implementorSwitchEntry",
+   "digest": "850667f0a8a3eea9baa7c2e93479e816de3771856f905075743819552d1b21ee"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4#switchStatusPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#switchStatusPhrases",
+   "digest": "e3849f59e65fe6dccb3bab6510a79f54c96777b7d37ce3f4d45c5a1234f4c296"
+  }
+ ]
 }

@@ -249,7 +249,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             return (cls.BackingClrName, RuntimeApi.StrStore(images.BackingSeedOver(c, slice), $"{cls.Width}"));
         if (c.IsGroup) return (c.ClrName, sliceGroup(c, slice));
         if (!c.StoreAsImage && c.Pic is { IsCharacterFormNumeric: true })
-            return (c.ClrName, $"({c.ElementType}){RuntimeApi.NumParseDisplay(EmitText.CsLiteral(slice.Text), c.ProfileName)}");
+            return (c.ClrName, $"({c.EmitElementType()}){RuntimeApi.NumParseDisplay(EmitText.CsLiteral(slice.Text), c.ProfileName)}");
         if (c.IsStringCarrier)
             return (c.ClrName, EmitText.CsLiteral(slice.Text));
         throw new InvalidOperationException(
@@ -282,7 +282,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
                 int at = off;
                 var runs = OccurrenceRunEmit.RunsOfRepeats(n, slice.PeriodFor(w),
                     (a, b) => slice.SameWindow(RecordLayout.OccurrenceAt(at, a - 1, w), RecordLayout.OccurrenceAt(at, b - 1, w), w));
-                parts.Add($"{c.ClrName} = " + OccurrenceRunEmit.Array(c.ElementType, n, runs,
+                parts.Add($"{c.ClrName} = " + OccurrenceRunEmit.Array(c.EmitElementType(), n, runs,
                     o => MemberFromSlice(c, slice.Window(RecordLayout.OccurrenceAt(at, o - 1, w), w, ' '), (g, s) => SliceInit(g, s, depth + 1)).Init, depth));
                 off = RecordLayout.OccurrenceAt(off, n, w);
             }
@@ -335,7 +335,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
                 int stride = BitLayout.StrideBits(c);
                 var runs = OccurrenceRunEmit.RunsOfRepeats(n, area.PeriodFor(stride),   // kb/Work PB1722
                     (a, b) => area.SameWindow(RecordLayout.OccurrenceAt(at, a - 1, stride), RecordLayout.OccurrenceAt(at, b - 1, stride), per));
-                parts.Add($"{c.ClrName} = " + OccurrenceRunEmit.Array(c.ElementType, n, runs,
+                parts.Add($"{c.ClrName} = " + OccurrenceRunEmit.Array(c.EmitElementType(), n, runs,
                     o => MemberFromSlice(c, BitWindow(area, RecordLayout.OccurrenceAt(at, o - 1, stride), per), (g, s) => SliceBitInit(g, s, depth + 1)).Init, depth));
             }
             else

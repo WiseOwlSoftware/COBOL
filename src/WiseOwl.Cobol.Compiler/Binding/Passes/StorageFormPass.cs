@@ -20,8 +20,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// records at the same instants the legacy writes fired, and the bind-time <c>NumericImagePlace</c> wrap decision
 /// reads it with identical mid-bind timing (<c>DataBindState.ImageForcedItems.RecordedSoFar</c>).
 /// <para>⛔ THE FORM IS THE CARRIER'S INPUT, NEVER A SECOND SPELLING OF IT (kb/Work PB3255): the .NET type an item is
-/// held in is decided once, by <see cref="DataItem.ElementType"/> over <see cref="DataItem.IsStringCarrier"/> and
-/// <see cref="PicInfo.ClrType"/>, which read the form through <see cref="DataItem.StoreAsImage"/>. The pass keeps no
+/// held in is decided once, by <see cref="DataItem.Carrier"/> over <see cref="DataItem.IsStringCarrier"/> and
+/// <see cref="PicInfo.Carrier"/>, which read the form through <see cref="DataItem.StoreAsImage"/>. The pass keeps no
 /// derivation of the type or of the character-image fact of its own; <c>StorageFormEquivalenceTests</c> pins, over
 /// the NIST corpus and crafted cases, that every elementary item is classified and that its form agrees with the
 /// carrier decision.</para>

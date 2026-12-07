@@ -87,5 +87,17 @@
   "evidence": "Read SwitchStore#Get/#Set (run-unit dictionary keyed by CobolNames.Comparer, initial status from COBOL_<NAME> read once, every switch settable per DOC-A.1-191, which answers SR5's implementor definition). Probes at --std 85 under refute-1985-pb6839-a: src/t1.cob with COBOL_SWITCH_7=on (runs/t1-001): initial ON seen (T1 ON); SET SW7 TO OFF overrides the external status (T2 OFF); a SEPARATELY compiled program naming the same switch in different letter case (`switch-7` lower case in the caller, `SWITCH-7` in the callee; `Switch-8 Is XSW8` mixed case) sees OFF (T3 NOT-ON) and its SET XSW7/XSW8 TO ON is seen by the caller's condition-names (T4 ON, T6 ON) - one switch per implementor-name across the run unit, case-insensitively. src/s1.cob (runs/s1-001): SET through one entry's mnemonic is seen by another entry's condition-name for the same switch (S5 ON); PERFORM UNTIL a switch condition terminates after SET TO OFF (S7 1); the callee's SET OFF reaches the caller (S9). The reader already covered multiple mnemonics/phrases, left-to-right override, contained programs and the SR5 refusals. cite.py: OK  §1985:VI.6.23.4 GR6 (6.23.4 General Rules) the text is in GR6; OK  §1985:VI.6.23.3 SR5 (6.23.3 Syntax Rules) the text is in SR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchStatement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setSwitchStatement",
+   "digest": "df08f93d6539afff812d010d5d18d70f866e313b2982742c57200a468cb27b94"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchPhrase",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setSwitchPhrase",
+   "digest": "6e0e3c1d35267dd09093effafd4c27638ad9c7cecd62cd97fbfeca7f6dde59bb"
+  }
+ ]
 }

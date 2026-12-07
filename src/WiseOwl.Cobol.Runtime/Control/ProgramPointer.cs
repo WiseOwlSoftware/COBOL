@@ -11,9 +11,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// re-resolved through the activator's scope as a CALL by name is: the address is the outermost program's (kb/Work PB6608). The default value IS the predefined NULL program address (§2023:8.4.3.10
 /// GR3 — "guaranteed not to represent the address of any program": no program has a null name).
 /// </summary>
+[GeneratedCodeCallable]
 public readonly record struct ProgramPointer(string? Name)
 {
     /// <summary>The NULL program address (ISO §2023:8.4.3.10.4 GR3).</summary>
+    [GeneratedCodeCallable]
     public static readonly ProgramPointer Null = default;
 
     /// <summary>True when this pointer holds the NULL program address.</summary>
@@ -21,6 +23,7 @@ public readonly record struct ProgramPointer(string? Name)
 
     /// <summary>Pointer equality (ISO §2023:8.8.4.2.16 — two program-pointers are equal when they identify the same
     /// program, or are both NULL). Program-name identity is case-insensitive (§2023:8.3.2.2).</summary>
+    [GeneratedCodeCallable]
     public static bool SameTarget(ProgramPointer a, ProgramPointer b) =>
         ExternalizedNames.Same(a.Name, b.Name);
 }

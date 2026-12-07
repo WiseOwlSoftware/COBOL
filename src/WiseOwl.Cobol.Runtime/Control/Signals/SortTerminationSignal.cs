@@ -17,15 +17,18 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <para>A distinct type, like <see cref="ResumeSignal"/> and <see cref="RaiseResumeSignal"/>, because its landing
 /// site is distinct: the active format 1 SORT statement, and no other.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class SortTerminationSignal(string file, int action) : Exception
 {
     /// <summary>The sort file key of the terminated SORT statement — the statement's <c>catch</c> lands only its own.</summary>
+    [GeneratedCodeCallable]
     public string File { get; } = file;
 
     /// <summary>The action the landing takes (<see cref="DispatchResult"/>): the statement's own declarative's RESUME AT
     /// procedure-name pc, which it transfers to (§2023:14.9.33.4 GR3), or <see cref="DispatchResult.ResumeNext"/> /
     /// <see cref="DispatchResult.NotNormal"/>, which end at the SORT statement's end — the latter also for every other
     /// element's USE procedure, whatever its own action was.</summary>
+    [GeneratedCodeCallable]
     public int Action { get; } = action;
 
     /// <summary>The declining exception FILTER an activation boundary notes this signal with (never a catch-and-rethrow,
@@ -33,6 +36,7 @@ public sealed class SortTerminationSignal(string file, int action) : Exception
     /// boundary's <c>finally</c> knows the activation ended with the terminated SORT's range rather than by a condition
     /// that terminates the run unit — and so still owes what an activation's end owes: the BY REFERENCE copy-out
     /// (§2023:14.2.3 GR8) and an INITIAL program's implicit CANCEL (§2023:14.9.18.4 GR2).</summary>
+    [GeneratedCodeCallable]
     public static bool EndsActivation(ref bool ended)
     {
         ended = true;

@@ -479,7 +479,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         DataItem canon = cls.Canonical;
         static bool IsNatLeaf(DataItem d) => NationalWindow.PositionsOf(d) is not null;
         bool allAlias = canon.IsElementary && cls.Members.All(m =>
-            m.IsElementary && m.ElementType == canon.ElementType && m.ByteWidth == canon.ByteWidth
+            m.IsElementary && m.Carrier == canon.Carrier && m.ByteWidth == canon.ByteWidth
             && BitLayout.IsBitLeaf(m) == BitLayout.IsBitLeaf(canon)
             && (!BitLayout.IsBitLeaf(m) || m.Pic!.Length == canon.Pic!.Length)
             && IsNatLeaf(m) == IsNatLeaf(canon)

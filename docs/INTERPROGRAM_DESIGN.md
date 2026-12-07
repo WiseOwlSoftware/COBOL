@@ -155,7 +155,7 @@ trims a name expression: the runtime forms it (`ExternalizedNameFormationDriftTe
 
 **Where the pair lives.** `BoundUnit.Name` / `BoundUnit.ExternalizedName` for programs and functions; `OoClassSymbol` / `OoInterfaceSymbol` / `OoMethodSymbol.ExternalizedName` for the OO trio; `DataItem.ExternalizedAs` and `FileModel.ExternalName` for §2023:8.3.2.2's site 2), the EXTERNAL clause — whose default is §2023:13.18.22.4 GR5's second sentence (the subject's own data-name or file-name) and is applied at the ONE cell-keying site, `LinkageBinder.CallMakeExternal` (kb/Work PB511). Each defaults to the declared word, so a source unit with no AS phrase is bit-for-bit what it was. The run-unit registry carries both (`ProgramTable.Node.Name` for MODULE-NAME, `Node.CallName` for resolution) and `ProgramRegistry.Register` takes its `externalizedName` argument only when they differ, keeping every AS-less unit emitted registration line byte-identical.
 
-**Why `ClrName` is deliberately NOT derived from the externalized name.** For a class the emitted C# type name is a wire contract with `PicInfo.ClrType`, which maps a declared object-class-name to a C# type with no access to the class table; deriving it from the AS literal would break that mapping. The method side has no such constraint, which is why the METHOD roster IS keyed on the externalized name — and that key also realizes §2023:11.7.3 SR9 (*"if method-name-1 **or literal-1** is the same as a method-name inherited or implemented"*) without a second lookup path.
+**Why `ClrName` is deliberately NOT derived from the externalized name.** For a class the emitted C# type name is a wire contract with `PicInfo.Carrier`, which maps a declared object-class-name to a C# type with no access to the class table; deriving it from the AS literal would break that mapping. The method side has no such constraint, which is why the METHOD roster IS keyed on the externalized name — and that key also realizes §2023:11.7.3 SR9 (*"if method-name-1 **or literal-1** is the same as a method-name inherited or implemented"*) without a second lookup path.
 
 **Rejected alternative: one field.** That is what the tree had, and it was wrong in both directions. `MakeUnit` overwrote `name` with the AS literal, so §2023:10.7.3 SR2 END PROGRAM match and the §2023:15.65.4 RV4 MODULE-NAME determination would both have broken the moment the phrase parsed — which it could not, because the phrase had no grammar surface at all (kb/Work PB303: rejected at 2002+ with COBOL0901 because `AS` fell through the PROGRAM-ID attribute list as a user-defined word, and ACCEPTED at 85, the one edition whose PROGRAM-ID paragraph has no AS phrase).
 
@@ -273,7 +273,7 @@ boundary carries three forms, not two:
 | a native FLOATING-POINT leaf | `ManagedPointer<double>` / `<float>` — the field's own carrier (kb/Work PB238) | `PlaceRenderer.Read`/`Write` |
 | any fixed-window character storage, a group included | `ManagedPointer<string>` — the record image | `CallEmitter.CallStringRead`/`CallStringWrite` |
 | a VARIABLE-LENGTH group | `ManagedPointer<CobolVarGroup>` | `PlaceRenderer.VarGroupImage`/`WriteVarGroupImage` |
-| a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.ClrType` (kb/Work PB663) | `PlaceRenderer.Read`/`Write` |
+| a MANAGED SLOT — class pointer (data / program / function) or class object-reference | `ManagedPointer<ManagedPointer\|ProgramPointer\|FunctionPointer\|«class»?>` — the item's own `PicInfo.Carrier` (kb/Work PB663) | `PlaceRenderer.Read`/`Write` |
 | a boolean-expression-1 VALUE (§2023:14.9.4.2 Format 2 BY CONTENT) | `ManagedPointer<string>` — the §2023:8.8.2 bit-string value, taken at the largest boolean ITEM referenced (carried at run time — a slice or a function result can have a run-time length, kb/Work PB589) | `BooleanRenderer.RenderAtItemWidth` (no place; `BoundCallArg.ContentBool`) |
 | an ADDRESS-IDENTIFIER argument (§2023:8.4.3.1.2 Format 9; §2023:14.9.4.3 SR3/SR4 — kb/Work PB239), in EVERY mode | `ManagedPointer<ManagedPointer>` (data arm, §2023:8.4.3.11) / `ManagedPointer<ProgramPointer>` (program arm, §2023:8.4.3.13) — a detached CELL holding the pointer value, never an accessor | `PtrEmitter.AddressOfText` / `ProgramRegistry.EntryOfArgument` (no place; `BoundCallArg.DataAddress` / `ProgramAddress`) |
 
@@ -312,7 +312,7 @@ an ORDINARY operand raises EC-PROGRAM-NOT-FOUND the way every in-statement fatal
 
 **THE MANAGED SLOT — THE FOURTH FORM, AND ONE CLASSIFICATION FOR BOTH SIDES (kb/Work PB663).** A class-pointer
 or class-object-reference item's value IS a managed reference, not a byte image (the same fact
-`SlotWindow.CarriedBySlot` states for storage — PB231). Its carrier is therefore its own `PicInfo.ClrType`,
+`SlotWindow.CarriedBySlot` states for storage — PB231). Its carrier is therefore its own `PicInfo.Carrier`,
 exactly as a numeric leaf's is, and §2023:14.8.2.3.2 removes any need to convert at the boundary: *“If either the
 argument or the formal parameter is of class pointer, the corresponding formal parameter or argument shall be of
 class pointer and the corresponding items shall be of the same category”*, and its object-reference rules 1–3
@@ -405,7 +405,7 @@ without the ROUNDED phrase"* into it. Every consequence of that COMPUTE is there
 
 So `CallEmitter.ArgText` wraps every BY CONTENT / BY VALUE argument whose corresponding formal is a numeric
 item (fixed-point or floating-point — `PicInfo.IsClassNumeric`) in `CobolArgAdapt.LandForFormal<T>` — one wrapper around every carrier shape, `T` being the
-formal's `PicInfo.ClrType` (**not** `DataItem.ElementType`, which answers `"string"` for an image-stored formal
+formal's `PicInfo.Carrier` (**not** `DataItem.Carrier`, which answers `"string"` for an image-stored formal
 and cannot satisfy the landing's `struct, INumberBase<T>` constraint). The landed `CobolArg` carries the
 **formal's** whole description (`Num = formal`), because GR9's last sentence makes the allocated record *the*
 argument from that point on — which is exactly what makes the callee-side landing the identity, and what makes an
@@ -450,7 +450,7 @@ by data-name or through a program-pointer that reaches a program the element has
 GR9's second branch (and every BY VALUE crossing is GR10's) with no `BoundCallArg.Formal` to land into — which
 program a CALL by data-name reaches is known only at run time. So the ACTIVATED unit registers, for each
 numeric formal and whatever its checking state, its profile and its CLR carrier (`BoundaryItem.Num` +
-`BoundaryItem.Landing`, a stateless `CarrierLanding<T>.Instance` with `T` the formal's `PicInfo.ClrType`, chosen by
+`BoundaryItem.Landing`, a stateless `CarrierLanding<T>.Instance` with `T` the formal's `PicInfo.Carrier`, chosen by
 the same `CallEmitter.NumericLandingPic` the compile-time landing asks); a site that held no signature
 (`BoundCallProgram.CalleeSignatureKnown` false) and passes an argument BY CONTENT or BY VALUE, or that describes its
 operands (below), states its program-specifiers (the empty array when it writes none) and its EC-SIZE-TRUNCATION state

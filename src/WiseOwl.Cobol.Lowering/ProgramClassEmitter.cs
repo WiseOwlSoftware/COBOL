@@ -133,7 +133,7 @@ internal sealed class ProgramClassEmitter
                     // The carrier's cell type is the formal's own crossing form — the ONE dispatch the container
                     // declares it with (a resident formal has no Place, so it classifies from its DataItem).
                     CallBridgeKind.Carrier => $"ManagedPointer<{ActivatedFormalEmitter.FormalCarrierType(b.Formal!, ActivationCrossing.Of(b.Formal!.Item))}>",
-                    _ => b.Item!.Occurs is not null ? b.Item.ElementType + "[]" : b.Item.ElementType,
+                    _ => b.Item!.Occurs is not null ? b.Item.EmitElementType() + "[]" : b.Item.EmitElementType(),
                 };
                 w.Line($"private ref {type} {b.MemberClrName} => ref {target};   // GLOBAL item of a containing program (ISO §2023:13.18.27.4 GR2 — container storage, contained visibility)");
             }

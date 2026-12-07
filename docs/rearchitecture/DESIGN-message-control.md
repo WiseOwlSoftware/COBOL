@@ -305,7 +305,7 @@ no parse alternative reads (kb/Work PB4090).
   identity, the party's role (server or requestor), the server's name or the requestor run unit's identity, and the
   message's serial number. NULL is the value with no party.
 - **`StorageForm.MessageTagRef`** (`Binding/Model/StorageForm.cs`): zero image width, not a character image;
-  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.ClrType` renders `MessageTag`.
+  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.Carrier` renders `MessageTag`.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one (kb/Work PB4772) carries it as the record's leaf vector
@@ -390,11 +390,11 @@ binds through its existing arms (§2.3), and its "no elementary item can reach t
 `MessagingEmitter` (`Lowering/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
 outcome back through the ordinary channels:
 
-- The message is identifier-1 as a file record is sent: its image, `OperandText.RecordAreaImage(place)`, and beside it
-  its extent table, `OperandText.RecordAreaExtents(place)`, decided by the same predicate. A national item sends two
+- The message is identifier-1 as a file record is sent: its image, `RecordAreaImage.Of(place)`, and beside it
+  its extent table, `RecordAreaImage.Extents(place)`, decided by the same predicate. A national item sends two
   positions per character. A variable-length group (one with an OCCURS DYNAMIC table, which SEND SR3 and RECEIVE SR2
   leave legal) sends its contiguous image at its current extent, and that image "carries no marker of where a dynamic
-  member ends" (`OperandText.cs#RecordAreaExtents`), so its `RecordExtents` table travels with it through the API, the
+  member ends" (`RecordAreaImage.cs#Extents`), so its `RecordExtents` table travels with it through the API, the
   `GRANT` and `REPLY` frames and the receiver's store, as it travels through a file frame. Every other identifier-1
   sends no table. The message-tag slots of a strongly-typed identifier-1 travel beside the image
   (`SlotWindow.MembersOf`).
@@ -759,7 +759,7 @@ public readonly record struct MessageOutcome(bool Successful, MessageTag Tag, st
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds);
 ```
 
-`extents` is `OperandText.RecordAreaExtents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
+`extents` is `RecordAreaImage.Extents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
 with the received message, which the emitter hands to `PlaceRenderer.WriteVarGroupContiguous` for a variable-length
 identifier-1.
 

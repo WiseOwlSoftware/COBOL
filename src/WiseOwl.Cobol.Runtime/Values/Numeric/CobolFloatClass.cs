@@ -3,6 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The questions ISO/IEC 1989:2023 §2023:8.8.4.4.4 GR3 asks of the CONTENT of a floating-point carrier.</summary>
+[GeneratedCodeCallable]
 public enum FloatClassTest
 {
     /// <summary>GR3 n) 1. b. — NUMERIC over a standard floating-point usage: "represents a finite numeric value".
@@ -34,16 +35,20 @@ public enum FloatClassTest
 /// significand is an infinity, with a nonzero one a NaN, and the LEADING significand bit tells quiet (set) from
 /// signaling (clear) — ISO/IEC 60559:2020 §2023:6.2.1.
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolFloatClass
 {
     /// <summary>A binary32 carrier (USAGE FLOAT-BINARY-32 / FLOAT-SHORT / COMP-1).</summary>
+    [GeneratedCodeCallable]
     public static bool Is(float value, FloatClassTest test) => IsBits(BitConverter.SingleToUInt32Bits(value), single: true, test);
 
     /// <summary>A binary64 carrier (USAGE FLOAT-BINARY-64 / FLOAT-LONG / COMP-2 …).</summary>
+    [GeneratedCodeCallable]
     public static bool Is(double value, FloatClassTest test) => IsBits(BitConverter.DoubleToUInt64Bits(value), single: false, test);
 
     /// <summary>A float item stored as its IEEE window image (a REDEFINES view, a whole-group-aliased leaf) — the
     /// bits are taken off the image by <see cref="CobolNum.ImageFloatBits"/>, never through a decoded value.</summary>
+    [GeneratedCodeCallable]
     public static bool IsImage(string image, in NumProfile item, FloatClassTest test) =>
         IsBits(CobolNum.ImageFloatBits(image, item), single: item.ByteForm is NumericByteForm.Ieee32, test);
 

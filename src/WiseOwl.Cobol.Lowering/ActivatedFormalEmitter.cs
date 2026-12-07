@@ -131,7 +131,7 @@ internal sealed class ActivatedFormalEmitter
     /// dispatch does not name is therefore a RED TEST, not a silently space-filled cell.</para></summary>
     internal static string FormalCarrierType(LinkageFormal f, CallCrossing crossing) => crossing switch
     {
-        CallCrossing.Native or CallCrossing.Managed => f.Item.ElementType,
+        CallCrossing.Native or CallCrossing.Managed => f.Item.EmitElementType(),
         CallCrossing.VarGroup => RuntimeApi.VarGroupType,
         _ => "string",
     };

@@ -820,7 +820,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 
     /// <summary>True when the operand is the value of a NUMERIC function-identifier: <see cref="FunctionValue"/> (the binder's
     /// statement that the source wrote the function-identifier, however it lowered to a tree) whose value is numeric. The one
-    /// question every channel that sends a value into a plain group asks (<c>OperandText.NonElementaryMoveSender</c>, the CALL
+    /// question every channel that sends a value into a plain group asks (<c>StorageImage.GroupMoveSender</c>, the CALL
     /// and INVOKE arms, the activation description).
     /// <para>⛔ THE ANSWER IS THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE (kb/Work PB3678). A parenthesized function,
     /// <c>(FUNCTION MIN(N 3))</c>, is an arithmetic expression: §2023:14.9.4.4 GR8 regards as an identifier only "an argument that
@@ -1636,8 +1636,12 @@ public sealed record TableElementMove(
 
 /// <summary>An arithmetic resultant identifier: the receiving <see cref="Place"/> and the rounding mode its ROUNDED
 /// phrase selects (ISO §2023:14.7.4 — no phrase → <see cref="CobolRounding.Truncation"/>; bare <c>ROUNDED</c> →
-/// <see cref="CobolRounding.NearestAwayFromZero"/>; <c>ROUNDED MODE IS x</c> → the named mode).</summary>
-public sealed record Receiver(Place Place, CobolRounding Rounding);
+/// <see cref="CobolRounding.NearestAwayFromZero"/>; <c>ROUNDED MODE IS x</c> → the named mode). <paramref name="Rounded"/> says
+/// whether the ROUNDED phrase is WRITTEN, which the mode alone cannot say: <c>ROUNDED MODE IS TRUNCATION</c> (and a bare ROUNDED
+/// under <c>DEFAULT ROUNDED MODE IS TRUNCATION</c>) has the mode of no phrase, and under ARITHMETIC IS STANDARD only a resultant
+/// "for which the ROUNDED phrase has not been specified" takes the 31-digit rounding first (§2014:8.8.1.3.1.3.1 situation 3;
+/// kb/Work PB5575).</summary>
+public sealed record Receiver(Place Place, CobolRounding Rounding, bool Rounded);
 
 /// <summary>An ON SIZE ERROR phrase on an arithmetic statement (ISO §2023:14.7.5): the imperative run when a size error
 /// occurs (<paramref name="OnError"/>) and/or the imperative run when none does (<paramref name="NotOnError"/>);

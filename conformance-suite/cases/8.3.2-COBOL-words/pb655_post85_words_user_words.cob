@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 8.9 + 8.3.2.1 1) - words the 2002 reserved-word list ADDED are ordinary
       *> user-defined words in COBOL-85 (kb/Work PB655). GOBACK, NULL, TYPEDEF, SELF,

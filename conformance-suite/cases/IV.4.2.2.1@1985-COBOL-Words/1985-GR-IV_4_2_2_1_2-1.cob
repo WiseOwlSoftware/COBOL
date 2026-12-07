@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.1.2-1, 1985-GR-IV.4.2.2.1.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.2 GR1; §1985:IV.4.2.2.1.2 GR2 (COBOL Words).
       *> An output test: the program must translate and run at 85 and
@@ -13,6 +12,8 @@
       *> (kb/Work PB4995).
       * 1985-GR-IV.4.2.2.1.2-1..3: computer-name, implementor-name
       * and language-name are system-names.
+      * kb/Work PB6844: the line has no UPON phrase, whose device is the implementor's
+      * (§1985:VI.6.10.4 GR7); CONSOLE IS TERM stays declared.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P04SYS.
        ENVIRONMENT DIVISION.
@@ -23,5 +24,5 @@
            CONSOLE IS TERM.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "SYSNAMES-OK" UPON TERM.
+           DISPLAY "SYSNAMES-OK".
            STOP RUN.
