@@ -48,6 +48,9 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>The types whose methods record text: the writer today, its writing half after the split (W1-1).</summary>
     private static readonly ImmutableHashSet<string> Recorders = ImmutableHashSet.Create(StringComparer.Ordinal, "CodeWriter", "CSharpRecorder");
 
+    /// <summary>The builder's members that make a hatch node from text.</summary>
+    private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "Unconverted", "UnconvertedExpr");
+
     private static readonly DiagnosticDescriptor RawText = new(RawTextId,
         "A text-recording call in a file of a Converted emit family",
         "'{0}.{1}' records raw C# in a file of a Converted emit family; build the nodes with EmitBuilder instead (kb/Work PB6857, docs/rearchitecture/DESIGN-emit-tree.md section 9)",
@@ -124,12 +127,21 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// whose repository-relative tail it is, at a whole path component (so <c>OldMoveEmitter.cs</c> is not <c>MoveEmitter.cs</c>).</summary>
     private static bool Names(string file, string entry) => file == entry || file.EndsWith("/" + entry, StringComparison.Ordinal);
 
+    /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder, or one of the builder's hatch doors, which make a node of text the family did not convert
+    /// (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).</summary>
+    private static bool IsRawText(INamedTypeSymbol type, IMethodSymbol method)
+    {
+        string ns = type.ContainingNamespace?.ToDisplayString() ?? "";
+        if (Recorders.Contains(type.Name) && ns == LoweringNamespace) return true;
+        return type.Name == "EmitBuilder" && ns == LoweringNamespace + ".Tree" && HatchDoors.Contains(method.Name);
+    }
+
     /// <summary>Refuses <paramref name="method"/>, called or taken as a method group at <paramref name="syntax"/>, when a recorder declares it
     /// and the file is a Converted family's.</summary>
     private static void Analyze(OperationAnalysisContext context, ImmutableArray<(string Entry, int Line)> converted, IMethodSymbol method, SyntaxNode syntax)
     {
         var type = method.ContainingType;
-        if (type is null || !Recorders.Contains(type.Name) || type.ContainingNamespace?.ToDisplayString() != LoweringNamespace) return;
+        if (type is null || !IsRawText(type, method)) return;
         string file = Normalize(syntax.SyntaxTree.FilePath);
         foreach (var (entry, _) in converted)
             if (Names(file, entry))
