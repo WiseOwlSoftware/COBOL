@@ -13,7 +13,6 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// files) keep working with no change because under <c>auto</c> and <c>csharp</c> the C# printer always writes it. The file is there after a compile that missed the store, after one that hit it,
 /// and for each of the two back ends that print C#: the path the result names exists and holds the program's C#.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class GeneratedCsAlwaysPrintedDriftTests : IDisposable
 {
     private readonly string _dir = ScratchDirectory.Create("pb6855-gcs");

@@ -1,6 +1,6 @@
 {
  "_frozen": "⛔ FROZEN EVIDENCE — the architecture census of ONE commit, recorded by scripts/arch/census.py and never edited to stay current (owner decision, kb/Work/PB785): a newer measurement is a new census run and a new file named by its commit. Findings are actioned through kb/Work/ notes, never by editing this record. A claim the tree has since REFUTED carries a `superseded_by` object — note · devlog · date · why — as the FIRST key of the object holding it. ⚠ Every path:line coordinate is a coordinate AS OF the measured commit — resolve the NAME.",
- "commit": "4b72fb71ce9d708b8b7979b8abcf6dc4654bcfc0",
+ "commit": "25b09b6aeefcccc85b0df67af80bf1fdad391752",
  "schema": 1,
  "findings": [
   {
@@ -4587,24 +4587,6 @@
    "kind": "unreachable-family",
    "wave": "delete",
    "site": {
-    "family": "WiseOwl.Cobol.Backend.Cil.SourceGen.CatalogSignature",
-    "members": [
-     "M:WiseOwl.Cobol.Backend.Cil.SourceGen.CatalogSignature.Type(Microsoft.CodeAnalysis.ITypeSymbol)~System.String @ src/WiseOwl.Cobol.Backend.Cil.SourceGen/CatalogSignature.cs:33"
-    ]
-   },
-   "measure": {
-    "members": 1,
-    "lines": 6
-   },
-   "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
-   "scenario": "1 member(s) (6 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
-   "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0174"
-  },
-  {
-   "kind": "unreachable-family",
-   "wave": "delete",
-   "site": {
     "family": "WiseOwl.Cobol.Cli.CompileWorker+Request",
     "members": [
      "M:WiseOwl.Cobol.Cli.CompileWorker.Request.#ctor(System.String[],System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.Nullable{System.Int64}) @ src/WiseOwl.Cobol.Cli/CompileWorker.cs:55"
@@ -4617,7 +4599,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (5 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0175"
+   "id": "R0-0174"
   },
   {
    "kind": "unreachable-family",
@@ -4636,7 +4618,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "2 member(s) (2 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0176"
+   "id": "R0-0175"
   },
   {
    "kind": "unreachable-family",
@@ -4654,7 +4636,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (1 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0177"
+   "id": "R0-0176"
   },
   {
    "kind": "unreachable-family",
@@ -4672,7 +4654,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (1 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0178"
+   "id": "R0-0177"
   },
   {
    "kind": "unreachable-family",
@@ -4690,7 +4672,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (1 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0179"
+   "id": "R0-0178"
   },
   {
    "kind": "unreachable-family",
@@ -4710,7 +4692,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "3 member(s) (7 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0180"
+   "id": "R0-0179"
   },
   {
    "kind": "unreachable-family",
@@ -4729,7 +4711,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "2 member(s) (2 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0181"
+   "id": "R0-0180"
   },
   {
    "kind": "unreachable-family",
@@ -4748,7 +4730,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "2 member(s) (2 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0182"
+   "id": "R0-0181"
   },
   {
    "kind": "unreachable-family",
@@ -4766,7 +4748,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (1 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0183"
+   "id": "R0-0182"
   },
   {
    "kind": "unreachable-family",
@@ -4784,7 +4766,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (8 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0184"
+   "id": "R0-0183"
   },
   {
    "kind": "unreachable-family",
@@ -4803,7 +4785,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "2 member(s) (3 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0185"
+   "id": "R0-0184"
   },
   {
    "kind": "unreachable-family",
@@ -4821,7 +4803,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (8 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0186"
+   "id": "R0-0185"
   },
   {
    "kind": "unreachable-family",
@@ -4839,7 +4821,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (1 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0187"
+   "id": "R0-0186"
   },
   {
    "kind": "unreachable-family",
@@ -4857,7 +4839,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (1 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0188"
+   "id": "R0-0187"
   },
   {
    "kind": "unreachable-family",
@@ -4875,7 +4857,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (9 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0189"
+   "id": "R0-0188"
   },
   {
    "kind": "unreachable-family",
@@ -4893,7 +4875,7 @@
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "1 member(s) (4 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
-   "id": "R0-0190"
+   "id": "R0-0189"
   },
   {
    "kind": "unreachable-family",
@@ -4911,6 +4893,24 @@
    },
    "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
    "scenario": "2 member(s) (2 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
+   "target": "delete them with every caller-free dependency they keep alive",
+   "id": "R0-0190"
+  },
+  {
+   "kind": "unreachable-family",
+   "wave": "delete",
+   "site": {
+    "family": "WiseOwl.Cobol.Compiler.SourceGen.CatalogSignature",
+    "members": [
+     "M:WiseOwl.Cobol.Compiler.SourceGen.CatalogSignature.Type(Microsoft.CodeAnalysis.ITypeSymbol)~System.String @ src/WiseOwl.Cobol.Compiler.SourceGen/CatalogSignature.cs:33"
+    ]
+   },
+   "measure": {
+    "members": 1,
+    "lines": 6
+   },
+   "rule": "dead and obsolete code is removed (kb/Work R69 §3); reachability is measured, never deduced (engineering-standards)",
+   "scenario": "1 member(s) (6 lines) nothing in the solution uses (walk + SymbolFinder): they compile, are read and are maintained for nothing",
    "target": "delete them with every caller-free dependency they keep alive",
    "id": "R0-0191"
   },
