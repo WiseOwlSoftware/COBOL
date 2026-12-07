@@ -376,7 +376,7 @@ public readonly record struct FloatMask(string SigPattern, int SigDigits, int Si
 ```
 
 The emitter emits `private static readonly CobolEdit.FloatMask __fm_<item> = CobolEdit.FloatMask.Parse("…");`
-beside the existing per-item `NumProfile` field (`RecordStructEmitter.EmitProfiles`) and passes `__fm_<item>` at
+beside the existing per-item `NumProfile` field (`RecordStructEmitter.ProfiledItems`) and passes `__fm_<item>` at
 each store/read. This is the shape the fixed-point `CobolEdit.Format` *should* have — it re-scans the mask string
 on every single call today — and migrating `Format`/`DeEdit`/`MaskCapacity`/`MaskScale` to the same cached-mask
 convention is a named **performance** follow-on (the fourth required review dimension), not deferral debt: it
