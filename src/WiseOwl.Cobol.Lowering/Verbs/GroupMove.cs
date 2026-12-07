@@ -38,31 +38,33 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// <para><b>What it converts.</b> Into a group (<see cref="MoveKind.Group"/>) whose place <see cref="PlaceTree"/> builds: the image arm (the receiver's
 /// <c>FromImage</c> of a figurative constant's whole-width fill, an <c>ALL literal</c> repeated to the width (§2023:8.3.3.6.4 GR2), or any other sender's image fitted by
 /// <c>CobolString.Store</c>); the aligned-leaves arm (each leaf pair an elementary store); the leaves arm of two record structs of one strong type
-/// (<c>WithLeaves(AsLeaves())</c>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width receiver whose storage is its
-/// characters (alphanumeric, alphanumeric-edited, numeric-edited), which takes the image fitted to its width, right-justified for
-/// a JUSTIFIED receiver (§2023:13.18.32.4 GR2). A sending image is a group's <c>AsImage()</c>, an alphanumeric, edited or display boolean item's characters, a native
-/// fixed-point item's <c>CobolNum.FormatImage</c> bytes, a numeric literal's digits (<c>CobolNum.GroupDigits</c>, docs/CONFORMANCE.md D-B4) or an alphanumeric
-/// literal's characters.</para>
-/// <para><b>Order.</b> §2023:14.9.25.4 GR1: when both operands identify at run time the sending value is evaluated into a local first (<see cref="PlaceIdentification.SenderFirst"/>'s
-/// rule), as <see cref="AlphanumericMove"/> states it.</para>
+/// (<c>WithLeaves(AsLeaves())</c>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width alphanumeric, edited, national or
+/// boolean receiver, whose storage area takes the image fitted to its width, right-justified for a JUSTIFIED receiver (§2023:13.18.32.4 GR2), and whose characters are
+/// decoded from that area by its usage (a national item's UTF-16BE pairs, a usage-bit item's packed bits; a boolean item's characters made boolean positions, D-B5). A
+/// sending image is a group's <c>AsImage()</c>, an alphanumeric, edited or boolean item's characters, a usage-bit item's packed bits, a national item's UTF-16BE pairs
+/// (D-N1), a native fixed-point item's <c>CobolNum.FormatImage</c> bytes, a numeric literal's digits (<c>CobolNum.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
+/// alphanumeric literal's characters or a national literal's pairs.</para>
+/// <para><b>Order.</b> §2023:14.9.25.4 GR1: when both operands identify at run time the sending value is evaluated into a local first, through the one node form of that
+/// rule every converted family asks (<c>PlaceIdentification.SenderFirst</c>).</para>
 /// <para><b>MOVE CORRESPONDING.</b> Each pair is an elementary MOVE (§2023:14.9.25.4 GR11), so it is <see cref="AlphanumericMove"/>'s, <see cref="NumericMove"/>'s or this
 /// class's store as the pair's kind decides; what CORRESPONDING adds is the identification of each group operand once at the start of the statement (§2023:14.7.6 GR6), a
 /// <c>ref</c> local over the group (<see cref="TryAnchor"/>), declared to <see cref="PlaceTree"/> so the pairs' places, which are rooted at it, build.</para>
-/// <para>Every other shape keeps <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s text, and kb/Work PB6873 states why for each: a refusal is the
-/// unconverted path and never another meaning.</para>
+/// <para>Every other shape keeps <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s text, and kb/Work PB6873 states why for each and names the note that
+/// owns it (kb/Work PB6894 for most): a refusal is the unconverted path and never another meaning.</para>
 /// </summary>
 internal static class GroupMove
 {
     private static readonly PrimitiveType StringType = new(Primitive.String);
     private static readonly PrimitiveType CharType = new(Primitive.Char);
     private static readonly PrimitiveType IntType = new(Primitive.Int32);
-    private static readonly PrimitiveType BoolType = new(Primitive.Boolean);
-    private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
-    private static readonly PrimitiveType ULong = new(Primitive.UInt64);
     private static readonly ArrayType LeafVector = new(new PrimitiveType(Primitive.Object));
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
-    private static readonly MethodRef Store = RuntimeRefs.CobolString.Store;
+    private static readonly MethodRef NationalBytes = RuntimeRefs.NationalImage.Bytes;
+    private static readonly MethodRef NationalReadWindow = RuntimeRefs.NationalImage.ReadWindow;
+    private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
+    private static readonly MethodRef BitsUnpack = RuntimeRefs.CobolBits.Unpack;
+    private static readonly MethodRef BoolFromCharacters = RuntimeRefs.CobolBool.FromCharacters;
     private static readonly MethodRef FormatImageWide = RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
     private static readonly MethodRef FormatImageULong = RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile;
 
@@ -83,11 +85,11 @@ internal static class GroupMove
                 return TryAlignedLeaves(tree, route.Pairs!, out statement);
             case GroupMoveArm.Image:
                 if (GroupImage(tree, sender, target.Item.ImageWidth) is not { } image) return false;
-                statement = Ordered(b, sender, target, senderFirst, image, StringType,
+                statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
                     value => PlaceTree.TryBuild(() => tree.Places.WriteGroupImage(target, value), out var store) ? store : null);
                 return statement is not null;
             default:
-                return false;   // GR9's variable-length composer and the Tier-C island keep their text (kb/Work PB6873)
+                return false;   // GR9's variable-length composer and the Tier-C island keep their text (kb/Work PB6894)
         }
     }
 
@@ -101,9 +103,8 @@ internal static class GroupMove
         using var family = b.Family(EmitFamily.Move);
         if (SenderImage(tree, sender) is not { } image) return false;
         var item = target.Item;
-        var places = tree.Places;
-        statement = Ordered(b, sender, target, senderFirst, image, StringType,
-            value => places.TryWrite(target, Fit(b, value, item.ByteWidth, item.Justified), out var store) ? store : null);
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
+            value => tree.Places.TryWrite(target, Characters(b, item, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified)), out var store) ? store : null);
         return statement is not null;
     }
 
@@ -132,7 +133,7 @@ internal static class GroupMove
     {
         statement = null;
         if (sender is not BoundFieldOperand { Place: var from } || !PlaceTree.TryBuild(() => tree.Places.GroupLeaves(from), out var leaves)) return false;
-        statement = Ordered(tree.Builder, sender, target, senderFirst, leaves, LeafVector,
+        statement = PlaceIdentification.SenderFirst(tree.Builder, senderFirst, sender, target, leaves, LeafVector,
             value => PlaceTree.TryBuild(() => tree.Places.WriteGroupLeaves(target, value), out var store) ? store : null);
         return statement is not null;
     }
@@ -163,12 +164,12 @@ internal static class GroupMove
         {
             BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(IntType, width)),
             BoundAllLiteral all => b.Constant(StringType, EmitText.RepeatToWidth(all.Literal, width)),
-            _ => SenderImage(tree, sender) is { } image ? Fit(b, image, width, justified: false) : null,
+            _ => SenderImage(tree, sender) is { } image ? AlphanumericMove.Fit(b, image, width, justified: false) : null,
         };
     }
 
     /// <summary><c>StorageImage.GroupMoveSender</c> as nodes: the sending operand's storage image under GR4, or null for a sender whose image is still text (a reference-modified,
-    /// occurs-depending, view, alias or variable-length operand; a national or bit item, whose image is a re-encoding; a floating-point item; a numeric function value).</summary>
+    /// occurs-depending, view, alias or variable-length operand; a floating-point item; a numeric function value and every other computed sender: kb/Work PB6894).</summary>
     private static EmitExpr? SenderImage(TreeEmission tree, BoundOperand sender)
     {
         var b = tree.Builder;
@@ -180,12 +181,17 @@ internal static class GroupMove
                 return b.Constant(StringType, RuntimeApi.NumGroupDigitsOf(literal.Text));
             case BoundStringLiteral s when !StorageImage.RepresentationDiffersFromText(sender):
                 return b.Constant(StringType, s.Value);
+            case BoundStringLiteral { Category: PicCategory.National } s:
+                // a national literal's representation is its UTF-16BE pairs (StorageImage.RepresentationOfText; §2023:8.3.3.5.4 GR3a "usage NATIONAL")
+                return b.Call(NationalBytes, null, b.Constant(StringType, s.Value));
             default:
                 return null;
         }
     }
 
-    /// <summary><c>StorageImage.Of</c> of a field operand (a one-way transfer) as nodes, for the places this class builds.</summary>
+    /// <summary><c>StorageImage.Of</c> of a field operand (a one-way transfer) as nodes, for the places this class builds: a group's image, or an elementary item's
+    /// characters in its own alphabet (<c>StorageImage.ElementaryCharacterImage</c>, arm for arm) serialized by its usage, a national item's as UTF-16BE pairs
+    /// (<c>NationalImage.Bytes</c>, D-N1).</summary>
     private static EmitExpr? FieldImage(TreeEmission tree, Place place)
     {
         var item = place.Item;
@@ -195,20 +201,23 @@ internal static class GroupMove
             if (PlaceRenderer.VarGroupOperandImage(place, "") is not null) return null;
             return PlaceTree.TryBuild(() => tree.Places.GroupImage(place, transfer: true), out var image) ? image : null;
         }
-        switch (item.Pic)
+        if (item.StoreAsImage) return null;   // its access path states the numeric carrier, not the image the field holds (kb/Work PB6890)
+        var b = tree.Builder;
+        EmitExpr? characters = item.Pic switch
         {
-            case { Usage: Usage.National or Usage.Bit }:
-                return null;   // UTF-16BE pairs or packed bits: a re-encoding of the carrier, still text (kb/Work PB6873)
-            case not null when item.StoreAsImage:
-                return null;   // its access path states the numeric carrier, not the image the field holds (PlaceTree's typed path, kb/Work PB6872, PB6886)
-            case { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean }:
-                return tree.Places.TryRead(place, out var characters) ? characters : null;
-            case { HasImageByteForm: true, IsFloat: false }:
-                return NativeImage(tree, place);
-            default:
-                return null;
-        }
+            { Category: PicCategory.National } => Read(tree, place),
+            // a run-time-length bit carrier packs every position it holds (CobolBits.Pack of one argument): a dynamic-length item, which this class does not move (kb/Work PB6894)
+            { Category: PicCategory.Boolean, Usage: Usage.Bit } when item.IsDynamicLength => null,
+            // §2023:8.5.1.6.3: a usage-bit item is its positions packed eight to a byte (an elementary operand is a run of one)
+            { Category: PicCategory.Boolean, Usage: Usage.Bit } pic => Read(tree, place) is { } bits ? b.Call(BitsPack, null, bits, b.Constant(IntType, pic.Length)) : null,
+            { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } => Read(tree, place),
+            { HasImageByteForm: true, IsFloat: false } => NativeImage(tree, place),
+            _ => null,   // a floating-point item's IEEE lane (kb/Work PB6886); a pointer or object item has no image (the Tier-C island)
+        };
+        return characters is not null && item.Pic is { Usage: Usage.National } ? b.Call(NationalBytes, null, characters) : characters;
     }
+
+    private static EmitExpr? Read(TreeEmission tree, Place place) => tree.Places.TryRead(place, out var value) ? value : null;
 
     /// <summary>The bytes a native fixed-point item occupies (<c>CobolNum.FormatImage</c> through its own profile, kb/Work PB164): a <c>long</c> carrier widened to the
     /// <c>Int128</c> overload C# binds (B2: an argument is no typed target), an <c>Int128</c> or <c>ulong</c> carrier its own.</summary>
@@ -228,24 +237,28 @@ internal static class GroupMove
 
     // ── places and stores ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>An elementary receiver whose storage is its characters and whose width is fixed (<c>ReceivingStore.StorageArea</c>'s plain arm): alphanumeric,
-    /// alphanumeric-edited or numeric-edited; not dynamic-length or ANY LENGTH, not national, bit or boolean (each decodes its characters from the area), not numeric (a
-    /// native carrier takes <c>NumericRenderer.CarrierOfImage</c>'s decode, and an item stored as its image has an access path that states the numeric carrier).</summary>
+    /// <summary>An elementary receiver of fixed width whose characters are decoded from its storage area with no numeric carrier (<c>ReceivingStore.StorageArea</c>'s
+    /// string-backed arms): alphanumeric, alphanumeric-edited, numeric-edited, national or boolean, of usage display, national or bit. Not dynamic-length or ANY LENGTH
+    /// (§2023:8.5.1.10.4's whole content and the carrier's run-time width: kb/Work PB6894), not numeric (a native carrier takes <c>NumericRenderer.CarrierOfImage</c>'s decode,
+    /// kb/Work PB6894; an item stored as its image has an access path that states the numeric carrier, kb/Work PB6890).</summary>
     private static bool IsCharacterReceiver(Place target) =>
         target.ImageCapable
         && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
-        && item.OperandPic is { Usage: not (Usage.National or Usage.Bit), Category: PicCategory.Alphanumeric or PicCategory.NumericEdited };
+        && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean };
 
-    /// <summary><c>CobolString.Store</c> of <paramref name="image"/> to <paramref name="width"/> positions, left-justified or right (§2023:14.6.8; §2023:13.18.32.4 GR2).</summary>
-    private static EmitExpr Fit(EmitBuilder b, EmitExpr image, int width, bool justified) =>
-        b.Call(Store, null, image, b.Constant(IntType, width), b.Constant(BoolType, justified), b.Constant(CharType, ' '));
-
-    /// <summary>The store <paramref name="store"/> makes of <paramref name="value"/>, through a local of <paramref name="type"/> evaluated first when GR1's order is observable
-    /// (<see cref="PlaceIdentification.SenderFirstApplies"/>); null when the store has no tree.</summary>
-    private static EmitStmt? Ordered(EmitBuilder b, BoundOperand sender, Place target, bool senderFirst, EmitExpr value, EmitType type, Func<EmitExpr, EmitStmt?> store)
+    /// <summary><c>ReceivingStore.StorageCharacters</c> as nodes: the characters a receiver of <paramref name="item"/>'s usage holds once its storage holds
+    /// <paramref name="area"/> (§2023:14.9.25.4 GR4: the area takes the bytes unconverted, the item's representation is decoded from them): a national item's UTF-16BE
+    /// pairs through <c>NationalImage.ReadWindow</c> (D-N1), a usage-bit item's packed bits through <c>CobolBits.Unpack</c>, any other the bytes as they are; and a boolean
+    /// item that is not usage bit converts those characters to boolean positions (<c>CobolBool.FromCharacters</c>, determination D-B5).</summary>
+    private static EmitExpr Characters(EmitBuilder b, DataItem item, EmitExpr area)
     {
-        if (!senderFirst || !PlaceIdentification.SenderFirstApplies(sender, target)) return store(value);
-        var sending = b.NewLocal(PlaceIdentification.SendingValueLocal, type);
-        return store(b.Load(b.LocalAt(sending))) is { } stored ? b.Block(b.LocalDecl(sending, value), stored) : null;
+        var positions = b.Constant(IntType, ReceivingStore.StoragePositions(item));
+        var decoded = item.OperandPic switch
+        {
+            { Usage: Usage.National } => b.Call(NationalReadWindow, null, area, b.Constant(IntType, 0), positions),
+            { Usage: Usage.Bit } => b.Call(BitsUnpack, null, area, positions),
+            _ => area,
+        };
+        return item.OperandPic is { Category: PicCategory.Boolean, Usage: not Usage.Bit } ? b.Call(BoolFromCharacters, null, decoded) : decoded;
     }
 }
