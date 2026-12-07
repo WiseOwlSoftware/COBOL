@@ -85,7 +85,7 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
         Assert.Empty(Analyze("src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs",
             ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs", Caller),
             ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/OldMoveEmitter.cs", Caller.Replace("class Move", "class OldMove")),
-            ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", "class Move { }")));
+            ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", "class MoveListed { }")));
 
     private const string MethodGroups = """
         using System;
@@ -129,7 +129,7 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
     [Fact]
     public void AnEntryDifferingInCase_IsRefused() =>
         Assert.Equal([Stale(1, "src/WiseOwl.Cobol.Lowering/Verbs/moveEmitter.cs")],
-            Analyze("src/WiseOwl.Cobol.Lowering/Verbs/moveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", "class Move { }")));
+            Analyze("src/WiseOwl.Cobol.Lowering/Verbs/moveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", "class MoveListed { }")));
 
     /// <summary>A table of no entries (no family Converted yet) refuses nothing.</summary>
     [Fact]
