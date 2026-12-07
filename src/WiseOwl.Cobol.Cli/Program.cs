@@ -102,9 +102,13 @@ internal static class Program
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
     /// the configured <see cref="RootCommand"/> plus a pure resolver that maps a <see cref="ParseResult"/> to the
-    /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).</summary>
-    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser()
+    /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).
+    /// <paramref name="environment"/> reads an environment variable (the process's when null): the one the parser reads is
+    /// <see cref="BackendSelection.EnvironmentVariable"/>, so a test states it instead of setting the process's.</summary>
+    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null)
     {
+        environment ??= Environment.GetEnvironmentVariable;
+        string? backendVariable = environment(BackendSelection.EnvironmentVariable);
         var sourceArgument = new Argument<string>("source")
         {
             Description = "The COBOL source file to compile.",
@@ -213,11 +217,6 @@ internal static class Program
                 + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",
             HelpName = string.Join("|", BackendNames.All),
         };
-        backendOption.Validators.Add(result =>
-        {
-            if (BackendSelection.Resolve(result.GetValueOrDefault<string?>(), out string? problem) is null && problem is not null)
-                result.AddError(problem);
-        });
 
         // kb/Work PB6855: write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
         // back end does once it prints the emit tree (PB6838 P3); until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
@@ -414,9 +413,17 @@ internal static class Program
 
         root.Validators.Add(result =>
         {
-            // An option with no argument is the option's own error; this validator then judges the default selection.
+            // THE ONE JUDGE OF THE SELECTION (kb/Work PB6855): the option when it is given, else the variable. A name that is no back end is an error naming its
+            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent auto. An option with no argument is the option's own error, and the
+            // variable is judged in its place.
             var named = result.GetResult(backendOption);
-            BackendId selected = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), out _) ?? Backends.Default;
+            BackendId? chosen = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), backendVariable, out string? problem);
+            if (chosen is null)
+            {
+                result.AddError(problem!);
+                return;
+            }
+            BackendId selected = chosen.Value;
             if (result.GetValue(emitTreeOption) && selected is not (BackendId.CSharp or BackendId.Auto))
                 result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
             if (result.GetValue(emitCSharpOption) && selected is not (BackendId.CSharp or BackendId.Auto))
@@ -452,8 +459,9 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
             // Likewise: on, the documented default (kb/Work PB6127).
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
-            // Likewise: a value the validator accepted (an option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855).
-            BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), out _) ?? Backends.Default;
+            // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855): a parse it refused never reaches here.
+            BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), backendVariable, out string? backendProblem)
+                ?? throw new InvalidOperationException($"the parser accepted a back end selection it cannot resolve: {backendProblem}");
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 

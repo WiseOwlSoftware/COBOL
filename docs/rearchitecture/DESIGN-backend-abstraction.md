@@ -240,7 +240,7 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
 - **The runtime marks what generated code may call.** `[GeneratedCodeCallable]` (`WiseOwl.Cobol.Runtime`) is applied to
   each public member and type a compiled program names: a method, a constructor, a property (both accessors), a field, a
   type. Its drift test is D3 (below), so the mark follows what the emitters really emit.
-- **`Backend.Cil.SourceGen`'s `RuntimeMembersGenerator` emits `WiseOwl.Cobol.Backend.Cil.Catalog.RuntimeMembers`.** It reads
+- **`Compiler.SourceGen`'s `RuntimeMembersGenerator` emits `WiseOwl.Cobol.Backend.Cil.Catalog.RuntimeMembers`.** It reads
   the marked symbols from the referenced runtime assembly and the base-library members from
   `Backend.Cil/Catalog/base-library.members.txt` (one canonical signature a line; `type ` names a type), which it resolves
   against the compilation's reference assemblies, so a line naming a member no reference defines is a build error.
@@ -507,9 +507,12 @@ composes the C# printer and an IL printer over the one emit tree:
 
 **Drift tests.** Every concrete bound statement type belongs to exactly one family (`EmitFamiliesDriftTests`); every
 family that is `Converted` or `Lowered` has a witness program that compiles under both writers, runs, and gives the C#
-back end's output; every family that is `Unconverted` has a witness that is refused by its title, except a family a
-program cannot reach past admission (a file statement needs a file, which `Admit` refuses first); the coverage test
-lists each such family with its reason; `ConvertedFamilySources.txt` (read by analyzer WOCA0006) is held equal to the
+back end's output; every refusal the interim CIL lowering's source states (each `Refuse` of `CilLowering.Admit`,
+`ProgramLowering` and `StatementLowering`, each `Unlowered` shape) has a refusal witness that draws it, or is listed in
+`CilCoverageDriftTests.Unreachable` with the reason no program reaches it (a file statement needs a file, which `Admit`
+refuses first). A refusal is witnessed, not a family: an `Unconverted` family whose statements the interim lowering
+compiles has no refused witness, and nothing holds that it should, because `Admission.Decide` refuses every family
+below its floor; `ConvertedFamilySources.txt` (read by analyzer WOCA0006) is held equal to the
 files of the `Converted` and `Lowered` families, and `UnconvertedCSharpRatchetDriftTests` holds those files free of raw
 C# text. Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and the tests demand its
 witnesses.
