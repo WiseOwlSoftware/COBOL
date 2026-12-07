@@ -66,9 +66,8 @@ internal static class EmitDeclarationChecker
                 case ModuleType: break;          // an undeclared module type: the shape walk reports it
                 default: Report($"D3: the base {EmitTypeText.Format(baseType)} is no class (object, a module class, or a runtime class)"); break;
             }
-            var seen = new HashSet<string>(StringComparer.Ordinal) { qualified };
-            for (var t = type.Base; t is ModuleType m && Resolve(m) is { } decl; t = decl.Base)
-                if (!seen.Add(m.QualifiedName)) { Report($"D5: the base chain returns to {m.QualifiedName}: a class may not derive from itself"); break; }
+            if (EmitBaseChain.Cycle(types, new ModuleType(qualified)) is { } repeated)
+                Report($"D5: the base chain returns to {repeated}: a class may not derive from itself");
         }
 
         // D6: the interface list.
@@ -180,10 +179,11 @@ internal static class EmitDeclarationChecker
         {
             string signature = Signature(m);
             string withReturn = $"{signature}:{EmitTypeText.Format(m.Return)}";
-            var seen = new HashSet<string>(StringComparer.Ordinal) { qualified };
-            EmitType? t = type.Kind == TypeDeclKind.Class ? type.Base : null;
-            while (t is ModuleType mt && Resolve(mt) is { } decl && seen.Add(mt.QualifiedName))
+            EmitType? last = null;
+            foreach (var t in EmitBaseChain.SelfAndBases(types, new ModuleType(qualified)).Skip(1))
             {
+                last = t;
+                if (t is not ModuleType mt || Resolve(mt) is not { } decl) break;
                 var match = decl.Methods.FirstOrDefault(x => Signature(x) == signature
                     && (x.Modifiers & (MethodModifiers.Virtual | MethodModifiers.Abstract | MethodModifiers.Override)) != 0 && !x.Modifiers.HasFlag(MethodModifiers.Static));
                 if (match is not null)
@@ -192,9 +192,8 @@ internal static class EmitDeclarationChecker
                     if (match.Modifiers.HasFlag(MethodModifiers.Sealed)) Report(m, where, $"D15: '{m.Name}' overrides a sealed method of {mt.QualifiedName}");
                     return;
                 }
-                t = decl.Base;
             }
-            if (t is RuntimeType or GenericInstance) return;      // a runtime base's virtual methods are not in the tree (W1-9 states them)
+            if (last is RuntimeType or GenericInstance) return;      // a runtime base's virtual methods are not in the tree (W1-9 states them)
             if (!ObjectVirtuals.Contains(withReturn)) Report(m, where, $"D15: '{m.Name}' overrides no virtual method of a base class ({withReturn})");
         }
 

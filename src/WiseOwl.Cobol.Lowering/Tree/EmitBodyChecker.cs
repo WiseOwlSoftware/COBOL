@@ -707,19 +707,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return false;       // a cycle of bases
     }
 
-    /// <summary><paramref name="type"/>, then each base the module declares for it, outermost last; a non-module base ends the walk after it is given, and so does a
-    /// cycle. Only a class's base is followed: a struct, interface or delegate that declares one is rule D2 (<see cref="EmitDeclarationChecker"/>), and a value of it
-    /// reaches no base member.</summary>
-    private IEnumerable<EmitType> SelfAndBases(EmitType type)
-    {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (EmitType? t = type; t is not null;)
-        {
-            yield return t;
-            if (t is not ModuleType m || !seen.Add(m.QualifiedName) || !_types.TryGetValue(m.QualifiedName, out var decl) || decl.Kind != TypeDeclKind.Class) yield break;
-            t = decl.Base;
-        }
-    }
+    /// <summary><paramref name="type"/>, then each class base (<see cref="EmitBaseChain"/>, the one walk).</summary>
+    private IEnumerable<EmitType> SelfAndBases(EmitType type) => EmitBaseChain.SelfAndBases(_types, type);
 
     /// <summary>Whether a value of <paramref name="actual"/> is one of <paramref name="declaring"/> without a conversion, for a receiver or a field's instance: the
     /// same type, or a module class deriving from it (an inherited member is reached through the derived instance in C# and in IL alike).</summary>

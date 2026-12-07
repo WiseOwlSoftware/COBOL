@@ -19,7 +19,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// orders (a stack, a queue, a recursion), so the IMPLEMENTS closure, the method surface and the run-time descriptions listed one
 /// graph in different orders, and a fix to one walk (cycle safety, the order) reached only its own site. This scan fails when a
 /// compiler file walks <c>.Base</c> in a loop (<c>c = c.Base</c>), hands an interface's <c>.Inherits</c> to a worklist or a
-/// recursion one element at a time, or builds a worklist of class or interface symbols, outside the two homes.
+/// recursion one element at a time, or builds a worklist of class or interface symbols, outside the two homes. The emit tree's own graph, a declared type's
+/// <c>TypeDecl.Base</c> chain, has its one walk too, <c>Tree/EmitBaseChain.cs</c> (kb/Work PB6848), which the same scan holds every other file of the
+/// lowering to.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class InheritanceClosureDriftTests
@@ -37,12 +39,13 @@ public sealed class InheritanceClosureDriftTests
 
     private static readonly string ClassHome = Path.Combine("Binding", "Model", "OoClassSymbol.cs");
     private static readonly string InterfaceHome = Path.Combine("Binding", "Model", "OoInterfaceSymbol.cs");
+    private static readonly string EmitTreeHome = Path.Combine("Tree", "EmitBaseChain.cs");
 
     [Fact]
     public void EveryInheritanceWalk_IsLineageOrInheritedClosure()
     {
         var offenders = new List<string>();
-        bool classHomeSeen = false, interfaceHomeSeen = false;
+        bool classHomeSeen = false, interfaceHomeSeen = false, emitTreeHomeSeen = false;
         foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
@@ -65,6 +68,7 @@ public sealed class InheritanceClosureDriftTests
                 interfaceHomeSeen = worklists > 0 && inheritsSteps > 0;
                 worklists = inheritsSteps = 0;
             }
+            if (rel == EmitTreeHome) emitTreeHomeSeen = code.Contains("SelfAndBases", StringComparison.Ordinal);
             int n = baseSteps + worklists + inheritsSteps;
             if (n > 0) offenders.Add($"{rel} ({n})");
         }
@@ -72,6 +76,7 @@ public sealed class InheritanceClosureDriftTests
         Assert.True(classHomeSeen, $"{ClassHome} no longer keeps a symbol worklist — the guard must follow OoClassSymbol.Lineage");
         Assert.True(interfaceHomeSeen,
             $"{InterfaceHome} no longer keeps a symbol worklist — the guard must follow OoInterfaceSymbol.InheritedClosure");
+        Assert.True(emitTreeHomeSeen, $"{EmitTreeHome} no longer holds the emit tree's base walk — the guard must follow it");
         Assert.True(offenders.Count == 0,
             "an INHERITS graph is walked by hand outside its home — iterate OoClassSymbol.Lineage() or "
             + "OoInterfaceSymbol.InheritedClosure(includeSelf), the one walk and the one order of each (kb/Work PB6249):\n  "
