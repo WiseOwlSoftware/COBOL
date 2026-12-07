@@ -1,4 +1,4 @@
-## An execution reads every portable test for a critical status it goes on past; nine tests leave the portable suites; a repeated GOBACK RAISING draws one refusal at 85 (kb/Work PB6883)
+## Entry 4487 — 2026-12-07 10:36 PST — An execution reads every portable test for a critical status it goes on past; nine tests leave the portable suites; a repeated GOBACK RAISING draws one refusal at 85 (kb/Work PB6883)
 
 PB6880 swept the 85 suite for tests that pin the implementor's action after a critical I-O status by matching the program's printed
 FILE STATUS values against the expected output (§1985:IX.1.3.4: the implementor determines the action after the USE procedure; Annex C
@@ -49,3 +49,4 @@ declarative's start writes `enter <depth> <file>`, naming the file whose status 
 nothing). A critical status at depth d is taken only when the next event is its own file's `enter` at d + 1, after which a STOP or
 RESUME counts only above d. The four editions re-recorded with no verdict changed. PB6883's spec_refs cite §2002:9.1.12 p3, §2014:9.1.12,
 §2023:9.1.13.1.
+
