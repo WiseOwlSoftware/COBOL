@@ -33,3 +33,14 @@ spelled OBJECT is no object reference, COPY REPLACING reaches a word inside pict
 §3.3 bullet states them. Full code: a REPLACING operand of more than one token still cannot match inside a picture (a one-word pair is
 the only form the 1985 text-word rule reaches there); a `CURRENCY SIGN ... WITH PICTURE SYMBOL` clause (2002) takes its last literal.
 Duplication: none. Performance: `_replace_in_picture` runs only on PICTURE tokens holding a parenthesis.
+
+**Review round 1.** `pb3390`'s first rewrite compared each symbolic character, a figurative constant (§1985:III.2), with a literal,
+so no relation referenced a variable against §1985:VI.6.3.1.1 p3 (WiseOwl warned COBOL7609). It now moves SC-B, SC-C and SC-D into the
+group `W-BCD` and compares the group with `"BCD"`; dropping `IN AL-LIT` still prints `NOT BCD` (run_probe.py). The sweep of every cleared
+85 test for a relation of two constants (a scan, then each hit compiled for COBOL7609) found three more incidental ones, rewritten the
+same way: `pb793_code_name_alphabets_85` (four), `l1c11_key_native_collating_default` and `nested_special_names_inheritance`, each now
+compiling with no COBOL7609. The lint's name reading is now general: a word in any name slot of a data description clause
+(`_NAME_SLOTS`: OCCURS DEPENDING ON, ASCENDING/DESCENDING KEY IS, INDEXED BY, REDEFINES, RENAMES ... THRU and the report and later
+clauses) is a user word, and a contained unit reads its containers' Configuration Section (§1985:VI.4.2, §1985:VI.4.5.4 GR1):
+`source_units` records each unit's container, and `configuration_environment` gives the CURRENCY SIGN, symbolic characters, collating
+sequence and the mnemonic-names `device_accepts` reads. No more tests clear by it (`clear.py` over the 53 folders: 0 of 79).
