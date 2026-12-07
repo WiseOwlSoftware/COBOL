@@ -68,7 +68,7 @@ internal static class EmitDeclarationChecker
         ["FieldDecl.IsReadOnly"] = "B1",
         // the member references a body's calls carry: a reference to a module member is checked against its declaration (B1); the call's argument rule is B2
         ["MethodRef.DeclaringType"] = "B1",
-        ["MethodRef.Name"] = "B1",
+        ["MethodRef.Name"] = "B1 B2",
         ["MethodRef.ParameterTypes"] = "B1 B3",
         ["MethodRef.ReturnType"] = "B1",
         ["MethodRef.IsStatic"] = "B1",
