@@ -19,17 +19,17 @@ public sealed class EmitTreeLoweringTests
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TREEPROBE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
         + "       01 N PIC 9(3) VALUE 7.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           ADD 1 TO N.\n           DISPLAY \"N=\" N.\n           STOP RUN.\n";
 
-    internal static EmitModule Lowered(string source = Source)
+    internal static EmitModule Lowered(string source = Source, int dialectLevel = 85)
     {
         string path = Path.Combine(Path.GetTempPath(), $"treeprobe_{Guid.NewGuid():N}.cob");
         File.WriteAllText(path, source);
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialectLevel };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var edition = new EditionContext(85);
+            var edition = new EditionContext(dialectLevel);
             var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
             return Lowerer.Lower(bound, "TREEPROBE");

@@ -14,11 +14,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE MOVE OF A FIXED-POINT NUMERIC VALUE TO AN ELEMENTARY NUMERIC RECEIVER WITH A NATIVE CARRIER, AS EMIT-TREE NODES (kb/Work PB6872; the plan's P1a; DESIGN-emit-tree.md
 /// section 4). The statement is one assignment of <c>CobolNum.Store(unscaled, scale, profile, Truncation)</c>, the receiver's alignment by decimal point with truncation
-/// on either end (§2023:14.9.25.4 GR6 d 1 and §2023:14.6.8.2), narrowed to a <c>long</c> carrier where the receiver's is one, built from <see cref="PlaceTree"/> for every place and
+/// on either end (§2023:14.9.25.4 GR6d and §2023:14.6.8.2 GR4), narrowed to a <c>long</c> carrier where the receiver's is one, built from <see cref="PlaceTree"/> for every place and
 /// <c>RuntimeRefs</c> for every member, with no hole and no text of its own. It is <c>MoveEmitter.ConvertSource</c>'s numeric arm for these operands, as nodes.
 /// <para><b>What it converts.</b> A receiver that is an elementary numeric data item of a fixed-point picture held in its native carrier (<c>long</c> up to 18 digits,
 /// <c>Int128</c> past them; not floating-point, not stored as its character image, not an unsigned 8- or 16-byte binary item), and a sender that is a numeric data item
-/// of the same kind, a fixed-point numeric literal of up to 18 digits, or a fill that sends a number (§2023:14.9.25.4 GR6 d 3 b: a digit-only <c>ALL literal</c> or a figurative
+/// of the same kind, a fixed-point numeric literal of up to 18 digits, or a fill that sends a number (§2023:14.9.25.4 GR6d.3.b: a digit-only <c>ALL literal</c> or a figurative
 /// constant whose character is a digit; <c>MoveEmitter.FillNumber</c> decides it once for both paths), or the figurative constant ZERO. Every other numeric MOVE keeps
 /// <see cref="MoveEmitter"/>'s text, and kb/Work PB6872 states why for each shape: a refusal is the unconverted path and never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the stored value is evaluated into a
@@ -103,7 +103,7 @@ internal static class NumericMove
     }
 
     /// <summary>The value the receiver stores: <c>CobolNum.Store</c> aligns the sender's unscaled value at the receiver's scale, truncating on either end
-    /// (§2023:14.6.8.2), and keeps the receiver's digits; a <c>long</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value has
+    /// (§2023:14.6.8.2 GR4), and keeps the receiver's digits; a <c>long</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value has
     /// at most 18 digits. The sender's <c>long</c> enters the <c>Int128</c> parameter through the implicit widening, written explicit as an argument (B2).</summary>
     private static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier)
     {
