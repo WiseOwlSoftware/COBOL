@@ -610,24 +610,32 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, st
 
 
 def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_probe.py"):
-    """The program runner: `run_probe.py` at this checkout (`probe`), its standard output returned. A run that left no
-    standard output, or an empty one after a non-zero exit, raises ProbeFailed with the first line run_probe printed (the
-    REFUSED line when no compiler is built, the compiler's first diagnostic when the program did not compile)."""
+    """The program runner: `run_probe.py` at this checkout (`probe`), the standard output of THIS run returned, read from
+    the run directory run_probe names on its `RUN DIRECTORY:` line (P17: a new directory per run). A run with no such
+    line (run_probe REFUSED it, and made no directory) raises ProbeFailed with run_probe's own reason; a run that left
+    no standard output after a non-zero exit (the program did not compile) raises it with the compiler's first
+    diagnostic, from the run's `stderr.txt`."""
     def run(program: Path, std: str, beside: list[Path], stdin: Path | None) -> str:
-        runs = work / "runs"
-        done = subprocess.run([sys.executable, str(probe), "--root", str(runs), "--std", std, "--tree", str(REPO)]
+        done = subprocess.run([sys.executable, str(probe), "--root", str(work / "runs"), "--std", std, "--tree", str(REPO)]
                               + [a for b in beside for a in ("--with", str(b))]
                               + (["--stdin", str(stdin)] if stdin else []) + [str(program)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
-        found = sorted(runs.glob(program.stem + "-[0-9][0-9][0-9]"))
-        so = found[-1] / "stdout.txt" if found else None
-        got = so.read_bytes().decode("utf-8", "replace") if so and so.is_file() else None
-        if got is None or (not got and done.returncode != 0):
+        named = re.search(r"^RUN DIRECTORY: (.+?)\s*$", done.stdout, re.M)
+        if named is None:
             said = [x.strip() for x in (done.stderr + "\n" + done.stdout).splitlines() if x.strip()]
-            raise ProbeFailed(f"run_probe exit {done.returncode} left no standard output: "
-                              + (said[0] if said else "it printed nothing"))
+            raise ProbeFailed(f"run_probe exit {done.returncode} made no run: " + (said[0] if said else "it printed nothing"))
+        directory = Path(named.group(1))
+        got = _text(directory / "stdout.txt")
+        if got is None or (not got and done.returncode != 0):
+            said = [x.strip() for x in (_text(directory / "stderr.txt") or "").splitlines() if x.strip()]
+            first = next((x for x in said if re.search(r"\berror\b", x, re.I)), said[0] if said else "it printed nothing")
+            raise ProbeFailed(f"run_probe exit {done.returncode} left no standard output: {first}")
         return got
     return run
+
+
+def _text(path: Path) -> str | None:
+    return path.read_bytes().decode("utf-8", "replace") if path.is_file() else None
 
 
 def apply(path: Path, new: str, outs: dict[Path, str]) -> None:

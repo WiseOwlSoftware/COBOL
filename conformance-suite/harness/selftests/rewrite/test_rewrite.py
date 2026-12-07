@@ -171,9 +171,36 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
         T.probe_runner(root / "work", refusing)(program, "85", [], None)
     except T.ProbeFailed as e:
         expect.equal("the refusal, its exit status and no claim about the program's output", str(e),
-                     "run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler at x (build the checkout first)")
+                     "run_probe exit 2 made no run: run_probe: REFUSED: no compiler at x (build the checkout first)")
     else:
         raise AssertionError("a refused run returned an output")
+    # A run directory run_probe made (P17: a new one per run) and what it printed, as the real one prints it.
+    maker = ("import sys, pathlib\nroot = pathlib.Path(sys.argv[sys.argv.index('--root') + 1])\n"
+             "d = root / 't-{n:03d}'.format(n=len(list(root.glob('t-*'))) + 1 if root.is_dir() else 1)\n"
+             "d.mkdir(parents=True)\n(d / 'stdout.txt').write_bytes(OUT.encode())\n"
+             "(d / 'stderr.txt').write_bytes(ERR.encode())\n"
+             "print('RUN DIRECTORY: ' + str(d))\nprint('EXIT: ' + str(CODE))\nsys.exit(CODE)\n")
+    good = root / "good_probe.py"
+    good.write_text("OUT, ERR, CODE = 'HELLO\\n', '', 0\n" + maker, encoding="utf-8", newline="\n")
+    work = root / "work2"
+    expect.equal("a run's own output", T.probe_runner(work, good)(program, "85", [], None), "HELLO\n")
+    try:
+        T.probe_runner(work, refusing)(program, "85", [], None)
+    except T.ProbeFailed as e:
+        expect("a refused run after a good one in the same --work never returns the earlier run's output (R1-2)",
+               str(e).startswith("run_probe exit 2 made no run: run_probe: REFUSED"), str(e))
+    else:
+        raise AssertionError("a refused run returned the earlier run's output")
+    failing = root / "failing_probe.py"
+    failing.write_text("OUT, ERR, CODE = '', 'cobol: compiling t.cob\\nt.cob:3: error: X is not defined\\n', 65\n" + maker,
+                       encoding="utf-8", newline="\n")
+    try:
+        T.probe_runner(work, failing)(program, "85", [], None)
+    except T.ProbeFailed as e:
+        expect.equal("a compile failure quotes the compiler's first diagnostic, not the RUN DIRECTORY line", str(e),
+                     "run_probe exit 65 left no standard output: t.cob:3: error: X is not defined")
+    else:
+        raise AssertionError("a failed compile returned an output")
     quiet = root / "quiet_probe.py"
     quiet.write_text("import sys\nsys.exit(0)\n", encoding="utf-8", newline="\n")
     try:
