@@ -29,7 +29,8 @@ to decide and stays portable: 25 tests (1985-GR-IX_1_3_4-L2_4, -L2_5, g85_f19_01
 1985-GR-VII_1_3_5-3, -L2_3, -L2_4, 1985-GR-VII_4_7_4-10, 1985-GR-VIII_1_3_4-4, -5, -L2_4, -L2_5, -L2_6, 1985-GR-VIII_4_2_4-2,
 1985-GR-VIII_4_4_4-1, 1985-GR-VIII_4_5_4-11, -12, 1985-GR-VIII_4_9_4-1, 1985-FMT-XIII_4_8_2, 1985-GR-XIII_4_8_4-2, -7,
 g85_bf27_07, g85_bf28_04; 1985-GR-XIII_4_8_4-1 likewise). The sweep reads what the expected output shows, not an execution: a
-test that continues past a critical status and never displays it is not found (the lead below).
+test that continues past a critical status and never displays it is not found; kb/Work PB6883 found two such tests, and replaced this reading by an
+execution of every test under the I-O status trace (addendum `PB6883/2026-12-07-execution-based-status-reading.md`).
 
 **The 129 tests restored to `portable: unverified`:**
 

@@ -148,7 +148,7 @@ internal sealed class PlaceTree
     }
 
     /// <summary><paramref name="method"/>, a member of an open generic runtime type, as the member of that type applied to <paramref name="declaring"/>'s arguments.</summary>
-    private static MethodRef Instance(MethodRef method, GenericInstance declaring) => method.On([.. declaring.Args]);
+    internal static MethodRef Instance(MethodRef method, GenericInstance declaring) => method.On([.. declaring.Args]);
 
     private static Access Placed(EmitPlace place, AccessSegment segment) => new(place, null, null, segment.Type);
 
@@ -218,10 +218,14 @@ internal sealed class PlaceTree
         ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden)
         : _b.Constant(Long, value);
 
-    private EmitExpr IndexCell(string cell)
+    private EmitExpr IndexCell(string cell) => _b.Load(IndexCellPlace(cell));
+
+    /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index IS its 1-based occurrence number), as a place: the field a position reads
+    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
+    public EmitPlace IndexCellPlace(string cell)
     {
         bool isStatic = _staticIndexCells.Contains(cell);
-        return _b.Load(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic)));
+        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic));
     }
 
     private EmitExpr LocalPosition(PositionLocal l)
