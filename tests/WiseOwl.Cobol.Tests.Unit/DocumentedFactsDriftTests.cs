@@ -107,6 +107,10 @@ public sealed class DocumentedFactsDriftTests
             ["cobolSortMembers"] = new JsonArray([.. members]),
             ["operandPositionRows"] = Strings(typeof(OperandPositions).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.FieldType == typeof(OperandPosition)).Select(f => f.Name)),
+            // The emit families' statuses (Lowering's EmitFamilies.All): the gate's printer lanes read them (scripts/printer_lanes.py, kb/Work PB6855) to
+            // know which programs a lane's printer may take, and DESIGN-backend-abstraction states them.
+            ["emitFamilyStatuses"] = new JsonObject([.. WiseOwl.Cobol.Lowering.Tree.EmitFamilies.All
+                .Select(row => KeyValuePair.Create(row.Family.ToString(), (JsonNode?)JsonValue.Create(row.Status.ToString())))]),
         };
     }
 

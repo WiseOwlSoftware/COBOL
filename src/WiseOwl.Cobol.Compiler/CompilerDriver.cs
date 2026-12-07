@@ -163,6 +163,12 @@ public static class CompilerDriver
         /// host loads it and calls its host entries, and nothing launches it.</summary>
         public bool Library { get; init; }
 
+        /// <summary>The back end that produced the assembly when a composite chose one (<c>auto</c>, kb/Work PB6855; <see cref="BackendArtifact.Chosen"/>); null when none did or no back end ran.</summary>
+        public BackendId? Backend { get; init; }
+
+        /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
+        public string? BackendReason { get; init; }
+
         /// <summary>The compilation's AMBIENT inputs (kb/Work PB985): every file it read, every path it probed
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
         /// <see cref="Options"/> and the compiler's own bits these are EVERYTHING the output depends on — the
@@ -215,7 +221,8 @@ public static class CompilerDriver
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
         facts.DepositDiagnostics(result.Diagnostics);   // every return carries them (DESIGN-listing.md section 6.3)
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
-        if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status)) is not { } written) return result;
+        if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status),
+            result.Backend is { } chosen ? BackendNames.Of(chosen) : null, result.BackendReason) is not { } written) return result;
         return result with
         {
             Listing = written.Document,
@@ -420,6 +427,7 @@ public static class CompilerDriver
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                         Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Where(d => d.IsError)]),
+                        Backend = artifact.Chosen, BackendReason = artifact.ChosenReason,
                     };
 
             // DESIGN-listing.md section 6.9: the listing's object-code map reads the assembly and its PDB, which the backend names.
@@ -428,6 +436,7 @@ public static class CompilerDriver
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                 Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
+                Backend = artifact.Chosen, BackendReason = artifact.ChosenReason,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

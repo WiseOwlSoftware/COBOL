@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 
-namespace WiseOwl.Cobol.Backend.Cil.SourceGen;
+namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
 /// THE CANONICAL SIGNATURE TEXT of a type or a member (kb/Work PB6850), written from a compiled symbol. One grammar serves

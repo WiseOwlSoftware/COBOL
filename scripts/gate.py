@@ -175,6 +175,8 @@ class Gate:
             except OSError as e:
                 self.say(f"build-local: the peak commit was not read ({e}); the verdict stands")
         out.verdict, out.exit_code = verdict, code
+        if out.printer_lanes and out.printer_lanes not in detail:
+            detail += f" · {out.printer_lanes}"   # what each printer lane selected is on every code-lane verdict (kb/Work PB6855)
         out.line = f"{VERDICT}{verdict} — {detail} ==="
         if run is not None:
             (run / VERDICT_FILE).write_text(json.dumps(self._record(out, run), indent=1, sort_keys=True) + "\n",
@@ -373,6 +375,16 @@ class Gate:
                 return self._audit_red(out, run, "the tooling lane runs the audits and the script self-tests, and one is "
                                        "RED: NO TEST RAN")
             return self._tooling(out, run, lane)
+        # ⭐ THE PRINTER LANES (kb/Work PB6855; plan r2 F6; scripts/printer_lanes.py): a diff under a printer's own code runs that
+        # printer over the programs it may take. What each triggered lane selected goes on the verdict line (`_finish`), so a
+        # lane that selects nothing says so; a lane the gate cannot run (a family reached its floor before the per-program run
+        # exists, or a malformed declaration) is RED before any host, never a silently empty lane.
+        printer = self.host.printer_lanes(out.base, out.tree)
+        out.printer_lanes = printer.line
+        self.say(f"build-local: {printer.line}")
+        if printer.red:
+            self._join_beside(out)
+            return self._finish(out, run, "RED", f"PRINTER LANE RED — {printer.red} — no test host ran (run {run.name})", 1)
         # ⭐ THE TARGETS (kb/Work PB5207 stages 1 and 2, PB5218, PB5231; scripts/buildgraph.py): first every GENERATED target
         # is brought up to date (the conformance suite's manifests), because a test target that depends on one is keyed on
         # its OUTPUT; then each assembly's key at this tree; the store, shared by every worktree, answers which are UP TO
@@ -740,7 +752,7 @@ class Gate:
                 "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
                 "generated": out.generated, "preflight": out.preflight, "hung": out.hung,
                 "exhausted": out.exhausted, "unjudged": out.unjudged, "peak_commit_bytes": out.peak_commit_bytes,
-                "slot": out.slot, "gate_class": out.gate_class, "lane": out.lane, "tooling": out.tooling, "first": out.first,
+                "slot": out.slot, "gate_class": out.gate_class, "lane": out.lane, "tooling": out.tooling, "first": out.first, "printer_lanes": out.printer_lanes,
                 "runs": [vars(r) for r in out.runs], "timings": out.timings,
                 "assembly_wall_s": Legs.assembly_walls(out), "effective_concurrency": Legs.concurrency(out),
                 "populations": {a: {"discovered": p.discovered, "ran": p.ran, "skipped": p.skipped, "exact": p.exact}

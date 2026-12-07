@@ -16,7 +16,7 @@ entry point of its own).
   GENERATION  Fuzz._one under the pair judge: both sides refuse, one correction naming A's error, then the pair judges the
             program; a pair run's report is pair-report.md and it writes no report.md.
   FAMILIES  a compiler without `--emit-tree` stops the run naming W1-2 (_never keeps every program); a dump with no family line
-            stops it; the families of a dump are read; a program with no tree is counted apart; the names are CilFamily's.
+            stops it; the families of a dump are read; a program with no tree is counted apart; the names are EmitFamily's.
   REPORT    a B refusal whose error codes are all CIL is an admission gap, a warning's code is no refusal's; every other class
             in LEADS is a lead.
   FLAGS     through differential_fuzz.main, its real parser and dispatch: pair mode refuses the Claude and files writers,
@@ -279,8 +279,8 @@ def case_06_families_need_the_emit_tree(expect):
     expect("a program with no tree and one with no wanted family are each counted, never dropped unseen",
            [p.path.name for p in kept] == ["p0.cob"] and (no_tree, unwanted) == (1, 1), (kept, no_tree, unwanted))
     known = fp.known_families()
-    expect("the family names are CilFamily's members (CilFamilies.cs)", {"Move", "Display", "ProgramShell", "BinderResidue"} <= set(known)
-           and "CilFamily" not in known and "Refused" not in known, known)
+    expect("the family names are EmitFamily's members (EmitFamily.cs)", {"Move", "Display", "ProgramShell", "BinderResidue"} <= set(known)
+           and "EmitFamily" not in known and "Refused" not in known, known)
     expect.equal("a family list parses", fp.parse_families(" Move , Display ", known), {"Move", "Display"})
     for bad in (",", "", "Move,Dispaly"):
         try:

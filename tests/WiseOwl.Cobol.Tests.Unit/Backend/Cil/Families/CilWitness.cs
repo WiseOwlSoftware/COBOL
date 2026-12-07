@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Backend.Cil.Families;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
@@ -128,7 +129,7 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
 
     /// <summary>For a refusal witness, every refusal the CIL back ends must answer with, in the order the lowering meets
     /// them: the family and the shape (null when the whole family is refused). Empty for an accepted witness.</summary>
-    public IReadOnlyList<(CilFamily Family, string? Shape)> Refusals { get; init; } = [];
+    public IReadOnlyList<(EmitFamily Family, string? Shape)> Refusals { get; init; } = [];
 
     /// <summary>A program the C# back end compiles into the witness's directory before the witness, so the witness's
     /// external repository holds its module; null for none.</summary>

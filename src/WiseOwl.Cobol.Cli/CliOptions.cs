@@ -44,7 +44,7 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="Timings">Print the per-phase timing table after the compile (<c>--timings</c>; kb/Work PB6810).</param>
 /// <param name="Backend">The back end that generates the assembly (<c>--backend</c>, spelled by
 /// <see cref="WiseOwl.Cobol.Compiler.Backend.BackendNames"/>; kb/Work PB6834); <see cref="Backends.Create"/> constructs it. Defaults
-/// to <see cref="Backends.Default"/>, the C# back end (a parameter default must be a constant, so it is spelled here too; the
+/// to <see cref="Backends.Default"/>, <c>auto</c> (a parameter default must be a constant, so it is spelled here too; the
 /// parser always passes the resolved value).</param>
 /// <param name="EmitTree">Write the lowered emit tree beside the assembly as <c>BASE.tree.txt</c> (<c>--emit-tree</c>, hidden; kb/Work PB6848); the C# back end only.</param>
 internal sealed record CliOptions(
@@ -67,5 +67,5 @@ internal sealed record CliOptions(
     IReadOnlyList<string>? Suppress = null,
     bool ConformanceChecking = true,
     bool Timings = false,
-    WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendId.CSharp,
+    WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendId.Auto,
     bool EmitTree = false);

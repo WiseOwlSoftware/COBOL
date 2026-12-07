@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-namespace WiseOwl.Cobol.Backend.Cil.SourceGen;
+namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
 /// Emits <c>RuntimeMembers</c>, THE CATALOGUE of every runtime and base-library member a lowered CIL module may name
@@ -251,7 +251,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         var text = new StringBuilder();
         text.Append("namespace ").Append(CatalogueNamespace).Append(";\n\n");
         text.Append("/// <summary>THE CATALOGUE of the runtime and base-library members a lowered module names (kb/Work PB6850), generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
-        text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"WiseOwl.Cobol.Backend.Cil.SourceGen.RuntimeMembersGenerator\", \"1.0\")]\n");
+        text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"" + typeof(RuntimeMembersGenerator).FullName + "\", \"1.0\")]\n");
         text.Append("internal static class RuntimeMembers\n{\n");
 
         // container names: the simple name, qualified by the namespace when two types share it
