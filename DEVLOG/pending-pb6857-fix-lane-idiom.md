@@ -8,7 +8,7 @@ letter-case difference must not switch the check off). The table is an additiona
 the one project that holds emit families; handed to every src project, it broke the copied-tree runtime build of
 `AnalyzerBuildsOnceDriftTests` (CS2001), which copies only the runtime and the analyzers. `EmitFamilies.Sources` does not exist yet
 (W1-3, PB6855), so the table is committed and empty; W1-3's hookup is a drift test that writes and checks the table from
-that source table (kb/Work/PB6855/2026-12-07-converted-family-table-drift-test.md). Ten planted tests (`ConvertedFamilyRawTextAnalyzerTests`) cover a refusal through either recorder and a static
+that source table (kb/Work PB6857, W1-3's obligation). Ten planted tests (`ConvertedFamilyRawTextAnalyzerTests`) cover a refusal through either recorder and a static
 method, a method group, backslash paths, an unlisted file and a suffix-only name, an empty table, a missing table in the
 lowering compilation and in another, and a stale entry by path and by letter case.
 The cobol-implementer brief, the land-a-fix skill and DESIGN-emit-tree.md section 9 state the idiom.
