@@ -21,30 +21,19 @@ public sealed class PlaceTreeTests
     private static readonly StorageType Long = new StorageType.Scalar(Carrier.Int64);
     private static readonly StorageType Str = new StorageType.Scalar(Carrier.String);
 
-    /// <summary>⛔ NO PRODUCER STATES AN ITEM'S STORAGE TYPE ITSELF (kb/Work PB6869). A segment that stands for a data item is built from the item
-    /// (<c>new MemberSegment(item)</c>, <c>new FixedTableSegment(index, item)</c>, <c>new DynTableSegment(index, item)</c>, <c>LocalRootSegment.ForElement/ForField</c>), which derive the type from it
-    /// in one place; <c>StorageType.OfField</c> and <c>OfElement</c> are called only there and by the builder of a path's root (<c>PlaceBuilder</c>, whose two uses pick the
-    /// guarded field root and the carrier). A new producer that picks the type itself, or the wrong one (the field type where the element type belongs), is red here, so no producer
-    /// of a cursor, a verb or a lowering path is outside the check.</summary>
+    /// <summary>⛔ NO PRODUCER CAN STATE A SEGMENT'S STORAGE TYPE (kb/Work PB6869). A segment that stands for a data item is built from the item (<c>new MemberSegment(item)</c>,
+    /// <c>FixedTableSegment(index, item)</c>, <c>LocalRootSegment.ForElement</c>, ...), which derives the type in one place; the few that stand for no item (a cell, a character backing,
+    /// a hoisted copy of a root) have a named factory that takes no type. So every constructor that takes a <see cref="StorageType"/> is private, and a producer that tried to choose
+    /// the type (the field's where the element's belongs, or another step's) does not compile. Only <see cref="TestSegments"/> reaches them, by <c>UnsafeAccessor</c>.</summary>
     [Fact]
-    public void OnlyTheSegmentFactoriesAndThePathRootChooseAnItemsStorageType()
+    public void NoAccessSegmentConstructorThatTakesAStorageTypeIsReachableByAProducer()
     {
-        var allowed = new Dictionary<string, int>
-        {
-            ["Compiler/Binding/Model/StorageType.cs"] = int.MaxValue,
-            ["Compiler/Binding/Model/AccessPath.cs"] = int.MaxValue,
-            ["Compiler/Binding/Model/PlaceBuilder.cs"] = 2,
-        };
-        var offenders = new List<string>();
-        string src = TestRepo.At("src");
-        foreach (string file in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories))
-        {
-            string relative = Path.GetRelativePath(src, file).Replace('\\', '/').Replace("WiseOwl.Cobol.", "");
-            if (relative.Contains("/obj/") || relative.Contains("/bin/")) continue;
-            int uses = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"StorageType\.Of(Field|Element)\(").Count;
-            if (uses > allowed.GetValueOrDefault(relative)) offenders.Add($"{relative}: {uses}");
-        }
-        Assert.True(offenders.Count == 0, "these files choose an item's storage type themselves instead of building the segment from the item: " + string.Join(", ", offenders));
+        var segments = typeof(AccessSegment).Assembly.GetTypes().Where(t => typeof(AccessSegment).IsAssignableFrom(t) && !t.IsAbstract).ToList();
+        Assert.True(segments.Count >= 7, "the segment kinds were not found");
+        var reachable = segments.SelectMany(t => t.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+            .Where(c => !c.IsPrivate && c.GetParameters().Any(p => p.ParameterType == typeof(StorageType)))
+            .Select(c => c.DeclaringType!.Name + "(" + string.Join(", ", c.GetParameters().Select(p => p.ParameterType.Name)) + ")").ToList();
+        Assert.True(reachable.Count == 0, "a producer could choose a segment's type through: " + string.Join("; ", reachable));
     }
 
     /// <summary>Only the members every emitter wrote without a type argument infer it (<c>CobolTable.At</c>, the omitted-formal guards); every other generic member of the same types
@@ -112,9 +101,9 @@ public sealed class PlaceTreeTests
         foreach (var dir in new[] { AccessDir.Sending, AccessDir.Receiving })
         {
             var path = new AccessPath([
-                new LocalRootSegment(identity, new StorageType.Cell()),
+                TestSegments.LocalRoot(identity, new StorageType.Cell()),
                 new CellTableSegment(new PositionConstant(2), 1, 8),
-                new DynTableSegment(new PositionConstant(5), new StorageType.Cell()),
+                TestSegments.DynTable(new PositionConstant(5), new StorageType.Cell()),
                 CellBackingSegment.Instance]);
             Assert.Equal(PlaceRenderer.RenderPath(path, dir), printer.Print(tree.PathPlace(path, dir)));
         }
@@ -128,13 +117,13 @@ public sealed class PlaceTreeTests
         var depending = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
         var (tree, b, printer, scope) = Make("T");
         using var scoped = scope;
-        var dependingPlace = new MemberPlace(new AccessPath([new RootFieldSegment("N", StorageType.OfField(depending))]), depending);
+        var dependingPlace = new MemberPlace(new AccessPath([TestSegments.RootField("N", StorageType.OfField(depending))]), depending);
         var odo = new AccessPath([
-            new RootFieldSegment("T", new StorageType.Array(Long)),
-            new FixedTableSegment(new PositionConstant(3), Long, new OdoReferenceCheck(dependingPlace, 1, 9))]);
+            TestSegments.RootField("T", new StorageType.Array(Long)),
+            TestSegments.FixedTable(new PositionConstant(3), Long, new OdoReferenceCheck(dependingPlace, 1, 9))]);
         Assert.Equal(PlaceRenderer.RenderPath(odo, AccessDir.Sending), printer.Print(tree.PathPlace(odo, AccessDir.Sending)));
 
-        var dynamic = new AccessPath([new RootFieldSegment("D", new StorageType.DynTable(Str)), new DynTableSegment(new PositionConstant(2), Str)]);
+        var dynamic = new AccessPath([TestSegments.RootField("D", new StorageType.DynTable(Str)), TestSegments.DynTable(new PositionConstant(2), Str)]);
         Assert.Equal(PlaceRenderer.RenderPath(dynamic, AccessDir.Sending), printer.Print(tree.PathPlace(dynamic, AccessDir.Sending)));
         Assert.Equal(PlaceRenderer.RenderPath(dynamic, AccessDir.Receiving), printer.Print(tree.PathPlace(dynamic, AccessDir.Receiving)));
         Assert.Contains("RefSending", printer.Print(tree.PathPlace(dynamic, AccessDir.Sending)));
@@ -148,13 +137,13 @@ public sealed class PlaceTreeTests
         var (tree, _, _, scope) = Make();
         using var _ = scope;
         var guard = new OmittedFormalGuard("__omit1", ActivatedElementKind.Program, "F");
-        var guarded = new AccessPath([new RootFieldSegment("F", Long, guard)]);
+        var guarded = new AccessPath([TestSegments.RootField("F", Long, guard)]);
         Assert.Contains("*-ARG-OMITTED", Assert.Throws<NotSupportedException>(() => tree.PathPlace(guarded, AccessDir.Sending)).Message);
 
-        var pointer = new AccessPath([new RootFieldSegment("T", new StorageType.Array(Long)), new FixedTableSegment(new PositionPointerOffset("PTR"), Long)]);
+        var pointer = new AccessPath([TestSegments.RootField("T", new StorageType.Array(Long)), TestSegments.FixedTable(new PositionPointerOffset("PTR"), Long)]);
         Assert.Contains("PositionPointerOffset", Assert.Throws<NotSupportedException>(() => tree.PathPlace(pointer, AccessDir.Sending)).Message);
 
-        var undeclared = new AccessPath([new LocalRootSegment(new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, 9), Long)]);
+        var undeclared = new AccessPath([TestSegments.LocalRoot(new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, 9), Long)]);
         Assert.Contains("no family declared", Assert.Throws<NotSupportedException>(() => tree.PathPlace(undeclared, AccessDir.Sending)).Message);
     }
 
@@ -165,7 +154,7 @@ public sealed class PlaceTreeTests
         var item = new DataItem { Level = 1, CobolName = "X", ClrName = "X", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
         var (tree, b, printer, scope) = Make();
         using var _ = scope;
-        var path = new AccessPath([new RootFieldSegment("__lnk1", new StorageType.CarrierPointer(Long)), new CarrierValueSegment(Long)]);
+        var path = new AccessPath([TestSegments.RootField("__lnk1", new StorageType.CarrierPointer(Long)), TestSegments.CarrierValue(Long)]);
         var place = new MemberPlace(path, item);
         Assert.Throws<NotSupportedException>(() => tree.PathPlace(path, AccessDir.Sending));
         Assert.Equal(PlaceRenderer.Read(place), printer.Print(tree.Read(place)));

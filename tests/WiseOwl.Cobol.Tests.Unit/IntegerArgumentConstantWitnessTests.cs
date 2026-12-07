@@ -26,7 +26,7 @@ public sealed class IntegerArgumentConstantWitnessTests
     /// <summary>A reference to an elementary numeric item of <paramref name="digits"/> / <paramref name="scale"/>.</summary>
     private static BoundExpr Item(string name, int digits, int scale) =>
         new BoundNumRef(new MemberPlace(
-            new AccessPath([new RootFieldSegment(name.Replace('-', '_'), new StorageType.Scalar(Carrier.Int64))]),
+            new AccessPath([TestSegments.RootField(name.Replace('-', '_'), new StorageType.Scalar(Carrier.Int64))]),
             new DataItem
             {
                 Level = 1, CobolName = name, ClrName = name.Replace('-', '_'),

@@ -94,7 +94,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         var item = ItemOf(category);
         if (item.Pic is null) return;   // a childless PIC-less item is neither group nor elementary — not a formal
         var formal = FormalOf(item, resident: false);
-        var place = new MemberPlace(new AccessPath([new RootFieldSegment("L_X", StorageType.OfField(item))]), item);
+        var place = new MemberPlace(new AccessPath([TestSegments.RootField("L_X", StorageType.OfField(item))]), item);
 
         var crossing = ActivationCrossing.Of(place);
         string carrier = ActivatedFormalEmitter.FormalCarrierType(formal, crossing);

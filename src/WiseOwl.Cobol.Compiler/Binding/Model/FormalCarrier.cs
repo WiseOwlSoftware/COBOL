@@ -18,7 +18,7 @@ public closed record FormalCarrier
     /// <summary>The root of every access path through the carrier, carrying the formal's *-ARG-OMITTED
     /// <paramref name="guard"/> (kb/Work PB971); the next step is the storage the carrier designates,
     /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/> (kb/Work PB6869).</summary>
-    public abstract RootSegment Root(OmittedFormalGuard? guard, StorageType pointer);
+    public abstract RootSegment Root(OmittedFormalGuard? guard, DataItem item);
 
     /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER (kb/Work PB3213): Uid-keyed, never positional (kb/Work
     /// PB1009), for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
@@ -37,7 +37,7 @@ public closed record FormalCarrier
     public sealed record Member(string MemberClrName) : FormalCarrier
     {
         /// <inheritdoc/>
-        public override RootSegment Root(OmittedFormalGuard? guard, StorageType pointer) => new RootFieldSegment(MemberClrName, pointer, guard);
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => RootFieldSegment.CarrierPointerTo(this, item, guard);
     }
 
     /// <summary>The METHOD arm: the method's carrier local, <paramref name="Carrier"/> (<c>OoFormal.Carrier</c>, a
@@ -45,6 +45,6 @@ public closed record FormalCarrier
     public sealed record Local(MethodLocal Carrier) : FormalCarrier
     {
         /// <inheritdoc/>
-        public override RootSegment Root(OmittedFormalGuard? guard, StorageType pointer) => new LocalRootSegment(Carrier, pointer, guard);
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => LocalRootSegment.CarrierPointerTo(Carrier, item, guard);
     }
 }

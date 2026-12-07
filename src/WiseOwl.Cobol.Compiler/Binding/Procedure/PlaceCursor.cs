@@ -98,7 +98,7 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
     {
         if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical)
             return new ViewCursor(new PositionConstant(child.ClassOffset), child.ClassOffset, child,
-                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(new MemberSegment(cls.BackingClrName, StorageType.Characters)), OrdinalBase: null, Entry: null, ScopeTable: null));
+                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(MemberSegment.Backing(cls)), OrdinalBase: null, Entry: null, ScopeTable: null));
         if (!child.IsPlainMember) return null;
         return new MemberCursor(Path.Add(new MemberSegment(child)), child);
     }
@@ -201,7 +201,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     /// by its identity, so its root is a <see cref="LocalRootSegment"/> (kb/Work PB4380).</summary>
     public static ViewCursor AtElementCell(DataItem table, MethodLocal cellLocal)
     {
-        var cell = new AccessPath([new LocalRootSegment(cellLocal, new StorageType.Cell())]);
+        var cell = new AccessPath([LocalRootSegment.ForCell(cellLocal)]);
         return new ViewCursor(new PositionConstant(0), 0, table,
             new WindowScope(cell, cell.Add(CellBackingSegment.Instance), OrdinalBase: null, Entry: null, ScopeTable: table));
     }
