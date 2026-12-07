@@ -1439,7 +1439,7 @@ class _Transfer:
     INSPECT). `whole` when the source's bytes fill the target from its first byte, so two identical layouts map item to
     item; `raw` when the target receives the source's bytes as they are (a group sender or receiver, a reference-modified
     sender, a shared area), not a conversion of its value (an elementary sender to a reference-modified receiver, which
-    is an alphanumeric elementary item, §1985:VI.6.19.4 GR4); `into` is why an item of the target whose representation is
+    is an elementary item, §1985:IV.4.3.8.4.4 GR5); `into` is why an item of the target whose representation is
     the implementor's then holds another description's bytes, `out` why any item of the target holds bytes of such an
     item."""
 
@@ -1646,7 +1646,7 @@ class _StorageFlow:
     @staticmethod
     def _unstring_receivers(tokens: list[Token], j: int) -> list[_Operand]:
         """The receivers of an UNSTRING from the word after INTO: each identifier but those of DELIMITER IN and COUNT
-        IN (§1985:VI.6.30.2 format)."""
+        IN (§1985:VI.6.27.2 format)."""
         found: list[_Operand] = []
         while (op := _operand(tokens, j)) is not None and op.name not in ("POINTER", "TALLYING", "OVERFLOW"):
             if op.name in ("DELIMITER", "COUNT"):
@@ -1663,7 +1663,7 @@ class _StorageFlow:
 
     def _corresponding(self, sender: _Operand | None, receiver: _Operand | None, at: str) -> None:
         """The transfers of MOVE CORRESPONDING: each pair of items of one name and the same qualifiers below the two
-        groups, one of them a group, is a group move (§1985:VI.6.19.4 GR4 b: "at least one of the data items is an
+        groups, one of them a group, is a group move (§1985:VI.6.4.3 GR2: "at least one of the data items is an
         elementary data item"); a pair of elementary items converts."""
         if sender is None or receiver is None:
             return
@@ -1690,7 +1690,7 @@ class _StorageFlow:
     def _areas(self, used: set[str]) -> None:
         """The transfers between the entries that describe one storage area (`_Tree._share`): from each one the program
         writes (a VALUE clause, a name it holds that a procedure division names, a READ of its file) to each other one, aligned at the
-        area's first byte (§1985:VI.5.3.4 GR2 REDEFINES; §1985:VII.3.2.4 GR3 the records of one file)."""
+        area's first byte (§1985:VI.5.10.3 SR8 "Multiple redefinitions of the same character positions are permitted"; §1985:VI.5.3.4 GR3 "represent implicit redefinitions of the same area")."""
         tree = self.tree
         areas: dict[int, list[int]] = {}
         for i in range(len(tree.entries)):
@@ -1756,7 +1756,7 @@ def _settle(transfers: list[_Transfer]) -> None:
 
 def _call_operands(tokens: list[Token], j: int) -> list[tuple[_Operand, bool]]:
     """The identifiers of a USING phrase from `tokens[j]`, each with whether it is passed BY REFERENCE (the default;
-    §1985:X.4.2.3 CALL format): a BY CONTENT or BY VALUE phrase holds until the next BY phrase."""
+    §1985:X.5.2.2 CALL format): a BY CONTENT or BY VALUE phrase holds until the next BY phrase."""
     found: list[tuple[_Operand, bool]] = []
     by_reference = True
     while j < len(tokens):
@@ -1780,8 +1780,8 @@ def _call_operands(tokens: list[Token], j: int) -> list[tuple[_Operand, bool]]:
 
 def _call_transfers(units: list[SourceUnit], flows: list[_StorageFlow]) -> list[_Transfer]:
     """The transfers of every CALL of a literal program-name that names a unit of the compilation group: each argument's
-    storage to the callee's parameter in its place, and back again BY REFERENCE, where "the data item ... in the calling
-    program occupies the same storage area as the data item in the called program" (§1985:X.4.2.4 GR8 a). A callee
+    storage to the callee's parameter in its place, and back again BY REFERENCE, where "the corresponding data item in the
+    called program occupies the same storage area as the data item in the calling program" (§1985:X.5.2.4 GR13). A callee
     outside the compilation group describes nothing the lint can read."""
     by_name = {u.name: k for k, u in enumerate(units) if u.name is not None}
     found: list[_Transfer] = []

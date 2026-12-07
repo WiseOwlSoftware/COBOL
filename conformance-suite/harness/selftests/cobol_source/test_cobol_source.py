@@ -353,7 +353,7 @@ def case_storage_other_copies(expect):
                  _storage(data, "MOVE CORRESPONDING G1 TO G2", "MOVE KB TO E-ED"), [("KB", READ)])
     expect.equal("and whose sending pair is one",
                  _storage(data, "MOVE 3 TO KB", "MOVE CORR G2 TO G1", "DISPLAY K OF G1"), [("K", HOLDS)])
-    expect.equal("a pair of two groups is no CORRESPONDING pair of a MOVE (§1985:VI.6.19.4 GR4 b)",
+    expect.equal("a pair of two groups is no CORRESPONDING pair of a MOVE (§1985:VI.6.4.3 GR2)",
                  _storage(data, "MOVE CORR G2 TO G3", "DISPLAY KX"), [])
 
     def call(callee_linkage, *callee):
