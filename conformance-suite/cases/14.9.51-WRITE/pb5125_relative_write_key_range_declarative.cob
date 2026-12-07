@@ -43,13 +43,15 @@
        01  FS PIC XX.
        01  RK PIC 9(10).
        01  UC PIC 9 VALUE 0.
+       01  UC-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RV-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON RV.
        RV-ERR-P.
            ADD 1 TO UC.
-           DISPLAY "USE " UC " FS=" FS.
+           MOVE UC TO UC-E
+           DISPLAY "USE " UC-E " FS=" FS.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -80,5 +82,6 @@
            ELSE
                DISPLAY "READ5=" FS.
            CLOSE RV.
-           DISPLAY "UC=" UC.
+           MOVE UC TO UC-E
+           DISPLAY "UC=" UC-E.
            STOP RUN.

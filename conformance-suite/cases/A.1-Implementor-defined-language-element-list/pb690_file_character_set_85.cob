@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-31, 1985-GR-IX.1.3.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690FCS.

@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.

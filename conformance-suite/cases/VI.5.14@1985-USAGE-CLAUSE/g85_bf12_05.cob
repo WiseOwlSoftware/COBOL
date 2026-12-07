@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VI.5.14.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR3 - USAGE IS BINARY: radix 2; the implementor
       *> specifies alignment and representation, sign included; and

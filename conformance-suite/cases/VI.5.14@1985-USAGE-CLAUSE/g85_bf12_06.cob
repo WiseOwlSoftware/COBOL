@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VI.5.14.4-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR4 - USAGE IS COMPUTATIONAL: "a radix and
       *> format specified by the implementor", whose effect on

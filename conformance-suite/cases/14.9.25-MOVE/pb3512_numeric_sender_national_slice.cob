@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.25.4-6, GR-8.4.3.3.4-6]
       *> accept: [2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB3512, the NATIONAL receiver. A reference-modified
       *> national item is an elementary item of class and category

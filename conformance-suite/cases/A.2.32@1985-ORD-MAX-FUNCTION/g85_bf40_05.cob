@@ -3,6 +3,7 @@
       *> rules: [1989-RV-A.2.32.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1989:A.2.32.4 RV2 - ORD-MAX compares by the rules for simple
       *> conditions. §1985:VI.6.3.1.1.1 - numeric operands compare by

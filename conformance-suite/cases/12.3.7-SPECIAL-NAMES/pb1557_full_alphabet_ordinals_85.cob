@@ -4,6 +4,7 @@
       *>    1985-SR-VI.4.5.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1557 - an ALPHABET literal phrase that names EVERY
       *> native character, used as the program collating sequence.

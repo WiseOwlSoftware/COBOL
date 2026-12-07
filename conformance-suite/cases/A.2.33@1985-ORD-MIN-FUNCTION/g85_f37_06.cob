@@ -3,6 +3,7 @@
       *> rules: [1989-RV-A.2.33.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1989:A.2.33.4 RV1 - ORD-MIN returns the position of the
       *> argument with the least value, compared as simple conditions do

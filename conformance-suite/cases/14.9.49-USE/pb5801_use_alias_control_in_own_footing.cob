@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.49.3-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801 review R1-1 - the legal side. §1985:XIII.3.20.3 SR5 bars
       *>   in a control footing a group containing a control data item, an item
@@ -32,6 +31,7 @@
        01  WS-REC.
            02  WS-KEY PIC 9 VALUE 1.
        66  RX RENAMES WS-KEY.
+       01  RX-E PIC X.
        REPORT SECTION.
        RD  RPT CONTROL IS RX PAGE LIMIT IS 20 LINES
            HEADING 1 FIRST DETAIL 3.
@@ -44,7 +44,8 @@
        CF-USE SECTION.
            USE BEFORE REPORTING CF-G.
        CF-USE-P.
-           DISPLAY "CF " RX " " RX (1:1).
+           MOVE RX TO RX-E
+           DISPLAY "CF " RX-E " " RX (1:1).
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.

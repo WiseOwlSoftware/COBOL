@@ -3,6 +3,7 @@
       *> rules: [GR-8.8.4.2.1-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5132 item 4 - a signed numeric item with an EMBEDDED
       *> (overpunched) sign opposite a GROUP; pb5106-numeric-with-group-

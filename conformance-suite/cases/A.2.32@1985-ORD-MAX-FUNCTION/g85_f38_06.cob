@@ -3,6 +3,7 @@
       *> rules: [1989-RV-A.2.32.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1989:A.2.32.4 RV3 - when more than one argument-1 has the
       *> greatest value, ORD-MAX returns the position of the LEFTMOST

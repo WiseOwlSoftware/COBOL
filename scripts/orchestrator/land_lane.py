@@ -577,9 +577,11 @@ def survey_rows(repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list[dict[str, 
     take that for one closed by hand)."""
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports coord and the report reader back)
     import queue_facts  # noqa: PLC0415
-    probe = prune_worktrees.git("rev-parse", "--git-common-dir", cwd=repo)
-    if probe.returncode != 0:
-        raise LaneError(f"{repo} is not a git repository ({probe.stderr.strip()[:120]})")
+    import gate_slot  # noqa: PLC0415  (scripts/, on the path above)
+    try:
+        gate_slot.git_common_dir(pathlib.Path(repo))  # the one reader of the git common dir (kb/Work PB6845)
+    except (OSError, ValueError) as e:
+        raise LaneError(f"{repo} is not a git repository ({str(e)[:120]})") from e
     prs = queue_facts.read()
     fetch = prune_worktrees.fetch_origin(repo)
     if fetch.returncode != 0:

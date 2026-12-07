@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB690RPT.

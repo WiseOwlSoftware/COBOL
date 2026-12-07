@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.9.1-p1, 1985-SR-VI.5.9.6-p1, 1985-SR-VI.5.9.6-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.9.1 p1; §1985:VI.5.9.6 p1; §1985:VI.5.9.6 p3 (THE
       *> PICTURE CLAUSE). An output test: the program must translate and
@@ -32,6 +31,8 @@
        77  P2 PIC VPP9.
        77  E5 PIC 9.99+.
        77  E6 PIC -9.99.
+       01  P1-E PIC ZZZ9.
+       01  P2-E PIC .999.
        PROCEDURE DIVISION.
        P0.
            MOVE 1.5 TO E1.
@@ -44,7 +45,9 @@
            MOVE .005 TO P2.
            MOVE -1.5 TO E5.
            MOVE -1.5 TO E6.
+           MOVE P1 TO P1-E
+           MOVE P2 TO P2-E
            DISPLAY "[" E1 "][" E1Z "][" E2 "][" E2Z "][" E3 "][" E4
-               "][" P1 "][" P2 "]".
+               "][" P1-E "][" P2-E "]".
            DISPLAY "[" E5 "][" E6 "]".
            STOP RUN.

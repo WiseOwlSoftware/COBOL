@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.3.4.4-1, 1985-GR-VII.3.4.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.3.4.4 GR1 - with CODE-SET, the character set on the
       *> external media is alphabet-name-1's (a) and the clause is the

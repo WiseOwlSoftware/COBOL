@@ -53,11 +53,14 @@
           05 RV OCCURS 1 TO 3 DEPENDING ON N.
              10 VA PIC X(2) VALUE "ab".
              10 VB REDEFINES VA PIC 99.
+       01  B2-E1 PIC Z9.
+       01  VB-E1 PIC Z9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            DISPLAY "L1=" A(1, 1) "|" A(2, 3).
            MOVE "ab12" TO A(2, 3).
-           DISPLAY "L2=" B1(2, 3) " " B2(2, 3) " " A(2, 3) " " A(1, 3).
+           MOVE B2 (2, 3) TO B2-E1
+           DISPLAY "L2=" B1(2, 3) " " B2-E1 " " A(2, 3) " " A(1, 3).
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2
                PERFORM VARYING J FROM 1 BY 1 UNTIL J > 3
                    MOVE I TO B2(I, J)
@@ -78,5 +81,6 @@
            DISPLAY "L8=" GB1(1).
            DISPLAY "L9a=" VA(1) VA(2).
            MOVE 7 TO VB(2).
-           DISPLAY "L9b=" VA(2) VB(2).
+           MOVE VB (2) TO VB-E1
+           DISPLAY "L9b=" VA(2) VB-E1.
            STOP RUN.

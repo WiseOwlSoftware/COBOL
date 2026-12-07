@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.18.4-3, 1985-GR-VI.5.9.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5375. §1985:VI.6.18.4 GR3b: an unsigned numeric data
       *> item "is inspected as though it had been redefined as
@@ -39,6 +38,7 @@
        01  T4-E PIC Z9.
        01  T5-E PIC Z9.
        01  TZ-E PIC Z9.
+       01  V9-E PIC .999.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT A9 TALLYING T1 FOR ALL "0".
@@ -61,5 +61,6 @@
            MOVE TZ TO TZ-E
            DISPLAY "AFTER [" G "] " TZ-E.
            INSPECT V9 REPLACING ALL "7" BY "8".
-           DISPLAY "V9 " V9.
+           MOVE V9 TO V9-E
+           DISPLAY "V9 " V9-E.
            STOP RUN.

@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.9.3-2, 1989-RV-A.2.9.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> The program collating sequence is MY-ALPHA (§1985:VI.4.4.4
       *> GR5): "M" ALSO "K" ALSO "Q" share position 1, "D" ALSO "C"

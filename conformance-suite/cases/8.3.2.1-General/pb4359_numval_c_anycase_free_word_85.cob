@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ANYCASE AND LOCALE ARE USER-DEFINED WORDS AT COBOL-85 (kb/Work PB4359, review round 1). Both are reserved
       *> words only from 2002 (8.9; reserved-words.json r85 false), and 8.3.2.1 rule 1 forbids a RESERVED word as a
@@ -21,18 +20,21 @@
        01 ANYCASE PIC X(3) VALUE "USD".
        01 LOCALE PIC X(3) VALUE "EUR".
        01 R PIC S9(7)V99.
+       01  R-E PIC +9999999.99.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION NUMVAL-C("USD1,234.56" ANYCASE)
            IF R = 1234.56
               DISPLAY "BYANY OK"
            ELSE
-              DISPLAY "BYANY BAD " R
+              MOVE R TO R-E
+              DISPLAY "BYANY BAD " R-E
            END-IF
            COMPUTE R = FUNCTION NUMVAL-C("EUR9.99" LOCALE)
            IF R = 9.99
               DISPLAY "BYLOC OK"
            ELSE
-              DISPLAY "BYLOC BAD " R
+              MOVE R TO R-E
+              DISPLAY "BYLOC BAD " R-E
            END-IF
            STOP RUN.

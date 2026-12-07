@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.2-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1989:A.2.2 AR2 - alphabetic arguments: an alphabetic item or
       *> an
