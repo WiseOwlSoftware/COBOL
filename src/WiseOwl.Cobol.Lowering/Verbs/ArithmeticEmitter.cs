@@ -526,7 +526,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// EC-BOUND-SUBSCRIPT / EC-BOUND-REF-MOD for a non-integer (§2023:8.4.2.3.4 GR1b, §2023:8.4.3.3.4 GR5)c)) and yields the
     /// saturated integer position the integer temporary stores. It rides <see cref="EmitArith"/> with no phrase, so
     /// the expression's own size-error conditions (a zero divisor) keep the arithmetic statements' discipline — all but
-    /// COBOL-85's, which is the rule of an ARITHMETIC STATEMENT (§1985:VI.6.4.2 GR3) and which a position expression is not.</summary>
+    /// COBOL-85's, which is the rule of an ARITHMETIC STATEMENT (§1985:VI.6.4.2 p3) and which a position expression is not.</summary>
     public void EmitPositionValue(BoundPositionValue p)
         => EmitArith(null, arithmeticStatement: false, ise =>
         {
@@ -545,7 +545,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// is not enabled, so it propagates: a zero divisor or an exponentiation-rule violation ends the run unit exactly as
     /// it does with checking off (DOC-A.1-70), where the family-wide catch used to latch it, drop it and go on with the
     /// receiver unchanged. A statement WITH the phrase catches everything: §2023:14.7.5 enables checking of all of it. So
-    /// does a COBOL-85 statement without it, which checks nothing and ends only itself (§1985:VI.6.4.2 GR3, kb/Work
+    /// does a COBOL-85 statement without it, which checks nothing and ends only itself (§1985:VI.6.4.2 p3, kb/Work
     /// PB5484; <see cref="EmitArith(SizeErrorPhrase?, bool, Action{bool})"/>).</para></summary>
     private void WriteSizeCatches(string? flag, string? ecnVar, string alsoOnCatch = "")
     {
@@ -727,7 +727,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         var ecSize = ec.EnabledSizeNames();
         // ⛔ COBOL-85 HAS NO FATAL SIZE ERROR (kb/Work PB5484). With no ON SIZE ERROR phrase "the values of the affected
         // resultant identifiers are undefined", the others are stored as if no size error had occurred, and "control is
-        // transferred to the end of the arithmetic statement" (§1985:VI.6.4.2 GR3; §1985:B.2.2 item 45: "the program will
+        // transferred to the end of the arithmetic statement" (§1985:VI.6.4.2 p3; §1985:B.2.2 item 45: "the program will
         // continue"), a zero divisor and an exponentiation-rule violation included (GR1, GR2). Such a statement takes the
         // two-phase shape with NO condition checked — every render and landing the unchecked one, so an overflowing
         // resultant keeps its low-order digits as at every edition — and with EVERY raise caught: a resultant whose value
