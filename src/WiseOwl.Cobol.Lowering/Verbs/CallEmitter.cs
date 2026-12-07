@@ -1339,10 +1339,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// this replaced (digits, scale) spelled only the unsigned digit run and so could not carry a negative
     /// literal's sign to a formal that reads the argument as characters.</summary>
     private static string ValueMeta(SignEncoding signEncoding, int digits, int scale, bool signed) =>
-        $"new NumProfile {{ Digits = {digits}, FractionDigits = {scale}, Signed = {(signed ? "true" : "false")}, "
-        + $"SignKind = {RuntimeApi.Access.NumericSignTrailingOverpunch}, Truncation = {RuntimeApi.Access.NumericTruncationDigitCount}, "
-        + $"ByteForm = {RuntimeApi.Access.NumericByteFormZoned}"
-        + $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = SignEncoding.{signEncoding}")} }}";
+        new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed).ProfileInitializer(signEncoding);
 
     /// <summary>An accessor carrier over a caller place — the BY REFERENCE / RETURNING aliasing form (design D1:
     /// <c>OverField</c> over the native field; a whole group crosses as its character image, distributed back
