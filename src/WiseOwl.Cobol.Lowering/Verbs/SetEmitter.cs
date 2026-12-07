@@ -19,6 +19,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, PtrEmitter ptr, MoveEmitter move,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
 {
+    /// <summary>The stems of the locals a several-receiver pointer SET evaluates its one sender into (<see cref="EmitContext.SendOnceName"/>), in the text and in <c>SetNodes</c>.</summary>
+    internal const string PointerStem = "setPtr", ProgramPointerStem = "setPp", FunctionPointerStem = "setFp";
+
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the SET lane reaches it for
     /// exactly one thing: <see cref="DataEmitter.ValueImageOf"/>, the ONE §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
     /// places a level-88 literal by (kb/Work PB560). Lazy and cached for the same reason the report lane's twin
@@ -151,7 +154,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // with the rule. A TO NULL sender is the constant and needs no local.
         string src = s.ToNull ? $"{RuntimeApi.Access.ManagedPointerNull}"
             : ctx.SendOnce(s.Address is { } a ? ptr.AddressOfText(a)   // §2023:8.4.3.11 data-address-identifier sender
-                                              : PlaceRenderer.Read(s.Source!), s.Receivers.Count, "setPtr");
+                                              : PlaceRenderer.Read(s.Source!), s.Receivers.Count, PointerStem);
         BoundOperand? sender = s.ToNull ? null : s.Address is { } ad ? new BoundAddressOperand(ad, null) : new BoundFieldOperand(s.Source!);
         foreach (var r in s.Receivers)
             if (r.Based is { } based) ptr.EmitSetAddressOfBased(based, src);       // GR13 — data-name-1
@@ -175,6 +178,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
     public void EmitSetLocale(BoundSetLocale s)
     {
+        if (SetNodes.TrySetLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
         string state = $"{RuntimeApi.Access.RunUnitCurrent}.Locale";
         string cats = s.Categories == LocaleCategorySet.All ? $"{RuntimeApi.Access.LocaleCategorySetAll}"
             : string.Join(" | ", Enum.GetValues<LocaleCategorySet>().Where(c => c is not (LocaleCategorySet.None or LocaleCategorySet.All) && s.Categories.HasFlag(c)).Select(c => $"LocaleCategorySet.{c}"));
@@ -192,9 +196,18 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; GR26/GR27): a saved-locale
     /// handle into the data-pointer.</summary>
-    public void EmitSaveLocale(BoundSaveLocale s) =>
+    public void EmitSaveLocale(BoundSaveLocale s)
+    {
+        if (SetNodes.TrySaveLocale(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
+        EmitSaveLocaleText(s);
+    }
+
+    private void EmitSaveLocaleText(BoundSaveLocale s) =>
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"{RuntimeApi.Access.RunUnitCurrent}.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
             + $"   // SET … TO LOCALE {(s.UserDefault ? "USER-DEFAULT" : "LC_ALL")} (ISO §2023:14.9.39 Format 12)");
+
+    /// <summary>The name of the local one SET pointer UP/DOWN BY carries its amount in, from the unit's pointer-statement number.</summary>
+    internal static string PointerAmountName(int id) => $"__ptrBy{id}";
 
     private static string CsLiteral(string s) => CSharpLiteral.Format(s, quote: true);
 
@@ -204,7 +217,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.ProgramPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.ProgramPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setPp");   // §2023:14.9.39.4 GR16 (PB394)
+            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, ProgramPointerStem);   // §2023:14.9.39.4 GR16 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
             ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
@@ -219,7 +232,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.FunctionPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.FunctionPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setFp");   // §2023:14.9.39.4 GR14 (PB394)
+            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, FunctionPointerStem);   // §2023:14.9.39.4 GR14 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
             ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET function-pointer (ISO §2023:14.9.39.2 Format 8)");
@@ -333,10 +346,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     {
         foreach (var st in s.Stores)
         {
-            if (st.Ieee is { } which)
+            if (SetNodes.TryIeeeStore(ctx, st, out var node)) { ctx.Writer.Node(node); continue; }
+            if (st.IeeeBits is { } bits)
             {
                 bool single = st.Target.Item.Pic!.IsSingle;
-                string ieee = RuntimeApi.FloatFromBits(IeeeSpecials.Bits(which, single, st.NegativeSign), single);
+                string ieee = RuntimeApi.FloatFromBits(bits, single);
                 ctx.Writer.Line(PlaceRenderer.Write(st.Target, st.Target.Item.StoreAsImage
                     ? RuntimeApi.NumFormatImageFloat(ieee, st.Target.Item.ProfileName, st.Target.Item.Pic!.IsSingle)
                     : ieee));

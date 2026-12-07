@@ -133,11 +133,16 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// raised GR19's condition for an amount that IS an integer (kb/Work PB465).</para></summary>
     public void EmitSetPointerUpDown(BoundSetPointerUpDown s)
     {
+        if (SetNodes.TryPointerUpDown(ctx, s, out var nodes))
+        {
+            foreach (var node in nodes) ctx.Writer.Node(node);
+            return;
+        }
         var w = ctx.Writer;
         // The amount lands through the ONE landing (kb/Work PB84): `SET P UP BY A ** 2` — an SDIDI intermediate
         // under native arithmetic since PB69, and every STANDARD-DECIMAL expression — was `(long)(CobolDec)`.
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
-        string tmp = $"__ptrBy{ctx.Names.NextPtr()}";
+        string tmp = SetEmitter.PointerAmountName(ctx.Names.NextPtr());
         if (x.Dec)
         {
             w.Line($"CobolDec {tmp} = {x.Expr};");

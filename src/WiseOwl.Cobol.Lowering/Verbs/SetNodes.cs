@@ -16,13 +16,15 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE SET STATEMENT AS EMIT-TREE NODES (kb/Work PB6874; the plan's P1a-4; DESIGN-emit-tree.md section 4). The second family conversion of the PB6838 pilot, after
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
 /// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and native index-data-item receivers with an amount that is an
-/// integer literal, an index-name or an index data item; Format 3 (external switches); Format 14 (a dynamic table's capacity) with the same amounts. The amount is evaluated ONCE through
-/// the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not result in an integer", or lies outside the implementor range, is the unsuccessful
-/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
+/// integer literal, an index-name or an index data item; Format 3 (external switches); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
+/// dynamic table's capacity) with the same amounts; Formats 7 (identifier receivers, no <c>ADDRESS OF</c> sender), 8, 9 and 17 (a handle copy); Formats 11 and 12 (the run unit's locale state);
+/// and the canonical floating-point values of Format 15. The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
+/// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is a numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
-/// to convert), a receiver that is a numeric data item (<c>ArithmeticEmitter.StoreArith</c>), an index data item stored through an image window, a receiver with object-property accessors
+/// to convert), a receiver that is a numeric data item (<c>ArithmeticEmitter.StoreArith</c>), an index data item or a float stored through an image window, a receiver with object-property accessors
 /// around its store or identified again at its store for a debugging section, a place <see cref="PlaceTree"/> has no tree for. A refusal builds nothing and allocates nothing, and the
-/// statement keeps the text <see cref="SetEmitter"/> writes.</para>
+/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: condition-names (Format 4), Format 5, ENTRY and ADDRESS OF FUNCTION,
+/// the numeric-content arm of Format 15, and SIZE (Format 16).</para>
 /// </summary>
 internal static class SetNodes
 {
@@ -142,7 +144,7 @@ internal static class SetNodes
         var sender = toNull ? nothing : sent!;
         // Every receiver's store builds before a local is allocated: a refusal leaves nothing behind.
         if (receivers.Any(r => !tree.Places.TryWrite(r, sender, out _))) return false;
-        string stem = kind switch { HandleKind.DataPointer => "setPtr", HandleKind.ProgramPointer => "setPp", _ => "setFp" };
+        string stem = kind switch { HandleKind.DataPointer => SetEmitter.PointerStem, HandleKind.ProgramPointer => SetEmitter.ProgramPointerStem, _ => SetEmitter.FunctionPointerStem };
         var result = ImmutableArray.CreateBuilder<EmitStmt>();
         if (!toNull && kind != HandleKind.MessageTag && receivers.Count > 1)
         {
@@ -151,15 +153,116 @@ internal static class SetNodes
             result.Add(b.LocalDecl(once, sender));
             foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));
         }
-        else if (!toNull && kind != HandleKind.MessageTag && ItemIdentification.IdentifiesAtRunTime(source!) && ItemIdentification.IdentifiesAtRunTime(receivers[0]))
+        else if (!toNull && kind != HandleKind.MessageTag && PlaceIdentification.SenderFirstApplies(new BoundFieldOperand(source!), receivers[0]))
         {
-            var sending = b.NewLocal("__sending", sender.Type);
+            var sending = b.NewLocal(PlaceIdentification.SendingValueLocal, sender.Type);
             result.Add(b.Block(b.LocalDecl(sending, sender), tree.Places.Write(receivers[0], b.Load(b.LocalAt(sending)))));
         }
         else
             foreach (var r in receivers) result.Add(tree.Places.Write(r, sender));
         statements = result.ToImmutable();
         return true;
+    }
+
+    // ── Format 10: a pointer moved by an amount ─────────────────────────────────────────────────
+
+    /// <summary><c>SET pointer… {UP | DOWN} BY amount</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE as the exact scaled <c>Int128</c> (an integer literal, an index-name or an
+    /// index data item here), and each pointer takes <c>CobolPtr.UpByAmount</c>, which holds every rule over the statement: GR18's NULL trap, GR19's integrality test on the amount and
+    /// GR20's range test on the resulting address. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch.</summary>
+    public static bool TryPointerUpDown(EmitContext ctx, BoundSetPointerUpDown s, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    {
+        statements = default;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        if (Amount(b, tree.Places, s.Amount) is not { } amount) return false;
+        var moved = new List<(Place Target, EmitExpr Current)>();
+        foreach (var t in s.Targets)
+        {
+            if (!tree.Places.TryRead(t, out var current) || !tree.Places.TryWrite(t, current, out _)) return false;
+            moved.Add((t, current));
+        }
+        var by = b.NewLocal(SetEmitter.PointerAmountName(ctx.Names.NextPtr()), Wide);
+        var result = ImmutableArray.CreateBuilder<EmitStmt>();
+        result.Add(b.LocalDecl(by, amount.Value));
+        foreach (var (target, current) in moved)
+            result.Add(tree.Places.Write(target, b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, b.Load(b.LocalAt(by)), b.Constant(Int, amount.Scale), b.Constant(Bool, s.Down))));
+        statements = result.ToImmutable();
+        return true;
+    }
+
+    // ── Format 13 ──────────────────────────────────────────────────────────────────────────────
+
+    /// <summary><c>SET LAST EXCEPTION TO OFF</c> (§2023:14.9.39 Format 13): the one runtime call that clears the last-exception status.</summary>
+    public static bool TryClearException(EmitContext ctx, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Set);
+        statement = b.Do(b.Call(RuntimeRefs.ExceptionState.Clear, null));
+        return true;
+    }
+
+    // ── Formats 11 and 12: the locale ──────────────────────────────────────────────────────────
+
+    /// <summary>The run unit's one <c>LocaleState</c>: <c>RunUnit.Current.Locale</c>.</summary>
+    private static EmitExpr LocaleStateOf(EmitBuilder b) =>
+        b.Call(RuntimeRefs.RunUnit.get_Locale, b.Call(RuntimeRefs.RunUnit.get_Current, null));
+
+    /// <summary><c>SET LOCALE … TO …</c> (§2023:14.9.39 Format 11): one call on the run unit's locale state per (first operand, source) pair — GR22 sets the user default, GR23 the
+    /// categories named from a locale-name, a saved locale or the defaults.</summary>
+    public static bool TrySetLocale(EmitContext ctx, BoundSetLocale s, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Locale);
+        EmitExpr? saved = null;
+        if (s.SavedPointer is { } pointer && !tree.Places.TryRead(pointer, out saved)) return false;
+        var state = LocaleStateOf(b);
+        var categories = b.Constant(RuntimeRefs.Types.LocaleCategorySet, (int)s.Categories);
+        EmitExpr Name() => b.Constant(Text, s.Locale!.External);
+        var call = (s.SetsUserDefault, s.Source) switch
+        {
+            (true, LocaleSetSource.LocaleName) => b.Call(RuntimeRefs.LocaleState.SetUserDefaultFromLocale, state, Name()),
+            (true, _) => b.Call(RuntimeRefs.LocaleState.SetUserDefaultFromSaved, state, saved!),
+            (false, LocaleSetSource.LocaleName) => b.Call(RuntimeRefs.LocaleState.SetFromLocale, state, categories, Name()),
+            (false, LocaleSetSource.SavedPointer) => b.Call(RuntimeRefs.LocaleState.SetFromSaved, state, categories, saved!),
+            (false, LocaleSetSource.UserDefault) => b.Call(RuntimeRefs.LocaleState.SetFromUserDefault, state, categories),
+            _ => b.Call(RuntimeRefs.LocaleState.SetFromSystemDefault, state, categories),
+        };
+        statement = b.Do(call);
+        return true;
+    }
+
+    /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (§2023:14.9.39 Format 12, GR26 and GR27): the saved-locale handle stored into the data-pointer.</summary>
+    public static bool TrySaveLocale(EmitContext ctx, BoundSaveLocale s, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Locale);
+        // The handle is a SavedLocalePointer, stored into the data-pointer's ManagedPointer: a reference conversion to the base.
+        var saved = b.Convert(b.Call(RuntimeRefs.LocaleState.Save, LocaleStateOf(b), b.Constant(Bool, s.UserDefault)), RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference, true);
+        return tree.Places.TryWrite(s.Target, saved, out statement);
+    }
+
+    // ── Format 15: the canonical floating-point values ─────────────────────────────────────────
+
+    /// <summary>One receiver of <c>SET CONTENT OF … TO {FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING}</c> (§2023:14.9.39 Format 15, GR33 to GR35): the receiver's
+    /// carrier written bit for bit from the encoding the binder recorded (<see cref="SetContentStore.IeeeBits"/>), through the runtime's one opaque from-bits call (a JIT floating
+    /// constant would quiet a signaling NaN, kb/Work PB961). A receiver stored through an image window keeps the text.</summary>
+    public static bool TryIeeeStore(EmitContext ctx, SetContentStore st, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        if (ctx.Tree is not { } tree || st.IeeeBits is not { } bits || st.Target.Item.StoreAsImage) return false;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Set);
+        var value = st.Target.Item.Pic!.IsSingle
+            ? b.Call(RuntimeRefs.CobolFloat.FromBinary32Bits, null, b.Constant(new PrimitiveType(Primitive.UInt32), (uint)bits))
+            : b.Call(RuntimeRefs.CobolFloat.FromBinary64Bits, null, b.Constant(new PrimitiveType(Primitive.UInt64), bits));
+        return tree.Places.TryWrite(st.Target, value, out statement);
     }
 
     // ── Format 14 ──────────────────────────────────────────────────────────────────────────────

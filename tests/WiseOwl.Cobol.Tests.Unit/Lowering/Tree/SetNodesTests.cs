@@ -43,6 +43,7 @@ public sealed class SetNodesTests
                    SET SW1 TO ON.
                    SET P TO NULL.
                    SET Q TO P.
+                   SET P UP BY 2.
                    STOP RUN.
         """;
 
@@ -61,7 +62,7 @@ public sealed class SetNodesTests
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
         Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
         Assert.Contains(nodes, o => o.Node!.Origin == EmitFamily.Set && o.Node is ExprStmt);
-        Assert.Equal(2, nodes.Count(o => o.Node!.Origin == EmitFamily.PointersAndAllocation));
+        Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.PointersAndAllocation));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
@@ -84,6 +85,8 @@ public sealed class SetNodesTests
             "ExternalSwitches.Set(\"SWITCH-1\", true);",
             "P = ManagedPointer.Null;",
             "Q = P;",
+            "Int128 __ptrBy0 = (Int128)(2L);",
+            "P = CobolPtr.UpByAmount(P, __ptrBy0, 0, false);",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
