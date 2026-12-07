@@ -121,7 +121,9 @@ and no edition checks scattered through the binder.
 **Backend-neutral bound tree, one emit tree, three back ends, each its own assembly (owner-confirmed 2026-06-08; assemblies owner 2026-12-05,
 kb/Work PB6832; the emit tree owner 2026-12-06, kb/Work PB6838).** The bound semantic tree is the single model the LOWERING consumes
 (`WiseOwl.Cobol.Lowering`); the lowering produces ONE back-end-neutral **emit tree** (`docs/rearchitecture/DESIGN-emit-tree.md`), and every back
-end is a printer of it: the C# printer prints it as the text Roslyn compiles, the IL printer as the `IlModule` a CIL writer writes. Codegen is behind the
+end is to be a printer of it. Today the C# printer prints it as the text Roslyn compiles, and only the C# back end reads it: the CIL back ends still
+lower the bound tree themselves (`CilBackend.Emit` takes the `BoundCompilation`, in `WiseOwl.Cobol.Backend.Cil`) until the Cecil parity packages move
+them onto the tree; from the pilot on (kb/Work PB6838), an IL printer prints the tree as the `IlModule` a CIL writer writes. Codegen is behind the
 **`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`). The compiler references no back
 end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
@@ -139,8 +141,9 @@ end and no Roslyn, Cecil or writer package. The host composes the one a compilat
 **There is NO branch-level IR shared with the C# back end, and there IS one shared emit tree (kb/Work PB6838, which supersedes "the bound tree is
 the single model every back end consumes").** The legacy basic-block IR existed only because its sole target was CIL, and it is not coming back: the
 emit tree is not CIL-shaped. It states .NET semantics (typed values, storage locations, exact member identity, explicit conversions, evaluation order,
-structured control, exception regions, closure environments), so the C# printer keeps structure and readable output, and the IL printer lowers the
-structured control to branches privately (`docs/rearchitecture/DESIGN-emit-tree.md` §2, §3). Every code-generation decision lives once, in the
+structured control, exception regions, closure environments), so the C# printer keeps structure and readable output, and the IL printer (from the
+PB6838 pilot on; until then the CIL back ends lower the bound tree, above) lowers the structured control to branches privately
+(`docs/rearchitecture/DESIGN-emit-tree.md` §1-§3). Every code-generation decision lives once, in the
 lowering, so the back ends cannot disagree about one. During the migration the emitters still write text; the tree holds it as the replayed
 recording of their writer (`UnconvertedStatements`), which only the C# printer prints, and family by family it becomes nodes. *(Rejected: a direct
 parse-tree walk — resolving only unqualified refs, conditions falling back to `"false"`, scale/category re-derived per call-site; a shared branch

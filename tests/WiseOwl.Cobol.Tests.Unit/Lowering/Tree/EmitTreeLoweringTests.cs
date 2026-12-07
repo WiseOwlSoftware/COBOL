@@ -85,4 +85,19 @@ public sealed class EmitTreeLoweringTests
         Assert.StartsWith("# tree check: 2 finding(s)\n", defective, StringComparison.Ordinal);
         Assert.Contains("#   [None] module M: a ModuleDecl was built outside every EmitBuilder.Family scope\n", defective, StringComparison.Ordinal);
     }
+
+    /// <summary>A tree whose node types cannot be computed (an element of a non-array, a dereference of a non-by-ref, under an operator) and whose constant the dump has
+    /// no spelling for: <c>--emit-tree</c> writes the findings and says the dump refused, and throws nothing (finding R1-3).</summary>
+    [Fact]
+    public void TheTreeFile_OfATreeWhoseTypesCannotBeComputed_WritesItsFindings()
+    {
+        var module = EmitTreeSamples.Wrap(b => b.Block(
+            b.Do(b.Binary(BinaryOp.Add, b.Load(b.ElementAt(b.Constant(EmitTreeSamples.Int, 1), b.Constant(EmitTreeSamples.Int, 0))), b.Constant(EmitTreeSamples.Int, 1))),
+            b.Do(b.Constant(EmitTreeSamples.Self, new System.Text.StringBuilder("new Rec { A = 1 }")))));
+        string file = RoslynBackend.TreeFile(module, documentRoot: null);
+        Assert.StartsWith("# tree check: 3 finding(s)\n", file, StringComparison.Ordinal);     // the element, the operator over its unknown type, the constant
+        Assert.Contains("an element of a value that is no array", file, StringComparison.Ordinal);
+        Assert.Contains("a constant of type this:Prog holds a StringBuilder", file, StringComparison.Ordinal);
+        Assert.Contains("# the dump cannot print this tree: the dump has no canonical text for a StringBuilder\n", file, StringComparison.Ordinal);
+    }
 }

@@ -245,18 +245,26 @@ public static class BinaryOps
     public static bool IsShift(this BinaryOp op) => op is BinaryOp.ShiftLeft or BinaryOp.ShiftRight;
 }
 
-/// <summary>A unary operator. Int128 and UInt128 arithmetic is a <see cref="Call"/> of <c>op_UnaryNegation</c> and the like, never this.</summary>
+/// <summary>A unary operator on a primitive. Its operand is promoted and its type is the one <see cref="EmitOperators.UnaryResult"/> gives (<c>-b</c> of a <c>byte</c> is an
+/// <c>int</c>). Int128 and UInt128 arithmetic is a <see cref="Call"/> of <c>op_UnaryNegation</c> and the like, never this.</summary>
 public sealed record Unary(UnaryOp Op, EmitExpr Operand) : EmitExpr
 {
     /// <inheritdoc/>
-    public override EmitType Type => Operand.Type;
+    /// <remarks>Defined only on a node <see cref="EmitTreeChecker"/> passes; the checker computes its own operand types and reports, and never reads this.</remarks>
+    public override EmitType Type => Operand.Type is PrimitiveType p && EmitOperators.UnaryResult(Op, p.Kind) is { } result
+        ? new PrimitiveType(result)
+        : throw new InvalidOperationException($"{Op} of {EmitTypeText.Format(Operand.Type)} is no operator of the tree (EmitOperators)");
 }
 
-/// <summary>A binary operator on two primitives of one type (a shift's count is <c>int</c>); <paramref name="Checked"/> makes arithmetic overflow throw.</summary>
+/// <summary>A binary operator on two primitives that promote to one type (<see cref="EmitOperators.BinaryResult"/>: <c>byte + byte</c> is an <c>int</c>; a shift's count
+/// promotes to <c>int</c>), or <c>==</c> and <c>!=</c> of two references of one type; <paramref name="Checked"/> makes integer <c>+</c>, <c>-</c> and <c>*</c> throw on overflow.</summary>
 public sealed record Binary(BinaryOp Op, EmitExpr Left, EmitExpr Right, bool Checked) : EmitExpr
 {
     /// <inheritdoc/>
-    public override EmitType Type => Op.IsComparison() ? new PrimitiveType(Primitive.Boolean) : Left.Type;
+    /// <remarks>Defined only on a node <see cref="EmitTreeChecker"/> passes; the checker computes its own operand types and reports, and never reads this.</remarks>
+    public override EmitType Type => Op.IsComparison() ? new PrimitiveType(Primitive.Boolean)
+        : Left.Type is PrimitiveType l && Right.Type is PrimitiveType r && EmitOperators.BinaryResult(Op, l.Kind, r.Kind) is { } result ? new PrimitiveType(result)
+        : throw new InvalidOperationException($"{Op} of {EmitTypeText.Format(Left.Type)} and {EmitTypeText.Format(Right.Type)} is no operator of the tree (EmitOperators)");
 }
 
 /// <summary>Which short-circuit operator.</summary>

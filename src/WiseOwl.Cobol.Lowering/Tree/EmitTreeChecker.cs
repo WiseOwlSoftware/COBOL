@@ -30,23 +30,51 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// lowering's terms. It checks that
 /// <list type="bullet">
 /// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type;</item>
-/// <item>argument types equal parameter types, a store's value equals its place's type, and every operator, conversion and constant has the operands its kind states
-/// (the tree has no implicit conversion: each is a <see cref="Conversion"/>);</item>
+/// <item>no two types of the module have one qualified name, and no two methods of a type have one signature (name, generic arity and parameter types, a
+/// <c>ref</c>, <c>in</c> and <c>out</c> parameter counting as one by-ref: C# overloads on none of them);</item>
+/// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
+/// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
+/// states, and every constant, in a body or a declaration, holds a value of its type;</item>
 /// <item>every <see cref="Goto"/> names a label of an enclosing block of its own method body and does not leave a <c>finally</c>, a <see cref="Return"/> does not either, and a
 /// <see cref="Rethrow"/> lies in a catch;</item>
-/// <item>every local is declared once, before its use, and definitely assigned where it is read;</item>
+/// <item>every local is declared once, used only inside the block that declares it, and definitely assigned where it is read;</item>
 /// <item>every closure variable is reached through the environment that holds it.</item>
 /// </list>
-/// It never throws on a defective tree: it reports. <see cref="CheckOrThrow"/> is the mode a test host runs on every compile.
+/// It never throws on a defective tree: it reports, computing every node's type itself (a node's own <c>Type</c> is defined only on a tree that passes).
+/// <see cref="CheckOrThrow"/> is the mode a test host runs on every compile: <c>Lowerer.Lower</c> runs it when the host sets the AppContext switch
+/// <see cref="TestHostSwitch"/>, which <c>tests/Directory.Build.props</c> sets for every test project (the plan's D7).
 /// </summary>
 public static class EmitTreeChecker
 {
+    /// <summary>The AppContext switch under which <c>Lowerer.Lower</c> checks every module it lowers in throwing mode: set by the test hosts, never by the product.</summary>
+    public const string TestHostSwitch = "WiseOwl.Cobol.Lowering.CheckEmitTree";
+
+    /// <summary>Whether this process asked for the check on every lowering (<see cref="TestHostSwitch"/>).</summary>
+    public static bool CheckedOnEveryLowering => AppContext.TryGetSwitch(TestHostSwitch, out bool on) && on;
+
     /// <summary>Every defect of <paramref name="module"/>; empty when the tree is sound.</summary>
     public static ImmutableArray<EmitTreeFinding> Check(EmitModule module)
     {
         var findings = new List<EmitTreeFinding>();
         var types = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
         foreach (var type in module.Declaration.Types) Declare(type, null, types, findings);
+        DeclarationConstants(module.Declaration.AssemblyAttributes, types, findings, "module " + module.Declaration.Name);
+        foreach (var (qualified, type) in types)
+        {
+            Signatures(type, qualified, findings);
+            DeclarationConstants(type.Attributes, types, findings, qualified);
+            foreach (var field in type.Fields)
+            {
+                if (field.ConstantValue is { } constant) DeclaredConstant(constant, types, findings, qualified + "." + field.Name);
+                DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
+            }
+            foreach (var method in type.Methods)
+            {
+                DeclarationConstants(method.Attributes, types, findings, qualified + "." + method.Name);
+                foreach (var parameter in method.Parameters)
+                    if (parameter.DefaultValue is { } constant) DeclaredConstant(constant, types, findings, qualified + "." + method.Name);
+            }
+        }
 
         var shape = new ShapeWalker(types, findings);
         shape.Walk(module.Declaration, "module " + module.Declaration.Name);
@@ -74,6 +102,33 @@ public static class EmitTreeChecker
     {
         var findings = Check(module);
         if (!findings.IsEmpty) throw new EmitTreeCheckException(findings);
+    }
+
+    /// <summary>No two methods of <paramref name="type"/> share a signature: name, generic arity and parameter types, by-ref parameters alike whatever their kind.</summary>
+    private static void Signatures(TypeDecl type, string qualified, List<EmitTreeFinding> findings)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var method in type.Methods)
+        {
+            string signature = $"{method.Name}`{method.GenericParameters.Length}("
+                + string.Join(", ", method.Parameters.Select(p => (p.RefKind == EmitRefKind.None ? "" : "byref ") + EmitTypeText.Format(EmitTypeText.Unref(p.Type)))) + ")";
+            if (!seen.Add(signature)) findings.Add(new(method.Origin, null, qualified + "." + method.Name, $"two methods of the type have the signature {signature}"));
+        }
+    }
+
+    /// <summary>The constants a declaration holds (attribute arguments, a field's value, a parameter's default) obey the body's constant rule.</summary>
+    private static void DeclarationConstants(ImmutableArray<AttributeUse> attributes, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    {
+        foreach (var attribute in attributes)
+        {
+            foreach (var argument in attribute.PositionalArgs) DeclaredConstant(argument, types, findings, where);
+            foreach (var named in attribute.NamedArgs) DeclaredConstant(named.Value, types, findings, where);
+        }
+    }
+
+    private static void DeclaredConstant(Constant constant, Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where)
+    {
+        if (EmitBodyChecker.ConstantProblem(constant, types) is { } problem) findings.Add(new(constant.Origin, null, where, problem));
     }
 
     private static void Declare(TypeDecl type, string? outer, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)

@@ -17,8 +17,13 @@ public static class Lowerer
     /// <see cref="ProgramEmitter"/> per call; the compilation carries everything lowering needs (incl. the OO class table + interface
     /// forests), so it reads NO bind-host state. Whether the module carries its units' signature attributes is the compilation's own fact
     /// (<see cref="BoundCompilation.PublishesSignatures"/>, DESIGN-external-repository §9.1; kb/Work PB4319). Each statement's line
-    /// directive names its file relative to <paramref name="documentRoot"/> (<c>BackendOptions.DocumentRoot</c>).</summary>
+    /// directive names its file relative to <paramref name="documentRoot"/> (<c>BackendOptions.DocumentRoot</c>). In a test host
+    /// (<see cref="Tree.EmitTreeChecker.TestHostSwitch"/>) the module is checked in throwing mode before any back end prints it (the plan's D7).</summary>
     internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null,
         string? documentRoot = null)
-        => new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, documentRoot);
+    {
+        var module = new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, documentRoot);
+        if (Tree.EmitTreeChecker.CheckedOnEveryLowering) Tree.EmitTreeChecker.CheckOrThrow(module);
+        return module;
+    }
 }
