@@ -1063,6 +1063,16 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    A test accepted at other editions as well clears only when WiseOwl passes it at each of them, and a rewrite that
    zero-suppresses a displayed number does the same to the test's per-edition `.out` files. Their self-tests are
    `harness/selftests/rewrite/` and `harness/selftests/clear/`.
+   The rewrite's reach (kb/Work PB6842, PB6843): a signed item without a separate sign, a COMP or packed item with a
+   PICTURE and a scaled item go through an edited item whose picture shows the value (a leading `+` for a sign position,
+   the algebraic value for a scaled item, §1985:VI.5.9.4 GR8; a float usage has no PICTURE and stays); a name qualified by
+   the groups that hold it (`NI OF G2`) is judged and routed by the entry those groups name, a reference-modified item is
+   alphanumeric and stays as written (§2023:8.4.3.3.4 GR2), and a nearest container's non-numeric GLOBAL hides an outer
+   numeric one (§1985:X.1.3.8.2). Adjacent operands with no separator are proved by a second run that fills the edited
+   field with `*` (`field_suppressed`), so each field's own digits are compared; a per-edition `.<edition>.out` is proved
+   at its first edition; a test that declares stdin is run with `run_probe.py --stdin`. A test whose point is the
+   item's own representation (a blank against zero, the sign position, a debug line, a float) cannot become portable
+   through an edited item and stays `portable: unverified`; each such test keeps its reason in its note.
 3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
 4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.

@@ -26,6 +26,11 @@ def _issues(data, *shows, environment=()):
                            "           STOP RUN."))
 
 
+def _data(*lines):
+    return [t for u in T.source_units(_toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.",
+                                            "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
+
+
 def case_blank_when_zero_makes_a_numeric_item_numeric_edited(expect):
     # §1985:VI.5.4.4 GR2: "the category of the item is considered to be numeric edited"; §2023:13.18.8.4 GR2: "defines the item as numeric-edited"
     ws = ["       WORKING-STORAGE SECTION.", "       01 B1 PIC 9(3) BLANK WHEN ZERO.", "       01 B2 PIC 99V9 BLANK ZERO.",
@@ -34,6 +39,7 @@ def case_blank_when_zero_makes_a_numeric_item_numeric_edited(expect):
     expect.equal("no BLANK WHEN ZERO item is offered to the rewrite", sorted(T.editable_items(
         [t for u in T.source_units(_toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.",
                                          "       DATA DIVISION.", *ws)) for t in u.data])), ["N"])
+
 
 def case_cd_clauses_define_items_with_the_standard_pictures(expect):
     cd = ["       COMMUNICATION SECTION.", "       CD C FOR INPUT", "           SYMBOLIC QUEUE IS Q", "           MESSAGE COUNT IS MC",
@@ -95,6 +101,14 @@ def case_function_results_are_judged_by_their_standard_type(expect):
                   "FUNCTION MIN"])
 
 
+def case_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect):
+    data = _data("       01 G1.", "          05 NI PIC 9(5).", "       01 G2.", "          05 NI PIC A(5).")
+    expect.equal("the unqualified name maps to None", T.editable_items(data), {"NI": None})
+    expect.equal("each entry has its own form, by the groups that hold it",
+                 {x.holders: x.edited is not None for x in T.data_items(data)["NI"]},
+                 {frozenset({"G1"}): True, frozenset({"G2"}): False})
+
+
 def case_period_before_closing_pseudo_text_is_a_period(expect):
     toks = _toks(*HEAD, '       REPLACE ==XXX== BY ==DISPLAY "B".', '           DISPLAY "D".==.', "           XXX",
                  '           DISPLAY "C".', "           STOP RUN.")
@@ -106,6 +120,15 @@ def case_picture_comma_is_a_symbol_unless_a_space_follows_it(expect):
             "       01 G PIC IS; 99.", "       01 H PIC 999,."]
     expect.equal("`PIC ,999` is a numeric-edited picture (§1985:IV.4.2.1 SR2); a comma or semicolon and a space is a separator, a final comma before the period a symbol",
                  _issues(data, "E", "F", "G", "H"), ["F", "G"])
+
+
+def case_qualified_display_is_judged_by_the_entry_the_qualifier_names(expect):
+    data = ["       WORKING-STORAGE SECTION.", "       01 G1.", "          05 NI PIC 9(5).", "       01 G2.",
+            "          05 NI PIC A(5)."]
+    expect.equal("NI OF G2 is alphabetic: nothing is refused", _issues(data, "NI OF G2"), [])
+    expect.equal("NI OF G1 is numeric: refused", _issues(data, "NI OF G1"), ["NI"])
+    expect.equal("the bare name is judged by every entry of it: refused", _issues(data, "NI"), ["NI"])
+    expect.equal("a qualifier that names no holder settles nothing: refused", _issues(data, "NI OF G3"), ["NI"])
 
 
 def case_renames_takes_the_class_of_what_it_renames(expect):
@@ -135,6 +158,18 @@ def case_replacing_operands_may_be_the_word_by_and_a_function_identifier(expect)
                  ['"A"', '"B"', '"7"'])
 
 
+def case_signed_binary_packed_and_scaled_items_are_offered_with_their_value_pictures(expect):
+    # kb/Work PB6843: the form of each is the implementor's (§3.3), the value is not; the sign is shown by a leading `+`
+    got = T.editable_items(_data(
+        "       01 A PIC S9(4).", "       01 B PIC S99V9 SIGN IS TRAILING.", "       01 C PIC 9(3) COMP.",
+        "       01 D PIC S9(4) COMP-3.", "       01 E PIC 99PP.", "       01 F PIC VPP9.", "       01 G PIC S99 SIGN LEADING SEPARATE.",
+        "       01 H COMP-1.", "       01 K.", "          05 L PIC S9(4) COMP."))
+    expect.equal("each name's edited picture", {k: v.picture for k, v in got.items()},
+                 {"A": "+9999", "B": "+99.9", "C": "ZZ9", "D": "+9999", "E": "ZZZ9", "F": ".999", "G": "+99", "L": "+9999"})
+    expect.equal("the shapes it cannot show stay out", [T.edited_picture(p, None, None) for p in ("9P9", "PP9P", "S9PV9")],
+                 [None, None, None])
+
+
 def case_special_registers_have_the_class_the_standard_gives(expect):
     shown = ["DEBUG-LINE", "DEBUG-NAME", "DEBUG-CONTENTS", "DEBUG-SUB-1", "LINAGE-COUNTER"]
     expect.equal("DEBUG-NAME and DEBUG-CONTENTS pass; DEBUG-LINE is the implementor's, the numeric ones are numeric",
@@ -161,40 +196,6 @@ def case_symbolic_characters_are_the_implementors(expect):
         T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
     expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
-
-
-def _data(*lines):
-    return [t for u in T.source_units(_toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.",
-                                            "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
-
-
-def case_signed_binary_packed_and_scaled_items_are_offered_with_their_value_pictures(expect):
-    # kb/Work PB6843: the form of each is the implementor's (§3.3), the value is not; the sign is shown by a leading `+`
-    got = T.editable_items(_data(
-        "       01 A PIC S9(4).", "       01 B PIC S99V9 SIGN IS TRAILING.", "       01 C PIC 9(3) COMP.",
-        "       01 D PIC S9(4) COMP-3.", "       01 E PIC 99PP.", "       01 F PIC VPP9.", "       01 G PIC S99 SIGN LEADING SEPARATE.",
-        "       01 H COMP-1.", "       01 K.", "          05 L PIC S9(4) COMP."))
-    expect.equal("each name's edited picture", {k: v.picture for k, v in got.items()},
-                 {"A": "+9999", "B": "+99.9", "C": "ZZ9", "D": "+9999", "E": "ZZZ9", "F": ".999", "G": "+99", "L": "+9999"})
-    expect.equal("the shapes it cannot show stay out", [T.edited_picture(p, None, None) for p in ("9P9", "PP9P", "S9PV9")],
-                 [None, None, None])
-
-
-def case_a_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect):
-    data = _data("       01 G1.", "          05 NI PIC 9(5).", "       01 G2.", "          05 NI PIC A(5).")
-    expect.equal("the unqualified name maps to None", T.editable_items(data), {"NI": None})
-    expect.equal("each entry has its own form, by the groups that hold it",
-                 {x.holders: x.edited is not None for x in T.data_items(data)["NI"]},
-                 {frozenset({"G1"}): True, frozenset({"G2"}): False})
-
-
-def case_a_qualified_display_is_judged_by_the_entry_the_qualifier_names(expect):
-    data = ["       WORKING-STORAGE SECTION.", "       01 G1.", "          05 NI PIC 9(5).", "       01 G2.",
-            "          05 NI PIC A(5)."]
-    expect.equal("NI OF G2 is alphabetic: nothing is refused", _issues(data, "NI OF G2"), [])
-    expect.equal("NI OF G1 is numeric: refused", _issues(data, "NI OF G1"), ["NI"])
-    expect.equal("the bare name is judged by every entry of it: refused", _issues(data, "NI"), ["NI"])
-    expect.equal("a qualifier that names no holder settles nothing: refused", _issues(data, "NI OF G3"), ["NI"])
 
 
 if __name__ == "__main__":
