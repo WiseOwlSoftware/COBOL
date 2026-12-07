@@ -535,7 +535,7 @@ public sealed partial class FileControlBinder
             (fmt.NUMERIC().Length, WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric, "NUMERIC"),
         })
         {
-            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", "13.18.24.2");
+            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"));
             if (written > 0) kinds |= kind;
         }
         file.Format = kinds;
