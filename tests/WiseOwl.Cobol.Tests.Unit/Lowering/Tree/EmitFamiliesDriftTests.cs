@@ -91,6 +91,22 @@ public sealed class EmitFamiliesDriftTests
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
+    /// <summary>Analyzer WOCA0006 (PB6857, W1-11) reads <c>Tree/ConvertedFamilySources.txt</c>: one Lowering-relative file per line, for every file a Converted or Lowered family owns
+    /// (<see cref="EmitFamilies.Sources"/>, the one source of truth). The file's lines equal that set, ordinal and sorted, so a stale or missing entry is red. A file that does
+    /// not exist yet (PB6857 adds it) is the empty list.</summary>
+    [Fact]
+    public void ConvertedFamilySourcesFile_EqualsTheFilesOfConvertedAndLoweredFamilies()
+    {
+        string path = Path.Combine(TestRepo.Src("WiseOwl.Cobol.Lowering"), "Tree", "ConvertedFamilySources.txt");
+        string[] actual = File.Exists(path)
+            ? [.. File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Length > 0)]
+            : [];
+        string[] expected = [.. EmitFamilies.All.Where(r => r.Status >= EmitFamilyStatus.Converted)
+            .SelectMany(r => r.Sources.Select(s => s.File)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+        Assert.True(expected.SequenceEqual(actual, StringComparer.Ordinal),
+            $"Tree/ConvertedFamilySources.txt must list exactly the files of Converted and Lowered families, sorted:\nexpected: [{string.Join(", ", expected)}]\nactual:   [{string.Join(", ", actual)}]");
+    }
+
     [Fact]
     public void TheFingerprint_ChangesWithAStatus_AndOnlyWithAStatus()
     {

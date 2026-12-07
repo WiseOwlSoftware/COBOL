@@ -343,8 +343,11 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         Assert.Equal(baseKey, CompiledProgramCache.PrimaryKey(moved));
 
         // The back end that compiles the program is keyed (kb/Work PB6834): the same options under each back end are as many
-        // keys, and the default is the C# back end's.
-        Assert.Equal(baseKey, CompiledProgramCache.PrimaryKey(baseline, BackendId.CSharp));
+        // keys, and the default is auto (kb/Work PB6855). The key line is the back end's composition, which names auto's parts, its admission floor and the fingerprint
+        // of the family statuses it reads, so a promotion or a demotion of a family is a different key.
+        Assert.Equal(baseKey, CompiledProgramCache.PrimaryKey(baseline, BackendId.Auto));
+        Assert.Contains("backend " + WiseOwl.Cobol.Cli.Backends.Create(BackendId.Auto).Composition + "\n", CompiledProgramCache.KeyText(baseline), StringComparison.Ordinal);
+        Assert.Contains("families=" + WiseOwl.Cobol.Lowering.Tree.EmitFamilyStatuses.Current.Fingerprint, CompiledProgramCache.KeyText(baseline), StringComparison.Ordinal);
         var keys = Enum.GetValues<BackendId>().Select(b => CompiledProgramCache.PrimaryKey(baseline, b)).ToList();
         Assert.Equal(keys.Count, keys.Distinct(StringComparer.Ordinal).Count());
     }
@@ -375,6 +378,8 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         Assert.DoesNotContain("WiseOwl.Cobol.Backend.Cil.Cecil", srm);
         Assert.Contains("WiseOwl.Cobol.Backend.Cil.Cecil", cecil);
         Assert.DoesNotContain("WiseOwl.Cobol.Backend.Cil.Srm", cecil);
+        // auto, with no family Lowered, runs exactly the C# back end's code (kb/Work PB6855, F9): the same closure, so no IL assembly is keyed or loaded for it.
+        Assert.Equal(csharp, Names(BackendId.Auto));
         Assert.Equal(3, Enum.GetValues<BackendId>().Select(CompiledProgramCache.ToolFingerprintOf).Distinct(StringComparer.Ordinal).Count());
     }
 

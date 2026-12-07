@@ -528,6 +528,10 @@
       "compiler.backend"
     ],
     [
+      "lowering",
+      "frontend.diagnostics"
+    ],
+    [
       "backend.csharp",
       "lowering"
     ],
@@ -538,6 +542,10 @@
     [
       "cli",
       "backend.csharp"
+    ],
+    [
+      "cli",
+      "lowering"
     ],
     [
       "backend.cil",

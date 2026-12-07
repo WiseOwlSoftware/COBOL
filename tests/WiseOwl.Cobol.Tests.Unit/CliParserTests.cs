@@ -254,16 +254,16 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--source-format", "--run"));
     }
 
-    /// <summary>kb/Work PB6834 — <c>--backend</c>: absent is the C# back end; each name <see cref="BackendNames"/> spells selects
+    /// <summary>kb/Work PB6834 — <c>--backend</c>: absent is auto (kb/Work PB6855; the variable <c>WISEOWL_COBOL_BACKEND</c> is read only when it is set); each name <see cref="BackendNames"/> spells selects
     /// its back end, and <see cref="Backends.Create"/> constructs that one and no other; any other spelling (a wrong case, an
     /// enum member's name, an option token) is a CLI argument error naming every shipped back end. The help names the option
     /// and every back end.</summary>
     [Fact]
-    public void Backend_DefaultsToCSharp_SelectsEachNamedBackEnd_AndRejectsAnythingElse()
+    public void Backend_DefaultsToAuto_SelectsEachNamedBackEnd_AndRejectsAnythingElse()
     {
-        Assert.Equal(BackendId.CSharp, Resolve("a.cob").Backend);
-        Assert.Equal(BackendId.CSharp, Backends.Default);
-        Assert.Equal(["csharp", "srm", "cecil"], BackendNames.All);
+        Assert.Equal(BackendId.Auto, Resolve("a.cob").Backend);
+        Assert.Equal(BackendId.Auto, Backends.Default);
+        Assert.Equal(["auto", "csharp", "srm", "cecil"], BackendNames.All);
         foreach (BackendId id in Enum.GetValues<BackendId>())
         {
             CliOptions options = Resolve("a.cob", "--backend", BackendNames.Of(id));
@@ -275,14 +275,14 @@ public sealed class CliParserTests
         foreach (string wrong in new[] { "SRM", "CilSrm", "roslyn", "" })
         {
             Assert.Contains(Errors("a.cob", "--backend", wrong),
-                m => m.Contains("--backend must be one of csharp, srm, cecil", StringComparison.Ordinal));
+                m => m.Contains("--backend must be one of auto, csharp, srm, cecil", StringComparison.Ordinal));
         }
 
         Assert.NotEmpty(Errors("a.cob", "--backend", "--run"));
         Assert.NotEmpty(Errors("a.cob", "--backend"));
         Assert.Throws<ArgumentOutOfRangeException>(() => Backends.Create((BackendId)99));
         string help = HelpOf("--help");
-        Assert.Contains("--backend <csharp|srm|cecil>", help);
+        Assert.Contains("--backend <auto|csharp|srm|cecil>", help);
     }
 
     /// <summary>ISO §2023:4.2.10's warning mechanism is an OPT-IN: absent, a compile asks for nothing new; present
