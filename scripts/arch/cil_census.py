@@ -30,7 +30,7 @@ census columns; the MoveClassifier coverage table is item 7's second half. A fam
 clean, and `report` says so.
 
 USAGE
-  python scripts/arch/cil_census.py run [--no-build] [--jobs N] [--sample N] [--no-run] [--writers LIST] [--only IDFILE] [--out FILE]
+  python scripts/arch/cil_census.py run [--no-build] [--jobs N] [--sample N] [--shard K/N] [--no-run] [--writers LIST] [--only IDFILE] [--out FILE]
   python scripts/arch/cil_census.py report FILE [--family NAME ...] [--json]
 `report` exits 1 when a census record carries an error, or when any family has an admitted program that fails the bar (the
 nightly's red); a census in which no program is admitted exits 0.
@@ -229,6 +229,8 @@ def run(args: argparse.Namespace) -> int:
         command += ["--jobs", str(args.jobs)]
     if args.sample:
         command += ["--sample", str(args.sample)]
+    if args.shard:
+        command += ["--shard", args.shard]
     if args.no_run:
         command.append("--no-run")
     if args.writers:
@@ -257,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-build", action="store_true")
     p.add_argument("--jobs", type=int)
     p.add_argument("--sample", type=int, help="every Nth case of the id order")
+    p.add_argument("--shard", help="K/N: the cases whose position in the id order is K modulo N (the nightly's legs partition the population)")
     p.add_argument("--no-run", action="store_true", help="do not run the compiled programs (D4 reports not-run)")
     p.add_argument("--writers", help="comma list of csharp, cecil, srm (the first is the reference)")
     p.add_argument("--only", help="a file of case ids, one per line")
