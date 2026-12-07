@@ -30,8 +30,9 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// lowering's terms. It checks that
 /// <list type="bullet">
 /// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type;</item>
-/// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state (<see cref="EmitDeclarationChecker"/>, rules D1-D20:
-/// bases, interface lists, type and method modifiers, overrides, member names, explicit implementations, struct layout);</item>
+/// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state that the narrowed declaration node set can break
+/// (<see cref="EmitDeclarationChecker"/>, its rule table D1-D15 and B1: names, interface lists, static classes, signatures, record structs, layout, declared types,
+/// parameters, constants, accessibility, attributes), and every body names a module member as it is declared (B1);</item>
 /// <item>argument types equal parameter types, a store's value equals its place's type, every operator takes the operands <see cref="EmitOperators"/> admits and yields
 /// the type it gives (so a narrowing store needs its <see cref="Conversion"/>: the tree has no implicit conversion), every conversion has the operands its kind
 /// states, and every constant, in a body or a declaration, holds a value of its type;</item>
@@ -58,16 +59,13 @@ public static class EmitTreeChecker
         var findings = new List<EmitTreeFinding>();
         var types = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
         foreach (var type in module.Declaration.Types) Declare(type, null, types, findings);
-        EmitDeclarationChecker.Check(types, findings);
+        EmitDeclarationChecker.Check(types, module.Declaration, findings);
         DeclarationConstants(module.Declaration.AssemblyAttributes, types, findings, "module " + module.Declaration.Name);
         foreach (var (qualified, type) in types)
         {
             DeclarationConstants(type.Attributes, types, findings, qualified);
-            foreach (var field in type.Fields)
-            {
-                if (field.ConstantValue is { } constant) DeclaredConstant(constant, types, findings, qualified + "." + field.Name);
-                DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
-            }
+            foreach (var constant in type.Constants) DeclaredConstant(constant.Value, types, findings, qualified + "." + constant.Name);
+            foreach (var field in type.Fields) DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
             foreach (var method in type.Methods)
             {
                 DeclarationConstants(method.Attributes, types, findings, qualified + "." + method.Name);
@@ -84,12 +82,8 @@ public static class EmitTreeChecker
             new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null).CheckBody(unit.Body);
         }
         foreach (var (qualified, type) in types)
-            foreach (var method in type.Methods)
-            {
-                string where = qualified + "." + method.Name;
-                if (method.Body is { } body)
-                    new EmitBodyChecker(types, findings, where, qualified, method).CheckBody(body);
-            }
+            foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)))
+                new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method).CheckBody(method.Body);
         return [.. findings];
     }
 

@@ -27,16 +27,43 @@ internal static class EmitTreeSamples
 
     public static Constant K(EmitBuilder b, int value) => b.Constant(Int, value);
 
+    /// <summary>A type declaration, empty lists by default.</summary>
+    public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,
+        ImmutableArray<RuntimeType> interfaces = default, ImmutableArray<ConstDecl> constants = default, ImmutableArray<FieldDecl> fields = default,
+        ImmutableArray<MethodDecl> methods = default, ImmutableArray<PropertyDecl> properties = default, ImmutableArray<TypeDecl> nested = default,
+        ImmutableArray<AttributeUse> attributes = default) =>
+        b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces), OrEmpty(constants), OrEmpty(fields), OrEmpty(methods), OrEmpty(properties), OrEmpty(nested),
+            OrEmpty(attributes)));
+
+    /// <summary>A method declaration whose body is <paramref name="body"/>, or a return of the default of its return type.</summary>
+    public static MethodDecl MethodOf(EmitBuilder b, string name, EmitType? returns = null, bool isStatic = false, Visibility visibility = Visibility.Public,
+        ImmutableArray<ParameterDecl> parameters = default, Block? body = null, Nullability returnNullability = Nullability.Oblivious)
+    {
+        var ret = returns ?? VoidT;
+        var block = body ?? (EmitTypeText.Is(ret, Primitive.Void) ? b.Block() : b.Block(b.Return(b.Default(ret))));
+        return b.Stamp(new MethodDecl(name, OrEmpty(parameters), ret, returnNullability, isStatic, visibility, block, []));
+    }
+
+    /// <summary>A field declaration.</summary>
+    public static FieldDecl FieldOf(EmitBuilder b, string name, EmitType type, bool isStatic = false, bool isReadOnly = false, Visibility visibility = Visibility.Public,
+        Nullability nullability = Nullability.Oblivious) =>
+        b.Stamp(new FieldDecl(name, type, nullability, isStatic, isReadOnly, visibility, []));
+
+    /// <summary>A by-value parameter.</summary>
+    public static ParameterDecl ParamOf(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null, Nullability nullability = Nullability.Oblivious) =>
+        b.Stamp(new ParameterDecl(name, type, nullability, defaultValue));
+
+    private static ImmutableArray<T> OrEmpty<T>(ImmutableArray<T> items) => items.IsDefault ? [] : items;
+
     /// <summary>A module of one class <c>Prog</c> whose one method <c>Run</c> (<paramref name="ret"/>, static or not) has the body <paramref name="body"/> builds, every
     /// node built under <paramref name="family"/>.</summary>
     public static EmitModule Wrap(Func<EmitBuilder, Block> body, EmitType? ret = null, bool isStatic = false, ImmutableArray<ParameterDecl> parameters = default,
-        EmitFamily family = EmitFamily.Display, Func<EmitBuilder, ImmutableArray<TypeDecl>>? extraTypes = null)
+        EmitFamily family = EmitFamily.Display, Func<EmitBuilder, ImmutableArray<TypeDecl>>? extraTypes = null, Func<EmitBuilder, ImmutableArray<FieldDecl>>? fields = null)
     {
         var b = new EmitBuilder();
         using var scope = b.Family(family);
-        var method = b.Stamp(new MethodDecl("Run", parameters.IsDefault ? [] : parameters, ret ?? VoidT, Nullability.Oblivious,
-            isStatic ? MethodModifiers.Static : MethodModifiers.None, Visibility.Public, [], null, body(b), []));
-        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [method], [], [], extraTypes?.Invoke(b) ?? [], [], Synthesis.None));
+        var method = MethodOf(b, "Run", ret, isStatic, parameters: parameters, body: body(b));
+        var type = TypeOf(b, "Prog", fields: fields?.Invoke(b) ?? [], methods: [method], nested: extraTypes?.Invoke(b) ?? []);
         return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
     }
 
@@ -73,8 +100,8 @@ internal static class EmitTreeSamples
                 b.Do(b.Store(b.Captured(env, captured), b.Constant(Int, 7))),
                 b.LocalDecl(f, b.Lambda(env, [], lambdaBody, FuncOfInt, isStatic: false)))),
             b.Return(b.Load(b.LocalAt(y))));
-        var run = b.Stamp(new MethodDecl("Run", [], Int, Nullability.Oblivious, MethodModifiers.None, Visibility.Public, [], null, body, []));
-        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [run], [], [], [], [], Synthesis.None));
+        var run = MethodOf(b, "Run", Int, body: body);
+        var type = TypeOf(b, "Prog", methods: [run]);
         return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
     }
 }
