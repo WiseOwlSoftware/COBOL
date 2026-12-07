@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Validation;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -276,7 +277,11 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // PB3565). This arm used to read an unparenthesized data reference only, so `COMPUTE B8 = FUNCTION
         // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` were refused.
         bool rhsBoolean = host.Cond.IsSoleBooleanOperand(expr);
-        if (receiverBoolean || rhsBoolean)
+        // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868): below COBOL-2002 there is no boolean COMPUTE to re-route to,
+        // and a boolean receiver or operand (boolean data, a boolean function, each refused where written as a 2002
+        // construct) stays in the one format the edition prints, whose own rules refuse it (§1985:VI.6.2.1 p2's numeric
+        // operand, §1985:VI.6.8.3 SR1's numeric receiver), never a §2023:14.9.8 Format 2 rule.
+        if ((receiverBoolean || rhsBoolean) && ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
         {
             // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site (kb/Work PB157) — this arm
             // built the error NODE without the DIAGNOSTIC, so the statement compiled clean and threw at run time.
@@ -338,8 +343,18 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         }
 
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
-        // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, HasBoolOp on the F2
+        // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, BooleanOperatorGate.Check on the F2
         // booleanExpression); Step 14h.4b.
+        // ⛔ BELOW COBOL-2002 THAT REFUSAL IS THE WHOLE ANSWER (kb/Work PB6868): every right side SoleFormat1Literal did
+        // not take writes a boolean operator (ComputeFormats.SoleNonNumericLiteral), a construct the edition lacks, so
+        // the statement is no Format 2 and no §2023:14.9.8 rule (a non-boolean operand, the size-error phrase, ROUNDED,
+        // the receiver) is asked of it: those spoke of a format 1985 does not print. The gate's quiet twin is read, never
+        // a second report; a right side it would not refuse is a grammar this reading does not know, and fails loudly.
+        if (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
+            return BooleanOperatorGate.Refuses(ctx.Edition.Edition, boolExpr)
+                ? new BoundNop()
+                : throw new InvalidOperationException($"COMPUTE right side '{WrittenSource.Of(boolExpr)}' parsed as a boolean "
+                    + "expression below COBOL-2002 with no boolean operator and no sole nonnumeric literal (kb/Work PB6868)");
         var rhs = host.Cond.BindBoolExpr(boolExpr);
         // SR3 (§2023:14.9.8 :26575): the expression shall not consist solely of THE FIGURATIVE CONSTANT ALL
         // LITERAL — Format 6, the only construction that sets BoundBoolAll.IsAllLiteral. Figurative ZERO —

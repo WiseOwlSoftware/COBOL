@@ -16,3 +16,12 @@ Four follow-ups of the PB6858 review.
    Legal 85 forms (ZERO, ALL ZERO, literal, - B, ROUNDED, both phrases) are pinned to compile clean.
 
 Tests: `Refusal1985CitationTests` filter (with the conditional-phrase and compute drift tests) 40 passed, 0 failed.
+5. Finisher (the implementer's own lead): at 85 the boolean-COMPUTE path still bound the statement as Format 2, so beside
+   COBOL0900 it emitted COBOL1511 citing §2023:14.9.8 (a non-boolean operand, ON SIZE ERROR, ROUNDED, the receiver). Below
+   COBOL-2002 `ArithmeticBinder` no longer binds a boolean COMPUTE at all: a right side with a boolean operator reads the
+   operator gate's quiet twin (`BooleanOperatorGate.Refuses`, one table with `Check`) and binds to a no-op, the version
+   pass's COBOL0900 per operator construct being the whole answer; a boolean receiver or sole boolean operand is not
+   re-routed to Format 2 and is refused by 1985's Format 1 (§1985:VI.6.8.3 SR1, §1985:VI.6.2.1 p2) beside the declaration's
+   own COBOL0900 or the function's COBOL1502. `ComputeFormats.SoleNonNumericLiteral` reads through parentheses, so
+   `COMPUTE A = ("5")` at 85 is COBOL0844 like `"5"`. 2002, 2014 and 2023 unchanged (a real boolean COMPUTE runs; its
+   Format 2 refusals stay).
