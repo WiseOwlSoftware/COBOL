@@ -41,6 +41,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly bool _isLambda;
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
+    private readonly string? _lambdaReturn;                             // a lambda's: the canonical shape of its delegate's Invoke return (B4), null when the delegate is unknown
     private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
@@ -61,10 +62,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, []) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false)
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false, string? lambdaReturn = null)
     {
-        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open) =
-            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open);
+        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open, _lambdaReturn) =
+            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open, lambdaReturn);
     }
 
     /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
@@ -147,7 +148,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    Unit IEmitStmtVisitor<Unit>.Visit(ExprStmt n) { n.Expr.Accept(this); return default; }
+    Unit IEmitStmtVisitor<Unit>.Visit(ExprStmt n) { TypeArguments(n.Expr, n.Expr.Accept(this)); return default; }
 
     Unit IEmitStmtVisitor<Unit>.Visit(If n)
     {
@@ -250,7 +251,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else if (!isVoid && n.Value is null) Report(n, $"a return of a method returning {T(returns)} has no value");
             else if (n.Value is { } value) Same(n, TargetValue(value), returns, "the returned value");
         }
-        else if (n.Value is { } lambdaValue) Value(lambdaValue);
+        else if (n.Value is { } lambdaValue)
+        {
+            var type = Value(lambdaValue);
+            // B4: a lambda's value is of its delegate's return type, by the runtime's metadata (PB6882 review R1-3)
+            if (_isLambda && _lambdaReturn is { } expected)
+            {
+                if (expected == "void") Report(n, "B4: a lambda of a void delegate returns a value");
+                else if (RuntimeInterfaceMembers.Shape(type) != expected) Report(n, $"B4: the lambda's returned value is {T(type)}, its delegate returns {expected}");
+            }
+        }
+        else if (_isLambda && _lambdaReturn is { } expected && expected != "void") Report(n, $"B4: a lambda of a delegate returning {expected} returns no value");
         _flow = new Flow { Dead = true };
         return default;
     }
@@ -405,7 +416,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         var type = expr.Accept(this);
         if (EmitTypeText.Is(type, Primitive.Void)) Report(expr, "a void expression is used as a value");
+        TypeArguments(expr, type);
         return type;
+    }
+
+    /// <summary>D11 over the type of an expression, a value's or a statement expression's: no type argument annotates a value type (PB6882 review R1-4).</summary>
+    private void TypeArguments(EmitExpr expr, EmitType type)
+    {
+        if (EmitDeclarationChecker.NullableValueArgument(_types, type) is { } annotated) Report(expr, EmitDeclarationChecker.NullableValueArgumentMessage(annotated, $"the value's type {T(type)}"));
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Constant n)
@@ -685,6 +703,49 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return whenTrue;
     }
 
+    /// <summary>⛔ A SWITCH EXPRESSION (kb/Work PB6882): its subject is an integer, every arm's pattern tests constants of the subject's own type (a relational pattern by an ordering operator only), and every arm's value is
+    /// the type of the discard arm. Each arm runs from the flow at the switch, and the flow after it is the join of the arms, as a <see cref="Conditional"/>'s.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(SwitchExpr n)
+    {
+        var subject = Value(n.Subject);
+        Integral(n, subject, "a switch expression's subject");
+        var entry = _flow.Copy();
+        Flow? joined = null;
+        foreach (var arm in n.Arms)
+        {
+            _flow = entry.Copy();
+            Pattern(arm.Pattern, subject);
+            Same(arm, Value(arm.Value), n.Type, "the value of a switch expression arm");
+            joined = joined is null ? _flow : Flow.Join(joined, _flow);
+        }
+        _flow = entry.Copy();
+        var result = Value(n.Default);
+        _flow = joined is null ? _flow : Flow.Join(joined, _flow);
+        return result;
+    }
+
+    /// <summary>A pattern over a subject of type <paramref name="subject"/>: its constants are of that type, and a relational pattern is one of the four ordering operators.</summary>
+    private void Pattern(EmitPattern pattern, EmitType subject)
+    {
+        switch (pattern)
+        {
+            case ConstantPattern c:
+                Same(c, Value(c.Value), subject, "a constant pattern's value");
+                break;
+            case RelationalPattern r:
+                if (r.Op is not (BinaryOp.Less or BinaryOp.LessOrEqual or BinaryOp.Greater or BinaryOp.GreaterOrEqual)) Report(r, $"a relational pattern by {r.Op}, not an ordering operator");
+                Same(r, Value(r.Bound), subject, "a relational pattern's bound");
+                break;
+            case AndPattern a:
+                Pattern(a.Left, subject);
+                Pattern(a.Right, subject);
+                break;
+            default:
+                Report(pattern, $"a pattern of kind {pattern.GetType().Name} the checker has no rule for");
+                break;
+        }
+    }
+
     EmitType IEmitExprVisitor<EmitType>.Visit(IsType n)
     {
         Value(n.Operand);
@@ -709,7 +770,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
         EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)");
-        var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments);
+        // B4 (PB6882 review R1-3): the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
+        var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        if (signature is null) Report(n, $"B4: the lambda's delegate type {T(n.DelegateType)} is no runtime delegate");
+        else if (!n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)).SequenceEqual(signature.Value.Parameters))
+            Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
+        var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
+            lambdaReturn: signature?.Return);
         body.CheckBody(n.Body);
         return n.Type;
     }
