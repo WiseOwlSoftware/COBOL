@@ -114,13 +114,14 @@ internal static class SetNodes
 
     // ── Formats 7, 8, 9 and 17: a handle copy ───────────────────────────────────────────────────
 
-    /// <summary>The kind of handle a pointer-format SET copies: its family, the runtime's NULL constant, the stem of the local a several-receiver statement evaluates the sender into
-    /// (<c>EmitCore.SendOnce</c>'s), and the comment each store carries.</summary>
+    /// <summary>The kind of handle a pointer-format SET copies: it decides the family whose scope the nodes stand in, the runtime's NULL constant and the stem of the local a
+    /// several-receiver statement evaluates the sender into (<c>EmitContext.SendOnce</c>'s).</summary>
     internal enum HandleKind { DataPointer, ProgramPointer, FunctionPointer, MessageTag }
 
     /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7, identifier-5 receivers only), program pointers (Format 9), function pointers (Format 8) and a message
-    /// tag (Format 17): the sender's handle is evaluated once (§2023:14.9.39.4 GR12, GR14, GR16 — "the address … is stored in each data item … in the order specified") and stored
-    /// into each receiver in order. A receiver's "Item identification ... is done immediately before the value of that data item is changed", so with ONE receiver that identifies
+    /// tag (Format 17): the sender's handle is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item referenced by identifier-5 in the order specified"; GR14 and GR16 say the
+    /// same of function and program pointers) and stored into each receiver in order. A receiver's "Item identification of the data item referenced by identifier-5 is done immediately before"
+    /// its value is changed (GR12), so with ONE receiver that identifies
     /// at run time beside a sender that does, the sender is evaluated first into a local (<see cref="PlaceIdentification.SenderFirst"/>'s rule, kb/Work PB3261).</summary>
     public static bool TryHandleCopy(EmitContext ctx, HandleKind kind, IReadOnlyList<Place> receivers, Place? source, bool toNull, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
     {
@@ -146,7 +147,7 @@ internal static class SetNodes
         if (!toNull && kind != HandleKind.MessageTag && receivers.Count > 1)
         {
             // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store (kb/Work PB394).
-            var once = b.NewLocal($"__{stem}{ctx.Names.NextStoreTmp()}", sender.Type);
+            var once = b.NewLocal(ctx.SendOnceName(stem), sender.Type);
             result.Add(b.LocalDecl(once, sender));
             foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));
         }
@@ -200,9 +201,9 @@ internal static class SetNodes
     /// The names are the ones the text gives them, taken from the same counter, so a converted statement and a text one number their temporaries alike.</summary>
     private static Landing Land(EmitContext ctx, EmitBuilder b, (EmitExpr Value, int Scale) amount, SetAmountRule rule, string detail, string prefix)
     {
-        int id = ctx.Names.NextSet();
-        var raw = b.NewLocal($"__amt{id}", Wide);
-        var value = b.NewLocal($"__{prefix}{id}", Long);
+        var (rawName, valueName) = SetEmitter.LandingNames(ctx.Names.NextSet(), prefix);
+        var raw = b.NewLocal(rawName, Wide);
+        var value = b.NewLocal(valueName, Long);
         var succeeded = b.Call(RuntimeRefs.CobolIndex.TryAmount, null, b.Load(b.LocalAt(raw)), b.Constant(Int, amount.Scale), b.Constant(RuleType, (int)rule),
             b.Constant(Text, detail), b.AddressOf(b.LocalAt(value), EmitRefKind.Out));
         return new Landing([b.LocalDecl(raw, amount.Value), b.LocalDecl(value)], succeeded, value);
