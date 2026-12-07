@@ -15,8 +15,10 @@ internal static class CallStyle
     /// <summary>Whether the call's method type arguments are written (<c>Method&lt;T&gt;(…)</c>) rather than left to inference.</summary>
     public static bool PrintsTypeArguments(MethodTarget target) => target is MethodInstance && !Infers(target.Definition);
 
-    /// <summary>The generic methods whose C# call leaves the type argument to inference, by member identity: every emitter wrote the table accessors and the omitted-formal guards without
-    /// one (<c>CobolTable.At(table, i)</c>), since the argument is the table's own element type.</summary>
+    /// <summary>The generic members whose C# call leaves the type argument to inference, by member identity (declaring type and member name): every emitter wrote the table accessor
+    /// <c>CobolTable.At</c> and the omitted-formal guards <c>OmittedFormal.Ref</c> and <c>OmittedFormal.Carrier</c> without one (<c>CobolTable.At(table, i)</c>), since the argument is the
+    /// table's own element type. Every other generic member (<c>CobolTable.AllArgs</c>, <c>Fill</c>, <c>ArgConcat</c>) was written with its <c>&lt;T&gt;</c>, so it prints it.</summary>
     private static bool Infers(MethodRef method) =>
-        method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" or "OmittedFormal" } };
+        method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime" } type }
+        && (type.Name, method.Name) is ("CobolTable", "At") or ("OmittedFormal", "Ref") or ("OmittedFormal", "Carrier");
 }

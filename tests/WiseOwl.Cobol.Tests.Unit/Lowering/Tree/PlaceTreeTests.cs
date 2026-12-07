@@ -20,6 +20,23 @@ public sealed class PlaceTreeTests
     private static readonly StorageType Long = new StorageType.Scalar(Carrier.Int64);
     private static readonly StorageType Str = new StorageType.Scalar(Carrier.String);
 
+    /// <summary>Only the members every emitter wrote without a type argument infer it (<c>CobolTable.At</c>, the omitted-formal guards); every other generic member of the same types
+    /// (<c>Fill</c>, <c>AllArgs</c>, <c>ArgConcat</c>) prints its <c>&lt;T&gt;</c>, as <c>RuntimeApi</c> writes it, or C# would infer another type or none (CS0411).</summary>
+    [Fact]
+    public void AGenericMemberOfCobolTable_ThatIsNotAnAccessor_PrintsItsTypeArgument()
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Move);
+        var dec = new PrimitiveType(Primitive.Decimal);
+        var maker = b.Load(b.LocalAt(b.NewLocal("make", new GenericInstance(RuntimeRefs.Types.Func_2, [new PrimitiveType(Primitive.Int32), dec]))));
+        var fill = b.Call(new MethodInstance(RuntimeRefs.CobolTable.Fill, [dec]), null, b.Constant(new PrimitiveType(Primitive.Int32), 3), maker);
+        Assert.Equal("CobolTable.Fill<decimal>(3, make)", CSharpExprPrinter.OutsideAnyType.Print(fill));
+        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.AllArgs, [dec])));
+        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.ArgConcat, [dec])));
+        Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence, [dec])));
+        Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32, [dec])));
+    }
+
     /// <summary>Every carrier kind that names a type has one tree type, and the C# printer's spelling of it is the text spelling the unconverted emitters use: a kind added to one table and
     /// not the other is red here, which is how the text twin is held until its last emitter is converted.</summary>
     [Fact]
