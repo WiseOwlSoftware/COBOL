@@ -21,7 +21,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// program compiles — one instantiable C# class per program, nested programs as nested classes, ONE
 /// <c>.g.cs</c> / ONE assembly, the first unit as entry — design D3, SSOT §18 #8), the program-class plumbing
 /// (the <see cref="ICobolProgram"/> ABI, LINKAGE carrier mapping, GLOBAL bridges, EXTERNAL backings), and the
-/// run-unit entry wrapper. One instance per <c>EmitBound</c>; owns the run-unit-scoped emitter state (the
+/// run-unit entry wrapper. One instance per <c>Lowerer.Lower</c>; owns the run-unit-scoped emitter state (the
 /// <see cref="NameAllocator"/> + the three Step-9b state objects) and the CURRENT per-unit composition root:
 /// <see cref="BeginUnit"/> re-creates <see cref="Current"/> at every unit switch (program class, OO class
 /// half, interface unit) — consumers that span switches (OoEmitter) read through <see cref="Current"/> LIVE,
@@ -41,7 +41,7 @@ internal sealed class ProgramEmitter
     private ProgramClassEmitter _programClasses = null!;
 
     /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
-    /// of the compilation unit that contains this function"), captured once per <c>EmitBound</c> through the
+    /// of the compilation unit that contains this function"), captured once per <c>Lowerer.Lower</c> through the
     /// injectable <see cref="Binding.Procedure.Verbs.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
     /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
