@@ -15,16 +15,23 @@ GnuCOBOL differential has no use for. A program whose output differs between two
 program's, not a lead: CURRENT-DATE, a random number), found by re-running A once on a difference. No display fold and no
 undefined-results analysis: the two sides are one compiler, so every difference is a lead.
 
-WHAT IS A LEAD. Every verdict in LEAD_CLASSES is a csharp/cecil disagreement to be read, except a THEY_REJECT whose first error
-carries a CIL code (CilRefusal, "CIL0001"): the back end names a program it does not compile YET, an admission gap counted by
-its message under "B refused" and not a disagreement.
+WHAT IS A LEAD. Every verdict in LEAD_CLASSES is a csharp/cecil disagreement to be read, except a THEY_REJECT whose error codes
+are EVERY one a CIL code (CilRefusal, "CIL0001"): the back end names a program it does not compile YET, an admission gap counted
+by its message under "B refused" and not a disagreement. A refusal that also carries a front-end code is a lead.
 
 GENERATION is the local model's (Ollama) only: pair mode refuses --writer claude and --writer files, so it never spends the
 Anthropic quota. REPLAY calls no model: it re-judges the programs stored under run directories (a `programs/*.cob`, never a
-correction round's `.rN.cob`), one judgement per distinct program text (SHA-256 of the text with its line ends read as LF).
+correction round's `.rN.cob`), one judgement per distinct program text (SHA-256 of the text with its line ends read as LF). A
+text is left out as the model's failure only when EVERY stored copy of it was recorded BOTH_REJECT or NO_PROGRAM. A rerun over the
+same --out judges what it does not hold, and judges again a program whose row there is a RUNNER_ERROR (the harness's failure).
 
 --families F keeps a replayed program only when its emit tree uses family F, read through the compiler's hidden `--emit-tree`
-option (PB6838 W1-2). Until that option exists the flag refuses, naming W1-2: it never keeps everything silently.
+option (PB6838 W1-2). F must be names of CilFamily (src/WiseOwl.Cobol.Backend.Cil/Families/CilFamilies.cs, the vocabulary of the
+dump); an empty or unknown name is refused. Until that option exists the flag refuses, naming W1-2: it never keeps everything
+silently. A program whose tree the compiler cannot build is counted in the report, never dropped unseen.
+
+A pair run's report is pair-report.md, written where the GnuCOBOL differential writes report.md (every REPORT_EVERY rows and at
+the end); a pair run writes no report.md.
 """
 from __future__ import annotations
 
@@ -131,6 +138,10 @@ class PairMode:
         row["they"].update(error_codes=sorted(set(ERROR_CODE.findall(they.diagnostics))), crashed=they.crashed,
                            refusals=self.refusals(they.diagnostics))
 
+    def write_report(self, out: Path) -> Path:
+        """The run's report, where Fuzz writes the GnuCOBOL differential's report.md: pair-report.md, and no report.md."""
+        return write_pair_report(out, self, {})
+
     def repair_request(self, we: Observation, program: str) -> str:
         """The correction asked when both sides refuse a program: side A's first errors beside their source lines."""
         errors = df.with_source(df.error_lines(we.diagnostics, df.REPAIR_WISEOWL_LINES), program) or we.diagnostics.strip()[:600]
@@ -163,7 +174,9 @@ def text_digest(text: bytes) -> str:
 def stored_programs(dirs: list[Path]) -> tuple[list[Stored], int]:
     """The distinct programs under the directories (a run directory, or a folder of them), in path order, and how many files were
     duplicates of an earlier one. Each run's own record (`results.jsonl`, wherever under a directory) supplies its programs'
-    clause and recorded verdict; a `.cob` no record lists is still a program."""
+    clause and recorded verdict; a `.cob` no record lists is still a program. A text stored more than once is represented by its
+    first copy NOT recorded as the model's failure (MODEL_REFUSED), so it reads as refused only when every copy was: a text one
+    night's compilers both refused and a later night's WiseOwl compiled is a program to judge."""
     seen: dict[str, Stored] = {}
     duplicates = 0
     for root in dirs:
@@ -181,10 +194,13 @@ def stored_programs(dirs: list[Path]) -> tuple[list[Stored], int]:
             if ROUND_FILE.search(path.name) or "work" in relative[:-1]:
                 continue
             digest = text_digest(path.read_bytes())
+            copy = Stored(digest, path, *recorded.get(path.as_posix(), ("", "")))
             if digest in seen:
                 duplicates += 1
+                if seen[digest].recorded in MODEL_REFUSED and copy.recorded not in MODEL_REFUSED:
+                    seen[digest] = copy
                 continue
-            seen[digest] = Stored(digest, path, *recorded.get(path.as_posix(), ("", "")))
+            seen[digest] = copy
     return list(seen.values()), duplicates
 
 
@@ -201,6 +217,30 @@ def sample(programs: list[Stored], limit: int | None, seed: int) -> list[Stored]
 #: W1-2 writes the dump; when its spelling differs, this is the one place to change and the self-test pins it.
 FAMILY_LINE = re.compile(r"^\s*family\s*[:=]\s*([A-Za-z][\w.-]*)\s*$", re.MULTILINE)
 TREE_PROBE = "IDENTIFICATION DIVISION.\nPROGRAM-ID. PROBE.\nPROCEDURE DIVISION.\n    STOP RUN.\n"
+#: The families a dump can name: the members of CilFamily, the dump's vocabulary (kb/Work PB6834)
+FAMILIES_SOURCE = df.REPO / "src/WiseOwl.Cobol.Backend.Cil/Families/CilFamilies.cs"
+
+
+def known_families(source: Path = FAMILIES_SOURCE) -> tuple[str, ...]:
+    """The member names of `enum CilFamily` in its source file; SystemExit when the enum cannot be read (never an empty list
+    that would refuse every name, or accept any)."""
+    body = re.search(r"\benum CilFamily\s*\{(.*?)\n\}", source.read_text(encoding="utf-8"), re.DOTALL)
+    names = tuple(re.findall(r"^\s*([A-Z]\w*)\s*,?\s*$", re.sub(r"//.*", "", body.group(1)), re.MULTILINE)) if body else ()
+    if not names:
+        raise SystemExit(f"--families: no `enum CilFamily` members read from {source}")
+    return names
+
+
+def parse_families(text: str, known: tuple[str, ...]) -> set[str]:
+    """`Move,Display` as a set of family names; ValueError for an empty set or a name not in `known`."""
+    wanted = {f.strip() for f in text.split(",") if f.strip()}
+    if not wanted:
+        raise ValueError(f"--families names no family (got {text!r})")
+    unknown = sorted(wanted - set(known))
+    if unknown:
+        raise ValueError(f"--families: unknown famil{'y' if len(unknown) == 1 else 'ies'} {', '.join(unknown)} "
+                         f"(the families are CilFamily's: {', '.join(known)})")
+    return wanted
 
 
 def tree_dump(cobol: str, source: Path, run: Callable[..., Any] = subprocess.run) -> tuple[int, str]:
@@ -225,10 +265,25 @@ def require_emit_tree(cobol: str, run: Callable[..., Any] = subprocess.run) -> N
                          f"(fuzz_pair.FAMILY_LINE, the contract with PB6838 W1-2); nothing was run")
 
 
-def tree_families(cobol: str, source: Path, run: Callable[..., Any] = subprocess.run) -> set[str]:
-    """The families the program's emit tree uses; a program the compiler cannot build a tree for uses none."""
+def tree_families(cobol: str, source: Path, run: Callable[..., Any] = subprocess.run) -> set[str] | None:
+    """The families the program's emit tree uses; None when the compiler cannot build its tree (counted by the caller)."""
     rc, text = tree_dump(cobol, source, run)
-    return {m.group(1) for m in FAMILY_LINE.finditer(text)} if rc == 0 else set()
+    return {m.group(1) for m in FAMILY_LINE.finditer(text)} if rc == 0 else None
+
+
+def by_families(programs: list[Stored], wanted: set[str], families: Callable[[Path], set[str] | None]) -> tuple[list[Stored], int, int]:
+    """The programs whose tree uses a wanted family, how many had no tree, and how many used none of the wanted families."""
+    kept: list[Stored] = []
+    no_tree = unwanted = 0
+    for p in programs:
+        used = families(p.path)
+        if used is None:
+            no_tree += 1
+        elif wanted & used:
+            kept.append(p)
+        else:
+            unwanted += 1
+    return kept, no_tree, unwanted
 
 
 # ── the run ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -236,8 +291,10 @@ def tree_families(cobol: str, source: Path, run: Callable[..., Any] = subprocess
 def is_admission_gap(row: dict[str, Any]) -> bool:
     """A THEY_REJECT that is the back end saying it does not compile this program YET, not a disagreement: every error code B gave
     is a CIL code (a warning's code is not an error's). A refusal that also carries a front-end code (COBOLnnnn, CBLnnnn) is a lead."""
+    if row["verdict"] != "THEY_REJECT":
+        return False        # a RUNNER_ERROR or NO_PROGRAM row has no `they`
     codes = row["they"].get("error_codes") or []
-    return row["verdict"] == "THEY_REJECT" and bool(codes) and all(c.startswith("CIL") for c in codes)
+    return bool(codes) and all(c.startswith("CIL") for c in codes)
 
 
 def observed(obs: Observation) -> dict[str, Any]:
@@ -285,7 +342,7 @@ def render_pair_report(rows: list[dict[str, Any]], pair: PairMode, extra: dict[s
     lines += [f"- {n} x {msg}" for msg, n in sorted(by_reason.items(), key=lambda kv: (-kv[1], kv[0]))[:30]]
     lines += ["", f"## Disagreements, each a lead: {len(leads)}", ""]
     for r in sorted(leads, key=lambda r: (r["verdict"], r["id"])):
-        lines.append(f"- {r['id']} {r['verdict']} clause {r.get('clause') or '-'} · {r['origin']}"
+        lines.append(f"- {r['id']} {r['verdict']} clause {r.get('clause') or '-'} · {r.get('origin') or r['source']}"
                      + (f" · B: {r['they']['first_error'][:120]}" if r["they"].get("first_error") else ""))
     return "\n".join(lines) + "\n"
 
@@ -298,24 +355,39 @@ def write_pair_report(out: Path, pair: PairMode, extra: dict[str, Any]) -> Path:
     return path
 
 
-def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, out: Path) -> int:
+def judged(results: Path) -> set[str]:
+    """The digests a run directory's results already judge. A RUNNER_ERROR row is the harness's failure, not a judgement: it is
+    removed from the file, so the rerun judges that program again and the report counts its new row alone."""
+    if not results.exists():
+        return set()
+    rows = [line for line in results.read_text(encoding="utf-8").splitlines() if line.strip()]
+    kept = [line for line in rows if json.loads(line)["verdict"] != "RUNNER_ERROR"]
+    if len(kept) != len(rows):
+        results.write_text("".join(line + "\n" for line in kept), encoding="utf-8", newline="\n")
+    return {json.loads(line)["digest"] for line in kept}
+
+
+def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, out: Path, wanted: set[str] | None = None) -> int:
+    """Judge the stored programs under `a.replay`; `wanted`: the families a program's tree must use (main parsed --families)."""
     stored, duplicates = stored_programs([Path(d) for d in a.replay])
     # A program both compilers refused when it was written is the model's failure, not a program to run through two back ends.
     corpus = [p for p in stored if p.recorded not in MODEL_REFUSED]
-    if a.families:
-        wanted = {f.strip() for f in a.families.split(",") if f.strip()}
+    left_out = len(stored) - len(corpus)
+    family_counts: dict[str, Any] = {}
+    if wanted is not None:
         require_emit_tree(a.cobol)
-        corpus = [p for p in corpus if wanted & tree_families(a.cobol, p.path)]
+        corpus, no_tree, unwanted = by_families(corpus, wanted, lambda path: tree_families(a.cobol, path))
+        family_counts = {"families": ",".join(sorted(wanted)), "no emit tree, left out": no_tree, "no wanted family, left out": unwanted}
     chosen = sample(corpus, a.limit, a.seed)
     out.mkdir(parents=True, exist_ok=True)
     (out / "programs").mkdir(exist_ok=True)
     results = out / "results.jsonl"
-    done = {json.loads(line)["digest"] for line in results.read_text(encoding="utf-8").splitlines() if line.strip()} if results.exists() else set()
+    done = judged(results)
     sides = (side_run(pair.a, out, out / "work" / pair.a, str(Path(a.cobol).resolve()), a.keep),
              side_run(pair.b, out, out / "work" / pair.b, str(Path(a.cobol).resolve()), a.keep))
     todo = [p for p in chosen if p.digest not in done]
-    print(f"replay {pair.names()}: {len(stored)} distinct programs in {len(stored) + duplicates} files ({len(stored) - len(corpus)} "
-          f"recorded as refused by both compilers left out), {len(chosen)} chosen, {len(done)} already judged, {len(todo)} to judge · jobs {a.jobs} · out {out}", flush=True)
+    print(f"replay {pair.names()}: {len(stored)} distinct programs in {len(stored) + duplicates} files ({left_out} "
+          f"recorded as refused by both compilers left out{''.join(f', {k}: {v}' for k, v in family_counts.items())}), {len(chosen)} chosen, {len(done)} already judged, {len(todo)} to judge · jobs {a.jobs} · out {out}", flush=True)
     lock = threading.Lock()
     count = 0
 
@@ -333,8 +405,8 @@ def replay(a: argparse.Namespace, ap: argparse.ArgumentParser, pair: PairMode, o
                 count += 1
                 print(f"[{count}/{len(todo)}] {row['id']} {row['verdict']}", flush=True)
     report = write_pair_report(out, pair, {"program files": len(stored) + duplicates, "distinct": len(stored),
-                                                  "recorded as refused by both compilers, left out": len(stored) - len(corpus),
-                                                  "sampled": len(chosen)})
+                                                  "recorded as refused by both compilers, left out": left_out,
+                                                  **family_counts, "sampled": len(chosen)})
     print(f"report: {report}")
     return 0
 
@@ -353,15 +425,21 @@ def main(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
         ap.error("--pair is not a bake-off or a report")
     if a.limit is not None and not a.replay:
         ap.error("--limit samples a --replay")
-    if a.families and not a.replay:
+    if a.families is not None and not a.replay:
         ap.error("--families filters stored programs: give --replay (a generated program is judged whatever its tree)")
+    wanted = None
+    if a.families is not None:
+        try:
+            wanted = parse_families(a.families, known_families())
+        except ValueError as e:
+            ap.error(str(e))
     if not Path(a.cobol).exists():
         ap.error(f"compiler not found: {a.cobol} (build src/WiseOwl.Cobol.Cli first, or pass --cobol)")
     out = Path(a.out) if a.out else df.SUITE / "results" / f"pair-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     if a.replay:
         if a.model or a.count is not None or a.hours is not None:
             ap.error("--replay calls no model: no --model, --count or --hours")
-        return replay(a, ap, pair, out)
+        return replay(a, ap, pair, out, wanted)
     if not a.model:
         ap.error("--pair without --replay needs --model, the local model that writes the programs")
     if a.count is None and a.hours is None:
@@ -371,5 +449,5 @@ def main(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
                     cobol_exe=str(Path(a.cobol).resolve()), keep=a.keep, repairs=max(0, a.repairs), seed=a.seed, in_order=a.in_order,
                     writer="ollama", pair=pair)
     df.Fuzz(s).run()
-    print(f"pair report: {write_pair_report(out, pair, {})}")
+    print(f"pair report: {out / 'pair-report.md'}")
     return 0

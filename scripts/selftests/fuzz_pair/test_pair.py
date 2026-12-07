@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The self-test of scripts/fuzz_pair.py, pair mode of scripts/differential_fuzz.py (kb/Work PB6847). No build, no compiler, no
-model, no network.
+model, no network. Run it with `python scripts/self_tests.py --only scripts/selftests/fuzz_pair/test_pair.py` (a case file has no
+entry point of its own).
 
   PAIR      `wiseowl:csharp,wiseowl:cecil` parses; one side, a foreign compiler, an unknown or a repeated back end is refused; the
             names agree with BackendNames (src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs), the spellings of `--backend`.
@@ -9,14 +10,18 @@ model, no network.
   VERDICT   the classes are differential_fuzz.classify's with A as the reference: agreement, B's refusal, B's crash (the one added
             class), a difference between the sides, and a difference A shows against ITSELF (UNDEFINED_RESULT, _never a lead).
   REPLAY    stored programs are deduplicated by content (a CRLF copy is the same program), a correction round's file is not a
-            program, a work directory is not a program source, the clause and verdict come from the run's record, a sample is
-            seeded; a replay runs end to end over stub observations, calls no model, judges each program once and resumes.
-  GENERATION  Fuzz._one under the pair judge: both sides refuse, one correction naming A's error, then the pair judges the program.
+            program, a work directory is not a program source, the clause and verdict come from the run's record, a text is
+            left out as refused by both compilers only when EVERY copy was recorded so, a sample is seeded; a replay runs end to
+            end over stub observations, calls no model, judges each program once, resumes, and judges a RUNNER_ERROR row again.
+  GENERATION  Fuzz._one under the pair judge: both sides refuse, one correction naming A's error, then the pair judges the
+            program; a pair run's report is pair-report.md and it writes no report.md.
   FAMILIES  a compiler without `--emit-tree` stops the run naming W1-2 (_never keeps every program); a dump with no family line
-            stops it; the families of a dump are read; a refused program has none.
+            stops it; the families of a dump are read; a program with no tree is counted apart; the names are CilFamily's.
   REPORT    a B refusal whose error codes are all CIL is an admission gap, a warning's code is no refusal's; every other class
             in LEADS is a lead.
-  FLAGS     pair mode refuses the Claude and files writers, --families and --limit without --replay, --replay with a model.
+  FLAGS     through differential_fuzz.main, its real parser and dispatch: pair mode refuses the Claude and files writers,
+            --families and --limit without --replay, --replay with a model, an empty or unknown family; a pair flag without
+            --pair never starts a GnuCOBOL night; the default writer reaches the pair night.
 """
 import argparse
 import contextlib
@@ -36,7 +41,7 @@ from differential_fuzz import Observation
 
 fp = selftest_cases.subject(__file__)   # scripts/fuzz_pair.py
 PAIR = fp.PairMode("csharp", "cecil")
-_Parser = argparse.ArgumentParser         # the flags under test are differential_fuzz.py's, rebuilt here: this file is no CLI
+_Parser = argparse.ArgumentParser         # replay's `ap`, unused unless it refuses
 
 
 def _refuses(fn) -> str:
@@ -137,17 +142,44 @@ def case_03_stored_programs_are_distinct_by_content(expect):
     expect("a missing directory is refused", _refuses(lambda: fp.stored_programs([base / "absent"])) != "")
 
 
+def _night(base: Path, run: str, verdict: str, text: str = "SAME PROGRAM\n") -> Path:
+    d = base / run / "programs"
+    d.mkdir(parents=True)
+    (d / "fz00003.cob").write_text(text, encoding="utf-8", newline="\n")
+    (base / run / "results.jsonl").write_text(json.dumps({"id": "fz00003", "source": "programs/fz00003.cob", "verdict": verdict}) + "\n",
+                                              encoding="utf-8", newline="\n")
+    return base / run
+
+
+def case_03a_a_text_is_left_out_only_when_every_copy_was_refused(expect):
+    base = scratch_dir("fuzz-pair-copies-")
+    early, late = _night(base, "fuzz-20261101", "BOTH_REJECT"), _night(base, "fuzz-20261201", "THEY_REJECT")
+    stored, dupes = fp.stored_programs([early, late])
+    expect("a text refused by both in one night and compiled by WiseOwl in a later one is judged, through its compiled copy",
+           dupes == 1 and [(p.path.parent.parent.name, p.recorded) for p in stored] == [("fuzz-20261201", "THEY_REJECT")]
+           and [p for p in stored if p.recorded not in fp.MODEL_REFUSED] == stored, stored)
+    stored, _ = fp.stored_programs([late, early])
+    expect("whatever the path order", [p.recorded for p in stored] == ["THEY_REJECT"], stored)
+    both = _night(base, "fuzz-20261202", "NO_PROGRAM")
+    stored, _ = fp.stored_programs([early, both])
+    expect("a text every copy of which was the model's failure is left out", [p.recorded for p in stored if p.recorded not in fp.MODEL_REFUSED] == []
+           and len(stored) == 1, stored)
+
+
 def case_04_a_replay_judges_each_program_once_and_resumes(expect):
     base = scratch_dir("fuzz-pair-replay-")
     r1, r2 = _corpus(base)
     cobol = base / "cobol.exe"
     cobol.write_text("", encoding="utf-8", newline="\n")
     seen: list[str] = []
+    broken = {"C"}      # the first pass's harness fails on fz00001 (its text starts C): a RUNNER_ERROR row
 
     def fresh(run, entry, name):
         side = "A" if run.work.name == "csharp" else "B"
         seen.append(f"{side}:{name}")
         text = (run.root / entry["source"]).read_text(encoding="utf-8")
+        if side == "A" and text[:1] in broken:
+            raise OSError("the work directory is held by another process")
         if side == "B" and text.startswith("D"):
             return Observation(False, 1, "error: the selected back end does not compile this program:\n  x.cob(1,1): error CIL0001: "
                                "the cecil back end does not compile the MOVE statement: a receiving operand (WS-A) yet; use csharp", ["CIL0001"])
@@ -160,15 +192,24 @@ def case_04_a_replay_judges_each_program_once_and_resumes(expect):
         df.observe_fresh = fresh
         with contextlib.redirect_stdout(io.StringIO()):
             rc = fp.replay(args, _Parser(), PAIR, out)
+            first_rows = [json.loads(line)["verdict"] for line in (out / "results.jsonl").read_text(encoding="utf-8").splitlines()]
+            broken.clear()
             first = len(seen)
+            fp.replay(args, _Parser(), PAIR, out)
+            second = len(seen)
             fp.replay(args, _Parser(), PAIR, out)
     finally:
         df.observe_fresh = saved
     rows = [json.loads(line) for line in (out / "results.jsonl").read_text(encoding="utf-8").splitlines()]
     by = {r["origin"].rsplit("/", 1)[-1]: r["verdict"] for r in rows}
+    expect("the first pass records the harness's failure as a RUNNER_ERROR row", sorted(first_rows) == ["AGREE", "RUNNER_ERROR", "THEY_REJECT"],
+           first_rows)
     expect("each distinct program is judged once, by both sides, with the verdict classes; the recorded BOTH_REJECT is left out",
            rc == 0 and by == {"fz00000.cob": "AGREE", "fz00001.cob": "OUTPUT_DIFFERS", "fz00008.cob": "THEY_REJECT"} and len(rows) == 3, by)
-    expect("a second run over the same --out judges nothing again", len(seen) == first and len(rows) == 3, (first, len(seen)))
+    expect("a rerun judges the RUNNER_ERROR program again (A, B, A once more) and its stale row is gone; a third judges nothing",
+           second - first == 3 and len(seen) == second
+           and "RUNNER_ERROR" not in by.values(), (first, second, len(seen)))
+    expect("a replay writes pair-report.md and no GnuCOBOL report.md", not (out / "report.md").exists())
     report = (out / "pair-report.md").read_text(encoding="utf-8")
     expect("the CIL refusal is an admission gap with its reason, the output difference the one disagreement",
            "admission gaps, not disagreements): 1" in report and "1 x the cecil back end does not compile the MOVE statement" in report
@@ -211,6 +252,12 @@ def case_05_generation_under_the_pair_judge(expect):
     expect.equal("B is observed first, A when B refused, and A once more for the stability check",
                  calls, ["b:PROCEDURE DIVISION. BAD", "a:PROCEDURE DIVISION. BAD", "b:PROCEDURE DIVISION. GOOD",
                          "a:PROCEDURE DIVISION. GOOD", "a:PROCEDURE DIVISION. GOOD"])
+    (one / "results.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8", newline="\n")
+    written = df.Fuzz.write_report(fake)
+    report = (one / "pair-report.md").read_text(encoding="utf-8")
+    expect("a pair run's report (Fuzz.write_report, every REPORT_EVERY rows and at the end) is pair-report.md, with no report.md",
+           written == one / "pair-report.md" and not (one / "report.md").exists() and "Disagreements, each a lead: 1" in report
+           and "GnuCOBOL" not in report, report)
 
 
 def _runner(text: str, rc: int = 0):
@@ -223,9 +270,24 @@ def case_06_families_need_the_emit_tree(expect):
     dump = "node Program\n  family: Move\n  family: Display\n"
     expect.equal("a dump with family lines is accepted", _refuses(lambda: fp.require_emit_tree("cobol", _runner(dump))), "")
     expect("a dump with no family line stops the run", "family: NAME" in _refuses(lambda: fp.require_emit_tree("cobol", _runner("node Program"))))
-    expect("the families of a dump are read, a refused program has none",
+    expect("the families of a dump are read, a program with no tree has None",
            fp.tree_families("cobol", Path("x.cob"), _runner(dump)) == {"Move", "Display"}
-           and fp.tree_families("cobol", Path("x.cob"), _runner(dump, 1)) == set())
+           and fp.tree_families("cobol", Path("x.cob"), _runner(dump, 1)) is None)
+    programs = [fp.Stored(f"{i:064x}", Path(f"p{i}.cob"), "", "") for i in range(3)]
+    trees = {"p0.cob": {"Move"}, "p1.cob": None, "p2.cob": {"Display"}}
+    kept, no_tree, unwanted = fp.by_families(programs, {"Move"}, lambda path: trees[path.name])
+    expect("a program with no tree and one with no wanted family are each counted, never dropped unseen",
+           [p.path.name for p in kept] == ["p0.cob"] and (no_tree, unwanted) == (1, 1), (kept, no_tree, unwanted))
+    known = fp.known_families()
+    expect("the family names are CilFamily's members (CilFamilies.cs)", {"Move", "Display", "ProgramShell", "BinderResidue"} <= set(known)
+           and "CilFamily" not in known and "Refused" not in known, known)
+    expect.equal("a family list parses", fp.parse_families(" Move , Display ", known), {"Move", "Display"})
+    for bad in (",", "", "Move,Dispaly"):
+        try:
+            fp.parse_families(bad, known)
+            expect(f"--families {bad!r} is refused", False)
+        except ValueError:
+            expect(f"--families {bad!r} is refused", True)
 
 
 def case_07_a_cil_refusal_is_a_gap_and_everything_else_a_lead(expect):
@@ -245,33 +307,56 @@ def case_07_a_cil_refusal_is_a_gap_and_everything_else_a_lead(expect):
     expect("THEY_CRASH is a lead class and AGREE is not", fp.THEY_CRASH in fp.LEADS and "AGREE" not in fp.LEADS)
 
 
-def _parse(*argv: str):
-    ap = _Parser()
-    for flag, kw in (("--model", {}), ("--writer", {"default": "ollama"}), ("--count", {"type": int}), ("--hours", {"type": float}),
-                     ("--bake-off", {}), ("--report", {}), ("--limit", {"type": int}), ("--families", {}), ("--pair", {}),
-                     ("--jobs", {"type": int, "default": 2}), ("--clauses", {"default": "14.9"}), ("--temperature", {"type": float, "default": 0.3}),
-                     ("--repairs", {"type": int, "default": 3}), ("--seed", {"type": int, "default": 1}), ("--cobol", {"default": sys.executable}),
-                     ("--out", {})):
-        ap.add_argument(flag, **kw)
-    ap.add_argument("--replay", nargs="+")
-    ap.add_argument("--in-order", action="store_true")
-    ap.add_argument("--keep", action="store_true")
-    return ap, ap.parse_args(list(argv))
+def _main(*argv: str) -> str:
+    """differential_fuzz.main(argv), its real parser and its dispatch to fuzz_pair: the text of its refusal, or "" when it returns."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        return _refuses(lambda: df.main(list(argv)))
+
+
+class _NoNight:
+    """Stands for differential_fuzz.Fuzz: records the Settings it is given; a GnuCOBOL night (pair None) is a failure."""
+    settings: list = []
+
+    def __init__(self, s):
+        assert s.pair is not None, "a pair flag started a GnuCOBOL night"
+        _NoNight.settings.append(s)
+
+    def run(self):
+        pass
 
 
 def case_08_pair_mode_refuses_the_flags_it_cannot_honour(expect):
     both = "wiseowl:csharp,wiseowl:cecil"
-    for name, argv in (("--writer claude", ("--pair", both, "--writer", "claude", "--model", "m", "--count", "1")),
-                       ("--writer files", ("--pair", both, "--writer", "files", "--model", "m", "--count", "1")),
-                       ("--families without --replay", ("--pair", both, "--families", "Move", "--model", "m", "--count", "1")),
-                       ("--limit without --replay", ("--pair", both, "--limit", "5", "--model", "m", "--count", "1")),
-                       ("--replay with a model", ("--pair", both, "--replay", ".", "--model", "m")),
-                       ("--replay without --pair", ("--replay", ".")),
-                       ("a model without --count", ("--pair", both, "--model", "m")),
-                       ("--pair without a model", ("--pair", both, "--count", "1")),
-                       ("a bad pair", ("--pair", "wiseowl:csharp", "--model", "m", "--count", "1"))):
-        ap, ns = _parse(*argv)
-        expect(f"{name} is refused", _refuses(lambda: fp.main(ns, ap)) != "")
+    cobol = ("--cobol", sys.executable)
+    out = scratch_dir("fuzz-pair-main-")
+    empty = str(scratch_dir("fuzz-pair-no-programs-"))     # a replay a broken refusal would start judges nothing, writes only here
+    saved = df.Fuzz
+    try:
+        df.Fuzz = _NoNight
+        for name, argv, says in (
+                ("--writer claude", ("--pair", both, "--writer", "claude", "--model", "m", "--count", "1"), "local model only"),
+                ("--writer files", ("--pair", both, "--writer", "files", "--model", "m", "--count", "1"), "local model only"),
+                ("--families without --replay", ("--pair", both, "--families", "Move", "--model", "m", "--count", "1"), "give --replay"),
+                ("--limit without --replay", ("--pair", both, "--limit", "5", "--model", "m", "--count", "1"), "--limit samples"),
+                ("--replay with a model", ("--pair", both, "--replay", empty, "--model", "m"), "calls no model"),
+                ("--replay without --pair", ("--replay", empty, "--model", "m", "--count", "5"), "modes of --pair"),
+                ("--families without --pair", ("--families", "Move", "--model", "m", "--count", "5"), "modes of --pair"),
+                ("--limit without --pair", ("--limit", "5", "--model", "m", "--count", "5"), "modes of --pair"),
+                ("an empty --families", ("--pair", both, "--replay", empty, "--families", ","), "names no family"),
+                ("an unknown family", ("--pair", both, "--replay", empty, "--families", "Move,Dispaly"), "unknown family Dispaly"),
+                ("a model without --count", ("--pair", both, "--model", "m"), "--count or --hours"),
+                ("--pair without a model", ("--pair", both, "--count", "1"), "needs --model"),
+                ("a bad pair", ("--pair", "wiseowl:csharp", "--model", "m", "--count", "1"), "names two sides")):
+            said = _main(*argv, *cobol, "--out", str(out / "refused"))
+            expect(f"{name} is refused: {says}", says in said, said)
+        _NoNight.settings.clear()
+        said = _main("--pair", both, "--model", "m", "--count", "1", "--out", str(out), *cobol)
+    finally:
+        df.Fuzz = saved
+    ran = _NoNight.settings
+    expect("--pair with a model and a count, no --writer, reaches the pair night: the default writer is ollama",
+           said == "" and len(ran) == 1 and ran[0].writer == "ollama" and ran[0].pair == PAIR, (said, ran))
 
 
 if __name__ == "__main__":
