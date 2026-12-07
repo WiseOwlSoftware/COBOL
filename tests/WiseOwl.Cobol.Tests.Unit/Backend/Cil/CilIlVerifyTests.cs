@@ -132,27 +132,167 @@ public sealed class CilIlVerifyTests
         Assert.Contains(IlVerifier.Unexpected(IlVerifier.Verify(planted)), f => f.Text.StartsWith("Shapes::Run:", StringComparison.Ordinal) && f.Text.Contains("StackUnderflow", StringComparison.Ordinal));
     }
 
-    /// <summary>A write into a <c>readonly</c> field outside its constructor is NOT the tagged address-of class: the class is
-    /// recognized by the instruction, so a <c>stsfld</c> of an initonly field stays a finding.</summary>
+    // THE PLANTED DEFECTS BELOW (kb/Work PB6846 review R1-1, R1-2). Each plants ONE defect at the head of the lowered program's
+    // dispatcher, in its entry block, and asserts that defect's own finding: ILVerify verifies no block reached only through a
+    // block that reported a finding (IlVerifier's summary), so the dispatcher's own tagged sites, all behind its entry block, are
+    // not reported in the first run of a planted image, and a second defect behind the first would be invisible too.
+
+    /// <summary>A write into a <c>readonly</c> field outside its constructor is NOT the tagged address-of class: a <c>stsfld</c>
+    /// of an initonly field stays a finding.</summary>
     [Fact]
     public void AWriteToAnInitOnlyField_IsNotTheTaggedClass()
     {
-        byte[] planted = Rewrite(CompileLowered(new CecilBackend()), module =>
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            // default(T) stored to the initonly static: a store, never an address.
+            VariableDefinition tmp = p.Local(p.InitOnly.FieldType);
+            return [Instruction.Create(OpCodes.Ldloca, tmp), Instruction.Create(OpCodes.Initobj, p.InitOnly.FieldType),
+                Instruction.Create(OpCodes.Ldloc, tmp), Instruction.Create(OpCodes.Stsfld, p.InitOnly)];
+        });
+        AssertUntaggedInDispatcher(planted, "InitOnly");
+    }
+
+    /// <summary>An <c>initobj</c> THROUGH the address of a readonly static is not the address-of class: the address is written
+    /// through, so the <c>ldsflda</c> stays a finding (R1-2).</summary>
+    [Fact]
+    public void AWriteThroughTheAddressOfAnInitOnlyField_IsNotTheTaggedClass()
+    {
+        byte[] planted = PlantInDispatcher(p => [Instruction.Create(OpCodes.Ldsflda, p.InitOnly), Instruction.Create(OpCodes.Initobj, p.InitOnly.FieldType)]);
+        AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
+    }
+
+    /// <summary>A native int stored into an ordinary <c>object</c> local (a reference forged from an integer) is not the unpin
+    /// idiom (R1-1).</summary>
+    [Fact]
+    public void AnIntegerStoredIntoAnObjectLocal_IsNotTheUnpinIdiom()
+    {
+        byte[] planted = PlantInDispatcher(p => StoreNativeInt(1234, p.Local(p.Module.TypeSystem.Object)));
+        AssertUntaggedInDispatcher(planted, "StackUnexpected");
+    }
+
+    /// <summary>A native int stored into an UNPINNED by-ref local is not the unpin idiom (R1-1).</summary>
+    [Fact]
+    public void AnIntegerStoredIntoAnUnpinnedByRefLocal_IsNotTheUnpinIdiom()
+    {
+        byte[] planted = PlantInDispatcher(p => StoreNativeInt(1234, p.Local(new ByReferenceType(p.Module.TypeSystem.Int32))));
+        AssertUntaggedInDispatcher(planted, "StackUnexpected");
+    }
+
+    /// <summary>A NON-ZERO native int stored into a pinned by-ref local is not the unpin idiom, which stores zero (R1-1).</summary>
+    [Fact]
+    public void ANonZeroStoredIntoAPinnedLocal_IsNotTheUnpinIdiom()
+    {
+        byte[] planted = PlantInDispatcher(p => StoreNativeInt(1234, p.Local(new PinnedType(new ByReferenceType(p.Module.TypeSystem.Int32)))));
+        AssertUntaggedInDispatcher(planted, "StackUnexpected");
+    }
+
+    /// <summary>The same three instructions with zero, into a pinned by-ref local, ARE the unpin idiom: the shape the three tests
+    /// above stay outside of.</summary>
+    [Fact]
+    public void AZeroStoredIntoAPinnedLocal_IsTheUnpinIdiom()
+    {
+        byte[] planted = PlantInDispatcher(p => StoreNativeInt(0, p.Local(new PinnedType(new ByReferenceType(p.Module.TypeSystem.Int32)))));
+        IReadOnlyList<IlFinding> findings = IlVerifier.Verify(planted);
+        Assert.Empty(IlVerifier.Unexpected(findings));
+        Assert.Contains(findings, f => f.Class == IlVerifier.UnpinIdiom && f.Text.StartsWith(DispatcherPrefix, StringComparison.Ordinal));
+    }
+
+    /// <summary>A TAGGED site hides nothing: an <c>in</c> pass of a readonly profile (the address-of idiom, as the lowering emits
+    /// it) planted in the dispatcher's entry block, and a stack underflow in the loop-test block reached only through it. ILVerify
+    /// alone never verifies the loop test; the verifier's second run over the neutralized copy reports the underflow.</summary>
+    [Fact]
+    public void ADefectBehindATaggedSite_IsReported()
+    {
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            Instruction loopTest = p.Dispatcher.Body.Instructions.Single(i => i.OpCode == OpCodes.Blt_Un);
+            p.Il.InsertBefore(loopTest, Instruction.Create(OpCodes.Pop));
+            return InPassOfAProfile(p);
+        });
+        IReadOnlyList<IlFinding> findings = IlVerifier.Verify(planted);
+        Assert.Contains(findings, f => f.Class == IlVerifier.AddressOfInitOnly && f.Text.StartsWith(DispatcherPrefix, StringComparison.Ordinal));
+        Assert.Contains(IlVerifier.Unexpected(findings), f => f.Text.StartsWith(DispatcherPrefix + " StackUnderflow", StringComparison.Ordinal));
+    }
+
+    /// <summary>A write through the address of a profile whose other sites are the idiom, in the loop-test block reached only
+    /// through an idiom site's entry block: the first run never reaches the write and the neutralized copy (the profile no longer
+    /// readonly) does not call it one, so the verifier reports it as unreached.</summary>
+    [Fact]
+    public void AWriteBehindATaggedSiteOfTheSameField_IsReported()
+    {
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            Instruction loopTest = p.Dispatcher.Body.Instructions.Single(i => i.OpCode == OpCodes.Blt_Un);
+            FieldDefinition profile = (FieldDefinition)InPassOfAProfile(p).Single(i => i.OpCode == OpCodes.Ldsflda).Operand;
+            p.Il.InsertBefore(loopTest, Instruction.Create(OpCodes.Ldsflda, profile));
+            p.Il.InsertBefore(loopTest, Instruction.Create(OpCodes.Initobj, profile.FieldType));
+            return InPassOfAProfile(p);
+        });
+        Assert.Contains(IlVerifier.Unexpected(IlVerifier.Verify(planted)),
+            f => f.Text.StartsWith(DispatcherPrefix + " InitOnly", StringComparison.Ordinal) && f.Text.Contains("unreached", StringComparison.Ordinal));
+    }
+
+    private const string DispatcherPrefix = "_PRG_VERIFYME::__Dispatch:";
+
+    /// <summary>Where a test plants: the lowered program's module, its dispatcher, the dispatcher's IL processor and an initonly
+    /// static profile.</summary>
+    private sealed record PlantSite(ModuleDefinition Module, MethodDefinition Dispatcher, ILProcessor Il, FieldDefinition InitOnly)
+    {
+        public VariableDefinition Local(TypeReference type)
+        {
+            VariableDefinition local = new(type);
+            Dispatcher.Body.Variables.Add(local);
+            return local;
+        }
+    }
+
+    /// <summary>The Cecil image of the lowered program with the instructions <paramref name="plant"/> returns inserted at the head
+    /// of the dispatcher (<paramref name="plant"/> may also change the dispatcher elsewhere).</summary>
+    private static byte[] PlantInDispatcher(Func<PlantSite, IEnumerable<Instruction>> plant) =>
+        Rewrite(s_loweredByCecil.Value, module =>
         {
             TypeDefinition program = module.Types.Single(t => t.Name.StartsWith("_PRG_", StringComparison.Ordinal));
-            FieldDefinition initOnly = program.Fields.First(f => f.IsStatic && f.IsInitOnly && f.FieldType.IsValueType);
-            MethodDefinition dispatch = program.Methods.Single(m => m.Name == "__Dispatch");
-            // default(T) stored to the initonly static, at the head of the dispatcher: a store, never an address.
-            ILProcessor il = dispatch.Body.GetILProcessor();
-            Instruction first = dispatch.Body.Instructions[0];
-            VariableDefinition tmp = new(initOnly.FieldType);
-            dispatch.Body.Variables.Add(tmp);
-            il.InsertBefore(first, Instruction.Create(OpCodes.Ldloca, tmp));
-            il.InsertBefore(first, Instruction.Create(OpCodes.Initobj, initOnly.FieldType));
-            il.InsertBefore(first, Instruction.Create(OpCodes.Ldloc, tmp));
-            il.InsertBefore(first, Instruction.Create(OpCodes.Stsfld, initOnly));
+            MethodDefinition dispatcher = program.Methods.Single(m => m.Name == "__Dispatch");
+            ILProcessor il = dispatcher.Body.GetILProcessor();
+            Instruction first = dispatcher.Body.Instructions[0];
+            foreach (Instruction i in plant(new PlantSite(module, dispatcher, il, program.Fields.First(f => f.IsStatic && f.IsInitOnly && f.FieldType.IsValueType))).ToList())
+                il.InsertBefore(first, i);
         });
-        Assert.Contains(IlVerifier.Unexpected(IlVerifier.Verify(planted)), f => f.Text.Contains("InitOnly", StringComparison.Ordinal));
+
+    private static readonly Lazy<byte[]> s_loweredByCecil = new(() => CompileLowered(new CecilBackend()));
+
+    /// <summary><c>ldc.i4 value; conv.u; stloc local</c>: the unpin idiom's three instructions.</summary>
+    private static Instruction[] StoreNativeInt(int value, VariableDefinition local) =>
+        [Instruction.Create(OpCodes.Ldc_I4, value), Instruction.Create(OpCodes.Conv_U), Instruction.Create(OpCodes.Stloc, local)];
+
+    /// <summary>A copy of the dispatcher's first <c>in</c> pass of a readonly profile, as the lowering emits it
+    /// (<c>Int128 value; ldc.i4.0; ldsflda profile; ldc.i4.0; call CobolNum.Store</c>), its result popped.</summary>
+    private static Instruction[] InPassOfAProfile(PlantSite p)
+    {
+        IList<Instruction> body = p.Dispatcher.Body.Instructions;
+        int address = body.IndexOf(body.First(i => i.OpCode == OpCodes.Ldsflda));
+        int call = body.IndexOf(body.Skip(address).First(i => i.OpCode == OpCodes.Call));
+        // the value: ldc.i8 and its conversion, the two instructions before the rounding-mode ldc.i4.0
+        return [.. body.Skip(address - 3).Take(call - address + 4).Select(Clone), Instruction.Create(OpCodes.Pop)];
+    }
+
+    private static Instruction Clone(Instruction i) => i.Operand switch
+    {
+        null => Instruction.Create(i.OpCode),
+        int v => Instruction.Create(i.OpCode, v),
+        long v => Instruction.Create(i.OpCode, v),
+        sbyte v => Instruction.Create(i.OpCode, v),
+        FieldReference f => Instruction.Create(i.OpCode, f),
+        MethodReference m => Instruction.Create(i.OpCode, m),
+        _ => throw new InvalidOperationException($"the in pass holds an unexpected operand: {i}"),
+    };
+
+    /// <summary>The planted dispatcher defect is reported untagged, with its code (and its offset, when given).</summary>
+    private static void AssertUntaggedInDispatcher(byte[] planted, string code, int? offset = null)
+    {
+        IReadOnlyList<IlFinding> findings = IlVerifier.Verify(planted);
+        Assert.True(IlVerifier.Unexpected(findings).Any(f => f.Text.StartsWith($"{DispatcherPrefix} {code}:", StringComparison.Ordinal)
+            && (offset is null || f.Text.Contains($"Offset={offset}]", StringComparison.Ordinal))), $"no untagged {code}:\n{Join(findings)}");
     }
 
     /// <summary>A reference the compile's set does not hold is a finding, never a silent pass.</summary>
