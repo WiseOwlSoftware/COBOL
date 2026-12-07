@@ -115,6 +115,114 @@ public sealed class ChoiceIndicatorsEditionGateTests
             $"{construct} at {edition}: COBOL2104 judges a construct the edition refuses:\n" + string.Join("\n", errors));
     }
 
+    /// <summary>⛔ ONE CONSTRUCT, ONE REFUSAL (kb/Work PB6883): a phrase written twice is one construct the edition refuses, and the
+    /// gate reports it once, not once per occurrence (GOBACK RAISING … RAISING drew COBOL0879 twice).</summary>
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void ARepeatedConstructTheEditionRefuses_IsRefusedExactlyOnce(string construct, string source, int edition, string gateCode)
+    {
+        var errors = ErrorsAt(source, edition);
+        Assert.True(errors.Count(e => e.Contains(gateCode, StringComparison.Ordinal)) == 1,
+            $"{construct} at {edition}: {gateCode} must be reported once:\n" + string.Join("\n", errors));
+    }
+
+    private const string ExitProgramRaising = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PEX.
+        PROCEDURE DIVISION.
+        MAIN.
+            EXIT PROGRAM RAISING EXCEPTION EC-ALL.
+        """;
+
+    /// <summary>The diagnostic text at 85, for the construct the GOBACK and EXIT forms share: the edition that introduced it and
+    /// the rule, once per statement, whether GOBACK writes the phrase once, twice or EXIT PROGRAM writes it.</summary>
+    [Theory]
+    [InlineData(GobackRaising, "GOBACK RAISING written twice")]
+    [InlineData(ExitProgramRaising, "EXIT PROGRAM RAISING")]
+    public void TheRaisingPhraseAt85_IsOneCobol0879NamingItsEdition(string source, string what)
+    {
+        var errors = ErrorsAt(source, 85).Where(e => e.Contains("COBOL0879", StringComparison.Ordinal)).ToList();
+        Assert.True(errors.Count == 1, $"{what}: one COBOL0879 expected, got {errors.Count}:\n" + string.Join("\n", errors));
+        Assert.Contains("the GOBACK / EXIT ... RAISING phrase requires COBOL-2002 (targeting COBOL-85)", errors[0], StringComparison.Ordinal);
+    }
+
+    private const string GroupUsageTwice = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PGU.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G GROUP-USAGE NATIONAL GROUP-USAGE NATIONAL.
+           05 A PIC N.
+        PROCEDURE DIVISION.
+        MAIN.
+            STOP RUN.
+        """;
+
+    private const string AnyLengthTwice = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PAL.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 B PIC X ANY LENGTH ANY LENGTH.
+        PROCEDURE DIVISION USING B.
+        MAIN.
+            GOBACK.
+        """;
+
+    private const string GroupUsageInTwoEntries = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PG2.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G GROUP-USAGE NATIONAL.
+           05 A PIC N.
+        01 H GROUP-USAGE NATIONAL.
+           05 C PIC N.
+        PROCEDURE DIVISION.
+        MAIN.
+            STOP RUN.
+        """;
+
+    private const string MoveSubscripts = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T.
+           05 E PIC 9 OCCURS 5.
+        01 I PIC 9 VALUE 1.
+        01 J PIC 9 VALUE 2.
+        PROCEDURE DIVISION.
+        MAIN.
+            MOVE E (I * 1) TO E (J * 1).
+            STOP RUN.
+        """;
+
+    /// <summary>⛔ TWO INDEPENDENT OCCURRENCES ARE TWO CONSTRUCTS (kb/Work PB6883 review R2-2): the arithmetic subscripts of a MOVE's
+    /// sending and receiving operands are two sites, each refused where it stands, as on main; only a format phrase written twice is one.</summary>
+    [Fact]
+    public void TwoSubscriptsOfOneMoveAt85_AreTwoRefusals()
+    {
+        var all = ErrorsAt(MoveSubscripts, 85);
+        var errors = all.Where(e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("subscript", StringComparison.OrdinalIgnoreCase)).ToList();
+        Assert.True(errors.Count == 2, "two COBOL0900 expected, one per subscript:\n" + string.Join("\n", all));
+        Assert.NotEqual(errors[0], errors[1]);   // two positions
+    }
+
+    /// <summary>⛔ THE RULE IS THE ARM'S, NOT THE PHRASE'S (kb/Work PB6883 review R1-4, R2-2): every gate of the parse arm reports a
+    /// construct once among the format phrases of one statement or entry, so a data description clause written twice in one entry (its clauses come in any
+    /// order) draws one COBOL0900 at 85, with the text that names the edition, and two entries that each write it draw one each.</summary>
+    [Theory]
+    [InlineData(GroupUsageTwice, "requires COBOL-2002 (targeting COBOL-85) — the GROUP-USAGE clause (", 1)]
+    [InlineData(AnyLengthTwice, "requires COBOL-2002 (targeting COBOL-85) — the ANY LENGTH clause (", 1)]
+    [InlineData(GroupUsageInTwoEntries, "requires COBOL-2002 (targeting COBOL-85) — the GROUP-USAGE clause (", 2)]
+    public void ADataDescriptionClauseAt85_IsOneCobol0900PerEntry(string source, string text, int expected)
+    {
+        var all = ErrorsAt(source, 85);
+        var errors = all.Where(e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains(text, StringComparison.Ordinal)).ToList();
+        Assert.True(errors.Count == expected, $"{expected} COBOL0900 naming the clause expected, got {errors.Count}:\n" + string.Join("\n", all));
+    }
+
     /// <summary>The control: where the construct is in force, a real repetition still draws COBOL2104.</summary>
     [Theory]
     [MemberData(nameof(Cases))]

@@ -993,7 +993,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 UseTierEmitter.EmitScopeTiers(w, decls,
                     i => $"__sel = {dispatch.RunUseCall(i, decls[i].Range)}; break;", $"__sel == {RuntimeApi.Access.DispatchResultNoHandler}");
                 if (decls.Any(d => d.EcEntries is not null))
-                    w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en) __sel = __EcDispatch(__ec!, __f);   // F3 tiers behind F1 (GR3c–g)");
+                    w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en) {RuntimeApi.FileUseSelected("__f", "__sel = __EcDispatch(__ec!, __f);")}   // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)");
                 if (dispatch.OuterGlobalUse)
                     w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __outer.__RunGlobalUse(__f)) __sel = {RuntimeApi.Access.DispatchResultNormal};   // outward GLOBAL walk (GR4b)");
             }

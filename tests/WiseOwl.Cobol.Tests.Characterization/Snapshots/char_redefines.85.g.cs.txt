@@ -48,7 +48,7 @@ internal sealed class _PRG_CHAR_REDEFINES : ICobolProgram
                 case 0:   // MAIN-PARA
                 {
 #line (13, 12) - (13, 28) 21 "char_redefines.cob"
-                    WS_A = (long)(CobolNum.Store(1234L, 0, _P_0, CobolRounding.Truncation));
+                    WS_A = (long)(CobolNum.Store((Int128)(1234L), 0, _P_0));
 #line (14, 12) - (14, 25) 21 "char_redefines.cob"
                     global::System.Console.WriteLine(CobolNum.DisplayDecimal(WS_A, _P_1, false));
 #line (15, 12) - (15, 32) 21 "char_redefines.cob"

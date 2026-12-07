@@ -104,10 +104,14 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     public string SendOnce(string expr, int receivers, string stem)
     {
         if (receivers <= 1) return expr;
-        string tmp = $"__{stem}{Names.NextStoreTmp()}";
+        string tmp = SendOnceName(stem);
         Writer.Line($"var {tmp} = {expr};   // ONE evaluation of the sending operand (ISO §2023:14.9.39.4 GR16)");
         return tmp;
     }
+
+    /// <summary>The name of the local that carries a sender evaluated once: <c>__</c>, <paramref name="stem"/> and the unit's next store-temporary number. The one spelling of it
+    /// for the text (<see cref="SendOnce"/>) and the tree (<c>SetNodes</c>).</summary>
+    public string SendOnceName(string stem) => $"__{stem}{Names.NextStoreTmp()}";
 
     /// <summary>⛔ THE COMPILATION'S DISPLAY OVER-PUNCH CONVENTION (kb/Work PB803, owner decision 2026-09-09;
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE

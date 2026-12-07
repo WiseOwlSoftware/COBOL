@@ -58,7 +58,7 @@ internal sealed class _PRG_CHAR_INITIALIZE : ICobolProgram
                 case 0:   // MAIN-PARA
                 {
 #line (10, 12) - (10, 28) 21 "char_initialize.cob"
-                    WS_REC.WS_N = (long)(CobolNum.Store(0L, 0, _P_1, CobolRounding.Truncation));
+                    WS_REC.WS_N = (long)(CobolNum.Store((Int128)(0L), 0, _P_1));
 #line hidden
                     WS_REC.WS_A = new string(' ', 4);
 #line (11, 12) - (11, 28) 21 "char_initialize.cob"

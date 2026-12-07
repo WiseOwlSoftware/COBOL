@@ -25,10 +25,11 @@ internal sealed class TreeEmission
     /// <param name="selfType">The qualified name of the program class the unit's code stands in.</param>
     /// <param name="staticRootFields">The unit's static root fields (<c>StorageTierSlice.StaticRootFields</c>): a name in neither set is an instance member.</param>
     /// <param name="staticIndexCells">The unit's static index cells (<c>StorageTierSlice.StaticIndexCells</c>).</param>
-    public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells)
+    /// <param name="ownProfiles">The <c>NumProfile</c> fields the unit's class declares (<c>RecordStructEmitter.ProfiledItems</c>).</param>
+    public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlySet<string> ownProfiles)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
-        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells);
+        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, ownProfiles);
     }
 }
