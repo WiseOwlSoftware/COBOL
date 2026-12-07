@@ -231,7 +231,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(ctx.Edition, c.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), c.cobolWord(),
-            "SORT/MERGE COLLATING SEQUENCE", clauses.Format);
+            "SORT/MERGE COLLATING SEQUENCE", clauses.Format, Constructs.SortCollatingNational2002);
         // The written names are the phrase's §2023:8.3.2.2 uses (kb/Work PB3153); the screens below read the definitions.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) ctx.Data.SpecialNames.UseAlphabetName(word);
 

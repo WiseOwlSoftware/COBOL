@@ -39,17 +39,20 @@ internal static class ChoiceIndicators
     /// <param name="alternative">The alternative as the figure names it ("the RAISING phrase").</param>
     /// <param name="clause">The clause whose general format this is ("14.9.18.2"), so the message cites the
     /// FIGURE as well as §2023:5.2.6.4.</param>
+    /// <param name="construct">REQUIRED, never defaulted (kb/Work PB6881): the construct-catalogue row the edition gate reports the
+    /// alternative under; <c>null</c>, written at the call, where the alternative is in force at every edition. See the count overload
+    /// for why a repeat of a construct the edition refuses is not also reported here.</param>
     /// <param name="clause1985">REQUIRED, never defaulted (kb/Work PB6444): the 1985 locator of the same general format
     /// ("X.3.1.2") where COBOL-85 has one; <c>null</c>, written at the call, where the alternative begins later. COBOL-85 then
     /// has no clause to cite and the message names §2023's, printed with its own standard (<see cref="EditionInfo.Designated"/>),
     /// never a 1985 locator composed from the later clause number, which no 1985 text holds.</param>
     public static T? AtMostOnce<T>(EditionContext edition, T[] occurrences,
-                                   string statement, string alternative, string clause, string? clause1985)
+                                   string statement, string alternative, string clause, string? clause1985, string? construct)
         where T : ParserRuleContext
     {
         string later = $"§2023:{clause}";
         AtMostOnce(edition, occurrences.Length, statement, alternative,
-            clause1985 is null ? EditionInfo.Designated(later) : edition.Edition.CiteRule($"§1985:{clause1985}", later));
+            clause1985 is null ? EditionInfo.Designated(later) : edition.Edition.CiteRule($"§1985:{clause1985}", later), construct);
         return occurrences.Length > 0 ? occurrences[0] : null;
     }
 
@@ -68,9 +71,15 @@ internal static class ChoiceIndicators
     /// <param name="statement">The construct as the user wrote it, for the message.</param>
     /// <param name="alternative">The alternative as the figure names it.</param>
     /// <param name="format">The general format as the message names it ("ISO §2023:14.9.18.2").</param>
-    public static void AtMostOnce(EditionContext edition, int count, string statement, string alternative, string format)
+    /// <param name="construct">⛔ The construct-catalogue row the edition gate reports the alternative under (kb/Work PB6881), or
+    /// <c>null</c> where the alternative is in force at every edition. A construct the gate REFUSES with an error at the edition in
+    /// force (<see cref="ConstructRegistry.GateErrorCodeAt"/>, the gate's own reading) is the gate's one report: a repetition rule is
+    /// not also applied to a phrase the edition lacks, so the program draws one error per construct, not the gate's and a COBOL2104
+    /// citing a later standard.</param>
+    public static void AtMostOnce(EditionContext edition, int count, string statement, string alternative, string format,
+                                  string? construct)
     {
-        if (count > 1)
+        if (count > 1 && !(construct is not null && ConstructRegistry.GateErrorCodeAt(edition.Edition, construct) is not null))
             edition.Error(DiagnosticCatalog.ChoiceAlternativeRepeated,
                 $"{statement}: {alternative} is specified {count} times; {format}'s general "
                 + edition.Edition.Cite(
@@ -92,12 +101,13 @@ internal static class ChoiceIndicators
     /// <param name="isNational">Whether a FOR phrase is the FOR NATIONAL alternative.</param>
     /// <param name="statement">The clause as the user wrote it, for the message.</param>
     /// <param name="clause">The subclause whose general format prints the pair.</param>
+    /// <param name="construct">The construct row the edition gate reports the FOR phrases under (see the count overload of <c>AtMostOnce</c>).</param>
     public static (T? Alphanumeric, T? National) ForPhrasePair<T>(EditionContext edition, T[] forPhrases,
-        Func<T, bool> isNational, string statement, string clause) where T : ParserRuleContext
+        Func<T, bool> isNational, string statement, string clause, string construct) where T : ParserRuleContext
     {
         var alnum = AtMostOnce(edition, forPhrases.Where(f => !isNational(f)).ToArray(), statement,
-            "the FOR ALPHANUMERIC phrase", clause, clause1985: null);
-        var nat = AtMostOnce(edition, forPhrases.Where(isNational).ToArray(), statement, "the FOR NATIONAL phrase", clause, clause1985: null);
+            "the FOR ALPHANUMERIC phrase", clause, clause1985: null, construct);
+        var nat = AtMostOnce(edition, forPhrases.Where(isNational).ToArray(), statement, "the FOR NATIONAL phrase", clause, clause1985: null, construct);
         return (alnum, nat);
     }
 
@@ -112,14 +122,15 @@ internal static class ChoiceIndicators
     /// phrase is written.</param>
     /// <param name="statement">The clause as the user wrote it, for the message.</param>
     /// <param name="clause">The subclause whose general format prints the pair.</param>
+    /// <param name="construct">The construct row the edition gate reports the FOR phrases under.</param>
     /// <returns>The alphabet-name WORDS as written, so each is identified through the symbol table where it stands.</returns>
     public static (ParserRuleContext? Alphanumeric, ParserRuleContext? National) AlphabetPair<T>(EditionContext edition, T[] forPhrases,
         Func<T, bool> isNational, Func<T, ParserRuleContext> alphabetOf, IReadOnlyList<ParserRuleContext> isForm,
-        string statement, string clause) where T : ParserRuleContext
+        string statement, string clause, string construct) where T : ParserRuleContext
     {
         if (forPhrases.Length == 0)
             return (isForm.Count > 0 ? isForm[0] : null, isForm.Count > 1 ? isForm[1] : null);
-        var (alnum, nat) = ForPhrasePair(edition, forPhrases, isNational, statement, clause);
+        var (alnum, nat) = ForPhrasePair(edition, forPhrases, isNational, statement, clause, construct);
         return (alnum is null ? null : alphabetOf(alnum), nat is null ? null : alphabetOf(nat));
     }
 }
