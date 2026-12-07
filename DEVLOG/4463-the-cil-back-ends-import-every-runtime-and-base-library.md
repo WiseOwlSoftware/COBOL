@@ -1,4 +1,4 @@
-## The CIL back ends import every runtime and base-library reference from a generated catalogue (PB6850)
+## Entry 4463 — 2026-12-06 18:35 PST — The CIL back ends import every runtime and base-library reference from a generated catalogue (PB6850)
 
 W1-9 of PB6838 plan r2 section 4.1. Before: `Backend.Cil` named runtime and BCL members through a hand-written `RuntimeCatalog` and
 reflection (`typeof(...).GetMethod`), so a lowering could call a member nothing declared as callable, and a renamed runtime
@@ -40,3 +40,4 @@ Self-review. Architecture: one mechanism (the catalogue) with the generator, rea
 grammar lives, each pinned by the witness that round-trips it. Duplication: the old catalogue and its reflection helpers are
 gone. Performance: entries are static properties constructing small records on demand, off any compile hot path; the
 importer caches by signature text. Not changed: `RuntimeApi` (the C# printer's text) and `DataItem`/`PicInfo`.
+
