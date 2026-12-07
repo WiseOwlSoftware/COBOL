@@ -43,6 +43,12 @@ internal static class RuntimeInterfaceMembers
         s_runtime.GetType(key, throwOnError: false)
         ?? Type.GetType(key, throwOnError: false);   // not a compilation input: the core library's own metadata, the same for every compilation of this compiler build
 
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library VALUE type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
+    /// False when neither declares the type.</summary>
+    public static bool IsValueType(TypeRef type) => s_valueTypes.GetOrAdd(Key(type), _ => Resolve(type) is { IsValueType: true });
+
+    private static readonly ConcurrentDictionary<string, bool> s_valueTypes = new(StringComparer.Ordinal);
+
     /// <summary>The members <paramref name="type"/> declares ITSELF (its bases' are theirs), or null when the runtime has no such interface.</summary>
     public static ImmutableArray<InterfaceMember>? Declared(TypeRef type) => s_declared.GetOrAdd(Key(type), _ => Resolve(type) is { IsInterface: true } t ? Members(t) : null);
 
@@ -128,6 +134,27 @@ internal static class RuntimeInterfaceMembers
         if (t == typeof(string)) return "string";
         if (t == typeof(object)) return "object";
         return t.FullName ?? t.Name;
+    }
+
+    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rule B4, PB6882 review R1-3), as canonical shapes: the parameters and the return type a lambda of <paramref name="delegateType"/>
+    /// must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments (<c>Func&lt;int, T&gt;</c> returns
+    /// the tree's <c>T</c>). Null when <paramref name="delegateType"/> names no runtime delegate of that arity.</summary>
+    public static (ImmutableArray<string> Parameters, string Return)? DelegateSignature(EmitType delegateType)
+    {
+        var (definition, args) = delegateType switch
+        {
+            RuntimeType r => (r.Type, ImmutableArray<EmitType>.Empty),
+            GenericInstance { Definition: RuntimeType r } g => (r.Type, g.Args),
+            _ => default,
+        };
+        if (definition is null || Resolve(definition) is not { } t || !t.IsSubclassOf(typeof(MulticastDelegate)) || t.GetGenericArguments().Length != args.Length) return null;
+        if (t.GetMethod("Invoke") is not { } invoke) return null;
+        string Of(Type x) => x.IsGenericParameter ? Shape(args[x.GenericParameterPosition])
+            : x.IsArray ? Of(x.GetElementType()!) + "[]"
+            : x.IsByRef ? Of(x.GetElementType()!)
+            : x.IsConstructedGenericType ? $"{Shape(x.GetGenericTypeDefinition())}<{string.Join(", ", x.GetGenericArguments().Select(Of))}>"
+            : Shape(x);
+        return ([.. invoke.GetParameters().Select(p => p.ParameterType.IsByRef ? (p.IsOut ? "out " : p.IsIn ? "in " : "ref ") + Of(p.ParameterType) : Of(p.ParameterType))], Of(invoke.ReturnType));
     }
 
     /// <summary>The canonical shape of a tree type, by the same rules as the reflected one.</summary>

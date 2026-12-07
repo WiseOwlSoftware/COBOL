@@ -69,11 +69,13 @@ internal static class SeedNodes
         _ => b.Call(UInt128Parse, null, Text(b, signedDigits)),
     };
 
-    /// <summary>A number's literal in the item's CARRIER where C# has no implicit conversion: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c> (kb/Work R10), and its non-negative source literal of
-    /// at most 31 digits (ISO §2023:8.3.3.3.2) converts exactly.</summary>
+    /// <summary>A number's literal in the item's CARRIER, the conversion stated: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c> (kb/Work R10), and its non-negative source literal of
+    /// at most 31 digits (ISO §2023:8.3.3.3.2) converts exactly; a signed item of more than 18 digits carries <c>Int128</c>, which a <c>long</c> literal converts to through <c>Int128</c>'s operator (the
+    /// conversion C# applies where the carrier is the target, stated so the value is of its carrier's type wherever it stands: a lambda's returned element, PB6882 review R1-3's rule B4).</summary>
     public static EmitExpr AsCarrier(EmitBuilder b, EmitExpr literal, PicInfo pic) =>
         pic.IsUnsignedWideBinary ? ToUInt128(b, literal)
         : pic.IsUnsignedLongBinary ? (EmitTypeText.Is(literal.Type, Primitive.Int128) ? FromInt128(b, literal, ULongType) : b.Convert(literal, ULongType, ConversionKind.NumericNarrowUnchecked))
+        : pic.Digits > 18 ? ToInt128(b, literal)
         : literal;
 
     /// <summary><c>(UInt128)(literal)</c>.</summary>
@@ -92,27 +94,31 @@ internal static class SeedNodes
         EmitTypeText.Is(literal.Type, Primitive.Int128) ? literal : b.Convert(literal, Int128Type, ConversionKind.UserDefined, false, Int128FromLong);
 
     /// <summary>The initial state of an item with no VALUE clause (ISO §2023:13.18.63): an object reference and a pointer are NULL (§2023:8.4.3.10), alphanumeric, edited and national items are spaces, a boolean
-    /// item boolean zeros, a number is zero in its carrier. The node twin of <c>PicInfo.DefaultInitializer</c>.</summary>
-    public static EmitExpr DefaultOf(EmitBuilder b, PicInfo pic) => pic.Category switch
+    /// item boolean zeros, a number is zero in its carrier. The node twin of <c>PicInfo.DefaultInitializer</c>. A NULL is of the class <paramref name="carrier"/> names, the value's own type wherever it
+    /// stands (a lambda's returned element, rule B4).</summary>
+    public static EmitExpr DefaultOf(EmitBuilder b, PicInfo pic, Carrier carrier) => pic.Category switch
     {
-        PicCategory.ObjectReference => b.Constant(new PrimitiveType(Primitive.Object), null),
+        PicCategory.ObjectReference => b.Constant(CarrierTypes.Of(carrier), null),
         PicCategory.Pointer => b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)),
         PicCategory.ProgramPointer => b.Load(b.FieldAt(null, RuntimeRefs.ProgramPointer.Null)),
         PicCategory.FunctionPointer => b.Load(b.FieldAt(null, RuntimeRefs.FunctionPointer.Null)),
         PicCategory.MessageTag => b.Load(b.FieldAt(null, RuntimeRefs.MessageTag.Null)),
         PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National => FillRun(b, ' ', pic.Length),
         PicCategory.Boolean => FillRun(b, '0', pic.Length),
-        PicCategory.Numeric => pic.Usage switch
-        {
-            Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => b.Constant(SingleType, 0f),
-            Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 or Usage.FloatBinary128 => b.Constant(DoubleType, 0d),
-            Usage.FloatDecimal16 or Usage.FloatDecimal34 => throw new InvalidOperationException("a decimal-float item has no initial literal (rejected at ParseUsage, COBOL1564)"),
-            _ when pic.IsUnsignedWideBinary => b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), UInt128Type, ConversionKind.UserDefined, false, UInt128FromInt),
-            _ when pic.IsUnsignedLongBinary => b.Constant(ULongType, 0UL),
-            _ => pic.Digits > 18 ? b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), Int128Type, ConversionKind.UserDefined, false, Int128FromInt) : b.Constant(LongType, 0L),
-        },
+        PicCategory.Numeric => NumericZero(b, pic),
         // a partial function: every category the binder can give a field has an arm above; anything else is a compiler defect, named loudly (kb/Work PB6882)
         _ => throw new InvalidOperationException($"an item of category {pic.Category} has no initial literal"),
+    };
+
+    /// <summary>A numeric item's zero in its carrier: the initial state with no VALUE, and a figurative's value (ZERO, and every figurative a number takes as its zero).</summary>
+    public static EmitExpr NumericZero(EmitBuilder b, PicInfo pic) => pic.Usage switch
+    {
+        Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => b.Constant(SingleType, 0f),
+        Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 or Usage.FloatBinary128 => b.Constant(DoubleType, 0d),
+        Usage.FloatDecimal16 or Usage.FloatDecimal34 => throw new InvalidOperationException("a decimal-float item has no initial literal (rejected at ParseUsage, COBOL1564)"),
+        _ when pic.IsUnsignedWideBinary => b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), UInt128Type, ConversionKind.UserDefined, false, UInt128FromInt),
+        _ when pic.IsUnsignedLongBinary => b.Constant(ULongType, 0UL),
+        _ => pic.Digits > 18 ? b.Convert(b.Constant(new PrimitiveType(Primitive.Int32), 0), Int128Type, ConversionKind.UserDefined, false, Int128FromInt) : b.Constant(LongType, 0L),
     };
 
     /// <summary>The item's profile as the argument <c>in</c> of a <c>CobolNum</c> image call: the static field of the unit's type that holds it (<c>DataItem.ProfileName</c>).</summary>

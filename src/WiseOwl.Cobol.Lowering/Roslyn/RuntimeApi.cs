@@ -1728,11 +1728,6 @@ internal static class RuntimeApi
     public static string OccurrenceOfLiteral(string integerText) =>
         $"{nameof(Occurrence)}.{nameof(Occurrence.OfLiteral)}({EmitText.CsLiteral(integerText)})";
 
-    /// <summary>A fixed table's initial elements — <c>CobolTable.Fill&lt;T&gt;(count, (int param) =&gt; element)</c>,
-    /// the element composed afresh per occurrence (kb/Work PB1722).</summary>
-    public static string TableFill(string elementType, int count, string param, string element) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.Fill)}<{elementType}>({count}, (int {param}) => {element})";
-
     /// <summary>The INITIALIZE … TO VALUE occurrence test over one Format-2 phrase's rank range —
     /// <c>CobolTable.InSpan(rank, lo, hi, modulus, residue)</c> (kb/Work PB1722).</summary>
     public static string TableInSpan(string rank, long lo, long hi, int modulus, int residue) =>
@@ -3073,10 +3068,6 @@ internal static class RuntimeApi
     public static string PtrSlotWrite(string cellExpr, string byteOffsetExpr, string carrierType, string valueExpr) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.SlotWrite)}<{carrierType}>({cellExpr}, {byteOffsetExpr}, {valueExpr})";
 
-    /// <summary>The NULL pointer image — <c>PointerImage.NullImage</c>, eight zero positions (DOC-A.1-216): what a
-    /// pointer member's reserved positions hold in a freshly seeded shared area (kb/Work PB1071).</summary>
-    public static string PointerNullImage() => $"{nameof(PointerImage)}.{nameof(PointerImage.NullImage)}";
-
     /// <summary>The storage image of the VALUE expression of the slot-carried item <paramref name="slot"/> (a
     /// <see cref="SlotWindow.CarriesTokenImage"/> item): <c>MessageTagImage.Of</c> for a message tag, else <c>PointerImage.Of</c>
     /// (data-, program- or function-pointer by the expression's static type; DOC-A.1-216, DOC-A.1-212).</summary>
@@ -3125,12 +3116,6 @@ internal static class RuntimeApi
     /// minimum and element width (ISO §2023:14.6.13.2 GR6) — <c>StorageCell.DynTableAt</c> (kb/Work PB1042).</summary>
     public static string CellDynTable(string cellExpr, string ordinal, int min, int elementWidth) =>
         $"{cellExpr}.{nameof(StorageCell.DynTableAt)}((int)({ordinal}), {min}, {elementWidth})";
-
-    /// <summary>Seed a cell's dynamic-capacity table component — the chained <c>.SeedDynTable(ordinal, table)</c> of a
-    /// cell initializer (kb/Work PB1042). <paramref name="tableExpr"/> is the table's construction from its own OCCURS
-    /// clause, <c>ValueInitializer.DynTableNew</c> — the one construction site.</summary>
-    public static string CellSeedDynTable(int ordinal, string tableExpr) =>
-        $".{nameof(StorageCell.SeedDynTable)}({ordinal}, {tableExpr})";
 
     /// <summary>A C# collection expression of int constants — the <c>ReadOnlySpan&lt;int&gt;</c> layout arguments
     /// of the cell's variable-length group helpers (constant data, so no allocation at the call).</summary>

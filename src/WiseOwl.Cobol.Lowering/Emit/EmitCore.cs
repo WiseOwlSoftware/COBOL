@@ -20,8 +20,9 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
     Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null, string? unitType = null)
 {
-    /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, or the class or interface an OO unit emits into (kb/Work PB6882, the profile a seed names);
-    /// null where no unit is open (the host entries' data), and a seed that names a profile there is refused.</summary>
+    /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, the class or interface an OO unit emits into,
+    /// or a host entry's class, whose data <c>ProgramEmitter</c> emits with the entry class as its unit (kb/Work PB6882, the profile a seed names); null only where no unit is open,
+    /// and a seed that names a profile there is refused.</summary>
     public string? UnitType { get; } = tree?.SelfType ?? unitType;
 
     /// <summary>The unit's emit-tree builder and place builder (<see cref="TreeEmission"/>), or null for a unit that stands in no program class: a converted
@@ -319,8 +320,6 @@ internal static class EmitText
     public static string FileKeyExpr(FileModel f) =>
         f.InstanceKeyField is { } fld ? $"this.{fld}" : CsLiteral(f.CobolName);
 
-    // FigurativeFill lives in FigurativeLiterals.Fill(kind, null) since P7 Step 4.
-
     /// <summary>The character value of a figurative <c>ALL literal-1</c> in a WIDTH-SPECIFIED context (a VALUE clause /
     /// a fixed-length receiver / a compared-with operand; ISO §2023:8.3.3.6.4 GR2): the literal is repeated character by
     /// character until its length is ≥ <paramref name="width"/>, then truncated from the right to <paramref
@@ -398,13 +397,10 @@ internal static class EmitText
         return ($"UInt128.Parse(\"{signedDigits}\")", true, "UInt128");
     }
 
-    /// <summary>Render a numeric literal as a C# <c>long</c> holding its UNSCALED value at <paramref name="scale"/>
-    /// fractional digits — e.g. <c>"3.5"</c> at scale 2 → <c>350L</c>, <c>"12"</c> at scale 0 → <c>12L</c>. A NEGATIVE
-    /// scale (a PICTURE-P trailing-scaled item, e.g. <c>99P(4) VALUE 990000</c> at scale −4 → <c>99L</c>) drops the
-    /// low <c>|scale|</c> integer digits (the stored value is a multiple of 10^|scale|).</summary>
-    public static string UnscaledAtScale(string raw, int scale) => IntLiteral(UnscaledDigitsAtScale(raw, scale));
-
-    /// <summary>The signed digit string of <see cref="UnscaledAtScale"/>, before it is spelled: the value a node states as a constant (kb/Work PB6882).</summary>
+    /// <summary>The signed digit string of a numeric literal's UNSCALED value at <paramref name="scale"/> fractional digits, the
+    /// value a node states as a constant (kb/Work PB6882) — e.g. <c>"3.5"</c> at scale 2 → <c>350</c>, <c>"12"</c> at scale 0 →
+    /// <c>12</c>. A NEGATIVE scale (a PICTURE-P trailing-scaled item, e.g. <c>99P(4) VALUE 990000</c> at scale −4 → <c>99</c>) drops
+    /// the low <c>|scale|</c> integer digits (the stored value is a multiple of 10^|scale|).</summary>
     internal static string UnscaledDigitsAtScale(string raw, int scale)
     {
         string t = raw.Trim().TrimStart('+');

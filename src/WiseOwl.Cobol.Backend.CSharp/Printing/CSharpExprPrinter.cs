@@ -63,6 +63,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         int i => i < 0,
         long l => l < 0,
         double d => double.IsNegative(d),
+        float f => float.IsNegative(f),
         _ => false,
     };
 
