@@ -154,7 +154,7 @@ is tracked tooling with a self-test, so the next batch is a command, never a bri
 | validation and edition gating (`validation`) | `src/WiseOwl.Cobol.Compiler/Validation/**` `src/WiseOwl.Cobol.Compiler/Binding/Validation/**` | — |
 | lowering and the bound tree (`bound-tree`) | `src/WiseOwl.Cobol.Compiler/Binding/Bound/**` `src/WiseOwl.Cobol.Compiler.SourceGen/**` | — |
 | Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Lowering/**` `src/WiseOwl.Cobol.Backend.CSharp/**` `src/WiseOwl.Cobol.Compiler/Backend/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
-| CIL code generation (the lowering, the SRM and Cecil writers) (`cil-codegen`) | `src/WiseOwl.Cobol.Backend.Cil/**` `src/WiseOwl.Cobol.Backend.Cil.Srm/**` `src/WiseOwl.Cobol.Backend.Cil.Cecil/**` | — |
+| CIL code generation (the lowering, the SRM and Cecil writers) (`cil-codegen`) | `src/WiseOwl.Cobol.Backend.Cil/**` `src/WiseOwl.Cobol.Backend.Cil.Srm/**` `src/WiseOwl.Cobol.Backend.Cil.Cecil/**` `src/WiseOwl.Cobol.Backend.Cil.SourceGen/**` | — |
 | OO (`oo`) | `src/WiseOwl.Cobol.Compiler/Oo/**` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` | — |
 | runtime values and numerics (`runtime-values`) | `src/WiseOwl.Cobol.Runtime/{Values,Intrinsics,Verbs}/**` `src/WiseOwl.Cobol.Runtime/*.{cs,csproj}` | — |
 | runtime collation, Unicode and globalization (`runtime-text`) | `src/WiseOwl.Cobol.Runtime/{Collation,Unicode,Globalization}/**` | — |

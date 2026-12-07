@@ -264,7 +264,7 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   a definition in the reference assemblies and the runtime.
 
 The C# printer keeps emitting text (`RuntimeApi` names members with `nameof`), and the emit tree of PB6838 will call
-`RuntimeMembers` entries from the lowering for both printers (plan §4.2, P1a).
+`RuntimeMembers` entries from the lowering for both printers (plan r2 section 4.2, P1a).
 
 ### 2.4 The one CLR name allocator — `CsNames.Allocate`
 

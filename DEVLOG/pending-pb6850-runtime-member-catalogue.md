@@ -1,6 +1,6 @@
 ## The CIL back ends import every runtime and base-library reference from a generated catalogue (PB6850)
 
-W1-9 of PB6838 plan r2 §4.1. Before: `Backend.Cil` named runtime and BCL members through a hand-written `RuntimeCatalog` and
+W1-9 of PB6838 plan r2 section 4.1. Before: `Backend.Cil` named runtime and BCL members through a hand-written `RuntimeCatalog` and
 reflection (`typeof(...).GetMethod`), so a lowering could call a member nothing declared as callable, and a renamed runtime
 member surfaced only when a program using it ran.
 
