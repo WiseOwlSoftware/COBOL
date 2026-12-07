@@ -50,7 +50,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
   `PlaceBuilder.PlaceForItem` at the occurrence numbers of the tables above it.
 - An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part.
-- No C# text in the bound node (BackendContractDriftTests). The emitter (`Backend.CSharp/Verbs/ValidateEmitter.cs`) renders the
+- No C# text in the bound node (BackendContractDriftTests). The emitter (`Lowering/Verbs/ValidateEmitter.cs`) renders the
   plan; the five stage loops run over ALL elements before the next stage (GR4), so the emitter lays the stages out as five
   passes over the same element list, never one pass per element.
 

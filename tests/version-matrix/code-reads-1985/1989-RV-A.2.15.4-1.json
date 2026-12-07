@@ -95,17 +95,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
    "digest": "3cae6f8be664c1d9742bf8f7e162f3b5e8e17323fb7493b026c94a91e5860d8d"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
    "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AnyRealArgument",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument",
    "digest": "b1958d0255ef79006e44de9f50ce2795b6e3009ae23e0c17ae796140cdf5049b"
   }
  ]

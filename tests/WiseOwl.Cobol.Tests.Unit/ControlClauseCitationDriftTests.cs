@@ -51,7 +51,7 @@ public sealed class ControlClauseCitationDriftTests
         Assert.Contains("variable-length group", rules[7]);
 
         string binder = TestRepo.ReportSectionText();
-        string emitter = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Backend.CSharp", "Verbs", "ReportWriterEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "ReportWriterEmitter.cs"));
 
         // Each enforced rule's message paraphrases its own sentence AND names its own number.
         // Phrases chosen to survive the source's own line wrapping — each is a contiguous span of one message.

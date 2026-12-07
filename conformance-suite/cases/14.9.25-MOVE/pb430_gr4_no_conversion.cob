@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.25.4-4, FMT-13.18.45.2, 1985-FMT-VI.5.11.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 14.9.25.4 GR4 - the elementary-vs-group decision and its no-conversion clause
       *> (kb/Work PB430).  GR4: "Any move in which the sending operand is either a literal or an elementary

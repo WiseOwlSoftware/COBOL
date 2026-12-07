@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Backend.CSharp.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -26,7 +26,7 @@ public sealed class SharingModeRenderingDriftTests
     public void TheRestrictingSharingMembers_AreWrittenOnlyByRuntimeSharing()
     {
         var writes = new List<string>();
-        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             string rel = Path.GetRelativePath(root, file).Replace('\\', '/');

@@ -71,17 +71,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
    "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#DelimiterText",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#DelimiterText",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#DelimiterText",
    "digest": "8459247e4e1d442dec94aa6b931af5a46a7b488fb2dcd6a92e40f1d6f2f3c46d"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#IdentifyOperands",
    "digest": "06f165490168ec735b7c606c275d4f003b719d4a8aa3436a50cbdc295ffcfb3c"
   }
  ]

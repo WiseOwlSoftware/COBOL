@@ -1,10 +1,10 @@
 PASS 1
-E M=01
+E M= 1
 E FS=00
-F I=01
+F I= 1
 PASS 2
-E M=01
+E M= 1
 E FS=00
-F I=01
-G K=01
-G K=02
+F I= 1
+G K= 1
+G K= 2

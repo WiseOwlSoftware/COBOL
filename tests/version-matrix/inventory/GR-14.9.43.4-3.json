@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.43.4-3",
  "rule-digest": "dc866f213d06",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#WriteImage",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1179: STRING into a class-national receiver (elementary or group) transfers national-to-national with no space fill; it used to abort at run time."
+ "notes": "kb/Work PB1179: STRING into a class-national receiver (elementary or group) transfers national-to-national with no space fill; it used to abort at run time. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#WriteImage (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

@@ -25,7 +25,7 @@ public sealed class ReceivingStoreDriftTests
     [Fact]
     public void NoVerbEmitter_BuildsTheElementaryCharacterStoreItself()
     {
-        var dir = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs");
+        var dir = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs");
         var rx = new Regex(@"RuntimeApi\.(StrStoreAligned|DynStore)\(");
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(dir, "*.cs"))
@@ -53,7 +53,7 @@ public sealed class ReceivingStoreDriftTests
     [Fact]
     public void TheReceivingStore_AsksUsageOfTheOperandPicture_NeverTheRawPicture()
     {
-        string[] lines = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ReceivingStore.cs"));
+        string[] lines = File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ReceivingStore.cs"));
         var rawUsage = new Regex(@"(?<![A-Za-z])Pic\s+(switch|is\s+(not\s+)?\{[^}]*Usage)");
         var offenders = new List<string>();
         int operandReads = 0;
@@ -86,7 +86,7 @@ public sealed class ReceivingStoreDriftTests
     {
         var offenders = new List<string>();
         var privateBooleanStore = new Regex(@"Store[^\n]*pad:\s*'0'");
-        foreach (var file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", SearchOption.AllDirectories))
         {
             string[] lines = File.ReadAllLines(file);
             for (int i = 0; i < lines.Length; i++)
@@ -98,10 +98,10 @@ public sealed class ReceivingStoreDriftTests
             + "so it deposits the characters unconverted (D-B5; kb/Work PB3666):\n" + string.Join("\n", offenders));
 
         // Make the scan able to FAIL: the converting entry points must still be spelled where each store reaches them.
-        string runtimeApi = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "RuntimeApi.cs"));
+        string runtimeApi = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs"));
         Assert.Contains("nameof(CobolBool.Store)", runtimeApi);
         Assert.Contains("nameof(CobolBool.FromCharacters)", runtimeApi);
-        string verbs(string f) => File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", f));
+        string verbs(string f) => File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", f));
         // A storage-area store (a GR4 group move into an elementary item, a READ or RETURN into an elementary record area)
         // converts the DECODED characters of a boolean item, display or national, in ONE place: StorageCharacters
         // (kb/Work PB3697). It converts the characters the area decodes to, never the area's bytes (review R1-1 of PB3666:
@@ -144,7 +144,7 @@ public sealed class ReceivingStoreDriftTests
         Assert.Contains("RuntimeApi.StrStoreBoolean(", verbs("MoveEmitter.cs"));         // the elementary MOVE
         Assert.Contains("RuntimeApi.BoolFromCharacters(", verbs("StringEmitter.cs"));    // STRING into a USAGE DISPLAY boolean item
         Assert.Contains("RuntimeApi.BoolFromCharacters(",
-            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "PlaceRenderer.cs")));   // a reference-modified boolean slice
+            File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs")));   // a reference-modified boolean slice
     }
 
     /// <summary>The text of <paramref name="source"/> from the first <paramref name="from"/> to the next
@@ -163,7 +163,7 @@ public sealed class ReceivingStoreDriftTests
     {
         // Make the scan above able to FAIL: if the home stops spelling the two stores, the allow-list entry is
         // stale and the drift test would pass vacuously over a rule that moved somewhere unscanned.
-        string home = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ReceivingStore.cs"));
+        string home = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ReceivingStore.cs"));
         Assert.Contains("RuntimeApi.DynStore(", home);
         Assert.Contains("RuntimeApi.StrStoreAligned(", home);
     }
@@ -178,7 +178,7 @@ public sealed class ReceivingStoreDriftTests
     [Fact]
     public void AcceptDevice_SizesEveryElementaryTransferByTheOneReceiverSize()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "AcceptDisplayEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs"));
         int start = src.IndexOf("private void EmitAcceptDevice(", StringComparison.Ordinal);
         Assert.True(start >= 0, "EmitAcceptDevice not found — the drift test must follow the method");
         int end = src.IndexOf("/// <summary>", start, StringComparison.Ordinal);

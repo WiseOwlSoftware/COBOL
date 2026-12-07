@@ -3,7 +3,6 @@
       *> rules: [AR-15.89.3-1, FMT-15.89.2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.89.2 general format — FUNCTION TAN ( argument-1 )
       *> "<u>FUNCTION</u> <u>TAN</u> ( argument-1 )": both words
@@ -46,6 +45,7 @@
        01 T-6 PIC S9V9(6) SIGN LEADING SEPARATE.
        01 W-Z PIC S9V9(9) VALUE 0.
        01 W-Q PIC S9V9(16) VALUE 0.7853981633974483.
+       01  T-6-E PIC +9.999999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE T-B = FUNCTION TAN(0)
@@ -73,7 +73,9 @@
                DISPLAY "NEST=NONZERO"
            END-IF
            COMPUTE T-6 ROUNDED = FUNCTION TAN(W-Q)
-           DISPLAY "EIGHTH=" T-6
+           MOVE T-6 TO T-6-E
+           DISPLAY "EIGHTH=" T-6-E
            COMPUTE T-6 ROUNDED = FUNCTION TAN(0 - W-Q)
-           DISPLAY "NEIGHTH=" T-6
+           MOVE T-6 TO T-6-E
+           DISPLAY "NEIGHTH=" T-6-E
            STOP RUN.

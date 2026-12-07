@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-5, 1985-SR-II.4.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB207 - the COBOL-85 EDITION LEG of the 13.18.63.4 GR5 group-VALUE area rule.
       *> GR5 - "If a VALUE clause is specified in a data description entry of a group item, the group area is

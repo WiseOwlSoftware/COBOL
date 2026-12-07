@@ -57,17 +57,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatcher",
    "digest": "e51ed0dad25a0b8972a2b3768afc3f1f9c01145eb4938d861f88b7d49e9c54e2"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
    "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitRunUseBody",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
    "digest": "0f3261114490417d6f15c4dfeda0d49b55c19a5ffbea9d1319c0602422a1cbd6"
   }
  ]

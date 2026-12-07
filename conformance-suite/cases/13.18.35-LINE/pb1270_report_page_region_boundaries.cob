@@ -9,7 +9,6 @@
       *>    1985-GR-XIII.3.10.9-1, 1985-GR-XIII.3.10.9-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1270 + PB1222 - the LEGAL side of ISO 13.18.39.3 SR5/SR6 and 13.18.35.3 SR6 c): every group on the boundary of
       *> the region its TYPE allows. conformance:negative/pb1270-* are the refused side.
@@ -48,6 +47,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 12 LINES HEADING 2 FIRST DETAIL 4
            LAST DETAIL 9 FOOTING 9.
@@ -103,7 +103,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:4) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:4) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

@@ -18,8 +18,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The C# back end reads the bound tree, most of which is internal (kb/Work PB6832 decision 4): the one product
-         assembly granted. ArchitectureEdgesDriftTests pins this list. -->
+    <!-- The lowering and the C# back end read the bound tree, most of which is internal (kb/Work PB6832 decision 4, PB6839): the product
+         assemblies granted. ArchitectureEdgesDriftTests pins this list. -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Lowering" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.CSharp" />
     <!-- The shared CIL lowering reads the bound tree too (kb/Work PB6834). Its two writer assemblies take no grant:
          they derive from its public CilBackend and see only the writer seam. -->

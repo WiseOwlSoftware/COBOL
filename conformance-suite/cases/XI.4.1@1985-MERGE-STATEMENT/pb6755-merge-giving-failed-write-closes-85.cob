@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.1.4-11, 1985-GR-XI.4.4.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6755 - COBOL-85: the implicit WRITE of a GIVING file fails and no USE procedure applies. The merged
       *> records are AA01, AA03, BB02, BB04 (§1985:XI.4.1.4 GR4a: equal keys in the order of the USING files), so the

@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1403 - ISO 8.3.2.2: "With the exception of section-names, paragraph-names, and level-numbers, each
       *> user-defined word shall contain at least one basic letter or extended letter" (cite.py --check 8.3.2.2 "each

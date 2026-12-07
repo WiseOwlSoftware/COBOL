@@ -225,7 +225,7 @@ public sealed class DescriptionCopyCompletenessDriftTests
     public void NoCodeOutsideTheOneCopy_HandCopiesTwoDescriptionClauses()
     {
         var root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = new[] { root, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var files = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
                      && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
             .ToList();

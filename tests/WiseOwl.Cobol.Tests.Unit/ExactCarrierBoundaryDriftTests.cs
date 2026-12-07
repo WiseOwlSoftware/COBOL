@@ -3,7 +3,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Backend.CSharp.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -205,7 +205,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     // ── 2. Cross-aligning arms route to the SDIDI under a standard mode ────────────────────────────────────
 
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     /// <summary>The native switch's BODY — comments stripped, bounded at its own <c>default:</c> label.</summary>
     /// <remarks>Strip EVERY <c>//</c> comment, trailing ones included: the switch's arms carry long trailing

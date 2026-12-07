@@ -206,7 +206,7 @@ public sealed class BitRunImageDriftTests
         foreach (string rel in new[] { Path.Combine("DataDivision", "PhysicalModel.cs"),
                                        Path.Combine("DataDivision", "ImageInitializer.cs") })
         {
-            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Backend.CSharp", rel)));
+            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Lowering", rel)));
             Assert.True(Regex.IsMatch(text, @"BitLayout\.RunsOf\s*\("),
                 $"{rel} composes a group image but no longer asks BitLayout.RunsOf (ISO §2023:8.5.1.6.3).");
         }

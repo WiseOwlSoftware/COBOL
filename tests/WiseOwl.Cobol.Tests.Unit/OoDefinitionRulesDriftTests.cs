@@ -105,7 +105,7 @@ public sealed class OoDefinitionRulesDriftTests
         string driver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoDriver.cs"));
         Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Factory", driver);
         Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Instance", driver);
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                  && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
             Assert.False(File.ReadAllText(file).Contains("\"COBOL1519\"", StringComparison.Ordinal),
@@ -153,7 +153,7 @@ public sealed class OoDefinitionRulesDriftTests
     [Fact]
     public void NoSiteSpellsTheGlobalRefusalOfItsOwn()
     {
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                                  && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
             Assert.False(File.ReadAllText(file).Contains("\"COBOL1520\"", StringComparison.Ordinal),

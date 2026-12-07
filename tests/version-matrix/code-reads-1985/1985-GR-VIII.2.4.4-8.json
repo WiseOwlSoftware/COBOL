@@ -146,7 +146,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalDescribes",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs#EmitExternalDescribes",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalDescribes",
    "digest": "688e3f0bd87792f4f4055d13dfb9c1676551fd29aa5fbfa232e5caf3b5d630ba"
   }
  ]

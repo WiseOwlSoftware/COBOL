@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.3.1.1.2-L2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1470G1.
@@ -49,6 +48,7 @@
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 1.
        01 C PIC 9 VALUE 0.
+       01  C-E PIC X.
        PROCEDURE DIVISION.
        P0.
            IF 1 = 1 DISPLAY "T01 Y" ELSE DISPLAY "T01 N" END-IF.
@@ -64,5 +64,6 @@
            PERFORM UNTIL 1 = 1
                ADD 1 TO C
            END-PERFORM.
-           DISPLAY "T09 " C.
+           MOVE C TO C-E
+           DISPLAY "T09 " C-E.
            STOP RUN.

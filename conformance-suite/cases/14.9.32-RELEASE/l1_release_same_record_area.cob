@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.32.4-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.32.4 GR3 — RELEASE under SAME RECORD AREA: the released logical record STAYS
       *> available in the record area (the "unless … SAME RECORD AREA clause" branch of sentence 1)

@@ -2,75 +2,67 @@
  "rule-id": "1989-RV-A.2.46.3-1",
  "rule-digest": "b86ad5341dfa",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-b",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
-   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "69192af96645be269d06eb80966f30f774794c7dc8b2dd5c2b97d212409677ad",
-   "refuter": "fcfdfe2074929e1e83a797caf5a50013861251554d66a4332aa06f1937a2907f"
+   "reader": "9f5f79a9ea19d5e831f1aa791d9388e91f86c96f66189222f061bfcec0587bf7",
+   "refuter": "5bbfde469b443c5ba9d17281d0ed477c011bc34d38cecdaa81ed88257bf5af00"
   }
  },
  "reader": {
-  "rule-id": "1989-RV-A.2.46.3-1",
-  "verdict": "CONFORMS",
-  "requirement": "At 1985 with Amendment 1, FUNCTION WHEN-COMPILED returns 21 characters: year(4), month 01-12, day 01-31, hours 00-23, minutes 00-59, seconds 00-59, hundredths 00-99, then '-'/'+'/'0' for the local offset from GMT, offset hours (00-12 behind, 00-13 ahead) and offset minutes 00-59, denoting the compilation time of the separately compiled program (shared by contained programs, RV2) and the same instant as the listing (RV3).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CompileClock; src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs#ProgramEmitter; src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#WhenCompiledStamp; src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderStringValue; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#DateFormat21; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Format21; src/WiseOwl.Cobol.Compiler/Listing/ListingFacts.cs#CompilationTime",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt",
-    "switches": "availability window of the WHEN-COMPILED row (introduced 85); the value path is the same at every edition",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|Dialect|Version in CobolDate.Format21, RuntimeApi.DateFormat21, ProgramEmitter's _whenCompiledStamp capture and IntrinsicRenderer's WHEN-COMPILED arm: none; one formatter and one compile instant (CompilationInputs.ReadCompilationTime) serve every edition and the listing.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness checks the shape of the value; not exercised are the field ranges and offset sign/hours/minutes against the host zone, equality with the date of compilation, the contained program's value (RV2) and stability across references",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8wc.cob (compiled 2026-12-06 00:48 PST, host offset -08:00)",
-    "printed": "WC=2026120600480411-0800 / LEN=21 / DIGITS OK / RANGES OK / TZ OK -0800 / OM OK / DATE=TODAY / YEAR=2026 / NESTED SAME / STABLE",
-    "expected": "positions 1-16 the local compile date-time to hundredths (2026-12-06 00:48:04.11, matching the host clock at the run), position 17 '-' because PST is behind GMT, 18-19 '08', 20-21 '00'; the contained program returns the same value (RV2); two references agree"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8bad5.cob",
-    "printed": "W=[0                    ]",
-    "expected": "position 21 is the last offset-minutes digit"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1989:A.2.46.3 RV1",
-    "check": "OK  §1989:A.2.46.3 RV1  (2.46.3 Returned Values)  the text is in RV1"
-   },
-   {
-    "cite": "§1989:A.2.46.3 RV2",
-    "check": "OK  §1989:A.2.46.3 RV2  (2.46.3 Returned Values)  the text is in RV2"
-   },
-   {
-    "cite": "§1989:A.2.46.3 RV3",
-    "check": "OK  §1989:A.2.46.3 RV3  (2.46.3 Returned Values)  the text is in RV3"
-   }
-  ],
-  "notes": "ProgramEmitter captures one compile instant per compilation (shared by every contained unit and by ListingFacts.CompilationTime) and bakes CobolDate.Format21's 21-character image into the program. Format21 writes yyyyMMddHHmmssff, '+' for zero/ahead and '-' behind, then |hours| and |minutes|. Not probed (host zone fixed): a host at UTC+14:00 would yield '+1400', outside RV1's 00-13, a range the 1989 text could not foresee; no 1985 rule says what to return then.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1989-RV-A.2.46.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, FUNCTION WHEN-COMPILED must return 21 characters: YYYYMMDD, hhmmss, hundredths (00 if unavailable), then '+' (same as or ahead of GMT), '-' (behind) or '0' (no facility), and the hhmm of the local offset from GMT, all denoting the compile instant in local time; the witness covers length, digit fields, ranges and the GMT relation against CURRENT-DATE.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#WhenCompiledStamp; src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#DateFormat21; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Format21; src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs#ReadCompilationTime; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CompileClock; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt",
+    "switches": "the function's edition window (WHEN-COMPILED introduced at 85 by the 1989 amendment): available at 85 as at 2023",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition/Version/ConstructRegistry over EmitCore#WhenCompiledStamp, ProgramEmitter, CompilationInputs#ReadCompilationTime, CobolDate#Format21 and IntrinsicRenderer#RenderStringValue: the value is built with no edition branch.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f40_01 pins the length, each field's digits and range, the sign/offset rule and the local-versus-GMT relation, but on one host only the '-' arm (this host is -0800) is exercised; the '+' arm (a zone at or ahead of GMT) is read from code only.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c9rv.cob",
+    "printed": "STAMP 2026120615400869-0800; NOW 2026120615400955-0800; V1 OFFSET-MATCH; V2 RANGES-OK; V3 SIGN-OK",
+    "expected": "positions 1-16 the local compile time, 17 '-' (behind GMT), 18-21 0800 (§1989:A.2.46.3 RV1)"
+   },
+   {
+    "class": "witness",
+    "file": "conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f40_01.cob",
+    "printed": "EXPECT: MATCH (LENGTH 21, FIELDS Y, OFFSET Y, CLOCK ADVANCED Y, SAME STAMP Y, COMPILED NOT AFTER RUN Y)",
+    "expected": "the .out"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.46.3 RV1",
+    "check": "OK  §1989:A.2.46.3 RV1  (2.46.3 Returned Values)  the text is in RV1"
+   }
+  ],
+  "notes": "CobolDate#Format21 writes yyyyMMddHHmmssff, then '+' for an offset >= 0 (so GMT itself is '+', as RV1 says) and the absolute offset hours and minutes; a negative half-hour offset keeps both parts positive. The '0' (no facility) arm is never taken because .NET always supplies the offset. A zone beyond +13:00 (where RV1's 00..13 range cannot hold the true offset) was not reachable on this host."
  },
  "refuter": {
   "rule-id": "1989-RV-A.2.46.3-1",
   "refutation": "UPHELD",
   "classes": "c,d",
-  "evidence": "r9wc.cob (r9wc-001) puts two separately compiled programs in one source. Both return 2026120600565541-0800, and every page of the listing r9wc.lst is headed '2026-12-06 00:56:55 -08:00', the same instant (RV3). I read CobolDate.Format21: yyyyMMddHHmmssff, then '+' for an offset >= 0 and '-' otherwise, then |hours| and |minutes| of the offset. CompilationInputs.ReadCompilationTime caches one instant shared by the emitter and the listing. One reading stays open: a host at UTC+14:00 would get '+14', outside RV1's 00-13. That zone did not exist when the text was written, and this host cannot be switched into it for a probe, so I do not overturn on it. cite.py: OK §1989:A.2.46.3 RV3 'must denote the same time as the compilation date and time if provided in the listing'; OK §1989:A.2.46.3 RV2 'the returned value is the compilation date and time associated with the separately compiled program in which it is contained'.",
+  "evidence": "Read CobolDate#Format21 (yyyyMMddHHmmssff, then '+' when Offset >= 0 else '-', then |Offset.Hours| and |Offset.Minutes| as two digits each) and IntrinsicBinder#CompileClock (DateTimeOffset.Now, the local time with its local offset), read once per compilation by CompilationInputs#ReadCompilationTime. refute-1985-pb6839-a/src/v1.cob compiled and run twice at --std 85 (runs/v1-003, v1-004): WC 2026120615595328-0800 then 2026120615595534-0800 (a fresh stamp per compilation, nothing cached across compiles), CURRENT-DATE's offset (17:5) equal to the stamp's (OFS SAME: '-' and 0800 for this host behind GMT), the stamp not later than run time (ORDER OK), hundredths and offset digits numeric (DIGITS OK); a contained program returns the containing program's stamp (WB equal, RV2). The '+' arm (GMT and east of it) and a half-hour negative offset are verified only by reading Format21 (the host's zone cannot be changed from a probe; .NET on Windows ignores TZ); the code returns '+' for offset 0 as RV1 requires and keeps both parts positive. One reading, not decisive against the verdict: a host at UTC+14 would get '+1400', outside RV1's printed '00 through 13' range, which the 1989 text could not anticipate; the returned digits are the true offset. cite.py: OK  §1989:A.2.46.3 RV1 (2.46.3 Returned Values) the text is in RV1; OK  §1989:A.2.46.3 RV2 (2.46.3 Returned Values) the text is in RV2.",
   "edition-sites-missed": [],
   "corrected": ""
  }

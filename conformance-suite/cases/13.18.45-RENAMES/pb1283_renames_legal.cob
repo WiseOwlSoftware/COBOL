@@ -4,7 +4,6 @@
       *>    1985-SR-VI.5.11.3-2, 1985-SR-VI.5.11.3-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1283 - THE LEGAL RENAMES SHAPES NEXT TO THE ENTRY RULES (negatives pb1283-renames-*).
       *>   13.18.45.3 SR11: data-name-3 neither begins before nor ends at or before data-name-2, so G THRU C and A THRU C

@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.13.3-1]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.13.3 SR1 — "The words THROUGH and THRU are
       *> equivalent."  Every EVALUATE below is written TWICE, differing
@@ -33,6 +32,7 @@
        01 W-T PIC XXX VALUE SPACES.
        01 W-G PIC XXX VALUE SPACES.
        01 W-A PIC X VALUE SPACE.
+       01  W-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
       *> 2 THRU 4 against 2 THROUGH 4, over every value 1..6.
@@ -49,7 +49,8 @@
                    WHEN OTHER
                        MOVE "MIS" TO W-G
                END-EVALUATE
-               DISPLAY "N=" W-N " THRU=" W-T " THROUGH=" W-G
+               MOVE W-N TO W-N-E
+               DISPLAY "N=" W-N-E " THRU=" W-T " THROUGH=" W-G
            END-PERFORM.
       *> The NOT form of the same range, subject INSIDE the range.
            MOVE 3 TO W-N.

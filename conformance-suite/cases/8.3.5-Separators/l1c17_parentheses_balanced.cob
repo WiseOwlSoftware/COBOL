@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.5 SR4 — parentheses: separators, balanced, delimiting
       *> "Except when appearing in a picture character-string, the
@@ -25,14 +24,14 @@
       *> l1c17-paren-not-delimiting.
       *>
       *> DERIVED OUTPUT:
-      *>   PIC=01250   picture exception: "9(3)V9(2)" is ONE picture
+      *>   PIC= 12.50  picture exception: "9(3)V9(2)" is ONE picture
       *>               character-string (5 digit positions, 2 after the
-      *>               implied point), so 12.5 displays as 01250.
+      *>               implied point); 12.5 moved to ZZ9.99 shows 12.50.
       *>   SUB=BB CC   subscripts: W-E (2) and W-E (W-I) with W-I = 3.
-      *>   FN=007 AB   function argument lists: MAX (3 7 5) = 7;
+      *>   FN=  7 AB   function argument lists: MAX (3 7 5) = 7;
       *>               UPPER-CASE ("ab") = "AB".
       *>   RM=BCD      reference modifier: "ABCDE" (2:3).
-      *>   AR=015      nested arithmetic parentheses:
+      *>   AR= 15      nested arithmetic parentheses:
       *>               ((2 + 3) * (4 - 1)) = 15.
       *>   COND=T      condition: (15 > 10) AND (NOT (15 = 20)) true.
       *>   PT=OK       pseudo-text exception: ==ZZ(== holds an
@@ -51,16 +50,22 @@
        01 W-U  PIC XX.
        01 N-F  PIC 999.
        01 N-A  PIC 999.
+       01  P-N-E PIC ZZ9.99.
+       01  N-F-E PIC ZZ9.
+       01  N-A-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "PIC=" P-N.
+           MOVE P-N TO P-N-E
+           DISPLAY "PIC=" P-N-E.
            DISPLAY "SUB=" W-E (2) " " W-E (W-I).
            COMPUTE N-F = FUNCTION MAX (3 7 5).
            MOVE FUNCTION UPPER-CASE ("ab") TO W-U.
-           DISPLAY "FN=" N-F " " W-U.
+           MOVE N-F TO N-F-E
+           DISPLAY "FN=" N-F-E " " W-U.
            DISPLAY "RM=" W-S (2:3).
            COMPUTE N-A = ((2 + 3) * (4 - 1)).
-           DISPLAY "AR=" N-A.
+           MOVE N-A TO N-A-E
+           DISPLAY "AR=" N-A-E.
            IF (N-A > 10) AND (NOT (N-A = 20))
                DISPLAY "COND=T"
            ELSE

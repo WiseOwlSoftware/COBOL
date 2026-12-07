@@ -59,5 +59,17 @@
   "evidence": "The rule fixes no result (\"the result of the execution of this statement is undefined\"), so only a refusal of the program or a failure at run time could overturn the verdict. E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x8ovl.cob at --std 85 compiled and exited 0 for identifier-4 = identifier-1 as the BEFORE and the AFTER delimiter ('1 [ABAB]', '2 [ABAB]'), an identifier-4 that is a REDEFINES alias spanning identifier-1 ('3 [ABxBAB]'), and identifier-6/identifier-7 REDEFINES aliases longer than identifier-1 ('4 [BAxBAB]'); E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x7conv.cob leg 5 (identifier-6 = identifier-1 holding a repeated character) printed '5 [xyx]' without failure. Every result follows the documented read-at-start choice (D-INS4). cite.py: 'OK  §1985:VI.6.18.4 GR19  (6.18.4 General Rules)  the text is in GR19'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  }
+ ]
 }

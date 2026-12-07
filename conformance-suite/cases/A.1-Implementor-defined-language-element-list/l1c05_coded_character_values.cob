@@ -3,7 +3,6 @@
       *> rules: [DOC-A.1-32]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.1.2 (A.1 item 32) — the alphanumeric coded character
       *>   values of COBOL items
@@ -26,7 +25,8 @@
       *>   are observed through FUNCTION ORD, which with no PROGRAM
       *>   COLLATING SEQUENCE is the code unit plus one
       *>   (docs/CONFORMANCE.md DOC-A.1-8).
-      *> Derivation, ORD = code + 1 (decimal):
+      *> Derivation, ORD = code + 1 (decimal; the .out shows each
+      *>   value zero-suppressed, 033 as " 33"):
       *>   SPACE 20h 033; QUOTE 22h 035; ZERO 30h 049; fill 20h 033
       *>   9B9 of 12 = "1 2": B 033; 909 of 19 = "109": 0 049, 9 39h 058
       *>   Z9 of 5 = " 5": the suppressed digit space 033
@@ -61,6 +61,7 @@
        01 E-CM   PIC 9,999.
        01 E-PT   PIC 9.9.
        01 E-CUR  PIC $99.
+       01  W-O-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE SPACE TO W-C.  MOVE "SPACE" TO W-L. PERFORM SHOW.
@@ -98,4 +99,5 @@
            STOP RUN.
        SHOW.
            COMPUTE W-O = FUNCTION ORD(W-C).
-           DISPLAY W-L "=" W-O.
+           MOVE W-O TO W-O-E
+           DISPLAY W-L "=" W-O-E.

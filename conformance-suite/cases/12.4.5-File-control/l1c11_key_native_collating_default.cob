@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.3 GR6a — no COLLATING SEQUENCE clause: record
       *>   keys (prime and alternate) use the native alphanumeric order

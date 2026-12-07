@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.24.4-7, GR-14.9.40.4-12, DOC-A.1-103]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * kb/Work PB2700 - a SORT or MERGE whose USING file is missing,
       * when the program IS equipped to see the failure (a FILE STATUS

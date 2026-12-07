@@ -3,7 +3,6 @@
       *> rules: [FMT-14.2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5987. The legal side of the ordering rule (§1985:IV.6.4.1.1, §2023:14.3): the DECLARATIVES portion
       *> first, then the nondeclarative sections, whose paragraphs run in order; the declarative never runs.

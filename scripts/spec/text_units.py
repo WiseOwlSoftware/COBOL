@@ -22,7 +22,8 @@ THE SEGMENTATION (design point 1):
     when its number is the list's next (the 1985 PDF prints a list one item per line, page 152; kb/Work PB5998). A
     clause's first list labels its items by number; its m-th list by `L<m>.<n>`, the form a rule block's later list
     has. A tail after a numbered list joins the colon unit that leads the list, never the last item.
-  - A NOTE or an EXAMPLE stays inside the unit it follows; a general format and code (`<pre>`, a fence) are no unit,
+  - A NOTE or an EXAMPLE stays inside the unit it follows, except one printed after a table, which is a unit of its own
+    labelled after every other paragraph (kb/Work PB6831); a general format and code (`<pre>`, a fence) are no unit,
     and neither is a figure's caption ("Figure 1 — Fixed-form reference format", `FIGURE_CAPTION`). A DATA DISPLAY,
     a display that holds values and no word (§2002:D.2.1's `(<U0041>,<U0061>);` pairs, printed in a fixed-pitch face),
     is text: the text of the item or paragraph it is printed under, or a unit of its own (`data_display`).
@@ -82,7 +83,9 @@ DASH_ITEM = re.compile(r"^\s*[—–-]\s+\S")
 LETTERED_ITEM = re.compile(r"^\s*[a-z]\\?[.)]\s")
 #: A numbered item at the margin: ISO's `1)` / `1.` (the transcription may escape the parenthesis), 1985's `(1)`.
 NUMBERED_ITEM = re.compile(r"^(?:\\?\((?P<p>\d+)\\?\)|(?P<n>\d+)\\?[.)])\s+\S")
-#: An informative NOTE or EXAMPLE: it stays inside the unit it follows.
+#: The mark of a paragraph that is a NOTE printed after a table (`segment`).
+AFTER_TABLE = "after-table"
+#: An informative NOTE or EXAMPLE: it stays inside the unit it follows (but a table's: kb/Work PB6831).
 INFORMATIVE = re.compile(r"^\s*(?:\*\*)?(?:NOTE|EXAMPLE)S?\b")
 #: A table line, and the caption that names a table ("**Table 12 — Procedural statements**").
 TABLE_LINE = re.compile(r"^\s*\|")
@@ -192,6 +195,8 @@ class Unit:
     lines: tuple[int, ...] = dataclasses.field(default=(), compare=False)
     #: Keyed on its `exact_form` (`mark_exact`: another unit of its clause has its words and not its symbols or case).
     exact: bool = dataclasses.field(default=False, compare=False)
+    #: A NOTE printed after a table (`segment`, kb/Work PB6831): the paragraph is no margin paragraph of a rule's text.
+    after_table: bool = dataclasses.field(default=False, compare=False)
 
     @property
     def digest(self) -> str:
@@ -535,14 +540,16 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
                 prev[4].append(no)
                 fresh = False
                 continue
-            if INFORMATIVE.match(line) and prev:
-                if prev[0] != "table":
-                    prev[2].append(s)
-                    prev[4].append(no)
+            if INFORMATIVE.match(line) and prev and prev[0] != "table":
+                prev[2].append(s)
+                prev[4].append(no)
                 fresh = False
                 continue
+            # A NOTE after a table is no text of the table (a row takes none): it is a paragraph of its own, so some
+            # unit holds it (kb/Work PB6831). Its label is numbered after every other paragraph's, so that no
+            # paragraph's label, which keys its row id, shifts.
             lead = None
-            paras.append(["paragraph", no, [s], None, [no]])
+            paras.append(["paragraph", no, [s], AFTER_TABLE if INFORMATIVE.match(line) and prev else None, [no]])
             fresh = False
             continue
         if is_held:
@@ -553,11 +560,17 @@ def segment(lines: list[tuple[int, str]], held: re.Pattern[str] | None = None,
     close_table()
 
     units: list[Unit] = []
-    p = 0
+    p = sum(kind == "paragraph" and extra is None for kind, _, _, extra, _ in paras)
+    q = 0
     for kind, no, body, extra, nos in paras:
         if kind == "paragraph":
-            p += 1
-            units.append(Unit(f"p{p}", "paragraph", _text(body), no, lines=tuple(nos)))
+            if extra == AFTER_TABLE:
+                p += 1
+                label = f"p{p}"
+            else:
+                q += 1
+                label = f"p{q}"
+            units.append(Unit(label, "paragraph", _text(body), no, lines=tuple(nos), after_table=extra == AFTER_TABLE))
         elif kind == "item":
             units.append(Unit(extra, "item", _text(body), no, lines=tuple(nos)))
         else:
@@ -576,8 +589,9 @@ def after_rule(lines: list[tuple[int, str]]) -> list[Unit]:
     included by the segmentation's own rules; every LATER paragraph is a candidate (its label is provisional), whose
     printed level, measured on the PDF (`measure_margin_levels.py`), says whether it continues the rule (a level below
     the margin) or is a margin paragraph of the clause (level 0, a unit). A table or a numbered item in a rule's text
-    stays the rule's: every list is held (`NUMBERED_ITEM`)."""
-    return [u for u in segment(lines, held=NUMBERED_ITEM) if u.shape == "paragraph"][1:]
+    stays the rule's: every list is held (`NUMBERED_ITEM`), and so is a NOTE printed after a table (informative, never a
+    margin paragraph: kb/Work PB6831)."""
+    return [u for u in segment(lines, held=NUMBERED_ITEM) if u.shape == "paragraph" and not u.after_table][1:]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -695,8 +709,14 @@ def tables_named(text: str) -> set[str]:
 #: rules in an intrinsic function's clause; DOC for an implementor-documentation item, as A.1's rows are).
 ROW_KINDS = ("SR", "GR", "AR", "RV", "DOC")
 PENDING, RESTATES, NOT_A_RULE = "pending", "restates", "not-a-rule"
-#: The closed vocabulary of `not-a-rule`, each with a mechanical test (decision PB5448 point 3).
-NOT_A_RULE_CLASSES = ("lead-in", "cross-reference", "data")
+#: The closed vocabulary of `not-a-rule`, each with a mechanical test (decision PB5448 point 3). `informative` (kb/Work
+#: PB6840) is a NOTE or EXAMPLE that is a unit of its own (a NOTE printed after a table, kb/Work PB6831).
+NOT_A_RULE_CLASSES = ("lead-in", "cross-reference", "data", "informative")
+#: The one verbal form an `informative` unit is NOT guarded on (kb/Work PB6840): in a NOTE or EXAMPLE "may" says what can
+#: happen ("the actual color ... may be affected by"), never a permission, since ISO/IEC Directives Part 2 keeps
+#: requirements and permissions out of notes and examples. Every other verbal form ("shall", "is required", "is
+#: undefined", ...) still refuses one: a NOTE that states a requirement is a rule the reader must row.
+INFORMATIVE_UNGUARDED = r"\bmay\b"
 DISPOSITIONS = ROW_KINDS + (PENDING, RESTATES, NOT_A_RULE)
 
 
@@ -856,6 +876,10 @@ def class_refusal(cls: str, u: Unit, clause: str, ctx: Context) -> str | None:
         if not ctx.named(clause, u):
             return "no row's text names its clause or table: data no row consumes is a row itself (-T<t> or -C)"
         return None
+    if cls == "informative":
+        if not INFORMATIVE.match(u.text):
+            return "an informative unit opens with NOTE or EXAMPLE (the standard's informative marker)"
+        return None
     return f"class {cls!r} is not one of {', '.join(NOT_A_RULE_CLASSES)}"
 
 
@@ -864,11 +888,13 @@ def _bare_see(sentence: str) -> bool:
     return (m := POINTER.match(sentence.strip())) is not None and m["see"] is not None
 
 
-def guard_refusal(u: Unit, ctx: Context) -> str | None:
+def guard_refusal(u: Unit, ctx: Context, cls: str = "") -> str | None:
     """THE TWO GUARDS on a `not-a-rule` whose class test passed (a lead-in excepted, its words carried by its list): a
-    verbal form of the edition, or a sentence opening like a row's (the SHAPE guard)."""
+    verbal form of the edition, or a sentence opening like a row's (the SHAPE guard). An `informative` unit is not
+    guarded on `INFORMATIVE_UNGUARDED` (kb/Work PB6840)."""
+    verbal = [f for f in ctx.verbal if not (cls == "informative" and f.pattern == INFORMATIVE_UNGUARDED)]
     for s in sentences(u.text):
-        if form := next((f for f in ctx.verbal if f.search(s)), None):
+        if form := next((f for f in verbal if f.search(s)), None):
             return f"the sentence {s[:60]!r} holds the verbal form /{form.pattern}/"
         if " ".join(norm(s).split()[:SHAPE_WORDS]) in ctx.shapes and not _bare_see(s):
             # A bare "See <target>." states nothing, whatever row's text holds the same pointer; a "<subject> is
@@ -998,7 +1024,7 @@ def audit(units: dict[str, list[Unit]], blocks: dict[str, dict], label, kinds, c
                                                                   if named else "no rule"))
                 elif u is not None:
                     cls = e.get("class", "")
-                    why = class_refusal(cls, u, clause, ctx) or (guard_refusal(u, ctx) if cls != "lead-in" else None)
+                    why = class_refusal(cls, u, clause, ctx) or (guard_refusal(u, ctx, cls) if cls != "lead-in" else None)
                     if why:
                         out.append(f"{where}: not-a-rule ({cls}) refused: {why}")
                 if why := record_refusal(e, u, clause, ctx.records):

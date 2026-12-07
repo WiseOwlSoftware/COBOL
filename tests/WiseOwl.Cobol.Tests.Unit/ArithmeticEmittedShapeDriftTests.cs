@@ -103,7 +103,7 @@ public sealed class ArithmeticEmittedShapeDriftTests
             var edition = new EditionContext(85);
             var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
-            return new CSharpEmitter().EmitBound(bound, "SHAPEPROBE");
+            return RoslynBackend.Render(bound, "SHAPEPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

@@ -83,7 +83,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#WeightsExpr",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#WeightsExpr",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#WeightsExpr",
    "digest": "35b3873a6b5a11dfb7ee54397478abb142218c0f938f00e523c47ac6cccf8989"
   }
  ]

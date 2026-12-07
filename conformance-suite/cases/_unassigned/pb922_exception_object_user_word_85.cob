@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB922 - THE EDITION IS PART OF THE QUESTION. Below COBOL-2002 there is no object-orientation
       *> facility, ISO 8.9 does not reserve the word, and EXCEPTION-OBJECT is an ORDINARY user-defined word:

@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1494, R61 - a D in the indicator area is a debugging
       *> line: accepted at COBOL-85, where the debug module is part of

@@ -4,7 +4,6 @@
       *>    1985-GR-VI.5.15.6-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 13.18.63.3 SR12 (kb/Work PB550): "The VALUE clause shall not be specified in a data
       *> description entry that contains a REDEFINES clause or in an entry that is subordinate to an entry

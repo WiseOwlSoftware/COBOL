@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.38.4-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR1 — the USAGE clause of an OCCURS entry
       *> applies to each occurrence (formats 1 and 2): the storage form

@@ -4,7 +4,6 @@
       *>    GR-13.18.35.4-5, GR-13.18.35.4-7]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1247 - run-time line placement: a relative line with an
       *> integer-2 of zero OVERWRITES the preceding line, and a report
@@ -61,6 +60,8 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(10) VALUE SPACES.
+       01  WS-LC-E PIC Z9.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-1.
        01  RH-1 TYPE RH LINE PLUS 3.
@@ -78,7 +79,8 @@
            INITIATE R-1.
            GENERATE DET-1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE DET-1.
            TERMINATE R-1.
            CLOSE PRT.
@@ -105,6 +107,7 @@
            END-IF.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:7) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:7) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

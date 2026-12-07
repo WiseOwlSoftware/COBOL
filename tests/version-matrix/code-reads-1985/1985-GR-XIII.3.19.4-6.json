@@ -69,5 +69,12 @@
   "evidence": "src/sb.cob (runs/sb-002): sum counters on a numeric-edited item (-ZZ9.99) and an alphanumeric X(4) item; MOVE -7.555 to S1 (truncated to its 2 decimals per GR1b), MOVE 12345 to S3 (integer size 4 -> 2345), MULTIPLY -1 BY S1 before TERMINATE, S1 rolled into a FINAL counter. Report: 'CK -  5.05 2347' (-7.55+2.50; 2345+2), 'CK -  0.01 0000', 'FN -  5.06' (rolled values include the altered ones). OK  §1985:XIII.3.19.4 GR6; OK  §1985:XIII.3.19.4 GR1b.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#Write",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#Write",
+   "digest": "0b14a1e19082f9acf432dc4fc90bc7cb2404373de20e6f6bf8afa656207ff087"
+  }
+ ]
 }

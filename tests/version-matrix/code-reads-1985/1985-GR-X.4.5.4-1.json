@@ -63,7 +63,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
    "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
   }
  ]

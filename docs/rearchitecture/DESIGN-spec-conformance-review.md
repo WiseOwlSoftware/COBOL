@@ -342,7 +342,7 @@ they close nothing.
      and a later list of the same clause printed in another marker is units (§1985:IV.4.2.2.1.3, page 154: its `(n)`
      list is disposed `not-rules`, its "1. required words" list is `L2.1` to `L2.3`); a rule's own text holds every list
      (`text_units.segment`'s `held`). Each unit records the lines its text holds (`Unit.lines`), a held list's never.
-   - **Not units at all**: a NOTE or EXAMPLE (it stays inside the unit it follows), a general format, and code. Text of
+   - **Not units at all**: a NOTE or EXAMPLE (it stays inside the unit it follows; one printed after a table is a unit of its own, labelled after the clause's other paragraphs), a general format, and code. Text of
      these kinds that the transcription failed to mark (an unmarked NOTE, a format line outside its fence) is a
      transcription defect: it is repaired as the page prints it (`scripts/render-spec-page.py <page>`) in the landing of
      the edition's mint, never disposed as if it were prose. The three such paragraphs of the 1985 sample were the
@@ -442,7 +442,12 @@ they close nothing.
        page does not print fails (kb/Work PB5998, `text_units.pointer_targets`);
      - `data`: the unit holds no sentence (list or table lines of literal values: characters, code points, names)
        and a row's text names its locator, so the row whose obligation consumes it carries it; data no row names is a
-       row itself (`-T<t>` or `-C`).
+       row itself (`-T<t>` or `-C`);
+     - `informative` (kb/Work PB6840): the unit opens with the standard's informative marker, NOTE or EXAMPLE. A NOTE
+       stays inside the unit it follows, so this class takes only a NOTE that is a unit of its own (one printed after a
+       table, kb/Work PB6831). A NOTE that states a requirement is a row like any other: the class keeps every guard
+       below except the verbal form 'may', which in a NOTE says what can happen ("the actual color ... may be
+       affected by", §2002:9.2.7), never a permission.
      An overview a numbered rule states again is `restates`, never `not-a-rule`.
    - **Every `restates` and every `not-a-rule` names an UPHELD refuter record**: a second agent read the unit and tried
      to state the obligation it imposes that the named rules (or nothing) do not; the record carries that attempt, why
@@ -457,7 +462,7 @@ they close nothing.
      free-text reason: 4 in 2023, 37 in 1985), takes the same record: its entries are refuted in steps PB5450 (2023)
      and PB5452 (1985), and the audit refuses one without it.
    - **Two guards refuse a `not-a-rule`** whose class test passed (a `lead-in` excepted: its words are carried by its
-     list's rows). The edition's verbal forms, held beside the manifest as data and widened by the misses the review
+     list's rows; an `informative` unit is not guarded on 'may'). The edition's verbal forms, held beside the manifest as data and widened by the misses the review
      found ('shall', 'may', 1985's 'must', 'is/are (not) permitted/allowed/required', "the type of this function is",
      "the function type is", "is undefined", "is unpredictable", "implementor-defined", "is treated as", "is
      equivalent to"; the 2023 text holds 76 function-type sentences, none in a row today). And the SHAPE guard: the
@@ -2644,6 +2649,27 @@ the reader's own path, so the audit verifies it at the pin as before. A member t
 a member the base declares more than once, a bare path and a namesake in a file git does not record as the renamed one are
 re-read. PB6832 moved the C# back end's 83 files to an assembly of their own: 566 reads named them, 528 re-sited (`resite --all`),
 38 were re-read.
+(2b) THE THIRD LAWFUL MOVE, A DECLARED RENAME (kb/Work PB6839; `code_reads.DeclaredRenames`, `code_reads.text_renames`): the
+member's text differs from the text (1) or (2a) compares (the pin's; the base's, in a file the change renamed) ONLY by
+identifiers the same change renamed at their DECLARATION. The comparison is of token lists (`CSharpSymbols.member_tokens`, the
+tokens `member_digest` hashes), never of strings: one length, every differing token an identifier (no keyword), one old name
+always to the same new one and no two old names to one, no old name left standing in the new text and no new name already
+standing in the old. Each pair must be a declaration the change renamed: the base declares the old name in some C# file and the
+head in none, the head declares the new name and the base in none, and the new name is declared IN ITS PLACE, in a file that
+declared the old one at the base, at its path or the path git records it renamed to (`git grep -w` finds the files that mention
+a name, `CSharpSymbols.declares` decides which declare it: a type, member, field, enum member, local function or parameter; a
+local variable is no declaration, so renaming one is an edit). A type split in two whose one half keeps the old name renamed
+nothing, and neither did a change that deleted one type and added another in no place of it. Any other token difference (a changed call, an argument, a literal, a
+name the change did not rename at its declaration, a name inside an interpolated string, which the lexer keeps as one token) is
+an edit, and the read is re-read. The search of (3) asks it too: when no member of the touched files has the pin's text, the
+members whose text differs from it only so are searched (`renamed_twins`, the member's own name included). The refusal's
+RE-SITE lines and `resite` name the renames (`renamed declarations: Writer -> Recorder`); the record is the same
+`{from, to, digest}`, and the landing asks the move of a newly recorded re-site again with the change's own renames. Why: a
+rename changes the name a reader saw, not what the code computes. A SPLIT is no rename: when one half of a type keeps the old
+name, a member that now calls the other half calls a different type, and its read is re-read. So a split names its halves so
+that the members a read names keep their tokens: PB6839 split `CodeWriter` and left the name on the half the emitters call
+(the Lowering recorder), the printer's half taking the new name `CSharpDirectiveWriter`. Self-tests: `case_38` to
+`case_40`, each condition held by a mutation that turns its case red.
 These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
 ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
 `moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited
@@ -2660,7 +2686,7 @@ resolver of `resite` itself), so `code_location` stays the one resolver and `cod
 what depends on the record and the pin alone (`resite_record_problems`): a wrong shape, a `from` that is no entry of the read, a
 `to` of no location shape, a digest that is not the member's text at the pin. The landing also asks the move conditions of (2) of
 each re-site the change records (an item the base's record does not hold), at the head it judges. (6) THE REFUSAL of `code_read_landing.py` splits the moved rows: those every one of
-whose moved entries is one member with the same text among the files the change touched (RE-SITE, each entry with its new site and
+whose moved entries is a lawful move of (1), (2a) or (2b) (RE-SITE, each entry with its new site, the renames it carried and
 the command) and the rest (RE-READ, each entry with why); the staled rows keep only the re-read. Self-tests: `case_29` to `case_31`
 of `scripts/selftests/spec/code_reads/test_code_reads.py`.
 

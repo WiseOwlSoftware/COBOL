@@ -59,5 +59,27 @@
   "evidence": "Probe runs/r3move-001 --std 85 over 1985 edited forms the reader did not try: Z,ZZ9.99 1234.5 -> 1,234.50 and 5 -> '    5.00' (suppressed comma blank); **,**9.99 5 -> *****5.00; 99/99/99 -> 12/34/56; ZZ9V99 (implied point) 1234.5 -> 23450; ZZ.ZZ zero -> all spaces, and 0.004 (truncated to zero) -> spaces; **.** zero -> **.**; ZZ9.99+ -1.5 -> '  1.50-'; $,$$$,$$9.99 -> '   $1,234.50'; 9BB9 1234 -> '3  4'; ---9 -1.5 -> '  -1'; +++.++ -1.5 -> ' -1.50', zero -> spaces; ZZ.99 .00456 -> '  .00'; 9(3)0 1234.5 -> 2340. Each is decimal-point aligned with truncation at both ends inside the edited digit positions. cite.py: OK  §1985:IV.4.3.6 GR2 'except where editing requirements cause replacement of the leading zeros'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#EditedLanding",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#EditedLanding",
+   "digest": "d48706b790ff4c5e58b91514b622128ae9b8f87dde4ac14a52cfe6d8e504dbc8"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#TransferWide",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#TransferWide",
+   "digest": "1605ddae1bd699d1f6908eb8df60f9bb12303b66e3b7d2005f0d22e54dc48d7f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber",
+   "digest": "6058dad224e25b87def47644af74a1795a4155188937aff4a9a9804a03febc25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#ConvertSource",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource",
+   "digest": "ead18df022f264eb26ef4940a5b6569dcf4d291a54b3f410c9bb7c99692d28af"
+  }
+ ]
 }

@@ -85,7 +85,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches",
    "digest": "033da25ac1b5be01c6adee8f5893874d260019634bc2c1c87586cde3ce79ae4b"
   }
  ]

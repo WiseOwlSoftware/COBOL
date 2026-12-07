@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.40.3-27, SR-13.18.40.3-29, 1985-GR-VI.5.9.5-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB530 - !! THE COMPLEMENT OF SR29 ("For floating insertion, at least one insertion symbol
       *> shall be specified to the left of the decimal point position"): the shapes the new rule must NEVER

@@ -66,7 +66,7 @@ public sealed class OdoTableWalkDriftTests
             RegexOptions.CultureInvariant);
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string home = Path.Combine(compiler, "Binding", "Model", "DataItem.cs");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(home), StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => walk.IsMatch(File.ReadAllText(f)))

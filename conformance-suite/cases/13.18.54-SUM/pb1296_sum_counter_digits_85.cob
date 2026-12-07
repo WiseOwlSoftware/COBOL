@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1296 - a sum counter's capacity is the digit count of
       *> its entry's PICTURE, category by category, and an addition past
@@ -58,6 +57,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(45) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-1 CONTROL IS FINAL PAGE LIMIT IS 20 LINES.
        01  DE-1 TYPE DE LINE PLUS 1.
@@ -104,7 +104,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:28)
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:28)
                    WS-LINE(33:1) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
