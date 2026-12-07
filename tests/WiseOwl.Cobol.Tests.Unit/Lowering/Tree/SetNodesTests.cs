@@ -1,0 +1,102 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE SET STATEMENT IS EMIT-TREE NODES WHERE ITS OPERANDS HAVE A TREE (kb/Work PB6874; the plan's P1a-4). An index-name or index-data-item SET with an integer-literal,
+/// index-name or index-data-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
+/// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2 a) 1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
+/// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is a numeric data item, an arithmetic expression, or whose
+/// receiver is a numeric data item keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
+/// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// </summary>
+public sealed class SetNodesTests
+{
+    private const string Source = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SNODES.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 T.
+                  05 E PIC X OCCURS 5 INDEXED BY IX1 IX2.
+               01 IXD USAGE INDEX.
+               01 N PIC 9 VALUE 2.
+               01 P USAGE POINTER.
+               01 Q USAGE POINTER.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   SET IX1 TO 1.
+                   SET IX1 IX2 UP BY 2.
+                   SET IXD TO IX1.
+                   SET IX2 DOWN BY IXD.
+                   SET IX1 DOWN BY N.
+                   SET IX1 TO N.
+                   SET SW1 TO ON.
+                   SET P TO NULL.
+                   SET Q TO P.
+                   STOP RUN.
+        """;
+
+    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    {
+        var module = EmitTreeLoweringTests.Lowered(Source, 2002);
+        var recorded = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording).ToList();
+        return (recorded, CSharpPrinter.Print(module));
+    }
+
+    /// <summary>The converted SETs are statement nodes of the SET family (the pointer copies of the pointer family), none holding a hole or text.</summary>
+    [Fact]
+    public void EveryConvertedSet_IsStatementNodes_WithNoHoleAndNoText()
+    {
+        var (recorded, _) = Lower();
+        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
+        Assert.Equal(4, nodes.Count(o => o.Node!.Origin == EmitFamily.Set && o.Node is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
+        Assert.Contains(nodes, o => o.Node!.Origin == EmitFamily.Set && o.Node is ExprStmt);
+        Assert.Equal(2, nodes.Count(o => o.Node!.Origin == EmitFamily.PointersAndAllocation));
+        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+    }
+
+    /// <summary>The printed statements land the amount once (GR2 a) 1, GR3), then store or augment each receiver inside the success leg; the switch and the pointer copies print as the
+    /// calls and assignments every emitter wrote.</summary>
+    [Fact]
+    public void TheConvertedSets_PrintAsTheLandingAndItsStores()
+    {
+        var (_, printed) = Lower();
+        string[] expected =
+        [
+            "Int128 __amt0 = (Int128)(1L);",
+            "long __set0;",
+            "CobolIndex.TryAmount(__amt0, 0, SetAmountRule.IndexTo, \"SET index-name TO\", out __set0)",
+            "SetIndexTableRange.AugmentWithinTable(",
+            "(Int128)(__set1), false, 5L, \"SET index-name UP BY\")",
+            "ExternalSwitches.Set(\"SWITCH-1\", true);",
+            "P = ManagedPointer.Null;",
+            "Q = P;",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        // both receivers of the one statement (COBOL-2002: tested against the table's five occurrences, §2002:14.8.35.3 GR3b) are augmented by the one landed value
+        Assert.Equal(2, printed.Split("(Int128)(__set1), false, 5L", StringSplitOptions.None).Length - 1);
+    }
+
+    /// <summary>An amount that is a numeric data item (read through its PICTURE) is not a literal or an index: the statement keeps its text, landing it exactly as before.</summary>
+    [Fact]
+    public void ASetWithANumericItemAmount_KeepsItsText()
+    {
+        var (_, printed) = Lower();
+        Assert.Contains("Int128 __amt4 = (Int128)(N);", printed, StringComparison.Ordinal);
+        Assert.Contains("out long __set4)", printed, StringComparison.Ordinal);
+    }
+}

@@ -107,9 +107,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public string LandAmount(NumX x, SetAmountRule rule, string detail, out string valueVar, string prefix)
     {
         x = num.LandedAmount(x);
-        int id = ctx.Names.NextSet();
-        valueVar = $"__{prefix}{id}";
-        string raw = $"__amt{id}";
+        (string raw, valueVar) = LandingNames(ctx.Names.NextSet(), prefix);
         switch (x.Carrier)
         {
             case NumXCarrier.Binary64:
@@ -122,6 +120,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         ctx.Writer.Line($"Int128 {raw} = (Int128)({x.Expr});");
         return RuntimeApi.IndexTryAmount(raw, $"{x.Scale}", rule, detail, valueVar);
     }
+
+    /// <summary>The names of the two locals one landing declares, from the statement's number <paramref name="id"/> (<see cref="NameAllocator.NextSet"/>): the raw amount and the landed occurrence
+    /// number. The one spelling of them for the text (<see cref="LandAmount(NumX,SetAmountRule,string,out string,string)"/>) and the tree (<c>SetNodes</c>).</summary>
+    internal static (string Raw, string Value) LandingNames(int id, string prefix) => ($"__amt{id}", $"__{prefix}{id}");
 
     /// <inheritdoc cref="LandAmount(NumX,SetAmountRule,string,out string,string)"/>
     private string LandAmount(BoundExpr amount, SetAmountRule rule, string detail, out string valueVar, string prefix) =>
