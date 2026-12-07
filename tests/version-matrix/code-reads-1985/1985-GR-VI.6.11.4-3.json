@@ -93,6 +93,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#divideByPhrase",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#divideByPhrase",
+   "digest": "20ea5865dc7c5b691865b0d8e22678ee32d477faf7dd1caf7d0d35e68f45dc17"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivide",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivide",
    "digest": "e19e3cdc256b8d7e197e97d94a266f46e739017b1034385418c6f6f3c03f3318"

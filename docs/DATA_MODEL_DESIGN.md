@@ -320,7 +320,7 @@ and `negative/pb1948-*`.
 **⛔ THE SPECIAL-NAMES LITERAL POSITIONS ADMIT A CONSTANT-NAME THROUGH ONE RULE AND ONE READER** (kb/Work PB1942). The
 paragraph's literal-1 … literal-9 (§2023:12.3.7.2) are literal positions too, and the constant entry stands LATER, in the DATA
 DIVISION. CLASS literal-5/-6, CURRENCY SIGN literal-7/-8 and ORDER TABLE literal-9 are `specialNamesLiteral : literal |
-cobolWord` (`CobolSpecialNames.g4`); the ALPHABET literal phrase and the LOCALE clause already admitted a word with a
+cobolWord` (`CobolEnvironment.g4`); the ALPHABET literal phrase and the LOCALE clause already admitted a word with a
 meaning of its own (code-name, figurative synonym, external-locale-name-1) and keep their shape. The CLASS value list's
 LATER operands are steered by `classOperandAhead()` (`CobolParserCoreBase`): a word continues the list only when the unit
 declares it a constant-name, read off the token stream (`{1|01} word CONSTANT`, never `CONSTANT RECORD`), so a switch or
@@ -719,7 +719,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
     `GroupImageCodec.SlotImageOf` — the pointer's live `PointerImage` (PB1071) or an object leaf's placeholder,
     the same two recipes the cell seed (`ImageInitOfOne` → `SlotSeedOf`) spells — and NO
     `FromImage`. Only the TRANSFER readers ask it (DISPLAY, a MOVE's sending group, through the `transfer:`
-    flag of `PlaceRenderer.GroupImage` / `SendingGroupImage` / `OperandText.AsStorageImage`). ⛔ It is NOT
+    flag of `PlaceRenderer.GroupImage` / `SendingGroupImage` / `StorageImage.Of`). ⛔ It is NOT
     folded into `IsImageCapable`: the image has no inverse (a pointer's token decodes to no reference, and two
     groups differing only in an object leaf render alike), so every read-back (CALL/INVOKE copy-back, READ, a group MOVE
     receiver) keeps asking the two-way capability and stays refused. (A strongly-typed group RELATION never

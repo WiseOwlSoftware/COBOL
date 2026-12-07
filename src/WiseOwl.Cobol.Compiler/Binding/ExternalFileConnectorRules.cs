@@ -87,7 +87,7 @@ internal static class ExternalFileConnectorRules
                         EditionSeverity.Error, edition.Edition.CiteRule("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i"));
                 if (f.Padding is { DataName: { } pad, Item: not null } p && p.Item.ExternalItemIdentity() is null)
                     NotExternal(edition, externalName, p.At, "PADDING CHARACTER", pad.Name,
-                        EditionSeverity.Error, edition.Edition.CiteRule("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h"));
+                        EditionSeverity.Error, edition.Edition.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
                 // The 1985 text has the rule too (§1985:VII.3.7.4 GR11c, kb/Work PB5982), an error as the PADDING screen above is. The
                 // 2002 and 2014 texts carry it (§2002:13.3.4.3 GR2c.2, §2014:13.4.4.3 GR2c.2) and neither is screened here: 2002 is frozen
                 // and 2014 waits for the other editions (kb/Work PB5982).

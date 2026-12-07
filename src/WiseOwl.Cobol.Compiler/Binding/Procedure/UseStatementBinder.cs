@@ -82,8 +82,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
                 Compiler.Oo.OoNameWant.Either,
                 $"declarative section '{sectionName}': USE AFTER EXCEPTION OBJECT",
                 DiagnosticCatalog.UseExceptionObjectName.Code,
-                EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.8.45.2 SR16/SR17", "§2023:14.9.49.3 SR16/SR17",
-                    y2002: "§2002:14.8.45.2 SR16/SR17", y2014: "§2014:14.9.45.2 SR16/SR17")));
+                EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:14.8.45.2 SR16/SR17", "§2023:14.9.49.3 SR16/SR17", y2014: "§2014:14.9.45.2 SR16/SR17")));
             if (!r.Ok) return null;
             // The bound operand carries the RESOLVED SYMBOL, never a C# type name: how many emitted types one
             // COBOL name selects is GR14's question and the emitter's answer (kb/Work PB366 — a class is TWO).
@@ -241,8 +240,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
 
     /// <summary>The citation of a Format 3 syntax rule (SR13: the file pairs only with an EC-I-O exception-name; SR14: the exception-name/file pair is
     /// specified once), a 2002-and-later format, whose rule numbers are the same at 2002, 2014 and 2023 (kb/Work PB6746).</summary>
-    private string UseExceptionNameRule(string rule) => EditionInfo.Designated(ctx.Edition.Edition.Cite(
-        $"§2002:14.8.45.2 {rule}", $"§2023:14.9.49.3 {rule}", y2002: $"§2002:14.8.45.2 {rule}", y2014: $"§2014:14.9.45.2 {rule}"));
+    private string UseExceptionNameRule(string rule) => EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002($"§2002:14.8.45.2 {rule}", $"§2023:14.9.49.3 {rule}", y2014: $"§2014:14.9.45.2 {rule}"));
 
     /// <summary>The file a USE statement's written file-name identifies (Format 1's file-name-1 and Format 3's file-name-2 alike), or
     /// null after reporting a name that identifies no file (§2023:14.9.49) or a sort or merge file (§2023:14.9.49.3 SR2).</summary>
