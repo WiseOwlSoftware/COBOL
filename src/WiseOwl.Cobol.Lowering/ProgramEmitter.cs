@@ -171,7 +171,7 @@ internal sealed class ProgramEmitter
             w.StartUnit("module trailer");
             ModuleRegistrarEmitter.EmitModuleRegistrar(units, w, ns, call: null);
             w.Line();
-            using (w.Block("internal static class Program"))
+            using (w.Block($"internal static class {ModuleNamespace.MainClass}"))
             using (w.Block("private static void Main()")) { }
             _atoms.Emit(w);
             return w.ToModule(assemblySimpleName);
