@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// Each is a node of family <see cref="EmitFamily.AlphanumericData"/> standing as a hole in the field's line; a numeric item and a field inside a table element
 /// keep the text. The Roslyn IL of every program of the oracle is unchanged (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
-public sealed class AlphanumericSeedTests
+public sealed class StringSeedTests
 {
     private const string Source = """
                IDENTIFICATION DIVISION.
@@ -59,5 +59,31 @@ public sealed class AlphanumericSeedTests
         Assert.Contains("\"ABABABA\"", printed, StringComparison.Ordinal);
         Assert.Contains("new string(' ', 3)", printed, StringComparison.Ordinal);
         Assert.Matches(@"new string\('[^']{2,}', 2\)", printed);   // the HIGH-VALUE fill, an escaped character
+    }
+
+    private const string EditedSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. ESEED.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 NOV PIC ZZ9.
+               01 NUMV PIC ZZ9.99 VALUE 5.
+               01 NAT PIC N(3) VALUE N"AB".
+               01 NATN PIC N(2).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   STOP RUN.
+        """;
+
+    /// <summary>A numeric-edited field (no VALUE: spaces; a numeric VALUE: the edited image of 5, "  5.00", §2023:13.18.63.3 SR6) is a node of EditedData and a national field one of NationalAndBooleanData.</summary>
+    [Fact]
+    public void TheEditedAndNationalFields_HoldOneNodeOfTheirOwnFamily()
+    {
+        var module = EmitTreeLoweringTests.Lowered(EditedSource, 2023);
+        var holes = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording)
+            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).ToList();
+        Assert.Equal(2, holes.Count(h => h.Origin == EmitFamily.EditedData));
+        Assert.Equal(2, holes.Count(h => h.Origin == EmitFamily.NationalAndBooleanData));
+        Assert.Contains("\"  5.00\"", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 }

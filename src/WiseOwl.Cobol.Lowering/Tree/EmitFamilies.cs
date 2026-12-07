@@ -62,7 +62,7 @@ public static class EmitFamilies
         Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
         Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs")),
         Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumericSeed.cs")),
-        Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("DataDivision/AlphanumericSeed.cs"), S("Roslyn/FigurativeLiterals.cs")),
+        Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("DataDivision/StringSeed.cs"), S("Roslyn/FigurativeLiterals.cs")),
         Unit(EmitFamily.GroupRecords, "group items and records",
             S("DataDivision/RecordStructEmitter.cs"), S("DataDivision/GroupImageCodec.cs"), S("DataDivision/PhysicalModel.cs"), S("DataDivision/GroupValueSlicer.cs"),
             S("DataDivision/ImageInitializer.cs"), S("DataDivision/InitialStateBackground.cs"), S("DataDivision/DataEmitter.cs"), S("GroupAtomTable.cs"),

@@ -286,11 +286,13 @@ internal sealed class ValueInitializer(EmitContext ctx)
                 ? RuntimeApi.LocaleEditCompose(pic, luv, lsc, item.BlankWhenZero)
                 : null;
         }
-        return pic.Category is PicCategory.NumericEdited
-            && ValueClauseImage.EditedImageOfNumericValue(ctx.Data.DialectLevel, item, pic, raw) is { } editedImage
-            ? EmitText.CsLiteral(editedImage)
-            : null;
+        return NumericEditedImage(item, pic, raw) is { } editedImage ? EmitText.CsLiteral(editedImage) : null;
     }
+
+    /// <summary>The compile-time edited image of a non-locale numeric-edited item's NUMERIC VALUE (§2023:13.18.63.3 SR6), or null; the text seed above and the node seed
+    /// (<see cref="StringSeed"/>) both read it here.</summary>
+    internal string? NumericEditedImage(DataItem item, PicInfo pic, string raw) =>
+        pic.Category is PicCategory.NumericEdited ? ValueClauseImage.EditedImageOfNumericValue(ctx.Data.DialectLevel, item, pic, raw) : null;
 
     /// <summary>An ORDINARY (alphanumeric) group's as-if elementary description, taken from the VALUE clause's
     /// OWN rule for that subject — ISO §2023:13.18.63.3 SR4: "If the item is of category alphabetic, alphanumeric,
@@ -341,7 +343,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         AllLiteralValue(raw, pic) is { } filled ? EmitText.CsLiteral(filled) : null;
 
     /// <summary>The characters of a non-numeric item's <c>ALL literal</c> VALUE repeated to its width, or null when <paramref name="raw"/> is none (the text and the node
-    /// initializer, <see cref="AlphanumericSeed"/>, both read it here).</summary>
+    /// initializer, <see cref="StringSeed"/>, both read it here).</summary>
     internal static string? AllLiteralValue(string raw, PicInfo pic) =>
         pic.Category is not PicCategory.Numeric && FigurativeConstants.Classify(raw).AllLiteral is { } allLit
             ? EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length)
@@ -356,7 +358,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     }
 
     /// <summary>The fill character of a figurative VALUE (null when <paramref name="raw"/> is not one), by the CLASS of the item's picture (kb/Work PB442): the one fill rule, shared by the
-    /// text initializer above and the node one (<see cref="AlphanumericSeed"/>).</summary>
+    /// text initializer above and the node one (<see cref="StringSeed"/>).</summary>
     internal char? FigurativeFill(string raw, PicInfo pic) =>
         FigurativeKind(raw) is { } k
             ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.Collating,
