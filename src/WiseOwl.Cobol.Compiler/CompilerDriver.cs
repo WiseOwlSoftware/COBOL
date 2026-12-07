@@ -221,7 +221,8 @@ public static class CompilerDriver
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
         facts.DepositDiagnostics(result.Diagnostics);   // every return carries them (DESIGN-listing.md section 6.3)
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
-        if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status)) is not { } written) return result;
+        if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status),
+            result.Backend is { } chosen ? BackendNames.Of(chosen) : null, result.BackendReason) is not { } written) return result;
         return result with
         {
             Listing = written.Document,

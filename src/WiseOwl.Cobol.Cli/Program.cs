@@ -731,6 +731,12 @@ internal static class Program
         return ExitCode(result.Status);
     }
 
+    /// <summary>The <c>--timings</c> line that says which back end <c>auto</c> chose and why it did not choose IL (kb/Work PB6855, F9); null when no composite chose.</summary>
+    internal static string? BackendLine(CompilerDriver.Result result) =>
+        result.Backend is { } chosen
+            ? $"back end: {BackendNames.Of(chosen)} (auto{(result.BackendReason is { } reason ? ": " + reason : "")})"
+            : null;
+
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
     {
@@ -740,6 +746,7 @@ internal static class Program
         {
             timings.Stop();
             Console.Error.Write(timings.Render());
+            if (BackendLine(result) is { } chosen) Console.Error.WriteLine(chosen);
         }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
