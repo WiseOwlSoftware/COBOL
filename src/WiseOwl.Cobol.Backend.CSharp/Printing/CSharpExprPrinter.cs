@@ -27,10 +27,61 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     /// <summary>The C# text of <paramref name="place"/>.</summary>
     public string Print(EmitPlace place) => place.Accept(this);
 
-    private string Operand(EmitExpr expression) => IsAtom(expression) ? Print(expression) : "(" + Print(expression) + ")";
+    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>).</summary>
+    private string Operand(EmitExpr expression)
+    {
+        string text = Print(expression);
+        return IsAtom(expression, text) ? text : "(" + text + ")";
+    }
 
-    private static bool IsAtom(EmitExpr expression) => expression is Constant or DefaultValue or Load or Call or New or NewArray or ArrayInit or UnconvertedExpr
-        or Conversion { Implicit: true };
+    /// <summary>Whether <paramref name="text"/>, which prints <paramref name="expression"/>, binds tighter than every operator, a conversion and a member access. An implicit
+    /// conversion prints as its operand and is an atom only when that is; a negative numeric constant is not one (<c>-(-5L)</c>, never <c>--5L</c>); the text of unconverted code is
+    /// judged by <see cref="IsPrimaryText"/>, since nothing else is known of it.</summary>
+    private static bool IsAtom(EmitExpr expression, string text) => expression switch
+    {
+        Constant c => !IsNegativeNumber(c.Value),
+        DefaultValue or Load or Call or New or NewArray or ArrayInit => true,
+        Conversion { Implicit: true } c => IsAtom(c.Operand, text),
+        UnconvertedExpr => IsPrimaryText(text),
+        _ => false,
+    };
+
+    private static bool IsNegativeNumber(object? value) => value switch
+    {
+        int i => i < 0,
+        long l => l < 0,
+        double d => double.IsNegative(d),
+        _ => false,
+    };
+
+    /// <summary>Whether <paramref name="text"/> is one primary expression: names, dots, digits and string or character literals, with bracketed groups (parentheses, brackets,
+    /// braces) following them, and no operator, space or leading parenthesis at the top level. A leading <c>new </c> is a construction, which is one. Anything else is
+    /// parenthesized as an operand, which only ever adds parentheses.</summary>
+    internal static bool IsPrimaryText(string text)
+    {
+        int i = text.StartsWith("new ", StringComparison.Ordinal) ? 4 : 0;
+        if (i >= text.Length || text[i] == '(') return false;
+        int depth = 0;
+        for (; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c is '"' or '\'')
+            {
+                for (i++; i < text.Length && text[i] != c; i++)
+                {
+                    if (text[i] == '\\') i++;
+                }
+                if (i >= text.Length) return false;
+            }
+            else if (c is '(' or '[' or '{') depth++;
+            else if (c is ')' or ']' or '}')
+            {
+                if (--depth < 0) return false;
+            }
+            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;
+        }
+        return depth == 0;
+    }
 
     private static NotSupportedException Unbuilt(EmitNode node) =>
         new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6863)");
@@ -157,6 +208,17 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 /// <summary>A constant's C# spelling, by its type.</summary>
 internal static class ConstantText
 {
+    /// <summary>A double prints with a decimal point or an exponent, so C# types it as a double (2.0, never the int 2): the tree's constant is a double and the overload chosen
+    /// from it must be the tree's.</summary>
+    private static string DoubleText(double d)
+    {
+        if (double.IsNaN(d)) return "double.NaN";
+        if (double.IsPositiveInfinity(d)) return "double.PositiveInfinity";
+        if (double.IsNegativeInfinity(d)) return "double.NegativeInfinity";
+        string text = d.ToString("R", CultureInfo.InvariantCulture);
+        return text.AsSpan().IndexOfAny('.', 'E', 'e') >= 0 ? text : text + ".0";
+    }
+
     public static string Of(Constant n)
     {
         if (n.Value is null) return "null";
@@ -170,7 +232,7 @@ internal static class ConstantText
             long l => l.ToString(CultureInfo.InvariantCulture) + "L",
             uint u => u.ToString(CultureInfo.InvariantCulture) + "U",
             ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
-            double d => d.ToString("R", CultureInfo.InvariantCulture),
+            double d => DoubleText(d),
             _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet (kb/Work PB6863)"),
         };
     }

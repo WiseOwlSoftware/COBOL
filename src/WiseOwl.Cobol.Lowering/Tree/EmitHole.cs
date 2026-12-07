@@ -54,6 +54,23 @@ public static class EmitHole
         return Marker(table.Count - 1);
     }
 
+    /// <summary>⛔ A MARKER COLLISION IS IMPOSSIBLE, NOT UNLIKELY (kb/Work PB6863, review R1-2): the marker characters are control characters, and every C# string-literal renderer
+    /// escapes them (<c>CSharpLiteral</c>; a test over the full-alphabet programs proves it), but the guarantee that matters is checked where the text enters a recording
+    /// (<c>CodeWriter.Line</c>, <see cref="EmitBuilder.Text"/>): a marker character that is not part of a marker this lowering's table made is refused, so no text can make a
+    /// hole the writer did not.</summary>
+    /// <exception cref="InvalidOperationException">The text holds a marker character outside a well-formed marker of this lowering's table.</exception>
+    public static void Check(string text)
+    {
+        if (text.AsSpan().IndexOfAny(Open, Close) < 0) return;
+        int known = s_table.Value?.Count ?? 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c == Open && TryMarker(text, i, out int number, out int next) && number < known) { i = next - 1; continue; }
+            if (c is Open or Close) throw new InvalidOperationException($"a hole marker character (U+000{(int)c}) stands in text at {i} outside any hole this lowering made: {text}");
+        }
+    }
+
     /// <summary>Whether <paramref name="text"/> carries a hole marker.</summary>
     public static bool Has(string text)
     {

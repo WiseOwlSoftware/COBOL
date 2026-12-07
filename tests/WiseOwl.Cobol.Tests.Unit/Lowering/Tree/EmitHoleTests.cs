@@ -205,4 +205,31 @@ public sealed class EmitHoleTests
         using var againFamily = again.Family(EmitFamily.Move);
         Assert.Equal(EmitTreeDump.Hash(withNode), EmitTreeDump.Hash(Module(new RecordedOperation(RecordedKind.Statement, Node: MoveStatement(again)))));
     }
+
+    [Fact]
+    public void ARecordedLine_ThatHoldsAMarkerCharacterOutsideAHoleItMade_IsRefused()
+    {
+        using var table = EmitHole.Begin();
+        var w = ProgramWriter();
+        Assert.Throws<InvalidOperationException>(() => w.Line("x = \u0001;"));                // an opening character with no marker
+        Assert.Throws<InvalidOperationException>(() => w.Line("x = \u0002;"));                // a closing one alone
+        Assert.Throws<InvalidOperationException>(() => w.Line("x = \u00017\u0002;"));         // a well-formed marker of a hole this lowering never made
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Move);
+        Assert.Throws<InvalidOperationException>(() => b.Text("a\u0001b", Long));
+        string made = EmitHole.Text(b.Constant(Long, 1L));
+        w.Line($"x = {made};");                                                                 // a hole it made is accepted
+        w.Line("x = \"\\u0001\";");                                                             // an escaped one is plain text
+    }
+
+    [Fact]
+    public void EveryControlCharacterOfALiteral_IsEscapedByTheLiteralRenderers_SoNoMarkerCanComeFromASource()
+    {
+        for (char c = '\0'; c < ' '; c++)
+        {
+            string text = "a" + c + "b";
+            foreach (string rendered in new[] { CSharpLiteral.Format(text, quote: true), CSharpLiteral.Format(c, quote: true), CSharpLiteral.Format(text, quote: false) })
+                Assert.DoesNotContain(c, rendered);
+        }
+    }
 }

@@ -83,6 +83,7 @@ public sealed class CodeWriter
             Append(text);
             return;
         }
+        EmitHole.Check(text);
         _deferred?.Open();
         Append(text);
     }
