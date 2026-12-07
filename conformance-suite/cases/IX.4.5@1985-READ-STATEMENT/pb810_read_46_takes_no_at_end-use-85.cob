@@ -10,7 +10,7 @@
       *> K001 and then K003 available (the first greater key each
       *> time), the third is at end (its AT END phrase runs), and a
       *> fourth finds no valid next record established: status 46
-      *> (§1985:IX.1.3.4 GRL2.5e3). A use-ends-run test (kb/Work
+      *> (§1985:IX.1.3.4 GRL2.5e.3). A use-ends-run test (kb/Work
       *> PB6888): the one critical status is shown inside the USE
       *> procedure, which ends the run unit with STOP RUN, so what the
       *> implementor does after a critical status (§1985:IX.1.3.4)

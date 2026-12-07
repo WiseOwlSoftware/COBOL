@@ -8,9 +8,9 @@
       *> opened in the input, I-O, or extend mode." Absent OPTIONAL
       *> files open with status 05 in the input, I-O and extend modes
       *> (§1985:IX.1.3.4 GRL2.1d), the first sequential READ of the
-      *> input one is at end (§1985:IX.1.3.4 GRL2.2a2), and the I-O and
-      *> extend ones were created. OPEN OUTPUT is the ordinary create.
-      *> No status here is critical.
+      *> input one is at end (§1985:IX.1.3.4 GRL2.2a.2), and the I-O
+      *> and extend ones were created. OPEN OUTPUT is the ordinary
+      *> create. No status here is critical.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB688803.
        ENVIRONMENT DIVISION.

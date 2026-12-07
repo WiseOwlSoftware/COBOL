@@ -10,14 +10,14 @@
       *> digit 3 or 4" WRITEs of 12 and of 5 characters (the largest
       *> and the smallest the VARYING clause allows) succeed; one of 4
       *> is smaller than the smallest allowed, so it is unsuccessful
-      *> with status 44 (§1985:IX.1.3.4 GRL2.5d1) and the USE procedure
-      *> sees the record area as the program left it. The file is not
-      *> read back: that the WRITE did not take place can only be seen
-      *> by going on past a critical status. A use-ends-run test
-      *> (kb/Work PB6888): the one critical status is shown inside the
-      *> USE procedure, which ends the run unit with STOP RUN, so what
-      *> the implementor does after a critical status (§1985:IX.1.3.4)
-      *> decides nothing.
+      *> with status 44 (§1985:IX.1.3.4 GRL2.5d.1) and the USE
+      *> procedure sees the record area as the program left it. The
+      *> file is not read back: that the WRITE did not take place can
+      *> only be seen by going on past a critical status. A use-ends-
+      *> run test (kb/Work PB6888): the one critical status is shown
+      *> inside the USE procedure, which ends the run unit with STOP
+      *> RUN, so what the implementor does after a critical status
+      *> (§1985:IX.1.3.4) decides nothing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB688820.
        ENVIRONMENT DIVISION.

@@ -10,7 +10,7 @@
       *> digit 3 or 4" A REWRITE of a record of 8 characters (inside
       *> the VARYING bounds 5 to 12) succeeds; one of 13 is larger than
       *> the largest allowed, so it is unsuccessful with status 44
-      *> (§1985:IX.1.3.4 GRL2.5d1) and the USE procedure sees the
+      *> (§1985:IX.1.3.4 GRL2.5d.1) and the USE procedure sees the
       *> record area as the program left it. The file itself is not
       *> read back: what the unsuccessful REWRITE left in it can only
       *> be seen by going on past a critical status. A use-ends-run
