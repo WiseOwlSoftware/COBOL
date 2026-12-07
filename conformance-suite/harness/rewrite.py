@@ -52,6 +52,8 @@ HARNESS = Path(__file__).resolve().parent
 REPO = HARNESS.parents[1]
 sys.path.insert(0, str(HARNESS))
 import cobol_source as cobol  # noqa: E402  (this directory's: the data descriptions the lint itself reads)
+sys.path.append(str(REPO / "scripts" / "orchestrator"))
+import run_probe  # noqa: E402  (the one way a probe runs, and where a checkout's compiler is)
 NAME = r"[A-Z0-9][A-Z0-9-]*"
 ITEM = re.compile(
     r"^(.{6} +)(\d\d)(\s+)(" + NAME + r")\s+PIC(?:TURE)?\s+(?:IS\s+)?(9+|9\(\d+\))\s*(?:USAGE\s+(?:IS\s+)?DISPLAY\s*)?"
@@ -66,6 +68,11 @@ WORD = re.compile(r"[A-Z][A-Z0-9-]*", re.I)
 
 class Skip(Exception):
     """A program the rewrite does not reach; the message is the reason."""
+
+
+class ProbeFailed(Exception):
+    """A rewritten program that could not be run (a refused run, a compile that failed): the message is run_probe's own
+    reason, never a statement about the program's output, which was not observed (kb/Work PB6845)."""
 
 
 def _body(line: str) -> str:
@@ -492,7 +499,7 @@ def zero_suppressed(old: str, new: str) -> bool:
 
 def verdict(path: Path, work: Path, run) -> tuple[str, str | None, str | None]:
     """(the verdict line, the rewritten text, the new output) for one test. `run(program path, std, files beside it)` returns the
-    program's standard output, or None when it could not be run."""
+    program's standard output, or raises ProbeFailed with the reason when it could not be run."""
     text = path.read_bytes().decode("utf-8")
     try:
         new = rewrite(text)
@@ -507,9 +514,10 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, str | None]:
     tmp = work / "rw" / path.name
     tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_bytes(new.encode("utf-8"))
-    got = run(tmp, "85", beside)
-    if got is None:
-        return f"FAIL {path.name}: the rewritten program has no standard output", None, None
+    try:
+        got = run(tmp, "85", beside)
+    except ProbeFailed as e:
+        return f"FAIL {path.name}: {e}", None, None
     newout = normalize(got)
     oldout = normalize(path.with_suffix(".out").read_bytes().decode("utf-8"))
     if not zero_suppressed(oldout, newout):
@@ -517,15 +525,23 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, str | None]:
     return f"OK   {path.name}", new, newout
 
 
-def probe_runner(work: Path):
-    def run(program: Path, std: str, beside: list[Path]) -> str | None:
+def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_probe.py"):
+    """The program runner: `run_probe.py` at this checkout (`probe`), its standard output returned. A run that left no
+    standard output, or an empty one after a non-zero exit, raises ProbeFailed with the first line run_probe printed (the
+    REFUSED line when no compiler is built, the compiler's first diagnostic when the program did not compile)."""
+    def run(program: Path, std: str, beside: list[Path]) -> str:
         runs = work / "runs"
-        subprocess.run([sys.executable, str(REPO / "scripts/orchestrator/run_probe.py"), "--root", str(runs), "--std", std,
-                        "--tree", str(REPO)] + [a for b in beside for a in ("--with", str(b))] + [str(program)],
-                       capture_output=True, text=True)
+        done = subprocess.run([sys.executable, str(probe), "--root", str(runs), "--std", std, "--tree", str(REPO)]
+                              + [a for b in beside for a in ("--with", str(b))] + [str(program)],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
         found = sorted(runs.glob(program.stem + "-[0-9][0-9][0-9]"))
         so = found[-1] / "stdout.txt" if found else None
-        return so.read_bytes().decode("utf-8", "replace") if so and so.is_file() else None
+        got = so.read_bytes().decode("utf-8", "replace") if so and so.is_file() else None
+        if got is None or (not got and done.returncode != 0):
+            said = [x.strip() for x in (done.stderr + "\n" + done.stdout).splitlines() if x.strip()]
+            raise ProbeFailed(f"run_probe exit {done.returncode} left no standard output: "
+                              + (said[0] if said else "it printed nothing"))
+        return got
     return run
 
 
@@ -547,6 +563,11 @@ def main(argv: list[str] | None = None) -> int:
     tests = list(args.tests)
     if args.listing:
         tests += [Path(x) for x in args.listing.read_text(encoding="utf-8").split()]
+    compiler = run_probe.compiler_of(REPO, "Debug")
+    if not compiler.is_file():
+        print(f"rewrite: REFUSED: no compiler at {compiler} (build the checkout first: dotnet build WiseOwl.Cobol.sln)",
+              file=sys.stderr)
+        return 2
     run = probe_runner(args.work)
 
     def one(p: Path):

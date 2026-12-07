@@ -260,15 +260,32 @@ class ExclusiveLock:
         self.release()
 
 
+def host_path(text: str) -> Path:
+    """The path `text` names on this host: a Windows drive path (`E:/a/b`, as a Windows git writes into a worktree's
+    `.git` file) read from Linux is the WSL mount (`/mnt/e/a/b`); any other path is unchanged."""
+    m = re.match(r"^([A-Za-z]):[/\\](.*)$", text)
+    if m and os.name != "nt":
+        return Path(f"/mnt/{m.group(1).lower()}/{m.group(2).replace(chr(92), '/')}")
+    return Path(text)
+
+
 def git_common_dir(repo: Path = REPO) -> Path:
     """The git common dir of the repository `repo` is a checkout of — one directory shared by the main checkout and
-    every linked worktree, where the gate's shared state lives (the slots, the timings store)."""
-    out = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=repo, check=True, capture_output=True,
-                         text=True, encoding="utf-8").stdout.strip()
-    common = Path(out)
-    if not common.is_absolute():
-        common = Path(repo) / common
-    return common.resolve()
+    every linked worktree, where the gate's shared state lives (the slots, the timings store). Read from the checkout's
+    own pointer files (`.git`: a directory in the main checkout, a `gitdir:` file in a linked worktree whose
+    `commondir` names the shared directory), never by running git: a git on Linux cannot read the Windows path a
+    Windows worktree's `.git` file holds, so `run.py` under WSL from a worktree failed here (kb/Work PB6845)."""
+    marker = Path(repo) / ".git"
+    if marker.is_dir():
+        return marker.resolve()
+    pointer = marker.read_text(encoding="utf-8").strip()
+    if not pointer.startswith("gitdir:"):
+        raise ValueError(f"{marker} is neither a git directory nor a gitdir pointer")
+    gitdir = host_path(pointer[len("gitdir:"):].strip())
+    if not gitdir.is_absolute():
+        gitdir = Path(repo) / gitdir
+    shared = gitdir / "commondir"
+    return (gitdir / host_path(shared.read_text(encoding="utf-8").strip()) if shared.is_file() else gitdir).resolve()
 
 
 def slot_dir(repo: Path = REPO) -> Path:
@@ -1402,6 +1419,28 @@ def self_test() -> int:
             w.expect(r"^ran$")
             assert w.finish() == 0
 
+        def pointer_files() -> None:
+            # a Windows drive path in a worktree's `.git` file is the WSL mount on Linux and itself on Windows; the
+            # common dir comes from the pointer files alone, so a git that cannot read that path is never asked
+            win = host_path("E:/COBOL/.git/worktrees/w1")
+            assert win == (Path("E:/COBOL/.git/worktrees/w1") if IS_WINDOWS else Path("/mnt/e/COBOL/.git/worktrees/w1")), win
+            assert host_path("/srv/x/.git") == Path("/srv/x/.git") and host_path("rel/dir") == Path("rel/dir")
+            common = root / "pointer-common"
+            (common / "worktrees" / "w1").mkdir(parents=True)
+            (common / "worktrees" / "w1" / "commondir").write_text("../..\n", encoding="utf-8", newline="\n")
+            checkout = root / "pointer-checkout"
+            checkout.mkdir()
+            (checkout / ".git").write_text(f"gitdir: {(common / 'worktrees' / 'w1').as_posix()}\n", encoding="utf-8",
+                                           newline="\n")
+            assert git_common_dir(checkout) == common.resolve(), git_common_dir(checkout)
+            (checkout / ".git").write_text("not a pointer\n", encoding="utf-8", newline="\n")
+            try:
+                git_common_dir(checkout)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("a .git file that is no gitdir pointer was read as one")
+
         def across_worktrees() -> None:
             a, b = slot_dir(main_repo), slot_dir(linked)
             assert a == b, f"the main checkout and a linked worktree resolve different slot directories: {a} vs {b}"
@@ -1755,6 +1794,7 @@ def self_test() -> int:
         arm("a killed holder releases its slot", killed_holder)
         arm("a dead waiter leaves the queue", dead_waiter)
         arm("an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)", orphaned_tree)
+        arm("the common dir is read from the checkout's pointer files, a Windows drive path as the WSL mount on Linux (kb/Work PB6845)", pointer_files)
         arm("the slots are shared across worktrees", across_worktrees)
         arm("one shared cap: a raise from another worktree reaches the queued gates at once, no head-of-line block",
             shared_cap)
@@ -1782,7 +1822,7 @@ def self_test() -> int:
     if failures:
         print(f"gate_slot.py --self-test: RED — {len(failures)} arm(s) failed")
         return 1
-    print("gate_slot.py --self-test: ALL GREEN — 17 arms")
+    print("gate_slot.py --self-test: ALL GREEN — 18 arms")
     return 0
 
 

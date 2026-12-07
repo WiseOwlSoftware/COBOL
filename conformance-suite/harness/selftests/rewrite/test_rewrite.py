@@ -149,11 +149,38 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     case.with_suffix(".out").write_text("007\n", encoding="utf-8", newline="")
     line2, new2, _ = T.verdict(case, root / "work", lambda program, std, beside: "  9\n")
     expect("a different digit is DIFF and nothing is returned to write", line2.startswith("DIFF") and new2 is None, line2)
-    line3, _, _ = T.verdict(case, root / "work", lambda program, std, beside: None)
-    expect("a run with no output is FAIL", line3.startswith("FAIL"), line3)
+    def refused(program, std, beside):
+        raise T.ProbeFailed("run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler")
+    line3, _, _ = T.verdict(case, root / "work", refused)
+    expect.equal("a run that could not be made is FAIL and quotes run_probe's reason",
+                 line3, "FAIL t.cob: run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler")
     case.write_text("*> stdin: in.txt\n" + src, encoding="utf-8", newline="")
     line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside: "x")
     expect("a test that declares stdin is skipped", line4.startswith("SKIP") and "stdin" in line4, line4)
+
+
+def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
+    root = scratch_dir("rewrite-probe-")
+    refusing = root / "refusing_probe.py"
+    refusing.write_text("import sys\nprint('run_probe: REFUSED: no compiler at x (build the checkout first)', file=sys.stderr)\n"
+                        "sys.exit(2)\n", encoding="utf-8", newline="\n")
+    program = root / "t.cob"
+    program.write_text("x", encoding="utf-8", newline="")
+    try:
+        T.probe_runner(root / "work", refusing)(program, "85", [])
+    except T.ProbeFailed as e:
+        expect.equal("the refusal, its exit status and no claim about the program's output", str(e),
+                     "run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler at x (build the checkout first)")
+    else:
+        raise AssertionError("a refused run returned an output")
+    quiet = root / "quiet_probe.py"
+    quiet.write_text("import sys\nsys.exit(0)\n", encoding="utf-8", newline="\n")
+    try:
+        T.probe_runner(root / "work", quiet)(program, "85", [])
+    except T.ProbeFailed as e:
+        expect("a probe that prints nothing says so", str(e).endswith("it printed nothing"), str(e))
+    else:
+        raise AssertionError("a run with no stdout.txt returned an output")
 
 
 def case_10_a_qualified_name_keeps_its_qualification_in_the_move(expect):
