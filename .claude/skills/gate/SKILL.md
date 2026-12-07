@@ -79,7 +79,9 @@ kb/Work PB2526), each population then checked by name against its `--list-tests`
   for `src/WiseOwl.Cobol.Lowering/` (the population, which the gate's hosts run under auto). What each selected ends every
   code-lane verdict line: `… · printer lanes: cecil lane: 0 admitted under cecil (no family is converted; …) ===` — zero
   while no family is at the lane's floor, a static fact read from `tests/doc-facts/compiler-facts.json`
-  (`emitFamilyStatuses`). Once a family reaches a floor, a gate that triggers that lane ends `RED — PRINTER LANE RED — …
+  (`emitFamilyStatuses`). An `admitted` lane is also triggered by a change of the families at or above its floor (the
+  facts at the base against the tree's), so the branch that flips a status meets the lane itself. Once a family reaches a
+  floor, a gate that triggers that lane ends `RED — PRINTER LANE RED — …
   PB6838 P3's …` before the slot until P3 builds the per-program run: never a silently empty lane. Regenerate the facts
   after a status flip (`WISEOWL_COBOL_WRITE_DOC_FACTS=1 dotnet test --filter DocumentedFactsDriftTests`).
 

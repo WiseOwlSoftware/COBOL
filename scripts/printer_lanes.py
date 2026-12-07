@@ -22,8 +22,12 @@ THE PER-PROGRAM RUN IS NOT BUILT YET, AND SAYS SO (kb/Work PB6855's decision, ow
 of the population, deciding its admission and printing the admitted ones under the lane's printer needs the IL printer
 over the emit tree, which PB6838 P3 builds (today an explicit cecil or srm lowers from the bound tree and never consults
 `Admission`). So when a family reaches a lane's floor, the static zero no longer holds and this module answers RED,
-naming P3: the gate fails loudly instead of reporting a selection it did not make. The `auto` lane's oracle half (the
-`.g.cs` and tree hashes of every compile in the PB2116 oracle) is W1-10's.
+naming P3: the gate fails loudly instead of reporting a selection it did not make. The change that FLIPS a status meets
+it: an `admitted` lane is triggered by its printer's paths and also by a change of the families at or above its floor,
+the facts at the change's base against the measured tree's (`decide`), so the flipping branch's own gate is RED, never
+the next unrelated printer change's (kb/Work PB6855 review R2-1). A flip whose facts were not regenerated is the Unit
+preflight's red (DocumentedFactsDriftTests) first. The `auto` lane's oracle half, the `.g.cs`, emit-tree and IL hashes of
+every compile in the PB2116 oracle, landed with PB6856 (TreeHash and RoslynIlHash).
 
 `decide` is pure (the self-test plants every case); `decide_at` reads the repository's declaration and facts.
 """
@@ -114,21 +118,38 @@ def statuses_of(facts: dict) -> dict[str, str]:
     return statuses
 
 
-def decide(changed: list[str] | None, lanes: list[Lane], statuses: dict[str, str]) -> Decision:
-    """The lanes `changed` triggers (None: the change could not be listed, so every lane), and what each selects."""
+def reaching(statuses: dict[str, str], floor: str) -> list[str]:
+    """The families at or above `floor`: what decides whether a lane of that floor can admit any program."""
+    return sorted(f for f, s in statuses.items() if STATUSES.index(s) >= STATUSES.index(floor))
+
+
+def decide(changed: list[str] | None, lanes: list[Lane], statuses: dict[str, str],
+           base_statuses: dict[str, str] | None) -> Decision:
+    """The lanes the change triggers, and what each selects. A lane is triggered by a changed path under its own paths
+    (`changed` None: the change could not be listed, so every lane), and an `admitted` lane ALSO by a change of the family
+    statuses that moves its admitted set: `base_statuses` (the facts at the change's base; None: unknown, so every
+    admitted lane) against `statuses` (the measured tree's). A status flip is a Lowering change, so without the second
+    trigger it would meet only the auto lane and land GREEN, and the next unrelated printer change would meet the RED
+    (kb/Work PB6855 review R2-1): the change that moves a floor meets the lane itself."""
     decision = Decision()
     for lane in lanes:
         hits = [p for p in changed if p.startswith(lane.paths)] if changed is not None else None
-        if hits == []:
-            continue
-        why = "the change could not be listed" if hits is None else f"{len(hits)} changed path(s)"
+        why = "the change could not be listed" if hits is None else (f"{len(hits)} changed path(s)" if hits else None)
         if lane.selection == "population":
-            decision.texts.append(f"{lane.name} lane: the population under {lane.backend} ({why})")
+            if why is not None:
+                decision.texts.append(f"{lane.name} lane: the population under {lane.backend} ({why})")
             continue
         floor = FLOOR[lane.admission]
-        reaching = sorted(f for f, s in statuses.items() if STATUSES.index(s) >= STATUSES.index(floor))
-        if reaching:
-            decision.red = (f"{lane.name} lane ({why}): the families {', '.join(reaching)} are {floor.lower()} or above, so "
+        now = reaching(statuses, floor)
+        if base_statuses is None or reaching(base_statuses, floor) != now:
+            moved = ("the family statuses at the base are unknown" if base_statuses is None else
+                     f"the change moves the families at or above {floor.lower()} from "
+                     f"[{', '.join(reaching(base_statuses, floor))}] to [{', '.join(now)}]")
+            why = moved if why is None else f"{why}; {moved}"
+        if why is None:
+            continue
+        if now:
+            decision.red = (f"{lane.name} lane ({why}): the families {', '.join(now)} are {floor.lower()} or above, so "
                             f"the population may hold programs the {lane.backend} printer takes, and the lane's per-program run "
                             f"(lower, admit, print under {lane.backend}) is not built: it is {OWNER}'s (kb/Work PB6855 decision)")
             decision.texts.append(f"{lane.name} lane: NOT RUN ({OWNER})")
@@ -150,17 +171,32 @@ def missing_prefixes(repo: Path, lanes: list[Lane]) -> list[str]:
     return missing
 
 
-def decide_at(repo: Path, changed: list[str] | None) -> Decision:
-    """`decide` over the repository's declaration and facts; a malformed one, or a lane path that names nothing, is a RED
-    decision, never a skipped lane."""
+def base_statuses_at(repo: Path, base: str | None) -> dict[str, str] | None:
+    """The family statuses the facts held at `base` (None: no base, or git cannot read it). A base whose facts hold no
+    `emitFamilyStatuses` predates the fact: every family was Unconverted there, so it reads as none at any floor."""
+    if not base:
+        return None
+    try:
+        text = subprocess.run(["git", "-C", str(repo), "show", f"{base}:{FACTS}"], capture_output=True,
+                              check=True).stdout.decode("utf-8")
+        facts = json.loads(text)
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+        return None
+    return statuses_of(facts) if FACTS_KEY in facts else {}
+
+
+def decide_at(repo: Path, changed: list[str] | None, base: str | None) -> Decision:
+    """`decide` over the repository's declaration and facts, against the facts at `base`; a malformed one, or a lane path
+    that names nothing, is a RED decision, never a skipped lane."""
     try:
         lanes = lanes_of(json.loads((repo / TARGETS).read_text(encoding="utf-8")))
         if missing := missing_prefixes(repo, lanes):
             raise LaneError(f"lane paths name nothing in the tree: {', '.join(missing)}")
         statuses = statuses_of(json.loads((repo / FACTS).read_text(encoding="utf-8")))
+        before = base_statuses_at(repo, base)
     except (OSError, json.JSONDecodeError, LaneError) as e:
         return Decision(red=f"the printer lanes cannot be decided: {e}")
-    return decide(changed, lanes, statuses)
+    return decide(changed, lanes, statuses, before)
 
 
 def changed_paths(repo: Path, base: str) -> list[str]:
@@ -175,7 +211,7 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     base = args.base or subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", "origin/main"],
                                        capture_output=True, text=True, check=True).stdout.strip()
-    d = decide_at(REPO, changed_paths(REPO, base))
+    d = decide_at(REPO, changed_paths(REPO, base), base)
     print(d.line)
     if d.red:
         print(f"RED: {d.red}")

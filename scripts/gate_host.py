@@ -248,7 +248,7 @@ class Host:
             changed = lane_classification.changed(self.repo, base, tree) if base and tree else None
         except (subprocess.CalledProcessError, OSError):
             changed = None
-        return printer_lanes.decide_at(self.repo, changed)
+        return printer_lanes.decide_at(self.repo, changed, base)
 
     def graph(self) -> buildgraph.Graph:
         """THE BUILD'S GRAPH (scripts/build_targets.json, checked by `buildgraph.load_targets`): raises GraphError on a
