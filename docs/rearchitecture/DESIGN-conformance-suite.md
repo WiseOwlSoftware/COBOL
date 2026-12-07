@@ -346,6 +346,9 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   (`cobol_source.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
   and an operand a replacement introduces is judged (kb/Work PB3178: nine REPLACE tests and two COPY tests were refused
   for text no compiler reads).
+  A parenthesis is always a text word (§1985:III.2 GRL4.1), so a REPLACING operand matches a word inside the parentheses of a
+  PICTURE (`X(LEN)`), and a symbol the CURRENCY SIGN clause names is a currency symbol, never the national `N` (§1985:VI.4.5.4 GR11,
+  `picture_class`; kb/Work PB6844). A name a REDEFINES, RENAMES or INDEXED BY clause takes is no clause word (OBJECT alone is a user word at 85).
 - **The lint judges the storage an operand shows.** A group is allowed only when every item it holds is alphanumeric,
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
