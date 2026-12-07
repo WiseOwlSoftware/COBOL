@@ -132,7 +132,7 @@ def case_030_with_files_compile_only_and_extra_arguments(expect):
 
 
 def case_032_stdin_feeds_the_program_a_declared_file_and_is_closed_otherwise(expect):
-    """A test's declared standard input (conformance-suite §3.1) reaches the program with `--stdin`; without it the
+    """A test's declared standard input (DESIGN-conformance-suite.md section 3.1) reaches the program with `--stdin`; without it the
     program reads end of file at once (kb/Work PB6842)."""
     d = scratch_dir("run-probe-stdin-")
     prog = _plant(d, "prog.cob", "import sys\nprint('read', repr(sys.stdin.read()))\n")

@@ -18,7 +18,7 @@ nothing (kb/Work PB5764; MANDATORY-PRACTICES P17).
                 directory (`LIB-19/TXT-20=E:/x/TXT-20.cpy` for `COPY TXT-20 OF LIB-19`, §1985:XII.2.3 SR1; kb/Work
                 PB6016). A place that is absolute or climbs out with `..` is refused, and so are two inputs at one
                 place.
---stdin         the file the program reads as its standard input (a test's declared `stdin`, conformance-suite §3.1);
+--stdin         the file the program reads as its standard input (a test's declared `stdin`, DESIGN-conformance-suite.md section 3.1);
                 without it the standard input is closed (end of file at the first read).
 --expect        compare the program's standard output with this file by the suite runner's own rule
                 (conformance-suite/harness/run.py `normalize`: CR LF is LF, each line's trailing spaces and the trailing
