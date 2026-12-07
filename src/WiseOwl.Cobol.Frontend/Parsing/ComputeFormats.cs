@@ -58,14 +58,23 @@ public static class ComputeFormats
         !PrintsBooleanFormat(edition) || SoleFormat1Literal(b, edition) is not null;
 
     /// <summary>The nonnumeric literal (a quoted or hexadecimal literal, a figurative constant, NULL) a parsed boolean
-    /// right side consists of alone, or null for any other right side. Below COBOL-2002, where the boolean alternative is no
-    /// Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work PB6851).</summary>
+    /// right side consists of alone, within any enclosing parentheses, or null for any other right side. Below COBOL-2002,
+    /// where the boolean alternative is no Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work
+    /// PB6851): `("5")` is "an arithmetic expression enclosed in parentheses" (§1985:VI.6.2.1 p1), and breaks
+    /// §1985:VI.6.2.1's operand rule exactly as `"5"` does (kb/Work PB6868). Every other right side writes a boolean
+    /// operator (<c>booleanFactor</c>: a B-NOT, a parenthesized expression or a value operand).</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b)
     {
-        if (b?.booleanXorTerm() is not [{ } xor]) return null;
-        if (xor.booleanAndTerm() is not [{ } and]) return null;
-        if (and.booleanShiftTerm() is not [{ } shift]) return null;
-        if (shift.booleanShiftSuffix().Length != 0) return null;
-        return shift.booleanFactor() is { } factor ? factor.valueOperand()?.nonNumericLiteral() : null;
+        for (; ; )
+        {
+            if (b?.booleanXorTerm() is not [{ } xor]) return null;
+            if (xor.booleanAndTerm() is not [{ } and]) return null;
+            if (and.booleanShiftTerm() is not [{ } shift]) return null;
+            if (shift.booleanShiftSuffix().Length != 0) return null;
+            if (shift.booleanFactor() is not { } factor) return null;
+            if (factor.valueOperand() is { } value) return value.nonNumericLiteral();
+            if (factor.B_NOT() is not null) return null;
+            b = factor.booleanExpression();
+        }
     }
 }

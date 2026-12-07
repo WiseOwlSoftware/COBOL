@@ -39,6 +39,8 @@ public sealed class Refusal1985CitationTests
     [InlineData("\"5\"")]
     [InlineData("SPACE")]
     [InlineData("ALL \"1\"")]
+    [InlineData("(\"5\")")]
+    [InlineData("((SPACE))")]
     public void ComputeOfASoleNonNumericLiteral_At85_IsANonNumericArithmeticOperand(string rhs)
     {
         string d = Joined("       01 A PIC S9(3).", $"           COMPUTE A = {rhs}.", 85);
@@ -112,6 +114,75 @@ public sealed class Refusal1985CitationTests
         Assert.Contains("COBOL0900", d);
         Assert.Contains("boolean operators", d);
         Assert.DoesNotContain("COBOL2269", d);
+        Assert.DoesNotContain("COBOL1511", d);
+    }
+
+    /// <summary>kb/Work PB6868 item 4: below COBOL-2002 a COMPUTE whose right side writes a boolean operator is no Format 2
+    /// (§1985:VI.6.8.2 prints one format, "COMPUTE identifier-1 ROUNDED = arithmetic-expression-1"), so the operator's introduction refusal, COBOL0900
+    /// once per operator construct, is the whole answer: none of §2023:14.9.8's Format 2 rules (a non-boolean operand, the
+    /// size-error phrase, ROUNDED, the receiver; COBOL1511) is asked of a format 1985 does not print.</summary>
+    [Theory]
+    [InlineData("A = X B-AND \"1\"", "")]
+    [InlineData("A = X B-OR X", "")]
+    [InlineData("A = X B-XOR \"1\"", "")]
+    [InlineData("A = B-NOT X", "")]
+    [InlineData("A ROUNDED = X B-AND \"1\"", "")]
+    [InlineData("A = X B-AND \"1\"", " ON SIZE ERROR DISPLAY \"SE\"")]
+    [InlineData("A = X B-OR X", " NOT ON SIZE ERROR DISPLAY \"NSE\"")]
+    [InlineData("A = X B-XOR \"1\"", " ON SIZE ERROR DISPLAY \"SE\" NOT ON SIZE ERROR DISPLAY \"NSE\" END-COMPUTE")]
+    [InlineData("A = B-NOT X", " ON SIZE ERROR DISPLAY \"SE\"")]
+    [InlineData("A ROUNDED = X B-AND \"1\"", " ON SIZE ERROR DISPLAY \"SE\"")]
+    public void ComputeWithABooleanOperator_At85_IsRefusedOnlyForTheOperator(string compute, string phrases)
+    {
+        string[] d = EditionHarness.GetDiagnostics(
+            Program("       01 A PIC 9(4).\n       01 X PIC 9(4).", $"           COMPUTE {compute}\n              {phrases}."), 85).ToArray();
+        Assert.Single(d, l => l.Contains("COBOL0900"));
+        Assert.Contains(d, l => l.Contains("the boolean operators (B-AND/B-OR/B-XOR/B-NOT)"));
+        Assert.DoesNotContain(d, l => l.Contains("COBOL1511") || l.Contains("Format 2"));
+    }
+
+    /// <summary>A boolean literal operand beside a boolean operator at 85: COBOL0900 for the operator and for the literal
+    /// ("Every literal belongs to one of two types: nonnumeric or numeric", §1985:IV.4.2.2.2), and no Format 2 rule.</summary>
+    [Fact]
+    public void ComputeWithABooleanOperatorAndABooleanLiteral_At85_IsRefusedForBothConstructsOnly()
+    {
+        string d = Joined("       01 A PIC 9(4).\n       01 X PIC 9(4).",
+            "           COMPUTE A = X B-AND B\"1\" ON SIZE ERROR DISPLAY \"SE\".", 85);
+        Assert.Contains("the boolean operators (B-AND/B-OR/B-XOR/B-NOT)", d);
+        Assert.Contains("the boolean literal B\"1\"", d);
+        Assert.DoesNotContain("COBOL1511", d);
+    }
+
+    /// <summary>kb/Work PB6868: below COBOL-2002 a boolean receiver or a sole boolean operand is not re-routed to a Format 2
+    /// the edition lacks: the item is refused where it is declared (COBOL0900, boolean data) and the COMPUTE by 1985's own
+    /// rules, §1985:VI.6.8.3 SR1 ("Identifier-1 must reference either an elementary numeric item or an elementary numeric
+    /// edited item") and §1985:VI.6.2.1 p2 ("must represent either numeric elementary items or numeric literals"); a
+    /// boolean function is also refused as the 2002 function it is.</summary>
+    [Theory]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X", "§1985:VI.6.8.3 SR1")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = 1 + 2 NOT ON SIZE ERROR DISPLAY \"N\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8)", "§1985:VI.6.2.1")]
+    [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8) ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
+    public void ComputeWithABooleanReceiverOrOperand_At85_IsRefusedByThe1985Format(string ws, string compute, string cite)
+    {
+        string d = Joined(ws, $"           COMPUTE {compute}.", 85);
+        Assert.Contains(cite, d);
+        Assert.DoesNotContain("COBOL1511", d);
+        Assert.DoesNotContain("Format 2", d);
+    }
+
+    /// <summary>The 2023 control of the theories above: the same programs ARE Format 2 there and keep its refusals.</summary>
+    [Theory]
+    [InlineData("       01 A PIC 9(4).\n       01 X PIC 9(4).", "A = B-NOT X", "is not a boolean data item")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A ROUNDED = X B-AND B\"1\"", "ROUNDED may not be specified on a boolean COMPUTE")]
+    [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = X ON SIZE ERROR DISPLAY \"SE\"", "ON SIZE ERROR may not be specified on a boolean COMPUTE")]
+    public void ComputeWithABooleanOperatorOrReceiver_At2023_KeepsItsFormat2Refusals(string ws, string compute, string expected)
+    {
+        string d = Joined(ws, $"           COMPUTE {compute}.", 2023);
+        Assert.Contains("COBOL1511", d);
+        Assert.Contains(expected, d);
+        Assert.DoesNotContain("COBOL0900", d);
     }
 
     [Fact]
