@@ -58,7 +58,7 @@ public sealed class ConditionValueRecipeDriftTests
         Assert.Contains("ValueImageOf(", set, StringComparison.Ordinal);
         Assert.Contains(CompilerSources(),
             s => s.Rel.EndsWith("DataEmitter.cs", StringComparison.Ordinal)
-              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => _values.InitializerFrom(item, raw)",
+              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw))",
                                  StringComparison.Ordinal));
     }
 

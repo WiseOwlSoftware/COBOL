@@ -18,8 +18,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// the H1 staleness class by construction.
 /// </summary>
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
-    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null)
+    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, TreeEmission? tree = null, string? unitType = null)
 {
+    /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, or the class or interface an OO unit emits into (kb/Work PB6882, the profile a seed names);
+    /// null where no unit is open (the host entries' data), and a seed that names a profile there is refused.</summary>
+    public string? UnitType { get; } = tree?.SelfType ?? unitType;
+
     /// <summary>The unit's emit-tree builder and place builder (<see cref="TreeEmission"/>), or null for a unit that stands in no program class: a converted
     /// family writes its nodes through it and keeps its text where it is null.</summary>
     public TreeEmission? Tree { get; } = tree;
@@ -394,7 +398,10 @@ internal static class EmitText
     /// fractional digits — e.g. <c>"3.5"</c> at scale 2 → <c>350L</c>, <c>"12"</c> at scale 0 → <c>12L</c>. A NEGATIVE
     /// scale (a PICTURE-P trailing-scaled item, e.g. <c>99P(4) VALUE 990000</c> at scale −4 → <c>99L</c>) drops the
     /// low <c>|scale|</c> integer digits (the stored value is a multiple of 10^|scale|).</summary>
-    public static string UnscaledAtScale(string raw, int scale)
+    public static string UnscaledAtScale(string raw, int scale) => IntLiteral(UnscaledDigitsAtScale(raw, scale));
+
+    /// <summary>The signed digit string of <see cref="UnscaledAtScale"/>, before it is spelled: the value a node states as a constant (kb/Work PB6882).</summary>
+    internal static string UnscaledDigitsAtScale(string raw, int scale)
     {
         string t = raw.Trim().TrimStart('+');
         bool neg = t.StartsWith('-');
@@ -418,6 +425,6 @@ internal static class EmitText
             digits = all.Length > drop ? all[..^drop] : "0";
         }
         digits = digits.TrimStart('0');
-        return IntLiteral($"{(neg ? "-" : "")}{(digits.Length == 0 ? "0" : digits)}");
+        return $"{(neg ? "-" : "")}{(digits.Length == 0 ? "0" : digits)}";
     }
 }

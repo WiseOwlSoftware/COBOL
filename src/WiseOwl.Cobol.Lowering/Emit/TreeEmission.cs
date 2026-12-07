@@ -13,6 +13,9 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal sealed class TreeEmission
 {
+    /// <summary>The qualified name of the program class the unit's code stands in.</summary>
+    public string SelfType { get; }
+
     /// <summary>The unit's builder: it allocates the unit's locals, labels and environments and stamps each node's family.</summary>
     public EmitBuilder Builder { get; }
 
@@ -24,6 +27,7 @@ internal sealed class TreeEmission
     /// <param name="staticIndexCells">The unit's static index cells (<c>StorageTierSlice.StaticIndexCells</c>).</param>
     public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells)
     {
+        SelfType = selfType;
         Builder = new EmitBuilder();
         Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells);
     }
