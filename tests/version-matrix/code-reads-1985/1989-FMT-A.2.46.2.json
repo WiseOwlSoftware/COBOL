@@ -2,96 +2,116 @@
  "rule-id": "1989-FMT-A.2.46.2",
  "rule-digest": "e6ec40d01fbe",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-b",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
-   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "171d1a58232a69210e39c1367a9f7880094729987e9d1acc7857b60eb8c13d88",
-   "refuter": "c129ab72538ce0073c45b014df079b107fe011c016710f387d05bb125a306208"
+   "reader": "5505b39387266b0cd4fba7d4b94a380d5217e0bd3bbf5a6f61a62bbdc4c95cdf",
+   "refuter": "ddbb3962265054239c8e56b057a1a05e2c1ab732a59cc6e03d659edc8e2ae381"
   }
  },
  "reader": {
-  "rule-id": "1989-FMT-A.2.46.2",
-  "verdict": "CONFORMS",
-  "requirement": "At 1985 with Amendment 1, FUNCTION WHEN-COMPILED is written with no argument list and is an alphanumeric function usable wherever an alphanumeric function-identifier is (MOVE/DISPLAY sender, reference-modified, argument of another function); an argument, an empty parenthesis pair, the bare word without FUNCTION, and use as a numeric operand are refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitFunctionCall; src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#WhenCompiledStamp; src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs#ProgramEmitter",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt",
-    "switches": "the row's edition window: WHEN-COMPILED introduced at 85 (Amendment 1), so it is defined at 85 as at 2023",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitFunctionCall",
-    "switches": "an empty argument list '( )' is the 2002 construct FunctionEmptyArgumentList2002, refused at 85",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "IntrinsicCatalog row 'WHEN-COMPILED' (Fixed arity 0, introduced 85, length 21); VersionConformancePass.VisitFunctionCall for '( )'; the emitter's stamp (EmitCore.WhenCompiledStamp, ProgramEmitter ctor) consults no edition.",
-  "behaviour-differs-by-edition": "yes, only at the edge: an empty argument list FUNCTION WHEN-COMPILED ( ) is legal from 2002 and refused at 85; the bare form is the same",
-  "witnesses-cover": "part: the witness uses the function once; not exercised are the reference-modified form, the function as an argument (LENGTH), and the refusals (argument, '( )', no FUNCTION word, numeric context)",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8wc.cob",
-    "printed": "WC=2026120600480411-0800 / WX=[2026120600480411-0800         ] / LEN=21 / YEAR=2026",
-    "expected": "an alphanumeric value of 21 characters, moved left-justified and space-filled into X(30), reference modification (1:4) admitted, usable as an argument of LENGTH in an arithmetic expression"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8bad1.cob",
-    "printed": "error COBOL1504: FUNCTION WHEN-COMPILED takes 0 argument(s); 1 given (§1985:IV.4.3.8.3.3 SR1)",
-    "expected": "refused: the format has no argument"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8bad2.cob",
-    "printed": "error COBOL0900: an empty function argument list '( )' requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "refused at 85 (a 2002 form)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8bad3.cob",
-    "printed": "error COBOL1639: 'WHEN-COMPILED' is not defined",
-    "expected": "refused: the format requires the word FUNCTION (the special register is a vendor extension)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8bad4.cob",
-    "printed": "error COBOL0844: FUNCTION WHEN-COMPILED (an alphanumeric function, §1985:IV.4.3.3) is not a numeric operand",
-    "expected": "refused: an alphanumeric function in an arithmetic expression"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c8bad5.cob",
-    "printed": "W=[0                    ]",
-    "expected": "FUNCTION WHEN-COMPILED (21:1) at the last position returns the second minute-offset digit ('0' for -0800)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1989:A.2.46.1",
-    "check": "OK  §1989:A.2.46.1  (2.46.1 Description)  the text is in the clause; it lies in p1 (quotation: 'The type of this function is alphanumeric')"
-   }
-  ],
-  "notes": "The format citation §1989:A.2.46.2 itself cannot be run through cite.py: its whole text 'FUNCTION WHEN-COMPILED' is three words, under the four-word floor (FAIL [quote-too-short]); the description paragraph A.2.46.1 is cited instead. The catalog row has arity 0..0 and is defined at 85; every legal and illegal form probed behaved as the format requires.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1989-FMT-A.2.46.2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 (with the 1989 intrinsic function module) FUNCTION WHEN-COMPILED, with no argument list and optionally reference-modified, must be accepted wherever an alphanumeric identifier may be referenced as a sending operand, and refused with an argument, with the later editions' empty argument list, as a receiving operand, in an arithmetic expression, and without the word FUNCTION; the witness covers a MOVE source and a LENGTH argument.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitFunctionCall; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#WhenCompiledStamp",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IsDefinedAt",
+    "switches": "the function's edition window (WHEN-COMPILED introduced at 85 by the 1989 amendment): available at 85 as at 2023",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitFunctionCall",
+    "switches": "registry row for an empty function argument list: FUNCTION WHEN-COMPILED ( ) refused COBOL0900 at 85, accepted at 2023",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition/Version/ConstructRegistry over EmitCore#WhenCompiledStamp, ProgramEmitter, CompilationInputs#ReadCompilationTime, CobolDate#Format21 and IntrinsicRenderer#RenderStringValue: the value is built with no edition branch.",
+  "behaviour-differs-by-edition": "yes: only FUNCTION WHEN-COMPILED ( ) with an empty list, refused at 85 and accepted at 2023.",
+  "witnesses-cover": "part: g85_f39_06 covers a MOVE source and a LENGTH argument; not reference modification, comparison, nesting in REVERSE/NUMVAL, a STRING sender, a class test, or any refusal.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8fmt.cob",
+    "printed": "F1 OK (refmod (1:4)); F2 OK (comparison); F3 OK; F5 OK (REVERSE argument); F6 21 (LENGTH); F7 OK (STRING sender); F8 OK (NUMVAL of (5:2) in 1..12); F9 OK ((1:16) IS NUMERIC)",
+    "expected": "an alphanumeric function-identifier anywhere an identifier is permitted except as a receiver (§1985:IV.4.3.8.3.3 SR3)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8r1.cob",
+    "printed": "COBOL1504 FUNCTION WHEN-COMPILED takes 0 argument(s); 1 given (§1985:IV.4.3.8.3.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8r2.cob",
+    "printed": "--std 85: COBOL0900 an empty function argument list '( )' requires COBOL-2002; --std 2023: EXIT 0",
+    "expected": "the 1989 format has no empty argument list"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8r3.cob",
+    "printed": "COBOL5506 MOVE \"X\" TO FUNCTION WHEN-COMPILED refused",
+    "expected": "refused (receiving operand, SR3a)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8r4.cob",
+    "printed": "COBOL0844 FUNCTION WHEN-COMPILED (an alphanumeric function) is not a numeric operand",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8r5.cob",
+    "printed": "COBOL1639 'WHEN-COMPILED' is not defined",
+    "expected": "refused: FUNCTION is required"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c8r6.cob",
+    "printed": "COBOL2670 leftmost-position 0 is not a position of the 21-position item (§1985:IV.4.3.8.4.4 GR4a)",
+    "expected": "refused"
+   },
+   {
+    "class": "witness",
+    "file": "conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f39_06.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the .out"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.46.1",
+    "check": "OK  §1989:A.2.46.1  (2.46.1 Description)  the text is in the clause; it lies in p1"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.3.3 SR1",
+    "check": "OK  §1985:IV.4.3.8.3.3 SR1  (4.3.8.3.3 Syntax Rules)  the text is in SR1"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.3.3 SR3",
+    "check": "OK  §1985:IV.4.3.8.3.3 SR3  (4.3.8.3.3 Syntax Rules)  the text is in SR3"
+   }
+  ],
+  "notes": "§1989:A.2.46.2 itself cannot be quote-checked: cite.py --check refuses 'FUNCTION WHEN-COMPILED' as quote-too-short (the format is two words and the clause has no units), so the format is cited through §1989:A.2.46.1 and the function-identifier rules §1985:IV.4.3.8.3.3. Reference-modification bounds are checked at compile time against the fixed 21-character result."
  },
  "refuter": {
   "rule-id": "1989-FMT-A.2.46.2",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "r8bad1.cob: MOVE 'X' TO FUNCTION WHEN-COMPILED -> COBOL5506 refused (a function is not a receiver). r8bad2.cob: INSPECT FUNCTION WHEN-COMPILED REPLACING -> COBOL1632 refused (§1985:IV.4.3.8.3.3 SR3a). r8ok.cob (r8ok-002): STRING FUNCTION WHEN-COMPILED DELIMITED BY SIZE advances the pointer by 21 (P=22); IF FUNCTION WHEN-COMPILED (1:2) = '20' is true; COMPUTE N = FUNCTION NUMVAL (FUNCTION WHEN-COMPILED (1:4)) gives 2026; equality with the STRINGed copy is true. Class c: MOVE FUNCTION NUMVAL(...) TO N (a numeric function used as a non-arithmetic identifier) is refused at 85 (COBOL0900). cite.py cannot check the format citation itself, which is three words (quote-too-short, as the reader says); OK §1989:A.2.46.3 RV2 checked. Side remark on diagnostic text, outside this rule: COBOL1632 prints the operand as 'FUNCTIONWHEN-COMPILED' with no space, and at --std 85 its first citations are ISO §2023 ones.",
+  "evidence": "Attacked the word's status (1989 function-names are not reserved: §1985:IV.4.2.2.1.4) and the receiving-operand positions the reader did not try. refute-1985-pb6839-a (--std 85): src/w1.cob (runs/w1-002) declares 01 WHEN-COMPILED PIC X(5) VALUE \"HELLO\" beside FUNCTION WHEN-COMPILED: the data-name displays HELLO (W1) while the function form returns the 21-character stamp (W2 SAME as a MOVE of it); UNSTRING sending (W3), INSPECT ... TALLYING over it (W4, Format 1 accepted), EVALUATE subject (17:1) (W5), and comparison of (1:4) with a numeric integer item (W6) all accepted with right results; src/w2.cob (runs/w2-001) a paragraph named WHEN-COMPILED performed (W7 PARA) beside FUNCTION WHEN-COMPILED (1:2) -> 20. Refusals: src/wn1 STRING INTO FUNCTION WHEN-COMPILED -> COBOL5506; wn2 UNSTRING INTO it -> COBOL5506; wn3 INSPECT ... REPLACING over it -> COBOL1632 citing §1985:IV.4.3.8.3.3 SR3a; wn4 ACCEPT it -> COBOL5506; wn6 INITIALIZE it -> COBOL5506; wn5 (20:5) -> COBOL2670 GR4b; wn7 VALUE FUNCTION WHEN-COMPILED -> COBOL1902. (A data-name and a paragraph-name of the same spelling in one program is refused COBOL2692, correct under §1985:IV.4.2.2.1.1.) cite.py: OK  §1989:A.2.46.1 (2.46.1 Description) the text is in the clause; it lies in p1; OK  §1985:IV.4.2.2.1.4 (4.2.2.1.4 Function-Names) the text is in the clause; it lies in p1; OK  §1985:IV.4.3.8.3.3 SR3a (4.3.8.3.3 Syntax Rules) the text is in SR3a. Nit outside the rule: COBOL1632's text cites §2023:14.9.22 clauses at --std 85 and prints the identifier as 'FUNCTIONWHEN-COMPILED'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -2,55 +2,83 @@
  "rule-id": "1985-GR-VI.6.26.4-1",
  "rule-digest": "9b7e265b2de4",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-114",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-d",
   "sources": {
-   "reader": "32db31cf70df4d7ef171121d99fc690dc0e1d97df0cddda97380269810bbef58",
-   "refuter": "aa64710d97213766196ce98602e344723f873c20e8a0d1c2c55173f6ebd4c986"
+   "reader": "09cca398a78686f74c2e0e9cec7f646654625ca6b34522258f68ecb8629dd802",
+   "refuter": "25f29619a6e39c4e7f093c46ebb706662588c5af22e1531e8969d06971cf1a66"
   },
   "imported": {
-   "reader": "74039bdbb8802e335167a58d955f566da0cfce92305b6c9f335efbb7844e0824",
-   "refuter": "4fd7941060cbef09eecb43e0ae394fcfdc8332e6148ed872adebb7d5c202c16a"
+   "reader": "146ad7b12fe2ff3099e24d9f06d992284e9e9ad86da23e43fdac1305eb6258a6",
+   "refuter": "ee223665ec5d0a4a46f71492da2d816e6997be9747ada95831630219658ed618"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.26.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, SUBTRACT format 1 adds every operand before FROM (identifiers and numeric literals) into one temporary formed before any receiver is stored, then subtracts that temporary from each identifier-2 in written order, each receiver identified as it is stored (§1985:VI.6.4.6), with its own ROUNDED, an unsigned receiver taking the magnitude, and the ON SIZE ERROR rules of §1985:VI.6.4.2 (affected receivers unchanged with the phrase, others stored).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitInPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Fold; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Combine; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceivingAtStore; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+  "requirement": "For SUBTRACT format 1 at COBOL-85 the compiler must add every operand before FROM (identifiers and numeric literals) once into a temporary, then for each identifier-2 in left-to-right order subtract that temporary from the item's value and store the result into it, each receiver identified as its turn comes (§1985:VI.6.4.6), so a receiver that is also an operand, or that subscripts a later receiver, cannot change the temporary.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceivingAtStore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#Receivers; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitInPlace; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#Snapshot; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreInPlace; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#ReceiverStore; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Fold; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Combine",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal: at 85 an unphrased size error is caught, the affected resultant left as formed or unchanged, later receivers stored and execution continues (§1985:VI.6.4.2); from 2002 the fatal-EC shape",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract",
+    "switches": "only the citation text of the FROM-missing and Format-1 diagnostics (Edition.Cite/CiteRule); the binding is one arm",
+    "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
-    "switches": "data.Edition.MaxDigits: composite cap 18 at 85, 31 from 2002 (syntax-rule screen on the same path)",
+    "switches": "the composite digit cap (18 at COBOL-85, 31 later): SR3, not this rule",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindArithmeticStatementOperand",
+    "switches": "a numeric function-identifier written as a whole sending operand is refused at COBOL-85 (§1985:IV.4.3.8.3.3 SR4)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
+    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal: at COBOL-85 a statement with no ON SIZE ERROR phrase catches every condition and continues (§1985:VI.6.4.2); the temporary and the per-receiver store order are the same code at every edition",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of DialectLevel|DialectBehaviors|MaxDigits|Edition.Year over ArithmeticBinder.cs, ArithmeticEmitter.cs, NumericRenderer.cs, ExpressionBinder.cs#IdentifiedAtStore, StatementEmitter.cs; the two hits above are the only switches on the format-1 path (ArithmeticEmitter#UnsignedSubsidiary is DIVIDE-only).",
-  "behaviour-differs-by-edition": "yes: an unphrased size error continues at 85 (undefined value, statement after runs) where 2002+ treat it as a fatal exception condition; the composite cap is 18 at 85 against 31; the temporary-sum and left-to-right store semantics are the same arm.",
-  "witnesses-cover": "part: the witnesses cover multiple receivers, the initial evaluation and receiver identification at store; not exercised: ROUNDED per receiver, unsigned receiver magnitude, unphrased size error at 85, 19-digit temporary sums, P-scaled operands, COMP/COMP-3 aliasing receivers.",
+  "edition-search": "grep for Edition|CobolVersion|DialectBehavior|DialectLevel in ArithmeticBinder.cs, ArithmeticEmitter.cs and NumericRenderer.cs; read the subtractStatement rule in CobolParserCore.g4 (no edition gate on format 1). EmitInPlace, Fold, Combine, StoreInPlace and MaterializesInitialEvaluation consult no edition.",
+  "behaviour-differs-by-edition": "no: for this rule the temporary and the left-to-right store are one code path; only the unphrased size-error disposition (another rule) and the composite cap (SR3) differ, and p1core, p2subs and p3size print the same at --std 85 and --std 2023",
+  "witnesses-cover": "part: the witnesses cover the sum-once temporary, an operand that is also a receiver and identification at store; not a receiver whose subscript is an earlier receiver, an ODO table element as receiver, the largest 18-digit operand, or per-receiver ROUNDED",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-114/subgr1.cob",
-    "printed": "G1 -003 +087; G3 -3.3 -006; G4 003; G10 +1002 +00000; G11 +000",
-    "expected": "temp 13 formed before A is stored: A=-3, C=87; temp 3.28: R ROUNDED -3.3, A=-6; unsigned 5-8 stores 3; COMP/COMP-3 aliasing: BN=1002, PK=0"
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-d/src/p1core.cob",
+    "printed": "C=+00091.7 D=0041 E=-0015 / G=-003.0 H=-010.0 K=+007.0 / X=+0003 / F=-999999999999999999 / Y=+0001 / Z=+0013 / C=+00099.7 D=0049",
+    "expected": "temp 8.25 subtracted from each (91.7, 41, -15); SUBTRACT G H FROM G H K: temp 13 formed first (-3, -10, 7); X twice: 3; 18-digit operand from zero; ZERO; negative literal; ROUNDED only on C"
+   },
+   {
+    "class": "a,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-d/src/p2subs.cob",
+    "printed": "I=2 T2=+019 T3=+030 / I=7 T1=-020 / OT1=+097 OT5=+097 / OC=4 OT4=-001",
+    "expected": "T (I) identified after I is stored (§1985:VI.6.4.6 example d (c)); sender T (I) evaluated once before I changes; ODO element OT (OC) uses OC as just stored"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-114/subgr1.cob",
-    "printed": "G2 2 2{1I2{2{2{; G5 10 +160; G6 SIZE / G6 50 +160; G7 -999999999999999999; G8 400; G9 500",
-    "expected": "WE(I) identified after I was stored (§1985:VI.6.4.6 'ADD temp TO d (c)'): WE(2)=19; unphrased size error: D undefined, C=160, execution continues; with the phrase D unchanged 50; 19-digit temporary exact; PIC 9PP minus .003 truncates to 400, ROUNDED 500"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-d/src/p3size.cob",
+    "printed": "SIZE ERROR / A=-03 C=-6 D=+32 / A=-03 D=+32 AFTER",
+    "expected": "the temporary (8) still reaches the receivers to the right of the one in size error; the statement continues without the phrase at COBOL-85"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-114/subref.cob",
-    "printed": "COBOL1689 (FROM literal without GIVING); COBOL1675 (edited and group receivers); COBOL0805 composite 23 digits, 18-digit cap; COBOL0844 (alphanumeric item and literal operands)",
-    "expected": "each refused by §1985:VI.6.26.3 SR1-SR3"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-d/src/r1lit.cob",
+    "printed": "COBOL1689 (literal after FROM in format 1); r2ed COBOL1675 edited receiver; r3alpha COBOL0844 alphanumeric sender; r4grp COBOL0844 group sender; r5nlit COBOL0844 nonnumeric literal; r6refm COBOL1675 reference-modified receiver; r8nofrom COBOL1689 no FROM; r9all COBOL5506 ALL literal; r10fig COBOL0844 SPACE; r11recgrp COBOL1675 group receiver",
+    "expected": "each refused under §1985:VI.6.26.3 SR1/SR2 and the format"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-d/src/r7rmode.cob",
+    "printed": "COBOL0803 ROUNDED MODE IS requires COBOL-2014; c1func.cob: COBOL1502 + COBOL0900 FUNCTION as a whole operand refused at 85, B=+006 at 2023",
+    "expected": "a later edition's phrase and operand class refused at COBOL-85"
+   },
+   {
+    "class": "witness",
+    "file": "E:/COBOL/.claude/worktrees/pin-pb6839/conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the stored .out"
    }
   ],
   "citations": [
@@ -60,18 +88,26 @@
    },
    {
     "cite": "§1985:VI.6.4.6",
-    "check": "OK  §1985:VI.6.4.6  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in the clause"
+    "check": "OK  §1985:VI.6.4.6  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in the clause; it lies in GR2"
+   },
+   {
+    "cite": "§1985:VI.6.26.3 SR1",
+    "check": "OK  §1985:VI.6.26.3 SR1  (6.26.3 Syntax Rules)  the text is in SR1"
    },
    {
     "cite": "§1985:VI.6.4.2",
-    "check": "OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in GR3"
+    "check": "OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in p3"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.3.3 SR4",
+    "check": "OK  §1985:IV.4.3.8.3.3 SR4  (4.3.8.3.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "EmitInPlace folds the minuends once (Fold), snapshots it when several receivers or a run-time-identified receiver exist, and StoreInPlace subtracts it from each receiver in order; ResolveReceivingAtStore defers subscript identification to each store, which is exactly §1985:VI.6.4.6's expansion. Every probe printed the value the 1985 text gives.",
+  "notes": "BindSubtract binds format 1 to BoundSubtractFrom; StatementEmitter#Visit sends it to EmitInPlace, which folds the minuends once (Fold), snapshots the fold into a temporary whenever there are several receivers or the one receiver identifies at run time, then StoreInPlace stores receiver - temp per receiver in written order, each receiver identified at its store (ReceiverStore). A single statically identified receiver keeps the fold inline, which still reads each operand once in one expression. Every probe matched the 1985 text, and p1core, p2subs and p3size print the same at --std 2023.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "p1core, p2subs and p3size print the same at --std 2023",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -80,41 +116,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.26.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "Probes at --std 85 (refute-1985-114/rsub1-001): 0 - 2.5 ROUNDED into S9 -> -3 (§1985:VI.6.4.1 absolute value increased); SUBTRACT 1.5 FROM R ROUNDED R2 -> -2 -1 (ROUNDED per receiver); PIC 9 value 9 minus -0.6 ROUNDED -> SIZE, unchanged 9 (rounding before size check), unrounded -> NOSIZE 9; S9(4) COMP -9999 minus 1 -> SIZE, unchanged (BINARY limit is the PICTURE's); unsigned 5-20 -> SIZE unchanged 5, 5-14 -> 9 (magnitude); SUBTRACT WE(I) FROM I WE(I) with I=2, WE=(7,3) -> I=1, WE(1)=4 (temp formed first, WE(I) identified after I stored, §1985:VI.6.4.6). Refusals (rc1-001, rc2-001, rc3-001): composite 20 digits COBOL0805; ROUNDED MODE IS COBOL0803 'requires COBOL-2014'; PIC S9(20) COBOL0802. The only edition switches on the path are the two the reader lists (ArithmeticEmitter.cs:264 UnsignedSubsidiary is DIVIDE-only). cite.py: OK §1985:VI.6.26.4 GR1; OK §1985:VI.6.4.2 (rounding before size error, GR3 item).",
+  "classes": "a,b,c,d,e,f",
+  "evidence": "Read §1985:VI.6.26 whole (formats, SR1-SR4, GR1-GR5) with VI.6.4.2, VI.6.4.4, VI.6.4.6; read ArithmeticEmitter#EmitInPlace/StoreInPlace/ReceiverStore/MaterializesInitialEvaluation/Snapshot/EmitArith. Probes (run_probe.py --std 85, under refute-1985-pb6839-d/runs): q1prec-002: temp keeps full precision against narrower receivers (SUBTRACT .4 .4 FROM C PIC 9 =5 gives C=4, ROUNDED 4; .26+.26 from 9V9 5.0 gives 4.4 / ROUNDED 4.5, then 4.0), temp past 18 digits (S9(18) 999..9 + 999..9 FROM R1=0 R2=999..9 ON SIZE ERROR: SIZE ERROR, R1 unchanged +0, R2=-999999999999999999 stored), unsigned receiver U=07, P-scaled receiver 9PP 500-150 -> 300, P-scaled sender 9PP 300 from 1000 -> 0700, VPP9 sender W1=0.991, signed decimal literals -1.5 +.25 3 into COMP/COMP-3/BINARY/PACKED-DECIMAL receivers (98, 98.2, 98, 98), ROUNDED before size check (9 - -0.6 ROUNDED -> SE, X9=9; unrounded X9B=9). f1bin-001: BINARY S9(4) past its picture -> size error unchanged (-0100) while COMP, PACKED-DECIMAL and DISPLAY receivers to its right are stored (-0950, -0950, -9950). c3file-001: receivers in an FD record after a failed OPEN INPUT (FS=35), operands that are also receivers: SUBTRACT K FN FROM FM FN K -> FN=-0007 FM=-0057 K=-0100 (temp 107 formed once). c1float-001: floating-point literal refused at 85 (COBOL0900); c2flrc-001: USAGE FLOAT-LONG receiver refused at 85 (COBOL0900). Edition grep (Edition|CobolVersion|DialectBehavior|DialectLevel) over ArithmeticBinder.cs, ArithmeticEmitter.cs, Emit/*.cs: only UnphrasedSizeErrorIsFatal and DivideRemainderSignedSubsidiary in the emitter, the former already in the reader's list, the latter DIVIDE only; NumericRenderer consults none. cite.py: 'OK  §1985:VI.6.26.4 GR1  (6.26.4 General Rules)  the text is in GR1'; 'OK  §1985:VI.6.26.4 GR4  (6.26.4 General Rules)  the text is in GR4'; 'OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in p2'; 'OK  §1985:VI.6.4.6  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in the clause; it lies in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#Visit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#Visit",
-   "digest": "1f09f7ce86083be82aa3c9ee6927ac702ce789d86a2e372523916f773a98e28e"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitInPlace",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitInPlace",
-   "digest": "11f2cdd4d865d6a544e35a90cc7827c441b65d9d07a659aa325b4d4dadedbeec"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreInPlace",
-   "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Fold",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Fold",
-   "digest": "86d300c9f9a5c5e641f66165282259db52a15d4c9702c02b788c2832d600380b"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Combine",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Combine",
-   "digest": "3e63b48c32d0299d3bfb2df4cd403fefc191229392435722f2a82868b1e005d3"
-  }
- ]
+ }
 }
