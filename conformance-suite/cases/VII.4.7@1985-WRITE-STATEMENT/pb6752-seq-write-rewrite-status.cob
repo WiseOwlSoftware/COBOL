@@ -3,6 +3,7 @@
       *> rules: [1985-SR-VII.4.7.3-2, 1985-SR-VII.4.5.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6752 - a contained program WRITEs and REWRITEs a
       *> record that is a global name (its own GLOBAL clause) of a

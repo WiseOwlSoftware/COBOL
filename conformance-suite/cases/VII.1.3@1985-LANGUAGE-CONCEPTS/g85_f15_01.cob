@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.1.3.5-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.1.3.5 GR3 - permanent error: any specified exception
       *> procedures are executed. Legs: (a) CLOSE WITH LOCK then OPEN

@@ -4,6 +4,7 @@
       *>    DOC-A.1-129]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNFAT85.

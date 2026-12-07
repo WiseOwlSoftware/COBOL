@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VIII.4.4.4-19]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR19 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

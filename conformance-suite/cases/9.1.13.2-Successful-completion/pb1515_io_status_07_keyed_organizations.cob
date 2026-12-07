@@ -4,6 +4,7 @@
       *>    GR-9.1.13.6-5, GR-14.9.49.4-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1515KO.

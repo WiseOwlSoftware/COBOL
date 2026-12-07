@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.3.8.4-10]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR10 (THE RECORD CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

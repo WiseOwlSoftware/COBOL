@@ -3,6 +3,7 @@
       *> rules: [1985-SR-VII.4.7.3-2, 1985-SR-VII.4.5.3-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6854 (PB6752's witness gap 2) - the WRITE and the REWRITE
       *> are in a program contained INDIRECTLY in the one that declares the
