@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
 using Microsoft.CodeAnalysis;
@@ -92,19 +93,48 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
 
     private readonly string _work = ScratchDirectory.Create("pb6793-");
 
-    /// <summary>The process id file a <c>hang</c> server writes; read by <see cref="Dispose"/> to end a server the activation under test failed to kill.</summary>
+    /// <summary>The process id file a <c>hang</c> server writes once it runs.</summary>
     private string HungPidFile => Path.Combine(_work, "hung.pid");
+
+    /// <summary>The <c>hang</c> server the kill test launched, while the test has not seen it end: <see cref="Dispose"/> ends it if the activation under test failed to.</summary>
+    private ProcessIdentity? _hung;
+
+    /// <summary>⛔ A PROCESS NAMED BY ITS ID AND ITS START TIME (kb/Work PB6802): a process id alone names whatever process holds it now, and both Windows and Linux reuse ids,
+    /// so a test that kills by an id it read earlier kills another session's process (with its whole tree) once its own has ended. The start time is read by this test host while
+    /// the process is known to run, and compared by this same host (on Linux <see cref="Process.StartTime"/> is derived per host from its boot time), so it is equal exactly when
+    /// the id still names that process.</summary>
+    internal readonly record struct ProcessIdentity(int Id, DateTime StartTime)
+    {
+        /// <summary>The identity of the process <paramref name="id"/>, read while the caller knows it runs.</summary>
+        internal static ProcessIdentity Of(int id)
+        {
+            using var process = Process.GetProcessById(id);
+            return new ProcessIdentity(id, process.StartTime);
+        }
+
+        /// <summary>The process this identity names, or null when it has ended (its id free, or held by a process started since).</summary>
+        internal Process? OpenIfRunning()
+        {
+            Process process;
+            try { process = Process.GetProcessById(Id); }
+            catch (ArgumentException) { return null; }                 // no process holds the id
+            try
+            {
+                if (process.StartTime == StartTime) return process;
+            }
+            catch (Exception e) when (e is InvalidOperationException or Win32Exception) { /* it ended while it was read */ }
+            process.Dispose();
+            return null;
+        }
+    }
 
     public void Dispose()
     {
-        if (File.Exists(HungPidFile) && int.TryParse(File.ReadAllText(HungPidFile), out int pid))
+        if (_hung is { } hung)
         {
-            try
-            {
-                using var hung = Process.GetProcessById(pid);
-                hung.Kill(entireProcessTree: true);
-            }
-            catch (Exception e) when (e is ArgumentException or InvalidOperationException) { /* ended, as it should have */ }
+            using var running = hung.OpenIfRunning();
+            try { running?.Kill(entireProcessTree: true); }
+            catch (Exception e) when (e is InvalidOperationException or Win32Exception) { /* ended, as it should have */ }
         }
         ScratchDirectory.Remove(McsSocketDirectory.Resolve(McsDirectory.Resolve(_work).Identity).Path);
         ScratchDirectory.Remove(_work);
@@ -161,16 +191,23 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         Assert.True(ended.Succeeded, ended.Detail);
     }
 
-    /// <summary>PB6828, the structural witness: the command's end is read before the backlog, so a connection queued before the end is seen is the notification whatever the observer's
-    /// timing. Here the command "has ended" at the first look and the connection is queued first: it is taken, as no accept thread is there to be between its accept and its answer.</summary>
+    /// <summary>PB6828, the structural witness of the order: the command's end is read FIRST and the backlog SECOND, so a connection made before the end is seen is the notification.
+    /// The witness forces the losing order: the server connects inside the first look at its end, which reports ended, so the connection exists from the instant the end is read and
+    /// was absent from any backlog read before it. A wait that reads the backlog first and the end second (the order design 5.4.5 forbids) finds an empty backlog, then the end, and
+    /// answers no notification: it fails here every time, and the wait as designed passes every time.</summary>
     [Fact]
-    public void AConnectionQueuedBeforeTheCommandsEndIsSeenIsTheNotification()
+    public void AConnectionMadeAsTheCommandsEndIsReadIsTheNotification()
     {
         using var listener = BindNotifySocket(out var endPoint);
         using var client = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-        client.Connect(endPoint);
-        using var notification = ServerActivation.AwaitNotification(listener, () => true, CancellationToken.None);
+        int looks = 0;
+        using var notification = ServerActivation.AwaitNotification(listener, () =>
+        {
+            if (looks++ == 0) client.Connect(endPoint);                 // the server notifies and ends in the instant its end is read
+            return true;
+        }, CancellationToken.None);
         Assert.NotNull(notification);
+        Assert.Equal(1, looks);                                         // the end was read once, and the connection taken after it
     }
 
     [Fact]
@@ -214,6 +251,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         var killer = new Thread(() =>
         {
             while (!File.Exists(HungPidFile) && !testEnded.IsCancellationRequested) Thread.Sleep(10);
+            if (File.Exists(HungPidFile)) _hung = ProcessIdentity.Of(int.Parse(File.ReadAllText(HungPidFile)));   // it runs until the kill below
             kill.Cancel();
         }) { IsBackground = true, Name = "pb6793 killer" };
         killer.Start();
@@ -229,14 +267,37 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         }
 
         Assert.Contains("interrupted before its server was published", interrupted.Message);
-        Assert.True(File.Exists(HungPidFile), "the kill came before the command ran: the test did not reach the wait it pins");
-        int pid = int.Parse(File.ReadAllText(HungPidFile));
+        Assert.True(_hung is not null, "the kill came before the command ran: the test did not reach the wait it pins");
+        using (var launched = _hung.Value.OpenIfRunning())
+            Assert.True(launched is null || launched.WaitForExit(Guard), $"the launched command (process {_hung.Value.Id}) outlived the requestor's kill");
+        _hung = null;                                                   // seen ended: Dispose has nothing of the test's to kill (PB6802)
+    }
+
+    /// <summary>PB6802: an identity names its process only while that process runs. A process recorded with another start time (its id since given to a process started later)
+    /// is not opened, so nothing is killed through it; the same id with its own start time is opened.</summary>
+    [Fact]
+    public void AProcessIdentityWhoseStartTimeDiffersNamesNoProcess()
+    {
+        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardInput = true };
+        foreach (string argument in new[] { server.Dll, "hang", HungPidFile }) start.ArgumentList.Add(argument);
+        using var hang = Process.Start(start)!;
         try
         {
-            using var launched = Process.GetProcessById(pid);
-            Assert.True(launched.WaitForExit(Guard), $"the launched command (process {pid}) outlived the requestor's kill");
+            var waited = Stopwatch.StartNew();
+            while (!File.Exists(HungPidFile) && !hang.HasExited && waited.Elapsed < Guard) Thread.Sleep(10);
+            Assert.True(File.Exists(HungPidFile), "the hang server did not start");
+            var identity = ProcessIdentity.Of(hang.Id);
+
+            using (var reused = (identity with { StartTime = identity.StartTime.AddTicks(1) }).OpenIfRunning())
+                Assert.Null(reused);
+            Assert.False(hang.HasExited);
+            using (var same = identity.OpenIfRunning())
+                Assert.Equal(hang.Id, Assert.IsType<Process>(same).Id);
         }
-        catch (ArgumentException) { /* already ended and reaped */ }
-        File.Delete(HungPidFile);                                      // the command is seen ended: its pid is free to be reused, and Dispose kills only a pid the test failed to see end (PB6802)
+        finally
+        {
+            hang.Kill(entireProcessTree: true);
+            hang.WaitForExit(Guard);
+        }
     }
 }
