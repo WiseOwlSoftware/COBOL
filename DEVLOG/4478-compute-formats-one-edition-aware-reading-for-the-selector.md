@@ -1,4 +1,4 @@
-## COMPUTE formats: one edition-aware reading for the selector and the binder; at 85 a boolean operator beside a size-error phrase is refused as 1985's (PB6868)
+## Entry 4478 — 2026-12-07 04:14 PST — COMPUTE formats: one edition-aware reading for the selector and the binder; at 85 a boolean operator beside a size-error phrase is refused as 1985's (PB6868)
 
 Four follow-ups of the PB6858 review.
 
@@ -32,3 +32,4 @@ Tests: `Refusal1985CitationTests` filter (with the conditional-phrase and comput
    reads a right side with no boolean operator through its parentheses to its value operand, so a parenthesized
    arithmetic expression the parse put in the boolean alternative binds as Format 1 too; only an operator the gate
    refuses binds the no-op, and the throw names a booleanFactor alternative the reader does not know.
+
