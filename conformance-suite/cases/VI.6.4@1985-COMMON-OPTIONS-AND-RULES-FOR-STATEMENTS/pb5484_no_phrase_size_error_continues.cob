@@ -5,7 +5,7 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> kb/Work PB5484. §1985:VI.6.4.2 GR3: "If the ON SIZE ERROR
+      *> kb/Work PB5484. §1985:VI.6.4.2 p3: "If the ON SIZE ERROR
       *> phrase is not specified and a size error condition exists
       *> after the execution of the arithmetic operations specified by
       *> an arithmetic statement, the values of the affected resultant
