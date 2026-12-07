@@ -1,0 +1,246 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Lowering.Roslyn;
+
+/// <summary>
+/// ⛔ THE TREE TWIN OF <see cref="PlaceRenderer"/>'S ELEMENTARY ACCESS (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4.3): the read, the write and the path of an
+/// elementary place, built as <see cref="EmitBuilder"/> nodes typed from the path's own facts (<see cref="AccessSegment.Type"/>, <see cref="StorageTypes"/>), never from text. The
+/// caller opens its family scope (<c>using (b.Family(EmitFamily.Move))</c>); every node made here carries it.
+/// <para><b>Ownership.</b> The text members <c>PlaceRenderer.Read</c>, <c>PlaceRenderer.Write</c>, <c>PlaceRenderer.RenderPath</c> and <c>PositionRenderer.Render</c> stay until the
+/// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
+/// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
+/// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition (kb/Work PB971: its presence flag is still C# text on the model, so no typed access to it exists), a
+/// window or view place, a decorator, a bit or national group, and a position whose type the model does not state (a pointer displacement, a window offset) throw
+/// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
+/// </summary>
+internal sealed class PlaceTree
+{
+    private static readonly MethodRef TableAt = RuntimeRefs.Method(typeof(CobolTable), nameof(CobolTable.At), m => m.GetParameters().Length == 2);
+    private static readonly MethodRef TableAtOdo = RuntimeRefs.Method(typeof(CobolTable), nameof(CobolTable.At), m => m.GetParameters().Length == 5);
+    private static readonly MethodRef RefSending = RuntimeRefs.Method(typeof(CobolDynTable<>), nameof(CobolDynTable<int>.RefSending), m => true);
+    private static readonly MethodRef RefReceiving = RuntimeRefs.Method(typeof(CobolDynTable<>), nameof(CobolDynTable<int>.RefReceiving), m => true);
+    private static readonly MethodRef DynTableAt = RuntimeRefs.Method(typeof(StorageCell), nameof(StorageCell.DynTableAt), typeof(int), typeof(int), typeof(int));
+    private static readonly FieldRef CellRef = RuntimeRefs.Field(typeof(StorageCell), nameof(StorageCell.Ref));
+    private static readonly MethodRef CarrierGet = RuntimeRefs.Method(typeof(ManagedPointer<>), "get_" + nameof(ManagedPointer<int>.Value), m => true);
+    private static readonly MethodRef CarrierSet = RuntimeRefs.Method(typeof(ManagedPointer<>), "set_" + nameof(ManagedPointer<int>.Value), m => true);
+    private static readonly MethodRef OccurrenceOfLong = RuntimeRefs.Conversion(typeof(Occurrence), typeof(long), typeof(Occurrence));
+    private static readonly MethodRef LongOfOccurrence = RuntimeRefs.Conversion(typeof(Occurrence), typeof(Occurrence), typeof(long));
+    private static readonly MethodRef OccurrenceOfLiteral = RuntimeRefs.Method(typeof(Occurrence), nameof(Occurrence.OfLiteral), typeof(string));
+    private static readonly MethodRef DigitsOfString = RuntimeRefs.Method(typeof(CobolPosition), nameof(CobolPosition.Digits), typeof(string));
+    private static readonly MethodRef DigitsOfLong = RuntimeRefs.Method(typeof(CobolPosition), nameof(CobolPosition.Digits), typeof(long));
+    private static readonly EmitType OccurrenceType = RuntimeRefs.TypeOf(typeof(Occurrence));
+    private static readonly EmitType NumProfileType = RuntimeRefs.TypeOf(typeof(NumProfile));
+    private static readonly PrimitiveType Long = new(Primitive.Int64);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+
+    private readonly EmitBuilder _b;
+    private readonly ModuleType _self;
+    private readonly IReadOnlySet<string> _staticRootFields;
+    private readonly IReadOnlySet<string> _staticIndexCells;
+    private readonly Dictionary<MethodLocal, Local> _locals = [];
+
+    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
+    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member.</summary>
+    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells)
+    {
+        _b = builder;
+        _self = new ModuleType(selfType);
+        _staticRootFields = staticRootFields;
+        _staticIndexCells = staticIndexCells;
+    }
+
+    /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
+    /// identity is the local. An undeclared one is a defect of the family that built the binder's place without declaring its local, and is refused when read.</summary>
+    public void Declare(MethodLocal identity, Local local) => _locals.Add(identity, local);
+
+    /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>).</summary>
+    public EmitExpr Read(Place p) => p switch
+    {
+        MemberPlace m when PlaceRenderer.ReadsForeignDynamicLength(m.Item) =>
+            throw Unbuilt("a read of a dynamic-length LINKAGE item (the runtime's DynAgree agreement, kb/Work PB1118)"),
+        MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
+        DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
+        _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
+    };
+
+    /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
+    /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3), exactly as the text does.</summary>
+    public EmitStmt Write(Place p, EmitExpr rhs)
+    {
+        if (p.Item.IsAsIfElementary)
+            throw Unbuilt("a store into a bit or national group (it takes the generated FromBits / FromNat distribution, not a field store)");
+        return p switch
+        {
+            MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
+            DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
+            _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
+        };
+    }
+
+    /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: <c>PlaceRenderer.RenderPath</c>. A path that ends in the value
+    /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
+    public EmitPlace PathPlace(AccessPath path, AccessDir dir) =>
+        Walk(path, dir).Place ?? throw Unbuilt("the path of a carrier's value as a place (a property is no place; it is read and written through its accessors)");
+
+    /// <summary>The count <paramref name="p"/> holds, as <c>PlaceRenderer.CountRead</c> reads it: a numeric item through its own profile, anything else by its digits.</summary>
+    public EmitExpr CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
+        ? PositionOfItem(Read(p), p.Item, PositionReadForm.Subscript)
+        : PositionOfItem(Read(p), p.Item, PositionReadForm.Digits);
+
+    // ── the walk ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Where a walk of a path stands: a <paramref name="Place"/>, or a <paramref name="Value"/> of a reference type (a dynamic table of cells; the value of a carrier,
+    /// whose <paramref name="Carrier"/> is then the receiver of its accessors).</summary>
+    private readonly record struct Access(EmitPlace? Place, EmitExpr? Value, EmitExpr? Carrier, StorageType Type);
+
+    private Access Walk(AccessPath path, AccessDir dir)
+    {
+        Access at = default;
+        foreach (var segment in path.Segments) at = Step(at, segment, dir);
+        return at;
+    }
+
+    private Access Step(Access at, AccessSegment segment, AccessDir dir)
+    {
+        var type = StorageTypes.Of(segment.Type);
+        switch (segment)
+        {
+            case RootSegment { Guard: not null }:
+                throw Unbuilt("a root guarded by a *-ARG-OMITTED condition (kb/Work PB971; its presence flag is C# text on the model)");
+            case RootFieldSegment root:
+                {
+                    bool isStatic = _staticRootFields.Contains(root.MemberClrName);
+                    return Placed(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, root.MemberClrName, type, isStatic)), segment);
+                }
+            case LocalRootSegment local:
+                return Placed(_b.LocalAt(Local(local.Local)), segment);
+            case MemberSegment member:
+                // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
+                return Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")), new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, type, false)), segment);
+            case CarrierValueSegment:
+                {
+                    var carrier = Loaded(at);
+                    var pointer = (GenericInstance)StorageTypes.Of(at.Type);
+                    return new Access(null, _b.Call(Instance(CarrierGet, pointer), carrier), carrier, segment.Type);
+                }
+            case CellBackingSegment:
+                return Placed(_b.FieldAt(Loaded(at), CellRef), segment);
+            case FixedTableSegment { Odo: null } table:
+                return Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAt, type), null, Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)))), segment);
+            case FixedTableSegment { Odo: { } odo } table:
+                return Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAtOdo, type), null, Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)),
+                    CountRead(odo.Depending), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs))), segment);
+            case DynTableSegment dynamic:
+                {
+                    var accessor = dir == AccessDir.Sending ? RefSending : RefReceiving;
+                    return Placed(_b.DerefAt(_b.Call(Instance(accessor, (GenericInstance)StorageTypes.Of(at.Type)), Loaded(at), ToOccurrence(PositionOf(dynamic.OneBasedIndex)))), segment);
+                }
+            case CellTableSegment cellTable:
+                return new Access(null, _b.Call(DynTableAt, Loaded(at),
+                    _b.Convert(ToLong(PositionOf(cellTable.Ordinal)), Int, ConversionKind.NumericNarrowUnchecked),
+                    _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type);
+            default:
+                throw Unbuilt($"a {segment.GetType().Name}");
+        }
+    }
+
+    /// <summary><paramref name="method"/>, a member of an open generic runtime type, as the member of that type applied to <paramref name="declaring"/>'s arguments.</summary>
+    private static MethodRef Instance(MethodRef method, GenericInstance declaring) => method with { DeclaringType = declaring };
+
+    private static Access Placed(EmitPlace place, AccessSegment segment) => new(place, null, null, segment.Type);
+
+    private static EmitPlace Place(Access at, string what) => at.Place ?? throw Unbuilt(what + " reached through a value that is no place");
+
+    /// <summary>The value a reference-type step is called or read through.</summary>
+    private EmitExpr Loaded(Access at) => at.Place is { } place ? _b.Load(place) : at.Value ?? throw Unbuilt("a step with nothing before it");
+
+    private EmitExpr Value(Access at) => at.Place is { } place ? _b.Load(place) : at.Value ?? throw Unbuilt("an empty path");
+
+    private EmitStmt Store(Access at, EmitExpr rhs) => at switch
+    {
+        { Place: { } place } => _b.Do(_b.Store(place, rhs)),
+        // A carrier's value is a property: its store is the accessor's call, which the C# printer prints as an assignment.
+        { Carrier: { } carrier } => _b.Do(_b.Call(Instance(CarrierSet, (GenericInstance)carrier.Type), carrier, rhs)),
+        _ => throw Unbuilt("a store into nothing"),
+    };
+
+    private Local Local(MethodLocal identity) =>
+        _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
+
+    private static NotSupportedException Unbuilt(string what) =>
+        new($"PlaceTree builds no tree for {what} yet: the family package that first needs it adds the fact and the arm (kb/Work PB6869)");
+
+    // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The tree of <paramref name="p"/>: a <c>long</c>, or an <see cref="Occurrence"/> where the position is a numeric item read through its profile or an integer past
+    /// <c>long</c> (kept an occurrence so the diagnostic carries its exact value, kb/Work PB2938).</summary>
+    public EmitExpr PositionOf(Position p) => p switch
+    {
+        PositionConstant c => LongConstant(c.Value),
+        PositionWideConstant w => _b.Call(OccurrenceOfLiteral, null, _b.Constant(new PrimitiveType(Primitive.String), w.Value.ToString())),
+        PositionIndexCell ix => IndexCell(ix.Cell),
+        PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
+        PositionLocal l => LocalPosition(l),
+        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(Local(e.Vector.Local))), _b.Constant(Int, e.Index))),
+        PositionBinary b => _b.Binary(Operator(b.Op), ToLong(PositionOf(b.Left)), ToLong(PositionOf(b.Right))),
+        PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
+        // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
+        PositionGroup g => PositionOf(g.Inner),
+        _ => throw Unbuilt($"a {p.GetType().Name} (its type is no fact of the model)"),
+    };
+
+    /// <summary>A compile-time position: an <c>int</c> constant widened where it fits (it prints as the bare digits every emitter wrote), else a <c>long</c> constant.</summary>
+    private EmitExpr LongConstant(long value) => value is >= int.MinValue and <= int.MaxValue
+        ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden, isImplicit: true)
+        : _b.Constant(Long, value);
+
+    private EmitExpr IndexCell(string cell)
+    {
+        bool isStatic = _staticIndexCells.Contains(cell);
+        return _b.Load(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, cell, Long, isStatic)));
+    }
+
+    private EmitExpr LocalPosition(PositionLocal l)
+    {
+        var local = _b.Load(_b.LocalAt(Local(l.Local)));
+        if (!l.AsLong) return local;
+        return EmitTypeText.Is(local.Type, Primitive.Int64) ? local : _b.Convert(local, Long, ConversionKind.NumericWiden);
+    }
+
+    private static BinaryOp Operator(PositionOperator op) => op switch
+    {
+        PositionOperator.Add => BinaryOp.Add,
+        PositionOperator.Subtract => BinaryOp.Subtract,
+        PositionOperator.Multiply => BinaryOp.Multiply,
+        _ => throw new InvalidOperationException($"PlaceTree has no operator for {op}"),
+    };
+
+    /// <summary>A numeric item <paramref name="value"/> read as a position through its own profile (§2023:14.6.13.2 GR2), or by its digits: <c>PositionRenderer</c>'s item read.</summary>
+    private EmitExpr PositionOfItem(EmitExpr value, DataItem item, PositionReadForm form)
+    {
+        if (form == PositionReadForm.Digits)
+        {
+            return EmitTypeText.Is(value.Type, Primitive.String) ? _b.Call(DigitsOfString, null, value)
+                : EmitTypeText.Is(value.Type, Primitive.Int64) ? _b.Call(DigitsOfLong, null, value)
+                : throw Unbuilt($"the digits of a {EmitTypeText.Format(value.Type)}");
+        }
+        var use = form == PositionReadForm.RefMod ? typeof(PositionUse.RefMod) : typeof(PositionUse.Subscript);
+        var reader = typeof(CobolPosition<>).MakeGenericType(use);
+        var read = RuntimeRefs.Methods(reader, nameof(CobolPosition<PositionUse.Subscript>.Read))
+            .FirstOrDefault(m => EmitTypeText.Same(m.ParameterTypes[0], value.Type))
+            ?? throw Unbuilt($"a position read of a {EmitTypeText.Format(value.Type)}");
+        var profile = _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In);
+        return _b.Call(read, null, value, profile);
+    }
+
+    private EmitExpr ToOccurrence(EmitExpr e) =>
+        EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(e, OccurrenceType, ConversionKind.UserDefined, isImplicit: true, OccurrenceOfLong);
+
+    private EmitExpr ToLong(EmitExpr e) =>
+        EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, isImplicit: true, LongOfOccurrence) : e;
+}
