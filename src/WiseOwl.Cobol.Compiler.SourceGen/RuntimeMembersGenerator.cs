@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-namespace WiseOwl.Cobol.Backend.Cil.SourceGen;
+namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
 /// Emits <c>RuntimeMembers</c>, THE CATALOGUE of every runtime and base-library member a lowered CIL module may name

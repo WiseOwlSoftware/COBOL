@@ -31,8 +31,8 @@ internal static class CSharpTypes
         CarrierKind.FunctionPointer => "FunctionPointer",
         CarrierKind.MessageTag => "MessageTag",
         CarrierKind.Unstored => "object",
-        // A partial function (kb/Work PB6169): an enum is no closed root, so CS8509 cannot prove this switch total; None and every
-        // other unnamed value, and this arm refuses a value cast in from outside the enum.
+        // A partial function (kb/Work PB6169): an enum is no closed root, so CS8509 cannot prove this switch total. None reaches this arm on purpose (a
+        // carrier of no kind has no C# spelling), and so does any value cast in from outside the enum; both are refused loudly.
         _ => throw new ArgumentOutOfRangeException(nameof(carrier), carrier.Kind, "a carrier kind with no C# spelling"),
     };
 

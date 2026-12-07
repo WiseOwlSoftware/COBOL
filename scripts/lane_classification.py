@@ -393,8 +393,8 @@ CLASSIFICATION = Classification(inert={
        "global.json": "scripts/toolchain_audit.py (the SDK pin global.json's version and rollForward must accept)",
        "specs/ISO_COBOL_2023.md": "scripts/spec/cite.py, audit_code_citations.py, audit_doc_citations.py, "  # spec_pdf: names-the-file
                              "scripts/differential_fuzz.py",
-       "src/WiseOwl.Cobol.Backend.Cil/Families/CilFamilies.cs": "scripts/selftests/fuzz_pair/test_pair.py (the family names "
-                                                                "`--families` accepts are CilFamily's members, fuzz_pair.known_families)",
+       "src/WiseOwl.Cobol.Lowering/Tree/EmitFamily.cs": "scripts/selftests/fuzz_pair/test_pair.py (the family names "
+                                                                "`--families` accepts are EmitFamily's members, fuzz_pair.known_families)",
        "src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj":"scripts/guard-compiler.sh, guard-verify.sh, linux-gate.sh",
        "src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs": "scripts/selftests/fuzz_pair/test_pair.py (the back end names `--pair` accepts "
                                                                "are BackendNames' spellings)",

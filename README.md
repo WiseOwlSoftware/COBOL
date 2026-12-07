@@ -65,6 +65,9 @@ The compiler writes four files beside the output: `hello.dll`, `hello.runtimecon
 `WiseOwl.Cobol.Runtime.dll`, and `hello.g.cs`, the C# it generated. Read the `.g.cs` file to see how your program maps
 to .NET.
 
+The default back end, `--backend auto`, writes that C# today and compiles it with Roslyn; `--backend srm` and `--backend cecil` write the
+assembly's IL directly for the constructs they have been built for (`WISEOWL_COBOL_BACKEND` sets the default; see the command-line page of the manual).
+
 The options you will use most:
 
 | Option | Effect |
@@ -137,8 +140,8 @@ recorded performance baseline. No test asserts a time.
 src/
   WiseOwl.Cobol.Cli/                 the cobol command
   WiseOwl.Cobol.Frontend/            reference format, COPY and REPLACE, directives, the ANTLR grammars and parser
-  WiseOwl.Cobol.Compiler/            binder, bound tree, C# emitter, Roslyn backend
-  WiseOwl.Cobol.Compiler.SourceGen/  the source generator for the bound-tree visitor
+  WiseOwl.Cobol.Compiler/            binder, bound tree, the back-end contract
+  WiseOwl.Cobol.Compiler.SourceGen/  the source generators: the bound-tree and emit-tree visitors, the CIL catalogue
   WiseOwl.Cobol.Analyzers/           the build's own Roslyn analyzers, run over every src project (one decider of a message's words by edition)
   WiseOwl.Cobol.Editions/            the construct registry and per-edition gating
   WiseOwl.Cobol.Runtime/             the library every compiled program runs on
@@ -162,7 +165,7 @@ COBOL source
   → Lexer / Parser    ANTLR4, one grammar per subsystem
   → Binder            names, types, storage, every syntax and general rule
   → Bound tree        the backend-neutral program
-  → C# emission       idiomatic, typed-native C#
+  → Emit tree         lowered once; the default back end, auto, prints it as C# (and, as construct families are lowered, as IL)
   → Roslyn            a .NET assembly, linked to the typed-native runtime
 ```
 

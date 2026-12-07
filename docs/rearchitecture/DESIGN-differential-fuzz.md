@@ -308,7 +308,7 @@ the text with LF line ends), a correction round's `.rN.cob` excluded, `--limit N
 `--out` skipping what it holds except a RUNNER_ERROR row (the harness's failure: the row is dropped and the program judged again). A text is
 left out as the model's failure only when EVERY stored copy of it was recorded BOTH_REJECT or NO_PROGRAM (`stored_programs` represents a
 text by its first copy recorded otherwise), so a program one night's compilers both refused and a later night's WiseOwl compiled is judged. Generation is the Ollama writer's only (`--writer claude` and `files` are refused). `--families F` keeps a
-replayed program only when `cobol --emit-tree` shows a node of family F; F must be members of `CilFamily` (`CilFamilies.cs`, the dump's
+replayed program only when `cobol --emit-tree` shows a node of family F; F must be members of `EmitFamily` (`EmitFamily.cs`, the dump's
 vocabulary), and an empty or unknown name is refused before anything runs. The compiler without that hidden option (PB6838 W1-2) stops the run
 naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump; a program whose tree the compiler cannot build, and one
 using none of the wanted families, are counted in the report's header. Its self-test is

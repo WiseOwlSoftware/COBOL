@@ -33,7 +33,7 @@
          to Release, as every reference to it is (src/Directory.Build.props): one configuration builds it. -->
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Analyzers\WiseOwl.Cobol.Analyzers.csproj" SetConfiguration="Configuration=Release" />
     <!-- The CIL catalogue's generator, as a library: RuntimeMembersGeneratorNamingTests runs it over a planted runtime (kb/Work PB6850). -->
-    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil.SourceGen\WiseOwl.Cobol.Backend.Cil.SourceGen.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj" />
   </ItemGroup>
 
 </Project>
