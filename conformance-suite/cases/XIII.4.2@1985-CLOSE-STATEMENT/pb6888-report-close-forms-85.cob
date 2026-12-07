@@ -5,7 +5,7 @@
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The report-file form of the CLOSE legs of pb140_close_status and pb141_close_forms. A report file on disk is a
-      *> non-reel/unit file (§1985:XIII.4.2.4 GR2 a), so the NO REWIND phrase of the OPEN OUTPUT "will be ignored if it does not apply
+      *> non-reel/unit file (§1985:XIII.4.2.4 GR2a, so the NO REWIND phrase of the OPEN OUTPUT "will be ignored if it does not apply
       *> to the storage medium on which the file resides" (§1985:XIII.4.5.4 GR8) and the OPEN is successful, 07; CLOSE REEL and CLOSE
       *> UNIT leave the file open and succeed with 07; CLOSE WITH NO REWIND likewise ignores the phrase and closes the file, 07, which the OPEN
       *> EXTEND that follows proves (00; an OPEN of an open file ends with 41); each CLOSE updates the I-O status (GR4); a CLOSE without

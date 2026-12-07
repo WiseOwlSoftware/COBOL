@@ -10,90 +10,19 @@
       *> VARYING limits makes the REWRITE unsuccessful, the record area unchanged: C6 (LN 21 against the maximum 20), the one critical status of the run (44),
       *> neither arm taken, shown by the USE procedure, which ends the run unit with STOP RUN (§1985:VIII.1.3.4 p3 leaves what
       *> follows it to the implementor).
-      *> ISO §2023:14.9.35.4 GR19 GR20 GR21 — relative REWRITE: key, size
-      *> GR19: "Transfer of control following the successful or
-      *>   unsuccessful execution of the REWRITE operation depends on
-      *>   the presence or absence of the optional INVALID KEY and NOT
-      *>   INVALID KEY phrases in the REWRITE statement. (See 9.1.14,
-      *>   Invalid key condition.)"
-      *> GR20: "The number of bytes in ... the record referenced by
-      *>   record-name-1 ... shall not be larger than the largest or
-      *>   smaller than the smallest number of bytes allowed by the
-      *>   RECORD IS VARYING clause ... If this rule is violated, the
-      *>   execution of the REWRITE statement is unsuccessful and the
-      *>   I-O status in the rewrite file connector is set to '44'."
-      *> GR21: "For a file accessed in either random or dynamic access
-      *>   mode, the operating environment logically replaces the
-      *>   record identified by the relative key data item ... If the
-      *>   file does not contain the record specified by the key, the
-      *>   invalid key condition exists. ... the I-O status in the
-      *>   rewrite file connector is set to the invalid key condition
-      *>   '23'."
-      *> cite.py --check:
-      *>   OK  §2023:14.9.35.4 GR19  (General rules)
-      *>   OK  §2023:14.9.35.4 GR20  (General rules)
-      *>   OK  §2023:14.9.35.4 GR21  (General rules)
-      *>   OK  §2023:14.9.35.4 GR14  (General rules)  unsuccessful: "no
-      *>       logical record updating takes place, the content of the
-      *>       record area is unaffected"
-      *>   OK  §2023:9.1.14 2)  "If the INVALID KEY phrase is specified ...
-      *>       any applicable exception processing statements are not
-      *>       executed, and control is transferred to the
-      *>       imperative-statement specified in the INVALID KEY phrase"
-      *>   OK  §2023:9.1.14 3)  "If the INVALID KEY phrase is not specified
-      *>       ... any applicable exception processing statements are
-      *>       executed"
-      *>   OK  §2023:9.1.14 4)  "the INVALID KEY phrase is ignored, if
-      *>       specified" -- cite.py labels this "4)" but it is the
-      *>       UNNUMBERED paragraph following that list (PB1554)
-      *>   OK  §2023:9.1.14 1)  (second list) "If the I-O status indicates
-      *>       an unsuccessful completion that is not an invalid key
-      *>       condition, control is transferred according to the rules
-      *>       of any applicable exception processing statements"
-      *>   OK  §2023:9.1.14 2)  (second list) "control is transferred to the
-      *>       end of the input-output statement or to the
-      *>       imperative-statement specified in the NOT INVALID KEY
-      *>       phrase if it is specified"
-      *>   OK  §2023:14.9.49.4 GR6  format 1 USE procedures "are executed ...
-      *>       upon the unsuccessful execution of an input-output
-      *>       operation unless an AT END or INVALID KEY phrase takes
-      *>       precedence"
-      *>   OK  §2023:13.18.43.4 GR13a  REWRITE record size = content of
-      *>       data-name-1 (the DEPENDING ON item LN)
-      *>   OK  §2023:13.18.43.4 GR15  after a successful READ data-name-1
-      *>       holds the size of the record just read
-      *> Setup: slot 1 = 'AAAAAAAAAA' (10), slot 2 = 'BBBBBBBBBB' (10);
-      *> slots 7 and 9 are empty. VARYING 5 TO 20. DECL counts USE runs.
-      *> Derivation of every expected line:
-      *>  C1 RK=7 (empty), both phrases: GR21 -> invalid key, '23';
-      *>     9.1.14 2) -> INVALID arm, declarative NOT run;
-      *>     §2023:14.9.35.4 GR14 -> record area unaffected:
-      *>     "C1 ST=23 DECL=0 REC=XXXXXXXXXX ARM=INVALID"
-      *>  C2 RK=1 (present), LN=12, both phrases: GR21 -> slot 1
-      *>     replaced, '00'; 9.1.14 (second list) 2) -> NOT INVALID arm:
-      *>     "C2 ST=00 DECL=0 ARM=NOT-INVALID"
-      *>  C2R READ slot 1: the new 12-byte record (GR21 + 13.18.43 15):
-      *>     "C2R ST=00 LN=  12 REC=CCCCCCCCCCCC"
-      *>  C2S READ slot 2: untouched (GR21 replaced slot 1, not 2):
-      *>     "C2S ST=00 LN=  10 REC=BBBBBBBBBB"
-      *>  C3 RK=9 (empty), only NOT INVALID KEY: invalid key '23';
-      *>     9.1.14 3) -> USE procedure runs (DECL 0->1); NOT arm not
-      *>     taken (not a successful completion):
-      *>     "C3 ST=23 DECL=1 ARM=NONE"
-      *>  C4 RK=2 (present), only INVALID KEY: success '00'; the
-      *>     INVALID KEY phrase is ignored; no NOT phrase -> end of
-      *>     statement; no USE run:
-      *>     "C4 ST=00 DECL=1 ARM=NONE"
-      *>  C5 RK=1, LN=3 (< 5), both phrases: GR20 -> '44'; not an
-      *>     invalid key -> neither arm; 9.1.14 (second list) 1) and
-      *>     14.9.49 GR6 -> USE runs (DECL 1->2); GR14 area unaffected:
-      *>     "C5 ST=44 DECL=2 REC=ZZZ ARM=NONE"
-      *>  C6 RK=1, LN=21 (> 20; RELF-REC is 20 bytes per 13.18.43 SR4;
-      *>     LN alone sets the size, GR13 a)), both phrases: as C5,
-      *>     DECL 2->3:
-      *>     "C6 ST=44 DECL=3 ARM=NONE"
-      *>  C6R READ slot 1: C5/C6 did not update it (GR14):
-      *>     "C6R ST=00 LN=  12 REC=CCCCCCCCCCCC"
+      *> Setup: slot 1 = 'AAAAAAAAAA' (10), slot 2 = 'BBBBBBBBBB' (10); slots 7 and 9 are empty. RECORD IS VARYING 5 TO 20.
+      *> DECL counts the runs of the USE procedure. Derivation of every expected line (1985):
+      *>  C1 RK=7 (empty), both phrases: §1985:VIII.4.6.4 GR13 "If the file does not contain the record specified by the key,
+      *>     the invalid key condition exists", status 23, the INVALID KEY arm runs (GR10), no USE procedure
+      *>     (§1985:VIII.4.8.4 GR5: unless an INVALID KEY phrase takes precedence); the record area is unaffected.
+      *>  C2 RK=1 (present), LN=12, both phrases: the record is replaced (level 2 allows another size, §1985:VIII.4.6.4 GR3),
+      *>     00, the NOT INVALID KEY arm; C2R reads the 12-character record back, C2S the untouched slot 2.
+      *>  C3 RK=9 (empty), only NOT INVALID KEY: 23 with no INVALID KEY phrase, so the USE procedure runs (DECL 0 to 1)
+      *>     and no arm is taken.
+      *>  C4 RK=2 (present), only INVALID KEY: 00, the phrase is ignored, no USE procedure.
+      *>  The last REWRITE: the record size is outside the VARYING limits, §1985:VIII.4.6.4 GR12 "the execution of the
+      *>     REWRITE statement is unsuccessful, the updating operation does not take place": status 44, neither arm taken,
+      *>     the USE procedure runs (DECL 1 to 2) and shows the record area unchanged.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C26AV.
        ENVIRONMENT DIVISION.
