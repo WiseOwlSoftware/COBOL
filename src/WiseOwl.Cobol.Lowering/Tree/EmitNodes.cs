@@ -64,9 +64,24 @@ public enum Synthesis
     RecordMembers,
 }
 
+/// <summary>How a class may be derived from or instantiated (ECMA-335 II.10.1.4: <c>abstract</c>, <c>sealed</c>; a C# <c>static</c> class is both in metadata).
+/// Only a class carries any (<see cref="EmitDeclarationChecker"/>).</summary>
+[Flags]
+public enum TypeModifiers
+{
+    /// <summary>None.</summary>
+    None = 0,
+    /// <summary>Abstract: no instance of it, and it may declare abstract members.</summary>
+    Abstract = 1,
+    /// <summary>Sealed: no class derives from it.</summary>
+    Sealed = 2,
+    /// <summary>Static: neither instantiated nor derived from, and every member is static.</summary>
+    Static = 4,
+}
+
 /// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>).</summary>
 public sealed record TypeDecl(
-    string Name, TypeDeclKind Kind, Visibility Visibility, EmitType? Base, ImmutableArray<EmitType> Interfaces,
+    string Name, TypeDeclKind Kind, Visibility Visibility, TypeModifiers Modifiers, EmitType? Base, ImmutableArray<EmitType> Interfaces,
     ImmutableArray<GenericParameterDecl> GenericParameters, ImmutableArray<FieldDecl> Fields, ImmutableArray<MethodDecl> Methods,
     ImmutableArray<PropertyDecl> Properties, ImmutableArray<EventDecl> Events, ImmutableArray<TypeDecl> Nested,
     ImmutableArray<AttributeUse> Attributes, Synthesis Synthesis) : EmitDecl;

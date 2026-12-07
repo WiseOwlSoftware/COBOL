@@ -68,8 +68,9 @@ public sealed class EmitTreeCheckerTests
     [Fact]
     public void TwoTypesOfOneName_AreRefused()
     {
-        var module = Wrap(b => b.Block(), extraTypes: b => [b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [], [], [], [], [], Synthesis.None))]);
-        // A nested type named Prog is Prog.Prog and is no clash; the duplicate is two top-level types.
+        var module = Wrap(b => b.Block(), extraTypes: b => [b.Stamp(new TypeDecl("Other", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [], [], [], [], [], Synthesis.None))]);
+        // A nested type is qualified by its outer one, Prog.Other, and is no clash; the duplicate is two top-level types. (A nested type named as its outer
+        // type is rule D17, EmitDeclarationRulesTests.)
         Assert.Empty(Findings(module));
         var twice = module with { Declaration = module.Declaration with { Types = [module.Declaration.Types[0], module.Declaration.Types[0]] } };
         AssertFinding(twice, "two types of the module have this name");
@@ -324,7 +325,7 @@ public sealed class EmitTreeCheckerTests
         using var scope = b.Family(EmitFamily.ProgramShell);
         var bodiless = b.Stamp(new MethodDecl("M", [], VoidT, Nullability.Oblivious, MethodModifiers.None, Visibility.Public, [], null, null, []));
         var abstractWithBody = b.Stamp(new MethodDecl("N", [], VoidT, Nullability.Oblivious, MethodModifiers.Abstract, Visibility.Public, [], null, b.Block(), []));
-        var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [bodiless, abstractWithBody], [], [], [], [], Synthesis.None));
+        var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [bodiless, abstractWithBody], [], [], [], [], Synthesis.None));
         var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
         AssertFinding(module, "a method that is not abstract has no body");
         AssertFinding(module, "an abstract method has a body");
@@ -476,7 +477,7 @@ public sealed class EmitTreeCheckerTests
                         b.Stamp(new ParameterDecl("c", self, Nullability.Oblivious, EmitRefKind.None, null))], Bool, Nullability.Oblivious, MethodModifiers.Static,
                         Visibility.Public, [], null, b.Block(b.Return(b.Constant(Bool, true))), []))]
                     : [];
-                return b.Stamp(new TypeDecl(name, declKind, Visibility.Public, baseType, [], [], [], methods, [], [], [], [], synthesis));
+                return b.Stamp(new TypeDecl(name, declKind, Visibility.Public, TypeModifiers.None, baseType, [], [], [], methods, [], [], [], [], synthesis));
             }
             if (!shape.StartsWith("derived from ", StringComparison.Ordinal)) return [Declare("T", shape, null)];
             string baseShape = shape["derived from ".Length..];
@@ -506,13 +507,19 @@ public sealed class EmitTreeCheckerTests
             return b.Block(b.LocalDecl(x, b.Default(instanceType)), b.Do(b.Load(b.FieldAt(b.Load(b.LocalAt(x)), field))), b.Do(b.Call(method, b.Load(b.LocalAt(x)))));
         }, extraTypes: b =>
         [
-            b.Stamp(new TypeDecl("B", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [], [], [], [], [], Synthesis.None)),
-            b.Stamp(new TypeDecl("D", TypeDeclKind.Class, Visibility.Public, baseT, [], [], [], [], [], [], [], [], Synthesis.None)),
-            b.Stamp(new TypeDecl("O", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [], [], [], [], [], Synthesis.None)),
+            b.Stamp(new TypeDecl("B", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [], [], [], [], [], Synthesis.None)),
+            b.Stamp(new TypeDecl("D", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, baseT, [], [], [], [], [], [], [], [], Synthesis.None)),
+            b.Stamp(new TypeDecl("O", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [], [], [], [], [], Synthesis.None)),
+            b.Stamp(new TypeDecl("S", TypeDeclKind.Struct, Visibility.Public, TypeModifiers.None, baseT, [], [], [], [], [], [], [], [], Synthesis.None)),
         ]);
-        Assert.Empty(Findings(Through(derived)));
+        Assert.Empty(Findings(Through(derived)).Where(f => !f.Message.StartsWith("D2:", StringComparison.Ordinal)));
         AssertFinding(Through(other), "the instance of field 'count' is this:Prog.O, expected this:Prog.B or a class deriving from it");
         AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
+        // R4-1: a struct that declares a class base is rule D2, and a value of it reaches no member of that base.
+        var throughStruct = Through(new ModuleType("Prog.S"));
+        AssertFinding(throughStruct, "D2: a struct declares a base type");
+        AssertFinding(throughStruct, "the instance of field 'count' is this:Prog.S");
+        AssertFinding(throughStruct, "the receiver of 'Touch' is this:Prog.S");
     }
 
     /// <summary>R1-2: a local ends with the block that declares it; a catch variable with its clause.</summary>
@@ -581,7 +588,7 @@ public sealed class EmitTreeCheckerTests
         var field = b0.Stamp(new FieldDecl("F", Int, Nullability.Oblivious, true, true, Visibility.Public, b0.Constant(Int, "seven"), []));
         var parameter = b0.Stamp(new ParameterDecl("p", Int, Nullability.Oblivious, EmitRefKind.None, b0.Constant(Int, null)));
         var method = b0.Stamp(new MethodDecl("M", [parameter], VoidT, Nullability.Oblivious, MethodModifiers.Static, Visibility.Public, [], null, b0.Block(), []));
-        var type = b0.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, null, [], [], [field], [method], [], [], [], [], Synthesis.None));
+        var type = b0.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [field], [method], [], [], [], [], Synthesis.None));
         var module = new EmitModule([], b0.Stamp(new ModuleDecl("M", [type], [])));
         AssertFinding(module, "a constant of type int holds a String");
         AssertFinding(module, "a null constant of int, a value type");
@@ -597,7 +604,7 @@ public sealed class EmitTreeCheckerTests
             using var scope = b.Family(EmitFamily.ProgramShell);
             var declared = methods.Select(m => b.Stamp(new MethodDecl(m.Name, [b.Stamp(new ParameterDecl("p", m.Kind == EmitRefKind.None ? m.Parameter : new ByRefType(m.Parameter, m.Kind),
                 Nullability.Oblivious, m.Kind, null))], VoidT, Nullability.Oblivious, MethodModifiers.Static, Visibility.Public, [], null, b.Block(), []))).ToImmutableArray();
-            var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, null, [], [], [], declared, [], [], [], [], Synthesis.None));
+            var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], declared, [], [], [], [], Synthesis.None));
             return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
         }
         Assert.Empty(Findings(Methods(("M", Int, EmitRefKind.None), ("M", Long, EmitRefKind.None), ("N", Int, EmitRefKind.None))));

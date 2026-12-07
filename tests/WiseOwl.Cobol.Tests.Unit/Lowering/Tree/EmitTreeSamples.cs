@@ -36,7 +36,7 @@ internal static class EmitTreeSamples
         using var scope = b.Family(family);
         var method = b.Stamp(new MethodDecl("Run", parameters.IsDefault ? [] : parameters, ret ?? VoidT, Nullability.Oblivious,
             isStatic ? MethodModifiers.Static : MethodModifiers.None, Visibility.Public, [], null, body(b), []));
-        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [method], [], [], extraTypes?.Invoke(b) ?? [], [], Synthesis.None));
+        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [method], [], [], extraTypes?.Invoke(b) ?? [], [], Synthesis.None));
         return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
     }
 
@@ -74,7 +74,7 @@ internal static class EmitTreeSamples
                 b.LocalDecl(f, b.Lambda(env, [], lambdaBody, FuncOfInt, isStatic: false)))),
             b.Return(b.Load(b.LocalAt(y))));
         var run = b.Stamp(new MethodDecl("Run", [], Int, Nullability.Oblivious, MethodModifiers.None, Visibility.Public, [], null, body, []));
-        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [run], [], [], [], [], Synthesis.None));
+        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [run], [], [], [], [], Synthesis.None));
         return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
     }
 }
