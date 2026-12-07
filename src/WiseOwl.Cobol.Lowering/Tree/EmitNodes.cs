@@ -67,23 +67,30 @@ public sealed record TypeDecl(
 /// through a <see cref="FieldRef"/>: a use of it is the <see cref="Constant"/> itself.</summary>
 public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitDecl;
 
-/// <summary>A field. A readonly field is never stored to (the node set declares no constructor).</summary>
+/// <summary>A field. A readonly field is never stored to (the node set declares no constructor). <paramref name="Initializer"/> is the value the field holds when its
+/// type's storage is created (C#: the field initializer; the IL printer runs it at the start of the type's static or instance constructor): an expression of the
+/// field's type that names no <c>this</c>, parameter or local (CS0236; kb/Work PB6879, rule D18), or null for the type's default.</summary>
 public sealed record FieldDecl(
-    string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes) : EmitDecl;
+    string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes,
+    EmitExpr? Initializer = null) : EmitDecl;
 
 /// <summary>A method with its body. Its parameters are by value; it is static or an instance method, never virtual (the node set declares no base and no
-/// interface member).</summary>
+/// overridable member). <paramref name="ExplicitInterface"/> is the interface whose member this method implements EXPLICITLY (C# <c>void ICobolProgram.Activate()</c>;
+/// ECMA-335 II.22.27 a MethodImpl, a private virtual final method): <paramref name="Name"/> is that member's name, the interface is one the type lists or one of its
+/// bases (rule D16), and the method has no access of its own (<see cref="Visibility.Private"/>). Null for an ordinary method (kb/Work PB6879).</summary>
 public sealed record MethodDecl(
     string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
-    ImmutableArray<AttributeUse> Attributes) : EmitDecl;
+    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitDecl;
 
 /// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies.</summary>
 public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue) : EmitDecl;
 
 /// <summary>A get-only property: its getter is the method <c>get_</c><see cref="Name"/> of no parameters returning <see cref="Type"/>, with the property's staticness
 /// and visibility and <see cref="Getter"/> as its body. A body calls it as that method (<see cref="Getter"/> is the accessor's whole definition, so no accessor names
-/// another method).</summary>
-public sealed record PropertyDecl(string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter) : EmitDecl
+/// another method). <paramref name="ExplicitInterface"/> is the interface whose property this implements explicitly (C# <c>bool ICobolProgram.IsCobol85 =&gt; true;</c>), as
+/// for <see cref="MethodDecl"/>; the property then has no access of its own and its getter is no member a body can name (kb/Work PB6879, rules D16, D17).</summary>
+public sealed record PropertyDecl(
+    string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter, RuntimeType? ExplicitInterface = null) : EmitDecl
 {
     /// <summary>The getter's metadata name.</summary>
     public string GetterName => "get_" + Name;
