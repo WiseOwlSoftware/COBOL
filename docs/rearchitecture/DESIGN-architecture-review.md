@@ -364,7 +364,12 @@ A refactor is proven neutral by ALL of these, compared case by case, never by to
 **What is captured is a manifest of hashes, and NOTHING IS COMMITTED (kb/Work PB3107).** A capture writes
 `TestResults/arch-oracle/<commit12>/` (gitignored): `manifest.json`, one line per case with the SHA-256 of its
 emitted C# (null when the backend never ran) and of its diagnostic stream, beside the blobs themselves (`<id>.g.cs`,
-`<id>.diag.txt`), so a difference is diffed locally. Two captures of one commit are identical (below), so a capture
+`<id>.diag.txt`), so a difference is diffed locally. Each line also holds two hashes of the SAME compile (kb/Work PB6856, plan r2
+W1-10; null when the compile made none, hash only, no blob): the `TreeHash`, the SHA-256 of the emit tree's canonical dump
+(`EmitTreeDump`, read from the `<out>.tree.txt` the oracle's cold compile asks the C# back end for), and the `RoslynIlHash`, the
+SHA-256 of `IlDecodedView` (`tests/_shared/IlDecodedView.cs`) of the assembly it wrote, without the PDB and without the MVID the view
+never renders. The compiled-program store is not involved: the oracle never reads it (PB5862), so it carries neither hash and its
+entry layout is unchanged. Two captures of one commit are identical (below), so a capture
 is a pure function of its commit and the baseline of a comparison is the capture of the change's own BASE commit,
 made on demand. Until PB3107 one manifest was committed under `docs/rearchitecture/evidence/arch-oracle/` and every
 landing that changed an input re-recorded it; GitHub's merge queue builds each pull request into a tree no branch
@@ -409,10 +414,18 @@ change's base commit (default: the merge base of HEAD and origin/main), by runni
 `capture_oracle.py` in a detached worktree of it (its host, its population), and keeps the capture under
 `TestResults/arch-oracle/<commit12>/`, where a later comparison against the same base finds it; then it captures the
 current tree and compares the two case by case, printing `CSHARP`, `DIAGNOSTICS`, `ADDED` or `REMOVED` per case and
-the verdict line `=== ARCH-ORACLE: IDENTICAL|DIFFERENT …`. `--diff` adds a unified diff of each differing case from
+the verdict line `=== ARCH-ORACLE: IDENTICAL|DIFFERENT …`. A capture made before the two hashes existed holds only the first two
+columns, and only the columns both captures hold are compared. `--diff` adds a unified diff of each differing case from
 the two captures' blobs (kb/Work PB2152 first needed the baseline's blobs by hand). Two existing captures compare as
 `compare_oracle.py <baseline manifest.json> <new manifest.json>`. The wave's DEVLOG entry shows the IDENTICAL line or
-explains every listed case; a fix-lane landing, which legitimately changes emitted C#, records nothing. The host process is
+explains every listed case; a fix-lane landing, which legitimately changes emitted C#, records nothing.
+
+**`--presentation`: the presentation re-base package's proof (kb/Work PB6856).** A reviewed change to the C# text with nothing else in
+it re-bases the `.g.cs` hashes, and is neutral exactly when Roslyn compiles the old and the new text to one IL. With
+`compare_oracle.py --presentation` a case whose C# differs and whose `TreeHash` and `RoslynIlHash` are unchanged is printed
+`PRESENTATION <id>` and accepted (verdict `=== ARCH-ORACLE: PRESENTATION-ONLY …`, exit 0); a changed diagnostic, tree or IL is still a
+difference (`DIAGNOSTICS`, `TREE`, `IL`), and a baseline with no hashes is exit 2. The sequence points are not hashed: they follow the
+text's layout, which a presentation change moves. The host process is
 `tests/WiseOwl.Cobol.ArchOracle`, a member of the solution that holds no logic of its own.
 
 **Drift.** `ArchOracleDriftTests` holds every `[PartitionedRowSource]` of the Conformance assembly enrolled, every
