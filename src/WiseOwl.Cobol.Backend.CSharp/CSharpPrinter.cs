@@ -22,10 +22,18 @@ internal static class CSharpPrinter
     public static string Print(EmitModule module)
     {
         var writer = new CSharpDirectiveWriter();
+        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
         foreach (var unit in module.Units)
+        {
             Replay(unit.Body is UnconvertedStatements recorded ? recorded.Recording
                 : throw new NotSupportedException($"unit '{unit.Name}' holds a {unit.Body.GetType().Name}: the C# printer prints a unit's body as a recording until the program shell converts (kb/Work PB6838 P2)"),
                 writer, new CSharpExprPrinter(unit.SelfType));
+            // the declarations the unit stands for: each type's members name its own statics by their bare names (a static field of the type being printed)
+            if (!unit.Types.IsDefaultOrEmpty)
+                foreach (string name in unit.Types)
+                    CSharpDeclPrinter.Print(types.TryGetValue(name, out var type) ? type : throw new InvalidOperationException($"unit '{unit.Name}' prints the type '{name}', which the module declares no top-level type of"),
+                        writer, new CSharpExprPrinter(name));
+        }
         return writer.ToString();
     }
 
