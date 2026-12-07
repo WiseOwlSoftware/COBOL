@@ -692,7 +692,7 @@ _COMPUTATIONAL = re.compile(r"^(COMP(UTATIONAL)?(-[1-5X])?|BINARY(-(CHAR|SHORT|L
 _IMPLEMENTOR_USAGE = re.compile(r"^COMP(UTATIONAL)?-[1-5X]$")
 #: What each held edition's USAGE format names: the one table of the portability lint's usage reader (kb/Work PB6880), each
 #: row read once from the edition's general format. §1985:VI.5.14.2 names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and
-#: PACKED-DECIMAL; §2002:13.16.58 adds the sized binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT
+#: PACKED-DECIMAL; §2002:13.16.58.1 adds the sized binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT
 #: (REFERENCE), POINTER and PROGRAM-POINTER; §2014:13.18.60.1 adds the FLOAT-BINARY and FLOAT-DECIMAL usages and
 #: FUNCTION-POINTER; §2023:13.18.60.2 adds MESSAGE-TAG. SIGNED, UNSIGNED and the endianness and encoding phrases are phrases
 #: of a usage, no usage.
@@ -703,7 +703,7 @@ _USAGES_2014 = _USAGES_2002 | {"FLOAT-BINARY-32", "FLOAT-BINARY-64", "FLOAT-BINA
                                "FLOAT-DECIMAL-34", "FUNCTION-POINTER"}
 #: edition spelling -> (its year, the citation of its USAGE format, the usage words the format names).
 USAGE_FORMATS: dict[str, tuple[str, str, frozenset[str]]] = {
-    "85": ("1985", "§1985:VI.5.14.2", _USAGES_1985), "2002": ("2002", "§2002:13.16.58", _USAGES_2002),
+    "85": ("1985", "§1985:VI.5.14.2", _USAGES_1985), "2002": ("2002", "§2002:13.16.58.1", _USAGES_2002),
     "2014": ("2014", "§2014:13.18.60.1", _USAGES_2014),
     "2023": ("2023", "§2023:13.18.60.2", _USAGES_2014 | {"MESSAGE-TAG"}),
 }

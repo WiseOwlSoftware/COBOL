@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Mcs;
 using WiseOwl.Cobol.Runtime.Messaging;
 using WiseOwl.Cobol.Tests.Shared;
@@ -906,10 +907,10 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void TwoWritersOfOneServerLog_KeepEachOthersLines()
     {
-        // .NET's FileMode.Append seeks to the end once and then writes at its own offset, so two streams on one log overwrite each other; ServerLog positions at the end per write.
+        // .NET's FileMode.Append seeks to the end once and then writes at its own offset, so two streams on one log overwrite each other; SharedAppendLog positions at the end per write.
         string path = Path.Combine(_dir, "two-writers.log");
-        using (var first = ServerLog.Open(path))
-        using (var second = ServerLog.Open(path))
+        using (var first = SharedAppendLog.Open(path))
+        using (var second = SharedAppendLog.Open(path))
         {
             first.Write("stdout line\n"u8);
             second.Write("stderr!\n"u8);

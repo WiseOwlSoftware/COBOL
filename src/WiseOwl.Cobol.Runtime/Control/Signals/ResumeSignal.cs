@@ -18,7 +18,7 @@ public sealed class ResumeSignal(int targetPc) : Exception
     /// <summary>The resume target: a nondeclarative pc (<c>RESUME AT procedure-name</c> ≡ GO TO, GR3), or
     /// <see cref="DispatchResult.ResumeNext"/> (the dispatch-result protocol lives in <see cref="DispatchResult"/>).</summary>
     [GeneratedCodeCallable]
-    public int TargetPc { get; } = targetPc;
+    public int TargetPc { get; } = IO.IoStatusTrace.Resume(targetPc);   // the I-O status trace sees where a RESUME begins (kb/Work PB6883)
 }
 
 /// <summary>
