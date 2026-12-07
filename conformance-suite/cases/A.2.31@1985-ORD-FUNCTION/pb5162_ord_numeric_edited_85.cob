@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.31.3-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5162 - the 1989 ORD function asks for CLASS
       *> alphanumeric, which holds the numeric edited category.

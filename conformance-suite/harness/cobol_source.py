@@ -1437,14 +1437,18 @@ class _Transfer:
     """A copy of bytes with no conversion into the storage of `target` (a flow and the entries it names): from the
     storage of `source`, or from characters no description holds (None: a literal, a figurative constant, an ACCEPT, an
     INSPECT). `whole` when the source's bytes fill the target from its first byte, so two identical layouts map item to
-    item; `into` is why an item of the target whose representation is the implementor's then holds another
-    description's bytes, `out` why any item of the target holds bytes of such an item."""
+    item; `raw` when the target receives the source's bytes as they are (a group sender or receiver, a reference-modified
+    sender, a shared area), not a conversion of its value (an elementary sender to a reference-modified receiver, which
+    is an alphanumeric elementary item, §1985:VI.6.19.4 GR4); `into` is why an item of the target whose representation is
+    the implementor's then holds another description's bytes, `out` why any item of the target holds bytes of such an
+    item."""
 
     source: tuple["_StorageFlow", tuple[int, ...]] | None
     target: tuple["_StorageFlow", tuple[int, ...]]
     into: str
     out: str
     whole: bool = True
+    raw: bool = True
 
 
 #: Why a statement's move writes characters with no conversion.
@@ -1534,8 +1538,9 @@ class _StorageFlow:
         top = [r for r in roots if not any(a in held for a in tree.lineage(r)[1:])]
         out: list[tuple[int, tuple]] = []
 
-        def usage(j: int) -> str | None:
-            return next((tree.entries[a].usage_word for a in tree.lineage(j) if tree.entries[a].usage_word), None)
+        def usage(j: int) -> str | None:  # COMP abbreviates COMPUTATIONAL, COMP-n COMPUTATIONAL-n
+            word = next((tree.entries[a].usage_word for a in tree.lineage(j) if tree.entries[a].usage_word), None)
+            return re.sub(r"^COMP(?=-|$)", "COMPUTATIONAL", word) if word else None
 
         def walk(j: int, occurs: tuple, root: bool) -> None:
             e = tree.entries[j]
@@ -1561,7 +1566,7 @@ class _StorageFlow:
         return True
 
     def _transfer(self, source: Iterable[int] | None, target: Iterable[int], at: str, how: str = "writes it as "
-                  "characters", whole: bool = True) -> None:
+                  "characters", whole: bool = True, raw: bool = True) -> None:
         target = tuple(target)
         if not target:
             return
@@ -1569,7 +1574,7 @@ class _StorageFlow:
         self.transfers.append(_Transfer(
             (self, source) if source else None, (self, target), f"{at} {how} {_NO_CONVERSION}",
             f"{at} copies into it, with no conversion, bytes of an item whose representation is the implementor's "
-            f"{_NO_CONVERSION}", whole))
+            f"{_NO_CONVERSION}", whole, raw))
 
     def _move(self, sender: _Operand | None, receiver: _Operand, at: str, *, as_characters: bool = False,
               how: str = "writes it as characters", whole: bool = True) -> None:
@@ -1581,8 +1586,9 @@ class _StorageFlow:
             return
         self.receiving.add(id(receiver.token))
         refmod = receiver.refmod or (sender is not None and sender.refmod)
+        raw = sender is not None and (sender.refmod or self.is_group(sender) or self.is_group(receiver))
         self._transfer(self.storage(sender) if sender is not None else None, self.storage(receiver), at, how,
-                       whole and not refmod)
+                       whole and not refmod, raw)
 
     def _records(self, file: str) -> list[int]:
         return [i for i, e in enumerate(self.tree.entries) if e.level == 1 and e.record_area == file]
@@ -1613,7 +1619,8 @@ class _StorageFlow:
                         self.receiving.add(id(r.token))
                         for record in records or [None]:
                             self._transfer(None if record is None else [record], self.storage(r), f"the {verb} INTO "
-                                           f"at line {t.line}", "moves a record to it as characters")
+                                           f"at line {t.line}", "moves a record to it as characters",
+                                           raw=self.is_group(r) or (record is not None and self.tree.is_group(record)))
             elif verb == "ACCEPT" and (r := _operand(tokens, j + 1)) is not None:
                 self._move(None, r, at, as_characters=True)
             elif verb == "INSPECT" and ("REPLACING" in words or "CONVERTING" in words) and (
@@ -1735,7 +1742,7 @@ def _carry(t: _Transfer) -> bool:
     if t.whole and [sig for _, sig in sent] == [sig for _, sig in got]:
         return any([flow._mark(d, sflow.foreign[s]) for (s, _), (d, _) in zip(sent, got) if s in sflow.foreign])
     changed = any([flow._mark(d, t.into) for d in targets if flow.representation(d)])
-    if any(sflow.representation(s) or s in sflow.foreign or sflow.tree.synchronized[s] for s, _ in sent):
+    if t.raw and any(sflow.representation(s) or s in sflow.foreign or sflow.tree.synchronized[s] for s, _ in sent):
         changed |= any([flow._mark(d, t.out) for d in targets])
     return changed
 
@@ -1800,7 +1807,8 @@ def _call_transfers(units: list[SourceUnit], flows: list[_StorageFlow]) -> list[
                     found.append(_Transfer(
                         (source[0], tuple(source[1])), (target[0], tuple(target[1])),
                         f"{at} shares it with an entry that describes it another way {_NO_CONVERSION}",
-                        f"{at} shares it with an item whose representation is the implementor's {_NO_CONVERSION}"))
+                        f"{at} shares it with an item whose representation is the implementor's {_NO_CONVERSION}",
+                        whole=not arg.refmod))
     return found
 
 
@@ -1974,29 +1982,39 @@ _NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUM
 
 def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every function reference in the procedure divisions of `tokens` (a compilation group, COPY already expanded)
-    whose result reads the native collating sequence (`_ORDINAL_FUNCTIONS`, `_COMPARING_ARGUMENT_FUNCTIONS`) in a unit
-    whose PROGRAM COLLATING SEQUENCE the program does not fix (`fixed_collating`), wherever the result goes: a DISPLAY, a
-    MOVE, a comparison."""
+    whose result reads a place in the program collating sequence (`_ORDINAL_FUNCTIONS`, `_COMPARING_ARGUMENT_FUNCTIONS`)
+    the program does not fix (`fixed_characters`), wherever the result goes: a DISPLAY, a MOVE, a comparison. Under an
+    alphabet of literals a reference passes when what it reads is a literal of listed characters (ORD, and the comparing
+    functions of literals only) or a literal integer place among the listed ones (CHAR); an identifier's value is not
+    read by the lint, so a reference to one is refused."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
     for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
-        if fixed_collating(environment):
+        fixed, places = fixed_characters(environment)
+        if fixed is EVERY_CHARACTER:
             continue
         proc = unit.procedure
         for j, t in enumerate(proc):
             if not (t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(proc)):
                 continue
             name = proc[j + 1].upper
+            args = _function_arguments(proc, j)
             if name in _COMPARING_ARGUMENT_FUNCTIONS:
-                classes = _argument_classes(_function_arguments(proc, j), lookup)
+                classes = _argument_classes(args, lookup)
                 if classes and classes <= _NUMERIC_ARGUMENTS:
                     continue
             elif name not in _ORDINAL_FUNCTIONS:
                 continue
+            if name == "CHAR":
+                if len(args) == 1 and args[0].kind == NUMBER and args[0].text.isdigit() and 1 <= int(args[0].text) <= places:
+                    continue
+            elif args and all(a.kind == ALPHANUMERIC and set(a.text[1:-1]) <= fixed for a in args):
+                continue
             issues.append(PortabilityIssue(t.line, t.source, f"FUNCTION {name}",
-                                           "its result reads the program collating sequence, the native one unless a "
-                                           "PROGRAM COLLATING SEQUENCE clause names an alphabet the program defines "
-                                           "(§1985:VI.4.4.4 GR6; §1985:C.2 item 83; §1989:A.2.31.4 RV1)"))
+                                           "its result reads a place in the program collating sequence that the "
+                                           "program does not fix, the native sequence's "
+                                           "(§1985:VI.4.4.4 GR6; §1985:VI.4.5.4 GR4d; §1985:C.2 item 83; "
+                                           "§1989:A.2.31.4 RV1)"))
     return issues
 
 
@@ -2079,15 +2097,20 @@ _ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE"})
 _COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
 
 
-def fixed_collating(environment: list[Token]) -> bool:
-    """Does the program fix a unit's alphanumeric program collating sequence? Its OBJECT-COMPUTER paragraph's PROGRAM
-    COLLATING SEQUENCE clause names an alphabet-name (the first, or the one FOR ALPHANUMERIC) that its SPECIAL-NAMES
-    paragraph's ALPHABET clause defines as STANDARD-1 or STANDARD-2, a character set the standard names
-    (§1985:VI.4.5.4 GR4), or by literals (§1985:VI.4.5.2 formats). NATIVE or an implementor-name leaves it the
-    implementor's. A literal alphabet fixes the places of the characters it lists; "Any characters within the native
-    collating sequence, which are not explicitly specified in the literal phrase" keep their native order after them
-    (§1985:VI.4.5.4 GR4d), which a test that relies on an unlisted character's place reads, and the lint does not
-    tell apart."""
+#: The fixed collating sequence of a unit: a STANDARD-1 or STANDARD-2 alphabet fixes every character's place.
+EVERY_CHARACTER = None
+
+
+def fixed_characters(environment: list[Token]) -> tuple[frozenset[str] | None, int]:
+    """The characters whose places a unit's alphanumeric program collating sequence fixes, and how many places they
+    fill: EVERY_CHARACTER (None) when its OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE clause names an
+    alphabet-name (the first, or the one FOR ALPHANUMERIC) that its SPECIAL-NAMES paragraph's ALPHABET clause defines as
+    STANDARD-1 or STANDARD-2, a character set the standard names (§1985:VI.4.5.4 GR4); for an alphabet defined by
+    literals (§1985:VI.4.5.2 format) the characters its literals list before the first THRU phrase or numeric literal,
+    each of which places characters by the native character set; else none (NATIVE, an implementor-name, no clause:
+    "the program collating sequence is the native collating sequence", §1985:VI.4.4.4 GR6). "Any characters within the
+    native collating sequence, which are not explicitly specified in the literal phrase" follow in native order
+    (§1985:VI.4.5.4 GR4d), so their places are the implementor's."""
     words = [t.upper for t in environment]
     named = None
     for k in range(len(words) - 2):
@@ -2107,13 +2130,26 @@ def fixed_collating(environment: list[Token]) -> bool:
                     named = words[i]
                 break
     if named is None:
-        return False
+        return frozenset(), 0
     for k in range(len(words) - 2):
-        if words[k] == "ALPHABET" and words[k + 1] == named:
-            rest = [i for i in range(k + 2, min(k + 6, len(words))) if words[i] not in ("FOR", "ALPHANUMERIC", "IS")]
-            return bool(rest) and (words[rest[0]] in ("STANDARD-1", "STANDARD-2")
-                                   or environment[rest[0]].kind in (ALPHANUMERIC, NUMBER))
-    return False
+        if not (words[k] == "ALPHABET" and words[k + 1] == named):
+            continue
+        i = k + 2
+        while i < len(words) and words[i] in ("FOR", "ALPHANUMERIC", "IS"):
+            i += 1
+        if i < len(words) and words[i] in ("STANDARD-1", "STANDARD-2"):
+            return EVERY_CHARACTER, 0
+        chars: set[str] = set()
+        places = 0
+        while i < len(words) and environment[i].kind in (ALPHANUMERIC, WORD) and words[i] not in (
+                "THRU", "THROUGH", "ALPHABET", "SYMBOLIC", "CLASS", "CURRENCY", "DECIMAL-POINT"):
+            if environment[i].kind == ALPHANUMERIC:
+                text = environment[i].text[1:-1]
+                chars.update(text)
+                places += 0 if i > 0 and words[i - 1] == "ALSO" else len(text)
+            i += 1
+        return frozenset(chars), places
+    return frozenset(), 0
 
 
 def _argument_classes(args: list[Token], lookup: Callable[..., set[str] | None]) -> set[str]:

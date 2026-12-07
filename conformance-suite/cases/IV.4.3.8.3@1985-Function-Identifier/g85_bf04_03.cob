@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.4.3.8.3.4-1, 1985-GR-IV.4.3.8.3.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.3.4 GR1 - the function definition fixes the
       *> class

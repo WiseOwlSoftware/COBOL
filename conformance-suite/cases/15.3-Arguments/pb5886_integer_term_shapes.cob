@@ -3,6 +3,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5886 - the complement of the fail-closed type 6
       *> screen: integer terms, and sums, differences and products

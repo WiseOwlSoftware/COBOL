@@ -3,6 +3,7 @@
       *> rules: [1989-GR-A.2.4-p1, 1989-GR-A.2.4-p2, 1989-GR-A.2.4-p3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1989:A.2.4 p1; §1989:A.2.4 p2; §1989:A.2.4 p3 (THE EVOLUTION
       *> OF CODASYL COBOL). An output test: the program must translate

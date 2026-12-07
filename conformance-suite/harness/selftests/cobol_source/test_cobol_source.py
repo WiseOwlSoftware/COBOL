@@ -65,9 +65,9 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
                   "MOVE FUNCTION MAX (N 3) TO E", "DISPLAY FUNCTION UPPER-CASE (W)"]
     refused = ["FUNCTION ORD", "FUNCTION CHAR", "FUNCTION CHAR", "FUNCTION ORD-MAX", "FUNCTION MIN"]
 
-    def found(*environment):
+    def found(*environment, shown=statements):
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.", *data,
-                    "       PROCEDURE DIVISION.", *("           " + x for x in statements), "           STOP RUN.")
+                    "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
         return [i.operand for i in T.collating_issues(got)]
 
     config = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION."]
@@ -76,9 +76,19 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
     expect.equal("a sequence that is STANDARD-1 fixes each (§2023:12.3.7.4 GR7c)", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
         "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1."), [])
-    expect.equal("an ordinal under an alphabet the program defines by literals (§1985:VI.4.5.2 format)", found(
+    expect.equal("a THRU range places its characters by the native set (§1985:VI.4.5.4 GR4d)", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
-        "       SPECIAL-NAMES. ALPHABET S1 IS 'A' THRU 'Z'."), [])
+        "       SPECIAL-NAMES. ALPHABET S1 IS 'A' THRU 'Z'."), refused)
+    literal = ["       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
+               "       SPECIAL-NAMES. ALPHABET AL IS 'C' 'B' 'A'."]
+    listed = ["MOVE FUNCTION ORD ('B') TO E", "MOVE FUNCTION CHAR (3) TO W", "MOVE FUNCTION MAX ('A' 'C') TO W",
+              "MOVE FUNCTION ORD-MIN ('A' 'B') TO E"]
+    expect.equal("the ordinals of characters an alphabet of literals lists, CHAR of a place it fills, a comparison of "
+                 "listed literals (§1989:A.2.31.4 RV1)", found(*config, *literal, shown=listed), [])
+    unlisted = ["MOVE FUNCTION ORD ('D') TO E", "MOVE FUNCTION ORD (W) TO E", "MOVE FUNCTION CHAR (4) TO W",
+                "MOVE FUNCTION MAX ('A' W) TO W"]
+    expect.equal("an unlisted character follows in native order, and an identifier's value is not read (g85_bf03_08)",
+                 found(*config, *literal, shown=unlisted), ["FUNCTION ORD", "FUNCTION ORD", "FUNCTION CHAR", "FUNCTION MAX"])
     expect.equal("the FOR ALPHANUMERIC form names it too", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE",
         "           FOR NATIONAL IS N1 FOR ALPHANUMERIC S1.",
