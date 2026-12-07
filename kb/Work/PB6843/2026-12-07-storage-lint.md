@@ -170,3 +170,46 @@ verification of their own. The 57:
 suite_status --edition 85: before (3cca270c88) `rows 744 · points 1006 · NIST 6651 · second compiler 0 · transcription 0`;
 after `=== SUITE 85: INCOMPLETE — rows 791 · points 1006 · NIST 6651 · second compiler 0 · transcription 0 ===` (0 of 1961
 unrecorded). The rows term rose by the rows only the withdrawn tests witnessed.
+
+## Review round 3 (finisher round 3 of the R3 findings)
+
+- **R3-1:** `collating_issues` passes a result no collating sequence changes: ORD of CHAR and CHAR of ORD, the inner the
+  outer's whole argument (inverses, §1989:A.2.9.1 p1, §1989:A.2.31.4 RV1; the pair cancels, the inner one's own
+  argument is judged by itself, so ORD(CHAR(ORD("A"))) is still refused); a comparing function of one argument (no ALL
+  subscript), or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns
+  the leftmost, §1989:A.2.32.4 RV3), each an alphanumeric literal or a level-1/77 elementary WORKING-STORAGE item that
+  only its VALUE clause sets (`_constant_values`: named nowhere in a procedure division but inside a function's
+  argument list, not REDEFINES, RENAMES, OCCURS, EXTERNAL or GLOBAL, declared once); and a comparing function whose
+  arguments are all numeric, a nested numeric function's result now numeric in `_argument_classes`
+  (`_NUMERIC_FUNCTIONS`, §1989:A.2.3 GR2, GR3). Self-test `case_collating_functions_pass_results_no_sequence_changes`:
+  must-accept ORD(CHAR(34)), ORD(CHAR(66 / 2 + 1)), CHAR(ORD("A")), CHAR(ORD(C)), one-argument ORD-MAX, MAX, MIN,
+  ORD-MIN(TE(2)), ties X "AB" and X Y "AB ", MAX(MAX(1 9) 4), MIN(ORD-MAX(3 1) R), ORD-MAX(LENGTH(X) 2); must-refuse
+  ORD("A"), CHAR(66) displayed, MAX("A" "B"), ORD-MAX(X Z), ORD of a reference-modified CHAR, ORD(CHAR(ORD("A")))'s
+  inner ORD, ORD-MAX(TE(ALL)), a tie with an item a MOVE writes, MAX("A" CHAR(66)).
+  Re-admitted (the `portable: unverified` marker removed, their 85 GnuCOBOL baseline entries restored as main held
+  them): `g85_bf42_01`, `g85_bf42_02`, `func_expr_arg` (85 and 2014), `1985-GR-III_2-p143`. WiseOwl (`run.py --compiler
+  wiseowl`, this tree's Debug build, every edition each accepts): PASS 5 of 5. GnuCOBOL 3.2 `-std=cobol85` (WSL):
+  p143 PASS; g85_bf42_01, g85_bf42_02 and func_expr_arg FAIL, "syntax error, unexpected ALL" at the ALL subscript
+  (§1985:IV.4.3.8.2.3 SR7, GnuCOBOL's; the bf42 pair's measurement already carries that cause), the verdicts main's
+  baseline held.
+  The lint over all of `cases/` against 460c84f13c (collating_issues per file): no file gained a refusal; 28 files
+  lost every collating refusal and 17 lost some. Of the 28, the four above are the only tests this branch had
+  withdrawn; the other 24 carried `portable: unverified` before this branch and stay so (pb60_numvalf_native_channels,
+  pb617-integer-expr-literal-sum, pb251_implementor_defined_argument, pb251_numval_native_value_fixed,
+  pb3514_function_result_device_form_abs, pb3514_function_result_device_form_folded_wide,
+  pb60_numval_standard_decimal, pb3951_length_of_numeric_function_result, pb4622_selection_lands_the_selected_argument_kind
+  and its _below_2002, pb4753_negation_and_even_median_beside_a_float_item_land_by_the_binary64, pb4924 and its
+  _below_2002, pb6749_wide_nested_call_past_the_wide_form, message-tag-refused-ord-max-argument,
+  message-tag-refused-ord-min-argument, pb248 x3, r03_hexadecimal_national_and_boolean_literals,
+  w73a-hex-national-literal-non-hex-digit, g2fni01_paren_after_function_is_its_argument_list,
+  pb1-integer-arg-numeric-edited, pb3268_function_value_lane_matrix). Of the 70 tests the branch withdrew, the four are
+  the only ones the whole lint (display, storage, collating) now clears, beside pb6019_argument_breach_85, withdrawn in
+  round 1 for its GnuCOBOL cause, not the lint. `generate.py --check` GREEN, so no suite test changed state silently.
+- **R3-2:** filed as PB6853 (a nonnumeric ordering relation, a SORT or MERGE key and an alphanumeric THRU range under the
+  native sequence; read-only estimate 157 of the 2261 85-suite tests, an upper bound).
+- **R3-3:** the comparing-function comment and the design doc cite §1989:A.2.23.4 RV1 (cite.py OK).
+- **R3-4:** pb190's reason above.
+
+suite_status --edition 85: before (460c84f13c) `rows 791 · points 1006 · NIST 6651 · second compiler 0 · transcription
+0`; after `=== SUITE 85: INCOMPLETE — rows 788 · points 1006 · NIST 6651 · second compiler 0 · transcription 0 ===`
+(the rows 1989-FMT-A.2.32.2, 1989-FMT-A.2.33.2 and 1985-GR-III.2-p143 have their witness back).
