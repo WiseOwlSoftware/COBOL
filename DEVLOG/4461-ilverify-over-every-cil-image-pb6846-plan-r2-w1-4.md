@@ -1,4 +1,4 @@
-## ILVerify over every CIL image (PB6846, plan r2 W1-4)
+## Entry 4461 — 2026-12-06 16:56 PST — ILVerify over every CIL image (PB6846, plan r2 W1-4)
 
 Added `Microsoft.ILVerification` 11.0.0 (central props, Unit test project) and `IlVerifier`: a resolver over the compile's reference
 set (framework reference assemblies plus the runtime) with `System.Runtime` as the system module. `CilIlVerifyTests` verifies every
@@ -19,3 +19,4 @@ as a byte-patched copy in which no tagged site is a finding, so a tagged site hi
 
 Self-review: planted defects (a stack underflow, a `stsfld` to an initonly field, an unresolvable reference) show the verifier and
 the tag boundary fail where they should. The census (W1-5) reuses `IlVerifier.Verify`.
+
