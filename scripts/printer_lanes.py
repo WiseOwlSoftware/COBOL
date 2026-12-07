@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """printer_lanes.py — THE GATE'S PRINTER LANES (kb/Work PB6855; plan r2 section 5 F6; DESIGN-test-build-ci.md
-section 3.14.16; the `gate` skill).
+section 3.14.17; the `gate` skill).
 
     python scripts/printer_lanes.py [--base <sha>]   # the lanes this worktree's change triggers, and what each selects
     (its cases: scripts/selftests/printer_lanes/; the gate's use of it: scripts/selftests/gate/test_printer_lanes.py)

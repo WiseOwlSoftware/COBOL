@@ -2238,6 +2238,47 @@ log: never; an unreadable CPU: never); and the naming over the shape a real `dot
 --self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
 `on_hung`: a hang reproduced by one member alone, a hang that does not come back, and one whose stacks name no code.
 
+#### 3.14.17 The printer lanes: each printer runs when its own code changes (kb/Work PB6855; PB6838 plan r2 F6)
+
+**Why.** The compiler lowers a program once, to the emit tree, and prints it twice: by C# (Roslyn) and by IL (Cecil or SRM),
+`auto` choosing per program (DESIGN-backend-abstraction.md, DESIGN-emit-tree.md). A fix in a converted family is made in the
+lowering, so both printers get it; a one-sided fix can only be a printer fix, and the population the gate's hosts run under
+`auto` exercises only the printer `auto` chose for each program. So a change to a printer's own code runs that printer over
+every program it may take.
+
+**The rule (scripts/printer_lanes.py; `Host.printer_lanes`; `printer_lanes` of scripts/build_targets.json, the one
+declaration).** A code-lane gate lists the change against its base and triggers each lane one of whose path prefixes a changed
+path lies under (a change that cannot be listed triggers every lane):
+
+| Lane | Triggered by | Runs | Selects |
+|---|---|---|---|
+| `cecil` | `src/WiseOwl.Cobol.Backend.Cil*` (the CIL lowering, both writers) | explicit `cecil` | the programs `Admission.Decide` admits under the explicit policy (every node's family `Converted` or above) |
+| `csharp` | `src/WiseOwl.Cobol.Backend.CSharp/` | explicit `csharp` | the programs `auto` prints by IL (every family `Lowered`), the only ones the hosts do not already print by C# |
+| `auto` | `src/WiseOwl.Cobol.Lowering/` | `auto` | the population: the gate's own hosts (`CompiledProgramCache.DefaultBackend`) |
+
+A program is admitted only when every node of its tree is of a family at or above the policy's floor, so while no family is at
+a lane's floor the lane selects ZERO programs, a static fact of `EmitFamilies.All`. The gate reads the statuses from
+`tests/doc-facts/compiler-facts.json` (`emitFamilyStatuses`, written by DocumentedFactsDriftTests and held equal to the table by
+that Unit preflight class) and says what each triggered lane selected, on its console and at the end of every code-lane verdict
+line: `… · printer lanes: cecil lane: 0 admitted under cecil (no family is converted; 3 changed path(s)) ===`, or `printer
+lanes: none (…)`. The record keeps the fragment (`printer_lanes`).
+
+**What is not built, and how it fails loudly (kb/Work PB6855's decision).** The per-program run of an `admitted` lane (lower each
+program of the population, decide its admission, print the admitted ones under the lane's printer, run them against their
+expected output) needs the IL printer over the emit tree, which PB6838 P3 builds: until then an explicit `cecil` or `srm` lowers
+from the bound tree and never consults `Admission`. So once a family reaches a lane's floor the static zero no longer holds, and a
+gate whose change triggers that lane ends `RED — PRINTER LANE RED — <lane> … is not built: it is PB6838 P3's … — no test host
+ran` before the slot: the package that converts the first family meets the lane and builds its run. A malformed declaration, a
+facts file with no statuses, or a lane prefix that names nothing in the tree (a renamed project would silence its lane) is RED
+the same way. The `auto` lane's oracle half (the `.g.cs` and tree hashes of every compile in the PB2116 oracle) is PB6838
+W1-10's. The nightly census of both printers over every admitted program is P4's.
+
+**Its witnesses.** scripts/selftests/printer_lanes/test_decide.py: each lane triggered by its own paths and no other, the zero
+selection while no family is at the floor, RED once one is (a Converted family is below `auto`'s floor), the declaration's and
+the facts' refusals, a prefix naming nothing, and the repository's three lanes. scripts/selftests/gate/test_printer_lanes.py:
+the fragment on a GREEN verdict line and in the record, a lane the gate cannot run RED before the slot, the build and any host,
+and the inert and tooling lanes deciding no lane.
+
 ### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand (kb/Work PB1732, PB4327)
 
 > ⛔ **The Linux gate is a HAND-RUN reproduction tool, and no per-change gate runs it (owner 2026-10-31, kb/Work PB4327;
