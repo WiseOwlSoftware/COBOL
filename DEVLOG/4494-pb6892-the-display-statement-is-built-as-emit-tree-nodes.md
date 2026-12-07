@@ -1,4 +1,4 @@
-## PB6892: the DISPLAY statement is built as emit-tree nodes
+## Entry 4494 — 2026-12-07 15:06 PST — PB6892: the DISPLAY statement is built as emit-tree nodes
 
 The DISPLAY half of plan P1b (kb/Work PB6838). `Verbs/DisplayNodes.cs` builds a DISPLAY whose every operand is a literal, an ALL
 literal, a figurative constant or an elementary item held in its own carrier as one node: `Console.Write`/`WriteLine`, or
@@ -22,3 +22,4 @@ Re-recorded after the oracle showed the Roslyn IL identical (DESIGN-test-build-c
 `tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/` `char_arithmetic.85`, `char_initialize.85`, `char_intrinsics.85`,
 `char_move_basic.85`, `char_occurs.85`, `char_perform.85`, `char_redefines.85`, `char_string_ops.85` and `char_typedef.2002`
 (`.g.cs.txt`), with `WISEOWL_COBOL_UPDATE_SNAPSHOTS=1` on `EmittedCSharpSnapshotTests` alone.
+
