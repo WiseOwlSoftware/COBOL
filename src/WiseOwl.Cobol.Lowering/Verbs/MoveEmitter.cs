@@ -89,10 +89,12 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             ctx.Writer.Line("}");
             return;
         }
-        // The elementary alphanumeric to alphanumeric store is emit-tree nodes (kb/Work PB6871). A receiver identified again at its store (a debugging section describes it) names the
-        // statement's text locals, which no tree builder states, so it keeps the text; so does every other store.
-        if (kind is MoveKind.Convert && ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
-            && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node))
+        // The elementary alphanumeric to alphanumeric store (kb/Work PB6871) and the fixed-point numeric store into a native carrier (kb/Work PB6872, which states why
+        // each other numeric shape keeps its text) are emit-tree nodes. A receiver identified again at its store (a debugging section describes it) names the statement's
+        // text locals, which no tree builder states, so it keeps the text; so does every other store.
+        if (kind is MoveKind.Convert or MoveKind.FillNumber && ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
+            && (kind is MoveKind.Convert && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node)
+                || NumericMove.TryBuild(ctx, target, source, senderFirst, out node)))
             ctx.Writer.Node(node);
         else
             EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
@@ -689,7 +691,16 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// - the image of the repeated characters was never an edited value. Up to 18 digit positions fold to a native
     /// <c>long</c>; more (COBOL-2002+ wide receivers, ISO §2023:8.3.3.3.2, and a 1985 edited picture) decode through the ONE
     /// deterministic digit decode (<c>FromAlphanumeric</c>, Int128 — numeric design D1).</summary>
-    private NumX? AllLiteralNumber(BoundOperand source, DataItem target)
+    private NumX? AllLiteralNumber(BoundOperand source, DataItem target) => FillNumber(ctx, source, target) is { } fill
+        ? fill.Digits.Length <= 18
+            ? new NumX($"{long.Parse(fill.Digits)}L", fill.Scale)
+            : new NumX(RuntimeApi.NumDigitMagnitude(CsLiteral(fill.Digits)), fill.Scale)
+        : null;
+
+    /// <summary>The unsigned digit string a fill sends to <paramref name="target"/> and the scale it is aligned at (<see cref="AllLiteralNumber"/>'s rule, whose
+    /// documentation states it), or <see langword="null"/> when the fill sends no number: the one decision the text rendering and the numeric MOVE's nodes
+    /// (<see cref="NumericMove"/>, kb/Work PB6872) both read. Up to 18 digits are a <c>long</c>; more are decoded by <c>CobolNum.DigitMagnitude</c>.</summary>
+    internal static (string Digits, int Scale)? FillNumber(EmitContext ctx, BoundOperand source, DataItem target)
     {
         // WHETHER the fill sends a number, and its digits, are the bound fact (MoveClassifier.SendsNumber through
         // FillNumberDigits, kb/Work PB6322); this renders it.
@@ -706,10 +717,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // The ONE receiver-scale rule (PicInfo.ReceiverScale, kb/Work PB2653): a masked edited receiver's is its mask's, a
         // LOCALE or numeric receiver's its PIC scale. An integer sender has scale 0.
         int scale = integerSender ? 0 : pic.ReceiverScale();
-        string digits = EmitText.RepeatToWidth(literal, Math.Max(width, 1));
-        return digits.Length <= 18
-            ? new NumX($"{long.Parse(digits)}L", scale)
-            : new NumX(RuntimeApi.NumDigitMagnitude(CsLiteral(digits)), scale);
+        return (EmitText.RepeatToWidth(literal, Math.Max(width, 1)), scale);
     }
 
     /// <summary>True when a MOVE source carries a NUMERIC VALUE for the §2023:14.9.25.4 GR5 editing path into a

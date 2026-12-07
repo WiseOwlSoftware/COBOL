@@ -20,12 +20,14 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     {
         var w = ctx.Writer;
         foreach (var root in ctx.Data.Forest.Roots) EmitStructTypeDecls(root, w);
-        foreach (var root in ctx.Data.Forest.Roots) EmitProfiles(root, w);
-        // An OCCURS DYNAMIC CAPACITY register is an implicit VIEW over the table's Capacity — it has NO storage
-        // field, but DISPLAY / MOVE-to-alphanumeric of the register formats through its own NumProfile (ISO
-        // §2023:13.18.38.4 GR15 / §2023:8.5.1.9.1; data-model D9), so emit those profiles (not fields) too.
-        foreach (var tbl in ctx.Data.DeclaredCapacityRegisterTables)
-            if (tbl.OccursSpec?.CapacityRegister is { } reg) EmitProfiles(reg, w);
+        // FLOATS INCLUDED (kb/Work PB164 wave 2): a float leaf's profile carries the Ieee byte form its image
+        // lanes dispatch on — the IsFloat:false filter was the PROFILE-emission copy of the drifted filter
+        // (a float leaf in a group referenced `_P_n` the emitter never declared: CS0103 in generated code).
+        // INTERNAL (not private): an INVOKE BY CONTENT conversion composes the FORMAL's value/image at
+        // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
+        // generated file (the OO slice-2 review's cross-class-profile rule).
+        foreach (var item in ProfiledItems(ctx.Data))
+            w.Line($"internal static readonly NumProfile {item.ProfileName} = {item.Pic!.ProfileInitializer(ctx.SignEncoding)};");
         // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
         // a fresh instance IS the §2023:14.6.2.3.2 initial state; the registry's cached singleton IS last-used state.
         // EXCEPT the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is STATIC data
@@ -261,17 +263,25 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         + "for (int __i = 0; __i < __a.Length; __i++) __a[__i] = __a[__i].WithLeaves((object?[])__v[__i]!); "
         + $"__s.{f.Name} = __a; " + "}";
 
-    private void EmitProfiles(DataItem item, CodeWriter w)
+    /// <summary>⛔ THE ITEMS WHOSE <c>NumProfile</c> A UNIT'S CLASS DECLARES, in declaration order: every elementary numeric item of the unit's own data division, and the
+    /// register of each OCCURS DYNAMIC CAPACITY table, an implicit VIEW over the table's Capacity with NO storage field whose DISPLAY and MOVE to alphanumeric
+    /// still format through its own profile (§2023:13.18.38.4 GR15; data-model D9). The one answer for the declarations above and for the emit tree
+    /// (<c>TreeEmission</c>, kb/Work PB6872), which names a profile as a static field of the unit's class only when that class declares it: a GLOBAL item of a
+    /// containing program (§2023:13.18.27.4 GR2) has its profile in the container's class.</summary>
+    internal static IEnumerable<DataItem> ProfiledItems(DataBindResult data)
     {
-        // FLOATS INCLUDED (kb/Work PB164 wave 2): a float leaf's profile carries the Ieee byte form its image
-        // lanes dispatch on — the IsFloat:false here was the PROFILE-emission copy of the drifted filter
-        // (a float leaf in a group referenced `_P_n` the emitter never declared: CS0103 in generated code).
-        if (item.IsElementary && item.Pic is { Category: PicCategory.Numeric })
-            // INTERNAL (not private): an INVOKE BY CONTENT conversion composes the FORMAL's value/image at
-            // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
-            // generated file (the OO slice-2 review's cross-class-profile rule).
-            w.Line($"internal static readonly NumProfile {item.ProfileName} = {item.Pic.ProfileInitializer(ctx.SignEncoding)};");
-        foreach (var child in item.Children) EmitProfiles(child, w);
+        foreach (var root in data.Forest.Roots)
+            foreach (var item in NumericLeaves(root)) yield return item;
+        foreach (var tbl in data.DeclaredCapacityRegisterTables)
+            if (tbl.OccursSpec?.CapacityRegister is { } reg)
+                foreach (var item in NumericLeaves(reg)) yield return item;
+    }
+
+    private static IEnumerable<DataItem> NumericLeaves(DataItem item)
+    {
+        if (item.IsElementary && item.Pic is { Category: PicCategory.Numeric }) yield return item;
+        foreach (var child in item.Children)
+            foreach (var leaf in NumericLeaves(child)) yield return leaf;
     }
 
 }
