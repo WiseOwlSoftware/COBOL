@@ -70,6 +70,44 @@ internal static class IlDecodedView
         return bodies;
     }
 
+    /// <summary>One decoded instruction: its IL offset, its opcode, its operand rendered by NAME (a member as
+    /// <c>Type::Name signature</c>, a field as <c>field Type::Name : type</c>, a string quoted) and its branch targets.</summary>
+    public sealed record Instruction(int Offset, OpCode Op, string Operand, ImmutableArray<int> Targets)
+    {
+        /// <summary>A call, <c>newobj</c>, <c>ldftn</c> or <c>ldvirtftn</c>: the operand names a method.</summary>
+        public bool IsMember => Op.OperandType == OperandType.InlineMethod;
+
+        /// <summary>A field access (<c>ldfld</c>, <c>stfld</c>, <c>ldflda</c>, <c>ldsfld</c>, <c>stsfld</c>, <c>ldsflda</c>): the operand names a field.</summary>
+        public bool IsField => Op.OperandType == OperandType.InlineField;
+
+        /// <summary>A <c>ldstr</c>: the operand is the quoted string.</summary>
+        public bool IsString => Op.OperandType == OperandType.InlineString;
+
+        /// <summary>An unconditional branch (<c>br</c>, <c>br.s</c>).</summary>
+        public bool IsUnconditionalBranch => Op.FlowControl == FlowControl.Branch;
+    }
+
+    /// <summary>A method body decoded: the method's handle, <c>Type::Name signature</c> and instructions in offset order.</summary>
+    public sealed record DecodedMethod(MethodDefinitionHandle Handle, string Key, ImmutableArray<Instruction> Instructions);
+
+    /// <summary>Every method body of <paramref name="pe"/>, decoded, in metadata order.</summary>
+    public static IReadOnlyList<DecodedMethod> Methods(byte[] pe)
+    {
+        using var peReader = new PEReader(ImmutableArray.Create(pe));
+        MetadataReader md = peReader.GetMetadataReader();
+        var names = new Names(md);
+        var methods = new List<DecodedMethod>();
+        foreach (MethodDefinitionHandle mh in md.MethodDefinitions)
+        {
+            MethodDefinition m = md.GetMethodDefinition(mh);
+            if (m.RelativeVirtualAddress == 0) continue;
+            byte[] il = peReader.GetMethodBody(m.RelativeVirtualAddress).GetILBytes()!;
+            methods.Add(new DecodedMethod(mh, names.Token(mh),
+                [.. ReadInstructions(il, md, names).Select(i => new Instruction(i.Offset, i.Op, i.Operand, [.. i.Targets]))]));
+        }
+        return methods;
+    }
+
     /// <summary>How two views differ, as a failed comparison prints it: the lines only <paramref name="expected"/> holds
     /// (<c>  - </c>) and the lines only <paramref name="actual"/> holds (<c>  + </c>), each with its line number, as
     /// multisets so an inserted line does not shift every later one into the report. A line that moved shows on both sides.</summary>
