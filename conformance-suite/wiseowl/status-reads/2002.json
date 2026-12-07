@@ -166,7 +166,7 @@
    "verdict": "none"
   },
   "pb235_same_record_area_close": {
-   "inputs": "322200f946fc",
+   "inputs": "873c1465b4c6",
    "verdict": "none"
   },
   "pb2693_dup_orders_survive_close": {
@@ -178,7 +178,7 @@
    "verdict": "none"
   },
   "pb317_open_no_rewind_85": {
-   "inputs": "94c55df6c900",
+   "inputs": "986e9f813b83",
    "verdict": "none"
   },
   "pb3212-external-fd-item-relative-key": {

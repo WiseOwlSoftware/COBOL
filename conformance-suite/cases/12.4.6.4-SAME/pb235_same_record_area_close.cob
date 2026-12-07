@@ -23,6 +23,9 @@
       *> so the CLOSE ... UNIT below cannot change availability at all
       *> (Table 14's Non-unit x CLOSE UNIT cell is symbol e: "The file
       *> remains in the open mode ... and no other action takes place").
+      *> kb/Work PB6897: the CLOSE ... UNIT line shows only its status class, 0: the status is 07 "if the referenced
+      *> file is on a non-reel/unit medium" and 00 on a reel/unit one, and which medium the ASSIGN literal names is
+      *> the implementor's (§1985:VII.2.3.4 GR3). The file stays open and the area unchanged in every category.
       *>
       *> The LAST line is WiseOwl COBOL's documented DETERMINATION, not the
       *> standard's answer: once no member of the group is open the area
@@ -70,7 +73,7 @@
       *> 14.9.6.4 GR7 excludes the UNIT phrase, and Table 14's cell for
       *> it leaves the file OPEN, so nothing about the area changes.
            CLOSE FA UNIT
-           DISPLAY "UNIT-A=" A-ST " A=" A-REC " B=" B-REC
+           DISPLAY "UNIT-A=" A-ST (1:1) " A=" A-REC " B=" B-REC
       *> A successful CLOSE of FA while FB - another file-name in the
       *> same SAME RECORD AREA clause - is OPEN: GR7 keeps the area
       *> AVAILABLE, so the record just read is still there.
