@@ -521,6 +521,10 @@
    "inputs": "37aceb3db799",
    "verdict": "none"
   },
+  "1985-GR-VIII_1_3_1-p1-use-85": {
+   "inputs": "0c8d43cf3c13",
+   "verdict": "use-ends-run"
+  },
   "1985-GR-VIII_1_3_1-p3": {
    "inputs": "1d8ed5e28b99",
    "verdict": "none"
@@ -569,6 +573,10 @@
    "inputs": "77577c068897",
    "verdict": "none"
   },
+  "1985-GR-VIII_2_6_1-p1-use-85": {
+   "inputs": "f447af0bdb0d",
+   "verdict": "use-ends-run"
+  },
   "1985-GR-VIII_2_6_3-1": {
    "inputs": "f645db4f66e9",
    "verdict": "none"
@@ -609,6 +617,10 @@
    "inputs": "d9e5663d6995",
    "verdict": "none"
   },
+  "1985-GR-VIII_4_4_4-19-use-85": {
+   "inputs": "c5a586ff8abe",
+   "verdict": "use-ends-run"
+  },
   "1985-GR-VIII_4_4_4-5": {
    "inputs": "d1cb5f9abd18",
    "verdict": "none"
@@ -623,6 +635,14 @@
   },
   "1985-GR-VIII_4_5_4-11": {
    "inputs": "a17f6c63f67b",
+   "verdict": "use-ends-run"
+  },
+  "1985-GR-VIII_4_5_4-12-use-85": {
+   "inputs": "0663e9c23d5c",
+   "verdict": "use-ends-run"
+  },
+  "1985-GR-VIII_4_5_4-16-use-85": {
+   "inputs": "11c2d1e1f90e",
    "verdict": "use-ends-run"
   },
   "1985-GR-VIII_4_5_4-17": {
@@ -1140,6 +1160,10 @@
   "1985-GR-XIII_3_8_4-1": {
    "inputs": "a1509371cb01",
    "verdict": "none"
+  },
+  "1985-GR-XIII_4_2_1-p1-use-85": {
+   "inputs": "9c23635e829b",
+   "verdict": "use-ends-run"
   },
   "1985-GR-XIII_4_2_4-3": {
    "inputs": "e9b001bfb802",
@@ -1897,6 +1921,14 @@
    "inputs": "202ed7d7775d",
    "verdict": "none"
   },
+  "g85_bf18_05-use-85": {
+   "inputs": "009e31c0420d",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf18_05-use2-85": {
+   "inputs": "cceddad314ca",
+   "verdict": "use-ends-run"
+  },
   "g85_bf18_06": {
    "inputs": "9761cf9db37a",
    "verdict": "none"
@@ -1904,6 +1936,22 @@
   "g85_bf18_08": {
    "inputs": "526a04929195",
    "verdict": "none"
+  },
+  "g85_bf18_09-use-85": {
+   "inputs": "e8727ff9b14d",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf18_09-use2-85": {
+   "inputs": "f5ce4d4b4ae6",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf19_02-use-85": {
+   "inputs": "510b17a46b22",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf19_04-use-85": {
+   "inputs": "31df054846b5",
+   "verdict": "use-ends-run"
   },
   "g85_bf19_05": {
    "inputs": "465f83a02fb0",
@@ -2017,6 +2065,10 @@
    "inputs": "0a33acd250f3",
    "verdict": "none"
   },
+  "g85_bf24_07-use-85": {
+   "inputs": "ae7655de274e",
+   "verdict": "use-ends-run"
+  },
   "g85_bf24_09": {
    "inputs": "891fb6191e95",
    "verdict": "none"
@@ -2049,6 +2101,14 @@
    "inputs": "3f9bb405fd68",
    "verdict": "none"
   },
+  "g85_bf26_03-use-85": {
+   "inputs": "fdef6e5925b7",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf26_04-use-85": {
+   "inputs": "224047436653",
+   "verdict": "use-ends-run"
+  },
   "g85_bf26_05": {
    "inputs": "9e3f5626decb",
    "verdict": "none"
@@ -2056,6 +2116,18 @@
   "g85_bf26_06": {
    "inputs": "cee2bcf41196",
    "verdict": "none"
+  },
+  "g85_bf26_09-use-85": {
+   "inputs": "b56c34ccc216",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf26_09-use2-85": {
+   "inputs": "1c1ea6d17463",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf26_09-use3-85": {
+   "inputs": "cd88b519724e",
+   "verdict": "use-ends-run"
   },
   "g85_bf27_01": {
    "inputs": "9a61d78caf5c",
@@ -2105,6 +2177,10 @@
    "inputs": "643ed4213611",
    "verdict": "none"
   },
+  "g85_bf29_02-use-85": {
+   "inputs": "38133f3d0c1c",
+   "verdict": "use-ends-run"
+  },
   "g85_bf29_03": {
    "inputs": "06894f977dcf",
    "verdict": "none"
@@ -2124,6 +2200,10 @@
   "g85_bf30_02": {
    "inputs": "d2c6e56d3f8a",
    "verdict": "none"
+  },
+  "g85_bf30_03-use-85": {
+   "inputs": "bb6246de2cf1",
+   "verdict": "use-ends-run"
   },
   "g85_bf31_01": {
    "inputs": "3a89b3321f65",
@@ -2375,6 +2455,14 @@
   },
   "g85_f19_05": {
    "inputs": "4cd2ff2cfbd5",
+   "verdict": "use-ends-run"
+  },
+  "g85_f20_04-use-85": {
+   "inputs": "090c17772b06",
+   "verdict": "use-ends-run"
+  },
+  "g85_f20_05-use-85": {
+   "inputs": "83a7c56ea961",
    "verdict": "use-ends-run"
   },
   "g85_f20_06": {
@@ -2701,6 +2789,14 @@
    "inputs": "975a1db28424",
    "verdict": "none"
   },
+  "l1c26_rewrite_relative_invalid_key-use-85": {
+   "inputs": "acc81a710fad",
+   "verdict": "use-ends-run"
+  },
+  "l1c26_rewrite_relative_invalid_key-use2-85": {
+   "inputs": "5969efbf8c36",
+   "verdict": "use-ends-run"
+  },
   "l1c27_global_report_counters": {
    "inputs": "4d2d48fa7752",
    "verdict": "none"
@@ -2869,6 +2965,10 @@
    "inputs": "7b3b94064b52",
    "verdict": "none"
   },
+  "pb140_close_status-use-85": {
+   "inputs": "8cd7b1e40148",
+   "verdict": "use-ends-run"
+  },
   "pb1456_other_report_counters_85": {
    "inputs": "ee06729c7213",
    "verdict": "none"
@@ -2928,6 +3028,10 @@
   "pb333_start_general_relation_operators": {
    "inputs": "485b191c3e23",
    "verdict": "none"
+  },
+  "pb336_optional_absent_read_46_85-use-85": {
+   "inputs": "4975be0ec411",
+   "verdict": "use-ends-run"
   },
   "pb337_into_receiver_admissible_85": {
    "inputs": "414a48ddd20b",
@@ -3016,6 +3120,14 @@
   "pb370_start_forward_operators": {
    "inputs": "b8bd411e4b3d",
    "verdict": "none"
+  },
+  "pb370_use_file_beats_mode-use-85": {
+   "inputs": "32a9fb5a96b0",
+   "verdict": "use-ends-run"
+  },
+  "pb370_use_file_beats_mode-use2-85": {
+   "inputs": "b674655bb11f",
+   "verdict": "use-ends-run"
   },
   "pb3751_page_limit_optional_words": {
    "inputs": "62decb270f6d",
@@ -3792,6 +3904,26 @@
   "pb686_linage_gr26_boundary_85": {
    "inputs": "6eb06bc23a8b",
    "verdict": "none"
+  },
+  "pb6888-rel-critical-use-85": {
+   "inputs": "39de4fac4371",
+   "verdict": "use-ends-run"
+  },
+  "pb6888-rel-exception-not-invalid-key-85": {
+   "inputs": "3c8c2a5cf505",
+   "verdict": "use-ends-run"
+  },
+  "pb6888-rel-write-size-large-85": {
+   "inputs": "253fffe9dcbe",
+   "verdict": "use-ends-run"
+  },
+  "pb6888-rel-write-size-small-85": {
+   "inputs": "da6b946a6dc2",
+   "verdict": "use-ends-run"
+  },
+  "pb6888-report-close-forms-85": {
+   "inputs": "de0c346871b9",
+   "verdict": "use-ends-run"
   },
   "pb704_sort_duplicates_in_order_85": {
    "inputs": "cd8f3bd27075",
