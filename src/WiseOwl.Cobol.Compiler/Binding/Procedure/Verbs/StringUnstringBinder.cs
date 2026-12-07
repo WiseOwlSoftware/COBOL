@@ -55,7 +55,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if (Sr1Offence(values[i], ctx.Edition.Edition) is { } sendOffence)
                 return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}'", sendOffence);
             if (Sr8Offence(values[i], ctx.Edition.Edition) is { } sendSr8)
-                return Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' {sendSr8} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR8")})");
+                return Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' {sendSr8}");
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
             hasPhrase[i] = true;
             if (dp.SIZE() is not null) { bySize[i] = true; continue; }
@@ -78,7 +78,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 return Reject($"STRING DELIMITED BY {WrittenSource.Of(dp.strUnstrOperand())}: literal-2 is a zero-length literal "
                     + $"({ctx.Edition.Edition.CiteRule("§1985:VI.6.25.3 SR2; §1985:IV.4.2.2.2.1", "§2023:14.9.43.3 SR3")}{ctx.Edition.Edition.Cite("", "; §2023:8.3.3.1")})");
             if (Sr8Offence(d, ctx.Edition.Edition) is { } delimSr8)
-                return Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}' {delimSr8} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR8")})");
+                return Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}' {delimSr8}");
             delims[i] = d;
         }
         // Back-propagate each DELIMITED phrase over its preceding phraseless run (the general format attaches the
@@ -649,25 +649,32 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     private static bool IsZeroLengthLiteral(BoundOperand op) =>
         op is BoundStringLiteral { Value.Length: 0 } or BoundAllLiteral { Literal.Length: 0 };
 
-    /// <summary>The number the edition in force gives the STRING integer rule it cites beside this message: SR8 in 2023,
-    /// SR6 in 1985 (§1985:VI.6.25.3 SR6), so the words never name one edition's rule under another's citation (kb/Work PB6851).</summary>
-    private static string RuleLabel(EditionInfo edition) => edition.Cite("SR6", "SR8");
+    /// <summary>⛔ STRING's integer rule as the edition in force numbers it (kb/Work PB6851, PB6488): §1985:VI.6.25.3 SR6,
+    /// §2002:14.8.39.2 SR7, §2014:14.9.39.2 SR8, §2023:14.9.43.3 SR8, each edition's own text ("it shall be described as an
+    /// integer without the symbol 'P' in its picture character-string"). The ONE source of both the citation a refusal prints
+    /// and the rule number its words name (<see cref="Sr8Offence"/>), so the two never disagree.</summary>
+    private static string IntegerRule(EditionInfo edition) => edition.CiteRule("§1985:VI.6.25.3 SR6", "§2023:14.9.43.3 SR8",
+        y2002: "§2002:14.8.39.2 SR7", y2014: "§2014:14.9.39.2 SR8");
 
     /// <summary>⛔ ISO §2023:14.9.43.3 SR8 — the OFFENCE phrase for a STRING identifier-1 / identifier-2 that is an
     /// ELEMENTARY NUMERIC data item and is not "an integer without the symbol 'P' in its picture character-string",
-    /// or <see langword="null"/> (kb/Work PB1182). Only SR7's identifier-4 was ever asked whether it is an integer
+    /// closed by the rule's citation at the edition in force (<see cref="IntegerRule"/>), or <see langword="null"/>
+    /// (kb/Work PB1182). Only SR7's identifier-4 was ever asked whether it is an integer
     /// (now <see cref="OperandPositions.StringPointer"/>), so `STRING N DELIMITED BY SIZE` over <c>PIC 9V9</c> sent "12". A group, a
     /// reference-modified slice (the §2023:8.4.3.3.4 GR6 unique item is not the numeric description) and a literal are not
     /// "an elementary numeric data item" and pass; a non-DISPLAY/NATIONAL usage was already refused by SR1.</summary>
-    private static string? Sr8Offence(BoundOperand op, EditionInfo edition) => op switch
+    private static string? Sr8Offence(BoundOperand op, EditionInfo edition)
     {
-        BoundFieldOperand { Place: { } p } when p.DenotedItem is not null && !p.Item.IsGroup
-            && p.Item.OperandPic is { Category: PicCategory.Numeric, Scale: not 0 } pic =>
-            pic.HasPScaling
-                ? $"is an elementary numeric item whose picture contains the symbol P; {RuleLabel(edition)} requires an integer without it"
-                : $"is an elementary numeric item with digit positions to the right of the assumed decimal point; {RuleLabel(edition)} requires an integer",
-        _ => null,
-    };
+        if (op is not BoundFieldOperand { Place: { } p } || p.DenotedItem is null || p.Item.IsGroup
+            || p.Item.OperandPic is not { Category: PicCategory.Numeric, Scale: not 0 } pic)
+            return null;
+        string rule = IntegerRule(edition);
+        string label = rule[(rule.LastIndexOf(' ') + 1)..];   // the rule designator the citation ends with
+        return (pic.HasPScaling
+                ? $"is an elementary numeric item whose picture contains the symbol P; {label} requires an integer without it"
+                : $"is an elementary numeric item with digit positions to the right of the assumed decimal point; {label} requires an integer")
+            + $" ({rule})";
+    }
 
     /// <summary>ISO §2023:14.9.48.3 SR4 — the permitted UNSTRING INTO (identifier-4) receiver categories: usage display
     /// with category alphabetic/alphanumeric/numeric (alphabetic folds into <see cref="PicCategory.Alphanumeric"/>;
