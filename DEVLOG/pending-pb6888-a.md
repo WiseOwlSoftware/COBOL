@@ -24,8 +24,7 @@ WiseOwl's determinations, not the standard's: the framing of a plain byte file i
 implementor's. Row VI.5.10.4-1 is now witnessed by `pb6888-redefines-record-size-85` (three records written through the redefining
 record descriptions are read back through a four-position record).
 
-**Second compiler.** GnuCOBOL 3.2.0 at `-std=cobol85`: 44 PASS, 10 FAIL, all `gnucobol-nonconformance` with citation: OPEN REVERSED
-ignored (VII.4.3.4 GR12), no debugging section of a file-name (XV.3.2.4 GR2), the length item ignored by WRITE and REWRITE
+**Second compiler.** GnuCOBOL 3.2.0 at `-std=cobol85`: 45 PASS, 9 FAIL, all `gnucobol-nonconformance` with citation: no debugging section of a file-name (XV.3.2.4 GR2), the length item ignored by WRITE and REWRITE
 (VII.3.8.4 GR10, VII.4.5.4 GR10), no 44 for a varying record over the maximum (VII.4.7.4 GR8, VII.3.8.4 GR10), CLOSE UNIT closes an
 optional absent file (VII.4.2.4 GR3), no implicit CLOSE at CANCEL or the EXIT PROGRAM of an INITIAL program (X.5.3.4 GR10, X.5.4.4
 GR3) and C that does not compile for a contained program writing the container's global file (X.4.6.4 GR2).
