@@ -19,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// </summary>
 public sealed class InterfaceImplementationRulesTests
 {
-    private const string ProgramName = "ICobolProgram";
     private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
     private static readonly RuntimeType Selector = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Exceptions", "INonfatalSelector", 0));
     private static readonly RuntimeType Arg = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "CobolArg", 0));
@@ -107,7 +106,7 @@ public sealed class InterfaceImplementationRulesTests
         var module = Sound();
         Assert.Empty(EmitTreeChecker.Check(module));
         string text = CSharpPrinter.Print(module);
-        Assert.Contains("void " + ProgramName + ".Activate()", text);
+        Assert.Contains("void ICobolProgram.Activate()", text);
         Assert.Contains("int global::WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector.NonfatalDispatch(string ec)", text);
         Assert.Contains("bool ICobolProgram.IsCobol85", text);
         Assert.Contains("private readonly int __limit = 7;", text);

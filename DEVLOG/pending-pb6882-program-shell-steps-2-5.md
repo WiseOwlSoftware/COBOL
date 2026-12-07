@@ -1,0 +1,5 @@
+## Program shell steps 2 to 5: the interface-default rules and the host-route exemption (checkpoint 1)
+
+PB6879's second review left two leads. R2-1: a test split a string literal to dodge OneHostSurfaceDriftTests; the file now states the literal and carries an `AbiTests` entry with its reason. R2-2: rule D17 matched interface default bodies by member name only, accepted a diamond (two listed interfaces each defaulting one base member, CS8705) and skipped static abstract properties and operators. D17 now keys defaults by signature, refuses the diamond and models every static abstract member kind. The runtime has no such interface today, so the change is latent protection. Targeted tests: InterfaceImplementationRulesTests and EmitDeclarationRulesTests 80 passed; OneHostSurfaceDriftTests 2 passed.
+
+Steps 2 to 5 (the data and shell conversions) are not started: their proof, `compare_oracle.py --conversion`, is on the unlanded PB6871 branch. Decisions 1 to 5 are recorded in kb/Work/PB6882.md.
