@@ -47,7 +47,7 @@ internal sealed class ProgramClassEmitter
     internal void EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        _owner.BeginUnit(w, data, unit.Places, unit.Parent);
+        _owner.BeginUnit(w, data, unit.Places, unit.Parent, unit.ClassName);
         var places = _owner.Current.Places;
         _callState.SelfPath = unit.RegistryKey;
         _callState.ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null;

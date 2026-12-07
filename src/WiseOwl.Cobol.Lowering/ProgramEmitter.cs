@@ -68,9 +68,9 @@ internal sealed class ProgramEmitter
     /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
-    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container)
+    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, string? selfType = null)
         => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container));
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), selfType);
 
     /// <summary>The EMIT half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): lower the run unit to its <see cref="EmitModule"/> from an
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
