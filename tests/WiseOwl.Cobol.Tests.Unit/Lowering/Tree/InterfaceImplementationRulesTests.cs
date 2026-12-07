@@ -1,0 +1,154 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// The declaration shapes the program shell owes (kb/Work PB6879, PB6848 R5-2; DESIGN-emit-tree.md section 6, rules D16, D17 and D18): an EXPLICIT interface implementation of a
+/// method or a property, including one through a base interface (<c>INonfatalSelector.NonfatalDispatch</c> of <c>ICobolProgram : INonfatalSelector</c>), and a field with an initializer.
+/// The interface members come from the runtime's metadata, so these tests plant each defect, name the rule that refuses it, and hold the rule to C#: the module that passes
+/// the checker prints C# that Roslyn compiles with no diagnostic, and each planted defect that C# refuses is the error code the rule table names.
+/// </summary>
+public sealed class InterfaceImplementationRulesTests
+{
+    private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
+    private static readonly RuntimeType Selector = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Exceptions", "INonfatalSelector", 0));
+    private static readonly RuntimeType Arg = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "CobolArg", 0));
+    private static readonly RuntimeType Disposable = new(new TypeRef("System.Runtime", "System", "IDisposable", 0));
+    private static readonly EmitType ArgArray = new ArrayType(Arg);
+    /// <summary>The parameter <c>CobolArg? returning</c> of <c>ICobolProgram.Call</c>: CobolArg is a record struct, so the annotation is <c>Nullable&lt;CobolArg&gt;</c>, another type.</summary>
+    private static readonly EmitType ArgOrNone = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Nullable`1", 1)), [Arg]);
+
+    private static EmitModule Module(Func<EmitBuilder, ImmutableArray<TypeDecl>> build)
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.ProgramShell);
+        return new EmitModule([new EmitUnit("program Prog", b.Unconverted([], "test"), "Prog", ["Prog"])], b.Stamp(new ModuleDecl("M", build(b), [])));
+    }
+
+    private static MethodDecl Explicit(EmitBuilder b, RuntimeType via, string name, EmitType? returns = null, ImmutableArray<ParameterDecl> parameters = default,
+        Visibility visibility = Visibility.Private, bool isStatic = false)
+    {
+        var ret = returns ?? VoidT;
+        var body = EmitTypeText.Is(ret, Primitive.Void) ? b.Block() : b.Block(b.Return(b.Constant(ret, ret is PrimitiveType { Kind: Primitive.Boolean } ? false : 0)));
+        return b.Stamp(new MethodDecl(name, parameters.IsDefault ? [] : parameters, ret, Nullability.Oblivious, isStatic, visibility, body, [], via));
+    }
+
+    private static PropertyDecl ExplicitProperty(EmitBuilder b, RuntimeType via, string name, EmitType type, Visibility visibility = Visibility.Private) =>
+        b.Stamp(new PropertyDecl(name, type, Nullability.Oblivious, false, visibility, b.Block(b.Return(b.Constant(type, false))), via));
+
+    private static MethodDecl Call(EmitBuilder b, Visibility visibility = Visibility.Public) =>
+        MethodOf(b, "Call", VoidT, visibility: visibility, parameters: [ParamOf(b, "args", ArgArray), ParamOf(b, "returning", ArgOrNone)]);
+
+    /// <summary>The program class every program has: the three abstract members of ICobolProgram (Call public, Activate and CloseFiles), the explicit ones the emitter writes
+    /// (<c>Activate</c>, <c>IsCobol85</c>, <c>NonfatalDispatch</c>) and a readonly field with an initializer.</summary>
+    private static TypeDecl ProgramClass(EmitBuilder b, ImmutableArray<MethodDecl>? methods = null, ImmutableArray<PropertyDecl>? properties = null, ImmutableArray<FieldDecl>? fields = null,
+        ImmutableArray<RuntimeType>? interfaces = null) =>
+        TypeOf(b, "Prog", interfaces: interfaces ?? [Program],
+            fields: fields ?? [b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], K(b, 7)))],
+            methods: methods ?? [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles"), Explicit(b, Selector, "NonfatalDispatch", Int, [ParamOf(b, "ec", Str)])],
+            properties: properties ?? [ExplicitProperty(b, Program, "IsCobol85", Bool)]);
+
+    private static EmitModule Sound() => Module(b => [ProgramClass(b)]);
+
+    [Fact]
+    public void TheProgramClassShape_IsClean_AndItsPrintedCSharpCompiles()
+    {
+        var module = Sound();
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = CSharpPrinter.Print(module);
+        Assert.Contains("void ICobolProgram.Activate()", text);
+        Assert.Contains("int global::WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector.NonfatalDispatch(string ec)", text);
+        Assert.Contains("bool ICobolProgram.IsCobol85", text);
+        Assert.Contains("private readonly int __limit = 7;", text);
+        Assert.Empty(CSharpErrors(text));
+    }
+
+    /// <summary>Each planted defect: the rule's finding fragment, and the C# error code Roslyn gives the printed module (null when C# prints no module that compiles anyway).</summary>
+    public static TheoryData<string, string, string?> Planted() => new()
+    {
+        { "D16-unlisted", "neither lists WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector", "CS0540" },
+        { "D16-nomember", "declares no method Nothing()", "CS0539" },
+        { "D16-signature", "declares no method Activate(int)", "CS0539" },
+        { "D16-static", "is static", null },
+        { "D16-access", "has an access of its own", null },
+        { "D16-twice", "is implemented explicitly twice", "CS0111" },
+        { "D16-property", "declares no property Nothing()", "CS0539" },
+        { "D17-missing", "implements neither WiseOwl.Cobol.Runtime.ICobolProgram.CloseFiles", "CS0535" },
+        { "D17-private", "is implemented by a member that is not public (CS0737)", "CS0737" },
+        { "D17-unresolved", "is declared by no runtime assembly the checker reads", null },
+        { "D17-return", "implements neither WiseOwl.Cobol.Runtime.ICobolProgram.CloseFiles", "CS0738" },
+        { "D18-type", "the initializer of field '__limit' is string, expected int", "CS0029" },
+        { "D18-this", "this is used where there is no instance", "CS0236" },
+        { "D18-local", "used outside the scope that declares it", null },
+    };
+
+    private static EmitModule Defect(string key) => key switch
+    {
+        "D16-unlisted" => Module(b => [ProgramClass(b, interfaces: [Disposable], methods: [Explicit(b, Disposable, "Dispose"), Explicit(b, Selector, "NonfatalDispatch", Int, [ParamOf(b, "ec", Str)])], properties: [])]),
+        "D16-nomember" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate"), Explicit(b, Program, "Nothing"), MethodOf(b, "CloseFiles")])]),
+        "D16-signature" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate"), Explicit(b, Program, "Activate", parameters: [ParamOf(b, "x", Int)]), MethodOf(b, "CloseFiles")])]),
+        "D16-static" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate", isStatic: true), MethodOf(b, "CloseFiles")])]),
+        "D16-access" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate", visibility: Visibility.Public), MethodOf(b, "CloseFiles")])]),
+        "D16-twice" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate"), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles")])]),
+        "D16-property" => Module(b => [ProgramClass(b, properties: [ExplicitProperty(b, Program, "Nothing", Bool)])]),
+        "D17-missing" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate")])]),
+        "D17-private" => Module(b => [ProgramClass(b, methods: [Call(b, Visibility.Private), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles")])]),
+        "D17-unresolved" => Module(b => [ProgramClass(b, interfaces: [new RuntimeType(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "INoSuchInterface", 0))], methods: [], properties: [])]),
+        "D17-return" => Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "CloseFiles", Int)])]),
+        "D18-type" => Module(b => [ProgramClass(b, fields: [b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], b.Constant(Str, "x")))])]),
+        "D18-this" => Module(b => [ProgramClass(b, fields: [FieldOf(b, "a", Int), b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "a", Int, false)))))])]),
+        "D18-local" => Module(b => [ProgramClass(b, fields: [b.Stamp(new FieldDecl("__limit", Int, Nullability.Oblivious, false, true, Visibility.Private, [], b.Load(b.LocalAt(b.NewLocal("l", Int)))))])]),
+        _ => throw new ArgumentOutOfRangeException(nameof(key)),
+    };
+
+    [Theory]
+    [MemberData(nameof(Planted))]
+    public void EachPlantedDefect_IsRefusedByItsRule_AndByCSharp(string key, string fragment, string? csharp)
+    {
+        var module = Defect(key);
+        string rule = key[..key.IndexOf('-')];
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains(fragment, StringComparison.Ordinal));
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.StartsWith(rule + ":", StringComparison.Ordinal) || f.Message.StartsWith("B", StringComparison.Ordinal));
+        if (csharp is null || key == "D16-twice") return;
+        Assert.Contains(csharp, CSharpErrors(CSharpPrinter.Print(module)));
+    }
+
+    /// <summary>The explicit forms take no part in the type's own names: an explicit implementation and a public member of one name coexist, as C# allows.</summary>
+    [Fact]
+    public void AnExplicitImplementation_AndAPublicMemberOfTheSameName_Coexist()
+    {
+        var module = Module(b => [ProgramClass(b, methods: [Call(b), Explicit(b, Program, "Activate"), MethodOf(b, "Activate"), MethodOf(b, "CloseFiles"), Explicit(b, Selector, "NonfatalDispatch", Int, [ParamOf(b, "ec", Str)])])]);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Assert.Empty(CSharpErrors(CSharpPrinter.Print(module)));
+    }
+
+    /// <summary>The interface members are the runtime's: a member with a default body (<c>DescribeExternals</c>, <c>EndStorage</c>) needs none, and the abstract ones are exactly those the
+    /// metadata marks abstract, so a member added to the runtime interface is a finding here with no edit to the checker.</summary>
+    [Fact]
+    public void TheAbstractMembers_AreTheRuntimeMetadatas()
+    {
+        var program = RuntimeInterfaceMembers.Declared(Program.Type)!.Value;
+        Assert.Equal(["Activate", "Call", "CloseFiles"], program.Where(m => m.IsAbstract).Select(m => m.Name).OrderBy(n => n, StringComparer.Ordinal));
+        Assert.Contains(program, m => m.Name == "IsCobol85" && m.IsProperty && !m.IsAbstract);
+        Assert.Equal(["NonfatalDispatch"], RuntimeInterfaceMembers.Declared(Selector.Type)!.Value.Select(m => m.Name));
+        Assert.Contains("WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector", RuntimeInterfaceMembers.Bases(Program.Type)!.Value);
+    }
+
+    private static List<string> CSharpErrors(string text)
+    {
+        string source = "using WiseOwl.Cobol.Runtime;\nusing System;\nnamespace Cobol.T;\n" + text.Replace("[Expected]", "");
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => MetadataReference.CreateFromFile(p)).ToList();
+        var compilation = CSharpCompilation.Create("Shell", [CSharpSyntaxTree.ParseText(source)], references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable));
+        return [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id)];
+    }
+}

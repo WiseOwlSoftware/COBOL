@@ -65,7 +65,11 @@ public static class EmitTreeChecker
         {
             DeclarationConstants(type.Attributes, types, findings, qualified);
             foreach (var constant in type.Constants) DeclaredConstant(constant.Value, types, findings, qualified + "." + constant.Name);
-            foreach (var field in type.Fields) DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
+            foreach (var field in type.Fields)
+            {
+                DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
+                if (field.Initializer is { } initializer) CheckInitializer(types, findings, qualified, field, initializer);
+            }
             foreach (var method in type.Methods)
             {
                 DeclarationConstants(method.Attributes, types, findings, qualified + "." + method.Name);
@@ -105,6 +109,15 @@ public static class EmitTreeChecker
     {
         var findings = Check(module);
         if (!findings.IsEmpty) throw new EmitTreeCheckException(findings);
+    }
+
+    /// <summary>⛔ D18 (kb/Work PB6879): a field's initializer is checked as an expression of no method: of the field's type, naming no <c>this</c>, parameter or local. The findings
+    /// that are no body rule's (B1, B2) are stated as the rule's.</summary>
+    private static void CheckInitializer(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string qualified, FieldDecl field, EmitExpr initializer)
+    {
+        var own = new List<EmitTreeFinding>();
+        new EmitBodyChecker(types, own, qualified + "." + field.Name, qualified, method: null).CheckInitializer(field, initializer);
+        foreach (var finding in own) findings.Add(finding.Message.StartsWith('B') ? finding : finding with { Message = "D18: " + finding.Message });
     }
 
     /// <summary>The constants a declaration holds (attribute arguments, a field's value, a parameter's default) obey the body's constant rule.</summary>
