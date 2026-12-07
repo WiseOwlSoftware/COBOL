@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// ⛔ THE ONE OPERATOR TABLE OF THE EMIT TREE (kb/Work PB6848; DESIGN-emit-tree.md §6): which primitive operands a <see cref="Unary"/> or <see cref="Binary"/> takes and the
 /// type it yields. <see cref="Unary.Type"/>, <see cref="Binary.Type"/> and <see cref="EmitTreeChecker"/> all read it, so a node's type and its check cannot disagree.
-/// <para>The table is the part of numeric promotion on which C# (ECMA-334 §12.4.7, unary and binary numeric promotion) and the CLI (ECMA-335 Partition III §1.5, the
+/// <para>The table is the part of numeric promotion on which C# (ECMA-334 clause 12.4.7, unary and binary numeric promotion) and the CLI (ECMA-335 Partition III §1.5, the
 /// operand-type tables: <c>bool</c>, <c>char</c> and the integers narrower than 32 bits are <c>int32</c> on the evaluation stack) give the same answer:</para>
 /// <list type="bullet">
 /// <item><c>sbyte</c>, <c>byte</c>, <c>short</c>, <c>ushort</c> and <c>char</c> promote to <c>int</c>; <c>int</c>, <c>uint</c>, <c>long</c>, <c>ulong</c>, <c>float</c> and
@@ -61,7 +61,7 @@ public static class EmitOperators
     /// <c>decimal</c>, <c>Int128</c> and <c>UInt128</c> convert through their operator methods, a <see cref="ConversionKind.UserDefined"/> conversion.</summary>
     public static bool IsConvertibleNumeric(Primitive p) => Promoted(p) is not null;
 
-    /// <summary>Whether <paramref name="from"/> → <paramref name="to"/> is an implicit numeric conversion (ECMA-334 §10.2.3), the only pairs a
+    /// <summary>Whether <paramref name="from"/> → <paramref name="to"/> is an implicit numeric conversion (ECMA-334 clause 10.2.3), the only pairs a
     /// <see cref="ConversionKind.NumericWiden"/> states; every other numeric pair is a narrowing, checked or not.</summary>
     public static bool IsWidening(Primitive from, Primitive to) => from switch
     {

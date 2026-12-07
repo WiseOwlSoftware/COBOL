@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// The emit tree's one operator table (<see cref="EmitOperators"/>, kb/Work PB6848 finding R1-1), checked over EVERY primitive pair against its two authorities: the C#
-/// compiler itself (Roslyn binds each operator expression and states its type: ECMA-334 §12.4.7 numeric promotion, §10.2.3 implicit numeric conversions) and the CLI's
+/// compiler itself (Roslyn binds each operator expression and states its type: ECMA-334 clause 12.4.7 numeric promotion, clause 10.2.3 implicit numeric conversions) and the CLI's
 /// operand-type tables (ECMA-335 Partition III §1.5: <c>bool</c>, <c>char</c> and the integers up to 32 bits are <c>int32</c> on the stack, 64-bit integers <c>int64</c>,
 /// floats <c>F</c>; a binary operator takes two operands of one stack type, a shift an <c>int32</c> count). An operator the table admits yields the type C# gives it and
 /// is one the CLI executes on the same stack type; an operator it refuses is one C# refuses, or one whose operands are no CLI stack type (their operators are methods),
