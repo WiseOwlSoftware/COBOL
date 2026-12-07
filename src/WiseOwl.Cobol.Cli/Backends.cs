@@ -19,10 +19,11 @@ internal static class Backends
     public static BackendId Default => BackendId.CSharp;
 
     /// <summary>The back end <paramref name="id"/> names (<c>--backend</c>, spelled by <see cref="BackendNames"/>): one direct
-    /// construction per back end. An id with no arm is refused by name, never replaced by another back end.</summary>
-    public static CodeGenBackend Create(BackendId id) => id switch
+    /// construction per back end. An id with no arm is refused by name, never replaced by another back end. <paramref name="emitTree"/> (<c>--emit-tree</c>)
+    /// asks the C# back end to write the emit tree it lowered; a back end that does not lower through the tree yet is refused it, by the parser.</summary>
+    public static CodeGenBackend Create(BackendId id, bool emitTree = false) => id switch
     {
-        BackendId.CSharp => new RoslynBackend(),
+        BackendId.CSharp => new RoslynBackend { EmitTree = emitTree },
         BackendId.CilSrm => new SrmBackend(),
         BackendId.CilCecil => new CecilBackend(),
         _ => throw new ArgumentOutOfRangeException(nameof(id), id,

@@ -42,6 +42,7 @@ public sealed class EmittedGlobalNameDriftTests
         ("Backend/AssemblyPackager.cs", "Microsoft.NETCore.App", "the runtimeconfig JSON names the shared framework"),
         ("Backend/AssemblyPackager.cs", "WiseOwl.Cobol.Runtime.dll", "the runtime's FILE name, copied beside the program"),
         ("Binding/PictureAnalyzer.cs", "System.Decimal is a different", "a diagnostic message a user reads"),
+        ("Tree/EmitTreeChecker.cs", "WiseOwl.Cobol.Lowering.CheckEmitTree", "an AppContext switch name the test hosts set, never written into a program"),
     ];
 
     private static IEnumerable<(string Rel, string Text)> CompilerStrings()

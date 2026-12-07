@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Characterization;
 /// time. The Step-9-final sweep (DEVLOG 810) drove every Step-9 emitter to ZERO; Step 12 routed
 /// <c>IntrinsicRenderer</c> (the static-channel deletion); kb/Work PB2302 (step 1 of the RuntimeApi extract) routed the
 /// last three, <c>NumericRenderer</c>, <c>ConditionRenderer</c> and <c>OperandText</c>, and emptied the ratchet's table, so
-/// no file of the C# back end (src/WiseOwl.Cobol.Backend.CSharp) outside the façade holds a bare runtime access (the repository attribute types are written by the compiler's <c>RepositoryAttributes</c> as <c>typeof</c>/<c>nameof</c> values, outside this directory, and spelled by the back end's <c>RepositoryAttributeRenderer</c> from those values). kb/Work PB6373 widened the
+/// no file of the code generator (src/WiseOwl.Cobol.Lowering, which writes the text, and src/WiseOwl.Cobol.Backend.CSharp, whose printer produces it, kb/Work PB6848) outside the façade holds a bare runtime access (the repository attribute types are written by the compiler's <c>RepositoryAttributes</c> as <c>typeof</c>/<c>nameof</c> values, outside this directory, and spelled by the back end's <c>RepositoryAttributeRenderer</c> from those values). kb/Work PB6373 widened the
 /// guard past the <c>Cobol</c> prefix: the second test reads the runtime's public type names from its assembly and counts
 /// them in every back-end file's string literals.
 /// <para><b>Counting rule (the Step-9-final recorded refinement):</b> comment lines (<c>//</c>-led) are
@@ -35,16 +35,26 @@ public sealed class RuntimeApiGuardTests
     /// PB1402) — never a fragment of emitted text.</summary>
     private static readonly Regex Bare = new(@"\bCobol(?!Literal\.|Rounding\.|PassMode\.|Names\.)[A-Za-z0-9]+\.", RegexOptions.Compiled);
 
+    /// <summary>The files that produce emitted text: the lowering that writes it and the C# back end that prints it (kb/Work PB6848: the printer is where a converted family's text is produced).</summary>
+    private static IEnumerable<string> CodeGenFiles()
+    {
+        foreach (string project in new[] { "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" })
+        {
+            string dir = TestRepo.Src(project);
+            Assert.True(Directory.Exists(dir), dir);
+            foreach (string file in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+                if (!file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) yield return file;
+        }
+    }
+
     [Fact]
     public void No_codegen_file_holds_a_bare_runtime_access()
     {
-        string codeGen = TestRepo.Src("WiseOwl.Cobol.Lowering");
-        Assert.True(Directory.Exists(codeGen), codeGen);
         var over = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(codeGen, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in CodeGenFiles())
         {
-            string name = Path.GetRelativePath(codeGen, file).Replace('\\', '/');
-            if (name is "Roslyn/RuntimeApi.cs") continue;   // the façade itself
+            string name = Path.GetRelativePath(TestRepo.Src(), file).Replace('\\', '/');
+            if (name is "WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs") continue;   // the façade itself
             string code = string.Join("\n",
                 File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
             int count = Bare.Matches(code).Count;
@@ -90,14 +100,13 @@ public sealed class RuntimeApiGuardTests
     [Fact]
     public void No_codegen_file_spells_a_runtime_type_into_emitted_text()
     {
-        string codeGen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         Assert.True(RuntimeTypeNames.Contains("ExceptionState") && RuntimeTypeNames.Contains("CobolBool"),
             "the runtime type set did not load from the runtime assembly");
         var over = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(codeGen, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        foreach (string file in CodeGenFiles())
         {
-            string name = Path.GetRelativePath(codeGen, file).Replace('\\', '/');
-            if (name is "Roslyn/RuntimeApi.cs") continue;   // the façade itself
+            string name = Path.GetRelativePath(TestRepo.Src(), file).Replace('\\', '/');
+            if (name is "WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs") continue;   // the façade itself
             if (BareRuntimeNamesInEmittedText(file) is var count and > 0)
                 over.Add($"{name}: {count} runtime type names spelled in emitted text — write the RuntimeApi.Access anchor");
         }

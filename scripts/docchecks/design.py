@@ -4,7 +4,9 @@ Each check was a Unit drift test that read a Markdown file: BooleanStoreDetermin
 for word, in RuntimeApi.cs, DATA_MODEL_DESIGN.md and CONFORMANCE.md), OperandClassScreenDriftTests (the binder design
 names every OperandPositions row), SortRuntimeDocShapeDriftTests (a design doc writes only CobolSort calls the runtime
 ships) and OneHostSurfaceDriftTests' document arm (no user document names an untyped activation route). The compiler's side
-of the last three is `tests/doc-facts/compiler-facts.json` and `tests/doc-facts/untyped-host-routes.json`.
+of the last three is `tests/doc-facts/compiler-facts.json` and `tests/doc-facts/untyped-host-routes.json`. The emit tree's
+declaration rule table (kb/Work PB6848) is stated twice, in `EmitDeclarationChecker.Rules` and in DESIGN-emit-tree.md §6: the
+two list the same rule ids in the same order.
 """
 from __future__ import annotations
 
@@ -34,6 +36,11 @@ BOOLEAN_STORE_DETERMINATION = (
     "shared through a BY REFERENCE argument, EXTERNAL, BASED or ADDRESS OF. That content is undefined "
     "(§2023:14.6.13.2 GR1), and the boolean operators read such a position as zero.")
 SUPERSEDED_BYPASS_WORDING = re.compile("Two things bypass|Two exemptions|The exemptions:")
+EMIT_TREE_DESIGN = "docs/rearchitecture/DESIGN-emit-tree.md"
+EMIT_DECLARATION_CHECKER = "src/WiseOwl.Cobol.Lowering/Tree/EmitDeclarationChecker.cs"
+#: A rule row of the checker's table (`new("D7", ...)`) and of the design doc's (`| D7 | ...`).
+CODE_RULE = re.compile(r'^\s*new\("([DB]\d+)",', re.MULTILINE)
+DOC_RULE = re.compile(r"^\| ([DB]\d+) \|", re.MULTILINE)
 MENTION = re.compile(r"`CobolSort\.(?P<member>[A-Z]\w*)\((?P<args>[^`()]*)\)`")
 
 
@@ -94,6 +101,19 @@ def user_documents(root: Path) -> dict[str, str]:
             **{p: common.text(root, p) for p in manual}}
 
 
+def rule_table_findings(code: str, doc: str) -> list[str]:
+    in_code, in_doc = CODE_RULE.findall(code), DOC_RULE.findall(doc)
+    findings: list[str] = []
+    need(findings, len(in_code) >= 5, f"only {len(in_code)} rule(s) read from {EMIT_DECLARATION_CHECKER}: the reading is broken")
+    need(findings, in_code == in_doc, f"{EMIT_TREE_DESIGN} §6 lists the declaration rules {in_doc}, the checker {in_code} "
+         "(kb/Work PB6848: the docs claim exactly what the checker does)")
+    return findings
+
+
+def _rules(root: Path) -> list[str]:
+    return rule_table_findings(common.text(root, EMIT_DECLARATION_CHECKER), common.text(root, EMIT_TREE_DESIGN))
+
+
 def _boolean(root: Path) -> list[str]:
     return boolean_store_findings({"RuntimeApi.cs (StrStoreBoolean)": common.text(root, RUNTIME_API),
                                    "DATA_MODEL_DESIGN.md (D19)": common.text(root, DATA_MODEL),
@@ -119,6 +139,7 @@ CHECKS = (
     Check("BINDER DESIGN names every OperandPositions row", _operand),
     Check("DESIGN DOCS write only CobolSort calls the runtime ships", _sort),
     Check("USER DOCUMENTS name no untyped activation route", _routes),
+    Check("EMIT-TREE DESIGN tables the declaration checker's rules", _rules),
 )
 
 
@@ -127,7 +148,12 @@ def self_test() -> list[str]:
     pattern = re.compile(r"\bProgramRegistry\s*\.\s*CallProgram\b")
     members = [{"name": "Init", "parameters": [{"name": "name", "optional": False}, {"name": "keys", "optional": False}, {"name": "collation", "optional": True}]},
                {"name": "Sort", "parameters": [{"name": "a", "optional": False}, {"name": "b", "optional": True}]}]
+    code = "\n".join(f'        new("{r}", "x", "y", "z"),' for r in ("D1", "D2", "D3", "D4", "B1"))
+    doc = "\n".join(f"| {r} | x | y | z |" for r in ("D1", "D2", "D3", "D4", "B1"))
     return common.self_test_arms([
+        ("a doc table listing the checker's rules in order is clean", rule_table_findings(code, doc), []),
+        ("a rule the doc omits is a finding", len(rule_table_findings(code, doc.replace("| D3 | x | y | z |\n", ""))), 1),
+        ("a broken reading of the checker is a finding", len(rule_table_findings("", "")), 1),
         ("the determination survives comment markers, backticks and line breaks", boolean_store_findings(ok), []),
         ("a place that lost a word is a finding", len(boolean_store_findings({"a": "Every STORE into a boolean item"})), 1),
         ("the superseded wording is a finding", len(boolean_store_findings({"a": BOOLEAN_STORE_DETERMINATION + " Two exemptions"})), 1),

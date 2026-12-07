@@ -87,9 +87,8 @@ orchestration) → `UnitEmitters` (the per-unit composition root) → `DispatchE
 `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/` emitters — over an immutable `EmitContext`. Binding is a
 real phase boundary: `BinderDriver.Bind` runs the bind passes (collect units, bind interface/class/program data,
 validate overrides, bind bodies, build the UDF table, bind procedures, compute the EC gate, qualify file connectors)
-and returns an immutable `BoundCompilation`; the codegen layer performs no binding. `CSharpEmitter` survives only as a
-thin **bind-host facade** (`Bind`/`EmitBound` + the `IOoBindHost` seam and the OO bind bodies) until P9 relocates the
-OO bind bodies into the binder; it emits nothing.
+and returns an immutable `BoundCompilation`; the codegen layer performs no binding. The `CSharpEmitter` facade is deleted (kb/Work PB6839):
+`Lowerer.Lower` returns the `EmitModule` and `CSharpPrinter.Print` renders it.
 
 ### 1.5 Per-emit receiver state — the H1 staleness hazard, closed
 `EmitContext` (renamed from `EmissionContext`, `EmitCore.cs`) is immutable: the four mutable receiver fields
