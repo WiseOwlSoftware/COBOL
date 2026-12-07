@@ -164,7 +164,8 @@ public sealed class ArchOracleDriftTests
 
     /// <summary>THE TREE HASH AND THE ROSLYN-IL HASH FOLLOW THE PROGRAM (kb/Work PB6856; plan r2 W1-10). Both come from the one cold compile
     /// the observation makes: the same source twice is the same pair of 64-hex hashes; a program with another statement has another tree and
-    /// another IL; a program that reads the compile clock has the IL name <see cref="ArchOracle.ClockProgram"/> (its time is in the bytes);
+    /// another IL; a program that reads the compile clock has a real IL hash with its WHEN-COMPILED stamp masked, the same for two compiles at
+    /// two times and another for another statement (review R1-1: never a placeholder <c>--presentation</c> would accept a C# change on);
     /// a refused program has no IL; and a comment line ahead of the source moves every line directive of the generated C# (so its text
     /// and its hash change) while the IL, which has no line numbers, is the hash it was: the proof
     /// <c>compare_oracle.py --presentation</c> accepts a presentation change on.</summary>
@@ -179,6 +180,7 @@ public sealed class ArchOracleDriftTests
         string other = Program("PB6856A", ws, "           DISPLAY WS-A WS-A.\n");
         string shifted = "      * a comment line that moves every later line\n" + plain;
         string clock = Program("PB6856C", "", "           DISPLAY FUNCTION WHEN-COMPILED.\n");
+        string clockOther = Program("PB6856C", "", "           DISPLAY FUNCTION WHEN-COMPILED.\n           DISPLAY \"X\".\n");
         string refused = Program("PB6856R", "", "           DISPLAY NO-SUCH-ITEM.\n");
         var dirs = new List<string>();
         ArchOracle.Observation Observe(string source)
@@ -202,7 +204,10 @@ public sealed class ArchOracleDriftTests
             var changed = Observe(other);
             Assert.NotEqual(first.TreeHash, changed.TreeHash);
             Assert.NotEqual(first.IlHash, changed.IlHash);
-            Assert.Equal(ArchOracle.ClockProgram, Observe(clock).IlHash);
+            var clocked = Observe(clock);
+            Assert.Matches("^[0-9a-f]{64}$", clocked.IlHash!);
+            Assert.Equal(clocked.IlHash, Observe(clock).IlHash);   // a second compile, at another time
+            Assert.NotEqual(clocked.IlHash, Observe(clockOther).IlHash);
             Assert.Null(Observe(refused).IlHash);
             var moved = Observe(shifted);
             Assert.NotEqual(first.CSharp, moved.CSharp);

@@ -305,13 +305,16 @@ public static class ArchOracle
     /// <summary>THE ROSLYN-IL HASH (kb/Work PB6856; plan r2 section 2): SHA-256 of <see cref="IlDecodedView"/> of the assembly the compile wrote,
     /// WITHOUT its PDB (the sequence points follow the C# text's layout, which a presentation change moves) and without the MVID (the view never
     /// renders it), portable as the C# text is (a string constant may name the scratch directory). Two C# texts that compile to one hash differ in
-    /// presentation only. <see cref="ClockProgram"/> for a compilation that read the compile clock (its time is baked into the bytes); null when
-    /// no assembly was written.</summary>
+    /// presentation only. A compilation that read the compile clock has its WHEN-COMPILED stamp masked in the decoded view, as the C# text's
+    /// and the tree's are: the stamp is a string constant (the view quotes it as its <c>ldstr</c> operand), so the rest of the IL is still
+    /// compared, and <c>compare_oracle.py --presentation</c> never accepts a C# change on a placeholder (review R1-1). Null when no assembly
+    /// was written, which <c>--presentation</c> treats as no proof.</summary>
     private static string? RoslynIlHash(CompilerDriver.Result r, string scratch)
     {
         if (!r.Success || string.IsNullOrEmpty(r.OutputDll) || !File.Exists(r.OutputDll)) return null;
-        if (r.Inputs.ReadsCompilationTime) return ClockProgram;
-        return Sha256(Portable(IlDecodedView.Decode(File.ReadAllBytes(r.OutputDll), pdb: null), scratch));
+        string view = IlDecodedView.Decode(File.ReadAllBytes(r.OutputDll), pdb: null);
+        if (r.Inputs.ReadsCompilationTime) view = WhenCompiledStamp.Replace(view, "<when-compiled>");
+        return Sha256(Portable(view, scratch));
     }
 
     /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Pipeline.CompilationInputs"/> (kb/Work

@@ -424,7 +424,9 @@ explains every listed case; a fix-lane landing, which legitimately changes emitt
 it re-bases the `.g.cs` hashes, and is neutral exactly when Roslyn compiles the old and the new text to one IL. With
 `compare_oracle.py --presentation` a case whose C# differs and whose `TreeHash` and `RoslynIlHash` are unchanged is printed
 `PRESENTATION <id>` and accepted (verdict `=== ARCH-ORACLE: PRESENTATION-ONLY …`, exit 0); a changed diagnostic, tree or IL is still a
-difference (`DIAGNOSTICS`, `TREE`, `IL`), and a baseline with no hashes is exit 2. The sequence points are not hashed: they follow the
+difference (`DIAGNOSTICS`, `TREE`, `IL`), and a baseline with no hashes is exit 2. The IL is the proof, so a case whose `RoslynIlHash`
+is not a SHA-256 on both sides (null: no assembly was written) is reported `CSHARP`, never accepted; a compilation that read the
+compile clock has a real IL hash, its WHEN-COMPILED stamp masked in the decoded view as in the C# text and the tree. The sequence points are not hashed: they follow the
 text's layout, which a presentation change moves. The host process is
 `tests/WiseOwl.Cobol.ArchOracle`, a member of the solution that holds no logic of its own.
 
