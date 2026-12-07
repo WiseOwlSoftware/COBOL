@@ -101,12 +101,17 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
         null => $"{CSharpTypeText.Of(n.Field.DeclaringType)}.{n.Field.Name}",
         Load { Place: ThisPlace } => n.Field.Name,
-        var instance => $"{Operand(instance)}.{n.Field.Name}",
+        var instance => $"{Receiver(instance)}.{n.Field.Name}",
     };
+
+    /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL printer takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
+    /// struct place by name; any other receiver is an operand.</summary>
+    private string Receiver(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
 
     string IEmitPlaceVisitor<string>.Visit(ElementPlace n) => $"{Operand(n.Array)}[{Print(n.Index)}]";
 
-    string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => throw Unbuilt(n);
+    /// <summary>The place a by-reference value refers to prints as the value itself: a call that returns <c>ref T</c> is an lvalue in C#.</summary>
+    string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => Print(n.ByRef);
 
     string IEmitPlaceVisitor<string>.Visit(CapturedPlace n) => n.Variable.Name;
 
@@ -131,10 +136,16 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(Call n)
     {
         var method = n.Target.Definition;
-        string callee = n.Receiver is { } receiver ? Operand(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        string callee = n.Receiver is { } receiver ? Receiver(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        if (CallStyle.PropertyOf(method) is { } property)
+            return method.ParameterTypes.Length == 0 ? $"{callee}.{property}" : $"{callee}.{property} = {Print(n.Args[0])}";
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", n.Args.Select(Print))})";
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", n.Args.Select((a, i) => Argument(method.ParameterTypes[i], a)))})";
     }
+
+    /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it; a <c>ref</c> or <c>out</c> argument names its keyword.</summary>
+    private string Argument(EmitType parameter, EmitExpr argument) =>
+        parameter is ByRefType { Kind: EmitRefKind.In } && argument is AddressOf address ? Print(address.Place) : Print(argument);
 
     string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", n.Args.Select(Print))})";
 

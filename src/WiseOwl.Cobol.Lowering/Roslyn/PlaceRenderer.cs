@@ -1351,7 +1351,7 @@ internal static class PlaceRenderer
     /// asks §2023:14.6.13.2 GR5's agreement (kb/Work PB1118). A dynamic-length item cannot be BASED (§2023:13.18.5.3 SR2)
     /// or redefined (§2023:13.18.44.3 SR17), so a LINKAGE one is a formal parameter's storage; the cell-backed twin is
     /// the <c>DynSlotWindow</c> read arm.</summary>
-    private static bool ReadsForeignDynamicLength(DataItem item) =>
+    internal static bool ReadsForeignDynamicLength(DataItem item) =>
         item is { IsDynamicLength: true, IsGroup: false, Section: EntrySection.Linkage };
 
     /// <summary>⛔ THE ONE RENDERER OF A TABLE'S OCCURRENCE COUNT (the <see cref="AllCount"/> model): the fixed
