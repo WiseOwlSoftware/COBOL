@@ -1,4 +1,4 @@
-## The fix-lane idiom, enforced: analyzer WOCA0006 refuses a text-recorder call in a Converted emit family's file
+## Entry 4470 — 2026-12-07 00:58 PST — The fix-lane idiom, enforced: analyzer WOCA0006 refuses a text-recorder call in a Converted emit family's file
 
 PB6857, W1-11 of the PB6838 plan. `ConvertedFamilyRawTextAnalyzer` (src/WiseOwl.Cobol.Analyzers) reports WOCA0006 for a call of a
 method of `CodeWriter` or `CSharpRecorder` (namespace `WiseOwl.Cobol.Lowering`), or a method group of one, in a file named by the additional file
@@ -20,3 +20,4 @@ own `NumProfile`; it now calls `PicInfo.ProfileInitializer`, and `NumProfileEmit
 to that. The three `RuntimeApi.Access` constants it alone used are deleted. Re-based: no golden or snapshot (none carried the text);
 the generated C# of a literal CALL argument gains `StorageLength = 0` in its profile, so the PB2116 oracle differs for programs with
 one.
+
