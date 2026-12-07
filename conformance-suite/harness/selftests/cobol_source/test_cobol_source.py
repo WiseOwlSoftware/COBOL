@@ -103,6 +103,42 @@ def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
                      "           STOP RUN."))], [])
 
 
+def case_collating_functions_pass_results_no_sequence_changes(expect):
+    # R3-1: a result no collating sequence can change passes under the native one: ORD of CHAR and CHAR of ORD
+    # (§1989:A.2.9.1 p1, §1989:A.2.31.4 RV1), a comparing function of one argument or of arguments equal once the
+    # shorter is space extended (§1989:A.2.32.4 RV3, §1985:VI.6.3.1.1.2 GRL2.2), and one whose arguments are all
+    # numeric, a nested numeric function's result among them (§1989:A.2.3 GR2, GR3).
+    data = ["       WORKING-STORAGE SECTION.", "       01 C PIC X.", "       01 R PIC 999.",
+            "       01 X PIC X(4) VALUE 'AB'.", "       01 Y PIC X(4) VALUE 'AB'.", "       01 Z PIC X(4) VALUE 'CD'.",
+            "       01 T.", "           05 TE PIC X OCCURS 3."]
+
+    def found(*shown):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", *data,
+                    "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
+        return [i.operand for i in T.collating_issues(got)]
+
+    expect.equal("the round trips ORD (CHAR (n)) and CHAR (ORD (c)) read no place", found(
+        "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (34))", "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (66 / 2 + 1))",
+        "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C", "DISPLAY FUNCTION CHAR (FUNCTION ORD (C))"), [])
+    expect.equal("one argument: a literal, an identifier, a function", found(
+        "COMPUTE R = FUNCTION ORD-MAX ('Q')", "MOVE FUNCTION MAX ('Q') TO C", "MOVE FUNCTION MIN (Z) TO C",
+        "COMPUTE R = FUNCTION ORD-MIN (TE (2))", "MOVE FUNCTION MAX (FUNCTION CHAR (FUNCTION ORD (C))) TO C"), [])
+    expect.equal("arguments equal once space extended, literals or items only their VALUE clause sets (a tie is the "
+                 "leftmost)", found("COMPUTE R = FUNCTION ORD-MAX (X 'AB')", "COMPUTE R = FUNCTION ORD-MIN (X Y 'AB ')",
+                                    "MOVE FUNCTION MAX ('AB ' 'AB') TO C"), [])
+    expect.equal("all numeric, a nested numeric function's result among them", found(
+        "COMPUTE R = FUNCTION MAX (FUNCTION MAX (1 9) 4)", "COMPUTE R = FUNCTION MIN (FUNCTION ORD-MAX (3 1) R)",
+        "COMPUTE R = FUNCTION ORD-MAX (FUNCTION LENGTH (X) 2)"), [])
+    expect.equal("still refused: ORD of a literal, CHAR shown, letters that differ, a pair the inner one does not "
+                 "fill, ORD (CHAR (ORD ('A'))) beyond its pair, an ALL subscript, a written item", found(
+        "COMPUTE R = FUNCTION ORD ('A')", "DISPLAY FUNCTION CHAR (66)", "MOVE FUNCTION MAX ('A' 'B') TO C",
+        "COMPUTE R = FUNCTION ORD-MAX (X Z)", "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (66) (1:1))",
+        "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (FUNCTION ORD ('A')))", "COMPUTE R = FUNCTION ORD-MAX (TE (ALL))",
+        "MOVE 'CD' TO Y", "COMPUTE R = FUNCTION ORD-MAX (Y 'AB')", "MOVE FUNCTION MAX ('A' FUNCTION CHAR (66)) TO C"),
+        ["FUNCTION ORD", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION ORD-MAX", "FUNCTION ORD", "FUNCTION CHAR",
+         "FUNCTION ORD", "FUNCTION ORD-MAX", "FUNCTION ORD-MAX", "FUNCTION MAX", "FUNCTION CHAR"])
+
+
 def case_contained_program_reads_its_containers_special_names(expect):
     # §1985:VI.4.2 and §1985:VI.4.5.4 GR1: the containing program's Configuration Section applies to a contained one
     env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",

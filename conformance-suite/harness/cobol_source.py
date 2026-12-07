@@ -1970,38 +1970,55 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
 
 
 #: The functions whose result reads the program collating sequence: ORD, "the ordinal position of argument-1 in the
-#: collating sequence for the program" (§1989:A.2.31.4 RV1), CHAR (§1989:A.2.9.4 RV2), and, of arguments that are not
-#: all numeric, ORD-MAX, ORD-MIN, MAX and MIN, which compare them "according to the rules for simple conditions"
-#: (§2023:15.59.4 RV1). Without a PROGRAM COLLATING SEQUENCE clause "the program collating sequence is the native
-#: collating sequence" (§1985:VI.4.4.4 GR6), the implementor's: "If the current program collating sequence was not
-#: specified by the ALPHABET clause, the implementor determines the value" (§1985:C.2 item 83).
+#: collating sequence for the program" (§1989:A.2.31.4 RV1), CHAR, the character "having the ordinal position equal to
+#: the value of argument-1" (§1989:A.2.9.1 p1), and, of arguments that are not all numeric, ORD-MAX, ORD-MIN, MAX and
+#: MIN, which compare them "according to the rules for simple conditions" (§1989:A.2.23.4 RV1). Without a PROGRAM
+#: COLLATING SEQUENCE clause "the program collating sequence is the native collating sequence" (§1985:VI.4.4.4 GR6),
+#: the implementor's: "If the current program collating sequence was not specified by the ALPHABET clause, the
+#: implementor determines the value" (§1985:C.2 item 83).
 _ORDINAL_FUNCTIONS = frozenset({"ORD", "CHAR"})
 _COMPARING_ARGUMENT_FUNCTIONS = frozenset({"ORD-MAX", "ORD-MIN", "MAX", "MIN"})
 _NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUMERIC_COMPUTATIONAL_CLASS})
+#: ORD and CHAR are inverses in any collating sequence: CHAR (ORD (c)) is c and ORD (CHAR (n)) is n (§1989:A.2.9.1 p1,
+#: §1989:A.2.31.4 RV1), so a pair, the inner the outer's whole argument, reads no place.
+_INVERSE = {"ORD": "CHAR", "CHAR": "ORD"}
+_QUOTES = "\"'"
 
 
 def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every function reference in the procedure divisions of `tokens` (a compilation group, COPY already expanded)
     whose result reads a place in the program collating sequence (`_ORDINAL_FUNCTIONS`, `_COMPARING_ARGUMENT_FUNCTIONS`)
-    the program does not fix (`fixed_characters`), wherever the result goes: a DISPLAY, a MOVE, a comparison. Under an
-    alphabet of literals a reference passes when what it reads is a literal of listed characters (ORD, and the comparing
-    functions of literals only) or a literal integer place among the listed ones (CHAR); an identifier's value is not
-    read by the lint, so a reference to one is refused."""
+    the program does not fix (`fixed_characters`), wherever the result goes: a DISPLAY, a MOVE, a comparison. A result
+    no collating sequence can change passes: ORD of CHAR and CHAR of ORD, the inner the outer's whole argument
+    (`_INVERSE`; the pair cancels, and what the inner one's argument reads is judged by itself); a comparing function of
+    one argument (`_single_argument`), or of arguments whose values are equal (`_equal_values`: a tie returns the
+    leftmost, §1989:A.2.32.4 RV3); and a comparing function whose arguments are all numeric, a numeric function's result
+    among them (`_argument_classes`). Under an alphabet of literals a reference also passes when what it reads is a
+    literal of listed characters (ORD, and the comparing functions of literals only) or a literal integer place among
+    the listed ones (CHAR). The lint reads an identifier's value only when its VALUE clause alone sets it
+    (`_constant_values`), so any other reference to one is refused."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
-    for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
+    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units))):
         fixed, places = fixed_characters(environment)
         if fixed is EVERY_CHARACTER:
             continue
+        constants = _constant_values(units, k)
         proc = unit.procedure
+        cancelled: set[int] = set()
         for j, t in enumerate(proc):
-            if not (t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(proc)):
+            if not (t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(proc)) or j in cancelled:
                 continue
             name = proc[j + 1].upper
             args = _function_arguments(proc, j)
+            if name in _INVERSE and _sole_function(args) == _INVERSE[name]:
+                cancelled.add(j + 3)  # the inner FUNCTION, past this one's FUNCTION, name and "("
+                continue
             if name in _COMPARING_ARGUMENT_FUNCTIONS:
                 classes = _argument_classes(args, lookup)
                 if classes and classes <= _NUMERIC_ARGUMENTS:
+                    continue
+                if _single_argument(args) or _equal_values(args, constants):
                     continue
             elif name not in _ORDINAL_FUNCTIONS:
                 continue
@@ -2016,6 +2033,125 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                                            "(§1985:VI.4.4.4 GR6; §1985:VI.4.5.4 GR4d; §1985:C.2 item 83; "
                                            "§1989:A.2.31.4 RV1)"))
     return issues
+
+
+def _sole_function(args: list[Token]) -> str | None:
+    """The name of the function-identifier, not reference modified, that is the whole of an argument list, or None."""
+    if len(args) > 1 and args[0].kind == WORD and args[0].upper == "FUNCTION":
+        end, refmod, _ = _function_span(args, 0)
+        if end == len(args) and not refmod:
+            return args[1].upper
+    return None
+
+
+def _single_argument(args: list[Token]) -> bool:
+    """Whether an argument list is one argument: a literal, a function-identifier, or an identifier (qualified,
+    subscripted, reference modified) none of whose subscripts is ALL, which names every element of a table
+    (§1989:A.2.2)."""
+    if len(args) == 1:
+        return args[0].kind in (ALPHANUMERIC, NUMBER, NATIONAL, BOOLEAN) or (
+            args[0].kind == WORD and args[0].upper != "FUNCTION")
+    if not args or args[0].kind != WORD:
+        return False
+    if args[0].upper == "FUNCTION":
+        end, _, _ = _function_span(args, 0)
+        return end == len(args)
+    k = 1
+    while k + 1 < len(args) and args[k].upper in ("OF", "IN") and args[k + 1].kind == WORD:
+        k += 2
+    end, _ = _skip_parens(args, k)
+    return end == len(args) and not any(a.kind == WORD and a.upper == "ALL" for a in args[k:])
+
+
+def _equal_values(args: list[Token], constants: dict[str, str]) -> bool:
+    """Whether an argument list is two or more arguments, each an alphanumeric literal or a data-name `constants`
+    holds, whose values are equal once the shorter is extended on the right with spaces: "comparison proceeds as though
+    the shorter operand were extended on the right by sufficient spaces" (§1985:VI.6.3.1.1.2 GRL2.2)."""
+    values: list[str] = []
+    for a in args:
+        if a.kind == ALPHANUMERIC and a.text[:1] in _QUOTES:
+            values.append(_literal_value(a))
+        elif a.kind == WORD and a.upper in constants:
+            values.append(constants[a.upper])
+        else:
+            return False
+    return len(values) > 1 and len({v.rstrip(" ") for v in values}) == 1
+
+
+def _literal_value(t: Token) -> str:
+    """The characters of an alphanumeric literal token, its quotes removed and a doubled quote read as one."""
+    quote = t.text[0]
+    return t.text[1:-1].replace(quote * 2, quote)
+
+
+def _constant_values(units: list[SourceUnit], k: int) -> dict[str, str]:
+    """The data-names of `units[k]` whose value is the alphanumeric literal of their VALUE clause throughout the run: a
+    level-1 or level-77 elementary item of the WORKING-STORAGE SECTION, neither EXTERNAL, GLOBAL, OCCURS, redefined nor
+    renamed, declared once among the units, and named in no procedure division except inside a function's argument
+    list (an argument is never a receiving operand), so no statement changes it."""
+    declared: dict[str, int] = {}
+    for unit in units:
+        for name in _entry_names(unit.data):
+            declared[name] = declared.get(name, 0) + 1
+    found: dict[str, str] = {}
+    section = ""
+    sentences = _sentences(units[k].data)
+    for n, sentence in enumerate(sentences):
+        words = [t.upper for t in sentence]
+        if len(words) == 2 and words[1] == "SECTION":
+            section = words[0]
+            continue
+        if not (section == "WORKING-STORAGE" and _level(sentence) in (1, 77) and sentence[1].kind == WORD):
+            continue
+        following = next((s for s in sentences[n + 1:] if _level(s) is not None), None)
+        if following is not None and _level(following) not in (1, 77):
+            continue  # a group, or an item with condition-names or a renaming entry after it
+        name = words[1]
+        value = [i for i, w in enumerate(words) if w == "VALUE"]
+        if declared.get(name) != 1 or {"EXTERNAL", "GLOBAL", "REDEFINES", "OCCURS"} & set(words) or len(value) != 1:
+            continue
+        at = value[0] + 1 + (value[0] + 1 < len(words) and words[value[0] + 1] == "IS")
+        if at < len(sentence) and sentence[at].kind == ALPHANUMERIC and sentence[at].text[:1] in _QUOTES:
+            found[name] = _literal_value(sentence[at])
+    for unit in units:
+        for sentence in _sentences(unit.data):
+            words = [t.upper for t in sentence]
+            for i, w in enumerate(words[:-1]):
+                if w in ("REDEFINES", "RENAMES", "THRU", "THROUGH"):
+                    found.pop(words[i + 1], None)
+        proc = unit.procedure
+        inside: set[int] = set()
+        for j, t in enumerate(proc):
+            if t.kind == WORD and t.upper == "FUNCTION" and j + 2 < len(proc) and proc[j + 2].text == "(":
+                inside.update(range(j + 3, _function_span(proc, j)[0]))
+        for j, t in enumerate(proc):
+            if t.kind == WORD and t.upper in found and j not in inside:
+                del found[t.upper]
+    return found
+
+
+def _level(sentence: list[Token]) -> int | None:
+    """The level-number of a data description entry's sentence, or None for another sentence."""
+    if len(sentence) > 1 and sentence[0].kind == NUMBER and sentence[0].text.isdigit():
+        return int(sentence[0].text)
+    return None
+
+
+def _sentences(tokens: list[Token]) -> list[list[Token]]:
+    """The tokens of a division split at its separator periods, each sentence without its period."""
+    sentences: list[list[Token]] = [[]]
+    for t in tokens:
+        if t.kind == PERIOD:
+            sentences.append([])
+        else:
+            sentences[-1].append(t)
+    return [s for s in sentences if s]
+
+
+def _entry_names(data: list[Token]) -> list[str]:
+    """The data-names a data division declares, one per entry that names one."""
+    return [s[1].upper for s in _sentences(data)
+            if _level(s) is not None and s[1].kind == WORD and s[1].upper != "FILLER"]
 
 
 def configuration_environment(units: list[SourceUnit], k: int) -> list[Token]:
@@ -2097,6 +2233,21 @@ _ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE"})
 _COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
 
 
+#: The functions of class and category numeric whatever their arguments: the integer and numeric functions (§1989:A.2.3
+#: GR2, GR3) of the table of §1989:A.2.4 p1 and those of the later editions ("The type of the function is integer", or
+#: numeric, the General clause of each, BYTE-LENGTH's §2023:15.14.1 p2 the first), and ABS, RANGE, SUM and the -ALGEBRAIC functions, whose arguments are numeric. MAX
+#: and MIN are numeric when their arguments are (`_argument_classes`).
+_NUMERIC_FUNCTIONS = frozenset({
+    "ABS", "ACOS", "ANNUITY", "ASIN", "ATAN", "BYTE-LENGTH", "COMBINED-DATETIME", "COS", "DATE-OF-INTEGER",
+    "DATE-TO-YYYYMMDD", "DAY-OF-INTEGER", "DAY-TO-YYYYDDD", "E", "EXP", "EXP10", "FACTORIAL", "FIND-STRING",
+    "FRACTION-PART", "HIGHEST-ALGEBRAIC", "INTEGER", "INTEGER-OF-BOOLEAN", "INTEGER-OF-DATE", "INTEGER-OF-DAY",
+    "INTEGER-OF-FORMATTED-DATE", "INTEGER-PART", "LENGTH", "LOG", "LOG10", "LOWEST-ALGEBRAIC", "MEAN", "MEDIAN",
+    "MIDRANGE", "MOD", "NUMVAL", "NUMVAL-C", "NUMVAL-F", "ORD", "ORD-MAX", "ORD-MIN", "PI", "PRESENT-VALUE", "RANDOM",
+    "RANGE", "REM", "SECONDS-FROM-FORMATTED-TIME", "SECONDS-PAST-MIDNIGHT", "SIGN", "SIN", "SMALLEST-ALGEBRAIC", "SQRT",
+    "STANDARD-DEVIATION", "SUM", "TAN", "TEST-DATE-YYYYMMDD", "TEST-DAY-YYYYDDD", "TEST-FORMATTED-DATETIME",
+    "TEST-NUMVAL", "TEST-NUMVAL-C", "TEST-NUMVAL-F", "VARIANCE", "YEAR-TO-YYYY"})
+
+
 #: The fixed collating sequence of a unit: a STANDARD-1 or STANDARD-2 alphabet fixes every character's place.
 EVERY_CHARACTER = None
 
@@ -2166,8 +2317,13 @@ def _argument_classes(args: list[Token], lookup: Callable[..., set[str] | None])
         elif t.kind in (NATIONAL, BOOLEAN):
             classes.add(t.kind)
         elif t.kind == WORD and t.upper == "FUNCTION":
-            result, i = _function_result(args, i, lookup)
+            name = args[i + 1].upper if i + 1 < len(args) else ""
+            result, end = _function_result(args, i, lookup)
+            if name in _NUMERIC_FUNCTIONS or (name in _COMPARING_FUNCTIONS and _argument_classes(
+                    _function_arguments(args, i), lookup) <= _NUMERIC_ARGUMENTS):
+                result = NUMERIC_DISPLAY_CLASS
             classes.add(result)
+            i = end
             continue
         elif t.kind == WORD:
             k = i + 1

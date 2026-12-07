@@ -330,14 +330,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
 - **The lint judges a place in the collating sequence wherever it is read** (`cobol_source.collating_issues`, kb/Work
   PB6843 review R2-2). ORD returns "the ordinal position of argument-1 in the collating sequence for the program"
   (§1989:A.2.31.4 RV1), CHAR the character at a place, and ORD-MAX, ORD-MIN, MAX and MIN of arguments that are not all
-  numeric compare them "according to the rules for simple conditions" (§2023:15.59.4 RV1). Without a PROGRAM COLLATING
+  numeric compare them "according to the rules for simple conditions" (§1989:A.2.23.4 RV1). Without a PROGRAM COLLATING
   SEQUENCE clause "the program collating sequence is the native collating sequence" (§1985:VI.4.4.4 GR6), and "If the
   current program collating sequence was not specified by the ALPHABET clause, the implementor determines the value"
   (§1985:C.2 item 83). So the lint refuses every such reference, wherever its result goes (a DISPLAY, a MOVE, a
   comparison), unless the unit's sequence fixes the place it reads: an alphabet that is STANDARD-1 or STANDARD-2 fixes
   every place; an alphabet of literals fixes the characters it lists before its first THRU phrase or numeric literal,
   since the characters it does not list follow in native order (§1985:VI.4.5.4 GR4d), so ORD and the comparing functions
-  pass only literals of listed characters and CHAR only a literal place among them (an identifier's value is not read). A number is MOVEd to a numeric-edited item
+  pass only literals of listed characters and CHAR only a literal place among them. Under any sequence a result no sequence can change passes (review R3-1): ORD of CHAR and CHAR of ORD, the inner the outer's whole argument (inverses, §1989:A.2.9.1 p1); a comparing function of one argument, or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns the leftmost, §1989:A.2.32.4 RV3), each a literal or an item only its VALUE clause sets (named in no statement but as a function argument); and one whose arguments are all numeric, a numeric function's result among them (§1989:A.2.3 GR2, GR3). The lint reads no other identifier's value. A nonnumeric relation condition and a SORT or MERGE key read the native order too, and the lint does not yet see them (kb/Work PB6853). A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
   allowed characters are portable, since "The character that has the highest ordinal position in the program collating
