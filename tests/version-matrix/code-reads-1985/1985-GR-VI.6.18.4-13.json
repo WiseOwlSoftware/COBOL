@@ -63,5 +63,32 @@
   "evidence": "src/ia.cob (runs/ia-001): Format 3 with the counter REDEFINES-overlapping identifier-1, a counter that is an element of the inspected table, and a counter overlapping identifier-4 (AFTER INITIAL) in both TALLYING and REPLACING: all compile and run to completion ('1 041111 / 2 010503 / 3 0A0A0A 3'). The rule makes the result undefined, so accept-and-run is all it requires. OK  §1985:VI.6.18.4 GR13 (the result ... is undefined).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#CounterMayOverlapTarget",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#CounterMayOverlapTarget",
+   "digest": "b1e21488901cb521c641a3e8aee1f57c4629770f796e4c606dc008efb02c87ed"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#CounterMayChangeInputs",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#CounterMayChangeInputs",
+   "digest": "ebed732b7d0932f7a21608036a7c3352b0be1695cae8fa9ae4f3b4dd20ee3277"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#MayReadStorageOf",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#MayReadStorageOf",
+   "digest": "407a6b810a5424b96cc26b2229d3012c555b5ba7c6096e9d16a79a42aee0b791"
+  }
+ ]
 }

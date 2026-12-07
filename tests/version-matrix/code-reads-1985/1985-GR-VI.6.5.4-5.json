@@ -63,7 +63,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
    "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
   }
  ]

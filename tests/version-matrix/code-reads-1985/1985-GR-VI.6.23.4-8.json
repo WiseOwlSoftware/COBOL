@@ -75,7 +75,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSet",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SetEmitter.cs#EmitSet",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSet",
    "digest": "dcdc70c698f5d02eba37e0f1ce7fb975e8981ad3b9997dea56018fb0e4625dfe"
   }
  ]

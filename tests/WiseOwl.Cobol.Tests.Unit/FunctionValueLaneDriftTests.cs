@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Backend.CSharp.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -40,7 +40,7 @@ public sealed class FunctionValueLaneDriftTests
     /// <summary>⛔ THE PREDICTION AND THE RENDERER SHARE THEIR RULES THROUGH compiler.bound, NEVER THROUGH EACH OTHER
     /// (kb/Work PB3268, review R1-2; DESIGN-architecture-review.md §8.1: compiler.codegen reaches compiler.bound and
     /// compiler.model, compiler.binding never reaches compiler.codegen, and no tolerated row covers either direction
-    /// between <c>WiseOwl.Cobol.Compiler.Binding.Procedure</c> and <c>WiseOwl.Cobol.Backend.CSharp.Emit</c>). The lane once imported
+    /// between <c>WiseOwl.Cobol.Compiler.Binding.Procedure</c> and <c>WiseOwl.Cobol.Lowering.Emit</c>). The lane once imported
     /// <c>IntrinsicRenderer.CrossAlignedNativeArms</c> and <c>EmitText.UnscaledLit</c> while the renderer imported the
     /// lane's <c>ReturnsExactParse</c> and <c>AlignmentMayLeaveCarrier</c>: a namespace cycle between the binder and
     /// the code generator. The shared rules now live in <see cref="IntrinsicCarrierRules"/> and
@@ -51,13 +51,13 @@ public sealed class FunctionValueLaneDriftTests
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
         var offenders = new List<string>();
-        foreach (string file in new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
+        foreach (string file in new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains(obj, StringComparison.Ordinal)) continue;
             string text = File.ReadAllText(file);
             string? forbidden =
-                text.Contains("namespace WiseOwl.Cobol.Compiler.Binding.Procedure;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Backend.CSharp.Emit"
-                : text.Contains("namespace WiseOwl.Cobol.Backend.CSharp.Emit;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Compiler.Binding.Procedure"
+                text.Contains("namespace WiseOwl.Cobol.Compiler.Binding.Procedure;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Lowering.Emit"
+                : text.Contains("namespace WiseOwl.Cobol.Lowering.Emit;", StringComparison.Ordinal) ? "WiseOwl.Cobol.Compiler.Binding.Procedure"
                 : null;
             if (forbidden is null) continue;
             // A comment may name the other layer's member (the cref-free prose that says which rule it restates).
@@ -188,7 +188,7 @@ public sealed class FunctionValueLaneDriftTests
     public void BinderAndRenderer_AskTheSameApproximationPredicate()
     {
         string lane = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "Bound", "FunctionValueLane.cs"));
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", lane, StringComparison.Ordinal);
         Assert.Contains("IntrinsicCarrierRules.Binary64ResultIsApproximation(", renderer, StringComparison.Ordinal);
         // No other site decides it: the renderer flags a binary64 Approximate only from the predicate's answer.

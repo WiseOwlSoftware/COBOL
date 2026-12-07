@@ -94,12 +94,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
    "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
    "digest": "7ca29e5ad38e468424489fa2e3cf57163add19c79a3853df355e375ce270454b"
   }
  ]

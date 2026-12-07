@@ -47,7 +47,7 @@ public sealed class ReadyToRunCompilerDriftTests
     {
         var closure = ClosureAssemblies();
         string[] expected = ["cobol.dll", "Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll", "Antlr4.Runtime.Standard.dll",
-            "System.CommandLine.dll", "WiseOwl.Cobol.Compiler.dll", "WiseOwl.Cobol.Backend.CSharp.dll", "WiseOwl.Cobol.Frontend.dll",
+            "System.CommandLine.dll", "WiseOwl.Cobol.Compiler.dll", "WiseOwl.Cobol.Lowering.dll", "WiseOwl.Cobol.Backend.CSharp.dll", "WiseOwl.Cobol.Frontend.dll",
             "WiseOwl.Cobol.Editions.dll", "WiseOwl.Cobol.Listing.dll", "WiseOwl.Cobol.Runtime.dll",
             // the CIL back ends, their shared lowering and Cecil's library (kb/Work PB6834)
             "WiseOwl.Cobol.Backend.Cil.dll", "WiseOwl.Cobol.Backend.Cil.Srm.dll", "WiseOwl.Cobol.Backend.Cil.Cecil.dll", "Mono.Cecil.dll"];

@@ -161,9 +161,9 @@ rules:
       alone. Both GR7 consumers now ask ObjectComputerEmit.ClassificationArg.
     paths:
       include:
-        - "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs"
-        - "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs"
-        - "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs"
+        - "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"
     # `Pic` reached as a member, in any of the three C# spellings (`x.Pic?.`, `x.Pic.`, `x.Pic is { ... }`). The
     # negative lookbehind is what keeps `OperandPic` - the CORRECT reader - from matching its own suffix.
     pattern-regex: '(?<![A-Za-z0-9_])Pic(\?\.|\.|\s+is\s+\{)'
@@ -206,5 +206,6 @@ rules:
       (8.4.3.3.4 GR5 c raises EC-BOUND-REF-MOD).
     paths:
       include:
+        - "src/WiseOwl.Cobol.Lowering/"
         - "src/WiseOwl.Cobol.Backend.CSharp/"
     pattern-regex: '\((?:int|long)\)\s*\(\{\s*(?:NumericRenderer\.)?Align(?:RoundedUp)?\('

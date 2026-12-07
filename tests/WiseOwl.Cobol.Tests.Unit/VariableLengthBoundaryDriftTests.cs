@@ -51,7 +51,7 @@ public sealed class VariableLengthBoundaryDriftTests
     public void CurrentExtentCapability_IsDefinedExactlyOnce()
     {
         var definitions = new List<string>();
-        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains(Path.DirectorySeparatorChar + "Generated" + Path.DirectorySeparatorChar)) continue;
@@ -75,7 +75,7 @@ public sealed class VariableLengthBoundaryDriftTests
     {
         var transfer = new List<string>();
         var memberLaw = new List<string>();
-        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains(Path.DirectorySeparatorChar + "Generated" + Path.DirectorySeparatorChar)) continue;
@@ -90,7 +90,7 @@ public sealed class VariableLengthBoundaryDriftTests
         // The one-way consumers ask the transfer capability and never the carrier's.
         foreach (string[] site in new[]
         {
-            new[] { "WiseOwl.Cobol.Backend.CSharp", "Verbs", "AcceptDisplayEmitter.cs" },
+            new[] { "WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs" },
             new[] { "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs" },
         })
         {
@@ -104,7 +104,7 @@ public sealed class VariableLengthBoundaryDriftTests
         // The emitters that send a variable-length group's CHARACTERS out - DISPLAY, a function's string argument, the
         // digit decode of a group in a numeric position - read the group through the ONE reader, PlaceRenderer.VarGroupOperandImage,
         // which asks the transfer capability (kb/Work PB3358, PB3424): no consumer spells its own copy of that gate.
-        string reader = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Backend.CSharp", "Roslyn", "PlaceRenderer.cs"));
+        string reader = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         Match body = Regex.Match(reader, @"string\? VarGroupOperandImage\(.*?\n\s*: null;", RegexOptions.Singleline);
         Assert.True(body.Success && CodeOccurrences(body.Value, "CurrentExtentTransferImageCapable") > 0,
             "PlaceRenderer.VarGroupOperandImage no longer asks CurrentExtentTransferImageCapable (kb/Work PB3424).");
@@ -114,20 +114,20 @@ public sealed class VariableLengthBoundaryDriftTests
             new[] { "Emit", "NumericRenderer.cs" },
         })
         {
-            string src = File.ReadAllText(TestRepo.At(["src", "WiseOwl.Cobol.Backend.CSharp", .. consumer]));
+            string src = File.ReadAllText(TestRepo.At(["src", "WiseOwl.Cobol.Lowering", .. consumer]));
             Assert.True(CodeOccurrences(src, "PlaceRenderer.VarGroupOperandImage(") > 0,
                 $"{consumer[^1]} must read a variable-length group's characters through PlaceRenderer.VarGroupOperandImage (kb/Work PB3424).");
         }
-        string display = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Backend.CSharp", "Verbs", "AcceptDisplayEmitter.cs"));
+        string display = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs"));
         // DISPLAY asks OperandText.AsDeviceString (kb/Work PB3505), whose every operand other than a fixed-point numeric
         // item - a group among them - is OperandText.AsTransferString's.
-        string operandText = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs"));
+        string operandText = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs"));
         Assert.True(CodeOccurrences(display, "OperandText.AsDeviceString(") > 0 && CodeOccurrences(display, "CurrentExtentTransferImageCapable") == 0
                     && CodeOccurrences(operandText, ": AsTransferString(op, num, context)") > 0,
             "DISPLAY must read a group operand through OperandText.AsDeviceString -> AsTransferString, never its own copy of the capability gate (kb/Work PB3424).");
 
         // The record struct emits the one-way CurrentImage for the wider capability and the carrier pair only for the narrower.
-        string emitter = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Backend.CSharp", "DataDivision", "RecordStructEmitter.cs"));
+        string emitter = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "DataDivision", "RecordStructEmitter.cs"));
         Assert.True(CodeOccurrences(emitter, "item.CurrentExtentTransferImageCapable") > 0
                     && CodeOccurrences(emitter, "item.CurrentExtentImageCapable") > 0,
             "RecordStructEmitter must emit CurrentImage() for CurrentExtentTransferImageCapable and the AsVarImage/FromVarImage carrier only for CurrentExtentImageCapable (kb/Work PB3358).");
@@ -159,7 +159,7 @@ public sealed class VariableLengthBoundaryDriftTests
             + "length alone (kb/Work PB204, PB3101).");
 
         // CallEmitter: the stage guard that used to refuse the crossing outright.
-        string call = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Backend.CSharp", "Verbs", "CallEmitter.cs"));
+        string call = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "CallEmitter.cs"));
         Assert.Equal(1, CodeOccurrences(call, "BoundaryImageCapable"));
         Assert.Equal(0, CodeOccurrences(call, "p.Item.IsGroup && !p.Item.IsImageCapable"));
     }

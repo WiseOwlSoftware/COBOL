@@ -87,17 +87,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitCompose",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitCompose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitCompose",
    "digest": "b2113730a49829fc152bbb738488d1a8d952dcc5fc7b32248d81054cf2c7ea4b"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
    "digest": "4b6b09f4471a2da63d78889b110f42665f12ab5e67804ff3449eac4789d16989"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#FieldImage",
    "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
   }
  ]

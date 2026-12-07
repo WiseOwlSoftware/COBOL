@@ -104,12 +104,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
    "digest": "a830e55244ba279a5b6ed16b63e7ee9d9e0111653e788b6d4a05d7495b7af123"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Power",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Power",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power",
    "digest": "0b3854da72f3482b2d25a1d80aa6ced2d83bbc76cfc16ea37f0af32a7cabea3f"
   }
  ]

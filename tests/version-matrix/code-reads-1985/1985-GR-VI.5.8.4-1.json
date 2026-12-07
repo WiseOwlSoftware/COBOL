@@ -73,7 +73,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/FieldInitializer.cs#FieldInit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
    "digest": "17f8f3173b6669e08d40e3f2170ce5ffbe5235dcc2f56d3cb8f2dd779e3e4677"
   }
  ]

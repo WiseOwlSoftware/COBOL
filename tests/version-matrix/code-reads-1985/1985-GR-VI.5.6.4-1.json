@@ -101,22 +101,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#CharacterStore",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#CharacterStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#CharacterStore",
    "digest": "193a05f0ff324763bb97ab086ef97caee23edd366a94a440e6047d4d04b52107"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#Characters",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceivingStore.cs#Characters",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#Characters",
    "digest": "22d3752d3106fbde8a8d69f582b9fe55edf384b5c3ea138f6784c4ff7dfd76e7"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#StrStoreAligned",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#StrStoreAligned",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#StrStoreAligned",
    "digest": "8d901dbc77f9fd296588178232657f860f883decb09037270c8afa8d59b2ebae"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#StrStoreJustified",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#StrStoreJustified",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#StrStoreJustified",
    "digest": "58e0b6e73a1d21a54dac39cb278328e4740baae75defc935fe8c98b61b2fbf1e"
   }
  ]

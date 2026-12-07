@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.3.3-9",
  "rule-digest": "152fdc54ef61",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/PtrEmitter.cs#EmitAllocate; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Allocate; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate",
  "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/g2alloc01_data_name_null_init",
- "notes": "§2002:14.8.3.3 GR9: ALLOCATE data-name-1 without INITIALIZED initializes class object and class pointer items in the new storage to null; POINTER, PROGRAM-POINTER, OBJECT REFERENCE and a POINTER table element test NULL after each of two ALLOCATEs (a SET between them as control). --std 2002 run matched all 8 derived lines."
+ "notes": "§2002:14.8.3.3 GR9: ALLOCATE data-name-1 without INITIALIZED initializes class object and class pointer items in the new storage to null; POINTER, PROGRAM-POINTER, OBJECT REFERENCE and a POINTER table element test NULL after each of two ALLOCATEs (a SET between them as control). --std 2002 run matched all 8 derived lines. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/PtrEmitter.cs#EmitAllocate (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

@@ -120,12 +120,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass",
    "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicCarrierBodies.cs#Rows",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicCarrierBodies.cs#Rows",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicCarrierBodies.cs#Rows",
    "digest": "5813fe5e440fe00a200548e41afa4f5bacb313d5ba79abbbcbab1edee1fc5d07"
   }
  ]

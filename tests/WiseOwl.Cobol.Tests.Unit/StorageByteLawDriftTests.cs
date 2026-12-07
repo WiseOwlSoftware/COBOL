@@ -30,7 +30,7 @@ public sealed class StorageByteLawDriftTests
 
     private static IEnumerable<(string File, int Line, string Text)> Hits(Regex rx)
     {
-        foreach (string project in new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend" })
+        foreach (string project in new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend" })
             foreach (string file in Directory.EnumerateFiles(TestRepo.Src(project), "*.cs", SearchOption.AllDirectories))
             {
                 if (file.Replace('\\', '/').Contains("/obj/") || file.Replace('\\', '/').Contains("/bin/")) continue;

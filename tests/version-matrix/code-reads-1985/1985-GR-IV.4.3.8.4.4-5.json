@@ -95,7 +95,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#IsStringVisitor",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#IsStringVisitor",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#IsStringVisitor",
    "digest": "262a8eac0c0dbc1a6fe74c7b37584f4587689702d94cb66ba5d98204d61a9061"
   }
  ]

@@ -2,59 +2,70 @@
  "rule-id": "1985-GR-VI.6.21.4-9",
  "rule-digest": "6d2361e6cefc",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-111",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-b",
   "sources": {
-   "reader": "d6329820f4e6f8b9ed8689ebdf2b9be26857dffa18409931c8b9de4fda162935",
-   "refuter": "87323face041a10bfce2fb2ff126a2d889cf521be995c5781b68af935e07664d"
+   "reader": "e68f6fb3e83ca1b156d2189cf372e916bec83d226492e232c1267721af69a6f4",
+   "refuter": "007751fa2b4f4fa0db204f656d785a8feeaa629dd2f2e37971ccd29705410091"
   },
   "imported": {
-   "reader": "96b5dd6da307b9dda4bdf151affaef8f3d7b6ed9df97b2c6cdf211f976138cad",
-   "refuter": "de88f8c9d3fb3f14e99293829e6ca3183194f227cf153aa6311b39dfed8ad903"
+   "reader": "185bed098c06974daf1d6fa7ce215b8a645162b509c8301d11c6fce18c68d4a8",
+   "refuter": "d970acef661b361047c908c0fbcfeee4858a1144f3b229187cb3b490944ca3fa"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.21.4-9",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when control reaches a PERFORM's specified set (paragraph, section, THRU range, an independent segment) by fall-through or GO TO while no PERFORM of that set is executing, control passes through the end of the set to the next executable statement; a return point is armed only for an executing PERFORM.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformedRange; src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
+  "requirement": "At 85, when control reaches a PERFORM's specified set of statements other than by a PERFORM (fall-through or GO TO), control passes through the set's last statement to the next executable statement as if no PERFORM referenced it.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchCall; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitProcedureRange; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
-    "switches": "SegmentEntry (1985 Segmentation, independent segments) adds a last-used flag and __EnterSegment around the dispatch; DebugActive (1985 USE FOR DEBUGGING) adds debug-cause scaffolding; the bounded __Dispatch(start, exit) return test is unchanged",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#EmitSegmentState",
+    "switches": "source-driven, reachable only where segment-numbers are accepted (85 and permissive): emits __SegOf/__seg and makes DispatchEmitter#EmitDispatchMethod wrap the loop with segment entry and DispatchCall pass a last-used flag on an iterative PERFORM; the bounded return itself is unchanged",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+    "switches": "dispatchState.DebugActive (USE FOR DEBUGGING, an 85-only declarative): debug triggers and DEBUG-ITEM causes around fall-through and PERFORM entry; no effect on the transfer target",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep of ControlFlowEmitter, DispatchEmitter, EmitterState for Edition/Year/DialectBehavior: the return mechanism (a range's exit pc is a return point only for the __Dispatch call that a PERFORM made) consults no edition; the only 1985 arms are the segmentation and debugging scaffolding that exist only for 1985 source",
-  "behaviour-differs-by-edition": "no for the fall-through itself; at 85 a program with independent segments or USE FOR DEBUGGING carries extra scaffolding around the same return test",
-  "witnesses-cover": "part: g85_bf17_03 covers paragraph ranges entered by GO TO after the PERFORMs completed; a section, a range entered while an enclosing PERFORM of a larger range is executing, TIMES/VARYING ranges and an independent segment were not exercised",
+  "edition-search": "grep for DialectLevel, CobolVersion, Edition, DialectBehavior, ConstructRegistry over the named members of DispatchEmitter.cs, EmitterState.cs, StatementEmitter.cs, ControlFlowEmitter.cs, CallEmitter.cs, SortEmitter.cs; the only edition comparison on the path is DispatchEmitter#EmitRunUseBody's DialectLevel >= 2002; segment and debug arms are source-driven 85-only constructs",
+  "behaviour-differs-by-edition": "no: return points are C# call frames of each bounded __Dispatch, never armed on the paragraph itself",
+  "witnesses-cover": "part: the witness covers GO TO into a once-performed paragraph range; fall-through into a performed section, an ALTERed GO TO entry and an independent segment entry are covered by probes",
   "probes": [
    {
-    "class": "c,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-111/p9a.cob",
-    "printed": "A / B1 / B2 / C / M1 / S1-P1 / S1-P2 / M2 / S1-P1 / S1-P2 / S2 (MATCH)",
-    "expected": "after PERFORM P-B completes, falling into P-B passes its end to P-C; a GO TO into a performed section falls through into the next section"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-111/p9b.cob",
-    "printed": "X0 / X0 / X1 / X2 / M3 / X3 / Y (MATCH)",
-    "expected": "after TIMES and VARYING PERFORMs of P-X complete, GO TO P-X falls through to P-Y"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p6alt.cob",
+    "printed": "M3 AFTER STOP LITERAL / Y / END / LAST",
+    "expected": "GO TO P-SW (ALTERed to P-Y) enters the set P-SW THRU P-END not by PERFORM and passes through P-END into P-LAST"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-111/p9c.cob",
-    "printed": "I1 / M1 / I2 / END (MATCH)",
-    "expected": "1985-only form: an independent segment (SECTION 60) performed, then entered by GO TO, falls through into the next section"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p7seg.cob",
+    "printed": "M2 N=3 / I1 I2 T1",
+    "expected": "GO TO S-IND after two PERFORMs passes through I-2 into section S-TAIL"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p4main.cob",
+    "printed": "M1 AFTER EXIT PROGRAM / LAST",
+    "expected": "M-LAST, performed earlier, reached by fall-through runs to the program's end"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p1ctrl.cob",
+    "printed": "A B A B / M7 N=8",
+    "expected": "the varying/counted control mechanism is not disturbed by earlier non-PERFORM entries"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.21.4 GR9",
-    "check": "OK  §1985:VI.6.21.4 GR9  (6.21.4 General Rules)  the text is in GR9"
+    "check": "python scripts/spec/cite.py --check \"§1985:VI.6.21.4 GR9\" \"control will pass through the last statement of the set to the next executable statement as if no PERFORM statement referenced the set\" -> OK, the text is in GR9"
    }
   ],
-  "notes": "An out-of-line PERFORM is a recursive bounded __Dispatch(start, exit) call; the at-exit return fires only inside that call, so control reaching the same paragraph by GO TO or fall-through in the caller's dispatch loop runs on to pc+1. Behaviour is structural and the same at every edition; the 1985 segmentation arm was probed (p9c).",
+  "notes": "The return test fires only in the frame whose __exitPc is the paragraph completed; a frame entered by GO TO or fall-through has the outer bound, so the exit paragraph falls through. Probes at --std 85 match the text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,36 +78,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.21.4-9",
   "refutation": "UPHELD",
-  "classes": "c,e",
-  "evidence": "Read §1985:VI.6.21.4 GR9 with GR11 and GR14 (an inner PERFORM that passes control to an outer active PERFORM's exit or shares its exit is not a conforming program, so those are not attack cases). Probes: q9a (class c, the 1985-only USE FOR DEBUGGING arm the reader listed but did not probe): P-B under USE FOR DEBUGGING performed, then reached by a THRU range, by GO TO and by fall-through; printed 'DBG P-B PERFORM LOOP / B / M2 / A / DBG P-B FALL THROUGH / B / M3 / A / DBG P-B FALL THROUGH / B / C / DBG P-B / B / C / END': each non-PERFORM entry passes the end of P-B to P-C. q9b (class e): a declarative section first PERFORMed, then entered by the I-O error of OPEN INPUT on a missing sequential file and of a READ on the unopened file: 'D 00 / M2 / D 35 / M3 35 / D 47 / M4 47', control returns after each failing statement and never falls into the next declarative or the main section. cite.py: 'OK  §1985:VI.6.21.4 GR9 ... the text is in GR9'.",
+  "classes": "b,c,f",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q5dbg.cob: after three PERFORMs of P-A THRU P-B, GO TO P-A passes through P-B into P-C (C END), the 85 debugging section firing with DEBUG-CONTENTS spaces for the GO TO. E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q10rev.cob and E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q8fall.cob: sets entered by GO TO pass through to the next paragraph or the program end. cite.py --check \"§1985:VI.6.21.4 GR9\" \"as if no PERFORM statement referenced the set\" -> OK, the text is in GR9",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
-   "digest": "1e60b06a2c6f8dfdfd7e61f8c0edc3a3b5a7faad1136946edb83c8e01e5e7e16"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitPerformedRange",
-   "digest": "ec47155dafc8094cf9b5858a1f5939a669bb70ad69cfc68c9181e778d03eff54"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#EmitProcedureRange",
-   "digest": "7c723a311888682eb565f1b378f268e9a69639aef60e0115bf863f6985bebd87"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#DispatchCall",
-   "digest": "45b76a30b45e3495c54f1a53284c509d79b6ba954be37ff76e4d90593bbb78ce"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatchMethod",
-   "digest": "8396c443641c4cd721b5a8c142737fb6455b9a4254e40c757da82bbd32e098b4"
-  }
- ]
+ }
 }

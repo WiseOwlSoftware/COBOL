@@ -38,7 +38,7 @@ public sealed class RuntimeApiGuardTests
     [Fact]
     public void No_codegen_file_holds_a_bare_runtime_access()
     {
-        string codeGen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codeGen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         Assert.True(Directory.Exists(codeGen), codeGen);
         var over = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codeGen, "*.cs", SearchOption.AllDirectories))
@@ -90,7 +90,7 @@ public sealed class RuntimeApiGuardTests
     [Fact]
     public void No_codegen_file_spells_a_runtime_type_into_emitted_text()
     {
-        string codeGen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codeGen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         Assert.True(RuntimeTypeNames.Contains("ExceptionState") && RuntimeTypeNames.Contains("CobolBool"),
             "the runtime type set did not load from the runtime assembly");
         var over = new List<string>();

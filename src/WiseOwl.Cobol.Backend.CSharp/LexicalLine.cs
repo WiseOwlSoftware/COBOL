@@ -4,13 +4,13 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// ⛔ THE SEQUENCE POINT OF A LINE THE WRITER ITSELF EMITTED, READ WITHOUT A PARSE (DESIGN-listing.md section 6.9; kb/Work PB6822).
-/// <see cref="CodeWriter"/> must know where the first code of each line that Roslyn gives a sequence point begins and ends, and which
+/// <see cref="CSharpDirectiveWriter"/> must know where the first code of each line that Roslyn gives a sequence point begins and ends, and which
 /// locals a declaration with a constant initializer declares. The emitters write each line from a closed set of shapes, so the writer
 /// reads those shapes by their own text: the keyword a line begins with, the closing parenthesis of a header, the first semicolon outside
 /// a string, a declaration's name and its initializer. A parse of every line with Roslyn (and a second of every statement that declares
 /// a constant local) was most of a second parse of the generated file.
 /// <para>THE CONTRACT IS EXACTNESS OR REFUSAL: <see cref="TryRead"/> answers only a line whose shape it reads with certainty, and the
-/// same answer Roslyn's parser gives (<c>CodeWriter.ParsedSequencePoint</c>); any other line (a lambda, a switch expression, an
+/// same answer Roslyn's parser gives (<c>CSharpDirectiveWriter.ParsedSequencePoint</c>); any other line (a lambda, a switch expression, an
 /// interpolated or verbatim string, a comment before the point's end, a brace, a generic or array or nullable type, a keyword statement it
 /// does not name) is left to the parser. <c>CodeWriterTests</c> holds the two equal on every line of real programs' generated source and
 /// on every shape, so a new emitter shape that the reading answers wrongly fails there and never reaches a PDB.</para>
@@ -30,10 +30,10 @@ internal static class LexicalLine
         "when", "and", "or", "not", "with", "await", "async",
     };
 
-    /// <summary>Read the first sequence point of <paramref name="text"/> (see <see cref="CodeWriter.PointOf(string)"/>) without a parse.
+    /// <summary>Read the first sequence point of <paramref name="text"/> (see <see cref="CSharpDirectiveWriter.PointOf(string)"/>) without a parse.
     /// True when the line's shape is one this reading answers with certainty; <paramref name="point"/> is then the answer (null: the
     /// line begins no code that carries a point). False: the parser must decide.</summary>
-    internal static bool TryRead(string text, out CodeWriter.LinePoint? point)
+    internal static bool TryRead(string text, out CSharpDirectiveWriter.LinePoint? point)
     {
         point = null;
         int start = 0;
@@ -68,7 +68,7 @@ internal static class LexicalLine
     }
 
     // An if, while, switch, lock or using header: the point runs from the keyword to the closing parenthesis.
-    private static bool ReadHeader(string text, int start, int wordEnd, out CodeWriter.LinePoint? point)
+    private static bool ReadHeader(string text, int start, int wordEnd, out CSharpDirectiveWriter.LinePoint? point)
     {
         point = null;
         int open = wordEnd;
@@ -80,12 +80,12 @@ internal static class LexicalLine
         if (condition.IsEmpty) return false;
         // A while on the constant `true` carries no point of its own (the loop's first statement's is the line's): the parser decides.
         if (text.AsSpan(start, wordEnd - start) is "while" && condition is "true") return false;
-        point = new CodeWriter.LinePoint(start, close + 1, null);
+        point = new CSharpDirectiveWriter.LinePoint(start, close + 1, null);
         return true;
     }
 
     // A for statement: the point is its declaration or first initializer, which runs from the parenthesis to the first semicolon.
-    private static bool ReadFor(string text, int start, int wordEnd, out CodeWriter.LinePoint? point)
+    private static bool ReadFor(string text, int start, int wordEnd, out CSharpDirectiveWriter.LinePoint? point)
     {
         point = null;
         int open = wordEnd;
@@ -100,23 +100,23 @@ internal static class LexicalLine
         int end = semicolon - 1;
         while (end > first && text[end - 1] == ' ') end--;
         if (end <= first) return false;   // no initializer: the condition or the body carries the point, which the parser decides
-        point = new CodeWriter.LinePoint(first, end, null);
+        point = new CSharpDirectiveWriter.LinePoint(first, end, null);
         return true;
     }
 
     // A return, throw, goto, break or continue statement: the point is the statement, through its semicolon.
-    private static bool ReadJump(string text, int start, out CodeWriter.LinePoint? point)
+    private static bool ReadJump(string text, int start, out CSharpDirectiveWriter.LinePoint? point)
     {
         point = null;
         int end = FindStatementEnd(text, start, out _);
         if (end < 0 || LambdaIn(text, start, end)) return false;
-        point = new CodeWriter.LinePoint(start, end, null);
+        point = new CSharpDirectiveWriter.LinePoint(start, end, null);
         return true;
     }
 
     // A line that begins with a name: a local declaration (a type, a name, perhaps an initializer) or an expression statement (an
     // assignment, a call, an increment).
-    private static bool ReadStatement(string text, int start, int wordEnd, out CodeWriter.LinePoint? point)
+    private static bool ReadStatement(string text, int start, int wordEnd, out CSharpDirectiveWriter.LinePoint? point)
     {
         point = null;
         // The qualified name: Name, Name.Member, global::Name.Member.
@@ -146,8 +146,8 @@ internal static class LexicalLine
             int end = FindStatementEnd(text, after + 1, out bool comma);
             if (end < 0 || comma || LambdaIn(text, start, end)) return false;
             var initializer = text.AsSpan(after + 1, end - 1 - (after + 1)).Trim();
-            if (!IsLiteral(initializer, out bool known)) { if (!known) return false; point = new CodeWriter.LinePoint(start, end, null); return true; }
-            point = new CodeWriter.LinePoint(start, end, [name]);
+            if (!IsLiteral(initializer, out bool known)) { if (!known) return false; point = new CSharpDirectiveWriter.LinePoint(start, end, null); return true; }
+            point = new CSharpDirectiveWriter.LinePoint(start, end, [name]);
             return true;
         }
 
@@ -170,7 +170,7 @@ internal static class LexicalLine
         if (!continues) return false;
         int stop = FindStatementEnd(text, next, out _);
         if (stop < 0 || LambdaIn(text, start, stop)) return false;
-        point = new CodeWriter.LinePoint(start, stop, null);
+        point = new CSharpDirectiveWriter.LinePoint(start, stop, null);
         return true;
     }
 
@@ -378,7 +378,7 @@ internal static class LexicalLine
     }
 
     /// <summary>Whether any of <paramref name="locals"/> may be read in <paramref name="text"/>, a statement's C# from the declaration of
-    /// a constant local (<c>CodeWriter.Kept</c>). False only when every occurrence of every name, as a whole word, is the target of a
+    /// a constant local (<c>CSharpDirectiveWriter.Kept</c>). False only when every occurrence of every name, as a whole word, is the target of a
     /// plain assignment (<c>name = value</c>, the declaration itself being one): no occurrence reads the local, so no store of it is kept
     /// on the evaluation stack across a read, whatever the nesting. Any other occurrence (a member of another object, a compound
     /// assignment, an argument, an operand, a word inside a string) answers true, and the parser decides.</summary>

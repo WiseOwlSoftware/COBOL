@@ -82,7 +82,7 @@ public sealed class InitializeLaneDriftTests
         var leaves = ExpansionStepLeaves();
         var pattern = StepPattern(leaves);
         var hits = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
             foreach (Match m in pattern.Matches(CodeOf(file)))
                 hits.Add($"{Path.GetFileName(file)}: {m.Value}");
 

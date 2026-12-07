@@ -60,7 +60,7 @@ public sealed class ParenTokenTwinDriftTests
     /// between worktrees, so the gate's plan could never key on it (kb/Work PB1719; GateLegDriftTests).</summary>
     public static IEnumerable<object[]> SourceFiles()
     {
-        foreach (string proj in new[] { "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp" })
+        foreach (string proj in new[] { "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" })
         {
             string root = TestRepo.Src(proj);
             // A renamed or moved project must fail loudly here, never shrink the scan to nothing.

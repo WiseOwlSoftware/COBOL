@@ -45,7 +45,7 @@ public sealed class EmitScopeDriftTests
     [Fact]
     public void CodeGeneration_StatesTheScopeAsItsCultureRule()
     {
-        string config = File.ReadAllText(Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp", ".editorconfig"));
+        string config = File.ReadAllText(Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering", ".editorconfig"));
         Assert.Contains("dotnet_diagnostic.CA1305.severity = none", config, StringComparison.Ordinal);
         Assert.Contains("InvariantCultureScope", config, StringComparison.Ordinal);
     }

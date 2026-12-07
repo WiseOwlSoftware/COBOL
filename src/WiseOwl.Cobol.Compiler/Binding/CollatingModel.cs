@@ -618,7 +618,7 @@ public sealed record SortCollation(AlphabetDef? Alphanumeric, AlphabetDef? Natio
 /// (ISO §2023:14.7.8 GR2). It is made by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> when the phrase resolves, and
 /// the range's node carries its identity (<see cref="Id"/>: <c>BoundRangeMembership.Collation</c>,
 /// <c>Condition88.Collation</c>); its field is declared by <c>ObjectComputerEmit</c> in the type of the unit that
-/// made it, and a contained program that renders the node reaches it through that type (<c>Backend.CSharp.Emit.RangeCollationFields</c>;
+/// made it, and a contained program that renders the node reaches it through that type (<c>Lowering.Emit.RangeCollationFields</c>;
 /// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4": the renderer used to look the alphabet-NAME up in a
 /// table of its own, a lookup by name outside the symbol table).
 /// </summary>

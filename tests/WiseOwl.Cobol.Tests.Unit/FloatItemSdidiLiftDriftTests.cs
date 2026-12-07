@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class FloatItemSdidiLiftDriftTests
 {
     /// <summary>The code generator: the compiler and its C# back end (kb/Work PB6832).</summary>
-    private static readonly string[] Generator = ["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp"];
+    private static readonly string[] Generator = ["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp"];
 
     private static IEnumerable<(string File, string Line)> CodeLines(params string[] projects)
     {
@@ -100,13 +100,13 @@ public sealed class FloatItemSdidiLiftDriftTests
         // right for a floating-point data item and wrong for any other value that reaches it as a double: a fixed-point
         // sender at a CALL's activation boundary (0.3 would show as +2.9999999999999998E-01) and an engine approximation
         // (a function's value). Each states its own exact form instead (kb/Work PB1606 review round 1, finding R1-1).
-        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "MovedRecordBuilder.cs"));   // EditedValue, the activation boundary's record (kb/Work PB6321)
+        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MovedRecordBuilder.cs"));   // EditedValue, the activation boundary's record (kb/Work PB6321)
         Assert.Contains("MoveSendingExactValue(sending)", move);
         Assert.DoesNotContain("MoveSendingBinary64", move);
         Assert.Null(typeof(WiseOwl.Cobol.Runtime.MoveSending).GetProperty("Binary64"));
         Assert.True(typeof(WiseOwl.Cobol.Runtime.MoveSending).GetProperty("ExactValue") is not null,
             "MoveSending hands a floating-point edited receiver its ExactValue, never a binary64 of a fixed-point sender");
-        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "RuntimeApi.cs")).Replace("\r\n", "\n");
+        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs")).Replace("\r\n", "\n");
         int entry = api.IndexOf("FloatEditEntry(Emit.NumX value) =>", StringComparison.Ordinal);
         Assert.True(entry >= 0, "FloatEditEntry not found");
         int approx = api.IndexOf("Emit.NumXCarrier.Binary64 when value.Approximate", entry, StringComparison.Ordinal);
@@ -115,7 +115,7 @@ public sealed class FloatItemSdidiLiftDriftTests
             "FloatEditEntry must send an Approximate binary64 through DecFromApproximation BEFORE its exact-binary64 arm");
         // The same approximation crossing a CALL's activation boundary BY CONTENT (review round 2, finding R2-1): the cell is a
         // bare double, so the activating element states that it is an approximation, and the sending operand reads it so.
-        string call = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "CallEmitter.cs"));
+        string call = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "CallEmitter.cs"));
         Assert.Contains("approximateReal = x.Approximate;", call);
         Assert.Contains("RuntimeApi.ArgWithValueSending(built, OperandText.StorageImageConverter(computed), approximateReal)", call);
     }
@@ -123,7 +123,7 @@ public sealed class FloatItemSdidiLiftDriftTests
     [Fact]
     public void AFloatItemThatIsTheWholeExpression_IsConvertedAtTheArithmeticStore()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ArithmeticEmitter.cs")).Replace("\r\n", "\n");
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ArithmeticEmitter.cs")).Replace("\r\n", "\n");
         int start = src.IndexOf("public void StoreArith(Place target, NumX value, CobolRounding mode)", StringComparison.Ordinal);
         Assert.True(start >= 0, "StoreArith not found");
         string head = src[start..Math.Min(src.Length, start + 8000)];

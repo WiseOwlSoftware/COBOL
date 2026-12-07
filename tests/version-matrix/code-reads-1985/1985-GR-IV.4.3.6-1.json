@@ -80,5 +80,27 @@
   "evidence": "Attacked the implicit moves to a numeric receiver the reader did not try. Probe runs/r3move-001 --std 85: UNSTRING '12,345,6789' DELIMITED BY ',' INTO NV PIC 99V9, NI 9(3), ND 9(4)V9(4) -> 12.0 / 345 / 6789.0000 (alphanumeric sender as an unsigned integer, aligned at the assumed point right of its rightmost digit; cite.py: OK  §1985:VI.6.27.4 GR13c 'according to the rules for the MOVE statement'); ACCEPT NT PIC 9(6)V99 FROM DATE -> fraction 00 (aligned); MOVE group G '123' TO N5 PIC 9(5) -> '123  ' (a group move, correctly not aligned). cite.py: OK  §1985:IV.4.3.6 GR1 'aligned by decimal point and is moved to the receiving digit positions'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#ConvertSource",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource",
+   "digest": "ead18df022f264eb26ef4940a5b6569dcf4d291a54b3f410c9bb7c99692d28af"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber",
+   "digest": "6058dad224e25b87def47644af74a1795a4155188937aff4a9a9804a03febc25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#StoreArgs",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StoreArgs",
+   "digest": "c2a774c727a587a58f044235de95ecff0a9dab8e0c89181ec61c7b7199c43a97"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#TransferWide",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#TransferWide",
+   "digest": "1605ddae1bd699d1f6908eb8df60f9bb12303b66e3b7d2005f0d22e54dc48d7f"
+  }
+ ]
 }

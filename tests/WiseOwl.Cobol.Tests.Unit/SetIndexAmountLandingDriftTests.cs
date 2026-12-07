@@ -42,11 +42,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class SetIndexAmountLandingDriftTests
 {
     private static readonly string SetEmitter =
-        Path.Combine("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SetEmitter.cs");
+        Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "SetEmitter.cs");
     private static readonly string ControlFlowEmitter =
-        Path.Combine("WiseOwl.Cobol.Backend.CSharp", "Verbs", "ControlFlowEmitter.cs");
+        Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "ControlFlowEmitter.cs");
     private static readonly string PtrEmitter =
-        Path.Combine("WiseOwl.Cobol.Backend.CSharp", "Verbs", "PtrEmitter.cs");
+        Path.Combine("WiseOwl.Cobol.Lowering", "Verbs", "PtrEmitter.cs");
 
     /// <summary>Every emitter method that evaluates a value destined for an INDEX, with the rule that governs it.
     /// The pointer arm is listed with its own landing because GR19 is the same guard over a different carrier —
@@ -131,7 +131,7 @@ public sealed class SetIndexAmountLandingDriftTests
         }
         // And the population is closed: no OTHER file calls the shared store/augment pair.
         foreach (string call in new[] { "StoreSetTarget(", "AugmentSetTarget(" })
-            foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
+            foreach (string path in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
             {
                 if (path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
                     || path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal))

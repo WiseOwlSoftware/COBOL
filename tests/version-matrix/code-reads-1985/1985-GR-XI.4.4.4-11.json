@@ -68,17 +68,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSort",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitSort",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
    "digest": "35d86b54bfe17ad8a0bc2e88c2b96073148f66ab564027fd71bf4c842bd476d6"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitProcedureRange",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#EmitProcedureRange",
+   "to": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitProcedureRange",
    "digest": "7c723a311888682eb565f1b378f268e9a69639aef60e0115bf863f6985bebd87"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#DispatchCall",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/EmitterState.cs#DispatchCall",
+   "to": "src/WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchCall",
    "digest": "45b76a30b45e3495c54f1a53284c509d79b6ba954be37ff76e4d90593bbb78ce"
   }
  ]
