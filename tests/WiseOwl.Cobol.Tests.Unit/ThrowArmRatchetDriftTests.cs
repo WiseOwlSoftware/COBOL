@@ -45,7 +45,9 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Model/Carrier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs"] = 6,
+        // The ArithmeticMode tables, each a switch over an enum whose unnamed values its discard arm refuses; raised from 6 by kb/Work
+        // PB5719, whose NumvalFCapacityExponent is one more such table.
+        ["WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs"] = 7,
         ["WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs"] = 2,

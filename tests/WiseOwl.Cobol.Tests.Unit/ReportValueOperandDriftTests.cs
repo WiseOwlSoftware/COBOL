@@ -75,7 +75,7 @@ public sealed class ReportValueOperandDriftTests
         string g = Grammar;
         Assert.Contains("roundedPhrase", RuleBody(g, "reportSourceClause"));
         Assert.Contains("roundedPhrase", RuleBody(g, "reportSumClause"));
-        // No report-local rounding rule may exist: the phrase is §2023:14.7.4's, defined in CobolParserCore.g4.
+        // No report-local rounding rule may exist: the phrase is §2023:14.7.4's, defined in CobolProcedure.g4.
         Assert.DoesNotContain("reportRoundedPhrase", g);
         Assert.False(Regex.IsMatch(g, @"^\s*roundedPhrase\s*\n\s*:", RegexOptions.Multiline),
             "CobolReportWriter.g4 redefines roundedPhrase — §2023:13.18.53.2 and §2023:13.18.54.2 both say the phrase "

@@ -81,5 +81,12 @@
   "evidence": "if_r1.cob (--std 85 --run --with ifr1.dat, exit 0, E1 / E2 / R:AB / S0 / S2 / N1 / N2 / T1 / T2): statement-1 = DISPLAY then an unterminated EVALUATE whose scope the IF's ELSE ends (GR1c); statement-1 = an unterminated READ AT END (sequential file) closed by ELSE; statement-2 = DISPLAY, SET then an unterminated SEARCH AT END/WHEN; statement-1 = DISPLAY then a nested IF..ELSE closed by the outer ELSE; THEN with two imperatives, ELSE with two imperatives, END-IF: all admitted and executed per GR2. if_r2.cob / if_r3.cob (exit 65): COBOL2269 for NEXT SENTENCE followed by DISPLAY in the THEN arm, ELSE NEXT SENTENCE followed by DISPLAY, DISPLAY then NEXT SENTENCE in the ELSE arm, and IF c NEXT SENTENCE DISPLAY \"X\". (with no ELSE): each neither statement-1/2 nor the whole NEXT SENTENCE alternative. cite.py: OK §1985:VI.6.16.3 SR1 'a conditional statement optionally preceded by an imperative statement'; OK §1985:VI.6.16.4 GR1c. The NEXT SENTENCE text of COBOL2269 cites only 2023 clauses (cosmetic).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  }
+ ]
 }

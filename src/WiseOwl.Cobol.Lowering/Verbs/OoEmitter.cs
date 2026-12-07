@@ -2078,14 +2078,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                     : a.NumericLiteral is { } nl ? new BoundNumericLiteral(nl) : null;
                 string read = a.Source is { } gsp
                     ? a.ByContent
-                        ? a.Formal.IsPlainGroup && OperandText.CarrierDiffersFromStorage(gsp)
-                            ? OperandText.NonElementaryMoveSender(new BoundFieldOperand(gsp), Num, "INVOKE argument")
+                        ? a.Formal.IsPlainGroup && StorageImage.CarrierDiffersFromStorage(gsp)
+                            ? StorageImage.GroupMoveSender(new BoundFieldOperand(gsp), Num, "INVOKE argument")
                             : CallEmitter.CallContentRead(gsp)
                         : CallEmitter.CallStringRead(gsp)
-                    : literal is not null ? OperandText.NonElementaryMoveSender(literal, Num, "INVOKE argument")
+                    : literal is not null ? StorageImage.GroupMoveSender(literal, Num, "INVOKE argument")
                     // A numeric FUNCTION's value is the same unconverted move (kb/Work PB3613): its digits, through the one codec.
                     : a is { ContentFunctionValue: true, ContentExpr: { } fn }
-                        ? OperandText.NonElementaryMoveSender(new BoundComputedOperand(fn) { FunctionValue = true }, Num, "INVOKE argument")
+                        ? StorageImage.GroupMoveSender(new BoundComputedOperand(fn) { FunctionValue = true }, Num, "INVOKE argument")
                     : throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function");
                 // A GROUP argument BY CONTENT into an ELEMENTARY formal is §2023:14.2.3 GR9's MOVE into the formal's record,
                 // and a group sender makes it §2023:14.9.25.4 GR4's group move (kb/Work PB2587's sweep): the receiver's
@@ -2385,7 +2385,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// statements' own rule), never receiver-less at the 6-digit working scale that dropped the digits the formal could hold.
     /// Checking is the ambient EC-SIZE state, as for every receiver-less render in this statement.</summary>
     private NumX FormalValue(BoundExpr expr, PicInfo formalPic) =>
-        Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, ecState.EnabledChecks),
+        Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks),
             outermost: true);
 
     /// <summary>The VALUE a literal-2 or arithmetic-expression-1 argument stores into a fixed-point numeric method formal
