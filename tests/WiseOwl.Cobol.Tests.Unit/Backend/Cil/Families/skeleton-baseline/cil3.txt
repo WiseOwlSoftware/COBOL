@@ -1,0 +1,3 @@
+Cobol.cil3._PRG_CIL3::__Dispatch instance default int32(int32, int32, boolean) @ cil3.cob (10,12)-(10,50) String
+  roslyn: "N=" ; " W=" ; " x y"
+  cil:    "N=" ; " W=" ; " " ; "x" ; " " ; "y"
