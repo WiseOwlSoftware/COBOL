@@ -2428,6 +2428,8 @@
   "pb6755-merge-giving-failed-write-closes-85": "d075f4593049",
   "pb6755-merge-giving-failed-write-use-85": "67a82e625b77",
   "pb6770_prime_key_at_smallest_record_under_record_contains": "511a3334bf20",
+  "pb6771-external-relative-key-other-name-85": "a4f4a04a2516",
+  "pb6771-external-relative-key-redefines-85": "9e12b1ca771c",
   "pb6778_next_page_detail_after_suppressed_85": "8875d25c94c7",
   "pb6778_report_footing_next_page_empty_page": "c175b88b9313",
   "pb6827_alternate_key_past_odo_record_minimum_written_at_x": "b12bcff7360c",
