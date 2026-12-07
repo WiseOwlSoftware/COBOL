@@ -32,7 +32,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402
 from gate_legs import in_classes  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-from test_population import UnreadableTrx, read_trx, red_cases  # noqa: E402
+from test_population import UnreadableTrx, read_trx, red_cases, scrubbed_env  # noqa: E402
 
 #: The one variable that makes a snapshot test re-record instead of compare (EmittedCSharpSnapshotTests).
 UPDATE_SNAPSHOTS = "WISEOWL_COBOL_UPDATE_SNAPSHOTS"
@@ -48,9 +48,15 @@ def filter_of(classes: tuple[str, ...]) -> str:
 
 
 def dotnet_runner(project: str, filt: str, trx: Path) -> int:
-    env = {k: v for k, v in os.environ.items() if k != UPDATE_SNAPSHOTS}
-    log = trx.with_suffix(".log")
-    with log.open("w", encoding="utf-8", newline="\n") as out:
+    """One target's host: the filter guard first (every term names a real test: scripts/filter_population.py, the filtered-run
+    audit's rule), then `dotnet test --no-build`, both in the hosts' scrubbed environment less the snapshot re-record switch.
+    Output goes to the trx's `.log`."""
+    env = scrubbed_env({k: v for k, v in os.environ.items() if k != UPDATE_SNAPSHOTS})
+    with trx.with_suffix(".log").open("w", encoding="utf-8", newline="\n") as out:
+        guard = subprocess.run([sys.executable, str(REPO / "scripts" / "filter_population.py"), "--filter", filt,
+                                "--filtered", project], stdout=out, stderr=subprocess.STDOUT, env=env, cwd=REPO).returncode
+        if guard != 0:
+            return guard
         return subprocess.run(["dotnet", "test", str(REPO / project), "--no-build", "--filter", filt, "--logger",
                                f"trx;LogFileName={trx.name}", "--results-directory", str(trx.parent)],
                               stdout=out, stderr=subprocess.STDOUT, env=env, cwd=REPO).returncode
