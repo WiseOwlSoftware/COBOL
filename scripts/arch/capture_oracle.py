@@ -21,8 +21,12 @@ programs' streams are large) and a manifest whose pair is [SHA-256 of the tokens
 OUTPUT
   TestResults/arch-oracle/<label>/            every case's `<id>.g.cs` and `<id>.diag.txt` (gitignored; diff locally)
   TestResults/arch-oracle/<label>/manifest.json   one line per case: id -> [SHA-256 of the C# or null, SHA-256 of the
-                                              diagnostics]; <label> is the commit's first 12 hex digits, `-dirty`
-                                              appended when the work tree has changes
+                                              diagnostics, TreeHash or null, RoslynIlHash or null]; <label> is the
+                                              commit's first 12 hex digits, `-dirty` appended when the work tree has
+                                              changes. TreeHash is the SHA-256 of the emit tree's canonical dump
+                                              (`EmitTreeDump`), RoslynIlHash that of the decoded IL and metadata of the
+                                              assembly the same compile wrote, without its PDB and MVID (kb/Work PB6856);
+                                              both come from the ONE compile, none is made twice
 
 NOTHING IS COMMITTED (kb/Work PB3107). A capture is a pure function of its commit (DETERMINISM, below), so the baseline a
 change is compared against is the capture of that change's own BASE commit, which scripts/arch/compare_oracle.py makes
@@ -58,6 +62,10 @@ REPO = Path(__file__).resolve().parents[2]
 HOST_PROJECT = REPO / "tests" / "WiseOwl.Cobol.ArchOracle" / "WiseOwl.Cobol.ArchOracle.csproj"
 RESULTS = REPO / "TestResults" / "arch-oracle"
 SCHEMA = 1
+
+#: The fields of one `cases.tsv` line per kind: id, population, then the kind's observations (emit: C#, diagnostics, TreeHash,
+#: RoslynIlHash; parse: tokens, trees).
+ROW_FIELDS = {"emit": 6, "parse": 4}
 
 #: The two observations of one population: kind -> (the captures' root, the host's verb). A manifest written before the
 #: parse kind existed names no kind, and is an emit capture.
@@ -95,7 +103,7 @@ def oracle_environment() -> dict[str, str]:
 def write_manifest(path: Path, commit: str, dirty: bool, rows: list[list[str]], kind: str = "emit") -> None:
     """One case per line, ordinal id order, so two manifests diff line by line."""
     population: dict[str, int] = {}
-    for _, pop, _, _ in rows:
+    for _, pop, *_ in rows:
         population[pop] = population.get(pop, 0) + 1
     lines = ["{",
              f'  "schema": {SCHEMA},',
@@ -105,9 +113,10 @@ def write_manifest(path: Path, commit: str, dirty: bool, rows: list[list[str]], 
              f'  "cases_total": {len(rows)},',
              '  "population": {' + ", ".join(f"{json.dumps(k)}: {v}" for k, v in sorted(population.items())) + "},",
              '  "cases": {']
-    for i, (case_id, _, csharp, diagnostics) in enumerate(rows):
+    for i, (case_id, _, csharp, diagnostics, *hashes) in enumerate(rows):
         cs = "null" if csharp == "-" else json.dumps(csharp)
-        lines.append(f"    {json.dumps(case_id)}: [{cs}, {json.dumps(diagnostics)}]" + ("," if i < len(rows) - 1 else ""))
+        rest = "".join(", " + ("null" if h == "-" else json.dumps(h)) for h in hashes)
+        lines.append(f"    {json.dumps(case_id)}: [{cs}, {json.dumps(diagnostics)}{rest}]" + ("," if i < len(rows) - 1 else ""))
     lines += ["  }", "}", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes("\n".join(lines).encode("utf-8"))
@@ -137,7 +146,7 @@ def capture(*, build: bool = True, jobs: int | None = None, configuration: str =
     if r.returncode != 0:
         sys.exit(f"capture_oracle: the capture failed (exit {r.returncode}); no manifest was written")
     rows = [line.split("\t") for line in (out / "cases.tsv").read_text(encoding="utf-8").splitlines() if line]
-    if any(len(row) != 4 for row in rows):
+    if any(len(row) != ROW_FIELDS[kind] for row in rows):
         sys.exit("capture_oracle: cases.tsv has a malformed line")
     manifest = out / "manifest.json"
     write_manifest(manifest, commit, dirty, rows, kind)

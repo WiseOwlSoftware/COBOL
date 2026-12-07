@@ -21,12 +21,21 @@ and parse-tree shapes of the same population instead: the oracle of every gramma
 IDENTICAL line (`=== PARSE-ORACLE: ...`) or explains every listed case. A base older than the parse kind has no
 `capture_oracle.py --parse`, and its capture fails (exit 2, never a verdict).
 
+THE PRESENTATION KIND (--presentation; kb/Work PB6856; the emit-tree plan's section 2): a capture also holds each case's TreeHash (the
+emit tree's canonical dump) and RoslynIlHash (the decoded IL and metadata of the assembly of the same compile, without its PDB and MVID).
+A reviewed change to the C# text with nothing else in it, a presentation re-base package, is neutral exactly when Roslyn compiles the old and
+the new text to one IL: with --presentation a case whose C# differs and whose RoslynIlHash and TreeHash are unchanged is printed
+`PRESENTATION <id>` and accepted, and every other difference (diagnostics, a changed tree, a changed IL) is still a difference. The verdict
+is `=== ARCH-ORACLE: PRESENTATION-ONLY ...` (exit 0) when only such cases differ. A baseline captured before the two hashes existed has
+nothing to prove it with: exit 2, never a verdict.
+
 USAGE
-  python scripts/arch/compare_oracle.py [--parse] [--base REV] [--diff] [--no-build] [--jobs N]
+  python scripts/arch/compare_oracle.py [--parse] [--presentation] [--base REV] [--diff] [--no-build] [--jobs N]
   python scripts/arch/compare_oracle.py <baseline-manifest> [<new-manifest>] [--diff] [--no-build] [--jobs N]
 
   --base REV           the commit to compare against (default: `git merge-base HEAD origin/main`), captured as above
   --parse              compare the token streams and parse trees (TestResults/arch-oracle-parse/), not the C#
+  --presentation       accept a C# text change whose RoslynIlHash and TreeHash are unchanged (a presentation re-base package)
   <baseline-manifest>  instead, an existing capture's TestResults/arch-oracle[-parse]/<label>/manifest.json (its kind
                        is the manifest's own; a new capture is made of the same kind)
   <new-manifest>       default: capture the current tree now (scripts/arch/capture_oracle.py, into TestResults/)
@@ -36,6 +45,9 @@ USAGE
 OUTPUT
   CSHARP <id>       the emitted C# differs
   DIAGNOSTICS <id>  the diagnostic stream differs
+  TREE <id>         the emit tree's dump differs (when both captures hold the hash)
+  IL <id>           the assembly's decoded IL differs (when both captures hold the hash)
+  PRESENTATION <id> (--presentation) only the C# text differs, the IL and the tree do not: accepted
   TOKENS <id>       (--parse) a token stream differs
   TREES <id>        (--parse) a parse tree's shape differs
   ADDED <id>        only the new capture has the case (a golden the change adds)
@@ -64,9 +76,10 @@ from standard_streams import ensure_utf8  # noqa: E402
 DIFF_LINES_PER_CASE = 80
 MAIN = "refs/remotes/origin/main"
 
-#: Per kind: the verdict line's name, and the two observations of a manifest's pair, each its label and blob suffix.
+#: Per kind: the verdict line's name, and the observations of a manifest's row, each its label and blob suffix (None: the manifest holds
+#: the hash only). A baseline older than an observation has a shorter row, and only the observations both rows hold are compared.
 OBSERVED = {
-    "emit": ("ARCH-ORACLE", (("CSHARP", ".g.cs"), ("DIAGNOSTICS", ".diag.txt"))),
+    "emit": ("ARCH-ORACLE", (("CSHARP", ".g.cs"), ("DIAGNOSTICS", ".diag.txt"), ("TREE", None), ("IL", None))),
     "parse": ("PARSE-ORACLE", (("TOKENS", ".tokens.txt.gz"), ("TREES", ".trees.txt.gz"))),
 }
 
@@ -133,7 +146,11 @@ def capture_commit(commit: str, kind: str = "emit") -> Path:
     return kept
 
 
-def show_diff(case_id: str, suffix: str, old_dir: Path, new_dir: Path) -> None:
+def show_diff(case_id: str, suffix: str | None, old_dir: Path, new_dir: Path) -> None:
+    if suffix is None:
+        print("    (a hash only: the capture keeps no blob of it)")
+        return
+
     def read(d: Path) -> list[str]:
         f = d / (case_id + suffix)
         if not f.exists():
@@ -152,7 +169,7 @@ def show_diff(case_id: str, suffix: str, old_dir: Path, new_dir: Path) -> None:
         print(f"    ... {len(diff) - DIFF_LINES_PER_CASE} more diff lines")
 
 
-def compare(baseline_path: Path, new_path: Path, show: bool) -> int:
+def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool = False) -> int:
     old, new = load(baseline_path), load(new_path)
     if kind_of(old) != kind_of(new):
         print(f"compare_oracle: the baseline is a {kind_of(old)} capture and the new one a {kind_of(new)} capture; "
@@ -161,7 +178,13 @@ def compare(baseline_path: Path, new_path: Path, show: bool) -> int:
     verdict, observed = OBSERVED[kind_of(old)]
     old_cases, new_cases = old["cases"], new["cases"]
     old_dir, new_dir = baseline_path.parent, new_path.parent   # a capture's blobs sit beside its manifest
-    differing = 0
+    if presentation:
+        hashed = len(observed)
+        if kind_of(old) != "emit" or any(len(row) < hashed for cases in (old_cases, new_cases) for row in cases.values()):
+            print("compare_oracle: --presentation needs two emit captures that both hold TreeHash and RoslynIlHash "
+                  "(kb/Work PB6856); a capture made before them cannot prove a C# change neutral", file=sys.stderr)
+            return 2
+    differing = presentational = 0
     for case_id in sorted(old_cases.keys() | new_cases.keys()):
         if case_id not in new_cases:
             print(f"REMOVED {case_id}")
@@ -171,11 +194,17 @@ def compare(baseline_path: Path, new_path: Path, show: bool) -> int:
             pairs = list(zip(old_cases[case_id], new_cases[case_id]))
             if all(a == b for a, b in pairs):
                 continue
-            for (label, suffix), (a, b) in zip(observed, pairs):
-                if a != b:
-                    print(f"{label} {case_id}")
-                    if show:
-                        show_diff(case_id, suffix, old_dir, new_dir)
+            differences = [(label, suffix) for (label, suffix), (a, b) in zip(observed, pairs) if a != b]
+            if presentation and [label for label, _ in differences] == ["CSHARP"]:
+                print(f"PRESENTATION {case_id}")   # the C# text changed and the tree and the Roslyn IL did not
+                if show:
+                    show_diff(case_id, ".g.cs", old_dir, new_dir)
+                presentational += 1
+                continue
+            for label, suffix in differences:
+                print(f"{label} {case_id}")
+                if show:
+                    show_diff(case_id, suffix, old_dir, new_dir)
         differing += 1
     total = len(old_cases.keys() | new_cases.keys())
     sides = f"baseline {old['commit'][:12]}{'-dirty' if old['dirty'] else ''}, " \
@@ -183,6 +212,10 @@ def compare(baseline_path: Path, new_path: Path, show: bool) -> int:
     if differing:
         print(f"=== {verdict}: DIFFERENT — {differing} of {total} cases differ ({sides}) ===")
         return 1
+    if presentational:
+        print(f"=== {verdict}: PRESENTATION-ONLY — {presentational} of {total} cases changed their C# text and nothing "
+              f"else: the Roslyn IL and the emit tree are identical ({sides}) ===")
+        return 0
     print(f"=== {verdict}: IDENTICAL — {total} cases ({sides}) ===")
     return 0
 
@@ -194,6 +227,8 @@ def main() -> int:
     parser.add_argument("--base", help="the commit to compare against (default: the merge base with origin/main)")
     parser.add_argument("--parse", action="store_true",
                         help="compare the token streams and parse-tree shapes (the grammar waves' oracle)")
+    parser.add_argument("--presentation", action="store_true",
+                        help="accept a C# text change whose Roslyn IL and emit tree are unchanged (a presentation re-base package)")
     parser.add_argument("--diff", action="store_true", help="print a unified diff of each differing case")
     parser.add_argument("--no-build", action="store_true", help="capture with the already-built host")
     parser.add_argument("--jobs", type=int, help="parallel compiles for the capture")
@@ -205,6 +240,8 @@ def main() -> int:
             print(f"compare_oracle: {p} is not a capture's manifest.json (its blobs sit beside it)", file=sys.stderr)
             return 2
     # A named baseline manifest carries its own kind, and the new capture is made of the same one.
+    if args.presentation and args.parse:
+        parser.error("--presentation compares emit captures; it is not a --parse option")
     kind = kind_of(load(args.baseline)) if args.baseline else ("parse" if args.parse else "emit")
     if args.parse and kind != "parse":
         print(f"compare_oracle: --parse names a parse comparison, and {args.baseline} is an emit capture", file=sys.stderr)
@@ -219,7 +256,7 @@ def main() -> int:
             raise
         print(f"compare_oracle: no capture to compare ({e}); NOT RUN", file=sys.stderr)
         return 2
-    return compare(baseline, new, args.diff)
+    return compare(baseline, new, args.diff, args.presentation)
 
 
 if __name__ == "__main__":

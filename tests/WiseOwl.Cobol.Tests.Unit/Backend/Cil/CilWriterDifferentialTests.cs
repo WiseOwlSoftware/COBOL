@@ -5,6 +5,7 @@ using System.Runtime.Loader;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Backend.Cil.Srm;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;

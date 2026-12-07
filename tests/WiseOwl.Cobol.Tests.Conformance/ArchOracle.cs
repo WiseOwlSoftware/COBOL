@@ -40,16 +40,19 @@ public static class ArchOracle
     /// configuration beside it, exactly as the backend wrote them, which is what a test runs (kb/Work PB4333). Roslyn
     /// emits deterministically and no output path enters the bytes, so one program is one digest in any directory; a
     /// program that read the compile clock (WHEN-COMPILED) bakes the time into its bytes and is named
-    /// <see cref="ClockProgram"/> instead.</summary>
+    /// <see cref="ClockProgram"/> instead. <c>TreeHash</c> is the SHA-256 of the emit tree's canonical dump (<c>EmitTreeDump</c>, the
+    /// <c>--emit-tree</c> file the cold compile asked for; kb/Work PB6856; null when no tree was lowered) and <c>IlHash</c> that of the
+    /// assembly's <see cref="IlDecodedView"/> without its PDB (null when no assembly was written): what a presentation-only change to the
+    /// C# text leaves unchanged, so <c>compare_oracle.py --presentation</c> can prove it neutral. Both are derived from the one compile.</summary>
     internal sealed record Observation(string? CSharp, string Diagnostics, string? Program = null,
-        IReadOnlyList<string>? Absent = null)
+        IReadOnlyList<string>? Absent = null, string? TreeHash = null, string? IlHash = null)
     {
         /// <summary>Value equality over the absent probes too (a record compares a list by reference).</summary>
         public bool Equals(Observation? other) => other is not null && CSharp == other.CSharp
-            && Diagnostics == other.Diagnostics && Program == other.Program
+            && Diagnostics == other.Diagnostics && Program == other.Program && TreeHash == other.TreeHash && IlHash == other.IlHash
             && (Absent ?? []).SequenceEqual(other.Absent ?? [], StringComparer.Ordinal);
 
-        public override int GetHashCode() => HashCode.Combine(CSharp, Diagnostics, Program);
+        public override int GetHashCode() => HashCode.Combine(CSharp, Diagnostics, Program, TreeHash, IlHash);
     }
 
     /// <summary>One compile configuration the suites perform, by its stable identity.</summary>
@@ -64,7 +67,7 @@ public static class ArchOracle
         /// another test host has warmed the store.</summary>
         public Observation Observe()
         {
-            using var cold = CompiledProgramCache.Cold();
+            using var cold = CompiledProgramCache.Cold(emitTree: true);
             return Compile();
         }
     }
@@ -217,7 +220,9 @@ public static class ArchOracle
         var diagnostics = new StringBuilder();
         var csharp = new StringBuilder();
         var program = new StringBuilder();
-        bool anyCSharp = false, anyProgram = false, anyClock = false, anyAmbient = false;
+        var trees = new StringBuilder();
+        var il = new StringBuilder();
+        bool anyCSharp = false, anyProgram = false, anyClock = false, anyAmbient = false, anyTree = false, anyIl = false;
         var absent = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var (label, o) in parts)
         {
@@ -230,13 +235,26 @@ public static class ArchOracle
                 anyProgram = true;
                 program.Append("== ").Append(label).Append('\n').Append(o.Program).Append('\n');
             }
+            if (o.TreeHash is not null)
+            {
+                anyTree = true;
+                trees.Append("== ").Append(label).Append('\n').Append(o.TreeHash).Append('\n');
+            }
+
+            if (o.IlHash is not null)
+            {
+                anyIl = true;
+                il.Append("== ").Append(label).Append('\n').Append(o.IlHash).Append('\n');
+            }
+
             if (o.CSharp is null) continue;
             anyCSharp = true;
             csharp.Append("== ").Append(label).Append('\n').Append(o.CSharp);
         }
 
         return new(anyCSharp ? csharp.ToString() : null, diagnostics.ToString(),
-            anyClock ? ClockProgram : anyAmbient ? AmbientProgram : anyProgram ? Sha256(program.ToString()) : null, [.. absent]);
+            anyClock ? ClockProgram : anyAmbient ? AmbientProgram : anyProgram ? Sha256(program.ToString()) : null, [.. absent],
+            anyTree ? Sha256(trees.ToString()) : null, anyIl ? Sha256(il.ToString()) : null);
     }
 
     /// <summary>Told the path of each assembly an observed compile wrote, before its scratch directory is removed (kb/Work PB6850:
@@ -268,7 +286,32 @@ public static class ArchOracle
         // named ClockProgram, repeatably, and the differential never carries it (kb/Work PB4333).
         return new(csharp is null ? null : Portable(csharp, scratch), Portable(diagnostics.ToString(), scratch),
             r.Inputs.ReadsCompilationTime && r.Success ? ClockProgram : Ambient(r, scratch) ? AmbientProgram : ProgramDigest(r),
-            AbsentOutside(r, scratch));
+            AbsentOutside(r, scratch), TreeHash(r, scratch), RoslynIlHash(r, scratch));
+    }
+
+    /// <summary>THE EMIT TREE'S HASH (kb/Work PB6856): SHA-256 of the <c>.tree.txt</c> the cold compile wrote beside the assembly
+    /// (<c>RoslynBackend.TreeFile</c>: the checker's verdict, then <c>EmitTreeDump</c>), portable and with the WHEN-COMPILED stamp
+    /// masked as the C# text's is. Null when the compile wrote none (the back end never lowered, or a back end that does not lower through the
+    /// tree).</summary>
+    private static string? TreeHash(CompilerDriver.Result r, string scratch)
+    {
+        string? file = r.OutputFiles.FirstOrDefault(f => f.EndsWith(".tree.txt", StringComparison.Ordinal));
+        if (file is null) return null;
+        string text = File.ReadAllText(file);
+        if (r.Inputs.ReadsCompilationTime) text = WhenCompiledStamp.Replace(text, "<when-compiled>");
+        return Sha256(Portable(text, scratch));
+    }
+
+    /// <summary>THE ROSLYN-IL HASH (kb/Work PB6856; plan r2 section 2): SHA-256 of <see cref="IlDecodedView"/> of the assembly the compile wrote,
+    /// WITHOUT its PDB (the sequence points follow the C# text's layout, which a presentation change moves) and without the MVID (the view never
+    /// renders it), portable as the C# text is (a string constant may name the scratch directory). Two C# texts that compile to one hash differ in
+    /// presentation only. <see cref="ClockProgram"/> for a compilation that read the compile clock (its time is baked into the bytes); null when
+    /// no assembly was written.</summary>
+    private static string? RoslynIlHash(CompilerDriver.Result r, string scratch)
+    {
+        if (!r.Success || string.IsNullOrEmpty(r.OutputDll) || !File.Exists(r.OutputDll)) return null;
+        if (r.Inputs.ReadsCompilationTime) return ClockProgram;
+        return Sha256(Portable(IlDecodedView.Decode(File.ReadAllBytes(r.OutputDll), pdb: null), scratch));
     }
 
     /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Pipeline.CompilationInputs"/> (kb/Work
@@ -362,7 +405,8 @@ public static class ArchOracle
     /// <summary>
     /// <c>capture --out DIR [--jobs N]</c> compiles every case and writes, under DIR, each case's emitted C#
     /// (<c>&lt;id&gt;.g.cs</c>) and diagnostic stream (<c>&lt;id&gt;.diag.txt</c>), <c>cases.tsv</c> — one line
-    /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics.
+    /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics, the TreeHash and the
+    /// RoslynIlHash (<c>-</c> when none; kb/Work PB6856).
     /// <c>digests --out FILE [--only IDS] [--jobs N]</c> compiles every case (or only those the file IDS names, one id a line) and writes FILE alone, one line per case: id, population,
     /// the C# digest, the diagnostics digest and the PROGRAM digest (<c>-</c> when none, <c>clock</c> for a compilation
     /// that read the compile clock, <c>ambient</c> for one that read another ambient input; <c>!</c> for each when the case
@@ -466,7 +510,7 @@ public static class ArchOracle
             Directory.CreateDirectory(Path.GetDirectoryName(stem)!);
             File.WriteAllText(stem + ".diag.txt", o.Diagnostics);
             if (o.CSharp is not null) File.WriteAllText(stem + ".g.cs", o.CSharp);
-            lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}";
+            lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}\t{o.TreeHash ?? "-"}\t{o.IlHash ?? "-"}";
         });
 
         if (!failures.IsEmpty)
