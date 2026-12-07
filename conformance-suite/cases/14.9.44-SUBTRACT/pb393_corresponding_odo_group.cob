@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.44.3-6, GR-14.9.44.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB393. ISO 1989:2023 14.9.44.3 SR6: "Identifier-4 and identifier-5 shall be alphanumeric group
       *> items, national group items, variable-length groups, or strongly-typed group items and shall not be
@@ -28,14 +27,18 @@
        01 DST.
           05 P PIC 9(4) VALUE 10.
           05 Q PIC X(2) OCCURS 1 TO 5 TIMES DEPENDING ON CNT.
+       01  P-E1 PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "QQ" TO Q OF DST (1).
            SUBTRACT CORRESPONDING SRC FROM DST.
-           DISPLAY "S=" P OF DST.
+           MOVE P OF DST TO P-E1
+           DISPLAY "S=" P-E1.
            ADD CORRESPONDING SRC TO DST.
-           DISPLAY "A=" P OF DST.
+           MOVE P OF DST TO P-E1
+           DISPLAY "A=" P-E1.
            MOVE CORRESPONDING SRC TO DST.
-           DISPLAY "M=" P OF DST.
+           MOVE P OF DST TO P-E1
+           DISPLAY "M=" P-E1.
            DISPLAY "Q=[" Q OF DST (1) "]".
            STOP RUN.

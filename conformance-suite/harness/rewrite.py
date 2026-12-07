@@ -30,7 +30,7 @@ with a BLANK WHEN ZERO clause is numeric edited already (§1985:VI.5.4.4 GR2) an
 another numeric-edited item is a move §1985:VI.6.19.4 GR3d forbids. Only a DISPLAY the rewrite changes is moved to a line
 of its own; the test's other text keeps its layout, and pseudo-text (`== ... ==`) is never read as statements.
 It NEVER GUESSES: a continuation or debugging line inside the DISPLAY, a qualifier written with a separator or across
-lines, a reference modification, a subscript that spans lines, a name declared in two forms, a name too long for its edited
+lines, a subscript that spans lines, a name declared in two forms, a name too long for its edited
 item, an edited name the program already uses and a line that cannot be broken are SKIPped with the reason (a DISPLAY with
 UPON is left as it is); a signed item whose sign is not separate and any other item it does not recognise is left for the
 lint to refuse. Each verdict is one line: `OK`, `SKIP <reason>`, `DIFF` or `FAIL`.
@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import glob
 import re
 import subprocess
 import sys
@@ -48,6 +49,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
+EDITIONS = ("85", "2002", "2014", "2023")
 HARNESS = Path(__file__).resolve().parent
 REPO = HARNESS.parents[1]
 sys.path.insert(0, str(HARNESS))
@@ -94,15 +96,32 @@ def global_names(lines: list[str]) -> set[str]:
     return cobol.global_names(_data(lines))
 
 
+def _in_comma_mode(lines: list[str]) -> bool:
+    return bool(re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(_body(x) for x in lines if _code(x)), re.I))
+
+
+def _comma(item: cobol.EditableItem | None) -> cobol.EditableItem | None:
+    """The item with its decimal point as DECIMAL-POINT IS COMMA writes it: `,` is the point and `.` an insertion
+    character (§1985:VI.5.9.4 GR8d)."""
+    return item if item is None else cobol.EditableItem(item.picture.replace(".", ","), item.is_global)
+
+
 def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
-    """name -> its edited form, of every numeric DISPLAY item of one source unit's `lines` that a numeric-edited item can
-    show as the item shows itself, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
+    """name -> its edited form, of every numeric item of one source unit's `lines` that a numeric-edited item can
+    show as the item shows its value, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
     any layout, the items of a communication description entry, a 66-level entry renaming one item. None marks a name
     declared twice in two forms."""
     items = cobol.editable_items(_data(lines))
-    if re.search(r"DECIMAL-POINT\s+IS\s+COMMA", "\n".join(_body(x) for x in lines if _code(x)), re.I):
-        items = {k: v for k, v in items.items() if v is None or "." not in v.picture}  # there `.` is not the point
-    return items
+    return {k: _comma(v) for k, v in items.items()} if _in_comma_mode(lines) else items
+
+
+def data_items(lines: list[str]) -> dict[str, list[cobol.DataItem]]:
+    """Every entry of each data-name of one source unit's `lines` with its edited form (`cobol_source.data_items`), so a
+    qualified reference (`A OF G`) settles which of several entries of that name it means."""
+    found = cobol.data_items(_data(lines))
+    if not _in_comma_mode(lines):
+        return found
+    return {k: [cobol.DataItem(i.holders, _comma(i.edited)) for i in v] for k, v in found.items()}
 
 
 LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b(?:[^.\"']|\"[^\"]*\"|'[^']*')*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b",
@@ -127,6 +146,7 @@ class Numerics:
         # declared in program B, the object in program B is the referenced object" (§1985:X.1.3.8.2)
         self.items = {**SPECIAL_REGISTERS, **{n: v for n, v in outer.items() if n not in declared},
                       **numeric_items(lines)}
+        self.entries = data_items(lines)
         body = "\n".join(_body(x) for x in lines if _code(x))
         self.linage: dict[str, cobol.EditableItem | None] = {}
         for file_name, size in LINAGE.findall(body):
@@ -144,8 +164,16 @@ class Numerics:
     def __contains__(self, name: str) -> bool:
         return name in self.items or (name == "LINAGE-COUNTER" and bool(self.linage))
 
-    def item(self, name: str, qualifiers: list[str], at: int) -> cobol.EditableItem:
-        """The edited form of the reference `name` qualified by `qualifiers`; Skip when it is not one number."""
+    def item(self, name: str, qualifiers: list[str], at: int) -> cobol.EditableItem | None:
+        """The edited form of the reference `name` qualified by `qualifiers`; None when the reference is to an entry no
+        edited item shows (`NI OF G2` alphabetic beside a numeric `NI OF G1`), which is left as written; Skip when it is
+        not one number of known size."""
+        held = self.entries.get(name)
+        if held and qualifiers:
+            asked = {q.upper() for q in qualifiers}
+            forms = {x.edited for x in held if asked <= x.holders}
+            if len(forms) == 1:
+                return next(iter(forms))
         if name in self.items:
             found = self.items[name]
         elif qualifiers:
@@ -184,10 +212,10 @@ def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tup
     moves: list[tuple[str, str]] = []
     depth = 0   # parentheses open before the word: a subscript or reference modification stays as written
     for k in range(0, len(parts), 2):
-        s, out, pos = parts[k], [], 0
+        s, out, pos, left = parts[k], [], 0, 0   # `left`: where the operands left as written end
         for m in WORD.finditer(s):
             nm = m.group(0).upper()
-            if m.start() < pos or nm not in nums:
+            if m.start() < max(pos, left) or nm not in nums:
                 continue
             if depth + s[:m.start()].count("(") - s[:m.start()].count(")") > 0:
                 continue
@@ -212,10 +240,15 @@ def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tup
                     raise Skip(f"subscript of {nm} spans lines at line {at}")
                 inner = after[sub.end():close]
                 if ":" in inner:
-                    raise Skip(f"reference modification of {nm} at line {at}")
+                    left = end + close + 1   # a reference-modified item of usage display is alphanumeric (§2023:8.4.3.3.4 GR2)
+                    continue
                 ref += " (" + " ".join(inner.split()) + ")"
                 end += close + 1
-            name = edited(nm, ref, nums.item(nm, qualifiers, at))
+            item = nums.item(nm, qualifiers, at)
+            if item is None:
+                left = end
+                continue
+            name = edited(nm, ref, item)
             moves.append((ref, name))
             out.append(s[pos:m.start()] + name)
             pos = end
@@ -342,10 +375,11 @@ UNIT = re.compile(r"^.{6} +PROGRAM-ID\b", re.I)
 SECTION_AFTER_WS = r"^.{6} +((LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION)"
 
 
-def rewrite(text: str) -> str:
+def rewrite(text: str, suppress: str = "Z") -> str:
     """The rewritten program; raises Skip with the reason when the rewrite does not reach it. Each source unit (a
     PROGRAM-ID paragraph to the next, a contained program a unit of its own) is rewritten by its own data descriptions
-    and gets its own edited items."""
+    and gets its own edited items. `suppress` is the character the edited pictures suppress with: `Z`, or `*` for the
+    second run that proves each field (`field_suppressed`)."""
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
     starts = [k for k, x in enumerate(lines) if _code(x) and UNIT.match(x)]
@@ -361,13 +395,17 @@ def rewrite(text: str) -> str:
         # The global names a unit sees are those of the programs that contain it, the units still open at its
         # PROGRAM-ID (their END PROGRAM after it), the nearest container's deciding; a sibling's are not: "A global
         # name may be referenced in the program in which it is declared or in any programs which are directly or
-        # indirectly contained within that program" (§1985:X.1.3.8.2). A global name of another form is None, so a
-        # reference to it is never rewritten as a number.
+        # indirectly contained within that program" (§1985:X.1.3.8.2). A global name declared in two forms is None, so a
+        # reference to it is never guessed; one that is no number at all is left as written.
         outer: dict[str, cobol.EditableItem | None] = {}
         for j in range(k):
             if ends[j] > a:
-                outer.update({n: own[j].get(n) for n in globals_[j]})
-        unit = _rewrite_unit(lines[a:b], a, text, outer)
+                for n in globals_[j]:
+                    if n in own[j]:
+                        outer[n] = own[j][n]   # a number, or None when also declared in another form
+                    else:
+                        outer.pop(n, None)     # not a number: it hides a farther container's number of that name
+        unit = _rewrite_unit(lines[a:b], a, text, suppress, outer)
         reached = reached or unit is not None
         out += unit if unit is not None else lines[a:b]
     if not reached:
@@ -388,7 +426,7 @@ def _program_end(lines: list[str], start: int) -> int:
     return len(lines)
 
 
-def _rewrite_unit(unit: list[str], first: int, text: str,
+def _rewrite_unit(unit: list[str], first: int, text: str, suppress: str,
                   outer: dict[str, cobol.EditableItem | None]) -> list[str] | None:
     """The lines of one source unit, its first the line at index `first` of the text, with each numeric DISPLAY operand
     routed through an edited item; None when the unit DISPLAYs no numeric item."""
@@ -452,7 +490,7 @@ def _rewrite_unit(unit: list[str], first: int, text: str,
         i += 1
     if not used:
         return None
-    items = [f"       01  {nm} PIC {picture}." for nm, picture in used.items()]
+    items = [f"       01  {nm} PIC {picture.replace('Z', suppress)}." for nm, picture in used.items()]
     ws = next((k for k, x in enumerate(out) if _code(x) and re.match(r"^.{6} +WORKING-STORAGE\s+SECTION", x, re.I)),
               None)
     if ws is not None:
@@ -497,42 +535,80 @@ def zero_suppressed(old: str, new: str) -> bool:
     return True
 
 
-def verdict(path: Path, work: Path, run) -> tuple[str, str | None, str | None]:
-    """(the verdict line, the rewritten text, the new output) for one test. `run(program path, std, files beside it)` returns the
-    program's standard output, or raises ProbeFailed with the reason when it could not be run."""
+def expected_outputs(path: Path, text: str) -> dict[Path, str]:
+    """Each expected-output file the test's editions read (`<id>.<edition>.out` where it exists, else `<id>.out`, §3.1,
+    generate.py `outputs`), with the first edition that reads it: the program is proved at that edition, so a test whose
+    expected output differs by edition has every file proved by its own run. The test is proved at 85 first. Skip when an
+    expected output varies by a named item (`<id>.<item>=<value>.out`), which this tool does not run."""
+    accept = re.search(r"^(?:      )?\*> accept: \[([^\]]*)\]", text, re.M)
+    editions = ["85"] + [e for e in (x.strip() for x in (accept.group(1).split(",") if accept else [])) if e and e != "85"]
+    for out in path.parent.glob(glob.escape(path.stem) + ".*.out"):
+        tail = out.name[len(path.stem) + 1:-len(".out")]
+        if tail not in EDITIONS:
+            raise Skip(f"an expected output varies by a named item ({out.name})")
+    found: dict[Path, str] = {}
+    for e in editions:
+        per_edition = path.with_name(f"{path.stem}.{e}.out")
+        found.setdefault(per_edition if per_edition.is_file() else path.with_suffix(".out"), e)
+    return found
+
+
+def field_suppressed(old: str, new: str, filled: str) -> bool:
+    """`new` is `old` with the leading zeros of each edited FIELD turned to spaces, proved by a second run: `filled` is the
+    output of the same program with `*` (check protect) for every `Z`, so each suppressed position is marked where it is,
+    whether or not a digit precedes it (`0707` from two adjacent fields is `07 7`, which `zero_suppressed` cannot tell from
+    a broken digit). The old output holds no `*` of its own, `filled` is it with `*` where a zero went, and `new` is
+    `filled` with a space there."""
+    return "*" not in old and filled.replace("*", "0") == old and filled.replace("*", " ") == new
+
+
+def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, str] | None]:
+    """(the verdict line, the rewritten text, each expected-output file with its new content) for one test.
+    `run(program path, std, files beside it, standard input file or None)` returns the program's standard output, or
+    raises ProbeFailed with the reason when it could not be run."""
     text = path.read_bytes().decode("utf-8")
     try:
         new = rewrite(text)
+        expected = expected_outputs(path, text)
     except Skip as e:
         return f"SKIP {path.name}: {e}", None, None
-    declared = re.findall(r"^(?:      )?\*> (stdin|servers|build): ", text, re.M)
-    if declared:  # the probe runner feeds no input and collects no file: a run here would prove nothing
+    declared = re.findall(r"^(?:      )?\*> (servers|build): ", text, re.M)
+    if declared:  # the probe runner collects no file and starts no server: a run here would prove nothing
         return f"SKIP {path.name}: declares {declared[0]}, which the probe run does not supply", None, None
     beside = []
     for listed in re.findall(r"^(?:      )?\*> files: \[([^\]]*)\]", text, re.M):
         beside += [path.parent / n.strip() for n in listed.split(",") if n.strip()]
+    fed = re.search(r"^(?:      )?\*> stdin: (\S+)", text, re.M)
+    stdin = path.parent / fed.group(1) if fed else None
     tmp = work / "rw" / path.name
     tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_bytes(new.encode("utf-8"))
+    outs: dict[Path, str] = {}
     try:
-        got = run(tmp, "85", beside)
+        for file, edition in expected.items():
+            newout = normalize(run(tmp, edition, beside, stdin))
+            oldout = normalize(file.read_bytes().decode("utf-8"))
+            if not zero_suppressed(oldout, newout):
+                filled = work / "filled" / path.name
+                filled.parent.mkdir(parents=True, exist_ok=True)
+                filled.write_bytes(rewrite(text, "*").encode("utf-8"))
+                if not field_suppressed(oldout, newout, normalize(run(filled, edition, beside, stdin))):
+                    return f"DIFF {path.name}: the new output is not the old one under zero suppression", None, None
+            outs[file] = newout
     except ProbeFailed as e:
         return f"FAIL {path.name}: {e}", None, None
-    newout = normalize(got)
-    oldout = normalize(path.with_suffix(".out").read_bytes().decode("utf-8"))
-    if not zero_suppressed(oldout, newout):
-        return f"DIFF {path.name}: the new output is not the old one under zero suppression", None, None
-    return f"OK   {path.name}", new, newout
+    return f"OK   {path.name}", new, outs
 
 
 def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_probe.py"):
     """The program runner: `run_probe.py` at this checkout (`probe`), its standard output returned. A run that left no
     standard output, or an empty one after a non-zero exit, raises ProbeFailed with the first line run_probe printed (the
     REFUSED line when no compiler is built, the compiler's first diagnostic when the program did not compile)."""
-    def run(program: Path, std: str, beside: list[Path]) -> str:
+    def run(program: Path, std: str, beside: list[Path], stdin: Path | None) -> str:
         runs = work / "runs"
         done = subprocess.run([sys.executable, str(probe), "--root", str(runs), "--std", std, "--tree", str(REPO)]
-                              + [a for b in beside for a in ("--with", str(b))] + [str(program)],
+                              + [a for b in beside for a in ("--with", str(b))]
+                              + (["--stdin", str(stdin)] if stdin else []) + [str(program)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         found = sorted(runs.glob(program.stem + "-[0-9][0-9][0-9]"))
         so = found[-1] / "stdout.txt" if found else None
@@ -545,11 +621,12 @@ def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_prob
     return run
 
 
-def apply(path: Path, new: str, newout: str) -> None:
+def apply(path: Path, new: str, outs: dict[Path, str]) -> None:
+    """Write the rewritten test and each expected-output file the proof covers, its final newline kept."""
     path.write_bytes(new.encode("utf-8"))
-    out = path.with_suffix(".out")
-    had_newline = out.read_bytes().endswith(b"\n")
-    out.write_bytes((newout + ("\n" if had_newline else "")).encode("utf-8"))
+    for out, newout in outs.items():
+        had_newline = out.read_bytes().endswith(b"\n")
+        out.write_bytes((newout + ("\n" if had_newline else "")).encode("utf-8"))
 
 
 def main(argv: list[str] | None = None) -> int:

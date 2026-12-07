@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.63.4-19]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB560 - ONE recipe places a level-88 literal, and the ROUND TRIP proves it. ISO 14.9.39.4 GR6:
       *> "the literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable
@@ -43,10 +42,12 @@
           88 B-TEXT VALUE "WXYZ".
        01 WS-C PIC X(5).
           88 C-AB VALUE ALL "AB".
+       01  A-PK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            SET A-SEVEN TO TRUE
-           DISPLAY "A=[" A-PK "]"
+           MOVE A-PK TO A-PK-E
+           DISPLAY "A=[" A-PK-E "]"
            IF A-SEVEN DISPLAY "A-TRUE" ELSE DISPLAY "A-FALSE" END-IF
            SET B-TEXT TO TRUE
            DISPLAY "B=[" WS-B "]"

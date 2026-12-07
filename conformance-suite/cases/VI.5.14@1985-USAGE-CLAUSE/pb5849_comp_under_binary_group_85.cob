@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.14.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5849 (the ruling: kb/Work/PB5683/
       *> 2026-11-16-ruling-same-usage.md). §1985:VI.5.14.3 SR2: a
@@ -27,8 +26,10 @@
        01 G USAGE BINARY.
           05 S.
              10 E1 PIC S9(4) USAGE COMPUTATIONAL.
+       01  E1-E PIC +9999.
        PROCEDURE DIVISION.
        P0.
            MOVE 1 TO E1.
-           DISPLAY E1.
+           MOVE E1 TO E1-E
+           DISPLAY E1-E.
            STOP RUN.

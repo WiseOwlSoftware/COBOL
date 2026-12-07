@@ -3,7 +3,6 @@
       *> rules: [GR-14.7.6-3, 1985-GR-VI.6.4.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.7.6 GR3 — ADD/SUBTRACT CORRESPONDING pairs a
       *>   same-named item only when BOTH are numeric data items.
@@ -44,15 +43,27 @@
           05 C PIC 9(3).
           05 D PIC ZZ9.
           05 E PIC 9(3) BLANK WHEN ZERO.
+       01  A-E1 PIC ZZ9.
+       01  C-E1 PIC ZZ9.
+       01  D-E1 PIC ZZ9.
+       01  E-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 5 TO A OF G1 D OF G1 E OF G1.
            MOVE "007" TO C OF G1.
            MOVE 10 TO A OF G2 C OF G2 D OF G2 E OF G2.
            ADD CORRESPONDING G1 TO G2.
-           DISPLAY "ADD A=" A OF G2 " C=" C OF G2 " D=" D OF G2
-                   " E=" E OF G2.
+           MOVE A OF G2 TO A-E1
+           MOVE C OF G2 TO C-E1
+           MOVE D OF G2 TO D-E1
+           MOVE E OF G2 TO E-E1
+           DISPLAY "ADD A=" A-E1 " C=" C-E1 " D=" D-E1
+                   " E=" E-E1.
            SUBTRACT CORRESPONDING G1 FROM G2.
-           DISPLAY "SUB A=" A OF G2 " C=" C OF G2 " D=" D OF G2
-                   " E=" E OF G2.
+           MOVE A OF G2 TO A-E1
+           MOVE C OF G2 TO C-E1
+           MOVE D OF G2 TO D-E1
+           MOVE E OF G2 TO E-E1
+           DISPLAY "SUB A=" A-E1 " C=" C-E1 " D=" D-E1
+                   " E=" E-E1.
            STOP RUN.

@@ -65,11 +65,12 @@ def case_04_a_one_digit_item_goes_through_a_one_character_alphanumeric_item(expe
 def case_05_each_case_it_does_not_reach_is_skipped_with_its_reason(expect):
     expect.equal("a program with no PROGRAM-ID paragraph", _skipped("       PROCEDURE DIVISION.\n"),
                  "no PROGRAM-ID paragraph")
-    expect("a reference modification of the numeric item",
-           "reference modification" in (_skipped(_prog(["01  A PIC 99."], ["DISPLAY A (1:1)."])) or ""))
+    refmod = T.rewrite(_prog(["01  A PIC 99.", "01  B PIC 99."], ["DISPLAY A (1:1) B."]))
+    expect("a reference-modified item of usage display is alphanumeric (§2023:8.4.3.3.4 GR2): left as written, the whole one edited",
+           "DISPLAY A (1:1) B-E." in refmod and "A-E" not in refmod, refmod)
     expect.equal("no numeric operand", _skipped(_prog(["01  A PIC X."], ['DISPLAY "X".'])), "no numeric operand found")
-    expect.equal("a signed item is not recognized, so there is no operand",
-                 _skipped(_prog(["01  A PIC S99."], ["DISPLAY A."])), "no numeric operand found")
+    expect.equal("a numeric-edited item is displayed as it is, so there is no operand",
+                 _skipped(_prog(["01  A PIC 99.9."], ["DISPLAY A."])), "no numeric operand found")
     expect("an edited name the program already uses", "already used" in (_skipped(_prog(
         ["01  A PIC 99.", "01  A-E PIC X."], ["DISPLAY A."])) or ""))
     try:
@@ -139,24 +140,24 @@ def case_09_a_proven_rewrite_is_written_and_a_differing_one_is_not(expect):
     src = "*> accept: [85]\n" + _prog(["01  CNT PIC 9(3) VALUE 7."], ["DISPLAY CNT."])
     case.write_text(src, encoding="utf-8", newline="")
     case.with_suffix(".out").write_text("007\n", encoding="utf-8", newline="")
-    line, new, newout = T.verdict(case, root / "work", lambda program, std, beside: "  7\n" if std == "85" else None)
-    expect.equal("a zero-suppressed output proves the rewrite", [line, newout], [f"OK   t.cob", "  7"])
-    T.apply(case, new, newout)
+    line, new, outs = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  7\n" if std == "85" else None)
+    expect.equal("a zero-suppressed output proves the rewrite", [line, list(outs.values())], [f"OK   t.cob", ["  7"]])
+    T.apply(case, new, outs)
     expect.equal("applied: the test and its expected output are the rewritten ones, the final newline kept",
                  [case.read_text(encoding="utf-8").count("CNT-E"), case.with_suffix(".out").read_text(encoding="utf-8")],
                  [3, "  7\n"])
     case.write_text(src, encoding="utf-8", newline="")
     case.with_suffix(".out").write_text("007\n", encoding="utf-8", newline="")
-    line2, new2, _ = T.verdict(case, root / "work", lambda program, std, beside: "  9\n")
+    line2, new2, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "  9\n")
     expect("a different digit is DIFF and nothing is returned to write", line2.startswith("DIFF") and new2 is None, line2)
-    def refused(program, std, beside):
+    def refused(program, std, beside, stdin):
         raise T.ProbeFailed("run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler")
     line3, _, _ = T.verdict(case, root / "work", refused)
     expect.equal("a run that could not be made is FAIL and quotes run_probe's reason",
                  line3, "FAIL t.cob: run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler")
-    case.write_text("*> stdin: in.txt\n" + src, encoding="utf-8", newline="")
-    line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside: "x")
-    expect("a test that declares stdin is skipped", line4.startswith("SKIP") and "stdin" in line4, line4)
+    case.write_text("*> build: [{self}]\n" + src, encoding="utf-8", newline="")
+    line4, _, _ = T.verdict(case, root / "work", lambda program, std, beside, stdin: "x")
+    expect("a test that declares a build is skipped", line4.startswith("SKIP") and "build" in line4, line4)
 
 
 def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
@@ -167,7 +168,7 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
     program = root / "t.cob"
     program.write_text("x", encoding="utf-8", newline="")
     try:
-        T.probe_runner(root / "work", refusing)(program, "85", [])
+        T.probe_runner(root / "work", refusing)(program, "85", [], None)
     except T.ProbeFailed as e:
         expect.equal("the refusal, its exit status and no claim about the program's output", str(e),
                      "run_probe exit 2 left no standard output: run_probe: REFUSED: no compiler at x (build the checkout first)")
@@ -176,7 +177,7 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
     quiet = root / "quiet_probe.py"
     quiet.write_text("import sys\nsys.exit(0)\n", encoding="utf-8", newline="\n")
     try:
-        T.probe_runner(root / "work", quiet)(program, "85", [])
+        T.probe_runner(root / "work", quiet)(program, "85", [], None)
     except T.ProbeFailed as e:
         expect("a probe that prints nothing says so", str(e).endswith("it printed nothing"), str(e))
     else:
@@ -187,9 +188,15 @@ def case_10_a_qualified_name_keeps_its_qualification_in_the_move(expect):
     got = T.rewrite(_prog(["01  G.", "    05 A PIC 99.", "01  H.", "    05 A PIC 99."], ["DISPLAY A OF G A IN H."]))
     expect("each qualified reference has its own edited item, the qualifiers kept in the MOVE", all(s in got for s in (
         "MOVE A OF G TO A-E1", "MOVE A IN H TO A-E2", "DISPLAY A-E1 A-E2.")), got)
-    expect("a name declared twice with different digit counts is never guessed",
-           "not one number" in (_skipped(_prog(["01  G.", "    05 A PIC 99.", "01  H.", "    05 A PIC 999."],
-                                               ["DISPLAY A OF G."])) or ""))
+    twice = ["01  G.", "    05 A PIC 99.", "01  H.", "    05 A PIC 999."]
+    expect("a name declared twice with different digit counts is never guessed when no qualifier settles it",
+           "not one number" in (_skipped(_prog(twice, ["DISPLAY A."])) or ""))
+    settled = T.rewrite(_prog(twice, ["DISPLAY A OF G A OF H."]))
+    expect("a qualifier settles it: each reference has the edited item of the entry it names",
+           "01  A-E1 PIC Z9." in settled and "01  A-E2 PIC ZZ9." in settled, settled)
+    mixed = T.rewrite(_prog(["01  G.", "    05 N PIC 9(5).", "01  H.", "    05 N PIC A(5)."], ["DISPLAY N OF G N OF H."]))
+    expect("a reference to the entry no edited item shows is left as written", "DISPLAY N-E1 N OF H." in mixed
+           and "MOVE N OF G TO N-E1" in mixed, mixed)
 
 
 def case_11_each_source_unit_gets_its_own_edited_items(expect):
@@ -238,8 +245,9 @@ def case_15_a_separate_sign_and_a_decimal_point_are_kept_by_the_edited_picture(e
     dec = T.rewrite(_prog(["01  D PIC 9(3)V99.", "01  E PIC 9V9."], ["DISPLAY D E."]))
     expect("an unsigned decimal item shows its point and suppresses the leading zeros of its integer part",
            "01  D-E PIC ZZ9.99." in dec and "01  E-E PIC Z9.9." in dec, dec)
-    expect.equal("an embedded sign is the implementor's and no edited picture shows it",
-                 _skipped(_prog(["01  A PIC S9(4)."], ["DISPLAY A."])), "no numeric operand found")
+    signed = T.rewrite(_prog(["01  A PIC S9(4) VALUE -12.", "01  B PIC S9V9 SIGN IS TRAILING."], ["DISPLAY A B."]))
+    expect("a signed item whose sign is not separate shows its value through a leading `+`, where it keeps its sign being "
+           "the implementor's", "01  A-E PIC +9999." in signed and "01  B-E PIC +9.9." in signed, signed)
 
 
 def case_16_an_item_with_blank_when_zero_is_numeric_edited_and_left_alone(expect):
@@ -282,9 +290,107 @@ def case_19_a_global_item_is_seen_only_where_the_standard_says(expect):
     mixed = _prog(["01  G PIC 99 GLOBAL."], ["DISPLAY G."])
     middle = _prog(["01  G PIC XX GLOBAL."], ["DISPLAY G."]).replace("P1", "P2")
     inner = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P3."]).replace("P1", "P3")
-    expect.equal("the nearest container's global G of another form is not guessed at",
-                 _skipped(mixed + middle + inner + "       END PROGRAM P2.\n       END PROGRAM P1.\n"),
-                 "G at line 21 is not one number of known size")
+    got = T.rewrite(mixed + middle + inner + "       END PROGRAM P2.\n       END PROGRAM P1.\n")
+    expect("the nearest container's global G of another form hides the outer number: only P1's own DISPLAY is edited",
+           got.count("MOVE G TO G-E") == 1 and got.count("DISPLAY G.") == 2, got)
+    both = _prog(["01  G PIC 99 GLOBAL.", "01  G PIC X GLOBAL."], ["DISPLAY G."])
+    twice = _prog(["01  Q PIC X."], ["DISPLAY G.", "END PROGRAM P2."]).replace("P1", "P2")
+    expect.equal("a global G declared in two forms is not guessed at",
+                 _skipped(both + twice + "       END PROGRAM P1.\n"), "G at line 8 is not one number of known size")
+
+
+def case_20_a_computational_item_with_a_picture_shows_its_value(expect):
+    # kb/Work PB6843: the display form of a binary or packed item is the implementor's (§3.3), its value is not
+    got = T.rewrite(_prog(["01  B PIC S9(4) COMP.", "01  P PIC 9(3) COMP-3.", "01  Q PIC S99V99 PACKED-DECIMAL."],
+                          ["DISPLAY B P Q."]))
+    expect("binary and packed items are shown through a signed or zero-suppressed edited item", all(s in got for s in (
+        "01  B-E PIC +9999.", "01  P-E PIC ZZ9.", "01  Q-E PIC +99.99.")), got)
+    floating = _skipped(_prog(["01  F COMP-1.", "01  G COMP-2."], ["DISPLAY F G."]))
+    expect.equal("a floating-point item has no PICTURE to edit and stays", floating, "no numeric operand found")
+    group = _skipped(_prog(["01  G.", "    05 N PIC S9(4) COMP."], ["DISPLAY G."]))
+    expect.equal("a group holding a signed item is not one numeric item and stays", group, "no numeric operand found")
+    counter = T.rewrite(_prog(["01  C PIC 9(4) COMP."], ["DISPLAY C."]))
+    expect("an unsigned binary item is zero-suppressed like a display item", "01  C-E PIC ZZZ9." in counter, counter)
+
+
+def case_20b_a_scaled_item_shows_its_algebraic_value(expect):
+    # §1985:VI.5.9.4 GR8 (symbol P): an elementary MOVE from a scaled item uses "the algebraic value of the data item"
+    got = T.rewrite(_prog(["01  R PIC 99PP.", "01  F PIC VPP9.", "01  S PIC S9(3)PP."], ["DISPLAY R F S."]))
+    expect("trailing P positions are integer digits of the value, leading ones fraction digits", all(s in got for s in (
+        "01  R-E PIC ZZZ9.", "01  F-E PIC .999.", "01  S-E PIC +99999.")), got)
+
+
+def case_21_a_comma_for_the_decimal_point_is_the_edited_pictures_too(expect):
+    # §1985:VI.5.9.4 GR8d: with DECIMAL-POINT IS COMMA the functions of comma and period are exchanged in a PICTURE
+    head = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P1.\n       ENVIRONMENT DIVISION.\n"
+            "       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           DECIMAL-POINT IS COMMA.\n"
+            "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n")
+    got = T.rewrite(head + "       01  R PIC S9(3)V99.\n       01  U PIC 9V9.\n       PROCEDURE DIVISION.\n"
+                    "           DISPLAY R U.\n")
+    expect("the point is a comma in the edited pictures", "01  R-E PIC +999,99." in got and "01  U-E PIC Z9,9." in got, got)
+
+
+def case_22_an_expected_output_that_differs_by_edition_is_proved_by_its_own_run(expect):
+    root = scratch_dir("rewrite-editions-")
+    case = root / "cases" / "t.cob"
+    case.parent.mkdir(parents=True)
+    src = "*> accept: [85, 2002, 2023]\n" + _prog(["01  CNT PIC 9(3) VALUE 7."], ["DISPLAY CNT."])
+    case.write_text(src, encoding="utf-8", newline="")
+    case.with_suffix(".out").write_text("008\n", encoding="utf-8", newline="")
+    case.with_suffix(".85.out").write_text("007\n", encoding="utf-8", newline="")
+    ran = []
+
+    def run(program, std, beside, stdin):
+        ran.append(std)
+        return "  7\n" if std == "85" else "  8\n"
+    line, new, outs = T.verdict(case, root / "work", run)
+    expect.equal("85 reads its own file and 2002 the base file: each is proved at its first edition",
+                 [line, ran, sorted(p.name for p in outs)], ["OK   t.cob", ["85", "2002"], ["t.85.out", "t.out"]])
+    T.apply(case, new, outs)
+    expect.equal("each expected output is rewritten", [case.with_suffix(".out").read_text(encoding="utf-8"),
+                                                       case.with_suffix(".85.out").read_text(encoding="utf-8")],
+                 ["  8\n", "  7\n"])
+    case.write_text(src, encoding="utf-8", newline="")
+    case.with_name("t.9=one.out").write_text("1\n", encoding="utf-8", newline="")
+    line2, _, _ = T.verdict(case, root / "work", run)
+    expect("an expected output named by an item is not run", line2.startswith("SKIP") and "named item" in line2, line2)
+
+
+def case_23_adjacent_fields_are_proved_field_by_field(expect):
+    # `0707` is two adjacent PIC 99 fields: zero suppression gives `07 7`, which no digit-run rule can tell from a broken
+    # digit, so a second run with `*` for each `Z` marks every suppressed position (kb/Work PB6842)
+    expect("the digit-run rule refuses it", not T.zero_suppressed("L=0707", "L=07 7"))
+    expect("the marked run proves it", T.field_suppressed("L=0707", "L=07 7", "L=07*7"))
+    expect("a digit that really changed is not proved", not T.field_suppressed("L=0707", "L=07 8", "L=07*8"))
+    expect("an output with a `*` of its own is not proved", not T.field_suppressed("L=*707", "L=* 7", "L=**7"))
+    root = scratch_dir("rewrite-fields-")
+    case = root / "cases" / "t.cob"
+    case.parent.mkdir(parents=True)
+    case.write_text("*> accept: [85]\n" + _prog(["01  A PIC 99 VALUE 7.", "01  B PIC 99 VALUE 7."], ["DISPLAY A B."]),
+                    encoding="utf-8", newline="")
+    case.with_suffix(".out").write_text("0707\n", encoding="utf-8", newline="")
+    seen = []
+
+    def run(program, std, beside, stdin):
+        seen.append(program.parent.name)
+        return "07*7\n" if program.parent.name == "filled" else "07 7\n"
+    line, _, outs = T.verdict(case, root / "work", run)
+    expect.equal("the Z-run differs by the digit-run rule and the `*` run proves it",
+                 [line, seen, list(outs.values())], ["OK   t.cob", ["rw", "filled"], ["07 7"]])
+    star = T.rewrite("*> x\n" + _prog(["01  A PIC 99."], ["DISPLAY A."]), "*")
+    expect("the marked program suppresses with `*`", "01  A-E PIC *9." in star, star)
+
+
+def case_24_a_declared_stdin_reaches_the_run(expect):
+    root = scratch_dir("rewrite-stdin-")
+    case = root / "cases" / "t.cob"
+    case.parent.mkdir(parents=True)
+    case.write_text("*> accept: [85]\n*> stdin: t.in\n" + _prog(["01  CNT PIC 9(3) VALUE 7."], ["DISPLAY CNT."]),
+                    encoding="utf-8", newline="")
+    case.with_suffix(".out").write_text("007\n", encoding="utf-8", newline="")
+    got = []
+    T.verdict(case, root / "work", lambda program, std, beside, stdin: got.append(stdin) or "  7\n")
+    expect.equal("the program is run with the test's own input file", got, [case.parent / "t.in"])
 
 
 if __name__ == "__main__":

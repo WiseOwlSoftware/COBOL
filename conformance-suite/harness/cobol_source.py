@@ -906,6 +906,16 @@ class _Tree:
     def is_group(self, i: int) -> bool:
         return bool(self.kids[i])
 
+    def holders(self, i: int) -> frozenset[str]:
+        """The names of the groups that hold entry `i`: what a qualifier, `A OF G`, can name for it (§1985:IV.4.2)."""
+        names: set[str] = set()
+        j = self.parent[i]
+        while j is not None:
+            if self.entries[j].name is not None:
+                names.add(self.entries[j].name)
+            j = self.parent[j]
+        return frozenset(names)
+
     def elementary_class(self, i: int) -> str:
         """The class of entry `i` as an elementary item, with the usage and SIGN clause its groups pass to it."""
         e = self.entries[i]
@@ -1069,15 +1079,26 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
     RECORD AREA) is also judged by what the other descriptions of that storage hold. An index-name is an index. A
     name declared twice keeps the classes of both, so an unqualified reference the lint cannot tie to one entry is
     judged by the worst of them."""
-    tree = _Tree(_entries(tokens), shared_record_areas)
     classes: dict[str, set[str]] = {}
+    for name, entries in data_class_entries(tokens, shared_record_areas).items():
+        classes[name] = set().union(*(found for _, found in entries))
+    return classes
+
+
+def data_class_entries(tokens: list[Token],
+                       shared_record_areas: Iterable[Iterable[str]] = ()) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
+    """`{data-name -> (the groups that hold it, what a DISPLAY of it shows) of each entry declaring it}`: `data_classes`
+    by entry, so a qualified reference (`NI OF G2`) is judged by the entry it names (§1985:IV.4.2) and not by every
+    entry of that name."""
+    tree = _Tree(_entries(tokens), shared_record_areas)
+    entries: dict[str, list[tuple[frozenset[str], set[str]]]] = {}
     for i, e in enumerate(tree.entries):
         for idx in e.indexes:
-            classes.setdefault(idx, set()).add(INDEX_CLASS)
+            entries.setdefault(idx, []).append((tree.holders(i), {INDEX_CLASS}))
         found = tree.display_classes(i)
         if e.name and found is not None:
-            classes.setdefault(e.name, set()).update(found)
-    return classes
+            entries.setdefault(e.name, []).append((tree.holders(i), found))
+    return entries
 
 
 @dataclass(frozen=True)
@@ -1090,58 +1111,97 @@ class EditableItem:
     is_global: bool
 
 
-_NUMERIC_PICTURE = re.compile(r"^(S)?(9+)(?:V(9*))?$")
+#: The classes of a numeric item whose VALUE a numeric-edited item shows: the display form of the last two is the
+#: implementor's (§3.3), the value is not.
+_EDITABLE_CLASSES = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUMERIC_COMPUTATIONAL_CLASS})
+#: The numeric PICTUREs a value is read from: an optional `S`, then the digits with an optional `V` (group 2, 3), digits
+#: scaled by `P` positions to the right of them (4, 5: `99PP`, an integer) or `P` positions between the assumed point and
+#: the digits (6, 7: `VPP9`, a fraction).
+_NUMERIC_PICTURE = re.compile(r"^(S)?(?:(9+)(?:V(9*))?|(9+)(P+)V?|V?(P+)(9+))$")
 
 
-def edited_picture(picture: str, sign: str | None, position: str | None) -> str | None:
-    """The numeric-edited PICTURE that shows an item of PICTURE `picture` as its own characters do: an unsigned item
-    through zero suppression (`Z` positions and a final `9`, its decimal point shown as the insertion `.`; one digit
-    and no decimal point through `X`, an
-    alphanumeric item an integer moves to, §1985:VI.6.19.4 GR3e), and an item with a SIGN SEPARATE clause through the
-    fixed insertion sign `+` ahead of its digits (LEADING) or after them (TRAILING), the sign and the digits as the item
-    holds them (a separate sign is "+" or "-", §1985:VI.5.12.4 GR6c). None for any other shape (scaling `P`, an
-    embedded sign)."""
-    expanded = re.sub(r"9\((\d+)\)", lambda m: "9" * int(m.group(1)), picture.upper())
+def edited_picture(picture: str, sign: str | None, position: str | None, operational: bool = False) -> str | None:
+    """The numeric-edited PICTURE that shows the VALUE of an item of PICTURE `picture` as the item's own characters do:
+    an unsigned item through zero suppression (`Z` positions and a final `9`, its decimal point shown as the insertion
+    `.`; one digit and no decimal point through `X`, an alphanumeric item an integer moves to, §1985:VI.6.19.4 GR3e), an
+    item with a SIGN SEPARATE clause through the fixed insertion sign `+` ahead of its digits (LEADING) or after them
+    (TRAILING), the sign and the digits as the item holds them (a separate sign is "+" or "-", §1985:VI.5.12.4 GR6c), and
+    a signed item whose sign is not separate (an `S` in the PICTURE, or `operational` for a sum counter, which has an
+    operational sign, §1985:XIII.3.19.4 GR1) through the same `+` ahead of its digits: where the item keeps its sign is the
+    implementor's, so what is shown is the value, its sign the sign character of a move to a numeric-edited item.
+    A scaled item (`99PP`, `VPP9`) is shown by its value, the `P` positions being digit positions of the value that the
+    item does not store: "the algebraic value of the data item is used rather than the actual character representation" in an
+    elementary MOVE from it (§1985:VI.5.9.4 GR8, the symbol P). None for any other shape."""
+    expanded = re.sub(r"([9P])\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), picture.upper())
     m = _NUMERIC_PICTURE.match(expanded)
-    if m is None or (m.group(1) is not None) != (sign == "separate"):
+    if m is None or (sign == "separate" and m.group(1) is None):
         return None
-    whole, fraction = m.group(2), m.group(3) or ""
-    decimal = "." + fraction if fraction else ""
-    if m.group(1):
-        if position == "LEADING":
-            return "+" + whole + decimal
-        return whole + decimal + "+" if position == "TRAILING" else None
-    if len(whole) == 1 and not fraction:
+    if m.group(2):
+        integer, fraction = len(m.group(2)), len(m.group(3) or "")
+    elif m.group(4):
+        integer, fraction = len(m.group(4)) + len(m.group(5)), 0
+    else:
+        integer, fraction = 0, len(m.group(6)) + len(m.group(7))
+    decimal = "." + "9" * fraction if fraction else ""
+    if m.group(1) or operational:
+        if sign != "separate" or position == "LEADING":
+            return "+" + "9" * integer + decimal
+        return "9" * integer + decimal + "+" if position == "TRAILING" else None
+    if integer == 0:
+        return decimal
+    if integer == 1 and not fraction:
         return "X"
-    return "Z" * (len(whole) - 1 if len(whole) > 1 else 1) + "9" + decimal
+    return "Z" * (integer - 1 if integer > 1 else 1) + "9" + decimal
+
+
+@dataclass(frozen=True)
+class DataItem:
+    """One data description entry a reference by name may mean: the names of the groups that hold it (what a qualifier,
+    `A OF G`, can name, §1985:IV.4.2) and the edited item that shows it, None when no edited item does."""
+
+    holders: frozenset[str]
+    edited: EditableItem | None
+
+
+def data_items(tokens: list[Token]) -> dict[str, list[DataItem]]:
+    """`{data-name -> every entry of that name}` of the data division `tokens` (one source unit, COPY already expanded), in
+    declaration order, each with the edited item that shows it as it shows its value (`edited_picture`) or None: items of
+    usage display, or computational with a PICTURE (binary and packed; the float usages have none), with a PICTURE of `9`
+    positions, an optional `V` (shown by an inserted `.`) and an optional `S`, and a sum counter; the items of a
+    communication description entry (§1985:XIV.2.2.4) and a 66-level entry renaming one such item alone
+    (§1985:VI.5.11.4 GR2), which a qualifier names by the groups of the item it renames."""
+    tree = _Tree(_entries(tokens), ())
+    found: dict[str, list[DataItem]] = {}
+
+    def edited(i: int) -> EditableItem | None:
+        e = tree.entries[i]
+        if e.level in (66, 88) or tree.is_group(i) or e.picture is None or tree.elementary_class(i) not in _EDITABLE_CLASSES:
+            return None
+        pic = edited_picture(e.picture, tree.sign[i], tree.sign_position[i], e.sum_counter)
+        return None if pic is None else EditableItem(pic, tree.is_global[i])
+
+    for i, e in enumerate(tree.entries):
+        if e.name is None or e.level == 88:
+            continue
+        if e.level == 66:
+            target = tree._renamed(i, e.rename_from) if e.rename_thru is None else None
+            found.setdefault(e.name, []).append(
+                DataItem(tree.holders(target) if target is not None else frozenset(), edited(target) if target is not None else None))
+        else:
+            found.setdefault(e.name, []).append(DataItem(tree.holders(i), edited(i)))
+    return found
 
 
 def editable_items(tokens: list[Token]) -> dict[str, EditableItem | None]:
-    """`{data-name -> its edited form}` of the elementary items of the data division `tokens` (one source unit, COPY
-    already expanded) that a numeric-edited item can show character for character (`edited_picture`): items of usage
-    display with a PICTURE of `9` positions, an optional `V` (shown by an inserted `.`) and, with a SIGN SEPARATE clause, an `S`; the items of a
-    communication description entry (§1985:XIV.2.2.4) and a 66-level entry renaming one such item alone
-    (§1985:VI.5.11.4 GR2). A name declared twice in two forms maps to None, so a reference to it is never guessed."""
-    tree = _Tree(_entries(tokens), ())
-    found: dict[str, EditableItem | None] = {}
-
-    def note(name: str | None, item: EditableItem) -> None:
-        if name is not None:
-            found[name] = item if found.get(name, item) == item else None
-
-    for i, e in enumerate(tree.entries):
-        if e.level in (66, 88) or tree.is_group(i) or e.picture is None or tree.elementary_class(i) != NUMERIC_DISPLAY_CLASS:
-            continue
-        pic = edited_picture(e.picture, tree.sign[i], tree.sign_position[i])
-        if pic is None:
-            continue
-        note(e.name, EditableItem(pic, tree.is_global[i]))
-    for i, e in enumerate(tree.entries):
-        if e.level == 66 and e.rename_thru is None:
-            target = tree._renamed(i, e.rename_from)
-            if target is not None and found.get(tree.entries[target].name):
-                note(e.name, found[tree.entries[target].name])
-    return found
+    """`{data-name -> its edited form}` of the names of the data division `tokens` that a numeric-edited item shows as the
+    item shows its value (`data_items`). A name declared twice, in two forms or one of them none an edited item shows,
+    maps to None, so a reference to it that no qualifier settles is never guessed."""
+    out: dict[str, EditableItem | None] = {}
+    for name, items in data_items(tokens).items():
+        forms = {x.edited for x in items}
+        if forms != {None}:
+            out[name] = next(iter(forms)) if len(forms) == 1 else None
+    return out
 
 
 def global_names(tokens: list[Token]) -> set[str]:
@@ -1235,20 +1295,28 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
     display is alphanumeric (§8.4.3.3.4 GR 6 c), so it may be DISPLAYed unless its sign is the implementor's; one of
     computational usage shows its storage and may not. UPON names an implementor-defined device (14.9.11.3 SR 2),
     whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
-    data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's."""
+    data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
+    qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
+    qualifier that settles no entry leaves the name judged by every entry of it."""
     units = source_units(tokens)
-    own = [data_classes(u.data, same_record_areas(u.environment)) for u in units]
+    entries = [data_class_entries(u.data, same_record_areas(u.environment)) for u in units]
+    own = [{name: set().union(*(found for _, found in held)) for name, held in by_name.items()} for by_name in entries]
     every: dict[str, set[str]] = {}
     for classes in own:
         for name, found in classes.items():
             every.setdefault(name, set()).update(found)
     issues: list[DisplayIssue] = []
-    for unit, classes in zip(units, own):
+    for unit, classes, by_name in zip(units, own, entries):
         symbolic = symbolic_characters(unit.environment)
         portable = PORTABLE_CLASSES | ({COLLATED_CLASS} if standard_collating(unit.environment) else set())
-        issues.extend(_unit_display_issues(
-            unit.procedure, lambda name, c=classes, y=symbolic: c.get(name) or every.get(name) or (
-                {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name)), portable))
+
+        def lookup(name: str, qualifiers: tuple[str, ...] = (), c=classes, y=symbolic, held=by_name) -> set[str] | None:
+            settled = [found for groups, found in held.get(name, ()) if set(qualifiers) <= groups] if qualifiers else []
+            if settled:
+                return set().union(*settled)
+            return c.get(name) or every.get(name) or ({SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name))
+
+        issues.extend(_unit_display_issues(unit.procedure, lookup, portable))
     return issues
 
 
@@ -1341,7 +1409,7 @@ def standard_collating(environment: list[Token]) -> bool:
     return False
 
 
-def _argument_classes(args: list[Token], lookup: Callable[[str], set[str] | None]) -> set[str]:
+def _argument_classes(args: list[Token], lookup: Callable[..., set[str] | None]) -> set[str]:
     """The classes of the arguments of one function: a literal's, an identifier's (a reference-modified one is
     alphanumeric), a nested function's result, an arithmetic expression's numeric."""
     classes: set[str] = set()
@@ -1373,7 +1441,7 @@ def _argument_classes(args: list[Token], lookup: Callable[[str], set[str] | None
     return classes
 
 
-def _function_result(tokens: list[Token], j: int, lookup: Callable[[str], set[str] | None]) -> tuple[str, int]:
+def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> tuple[str, int]:
     """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns, and the index past it and its
     reference modification: the function's own type from the standard, UNKNOWN_CLASS for a function not listed, and for
     a function typed by its arguments alphanumeric only when every argument is alphanumeric."""
@@ -1407,7 +1475,7 @@ def _function_result(tokens: list[Token], j: int, lookup: Callable[[str], set[st
     return (ALPHANUMERIC_CLASS if refmod and result == ALPHANUMERIC_CLASS else result), end
 
 
-def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] | None],
+def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None],
                          portable: frozenset[str] | set[str] = PORTABLE_CLASSES) -> list[DisplayIssue]:
     """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and
     `portable` the classes of function results it may DISPLAY."""
@@ -1464,10 +1532,12 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] |
                 continue
             # An identifier: a data-name with its qualifiers, subscripts and reference modification.
             k = j + 1
+            qualifiers: list[str] = []
             while k + 1 < len(tokens) and tokens[k].upper in ("OF", "IN") and tokens[k + 1].kind == WORD:
+                qualifiers.append(tokens[k + 1].upper)
                 k += 2
             k, refmod = _skip_parens(tokens, k)
-            found = lookup(w) or {UNKNOWN_CLASS}
+            found = lookup(w, tuple(qualifiers)) or {UNKNOWN_CLASS}
             if refmod:
                 found = {ALPHANUMERIC_CLASS if c in (NUMERIC_DISPLAY_CLASS, NUMERIC_EDITED_CLASS) else c for c in found}
             bad = sorted(c for c in found if c not in PORTABLE_CLASSES)

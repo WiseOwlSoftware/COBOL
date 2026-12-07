@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.3.2.4-2]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5893 - the values an all-fixed-point argument gives
       *> under a fixed-point resultant, the evaluation a COMP-1 or
@@ -29,22 +28,30 @@
        01  Z   PIC 9(18) VALUE 410000000000000000.
        01  W   PIC S9(4).
        01  D4  PIC S9V9(4).
+       01  W-E PIC +9999.
+       01  D4-E PIC +9.9999.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W = FUNCTION REM ((Y * 100 - X * 10.25) * 4, 1000).
-           DISPLAY "REMX " W.
+           MOVE W TO W-E
+           DISPLAY "REMX " W-E.
            COMPUTE W = FUNCTION MOD ((Y * 100 - X * 10.25) * 4, 1000).
-           DISPLAY "MODX " W.
+           MOVE W TO W-E
+           DISPLAY "MODX " W-E.
            COMPUTE W = FUNCTION MAX ((Y * 100 - X * 10.25) * 4
                - Z * 100, 1).
-           DISPLAY "MAXX " W.
+           MOVE W TO W-E
+           DISPLAY "MAXX " W-E.
            COMPUTE W = FUNCTION SUM ((Y * 100 - X * 10.25) * 4
                - Z * 100, 1).
-           DISPLAY "SUMX " W.
+           MOVE W TO W-E
+           DISPLAY "SUMX " W-E.
            COMPUTE W = FUNCTION MEAN ((Y * 100 - X * 10.25) * 4
                - Z * 100, 3).
-           DISPLAY "MEANX " W.
+           MOVE W TO W-E
+           DISPLAY "MEANX " W-E.
            COMPUTE D4 ROUNDED = FUNCTION ANNUITY ((Y * 100 - X * 10.25)
                * 4 - Z * 100 - 40.5, 2).
-           DISPLAY "ANNX " D4.
+           MOVE D4 TO D4-E
+           DISPLAY "ANNX " D4-E.
            STOP RUN.

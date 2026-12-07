@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-105, DOC-A.1-107]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5125 - a random WRITE of a relative file whose key is outside the file's boundaries, written WITHOUT an
       *> INVALID KEY phrase, under a USE AFTER EXCEPTION procedure and with a FILE STATUS item.
@@ -43,13 +42,15 @@
        01  FS PIC XX.
        01  RK PIC 9(10).
        01  UC PIC 9 VALUE 0.
+       01  UC-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RV-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON RV.
        RV-ERR-P.
            ADD 1 TO UC.
-           DISPLAY "USE " UC " FS=" FS.
+           MOVE UC TO UC-E
+           DISPLAY "USE " UC-E " FS=" FS.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -80,5 +81,6 @@
            ELSE
                DISPLAY "READ5=" FS.
            CLOSE RV.
-           DISPLAY "UC=" UC.
+           MOVE UC TO UC-E
+           DISPLAY "UC=" UC-E.
            STOP RUN.

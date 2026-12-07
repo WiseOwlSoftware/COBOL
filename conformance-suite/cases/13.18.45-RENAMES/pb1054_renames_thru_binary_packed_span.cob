@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.45.4-2, 1985-GR-VI.5.11.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1054 - a RENAMES ... THROUGH alias over a span holding BINARY and
       *> PACKED-DECIMAL members. ISO 13.18.45.4 GR2: "data-name-1 defines an
@@ -37,12 +36,18 @@
           05 R2C PIC X.
        01 SAVE PIC X(7).
        01 OK1 PIC X.
+       01  R2B-E PIC ZZZ9.
+       01  R2P-E PIC +999.
+       01  RB-E PIC ZZZ9.
+       01  RP-E PIC +999.
        PROCEDURE DIVISION.
        MAIN.
       *> 1 - sending: the alias's bytes land in R2 and read back by usage.
            MOVE RN TO SAVE.
            MOVE SAVE TO R2.
-           DISPLAY "SENT=" R2A " " R2B " " R2P " " R2C.
+           MOVE R2B TO R2B-E
+           MOVE R2P TO R2P-E
+           DISPLAY "SENT=" R2A " " R2B-E " " R2P-E " " R2C.
            IF RN = SAVE DISPLAY "EQUAL" ELSE DISPLAY "DIFFERENT".
       *> 2 - receiving: bytes stored through the alias read back by usage.
            MOVE "XY" TO R2A.
@@ -51,11 +56,14 @@
            MOVE "Z" TO R2C.
            MOVE R2 TO SAVE.
            MOVE SAVE TO RN.
-           DISPLAY "RECEIVED=" RA " " RB " " RP " " RC.
+           MOVE RB TO RB-E
+           MOVE RP TO RP-E
+           DISPLAY "RECEIVED=" RA " " RB-E " " RP-E " " RC.
       *> 3 - the alias as one receiver of several (kb/Work PB70's receiver
       *> list - it used to be the negative that pinned this span as deferred):
       *> "X" fills the 4-byte group RM with "X" and three spaces, so RB's two
       *> binary bytes are X"2020", the value 8224.
            MOVE "X" TO OK1 RM.
-           DISPLAY "LIST=" OK1 " " RA " " RB.
+           MOVE RB TO RB-E
+           DISPLAY "LIST=" OK1 " " RA " " RB-E.
            STOP RUN.

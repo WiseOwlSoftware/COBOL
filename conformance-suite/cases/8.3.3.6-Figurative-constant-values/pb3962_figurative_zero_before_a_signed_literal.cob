@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.3.3.2-2, GR-8.3.3.6.4-4, SR-8.3.3.6.3-1]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> A FIGURATIVE ZERO FOLLOWED BY A SIGNED NUMERIC LITERAL, IN AN
       *> OPERAND LIST THAT IS NOT AN ARITHMETIC EXPRESSION (kb/Work
@@ -36,14 +35,19 @@
           88 B VALUE ZERO -5, ZERO +2.
        01 V    PIC S9 VALUE 0.
           88 K VALUE ZERO -1.
+       01  X-E PIC +999.
+       01  Z-E PIC +999.
        PROCEDURE DIVISION.
        MAIN-P.
            ADD ZERO -1 TO X
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            ADD ZEROS +4 ZERO -2 TO Y GIVING Z
-           DISPLAY Z
+           MOVE Z TO Z-E
+           DISPLAY Z-E
            SUBTRACT ZERO -3 FROM X
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            IF B
                DISPLAY "B TRUE"
            ELSE
@@ -55,5 +59,6 @@
                DISPLAY "K FALSE"
            END-IF
            COMPUTE X = ZERO - 1
-           DISPLAY X
+           MOVE X TO X-E
+           DISPLAY X-E
            STOP RUN.
