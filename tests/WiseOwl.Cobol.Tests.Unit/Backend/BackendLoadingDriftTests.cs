@@ -30,7 +30,7 @@ public sealed class BackendLoadingDriftTests
 
         protected override Assembly? Load(AssemblyName assemblyName) =>
             assemblyName.Name is { } name && Isolated(name) && File.Exists(Path.Combine(root, name + ".dll"))
-                ? LoadFromAssemblyPath(Path.Combine(root, name + ".dll")) : null;
+                ? ScratchDirectory.LoadAssembly(this, Path.Combine(root, name + ".dll")) : null;
     }
 
     private static string[] LoadedByACompile(params string[] arguments)
@@ -43,7 +43,7 @@ public sealed class BackendLoadingDriftTests
         {
             string source = Path.Combine(dir, CilWitnesses.Cil2.SourceFile);
             File.WriteAllText(source, CilWitnesses.Cil2.Source);
-            Assembly cobol = context.LoadFromAssemblyPath(Path.Combine(root, "cobol.dll"));
+            Assembly cobol = ScratchDirectory.LoadAssembly(context, Path.Combine(root, "cobol.dll"));
             var output = new StringWriter();
             Console.SetOut(output);
             Console.SetError(output);

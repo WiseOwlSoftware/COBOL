@@ -62,16 +62,14 @@
           "type": [
             "string",
             "null"
-          ],
-          "default": null
+          ]
         },
         "backendReason": {
           "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.",
           "type": [
             "string",
             "null"
-          ],
-          "default": null
+          ]
         }
       },
       "required": [

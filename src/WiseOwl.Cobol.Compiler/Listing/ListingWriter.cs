@@ -17,7 +17,7 @@ internal sealed record ListingWritten(ListingDocument Document, IReadOnlyList<st
 /// </summary>
 internal static class ListingWriter
 {
-    public static ListingWritten? Write(ListingFacts facts, ListingOutcome outcome, string? backend = null, string? backendReason = null)
+    public static ListingWritten? Write(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
         if (facts.Frontend is null) return null;
         var document = ListingBuilder.Build(facts, outcome, backend, backendReason);
