@@ -23,6 +23,9 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// </summary>
 internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
+    private readonly Stack<ImmutableArray<ParameterDecl>> _lambdaParameters = new();
+    private PatternPrinter? _patterns;
+
     /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
     public static CSharpExprPrinter OutsideAnyType => new(null);
 
@@ -98,7 +101,8 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitPlaceVisitor<string>.Visit(LocalPlace n) => n.Local.Name;
 
-    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => throw Unbuilt(n);
+    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) =>
+        _lambdaParameters.TryPeek(out var parameters) && n.Index >= 0 && n.Index < parameters.Length ? parameters[n.Index].Name : throw Unbuilt(n);
 
     string IEmitPlaceVisitor<string>.Visit(ThisPlace n) => "this";
 
@@ -225,7 +229,33 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
 
-    string IEmitExprVisitor<string>.Visit(Lambda n) => throw Unbuilt(n);
+    /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; its parameters name what <see cref="ParamPlace"/>
+    /// reads inside it. A body of statements is not built yet.</summary>
+    string IEmitExprVisitor<string>.Visit(Lambda n)
+    {
+        if (n.EnvironmentId is not null || n.Body.Statements is not [Return { Value: { } value }]) throw Unbuilt(n);
+        _lambdaParameters.Push(n.Parameters);
+        try
+        {
+            string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)} {p.Name}"));
+            return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
+        }
+        finally { _lambdaParameters.Pop(); }
+    }
+
+    /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
+    string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>
+        $"{Operand(n.Subject)} switch {{ {string.Concat(n.Arms.Select(a => $"{Pattern(a.Pattern)} => {Target(a.Value)}, "))}_ => {Target(n.Default)} }}";
+
+    private string Pattern(EmitPattern pattern) => pattern.Accept(_patterns ??= new PatternPrinter(this));
+
+    /// <summary>The exhaustive printer of a pattern (a pattern kind added to the tree fails to compile here).</summary>
+    private sealed class PatternPrinter(CSharpExprPrinter printer) : IEmitPatternVisitor<string>
+    {
+        public string Visit(ConstantPattern n) => printer.Print(n.Value);
+        public string Visit(RelationalPattern n) => $"{BinarySymbol(n.Op)} {printer.Print(n.Bound)}";
+        public string Visit(AndPattern n) => $"{n.Left.Accept(this)} and {n.Right.Accept(this)}";
+    }
 
     /// <summary>The hatch's expression: the text its recording holds (one line), its holes printed in place.</summary>
     string IEmitExprVisitor<string>.Visit(UnconvertedExpr n)

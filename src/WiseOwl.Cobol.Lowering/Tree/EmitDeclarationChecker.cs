@@ -208,7 +208,8 @@ internal static class EmitDeclarationChecker
         ModuleType m when types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.StaticClass => $"holds the static class {m.QualifiedName}",
         RuntimeType r when r.Type.Arity != 0 => "holds a generic runtime type named without its arguments",
         ArrayType a => ShapeProblem(types, a.Element, false, false),
-        GenericInstance { Definition: RuntimeType r } g when r.Type.Arity == g.Args.Length => g.Args.Select(x => ShapeProblem(types, x, false, false)).FirstOrDefault(x => x is not null),
+        NullableType => "holds a nullable annotation outside a type argument",
+        GenericInstance { Definition: RuntimeType r } g when r.Type.Arity == g.Args.Length => g.Args.Select(x => ShapeProblem(types, x is NullableType annotated ? annotated.Inner : x, false, false)).FirstOrDefault(x => x is not null),
         GenericInstance => "holds a generic instance whose definition is no runtime type of its argument count",
         _ => null,
     };
@@ -461,6 +462,7 @@ internal static class EmitDeclarationChecker
             ModuleType m => [m.QualifiedName],
             ArrayType a => ModuleTypesIn(a.Element),
             ByRefType b => ModuleTypesIn(b.Element),
+            NullableType n => ModuleTypesIn(n.Inner),
             GenericInstance g => ModuleTypesIn(g.Definition).Concat(g.Args.SelectMany(ModuleTypesIn)),
             _ => [],
         };

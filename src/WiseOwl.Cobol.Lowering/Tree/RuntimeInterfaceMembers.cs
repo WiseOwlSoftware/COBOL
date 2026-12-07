@@ -145,5 +145,6 @@ internal static class RuntimeInterfaceMembers
         public string Visit(ByRefType n) => n.Kind.ToString().ToLowerInvariant() + " " + Shape(n.Element);
         public string Visit(GenericInstance n) => $"{Shape(n.Definition)}<{string.Join(", ", n.Args.Select(Shape))}>";
         public string Visit(GenericParameter n) => (n.Owner == GenericOwner.Type ? "!" : "!!") + n.Position;
+        public string Visit(NullableType n) => Shape(n.Inner);   // an annotation of a type argument is metadata, which no signature shape holds
     }
 }
