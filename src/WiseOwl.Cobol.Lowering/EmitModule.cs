@@ -20,4 +20,7 @@ public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declar
 /// <param name="Name">What the unit is, for a reader of a recording or a refusal: <c>module</c>, <c>interface X</c>, <c>class X</c>,
 /// <c>skeleton X</c>, <c>program X</c>, <c>host entries</c>, <c>module trailer</c>.</param>
 /// <param name="Body">The unit's statements: an <see cref="UnconvertedStatements"/> while its emitters write text.</param>
-public sealed record EmitUnit(string Name, EmitStmt Body);
+/// <param name="SelfType">The qualified name of the type whose body the unit's code stands in, or null for a unit that stands in none (the module header and trailer): the context a
+/// converted node's C# is spelled in, where a static field of that type is its bare name. The program class's units name it until the program shell converts and the declarations
+/// state the context themselves (kb/Work PB6863, PB6838 P2).</param>
+public sealed record EmitUnit(string Name, EmitStmt Body, string? SelfType = null);

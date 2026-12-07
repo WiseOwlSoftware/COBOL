@@ -40,6 +40,10 @@ public sealed class CodeWriterTests
             [RecordedKind.BeginStatement] = () => Assert.Contains("#line (12, 8) - (12, 29)",
                 Replayed(Op(RecordedKind.HideUnmappedLines), Op(RecordedKind.BeginStatement, span: span), Op(RecordedKind.Line, "int a = 1;"), Op(RecordedKind.EndStatement)),
                 StringComparison.Ordinal),
+            // A converted statement is printed where the recording stands (kb/Work PB6863): `x = 1;` is the statement's own text, in no operation's.
+            [RecordedKind.Statement] = () => Assert.Equal("    x = 1;\n", Replayed(Op(RecordedKind.Indent), new RecordedOperation(RecordedKind.Statement,
+                Node: new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new LocalPlace(new Local(0, "x", new PrimitiveType(Primitive.Int32))) { Origin = EmitFamily.Move },
+                    new Constant(new PrimitiveType(Primitive.Int32), 1) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }) { Origin = EmitFamily.Move }))),
             // An EndStatement with no statement open is the writer's refusal: a skipped kind would not throw.
             [RecordedKind.EndStatement] = () => Assert.ThrowsAny<System.Exception>(() => Replayed(Op(RecordedKind.EndStatement))),
         };

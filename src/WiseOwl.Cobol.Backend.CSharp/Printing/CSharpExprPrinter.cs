@@ -1,0 +1,247 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
+using System.Text;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Backend.CSharp.Printing;
+
+/// <summary>
+/// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
+/// PB2116 oracle holds it byte-identical), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
+/// precedence rule below.
+/// <para><b>Precedence.</b> An operand of an operator, a conversion or a member access is parenthesized unless it is an atom (a constant, a place, a call, a construction); an
+/// argument, an initializer, a hole in text that is primary and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter
+/// spelled one.</para>
+/// <para><b>Implicit conversions (B2).</b> A <see cref="Conversion"/> marked <c>Implicit</c> prints as its operand, and only as the value of a typed target
+/// (<see cref="Target"/>: a store, a local's initializer, a return, an array element), where C# applies that same conversion; the checker refuses one anywhere else, and the
+/// printer throws on one met through any other arm, since printing nothing would let C# type the operand by its own type.</para>
+/// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
+/// own test at once, never prints something else.</para>
+/// </summary>
+internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
+{
+    /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
+    public static CSharpExprPrinter OutsideAnyType => new(null);
+
+    /// <summary>The C# text of <paramref name="expression"/>.</summary>
+    public string Print(EmitExpr expression) => expression.Accept(this);
+
+    /// <summary>The C# text of <paramref name="value"/> as the value of a typed target (a store, a local's initializer, a return, an array element): an implicit conversion
+    /// there prints as its operand, since C# applies the same conversion at that position (B2).</summary>
+    public string Target(EmitExpr value) => value is Conversion { Implicit: true } c ? Print(c.Operand) : Print(value);
+
+    /// <summary>The C# text of <paramref name="place"/>.</summary>
+    public string Print(EmitPlace place) => place.Accept(this);
+
+    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>). A hole in text is one too
+    /// (<see cref="HolePrinter"/>): nothing is known of the text around it, so it binds like any operand.</summary>
+    internal string Operand(EmitExpr expression)
+    {
+        string text = Print(expression);
+        return IsAtom(expression, text) ? text : "(" + text + ")";
+    }
+
+    /// <summary>Whether <paramref name="text"/>, which prints <paramref name="expression"/>, binds tighter than every operator, a conversion and a member access. A negative
+    /// numeric constant is not one (<c>-(-5L)</c>, never <c>--5L</c>); the text of unconverted code is judged by <see cref="IsPrimaryText"/>, since nothing else is known of it.</summary>
+    private static bool IsAtom(EmitExpr expression, string text) => expression switch
+    {
+        Constant c => !IsNegativeNumber(c.Value),
+        DefaultValue or Load or Call or New or NewArray or ArrayInit => true,
+        UnconvertedExpr => IsPrimaryText(text),
+        _ => false,
+    };
+
+    private static bool IsNegativeNumber(object? value) => value switch
+    {
+        int i => i < 0,
+        long l => l < 0,
+        double d => double.IsNegative(d),
+        _ => false,
+    };
+
+    /// <summary>Whether <paramref name="text"/> is one primary expression: names, dots, digits and string or character literals, with bracketed groups (parentheses, brackets,
+    /// braces) following them, and no operator, space or leading parenthesis at the top level. A leading <c>new </c> is a construction, which is one. Anything else is
+    /// parenthesized as an operand, which only ever adds parentheses.</summary>
+    internal static bool IsPrimaryText(string text)
+    {
+        int i = text.StartsWith("new ", StringComparison.Ordinal) ? 4 : 0;
+        if (i >= text.Length || text[i] == '(') return false;
+        int depth = 0;
+        for (; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c is '"' or '\'')
+            {
+                for (i++; i < text.Length && text[i] != c; i++)
+                {
+                    if (text[i] == '\\') i++;
+                }
+                if (i >= text.Length) return false;
+            }
+            else if (c is '(' or '[' or '{') depth++;
+            else if (c is ')' or ']' or '}')
+            {
+                if (--depth < 0) return false;
+            }
+            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;   // not a COBOL character: a character of the C# text an emitter wrote
+        }
+        return depth == 0;
+    }
+
+    private static NotSupportedException Unbuilt(EmitNode node) =>
+        new($"the C# printer prints no {node.GetType().Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6863)");
+
+    // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    string IEmitPlaceVisitor<string>.Visit(LocalPlace n) => n.Local.Name;
+
+    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => throw Unbuilt(n);
+
+    string IEmitPlaceVisitor<string>.Visit(ThisPlace n) => "this";
+
+    /// <summary>A field of <c>this</c> prints by its name alone (as every emitter wrote a program field); another instance prints <c>instance.name</c>; a static field prints
+    /// <c>Type.name</c>, or its name alone inside its own type (<see cref="EmitUnit.SelfType"/>).</summary>
+    string IEmitPlaceVisitor<string>.Visit(FieldPlace n) => n.Instance switch
+    {
+        null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
+        null => $"{CSharpTypeText.Of(n.Field.DeclaringType)}.{n.Field.Name}",
+        Load { Place: ThisPlace } => n.Field.Name,
+        var instance => $"{Operand(instance)}.{n.Field.Name}",
+    };
+
+    string IEmitPlaceVisitor<string>.Visit(ElementPlace n) => $"{Operand(n.Array)}[{Print(n.Index)}]";
+
+    string IEmitPlaceVisitor<string>.Visit(DerefPlace n) => throw Unbuilt(n);
+
+    string IEmitPlaceVisitor<string>.Visit(CapturedPlace n) => n.Variable.Name;
+
+    // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    string IEmitExprVisitor<string>.Visit(Constant n) => ConstantText.Of(n);
+
+    string IEmitExprVisitor<string>.Visit(DefaultValue n) => $"default({CSharpTypeText.Of(n.ValueType)})";
+
+    string IEmitExprVisitor<string>.Visit(Load n) => Print(n.Place);
+
+    string IEmitExprVisitor<string>.Visit(AddressOf n) => n.Kind switch
+    {
+        EmitRefKind.Ref => "ref " + Print(n.Place),
+        EmitRefKind.Out => "out " + Print(n.Place),
+        EmitRefKind.In => "in " + Print(n.Place),
+        _ => throw new InvalidOperationException("the address of a place is not a by-value reference"),
+    };
+
+    string IEmitExprVisitor<string>.Visit(Store n) => $"{Print(n.Place)} = {Target(n.Value)}";
+
+    string IEmitExprVisitor<string>.Visit(Call n)
+    {
+        var method = n.Target.Definition;
+        string callee = n.Receiver is { } receiver ? Operand(receiver) : CSharpTypeText.Of(method.DeclaringType);
+        string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", n.Args.Select(Print))})";
+    }
+
+    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", n.Args.Select(Print))})";
+
+    string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
+
+    string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
+        $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
+
+    string IEmitExprVisitor<string>.Visit(ObjectInit n) => throw Unbuilt(n);
+
+    string IEmitExprVisitor<string>.Visit(CloneWith n) => throw Unbuilt(n);
+
+    string IEmitExprVisitor<string>.Visit(Conversion n) => n.Implicit
+        ? throw new InvalidOperationException($"an implicit conversion to {CSharpTypeText.Of(n.To)} stands where C# would not apply it (B2): the lowering writes it explicit")
+        : $"({CSharpTypeText.Of(n.To)})({Print(n.Operand)})";
+
+    string IEmitExprVisitor<string>.Visit(Unary n) => n.Op switch
+    {
+        UnaryOp.Negate => "-" + Operand(n.Operand),
+        UnaryOp.Not => "!" + Operand(n.Operand),
+        _ => "~" + Operand(n.Operand),
+    };
+
+    string IEmitExprVisitor<string>.Visit(Binary n) =>
+        $"{Operand(n.Left)} {(n.Checked ? throw Unbuilt(n) : BinarySymbol(n.Op))} {Operand(n.Right)}";
+
+    string IEmitExprVisitor<string>.Visit(Logical n) => $"{Operand(n.Left)} {(n.Op == LogicalOp.AndAlso ? "&&" : "||")} {Operand(n.Right)}";
+
+    string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Operand(n.WhenTrue)} : {Operand(n.WhenFalse)}";
+
+    string IEmitExprVisitor<string>.Visit(IsType n) => $"{Operand(n.Operand)} is {CSharpTypeText.Of(n.Tested)}";
+
+    string IEmitExprVisitor<string>.Visit(AsType n) => $"{Operand(n.Operand)} as {CSharpTypeText.Of(n.Target)}";
+
+    string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
+
+    string IEmitExprVisitor<string>.Visit(Lambda n) => throw Unbuilt(n);
+
+    /// <summary>The hatch's expression: the text its recording holds (one line), its holes printed in place.</summary>
+    string IEmitExprVisitor<string>.Visit(UnconvertedExpr n)
+    {
+        var text = new StringBuilder();
+        foreach (var operation in n.Recording)
+        {
+            if (operation.Kind != RecordedKind.Line) throw new InvalidOperationException($"an unconverted expression ({n.Site}) recorded a {operation.Kind}: it holds lines of text only");
+            text.Append(HolePrinter.Splice(operation, this));
+        }
+        return text.ToString();
+    }
+
+    private static string BinarySymbol(BinaryOp op) => op switch
+    {
+        BinaryOp.Add => "+",
+        BinaryOp.Subtract => "-",
+        BinaryOp.Multiply => "*",
+        BinaryOp.Divide => "/",
+        BinaryOp.Remainder => "%",
+        BinaryOp.And => "&",
+        BinaryOp.Or => "|",
+        BinaryOp.Xor => "^",
+        BinaryOp.ShiftLeft => "<<",
+        BinaryOp.ShiftRight => ">>",
+        BinaryOp.Equal => "==",
+        BinaryOp.NotEqual => "!=",
+        BinaryOp.Less => "<",
+        BinaryOp.LessOrEqual => "<=",
+        BinaryOp.Greater => ">",
+        _ => op == BinaryOp.GreaterOrEqual ? ">=" : throw new InvalidOperationException($"no C# operator for {op}"),
+    };
+}
+
+/// <summary>A constant's C# spelling, by its type.</summary>
+internal static class ConstantText
+{
+    /// <summary>A double prints with a decimal point or an exponent, so C# types it as a double (2.0, never the int 2): the tree's constant is a double and the overload chosen
+    /// from it must be the tree's.</summary>
+    private static string DoubleText(double d)
+    {
+        if (double.IsNaN(d)) return "double.NaN";
+        if (double.IsPositiveInfinity(d)) return "double.PositiveInfinity";
+        if (double.IsNegativeInfinity(d)) return "double.NegativeInfinity";
+        string text = d.ToString("R", CultureInfo.InvariantCulture);
+        return text.AsSpan().IndexOfAny('.', 'E', 'e') >= 0 ? text : text + ".0";
+    }
+
+    public static string Of(Constant n)
+    {
+        if (n.Value is null) return "null";
+        if (n.ConstantType is RuntimeType enumType) return CSharpTypeText.Of(enumType) + "." + RuntimeEnumNames.Member(enumType.Type, n.Value);
+        return n.Value switch
+        {
+            string s => CSharpLiteral.Format(s, quote: true),
+            char c => CSharpLiteral.Format(c, quote: true),
+            bool b => b ? "true" : "false",
+            int i => i.ToString(CultureInfo.InvariantCulture),
+            long l => l.ToString(CultureInfo.InvariantCulture) + "L",
+            uint u => u.ToString(CultureInfo.InvariantCulture) + "U",
+            ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
+            double d => DoubleText(d),
+            _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet (kb/Work PB6863)"),
+        };
+    }
+}
