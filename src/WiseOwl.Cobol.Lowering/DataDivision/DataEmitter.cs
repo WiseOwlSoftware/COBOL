@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -33,7 +34,7 @@ internal sealed class DataEmitter
         _values = new ValueInitializer(ctx);
         _images = new ImageInitializer(ctx, _values);
         var slicer = new GroupValueSlicer(ctx, _images);
-        var fields = new FieldInitializer(ctx, phys, _values, _images, slicer);
+        var fields = new FieldInitializer(phys, _values, _images, slicer);
         var codec = new GroupImageCodec(phys);
         GroupImageCodec.Observer.Value?.Invoke(codec);
         _structs = new RecordStructEmitter(ctx, phys, codec, _images, fields);
@@ -50,7 +51,7 @@ internal sealed class DataEmitter
 
     /// <summary>See <see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per
     /// activation (<c>OoEmitter</c>).</summary>
-    public string NewCell(DataItem root, int width) => _images.NewCell(root, width);
+    public string NewCell(DataItem root, int width) => EmitHole.Text(_images.NewCell(root, width));
 
     /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION (kb/Work PB2094, PB2671), for the
     /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
@@ -76,7 +77,7 @@ internal sealed class DataEmitter
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
     /// <see cref="CellDynSeeds"/>'s.</summary>
     public string FreshArea(DataItem formal, int width, int? firstOrdinal = null) =>
-        $"static () => {_images.NewCell(formal, width, useValues: false, firstOrdinal)}";
+        $"static () => {EmitHole.Text(_images.NewCell(formal, width, useValues: false, firstOrdinal))}";
 
     /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (kb/Work PB2671; docs/CONFORMANCE.md DOC-A.1-116): what a formal
     /// refers to when no activation bound an argument to it — the main-program entry <c>ICobolProgram.Activate</c>, or
@@ -90,18 +91,18 @@ internal sealed class DataEmitter
     /// floating-point elementary one included) holds the record image (<see cref="ImageInitializer.AreaImage"/>, where a national
     /// position is two byte characters). Choosing by <c>IsElementary</c> gave an addressed <c>PIC N(2)</c> area a
     /// 2-character image in a 4-position cell, and its first reference died with EC-BOUND-PTR.</summary>
-    public string UnboundFormalRecord(DataItem formal, int width) => _images.AreaImage(formal, width, useValues: false);
+    public string UnboundFormalRecord(DataItem formal, int width) => EmitHole.Text(_images.AreaImage(formal, width, useValues: false));
 
     /// <summary>The unbound value of a CARRIER-resident formal's <c>ManagedPointer&lt;string&gt;</c> (see
     /// <see cref="UnboundFormalRecord"/>): an elementary carrier holds the item's own field string with no VALUE applied, which
     /// is the linkage item's category baseline (<see cref="ValueInitializer.InitializerFrom"/>); a group carrier holds
     /// its record image.</summary>
     public string UnboundFormalCarrier(DataItem formal, int width) =>
-        formal.IsElementary ? _values.InitializerFrom(formal, effRaw: null) : UnboundFormalRecord(formal, width);
+        formal.IsElementary ? EmitHole.Text(_values.InitializerFrom(formal, effRaw: null)) : UnboundFormalRecord(formal, width);
 
     /// <summary>See <see cref="ValueInitializer.InitializerFrom"/> — the §2023:13.18.63 VALUE recipe over an operand
     /// the caller supplies (the report section's format-4 lane; kb/Work PB506).</summary>
-    public string ValueImageOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
+    public string ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw));
 
     /// <summary>The SEED image of one EXTERNAL record's run-unit cell — the expression handed to
     /// <c>ExternalStore.Cell(name, seed)</c>. ⛔ THE ONE COMPOSER, because there are TWO call sites that must
@@ -117,8 +118,8 @@ internal sealed class DataEmitter
     public string ExternalCellSeed(CallExternalBacking ext)
     {
         bool values = ext.Record.IsConstantRecord;
-        return _images.CellDynSeeds(ext.Record, values).Length > 0
-            ? $"static () => {_images.NewCell(ext.Record, ext.Width, values)}"
-            : _images.AreaImage(ext.Record, ext.Width, values);
+        return _images.HasCellDynSeeds(ext.Record, values)
+            ? $"static () => {EmitHole.Text(_images.NewCell(ext.Record, ext.Width, values))}"
+            : EmitHole.Text(_images.AreaImage(ext.Record, ext.Width, values));
     }
 }

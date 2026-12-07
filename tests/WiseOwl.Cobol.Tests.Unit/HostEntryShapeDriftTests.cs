@@ -284,7 +284,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         Assert.Equal("global::System.Func<StorageCell>", seed.Declaration.Type.ToString());
         string factory = seed.Declaration.Variables.Single().Initializer!.Value.ToString();
         Assert.StartsWith("static () => new StorageCell { Ref = ", factory);
-        Assert.Contains("PointerImage.NullImage", factory);
+        Assert.Contains(WiseOwl.Cobol.Runtime.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
         Assert.Contains(both.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => factory.Contains(v.Identifier.Text) && v.Identifier.Text.StartsWith("_P_", StringComparison.Ordinal)));
 
         // (2) the area: fresh cell, the carrier distributed into it, then the references

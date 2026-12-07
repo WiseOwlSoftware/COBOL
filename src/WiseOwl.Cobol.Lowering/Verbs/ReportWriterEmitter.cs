@@ -539,7 +539,7 @@ internal sealed class ReportWriterEmitter(
     {
         if (!ecState.Active) return plain;
         string chk = RenderChecked(render);
-        return chk == plain ? plain : $"({RuntimeApi.SizeChecksEnabled} != {nameof(SizeChecks)}.{nameof(SizeChecks.None)} ? {chk} : {plain})";
+        return EmitHole.SameText(chk, plain) ? plain : $"({RuntimeApi.SizeChecksEnabled} != {nameof(SizeChecks)}.{nameof(SizeChecks.None)} ? {chk} : {plain})";
     }
 
     /// <inheritdoc cref="UnderPresentingChecking(string, Func{string})"/>
