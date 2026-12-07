@@ -385,11 +385,29 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). `rewrite.py` reads the same analysis (`data_items`) and offers no
   such item for routing. The sweep at its introduction restored `portable: unverified` on 18 tests, and review round 2's
   on 57 more while it re-cleared two (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
-- **The lint refuses an implementor usage** (`cobol_source.usage_issues`, kb/Work PB6852). The USAGE clause names BINARY,
-  COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL and no other usage in 1985 (§1985:VI.5.14.3 SR3, SR4), and no
-  edition's format names COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n, so a test whose data description writes one is not a
-  portable test and a second compiler at the edition's own dialect refuses it. `_entry` reads the word once
-  (`_Entry.implementor_usage`, a name-slot word excluded); the sweep restored `portable: unverified` on 3 tests.
+- **The lint refuses a usage outside the accepted editions' USAGE format** (`cobol_source.usage_issues`, kb/Work PB6852,
+  PB6880). Each held edition's USAGE format names its usages and no others (`USAGE_FORMATS`, the one table, read once per
+  edition: §1985:VI.5.14.2 BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL; §2002:13.16.58 adds the sized
+  binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT REFERENCE, POINTER and PROGRAM-POINTER;
+  §2014:13.18.60.1 adds FLOAT-BINARY-n, FLOAT-DECIMAL-n and FUNCTION-POINTER; §2023:13.18.60.2 adds MESSAGE-TAG), and no
+  format names COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n. A test is held to the format of every edition it is accepted at;
+  a usage word its format lacks makes it no program of that edition and a second compiler at the edition's own dialect
+  refuses it, so the generator refuses the test as portable. The message cites the format and names the oldest accepted
+  edition that lacks the word (pb3538, accepted from 2002, is never said to be wrong "in 1985"). `_entry` reads the usage
+  words once (`_Entry.usage_words`; a name-slot word and the word a GROUP-USAGE clause names excluded). The sweeps restored
+  `portable: unverified` on 3 tests (PB6852) and none for the later editions' usages (PB6880: no accepted test wrote one
+  below its edition).
+- **An implementor's action after a critical status is no portable expectation** (kb/Work PB6880). "Certain classes of I-O
+  status values indicate critical error conditions. These are: any that begin with the digit 3 or 4, and any that begin
+  with the digit 9 that the implementor defines as critical. If the value of the I-O status for an input-output operation
+  indicates such an error condition, the implementor determines what action is taken after the execution of any applicable
+  USE AFTER STANDARD EXCEPTION procedure" (§1985:IX.1.3.4; §1985:C.2 item 43). Whether the run unit goes on to the next
+  statement, ends, or does anything else is not an enumerated A.1 value, so no `implementor-defined` section can name it,
+  and a test whose expected output was produced by the run unit going on past a critical status is `portable: unverified`
+  (WiseOwl's determination, DOC-A.1-103). A status that is not critical (a `1x` AT END, `2x` invalid key; `21` is
+  not critical) pins nothing, and a test whose USE procedure ends the run unit itself (STOP RUN in the declaratives)
+  leaves the implementor's action nothing to decide. The sweep reads the program's own DISPLAY of a FILE STATUS item
+  against the expected output (kb/Work PB6880 addendum `2026-12-07-implementor-action-after-critical-status.md`).
 - **Alphanumeric output is portable only by a profile statement.** GR 1 covers alphanumeric operands too, so a profile
   states its alphanumeric DISPLAY conversion as the encoding the adapter decodes stdout with (`identity` for WiseOwl
   and GnuCOBOL); a profile stating none gets UNDOCUMENTED on every accepted test.

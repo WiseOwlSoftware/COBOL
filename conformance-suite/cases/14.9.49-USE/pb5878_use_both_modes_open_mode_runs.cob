@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.49.4-6]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5878. §2023:14.9.49.4 GR6c applies the OUTPUT procedure
       *>   "for any file open in the output mode or in the process of being

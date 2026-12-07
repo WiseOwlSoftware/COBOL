@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.49.4-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5200 -- an OPEN refused with I-O status 41 (the file connector is already open) is still an OPEN
       *> attempted in ITS mode, and the file is still open in the mode it was opened in: §2023:14.9.49.4 GR6 b)-e) apply

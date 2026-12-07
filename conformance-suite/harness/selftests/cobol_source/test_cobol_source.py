@@ -203,30 +203,6 @@ def case_function_results_are_judged_by_their_standard_type(expect):
                  ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
 
 
-def case_implementor_usages_are_refused(expect):
-    # PB6852: the 1985 USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL and no other
-    # usage (§1985:VI.5.14.3 SR3, SR4); COMP-1 to COMP-5, COMP-X and COMPUTATIONAL-n are the implementor's.
-    def usages(*ws):
-        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
-                     "       WORKING-STORAGE SECTION.", *ws, "       PROCEDURE DIVISION.", "           STOP RUN.")
-        return [i.operand for i in T.usage_issues(toks)]
-
-    for word in ("COMP-1", "COMP-2", "COMP-3", "COMP-4", "COMP-5", "COMP-X", "COMPUTATIONAL-3"):
-        expect.equal(f"{word} is no 1985 usage", usages(f"       01 A PIC S9(4) {word}."), [f"USAGE {word}"])
-        expect.equal(f"USAGE IS {word} in a group's subordinate entry",
-                     usages("       01 G.", f"          05 B PIC 9 USAGE IS {word}."), [f"USAGE {word}"])
-    expect.equal("the usages the 1985 format names are not refused",
-                 usages("       01 A PIC S9(4) COMP.", "       01 B PIC S9(4) COMPUTATIONAL.", "       01 C PIC S9(4) BINARY.",
-                        "       01 D PIC S9(4) PACKED-DECIMAL.", "       01 E PIC X USAGE DISPLAY.", "       01 F USAGE INDEX."), [])
-    expect.equal("a word in a name slot is a user word, no usage",
-                 usages("       01 T.", "          05 TX PIC X OCCURS 3 INDEXED BY COMP-3."), [])
-    expect.equal("the line is the entry's own",
-                 [i.line for i in T.usage_issues(_toks(
-                     "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
-                     "       WORKING-STORAGE SECTION.", "       01 A PIC X.", "       01 B PIC 9 COMP-3.",
-                     "       PROCEDURE DIVISION.", "           STOP RUN."))], [6])
-
-
 def case_index_name_spelled_object_is_no_object_reference(expect):
     # §1985:IV.4.2.2.1.1 p1 (a user-defined word): OBJECT is no reserved word at 85, so INDEXED BY OBJECT names an index
     ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",
@@ -507,6 +483,77 @@ def case_symbolic_characters_are_the_implementors(expect):
         T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
     expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
+
+EVERY_EDITION = ("85", "2002", "2014", "2023")
+
+
+def _usage_issues(editions, *ws):
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                 "       WORKING-STORAGE SECTION.", *ws, "       PROCEDURE DIVISION.", "           STOP RUN.")
+    return T.usage_issues(toks, editions)
+
+
+def _usages(editions, *ws):
+    return [i.operand for i in _usage_issues(editions, *ws)]
+
+
+def case_usage_a_later_edition_usage_is_refused_below_it(expect):
+    # PB6880: the 2002 format adds the sized binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT
+    # REFERENCE, POINTER and PROGRAM-POINTER (§2002:13.16.58); the 2014 format the FLOAT-BINARY and FLOAT-DECIMAL
+    # usages and FUNCTION-POINTER (§2014:13.18.60.1); the 2023 format MESSAGE-TAG (§2023:13.18.60.2). A test is held to
+    # the format of every edition it is accepted at.
+    added = {"2002": ("BINARY-CHAR", "BINARY-SHORT UNSIGNED", "BINARY-LONG", "BINARY-DOUBLE", "FLOAT-SHORT", "FLOAT-LONG",
+                      "FLOAT-EXTENDED", "NATIONAL", "BIT", "POINTER", "PROGRAM-POINTER", "OBJECT REFERENCE"),
+             "2014": ("FLOAT-BINARY-32", "FLOAT-BINARY-64", "FLOAT-BINARY-128", "FLOAT-DECIMAL-16", "FLOAT-DECIMAL-34",
+                      "FUNCTION-POINTER TO P"),
+             "2023": ("MESSAGE-TAG",)}
+    for since, texts in added.items():
+        for text in texts:
+            word = text.split()[0]
+            entry = f"       01 A USAGE IS {text}."
+            for ed in EVERY_EDITION:
+                below = EVERY_EDITION.index(ed) < EVERY_EDITION.index(since)
+                expect.equal(f"{word} at {ed} (named from {since})", _usages((ed,), entry), [f"USAGE {word}"] if below else [])
+            expect.equal(f"{word} in a test accepted at 85 and {since}: the 85 format lacks it",
+                         _usages(("85", since), entry), [f"USAGE {word}"])
+
+
+def case_usage_an_implementor_usage_is_refused_at_every_edition(expect):
+    # PB6852: no edition's USAGE format (§1985:VI.5.14.2, §2002:13.16.58, §2014:13.18.60.1, §2023:13.18.60.2) names
+    # COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n: they are the implementor's.
+    for word in ("COMP-1", "COMP-2", "COMP-3", "COMP-4", "COMP-5", "COMP-X", "COMPUTATIONAL-3"):
+        for ed in EVERY_EDITION:
+            expect.equal(f"{word} is no {ed} usage", _usages((ed,), f"       01 A PIC S9(4) {word}."), [f"USAGE {word}"])
+        expect.equal(f"USAGE IS {word} in a group's subordinate entry",
+                     _usages(("85",), "       01 G.", f"          05 B PIC 9 USAGE IS {word}."), [f"USAGE {word}"])
+    expect.equal("the usages every format names are not refused at any edition",
+                 _usages(EVERY_EDITION, "       01 A PIC S9(4) COMP.", "       01 B PIC S9(4) COMPUTATIONAL.",
+                         "       01 C PIC S9(4) BINARY.", "       01 D PIC S9(4) PACKED-DECIMAL.",
+                         "       01 E PIC X USAGE DISPLAY.", "       01 F USAGE INDEX."), [])
+    expect.equal("a word in a name slot is a user word, no usage",
+                 _usages(("85",), "       01 T.", "          05 TX PIC X OCCURS 3 INDEXED BY COMP-3."), [])
+    expect.equal("an index-name spelled as a later edition's usage is a user word",
+                 _usages(("85",), "       01 T.", "          05 TX PIC X OCCURS 3 INDEXED BY POINTER."), [])
+    expect.equal("the word a GROUP-USAGE clause names is that clause's, no usage",
+                 _usages(("85",), "       01 G GROUP-USAGE IS NATIONAL."), [])
+    expect.equal("an edition the table does not hold refuses nothing", _usages(("2099",), "       01 A PIC 9 COMP-3."), [])
+    expect.equal("the line is the entry's own",
+                 [i.line for i in _usage_issues(("85",), "       01 A PIC X.", "       01 B PIC 9 COMP-3.")], [6])
+
+
+def case_usage_message_cites_the_format_of_the_accepted_edition(expect):
+    # PB6880: the message cites the USAGE format (§1985:VI.5.14.2), not a syntax rule, and names an edition the test is
+    # accepted at: pb3538 is accepted from 2002 on, so it is never said to be wrong "in 1985".
+    why = lambda editions, entry: [i.why for i in _usage_issues(editions, entry)]
+    expect.equal("a 1985 test", why(("85",), "       01 A USAGE NATIONAL."),
+                 ["NATIONAL is no usage of the 1985 USAGE format (§1985:VI.5.14.2), an edition this test is accepted at"])
+    expect.equal("a test accepted from 2002 on is judged at 2002 and never at 1985",
+                 why(("2002", "2014", "2023"), "       01 A PIC 9 COMP-5."),
+                 ["COMP-5 is no usage of the 2002 USAGE format (§2002:13.16.58), an edition this test is accepted at"])
+    expect.equal("the oldest accepted edition whose format lacks the word is named", why(("2014", "2023"), "       01 A MESSAGE-TAG."),
+                 ["MESSAGE-TAG is no usage of the 2014 USAGE format (§2014:13.18.60.1), an edition this test is accepted at"])
+    expect.equal("a format a test is accepted at that names the word refuses nothing",
+                 why(("2002", "2014", "2023"), "       01 A PIC N USAGE NATIONAL."), [])
 
 
 if __name__ == "__main__":

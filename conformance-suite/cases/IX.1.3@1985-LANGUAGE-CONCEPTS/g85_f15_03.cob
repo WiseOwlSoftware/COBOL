@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IX.1.3.4-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:IX.1.3.4 GR4 - permanent error: any specified exception
       *> procedures are executed. Legs: (a) CLOSE WITH LOCK then OPEN

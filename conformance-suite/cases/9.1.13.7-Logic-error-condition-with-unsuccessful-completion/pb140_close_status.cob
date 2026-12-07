@@ -10,6 +10,7 @@
       *>    1985-GR-XIII.4.2.4-4, 1985-GR-XIII.4.2.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB140CS.

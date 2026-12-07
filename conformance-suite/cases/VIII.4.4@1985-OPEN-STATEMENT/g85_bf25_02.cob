@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VIII.4.4.4-18]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR18 - the record sizes of a relative file are
       *> established when the file is created and are not changed by a

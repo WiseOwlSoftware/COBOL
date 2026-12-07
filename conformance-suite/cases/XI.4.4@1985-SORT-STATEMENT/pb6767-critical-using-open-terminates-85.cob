@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XI.4.4.4-9, 1985-GR-XI.4.1.4-7]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB6767 - COBOL-85: the implicit OPEN of a SORT or MERGE USING file ends with a CRITICAL status.
       *> §1985:XI.4.4.4 GR9 and §1985:XI.4.1.4 GR7: for each USING file "The initiation is performed as if an OPEN
@@ -18,6 +19,10 @@
       *> status after the statement is the OPEN's '35' (no as-if CLOSE ran); OUT-G still holds "OLD" in every leg.
       *> A statement that went on after the failed OPEN would fail its as-if READ ('47') or write the GIVING file,
       *> and OUT-G would not hold "OLD" alone.
+      *> Not a portable test (kb/Work PB6880): what the run unit does after a critical status is the implementor's
+      *> (§1985:IX.1.3.4: "the implementor determines what action is taken after the execution of any applicable USE
+      *> AFTER STANDARD EXCEPTION procedure"; §1985:C.2 item 43), so a conforming compiler may end the run at the failed
+      *> OPEN and print none of these lines; the expectation is WiseOwl's determination, D-SORT-IMPLICIT-TRANSFERS (a), (e).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6767U85.
        ENVIRONMENT DIVISION.
