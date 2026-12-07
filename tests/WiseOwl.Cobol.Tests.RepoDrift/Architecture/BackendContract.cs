@@ -105,6 +105,7 @@ internal static class BackendContract
             "Model.ExpansionPlacement.ClrNamespace", "Model.ExpansionPlacement.FactoryTypeName", "Model.ExpansionPlacement.LocalFactoryName",
             "Model.ExpansionPlacement.LocalName", "Model.ExpansionPlacement.TypeName", "Model.ExpansionPlacements.ByName",
             "Model.ClassRef.TypeName",   // the emitted name of an object reference's class, a CLR name (kb/Work PB6849)
+            "Model.StorageType+Record.StructName",   // the emitted name of a group's record struct, a CLR name (kb/Work PB6869)
             "Model.ClrTypeName.Name",   // the key of ExpansionPlacements.ByName (kb/Work PB5932)
             "Model.BoundUnit.ClassName", "Model.DataItem.StructName", "Model.DataItem.ProfileName",
             // the factory type a published class record names, as metadata names it (kb/Work PB4319)

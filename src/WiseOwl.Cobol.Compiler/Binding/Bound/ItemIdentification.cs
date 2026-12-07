@@ -132,7 +132,7 @@ internal static class ItemIdentification
         // The hoist reads the cell's storage, never through the guard; the local is the back end's own (never a name on a
         // member root: kb/Work PB4380).
         var local = hoist.HoistCell(root);
-        var anchored = new AccessPath([new LocalRootSegment(local, root.Guard is { } g ? g with { PassesCarrier = true } : null)]);
+        var anchored = new AccessPath([LocalRootSegment.HoistedFrom(root, local, root.Guard is { } g ? g with { PassesCarrier = true } : null)]);
         return frozen with
         {
             Backing = anchored.Add(CellBackingSegment.Instance),

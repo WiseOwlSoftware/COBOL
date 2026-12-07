@@ -32,8 +32,9 @@ public sealed class RuntimeApiGuardTests
     /// namespace (a dot follows its <c>Cobol</c>, where the pattern needs a letter), the compiler-internal <c>CobolLiteral.</c> codec (not a runtime type), the two typed-enum
     /// runtime types (<c>CobolRounding.</c>/<c>CobolPassMode.</c> — see the counting rule above), and
     /// <c>CobolNames.</c>, the ONE Annex C word fold the emitters CALL at compile time to compare COBOL words (kb/Work
-    /// PB1402) — never a fragment of emitted text.</summary>
-    private static readonly Regex Bare = new(@"\bCobol(?!Literal\.|Rounding\.|PassMode\.|Names\.)[A-Za-z0-9]+\.", RegexOptions.Compiled);
+    /// PB1402) — never a fragment of emitted text. A <c>RuntimeRefs.</c>-qualified name is the generated, typed tree catalogue (kb/Work PB6870): a
+    /// compile-checked reference the C# printer turns into text, so it is the tree's route as <c>RuntimeApi</c> is the text's, never a bare access.</summary>
+    private static readonly Regex Bare = new(@"(?<!\bRuntimeRefs\.)\bCobol(?!Literal\.|Rounding\.|PassMode\.|Names\.)[A-Za-z0-9]+\.", RegexOptions.Compiled);
 
     /// <summary>The files that produce emitted text: the lowering that writes it and the C# back end that prints it (kb/Work PB6848: the printer is where a converted family's text is produced).</summary>
     private static IEnumerable<string> CodeGenFiles()
