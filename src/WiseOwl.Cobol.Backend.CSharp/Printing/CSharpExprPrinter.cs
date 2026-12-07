@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using WiseOwl.Cobol.Lowering;
@@ -133,21 +134,48 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(Store n) => $"{Print(n.Place)} = {Print(n.Value)}";
 
+    /// <summary>A call prints as the C# that names it: <c>Type.Method(args)</c> or <c>receiver.Method(args)</c>; a property accessor prints as the property (<c>receiver.Prop</c>,
+    /// <c>receiver[args]</c>, <c>receiver.Prop = value</c>), since C# cannot call <c>get_Prop</c> by name. A user-defined operator has no arm until a family builds one, and an init accessor never is one (a <see cref="PropertyInit"/> sets it).</summary>
     string IEmitExprVisitor<string>.Visit(Call n)
     {
         var method = n.Target.Definition;
         string callee = n.Receiver is { } receiver ? Receiver(receiver) : CSharpTypeText.Of(method.DeclaringType);
-        if (CallStyle.PropertyOf(method) is { } property)
-            return method.ParameterTypes.Length == 0 ? $"{callee}.{property}" : $"{callee}.{property} = {Print(n.Args[0])}";
+        switch (method.Role)
+        {
+            case MethodRole.Getter:
+                return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
+            case MethodRole.Setter:
+                string value = Print(n.Args[^1]);
+                return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
+            case MethodRole.Initializer:
+                throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit (kb/Work PB6838, PB6870)");
+            case MethodRole.Operator:
+                throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
+        }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", n.Args.Select((a, i) => Argument(method.ParameterTypes[i], a)))})";
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams))})";
     }
 
-    /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it; a <c>ref</c> or <c>out</c> argument names its keyword.</summary>
+    /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
+    /// emitters wrote, since the runtime member declares the default). Only trailing arguments can be left out, never one with another after it.</summary>
+    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, bool isParams)
+    {
+        // a params call's expanded form (rule B2): the elements are the last arguments, as every emitter wrote them
+        if (isParams && args is [.., ArrayInit expanded]) return args.Take(args.Length - 1).Select((a, i) => Argument(parameters[i], a)).Concat(expanded.Elements.Select(Print));
+        int count = args.Length;
+        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
+        return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+    }
+
+    /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it.</summary>
     private string Argument(EmitType parameter, EmitExpr argument) =>
         parameter is ByRefType { Kind: EmitRefKind.In } && argument is AddressOf address ? Print(address.Place) : Print(argument);
 
-    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", n.Args.Select(Print))})";
+    /// <summary>The property an accessor belongs to (<c>get_Numeric</c> is <c>Numeric</c>; an indexer's is never printed by name).</summary>
+    private static string PropertyName(MethodRef accessor) =>
+        accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
+
+    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams))})";
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 
