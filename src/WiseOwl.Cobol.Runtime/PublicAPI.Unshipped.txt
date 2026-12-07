@@ -1615,6 +1615,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackDueOnFatal(string! name, bool 
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackOnFatal() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectedRecordIsNational(string! name, string! internalImage) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.TerminateOnRefusalWithoutStatusItem(string! name, string! statement) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.UseSelected(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolReport.NumericControlEqual(string! a, string! b, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterActivationReturn() -> void
@@ -1741,4 +1742,3 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
-static WiseOwl.Cobol.Runtime.IO.CobolFile.UseSelected(string! name) -> void
