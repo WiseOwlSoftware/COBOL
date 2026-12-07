@@ -1,0 +1,9 @@
+## A command that notifies and ends at once is a started server: the activation takes the notification on its own thread
+
+PB6828 (with PB6793's wait and PB6802). `ServerActivationTests.ACommandThatNotifiesAndEndsAtOnceStillCountsAsStarted` failed intermittently on Linux CI (run 47578426814) and on Windows (train-20261207T021148Z): "the start command of server 'SERVED' ended with exit code 0 before its server was published".
+
+**Root cause.** `ServerActivation.Launch` took the server's one notify connection on a dedicated accept thread (`listener.Accept()` then `TrySetResult`). When the command connected and ended at once, the waiting thread saw `HasExited`, found the accept task incomplete and the backlog empty (the thread had already accepted, and not yet set the result), and reported a failed start. The ordering the design assumed (the end is never seen between the accept and its answer) was never structural.
+
+**Fix.** `ServerActivation.AwaitNotification(listener, hasEnded, stop)`: the calling thread polls the listener in 20 ms slices and accepts itself; the command's end is read BEFORE the backlog, so a connection made before the end is in the backlog when the end is seen. No accept thread, no `NotifyGrace`, no retry, no timeout. DESIGN-message-control.md §5.4.5 states the order. The other callers of `Launch` (`Run`, the conformance suite's `servers`) share the one wait. PB6802 rides along: the kill test deletes `hung.pid` once it saw the command end.
+
+**Tests.** Three tests of `AwaitNotification` pin the order deterministically (a connection queued before the end is seen is taken; an end with nothing queued is none; the kill throws); they do not compile on the old code, which had no such seam, as the race window was not reachable from outside. 200 runs of the class (8 parallel loops of 25 `dotnet test --filter ServerActivationTests`): 200 passed, 0 failed. Class: 7 of 7.
