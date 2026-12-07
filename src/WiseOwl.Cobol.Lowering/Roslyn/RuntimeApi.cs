@@ -3266,44 +3266,6 @@ internal static class RuntimeApi
     public static string ObjLiveArgument(string descriptionExpr, string getExpr, string setStatement, string areaExpr) =>
         $"new {nameof(CobolInvokeArg)}({descriptionExpr}, () => {getExpr}, __v => {{ {setStatement} }}, {areaExpr})";
 
-    /// <summary>⛔ THE ONE C# RENDERING OF AN <see cref="ActivationDescription"/> (kb/Work PB480): an object initializer
-    /// naming every member that differs from its default, so the generated code rebuilds exactly the description the
-    /// compiler's <c>ActivationDescriptions</c> built. Every member is rendered (reflection over the init properties),
-    /// so a member added to the description cannot be dropped on its way to the run-time relations.</summary>
-    public static string ActivationDescriptionNew(ActivationDescription d)
-    {
-        if (d.Shape is ActivationShape.Omitted) return $"{nameof(ActivationDescription)}.{nameof(ActivationDescription.Omitted)}";
-        var members = new List<string>();
-        foreach (var prop in typeof(ActivationDescription).GetProperties(
-                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
-        {
-            object? v = prop.GetValue(d);
-            string? text = v switch
-            {
-                null => null,
-                string s => s.Length == 0 ? null : CSharpLiteral.Format(s, quote: true),
-                bool b => b ? "true" : null,
-                int n => n == 0 ? null : n.ToString(),
-                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString()))} }}",
-                string[] names => $"new string[] {{ {string.Join(", ", names.Select(x => CSharpLiteral.Format(x, quote: true)))} }}",
-                GroupAtom[] atoms => GroupAtomsNew(atoms),
-                Enum e =>Convert.ToInt32(e) == 0 ? null : $"{e.GetType().Name}.{e}",
-                _ => throw new InvalidOperationException(
-                    $"ActivationDescription.{prop.Name} is of a type ({v.GetType().Name}) the renderer does not spell"),
-            };
-            if (text is not null) members.Add($"{prop.Name} = {text}");
-        }
-        return $"new {nameof(ActivationDescription)} {{ {string.Join(", ", members)} }}";
-    }
-
-    /// <summary>The C# expression constructing a group's ISO §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, element atoms
-    /// included) — the ONE rendering of the layout the run-time compatibility walk and carrier reshaping read (kb/Work
-    /// PB480).</summary>
-    public static string GroupAtomsNew(GroupAtom[] atoms) =>
-        $"new {nameof(GroupAtom)}[] {{ {string.Join(", ", atoms.Select(a =>
-            $"new {nameof(GroupAtom)}({nameof(GroupAtomKind)}.{a.Kind}, {a.Bytes}, {a.Chars}, {a.ElementBytes}, "
-            + $"{a.ElementChars}, {(a.Element is { } e ? GroupAtomsNew(e) : "null")})"))} }}";
-
     /// <summary>⛔ THE ONE WAY A NAME HELD IN A DATA ITEM REACHES THE RUN TIME'S NAME LOOKUPS (kb/Work PB2991): the item's
     /// character image <paramref name="valueExpr"/>, formed and written in the compiled program's edition spelling
     /// (<see cref="ExternalizedNames.FormInEdition"/>) exactly as the binder writes a literal that names a program or
