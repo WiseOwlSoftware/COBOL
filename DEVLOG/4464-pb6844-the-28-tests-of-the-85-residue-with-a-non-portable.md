@@ -1,4 +1,4 @@
-## PB6844: the 28 tests of the 85 residue with a non-portable text, each decided
+## Entry 4464 — 2026-12-06 19:15 PST — PB6844: the 28 tests of the 85 residue with a non-portable text, each decided
 
 Measured at 2e21b8ada5: `suite_status.py --edition 85` read `rows 782 · points 1006 · NIST 6660 · second compiler 0 · transcription 0`
 (accepted-uncleared 85). After: `rows 763` (accepted-uncleared 66), the other terms unchanged. Seven of the 28 tests are cleared and
@@ -44,3 +44,4 @@ compiling with no COBOL7609. The lint's name reading is now general: a word in a
 clauses) is a user word, and a contained unit reads its containers' Configuration Section (§1985:VI.4.2, §1985:VI.4.5.4 GR1):
 `source_units` records each unit's container, and `configuration_environment` gives the CURRENCY SIGN, symbolic characters, collating
 sequence and the mnemonic-names `device_accepts` reads. No more tests clear by it (`clear.py` over the 53 folders: 0 of 79).
+
