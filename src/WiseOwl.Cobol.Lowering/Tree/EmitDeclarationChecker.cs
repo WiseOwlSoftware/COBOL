@@ -1,215 +1,372 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+
 namespace WiseOwl.Cobol.Lowering.Tree;
 
+/// <summary>One rule of <see cref="EmitDeclarationChecker"/>: its id (every finding's message begins <c>D7:</c>), what it refuses, and its C# and ECMA-335 clauses.</summary>
+internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSharp, string Ecma335);
+
 /// <summary>
-/// ⛔ THE DECLARATION HALF OF <see cref="EmitTreeChecker"/> (kb/Work PB6848 review round 4): every rule on a type or member declaration that the node set can break and
-/// that C# (ECMA-334) or the CLI (ECMA-335 Partition II) forbids, in one place. DESIGN-emit-tree.md §6 lists the rules as a table, each with its clause and its planted
-/// test (<c>EmitTreeCheckerTests.EveryDeclarationRule_IsRedOnItsPlantedDefect</c>); every finding's message begins with the rule's id (<c>D2:</c>), so the table, the
-/// code and the tests name one rule one way. A runtime or generic-instance type is taken as the tree states it: its kind, sealing and members are not in the tree (the
-/// runtime member catalogue, PB6838 W1-9, will state them), so a rule that needs them holds for the module's own types only.
+/// ⛔ THE DECLARATION HALF OF <see cref="EmitTreeChecker"/> (kb/Work PB6848, the narrowing decision of review round 5; DESIGN-emit-tree.md §6). The declaration node
+/// set is narrowed to what the pilot's families declare (sealed and static classes, record structs, constants, fields, by-value methods, get-only properties, nested
+/// types, runtime interfaces, attributes), so most of what C# or the CLI forbids of a declaration cannot be stated at all; <see cref="Rules"/> holds the rest, one row
+/// each, and <see cref="PropertyRules"/> names, for EVERY property of every declaration node, the rules that check it or why none is needed. A drift test
+/// (<c>EmitDeclarationRulesTests.EveryDeclarationProperty_HasARuleRowOrANoRuleRow</c>) reflects over the nodes and fails on a property with neither, so a property
+/// added to a node arrives with its rules; each rule is red on its planted defect (<c>EveryDeclarationRule_IsRedOnItsPlantedDefect</c>).
+/// A runtime type is taken as the tree states it: its kind, members and accessibility are the runtime member catalogue's (PB6838 W1-9), not the tree's.
 /// </summary>
 internal static class EmitDeclarationChecker
 {
-    /// <summary>The virtual methods of <c>System.Object</c> a type with no module base may override (ECMA-335 IV, <c>System.Object</c>), as a signature.</summary>
-    private static readonly HashSet<string> ObjectVirtuals = new(StringComparer.Ordinal)
-    {
-        "Equals`0(object):bool", "GetHashCode`0():int", "ToString`0():string", "Finalize`0():void",
-    };
+    /// <summary>Every declaration rule, in id order. B1 is checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
+    public static readonly ImmutableArray<EmitDeclarationRule> Rules =
+    [
+        new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
+        new("D2", "a top-level type is private", "CS1527", "II.23.1.15 (a non-nested type is public or not public)"),
+        new("D3", "a declared name is no C# identifier (a letter or _ then letters, digits or _, and no keyword)", "CS1001, CS1041", "(C# only: metadata takes any name)"),
+        new("D4", "an interface is a generic runtime type (named without its arguments) or listed twice, or a static class lists one", "CS0305, CS0528, CS0714", "II.22.23 (no duplicate InterfaceImpl)"),
+        new("D5", "a static class declares an instance field, method or property", "CS0708", "(C# only: metadata has no static class)"),
+        new("D6", "two members (a constant, field, property, nested type, or a method name against any other) share a name; a member has its type's name; a method is named get_P for a property P", "CS0102, CS0542, CS0082", "(C# only)"),
+        new("D7", "two methods share a signature (name and parameter types)", "CS0111", "II.22.26 (no duplicate MethodDef by owner, name and signature)"),
+        new("D8", "a record struct declares a member its compiler synthesizes (Equals, GetHashCode, ToString, PrintMembers, op_Equality, op_Inequality)", "CS0111", "(C# only: the printer synthesizes them)"),
+        new("D9", "a record struct contains itself through its instance fields, directly or as a generic argument", "CS0523", "II.10.7 (a value type's layout is finite)"),
+        new("D10", "a declared type (field, parameter, property, method return) holds void (other than a method's return), a by-ref, a generic parameter, a static class, or a generic instance whose definition is no runtime type of its argument count", "CS0670, CS1547, CS0721, CS0722, CS0723, CS0305", "II.23.2.4, II.23.2.10, II.23.2.12 (no void field or parameter; a GENERICINST names its arity)"),
+        new("D11", "a value type (a primitive other than string and object, or a module record struct) carries a nullability annotation", "(T? of a value type is Nullable<T>, another type)", "(NullableAttribute applies to references)"),
+        new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default", "CS0100, CS1750, CS1737", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's)"),
+        new("D13", "a constant is not a non-null bool, char, integer up to 64 bits, float, double or string", "CS0283, CS0133", "II.22.9 (a Constant is a primitive, a string or a null class)"),
+        new("D14", "a field, property, method return or parameter type names a module type less accessible than the member", "CS0050, CS0051, CS0052, CS0053", "(C# only)"),
+        new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, or an argument is no attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum)", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature)"),
+        new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a parameterless constructor of a type that is no static class), reads a constant through a field reference, or stores to a readonly field or takes its address by ref or out", "CS0117, CS1061, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
+    ];
 
-    public static void Check(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings)
+    /// <summary>For every property of every declaration node (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
+    public static readonly FrozenDictionary<string, string> PropertyRules = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["ModuleDecl.Name"] = "none: the output assembly's name, which the driver chooses; no printer spells it in a declaration",
+        ["ModuleDecl.Types"] = "D1 D2",
+        ["ModuleDecl.AssemblyAttributes"] = "D15",
+        ["TypeDecl.Name"] = "D1 D3 D6",
+        ["TypeDecl.Kind"] = "D5 D8 D9 D10",
+        ["TypeDecl.Visibility"] = "D2 D14",
+        ["TypeDecl.Interfaces"] = "D4",
+        ["TypeDecl.Constants"] = "D6",
+        ["TypeDecl.Fields"] = "D5 D6 D9",
+        ["TypeDecl.Methods"] = "D5 D6 D7",
+        ["TypeDecl.Properties"] = "D5 D6",
+        ["TypeDecl.Nested"] = "D1 D6",
+        ["TypeDecl.Attributes"] = "D15",
+        ["ConstDecl.Name"] = "D3 D6",
+        ["ConstDecl.Visibility"] = "none: a constant's type is a primitive (D13), which no member is less accessible than",
+        ["ConstDecl.Value"] = "D13 B1",
+        ["FieldDecl.Name"] = "D3 D6 B1",
+        ["FieldDecl.Type"] = "D9 D10 D14 B1",
+        ["FieldDecl.Nullability"] = "D11",
+        ["FieldDecl.IsStatic"] = "D5 B1",
+        ["FieldDecl.IsReadOnly"] = "B1",
+        ["FieldDecl.Visibility"] = "D14",
+        ["FieldDecl.Attributes"] = "D15",
+        ["MethodDecl.Name"] = "D3 D6 D7 B1",
+        ["MethodDecl.Parameters"] = "D7 D12 B1",
+        ["MethodDecl.Return"] = "D10 D14 B1",
+        ["MethodDecl.ReturnNullability"] = "D11",
+        ["MethodDecl.IsStatic"] = "D5 B1",
+        ["MethodDecl.Visibility"] = "D14",
+        ["MethodDecl.Body"] = "none: checked as a body (EmitBodyChecker) against the method's parameters and return type",
+        ["MethodDecl.Attributes"] = "D15",
+        ["ParameterDecl.Name"] = "D3 D12",
+        ["ParameterDecl.Type"] = "D10 D12 D14",
+        ["ParameterDecl.Nullability"] = "D11",
+        ["ParameterDecl.DefaultValue"] = "D12",
+        ["PropertyDecl.Name"] = "D3 D6 B1",
+        ["PropertyDecl.Type"] = "D10 D14 B1",
+        ["PropertyDecl.Nullability"] = "D11",
+        ["PropertyDecl.IsStatic"] = "D5 B1",
+        ["PropertyDecl.Visibility"] = "D14",
+        ["PropertyDecl.Getter"] = "none: checked as the body of get_<Name> (EmitBodyChecker), of no parameters, returning the property's type",
+        ["AttributeUse.Ctor"] = "D15",
+        ["AttributeUse.PositionalArgs"] = "D15",
+        ["AttributeUse.NamedArgs"] = "D15",
+        ["NamedArg.Name"] = "D3",
+        ["NamedArg.IsField"] = "none: the attribute type's fields and properties are the runtime catalogue's (PB6838 W1-9), not the tree's",
+        ["NamedArg.Value"] = "D15",
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>The members a record struct's compiler synthesizes, which none of its declared members may be named.</summary>
+    private static readonly FrozenSet<string> RecordSynthesized =
+        FrozenSet.ToFrozenSet(["Equals", "GetHashCode", "ToString", "PrintMembers", "op_Equality", "op_Inequality"], StringComparer.Ordinal);
+
+    /// <summary>The C# reserved keywords (ECMA-334 clause 6.4.4), which no declared name may be: the printer prints names verbatim.</summary>
+    private static readonly FrozenSet<string> Keywords = FrozenSet.ToFrozenSet(
+    [
+        "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const", "continue", "decimal", "default", "delegate", "do",
+        "double", "else", "enum", "event", "explicit", "extern", "false", "finally", "fixed", "float", "for", "foreach", "goto", "if", "implicit", "in", "int",
+        "interface", "internal", "is", "lock", "long", "namespace", "new", "null", "object", "operator", "out", "override", "params", "private", "protected",
+        "public", "readonly", "ref", "return", "sbyte", "sealed", "short", "sizeof", "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true",
+        "try", "typeof", "uint", "ulong", "unchecked", "unsafe", "ushort", "using", "virtual", "void", "volatile", "while",
+    ], StringComparer.Ordinal);
+
+    internal static void Check(Dictionary<string, TypeDecl> types, ModuleDecl module, List<EmitTreeFinding> findings)
+    {
+        foreach (var top in module.Types)
+            if (top.Visibility == Visibility.Private) findings.Add(new(top.Origin, null, top.Name, "D2: a top-level type is private"));
+        Attributes(module.AssemblyAttributes, findings, "module " + module.Name);
         foreach (var (qualified, type) in types) new TypeRules(types, findings, qualified, type).Run();
     }
 
-    /// <summary>A method's overload identity: name, generic arity and parameter types, a <c>ref</c>, <c>in</c> or <c>out</c> parameter counting as one by-ref.</summary>
-    internal static string Signature(MethodDecl method) => $"{method.Name}`{method.GenericParameters.Length}("
-        + string.Join(", ", method.Parameters.Select(p => (p.RefKind == EmitRefKind.None ? "" : "byref ") + EmitTypeText.Format(EmitTypeText.Unref(p.Type)))) + ")";
+    /// <summary>The getter of <paramref name="property"/> as the method it is: <c>get_Name</c>, no parameters, the property's type, staticness and visibility.</summary>
+    internal static MethodDecl Getter(PropertyDecl property) =>
+        new(property.GetterName, [], property.Type, property.Nullability, property.IsStatic, property.Visibility, property.Getter, []) { Origin = property.Origin };
+
+    /// <summary>A method's overload identity: name and parameter types (every parameter is by value).</summary>
+    internal static string Signature(string name, IEnumerable<EmitType> parameterTypes) => $"{name}({string.Join(", ", parameterTypes.Select(EmitTypeText.Format))})";
+
+    /// <summary>D3, D10, D11 and D12 over one parameter list (a method's or a lambda's): each name, type and annotation, distinct names, default types, defaults
+    /// trailing. A method's parameter types are also held to its accessibility (D14, <see cref="TypeRules"/>).</summary>
+    internal static void Parameters(IReadOnlyDictionary<string, TypeDecl> types, ImmutableArray<ParameterDecl> parameters, List<EmitTreeFinding> findings, string where)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        bool defaulted = false;
+        foreach (var p in parameters)
+        {
+            Name(p, p.Name, findings, where);
+            if (ShapeProblem(types, p.Type, top: true, isReturn: false) is { } problem)
+                findings.Add(new(p.Origin, null, where, $"D10: the parameter '{p.Name}' {EmitTypeText.Format(p.Type)} {problem}"));
+            if (p.Nullability != Nullability.Oblivious && IsValueType(types, p.Type))
+                findings.Add(new(p.Origin, null, where, $"D11: the parameter '{p.Name}' {EmitTypeText.Format(p.Type)} is a value type with a nullability annotation"));
+            if (!names.Add(p.Name)) findings.Add(new(p.Origin, null, where, $"D12: two parameters are named '{p.Name}'"));
+            if (p.DefaultValue is { } value)
+            {
+                defaulted = true;
+                if (!EmitTypeText.Same(value.ConstantType, p.Type))
+                    findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' of {EmitTypeText.Format(p.Type)} has a default of {EmitTypeText.Format(value.ConstantType)}"));
+            }
+            else if (defaulted) findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' has no default but follows one that has"));
+        }
+    }
+
+    /// <summary>D15 over one attribute list.</summary>
+    private static void Attributes(ImmutableArray<AttributeUse> attributes, List<EmitTreeFinding> findings, string where)
+    {
+        foreach (var a in attributes)
+        {
+            void Report(string message) => findings.Add(new(a.Origin, null, where, "D15: " + message));
+            string attribute = EmitTypeText.Format(a.Ctor.DeclaringType);
+            if (a.Ctor.DeclaringType is not RuntimeType) Report($"the attribute {attribute} is no runtime type (the module declares no attribute class)");
+            if (a.PositionalArgs.Length != a.Ctor.ParameterTypes.Length)
+                Report($"the attribute {attribute} takes {a.Ctor.ParameterTypes.Length} positional argument(s), {a.PositionalArgs.Length} given");
+            else
+                for (int i = 0; i < a.PositionalArgs.Length; i++)
+                    if (!EmitTypeText.Same(a.PositionalArgs[i].ConstantType, a.Ctor.ParameterTypes[i]))
+                        Report($"positional argument {i} of {attribute} is {EmitTypeText.Format(a.PositionalArgs[i].ConstantType)}, the parameter {EmitTypeText.Format(a.Ctor.ParameterTypes[i])}");
+            foreach (var arg in a.PositionalArgs.Concat(a.NamedArgs.Select(n => n.Value)))
+                if (!IsAttributeArgumentType(arg.ConstantType)) Report($"an argument of {EmitTypeText.Format(arg.ConstantType)} is no attribute argument type");
+            foreach (var named in a.NamedArgs) Name(named, named.Name, findings, where);
+        }
+    }
+
+    private static bool IsAttributeArgumentType(EmitType type) => type is RuntimeType || (type is PrimitiveType p && IsConstantPrimitive(p.Kind));
+
+    /// <summary>The primitives a constant or an attribute argument may be of: bool, char, the integers up to 64 bits, float, double and string.</summary>
+    private static bool IsConstantPrimitive(Primitive p) => p is Primitive.Boolean or Primitive.Char or Primitive.SByte or Primitive.Byte or Primitive.Int16
+        or Primitive.UInt16 or Primitive.Int32 or Primitive.UInt32 or Primitive.Int64 or Primitive.UInt64 or Primitive.Single or Primitive.Double or Primitive.String;
+
+    /// <summary>D3: the name is a C# identifier and no keyword.</summary>
+    private static void Name(EmitNode node, string name, List<EmitTreeFinding> findings, string where)
+    {
+        bool identifier = name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);
+        if (!identifier) findings.Add(new(node.Origin, null, where, $"D3: '{name}' is no C# identifier"));
+    }
+
+    internal static string? ShapeProblem(IReadOnlyDictionary<string, TypeDecl> types, EmitType t, bool top, bool isReturn) => t switch
+    {
+        PrimitiveType { Kind: Primitive.Void } => top && isReturn ? null : "holds void",
+        ByRefType => "holds a by-ref",
+        GenericParameter => "holds a generic parameter, which nothing in the module declares",
+        ModuleType m when types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.StaticClass => $"holds the static class {m.QualifiedName}",
+        RuntimeType r when r.Type.Arity != 0 => "holds a generic runtime type named without its arguments",
+        ArrayType a => ShapeProblem(types, a.Element, false, false),
+        GenericInstance { Definition: RuntimeType r } g when r.Type.Arity == g.Args.Length => g.Args.Select(x => ShapeProblem(types, x, false, false)).FirstOrDefault(x => x is not null),
+        GenericInstance => "holds a generic instance whose definition is no runtime type of its argument count",
+        _ => null,
+    };
+
+    internal static bool IsValueType(IReadOnlyDictionary<string, TypeDecl> types, EmitType t) => t switch
+    {
+        PrimitiveType p => p.Kind is not (Primitive.String or Primitive.Object or Primitive.Void),
+        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.RecordStruct,
+        _ => false,
+    };
+
+    /// <summary>Who may name a declaration: everyone (rank 2, public), the assembly (rank 1, internal), or the inside of the type <see cref="Scope"/> (rank 0, private).</summary>
+    private readonly record struct Domain(int Rank, string? Scope)
+    {
+        /// <summary>Whether everything that may name <paramref name="inner"/> may name this.</summary>
+        public bool Contains(Domain inner) => Rank > 0 ? inner.Rank <= Rank : inner.Rank == 0 && (inner.Scope == Scope || inner.Scope!.StartsWith(Scope + ".", StringComparison.Ordinal));
+
+        /// <summary>The domain of what both may name: on one nesting chain, the narrower.</summary>
+        public Domain Intersect(Domain other) => (Rank, other.Rank) switch
+        {
+            ( > 0, > 0) => Rank <= other.Rank ? this : other,
+            (0, > 0) => this,
+            ( > 0, 0) => other,
+            _ => Scope!.Length >= other.Scope!.Length ? this : other,
+        };
+
+        public static Domain Of(Visibility visibility, string? scope) => visibility switch
+        {
+            Visibility.Private => new(0, scope),
+            Visibility.Internal => new(1, null),
+            _ => new(2, null),
+        };
+    }
 
     private sealed class TypeRules(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string qualified, TypeDecl type)
     {
         private void Report(EmitNode node, string where, string message) => findings.Add(new(node.Origin, null, where, message));
 
-        private void Report(string message) => Report(type, qualified, message);
-
-        private TypeDecl? Resolve(EmitType? t) => t is ModuleType m && types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
-
-        private bool IsClass => type.Kind == TypeDeclKind.Class;
+        private string At(string member) => qualified + "." + member;
 
         public void Run()
         {
-            Base();
+            Name(type, type.Name, findings, qualified);
             Interfaces();
-            Modifiers();
-            Kinds();
+            Static();
             Members();
-            Methods();
+            Record();
             Layout();
-        }
-
-        // D2-D5: the base.
-        private void Base()
-        {
-            if (type.Base is not { } baseType) return;
-            if (!IsClass) { Report($"D2: a {type.Kind.ToString().ToLowerInvariant()} declares a base type ({EmitTypeText.Format(baseType)}): only a class has one"); return; }
-            switch (baseType)
+            Attributes(type.Attributes, findings, qualified);
+            foreach (var c in type.Constants) Constant(c);
+            foreach (var f in type.Fields)
             {
-                case PrimitiveType { Kind: Primitive.Object } or RuntimeType or GenericInstance { Definition: RuntimeType }: break;
-                case GenericInstance { Definition: ModuleType definition } when Resolve(definition) is { } generic:
-                    if (generic.Kind != TypeDeclKind.Class) Report($"D3: the base {definition.QualifiedName} is a {generic.Kind.ToString().ToLowerInvariant()}, not a class");
-                    else if ((generic.Modifiers & (TypeModifiers.Sealed | TypeModifiers.Static)) != 0) Report($"D4: the base {definition.QualifiedName} is {generic.Modifiers.ToString().ToLowerInvariant()}");
-                    break;
-                case ModuleType m when Resolve(m) is { } decl:
-                    if (decl.Kind != TypeDeclKind.Class) Report($"D3: the base {m.QualifiedName} is a {decl.Kind.ToString().ToLowerInvariant()}, not a class");
-                    else if ((decl.Modifiers & (TypeModifiers.Sealed | TypeModifiers.Static)) != 0) Report($"D4: the base {m.QualifiedName} is {decl.Modifiers.ToString().ToLowerInvariant()}");
-                    break;
-                case ModuleType: break;          // an undeclared module type: the shape walk reports it
-                default: Report($"D3: the base {EmitTypeText.Format(baseType)} is no class (object, a module class, or a runtime class)"); break;
+                Declared(f, At(f.Name), f.Type, f.Nullability, "field", isReturn: false, f.Visibility);
+                Attributes(f.Attributes, findings, At(f.Name));
             }
-            if (EmitBaseChain.Cycle(types, new ModuleType(qualified)) is { } repeated)
-                Report($"D5: the base chain returns to {repeated}: a class may not derive from itself");
+            foreach (var m in type.Methods)
+            {
+                Declared(m, At(m.Name), m.Return, m.ReturnNullability, "return type", isReturn: true, m.Visibility);
+                foreach (var p in m.Parameters) Accessible(p, At(m.Name), p.Type, $"parameter '{p.Name}'", m.Visibility);
+                Parameters(types, m.Parameters, findings, At(m.Name));
+                Attributes(m.Attributes, findings, At(m.Name));
+            }
+            foreach (var p in type.Properties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
         }
 
-        // D6: the interface list.
+        // D4: the interface list.
         private void Interfaces()
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var i in type.Interfaces)
             {
-                if (!seen.Add(EmitTypeText.Format(i))) Report($"D6: the interface {EmitTypeText.Format(i)} is listed twice");
-                bool isInterface = i switch
-                {
-                    ModuleType m => Resolve(m) is not { } decl || decl.Kind == TypeDeclKind.Interface,
-                    RuntimeType or GenericInstance { Definition: RuntimeType or ModuleType } => true,
-                    _ => false,
-                };
-                if (!isInterface) Report($"D6: {EmitTypeText.Format(i)} is in the interface list but is no interface");
+                if (!seen.Add(EmitTypeText.Format(i))) Report(type, qualified, $"D4: the interface {EmitTypeText.Format(i)} is listed twice");
+                if (i.Type.Arity != 0) Report(type, qualified, $"D4: the interface {EmitTypeText.Format(i)} is generic and named without its arguments");
             }
+            if (type.Kind == TypeDeclKind.StaticClass && !type.Interfaces.IsDefaultOrEmpty) Report(type, qualified, "D4: a static class implements an interface");
         }
 
-        // D7, D8: the type's own modifiers, and what a static class holds.
-        private void Modifiers()
+        // D5: what a static class holds.
+        private void Static()
         {
-            var mods = type.Modifiers;
-            if (mods == TypeModifiers.None) return;
-            if (!IsClass) { Report($"D7: a {type.Kind.ToString().ToLowerInvariant()} is declared {mods.ToString().ToLowerInvariant()}: only a class takes abstract, sealed or static"); return; }
-            if (mods.HasFlag(TypeModifiers.Abstract) && mods.HasFlag(TypeModifiers.Sealed)) Report("D7: a class is both abstract and sealed (a class of static members is static)");
-            if (mods.HasFlag(TypeModifiers.Static) && mods != TypeModifiers.Static) Report("D7: a static class is also declared abstract or sealed");
-            if (!mods.HasFlag(TypeModifiers.Static)) return;
-            if (type.Base is { } b && !EmitTypeText.Is(b, Primitive.Object)) Report($"D8: a static class derives from {EmitTypeText.Format(b)}");
-            if (!type.Interfaces.IsDefaultOrEmpty) Report("D8: a static class implements an interface");
-            foreach (var f in type.Fields.Where(f => !f.IsStatic)) Report(f, qualified + "." + f.Name, $"D8: instance field '{f.Name}' in a static class");
-            foreach (var m in type.Methods.Where(m => !m.Modifiers.HasFlag(MethodModifiers.Static))) Report(m, qualified + "." + m.Name, $"D8: instance method '{m.Name}' in a static class");
-            foreach (var e in type.Events.Where(e => !e.IsStatic)) Report(e, qualified + "." + e.Name, $"D8: instance event '{e.Name}' in a static class");
-            foreach (var p in type.Properties.Where(p => (p.Getter ?? p.Setter) is { IsStatic: false })) Report(p, qualified + "." + p.Name, $"D8: instance property '{p.Name}' in a static class");
+            if (type.Kind != TypeDeclKind.StaticClass) return;
+            foreach (var f in type.Fields.Where(f => !f.IsStatic)) Report(f, At(f.Name), $"D5: instance field '{f.Name}' in a static class");
+            foreach (var m in type.Methods.Where(m => !m.IsStatic)) Report(m, At(m.Name), $"D5: instance method '{m.Name}' in a static class");
+            foreach (var p in type.Properties.Where(p => !p.IsStatic)) Report(p, At(p.Name), $"D5: instance property '{p.Name}' in a static class");
         }
 
-        // D9-D11: what each kind of type may hold.
-        private void Kinds()
-        {
-            if (type.Synthesis == Synthesis.RecordMembers && type.Kind is not (TypeDeclKind.Class or TypeDeclKind.Struct))
-                Report($"D9: a {type.Kind.ToString().ToLowerInvariant()} is declared a record: only a class or a struct is");
-            if (type.Kind == TypeDeclKind.Delegate
-                && (!type.Fields.IsDefaultOrEmpty || !type.Properties.IsDefaultOrEmpty || !type.Events.IsDefaultOrEmpty || !type.Nested.IsDefaultOrEmpty || !type.Interfaces.IsDefaultOrEmpty))
-                Report("D10: a delegate declares fields, properties, events, nested types or interfaces: its members are its signature's Invoke and the runtime's");
-            if (type.Kind == TypeDeclKind.Interface)
-                foreach (var f in type.Fields.Where(f => !f.IsStatic)) Report(f, qualified + "." + f.Name, $"D11: instance field '{f.Name}' in an interface");
-        }
-
-        // D16, D17, D20: names.
+        // D3, D6, D7: names and signatures.
         private void Members()
         {
             var names = new Dictionary<string, string>(StringComparer.Ordinal);       // name -> kind of its first non-method member
-            void Name(EmitNode node, string name, string kind)
+            void Member(EmitNode node, string name, string kind)
             {
-                if (name == type.Name) Report(node, qualified + "." + name, $"D17: {kind} '{name}' has its type's own name");
-                if (!names.TryAdd(name, kind)) Report(node, qualified + "." + name, $"D17: {kind} '{name}' shares its name with a {names[name]} of the type");
+                if (node is not TypeDecl) Name(node, name, findings, At(name));         // a nested type's name is its own Run's
+                if (name == type.Name) Report(node, At(name), $"D6: {kind} '{name}' has its type's own name");
+                if (!names.TryAdd(name, kind)) Report(node, At(name), $"D6: {kind} '{name}' shares its name with a {names[name]} of the type");
             }
-            foreach (var f in type.Fields) Name(f, f.Name, "field");
-            foreach (var p in type.Properties) Name(p, p.Name, "property");
-            foreach (var e in type.Events) Name(e, e.Name, "event");
-            foreach (var n in type.Nested) Name(n, n.Name, "nested type");
+            foreach (var c in type.Constants) Member(c, c.Name, "constant");
+            foreach (var f in type.Fields) Member(f, f.Name, "field");
+            foreach (var p in type.Properties) Member(p, p.Name, "property");
+            foreach (var n in type.Nested) Member(n, n.Name, "nested type");
+            var getters = type.Properties.Select(p => p.GetterName).ToHashSet(StringComparer.Ordinal);
             var signatures = new HashSet<string>(StringComparer.Ordinal);
             foreach (var m in type.Methods)
             {
-                if (m.Name == type.Name) Report(m, qualified + "." + m.Name, $"D17: method '{m.Name}' has its type's own name");
-                if (names.TryGetValue(m.Name, out var kind)) Report(m, qualified + "." + m.Name, $"D17: method '{m.Name}' shares its name with a {kind} of the type");
-                string signature = Signature(m);
-                if (!signatures.Add(signature)) Report(m, qualified + "." + m.Name, $"D16: two methods of the type have the signature {signature}");
-                Generic(m, qualified + "." + m.Name, m.GenericParameters.Select(g => g.Name));
-            }
-            Generic(type, qualified, type.GenericParameters.Select(g => g.Name));
-        }
-
-        private void Generic(EmitNode node, string where, IEnumerable<string> names)
-        {
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string name in names)
-                if (!seen.Add(name)) Report(node, where, $"D20: generic parameter '{name}' is declared twice");
-        }
-
-        // D12-D15, D18: each method's modifiers, body, override and explicit implementation.
-        private void Methods()
-        {
-            foreach (var m in type.Methods)
-            {
-                string where = qualified + "." + m.Name;
-                var mods = m.Modifiers;
-                bool isStatic = mods.HasFlag(MethodModifiers.Static), isVirtual = mods.HasFlag(MethodModifiers.Virtual), isOverride = mods.HasFlag(MethodModifiers.Override);
-                bool isAbstract = mods.HasFlag(MethodModifiers.Abstract), isSealed = mods.HasFlag(MethodModifiers.Sealed);
-                if (isStatic && (isVirtual || isOverride || isSealed || (isAbstract && type.Kind != TypeDeclKind.Interface)))
-                    Report(m, where, $"D12: a static method is also {mods.ToString().ToLowerInvariant()}");
-                if (isVirtual && (isOverride || isAbstract)) Report(m, where, "D12: a method is both virtual and override or abstract (each is already virtual)");
-                if (isSealed && (!isOverride || isAbstract)) Report(m, where, "D12: a sealed method is no override, or is abstract");
-                if (isAbstract && !(type.Kind == TypeDeclKind.Interface || (IsClass && type.Modifiers.HasFlag(TypeModifiers.Abstract))))
-                    Report(m, where, "D13: an abstract method in a type that is neither an abstract class nor an interface");
-                if ((isVirtual || (isAbstract && !isStatic)) && (type.Kind == TypeDeclKind.Struct || (IsClass && (type.Modifiers & (TypeModifiers.Sealed | TypeModifiers.Static)) != 0)))
-                    Report(m, where, "D13: a new virtual or abstract method in a struct or a sealed or static class, which nothing can override");
-                if (m.Body is null && !isAbstract && type.Kind is not (TypeDeclKind.Interface or TypeDeclKind.Delegate))
-                    Report(m, where, "D14: a method that is not abstract has no body");
-                if (m.Body is not null && isAbstract) Report(m, where, "D14: an abstract method has a body");
-                if (isOverride && !isStatic) Override(m, where);
-                if (m.Implements is { } implemented && !type.Interfaces.Any(i => EmitTypeText.Same(i, implemented.DeclaringType)))
-                    Report(m, where, $"D18: '{m.Name}' implements a method of {EmitTypeText.Format(implemented.DeclaringType)}, which is not in the type's interface list");
+                Name(m, m.Name, findings, At(m.Name));
+                if (m.Name == type.Name) Report(m, At(m.Name), $"D6: method '{m.Name}' has its type's own name");
+                if (names.TryGetValue(m.Name, out var kind)) Report(m, At(m.Name), $"D6: method '{m.Name}' shares its name with a {kind} of the type");
+                if (getters.Contains(m.Name)) Report(m, At(m.Name), $"D6: method '{m.Name}' has the name of a property's getter");
+                string signature = Signature(m.Name, m.Parameters.Select(p => p.Type));
+                if (!signatures.Add(signature)) Report(m, At(m.Name), $"D7: two methods of the type have the signature {signature}");
             }
         }
 
-        /// <summary>D15: an override names a virtual, abstract or override method of a base class with its signature and return type, which is not sealed.</summary>
-        private void Override(MethodDecl m, string where)
+        // D8: a record struct's synthesized members.
+        private void Record()
         {
-            string signature = Signature(m);
-            string withReturn = $"{signature}:{EmitTypeText.Format(m.Return)}";
-            EmitType? last = null;
-            foreach (var t in EmitBaseChain.SelfAndBases(types, new ModuleType(qualified)).Skip(1))
-            {
-                last = t;
-                if (t is not ModuleType mt || Resolve(mt) is not { } decl) break;
-                var match = decl.Methods.FirstOrDefault(x => Signature(x) == signature
-                    && (x.Modifiers & (MethodModifiers.Virtual | MethodModifiers.Abstract | MethodModifiers.Override)) != 0 && !x.Modifiers.HasFlag(MethodModifiers.Static));
-                if (match is not null)
-                {
-                    if (!EmitTypeText.Same(match.Return, m.Return)) Report(m, where, $"D15: '{m.Name}' overrides a method of {mt.QualifiedName} returning {EmitTypeText.Format(match.Return)}");
-                    if (match.Modifiers.HasFlag(MethodModifiers.Sealed)) Report(m, where, $"D15: '{m.Name}' overrides a sealed method of {mt.QualifiedName}");
-                    return;
-                }
-            }
-            if (last is RuntimeType or GenericInstance) return;      // a runtime base's virtual methods are not in the tree (W1-9 states them)
-            if (!ObjectVirtuals.Contains(withReturn)) Report(m, where, $"D15: '{m.Name}' overrides no virtual method of a base class ({withReturn})");
+            if (type.Kind != TypeDeclKind.RecordStruct) return;
+            var declared = type.Constants.Select(c => ((EmitNode)c, c.Name)).Concat(type.Fields.Select(f => ((EmitNode)f, f.Name)))
+                .Concat(type.Methods.Select(m => ((EmitNode)m, m.Name))).Concat(type.Properties.Select(p => ((EmitNode)p, p.Name))).Concat(type.Nested.Select(n => ((EmitNode)n, n.Name)));
+            foreach (var (node, name) in declared)
+                if (RecordSynthesized.Contains(name)) Report(node, At(name), $"D8: a record struct declares '{name}', a member its compiler synthesizes");
         }
 
-        /// <summary>D19: a struct holds no instance field whose struct type contains it again (an infinite layout).</summary>
+        /// <summary>D9: a record struct holds no instance field whose type contains it again: a module record struct, or a generic instance with it among its
+        /// arguments (a runtime generic's layout is the catalogue's, so every one is taken to hold its arguments, as <c>Nullable&lt;T&gt;</c> does).</summary>
         private void Layout()
         {
-            if (type.Kind != TypeDeclKind.Struct) return;
+            if (type.Kind != TypeDeclKind.RecordStruct) return;
             var visiting = new HashSet<string>(StringComparer.Ordinal);
-            bool Contains(TypeDecl s, string name)
+            bool Holds(EmitType t) => t switch
             {
-                if (!visiting.Add(name)) return false;
-                foreach (var f in s.Fields.Where(f => !f.IsStatic))
-                    if (f.Type is ModuleType ft && Resolve(ft) is { Kind: TypeDeclKind.Struct } inner && (ft.QualifiedName == qualified || Contains(inner, ft.QualifiedName))) return true;
-                return false;
-            }
-            if (Contains(type, qualified)) Report($"D19: the struct contains itself through its instance fields (an infinite layout)");
+                ModuleType m => m.QualifiedName == qualified || (types.TryGetValue(m.QualifiedName, out var inner) && inner.Kind == TypeDeclKind.RecordStruct && Contains(inner, m.QualifiedName)),
+                GenericInstance g => g.Args.Any(Holds),
+                _ => false,
+            };
+            bool Contains(TypeDecl s, string name) => visiting.Add(name) && s.Fields.Where(f => !f.IsStatic).Any(f => Holds(f.Type));
+            if (Contains(type, qualified)) Report(type, qualified, "D9: the record struct contains itself through its instance fields (an infinite layout)");
+        }
+
+        // D13: a constant.
+        private void Constant(ConstDecl c)
+        {
+            if (c.Value.ConstantType is not PrimitiveType p || !IsConstantPrimitive(p.Kind) || c.Value.Value is null)
+                Report(c, At(c.Name), $"D13: constant '{c.Name}' of {EmitTypeText.Format(c.Value.ConstantType)} is no non-null bool, char, integer up to 64 bits, float, double or string");
+        }
+
+        /// <summary>D10, D11, D14 on one declared type: its shape, its nullability annotation, and its accessibility against the member's.</summary>
+        private void Declared(EmitNode node, string where, EmitType declared, Nullability nullability, string what, bool isReturn, Visibility memberVisibility)
+        {
+            if (ShapeProblem(types, declared, top: true, isReturn) is { } problem) Report(node, where, $"D10: the {what} {EmitTypeText.Format(declared)} {problem}");
+            if (nullability != Nullability.Oblivious && IsValueType(types, declared)) Report(node, where, $"D11: the {what} {EmitTypeText.Format(declared)} is a value type with a nullability annotation");
+            Accessible(node, where, declared, what, memberVisibility);
+        }
+
+        /// <summary>D14: every module type <paramref name="declared"/> names is at least as accessible as the member.</summary>
+        private void Accessible(EmitNode node, string where, EmitType declared, string what, Visibility memberVisibility)
+        {
+            var member = Domain.Of(memberVisibility, qualified).Intersect(TypeDomain(qualified));
+            foreach (string named in ModuleTypesIn(declared))
+                if (types.ContainsKey(named) && !TypeDomain(named).Contains(member))
+                    Report(node, where, $"D14: the {what} names {named}, which is less accessible than the member");
+        }
+
+        private static IEnumerable<string> ModuleTypesIn(EmitType t) => t switch
+        {
+            ModuleType m => [m.QualifiedName],
+            ArrayType a => ModuleTypesIn(a.Element),
+            ByRefType b => ModuleTypesIn(b.Element),
+            GenericInstance g => ModuleTypesIn(g.Definition).Concat(g.Args.SelectMany(ModuleTypesIn)),
+            _ => [],
+        };
+
+        /// <summary>Who may name the module type <paramref name="name"/>: its own visibility within its container, narrowed by the container's.</summary>
+        private Domain TypeDomain(string name)
+        {
+            int dot = name.LastIndexOf('.');
+            string? container = dot < 0 ? null : name[..dot];
+            var own = Domain.Of(types[name].Visibility, container);
+            if (container is null) return own.Rank == 0 ? new(1, null) : own;      // a private top-level type is D2
+            return own.Intersect(TypeDomain(container));
         }
     }
 }

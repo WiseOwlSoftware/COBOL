@@ -1,20 +1,31 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The declaration rules D1-D20 of <c>EmitDeclarationChecker</c> (kb/Work PB6848 review round 4; DESIGN-emit-tree.md §6, the table): each rule is red on a module that
-/// breaks exactly it, and the finding names the rule by its id; a module that keeps every rule (a class hierarchy with an abstract base, an override chain, an interface,
-/// a static class, a struct and a delegate) is clean.
+/// The declaration rules of <c>EmitDeclarationChecker</c> (kb/Work PB6848, the narrowing decision of review round 5; DESIGN-emit-tree.md §6, the table). Every property of
+/// every declaration node has a rule row or a "none: why" row (<see cref="EveryDeclarationProperty_HasARuleRowOrANoRuleRow"/>, by reflection, so a property added to a
+/// node arrives with its rules); every rule is red on a module that breaks exactly it, the finding naming the rule by its id; the design doc's table lists the same ids;
+/// and a module that keeps every rule (the shapes the pilot declares) is clean.
 /// </summary>
 public sealed class EmitDeclarationRulesTests
 {
+    private static readonly RuntimeType Disposable = new(new TypeRef("System.Runtime", "System", "IDisposable", 0));
+    private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
+    private static readonly RuntimeType Equatable = new(new TypeRef("System.Runtime", "System", "IEquatable`1", 1));
+    private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
+    private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
+    private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
+
     /// <summary>A module of the types <paramref name="build"/> makes, every node under one family.</summary>
     private static EmitModule Module(Func<EmitBuilder, ImmutableArray<TypeDecl>> build)
     {
@@ -23,134 +34,202 @@ public sealed class EmitDeclarationRulesTests
         return new EmitModule([], b.Stamp(new ModuleDecl("M", build(b), [])));
     }
 
-    private static TypeDecl Type(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.Class, TypeModifiers mods = TypeModifiers.None, EmitType? baseType = null,
-        ImmutableArray<EmitType> interfaces = default, ImmutableArray<FieldDecl> fields = default, ImmutableArray<MethodDecl> methods = default,
-        ImmutableArray<PropertyDecl> properties = default, ImmutableArray<EventDecl> events = default, ImmutableArray<TypeDecl> nested = default,
-        Synthesis synthesis = Synthesis.None, ImmutableArray<GenericParameterDecl> generics = default) =>
-        b.Stamp(new TypeDecl(name, kind, Visibility.Public, mods, baseType, interfaces.IsDefault ? [] : interfaces, generics.IsDefault ? [] : generics,
-            fields.IsDefault ? [] : fields, methods.IsDefault ? [] : methods, properties.IsDefault ? [] : properties, events.IsDefault ? [] : events,
-            nested.IsDefault ? [] : nested, [], synthesis));
-
-    private static MethodDecl Method(EmitBuilder b, string name, MethodModifiers mods = MethodModifiers.None, EmitType? returns = null, bool body = true,
-        ImmutableArray<ParameterDecl> parameters = default, MethodRef? implements = null, ImmutableArray<GenericParameterDecl> generics = default)
-    {
-        var ret = returns ?? VoidT;
-        Block? block = body ? (EmitTypeText.Is(ret, Primitive.Void) ? b.Block() : b.Block(b.Return(b.Default(ret)))) : null;
-        return b.Stamp(new MethodDecl(name, parameters.IsDefault ? [] : parameters, ret, Nullability.Oblivious, mods, Visibility.Public,
-            generics.IsDefault ? [] : generics, implements, block, []));
-    }
-
-    private static FieldDecl Field(EmitBuilder b, string name, EmitType type, bool isStatic = false) =>
-        b.Stamp(new FieldDecl(name, type, Nullability.Oblivious, isStatic, false, Visibility.Public, null, []));
-
     private static ModuleType M(string name) => new(name);
 
-    /// <summary>Each rule's planted defect: the rule id, the module that breaks it, and a fragment of the finding.</summary>
+    private static AttributeUse Attribute(EmitBuilder b, EmitType type, ImmutableArray<EmitType> parameters, params Constant[] args) =>
+        b.Stamp(new AttributeUse(new CtorRef(type, parameters), [.. args], []));
+
+    /// <summary>Each rule's planted defect: the rule id (a letter suffix is a further form of the same rule) and a fragment of the finding.</summary>
     public static TheoryData<string, string> Rules() => new()
     {
         { "D1", "two types of the module have this name" },
-        { "D2", "only a class has one" },
-        { "D3", "is a struct, not a class" },
-        { "D3b", "is no class" },
-        { "D4", "is sealed" },
-        { "D5", "the base chain returns to" },
-        { "D6", "is in the interface list but is no interface" },
-        { "D6b", "is listed twice" },
-        { "D7", "only a class takes abstract, sealed or static" },
-        { "D7b", "both abstract and sealed" },
-        { "D8", "instance method 'Run' in a static class" },
-        { "D9", "only a class or a struct is" },
-        { "D10", "a delegate declares fields" },
-        { "D11", "instance field 'x' in an interface" },
-        { "D12", "a static method is also" },
-        { "D12b", "a sealed method is no override" },
-        { "D13", "an abstract method in a type that is neither an abstract class nor an interface" },
-        { "D13b", "a new virtual or abstract method in a struct or a sealed or static class" },
-        { "D14", "a method that is not abstract has no body" },
-        { "D15", "overrides no virtual method of a base class" },
-        { "D15b", "overrides a sealed method of" },
-        { "D15c", "returning int" },
-        { "D16", "two methods of the type have the signature" },
-        { "D17", "shares its name with a field of the type" },
-        { "D17b", "has its type's own name" },
-        { "D18", "which is not in the type's interface list" },
-        { "D19", "the struct contains itself" },
-        { "D20", "generic parameter 'T' is declared twice" },
+        { "D2", "a top-level type is private" },
+        { "D3", "'class' is no C# identifier" },
+        { "D3b", "'a b' is no C# identifier" },
+        { "D3c", "'1p' is no C# identifier" },
+        { "D4", "is listed twice" },
+        { "D4b", "is generic and named without its arguments" },
+        { "D4c", "a static class implements an interface" },
+        { "D5", "instance method 'Run' in a static class" },
+        { "D5b", "instance property 'P' in a static class" },
+        { "D6", "shares its name with a field of the type" },
+        { "D6b", "has its type's own name" },
+        { "D6c", "has the name of a property's getter" },
+        { "D7", "two methods of the type have the signature Run(int)" },
+        { "D8", "a record struct declares 'ToString'" },
+        { "D9", "the record struct contains itself" },
+        { "D9b", "the record struct contains itself" },
+        { "D10", "the field void holds void" },
+        { "D10b", "holds a by-ref" },
+        { "D10c", "holds the static class U" },
+        { "D10d", "holds a generic parameter" },
+        { "D10e", "holds a generic runtime type named without its arguments" },
+        { "D11", "is a value type with a nullability annotation" },
+        { "D12", "two parameters are named 'a'" },
+        { "D12b", "has a default of long" },
+        { "D12c", "has no default but follows one that has" },
+        { "D12d", "two parameters are named 'x'" },
+        { "D13", "constant 'K' of decimal is no non-null" },
+        { "D13b", "constant 'K' of object is no non-null" },
+        { "D14", "names C.N, which is less accessible than the member" },
+        { "D14b", "names I, which is less accessible than the member" },
+        { "D15", "is no runtime type" },
+        { "D15b", "takes 1 positional argument(s), 0 given" },
+        { "D15c", "an argument of decimal is no attribute argument type" },
+        { "B1", "declares no field 'nope'" },
+        { "B1b", "readonly field 'count' is written" },
+        { "B1c", "constant 'K' is read through a field reference" },
+        { "B1d", "declares no method Go(int):void" },
+        { "B1e", "has no constructor ()" },
+        { "B1f", "property 'P' is declared get-only" },
+        { "B1g", "field 'count' is declared int, referenced as static int" },
     };
 
-    private static ImmutableArray<TypeDecl> Planted(string rule, EmitBuilder b) => rule switch
+    private static EmitModule Planted(string rule) => rule switch
     {
-        "D1" => [Type(b, "A"), Type(b, "A")],
-        "D2" => [Type(b, "B"), Type(b, "S", TypeDeclKind.Struct, baseType: M("B"))],
-        "D3" => [Type(b, "S", TypeDeclKind.Struct), Type(b, "C", baseType: M("S"))],
-        "D3b" => [Type(b, "C", baseType: new ArrayType(Int))],
-        "D4" => [Type(b, "B", mods: TypeModifiers.Sealed), Type(b, "C", baseType: M("B"))],
-        "D5" => [Type(b, "A", baseType: M("B")), Type(b, "B", baseType: M("A"))],
-        "D6" => [Type(b, "B"), Type(b, "C", interfaces: [M("B")])],
-        "D6b" => [Type(b, "I", TypeDeclKind.Interface), Type(b, "C", interfaces: [M("I"), M("I")])],
-        "D7" => [Type(b, "S", TypeDeclKind.Struct, mods: TypeModifiers.Abstract)],
-        "D7b" => [Type(b, "C", mods: TypeModifiers.Abstract | TypeModifiers.Sealed)],
-        "D8" => [Type(b, "C", mods: TypeModifiers.Static, methods: [Method(b, "Run")])],
-        "D9" => [Type(b, "I", TypeDeclKind.Interface, synthesis: Synthesis.RecordMembers)],
-        "D10" => [Type(b, "D", TypeDeclKind.Delegate, fields: [Field(b, "x", Int)])],
-        "D11" => [Type(b, "I", TypeDeclKind.Interface, fields: [Field(b, "x", Int)])],
-        "D12" => [Type(b, "C", methods: [Method(b, "Run", MethodModifiers.Static | MethodModifiers.Virtual)])],
-        "D12b" => [Type(b, "C", methods: [Method(b, "Run", MethodModifiers.Sealed)])],
-        "D13" => [Type(b, "C", methods: [Method(b, "Run", MethodModifiers.Abstract, body: false)])],
-        "D13b" => [Type(b, "C", mods: TypeModifiers.Sealed, methods: [Method(b, "Run", MethodModifiers.Virtual)])],
-        "D14" => [Type(b, "C", methods: [Method(b, "Run", body: false)])],
-        "D15" => [Type(b, "B"), Type(b, "C", baseType: M("B"), methods: [Method(b, "Run", MethodModifiers.Override)])],
-        "D15b" => [Type(b, "A", methods: [Method(b, "Run", MethodModifiers.Virtual)]),
-            Type(b, "B", baseType: M("A"), methods: [Method(b, "Run", MethodModifiers.Override | MethodModifiers.Sealed)]),
-            Type(b, "C", baseType: M("B"), methods: [Method(b, "Run", MethodModifiers.Override)])],
-        "D15c" => [Type(b, "B", methods: [Method(b, "Run", MethodModifiers.Virtual, Int)]), Type(b, "C", baseType: M("B"), methods: [Method(b, "Run", MethodModifiers.Override)])],
-        "D16" => [Type(b, "C", methods: [Method(b, "Run"), Method(b, "Run")])],
-        "D17" => [Type(b, "C", fields: [Field(b, "Run", Int)], methods: [Method(b, "Run")])],
-        "D17b" => [Type(b, "C", fields: [Field(b, "C", Int)])],
-        "D18" => [Type(b, "I", TypeDeclKind.Interface, methods: [Method(b, "Go", MethodModifiers.Abstract, body: false)]),
-            Type(b, "C", methods: [Method(b, "Go", implements: new MethodRef(M("I"), "Go", [], VoidT, false, 0))])],
-        "D19" => [Type(b, "S", TypeDeclKind.Struct, fields: [Field(b, "t", M("T"))]), Type(b, "T", TypeDeclKind.Struct, fields: [Field(b, "s", M("S"))])],
-        "D20" => [Type(b, "C", generics: [b.Stamp(new GenericParameterDecl("T")), b.Stamp(new GenericParameterDecl("T"))])],
+        "D1" => Module(b => [TypeOf(b, "A"), TypeOf(b, "A")]),
+        "D2" => Module(b => [TypeOf(b, "C", visibility: Visibility.Private)]),
+        "D3" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "class", Int)])]),
+        "D3b" => Module(b => [TypeOf(b, "a b")]),
+        "D3c" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "1p", Int)])])]),
+        "D4" => Module(b => [TypeOf(b, "C", interfaces: [Disposable, Disposable])]),
+        "D4b" => Module(b => [TypeOf(b, "C", interfaces: [Equatable])]),
+        "D4c" => Module(b => [TypeOf(b, "C", TypeDeclKind.StaticClass, interfaces: [Disposable])]),
+        "D5" => Module(b => [TypeOf(b, "C", TypeDeclKind.StaticClass, methods: [MethodOf(b, "Run")])]),
+        "D5b" => Module(b => [TypeOf(b, "C", TypeDeclKind.StaticClass, properties: [Property(b, "P", Int, isStatic: false)])]),
+        "D6" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "Run", Int)], methods: [MethodOf(b, "Run")])]),
+        "D6b" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "C", Int)])]),
+        "D6c" => Module(b => [TypeOf(b, "C", properties: [Property(b, "P", Int)], methods: [MethodOf(b, "get_P", Int)])]),
+        "D7" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int)]), MethodOf(b, "Run", Long, parameters: [ParamOf(b, "b", Int)])])]),
+        "D8" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, methods: [MethodOf(b, "ToString", Str)])]),
+        "D9" => Module(b => [TypeOf(b, "S", TypeDeclKind.RecordStruct, fields: [FieldOf(b, "t", M("T"))]), TypeOf(b, "T", TypeDeclKind.RecordStruct, fields: [FieldOf(b, "s", M("S"))])]),
+        "D9b" => Module(b => [TypeOf(b, "S", TypeDeclKind.RecordStruct, fields: [FieldOf(b, "n", new GenericInstance(NullableT, [M("S")]))])]),
+        "D10" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "v", VoidT)])]),
+        "D10b" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "r", new ByRefType(Int, EmitRefKind.Ref))])])]),
+        "D10c" => Module(b => [TypeOf(b, "U", TypeDeclKind.StaticClass), TypeOf(b, "C", fields: [FieldOf(b, "u", M("U"))])]),
+        "D10d" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", new GenericParameter(0, GenericOwner.Method))])]),
+        "D10e" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "n", NullableT)])]),
+        "D11" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "n", Int, nullability: Nullability.Nullable)])]),
+        "D12" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int), ParamOf(b, "a", Int)])])]),
+        "D12b" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int, b.Constant(Long, 1L))])])]),
+        "D12c" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int, b.Constant(Int, 1)), ParamOf(b, "c", Int)])])]),
+        "D12d" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int), ParamOf(b, "x", Int)], b.Block(), FuncOfInt, isStatic: true)))),
+        "D13" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(DecimalT, 1m)))])]),
+        "D13b" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(Obj, null)))])]),
+        "D14" => Module(b => [TypeOf(b, "C", nested: [TypeOf(b, "N", visibility: Visibility.Private)], fields: [FieldOf(b, "f", M("C.N"))])]),
+        "D14b" => Module(b => [TypeOf(b, "I", visibility: Visibility.Internal), TypeOf(b, "C", methods: [MethodOf(b, "Get", M("I"))])]),
+        "D15" => Module(b => [TypeOf(b, "A"), TypeOf(b, "C", attributes: [Attribute(b, M("A"), [])])]),
+        "D15b" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [Str])])]),
+        "D15c" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))])]),
+        "B1" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "nope", Int, false)))))),
+        "B1b" => Wrap(b => b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)), b.Constant(Int, 1)))),
+            fields: b => [FieldOf(b, "count", Int, isReadOnly: true)]),
+        "B1c" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(Int, 7)))],
+            methods: [MethodOf(b, "Run", Int, isStatic: true, body: b.Block(b.Return(b.Load(b.FieldAt(null, new FieldRef(M("C"), "K", Int, true))))))])]),
+        "B1d" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(Self, "Go", [Int], VoidT, false, 0), b.Load(b.ThisAt(Self)), b.Constant(Int, 1))))),
+        "B1e" => Module(b => [TypeOf(b, "U", TypeDeclKind.StaticClass),
+            TypeOf(b, "C", methods: [MethodOf(b, "Run", isStatic: true, body: b.Block(b.Do(b.New(new CtorRef(M("U"), [])))))])]),
+        "B1f" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, properties: [Property(b, "P", Int)],
+            methods: [MethodOf(b, "Run", M("R"), isStatic: true, body: b.Block(b.Return(b.ObjectInit(b.New(new CtorRef(M("R"), [])),
+                b.PropertyInit(new PropertyRef(M("R"), "P", Int, new MethodRef(M("R"), "get_P", [], Int, false, 0), new MethodRef(M("R"), "set_P", [Int], VoidT, false, 0), false), b.Constant(Int, 1))))))])]),
+        "B1g" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, new FieldRef(Self, "count", Int, true))))), fields: b => [FieldOf(b, "count", Int)]),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
+
+    /// <summary>A get-only property whose getter returns the default of its type.</summary>
+    private static PropertyDecl Property(EmitBuilder b, string name, EmitType type, bool isStatic = false, Visibility visibility = Visibility.Public, Block? getter = null) =>
+        b.Stamp(new PropertyDecl(name, type, Nullability.Oblivious, isStatic, visibility, getter ?? b.Block(b.Return(b.Default(type)))));
+
+    private static string IdOf(string rule) => Regex.Match(rule, @"^([DB]\d+)[a-z]?$").Groups[1].Value;
 
     [Theory]
     [MemberData(nameof(Rules))]
     public void EveryDeclarationRule_IsRedOnItsPlantedDefect(string rule, string fragment)
     {
-        var findings = EmitTreeChecker.Check(Module(b => Planted(rule, b)));
-        string id = rule.TrimEnd('b', 'c') + ":";
+        var findings = EmitTreeChecker.Check(Planted(rule));
+        string id = IdOf(rule) + ":";
         Assert.True(findings.Any(f => f.Message.StartsWith(id, StringComparison.Ordinal) && f.Message.Contains(fragment, StringComparison.Ordinal)),
             $"{rule}: expected a finding '{id} …{fragment}…', got: {string.Join(" | ", findings)}");
     }
 
-    /// <summary>Every rule of the table has its planted defect here, and every id the checker can report is in the table.</summary>
+    /// <summary>Every rule of the checker's table has its planted defect here, and every planted id is a rule of the table.</summary>
     [Fact]
-    public void TheTable_CoversEveryRule()
+    public void EveryRuleOfTheTable_HasAPlantedDefect()
     {
-        var ids = Rules().Select(r => ((string)r[0]).TrimEnd('b', 'c')).ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(Enumerable.Range(1, 20).Select(i => $"D{i}"), ids.OrderBy(i => int.Parse(i[1..], System.Globalization.CultureInfo.InvariantCulture)));
+        var planted = Rules().Select(r => IdOf((string)r[0])).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(EmitDeclarationChecker.Rules.Select(r => r.Id).Order(StringComparer.Ordinal), planted.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>A module that keeps every rule is clean: an abstract base with an abstract and a virtual method, a derived class that overrides both (one sealed) and
-    /// implements an interface explicitly, a class overriding object's ToString, a static class, a struct holding another struct, a record and a delegate.</summary>
+    /// <summary>⛔ THE DRIFT TEST OF THE RULE TABLE (review round 5): every positional property of every declaration node (each concrete <see cref="EmitDecl"/>) has a row in
+    /// <c>EmitDeclarationChecker.PropertyRules</c>, naming rules of the table or saying why none is needed; no row names a property that does not exist.</summary>
+    [Fact]
+    public void EveryDeclarationProperty_HasARuleRowOrANoRuleRow()
+    {
+        var properties = typeof(EmitDecl).Assembly.GetTypes()
+            .Where(t => t.IsSubclassOf(typeof(EmitDecl)) && !t.IsAbstract)
+            .SelectMany(t => t.GetConstructors(BindingFlags.Public | BindingFlags.Instance).MaxBy(c => c.GetParameters().Length)!.GetParameters()
+                .Select(p => $"{t.Name}.{p.Name}"))
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("TypeDecl.Kind", properties);       // the reflection sees the nodes
+        var ids = EmitDeclarationChecker.Rules.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var missing = properties.Where(p => !EmitDeclarationChecker.PropertyRules.ContainsKey(p)).Order(StringComparer.Ordinal).ToList();
+        var stale = EmitDeclarationChecker.PropertyRules.Keys.Where(k => !properties.Contains(k)).Order(StringComparer.Ordinal).ToList();
+        var bad = EmitDeclarationChecker.PropertyRules.Where(kv => kv.Value.StartsWith("none: ", StringComparison.Ordinal)
+                ? kv.Value.Length <= "none: ".Length + 10
+                : kv.Value.Split(' ').Any(id => !ids.Contains(id)))
+            .Select(kv => $"{kv.Key} = {kv.Value}").ToList();
+        Assert.True(missing.Count == 0 && stale.Count == 0 && bad.Count == 0,
+            $"declaration properties with no rule row: [{string.Join(", ", missing)}]; rows for no property: [{string.Join(", ", stale)}]; rows naming no rule or no reason: [{string.Join("; ", bad)}]");
+        var unused = ids.Where(id => !EmitDeclarationChecker.PropertyRules.Values.Any(v => v.Split(' ').Contains(id))).ToList();
+        Assert.True(unused.Count == 0, $"rules no property row names: {string.Join(", ", unused)}");
+    }
+
+    /// <summary>The design doc's §6 table lists exactly the checker's rule ids, in order.</summary>
+    [Fact]
+    public void TheDesignDocTable_ListsTheCheckersRules()
+    {
+        string doc = File.ReadAllText(TestRepo.At("docs", "rearchitecture", "DESIGN-emit-tree.md"));
+        var documented = Regex.Matches(doc, @"^\| ([DB]\d+) \|", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(EmitDeclarationChecker.Rules.Select(r => r.Id), documented);
+    }
+
+    /// <summary>The review rounds' probe cases that the narrowed node set can still state are refused by a rule: a private top-level type (round 5 case F, D2), a void
+    /// field (M, D10), two parameters of one name (N, D12), a record struct holding itself through a generic instance (H's sibling through a runtime generic, D9b),
+    /// a member of a less accessible type (O's sibling, D14). The rest are no longer statable: see DESIGN-emit-tree.md §6.</summary>
+    [Theory]
+    [InlineData("D2")]
+    [InlineData("D10")]
+    [InlineData("D12")]
+    [InlineData("D9b")]
+    [InlineData("D14")]
+    public void TheRoundFiveProbeCasesStillStatable_AreRefused(string rule) => Assert.NotEmpty(EmitTreeChecker.Check(Planted(rule)));
+
+    /// <summary>A module of the shapes the pilot declares is clean: a public sealed program class implementing a runtime interface, with a constant, static, readonly
+    /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
+    /// a private method and created by <c>new</c>, an attribute; and an internal static class.</summary>
     [Fact]
     public void AModuleThatKeepsEveryRule_IsClean()
     {
+        var prog = M("Prog");
+        var rec = M("Prog.Rec");
         var module = Module(b =>
         [
-            Type(b, "I", TypeDeclKind.Interface, methods: [Method(b, "Go", MethodModifiers.Abstract, body: false)]),
-            Type(b, "A", mods: TypeModifiers.Abstract, methods: [Method(b, "Run", MethodModifiers.Abstract, body: false), Method(b, "Size", MethodModifiers.Virtual, Int)]),
-            Type(b, "C", mods: TypeModifiers.Sealed, baseType: M("A"), interfaces: [M("I")],
-                fields: [Field(b, "count", Int)],
-                methods: [Method(b, "Run", MethodModifiers.Override), Method(b, "Size", MethodModifiers.Override | MethodModifiers.Sealed, Int),
-                    Method(b, "Go", implements: new MethodRef(M("I"), "Go", [], VoidT, false, 0)), Method(b, "ToString", MethodModifiers.Override, Str),
-                    Method(b, "Run2", generics: [b.Stamp(new GenericParameterDecl("T")), b.Stamp(new GenericParameterDecl("U"))])]),
-            Type(b, "U", mods: TypeModifiers.Static, fields: [Field(b, "total", Int, isStatic: true)], methods: [Method(b, "Help", MethodModifiers.Static)]),
-            Type(b, "P", TypeDeclKind.Struct, fields: [Field(b, "q", M("Q"))]),
-            Type(b, "Q", TypeDeclKind.Struct, fields: [Field(b, "n", Int)]),
-            Type(b, "R", synthesis: Synthesis.RecordMembers, baseType: Obj),
-            Type(b, "F", TypeDeclKind.Delegate, methods: [Method(b, "Invoke", MethodModifiers.Virtual, Int, body: false)]),
+            TypeOf(b, "Prog", interfaces: [Program],
+                constants: [b.Stamp(new ConstDecl("N", Visibility.Private, b.Constant(Int, 3)))],
+                fields: [FieldOf(b, "count", Int), FieldOf(b, "total", Long, isStatic: true), FieldOf(b, "name", Str, isReadOnly: true, nullability: Nullability.Nullable)],
+                properties: [Property(b, "Ready", Bool, isStatic: true, visibility: Visibility.Private, getter: b.Block(b.Return(b.Constant(Bool, true))))],
+                methods:
+                [
+                    MethodOf(b, "Run", Int, parameters: [ParamOf(b, "a", Int), ParamOf(b, "b", Int, b.Constant(Int, 0))], body: b.Block(
+                        b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)), b.Constant(Int, 1))),
+                        b.Do(b.Call(new MethodRef(prog, "get_Ready", [], Bool, true, 0), null)),
+                        b.Do(b.Call(new MethodRef(prog, "Make", [], rec, true, 0), null)),
+                        b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
+                    MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),
+                ],
+                nested: [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Private, fields: [FieldOf(b, "x", Int), FieldOf(b, "items", new ArrayType(rec))])],
+                attributes: [Attribute(b, Obsolete, [Str], b.Constant(Str, "pilot"))]),
+            TypeOf(b, "Program", TypeDeclKind.StaticClass, Visibility.Internal, methods: [MethodOf(b, "Main", isStatic: true, visibility: Visibility.Private)]),
         ]);
         Assert.Empty(EmitTreeChecker.Check(module));
     }

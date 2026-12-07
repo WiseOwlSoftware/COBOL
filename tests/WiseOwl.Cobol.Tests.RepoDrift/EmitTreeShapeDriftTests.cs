@@ -35,7 +35,7 @@ public sealed class EmitTreeShapeDriftTests
         "Comment.Text",
         "ModuleType.QualifiedName", "TypeRef.Assembly", "TypeRef.Namespace", "TypeRef.Name",
         "MethodRef.Name", "FieldRef.Name", "PropertyRef.Name", "Local.Name", "LabelRef.Name",
-        "ModuleDecl.Name", "TypeDecl.Name", "GenericParameterDecl.Name", "FieldDecl.Name", "MethodDecl.Name", "ParameterDecl.Name", "PropertyDecl.Name", "EventDecl.Name",
+        "ModuleDecl.Name", "TypeDecl.Name", "ConstDecl.Name", "FieldDecl.Name", "MethodDecl.Name", "ParameterDecl.Name", "PropertyDecl.Name",
         "NamedArg.Name", "StringSwitchSection.Values",
         "UnconvertedStatements.Site", "UnconvertedExpr.Site", "EmitUnit.Name",
     };

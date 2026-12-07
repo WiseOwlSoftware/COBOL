@@ -68,9 +68,9 @@ public sealed class EmitTreeCheckerTests
     [Fact]
     public void TwoTypesOfOneName_AreRefused()
     {
-        var module = Wrap(b => b.Block(), extraTypes: b => [b.Stamp(new TypeDecl("Other", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [], [], [], [], [], Synthesis.None))]);
+        var module = Wrap(b => b.Block(), extraTypes: b => [TypeOf(b, "Other")]);
         // A nested type is qualified by its outer one, Prog.Other, and is no clash; the duplicate is two top-level types. (A nested type named as its outer
-        // type is rule D17, EmitDeclarationRulesTests.)
+        // type is rule D6, EmitDeclarationRulesTests.)
         Assert.Empty(Findings(module));
         var twice = module with { Declaration = module.Declaration with { Types = [module.Declaration.Types[0], module.Declaration.Types[0]] } };
         AssertFinding(twice, "two types of the module have this name");
@@ -200,14 +200,15 @@ public sealed class EmitTreeCheckerTests
     {
         var instanceField = new FieldRef(Self, "count", Int, false);
         var staticField = new FieldRef(Self, "total", Int, true);
-        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, instanceField)))), isStatic: false), "instance field 'count' has no instance");
-        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), staticField))))), "static field 'total' is accessed through an instance");
+        Func<EmitBuilder, ImmutableArray<FieldDecl>> fields = b => [FieldOf(b, "count", Int), FieldOf(b, "total", Int, isStatic: true)];
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, instanceField)))), isStatic: false, fields: fields), "instance field 'count' has no instance");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), staticField)))), fields: fields), "static field 'total' is accessed through an instance");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ThisAt(Self)))), isStatic: true), "this is used where there is no instance");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(3, Int))))), "parameter 3 does not exist");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ElementAt(b.Constant(Int, 1), b.Constant(Int, 0)))))), "an element of a value that is no array");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.DerefAt(b.Constant(Int, 1)))))), "a dereference of a value that is no by-ref");
-        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), instanceField)))), isStatic: false)));
-        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(0, Int)))), parameters: [new ParameterDecl("p", Int, Nullability.Oblivious, EmitRefKind.None, null) { Origin = EmitFamily.Display }])));
+        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), instanceField)))), isStatic: false, fields: fields)));
+        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(0, Int)))), parameters: [new ParameterDecl("p", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }])));
     }
 
     // ── locals and definite assignment ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -318,19 +319,6 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(["a"], b.Block()), b.StringSection(["a"], b.Block())]))), "case \"a\" appears in two sections");
     }
 
-    [Fact]
-    public void AMethodHasABody_UnlessAbstract()
-    {
-        var b = new EmitBuilder();
-        using var scope = b.Family(EmitFamily.ProgramShell);
-        var bodiless = b.Stamp(new MethodDecl("M", [], VoidT, Nullability.Oblivious, MethodModifiers.None, Visibility.Public, [], null, null, []));
-        var abstractWithBody = b.Stamp(new MethodDecl("N", [], VoidT, Nullability.Oblivious, MethodModifiers.Abstract, Visibility.Public, [], null, b.Block(), []));
-        var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [bodiless, abstractWithBody], [], [], [], [], Synthesis.None));
-        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
-        AssertFinding(module, "a method that is not abstract has no body");
-        AssertFinding(module, "an abstract method has a body");
-    }
-
     // ── closures ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     [Fact]
@@ -418,29 +406,18 @@ public sealed class EmitTreeCheckerTests
     }
 
     /// <summary>R2-1: <c>==</c> and <c>!=</c> of a non-primitive are an identity comparison only on a class C# compares by reference and the CLI by <c>ceq</c> on
-    /// <c>O</c>: object, an array, a module interface, a module class with no equality operator. A struct, a record struct, a record class, a delegate, a class that
-    /// declares <c>op_Equality</c>, a generic parameter, a runtime type and a string are each a finding (their equality is a call). R3-1: so is a class whose base
-    /// class is one of those (a base's operator applies to its derived classes, ECMA-334 clause 12.4.6) or a runtime type; a class deriving from a plain class or
-    /// from object compares by identity.</summary>
+    /// <c>O</c>: object, an array, a module sealed class with no equality operator (it has no base class, so no base operator applies). A record struct, a class
+    /// that declares <c>op_Equality</c>, a generic parameter, a by-ref, a runtime type and a string are each a finding (their equality is a call).</summary>
     [Theory]
-    [InlineData("struct", false)]
     [InlineData("record struct", false)]
-    [InlineData("record class", false)]
-    [InlineData("delegate", false)]
     [InlineData("class with op_Equality", false)]
     [InlineData("generic parameter", false)]
     [InlineData("runtime type", false)]
     [InlineData("string", false)]
     [InlineData("by-ref", false)]
     [InlineData("class", true)]
-    [InlineData("interface", true)]
     [InlineData("array", true)]
     [InlineData("object", true)]
-    [InlineData("derived from class with op_Equality", false)]
-    [InlineData("derived from record class", false)]
-    [InlineData("derived from runtime type", false)]
-    [InlineData("derived from class", true)]
-    [InlineData("derived from object", true)]
     public void AnEqualityOfNonPrimitives_IsIdentityOnlyOnAReferenceClass(string shape, bool identity)
     {
         EmitType operand = shape switch
@@ -460,66 +437,32 @@ public sealed class EmitTreeCheckerTests
                 b.Do(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y)))), b.Do(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y)))));
         }, extraTypes: b =>
         {
-            TypeDecl Declare(string name, string kind, EmitType? baseType)
-            {
-                var (declKind, synthesis) = kind switch
-                {
-                    "struct" => (TypeDeclKind.Struct, Synthesis.None),
-                    "record struct" => (TypeDeclKind.Struct, Synthesis.RecordMembers),
-                    "record class" => (TypeDeclKind.Class, Synthesis.RecordMembers),
-                    "delegate" => (TypeDeclKind.Delegate, Synthesis.None),
-                    "interface" => (TypeDeclKind.Interface, Synthesis.None),
-                    _ => (TypeDeclKind.Class, Synthesis.None),
-                };
-                var self = new ModuleType("Prog." + name);
-                ImmutableArray<MethodDecl> methods = kind == "class with op_Equality"
-                    ? [b.Stamp(new MethodDecl("op_Equality", [b.Stamp(new ParameterDecl("a", self, Nullability.Oblivious, EmitRefKind.None, null)),
-                        b.Stamp(new ParameterDecl("c", self, Nullability.Oblivious, EmitRefKind.None, null))], Bool, Nullability.Oblivious, MethodModifiers.Static,
-                        Visibility.Public, [], null, b.Block(b.Return(b.Constant(Bool, true))), []))]
-                    : [];
-                return b.Stamp(new TypeDecl(name, declKind, Visibility.Public, TypeModifiers.None, baseType, [], [], [], methods, [], [], [], [], synthesis));
-            }
-            if (!shape.StartsWith("derived from ", StringComparison.Ordinal)) return [Declare("T", shape, null)];
-            string baseShape = shape["derived from ".Length..];
-            return baseShape switch
-            {
-                "object" => [Declare("T", "class", Obj)],
-                "runtime type" => [Declare("T", "class", ExceptionT)],
-                _ => [Declare("B", baseShape, null), Declare("T", "class", new ModuleType("Prog.B"))],
-            };
+            var self = new ModuleType("Prog.T");
+            ImmutableArray<MethodDecl> methods = shape == "class with op_Equality"
+                ? [MethodOf(b, "op_Equality", Bool, isStatic: true, parameters: [ParamOf(b, "a", self), ParamOf(b, "c", self)], body: b.Block(b.Return(b.Constant(Bool, true))))]
+                : [];
+            return [TypeOf(b, "T", shape == "record struct" ? TypeDeclKind.RecordStruct : TypeDeclKind.SealedClass, methods: methods)];
         });
         var findings = Findings(module).Where(f => f.Message.Contains("compared for identity", StringComparison.Ordinal)).ToList();
         if (identity) Assert.Empty(findings);
         else Assert.Equal(2, findings.Count);       // the == and the !=
     }
 
-    /// <summary>R3-1 sibling: an inherited field or method is reached through an instance of a derived module class (C# and IL alike, no conversion); an
-    /// instance of an unrelated class is still a finding.</summary>
+    /// <summary>A member is reached through an instance of its declaring type: the module declares no base class, so an instance of another class is a finding.</summary>
     [Fact]
-    public void AnInheritedMember_IsReachedThroughADerivedInstance()
+    public void AMember_IsReachedThroughAnInstanceOfItsDeclaringType()
     {
-        var (baseT, derived, other) = (new ModuleType("Prog.B"), new ModuleType("Prog.D"), new ModuleType("Prog.O"));
-        var field = new FieldRef(baseT, "count", Int, false);
-        var method = new MethodRef(baseT, "Touch", [], VoidT, false, 0);
+        var (declaring, other) = (new ModuleType("Prog.B"), new ModuleType("Prog.O"));
+        var field = new FieldRef(declaring, "count", Int, false);
+        var method = new MethodRef(declaring, "Touch", [], VoidT, false, 0);
         EmitModule Through(EmitType instanceType) => Wrap(b =>
         {
             var x = b.NewLocal("x", instanceType);
             return b.Block(b.LocalDecl(x, b.Default(instanceType)), b.Do(b.Load(b.FieldAt(b.Load(b.LocalAt(x)), field))), b.Do(b.Call(method, b.Load(b.LocalAt(x)))));
-        }, extraTypes: b =>
-        [
-            b.Stamp(new TypeDecl("B", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [], [], [], [], [], Synthesis.None)),
-            b.Stamp(new TypeDecl("D", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, baseT, [], [], [], [], [], [], [], [], Synthesis.None)),
-            b.Stamp(new TypeDecl("O", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], [], [], [], [], [], Synthesis.None)),
-            b.Stamp(new TypeDecl("S", TypeDeclKind.Struct, Visibility.Public, TypeModifiers.None, baseT, [], [], [], [], [], [], [], [], Synthesis.None)),
-        ]);
-        Assert.Empty(Findings(Through(derived)).Where(f => !f.Message.StartsWith("D2:", StringComparison.Ordinal)));
-        AssertFinding(Through(other), "the instance of field 'count' is this:Prog.O, expected this:Prog.B or a class deriving from it");
+        }, extraTypes: b => [TypeOf(b, "B", fields: [FieldOf(b, "count", Int)], methods: [MethodOf(b, "Touch")]), TypeOf(b, "O")]);
+        Assert.Empty(Findings(Through(declaring)));
+        AssertFinding(Through(other), "the instance of field 'count' is this:Prog.O, expected this:Prog.B");
         AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
-        // R4-1: a struct that declares a class base is rule D2, and a value of it reaches no member of that base.
-        var throughStruct = Through(new ModuleType("Prog.S"));
-        AssertFinding(throughStruct, "D2: a struct declares a base type");
-        AssertFinding(throughStruct, "the instance of field 'count' is this:Prog.S");
-        AssertFinding(throughStruct, "the receiver of 'Touch' is this:Prog.S");
     }
 
     /// <summary>R1-2: a local ends with the block that declares it; a catch variable with its clause.</summary>
@@ -582,34 +525,30 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(new ArrayType(Int), new[] { 1 })))), "a constant of type int[] holds a Int32[]");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(enumT, "Monday")))), "holds a String");
         Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Constant(enumT, 1)), b.Do(b.Constant(Str, null)), b.Do(b.Constant(Obj, null)), b.Do(b.Constant(Self, null))))));
-        // A declaration's constants obey the same rule: a field's value, a parameter's default.
+        // A declaration's constants obey the same rule: a constant's value, a parameter's default.
         var b0 = new EmitBuilder();
         using var scope = b0.Family(EmitFamily.ProgramShell);
-        var field = b0.Stamp(new FieldDecl("F", Int, Nullability.Oblivious, true, true, Visibility.Public, b0.Constant(Int, "seven"), []));
-        var parameter = b0.Stamp(new ParameterDecl("p", Int, Nullability.Oblivious, EmitRefKind.None, b0.Constant(Int, null)));
-        var method = b0.Stamp(new MethodDecl("M", [parameter], VoidT, Nullability.Oblivious, MethodModifiers.Static, Visibility.Public, [], null, b0.Block(), []));
-        var type = b0.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [field], [method], [], [], [], [], Synthesis.None));
+        var constant = b0.Stamp(new ConstDecl("F", Visibility.Public, b0.Constant(Int, "seven")));
+        var method = MethodOf(b0, "M", isStatic: true, parameters: [ParamOf(b0, "p", Int, b0.Constant(Int, null))]);
+        var type = TypeOf(b0, "C", constants: [constant], methods: [method]);
         var module = new EmitModule([], b0.Stamp(new ModuleDecl("M", [type], [])));
         AssertFinding(module, "a constant of type int holds a String");
         AssertFinding(module, "a null constant of int, a value type");
     }
 
-    /// <summary>R1-6: no two methods of a type share a signature; an overload by parameter type is fine, one by ref kind alone is not (C# overloads on neither ref, in nor out).</summary>
+    /// <summary>R1-6: no two methods of a type share a signature; an overload by parameter type is fine.</summary>
     [Fact]
     public void TwoMethodsOfOneSignature_AreRefused_AndAnOverloadIsNot()
     {
-        static EmitModule Methods(params (string Name, EmitType Parameter, EmitRefKind Kind)[] methods)
+        static EmitModule Methods(params (string Name, EmitType Parameter)[] methods)
         {
             var b = new EmitBuilder();
             using var scope = b.Family(EmitFamily.ProgramShell);
-            var declared = methods.Select(m => b.Stamp(new MethodDecl(m.Name, [b.Stamp(new ParameterDecl("p", m.Kind == EmitRefKind.None ? m.Parameter : new ByRefType(m.Parameter, m.Kind),
-                Nullability.Oblivious, m.Kind, null))], VoidT, Nullability.Oblivious, MethodModifiers.Static, Visibility.Public, [], null, b.Block(), []))).ToImmutableArray();
-            var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, TypeModifiers.None, null, [], [], [], declared, [], [], [], [], Synthesis.None));
-            return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
+            var declared = methods.Select(m => MethodOf(b, m.Name, isStatic: true, parameters: [ParamOf(b, "p", m.Parameter)])).ToImmutableArray();
+            return new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: declared)], [])));
         }
-        Assert.Empty(Findings(Methods(("M", Int, EmitRefKind.None), ("M", Long, EmitRefKind.None), ("N", Int, EmitRefKind.None))));
-        AssertFinding(Methods(("M", Int, EmitRefKind.None), ("M", Int, EmitRefKind.None)), "two methods of the type have the signature M`0(int)");
-        AssertFinding(Methods(("M", Int, EmitRefKind.Ref), ("M", Int, EmitRefKind.Out)), "two methods of the type have the signature M`0(byref int)");
+        Assert.Empty(Findings(Methods(("M", Int), ("M", Long), ("N", Int))));
+        AssertFinding(Methods(("M", Int), ("M", Int)), "D7: two methods of the type have the signature M(int)");
     }
 
     /// <summary>R1-6: the test hosts check every lowered tree in throwing mode (the plan's D7): this host carries the switch, under the spelling the shared audit asserts.</summary>

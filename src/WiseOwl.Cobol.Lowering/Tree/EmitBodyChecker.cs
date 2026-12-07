@@ -321,13 +321,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ThisPlace n)
     {
-        if (_method is null || _method.Modifiers.HasFlag(MethodModifiers.Static) || _selfType is null) Report(n, "this is used where there is no instance");
+        if (_method is null || _method.IsStatic || _selfType is null) Report(n, "this is used where there is no instance");
         else Same(n, n.SelfType, new ModuleType(_selfType), "this");
         return n.Type;
     }
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(FieldPlace n)
     {
+        ModuleField(n, n.Field, writes: false);
         if (n.Field.IsStatic != (n.Instance is null)) Report(n, n.Field.IsStatic ? $"static field '{n.Field.Name}' is accessed through an instance" : $"instance field '{n.Field.Name}' has no instance");
         if (n.Instance is { } instance) Instance(n, Value(instance), n.Field.DeclaringType, $"the instance of field '{n.Field.Name}'");
         return n.Type;
@@ -383,7 +384,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             bool valueType = type switch
             {
                 PrimitiveType p => p.Kind is not (Primitive.String or Primitive.Object),
-                ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.Struct,
+                ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.RecordStruct,
                 ByRefType => true,
                 _ => false,
             };
@@ -432,6 +433,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);     // taking an address to pass as ref or out: the callee assigns, or the local was already assigned
         if (n.Kind == EmitRefKind.None) Report(n, "the address of a place is not a by-value reference");
+        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
         return new ByRefType(type, n.Kind);
     }
 
@@ -441,6 +443,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
+        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
         return place;
     }
 
@@ -450,6 +453,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (method.IsStatic == (n.Receiver is not null)) Report(n, method.IsStatic ? $"static method '{method.Name}' is called on a receiver" : $"instance method '{method.Name}' has no receiver");
         if (n.Target is MethodInstance && n.Target.TypeArguments.Length != method.GenericArity) Report(n, $"'{method.Name}' has {method.GenericArity} type parameter(s), {n.Target.TypeArguments.Length} given");
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
+        ModuleMethod(n, method);
         if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args);
         return n.Type;
@@ -457,6 +461,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
     {
+        ModuleCtor(n, n.Ctor);
         Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args);
         return n.Type;
     }
@@ -512,6 +517,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IMemberInitVisitor<Unit>.Visit(PropertyInit n)
     {
+        ModuleProperty(n, n.Property);
         if (n.Property.Setter is null) Report(n, $"property '{n.Property.Name}' has no setter");
         Same(n, Value(n.Value), n.Property.Type, $"the value of property '{n.Property.Name}'");
         return default;
@@ -519,6 +525,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IMemberInitVisitor<Unit>.Visit(FieldInit n)
     {
+        ModuleField(n, n.Field, writes: true);
         Same(n, Value(n.Value), n.Field.Type, $"the value of field '{n.Field.Name}'");
         return default;
     }
@@ -547,6 +554,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (n.UserMethod is not { } user) Report(n, "a user-defined conversion names no operator");
             else
             {
+                ModuleMethod(n, user);
                 if (!user.IsStatic || user.ParameterTypes.Length != 1) Report(n, $"'{user.Name}' is no conversion operator (static, one parameter)");
                 else Same(n, from, user.ParameterTypes[0], $"the operand of '{user.Name}'");
                 Same(n, user.ReturnType, n.To, $"the result of '{user.Name}'");
@@ -636,6 +644,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
+        EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments);
         body.CheckBody(n.Body);
         return n.Type;
@@ -645,11 +654,63 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── rules ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A receiver or a field's instance (or a by-ref to one) is a value of the member's declaring type or of a module class deriving from it.</summary>
+    /// <summary>A receiver or a field's instance (or a by-ref to one) is a value of the member's declaring type (the module declares no base class, so no member is
+    /// inherited from one).</summary>
     private void Instance(EmitNode at, EmitType actual, EmitType declaring, string what)
     {
-        if (!IsOrDerivesFrom(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)} or a class deriving from it");
+        if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)}");
     }
+
+    // ── B1: a body names a module member as the module declares it ─────────────────────────────────────────────────────────────────────────────
+
+    private TypeDecl? ModuleDeclOf(EmitType declaring) => declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
+
+    /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
+    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field (the node set declares no constructor).</summary>
+    private void ModuleField(EmitNode at, FieldRef field, bool writes)
+    {
+        if (ModuleDeclOf(field.DeclaringType) is not { } decl) return;
+        if (decl.Constants.Any(c => c.Name == field.Name)) { Report(at, $"B1: constant '{field.Name}' is read through a field reference (a use of a constant is the Constant)"); return; }
+        var declared = decl.Fields.FirstOrDefault(f => f.Name == field.Name);
+        if (declared is null) Report(at, $"B1: {T(field.DeclaringType)} declares no field '{field.Name}'");
+        else if (!EmitTypeText.Same(declared.Type, field.Type) || declared.IsStatic != field.IsStatic)
+            Report(at, $"B1: field '{field.Name}' is declared {Static(declared.IsStatic)}{T(declared.Type)}, referenced as {Static(field.IsStatic)}{T(field.Type)}");
+        else if (writes && declared.IsReadOnly) Report(at, $"B1: readonly field '{field.Name}' is written (the module declares no constructor)");
+    }
+
+    /// <summary>A method reference into a module type names a declared method, or a property's getter, of its exact signature and staticness.</summary>
+    private void ModuleMethod(EmitNode at, MethodRef method)
+    {
+        if (ModuleDeclOf(method.DeclaringType) is not { } decl) return;
+        bool declared = method.GenericArity == 0 && decl.Methods.Concat(decl.Properties.Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name
+            && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
+            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second)));
+        if (!declared)
+            Report(at, $"B1: {T(method.DeclaringType)} declares no {Static(method.IsStatic)}method {EmitDeclarationChecker.Signature(method.Name, method.ParameterTypes)}:{T(method.ReturnType)}"
+                + (method.GenericArity == 0 ? "" : $" of {method.GenericArity} type parameter(s)"));
+    }
+
+    /// <summary>A property reference into a module type names a declared get-only property of its type, through the getter the property declares.</summary>
+    private void ModuleProperty(EmitNode at, PropertyRef property)
+    {
+        if (ModuleDeclOf(property.DeclaringType) is not { } decl) return;
+        var declared = decl.Properties.FirstOrDefault(p => p.Name == property.Name);
+        if (declared is null) { Report(at, $"B1: {T(property.DeclaringType)} declares no property '{property.Name}'"); return; }
+        bool getterMatches = property.Getter is { } g && g.Name == declared.GetterName && EmitTypeText.Same(g.DeclaringType, property.DeclaringType)
+            && g.ParameterTypes.IsEmpty && EmitTypeText.Same(g.ReturnType, declared.Type) && g.IsStatic == declared.IsStatic && g.GenericArity == 0;
+        if (!EmitTypeText.Same(declared.Type, property.Type) || !getterMatches || property.Setter is not null || property.InitOnly)
+            Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
+    }
+
+    /// <summary>A constructor of a module type is the parameterless one C# gives a sealed class or a record struct; a static class has none.</summary>
+    private void ModuleCtor(EmitNode at, CtorRef ctor)
+    {
+        if (ModuleDeclOf(ctor.DeclaringType) is not { } decl) return;
+        if (decl.Kind == TypeDeclKind.StaticClass || !ctor.ParameterTypes.IsEmpty)
+            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a sealed class or record struct has only the parameterless one, a static class none");
+    }
+
+    private static string Static(bool isStatic) => isStatic ? "static " : "";
 
     private void Same(EmitNode at, EmitType actual, EmitType expected, string what)
     {
@@ -675,42 +736,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
 
     /// <summary>An identity comparison: <c>==</c> or <c>!=</c> of two references of one type, which C# binds to reference equality and the CLI executes as <c>ceq</c>
-    /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, a module
-    /// interface, and a module class with no user equality (not a record, whose synthesized <c>op_Equality</c> C# binds, and declaring no <c>op_Equality</c>).
-    /// Everything else is refused: a struct or record struct (C# binds <c>op_Equality</c> or refuses with CS0019; <c>ceq</c> has no value-type form), a delegate (C#
-    /// binds <c>Delegate.op_Equality</c>), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type (whose kind and operators the tree
+    /// on two object references (ECMA-335 III.1.5, Table 4: <c>ceq</c> takes <c>O</c>, never a value type). Only these qualify: <c>object</c>, an array, and a module
+    /// sealed class declaring no <c>op_Equality</c> or <c>op_Inequality</c> (it has no base class whose operator C# could bind, ECMA-334 clause 12.4.6).
+    /// Everything else is refused: a record struct (C# binds its synthesized <c>op_Equality</c>; <c>ceq</c> has no value-type form), a generic parameter (CS0019 unconstrained), a by-ref, a generic instance or a runtime type (whose kind and operators the tree
     /// does not state), and <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c>, whose equality is a call. Such an equality is an explicit <see cref="Call"/>.</summary>
     private bool IsReferenceComparison(EmitType type) => type switch
     {
         PrimitiveType p => p.Kind == Primitive.Object,
         ArrayType => true,
-        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && (decl.Kind == TypeDeclKind.Interface || IsIdentityClass(m)),
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass
+            && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"),
         _ => false,
     };
-
-    /// <summary>A module class C# compares by reference: it and every base class are module classes that are no record and declare no <c>op_Equality</c> or
-    /// <c>op_Inequality</c>, ending at no base or at <c>object</c>. A base's user operator applies to its derived classes (ECMA-334 clause 12.4.6, the candidate
-    /// user-defined operators are those of the type and its base classes), so one anywhere in the chain makes C# bind it; a runtime or generic-instance base is a
-    /// class whose operators the tree does not state, so it is refused too.</summary>
-    private bool IsIdentityClass(ModuleType type)
-    {
-        foreach (var t in SelfAndBases(type))
-            switch (t)
-            {
-                case PrimitiveType { Kind: Primitive.Object }: return true;
-                case ModuleType m when _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.Class && decl.Synthesis == Synthesis.None
-                    && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"):
-                    if (decl.Base is null) return true;
-                    break;
-                default: return false;
-            }
-        return false;       // a cycle of bases
-    }
-
-    /// <summary><paramref name="type"/>, then each class base (<see cref="EmitBaseChain"/>, the one walk).</summary>
-    private IEnumerable<EmitType> SelfAndBases(EmitType type) => EmitBaseChain.SelfAndBases(_types, type);
-
-    /// <summary>Whether a value of <paramref name="actual"/> is one of <paramref name="declaring"/> without a conversion, for a receiver or a field's instance: the
-    /// same type, or a module class deriving from it (an inherited member is reached through the derived instance in C# and in IL alike).</summary>
-    private bool IsOrDerivesFrom(EmitType actual, EmitType declaring) => SelfAndBases(actual).Any(t => EmitTypeText.Same(t, declaring));
 }
