@@ -1,0 +1,14 @@
+# THE BASE-LIBRARY MEMBERS A CONVERTED FAMILY NAMES IN THE EMIT TREE (kb/Work PB6872; DESIGN-emit-tree.md section 4, "The runtime catalogue").
+# One canonical signature a line, the grammar of src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt (WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader's).
+# WiseOwl.Cobol.Compiler.SourceGen (RuntimeMembersGenerator) resolves each line against the Lowering compilation's references and writes it into RuntimeRefs
+# beside the runtime's [GeneratedCodeCallable] members, so a line naming a member no reference defines is a build error. RuntimeRefsDriftTests holds each
+# reference against the base library by reflection. Every line here is also a line of the CIL catalogue's list, which the IL printers resolve.
+#
+# The numeric MOVE (Verbs/NumericMove.cs): a long value enters CobolNum.Store's Int128 parameter through Int128's implicit operator, and the Int128 the store
+# returns narrows to a long carrier through its explicit operator (the conversions the text left to C#, written explicit where B2 requires it). An unsigned
+# 8-byte binary item's ulong crosses the same two ways; a literal past 18 digits is Int128.Parse of its digits (EmitText.IntLiteralCore's text).
+static ~[System.Runtime]System.Int128::op_Implicit(i8)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Implicit(u8)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)i8
+static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)u8
+static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
