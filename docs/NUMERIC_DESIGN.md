@@ -259,12 +259,14 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   EC-SIZE-OVERFLOW / EC-SIZE-UNDERFLOW outside the range; `NumericRenderer.StandardIntermediate`); an integer power
 >   develops one standard intermediate per multiplication (`CobolDec.PowStandard`, `MulStep`; §2002:8.8.1.3.6). It
 >   rounds to 31 digits with `CobolDec.ToSidiRounded` in §2002:8.8.1.3.1.3's three situations: a comparison and a sign
->   condition (`NumericRenderer.SidiRounded`), a move to a resultant without ROUNDED (`SidiAtTransfer`, reached by
+>   condition (`NumericRenderer.SidiRounded`), a move to a resultant without ROUNDED (`SidiAtTransfer`, which asks whether
+>   the phrase is WRITTEN, `Receiver.Rounded` carried as `ReceiverContext.Rounded`, never its mode: ROUNDED MODE IS TRUNCATION
+>   and a bare ROUNDED under DEFAULT ROUNDED MODE IS TRUNCATION are written phrases, kb/Work PB5575; reached by
 >   every final transfer: COMPUTE, the in-place statements, and the GIVING forms through `ArithmeticEmitter.EmitGiving`'s
 >   per-receiver `Settle`), and a function argument with no equivalent arithmetic expression
 >   (`IntrinsicRenderer.StandardArgument` over `IntrinsicCarrierRules.RoundsStandardArgument`: the functions with one,
 >   SQRT, and MAX / MIN / ORD-MAX / ORD-MIN, whose arguments are compared, keep all 32 digits, and INTEGER keeps them at
->   2002 alone, `DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic`, VCR row 7.80). INTERMEDIATE ROUNDING IS
+>   2002 alone, `DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic`, VCR row 7.81). INTERMEDIATE ROUNDING IS
 >   PROHIBITED (2014) rounds nothing at 31 digits (`ToSidiRounded` returns the value unchanged) and makes an inexact
 >   result EC-SIZE-TRUNCATION. A numeric function's returned value is a standard intermediate data item
 >   (§2002:15.3.1; `NumericRenderer.FunctionValue`), and a function with an equivalent arithmetic expression evaluates it
@@ -274,6 +276,10 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   call under ARITHMETIC IS STANDARD (the exact family's digit-identity with the SDIDI is a 34-digit one). FUNCTION PI
 >   and FUNCTION E are their equivalent expressions' 32-digit constants, EXP is `E ** argument-1` over that E, SQRT is the
 >   exact root truncated to 32 digits (§2002:15.68.3 RV2), and MOD and REM never take the exact-integer remainder there.
+>   The FUNCTION INTEGER that MOD's, REM's (through INTEGER-PART), INTEGER-PART's and FRACTION-PART's expressions name is
+>   `DecArithmetic.Integer` / `IntegerPart`: at 2014 its argument is rounded to 31 digits as a written INTEGER argument is
+>   (`DecArithmetic.Standard`'s second parameter, from `NumericRenderer.DecArithmetic`; kb/Work PB6069), so INTEGER-PART
+>   (1 / 3 * 3) is 1 there and 0 at 2002.
 >   The compile-time 2002 mode (`CompileTimeArithmetic.Standard2002`) calls the same `ToSidi` (one spelling of the model).
 >   **Native arithmetic stays in force for an operation with a native operand** (kb/Work PB5648): "When a data item
 >   described with a usage of binary-char, binary-short, binary-long, binary-double, float-short, float-long, or
@@ -354,7 +360,7 @@ The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInserti
 
 **The form.** `decimal` is GnuCOBOL 3.2.0's default configuration (the rule-1 precedent for an implementor latitude): the digit positions, the decimal point at the net scale `NumProfile.FractionDigits` (V fraction, leading P, trailing P) in the program's separator, and a signed item's sign as a leading `+`/`-` (trailing for SIGN TRAILING SEPARATE). A BINARY-CAPACITY item shows its container's digits (`CobolNum.DeviceDigits`: 3, 5, 10, 20, 39 for 1, 2, 4, 8, 16 bytes). `digits` is D5's image. The table of measured values and the divergences from GnuCOBOL are `docs/CONFORMANCE.md` item 56.
 
-**One composition, two carriers.** `CobolNum.DisplayDecimal(Int128|string, NumProfile, bool commaMode)` and `DisplayDecimalU(UInt128, …)` end in `CobolNum.Compose`: a native carrier supplies the magnitude digits and sign from the value, an item stored as its character image supplies them from the image (sign position read by `SignKind` and `SignEncoding`, every other position carried as stored). `OperandText.AsDeviceString` is the single entry; it passes the unit's DECIMAL-POINT mode into `FieldAsString`, whose four numeric arms ask `NumericText`/`ImageText` for the form, so a windowed item and its native twin print identically (§2023:13.18.44.4 GR1). `NumericDisplayFormDriftTests` holds the reach and that every non-default value is pinned by a `wiseowl/options/` test.
+**One composition, two carriers.** `CobolNum.DisplayDecimal(Int128|string, NumProfile, bool commaMode)` and `DisplayDecimalU(UInt128, …)` end in `CobolNum.Compose`: a native carrier supplies the magnitude digits and sign from the value, an item stored as its character image supplies them from the image (sign position read by `SignKind` and `SignEncoding`, every other position carried as stored). `DisplayDeviceText.Of` is the single entry; it passes the unit's DECIMAL-POINT mode into `FieldAsString`, whose four numeric arms ask `NumericText`/`ImageText` for the form, so a windowed item and its native twin print identically (§2023:13.18.44.4 GR1). `NumericDisplayFormDriftTests` holds the reach and that every non-default value is pinned by a `wiseowl/options/` test.
 
 ### D6. Harden `Store` → `TryStore`: returns bool (false = ON SIZE ERROR), leaves receiver unchanged on overflow, raises SIZE ERROR for ROUNDED MODE PROHIBITED when the result is inexact at the receiver scale; capacity check is discipline-specific (DigitCount / PackedDecimal 2n−1 / BinaryCapacity two's-complement-by-width).
 

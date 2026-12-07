@@ -432,6 +432,7 @@ internal static class CilAdmissionCensusPins
         ["Receiver"] =
         [
             "Place: Place",
+            "Rounded: Boolean",
             "Rounding: CobolRounding",
         ],
         ["BoundNumLiteral"] =

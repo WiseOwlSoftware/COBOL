@@ -100,7 +100,7 @@ public static partial class CobolIntrinsics
         : v.TryWide(out CobolWide wide, out int scale)
             ? CobolExact.FromWide(floor ? FloorWide(wide, scale) : TruncateWide(wide, scale), 0)
             : v.IsBig ? v.IntegerPartBig(floor, out _)
-            : CobolExact.FromDec(floor ? FloorDec(v.Image) : TruncDec(v.Image), 0);
+            : CobolExact.FromDec(floor ? FloorDec(v.Image) : v.Image.TruncateToInteger(), 0);
 
     /// <summary>ABS (§2023:15.7.4): the magnitude, at the argument's own scale. Unlike the <see cref="Int128"/> body there is no
     /// unrepresentable magnitude: the wide form is sign and magnitude.</summary>
