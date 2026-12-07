@@ -1,4 +1,4 @@
-## DOC-A.1-5 defines an ACCEPT transfer as one line; PB6851 files four 85 refusals that cite 2023
+## Entry 4460 — 2026-12-06 16:49 PST — DOC-A.1-5 defines an ACCEPT transfer as one line; PB6851 files four 85 refusals that cite 2023
 
 The 1985 code re-reads of account 1's PB6849 (Carrier fact) left two rows CONFORMS but DOUBTFUL under the refuter.
 
@@ -18,3 +18,4 @@ PB6839's) found three more 85 refusals in 2023's words: COBOL1651 says "SR8 requ
 COBOL1632 cites §2023 INSPECT rules and prints 'FUNCTIONWHEN-COMPILED', COBOL2306 cites §2023:14.9.43.3 SR1 for a
 national literal 1985 does not have. All four reproduce on origin/main; filed as kb/Work PB6851 (misleads diagnosis,
 1985).
+
