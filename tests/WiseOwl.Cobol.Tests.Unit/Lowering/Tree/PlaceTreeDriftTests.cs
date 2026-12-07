@@ -28,6 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <para>Equality is the exact text, except where the text and the printer write the SAME expression with different parentheses (a position's arithmetic, which the text parenthesizes as the
 /// source wrote it and the printer as the structure needs): those are compared as C# syntax with parentheses ignored, and the test counts them so a regression of the exact form shows.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const string CarrierSource = """
