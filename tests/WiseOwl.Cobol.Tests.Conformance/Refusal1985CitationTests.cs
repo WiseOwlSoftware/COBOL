@@ -56,6 +56,35 @@ public sealed class Refusal1985CitationTests
         Assert.Contains("is not a valid boolean operand", d);
     }
 
+    /// <summary>kb/Work PB6858: the SIZE ERROR phrases are legal brackets of a Format 1 COMPUTE, and below COBOL-2002 a sole
+    /// nonnumeric literal is a Format 1 operand (no Format 2 exists, §2002:14.8.7.1), so the refusal is the operand's.</summary>
+    [Theory]
+    [InlineData("\"5\"", "ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData("\"5\"", "NOT ON SIZE ERROR DISPLAY \"NSE\".")]
+    [InlineData("SPACE", "ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData("HIGH-VALUE", "ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData("QUOTE", "NOT ON SIZE ERROR DISPLAY \"NSE\".")]
+    [InlineData("ALL \"1\"", "ON SIZE ERROR DISPLAY \"SE\".")]
+    public void ComputeOfASoleNonNumericLiteralWithASizeErrorPhrase_At85_IsANonNumericArithmeticOperand(string rhs, string phrase)
+    {
+        string d = Joined("       01 A PIC S9(3).", $"           COMPUTE A = {rhs} {phrase}", 85);
+        Assert.Contains("COBOL0844", d);
+        Assert.Contains("§1985:VI.6.2.1", d);
+        Assert.DoesNotContain("COBOL2269", d);
+        Assert.DoesNotContain("boolean", d);
+        Assert.DoesNotContain("§2023", d);
+    }
+
+    [Theory]
+    [InlineData("ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData("NOT ON SIZE ERROR DISPLAY \"NSE\".")]
+    public void ComputeOfASoleNonNumericLiteralWithASizeErrorPhrase_At2023_KeepsItsPhraseRefusal(string phrase)
+    {
+        string d = Joined("       01 A PIC S9(3).", $"           COMPUTE A = \"5\" {phrase}", 2023);
+        Assert.Contains("COBOL2269", d);
+        Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
+    }
+
     private const string StringWs = "       01 DV PIC 9V9.\n       01 X PIC X(5).\n       01 R PIC X(10).";
     private const string StringBody = "           STRING X DELIMITED BY DV INTO R.";
 
