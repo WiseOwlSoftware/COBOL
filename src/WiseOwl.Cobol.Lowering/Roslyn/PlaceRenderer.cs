@@ -609,6 +609,10 @@ internal static class PlaceRenderer
     public static string GroupLeaves(Place group) =>
         PlaceCursor.Over(group) is ViewCursor view ? CellLeaves(view, 0, slotsFromPositions: false) : $"{Read(group)}.AsLeaves()";
 
+    /// <summary>Whether <paramref name="group"/> lives in a storage cell (kb/Work PB2087): a Tier-B class with no record struct, whose leaf vector
+    /// <see cref="GroupLeaves"/> and <see cref="WriteGroupLeaves"/> compose member by member. The one test, asked by the text and by <c>GroupMove</c> (kb/Work PB6873).</summary>
+    public static bool IsCellBacked(Place group) => PlaceCursor.Over(group) is ViewCursor;
+
     /// <summary>The <see cref="GroupLeaves"/> vector of a group whose storage IMAGE was just written, with each pointer or message-tag leaf the value its
     /// positions now hold (kb/Work PB4957; the token decode of DOC-A.1-212 and DOC-A.1-216): a RECEIVE's area, whose tags it then resolves against the message's
     /// slots (<c>AsyncMessaging.Resolved</c>). A record struct's <c>FromImage</c> already decoded them, so its <c>AsLeaves()</c> is the vector; a storage cell keeps

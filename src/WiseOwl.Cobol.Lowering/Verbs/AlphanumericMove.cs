@@ -42,12 +42,9 @@ internal static class AlphanumericMove
         using var family = b.Family(EmitFamily.Move);
         var value = Sent(ctx, b, tree.Places, sender, target.Item);
         if (value is null) return false;
-        if (!senderFirst || !PlaceIdentification.SenderFirstApplies(sender, target))
-            return tree.Places.TryWrite(target, value, out statement);
-        var sending = b.NewLocal(PlaceIdentification.SendingValueLocal, StringType);
-        if (!tree.Places.TryWrite(target, b.Load(b.LocalAt(sending)), out var store)) return false;
-        statement = b.Block(b.LocalDecl(sending, value), store);
-        return true;
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, value, StringType,
+            v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+        return statement is not null;
     }
 
     /// <summary>An elementary alphanumeric receiving item of a fixed width whose store is the plain fit: no editing, no dynamic or ANY LENGTH, no stored image.</summary>
@@ -80,14 +77,17 @@ internal static class AlphanumericMove
             case BoundFigurative f:
                 return b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, target)), b.Constant(IntType, width));
             case BoundStringLiteral s:
-                return Fit(b, b.Constant(StringType, s.Value), target);
+                return Fit(b, b.Constant(StringType, s.Value), width, target.Justified);
             case BoundFieldOperand field:
-                return places.TryRead(field.Place, out var read) ? Fit(b, read, target) : null;
+                return places.TryRead(field.Place, out var read) ? Fit(b, read, width, target.Justified) : null;
             default:
                 return null;
         }
     }
 
-    private static EmitExpr Fit(EmitBuilder b, EmitExpr characters, DataItem target) =>
-        b.Call(Store, null, characters, b.Constant(IntType, target.OperandPic!.Length), b.Constant(BoolType, target.Justified), b.Constant(CharType, ' '));
+    /// <summary>⛔ THE ONE NODE OF THE ALPHANUMERIC FIT (§2023:14.9.25.4 GR6; §2023:13.18.32.4 GR2): <c>CobolString.Store</c> of <paramref name="characters"/> to
+    /// <paramref name="width"/> positions, right-justified when <paramref name="justified"/>. A group move is "treated exactly as if it were an alphanumeric to alphanumeric
+    /// elementary move" (§2023:14.9.25.4 GR4), so <see cref="GroupMove"/> fits its image through this one too.</summary>
+    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, int width, bool justified) =>
+        b.Call(Store, null, characters, b.Constant(IntType, width), b.Constant(BoolType, justified), b.Constant(CharType, ' '));
 }

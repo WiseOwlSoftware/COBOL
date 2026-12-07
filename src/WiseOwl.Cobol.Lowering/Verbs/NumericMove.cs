@@ -45,13 +45,9 @@ internal static class NumericMove
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
         if (Sent(ctx, b, tree.Places, sender, target.Item) is not { } value || !tree.Places.TryProfile(target.Item, out var profile)) return false;
-        var stored = Stored(b, value, profile, carrier);
-        if (!senderFirst || !(ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(target)))
-            return tree.Places.TryWrite(target, stored, out statement);
-        var sending = b.NewLocal("__sending", carrier);
-        if (!tree.Places.TryWrite(target, b.Load(b.LocalAt(sending)), out var store)) return false;
-        statement = b.Block(b.LocalDecl(sending, stored), store);
-        return true;
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Stored(b, value, profile, carrier), carrier,
+            v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+        return statement is not null;
     }
 
     /// <summary>The carrier of a receiver of the class, or null (<see cref="NativeCarrier"/>).</summary>
