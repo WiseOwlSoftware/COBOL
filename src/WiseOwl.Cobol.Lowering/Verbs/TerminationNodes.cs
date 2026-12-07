@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -133,7 +134,7 @@ internal static class TerminationNodes
         if (comment is not null) signal = b.Commented(signal, comment);
         if (dispatch.InOperandEvaluation) return [signal];
         var direct = b.Load(b.ParamAt(DispatchState.DirectParamIndex, DispatchState.DirectParam, Bool));
-        var returned = b.Commented(b.Return(b.Constant(Int, ElementReturn.Returned)), "ElementReturn.Returned: every frame above returns it in turn (kb/Work PB6140)");
+        var returned = b.Commented(b.Return(b.Constant(Int, ElementReturn.Returned)), $"{RuntimeApi.Access.ElementReturnReturned}: every frame above returns it in turn (kb/Work PB6140)");
         return [b.If(direct, b.Block(returned)), signal];
     }
 
