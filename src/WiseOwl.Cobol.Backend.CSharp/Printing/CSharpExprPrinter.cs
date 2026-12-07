@@ -156,11 +156,19 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<ParameterDefault> defaults, bool isParams)
     {
         // a params call's expanded form (rule B2): the elements are the last arguments, as every emitter wrote them
-        if (isParams && args is [.., ArrayInit expanded]) return args.Take(args.Length - 1).Select(Print).Concat(expanded.Elements.Select(Print));
+        if (isParams && args is [.., ArrayInit expanded])
+            return args.Take(args.Length - 1).Select(Print).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
         int count = args.Length;
         while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
         return args.Take(count).Select(Print);
     }
+
+    /// <summary>One element of a params call's expanded form. A lone element that could convert to the params collection itself (a null, an <c>object</c>, an array) would bind the NORMAL
+    /// form in C# (<c>MaxString(null)</c> is the empty span, not a span of one null), so it prints cast to the element type, which only the expanded form accepts.</summary>
+    private string ExpandedElement(EmitExpr element, EmitType elementType, int count) =>
+        count == 1 && (element is Constant { Value: null } || EmitTypeText.Is(elementType, Primitive.Object) || elementType is ArrayType)
+            ? $"({CSharpTypeText.Of(elementType)}){Operand(element)}"
+            : Print(element);
 
     /// <summary>A receiver is the value the member is read from; a struct receiver the tree states as its address (<c>ref x</c>) is the place itself in C#, which takes the address.</summary>
     private string ReceiverText(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
