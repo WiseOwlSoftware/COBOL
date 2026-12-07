@@ -33,7 +33,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
     private static readonly string[] Mechanism = ["CodeWriter.cs", "Tree/EmitBuilder.cs"];
     private static readonly string[] WriterMembers = ["Indent", "Outdent", "Line", "Block", "DeferBlock", "CloseBrace", "HideUnmappedLines", "MapStatement", "CaptureText", "StartUnit", "ToModule"];
     private static readonly string[] HatchNodes = ["UnconvertedStatements", "UnconvertedExpr"];
-    private static readonly string[] HatchFactories = ["Unconverted", "UnconvertedExpr"];
+    private static readonly string[] HatchFactories = ["Unconverted", "UnconvertedExpr", "Text"];
 
     private static string SitesFile => TestRepo.Tests("WiseOwl.Cobol.Tests.RepoDrift", "Architecture", "UnconvertedCSharpSites.json");
 

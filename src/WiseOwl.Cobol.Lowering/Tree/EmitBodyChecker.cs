@@ -41,6 +41,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly bool _isLambda;
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
+    private readonly bool _open;                                        // a fragment of an unconverted body: names the surrounding text declares (locals, labels, this, parameters) are not known here
 
     private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
     private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
@@ -59,10 +60,25 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, []) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments)
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false)
     {
-        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments) =
-            (types, findings, where, selfType, method, isLambda, parameters, returns, environments);
+        (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open) =
+            (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open);
+    }
+
+    /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
+    /// it checks (every type, argument, operator, conversion and constant rule, and the members of declared module types); what only the text around it knows, it does not
+    /// state: a local, label, parameter or <c>this</c> the text declares.</summary>
+    public static EmitBodyChecker ForFragment(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where) =>
+        new(types, findings, where, null, null, isLambda: false, [], null, [], open: true);
+
+    /// <summary>Check <paramref name="fragment"/>, a statement or an expression, by the rules of <see cref="ForFragment"/>.</summary>
+    public void CheckFragment(EmitNode fragment)
+    {
+        _localScopes.Add([]);
+        if (fragment is EmitStmt statement) Statement(statement);
+        else if (fragment is EmitExpr expression) expression.Accept(this);
+        _localScopes.RemoveAt(_localScopes.Count - 1);
     }
 
     /// <summary>Check <paramref name="body"/> as this checker's whole body.</summary>
@@ -205,7 +221,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         int depth = -1;
         for (int i = _blockLabels.Count - 1; i >= 0 && depth < 0; i--)
             if (_blockLabels[i].Contains(n.Target.Id)) depth = i;
-        if (depth < 0) Report(n, $"goto '{n.Target.Name}' names no label of an enclosing block of this body");
+        if (depth < 0) { if (!_open) Report(n, $"goto '{n.Target.Name}' names no label of an enclosing block of this body"); }
         else if (_finallyDepthMarks.Count > 0 && depth < _finallyDepthMarks.Peek()) Report(n, $"goto '{n.Target.Name}' leaves a finally block");
         if (!_labelsSeen.Contains(n.Target.Id))
             _forward[n.Target.Id] = _forward.TryGetValue(n.Target.Id, out var earlier) ? Flow.Join(earlier, _flow) : _flow.Copy();
@@ -237,7 +253,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
-        if (_catchDepth == 0) Report(n, "a rethrow outside a catch");
+        if (_catchDepth == 0 && !_open) Report(n, "a rethrow outside a catch");
         _flow = new Flow { Dead = true };
         return default;
     }
@@ -303,6 +319,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (place is LocalPlace local)
         {
+            if (_open && !InScope(local.Local)) return local.Type;      // declared by the text around the fragment
             if (!InScope(local.Local)) Report(place, $"local '{local.Local.Name}' is used outside the scope that declares it");
             else if (reading && !_flow.Dead && !_flow.Assigned.Contains(local.Local.Id)) Report(place, $"local '{local.Local.Name}' is read before it is definitely assigned");
             return local.Type;
@@ -314,6 +331,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ParamPlace n)
     {
+        if (_open) return n.Type;
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
         else Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
         return n.Type;
@@ -321,6 +339,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ThisPlace n)
     {
+        if (_open) return n.Type;
         if (_method is null || _method.IsStatic || _selfType is null) Report(n, "this is used where there is no instance");
         else Same(n, n.SelfType, new ModuleType(_selfType), "this");
         return n.Type;

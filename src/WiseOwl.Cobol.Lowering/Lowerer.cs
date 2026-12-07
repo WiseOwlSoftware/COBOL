@@ -22,6 +22,7 @@ public static class Lowerer
     internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null,
         string? documentRoot = null)
     {
+        using var holes = Tree.EmitHole.Begin();     // the table of the converted nodes the emitters' text stands for (Tree.EmitHole)
         var module = new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, documentRoot);
         if (Tree.EmitTreeChecker.CheckedOnEveryLowering) Tree.EmitTreeChecker.CheckOrThrow(module);
         return module;

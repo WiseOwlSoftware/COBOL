@@ -180,7 +180,7 @@ internal sealed class ProgramEmitter
         foreach (var unit in units)
             if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
             {
-                w.StartUnit($"program {unit.ClassName}");
+                w.StartUnit($"program {unit.ClassName}", unit.ClassName);
                 _programClasses.EmitProgramClass(unit, w);
             }
         // The .NET host surface (DESIGN-external-repository §4.3; kb/Work PB2099): one public class per outermost unit, named
