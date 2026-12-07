@@ -97,18 +97,33 @@ public closed record ContainerAnchor
 /// carrier-resident formal's carrier (<see cref="FormalCarrier.Local"/>), a METHOD's level-1 data root
 /// (<see cref="MethodDataLocal"/>, ISO §2023:8.6.4) and its Tier-B class backing (<see cref="MethodRedefinesBackingLocal"/>;
 /// kb/Work PB4416), and the backend's own cell locals (a hoisted cell, a recreated dynamic table's element cell). A local is never a containing program's member.</summary>
-public sealed record LocalRootSegment(MethodLocal Local, StorageType Type, OmittedFormalGuard? Guard = null) : RootSegment(Type, Guard);
+public sealed record LocalRootSegment(MethodLocal Local, StorageType Type, OmittedFormalGuard? Guard = null) : RootSegment(Type, Guard)
+{
+    /// <summary>A local that holds one occurrence of <paramref name="item"/> (its <see cref="StorageType.OfElement"/>).</summary>
+    public static LocalRootSegment ForElement(MethodLocal local, DataItem item) => new(local, StorageType.OfElement(item));
+
+    /// <summary>A local that holds <paramref name="item"/>'s whole field (its <see cref="StorageType.OfField"/>: a table is an array).</summary>
+    public static LocalRootSegment ForField(MethodLocal local, DataItem item) => new(local, StorageType.OfField(item));
+}
 
 /// <summary>A <c>.Member</c> access on the accumulated path: <paramref name="MemberClrName"/> is the CLR name of a
 /// nested <c>record struct</c> member or a class's backing member, never a runtime type's member (a cell's backing is
 /// a <see cref="CellBackingSegment"/>).</summary>
-public sealed record MemberSegment(string MemberClrName, StorageType Type) : AccessSegment(Type);
+public sealed record MemberSegment(string MemberClrName, StorageType Type) : AccessSegment(Type)
+{
+    /// <summary>The member <paramref name="item"/> is, typed as its declared field: the ONE way a producer that has the item builds this step, so no producer states the item's type itself.</summary>
+    public MemberSegment(DataItem item) : this(item.ClrName, StorageType.OfField(item)) { }
+}
 
 /// <summary>A FIXED OCCURS subscript — the accumulated path is wrapped in <c>CobolTable.At(path, index)</c>
 /// (ISO §2023:8.4.2.3.4 GR2, benign out-of-range). <paramref name="OneBasedIndex"/> is the typed occurrence number.
 /// <paramref name="Odo"/>, when present, is the level's OCCURS DEPENDING bound that the reference itself must test
 /// (<see cref="OdoReferenceCheck"/>).</summary>
-public sealed record FixedTableSegment(Position OneBasedIndex, StorageType Type, OdoReferenceCheck? Odo = null) : AccessSegment(Type);
+public sealed record FixedTableSegment(Position OneBasedIndex, StorageType Type, OdoReferenceCheck? Odo = null) : AccessSegment(Type)
+{
+    /// <summary>One occurrence of the table <paramref name="item"/>, typed as its element: the ONE way a producer that has the item builds this step.</summary>
+    public FixedTableSegment(Position oneBasedIndex, DataItem item, OdoReferenceCheck? odo = null) : this(oneBasedIndex, StorageType.OfElement(item), odo) { }
+}
 
 /// <summary>⛔ §2023:13.18.38.4 GR7 AT AN ELEMENT REFERENCE (kb/Work PB1268): "At the time the subject of entry is
 /// referenced or any data item subordinate or superordinate to the subject of entry is referenced, the value of the
@@ -125,7 +140,11 @@ public sealed record OdoReferenceCheck(Place Depending, int MinOccurs, int MaxOc
 /// <summary>An OCCURS DYNAMIC subscript (§2023:8.5.1.9.2/.9.3, D9) — the accessor is direction-specific
 /// (<c>RefSending</c> on a read, <c>RefReceiving</c> on a write), chosen at RENDER time from the operation.
 /// <paramref name="OneBasedIndex"/> is the typed occurrence number.</summary>
-public sealed record DynTableSegment(Position OneBasedIndex, StorageType Type) : AccessSegment(Type);
+public sealed record DynTableSegment(Position OneBasedIndex, StorageType Type) : AccessSegment(Type)
+{
+    /// <summary>One occurrence of the dynamic table <paramref name="item"/>, typed as its element: the ONE way a producer that has the item builds this step.</summary>
+    public DynTableSegment(Position oneBasedIndex, DataItem item) : this(oneBasedIndex, StorageType.OfElement(item)) { }
+}
 
 /// <summary>A CELL-BACKED area's dynamic-capacity table (kb/Work PB1042; <see cref="CellComponents"/>): the
 /// accumulated path is the area's <c>StorageCell</c> (or an element cell of an enclosing such table) and this step

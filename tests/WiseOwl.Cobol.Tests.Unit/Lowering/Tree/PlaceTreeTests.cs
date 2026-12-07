@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
@@ -19,6 +20,32 @@ public sealed class PlaceTreeTests
     private static readonly IReadOnlySet<string> None = new HashSet<string>();
     private static readonly StorageType Long = new StorageType.Scalar(Carrier.Int64);
     private static readonly StorageType Str = new StorageType.Scalar(Carrier.String);
+
+    /// <summary>⛔ NO PRODUCER STATES AN ITEM'S STORAGE TYPE ITSELF (kb/Work PB6869). A segment that stands for a data item is built from the item
+    /// (<c>new MemberSegment(item)</c>, <c>new FixedTableSegment(index, item)</c>, <c>new DynTableSegment(index, item)</c>, <c>LocalRootSegment.ForElement/ForField</c>), which derive the type from it
+    /// in one place; <c>StorageType.OfField</c> and <c>OfElement</c> are called only there and by the builder of a path's root (<c>PlaceBuilder</c>, whose two uses pick the
+    /// guarded field root and the carrier). A new producer that picks the type itself, or the wrong one (the field type where the element type belongs), is red here, so no producer
+    /// of a cursor, a verb or a lowering path is outside the check.</summary>
+    [Fact]
+    public void OnlyTheSegmentFactoriesAndThePathRootChooseAnItemsStorageType()
+    {
+        var allowed = new Dictionary<string, int>
+        {
+            ["Compiler/Binding/Model/StorageType.cs"] = int.MaxValue,
+            ["Compiler/Binding/Model/AccessPath.cs"] = int.MaxValue,
+            ["Compiler/Binding/Model/PlaceBuilder.cs"] = 2,
+        };
+        var offenders = new List<string>();
+        string src = TestRepo.At("src");
+        foreach (string file in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories))
+        {
+            string relative = Path.GetRelativePath(src, file).Replace('\\', '/').Replace("WiseOwl.Cobol.", "");
+            if (relative.Contains("/obj/") || relative.Contains("/bin/")) continue;
+            int uses = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"StorageType\.Of(Field|Element)\(").Count;
+            if (uses > allowed.GetValueOrDefault(relative)) offenders.Add($"{relative}: {uses}");
+        }
+        Assert.True(offenders.Count == 0, "these files choose an item's storage type themselves instead of building the segment from the item: " + string.Join(", ", offenders));
+    }
 
     /// <summary>Only the members every emitter wrote without a type argument infer it (<c>CobolTable.At</c>, the omitted-formal guards); every other generic member of the same types
     /// (<c>Fill</c>, <c>AllArgs</c>, <c>ArgConcat</c>) prints its <c>&lt;T&gt;</c>, as <c>RuntimeApi</c> writes it, or C# would infer another type or none (CS0411).</summary>
