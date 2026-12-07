@@ -59,8 +59,17 @@ public sealed class MoveOverlapDriftTests
         string emitter = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
         foreach (var kind in Enum.GetValues<OverlapStoreKind>().Where(k => k is not OverlapStoreKind.None))
             Assert.Contains($"case OverlapStoreKind.{kind}:", emitter);
-        Assert.Equal(2, Regex.Matches(emitter, @"m\.Stores\[i\]\.Overlap").Count);
+        // The two stores of a receiver (the elementary arm and the zero-length-item arm's non-zero branch) PASS the store's overlap to EmitStore; a read of it that
+        // is not that call (a pattern match, a local) is not what the rule is about.
+        Assert.Equal(2, StoreCallsPassingTheOverlap(emitter));
+        // A planted regression: a store call that drops its overlap is not counted, so the rule goes red.
+        string dropped = emitter.Replace("EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);", "EmitStore(identified, source, kind, origin, senderFirst);");
+        Assert.NotEqual(emitter, dropped);
+        Assert.Equal(0, StoreCallsPassingTheOverlap(dropped));
     }
+
+    private static int StoreCallsPassingTheOverlap(string emitter) =>
+        Regex.Matches(emitter, @"EmitStore\([^;]*\bm\.Stores\[i\]\.Overlap\);").Count;
 
     /// <summary>Every in-place kind IS a runtime algorithm of the same name (<c>OverlappingMove.&lt;Kind&gt;</c>) with its
     /// emitted spelling in <c>RuntimeApi</c>, so a kind cannot be classified without an algorithm to call.</summary>

@@ -84,7 +84,7 @@ public static class EmitFamilies
             S("Verbs/AcceptDisplayEmitter.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
         Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)]),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
-            S("Verbs/MoveEmitter.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
+            S("Verbs/MoveEmitter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
         Row(EmitFamily.Arithmetic, "the arithmetic statements",
             [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving),
              typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving), typeof(BoundDivideInto), typeof(BoundDivideGiving),
