@@ -535,7 +535,7 @@ public sealed partial class FileControlBinder
             (fmt.NUMERIC().Length, WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric, "NUMERIC"),
         })
         {
-            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), Constructs.FormatClause2002);
+            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), ConstructRegistry.Row(Constructs.FormatClause2002));
             if (written > 0) kinds |= kind;
         }
         file.Format = kinds;
@@ -564,7 +564,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(cs);
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, cs.codeSetForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), cs.cobolWord(),
-            $"file '{file.CobolName}' CODE-SET", "13.18.13.2", Constructs.CodeSetNational2002);
+            $"file '{file.CobolName}' CODE-SET", "13.18.13.2", ConstructRegistry.Row(Constructs.CodeSetNational2002));
         string? alnumName = alnumWord is null ? null : WrittenSource.Of(alnumWord);
         string? natName = natWord is null ? null : WrittenSource.Of(natWord);
         var alnumSet = alnumWord is null ? null : _host.SpecialNames.CodedCharacterSetOf(alnumWord, $"CODE-SET {alnumName}",

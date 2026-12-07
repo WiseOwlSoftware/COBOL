@@ -14,3 +14,11 @@ edition). Ten call sites updated.
 Tests: `ChoiceIndicatorsEditionGateTests` (12 cases): below the introducing edition each construct draws its gate code and no
 COBOL2104; at 2023 the same program still draws COBOL2104. Unit filter (this class, ForPhrasePairDriftTests,
 ClauseCardinalityDriftTests): 23 passed. TwoArmCite ratchet: 7 passed. semgrep verify: PASS.
+
+Finisher, after train-20261207T140618Z went red on this branch (three failures). The construct parameter is the registry's typed
+row, `ConstructDialectStatus`, not a string: a new `ConstructRegistry.Row(id)` resolves a `Constructs.X` id and throws on an
+unregistered one (`IsAvailable` and `VerdictAt` now share it). NameTableOwnershipDriftTests rule (3) had flagged the string
+parameter as a new string-taking member that gives a binder symbol; the two `string-parameter-members.json` entries are reclassified
+under the new signatures, with the same reason. PB6444's two 85 tests in `GobackGeneralFormatTests` pinned the COBOL2104 this change
+removes. They now pin PB6881's rule: RECURSIVE RECURSIVE at 85 draws COBOL0885 alone; a repeated status phrase draws its COBOL0900
+(beside GOBACK's own COBOL0880) and no COBOL2104; INITIAL INITIAL at 85 keeps COBOL2104 citing §1985:X.3.1.2.
