@@ -2,68 +2,74 @@
  "rule-id": "1985-GR-IV.4.3.6-1",
  "rule-digest": "27430188698e",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-c",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-c",
   "sources": {
-   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
-   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
+   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
+   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
   },
   "imported": {
-   "reader": "6d73a14fb1ac56133bea79f840d0bf90d72cdee08f2bc1b11804e1ed29cd143b",
-   "refuter": "5796314c18ca781276865f78ba6e3662e40a90146a0c4ea562b66733365ebcf9"
+   "reader": "c316fe7080dc65a75f3f7196162cdcb981df5e571de454b4e2de0a1de8326430",
+   "refuter": "e60d98c823d6a3cc1a56006431dc1277dc22ebc88337feaac0b36387dc95f043"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.3.6-1",
   "verdict": "CONFORMS",
-  "requirement": "Data moved to a numeric receiver must be aligned by decimal point (an item with no explicit point has it right of its rightmost digit) and placed in the receiving digit positions with zero fill or truncation at either end, for numeric, P-scaled, alphanumeric (as an unsigned integer), numeric-edited (de-edited, level 2) and figurative senders and every receiver usage; the witness covers a few MOVE cases.",
-  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber; src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#StoreArgs; src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#TransferWide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store",
+  "requirement": "At 85, data stored into a numeric receiving item (any usage, signed or not, P-scaled, sign separate) is aligned by decimal point, an integer sender or receiver taken as having its point after the rightmost digit, and is zero-filled or truncated at either end; this covers numeric, numeric-edited (de-edited), alphanumeric (unsigned integer) and figurative/ALL-literal senders.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StoreArgs; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#TransferWide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Store",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber",
-    "switches": "DialectBehavior.FillNumberSpansReceiverDigits: at 1985 an ALL literal sent to a numeric item fills the receiver's character positions and is an unsigned integer; from 2002 it spans the digit positions at the receiver's scale",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber",
+    "switches": "DialectBehavior.FillNumberSpansReceiverDigits (from 2002): at 85 a digit fill is repeated to the receiver's character positions and sent as an unsigned integer (scale 0); from 2002 it spans the receiver's digits at its scale. The alignment of the resulting number is the same store at every edition",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Bound/SendersSignStore.cs#KeepsSendersSign",
-    "switches": "at 1985 and 2002 the sending operand's sign is written into a signed receiver even over a zero result (§1985:VI.6.19.4 GR4b1)",
+    "switches": "at 85 and 2002 a signed receiver keeps the sending operand's sign over a zero result (§1985:VI.6.19.4 GR4b.1); this is the sign, not the decimal-point alignment GR1 states",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehavior|DialectLevel over MoveEmitter.cs and NumericRenderer.cs (the two sites listed; NumericRenderer none)",
-  "behaviour-differs-by-edition": "no for alignment itself; the 1985 arms differ only in how an ALL literal's digit string is formed and in the sign over a zero result, and both follow 1985 text",
-  "witnesses-cover": "part: P-scaled senders and receivers, alphanumeric and numeric-edited senders, COMP and 18-digit receivers, subscripted receivers and an arithmetic store are probed here",
+  "edition-search": "grep IsCobol85|Edition|CobolVersion|DialectBehavior|DialectLevel|Year in NumericRenderer.cs, MoveEmitter.cs, CobolNum.cs: the edition switches on the numeric-receiver path are AllLiteralNumber's fill width and MoveEmitter's KeepsSendersSign sign rule; the decimal-point alignment (NumericRenderer store and CobolNum.Store) consults no edition.",
+  "behaviour-differs-by-edition": "yes: the number an ALL literal fill sends (85: repeated to character positions, an integer, so ALL \"12\" into 9(3)V99 is 121.00; 2002+: spans the digits at the receiver's scale, and a multi-character ALL literal with a numeric item is removed from 2002, COBOL0902 at --std 2023); the alignment itself does not differ",
+  "witnesses-cover": "part: g85_f04_01 covers numeric MOVEs; not exercised by it here: P-scaled senders and receivers, COMP/COMP-3 receivers, de-edited numeric-edited senders, alphanumeric and reference-modified senders, ALL-literal fill at 85, an OCCURS DEPENDING ON element receiver, the 18-digit sender",
   "probes": [
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p7num.cob",
-    "printed": "M1 0023.4000 M2 0005.0000 M3 345 M4 2000.0000 M5 0000.0012 M6 000 M7 0034.5000 -234.5 M8 234 M9 0065.0000 N1 0003.0000 N2 000 N3 0000.0000 N4 0000.0000 N5 0000.0000 N6 -999999999999999999 N7 -.999999999999999999 N8 +.000000000000000000 N9 0000.0000 O1 007200 O2 0001.2300",
-    "expected": "decimal-point alignment with zero fill or truncation at both ends, P positions counted, an alphanumeric sender as an unsigned integer"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/align1.cob",
+    "printed": "A 345.6 / B -45.67800 / C 000.0 / D 3000 / E .001 / F +00.00120 / G -45.67 / H 3456 / I 456.0 / J -12.34000 / K -876 / L 76.00 / M 45678.0 / N 0007 / O .000 / P +00.00000 / Q 77.00 / R .0005 / S +00.00000 / T 999.9 / V 23000.0 / W 12.00",
+    "expected": "every value aligned by decimal point with truncation or zero fill at both ends, P-scaled positions honoured (9(3)PPP 123000 into 9(2)PP is 3000; PP99 .0012 into VPP9 is .001), integer alphanumeric senders aligned as integers, de-edited -12.34"
    },
    {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p7deed.cob",
-    "printed": "012.34",
-    "expected": "level-2 de-editing is legal at 1985 (VI.6.19.4 GR3d, GR4b): 012.34"
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/align2.cob",
+    "printed": "F 34.5 (ODO element) / G 456.00 (S1 (2:5) sender) / E +1234.5 (COMP) / I 999.00 (18-digit literal) / J -000.99",
+    "expected": "1234.5678 into 9(2)V9 element is 34.5; ref-modified \"23456\" is the integer 23456, aligned to 456.00; the largest literal truncates to 999.00"
    },
    {
-    "class": "c,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p7all.cob",
-    "printed": "Q1 121.00 Q2 7777 (COBOL0903 obsolete warning)",
-    "expected": "1985: ALL \"12\" fills the 5 character positions, unsigned integer 12121, aligned -> 121.00"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/align2.cob",
+    "printed": "A +212.00 (ALL \"12\" into S9(3)V99 SIGN LEADING SEPARATE) / B 121.00 / C 121.00 (\"12121\"), warning COBOL0903 obsolete; at --std 2023 error COBOL0902 removed",
+    "expected": "85: the ALL literal is repeated to the item's character positions (6 with the separate sign, 5 without) and moved as an unsigned integer, then aligned: 212.00 and 121.00"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/align2.cob",
+    "printed": "H 000.00 (zero) / I 999.00 (largest)",
+    "expected": "zero fill; left truncation of the largest value"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.6 GR1",
-    "check": "OK  §1985:IV.4.3.6 GR1  (4.3.6 Standard Alignment Rules)  the text is in GR1 -- \"The data is aligned by decimal point and is moved to the receiving digit positions with zero fill or truncation on either end\""
+    "check": "OK  §1985:IV.4.3.6 GR1  (4.3.6 Standard Alignment Rules)  the text is in GR1"
    },
    {
-    "cite": "§1985:VI.6.19.4 GR4",
-    "check": "OK  §1985:VI.6.19.4 GR4  (6.19.4 General Rules)  the text is in GR4 -- \"When the sending operand is described as being alphanumeric, data is moved as if the sending operand were described as an unsigned numeric integer\""
+    "cite": "§1985:IV.4.2.2.2.3 GRL2.1",
+    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.1  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.1"
    }
   ],
-  "notes": "ConvertSource renders the sender at its own scale and StoreArgs/CobolNum.Store rescale it to the receiver's scale, truncating at both ends; P positions enter the scale. Every probed shape aligns as GR1 requires at --std 85.",
+  "notes": "Every probe aligned by decimal point with the zero fill and truncation GR1 requires, at every usage and scaling tried. The one edition arm on the path (the ALL-literal fill width) takes the 85 text's character-position repetition and integer sender, which the probes confirm.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -76,31 +82,9 @@
  "refuter": {
   "rule-id": "1985-GR-IV.4.3.6-1",
   "refutation": "UPHELD",
-  "classes": "d,e",
-  "evidence": "Attacked the implicit moves to a numeric receiver the reader did not try. Probe runs/r3move-001 --std 85: UNSTRING '12,345,6789' DELIMITED BY ',' INTO NV PIC 99V9, NI 9(3), ND 9(4)V9(4) -> 12.0 / 345 / 6789.0000 (alphanumeric sender as an unsigned integer, aligned at the assumed point right of its rightmost digit; cite.py: OK  §1985:VI.6.27.4 GR13c 'according to the rules for the MOVE statement'); ACCEPT NT PIC 9(6)V99 FROM DATE -> fraction 00 (aligned); MOVE group G '123' TO N5 PIC 9(5) -> '123  ' (a group move, correctly not aligned). cite.py: OK  §1985:IV.4.3.6 GR1 'aligned by decimal point and is moved to the receiving digit positions'.",
+  "classes": "c,d,f",
+  "evidence": "Read §1985:IV.4.3.6 GR1a/b. Probes src/al.cob (runs/al-001) and src/al3.cob (runs/al3-002) aim at forms the reader did not try. DECIMAL-POINT IS COMMA: 1234,567 into 9(3)V99 is 234,56; -12345,6789 into S99V9 SIGN TRAILING SEPARATE is 45,6-; de-edited -1.234,56 into 9(3)V99 is 234,56 and into S99V9 is 34,5-. COMP 9(2) receiving 345 stores 45 (decimal truncation, not binary). S9V9 COMP receiving 12,34 is +2,3. VPPP99 receiving ,0001234 is ,00012 by MOVE and by COMPUTE. 99PPP receiving 1234567 is 34000 by MOVE and by ADD GIVING. A scaled sender into a V receiver: 34000 into 9(3)V99 is 000,00, and ,00012 into S99V9 is 00,0. Stored characters checked through a group view: 999PP holds 345, VPP99 holds 12, S9(3)V99 SIGN LEADING SEPARATE holds -23456. cite.py: OK §1985:IV.4.3.6 GR1 (the text is in GR1).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#ConvertSource",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource",
-   "digest": "ead18df022f264eb26ef4940a5b6569dcf4d291a54b3f410c9bb7c99692d28af"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#AllLiteralNumber",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber",
-   "digest": "6058dad224e25b87def47644af74a1795a4155188937aff4a9a9804a03febc25"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#StoreArgs",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StoreArgs",
-   "digest": "c2a774c727a587a58f044235de95ecff0a9dab8e0c89181ec61c7b7199c43a97"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#TransferWide",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#TransferWide",
-   "digest": "1605ddae1bd699d1f6908eb8df60f9bb12303b66e3b7d2005f0d22e54dc48d7f"
-  }
- ]
+ }
 }

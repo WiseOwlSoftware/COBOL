@@ -297,7 +297,7 @@ internal static class OoClassTableBuilder
         {
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
-            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.ClrType's mapping
+            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.Carrier's mapping
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
             {

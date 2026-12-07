@@ -2,57 +2,77 @@
  "rule-id": "1985-GR-VI.5.15.6-6",
  "rule-digest": "917bf712e875",
  "read": {
-  "pin": "cb3e88b601cd3caff60b9138e5f0499ad3312040",
-  "slice": "1985-finish-pb6263-fieldinit",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-b",
   "sources": {
-   "reader": "067f944f1c5626762281c19a53454aa64caa8dbbc4624784275d70febcf219c1",
-   "refuter": "632269d882b7c64566e23120b777ed3b781277ca6a6cf1d9ea7e8837a2e91161"
+   "reader": "8d84ce2d8aabd35d54dc0d6bbb38c88390ae7d1643ff3eba0978c78caba16256",
+   "refuter": "1f83d8f8d48ab7dfd94c8ec4a22c9ae1583a49ab6afcf40884a5040c01f3fd8b"
   },
   "imported": {
-   "reader": "daaf1cf1f55d22b35be482ad9dc949da4695f3ae6590f3b461a68f6ae6e5b2b0",
-   "refuter": "6ec3790b44af61249f4220b87bd2c6e20ee4a2063688f9a1077ed81df20372db"
+   "reader": "8c741c7ad0a38a68d12eb00d5e6fba9254d6339f5c16e686a8ee5e87367bc97c",
+   "refuter": "dfcbfb406ca5bd50b7ccde3d57415b18fd56983d020f30bfdc254cdcff1f60db"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.15.6-6",
   "verdict": "CONFORMS",
-  "requirement": "At 85 a format 1 VALUE in an entry that contains an OCCURS clause, or is subordinate to one at any depth, assigns the value to every occurrence of the item.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#ElementInit; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
+  "requirement": "A format 1 VALUE on an entry with OCCURS, or on an entry (elementary or group) subordinate to one at any depth, initializes every occurrence (for an OCCURS DEPENDING table every occurrence up to the maximum, GR5) whenever the program enters its initial state.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#ElementInit; src/WiseOwl.Cobol.Lowering/DataDivision/OccurrenceRunEmit.cs#Array; src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#Of; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#NumericEditedValueSeed",
-    "switches": "DialectLevel >= 2023 for figurative ZERO on a numeric-edited item (zero-fill below 2023, per §1985:VI.5.15.4 GR1c)",
+    "site": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#NumericEditedValueSeed",
+    "switches": "ValueClauseImage.EditedImageOfNumericValue(DialectLevel): a numeric literal VALUE on a numeric-edited item is refused before 2023 (1985 GR1b wants the edited form as a nonnumeric literal); it decides which literals are legal, not how many occurrences get the value",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "Re-read at the branch head after PB6279 moved FieldInit/ElementInit into FieldInitializer. Grep of FieldInitializer.cs, ImageInitializer.cs, GroupImageCodec.cs, BitImageCodec.cs, GroupValueSlicer.cs, OccurrenceRunEmit.cs and PhysicalModel.cs for Edition|CobolVersion|DialectLevel|ConstructRegistry|IsAtLeast|DialectBehavior: none. The image composer reads VALUE clauses through ValueInitializer.ElementaryValueSeed, whose one DialectLevel arm (NumericEditedValueSeed) is numeric-edited ZERO only.",
-  "behaviour-differs-by-edition": "no for replication",
-  "witnesses-cover": "part: pb577 G91/G92 cover the record-struct lane; i6 adds the image lane (each table under a REDEFINES alias): subordinate VALUEs, a group VALUE on an OCCURS group, three nested OCCURS, signed separate, numeric-edited and ALL literal elements",
+  "edition-search": "grep of Dialect|Version|Edition in FieldInitializer.cs, ImageInitializer.cs, ValueInitializer.cs, OccurrenceRunEmit.cs and TableValuePlan.cs; the only hits are the numeric-edited VALUE image in ValueInitializer.cs",
+  "behaviour-differs-by-edition": "no: the per-occurrence repetition is edition-neutral; only the set of legal literals differs (1985 refuses the 2002 table VALUE format and a numeric literal on an edited item, both probed)",
+  "witnesses-cover": "part: pb577_odo_value_initial_state covers an ODO table; nested OCCURS, a group VALUE under OCCURS, figuratives, COMP/PACKED/SYNC items and re-initialization on CANCEL were probed here",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_b4c2565d-c5e-9/probes/i6.cob",
-    "printed": "R1 [Q7Q7Q7]; R2 [PQPQPQ] R6B(3)=Q; R3 [WWWWWWWWWWWW] L3(2 3 2)=W; R4 [-012-012-012  1.50  1.50****]; C5(3)=0042",
-    "expected": "every occurrence carries the VALUE (GR6), through ImageInitOf's occurrence runs for the aliased groups; the same output the read at pin f579f54a3a recorded"
+    "class": "a,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/val6.cob",
+    "printed": "A ABABAB; B -012-012 1.5 1.5 (signed DISPLAY and COMP under a group OCCURS); C qqqq 4242 (two-level OCCURS, PACKED-DECIMAL); D xyxyxxyxyxxyxyx (group VALUE ALL \"xy\" subordinate to OCCURS); E [0000        1.50  1.50\"\"\"\"] (ZERO, SPACES, edited, QUOTES); F N=2 [ODOD] then G [ODODODODOD] after MOVE 5 TO N (ODO initialized to its maximum); H -0077-0077-0077 (BINARY SYNC)",
+    "expected": "every occurrence holds the specified value"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_b4c2565d-c5e-9/probes/rf1.cob",
-    "printed": "G1 [WW04-WW04-WW04-WW04-] C1(2 2 2)=W D1(2 1 1)=04-; G2 [MNMNMN] H2(3)=N",
-    "expected": "the record-struct lane (no REDEFINES): a VALUE three OCCURS levels deep on every occurrence, and a group VALUE on an OCCURS 3 group repeated in each occurrence's area (GR6 with GR3)"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/val6.cob",
+    "printed": "S 3333 / S 3131 / S 3333 (contained SUB1: last-used state on the second call, every occurrence re-initialized after CANCEL)",
+    "expected": "VALUE takes effect when the program is placed in its initial state (GR1c), for every occurrence"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/val6r.cob",
+    "printed": "error COBOL0900: the Format 2 (table) VALUE clause requires COBOL-2002 (targeting COBOL-85)",
+    "expected": "1985 has only format 1 for a data item: refused"
+   },
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-b/src/val6e.cob",
+    "printed": "error COBOL0900: numeric-literal VALUE for a numeric-edited item requires COBOL-2023 (targeting COBOL-85)",
+    "expected": "§1985:VI.5.15.4 GR1b: an edited item's VALUE is a nonnumeric literal"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.15.6 GR6",
     "check": "OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:VI.5.15.6 GR5",
+    "check": "OK  §1985:VI.5.15.6 GR5  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VI.5.15.4 GR1",
+    "check": "OK  §1985:VI.5.15.4 GR1  (5.15.4 General Rules)  the text is in GR1"
    }
   ],
-  "notes": "Record-struct lane: FieldInitializer.FieldInit builds a fixed table as OccurrenceRunEmit.Array over TableValueRuns.Of, which with no format 2 VALUE in the subtree is one run over every occurrence, each element from FieldInitializer.ElementInit (a group through ComposedInit, whose group VALUE is GroupValueSlicer.AreaInit, a leaf through ValueInitializer.InitializerFor/InitializerFrom), and the recursion through InitOf repeats nested tables. Image lane: ImageInitializer.ImageInitOf composes an OCCURS entry once per occurrence run (OccurrenceRunsOf). No edition arm on either path. PB6279 moved FieldInit and ElementInit out of ValueInitializer unchanged.",
+  "notes": "FieldInit builds a fixed table through OccurrenceRunEmit.Array from TableValueRuns.Of, one element initializer per run repeated over every occurrence, and an ODO table is built at its maximum. Every probe printed the value in every occurrence.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "i6 and rf1 (G1, G2): same output",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -61,36 +81,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.15.6-6",
   "refutation": "UPHELD",
-  "classes": "d",
-  "evidence": "Code read independently at the branch head (cb3e88b601): TableValueRuns.Of with no format 2 VALUE in the subtree answers one run over 1..n, so FieldInitializer.FieldInit repeats ElementInit's one element for every occurrence; no edition arm in FieldInitializer, OccurrenceRunEmit or GroupValueSlicer (grep DialectLevel|Edition|CobolVersion|IsAtLeast: none). rf2.cob at --std 85 on the record-struct lane: B1 VALUE ALL \"AB\" under OCCURS 3 gave B1(3)=ABAB, C1 VALUE 3 gave C1(3)=3 and 88 C1-THREE(2) true, D1 COMP SYNC VALUE -21 gave D1(1)=-0021. Combined with the reader's rf1 (three nested levels, a group VALUE on an OCCURS group) and i6 (the image lane), every format 1 VALUE reached every occurrence. The same at --std 2023. Cite: OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6",
+  "classes": "a,c,d,e",
+  "evidence": "Probe refute-1985-pb6849-b/src/rval.cob at --std 85 (runs/rval-001): an INITIAL contained program SUBI called twice prints on BOTH calls 'I ABAABAABA 300 300 -1.5-1.5-1.5 xyzxyzxyz' after the first call overwrote occurrences (every call is an initial state, X.2.4.2, and every occurrence is re-assigned): VALUE ALL \"AB\" on X(3) OCCURS 3 gives ABA in each occurrence (the ALL pattern restarts per occurrence); P-scaled 9PP OCCURS 2 VALUE 300; a three-level OCCURS (the 1985 maximum depth) with S9V9 VALUE -1.5 in occurrences (1 1 1), (2 2 2), (1 2 1); a group VALUE \"xyz\" on an entry that itself contains OCCURS 3; SUBG: VALUE SPACE, ZERO on COMP, HIGH-VALUE under OCCURS -> '[    ] 000000' and 'G HV'. src/rvalcd.cob (runs/rvalcd-002): VALUE under OCCURS in a Communication Section CD record and in Working-Storage -> 'CD ZZZZ [QNAME       QNAME       ]', the Communication Section half of GR1c. Every occurrence holds the value. The one edition site (ValueClauseImage numeric-edited literal gate) decides which literal is legal, not how many occurrences receive it. cite.py: OK §1985:VI.5.15.6 GR6 (the text is in GR6); OK §1985:VI.5.15.6 GR1 (the text is in GR1).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
-   "digest": "17f8f3173b6669e08d40e3f2170ce5ffbe5235dcc2f56d3cb8f2dd779e3e4677"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#ElementInit",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#ElementInit",
-   "digest": "bd0d40179ad8d0841af72ca02e6e0ecf2c18a4ef77cd9b3953fd5ba337dffc30"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFrom",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom",
-   "digest": "ed7aab38afadd13bcfaf068dd7338ae235352fb1c605b6fa4853fcc2b8959c12"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#ImageInitOf",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf",
-   "digest": "a931d957e3373780680189bd393e099f0231a46e8bf38bd20e58757e6f1260cc"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
-   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#OccurrenceRunsOf",
-   "digest": "1c3d0275a1a9472e9046a853b59b64341ce225248669a1964fd234a46dda94f2"
-  }
- ]
+ }
 }
