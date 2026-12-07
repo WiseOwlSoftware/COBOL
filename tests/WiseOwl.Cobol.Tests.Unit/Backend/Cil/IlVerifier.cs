@@ -44,7 +44,8 @@ internal static class IlVerifier
     /// <list type="bullet">
     /// <item><see cref="AddressOfInitOnly"/>: <c>ldsflda</c> of a <c>readonly</c> static field outside its static constructor,
     /// how an <c>in</c> argument (a readonly address of a static profile) is passed. ECMA-335 III.4.12 leaves it unverifiable;
-    /// the address is consumed only by a read (an <c>in</c> parameter, a readonly member's <c>this</c>, <c>ldobj</c>,
+    /// the address is consumed only by a read (an <c>in</c> parameter, the <c>this</c> of a readonly member other than a
+    /// constructor or an <c>init</c> accessor, <c>ldobj</c>,
     /// <c>ldfld</c>), never written through.</item>
     /// <item><see cref="UnpinIdiom"/>: <c>ldc.i4 0; conv.u; stloc</c> into a pinned by-ref local, how a <c>fixed</c> ends.</item>
     /// </list></summary>

@@ -24,7 +24,8 @@ internal readonly record struct IlInitOnlyAccess(MethodDefinitionHandle Method, 
 /// <item><see cref="IlVerifier.AddressOfInitOnly"/>: a <c>ldsflda</c> of a readonly static field, outside its type's static
 /// constructor, whose address is consumed, on one straight run of instructions with no branch target between, ONLY by a read:
 /// an <c>in</c> parameter of a call or <c>newobj</c> (a by-ref that carries <c>modreq(InAttribute)</c> or
-/// <c>[IsReadOnly]</c>), the <c>this</c> of a readonly member, a <c>ldobj</c> or a <c>ldfld</c>. A <c>stobj</c>,
+/// <c>[IsReadOnly]</c>), the <c>this</c> of a readonly member that is neither a constructor nor an <c>init</c> accessor,
+/// a <c>ldobj</c> or a <c>ldfld</c>. A <c>stobj</c>,
 /// <c>initobj</c>, <c>stind</c>, <c>cpobj</c>, a plain <c>ref</c> parameter or any other consumer is not the idiom.</item>
 /// <item><see cref="IlVerifier.UnpinIdiom"/>: <c>ldc.i4 0; conv.u</c> (or <c>conv.i</c>) <c>; stloc</c> into a PINNED by-ref
 /// local, how a <c>fixed</c> statement ends, the three instructions one straight run.</item>
@@ -265,6 +266,7 @@ internal static class IlIdioms
     {
         private const string InAttribute = "modreq(System.Runtime.InteropServices.InAttribute)";
         private const string IsReadOnlyAttribute = "System.Runtime.CompilerServices.IsReadOnlyAttribute";
+        private const string IsExternalInit = "modreq(System.Runtime.CompilerServices.IsExternalInit)";
 
         public MethodSignature<string> Signature(int token)
         {
@@ -289,9 +291,10 @@ internal static class IlIdioms
             if (parameter >= 0 && sig.ParameterTypes[parameter].Contains(InAttribute, StringComparison.Ordinal)) return true;
             if (Definition(MetadataTokens.EntityHandle(token)) is not (MetadataReader reader, MethodDefinitionHandle handle)) return false;
             MethodDefinition method = reader.GetMethodDefinition(handle);
-            if (parameter < 0)
-                return HasAttribute(reader, method.GetCustomAttributes(), IsReadOnlyAttribute)
-                    || HasAttribute(reader, reader.GetTypeDefinition(method.GetDeclaringType()).GetCustomAttributes(), IsReadOnlyAttribute);
+            if (parameter < 0)   // a constructor and an init accessor write this, whatever the type declares (review R2-1)
+                return reader.GetString(method.Name) != ".ctor" && !sig.ReturnType.Contains(IsExternalInit, StringComparison.Ordinal)
+                    && (HasAttribute(reader, method.GetCustomAttributes(), IsReadOnlyAttribute)
+                    || HasAttribute(reader, reader.GetTypeDefinition(method.GetDeclaringType()).GetCustomAttributes(), IsReadOnlyAttribute));
             foreach (ParameterHandle p in method.GetParameters())
             {
                 Parameter row = reader.GetParameter(p);

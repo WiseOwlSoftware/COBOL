@@ -178,6 +178,63 @@ public sealed class CilIlVerifyTests
         AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
     }
 
+    /// <summary>An <c>init</c> accessor of a readonly struct called through the address of a readonly static writes the field,
+    /// so the <c>ldsflda</c> is not the address-of class, though the struct carries <c>[IsReadOnly]</c> (review R2-1).</summary>
+    [Fact]
+    public void AnInitAccessorCalledThroughTheAddressOfAnInitOnlyField_IsNotTheTaggedClass()
+    {
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            MethodDefinition setDigits = p.InitOnly.FieldType.Resolve().Methods.Single(m => m.Name == "set_Digits");
+            return [Instruction.Create(OpCodes.Ldsflda, p.InitOnly), Instruction.Create(OpCodes.Ldc_I4, 7),
+                Instruction.Create(OpCodes.Call, p.Module.ImportReference(setDigits))];
+        });
+        AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
+    }
+
+    /// <summary>A constructor of a readonly struct called through the address of a readonly static re-initializes the field, so
+    /// the <c>ldsflda</c> is not the address-of class (review R2-1). The struct, its <c>[IsReadOnly]</c> (matched by name, as
+    /// the C# compiler embeds it) and the static are planted in the module.</summary>
+    [Fact]
+    public void AConstructorCalledThroughTheAddressOfAnInitOnlyField_IsNotTheTaggedClass()
+    {
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            ModuleDefinition m = p.Module;
+            var objectCtor = new MethodReference(".ctor", m.TypeSystem.Void, m.TypeSystem.Object) { HasThis = true };
+            var attribute = new TypeDefinition("System.Runtime.CompilerServices", "IsReadOnlyAttribute",
+                TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.BeforeFieldInit, m.TypeSystem.Object);
+            var attributeCtor = new MethodDefinition(".ctor", MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName
+                | MethodAttributes.RTSpecialName, m.TypeSystem.Void);
+            attributeCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldarg_0));
+            attributeCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Call, objectCtor));
+            attributeCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+            attribute.Methods.Add(attributeCtor);
+            m.Types.Add(attribute);
+
+            // readonly struct Box { public readonly int Value; public Box(int value) { Value = value; } }
+            var box = new TypeDefinition("Plant", "Box", TypeAttributes.Public | TypeAttributes.Sealed | TypeAttributes.SequentialLayout
+                | TypeAttributes.BeforeFieldInit, new TypeReference("System", "ValueType", m, m.TypeSystem.CoreLibrary));
+            box.CustomAttributes.Add(new CustomAttribute(attributeCtor));
+            var value = new FieldDefinition("Value", FieldAttributes.Public | FieldAttributes.InitOnly, m.TypeSystem.Int32);
+            box.Fields.Add(value);
+            var boxCtor = new MethodDefinition(".ctor", MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName
+                | MethodAttributes.RTSpecialName, m.TypeSystem.Void);
+            boxCtor.Parameters.Add(new ParameterDefinition("value", ParameterAttributes.None, m.TypeSystem.Int32));
+            boxCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldarg_0));
+            boxCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldarg_1));
+            boxCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Stfld, value));
+            boxCtor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+            box.Methods.Add(boxCtor);
+            m.Types.Add(box);
+
+            var shared = new FieldDefinition("s_box", FieldAttributes.Private | FieldAttributes.Static | FieldAttributes.InitOnly, box);
+            p.Dispatcher.DeclaringType.Fields.Add(shared);
+            return [Instruction.Create(OpCodes.Ldsflda, shared), Instruction.Create(OpCodes.Ldc_I4, 7), Instruction.Create(OpCodes.Call, boxCtor)];
+        });
+        AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
+    }
+
     /// <summary>A native int stored into an ordinary <c>object</c> local (a reference forged from an integer) is not the unpin
     /// idiom (R1-1), zero or not.</summary>
     [Theory]
