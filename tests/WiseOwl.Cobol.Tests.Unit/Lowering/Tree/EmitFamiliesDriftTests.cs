@@ -134,4 +134,16 @@ public sealed class EmitFamiliesDriftTests
         Assert.True(part.Owns("Roslyn/PlaceRenderer.cs", "PlaceRenderer.Index.Nested(int)"));
         Assert.False(part.Owns("Roslyn/PlaceRenderer.cs", "PlaceRenderer.IndexOf(Place)"));
     }
+
+    /// <summary>⛔ THE TEXT BRIDGE HAS A DELETION DATE (kb/Work PB6863, review R1-2): EmitHole (a node inside text) and EmitBuilder.Text (text inside a
+    /// node) exist so a family can convert while its callers still compose text. When the last family leaves <see cref="EmitFamilyStatus.Unconverted"/> nothing composes text, and
+    /// this test fails until both are deleted.</summary>
+    [Fact]
+    public void TheTextBridge_IsDeleted_WhenNoFamilyIsUnconverted()
+    {
+        if (EmitFamilies.All.Any(row => row.Status == EmitFamilyStatus.Unconverted)) return;
+        var lowering = typeof(EmitBuilder).Assembly;
+        Assert.True(lowering.GetType("WiseOwl.Cobol.Lowering.Tree.EmitHole") is null && typeof(EmitBuilder).GetMethod("Text") is null,
+            "no family is Unconverted: delete EmitHole, EmitBuilder.Text, CodeWriter's hole resolution and the printer's HolePrinter (the text bridge, kb/Work PB6863)");
+    }
 }

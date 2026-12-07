@@ -134,6 +134,7 @@ public sealed class EmitBuilder
     /// (<c>UnconvertedCSharpRatchetDriftTests</c>) and of the analyzer that keeps a Converted family's file free of raw text (WOCA0006): the number of them only falls.</summary>
     public EmitExpr Text(string text, EmitType type, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
+        EmitHole.Check(text);
         if (EmitHole.TryExpression(text, out var node)) return node;
         var line = EmitHole.Has(text)
             ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(text, out var holes), Holes: holes)
