@@ -85,7 +85,7 @@ internal sealed class WriterImage
         RunFacts? facts = null;
         if (!run) skipped = "disabled";
         else if (!File.Exists(Path.ChangeExtension(r.OutputDll, ".runtimeconfig.json"))) skipped = "library";
-        else facts = Execute(r.OutputDll, scratch, out skipped);
+        else facts = Execute(r.OutputDll, out skipped);
         return new WriterImage
         {
             Writer = writer,
@@ -103,28 +103,29 @@ internal sealed class WriterImage
         };
     }
 
-    /// <summary>Run the image with no standard input, in its own directory, and read what it wrote: <c>dotnet &lt;dll&gt;</c>, as the witness harness runs one (<c>CilWitness.Run</c>).</summary>
-    private static RunFacts? Execute(string dll, string directory, out string? skipped)
+    /// <summary>Run the image with no standard input, in a directory of its own, and read what it wrote: <c>dotnet &lt;dll&gt;</c>, as the witness harness runs one (<c>CilWitness.Run</c>). The
+    /// directory is new and empty, so every file in it afterwards is the run's own output (the compile's scratch directory, which holds the image and its companions, is never listed).</summary>
+    private static RunFacts? Execute(string dll, out string? skipped)
     {
         skipped = null;
-        var before = Snapshot(directory);
-        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = directory };
-        psi.ArgumentList.Add(dll);
-        ProcessObservation observed;
-        try { observed = ProcessObserver.ObserveOrThrow(psi, runDirectory: directory); }
-        catch (Exception ex)
+        string directory = ScratchDirectory.Create("census-run-");
+        try
         {
-            skipped = $"not observed: {ex.GetType().Name}";
-            return null;
+            var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = directory };
+            psi.ArgumentList.Add(dll);
+            ProcessObservation observed;
+            try { observed = ProcessObserver.ObserveOrThrow(psi, runDirectory: directory); }
+            catch (Exception ex)
+            {
+                skipped = $"not observed: {ex.GetType().Name}";
+                return null;
+            }
+            var files = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).ToImmutableSortedDictionary(
+                f => Path.GetRelativePath(directory, f).Replace(Path.DirectorySeparatorChar, '/'), f => ArchOracle.Sha256(Convert.ToHexString(File.ReadAllBytes(f))), StringComparer.Ordinal);
+            return new RunFacts(observed.ExitCode, observed.Stdout.Replace("\r\n", "\n"), observed.Stderr.Replace("\r\n", "\n"), files);
         }
-        var after = Snapshot(directory);
-        var files = after.Where(p => !before.TryGetValue(p.Key, out string? was) || was != p.Value).ToImmutableSortedDictionary(StringComparer.Ordinal);
-        return new RunFacts(observed.ExitCode, observed.Stdout.Replace("\r\n", "\n"), observed.Stderr.Replace("\r\n", "\n"), files);
+        finally { ScratchDirectory.Remove(directory); }
     }
-
-    private static Dictionary<string, string> Snapshot(string directory) =>
-        Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories).ToDictionary(
-            f => Path.GetRelativePath(directory, f).Replace(Path.DirectorySeparatorChar, '/'), f => ArchOracle.Sha256(Convert.ToHexString(File.ReadAllBytes(f))), StringComparer.Ordinal);
 }
 
 /// <summary>The sequence points of an image's portable PDB as comparable sets (the plan's D5, including HIDDEN points, the D1-refutation's objection 7: a debugger steps by the visible

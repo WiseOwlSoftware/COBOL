@@ -66,6 +66,14 @@ def case_a_clean_admitted_program_is_clean_once_the_skeleton_is_measured(expect)
     expect.equal("an unmeasured skeleton is said so", cc.verdict(unmeasured), "CLEAN, skeleton not measured")
 
 
+def case_a_compile_count_that_disagrees_is_a_writer_failure(expect) -> None:
+    entry = _entry()
+    entry["cecil"] = {"compiles": "1 against csharp's 2"}
+    row = _row([_record("a", _tree({"Move": (4, 0)}, True), entry)])
+    expect.equal("the disagreement is a failure of the bar, not a crash of the report", row["failures"], 1)
+    expect("the report names it", any("against csharp" in line for line in row["detail"]["failures"]))
+
+
 def case_a_crash_of_an_admitted_program_is_a_writer_failure(expect) -> None:
     crashed = {"csharp": [_writer()], "cecil": [_writer(crash="InvalidOperationException: boom", status="Crashed")], "srm": [_writer()]}
     row = _row([_record("a", _tree({"Move": (4, 0)}, True), _entry(), writers=crashed)])

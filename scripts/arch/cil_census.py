@@ -95,6 +95,9 @@ def evaluate_compile(record: dict, i: int, tree: dict, entry: dict) -> dict[str,
         column = entry.get(writer)
         if column is None or column.get("status") == "refused":
             continue
+        if "compiles" in column:   # the writer compiled the case a different number of times than the reference did
+            found["failures"].append(f"{writer}: {column['compiles']}")
+            continue
         if column["d4"]["status"] == "differs":
             found["d4"] += [f"{writer}: {d}" for d in column["d4"]["differences"]]
         for key in ("d5_surface", "d5_visible_points", "d5_hidden_points"):
