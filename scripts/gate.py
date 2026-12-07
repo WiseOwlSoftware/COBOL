@@ -357,8 +357,10 @@ class Gate:
         self._beside(out, "audits", lambda: self._audits(out, lane.tooling))
         if lane.inert:
             # ⭐ THE INERT LANE (kb/Work PB2878; DESIGN-test-build-ci.md §3.18): every changed path is one NO TEST reads
-            # (the classification the CI `changes` job uses, proved by the inotify watch of every Linux test run), so no
-            # slot, build or leg can measure anything about it; the audits, which read it, are the gate: joined here.
+            # (the classification the CI `changes` job uses: no compiler test, proved by the inotify watch of every Linux
+            # test run, and no script self-test, proved by self_tests.py's proof of the tooling flag on every run, which
+            # the watch does not cover, kb/Work PB6899), so no slot, build, leg or self-test can measure anything about
+            # it; the audits, which read it, are the gate: joined here. A path a self-test reads is the tooling lane.
             # CI's merge group runs
             # the script self-tests on Linux for every landing, the inert ones included (kb/Work PB3646, PB4327, PB4330).
             self._join_beside(out)
