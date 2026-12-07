@@ -265,6 +265,102 @@ def case_symbolic_characters_are_the_implementors(expect):
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
 
 
+def _storage(data, *statements):
+    """The (operand, the start of why) of each storage issue of a one-unit program with WORKING-STORAGE `data`, a group
+    holding the edited item E-ED, and `statements`."""
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                 "       WORKING-STORAGE SECTION.", *data, "       01 E-ED PIC +9999.", "       PROCEDURE DIVISION.",
+                 *("           " + s for s in statements), "           STOP RUN.")
+    return sorted({(i.operand, i.why.split(":")[0]) for i in T.storage_issues(toks)})
+
+
+def _offered(data, *statements):
+    """The names the rewrite may route through an edited item (`editable_items`) in that program."""
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                 "       WORKING-STORAGE SECTION.", *data, "       PROCEDURE DIVISION.",
+                 *("           " + s for s in statements), "           STOP RUN.")
+    units = T.source_units(toks)
+    return sorted(k for k, v in T.editable_items([t for u in units for t in u.data],
+                                                 [t for u in units for t in u.procedure]).items() if v is not None)
+
+
+READ = "an item whose representation is the implementor's, its value read from bytes written another way"
+OVERLAP = "its operands share storage and are not one entry"
+
+
+def case_storage_a_computational_item_written_only_by_its_own_description(expect):
+    # The must-accept arm: §1985:VI.5.14.4 GR3 makes the representation the implementor's, not the value a program
+    # gives the item through its own description; INITIALIZE writes each elementary item by its own description
+    # (§1985:VI.6.17.4 GR2) and so does MOVE CORRESPONDING.
+    data = ["       01 G.", "          05 B PIC S9(4) COMP.", "          05 P PIC 9(3) PACKED-DECIMAL.",
+            "       01 H.", "          05 B PIC S9(4) COMP.", "       66 BR RENAMES P."]
+    stmts = ["MOVE 12 TO B OF G", "ADD 3 TO B OF G", "COMPUTE P = B OF G * 2", "INITIALIZE G",
+             "MOVE CORRESPONDING G TO H", "MOVE B OF G TO E-ED", "IF P = 30 DISPLAY 'P30'."]
+    expect.equal("no issue", _storage(data, *stmts), [])
+    expect.equal("both items are offered to the rewrite, a RENAMES of one item alone with them", _offered(data, *stmts),
+                 ["B", "BR", "P"])
+
+
+def case_storage_redefines_either_way(expect):
+    data = ["       01 A1.", "          05 AD PIC 9(4) VALUE 1234.", "       01 A2 REDEFINES A1.",
+            "          05 AB PIC 9(4) COMP.", "       01 C1 PIC S9(4) COMP.", "       01 C2 REDEFINES C1 PIC XX."]
+    expect.equal("the redefining computational item and the redefined one are each refused",
+                 _storage(data, "MOVE AB TO E-ED", "IF C1 = 0 DISPLAY 'Z'."), [("AB", READ), ("C1", READ)])
+    expect.equal("neither is offered to the rewrite; the display item is", _offered(data, "DISPLAY AB C1"), ["AD"])
+    expect.equal("a display item sharing storage is not (its characters are the standard's)", _storage(data, "DISPLAY AD"),
+                 [])
+    expect.equal("an item of a signed display redefinition is (its sign is the implementor's)",
+                 _storage(["       01 S1 PIC S9(3).", "       01 S2 REDEFINES S1 PIC X(3)."], "MOVE S1 TO E-ED"),
+                 [("S1", READ)])
+
+
+def case_storage_renames_span(expect):
+    data = ["       01 R.", "          05 RA PIC XX.", "          05 RB PIC 9(4) BINARY.", "          05 RC PIC X.",
+            "       66 RM RENAMES RA THRU RB.", "       01 Q.", "          05 QG.", "             10 QB PIC 9(4) BINARY.",
+            "       66 QR RENAMES QG."]
+    expect.equal("an item a THRU span or a RENAMES of its group covers is refused; the span itself is a group",
+                 _storage(data, "MOVE RB TO E-ED", "MOVE QB TO E-ED", "MOVE RM TO RA"), [("QB", READ), ("RB", READ)])
+
+
+def case_storage_written_as_characters(expect):
+    data = ["       01 G.", "          05 GX PIC X.", "          05 GB PIC S9(4) COMP.", "       01 S PIC X(3).",
+            "       01 B2 PIC S9(4) COMP.", "       01 B3 PIC S9(4) COMP.", "       01 B4 PIC S9(4) COMP."]
+    for stmt in ("MOVE HIGH-VALUES TO G", "MOVE SPACE TO G", "MOVE S TO G", "MOVE ZERO TO G", "MOVE 'AB' TO GX G",
+                 "ACCEPT G", "INSPECT G REPLACING ALL 'A' BY 'B'", "MOVE G(1:2) TO S", "MOVE S TO G(1:2)"):
+        want = [] if stmt == "MOVE G(1:2) TO S" else [("GB", READ)]
+        expect.equal(f"{stmt}: a group receiving characters", _storage(data, stmt, "MOVE GB TO E-ED"), want)
+    expect.equal("a group sent to an elementary computational item; an ACCEPT of one",
+                 _storage(data, "MOVE G TO B2", "ACCEPT B3", "MOVE B2 TO E-ED", "IF B3 = 1 DISPLAY 'Y'.", "ADD 1 TO B4",
+                          "MOVE B4 TO E-ED"), [("B2", READ), ("B3", READ)])
+    expect.equal("the reason names the statement", [i.why.split(": ")[1].split(" (")[0] for i in T.storage_issues(_toks(
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+        *data, "       PROCEDURE DIVISION.", "           MOVE SPACE TO G.", "           DISPLAY GB."))],
+                 ["the MOVE at line 13 writes it as characters"])
+
+
+def case_storage_file_records(expect):
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                 "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
+                 "           SELECT K ASSIGN TO 'K'.", "       DATA DIVISION.", "       FILE SECTION.", "       FD F.",
+                 "       01 FR PIC X(4).", "       01 FN.", "          05 FB PIC S9(4) COMP.", "       FD K.",
+                 "       01 KR.", "          05 KB PIC S9(4) COMP.", "       WORKING-STORAGE SECTION.", "       01 W.",
+                 "          05 WB PIC S9(4) COMP.", "       01 V.", "          05 VB PIC S9(4) COMP.",
+                 "       PROCEDURE DIVISION.", "           READ F INTO W.", "           READ K.",
+                 "           WRITE KR FROM V.", "           DISPLAY 'X' FB WB KB VB.")
+    expect.equal("two records of one file share storage; READ INTO and WRITE FROM move a group as characters; a plain "
+                 "READ is judged by the declarations", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "KB", "WB"])
+
+
+def case_storage_overlapping_move(expect):
+    data = ["       01 A1.", "          05 AD PIC 9(6) VALUE 123456.", "       01 A2 REDEFINES A1.",
+            "          05 FILLER PIC X.", "          05 AN PIC 9(4).", "       01 W.", "          05 W1 PIC X(3).",
+            "          05 W2 PIC X(3).", "       01 T.", "          05 TX PIC X OCCURS 3."]
+    expect.equal("a MOVE between redefinitions or into an item of its own sender is undefined (§1985:VI.6.4.5); "
+                 "two items of one record that hold no one another and one entry are not",
+                 _storage(data, "MOVE AD TO AN", "MOVE W TO W2", "MOVE W1 TO W2", "MOVE TX (1) TO TX (2)"),
+                 [("MOVE AD TO AN", OVERLAP), ("MOVE W TO W2", OVERLAP)])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

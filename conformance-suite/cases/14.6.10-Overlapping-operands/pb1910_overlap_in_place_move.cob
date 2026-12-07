@@ -3,6 +3,7 @@
       *> rules: [GR-14.6.10-1, 1985-GR-VI.6.8.4-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO 14.6.10 1) - OVERLAPPING OPERANDS OF MOVE: AN UNDEFINED RESULT
       *> THAT WISEOWL COBOL DOCUMENTS AND PINS (kb/Work PB1910, PB1907;

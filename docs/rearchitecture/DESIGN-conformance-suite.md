@@ -359,6 +359,19 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   records of one FD, SAME RECORD AREA) is judged by that entry too. The lint reads declarations, not data flow, and
   refuses `UPON`, fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
   accepted tests pass it.
+- **The lint judges where a value's bytes came from** (`cobol_source.storage_issues`, kb/Work PB6843 review R1-1). An
+  item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
+  §1985:VI.5.14.4 GR3, GR4; §2023:13.18.60.4 GR4, GR6) has a portable value only while its own description writes it, so
+  an edited item can show it portably only then. The lint refuses ANY reference to such an item (a MOVE to an edited
+  item, a comparison, a subscript) when its bytes may be written another way: another entry describes its storage
+  (REDEFINES either way, the records of one file, SAME RECORD AREA), a 66-level entry renames a span or a group holding
+  it, or a statement writes it as characters (a MOVE to a group holding it or to it from a group, §1985:VI.6.19.4 GR5;
+  READ or RETURN INTO; ACCEPT; INSPECT REPLACING or CONVERTING; WRITE, REWRITE or RELEASE FROM). INITIALIZE and MOVE
+  CORRESPONDING write each elementary item by its own description (§1985:VI.6.17.4 GR2) and are no such write; a plain
+  READ is judged by the declarations alone. It also refuses a MOVE whose sender and receiver may share storage and are
+  not one entry, whose result is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). `rewrite.py` reads the same analysis
+  (`data_items`) and offers no such item for routing. The sweep at its introduction restored `portable: unverified` on
+  18 tests (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
 - **Alphanumeric output is portable only by a profile statement.** GR 1 covers alphanumeric operands too, so a profile
   states its alphanumeric DISPLAY conversion as the encoding the adapter decodes stdout with (`identity` for WiseOwl
   and GnuCOBOL); a profile stating none gets UNDOCUMENTED on every accepted test.
@@ -1078,8 +1091,9 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    numeric one (§1985:X.1.3.8.2). Adjacent operands with no separator are proved by a second run that fills the edited
    field with `*` (`field_suppressed`), so each field's own digits are compared; a per-edition `.<edition>.out` is proved
    at its first edition; a test that declares stdin is run with `run_probe.py --stdin`. A test whose point is the
-   item's own representation (a blank against zero, the sign position, a debug line, a float) cannot become portable
-   through an edited item and stays `portable: unverified`; each such test keeps its reason in its note.
+   item's own representation (a blank against zero, the sign position, a debug line, a float, a value read from bytes
+   another description wrote, §3.3) cannot become portable through an edited item and stays `portable: unverified`; each
+   such test keeps its reason in its note.
 3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
 4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.

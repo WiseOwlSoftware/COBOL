@@ -3,6 +3,7 @@
       *> rules: [GR-8.3.3.6.4-6]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1759RT.

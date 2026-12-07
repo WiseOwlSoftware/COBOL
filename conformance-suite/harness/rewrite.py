@@ -87,8 +87,17 @@ def _code(line: str) -> bool:
 
 def _data(lines: list[str]) -> list[cobol.Token]:
     """The data division tokens of the source units in `lines`, as the lint reads them."""
-    tokens = cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
-    return [t for u in cobol.source_units(tokens) for t in u.data]
+    return [t for u in _units(lines) for t in u.data]
+
+
+def _units(lines: list[str]) -> list[cobol.SourceUnit]:
+    return cobol.source_units(cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed")))
+
+
+def _procedure(lines: list[str]) -> list[cobol.Token]:
+    """The procedure division tokens of the source units in `lines`: the statements that may write an item's bytes
+    through another description (`cobol_source.data_items`)."""
+    return [t for u in _units(lines) for t in u.procedure]
 
 
 def global_names(lines: list[str]) -> set[str]:
@@ -111,14 +120,14 @@ def numeric_items(lines: list[str]) -> dict[str, cobol.EditableItem | None]:
     show as the item shows its value, as the lint's own data description reader (`cobol_source.editable_items`) finds it:
     any layout, the items of a communication description entry, a 66-level entry renaming one item. None marks a name
     declared twice in two forms."""
-    items = cobol.editable_items(_data(lines))
+    items = cobol.editable_items(_data(lines), _procedure(lines))
     return {k: _comma(v) for k, v in items.items()} if _in_comma_mode(lines) else items
 
 
 def data_items(lines: list[str]) -> dict[str, list[cobol.DataItem]]:
     """Every entry of each data-name of one source unit's `lines` with its edited form (`cobol_source.data_items`), so a
     qualified reference (`A OF G`) settles which of several entries of that name it means."""
-    found = cobol.data_items(_data(lines))
+    found = cobol.data_items(_data(lines), _procedure(lines))
     if not _in_comma_mode(lines):
         return found
     return {k: [cobol.DataItem(i.holders, _comma(i.edited)) for i in v] for k, v in found.items()}

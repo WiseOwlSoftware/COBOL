@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.45.4-2, 1985-GR-VI.5.11.4-1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1054 - a RENAMES ... THROUGH alias over a span holding BINARY and
       *> PACKED-DECIMAL members. ISO 13.18.45.4 GR2: "data-name-1 defines an
