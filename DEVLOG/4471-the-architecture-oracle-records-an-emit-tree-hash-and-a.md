@@ -1,4 +1,4 @@
-## The architecture oracle records an emit-tree hash and a Roslyn-IL hash, and compare_oracle.py --presentation proves a C# presentation change neutral
+## Entry 4471 — 2026-12-07 01:12 PST — The architecture oracle records an emit-tree hash and a Roslyn-IL hash, and compare_oracle.py --presentation proves a C# presentation change neutral
 
 PB6856, plan r2 W1-10 of PB6838. Beside the `.g.cs` hash and the diagnostics hash the PB2116 oracle now records, per case, `TreeHash` (SHA-256 of `EmitTreeDump`, the canonical dump PB6848 added, read from the `<out>.tree.txt` file) and `RoslynIlHash` (SHA-256 of `IlDecodedView` of the assembly of the same compile, without the PDB; the view never renders the MVID). `compare_oracle.py --presentation` accepts a `.g.cs` difference only when the case's tree and Roslyn IL hashes are unchanged, printing `PRESENTATION <id>` and the verdict `PRESENTATION-ONLY`: the proof a presentation re-base package (plan section 2) rests on. Any other difference stays `DIAGNOSTICS`, `TREE`, `IL` or `CSHARP`.
 
@@ -11,3 +11,4 @@ PB6856, plan r2 W1-10 of PB6838. Beside the `.g.cs` hash and the diagnostics has
 **Ride-along leads.** (1) `differential_fuzz.py` routes to pair mode when `--families` is given at all (`is not None`); `--families ""` with no `--pair` was a silent GnuCOBOL night. case_08 of `selftests/fuzz_pair` has the case and is red without the fix. (2) The gate's audit phase: when one audit went RED and `_Live.stop_all` hit a tree that survived its kill, `ProcessJob.kill`'s OSError aborted the kill loop and escaped, so the verdict said `AUDITS FAILED` and never named the RED audit. `stop_all` now kills every process and raises the survivors together, `Host._stop_the_rest` and `Gate._stop_hosts` report them as a line and go on; `selftests/gate/test_host.py` case 04; the finding is `kb/Work/PB6856/2026-12-07-a-surviving-process-tree-hides-the-red-audit.md`. (3) `DESIGN-test-build-ci.md` line 894 was already corrected on main (PB6823 round 3): discharged, nothing to change.
 
 **Docs.** `DESIGN-architecture-review.md` section 4.1 describes the two hashes, the store's absence from the oracle and `--presentation`.
+
