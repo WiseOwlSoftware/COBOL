@@ -8,7 +8,8 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
 /// ⛔ THE TEXT OF A RECORDED LINE WITH ITS HOLES PRINTED (kb/Work PB6863; <see cref="EmitHole"/>): each marker of the line stands for the node the operation holds at that number, and
-/// the printer puts the node's C# there. An expression is its text; a statement (the writer captured one into a text) is its one line.
+/// the printer puts the node's C# there. An expression is its text as an operand (<see cref="CSharpExprPrinter.Operand"/>): parenthesized unless it is an atom, since the text around
+/// the marker may be any operator (<c>{x + 1} * 2</c> must print <c>(x + 1) * 2</c>, never <c>x + 1 * 2</c>); a statement (the writer captured one into a text) is its one line.
 /// </summary>
 internal static class HolePrinter
 {
@@ -25,7 +26,7 @@ internal static class HolePrinter
             if (hole is not { } ordinal) continue;
             spliced.Append(operation.Holes[ordinal] switch
             {
-                EmitExpr expression => expressions.Print(expression),
+                EmitExpr expression => expressions.Operand(expression),
                 EmitStmt statement => CSharpStmtPrinter.OneLine(statement, expressions),
                 var other => throw new InvalidOperationException($"a hole holds a {other.GetType().Name}"),
             });

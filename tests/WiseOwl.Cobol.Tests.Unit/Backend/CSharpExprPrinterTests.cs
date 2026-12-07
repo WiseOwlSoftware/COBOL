@@ -25,25 +25,43 @@ public sealed class CSharpExprPrinterTests
         return b;
     }
 
+    /// <summary>Review R3-2: <c>(long)x * (long)y</c> printed <c>x * y</c> would multiply ints in C# (and wrap) where the tree multiplies longs. An implicit conversion as an
+    /// operand is refused (B2; the checker refuses it too); the lowering states it explicit, and the cast prints.</summary>
     [Fact]
-    public void AnImplicitConversion_OfAnOperation_IsParenthesizedAsAnOperand()
+    public void AnImplicitConversion_AsAnOperand_IsRefused_AndTheExplicitOnePrintsItsCast()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var x = b.Load(b.LocalAt(b.NewLocal("x", Int)));
+        var y = b.Load(b.LocalAt(b.NewLocal("y", Int)));
+        var implicitProduct = b.Binary(BinaryOp.Multiply, b.Convert(x, Long, ConversionKind.NumericWiden, isImplicit: true), b.Convert(y, Long, ConversionKind.NumericWiden, isImplicit: true));
+        Assert.Throws<InvalidOperationException>(() => Print(implicitProduct));
+        var product = b.Binary(BinaryOp.Multiply, b.Convert(x, Long, ConversionKind.NumericWiden), b.Convert(y, Long, ConversionKind.NumericWiden));
+        Assert.Equal("((long)(x)) * ((long)(y))", Print(product));
+    }
+
+    /// <summary>Review R3-2: <c>M((double)i)</c> printed <c>M(i)</c> would bind an <c>M(int)</c> overload. An implicit conversion as an argument is refused.</summary>
+    [Fact]
+    public void AnImplicitConversion_AsAnArgument_IsRefused()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        var i = b.Load(b.LocalAt(b.NewLocal("i", Int)));
+        var m = new MethodRef(Self, "M", [DoubleT], VoidT, true, 0);
+        Assert.Throws<InvalidOperationException>(() => Print(b.Call(m, null, b.Convert(i, DoubleT, ConversionKind.NumericWiden, isImplicit: true))));
+        Assert.Equal("Prog.M((double)(i))", Print(b.Call(m, null, b.Convert(i, DoubleT, ConversionKind.NumericWiden))));
+    }
+
+    /// <summary>At a typed target C# applies the same conversion the tree states, so there an implicit conversion prints as its operand (B2).</summary>
+    [Fact]
+    public void AnImplicitConversion_AtATypedTarget_PrintsAsItsOperand()
     {
         var b = Builder(out var family);
         using var scope = family;
         var x = b.Load(b.LocalAt(b.NewLocal("x", Int)));
         var sum = b.Binary(BinaryOp.Add, x, b.Constant(Int, 1));
-        var widened = b.Convert(sum, Long, ConversionKind.NumericWiden, isImplicit: true);
-        Assert.Equal("(x + 1) * 2L", Print(b.Binary(BinaryOp.Multiply, widened, b.Constant(Long, 2L))));
-    }
-
-    [Fact]
-    public void AnImplicitConversion_OfAnAtom_IsAnAtom()
-    {
-        var b = Builder(out var family);
-        using var scope = family;
-        var x = b.Load(b.LocalAt(b.NewLocal("x", Int)));
-        var widened = b.Convert(x, Long, ConversionKind.NumericWiden, isImplicit: true);
-        Assert.Equal("x * 2L", Print(b.Binary(BinaryOp.Multiply, widened, b.Constant(Long, 2L))));
+        Assert.Equal("l = x + 1", Print(b.Store(b.LocalAt(b.NewLocal("l", Long)), b.Convert(sum, Long, ConversionKind.NumericWiden, isImplicit: true))));
+        Assert.Equal("new long[] { x }", Print(b.ArrayInit(Long, b.Convert(x, Long, ConversionKind.NumericWiden, isImplicit: true))));
     }
 
     [Fact]

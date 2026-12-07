@@ -191,7 +191,7 @@ internal sealed class PlaceTree
 
     /// <summary>A compile-time position: an <c>int</c> constant widened where it fits (it prints as the bare digits every emitter wrote), else a <c>long</c> constant.</summary>
     private EmitExpr LongConstant(long value) => value is >= int.MinValue and <= int.MaxValue
-        ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden, isImplicit: true)
+        ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden)
         : _b.Constant(Long, value);
 
     private EmitExpr IndexCell(string cell)
@@ -242,8 +242,8 @@ internal sealed class PlaceTree
     }
 
     private EmitExpr ToOccurrence(EmitExpr e) =>
-        EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(e, OccurrenceType, ConversionKind.UserDefined, isImplicit: true, OccurrenceOfLong);
+        EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(e, OccurrenceType, ConversionKind.UserDefined, false, OccurrenceOfLong);
 
     private EmitExpr ToLong(EmitExpr e) =>
-        EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, isImplicit: true, LongOfOccurrence) : e;
+        EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, false, LongOfOccurrence) : e;
 }

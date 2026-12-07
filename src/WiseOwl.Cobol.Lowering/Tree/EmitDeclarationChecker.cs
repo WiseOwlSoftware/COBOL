@@ -19,7 +19,7 @@ internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSh
 /// </summary>
 internal static class EmitDeclarationChecker
 {
-    /// <summary>Every declaration rule, in id order. B1 is checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
+    /// <summary>Every declaration rule, in id order. B1 and B2 are checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
     public static readonly ImmutableArray<EmitDeclarationRule> Rules =
     [
         new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
@@ -38,7 +38,8 @@ internal static class EmitDeclarationChecker
         new("D14", "a field, property, method return or parameter type names a module type less accessible than the member", "CS0050, CS0051, CS0052, CS0053", "(C# only)"),
         new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, or an argument is no attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum)", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature)"),
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a parameterless constructor of a type that is no static class), reads a constant through a field reference, or stores to a readonly field or takes its address by ref or out", "CS0117, CS1061, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
-        new("B2", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
+        new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
+        new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -68,22 +69,22 @@ internal static class EmitDeclarationChecker
         // the member references a body's calls carry: a reference to a module member is checked against its declaration (B1); the call's argument rule is B2
         ["MethodRef.DeclaringType"] = "B1",
         ["MethodRef.Name"] = "B1",
-        ["MethodRef.ParameterTypes"] = "B1 B2",
+        ["MethodRef.ParameterTypes"] = "B1 B3",
         ["MethodRef.ReturnType"] = "B1",
         ["MethodRef.IsStatic"] = "B1",
         ["MethodRef.GenericArity"] = "none: the call's own check (type arguments given as the arity states), not a declaration rule",
         ["MethodRef.Role"] = "none: presentation for the C# printer (accessor, init accessor, operator); no declaration states it",
         ["MethodRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
-        ["MethodRef.IsParams"] = "B2",
+        ["MethodRef.IsParams"] = "B3",
         ["CtorRef.DeclaringType"] = "B1",
-        ["CtorRef.ParameterTypes"] = "B1 B2",
+        ["CtorRef.ParameterTypes"] = "B1 B3",
         ["CtorRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
-        ["CtorRef.IsParams"] = "B2",
+        ["CtorRef.IsParams"] = "B3",
         ["FieldDecl.Visibility"] = "D14",
         ["FieldDecl.Attributes"] = "D15",
         ["MethodDecl.Name"] = "D3 D6 D7 B1",
         ["MethodDecl.Parameters"] = "D7 D12 B1",
-        ["MethodDecl.Return"] = "D10 D14 B1",
+        ["MethodDecl.Return"] = "D10 D14 B1 B2",
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
@@ -94,7 +95,7 @@ internal static class EmitDeclarationChecker
         ["ParameterDecl.Nullability"] = "D11",
         ["ParameterDecl.DefaultValue"] = "D12",
         ["PropertyDecl.Name"] = "D3 D6 B1",
-        ["PropertyDecl.Type"] = "D10 D14 B1",
+        ["PropertyDecl.Type"] = "D10 D14 B1 B2",
         ["PropertyDecl.Nullability"] = "D11",
         ["PropertyDecl.IsStatic"] = "D5 B1",
         ["PropertyDecl.Visibility"] = "D14",
