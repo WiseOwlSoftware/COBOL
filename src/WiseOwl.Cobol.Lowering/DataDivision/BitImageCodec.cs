@@ -24,8 +24,8 @@ internal static class BitImageCodec
     /// byte-rounded slices cannot state it.</summary>
     internal static void EmitBitGroupFaces(DataItem group, CodeWriter w)
     {
-        w.Line($"public readonly string AsImage() => {RuntimeApi.BitsPack("AsBits()", $"{BitLayout.ExtentBits(group)}")};");
-        w.Line($"public void FromImage(string __s) => FromBits({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
+        w.Line($"public readonly string {RecordStructMembers.AsImageName}() => {RuntimeApi.BitsPack("AsBits()", $"{BitLayout.ExtentBits(group)}")};");
+        w.Line($"public void {RecordStructMembers.FromImageName}(string __s) => FromBits({RuntimeApi.BitsUnpack("__s", $"{BitLayout.ExtentBits(group)}")});");
         EmitBitMethods(group, w);
     }
 

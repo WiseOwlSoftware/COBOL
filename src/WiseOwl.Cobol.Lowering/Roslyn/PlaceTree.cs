@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -59,8 +60,10 @@ internal sealed class PlaceTree
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
-    /// identity is the local. An undeclared one is a defect of the family that built the binder's place without declaring its local, and is refused when read.</summary>
-    public void Declare(MethodLocal identity, Local local) => _locals.Add(identity, local);
+    /// identity is the local, and a local of a <c>ref</c> type (a CORRESPONDING operand's anchor, kb/Work PB6873) is the storage it refers to. An undeclared one is a defect of
+    /// the family that built the binder's place without declaring its local, and is refused when read. A statement emitted again declares its local again, and the later
+    /// declaration is the one its places name.</summary>
+    public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
 
     /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>).</summary>
     public EmitExpr Read(Place p) => p switch
@@ -117,7 +120,7 @@ internal sealed class PlaceTree
         RootSegment { Guard: not null } =>
             throw Unbuilt("a root guarded by a *-ARG-OMITTED condition (kb/Work PB971; its presence flag is C# text on the model)"),
         RootFieldSegment root => RootField(root),
-        LocalRootSegment local => Placed(_b.LocalAt(Local(local.Local)), segment),
+        LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
         MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
             new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, StorageTypes.Of(segment.Type), false)), segment),
@@ -167,6 +170,9 @@ internal sealed class PlaceTree
         _ => throw Unbuilt("a store into nothing"),
     };
 
+    /// <summary>The storage a declared local stands for: the local itself, or for a <c>ref</c> local the place it refers to.</summary>
+    private EmitPlace StorageOf(Local local) => local.Type is ByRefType ? _b.DerefAt(_b.Load(_b.LocalAt(local))) : _b.LocalAt(local);
+
     private Local Local(MethodLocal identity) =>
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
 
@@ -191,6 +197,73 @@ internal sealed class PlaceTree
     {
         try { statement = Write(p, rhs); return true; }
         catch (UnbuiltPlaceException) { statement = null; return false; }
+    }
+
+    /// <summary><paramref name="build"/>'s node, or false when a place it reaches has no tree (<see cref="UnbuiltPlaceException"/>, as <see cref="TryRead"/>): the caller keeps its
+    /// text.</summary>
+    public static bool TryBuild<T>(Func<T> build, [NotNullWhen(true)] out T? node) where T : EmitNode
+    {
+        try { node = build(); return true; }
+        catch (UnbuiltPlaceException) { node = null; return false; }
+    }
+
+    // ── a group's storage image and leaf vector (the tree twin of PlaceRenderer's group channel, kb/Work PB6873) ───────────────────────────────
+
+    /// <summary>The character image of the group <paramref name="group"/>: <c>PlaceRenderer.GroupImage</c>'s record-struct arm, the struct's <c>AsImage()</c>. The same arms
+    /// refuse in the same order: a REDEFINES view's window, a level-66 alias's span and the DEBUG-ITEM register are their reads, which have no tree; an occurs-depending
+    /// group is its inner's image sliced to its current extent (a decorator); a group with no image is the Tier-C island. <paramref name="transfer"/> asks the one-way capability
+    /// (<see cref="Place.TransferImageCapable"/>), as a MOVE's sending group does.</summary>
+    public EmitExpr GroupImage(Place group, bool transfer) => group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"the image of a {group.GetType().Name} (its read is the image)"),
+        PlaceDecorator d => throw Unbuilt($"the image of a {d.GetType().Name} (an occurs-depending extent, a slice or an image view)"),
+        _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => throw Unbuilt("the image of a group that has none (the Tier-C island)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsImage),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsImage),
+        _ => throw Unbuilt($"the image of a {group.GetType().Name}"),
+    };
+
+    /// <summary>The statement that distributes <paramref name="image"/> into the group <paramref name="group"/>: <c>PlaceRenderer.WriteGroupImage</c>'s record-struct arm, the
+    /// struct's <c>FromImage</c>, called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise.
+    /// Its other arms refuse as <see cref="GroupImage"/>'s do (a group with no image is the loud Tier-C island).</summary>
+    public EmitStmt WriteGroupImage(Place group, EmitExpr image) => group switch
+    {
+        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
+        PlaceDecorator d => throw Unbuilt($"a group image stored into a {d.GetType().Name} (an occurs-depending extent, a slice or an image view)"),
+        _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
+        MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
+        DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
+        _ => throw Unbuilt($"a group image stored into a {group.GetType().Name}"),
+    };
+
+    /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>: <c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
+    /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
+    public EmitExpr GroupLeaves(Place group) => group switch
+    {
+        _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector of a group in a storage cell (composed member by member, PlaceRenderer.CellLeaves)"),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsLeaves),
+        PlaceDecorator d => throw Unbuilt($"the leaf vector of a {d.GetType().Name}"),
+        _ => throw Unbuilt($"the leaf vector of a {group.GetType().Name}"),
+    };
+
+    /// <summary>The statement that makes every field of the strongly-typed group <paramref name="group"/> from <paramref name="leaves"/>: <c>PlaceRenderer.WriteGroupLeaves</c>' record-struct
+    /// arm, the place's <c>WithLeaves</c> stored back through <see cref="Write"/>.</summary>
+    public EmitStmt WriteGroupLeaves(Place group, EmitExpr leaves) => group switch
+    {
+        _ when PlaceRenderer.IsCellBacked(group) => throw Unbuilt("the leaf vector stored into a group in a storage cell (each member through its window)"),
+        MemberPlace m => Write(group, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
+        DynTablePlace d => Write(group, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.WithLeaves, leaves)),
+        PlaceDecorator d => throw Unbuilt($"the leaf vector stored into a {d.GetType().Name}"),
+        _ => throw Unbuilt($"the leaf vector stored into a {group.GetType().Name}"),
+    };
+
+    /// <summary>A call of the record struct's member <paramref name="member"/> on the place <paramref name="path"/> designates in direction <paramref name="dir"/>.</summary>
+    private Call StructCall(AccessPath path, AccessDir dir, Func<ModuleType, MethodRef> member, params EmitExpr[] args)
+    {
+        var place = PathPlace(path, dir);
+        if (place.Type is not ModuleType structType) throw new InvalidOperationException($"a group's path designates a {EmitTypeText.Format(place.Type)}, not a record struct");
+        return _b.Call(member(structType), _b.AddressOf(place), [.. args]);
     }
 
     // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
