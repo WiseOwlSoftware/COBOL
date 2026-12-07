@@ -70,6 +70,9 @@ public sealed class StringSeedTests
                01 NUMV PIC ZZ9.99 VALUE 5.
                01 NAT PIC N(3) VALUE N"AB".
                01 NATN PIC N(2).
+               01 BOO PIC 1(4) VALUE B"101".
+               01 BOZ PIC 1(3).
+               01 BOA PIC 1(2) VALUE ALL B"1".
                PROCEDURE DIVISION.
                MAIN-PARA.
                    STOP RUN.
@@ -83,7 +86,9 @@ public sealed class StringSeedTests
         var holes = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording)
             .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).ToList();
         Assert.Equal(2, holes.Count(h => h.Origin == EmitFamily.EditedData));
-        Assert.Equal(2, holes.Count(h => h.Origin == EmitFamily.NationalAndBooleanData));
+        Assert.Equal(5, holes.Count(h => h.Origin == EmitFamily.NationalAndBooleanData));
+        Assert.Contains("CobolBool.Store(\"101\", 4, false)", CSharpPrinter.Print(module), StringComparison.Ordinal);
+        Assert.Contains("new string('0', 3)", CSharpPrinter.Print(module), StringComparison.Ordinal);
         Assert.Contains("\"  5.00\"", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 }

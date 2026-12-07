@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
-/// ⛔ THE INITIAL VALUE OF AN ELEMENTARY ALPHANUMERIC, NATIONAL OR NUMERIC-EDITED FIELD, AS EMIT-TREE NODES (kb/Work PB6882; plan r2 section 4.2 P2 step 2a, the leaves first). The node form of the arms of
+/// ⛔ THE INITIAL VALUE OF AN ELEMENTARY ALPHANUMERIC, NATIONAL, NUMERIC-EDITED OR BOOLEAN FIELD, AS EMIT-TREE NODES (kb/Work PB6882; plan r2 section 4.2 P2 step 2a, the leaves first). The node form of the arms of
 /// <see cref="ValueInitializer.InitializerFrom"/> one of those reaches (all three hold a <c>string</c>): no VALUE is the category's spaces (§2023:13.18.63.4 GR4's category default, <c>new string(' ', n)</c>), a figurative
 /// VALUE fills the item (§2023:8.3.3.6.4 GR3), an <c>ALL literal</c> repeats to the item's width (GR2), and any other literal is stored by the MOVE rules (§2023:13.18.63.4 GR7,
 /// <c>CobolString.Store</c>). Each is a node built with <see cref="EmitBuilder"/> and the runtime's <c>RuntimeRefs</c>, a literal a <see cref="Constant"/> and never text.
@@ -29,7 +29,7 @@ internal static class StringSeed
     /// <summary>The family a category's field belongs to (the plan's section 2.4 table).</summary>
     private static EmitFamily FamilyOf(PicCategory category) => category switch
     {
-        PicCategory.National => EmitFamily.NationalAndBooleanData,
+        PicCategory.National or PicCategory.Boolean => EmitFamily.NationalAndBooleanData,
         PicCategory.NumericEdited => EmitFamily.EditedData,
         _ => EmitFamily.AlphanumericData,
     };
@@ -39,7 +39,7 @@ internal static class StringSeed
     {
         seed = null;
         if (ctx.Tree is not { } tree || subs.Count != 0 || item.IsGroup || item.IsDynamicLength || item.StoreAsImage || item.OperandPic is not { } pic
-            || pic.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.NumericEdited) || pic.LocaleEdit is not null) return false;
+            || pic.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.NumericEdited or PicCategory.Boolean) || pic.LocaleEdit is not null) return false;
         var b = tree.Builder;
         using var family = b.Family(FamilyOf(pic.Category));
         if (raw is null)
@@ -53,7 +53,8 @@ internal static class StringSeed
                 seed = b.Constant(StringType, zero);
                 return true;
             }
-            seed = Spaces(b, pic.Length);
+            // the category default: spaces, and a boolean item's boolean zeros (§2023:13.18.63.4 GR4)
+            seed = Fill(b, pic.Category is PicCategory.Boolean ? '0' : ' ', pic.Length);
             return true;
         }
         // a numeric-edited item's NUMERIC VALUE is asked before the figurative arm (kb/Work PB6261): its compile-time edited image (§2023:13.18.63.3 SR6)
@@ -72,9 +73,15 @@ internal static class StringSeed
             seed = b.Constant(StringType, all);
             return true;
         }
+        // a boolean literal zero-pads on the right (§2023:13.18.63.3 SR10; §2023:14.6.8.6): the boolean positions, never the character store
+        if (pic.Category is PicCategory.Boolean)
+        {
+            seed = b.Call(RuntimeRefs.CobolBool.Store, null, b.Constant(StringType, CobolLiteral.Decode(raw)), b.Constant(IntType, pic.Length), b.Constant(BoolType, false));
+            return true;
+        }
         seed = b.Call(RuntimeRefs.CobolString.Store, null, b.Constant(StringType, CobolLiteral.Decode(raw)), b.Constant(IntType, pic.Length), b.Constant(BoolType, false), b.Constant(CharType, ' '));
         return true;
     }
 
-    private static EmitExpr Spaces(EmitBuilder b, int width) => b.New(StringOfFill, b.Constant(CharType, ' '), b.Constant(IntType, width));
+    private static EmitExpr Fill(EmitBuilder b, char fill, int width) => b.New(StringOfFill, b.Constant(CharType, fill), b.Constant(IntType, width));
 }
