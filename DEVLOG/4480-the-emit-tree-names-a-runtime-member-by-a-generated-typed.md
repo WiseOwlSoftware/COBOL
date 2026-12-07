@@ -1,4 +1,4 @@
-## The emit tree names a runtime member by a generated, typed reference
+## Entry 4480 — 2026-12-07 05:04 PST — The emit tree names a runtime member by a generated, typed reference
 
 PB6870, the second package of PB6838's P1a. PB6863 ended with the rule that a converted family calls a runtime member through the tree, and the tree had no way to name one: a `Call` takes a `MethodRef`, and the only source of runtime members was text in `RuntimeApi`. This package gives Lowering `RuntimeRefs`, and the C# printer the arms to print a call of one as `RuntimeApi` printed it. No family is converted, so the `.g.cs` and the Roslyn IL do not change; a one-program probe still compiles and runs.
 
@@ -15,3 +15,4 @@ Ownership of `RuntimeApi`'s text is in kb/Work/PB6870.md: each seed member goes 
 ### Merge with main (PB6863 landed, then PB6868)
 
 PB6863's final head added its own checker rule B2 (an implicit conversion only as the value of a typed target), so this branch's params rule is now B3 everywhere: the rule table, DESIGN-emit-tree.md, the checker messages, the PropertyRules entries, the planted defects "B3" and "B3b". The merge also took three leads: R3-1 (the Roslyn binding test counts a shortened call resolved only on one symbol, so an ambiguous CS0121 shortening is a finding; planted M(long, bool f = false) + M(long, string s = null); the harness source gained `using System;`, which the earlier first-candidate fallback had hidden), R4-1 (B2 refuses an implicit Conversion that names `op_Explicit`, CS0266; planted "B2d"), and R4-2 (BinarySymbol's throw is a switch arm, the printer's pin 2 to 3). PB2116 oracle against origin/main: IDENTICAL, 24318 cases.
+
