@@ -4,6 +4,7 @@
       *>    1985-GR-VIII.4.3.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> Relative I-O DELETE (§1985:VIII.4.3).
       *> §1985:VIII.4.3.4 GR1 - the file "must be open in the I-O mode

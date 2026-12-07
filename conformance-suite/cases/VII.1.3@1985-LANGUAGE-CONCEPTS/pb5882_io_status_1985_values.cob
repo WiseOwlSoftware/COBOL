@@ -5,6 +5,7 @@
       *>    1985-GR-VII.1.3.5-p5]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:VII.1.3.5 gives "a list of the values placed in the I-O
       *> status for the previously named conditions" and makes a

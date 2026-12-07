@@ -688,9 +688,28 @@ _HOLDING, _SHARING = "holding ", "sharing storage with "
 _COMPUTATIONAL = re.compile(r"^(COMP(UTATIONAL)?(-[1-5X])?|BINARY(-(CHAR|SHORT|LONG|DOUBLE))?|PACKED-DECIMAL"
                             r"|FLOAT-(SHORT|LONG|EXTENDED|BINARY-(32|64|128)|DECIMAL-(16|34)))$")
 #: The implementor's computational usage words: COMP-1 to COMP-5, COMP-X and COMPUTATIONAL-n. No edition's USAGE clause
-#: names one (§1985:VI.5.14.2 format: BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL; the 2002 to 2023
-#: formats list their own usages and none of these), so a program writing one is no portable program (kb/Work PB6852).
+#: names one (kb/Work PB6852), so `usage_issues` reads them as usage words that no edition's format holds.
 _IMPLEMENTOR_USAGE = re.compile(r"^COMP(UTATIONAL)?-[1-5X]$")
+#: What each held edition's USAGE format names: the one table of the portability lint's usage reader (kb/Work PB6880), each
+#: row read once from the edition's general format. §1985:VI.5.14.2 names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and
+#: PACKED-DECIMAL; §2002:13.16.58 adds the sized binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT
+#: (REFERENCE), POINTER and PROGRAM-POINTER; §2014:13.18.60.1 adds the FLOAT-BINARY and FLOAT-DECIMAL usages and
+#: FUNCTION-POINTER; §2023:13.18.60.2 adds MESSAGE-TAG. SIGNED, UNSIGNED and the endianness and encoding phrases are phrases
+#: of a usage, no usage.
+_USAGES_1985 = frozenset({"BINARY", "COMPUTATIONAL", "COMP", "DISPLAY", "INDEX", "PACKED-DECIMAL"})
+_USAGES_2002 = _USAGES_1985 | {"BINARY-CHAR", "BINARY-SHORT", "BINARY-LONG", "BINARY-DOUBLE", "BIT", "FLOAT-SHORT", "FLOAT-LONG",
+                               "FLOAT-EXTENDED", "NATIONAL", "OBJECT", "POINTER", "PROGRAM-POINTER"}
+_USAGES_2014 = _USAGES_2002 | {"FLOAT-BINARY-32", "FLOAT-BINARY-64", "FLOAT-BINARY-128", "FLOAT-DECIMAL-16",
+                               "FLOAT-DECIMAL-34", "FUNCTION-POINTER"}
+#: edition spelling -> (its year, the citation of its USAGE format, the usage words the format names).
+USAGE_FORMATS: dict[str, tuple[str, str, frozenset[str]]] = {
+    "85": ("1985", "§1985:VI.5.14.2", _USAGES_1985), "2002": ("2002", "§2002:13.16.58", _USAGES_2002),
+    "2014": ("2014", "§2014:13.18.60.1", _USAGES_2014),
+    "2023": ("2023", "§2023:13.18.60.2", _USAGES_2014 | {"MESSAGE-TAG"}),
+}
+#: Every word some edition's format names as a usage: a word in a clause position of an entry is a usage word when it is
+#: one of these or an implementor's (`_IMPLEMENTOR_USAGE`).
+_USAGE_WORDS = frozenset().union(*(words for _, _, words in USAGE_FORMATS.values()))
 _POINTER_USAGES = frozenset({"POINTER", "PROGRAM-POINTER", "FUNCTION-POINTER"})
 _SECTIONS = frozenset({"FILE", "WORKING-STORAGE", "LOCAL-STORAGE", "LINKAGE", "REPORT", "SCREEN", "COMMUNICATION"})
 #: An explicit USAGE DISPLAY: it decides the item's usage (no group usage is inherited past it) without a class of
@@ -763,7 +782,7 @@ class _Entry:
     occurs: tuple[str, ...] = ()  # the words of an OCCURS clause's integers and DEPENDING phrase, which a layout compares
     value: bool = False  # a VALUE clause gives the item its initial content
     usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
-    implementor_usage: Token | None = None  # the token of an implementor usage word (COMP-3, ...) its clauses write
+    usage_words: tuple[Token, ...] = ()  # the tokens of the usage words (COMP, NATIONAL, COMP-3, ...) its clauses write
 
 
 def _entries(tokens: list[Token]) -> list[_Entry]:
@@ -846,8 +865,10 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
     e.value = level != 88 and bool({"VALUE", "VALUES"} & set(clause_words))
     e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
     e.usage_word = next((w for w in clause_words if w not in ("USAGE", "IS") and _usage_class([w]) is not None), None)
-    e.implementor_usage = next((tok for i, tok in enumerate(rest)
-                                if i not in operands and _IMPLEMENTOR_USAGE.match(words[i])), None)
+    group_usage_operand = {i + 2 if words[i + 1:i + 2] == ["IS"] else i + 1 for i, w in enumerate(words) if w == "GROUP-USAGE"}
+    e.usage_words = tuple(tok for i, tok in enumerate(rest)
+                          if i not in operands and i not in group_usage_operand
+                          and (words[i] in _USAGE_WORDS or _IMPLEMENTOR_USAGE.match(words[i])))
     return e
 
 
@@ -1992,22 +2013,26 @@ _INVERSE = {"ORD": "CHAR", "CHAR": "ORD"}
 _QUOTES = "\"'"
 
 
-def usage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+def usage_issues(tokens: list[Token], editions: Iterable[str]) -> list[PortabilityIssue]:
     """Every data description entry in the data divisions of `tokens` (a compilation group, COPY already expanded) that
-    writes an implementor usage word, COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n (§3.3). The USAGE clause names
-    BINARY, COMPUTATIONAL (COMP), DISPLAY, INDEX and PACKED-DECIMAL and no other usage in 1985 (§1985:VI.5.14.3 SR3,
-    SR4), and no later edition's names these either, so a program using one is no portable program and a second
-    compiler at the edition's own dialect refuses it (kb/Work PB6852). A word in a name slot of another clause (an
-    index-name, a REDEFINES subject) is a user word and is no usage (`_name_operands`)."""
+    writes a usage word outside the USAGE format of an edition in `editions`, the editions the test is accepted at
+    (`USAGE_FORMATS`: one table, read once from each edition's general format; §3.3, kb/Work PB6852, PB6880). A program
+    naming a usage its edition's format lacks is no program of that edition, and a second compiler at the edition's own
+    dialect refuses it; COMP-1 to COMP-5, COMP-X and COMPUTATIONAL-n are in no edition's format. The message names the
+    first accepted edition whose format lacks the word. A word in a name slot of another clause (an index-name, a REDEFINES
+    subject) is a user word and is no usage (`_name_operands`), and so is the word a GROUP-USAGE clause names."""
+    accepted = set(editions)
+    held = [e for e in USAGE_FORMATS if e in accepted]  # oldest first
     issues: list[PortabilityIssue] = []
     for unit in source_units(tokens):
         for e in _entries(unit.data):
-            if e.implementor_usage is not None:
-                t = e.implementor_usage
-                issues.append(PortabilityIssue(
-                    t.line, t.source, f"USAGE {t.upper}",
-                    f"{t.upper} is an implementor usage: the USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, "
-                    f"INDEX and PACKED-DECIMAL and no other usage in 1985 (§1985:VI.5.14.3 SR3, SR4)"))
+            for t in e.usage_words:
+                lacking = next((ed for ed in held if t.upper not in USAGE_FORMATS[ed][2]), None)
+                if lacking is not None:
+                    year, cite, _ = USAGE_FORMATS[lacking]
+                    issues.append(PortabilityIssue(
+                        t.line, t.source, f"USAGE {t.upper}",
+                        f"{t.upper} is no usage of the {year} USAGE format ({cite}), an edition this test is accepted at"))
     return issues
 
 

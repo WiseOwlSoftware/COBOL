@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IX.4.7.4-1, 1985-GR-IX.4.7.4-3, 1985-GR-IX.4.7.4-5, 1985-GR-IX.4.7.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:IX.4.7.4 GR1, GR3, GR5, GR6 - the START statement of the
       *> Indexed I-O module (level 2), on X (dynamic access, RECORD IS

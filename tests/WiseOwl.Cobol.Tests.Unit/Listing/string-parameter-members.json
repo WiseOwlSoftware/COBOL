@@ -78,11 +78,11 @@
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.AtMostOnce<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], string, string, string, string?)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.AtMostOnce<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], string, string, string, string?, WiseOwl.Cobol.Editions.ConstructDialectStatus?)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.ForPhrasePair<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], System.Func<T, bool>, string, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ChoiceIndicators.ForPhrasePair<T>(WiseOwl.Cobol.Compiler.Binding.EditionContext, T[], System.Func<T, bool>, string, string, WiseOwl.Cobol.Editions.ConstructDialectStatus)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {

@@ -5,6 +5,7 @@
       *>    1985-GR-IX.4.6.4-10, 1985-GR-IX.4.6.4-12]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:14.9.35.4 GR19 GR20 GR21 — relative REWRITE: key, size
       *> GR19: "Transfer of control following the successful or

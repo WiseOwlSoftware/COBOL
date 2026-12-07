@@ -5,6 +5,7 @@
       *>    1985-GR-VIII.4.5.4-3, 1985-GR-IX.4.5.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO 14.9.30.4 GR21 first sentence -- "For a sequential READ statement, if the
       *> previous READ or START statement for the file connector was unsuccessful, then

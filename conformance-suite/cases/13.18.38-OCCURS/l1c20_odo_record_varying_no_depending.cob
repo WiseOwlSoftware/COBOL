@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.38.4-9]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.38.4 GR9 — a format 2 OCCURS record under RECORD
       *> VARYING without DEPENDING: WRITE, REWRITE and RELEASE size the

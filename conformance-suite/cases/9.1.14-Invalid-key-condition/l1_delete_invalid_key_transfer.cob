@@ -4,6 +4,7 @@
       *>    GR-9.1.14-L2.2, GR-14.9.10.4-11]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO 14.9.10.4 GR11 - transfer of control after a DELETE RECORD
       *> depends on the presence or absence of the optional INVALID KEY
