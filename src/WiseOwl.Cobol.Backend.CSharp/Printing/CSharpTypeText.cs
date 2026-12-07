@@ -25,6 +25,7 @@ internal static class CSharpTypeText
         ArrayType a => Of(a.Element) + "[]",
         ByRefType b => Of(b.Element),   // the keyword (ref, in, out) is the parameter's or the argument's, never the type's
         GenericInstance g => Generic(g),
+        NullableType n => Of(n.Inner) + "?",
         GenericParameter gp => throw new NotSupportedException($"a generic parameter ({gp.Owner} {gp.Position}) is spelled by its declaration, which no converted family builds yet (kb/Work PB6863)"),
         _ => throw new InvalidOperationException($"the C# printer has no spelling for a {type.GetType().Name}"),
     };

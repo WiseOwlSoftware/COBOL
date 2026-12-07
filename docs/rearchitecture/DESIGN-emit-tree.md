@@ -14,10 +14,10 @@ Nodes are immutable sealed records. Every node carries `Origin` (an `EmitFamily`
 
 | Category | Types (file) |
 |---|---|
-| Types and identities | `EmitType` (`PrimitiveType`, `RuntimeType(TypeRef)`, `ModuleType(QualifiedName)`, `ArrayType`, `ByRefType(Element, EmitRefKind)`, `GenericInstance`, `GenericParameter`), `MethodRef`, `MethodInstance`, `CtorRef`, `FieldRef`, `PropertyRef`, `Local`, `LabelRef` (`EmitTypes.cs`) |
+| Types and identities | `EmitType` (`PrimitiveType`, `RuntimeType(TypeRef)`, `ModuleType(QualifiedName)`, `ArrayType`, `ByRefType(Element, EmitRefKind)`, `GenericInstance`, `GenericParameter`, `NullableType` (a type argument annotated possibly null; metadata the IL printers drop)), `MethodRef`, `MethodInstance`, `CtorRef`, `FieldRef`, `PropertyRef`, `Local`, `LabelRef` (`EmitTypes.cs`) |
 | Declarations | `ModuleDecl`, `TypeDecl` (kind `SealedClass`, `StaticClass` or `RecordStruct`), `ConstDecl`, `FieldDecl`, `MethodDecl`, `ParameterDecl` (by value), `PropertyDecl` (get-only), `AttributeUse`, `NamedArg` (`EmitNodes.cs`; the pilot's declarations and the two shapes the program shell added, §6: an explicit interface implementation of a method or a property, and a field's initializer) |
 | Places | `LocalPlace`, `ParamPlace`, `ThisPlace`, `FieldPlace`, `ElementPlace`, `DerefPlace`, `CapturedPlace` (`EmitExpressions.cs`) |
-| Expressions | `Constant`, `DefaultValue`, `Load`, `AddressOf`, `Store`, `Call`, `New`, `NewArray`, `ArrayInit`, member initializers, `CloneWith`, `Conversion`, `Unary`, `Binary`, `Logical`, `Conditional`, `IsType`, `AsType`, `StringConcat`, `Lambda`, `UnconvertedExpr` |
+| Expressions | `Constant`, `DefaultValue`, `Load`, `AddressOf`, `Store`, `Call`, `New`, `NewArray`, `ArrayInit`, member initializers, `CloneWith`, `Conversion`, `Unary`, `Binary`, `Logical`, `Conditional`, `IsType`, `AsType`, `StringConcat`, `SwitchExpr` (with its patterns), `Lambda`, `UnconvertedExpr` |
 | Statements | `Block`, `LocalDecl`, `ExprStmt`, `If`, `While`, `DoWhile`, `Loop`, `Switch`, `StringSwitch`, `Label`, `Goto`, `Return`, `Throw`, `Rethrow`, `Try`, `StatementScope`, `DisplayClassDecl`, `UnconvertedStatements` (`EmitStatements.cs`) |
 
 Closures: a `DisplayClassDecl(Id, Fields, CapturesThis, Scope)` opens a closure environment; a `Lambda` names its environment by id and reads captured variables through `CapturedPlace`. Each back end chooses its own display-class shape.

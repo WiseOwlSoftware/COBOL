@@ -685,6 +685,49 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return whenTrue;
     }
 
+    /// <summary>⛔ A SWITCH EXPRESSION (kb/Work PB6882): its subject is an integer, every arm's pattern tests constants of the subject's own type (a relational pattern by an ordering operator only), and every arm's value is
+    /// the type of the discard arm. Each arm runs from the flow at the switch, and the flow after it is the join of the arms, as a <see cref="Conditional"/>'s.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(SwitchExpr n)
+    {
+        var subject = Value(n.Subject);
+        Integral(n, subject, "a switch expression's subject");
+        var entry = _flow.Copy();
+        Flow? joined = null;
+        foreach (var arm in n.Arms)
+        {
+            _flow = entry.Copy();
+            Pattern(arm.Pattern, subject);
+            Same(arm, Value(arm.Value), n.Type, "the value of a switch expression arm");
+            joined = joined is null ? _flow : Flow.Join(joined, _flow);
+        }
+        _flow = entry.Copy();
+        var result = Value(n.Default);
+        _flow = joined is null ? _flow : Flow.Join(joined, _flow);
+        return result;
+    }
+
+    /// <summary>A pattern over a subject of type <paramref name="subject"/>: its constants are of that type, and a relational pattern is one of the four ordering operators.</summary>
+    private void Pattern(EmitPattern pattern, EmitType subject)
+    {
+        switch (pattern)
+        {
+            case ConstantPattern c:
+                Same(c, Value(c.Value), subject, "a constant pattern's value");
+                break;
+            case RelationalPattern r:
+                if (r.Op is not (BinaryOp.Less or BinaryOp.LessOrEqual or BinaryOp.Greater or BinaryOp.GreaterOrEqual)) Report(r, $"a relational pattern by {r.Op}, not an ordering operator");
+                Same(r, Value(r.Bound), subject, "a relational pattern's bound");
+                break;
+            case AndPattern a:
+                Pattern(a.Left, subject);
+                Pattern(a.Right, subject);
+                break;
+            default:
+                Report(pattern, $"a pattern of kind {pattern.GetType().Name} the checker has no rule for");
+                break;
+        }
+    }
+
     EmitType IEmitExprVisitor<EmitType>.Visit(IsType n)
     {
         Value(n.Operand);
