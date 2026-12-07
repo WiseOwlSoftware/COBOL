@@ -1,4 +1,4 @@
-## The group MOVE and MOVE CORRESPONDING's anchors are emit-tree nodes (PB6873)
+## Entry 4492 — 2026-12-07 14:08 PST — The group MOVE and MOVE CORRESPONDING's anchors are emit-tree nodes (PB6873)
 
 PB6838's P1a, the third MOVE package on the PB6863 scaffold after PB6871 (alphanumeric) and PB6872 (numeric). A MOVE into a group, and a MOVE from a group into an elementary alphanumeric, alphanumeric-edited, numeric-edited, national or boolean receiver of fixed width, is now one recorded statement node of family Move (`Verbs/GroupMove.cs`) with no hole and no text of its own, and a MOVE CORRESPONDING's group operands are `ref` locals built as nodes, so its pairs build as the elementary MOVEs they are. Every other shape keeps its text, each for a reason kb/Work PB6873 states and under an owning note (PB6894 for most).
 
@@ -15,3 +15,4 @@ PB6838's P1a, the third MOVE package on the PB6863 scaffold after PB6871 (alphan
 **What stays text (kb/Work PB6873; owned by PB6894 unless named).** GR9's variable-length move, the Tier-C island, the cell-backed leaf vector, bit and national group receivers and window, view and decorator places (re-assigned from PB6878's PB6873 lines), floating-point and unsigned 16-byte senders (PB6886), function-value and other computed senders, image-stored items (PB6890), numeric, dynamic-length and ANY LENGTH receivers, the zero-length route, element moves, overlaps and debugging re-identification, a view operand's offset anchor, the EC-DATA-INCOMPATIBLE deferral region (a `try`/`finally` the printer has no arm for, around pairs that may be text), ADD and SUBTRACT pairs, and `MovedRecordBuilder` (its expressions are embedded in the CALL and INVOKE text, so a node would be a hole).
 
 **The measure.** `GroupMove.cs` 251 lines, `RecordStructMembers.cs` 43, `PlaceTree` 75; printer lines added: 1.
+
