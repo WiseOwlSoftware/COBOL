@@ -2,67 +2,67 @@
  "rule-id": "1989-RV-A.2.46.3-3",
  "rule-digest": "955c6448152b",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-c",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
-   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "4cc27df0e2fc13dfa57be0820e2c0669323caa0dd3874c423945f4a4690d4d80",
-   "refuter": "b1b67b1d9eaf1b59292ac305336a9fd28dc9fd9f4c6be1123a5b8883739a3041"
+   "reader": "dc163afbb03c230498f108201031ef6a53fb70d38345b806d35d03b8bb34848f",
+   "refuter": "2e6d3c8f514583417eb44a774d272d098a19b5a2a2a6d9d61486306d0890d8e3"
   }
  },
  "reader": {
-  "rule-id": "1989-RV-A.2.46.3-3",
-  "verdict": "CONFORMS",
-  "requirement": "WHEN-COMPILED must return the same instant as the compilation date and time the listing prints (every page heading and the DATE-COMPILED replacement) and any the object code carries, precision and representation free; at 1985 the listing is produced by default, so the agreement is observable on every compile; the witness covers the first page heading only.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs#ReadCompilationTime; src/WiseOwl.Cobol.Backend.CSharp/ProgramEmitter.cs#ProgramEmitter; src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderStringValue; src/WiseOwl.Cobol.Compiler/Listing/ListingFacts.cs#CompilationTime; src/WiseOwl.Cobol.Compiler/Listing/ListingBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/SourceSectionBuilder.cs#ReplaceDateCompiled; src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#Compile",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#RequiresSourceListing",
-    "switches": "the listing is on by default before 2002 (the CLI default), so at 85 a heading carrying the instant is provided",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep Edition|Year over CompilationInputs.cs, ListingFacts.cs, ListingRequest.cs (ListingTimestamp) and the WHEN-COMPILED arm of IntrinsicRenderer.cs: no edition consult on the instant's path",
-  "behaviour-differs-by-edition": "no: one captured instant at every edition; only whether a listing is produced by default differs",
-  "witnesses-cover": "part: the DATE-COMPILED paragraph replacement, later page headings and a contained program's WHEN-COMPILED are probed here",
-  "probes": [
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p9wc.cob",
-    "printed": "OUTER 2026120600430619-0800 | INNER 2026120600430619-0800 | LEN 21; listing runs/p9wc-002/p9wc.lst: pages 1-5 heading '2026-12-06 00:43:06 -08:00', source line 3 'DATE-COMPILED. 2026-12-06 00:43:06 -08:00.'",
-    "expected": "the same instant in WHEN-COMPILED, every heading and DATE-COMPILED (RV3); the precisions may differ"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p9wc.cob",
-    "printed": "first version (runs/p9wc-001): error COBOL0900 for FUNCTION LENGTH (FUNCTION WHEN-COMPILED) as an identifier operand at --std 85",
-    "expected": "a numeric function-identifier as an identifier operand outside an arithmetic expression is a 2002 form (§1985:IV.4.3.8.3.3 SR4)"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1989:A.2.46.3 RV3",
-    "check": "OK  §1989:A.2.46.3 RV3  (2.46.3 Returned Values)  the text is in RV3 -- \"must denote the same time as the compilation date and time if provided in the listing\""
-   }
-  ],
-  "notes": "CompilerDriver.Compile builds one CompilationInputs shared by the ListingFacts and, through the back-end request, the ProgramEmitter; ReadCompilationTime captures the clock on its first read and answers that instant to every later reader, so WHEN-COMPILED, the headings and DATE-COMPILED agree. No other compile timestamp in the object code was found to compare.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1989-RV-A.2.46.3-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, the instant WHEN-COMPILED returns must be the instant the compilation's listing prints (page headings and the DATE-COMPILED paragraph's replacement) and any compile time in the generated object, at whatever precision each uses; the witness covers the first page heading.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs#ReadCompilationTime; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue; src/WiseOwl.Cobol.Compiler/CompilerDriver.cs#Compile; src/WiseOwl.Cobol.Compiler/Listing/ListingFacts.cs#CompilationTime; src/WiseOwl.Cobol.Compiler/Listing/ListingBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/SourceSectionBuilder.cs#ReplaceDateCompiled; src/WiseOwl.Cobol.Listing/ListingRequest.cs#DateCompiledParagraph",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Cli/Program.cs#ListingDefault",
+    "switches": "EditionInfo.RequiresSourceListing (Year < 2002): the listing is produced by default at 85 and off by default at 2002+; the instant it prints is the same shared one",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition over CompilationInputs#ReadCompilationTime, ListingBuilder#Build, ListingFacts, SourceSectionBuilder#ReplaceDateCompiled and ListingTimestamp: the shared instant has no edition branch; only whether a listing is produced by default depends on --std.",
+  "behaviour-differs-by-edition": "no: the listing is on by default at 85 and off by default later, but when produced it prints the same instant at every edition.",
+  "witnesses-cover": "part: pb5926 covers the first page heading; not the DATE-COMPILED paragraph replacement, later page headings, or a contained program's value.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c10dc.cob",
+    "printed": "run: WC 2026120615402414-0800, WI 2026120615402414-0800 (contained program); listing c10dc.lst: every PAGE heading '2026-12-06 15:40:24 -08:00' and both DATE-COMPILED lines replaced by 'DATE-COMPILED. 2026-12-06 15:40:24 -08:00.'; c10dc.g.cs holds the literal \"2026120615402414-0800\"",
+    "expected": "one instant in the listing and the object; precisions may differ (§1989:A.2.46.3 RV3)"
+   },
+   {
+    "class": "witness",
+    "file": "conformance-suite/wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/pb5926_when_compiled_listing_heading_85.cob",
+    "printed": "OK   THE HEADING PRINTS WHEN-COMPILED'S INSTANT; EXPECT: MATCH",
+    "expected": "the .out"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.46.3 RV3",
+    "check": "OK  §1989:A.2.46.3 RV3  (2.46.3 Returned Values)  the text is in RV3"
+   }
+  ],
+  "notes": "CompilationInputs#ReadCompilationTime captures one instant on first read and every reader (WHEN-COMPILED stamp, listing heading, DATE-COMPILED replacement) answers it; the listing formats seconds with 'ss' (truncation), so it never names a later second than the stamp. Classes a, b, e and f do not reach a value-identity rule; the pb5926 run printed a record-length notice from reading the listing through a 132-byte FD, harmless to the result."
  },
  "refuter": {
   "rule-id": "1989-RV-A.2.46.3-3",
   "refutation": "UPHELD",
   "classes": "c,d",
-  "evidence": "Attacked the 'generated object code' half and separate (not nested) programs in one compilation. Probe runs/r6wc-001 --std 85, two programs each ended by END PROGRAM in one source file: WHEN-COMPILED A and B both 2026120600543356-0800; listing r6wc.lst every page heading (pages 1-6, both programs) '2026-12-06 00:54:33 -08:00' and both DATE-COMPILED paragraphs replaced with that instant; r6wc.g.cs carries the same literal. The PE header TimeDateStamp of r6wc.dll is 0xce910f0e (a deterministic-build hash reading 2079-10-27, not a compilation time), so the object code carries no second compilation time to disagree. cite.py: OK  §1989:A.2.46.3 RV3 'although their representations and precisions may differ'.",
+  "evidence": "Attacked the 'generated object code' half the reader did not examine, and repeated compilations. refute-1985-pb6839-a (--std 85, listing on by default): runs/v1-003 listing heading on every page 2026-12-06 15:59:53 -08:00 vs WHEN-COMPILED 2026120615595328-0800 (same instant, second precision vs hundredths); runs/v1-004 15:59:55 vs 2026120615595534-0800; runs/v1-005 (--compile-only) heading 16:00:35 vs the constant \"2026120616003561-0800\" in v1.g.cs (the contained program's DISPLAY of the function embeds the same constant). The output assembly v1.dll carries no compile time: its PE TimeDateStamp is 0xE2110440 (decodes to 2090-03-09, a deterministic-build hash, not a time), so no second, disagreeing time is 'provided in the generated object code'. A failed compile's listing (runs/v1-002) has no WHEN-COMPILED value to compare. CompilationInputs#ReadCompilationTime caches the first read, which the emitter's stamp (ProgramEmitter) and the listing (ListingFacts/ListingBuilder) both answer. cite.py: OK  §1989:A.2.46.3 RV3 (2.46.3 Returned Values) the text is in RV3.",
   "edition-sites-missed": [],
   "corrected": ""
  }
