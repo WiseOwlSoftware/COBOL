@@ -6,6 +6,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -98,7 +100,7 @@ internal sealed class DispatchState
     /// the method in a COBOL-class method body), which <see cref="InGlobalDeclarativeRangeTest"/> and its tree twin (<c>TerminationNodes</c>) read.</summary>
     public const string UseActiveField = "__useActive";
 
-    /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (<c>ProgramClassEmitter</c>): EXIT PROGRAM is CONTINUE otherwise
+    /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (declared by <c>ProgramClassEmitter</c>, whose line the traceability inventory cites as written): EXIT PROGRAM is CONTINUE otherwise
     /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
     public const string AsCalledField = "__asCalled";
 
@@ -166,13 +168,28 @@ internal sealed class DispatchState
 
     /// <summary>Render the return of the element being emitted to its activator, from a statement of a dispatch frame: the
     /// direct return when the frame's <see cref="DirectParam"/> says every frame above it tests for it, the thrown
-    /// <see cref="ReturnSignal"/> otherwise. The ONE spelling of that return for GOBACK, EXIT PROGRAM, a method's GOBACK and
-    /// the dispatcher's implicit GOBACK. An operand-evaluation step may run inside a lambda, where no <c>return</c> leaves
+    /// <see cref="ReturnSignal"/> otherwise. The ONE spelling of that return, as text for the dispatcher's implicit GOBACK, a method's GOBACK and
+    /// the termination statements a converted family refuses, and as nodes in <see cref="ReturnToActivatorNodes"/> beside it. An operand-evaluation step may run inside a lambda, where no <c>return</c> leaves
     /// the frame, so it always throws (the rule <see cref="TransferJump"/> states for its <c>goto</c>).</summary>
     public string ReturnToActivator(bool inMethod) =>
         InOperandEvaluation
             ? $"throw new {ReturnSignal(inMethod)}();"
             : $"if ({DirectParam}) return {Returned}; throw new {ReturnSignal(inMethod)}();";
+
+    /// <summary>⛔ THE SAME RETURN AS EMIT-TREE NODES, a program's (kb/Work PB6893): <c>if (__direct) return ElementReturn.Returned;</c> then <c>throw new ProgramReturn()</c>,
+    /// and the throw alone inside an operand-evaluation step. <see cref="DirectParam"/> is the dispatch method's parameter, which the program shell's text declares, so the
+    /// tree names it by index and name; <c>ElementReturn.Returned</c> is a <c>const</c>, a constant of the tree, commented with its name. <paramref name="comment"/> is the
+    /// throw's trailing citation. The text twin above keeps the callers no family has converted (kb/Work PB6896).</summary>
+    public ImmutableArray<EmitStmt> ReturnToActivatorNodes(EmitBuilder b, string? comment)
+    {
+        EmitStmt signal = b.Throw(b.New(RuntimeRefs.ProgramReturn.New));
+        if (comment is not null) signal = b.Commented(signal, comment);
+        if (InOperandEvaluation) return [signal];
+        var direct = b.Load(b.ParamAt(DirectParamIndex, DirectParam, new PrimitiveType(Primitive.Boolean)));
+        var returned = b.Commented(b.Return(b.Constant(new PrimitiveType(Primitive.Int32), ElementReturn.Returned)),
+            $"{Returned}: every frame above returns it in turn (kb/Work PB6140)");
+        return [b.If(direct, b.Block(returned)), signal];
+    }
 
     /// <summary>Render the invocation of ONE selected declarative's use procedure — the single place a
     /// <see cref="BoundDeclarative"/> becomes a <c>__RunUse(id, start, end)</c> expression, for every selection
