@@ -149,7 +149,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
             if (started is null) process?.Dispose();                 // a started server keeps its pipes and the log: both go on being drained until the pipes end
             if (started is null) log.Dispose();
             else _ = drained.ContinueWith(_ => log.Dispose(), TaskContinuationOptions.ExecuteSynchronously);
-            listener.Close();                                        // ends the accept thread's blocking Accept
+            listener.Close();                                        // releases the notify socket, so its file can be deleted; a connection never taken is refused with it
             SocketTransport.DeleteQuietly(notifyPath);
         }
     }
