@@ -137,6 +137,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// half at arity one, and a mixed statement could not be expressed at all.</para></summary>
     public void EmitSetPointer(BoundSetPointer s)
     {
+        // A copy of one data pointer into identifier-5 receivers is emit-tree nodes; an ADDRESS OF sender and a based data-name-1 receiver keep the text (kb/Work PB6874).
+        if (s.Address is null && s.Receivers.All(r => r.Based is null)
+            && SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.DataPointer, [.. s.Receivers.Select(r => r.Pointer!)], s.Source, s.ToNull, out var nodes))
+        {
+            WriteNodes(nodes);
+            return;
+        }
         // The sender is ONE operand OUTSIDE the printed repetition, so it is evaluated ONCE (kb/Work PB394) —
         // which also makes `SET P1 P2 TO ADDRESS OF R` and a receiver that names the sender's own item agree
         // with the rule. A TO NULL sender is the constant and needs no local.
@@ -193,6 +200,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// a straight carrier copy — the Format-4 data-pointer twin over <c>ProgramPointer</c>.</summary>
     public void EmitSetProgramPointer(BoundSetProgramPointer s)
     {
+        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.ProgramPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.ProgramPointerNull}"
             : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setPp");   // §2023:14.9.39.4 GR16 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
@@ -207,6 +215,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// content NULL-or-same-signature by construction. kb/Work PB452.</summary>
     public void EmitSetFunctionPointer(BoundSetFunctionPointer s)
     {
+        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.FunctionPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.FunctionPointerNull}"
             : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setFp");   // §2023:14.9.39.4 GR14 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
@@ -220,6 +229,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// is a plain value, so the store is in place. kb/Work PB4740.</summary>
     public void EmitSetMessageTag(BoundSetMessageTag s)
     {
+        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.MessageTag, [s.Target], s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
         string src = s.ToNull ? $"{RuntimeApi.Access.MessageTagNull}" : PlaceRenderer.Read(s.Source!);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, src) + "   // SET message-tag (ISO §2023:14.9.39 Format 17)");
     }
