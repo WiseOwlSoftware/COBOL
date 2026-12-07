@@ -201,6 +201,16 @@ def case_09b_a_refusing_run_probe_is_reported_by_its_own_reason(expect):
                      "run_probe exit 65 left no standard output: t.cob:3: error: X is not defined")
     else:
         raise AssertionError("a failed compile returned an output")
+    for code, what in ((124, "a timeout"), (134, "a run-time abend")):
+        partial = root / f"partial_{code}_probe.py"
+        partial.write_text(f"OUT, ERR, CODE = 'P3=[-014]\\n', '', {code}\n" + maker, encoding="utf-8", newline="\n")
+        try:
+            T.probe_runner(work, partial)(program, "85", [], None)
+        except T.ProbeFailed as e:
+            expect.equal(f"{what} after partial output fails with its status (R2-6)", str(e),
+                         f"run_probe exit {code} after partial standard output (last line: 'P3=[-014]')")
+        else:
+            raise AssertionError(f"{what} returned its partial output")
     quiet = root / "quiet_probe.py"
     quiet.write_text("import sys\nsys.exit(0)\n", encoding="utf-8", newline="\n")
     try:

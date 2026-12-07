@@ -612,9 +612,10 @@ def verdict(path: Path, work: Path, run) -> tuple[str, str | None, dict[Path, st
 def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_probe.py"):
     """The program runner: `run_probe.py` at this checkout (`probe`), the standard output of THIS run returned, read from
     the run directory run_probe names on its `RUN DIRECTORY:` line (P17: a new directory per run). A run with no such
-    line (run_probe REFUSED it, and made no directory) raises ProbeFailed with run_probe's own reason; a run that left
-    no standard output after a non-zero exit (the program did not compile) raises it with the compiler's first
-    diagnostic, from the run's `stderr.txt`."""
+    line (run_probe REFUSED it, and made no directory) raises ProbeFailed with run_probe's own reason; a run that exited
+    non-zero raises it with its status whatever it printed: with no standard output (the program did not compile) the
+    compiler's first diagnostic, from the run's `stderr.txt`, and after some (a timeout, exit 124, or a run-time abend)
+    the last line it printed, so a truncated run is never compared as the program's output."""
     def run(program: Path, std: str, beside: list[Path], stdin: Path | None) -> str:
         done = subprocess.run([sys.executable, str(probe), "--root", str(work / "runs"), "--std", std, "--tree", str(REPO)]
                               + [a for b in beside for a in ("--with", str(b))]
@@ -630,6 +631,10 @@ def probe_runner(work: Path, probe: Path = REPO / "scripts/orchestrator/run_prob
             said = [x.strip() for x in (_text(directory / "stderr.txt") or "").splitlines() if x.strip()]
             first = next((x for x in said if re.search(r"\berror\b", x, re.I)), said[0] if said else "it printed nothing")
             raise ProbeFailed(f"run_probe exit {done.returncode} left no standard output: {first}")
+        if done.returncode != 0:
+            last = [x.strip() for x in got.splitlines() if x.strip()]
+            raise ProbeFailed(f"run_probe exit {done.returncode} after partial standard output (last line: "
+                              f"{last[-1] if last else ''!r})")
         return got
     return run
 
