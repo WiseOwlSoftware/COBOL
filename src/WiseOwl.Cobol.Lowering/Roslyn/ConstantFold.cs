@@ -147,7 +147,7 @@ internal static class ConstantFold
         if (type == typeof(CobolDec))
         {
             var d = (CobolDec)value;
-            return $"{nameof(CobolDec)}.{nameof(CobolDec.From)}({Wide(d.Sig)}, {Int(-d.Exp)})";
+            return RuntimeApi.DecFrom(Wide(d.Sig), Int(-d.Exp));
         }
         return null;
     }
