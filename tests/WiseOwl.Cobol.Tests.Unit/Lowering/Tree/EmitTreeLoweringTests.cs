@@ -1,0 +1,88 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>A real program lowered (kb/Work PB6848): the module the lowering returns while every emitter still writes text is a sound tree, its units are the hatch, its dump
+/// and hash are stable, and the C# printed from it is the text the recording replays. No family converts in this package, so the text is the oracle's text.</summary>
+public sealed class EmitTreeLoweringTests
+{
+    private const string Source =
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TREEPROBE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+        + "       01 N PIC 9(3) VALUE 7.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           ADD 1 TO N.\n           DISPLAY \"N=\" N.\n           STOP RUN.\n";
+
+    private static EmitModule Lowered(string source = Source)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"treeprobe_{Guid.NewGuid():N}.cob");
+        File.WriteAllText(path, source);
+        try
+        {
+            var diags = new DiagnosticBag();
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
+            var tree = frontend.Parse(path, diags);
+            Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
+            var edition = new EditionContext(85);
+            var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
+            Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
+            return Lowerer.Lower(bound, "TREEPROBE");
+        }
+        finally { FileHarness.TryDelete(path); }
+    }
+
+    [Fact]
+    public void TheLoweredModule_IsSound_AndEveryUnitIsTheHatch()
+    {
+        var module = Lowered();
+        Assert.Empty(EmitTreeChecker.Check(module));
+        EmitTreeChecker.CheckOrThrow(module);
+        Assert.Equal("TREEPROBE", module.Declaration.Name);
+        Assert.Empty(module.Declaration.Types);
+        Assert.Contains(module.Units, u => u.Name == "program TREEPROBE" || u.Name.StartsWith("program ", StringComparison.Ordinal));
+        foreach (var unit in module.Units)
+        {
+            var hatch = Assert.IsType<UnconvertedStatements>(unit.Body);
+            Assert.Equal(EmitFamily.Unconverted, hatch.Origin);
+            Assert.Matches(@"^WiseOwl\.Cobol\.Lowering/ProgramEmitter\.cs#\w+$", hatch.Site);
+        }
+    }
+
+    [Fact]
+    public void TheTreeHash_IsStable_AndTheDumpIsTheRecordingInOrder()
+    {
+        string a = EmitTreeDump.Dump(Lowered()), b = EmitTreeDump.Dump(Lowered());
+        Assert.Equal(a, b);
+        Assert.Equal(EmitTreeDump.Hash(Lowered()), EmitTreeDump.Hash(Lowered()));
+        Assert.Contains("- Line \"namespace ", a, StringComparison.Ordinal);
+        Assert.Contains("DISPLAY", a.ToUpperInvariant(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePrintedText_IsTheReplayOfTheRecording()
+    {
+        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds.
+        var module = Lowered();
+        string printed = CSharpPrinter.Print(module);
+        var recorded = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording).Where(o => o.Kind == RecordedKind.Line).Select(o => o.Text!.TrimEnd()).Where(t => t.Length > 0);
+        var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
+        Assert.Equal(recorded.Select(t => t.Trim()), printedLines);
+    }
+
+    [Fact]
+    public void TheTreeFile_CarriesTheCheckersVerdictThenTheDump()
+    {
+        string file = RoslynBackend.TreeFile(Lowered(), documentRoot: null);
+        Assert.StartsWith("# tree check: clean\nEmitModule\n", file, StringComparison.Ordinal);
+        var hand = new EmitModule([new EmitUnit("u", new UnconvertedStatements([], "s"))], new ModuleDecl("M", [], []));
+        string defective = RoslynBackend.TreeFile(hand, documentRoot: null);
+        Assert.StartsWith("# tree check: 2 finding(s)\n", defective, StringComparison.Ordinal);
+        Assert.Contains("#   [None] module M: a ModuleDecl was built outside every EmitBuilder.Family scope\n", defective, StringComparison.Ordinal);
+    }
+}

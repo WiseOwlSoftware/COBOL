@@ -46,6 +46,7 @@ namespace WiseOwl.Cobol.Cli;
 /// <see cref="WiseOwl.Cobol.Compiler.Backend.BackendNames"/>; kb/Work PB6834); <see cref="Backends.Create"/> constructs it. Defaults
 /// to <see cref="Backends.Default"/>, the C# back end (a parameter default must be a constant, so it is spelled here too; the
 /// parser always passes the resolved value).</param>
+/// <param name="EmitTree">Write the lowered emit tree beside the assembly as <c>BASE.tree.txt</c> (<c>--emit-tree</c>, hidden; kb/Work PB6848); the C# back end only.</param>
 internal sealed record CliOptions(
     string SourcePath,
     string? OutputPath,
@@ -66,4 +67,5 @@ internal sealed record CliOptions(
     IReadOnlyList<string>? Suppress = null,
     bool ConformanceChecking = true,
     bool Timings = false,
-    WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendId.CSharp);
+    WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendId.CSharp,
+    bool EmitTree = false);

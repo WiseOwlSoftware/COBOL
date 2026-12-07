@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.CSharp;
 
@@ -23,6 +24,18 @@ public sealed class RoslynBackend : CodeGenBackend
     /// <inheritdoc/>
     public override BackendId Id => BackendId.CSharp;
 
+    /// <summary>Write the emit tree beside the assembly as <c>&lt;out&gt;.tree.txt</c> (the hidden <c>--emit-tree</c> option; kb/Work PB6848): <see cref="EmitTreeDump"/>'s
+    /// canonical text of the lowered module, under the verdict of <see cref="EmitTreeChecker"/>. A debugging aid: the file is neither the program nor a cache input.</summary>
+    public bool EmitTree { get; init; }
+
+    /// <summary>The <c>--emit-tree</c> file: a comment line per checker finding (or one saying there is none), then the canonical dump.</summary>
+    internal static string TreeFile(EmitModule module, string? documentRoot)
+    {
+        var findings = EmitTreeChecker.Check(module);
+        string verdict = findings.IsEmpty ? "# tree check: clean\n" : $"# tree check: {findings.Length} finding(s)\n" + string.Concat(findings.Select(f => $"#   {f}\n"));
+        return verdict + EmitTreeDump.Dump(module, documentRoot);
+    }
+
     /// <inheritdoc/>
     /// <remarks>Lower the bound tree and print it as C# (<see cref="Render"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
@@ -31,7 +44,12 @@ public sealed class RoslynBackend : CodeGenBackend
     internal override BackendArtifact Emit(Binding.Model.BoundCompilation program, BackendOptions options)
     {
         string csharp;
-        using (PhaseTimings.Begin(CompilePhase.EmitCSharp)) csharp = Render(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        EmitModule module;
+        using (PhaseTimings.Begin(CompilePhase.EmitCSharp))
+        {
+            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+            csharp = CSharpPrinter.Print(module);
+        }
         var writeSpan = PhaseTimings.Begin(CompilePhase.Write);
         var written = new List<string>();
 
@@ -40,6 +58,12 @@ public sealed class RoslynBackend : CodeGenBackend
         string csPath = Path.ChangeExtension(options.OutputPath, ".g.cs");
         File.WriteAllText(csPath, csharp);
         written.Add(Path.GetFullPath(csPath));
+        if (EmitTree)
+        {
+            string treePath = Path.ChangeExtension(options.OutputPath, ".tree.txt");
+            File.WriteAllText(treePath, TreeFile(module, options.DocumentRoot));
+            written.Add(Path.GetFullPath(treePath));
+        }
         writeSpan.Dispose();
 
         // A group with a main program is an executable; one without is a LIBRARY (DESIGN-external-repository §7.2): no

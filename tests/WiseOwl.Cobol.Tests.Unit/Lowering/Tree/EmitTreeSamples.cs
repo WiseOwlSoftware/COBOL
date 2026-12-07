@@ -1,0 +1,80 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>The trees the emit-tree tests build (kb/Work PB6848): one sound module that uses every statement and expression kind of the pilot set, and a wrapper that puts one
+/// body into a module, so each defect test states only the defect.</summary>
+internal static class EmitTreeSamples
+{
+    public static readonly EmitType Int = new PrimitiveType(Primitive.Int32);
+    public static readonly EmitType Long = new PrimitiveType(Primitive.Int64);
+    public static readonly EmitType Str = new PrimitiveType(Primitive.String);
+    public static readonly EmitType Bool = new PrimitiveType(Primitive.Boolean);
+    public static readonly EmitType VoidT = new PrimitiveType(Primitive.Void);
+    public static readonly EmitType Obj = new PrimitiveType(Primitive.Object);
+    public static readonly EmitType ConsoleT = new RuntimeType(new TypeRef("System.Console", "System", "Console", 0));
+    public static readonly EmitType ExceptionT = new RuntimeType(new TypeRef("System.Runtime", "System", "Exception", 0));
+    public static readonly EmitType FuncOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]);
+    public static readonly EmitType Self = new ModuleType("Prog");
+    public static readonly MethodRef WriteLine = new(ConsoleT, "WriteLine", [Str], VoidT, true, 0);
+    public static readonly MethodRef Parse = new(new PrimitiveType(Primitive.Int32), "Parse", [Str], Int, true, 0);
+    public static readonly StatementSpan Span = new("prog.cob", 12, 8, 12, 30, 15);
+
+    public static Constant K(EmitBuilder b, int value) => b.Constant(Int, value);
+
+    /// <summary>A module of one class <c>Prog</c> whose one method <c>Run</c> (<paramref name="ret"/>, static or not) has the body <paramref name="body"/> builds, every
+    /// node built under <paramref name="family"/>.</summary>
+    public static EmitModule Wrap(Func<EmitBuilder, Block> body, EmitType? ret = null, bool isStatic = false, ImmutableArray<ParameterDecl> parameters = default,
+        EmitFamily family = EmitFamily.Display, Func<EmitBuilder, ImmutableArray<TypeDecl>>? extraTypes = null)
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(family);
+        var method = b.Stamp(new MethodDecl("Run", parameters.IsDefault ? [] : parameters, ret ?? VoidT, Nullability.Oblivious,
+            isStatic ? MethodModifiers.Static : MethodModifiers.None, Visibility.Public, [], null, body(b), []));
+        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [method], [], [], extraTypes?.Invoke(b) ?? [], [], Synthesis.None));
+        return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
+    }
+
+    /// <summary>A sound module: locals with and without initializers, definite assignment through both arms of an if, a switch, a try with a filtered catch and a finally,
+    /// labels and a loop, a statement scope, and a closure environment with a lambda that reads a captured variable.</summary>
+    public static EmitModule Sound()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Display);
+        var x = b.NewLocal("x", Int);
+        var y = b.NewLocal("y", Int);
+        var e = b.NewLocal("e", ExceptionT);
+        var captured = b.NewLocal("captured", Int);
+        var f = b.NewLocal("f", FuncOfInt);
+        var again = b.NewLabel("again");
+        int env = b.NewEnvironment();
+        var lambdaBody = b.Block(b.Return(b.Load(b.Captured(env, captured))));
+        var body = b.Block(
+            b.LocalDecl(x, b.Constant(Int, 0)),
+            b.LocalDecl(y),
+            b.Label(again),
+            b.If(b.Binary(BinaryOp.Less, b.Load(b.LocalAt(x)), b.Constant(Int, 3)),
+                b.Block(b.Do(b.Store(b.LocalAt(y), b.Load(b.LocalAt(x))))),
+                b.Block(b.Do(b.Store(b.LocalAt(y), b.Constant(Int, 0))))),
+            b.Statement(Span, b.Block(b.Do(b.Call(WriteLine, null, b.Concat(b.Constant(Str, "x="), b.Constant(Str, "y")))))),
+            b.Switch(b.Load(b.LocalAt(y)),
+                [b.Section([1, 2], b.Block(b.Do(b.Store(b.LocalAt(x), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(x)), b.Constant(Int, 1), isChecked: true)))))],
+                b.Block()),
+            b.Try(b.Block(b.Do(b.Call(WriteLine, null, b.Constant(Str, "try")))),
+                [b.Catch(ExceptionT, e, b.Constant(Bool, true), b.Block(b.Rethrow()))],
+                b.Block(b.Do(b.Call(WriteLine, null, b.Constant(Str, "finally"))))),
+            b.If(b.Binary(BinaryOp.Less, b.Load(b.LocalAt(y)), b.Constant(Int, 0)), b.Block(b.Goto(again))),
+            b.DisplayClass(env, [captured], false, b.Block(
+                b.Do(b.Store(b.Captured(env, captured), b.Constant(Int, 7))),
+                b.LocalDecl(f, b.Lambda(env, [], lambdaBody, FuncOfInt, isStatic: false)))),
+            b.Return(b.Load(b.LocalAt(y))));
+        var run = b.Stamp(new MethodDecl("Run", [], Int, Nullability.Oblivious, MethodModifiers.None, Visibility.Public, [], null, body, []));
+        var type = b.Stamp(new TypeDecl("Prog", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [run], [], [], [], [], Synthesis.None));
+        return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
+    }
+}

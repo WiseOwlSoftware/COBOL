@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.CSharp;
 
@@ -19,14 +20,15 @@ internal static class CSharpPrinter
     {
         var writer = new CSharpDirectiveWriter();
         foreach (var unit in module.Units)
-            Replay(unit.Statements, writer);
+            Replay(unit.Body is UnconvertedStatements recorded ? recorded
+                : throw new NotSupportedException($"unit '{unit.Name}' holds a {unit.Body.GetType().Name}: the C# printer prints no converted node until its family package adds the arm (kb/Work PB6838)"), writer);
         return writer.ToString();
     }
 
     private static void Replay(UnconvertedStatements statements, CSharpDirectiveWriter writer)
     {
         // Every RecordedKind is named: CodeWriterTests.EveryRecordedKind_HasAReplayArm pins the enum, so a new kind is a red test, not a skipped call.
-        foreach (var operation in statements.Operations)
+        foreach (var operation in statements.Recording)
             switch (operation.Kind)
             {
                 case RecordedKind.Indent: writer.Indent(); break;

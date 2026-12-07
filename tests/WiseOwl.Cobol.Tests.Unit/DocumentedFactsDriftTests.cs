@@ -62,7 +62,7 @@ public sealed class DocumentedFactsDriftTests
         // page documents in their own sections.
         var (command, _) = Program.BuildParser();
         var verbs = new Command[] { command }.Concat(Program.BuildCheckBatchParser().Subcommands).Concat(Program.BuildPointsBatchParser().Subcommands);
-        var options = verbs.SelectMany(v => v.Options).SelectMany(o => o.Aliases.Append(o.Name))
+        var options = verbs.SelectMany(v => v.Options.Where(o => !o.Hidden)).SelectMany(o => o.Aliases.Append(o.Name))
             .Where(n => n.StartsWith("--", StringComparison.Ordinal));
         var statuses = Enum.GetValues<CompilerDriver.Outcome>().Select(o => Program.ExitCode(o)).Append(Program.LibraryRunExitCode)
             .Distinct().Order();
