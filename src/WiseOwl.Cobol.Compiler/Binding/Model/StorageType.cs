@@ -3,14 +3,13 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE TYPE OF THE STORAGE AN <see cref="AccessSegment"/> REACHES, AS A FACT (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4.3). The binder knows what each step of a path
+/// ⛔ THE TYPE OF THE STORAGE AN <see cref="AccessSegment"/> REACHES, AS A FACT (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4). The binder knows what each step of a path
 /// holds: the scalar an elementary item is carried in (<see cref="Carrier"/>), the record struct a group is, the table a level with an OCCURS clause is, the cell and the carrier a
 /// storage area or a formal parameter rides. Before it, only the printed text said so, and a backend that is not a printer of C# text had nothing to read. A backend turns one into
 /// its own type (the lowering's <c>StorageTypes</c> gives the emit tree's), so the model names no .NET type and no spelling.
 /// </summary>
 /// <remarks>Closed, so a backend's switch over it is total (an added kind is a compile error there). It states the SHAPE of a field the data division declares
 /// (<c>DataItem.EmitFieldType</c> in the lowering): an item's element is <see cref="OfElement"/>, its field is <see cref="OfField"/>.</remarks>
-[OperandModel]
 public closed record StorageType
 {
     private StorageType() { }

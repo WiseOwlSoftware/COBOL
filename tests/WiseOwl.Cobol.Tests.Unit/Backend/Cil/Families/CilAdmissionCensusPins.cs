@@ -340,6 +340,7 @@ internal static class CilAdmissionCensusPins
         [
             "Guard: OmittedFormalGuard",
             "MemberClrName: String",
+            "Type: StorageType",
         ],
         ["BoundStatement"] =
         [

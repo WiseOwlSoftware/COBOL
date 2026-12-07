@@ -78,7 +78,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
             {
                 if (--depth < 0) return false;
             }
-            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;
+            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;   // not a COBOL character: C# expression text
         }
         return depth == 0;
     }

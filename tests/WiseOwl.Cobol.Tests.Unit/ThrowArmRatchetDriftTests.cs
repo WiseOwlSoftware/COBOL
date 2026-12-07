@@ -94,6 +94,12 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Roslyn/LocalNames.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"] = 1,
+        // PlaceTree: Read and Write over the open Place (a place kind with no tree refuses by name), and the PositionOperator enum (a partial function over an enum).
+        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 4,
+        ["WiseOwl.Cobol.Lowering/Tree/StorageEmitTypes.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpTypeText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs"] = 3,
         ["WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"] = 12,
