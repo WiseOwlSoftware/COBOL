@@ -26,9 +26,11 @@
       *>   its PICTURE character-string and described with a BLANK WHEN
       *>   ZERO clause" -> OK §2023:8.5.2.13 GR2
       *> Start: G1 A=5 C="007" D=5 E=5; G2 A=10 C=10 D=" 10" E=10.
-      *>   "ADD A=015 C=010 D= 10 E=010"  only A pairs: 10+5 = 15.
-      *>   "SUB A=010 C=010 D= 10 E=010"  SUBTRACT CORRESPONDING G1
+      *>   "ADD A= 15 C= 10 D= 10 E=010"  only A pairs: 10+5 = 15.
+      *>   "SUB A= 10 C= 10 D= 10 E=010"  SUBTRACT CORRESPONDING G1
       *>                                  FROM G2: only A, 15-5 = 10.
+      *> A and C of G2 are shown through A-E1 and C-E1 (PIC ZZ9); D and
+      *>   E of G2 are numeric-edited and are DISPLAYed as they are.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C04L.
        DATA DIVISION.
@@ -45,8 +47,6 @@
           05 E PIC 9(3) BLANK WHEN ZERO.
        01  A-E1 PIC ZZ9.
        01  C-E1 PIC ZZ9.
-       01  D-E1 PIC ZZ9.
-       01  E-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE 5 TO A OF G1 D OF G1 E OF G1.
@@ -55,15 +55,11 @@
            ADD CORRESPONDING G1 TO G2.
            MOVE A OF G2 TO A-E1
            MOVE C OF G2 TO C-E1
-           MOVE D OF G2 TO D-E1
-           MOVE E OF G2 TO E-E1
-           DISPLAY "ADD A=" A-E1 " C=" C-E1 " D=" D-E1
-                   " E=" E-E1.
+           DISPLAY "ADD A=" A-E1 " C=" C-E1 " D=" D OF G2
+                   " E=" E OF G2.
            SUBTRACT CORRESPONDING G1 FROM G2.
            MOVE A OF G2 TO A-E1
            MOVE C OF G2 TO C-E1
-           MOVE D OF G2 TO D-E1
-           MOVE E OF G2 TO E-E1
-           DISPLAY "SUB A=" A-E1 " C=" C-E1 " D=" D-E1
-                   " E=" E-E1.
+           DISPLAY "SUB A=" A-E1 " C=" C-E1 " D=" D OF G2
+                   " E=" E OF G2.
            STOP RUN.

@@ -19,7 +19,8 @@
       *>
       *> The expected values are COMPUTED FROM THE RULES, not measured:
       *>   A  13.18.63.3 SR2 - a numeric subject takes numeric literals "permissible values within the range
-      *>      indicated by the PICTURE clause", so 7 in PIC 9(4) COMP-3 is the value seven and DISPLAYs 0007.
+      *>      indicated by the PICTURE clause", so 7 in PIC 9(4) COMP-3 is the value seven, shown through
+      *>      A-PK-E PIC ZZZ9 as "   7".
       *>      A-PK is WHOLE-GROUP-ALIASED (WS-A is redefined), so the leaf is stored as its packed BYTE IMAGE
       *>      rather than as a native integer - the shape that used to fail the whole compilation, because the
       *>      SET emitter handed a long to a string field (CS1503) while the VALUE clause on the same item was

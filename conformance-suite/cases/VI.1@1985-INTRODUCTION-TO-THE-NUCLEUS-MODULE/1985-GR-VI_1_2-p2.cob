@@ -11,7 +11,8 @@
       *> lineage-reads-1985/s-08.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
       * 1985-GR-VI.1.2-p2: Nucleus level 2 statements, qualification,
-      * a seven-dimensional table. Expect: 007 B 3 AXC 3 AB-CD 7 OK
+      * a seven-dimensional table. Expect: 0 7 B 3 AXC 3 AB-CD 7 OK
+      * (K is shown through K-E1 PIC Z9, so 07 reads " 7").
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUCL2.
        DATA DIVISION.
