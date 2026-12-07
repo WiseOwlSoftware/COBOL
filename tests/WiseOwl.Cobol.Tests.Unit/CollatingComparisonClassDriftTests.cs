@@ -118,7 +118,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
         // CODE ONLY — the comments name these symbols too, and an index into the raw text would measure prose
         // order rather than execution order (this test caught exactly that on its first run).
         string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Backend.CSharp", "Emit", "ConditionRenderer.cs"))
+                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         int classify = src.IndexOf("CollatingSelection.ForComparison", StringComparison.Ordinal);
         Assert.True(classify > 0, "the relation renderer no longer calls the comparison-class rule");
@@ -279,7 +279,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
     public void EveryCollatingArgumentInTheRelationRenderer_ComesFromTheOnePairReader()
     {
         string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Backend.CSharp", "Emit", "ConditionRenderer.cs"))
+                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         var calls = System.Text.RegularExpressions.Regex
             .Matches(src, @"CollateArgFor\((?<args>[^)]*)\)")

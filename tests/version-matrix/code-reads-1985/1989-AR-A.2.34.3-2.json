@@ -72,12 +72,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#PresentValueBase",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#PresentValueBase",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#PresentValueBase",
    "digest": "81a95a9c63ca515da124de40c5c47b53825c0b03ee6ddfd2ed0bb9c506c9ee75"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#LeadThenTail",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#LeadThenTail",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#LeadThenTail",
    "digest": "ed1a26fb6a5b459d57337f3c9a73b57a953d4131b4081f8caf0bebdee815ea3e"
   }
  ]

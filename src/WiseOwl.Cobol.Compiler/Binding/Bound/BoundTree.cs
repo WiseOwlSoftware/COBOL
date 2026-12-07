@@ -782,7 +782,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <para>This node is STRUCTURAL (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
-/// (<c>Backend.CSharp.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
+/// (<c>Lowering.Emit.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
 /// its current record IS the record area (§2023:13.18.43.4 GR6) — so those sites keep a plain
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>

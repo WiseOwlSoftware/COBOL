@@ -964,7 +964,7 @@
       "WiseOwl.Cobol.Tests.Unit.LinkageBinderBoundaryDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.LinkageCarrierDriftTests": 2.6,
       "WiseOwl.Cobol.Tests.Unit.Listing.BackendDiagnosticPlacementTests": 0.2,
-      "WiseOwl.Cobol.Tests.Unit.Listing.CodeWriterTests": 19.3,
+      "WiseOwl.Cobol.Tests.Unit.Listing.CSharpDirectiveWriterTests": 19.3,
       "WiseOwl.Cobol.Tests.Unit.Listing.CrossReferenceKindDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.Listing.DiagnosticRecordsTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.Listing.EditionFlagDriftTests": 8.1,

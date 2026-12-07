@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class PlaceTableBoundaryDriftTests
 {
-    private static readonly string CodeGenRoot = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+    private static readonly string CodeGenRoot = TestRepo.Src("WiseOwl.Cobol.Lowering");
 
     /// <summary>The names by which a place is built from an item: the builder, its fact interface, the resolver that used to
     /// own it, and the by-item entries.</summary>

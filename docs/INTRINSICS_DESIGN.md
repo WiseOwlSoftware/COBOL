@@ -201,7 +201,7 @@ ACCEPT/DISPLAY SYSTEM SOURCES — WiseOwl.Cobol.Runtime.CobolSystem with an inje
   // DISPLAY A B UPON SYSERR → System.Console.Error.WriteLine(imageA + imageB)
 
 THE CARRIER-BODY TABLE (kb/Work PB6267). Which runtime body serves a numeric function on each EXACT carrier is one table,
-`Backend.CSharp/Emit/IntrinsicCarrierBodies.cs`: a row per catalog function, a column per carrier — the SDIDI body in every arithmetic
+`Lowering/Emit/IntrinsicCarrierBodies.cs`: a row per catalog function, a column per carrier — the SDIDI body in every arithmetic
 mode or per mode (`Row.SdidiFor`, read by `IntrinsicRenderer.RenderDec`), the body over a run-time-scaled exact argument
 (`RenderExactUnary`), the body over the exact wide intermediate (`RenderWide`) and the native cross-aligning list's whole value
 (`RenderWholeAligned`). Each body carries its INTAKE (how its argument list is built) and its RESULT carrier or SHAPE, and the

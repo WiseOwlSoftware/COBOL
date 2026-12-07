@@ -110,7 +110,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
    "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
   }
  ]

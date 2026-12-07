@@ -38,13 +38,13 @@ public sealed class NestedStatementEcRegionDriftTests
     [Fact]
     public void EmitStatementList_OpensTheNestedRegionScope()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "StatementEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "StatementEmitter.cs"));
         var body = Regex.Match(src, @"public bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(body.Success, "EmitStatementList not found in StatementEmitter.cs");
         Assert.Contains("_ecEmit.EnterNestedStatements()", body.Groups["b"].Value);
         // And the scope actually clears the region (not merely saves it).
-        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "EcEmitter.cs"));
+        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"));
         Assert.Contains("_saved = state.Info; state.Info = null;", ec);
     }
 
@@ -139,10 +139,9 @@ public sealed class NestedStatementEcRegionDriftTests
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             // ⛔ The >>TURN events ride frontend.Directives — without them the group binds under the §2023:7.3.25.4
             // GR1 default (EC-ALL CHECKING OFF) and every assertion below passes for the wrong reason.
-            return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
+            return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

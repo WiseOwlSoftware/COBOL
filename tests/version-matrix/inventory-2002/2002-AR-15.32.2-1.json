@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.32.2-1",
  "rule-digest": "a7196404c84f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
  "test-ref": "conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/g2-fraction-part-class-numeric-operands",
- "notes": "§2002:15.32.2 AR1 requires argument-1 of class numeric (§2002:15.2 AR9: arithmetic expression or numeric data item); conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/g2-fraction-part-class-numeric-operands passes literal, display, scaled, packed-decimal, national, BINARY-CHAR, FLOAT-LONG, expression and CD MESSAGE COUNT arguments, all accepted, with values derived from §2002:15.32.3 RV1; the --std 2002 run of the pinned build (dc1f2dcce8) matched the derived output."
+ "notes": "§2002:15.32.2 AR1 requires argument-1 of class numeric (§2002:15.2 AR9: arithmetic expression or numeric data item); conformance:cases/15.32@2002-FRACTION-PART-FUNCTION/g2-fraction-part-class-numeric-operands passes literal, display, scaled, packed-decimal, national, BINARY-CHAR, FLOAT-LONG, expression and CD MESSAGE COUNT arguments, all accepted, with values derived from §2002:15.32.3 RV1; the --std 2002 run of the pinned build (dc1f2dcce8) matched the derived output. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    WiseOwl.Cobol.Backend.CSharp — the C# back end (kb/Work PB6832; docs/rearchitecture/DESIGN-backend-abstraction.md):
-    it renders the bound compilation to typed-native C# and compiles that with Roslyn. It implements the compiler's
-    back-end contract (WiseOwl.Cobol.Compiler.Backend.CodeGenBackend) and is the ONLY product assembly that references
+    WiseOwl.Cobol.Backend.CSharp — the C# back end (kb/Work PB6832, PB6839; docs/rearchitecture/DESIGN-backend-abstraction.md):
+    it prints the lowering's emit module (WiseOwl.Cobol.Lowering) as typed-native C# and compiles that with Roslyn. It implements the
+    compiler's back-end contract (WiseOwl.Cobol.Compiler.Backend.CodeGenBackend) and is the ONLY product assembly that references
     Microsoft.CodeAnalysis. The compiler references no back end: the host (WiseOwl.Cobol.Cli) composes the two.
     RootNamespace is the project name and every namespace is it plus the folder path, as in every src project.
   -->
@@ -20,6 +20,8 @@
   <ItemGroup>
     <!-- The bound tree and the back-end contract. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <!-- The lowering: the emit module this back end prints (kb/Work PB6838, PB6839). -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
     <!-- Roslyn: compile the generated C#. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>

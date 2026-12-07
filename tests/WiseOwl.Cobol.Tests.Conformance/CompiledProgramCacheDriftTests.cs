@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -362,6 +361,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         var srm = Names(BackendId.CilSrm);
         var cecil = Names(BackendId.CilCecil);
         Assert.Contains("WiseOwl.Cobol.Backend.CSharp", csharp);
+        Assert.Contains("WiseOwl.Cobol.Lowering", csharp);   // the emitters the C# printer prints are part of the compiler the cache keys (kb/Work PB6839)
         Assert.Contains("Microsoft.CodeAnalysis", csharp);
         Assert.DoesNotContain("WiseOwl.Cobol.Backend.Cil", csharp);
         foreach (var cil in new[] { srm, cecil })
@@ -410,7 +410,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     {
         var closure = CompiledProgramCache.CompilerClosure();
         var names = closure.Select(a => a.GetName().Name!).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (string required in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions",
+        foreach (string required in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions",
                      "WiseOwl.Cobol.Runtime", "Microsoft.CodeAnalysis", "Microsoft.CodeAnalysis.CSharp"])
             Assert.Contains(required, names);
         Assert.Contains(names, n => n.StartsWith("Antlr4.Runtime", StringComparison.Ordinal));
@@ -543,7 +543,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
             + @"|\bDateTime(Offset)?\.(Now|UtcNow|Today)\b|\bCompileClock\s*\(\s*\)"
             + @"|\bAssembly\.Load\w*\s*\(|\bType\.GetType\s*\(|\bAppContext\.GetData\s*\(");
         var offenders = new List<string>();
-        foreach (string project in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions"])
+        foreach (string project in (string[])["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions"])
         {
             foreach (string file in Directory.EnumerateFiles(TestRepo.Src(project), "*.cs", SearchOption.AllDirectories))
             {
@@ -572,7 +572,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     {
         var offenders = new List<string>();
         foreach (var asm in CompiledProgramCache.CompilerClosure()
-                     .Where(a => a.GetName().Name is "WiseOwl.Cobol.Compiler" or "WiseOwl.Cobol.Backend.CSharp" or "WiseOwl.Cobol.Frontend" or "WiseOwl.Cobol.Editions"))
+                     .Where(a => a.GetName().Name is "WiseOwl.Cobol.Compiler" or "WiseOwl.Cobol.Lowering" or "WiseOwl.Cobol.Backend.CSharp" or "WiseOwl.Cobol.Frontend" or "WiseOwl.Cobol.Editions"))
         {
             // The ANTLR tool's generated recognizers expose display-name tables (channelNames, modeNames) as
             // public static arrays; they are build output the compiler never assigns, not a settable input.

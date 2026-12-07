@@ -1,11 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Backend.CSharp.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
-using WiseOwl.Cobol.Backend.CSharp.Verbs;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

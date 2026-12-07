@@ -2303,14 +2303,14 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   skeleton read from the repository have no span; both backends read the same span.
 - **One sequence point per statement, and no other (correction of the granularity).** A `#line` before each statement's C# maps
   every following line by line delta, so a statement compiled to several lines, two statements on one line and a lambda's body
-  gave points at columns no statement begins at, and a debugger stopped several times on one statement. `CodeWriter` therefore
+  gave points at columns no statement begins at, and a debugger stopped several times on one statement. `CSharpDirectiveWriter` therefore
   writes `#line hidden` once after the file's header (`HideUnmappedLines`, called by `ProgramEmitter.Emit`) and, while a statement
   is open (`MapStatement`, called by `StatementEmitter.EmitStatement`), writes the span form `#line (line, column) - (endLine,
   endColumn) offset "file"` only before the statement's first line whose code Roslyn gives a sequence point in an optimized build
-  (`CodeWriter.FirstSequencePoint`, answered as Roslyn's parser answers it: by `LexicalLine`, the keyword a line begins with, the close of its header, the first semicolon outside a string, a declaration's initializer, for the shapes the emitters write, and by Roslyn's own parser for any other line (kb/Work PB6822; `CodeWriterTests` holds the two equal on every shape and on real programs' generated source): an expression statement, a jump, an if, while, switch, lock or
+  (`CSharpDirectiveWriter.FirstSequencePoint`, answered as Roslyn's parser answers it: by `LexicalLine`, the keyword a line begins with, the close of its header, the first semicolon outside a string, a declaration's initializer, for the shapes the emitters write, and by Roslyn's own parser for any other line (kb/Work PB6822; `CSharpDirectiveWriterTests` holds the two equal on every shape and on real programs' generated source): an expression statement, a jump, an if, while, switch, lock or
   using header, a for statement's declaration, a declaration whose initializer is not a constant; a line that continues a
   statement an earlier line began, `else if (...)`, `else x = y;`, a catch clause, `} while (...);`, a switch section, parsed inside
-  the head that makes it a statement and read as that clause, `CodeWriter.Continuation`), with `offset` the column that code
+  the head that makes it a statement and read as that clause, `CSharpDirectiveWriter.Continuation`), with `offset` the column that code
   starts at; whatever follows that code on the line (a second statement, the body of a lambda, an arm of a switch
   expression) is moved onto a hidden line of its own; every other line is hidden. A statement nested in another maps its own
   first line; the enclosing statement's next code after it (an inline PERFORM's step and test after its body) takes ONE more
@@ -2319,16 +2319,16 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   after the first WHEN's body, which the first reading took for no statement, so its test fell into the first WHEN's range; and
   the brace that ends a try, catch, finally, lock or using block is a point of an optimized build (the leave, the release, the
   dispose) that no reading of the line `}` can tell from an if's. The continuation reading takes the first; the writer keeps the
-  blocks its lines opened (`CodeWriter.ClosingPoint`) for the second. Both are held to what Roslyn writes, read back from a PDB
-  of its own compilation (`CodeWriterTests`), and the EVALUATE on a real compilation (`ListingObjectCodeTests`). (Correction,
+  blocks its lines opened (`CSharpDirectiveWriter.ClosingPoint`) for the second. Both are held to what Roslyn writes, read back from a PDB
+  of its own compilation (`CSharpDirectiveWriterTests`), and the EVALUATE on a real compilation (`ListingObjectCodeTests`). (Correction,
   review round 2:) the first reading also hid a line whose code is not certain, a local declared with a constant (an ADD ON SIZE
   ERROR's `bool __sizeErr0 = false;`, a CALL ON EXCEPTION's `bool __callErr0 = false;`, a PERFORM n TIMES's count), because an
   optimized build drops that store when nothing reads the local, and its point with it; but when the build keeps it, the store is
   code before the statement's first point, and it fell into the range of the statement before (an EVALUATE's last WHEN, a STRING's
   ON OVERFLOW DISPLAY). Roslyn keeps one sequence point per IL offset, the last one written, so the writer now gives such a line
-  (`CodeWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
+  (`CSharpDirectiveWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
   a point: if the store was dropped, the second point stands alone at the same offset; if it was kept, both stand. At the statement's
-  end the writer settles the pair (`CodeWriter.Settle`): when it can show the store kept (`CodeWriter.Kept`, which settles a local no line reads without a parse, `LexicalLine.MayBeRead`: the local is read, and
+  end the writer settles the pair (`CSharpDirectiveWriter.Settle`): when it can show the store kept (`CSharpDirectiveWriter.Kept`, which settles a local no line reads without a parse, `LexicalLine.MayBeRead`: the local is read, and
   used where the evaluation stack cannot carry it, inside a try, catch or finally block, a lambda or local function, an if's body or
   a switch section, or a loop, or passed by reference; Roslyn drops a store only of a local nothing reads or one it keeps on the
   stack), the second directive becomes `#line hidden` and a debugger stops once. When it cannot show it, both points stay and a

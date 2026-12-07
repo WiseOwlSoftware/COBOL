@@ -205,7 +205,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheRenderersDispatch_ReadsTheOneLaneRule()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         int start = source.IndexOf("private NumX CombineCore(", StringComparison.Ordinal);
         Assert.True(start >= 0, "NumericRenderer declares no CombineCore");
         int end = source.IndexOf("internal static NumericLane LaneOf(NumX x)", start, StringComparison.Ordinal);
@@ -225,7 +225,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void TheRenderersExactArms_ReadTheOneDigitLaw()
     {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         var arms = new (string Signature, string Law)[]
         {
             ("private NumX CombineAdditive(", "NumericLanes.Additive("),

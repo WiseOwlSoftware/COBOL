@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.9.4-2",
  "rule-digest": "bc11ce26a88b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitParagraphBody",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitParagraphBody",
  "test-ref": "conformance:cases/14.9.9-CONTINUE/l1_implicit_continue_zero",
  "editions": "2023",
- "notes": "AFTER ZERO is not less than zero, so no implicit CONTINUE may set EC-CONTINUE-LESS-THAN-ZERO and control reaches the next executable statement at each site — measured with the facility armed by an explicit negative interval first."
+ "notes": "AFTER ZERO is not less than zero, so no implicit CONTINUE may set EC-CONTINUE-LESS-THAN-ZERO and control reaches the next executable statement at each site — measured with the facility armed by an explicit negative interval first. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitParagraphBody (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

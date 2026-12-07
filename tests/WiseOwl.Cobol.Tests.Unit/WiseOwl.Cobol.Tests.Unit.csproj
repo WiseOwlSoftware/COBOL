@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.CSharp\WiseOwl.Cobol.Backend.CSharp.csproj" />
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil\WiseOwl.Cobol.Backend.Cil.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil.Srm\WiseOwl.Cobol.Backend.Cil.Srm.csproj" />
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Backend.Cil.Cecil\WiseOwl.Cobol.Backend.Cil.Cecil.csproj" />

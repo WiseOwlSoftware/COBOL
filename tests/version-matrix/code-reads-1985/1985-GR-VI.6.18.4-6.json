@@ -90,5 +90,22 @@
   "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x6ins.cob at --std 85, aimed at the LEADING and FIRST definitions GR6 leans on (GR7a, GR12b, GR15c-d): 'BAAC' TALLYING C1 FOR ALL \"B\" C2 FOR LEADING \"A\" printed '1 C1=01 C2=00' (the first cycle in which LEADING A was eligible began at position 1, so the A's at 2-3 are not leading); the REPLACING twin printed '2 [bAAC]'; LEADING after AFTER INITIAL X printed '3 [XLLB]'; REPLACING ALL \"AB\" BY SPACE and BY ZERO printed '4 [X    ]' and '5 [X0000]' (a figurative literal-3 sized to literal-1, SR7); FIRST \"A\" BY \"1\" FIRST \"A\" BY \"2\" on AAA printed '6 [12A]'; LEADING \"AB\" on ABABX printed '7 C1=02'; LEADING A then CHARACTERS printed '8 C1=02 C2=01'; CHARACTERS BEFORE A then LEADING A on BAAC printed '9 C1=01 C2=00'. cite.py: 'OK  §1985:VI.6.18.4 GR6  (6.18.4 General Rules)  the text is in GR6'; 'OK  §1985:VI.6.18.4 GR12  (6.18.4 General Rules)  the text is in GR12' (\"provided that the leftmost such occurrence is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate\"); 'OK  §1985:VI.6.18.4 GR15  (6.18.4 General Rules)  the text is in GR15'; 'OK  §1985:VI.6.18.3 SR7  (6.18.3 Syntax Rules)  the text is in SR7'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  }
+ ]
 }

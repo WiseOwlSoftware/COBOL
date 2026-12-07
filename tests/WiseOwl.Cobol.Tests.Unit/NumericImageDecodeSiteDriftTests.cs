@@ -36,7 +36,7 @@ public sealed class NumericImageDecodeSiteDriftTests
     [Fact]
     public void OnlyTheNamedSites_DecodeANumericImage()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         Assert.True(Directory.Exists(codegen), $"The C# back end moved: {codegen} is not a directory.");
         var offenders = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))

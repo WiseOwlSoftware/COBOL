@@ -712,7 +712,7 @@ off-by-one through every later counter check.
   SR9), WRITE / REWRITE ask it of their record's file (§2023:14.9.51.3 SR12, §2023:14.9.35.3 SR11), and FUNCTION
   EXCEPTION-FILE asks it of its argument. OPEN's INPUT / I-O half stays §2023:14.9.27.3 SR1 (COBOL2371).
 
-## 4. Emission (`Backend.CSharp/Verbs/ReportWriterEmitter.cs`)
+## 4. Emission (`Lowering/Verbs/ReportWriterEmitter.cs`)
 
 - Per report: `private CobolReport __RPT_n` + construction inside `__Activate`'s `if (!__filesRegistered)`
   block, **after** `EmitFileRegistration` — the registration order is load-bearing (§7 hazard 1). Report FDs

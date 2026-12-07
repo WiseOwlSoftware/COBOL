@@ -85,22 +85,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatcher",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitDispatcher",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatcher",
    "digest": "f63b7a0c1421e1a38a1f6d99d22353503be85083a0f82b53e9aa618357c9f23d"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
    "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitProgramClass",
+   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass",
    "digest": "8a24c003299b1c9d41a37bc9217c1ca08659397c33f061b71e70f25c48715d04"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
    "digest": "858cd1b95eb542daeec3d2783e29ad7275c90cfa36b70f0bcade86bfed611104"
   }
  ]

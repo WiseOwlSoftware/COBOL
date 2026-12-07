@@ -129,7 +129,7 @@ public sealed class UncheckedAbortNamesNoConditionTests
 
     [Fact]
     public void NoEmittedSiteThrowsANamedCondition_ExceptAfterSelectionOrBehindAListedGate() =>
-        AssertConstructionCensus(["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp"], Construction, AllowedEmittedRaiseSites,
+        AssertConstructionCensus(["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp"], Construction, AllowedEmittedRaiseSites,
             "The code generator emits a named CobolFatalException at an unlisted site (kb/Work PB6298):",
             "A condition whose checking is not enabled is not raised (ISO §2023:14.6.13.1.1): emit the runtime's unchecked abort "
             + "(ExceptionState.RaiseNotEnabled or a …Violation helper), or list the site with the gate that makes the condition exist.");

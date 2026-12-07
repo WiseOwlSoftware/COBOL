@@ -8,31 +8,30 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Lowering;
 
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
 /// The C# back end (<see cref="BackendId.CSharp"/>, the one <see cref="CodeGenBackend"/> of this assembly; kb/Work PB6832):
-/// renders the bound tree to typed-native C# (<see cref="CSharpEmitter"/>), compiles it into a runnable .NET assembly with
+/// lowers the bound tree (<see cref="Lowerer.Lower"/>), prints the result as typed-native C# (<see cref="CSharpPrinter"/>), compiles it into a runnable .NET assembly with
 /// Roslyn, and deploys it (<see cref="AssemblyPackager"/>) so the result runs with <c>dotnet &lt;name&gt;.dll</c>. A host
 /// composes it: <c>CompilerDriver.Compile(options, new RoslynBackend())</c>.
 /// </summary>
 public sealed class RoslynBackend : CodeGenBackend
 {
-    private readonly CSharpEmitter _emitter = new();
-
     /// <inheritdoc/>
     public override BackendId Id => BackendId.CSharp;
 
     /// <inheritdoc/>
-    /// <remarks>Render C# from the bound tree (<c>CSharpEmitter.EmitBound</c>), write the <c>.g.cs</c> beside the
+    /// <remarks>Lower the bound tree and print it as C# (<see cref="Render"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>; kb/Work PB4272).</remarks>
     internal override BackendArtifact Emit(Binding.Model.BoundCompilation program, BackendOptions options)
     {
         string csharp;
-        using (PhaseTimings.Begin(CompilePhase.EmitCSharp)) csharp = _emitter.EmitBound(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        using (PhaseTimings.Begin(CompilePhase.EmitCSharp)) csharp = Render(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
         var writeSpan = PhaseTimings.Begin(CompilePhase.Write);
         var written = new List<string>();
 
@@ -62,6 +61,12 @@ public sealed class RoslynBackend : CodeGenBackend
             result.Success ? options.OutputPath : null,
             result.Success && pdbPath is not null ? Path.GetFullPath(pdbPath) : null, written, library);
     }
+
+    /// <summary>The program's C# source: the bound compilation lowered once (<see cref="Lowerer.Lower"/>) and printed (<see cref="CSharpPrinter.Print"/>).
+    /// The one composition the back end and every test that reads the generated text share.</summary>
+    internal static string Render(Binding.Model.BoundCompilation program, string assemblyName, WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs? inputs = null,
+        string? documentRoot = null)
+        => CSharpPrinter.Print(Lowerer.Lower(program, assemblyName, inputs, documentRoot));
 
     /// <summary>Roslyn's diagnostics as the seam's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s (kb/Work PB4272; DESIGN-listing.md section 6.3: one diagnostic record for every phase), each rendering the
     /// line Roslyn's own <see cref="Diagnostic.ToString"/> renders (its <c>DiagnosticFormatter</c>): the mapped source

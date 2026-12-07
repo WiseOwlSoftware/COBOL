@@ -23,9 +23,9 @@ public sealed class CollationCarrierNameDriftTests
     [Fact]
     public void CollationCarrierNames_AreSpelledOnlyByObjectComputerEmit()
     {
-        string owner = Path.Combine("WiseOwl.Cobol.Backend.CSharp", "Roslyn", "ObjectComputerEmit.cs");
+        string owner = Path.Combine("WiseOwl.Cobol.Lowering", "Roslyn", "ObjectComputerEmit.cs");
         var offenders = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
+        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
                      .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string rel = Path.GetRelativePath(TestRepo.Src(), file);

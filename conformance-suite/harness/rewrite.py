@@ -239,7 +239,7 @@ def fit(line: str) -> list[str]:
 
 def _outside_literals(line: str) -> list[tuple[int, str]]:
     """The pieces of a code line's program text (columns 8 to 72) outside its literals, each with its offset in that
-    text. A continuation line's first quote continues the literal of the line before (§1985:IV.7.2.3), so its text up
+    text. A continuation line's first quote continues the literal of the line before (§1985:IV.7.2.2 p2), so its text up
     to the quote that closes that literal is literal too (all of it when none does)."""
     body = _body(line)
     start = 0

@@ -63,5 +63,27 @@
   "evidence": "src/ja.cob (runs/ja-001): 123456 to 999PP -> 23400; .001234 to VPP99 -> 0.0012; \"123\" to 9(3)V99 -> 123.00; -1234.5 to $Z,ZZ9.99- -> '$1,234.50-'; de-edit to 9(3)V99 -> 234.50; 98765 to S9(3) COMP -> 765; 123 to X(5) -> '123  '; MOVE CORRESPONDING 789 to 9(5)V9 -> 00789.0 and 'xy' to X(5); ACCEPT FROM DATE into 9(8) -> '00' leading, into X(8) -> two trailing spaces. OK  §1985:VI.5.6.4 GR2; OK  §1985:IV.4.3.6 (aligned by decimal point).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceivingStore.cs#Characters",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#Characters",
+   "digest": "22d3752d3106fbde8a8d69f582b9fe55edf384b5c3ea138f6784c4ff7dfd76e7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/RuntimeApi.cs#StrStoreAligned",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#StrStoreAligned",
+   "digest": "8d901dbc77f9fd296588178232657f860f883decb09037270c8afa8d59b2ebae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#CharacterStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#CharacterStore",
+   "digest": "193a05f0ff324763bb97ab086ef97caee23edd366a94a440e6047d4d04b52107"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#ConvertSource",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource",
+   "digest": "ead18df022f264eb26ef4940a5b6569dcf4d291a54b3f410c9bb7c99692d28af"
+  }
+ ]
 }

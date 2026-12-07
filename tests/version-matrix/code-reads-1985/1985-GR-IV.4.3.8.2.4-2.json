@@ -86,12 +86,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs#Render",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PositionRenderer.cs#Render",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs#Render",
    "digest": "128afc15e545d664fe380ecd59b36f3b70b0220e99f95a697ee848e2f0cdd624"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#Emit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/RecordStructEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#Emit",
    "digest": "47fb5f618f657c52cb1f70174bad251c5c2fc2dd61857278f3e66a218eb45a7e"
   }
  ]

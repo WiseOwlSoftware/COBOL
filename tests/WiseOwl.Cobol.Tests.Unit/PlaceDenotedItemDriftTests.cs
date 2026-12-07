@@ -172,7 +172,7 @@ public sealed class PlaceDenotedItemDriftTests
         string compiler = WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler");
         string[] offenders =
         [
-            .. System.IO.Directory.EnumerateFiles(WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", System.IO.SearchOption.AllDirectories)
+            .. System.IO.Directory.EnumerateFiles(WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", System.IO.SearchOption.AllDirectories)
                 .Append(System.IO.Path.Combine(compiler, "Oo", "ActivationDescriptions.cs"))
                 .Where(p => !p.Contains($"{sep}obj{sep}") && !p.Contains($"{sep}bin{sep}"))
                 .SelectMany(p => System.IO.File.ReadAllLines(p)

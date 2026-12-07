@@ -35,7 +35,7 @@ public sealed class IntrinsicArgumentIntakeContractDriftTests
         ["EXACT", "LIFTED", "ALIGNED", "LANDED", "INTEGRAL", "APPROXIMATED", "PREDICATE"];
 
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     /// <summary>A member declaration inside the class: an accessibility keyword at exactly one indent level.
     /// Local functions and lambdas are deeper-indented and so are never mistaken for members.</summary>

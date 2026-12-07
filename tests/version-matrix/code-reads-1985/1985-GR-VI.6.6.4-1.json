@@ -98,5 +98,32 @@
   "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x2arith.cob at --std 85: 'ADD 0.6 0.6 TO X Y ROUNDED Z' (X, Y PIC 9; Z PIC 9V9) printed '1 X=1 Y=1 Z=1.2' (the sum 1.2 is formed once in a temporary then added; adding the operands one at a time into X would truncate to 0); 'ADD A B TO C' with A=B=9 printed '2 C=18' (temporary wider than the addends); 'ADD A A TO A C' with A=1, C=18 printed '3 A=3 C=20' (temporary 2 fixed before A changes). cite.py: 'OK  §1985:VI.6.6.4 GR1  (6.6.4 General Rules)  the text is in GR1'. No edition switch beyond the reader's UnphrasedSizeErrorIsFatal was found on the temporary and left-to-right path.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitInPlace",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitInPlace",
+   "digest": "11f2cdd4d865d6a544e35a90cc7827c441b65d9d07a659aa325b4d4dadedbeec"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
+   "digest": "d6cc339ecda4dbd0afaf08b25900fd00ff89166864e7113f673637d214d10475"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#Snapshot",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#Snapshot",
+   "digest": "307aa2af0bd5cafa92dc16ce5d4c4c9a836e41b7774d1a33ab5a3f5c4dc69a59"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
+   "digest": "54c1df7d941efb64125399b022595d1a0002159a38d89d8cf9d0b561163a5bf4"
+  }
+ ]
 }
