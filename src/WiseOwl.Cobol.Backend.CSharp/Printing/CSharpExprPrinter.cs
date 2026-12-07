@@ -23,6 +23,9 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// </summary>
 internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
+    private PatternPrinter? _patterns;
+    private MemberInitPrinter? _memberInits;
+
     /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
     public static CSharpExprPrinter OutsideAnyType => new(null);
 
@@ -49,7 +52,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
-        DefaultValue or Load or Call or New or NewArray or ArrayInit => true,
+        DefaultValue or Load or Call or New or NewArray or ArrayInit or ObjectInit => true,
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
@@ -59,6 +62,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         int i => i < 0,
         long l => l < 0,
         double d => double.IsNegative(d),
+        float f => float.IsNegative(f),
         _ => false,
     };
 
@@ -197,7 +201,19 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
         $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
 
-    string IEmitExprVisitor<string>.Visit(ObjectInit n) => throw Unbuilt(n);
+    /// <summary><c>new T { Member = value, … }</c>: a construction with no arguments prints without its parentheses, as C# source states an initializer; one with arguments keeps them.</summary>
+    string IEmitExprVisitor<string>.Visit(ObjectInit n)
+    {
+        string construction = n.New.Args.IsDefaultOrEmpty ? $"new {CSharpTypeText.Of(n.New.Ctor.DeclaringType)}" : Print(n.New);
+        return $"{construction} {{ {string.Join(", ", n.Inits.Select(i => i.Accept(_memberInits ??= new MemberInitPrinter(this))))} }}";
+    }
+
+    /// <summary>The exhaustive printer of a member initializer (a kind added to the tree fails to compile here).</summary>
+    private sealed class MemberInitPrinter(CSharpExprPrinter printer) : IMemberInitVisitor<string>
+    {
+        public string Visit(PropertyInit n) => $"{n.Property.Name} = {printer.Target(n.Value)}";
+        public string Visit(FieldInit n) => $"{n.Field.Name} = {printer.Target(n.Value)}";
+    }
 
     string IEmitExprVisitor<string>.Visit(CloneWith n) => throw Unbuilt(n);
 
@@ -225,7 +241,28 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
 
-    string IEmitExprVisitor<string>.Visit(Lambda n) => throw Unbuilt(n);
+    /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; a <see cref="ParamPlace"/>
+    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements is not built yet.</summary>
+    string IEmitExprVisitor<string>.Visit(Lambda n)
+    {
+        if (n.EnvironmentId is not null || n.Body.Statements is not [Return { Value: { } value }]) throw Unbuilt(n);
+        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)} {p.Name}"));
+        return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
+    }
+
+    /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
+    string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>
+        $"{Operand(n.Subject)} switch {{ {string.Concat(n.Arms.Select(a => $"{Pattern(a.Pattern)} => {Target(a.Value)}, "))}_ => {Target(n.Default)} }}";
+
+    private string Pattern(EmitPattern pattern) => pattern.Accept(_patterns ??= new PatternPrinter(this));
+
+    /// <summary>The exhaustive printer of a pattern (a pattern kind added to the tree fails to compile here).</summary>
+    private sealed class PatternPrinter(CSharpExprPrinter printer) : IEmitPatternVisitor<string>
+    {
+        public string Visit(ConstantPattern n) => printer.Print(n.Value);
+        public string Visit(RelationalPattern n) => $"{BinarySymbol(n.Op)} {printer.Print(n.Bound)}";
+        public string Visit(AndPattern n) => $"{n.Left.Accept(this)} and {n.Right.Accept(this)}";
+    }
 
     /// <summary>The hatch's expression: the text its recording holds (one line), its holes printed in place.</summary>
     string IEmitExprVisitor<string>.Visit(UnconvertedExpr n)
@@ -275,6 +312,15 @@ internal static class ConstantText
         return text.AsSpan().IndexOfAny('.', 'E', 'e') >= 0 ? text : text + ".0";
     }
 
+    /// <summary>A float prints with the <c>f</c> suffix, so C# types it as a float; its shortest round-trip digits are the value's (<c>R</c>).</summary>
+    private static string SingleText(float f)
+    {
+        if (float.IsNaN(f)) return "float.NaN";
+        if (float.IsPositiveInfinity(f)) return "float.PositiveInfinity";
+        if (float.IsNegativeInfinity(f)) return "float.NegativeInfinity";
+        return f.ToString("R", CultureInfo.InvariantCulture) + "f";
+    }
+
     public static string Of(Constant n)
     {
         if (n.Value is null) return "null";
@@ -293,6 +339,7 @@ internal static class ConstantText
             uint u => u.ToString(CultureInfo.InvariantCulture) + "U",
             ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
             double d => DoubleText(d),
+            float f => SingleText(f),
             _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet (kb/Work PB6863)"),
         };
     }

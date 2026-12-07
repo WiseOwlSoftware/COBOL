@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -73,9 +74,17 @@ public sealed class EmitTreeLoweringTests
         string printed = CSharpPrinter.Print(module);
         var recording = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording).ToList();
         Assert.Contains(recording, o => o.Kind == RecordedKind.Statement);
-        var recorded = recording.Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(o => o.Kind == RecordedKind.Line ? [o.Text!] : Lines(Alone(o, module)));
-        Assert.Equal(recorded.Select(t => t.Trim()).Where(t => t.Length > 0), Lines(printed));
+        var expected = recording.Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(o => Expected(o, module)).ToList();
+        var printedLines = Lines(printed).ToList();
+        Assert.Equal(expected.Count, printedLines.Count);
+        for (int i = 0; i < expected.Count; i++)
+            Assert.Matches(expected[i], printedLines[i]);
 
+        // a line that holds a node (a field's initializer, kb/Work PB6882) prints the node where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
+        static IEnumerable<string> Expected(RecordedOperation o, EmitModule module) =>
+            o.Kind == RecordedKind.Line
+                ? o.Text!.Trim() is { Length: > 0 } line ? ["^" + string.Concat(EmitHole.Split(line).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"] : []
+                : Lines(Alone(o, module)).Select(l => "^" + Regex.Escape(l) + "$");
         static string Alone(RecordedOperation statement, EmitModule module) =>
             CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([statement], "test") { Origin = EmitFamily.Unconverted })], module.Declaration));
         static IEnumerable<string> Lines(string text) => text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
