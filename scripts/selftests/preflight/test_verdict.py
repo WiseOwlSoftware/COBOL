@@ -20,7 +20,7 @@ def _runner(cases: dict[str, str], rc: int = 0):
                        for i, n in enumerate(cases))
         results = "".join(f'<UnitTestResult testId="{i}" outcome="{o}"/>' for i, o in enumerate(cases.values()))
         trx.write_text(f'<?xml version="1.0"?><TestRun xmlns="{NS}"><Results>{results}</Results>'
-                       f'<TestDefinitions>{rows}</TestDefinitions></TestRun>', encoding="utf-8")
+                       f'<TestDefinitions>{rows}</TestDefinitions></TestRun>', encoding="utf-8", newline="\n")
         return rc
     return run
 

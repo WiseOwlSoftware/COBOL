@@ -50,7 +50,7 @@ def filter_of(classes: tuple[str, ...]) -> str:
 def dotnet_runner(project: str, filt: str, trx: Path) -> int:
     env = {k: v for k, v in os.environ.items() if k != UPDATE_SNAPSHOTS}
     log = trx.with_suffix(".log")
-    with log.open("w", encoding="utf-8") as out:
+    with log.open("w", encoding="utf-8", newline="\n") as out:
         return subprocess.run(["dotnet", "test", str(REPO / project), "--no-build", "--filter", filt, "--logger",
                                f"trx;LogFileName={trx.name}", "--results-directory", str(trx.parent)],
                               stdout=out, stderr=subprocess.STDOUT, env=env, cwd=REPO).returncode
