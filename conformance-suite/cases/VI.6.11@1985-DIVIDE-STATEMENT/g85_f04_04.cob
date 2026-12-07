@@ -24,7 +24,7 @@
       *> zero (§1985:VI.6.4.2 GR2); both keep Q 11 and R 22 and run ON SIZE
       *> ERROR. "If the size error occurs in the remainder, the content of
       *> the data item referenced by identifier-4 remains unchanged" while
-      *> the quotient is stored (GR4 stores it first; §1985:VI.6.4.2 GR3
+      *> the quotient is stored (GR4 stores it first; §1985:VI.6.4.2 p2
       *> unaffected resultants are stored): F: 99 / 50 is 1, remainder 49
       *> into PIC 9 is a size error, so Q4 is 1 and R4 keeps 3. Scaled
       *> items are shown through their groups (character positions only).
