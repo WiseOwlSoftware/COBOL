@@ -1,4 +1,4 @@
-## The fixed-point numeric MOVE into a native carrier is emit-tree nodes (PB6872)
+## Entry 4488 — 2026-12-07 11:42 PST — The fixed-point numeric MOVE into a native carrier is emit-tree nodes (PB6872)
 
 PB6838's P1a, the second family conversion on the PB6863 scaffold after PB6871's alphanumeric MOVE. The MOVE (kind `Convert` or `FillNumber`, no overlap, receiver not re-identified for a debugging section) into an elementary numeric receiver of a fixed-point picture held in its native carrier (`long` to 18 digits, `Int128` past them, `ulong` for an unsigned 8-byte binary item) from a numeric data item of the same kind, a fixed-point literal, ZERO, or a fill that sends a number is now one recorded statement node of family Move (`Verbs/NumericMove.cs`), with no hole and no text of its own. Every other numeric MOVE keeps `MoveEmitter.ConvertSource`'s text, each for a stated reason that kb/Work PB6886 now owns.
 
@@ -13,3 +13,4 @@ PB6838's P1a, the second family conversion on the PB6863 scaffold after PB6871's
 **What is left on the text path, and why (kb/Work PB6886).** Floating-point receivers and senders (`NumericRenderer`'s float lane is text); numeric-edited receivers and numeric-edited or LOCALE senders (the edit configuration is C# argument text); image-stored items, the 1985 and 2002 sender's-sign holder included (windows and views are PB6878's refusals; the sign capture is a C# pattern variable); unsigned 16-byte binary items (the `UInt128` narrowing is an `unchecked` reinterpretation with no node); a compiler-synthesized literal past `Int128.MaxValue`; floating-point literals, expressions, functions and every SDIDI, wide or exact sender (the arithmetic lanes); alphanumeric, national and group senders read as numbers; a containing program's GLOBAL receiver (its profile's owner type is no fact of the model). `NumX` stays the text of every unconverted numeric family.
 
 **The measure.** `NumericMove.cs` 131 lines, `NumValue.cs` 16; printer lines added: none.
+
