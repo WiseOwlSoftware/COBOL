@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
 /// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and native index-data-item receivers with an amount that is an
 /// integer literal, an index-name or an index data item; Format 3 (external switches); Format 14 (a dynamic table's capacity) with the same amounts. The amount is evaluated ONCE through
-/// the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2 a) 1, GR3, GR29: a value that "does not result in an integer", or lies outside the implementor range, is the unsuccessful
+/// the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not result in an integer", or lies outside the implementor range, is the unsuccessful
 /// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is a numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
 /// to convert), a receiver that is a numeric data item (<c>ArithmeticEmitter.StoreArith</c>), an index data item stored through an image window, a receiver with object-property accessors

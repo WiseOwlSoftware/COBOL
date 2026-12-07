@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// ⛔ THE SET STATEMENT IS EMIT-TREE NODES WHERE ITS OPERANDS HAVE A TREE (kb/Work PB6874; the plan's P1a-4). An index-name or index-data-item SET with an integer-literal,
 /// index-name or index-data-item amount, an external-switch SET, and a pointer copy are recorded statement nodes with no hole and no text of their own: the amount is
-/// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2 a) 1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
+/// landed ONCE through <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1 and GR3: a value that is not an integer, or lies outside the implementor range, is the unsuccessful
 /// statement with every receiver unchanged), and every receiver is stored inside the landing's success leg. A SET whose amount is a numeric data item, an arithmetic expression, or whose
 /// receiver is a numeric data item keeps the text <c>SetEmitter</c> writes, so one program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
 /// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
