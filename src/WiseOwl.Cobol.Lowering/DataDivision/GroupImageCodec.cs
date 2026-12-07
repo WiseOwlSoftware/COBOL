@@ -637,12 +637,12 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             BitImageCodec.EmitBitGroupFaces(group, w);
             return;
         }
-        w.Line($"public readonly string AsImage() => {(members.Count > 0 ? string.Join(" + ", members.Select(AsImageOf)) : "\"\"")};");
+        w.Line($"public readonly string {RecordStructMembers.AsImageName}() => {(members.Count > 0 ? string.Join(" + ", members.Select(AsImageOf)) : "\"\"")};");
         // ⛔ A RECEIVED MESSAGE IS STORED BY THIS SAME FromImage (kb/Work PB4957; §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the
         // message"): a tag's positions decode as a file record's do, and a token of the SENDING run unit, which this one cannot decode, is resolved against the
         // slots the message carries beside its image afterwards (AsyncMessaging.Resolved), so there is no second receiving half to skip it.
         if (!group.ElementRecordImageCapable) return;   // one-way (PB244): no FromImage over an object leaf, which has no token
-        using (w.Block("public void FromImage(string __s)"))
+        using (w.Block($"public void {RecordStructMembers.FromImageName}(string __s)"))
         {
             w.Line($"__s = {RuntimeApi.StrStore("__s", $"{members.Sum(f => f.Width)}")};");   // pad/truncate to the image width
             int off = 0;
