@@ -55,30 +55,42 @@ def case_cd_second_option_names_follow_the_implicit_order(expect):
                  _issues(cd, "MD", "MT", "ST", "TL", "EK", "SK"), ["MD", "MT", "TL"])
 
 
-def case_collated_results_are_portable_only_under_standard_1(expect):
-    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X."]
-    shown = ["FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (FUNCTION CHAR (67))", 'FUNCTION MAX ("A" W)',
-             'FUNCTION MIN ("A" "B") (1:1)', "FUNCTION MAX (FUNCTION CHAR (67) W)"]
-    refused = [(f"FUNCTION {n}", "a function result: " + T.COLLATED_CLASS) for n in ("CHAR", "UPPER-CASE", "MAX", "MIN", "MAX")]
+def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
+    # R2-2: ORD, CHAR, and ORD-MAX, ORD-MIN, MAX, MIN of arguments not all numeric read the program collating sequence,
+    # the native one unless the program fixes it (§1985:VI.4.4.4 GR6; §1985:C.2 item 83; §1989:A.2.31.4 RV1).
+    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X.", "       01 N PIC 99.", "       01 E PIC ZZ9."]
+    statements = ["MOVE FUNCTION ORD ('D') TO E", "DISPLAY FUNCTION CHAR (67)",
+                  "DISPLAY FUNCTION UPPER-CASE (FUNCTION CHAR (67))", "MOVE FUNCTION ORD-MAX ('A' W) TO E",
+                  "IF FUNCTION MIN ('A' 'B') = 'A' DISPLAY 'Y'.", "MOVE FUNCTION ORD-MIN (N 4) TO E",
+                  "MOVE FUNCTION MAX (N 3) TO E", "DISPLAY FUNCTION UPPER-CASE (W)"]
+    refused = ["FUNCTION ORD", "FUNCTION CHAR", "FUNCTION CHAR", "FUNCTION ORD-MAX", "FUNCTION MIN"]
 
-    def why(*environment):
+    def found(*environment):
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *environment, "       DATA DIVISION.", *data,
-                    "       PROCEDURE DIVISION.", *("           DISPLAY " + x for x in shown), "           STOP RUN.")
-        return [(i.operand, i.why) for i in T.display_issues(got)]
+                    "       PROCEDURE DIVISION.", *("           " + x for x in statements), "           STOP RUN.")
+        return [i.operand for i in T.collating_issues(got)]
 
     config = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION."]
-    expect.equal("no PROGRAM COLLATING SEQUENCE: the character CHAR, MAX and MIN choose is the implementor's "
-                 "(§1989:A.2.9.4 RV2, §2023:15.59.4 RV1), and so is a function of one", why(), refused)
-    expect.equal("a sequence that is STANDARD-1 fixes each (§2023:12.3.7.4 GR7c)", why(
+    expect.equal("no PROGRAM COLLATING SEQUENCE: each result that reads the sequence is refused wherever it goes; "
+                 "numeric arguments compare by value", found(), refused)
+    expect.equal("a sequence that is STANDARD-1 fixes each (§2023:12.3.7.4 GR7c)", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
         "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1."), [])
-    expect.equal("the FOR ALPHANUMERIC form names it too", why(
+    expect.equal("an ordinal under an alphabet the program defines by literals (§1985:VI.4.5.2 format)", found(
+        *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S1.",
+        "       SPECIAL-NAMES. ALPHABET S1 IS 'A' THRU 'Z'."), [])
+    expect.equal("the FOR ALPHANUMERIC form names it too", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE",
         "           FOR NATIONAL IS N1 FOR ALPHANUMERIC S1.",
-        "       SPECIAL-NAMES. ALPHABET S1 FOR ALPHANUMERIC IS STANDARD-1."), [])
-    expect.equal("a NATIVE alphabet, and a STANDARD-1 one the clause does not name, leave it the implementor's", why(
+        "       SPECIAL-NAMES. ALPHABET S1 FOR ALPHANUMERIC IS STANDARD-2."), [])
+    expect.equal("a NATIVE alphabet, and a fixed one the clause does not name, leave it the implementor's", found(
         *config, "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS S2.",
         "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1 ALPHABET S2 IS NATIVE."), refused)
+    expect.equal("the DISPLAY lint shows CHAR's result as the alphanumeric item it is",
+                 [i.operand for i in T.display_issues(_toks(
+                     "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.", *data,
+                     "       PROCEDURE DIVISION.", "           DISPLAY FUNCTION CHAR (67) FUNCTION MAX (W 'A').",
+                     "           STOP RUN."))], [])
 
 
 def case_contained_program_reads_its_containers_special_names(expect):
@@ -139,10 +151,10 @@ def case_function_results_are_judged_by_their_standard_type(expect):
     shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
              "FUNCTION CHAR (67)", "FUNCTION UPPER-CASE (W) (2:2)", "FUNCTION UPPER-CASE (FUNCTION REVERSE (W))",
              "FUNCTION MAX (N N)", "FUNCTION LENGTH (W)", "FUNCTION UPPER-CASE (N)", "FUNCTION MIN (W 4)"]
-    expect.equal("an alphanumeric result passes (§2023:15.97.1); a collated one (MAX of alphanumeric arguments, CHAR), "
-                 "a numeric result, an unlisted function and a mixed argument list are refused", _issues(data, *shown),
-                 ["FUNCTION MAX", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE",
-                  "FUNCTION MIN"])
+    expect.equal("an alphanumeric result passes (§2023:15.97.1), CHAR's and MAX's of alphanumeric arguments with it "
+                 "(which character they choose is collating_issues'); a numeric result, an unlisted function and a "
+                 "mixed argument list are refused", _issues(data, *shown),
+                 ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
 
 
 def case_index_name_spelled_object_is_no_object_reference(expect):
@@ -266,6 +278,7 @@ def _offered(data, *statements):
 
 READ = "an item whose representation is the implementor's, its value read from bytes written another way"
 OVERLAP = "its operands share storage and are not one entry"
+HOLDS = "an item holding bytes whose representation is the implementor's"
 
 
 def case_storage_a_computational_item_written_only_by_its_own_description(expect):
@@ -281,6 +294,27 @@ def case_storage_a_computational_item_written_only_by_its_own_description(expect
                  ["B", "BR", "P"])
 
 
+def case_storage_bytes_flow_out_of_a_representation(expect):
+    # R2-1: §1985:VI.6.19.4 GR5 moves a group's bytes with no conversion, so the receiver holds the implementor's
+    # representation of the items the sender holds, whatever its own description.
+    data = ["       01 G.", "          05 GX PIC X.", "          05 GB PIC S9(4) COMP.", "       01 X PIC X(3).",
+            "       01 S3 PIC S9(3).", "       01 T.", "          05 T1 PIC X.", "          05 T2 PIC XX.",
+            "       01 H.", "          05 HX PIC X.", "          05 HB PIC S9(4) COMP.", "       01 U PIC X(3)."]
+    expect.equal("a group holding a COMP item moved to an alphanumeric item",
+                 _storage(data, "MOVE 5 TO GB", "MOVE G TO X", "DISPLAY X"), [("X", HOLDS)])
+    expect.equal("a signed display item moved to a group of alphanumeric items",
+                 _storage(data, "MOVE -12 TO S3", "MOVE S3 TO T", "DISPLAY T1 T2"), [("T1", HOLDS), ("T2", HOLDS)])
+    expect.equal("a copy of a copy is followed, in either order of the statements",
+                 _storage(data, "MOVE T TO U", "DISPLAY U", "MOVE S3 TO T"), [("U", HOLDS)])
+    expect.equal("an elementary copy of such an item is refused where it reads it",
+                 _storage(data, "MOVE G TO X", "MOVE X TO U"), [("X", HOLDS)])
+    expect.equal("a group moved to a group of the same layout is an item-for-item copy (R2-3, §1985:VI.5.14.4 GR8)",
+                 _storage(data, "MOVE 1 TO GB", "MOVE G TO H", "MOVE HB TO E-ED", "DISPLAY HX"), [])
+    expect.equal("and carries a foreign value across",
+                 _storage(data, "MOVE SPACES TO G", "MOVE G TO H", "MOVE HB TO E-ED"), [("HB", READ)])
+    expect.equal("the receiver of the copy is written there, not read", _storage(data, "MOVE G TO X"), [])
+
+
 def case_storage_file_records(expect):
     toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
                  "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
@@ -288,10 +322,44 @@ def case_storage_file_records(expect):
                  "       01 FR PIC X(4).", "       01 FN.", "          05 FB PIC S9(4) COMP.", "       FD K.",
                  "       01 KR.", "          05 KB PIC S9(4) COMP.", "       WORKING-STORAGE SECTION.", "       01 W.",
                  "          05 WB PIC S9(4) COMP.", "       01 V.", "          05 VB PIC S9(4) COMP.",
+                 "          05 VX PIC X.",
                  "       PROCEDURE DIVISION.", "           READ F INTO W.", "           READ K.",
                  "           WRITE KR FROM V.", "           DISPLAY 'X' FB WB KB VB.")
-    expect.equal("two records of one file share storage; READ INTO and WRITE FROM move a group as characters; a plain "
-                 "READ is judged by the declarations", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "KB", "WB"])
+    expect.equal("two records of one file share storage and a READ writes both; READ INTO and WRITE FROM move a group "
+                 "of another layout as characters", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "KB", "WB"])
+
+
+def case_storage_other_copies(expect):
+    # R2-5: an UNSTRING into a group, a MOVE CORRESPONDING pair with a group in it, a CALL whose callee describes the
+    # argument another way.
+    data = ["       01 S PIC X(6).", "       01 G.", "          05 GB PIC S9(4) COMP.", "       01 G1.",
+            "          05 K PIC XX.", "       01 G2.", "          05 K.", "             10 KB PIC S9(4) COMP.",
+            "       01 G3.", "          05 K.", "             10 KX PIC XX."]
+    expect.equal("UNSTRING INTO a group", _storage(data, "UNSTRING S DELIMITED BY ',' INTO G", "MOVE GB TO E-ED"),
+                 [("GB", READ)])
+    expect.equal("an UNSTRING into elementary items with DELIMITER IN and COUNT IN phrases writes none as characters",
+                 _storage(data, "UNSTRING S DELIMITED BY ',' INTO S DELIMITER IN S COUNT IN GB", "MOVE GB TO E-ED"), [])
+    expect.equal("MOVE CORRESPONDING whose receiving pair is a group",
+                 _storage(data, "MOVE CORRESPONDING G1 TO G2", "MOVE KB TO E-ED"), [("KB", READ)])
+    expect.equal("and whose sending pair is one",
+                 _storage(data, "MOVE 3 TO KB", "MOVE CORR G2 TO G1", "DISPLAY K OF G1"), [("K", HOLDS)])
+    expect.equal("a pair of two groups is no CORRESPONDING pair of a MOVE (§1985:VI.6.19.4 GR4 b)",
+                 _storage(data, "MOVE CORR G2 TO G3", "DISPLAY KX"), [])
+
+    def call(callee_linkage, *callee):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", *data, "       01 E-ED PIC +9999.", "       PROCEDURE DIVISION.",
+                     "           CALL 'SUB' USING G.", "           MOVE GB TO E-ED.", "           STOP RUN.",
+                     "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. SUB.", "       DATA DIVISION.",
+                     "       LINKAGE SECTION.", *callee_linkage, "       PROCEDURE DIVISION USING L.",
+                     *("           " + c for c in callee), "           EXIT PROGRAM.", "       END PROGRAM SUB.",
+                     "       END PROGRAM P.")
+        return sorted({(i.operand, i.why.split(":")[0]) for i in T.storage_issues(toks)})
+
+    expect.equal("a CALL BY REFERENCE whose callee describes the argument another way",
+                 call(["       01 L PIC XX."], "MOVE 'AB' TO L.", "DISPLAY L."), [("GB", READ), ("L", HOLDS)])
+    expect.equal("a callee that describes it alike", call(["       01 L.", "          05 LB PIC S9(4) COMP."],
+                                                          "ADD 1 TO LB."), [])
 
 
 def case_storage_overlapping_move(expect):
@@ -307,22 +375,32 @@ def case_storage_overlapping_move(expect):
 def case_storage_redefines_either_way(expect):
     data = ["       01 A1.", "          05 AD PIC 9(4) VALUE 1234.", "       01 A2 REDEFINES A1.",
             "          05 AB PIC 9(4) COMP.", "       01 C1 PIC S9(4) COMP.", "       01 C2 REDEFINES C1 PIC XX."]
-    expect.equal("the redefining computational item and the redefined one are each refused",
-                 _storage(data, "MOVE AB TO E-ED", "IF C1 = 0 DISPLAY 'Z'."), [("AB", READ), ("C1", READ)])
-    expect.equal("neither is offered to the rewrite; the display item is", _offered(data, "DISPLAY AB C1"), ["AD"])
-    expect.equal("a display item sharing storage is not (its characters are the standard's)", _storage(data, "DISPLAY AD"),
+    expect.equal("a computational item whose area another description writes (a VALUE, a name the program uses) is "
+                 "refused", _storage(data, "MOVE AB TO E-ED", "MOVE 'AB' TO C2", "IF C1 = 0 DISPLAY 'Z'."),
+                 [("AB", READ), ("C1", READ)])
+    expect.equal("one written only through its own description is not (R2-3)",
+                 _storage(data, "MOVE 7 TO C1", "MOVE C1 TO E-ED"), [])
+    expect.equal("the display item redefined by a named computational one holds its bytes; an unwritten redefinition "
+                 "leaves C1 offered", _offered(data, "DISPLAY AB C1"), ["C1"])
+    expect.equal("a display item sharing storage with an unwritten view is not refused", _storage(data, "DISPLAY AD"),
                  [])
+    expect.equal("a display item whose area a computational view writes is (its bytes are the implementor's)",
+                 _storage(data, "MOVE 5 TO AB", "DISPLAY AD"), [("AD", HOLDS)])
     expect.equal("an item of a signed display redefinition is (its sign is the implementor's)",
-                 _storage(["       01 S1 PIC S9(3).", "       01 S2 REDEFINES S1 PIC X(3)."], "MOVE S1 TO E-ED"),
-                 [("S1", READ)])
+                 _storage(["       01 S1 PIC S9(3).", "       01 S2 REDEFINES S1 PIC X(3)."], "MOVE 'ABC' TO S2",
+                          "MOVE S1 TO E-ED"), [("S1", READ)])
 
 
 def case_storage_renames_span(expect):
     data = ["       01 R.", "          05 RA PIC XX.", "          05 RB PIC 9(4) BINARY.", "          05 RC PIC X.",
             "       66 RM RENAMES RA THRU RB.", "       01 Q.", "          05 QG.", "             10 QB PIC 9(4) BINARY.",
-            "       66 QR RENAMES QG."]
-    expect.equal("an item a THRU span or a RENAMES of its group covers is refused; the span itself is a group",
-                 _storage(data, "MOVE RB TO E-ED", "MOVE QB TO E-ED", "MOVE RM TO RA"), [("QB", READ), ("RB", READ)])
+            "       66 QR RENAMES QG.", "       01 X4 PIC X(4)."]
+    expect.equal("an item a THRU span or a RENAMES of its group writes as characters is refused, and so is what the "
+                 "span is copied to", _storage(data, "MOVE 'ABCD' TO RM", "MOVE SPACES TO QR", "MOVE RB TO E-ED",
+                                               "MOVE QB TO E-ED", "MOVE QR TO X4", "DISPLAY X4"),
+                 [("QB", READ), ("RB", READ), ("X4", HOLDS)])
+    expect.equal("a span the program never writes leaves its items their own (§1985:VI.5.11.4 GR1)",
+                 _storage(data, "MOVE 1 TO RB QB", "MOVE RB TO E-ED", "MOVE QB TO E-ED"), [])
 
 
 def case_storage_written_as_characters(expect):

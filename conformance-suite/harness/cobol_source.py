@@ -586,6 +586,7 @@ class SourceUnit:
     data: list[Token] = field(default_factory=list)
     procedure: list[Token] = field(default_factory=list)
     container: int | None = None  # the index, in `source_units`' list, of the unit that directly contains this one
+    name: str | None = None  # the name its PROGRAM-ID (or other unit) paragraph gives it, as a CALL names it
 
 
 def source_units(tokens: list[Token]) -> list[SourceUnit]:
@@ -614,6 +615,9 @@ def source_units(tokens: list[Token]) -> list[SourceUnit]:
             elif open_units and open_units[-1] == len(units) - 1:
                 open_units.pop()  # a unit with no division of its own contains none: this one takes its place
             units[-1].container = open_units[-1] if open_units else None
+            named = tokens[i + 2] if i + 2 < len(tokens) and nxt is not None and nxt.kind == PERIOD else None
+            if named is not None and named.kind in (WORD, ALPHANUMERIC):
+                units[-1].name = named.text.strip("'\"").upper() if named.kind == ALPHANUMERIC else named.upper
             open_units.append(len(units) - 1)
             division = None
             i += 1
@@ -752,6 +756,9 @@ class _Entry:
     redefines: str | None = None
     record_area: str | None = None  # the file-name of the FD or SD a level-1 record is subordinate to
     indexes: list[str] = field(default_factory=list)
+    occurs: tuple[str, ...] = ()  # the words of an OCCURS clause's integers and DEPENDING phrase, which a layout compares
+    value: bool = False  # a VALUE clause gives the item its initial content
+    usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
 
 
 def _entries(tokens: list[Token]) -> list[_Entry]:
@@ -825,11 +832,15 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             e.group_usage = NATIONAL_CLASS if words[j] == "NATIONAL" else BOOLEAN_CLASS if words[j] == "BIT" else None
         elif w == "INDEXED":
             e.indexes.extend(words[j] for j in _slot_names(rest, i, screen))
+        elif w == "OCCURS":
+            e.occurs = tuple(x for x in words[i + 1:i + 6] if x.isdigit() or x in ("TO", "DEPENDING"))
     clause_words = [w for i, w in enumerate(words) if i not in operands]
     e.blank_when_zero = "BLANK" in clause_words
     e.sum_counter = "SUM" in clause_words
     e.is_global = "GLOBAL" in clause_words
+    e.value = level != 88 and bool({"VALUE", "VALUES"} & set(clause_words))
     e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
+    e.usage_word = next((w for w in clause_words if w not in ("USAGE", "IS") and _usage_class([w]) is not None), None)
     return e
 
 
@@ -1135,7 +1146,7 @@ class _Tree:
     def _renamed_classes(self, i: int) -> set[str]:
         """What a DISPLAY of the 66-level entry `i` shows: without THRU "all of the data attributes of data-name-2
         become the data attributes for data-name-1", with it a group holding the elementary items from data-name-2
-        through data-name-3 (§1985:VI.5.11.4 GR 1-2), so what that storage holds."""
+        through data-name-3 (§1985:VI.5.11.4 GR2, GR1), so what that storage holds."""
         e = self.entries[i]
         first = self._renamed(i, e.rename_from)
         if first is None:
@@ -1150,8 +1161,8 @@ class _Tree:
 
     def renamed_span(self, i: int) -> list[int] | None:
         """The entries the storage of the 66-level entry `i` covers: with THRU every entry from data-name-2 through
-        data-name-3 and the items data-name-3 holds (§1985:VI.5.11.4 GR2), without it data-name-2 and the items it holds
-        (GR1); None when a name it renames is not in the record above it."""
+        data-name-3 and the items data-name-3 holds (§1985:VI.5.11.4 GR1), without it data-name-2 and the items it holds
+        (GR2); None when a name it renames is not in the record above it."""
         e = self.entries[i]
         first = self._renamed(i, e.rename_from)
         if first is None:
@@ -1187,26 +1198,6 @@ class _Tree:
             return True
         areas = {self.area[x]: x for x in a if self.area_shared[x]}
         return any(self.area[y] in areas and areas[self.area[y]] != y for y in b if self.area_shared[y])
-
-    def representation_elsewhere(self, i: int) -> str | None:
-        """Why the bytes of the elementary entry `i`, an item whose representation is the implementor's (`_own_storage`),
-        may be written through a description other than its own, so that its value is the reading of another
-        description's bytes; None when only its own description writes it. Another entry describes its storage
-        (REDEFINES either way, the records of one file, SAME RECORD AREA), or a 66-level entry renames a span or a group
-        that holds it (§1985:VI.5.11.4 GR2: "an alphanumeric group item"); a 66-level entry renaming the item alone has
-        its own attributes (GR1) and writes it as it is described."""
-        if any(self.area_shared[a] for a in self.lineage(i)):
-            return "another entry describes its storage (REDEFINES, the records of one file, SAME RECORD AREA)"
-        for k, e in enumerate(self.entries):
-            if e.level != 66:
-                continue
-            target = self._renamed(k, e.rename_from)
-            if e.rename_thru is None and (target is None or not self.is_group(target)):
-                continue
-            span = self.renamed_span(k)
-            if span is not None and i in span:
-                return f"the RENAMES entry {e.name} describes its storage as an alphanumeric group"
-        return None
 
     def display_classes(self, i: int) -> set[str] | None:
         """What a DISPLAY of entry `i` shows: its class, or for a group (ISO 13.18.29.4 GR 3: alphanumeric unless a
@@ -1336,7 +1327,9 @@ def data_items(tokens: list[Token], procedure: list[Token] = ()) -> dict[str, li
     from bytes written through another description (`_StorageFlow`, over the statements of `procedure`) has none: its
     value is not portable, however it is shown."""
     tree = _Tree(_entries(tokens), ())
-    foreign = _StorageFlow(tree, [list(procedure)]).foreign
+    flow = _StorageFlow(tree, [list(procedure)])
+    _settle(flow.transfers)
+    foreign = flow.foreign
     found: dict[str, list[DataItem]] = {}
 
     def edited(i: int) -> EditableItem | None:
@@ -1439,26 +1432,51 @@ def _statement_words(tokens: list[Token], j: int) -> list[str | None]:
     return [x.upper if x.kind == WORD else None for x in tokens[j:k]]
 
 
+@dataclass(frozen=True)
+class _Transfer:
+    """A copy of bytes with no conversion into the storage of `target` (a flow and the entries it names): from the
+    storage of `source`, or from characters no description holds (None: a literal, a figurative constant, an ACCEPT, an
+    INSPECT). `whole` when the source's bytes fill the target from its first byte, so two identical layouts map item to
+    item; `into` is why an item of the target whose representation is the implementor's then holds another
+    description's bytes, `out` why any item of the target holds bytes of such an item."""
+
+    source: tuple["_StorageFlow", tuple[int, ...]] | None
+    target: tuple["_StorageFlow", tuple[int, ...]]
+    into: str
+    out: str
+    whole: bool = True
+
+
+#: Why a statement's move writes characters with no conversion.
+_NO_CONVERSION = "(§1985:VI.6.19.4 GR5; §2023:14.9.25.4 GR4)"
+
+
 class _StorageFlow:
-    """The entries of one data division (`_Tree`) whose value may be read from bytes written through another
-    description, and the MOVE statements whose operands share storage.
+    """The entries of one data division (`_Tree`) whose value may be read from bytes another description wrote, and the
+    MOVE statements whose operands share storage.
 
     An item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
     §1985:VI.5.14.4 GR3 "Each implementor specifies the precise effect of the USAGE IS BINARY clause upon the alignment
     and representation of the data item in the storage of the computer", GR4 the same of COMPUTATIONAL) has a portable
-    VALUE only while its own description writes it: a value read from bytes another description wrote is a reading of
-    that representation. Its bytes are written another way when another entry describes its storage
-    (`_Tree.representation_elsewhere`) or when a statement writes them as characters: a MOVE to a group holding it, or to
-    it from a group, which "is treated exactly as if it were an alphanumeric to alphanumeric elementary move, except that
-    there is no conversion of data" (§1985:VI.6.19.4 GR5), the same move a READ or RETURN INTO makes, an ACCEPT, an
-    INSPECT REPLACING or CONVERTING, and a WRITE, REWRITE or RELEASE FROM of a record holding it. INITIALIZE writes each
-    elementary item by its own description, "as if a series of MOVE statements had been written, each of which has an
-    elementary item as its receiving field" (§1985:VI.6.17.4 GR2), and so does MOVE CORRESPONDING; a STRING or UNSTRING
-    receiver is an elementary display item. A plain READ is judged by the declarations alone: a record a file the test did
-    not write fills is not seen.
+    value only while its own description writes it, and its bytes are portable nowhere else. So the flow follows bytes
+    both ways through every copy that makes no conversion (a `_Transfer`): a MOVE to or from a group, or to or from a
+    reference-modified item, which "is treated exactly as if it were an alphanumeric to alphanumeric elementary move,
+    except that there is no conversion of data" (§1985:VI.6.19.4 GR5), the same move a READ or RETURN INTO, a WRITE,
+    REWRITE or RELEASE FROM and a MOVE CORRESPONDING pair with a group in it make, an UNSTRING into a group or a STRING
+    of one, an ACCEPT and an INSPECT REPLACING or CONVERTING, a CALL whose callee describes an argument (`storage_issues`)
+    and another entry describing the same storage (REDEFINES, the records of one file, SAME RECORD AREA) that the program
+    writes: by a VALUE clause, by naming an item of it, or, for a file's records, by reading the file. A copy into an item
+    whose representation is the implementor's from another description makes its value foreign; a copy of such an item's
+    bytes, or of a foreign item's, into any other description makes that item's value foreign too. A copy between two
+    identical layouts maps each item to its twin, which then holds the same representation in the same description
+    (§1985:VI.5.14.4 GR8: "no conversion of the index data item takes place"), so only a foreign value passes over.
+    INITIALIZE writes each elementary item by its own description, "as if a series of MOVE statements had been written,
+    each of which has an elementary item as its receiving field" (§1985:VI.6.17.4 GR2), and so does a MOVE CORRESPONDING
+    pair of two elementary items.
 
-    The receivers are read in `procedures`, every procedure division of the compilation group, so a contained program's
-    write of a GLOBAL group counts; a name the division does not declare is no receiver of it."""
+    The statements are read in `procedures`, every procedure division of the compilation group, so a contained program's
+    write of a GLOBAL group counts; a name the division does not declare is none of its storage. `_settle` carries the
+    transfers to their fixed point."""
 
     def __init__(self, tree: _Tree, procedures: Iterable[list[Token]]) -> None:
         self.tree = tree
@@ -1467,13 +1485,15 @@ class _StorageFlow:
             if e.name is not None and e.level != 88:
                 self.by_name.setdefault(e.name, []).append(i)
         self.foreign: dict[int, str] = {}
-        for i in range(len(tree.entries)):
-            if self._observable(i) and (why := tree.representation_elsewhere(i)) is not None:
-                self.foreign[i] = why
+        self.transfers: list[_Transfer] = []
+        self.receiving: set[int] = set()  # the id of each token naming the receiver of a transfer: a write, no read
+        self.read_files: set[str] = set()
+        procedures = [list(p) for p in procedures]
         for procedure in procedures:
-            self._receivers(procedure)
+            self._statements(procedure)
+        self._areas({t.upper for p in procedures for t in p if t.kind == WORD})
 
-    def _observable(self, i: int) -> bool:
+    def representation(self, i: int) -> bool:
         """Is entry `i` an elementary item whose representation is the implementor's?"""
         e = self.tree.entries[i]
         return (e.level not in (66, 88) and not self.tree.is_group(i)
@@ -1494,50 +1514,194 @@ class _StorageFlow:
         return out
 
     def is_group(self, op: _Operand) -> bool:
-        """Does `op` name a group, or a 66-level entry of more than one entry (an alphanumeric group, §1985:VI.5.11.4 GR2)?"""
+        """Does `op` name a group, or a 66-level entry of more than one entry (a group item, §1985:VI.5.11.4 GR1)?"""
         return any(self.tree.is_group(i) or (self.tree.entries[i].level == 66 and len(self.tree.renamed_span(i) or []) > 1)
                    for i in self._named(op))
 
-    def value_read(self, op: _Operand) -> str | None:
-        """Why the value a reference `op` to an elementary item reads may be another description's bytes, or None."""
+    def value_read(self, op: _Operand) -> tuple[int, str] | None:
+        """The entry and why the value a reference `op` to an elementary item reads may be another description's
+        bytes, or None."""
         if self.is_group(op):
             return None
-        return next((self.foreign[i] for i in self.storage(op) if i in self.foreign), None)
+        return next(((i, self.foreign[i]) for i in self.storage(op) if i in self.foreign), None)
 
-    def _written(self, op: _Operand, why: str, as_characters: bool) -> None:
-        """Mark what a statement writing `op` writes as characters: the items a group operand holds, and the operand
-        itself when `as_characters` (a group sender, an implied move, an ACCEPT) or it is reference modified."""
-        if not (as_characters or op.refmod or self.is_group(op)):
+    def layout(self, roots: Iterable[int]) -> list[tuple[int, tuple]]:
+        """The elementary items the storage of `roots` holds, in order, each with what decides its bytes: its PICTURE
+        (repetitions written out), usage, SIGN and SYNCHRONIZED clauses, BLANK WHEN ZERO and the OCCURS clauses of it and
+        the groups between it and its root."""
+        tree, roots = self.tree, list(roots)
+        held = set(roots)
+        top = [r for r in roots if not any(a in held for a in tree.lineage(r)[1:])]
+        out: list[tuple[int, tuple]] = []
+
+        def usage(j: int) -> str | None:
+            return next((tree.entries[a].usage_word for a in tree.lineage(j) if tree.entries[a].usage_word), None)
+
+        def walk(j: int, occurs: tuple, root: bool) -> None:
+            e = tree.entries[j]
+            if e.level in (66, 88):
+                return
+            occurs = occurs if root else occurs + (e.occurs,)
+            if tree.kids[j]:
+                for k in tree.kids[j]:
+                    walk(k, occurs, False)
+                return
+            pic = re.sub(r"(.)\((\d+)\)", lambda m: m.group(1) * int(m.group(2)), (e.picture or "").upper())
+            out.append((j, (pic, usage(j), tree.sign[j], tree.sign_position[j], tree.synchronized[j],
+                            e.blank_when_zero, occurs)))
+
+        for r in top:
+            walk(r, (), True)
+        return out
+
+    def _mark(self, i: int, why: str) -> bool:
+        if i in self.foreign:
+            return False
+        self.foreign[i] = why
+        return True
+
+    def _transfer(self, source: Iterable[int] | None, target: Iterable[int], at: str, how: str = "writes it as "
+                  "characters", whole: bool = True) -> None:
+        target = tuple(target)
+        if not target:
             return
-        for i in self.storage(op):
-            for j in self.tree._subtree(i):
-                if self._observable(j):
-                    self.foreign.setdefault(j, why)
+        source = tuple(source) if source is not None else ()
+        self.transfers.append(_Transfer(
+            (self, source) if source else None, (self, target), f"{at} {how} {_NO_CONVERSION}",
+            f"{at} copies into it, with no conversion, bytes of an item whose representation is the implementor's "
+            f"{_NO_CONVERSION}", whole))
 
-    def _receivers(self, tokens: list[Token]) -> None:
+    def _move(self, sender: _Operand | None, receiver: _Operand, at: str, *, as_characters: bool = False,
+              how: str = "writes it as characters", whole: bool = True) -> None:
+        """The transfer a statement makes moving `sender` (None: characters no description holds) to `receiver`, when the
+        move makes no conversion: either is a group or reference modified, or `as_characters`."""
+        grouped = receiver.refmod or self.is_group(receiver) or (
+            sender is not None and (sender.refmod or self.is_group(sender)))
+        if not (as_characters or grouped):
+            return
+        self.receiving.add(id(receiver.token))
+        refmod = receiver.refmod or (sender is not None and sender.refmod)
+        self._transfer(self.storage(sender) if sender is not None else None, self.storage(receiver), at, how,
+                       whole and not refmod)
+
+    def _records(self, file: str) -> list[int]:
+        return [i for i, e in enumerate(self.tree.entries) if e.level == 1 and e.record_area == file]
+
+    def _statements(self, tokens: list[Token]) -> None:
         for j, t in enumerate(tokens):
             if t.kind != WORD:
                 continue
             verb = t.upper
             words = _statement_words(tokens, j) if verb in (
-                "MOVE", "READ", "RETURN", "INSPECT", "WRITE", "REWRITE", "RELEASE") else []
-            at = f"at line {t.line}"
-            if verb == "MOVE" and "TO" in words and words[1] not in ("CORRESPONDING", "CORR"):
+                "MOVE", "READ", "RETURN", "INSPECT", "WRITE", "REWRITE", "RELEASE", "STRING", "UNSTRING") else []
+            at = f"the {verb} at line {t.line}"
+            if verb == "MOVE" and "TO" in words and words[1] in ("CORRESPONDING", "CORR"):
+                self._corresponding(_operand(tokens, j + 2), _operand(tokens, j + words.index("TO") + 1), at)
+            elif verb == "MOVE" and "TO" in words:
                 sender = _operand(tokens, j + 1)
-                group_sender = sender is not None and sender.end == j + words.index("TO") and self.is_group(sender)
+                if sender is not None and sender.end != j + words.index("TO"):
+                    sender = None  # a literal, a figurative constant or a function: characters no entry holds
                 for r in _operand_list(tokens, j + words.index("TO") + 1):
-                    self._written(r, f"the MOVE {at} writes it as characters (§1985:VI.6.19.4 GR5; "
-                                     f"§2023:14.9.25.4 GR4)", group_sender)
-            elif verb in ("READ", "RETURN") and "INTO" in words:
-                for r in _operand_list(tokens, j + words.index("INTO") + 1):
-                    self._written(r, f"the {verb} INTO {at} moves a record to it as characters", True)
+                    self.receiving.add(id(r.token))  # a MOVE writes its receiver, whatever it held before
+                    self._move(sender, r, at)
+            elif verb in ("READ", "RETURN") and j + 1 < len(tokens) and tokens[j + 1].kind == WORD:
+                file = tokens[j + 1].upper
+                self.read_files.add(file)
+                if "INTO" in words:
+                    records = self._records(file)
+                    for r in _operand_list(tokens, j + words.index("INTO") + 1):
+                        self.receiving.add(id(r.token))
+                        for record in records or [None]:
+                            self._transfer(None if record is None else [record], self.storage(r), f"the {verb} INTO "
+                                           f"at line {t.line}", "moves a record to it as characters")
             elif verb == "ACCEPT" and (r := _operand(tokens, j + 1)) is not None:
-                self._written(r, f"the ACCEPT {at} writes it as characters", True)
+                self._move(None, r, at, as_characters=True)
             elif verb == "INSPECT" and ("REPLACING" in words or "CONVERTING" in words) and (
                     r := _operand(tokens, j + 1)) is not None:
-                self._written(r, f"the INSPECT {at} replaces its characters", True)
+                self._move(None, r, at, as_characters=True, how="replaces its characters")
             elif verb in ("WRITE", "REWRITE", "RELEASE") and "FROM" in words and (r := _operand(tokens, j + 1)) is not None:
-                self._written(r, f"the {verb} FROM {at} moves a group to its record as characters", False)
+                self._move(_operand(tokens, j + words.index("FROM") + 1), r, f"the {verb} FROM at line {t.line}",
+                           how="moves a group to its record as characters")
+            elif verb == "UNSTRING" and "INTO" in words and (sender := _operand(tokens, j + 1)) is not None:
+                for r in self._unstring_receivers(tokens, j + words.index("INTO") + 1):
+                    self._move(sender, r, at, whole=False)
+            elif verb == "STRING" and "INTO" in words and (r := _operand(tokens, j + words.index("INTO") + 1)) is not None:
+                k = j + 1
+                while k < j + words.index("INTO"):
+                    op = _operand(tokens, k)
+                    if op is None or op.name == "DELIMITED":
+                        k += 1
+                        continue
+                    if tokens[k - 1].upper != "BY":  # a delimiter is compared, not copied
+                        self._move(op, r, at, whole=False)
+                    k = op.end
+
+    @staticmethod
+    def _unstring_receivers(tokens: list[Token], j: int) -> list[_Operand]:
+        """The receivers of an UNSTRING from the word after INTO: each identifier but those of DELIMITER IN and COUNT
+        IN (§1985:VI.6.30.2 format)."""
+        found: list[_Operand] = []
+        while (op := _operand(tokens, j)) is not None and op.name not in ("POINTER", "TALLYING", "OVERFLOW"):
+            if op.name in ("DELIMITER", "COUNT"):
+                j = op.end  # `_operand` read IN and the item as a qualifier of the phrase word
+                if not op.qualifiers:
+                    skipped = _operand(tokens, j)
+                    j = skipped.end if skipped is not None else j + 1
+                continue
+            found.append(op)
+            j = op.end
+            while j < len(tokens) and tokens[j].kind == PUNCT and tokens[j].text == ",":
+                j += 1
+        return found
+
+    def _corresponding(self, sender: _Operand | None, receiver: _Operand | None, at: str) -> None:
+        """The transfers of MOVE CORRESPONDING: each pair of items of one name and the same qualifiers below the two
+        groups, one of them a group, is a group move (§1985:VI.6.19.4 GR4 b: "at least one of the data items is an
+        elementary data item"); a pair of elementary items converts."""
+        if sender is None or receiver is None:
+            return
+        tree = self.tree
+
+        def paths(root: int) -> dict[tuple[str, ...], int]:
+            found: dict[tuple[str, ...], int] = {}
+            for j in tree._subtree(root):
+                if j == root or tree.entries[j].level in (66, 88):
+                    continue
+                names = tuple(tree.entries[a].name for a in tree.lineage(j)[:tree.lineage(j).index(root)])
+                if None not in names:
+                    found[names] = j
+            return found
+
+        for s_root in self._named(sender):
+            for r_root in self._named(receiver):
+                theirs = paths(r_root)
+                for path, s in paths(s_root).items():
+                    r = theirs.get(path)
+                    if r is not None and tree.is_group(s) != tree.is_group(r):
+                        self._transfer([s], [r], at)
+
+    def _areas(self, used: set[str]) -> None:
+        """The transfers between the entries that describe one storage area (`_Tree._share`): from each one the program
+        writes (a VALUE clause, a name it holds that a procedure division names, a READ of its file) to each other one, aligned at the
+        area's first byte (§1985:VI.5.3.4 GR2 REDEFINES; §1985:VII.3.2.4 GR3 the records of one file)."""
+        tree = self.tree
+        areas: dict[int, list[int]] = {}
+        for i in range(len(tree.entries)):
+            if tree.area_shared[i]:
+                areas.setdefault(tree.area[i], []).append(i)
+        for members in areas.values():
+            for o in members:
+                held = [tree.entries[j] for j in tree._subtree(o)]
+                writer = next((f"the VALUE clause of {e.name or 'FILLER'}" for e in held if e.value), None) or next(
+                    (f"the program names {e.name}" for e in held if e.name in used), None) or (
+                    f"a READ of {tree.entries[o].record_area}" if tree.entries[o].record_area in self.read_files else None)
+                if writer is None:
+                    continue
+                name = tree.entries[o].name or "FILLER"
+                for m in members:
+                    if m != o:
+                        self._transfer([o], [m], f"{name} describes its storage too (REDEFINES, the records of one file, "
+                                       f"SAME RECORD AREA) and {writer}", "writes it")
 
     def overlaps(self, tokens: list[Token]) -> list[PortabilityIssue]:
         """The MOVE statements of `tokens` (one procedure division) whose sender and a receiver may share storage and are
@@ -1559,31 +1723,121 @@ class _StorageFlow:
         return issues
 
 
+def _carry(t: _Transfer) -> bool:
+    """Apply one transfer to the foreign values of its target; whether it marked a new one."""
+    flow, roots = t.target
+    targets = [j for j, _ in flow.layout(roots)]
+    if t.source is None:
+        return any([flow._mark(d, t.into) for d in targets if flow.representation(d)])
+    sflow, sroots = t.source
+    sent = sflow.layout(sroots)
+    got = flow.layout(roots)
+    if t.whole and [sig for _, sig in sent] == [sig for _, sig in got]:
+        return any([flow._mark(d, sflow.foreign[s]) for (s, _), (d, _) in zip(sent, got) if s in sflow.foreign])
+    changed = any([flow._mark(d, t.into) for d in targets if flow.representation(d)])
+    if any(sflow.representation(s) or s in sflow.foreign or sflow.tree.synchronized[s] for s, _ in sent):
+        changed |= any([flow._mark(d, t.out) for d in targets])
+    return changed
+
+
+def _settle(transfers: list[_Transfer]) -> None:
+    """Carry `transfers` until none marks a new foreign value (a copy of a copy is followed however the statements are
+    ordered: the flow is read from the text, not from one execution)."""
+    while any([_carry(t) for t in transfers]):
+        pass
+
+
+def _call_operands(tokens: list[Token], j: int) -> list[tuple[_Operand, bool]]:
+    """The identifiers of a USING phrase from `tokens[j]`, each with whether it is passed BY REFERENCE (the default;
+    §1985:X.4.2.3 CALL format): a BY CONTENT or BY VALUE phrase holds until the next BY phrase."""
+    found: list[tuple[_Operand, bool]] = []
+    by_reference = True
+    while j < len(tokens):
+        w = tokens[j].upper if tokens[j].kind == WORD else None
+        if w == "BY":
+            j += 1
+            continue
+        if w in ("REFERENCE", "CONTENT", "VALUE"):
+            by_reference = w == "REFERENCE"
+            j += 1
+            continue
+        op = _operand(tokens, j)
+        if op is None or op.name in ("RETURNING", "GIVING"):
+            break
+        found.append((op, by_reference))
+        j = op.end
+        while j < len(tokens) and tokens[j].kind == PUNCT and tokens[j].text == ",":
+            j += 1
+    return found
+
+
+def _call_transfers(units: list[SourceUnit], flows: list[_StorageFlow]) -> list[_Transfer]:
+    """The transfers of every CALL of a literal program-name that names a unit of the compilation group: each argument's
+    storage to the callee's parameter in its place, and back again BY REFERENCE, where "the data item ... in the calling
+    program occupies the same storage area as the data item in the called program" (§1985:X.4.2.4 GR8 a). A callee
+    outside the compilation group describes nothing the lint can read."""
+    by_name = {u.name: k for k, u in enumerate(units) if u.name is not None}
+    found: list[_Transfer] = []
+    for k, unit in enumerate(units):
+        proc = unit.procedure
+        for j, t in enumerate(proc):
+            if not (t.kind == WORD and t.upper == "CALL" and j + 2 < len(proc) and proc[j + 1].kind == ALPHANUMERIC
+                    and proc[j + 2].upper == "USING"):
+                continue
+            callee = by_name.get(proc[j + 1].text.strip("'\"").upper())
+            params = units[callee].procedure if callee is not None else []
+            if not params or params[0].upper != "USING":
+                continue
+            for (arg, by_reference), (param, _) in zip(_call_operands(proc, j + 3), _call_operands(params, 1)):
+                mine, theirs = flows[k].storage(arg), flows[callee].storage(param)
+                if not (mine and theirs):
+                    continue
+                at = f"the CALL at line {t.line}"
+                pairs = [((flows[k], mine), (flows[callee], theirs))]
+                if by_reference:
+                    pairs.append(((flows[callee], theirs), (flows[k], mine)))
+                for source, target in pairs:
+                    found.append(_Transfer(
+                        (source[0], tuple(source[1])), (target[0], tuple(target[1])),
+                        f"{at} shares it with an entry that describes it another way {_NO_CONVERSION}",
+                        f"{at} shares it with an item whose representation is the implementor's {_NO_CONVERSION}"))
+    return found
+
+
+#: Why a reference is refused: an item whose representation is the implementor's, or any item holding such bytes.
+_READ_FOREIGN = "an item whose representation is the implementor's, its value read from bytes written another way"
+_HOLDS_FOREIGN = "an item holding bytes whose representation is the implementor's"
+
+
 def storage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     """Every reference in the procedure divisions of `tokens` (a compilation group, COPY already expanded) the
-    portability lint refuses because what it observes is not the standard's (§3.3): a reference to an item whose value
-    may be read from bytes written through another description (`_StorageFlow`), however the program shows the value (a
-    DISPLAY through an edited item, a comparison, a subscript), and a MOVE whose operands share storage. A name a unit
-    does not declare is judged by every unit's entries of it (a GLOBAL item of a container)."""
+    portability lint refuses because what it observes is not the standard's (§3.3): a reference reading an item whose
+    value may be another description's bytes (`_StorageFlow`), however the program shows the value (a DISPLAY through an
+    edited item, a comparison, a subscript, ORD), and a MOVE whose operands share storage. The receiver of a copy is
+    written, not read, there. A name a unit does not declare is judged by every unit's entries of it (a GLOBAL item of a
+    container)."""
     units = source_units(tokens)
     procedures = [u.procedure for u in units]
     flows = [_StorageFlow(_Tree(_entries(u.data), same_record_areas(u.environment),
                                 currency_symbols(configuration_environment(units, k))), procedures)
              for k, u in enumerate(units)]
+    _settle([t for f in flows for t in f.transfers] + _call_transfers(units, flows))
+    receiving = set().union(*(f.receiving for f in flows))
     issues: list[PortabilityIssue] = []
     for unit, flow in zip(units, flows):
         issues.extend(flow.overlaps(unit.procedure))
         proc = unit.procedure
         for j, t in enumerate(proc):
-            if t.kind != WORD or (j > 0 and proc[j - 1].upper in ("OF", "IN")) or (op := _operand(proc, j)) is None:
+            if (t.kind != WORD or (j > 0 and proc[j - 1].upper in ("OF", "IN")) or id(t) in receiving
+                    or (op := _operand(proc, j)) is None):
                 continue
             judges = [flow] if op.name in flow.by_name else [f for f in flows if op.name in f.by_name]
-            why = next((w for f in judges if (w := f.value_read(op)) is not None), None)
-            if why is not None:
-                issues.append(PortabilityIssue(t.line, t.source, op.name,
-                                               f"an item whose representation is the implementor's, its value read from "
-                                               f"bytes written another way: {why} (§1985:VI.5.14.4 GR3, GR4; "
-                                               f"§2023:13.18.60.4 GR4, GR6)"))
+            found = next(((f, r) for f in judges if (r := f.value_read(op)) is not None), None)
+            if found is not None:
+                f, (i, why) = found
+                what = _READ_FOREIGN if f.representation(i) else _HOLDS_FOREIGN
+                issues.append(PortabilityIssue(t.line, t.source, op.name, f"{what}: {why} (§1985:VI.5.14.4 GR3, GR4; "
+                                                                          f"§2023:13.18.60.4 GR4, GR6)"))
     return issues
 
 
@@ -1674,6 +1928,17 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
     qualifier that settles no entry leaves the name judged by every entry of it."""
     units = source_units(tokens)
+    issues: list[PortabilityIssue] = []
+    for unit, (lookup, _) in zip(units, _unit_lookups(units)):
+        issues.extend(_unit_display_issues(unit.procedure, lookup))
+    return issues
+
+
+def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+    """For each unit, a lookup of a data-name's classes (with the qualifiers written after it) and the configuration
+    environment that applies to it (`configuration_environment`): the unit's own entries of the name, those its
+    qualifiers settle first, then every unit's (a GLOBAL or EXTERNAL item of another), a symbolic-character, a special
+    register."""
     configuration = [configuration_environment(units, k) for k in range(len(units))]
     entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]))
                for k, u in enumerate(units)]
@@ -1682,10 +1947,9 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     for classes in own:
         for name, found in classes.items():
             every.setdefault(name, set()).update(found)
-    issues: list[PortabilityIssue] = []
-    for unit, classes, by_name, environment in zip(units, own, entries, configuration):
+    found: list[tuple[Callable[..., set[str] | None], list[Token]]] = []
+    for classes, by_name, environment in zip(own, entries, configuration):
         symbolic = symbolic_characters(environment)
-        portable = PORTABLE_CLASSES | ({COLLATED_CLASS} if standard_collating(environment) else set())
 
         def lookup(name: str, qualifiers: tuple[str, ...] = (), c=classes, y=symbolic, held=by_name) -> set[str] | None:
             settled = [found for groups, found in held.get(name, ()) if set(qualifiers) <= groups] if qualifiers else []
@@ -1693,7 +1957,46 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 return set().union(*settled)
             return c.get(name) or every.get(name) or ({SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name))
 
-        issues.extend(_unit_display_issues(unit.procedure, lookup, portable))
+        found.append((lookup, environment))
+    return found
+
+
+#: The functions whose result reads the program collating sequence: ORD, "the ordinal position of argument-1 in the
+#: collating sequence for the program" (§1989:A.2.31.4 RV1), CHAR (§1989:A.2.9.4 RV2), and, of arguments that are not
+#: all numeric, ORD-MAX, ORD-MIN, MAX and MIN, which compare them "according to the rules for simple conditions"
+#: (§2023:15.59.4 RV1). Without a PROGRAM COLLATING SEQUENCE clause "the program collating sequence is the native
+#: collating sequence" (§1985:VI.4.4.4 GR6), the implementor's: "If the current program collating sequence was not
+#: specified by the ALPHABET clause, the implementor determines the value" (§1985:C.2 item 83).
+_ORDINAL_FUNCTIONS = frozenset({"ORD", "CHAR"})
+_COMPARING_ARGUMENT_FUNCTIONS = frozenset({"ORD-MAX", "ORD-MIN", "MAX", "MIN"})
+_NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUMERIC_COMPUTATIONAL_CLASS})
+
+
+def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Every function reference in the procedure divisions of `tokens` (a compilation group, COPY already expanded)
+    whose result reads the native collating sequence (`_ORDINAL_FUNCTIONS`, `_COMPARING_ARGUMENT_FUNCTIONS`) in a unit
+    whose PROGRAM COLLATING SEQUENCE the program does not fix (`fixed_collating`), wherever the result goes: a DISPLAY, a
+    MOVE, a comparison."""
+    units = source_units(tokens)
+    issues: list[PortabilityIssue] = []
+    for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
+        if fixed_collating(environment):
+            continue
+        proc = unit.procedure
+        for j, t in enumerate(proc):
+            if not (t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(proc)):
+                continue
+            name = proc[j + 1].upper
+            if name in _COMPARING_ARGUMENT_FUNCTIONS:
+                classes = _argument_classes(_function_arguments(proc, j), lookup)
+                if classes and classes <= _NUMERIC_ARGUMENTS:
+                    continue
+            elif name not in _ORDINAL_FUNCTIONS:
+                continue
+            issues.append(PortabilityIssue(t.line, t.source, f"FUNCTION {name}",
+                                           "its result reads the program collating sequence, the native one unless a "
+                                           "PROGRAM COLLATING SEQUENCE clause names an alphabet the program defines "
+                                           "(§1985:VI.4.4.4 GR6; §1985:C.2 item 83; §1989:A.2.31.4 RV1)"))
     return issues
 
 
@@ -1767,31 +2070,24 @@ _SPECIAL_NAMES_CLAUSES = frozenset({"CLASS", "ALPHABET", "CURRENCY", "DECIMAL-PO
 #: The functions whose returned value is alphanumeric whatever their arguments (§2023:15.21 CURRENT-DATE function,
 #: 15.99 WHEN-COMPILED function: "The type of this function is alphanumeric").
 _ALPHANUMERIC_FUNCTIONS = frozenset({"CURRENT-DATE", "WHEN-COMPILED"})
-#: An alphanumeric result the program collating sequence chooses: the CHAR function's, "the character in the alphanumeric
-#: program collating sequence having the ordinal position specified by argument-1" (§2023:15.15.4 RV1), and that of MAX
-#: and MIN of alphanumeric arguments, where "The comparisons used to determine the greatest value are made according to
-#: the rules for simple conditions" (§2023:15.59.4 RV1), and of a function of one of them. "If the current program
-#: collating sequence was not specified by an ALPHABET clause, the implementor determines the value" (§1989:A.2.9.4 RV2),
-#: so the character DISPLAY shows is the implementor's, as a symbolic-character's is (SYMBOLIC_CLASS), unless the unit's
-#: sequence is STANDARD-1 (`standard_collating`).
-COLLATED_CLASS = ("a character the program collating sequence chooses (the implementor's unless it is STANDARD-1, "
-                  "§1989:A.2.9.4 RV2)")
 #: The functions whose type follows their arguments': alphanumeric for alphabetic and alphanumeric arguments, national
 #: for national ones (§2023:15.97 UPPER-CASE function, 15.78 REVERSE function: "The type of this function depends on
 #: the type of argument-1"; LOWER-CASE as they are).
 _ARGUMENT_TYPED_FUNCTIONS = frozenset({"UPPER-CASE", "LOWER-CASE", "REVERSE"})
-#: The functions that choose one argument by comparing them (COLLATED_CLASS for alphanumeric arguments, numeric for
-#: numeric ones).
+#: The functions that choose one argument by comparing them: alphanumeric for alphanumeric arguments, numeric for
+#: numeric ones; which one they choose is `collating_issues`' to judge.
 _COMPARING_FUNCTIONS = frozenset({"MAX", "MIN"})
-#: The alphanumeric argument classes; a result made of a COLLATED_CLASS one is COLLATED_CLASS.
-_ALPHANUMERIC_RESULTS = frozenset({ALPHANUMERIC_CLASS, COLLATED_CLASS})
 
 
-def standard_collating(environment: list[Token]) -> bool:
-    """Is a unit's alphanumeric program collating sequence STANDARD-1, "as specified in ISO/IEC 646 International
-    Reference Version" (§2023:12.3.7.4 GR7c)? Its OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE clause names an
-    alphabet-name (the first, or the one FOR ALPHANUMERIC) that its SPECIAL-NAMES paragraph's ALPHABET clause defines as
-    STANDARD-1 (§1985:VI.4.4.2, VI.4.5.2 formats)."""
+def fixed_collating(environment: list[Token]) -> bool:
+    """Does the program fix a unit's alphanumeric program collating sequence? Its OBJECT-COMPUTER paragraph's PROGRAM
+    COLLATING SEQUENCE clause names an alphabet-name (the first, or the one FOR ALPHANUMERIC) that its SPECIAL-NAMES
+    paragraph's ALPHABET clause defines as STANDARD-1 or STANDARD-2, a character set the standard names
+    (§1985:VI.4.5.4 GR4), or by literals (§1985:VI.4.5.2 formats). NATIVE or an implementor-name leaves it the
+    implementor's. A literal alphabet fixes the places of the characters it lists; "Any characters within the native
+    collating sequence, which are not explicitly specified in the literal phrase" keep their native order after them
+    (§1985:VI.4.5.4 GR4d), which a test that relies on an unlisted character's place reads, and the lint does not
+    tell apart."""
     words = [t.upper for t in environment]
     named = None
     for k in range(len(words) - 2):
@@ -1814,8 +2110,9 @@ def standard_collating(environment: list[Token]) -> bool:
         return False
     for k in range(len(words) - 2):
         if words[k] == "ALPHABET" and words[k + 1] == named:
-            rest = [w for w in words[k + 2:k + 6] if w not in ("FOR", "ALPHANUMERIC", "IS")]
-            return bool(rest) and rest[0] == "STANDARD-1"
+            rest = [i for i in range(k + 2, min(k + 6, len(words))) if words[i] not in ("FOR", "ALPHANUMERIC", "IS")]
+            return bool(rest) and (words[rest[0]] in ("STANDARD-1", "STANDARD-2")
+                                   or environment[rest[0]].kind in (ALPHANUMERIC, NUMBER))
     return False
 
 
@@ -1851,11 +2148,9 @@ def _argument_classes(args: list[Token], lookup: Callable[..., set[str] | None])
     return classes
 
 
-def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> tuple[str, int]:
-    """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns, and the index past it and its
-    reference modification: the function's own type from the standard, UNKNOWN_CLASS for a function not listed, and for
-    a function typed by its arguments alphanumeric only when every argument is alphanumeric."""
-    name = tokens[j + 1].upper if j + 1 < len(tokens) else ""
+def _function_span(tokens: list[Token], j: int) -> tuple[int, bool, list[Token]]:
+    """The index past the function-identifier at `tokens[j]` (the word FUNCTION) and its reference modification, whether
+    it is reference modified, and the tokens of its arguments."""
     if j + 2 < len(tokens) and tokens[j + 2].kind == PUNCT and tokens[j + 2].text == "(":
         end, refmod = _skip_parens(tokens, j + 2)
         close = j + 2
@@ -1866,29 +2161,32 @@ def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str]
             close += 1
             if depth == 0:
                 break
-        args = tokens[j + 3:close - 1]
-    else:
-        end, refmod, args = j + 2, False, []
-    if name == "CHAR":
-        result = COLLATED_CLASS
-    elif name in _ALPHANUMERIC_FUNCTIONS:
+        return end, refmod, tokens[j + 3:close - 1]
+    return j + 2, False, []
+
+
+def _function_arguments(tokens: list[Token], j: int) -> list[Token]:
+    return _function_span(tokens, j)[2]
+
+
+def _function_result(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> tuple[str, int]:
+    """The class a function-identifier at `tokens[j]` (the word FUNCTION) returns, and the index past it and its
+    reference modification: the function's own type from the standard, UNKNOWN_CLASS for a function not listed, and for
+    a function typed by its arguments alphanumeric only when every argument is alphanumeric."""
+    name = tokens[j + 1].upper if j + 1 < len(tokens) else ""
+    end, refmod, args = _function_span(tokens, j)
+    if name == "CHAR" or name in _ALPHANUMERIC_FUNCTIONS:
         result = ALPHANUMERIC_CLASS
-    elif name in _ARGUMENT_TYPED_FUNCTIONS:
+    elif name in _ARGUMENT_TYPED_FUNCTIONS or name in _COMPARING_FUNCTIONS:
         classes = _argument_classes(args, lookup)
-        result = (UNKNOWN_CLASS if not classes or not classes <= _ALPHANUMERIC_RESULTS else
-                  COLLATED_CLASS if COLLATED_CLASS in classes else ALPHANUMERIC_CLASS)
-    elif name in _COMPARING_FUNCTIONS:
-        classes = _argument_classes(args, lookup)
-        result = COLLATED_CLASS if classes and classes <= _ALPHANUMERIC_RESULTS else UNKNOWN_CLASS
+        result = ALPHANUMERIC_CLASS if classes and classes <= {ALPHANUMERIC_CLASS} else UNKNOWN_CLASS
     else:
         result = UNKNOWN_CLASS
     return (ALPHANUMERIC_CLASS if refmod and result == ALPHANUMERIC_CLASS else result), end
 
 
-def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None],
-                         portable: frozenset[str] | set[str] = PORTABLE_CLASSES) -> list[PortabilityIssue]:
-    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes and
-    `portable` the classes of function results it may DISPLAY."""
+def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None]) -> list[PortabilityIssue]:
+    """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
     issues: list[PortabilityIssue] = []
     i = 0
     while i < len(tokens):
@@ -1934,7 +2232,7 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
                 continue
             if w == "FUNCTION":
                 result, k = _function_result(tokens, j, lookup)
-                if result not in portable:
+                if result not in PORTABLE_CLASSES:
                     name = tokens[j + 1].text if j + 1 < len(tokens) else ""
                     issues.append(PortabilityIssue(t.line, t.source, f"FUNCTION {name}", "a function result" + (
                         "" if result == UNKNOWN_CLASS else f": {result}")))
