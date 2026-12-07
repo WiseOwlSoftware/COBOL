@@ -64,9 +64,9 @@ public sealed class NumericImageDecodeSiteDriftTests
     [Fact]
     public void TheTextAndContentReads_AskTheOneWindowedReader()
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "OperandText.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs"));
         Assert.Contains("NumericRenderer.WindowedNum(PlaceRenderer.Read(p), p.Item, pic, sending, WindowedRead.Content)", text);
-        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "NumericRenderer.cs"));
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
         Match carrierRead = Regex.Match(renderer, @"internal static string FloatCarrierRead\(Place p, SendingRef sending\)(?<b>[^;]*);");
         Assert.True(carrierRead.Success, "NumericRenderer.FloatCarrierRead is no longer recognizable");
         Assert.Contains("WindowedNum(PlaceRenderer.Read(p), p.Item, p.Item.Pic!, sending, WindowedRead.Content)", carrierRead.Groups["b"].Value);
