@@ -278,7 +278,11 @@ internal static class ConstantText
     public static string Of(Constant n)
     {
         if (n.Value is null) return "null";
-        if (n.ConstantType is RuntimeType enumType) return CSharpTypeText.Of(enumType) + "." + RuntimeEnumNames.Member(enumType.Type, n.Value);
+        if (n.ConstantType is RuntimeType enumType)
+        {
+            string typeText = CSharpTypeText.Of(enumType);
+            return string.Join(" | ", RuntimeEnumNames.Members(enumType.Type, n.Value).Select(member => typeText + "." + member));
+        }
         return n.Value switch
         {
             string s => CSharpLiteral.Format(s, quote: true),

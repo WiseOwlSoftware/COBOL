@@ -748,7 +748,7 @@
       "from": "WiseOwl.Cobol.Compiler.Binding.Bound",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 43,
-      "walkUses": 42,
+      "walkUses": 41,
       "removedBy": [
         "PB2347",
         "PB2405",
@@ -915,13 +915,6 @@
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2405"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Bound.SetContentStore",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IeeeSpecial",
-          "removedBy": [
-            "PB2420"
           ]
         },
         {
@@ -1639,7 +1632,7 @@
       "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 49,
-      "walkUses": 43,
+      "walkUses": 41,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1900,20 +1893,6 @@
         {
           "from": "WiseOwl.Cobol.Lowering.Verbs.SequentialIoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
-          "removedBy": [
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Lowering.Verbs.SetEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IeeeSpecial",
-          "removedBy": [
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Lowering.Verbs.SetEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IeeeSpecials",
           "removedBy": [
             "PB2420"
           ]
