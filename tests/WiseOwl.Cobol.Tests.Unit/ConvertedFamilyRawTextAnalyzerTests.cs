@@ -117,19 +117,20 @@ public sealed class ConvertedFamilyRawTextAnalyzerTests
         + "moved, or a letter-case difference), so WOCA0006 checks nothing for it; correct the entry (kb/Work PB6857, PB6855)";
 
     /// <summary>An entry that names no source file of the compilation (the file renamed or moved) is refused at its line of the table, and the
-    /// entries that do name one are not.</summary>
+    /// entries that do name one are not. The planted paths lie under a root no repository file has (the BUILD TARGETS audit reads a
+    /// src/ path in a test as a repository read).</summary>
     [Fact]
     public void AnEntryNamingNoFile_IsRefused() =>
-        Assert.Equal([Stale(3, "src/WiseOwl.Cobol.Lowering/Verbs/RenamedEmitter.cs")],
-            Analyze("# converted\nsrc/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs\nsrc/WiseOwl.Cobol.Lowering/Verbs/RenamedEmitter.cs\n",
-                ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs", "class Set { }")));
+        Assert.Equal([Stale(3, "planted/Lowering/Verbs/RenamedEmitter.cs")],
+            Analyze("# converted\nplanted/Lowering/Verbs/SetEmitter.cs\nplanted/Lowering/Verbs/RenamedEmitter.cs\n",
+                ("/repo/planted/Lowering/Verbs/SetEmitter.cs", "class Set { }")));
 
     /// <summary>An entry that differs from its file only in letter case names no file: paths compare ordinally on every host, so the entry is
     /// refused rather than read as covering the file.</summary>
     [Fact]
     public void AnEntryDifferingInCase_IsRefused() =>
-        Assert.Equal([Stale(1, "src/WiseOwl.Cobol.Lowering/Verbs/moveEmitter.cs")],
-            Analyze("src/WiseOwl.Cobol.Lowering/Verbs/moveEmitter.cs", ("/repo/src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs", "class MoveListed { }")));
+        Assert.Equal([Stale(1, "planted/Lowering/Verbs/moveEmitter.cs")],
+            Analyze("planted/Lowering/Verbs/moveEmitter.cs", ("/repo/planted/Lowering/Verbs/MoveEmitter.cs", "class MoveListed { }")));
 
     /// <summary>A table of no entries (no family Converted yet) refuses nothing.</summary>
     [Fact]
