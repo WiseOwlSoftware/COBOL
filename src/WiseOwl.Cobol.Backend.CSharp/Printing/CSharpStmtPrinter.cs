@@ -26,7 +26,9 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     private static string Line(EmitStmt statement, CSharpExprPrinter expressions) => statement switch
     {
         ExprStmt s => expressions.Print(s.Expr) + ";",
-        LocalDecl d => $"{CSharpTypeText.Of(d.Local.Type)} {d.Local.Name}" + (d.Init is { } init ? $" = {expressions.Target(init)};" : ";"),
+        // a ref local (a CORRESPONDING operand's anchor, kb/Work PB6873) declares its kind; its initializer is the address, which prints `ref place`
+        LocalDecl d => (d.Local.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "") + $"{CSharpTypeText.Of(d.Local.Type)} {d.Local.Name}"
+            + (d.Init is { } init ? $" = {expressions.Target(init)};" : ";"),
         Return r => r.Value is { } value ? $"return {expressions.Target(value)};" : "return;",
         Throw t => $"throw {expressions.Print(t.Exception)};",
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
