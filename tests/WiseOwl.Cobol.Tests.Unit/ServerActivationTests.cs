@@ -113,6 +113,16 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
             return new ProcessIdentity(id, process.StartTime);
         }
 
+        /// <summary>The identity of the process <paramref name="id"/>, or null when no process holds the id
+        /// (<see cref="ArgumentException"/>) or it ended while its start time was read (<see cref="InvalidOperationException"/>).
+        /// The killer thread reads it: an exception there is unhandled and ends the test host (PB6828 review R2-1).</summary>
+        internal static ProcessIdentity? TryOf(int id)
+        {
+            try { return Of(id); }
+            catch (ArgumentException) { return null; }
+            catch (InvalidOperationException) { return null; }
+        }
+
         /// <summary>The process this identity names, or null when it has ended (its id free, or held by a process started since).</summary>
         internal Process? OpenIfRunning()
         {
@@ -251,8 +261,9 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         using var testEnded = new CancellationTokenSource();
         var killer = new Thread(() =>
         {
-            while (!File.Exists(HungPidFile) && !testEnded.IsCancellationRequested) Thread.Sleep(10);
-            if (File.Exists(HungPidFile)) _hung = ProcessIdentity.Of(int.Parse(File.ReadAllText(HungPidFile)));   // it runs until the kill below
+            int? id = null;
+            while ((id = HungPid()) is null && !testEnded.IsCancellationRequested) Thread.Sleep(10);
+            if (id is int pid) _hung = ProcessIdentity.TryOf(pid);     // it runs until the kill below; null if it is already gone
             kill.Cancel();
         }) { IsBackground = true, Name = "pb6793 killer" };
         killer.Start();
@@ -268,10 +279,26 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         }
 
         Assert.Contains("interrupted before its server was published", interrupted.Message);
-        Assert.True(_hung is not null, "the kill came before the command ran: the test did not reach the wait it pins");
+        Assert.True(_hung is not null, "the command's identity was not read (the kill came before it ran, or it had already ended): the test did not reach the wait it pins");
         using (var launched = _hung.Value.OpenIfRunning())
             Assert.True(launched is null || launched.WaitForExit(Guard), $"the launched command (process {_hung.Value.Id}) outlived the requestor's kill");
         _hung = null;                                                   // seen ended: Dispose has nothing of the test's to kill (PB6802)
+    }
+
+    /// <summary>The hang server's process id once its file holds one (written whole by a rename, read while that rename may hold it), else null.</summary>
+    private int? HungPid()
+    {
+        try { return File.Exists(HungPidFile) && int.TryParse(File.ReadAllText(HungPidFile), out int id) ? id : null; }
+        catch (IOException) { return null; }
+    }
+
+    /// <summary>PB6828 review R2-1: the killer thread's read of an identity never throws. No process holds the id <see cref="int.MaxValue"/> (Windows ids are multiples of
+    /// four, Linux's are below pid_max), so <see cref="ProcessIdentity.TryOf"/> is null where <see cref="ProcessIdentity.Of"/> throws.</summary>
+    [Fact]
+    public void AnIdentityNoProcessHoldsIsNoneAndNeverThrows()
+    {
+        Assert.Throws<ArgumentException>(() => ProcessIdentity.Of(int.MaxValue));
+        Assert.Null(ProcessIdentity.TryOf(int.MaxValue));
     }
 
     /// <summary>PB6802: an identity names its process only while that process runs. A process recorded with another start time (its id since given to a process started later)
