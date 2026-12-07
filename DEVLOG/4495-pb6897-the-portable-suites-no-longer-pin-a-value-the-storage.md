@@ -1,4 +1,4 @@
-## PB6897: the portable suites no longer pin a value the storage medium decides, and two file-category rows are reopened
+## Entry 4495 — 2026-12-07 15:15 PST — PB6897: the portable suites no longer pin a value the storage medium decides, and two file-category rows are reopened
 
 PB6888's review showed the medium an ASSIGN target names is the implementor's (§1985:VII.2.3.4 GR3), so the 07 of CLOSE REEL, UNIT, NO REWIND and OPEN NO REWIND (§1985:VII.1.3.5), whether OPEN REVERSED reads last-first (§1985:VII.4.3.4 GR10, GR12) and what a READ after CLOSE REEL on an input file finds (§1985:VII.4.2.4 GR3 F) are not a portable test's to pin. PB6888 fixed its own 112 tests; this entry sweeps the rest.
 
@@ -7,3 +7,4 @@ PB6888's review showed the medium an ASSIGN target names is the implementor's (�
 **Category rows.** `1985-GR-VII.4.2.4-2` and `1985-GR-XIII.4.2.4-2` only define the three file categories; with the 07 hidden every outcome left holds for every category, so they are no longer claimed (`pb141_close_forms-use-85` claims table 1, GR3, instead; the report test says GR3).
 
 **Result.** `suite_status --edition 85`: rows 788 to 791 (the three reopened rows), second compiler 0. Re-recorded: `status-reads/85.json` and `2002.json`, `points/` of the two edited tests, `measurements/gnucobol.json` (one cause), `baselines/gnucobol.json` (two lines). `generate.py --check` GREEN; WiseOwl passes the five changed tests (`run.py --compiler wiseowl`, 7 PASS).
+
