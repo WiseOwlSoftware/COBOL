@@ -88,6 +88,17 @@ def case_a_conversion_moved_tree_must_hold_a_node_of_the_converted_families(expe
         expect("the refusal names the column", "families" in text)
 
 
+def case_a_families_column_is_metadata_in_every_mode(expect) -> None:
+    """kb/Work PB6871, review R2-2: two captures that differ only in the families column are IDENTICAL, in every mode."""
+    with tempfile.TemporaryDirectory() as td:
+        old = _manifest(Path(td, "old"), {"x": ["c1", "d1", "t1", _h("i1"), "Move"]}, "emit")
+        new = _manifest(Path(td, "new"), {"x": ["c1", "d1", "t1", _h("i1"), "Perform"]}, "emit")
+        for label, kwargs in (("default", {}), ("presentation", {"presentation": True}), ("conversion", {"conversion": True, "families": "Move"})):
+            code, text = _compare(old, new, **kwargs)
+            expect.equal(f"{label}: exit 0", code, 0)
+            expect(f"{label}: IDENTICAL", "IDENTICAL — 1 cases" in text and "CONVERTED" not in text)
+
+
 def case_a_manifest_without_a_kind_is_an_emit_capture(expect) -> None:
     with tempfile.TemporaryDirectory() as td:
         old = _manifest(Path(td, "old"), {"suite/x": ["c1", "d1"]}, None)
