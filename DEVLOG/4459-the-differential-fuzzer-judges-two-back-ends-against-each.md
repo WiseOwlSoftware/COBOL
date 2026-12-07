@@ -1,4 +1,4 @@
-## The differential fuzzer judges two back ends against each other (PB6847, W1-7)
+## Entry 4459 — 2026-12-06 16:45 PST — The differential fuzzer judges two back ends against each other (PB6847, W1-7)
 
 `scripts/differential_fuzz.py` gained a pair mode (`scripts/fuzz_pair.py`): `--pair wiseowl:csharp,wiseowl:cecil` runs both sides
 through `conformance-suite/adapters/wiseowl.json` with `--backend NAME` appended to the compile and flag commands (the adapter file
@@ -21,3 +21,4 @@ verdict counts are in the report of PB6847. Tests: `python scripts/self_tests.py
 side commands, verdict classes, replay dedupe over every copy and resume over stubs, the generation path through `Fuzz._one` and its
 report, the families refusals and counts, the flag refusals through `differential_fuzz.main`)
 and `python scripts/differential_fuzz.py --self-test`.
+
