@@ -670,6 +670,13 @@ did not read the source cleanly (`LexAndParse`'s `parsed` is false: a syntax err
 section 6.5, and the statistics' programs, statements and verbs, section 6.8) is read off a recovered tree too, and the
 recovery may skip source, so after a recovery those parts hold only what it kept; each says so (below), from this one fact.
 
+(kb/Work PB6855:) the header also carries `Backend` and `BackendReason` (JSON `backend` and `backendReason`, HTML the "Back end" term; absent
+when null, and the text heading is unchanged): under the default `--backend auto`, the back end that produced the assembly (`csharp` or an IL
+writer, by the spelling `--backend` uses) and, when `auto` did not choose the IL writer, why (no family is lowered to IL yet, or the admission
+predicate's first decline). A decline is information, never a diagnostic. They are null when the back end is a named one (`csharp`, `srm`,
+`cecil`), which chose nothing. `CompilerDriver.Result.Backend` and `.BackendReason` carry them from `BackendArtifact.Chosen` and
+`.ChosenReason`; no existing text listing golden changed.
+
 ### 6.2 Source
 
 One row per listed line, at the default width 132:

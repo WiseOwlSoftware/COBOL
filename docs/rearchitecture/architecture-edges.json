@@ -163,11 +163,7 @@
   "excluded": [
     {
       "assembly": "WiseOwl.Cobol.Compiler.SourceGen",
-      "reason": "build-time generator; references no product assembly (census projects[].projectReferences = [])"
-    },
-    {
-      "assembly": "WiseOwl.Cobol.Backend.Cil.SourceGen",
-      "reason": "build-time generator of the CIL catalogue (RuntimeMembers); references no product assembly (census projects[].projectReferences = [])"
+      "reason": "build-time generators of the bound tree, the emit tree and the CIL catalogue (RuntimeMembers); references no product assembly (census projects[].projectReferences = [])"
     },
     {
       "assembly": "WiseOwl.Cobol.Analyzers",

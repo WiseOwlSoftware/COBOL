@@ -26,7 +26,7 @@ text is left out as the model's failure only when EVERY stored copy of it was re
 same --out judges what it does not hold, and judges again a program whose row there is a RUNNER_ERROR (the harness's failure).
 
 --families F keeps a replayed program only when its emit tree uses family F, read through the compiler's hidden `--emit-tree`
-option (PB6838 W1-2). F must be names of CilFamily (src/WiseOwl.Cobol.Backend.Cil/Families/CilFamilies.cs, the vocabulary of the
+option (PB6838 W1-2). F must be names of EmitFamily (src/WiseOwl.Cobol.Lowering/Tree/EmitFamily.cs, the vocabulary of the
 dump); an empty or unknown name is refused. Until that option exists the flag refuses, naming W1-2: it never keeps everything
 silently. A program whose tree the compiler cannot build is counted in the report, never dropped unseen.
 
@@ -59,7 +59,7 @@ from differential_fuzz import Observation  # noqa: E402
 
 #: The back ends a pair may name: the spellings of `cobol --backend` (BackendNames, src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs;
 #: the self-test reads that file and fails when the two differ).
-BACKENDS = ("csharp", "srm", "cecil")
+BACKENDS = ("auto", "csharp", "srm", "cecil")
 COMPILER = "wiseowl"
 BACKEND_NAMES_SOURCE = df.REPO / "src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs"
 
@@ -217,17 +217,19 @@ def sample(programs: list[Stored], limit: int | None, seed: int) -> list[Stored]
 #: W1-2 writes the dump; when its spelling differs, this is the one place to change and the self-test pins it.
 FAMILY_LINE = re.compile(r"^\s*family\s*[:=]\s*([A-Za-z][\w.-]*)\s*$", re.MULTILINE)
 TREE_PROBE = "IDENTIFICATION DIVISION.\nPROGRAM-ID. PROBE.\nPROCEDURE DIVISION.\n    STOP RUN.\n"
-#: The families a dump can name: the members of CilFamily, the dump's vocabulary (kb/Work PB6834)
-FAMILIES_SOURCE = df.REPO / "src/WiseOwl.Cobol.Backend.Cil/Families/CilFamilies.cs"
+#: The families a dump can name: the members of EmitFamily, the dump's vocabulary (kb/Work PB6834)
+FAMILIES_SOURCE = df.REPO / "src/WiseOwl.Cobol.Lowering/Tree/EmitFamily.cs"
 
 
 def known_families(source: Path = FAMILIES_SOURCE) -> tuple[str, ...]:
-    """The member names of `enum CilFamily` in its source file; SystemExit when the enum cannot be read (never an empty list
+    """The member names of `enum EmitFamily` in its source file; SystemExit when the enum cannot be read (never an empty list
     that would refuse every name, or accept any)."""
-    body = re.search(r"\benum CilFamily\s*\{(.*?)\n\}", source.read_text(encoding="utf-8"), re.DOTALL)
-    names = tuple(re.findall(r"^\s*([A-Z]\w*)\s*,?\s*$", re.sub(r"//.*", "", body.group(1)), re.MULTILINE)) if body else ()
+    body = re.search(r"\benum EmitFamily\b[^{]*\{(.*?)\n\}", source.read_text(encoding="utf-8"), re.DOTALL)
+    # `None = 0` is no family (a node built outside every scope); every other member, with or without an explicit value, is one.
+    names = tuple(n for n in re.findall(r"^\s*([A-Z]\w*)\s*(?:=\s*\d+)?\s*,?\s*$", re.sub(r"//.*", "", body.group(1)), re.MULTILINE)
+                  if n != "None") if body else ()
     if not names:
-        raise SystemExit(f"--families: no `enum CilFamily` members read from {source}")
+        raise SystemExit(f"--families: no `enum EmitFamily` members read from {source}")
     return names
 
 
@@ -239,7 +241,7 @@ def parse_families(text: str, known: tuple[str, ...]) -> set[str]:
     unknown = sorted(wanted - set(known))
     if unknown:
         raise ValueError(f"--families: unknown famil{'y' if len(unknown) == 1 else 'ies'} {', '.join(unknown)} "
-                         f"(the families are CilFamily's: {', '.join(known)})")
+                         f"(the families are EmitFamily's: {', '.join(known)})")
     return wanted
 
 

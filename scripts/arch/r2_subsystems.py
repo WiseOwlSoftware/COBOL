@@ -102,7 +102,7 @@ TABLE = [
      "include": [B + "/Bound/**", "src/WiseOwl.Cobol.Compiler.SourceGen/**"]},
     {"key": "codegen", "area": "codegen", "name": "Roslyn code generation", "include": ["src/WiseOwl.Cobol.Lowering/**", "src/WiseOwl.Cobol.Backend.CSharp/**", C + "/Backend/**", C + "/*.{cs,csproj}"]},
     {"key": "cil-codegen", "area": "codegen", "name": "CIL code generation (the lowering, the SRM and Cecil writers)",
-     "include": ["src/WiseOwl.Cobol.Backend.Cil/**", "src/WiseOwl.Cobol.Backend.Cil.Srm/**", "src/WiseOwl.Cobol.Backend.Cil.Cecil/**", "src/WiseOwl.Cobol.Backend.Cil.SourceGen/**"]},
+     "include": ["src/WiseOwl.Cobol.Backend.Cil/**", "src/WiseOwl.Cobol.Backend.Cil.Srm/**", "src/WiseOwl.Cobol.Backend.Cil.Cecil/**", "src/WiseOwl.Cobol.Compiler.SourceGen/RuntimeMembersGenerator.cs", "src/WiseOwl.Cobol.Compiler.SourceGen/CatalogSignature.cs"]},
     {"key": "oo", "area": "binder/oo", "name": "OO", "include": [C + "/Oo/**", B + "/Oo*.cs", B + "/Prototype*.cs"]},
     {"key": "runtime-values", "area": "runtime/values", "name": "runtime values and numerics",
      "include": [R + "/{Values,Intrinsics,Verbs}/**", R + "/*.{cs,csproj}"]},
