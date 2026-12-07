@@ -385,7 +385,7 @@ CobolFile.TerminateOnRefusalWithoutStatusItem	static [WiseOwl.Cobol.Runtime]Wise
 CobolFile.TerminateOnUncoveredFatalStatus	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::TerminateOnUncoveredFatalStatus(string,string)void
 CobolFile.Unlock	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::Unlock(string,bool)void
 CobolFile.UseModeOf	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::UseModeOf(string,i4)i4
-CobolFile.UseSelected	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::UseSelected(string)void
+CobolFile.UseSelected	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::UseSelected(string)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.UseSelection
 CobolFile.WriteShared	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::WriteShared(string,string,i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.FileRecordLock,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.FileRetryKind,i8,~[System.Runtime]System.Nullable`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage>,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents,bool,i4)string
 CobolFloat.AddChecked	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolFloat::AddChecked(r8,r8,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.SizeChecks)r8
 CobolFloat.Display_Double	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolFloat::Display(r8)string
@@ -1734,6 +1734,7 @@ Types.Type	[System.Runtime]System.Type
 Types.UInt128	~[System.Runtime]System.UInt128
 Types.UniversalGroupCarrier	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.UniversalGroupCarrier
 Types.Unsafe	[System.Runtime]System.Runtime.CompilerServices.Unsafe
+Types.UseSelection	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.UseSelection
 Types.WriteAdvance	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance
 Types.__FACTORY_BASE	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE
 UInt128.Parse	static ~[System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
@@ -1749,6 +1750,7 @@ Unsafe.Add	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::Add`1(
 Unsafe.AreSame	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AreSame`1(!!0&,!!0&)bool
 Unsafe.As	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::As`2(!!0&)!!1&
 Unsafe.AsRef	static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AsRef`1(!!0&)!!0&
+UseSelection.Dispose	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.UseSelection::Dispose()void
 WriteAdvance.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance::.ctor(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvanceKind,i4)void
 WriteAdvance.get_None	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance::get_None()~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance
 __FACTORY_BASE.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::.ctor()void

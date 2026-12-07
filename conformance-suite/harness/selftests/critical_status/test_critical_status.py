@@ -25,8 +25,8 @@ def _status(told, critical, depth=0, file=F):
 
 
 def _use(depth=0, file=F):
-    """The file's USE procedure, selected at `depth` by the I-O hook and started at depth + 1."""
-    return ("use", file, depth), ("enter", depth + 1)
+    """The file's USE procedure, selected at `depth` by the I-O hook's status and started at depth + 1."""
+    return ("enter", depth + 1, file)
 
 
 def _verdict(*lines):
@@ -51,7 +51,7 @@ def case_01_a_run_unit_that_goes_on_past_a_critical_status_continues(expect):
                  _verdict(_status("92", True), ("end", 0)), T.CONTINUES)
     expect.equal("the run unit ends abnormally inside the USE procedure that was running (no STOP RUN begins there)",
                  _verdict(_status("46", True), _use(), ("end", 1)), T.CONTINUES)
-    why = T.classify(_trace(_status("46", True), *_use(), ("leave", 0), ("end", 0)))[1]
+    why = T.classify(_trace(_status("46", True), _use(), ("leave", 0), ("end", 0)))[1]
     expect("the reason names the status, the file and what followed", "46 on f.dat" in why and "USE procedure returns" in why, why)
 
 
@@ -62,8 +62,6 @@ def case_02_a_use_procedure_that_ends_the_run_unit_leaves_nothing_to_the_impleme
                  _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("stop", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
     expect.equal("the first USE procedure does its own input-output (a CLOSE, status 00) before STOP RUN",
                  _verdict(_status("46", True), _use(), _status("00", False, 1, G), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
-    expect.equal("a USE procedure selected by the second tier (the EC-I-O tier, or the outward GLOBAL walk) after the first ran none",
-                 _verdict(_status("46", True), ("use", F, 0), ("use", F, 0), ("enter", 1), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
     expect.equal("a non-critical status's USE procedure that returns, then a critical status whose USE procedure ends the run",
                  _verdict(_status("10", False), _use(), ("leave", 0), _status("46", True), _use(), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
 
@@ -95,18 +93,23 @@ def case_06_only_a_use_procedure_that_applies_to_the_status_takes_it(expect):
                  "procedure DISPLAYs and STOPs RUN at the depth the 42 arose at",
                  _verdict(_status("10", False), _use(), _status("42", True, 1, G), ("stop", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
     expect.equal("(b) p1.cob at 2023: an OPEN's 35 with no USE procedure; the program goes on, and a later EC-SIZE declarative RESUMEs",
-                 _verdict(_status("35", True), ("enter", 1), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)), T.CONTINUES)
-    why = T.classify(_trace(_status("35", True), ("enter", 1), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)))[1]
-    expect("(b) says no USE procedure applies", "35 on f.dat" in why and "no USE procedure applies" in why, why)
+                 _verdict(_status("35", True), ("enter", 1, "-"), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)), T.CONTINUES)
+    why = T.classify(_trace(_status("35", True), ("enter", 1, "-"), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)))[1]
+    expect("(b) says no USE procedure applies", "35 on f.dat" in why and "no USE procedure that applies to it is executed" in why, why)
     expect.equal("another file's USE procedure selected after the status is not its own",
                  _verdict(_status("46", True), _use(0, G), ("stop", 1), ("end", 0)), T.CONTINUES)
     expect.equal("the selected USE procedure is not executed (GR2: it is already active), and the run goes on",
-                 _verdict(_status("46", True), ("use", F, 0), _status("00", False), ("end", 0)), T.CONTINUES)
+                 _verdict(_status("46", True), _status("00", False), ("end", 0)), T.CONTINUES)
+    expect.equal("m10.cob at 2023 (review R2-1): inside FA's USE procedure a READ of FA is 46; FA's procedure is selected but already "
+                 "active (§2023:14.9.49.4 GR2), so it is not entered; an EC-SIZE declarative then starts at depth 2 and STOPs RUN",
+                 _verdict(_status("10", False), _use(), _status("46", True, 1), ("enter", 2, "-"), ("stop", 2), ("end", 0)), T.CONTINUES)
+    expect.equal("the same, had the EC-SIZE declarative named some other file's status: still not the 46's own procedure",
+                 _verdict(_status("46", True, 1), ("enter", 2, G), ("stop", 2), ("end", 0)), T.CONTINUES)
     expect.equal("a nested critical status whose USE procedure returns, after which the outer procedure STOPs RUN: what follows the "
                  "return of an applicable USE procedure is the implementor's (§1985:C.2 item 43)",
                  _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("leave", 1), ("stop", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
     expect.equal("a RESUME in a declarative nested inside the USE procedure does not take the outer status; the procedure then returns",
-                 _verdict(_status("46", True), _use(), ("enter", 2), ("resume", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
+                 _verdict(_status("46", True), _use(), ("enter", 2, "-"), ("resume", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
     expect.equal("a RESUME takes the nested status; the outer USE procedure then STOPs RUN",
                  _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("resume", 2), ("leave", 1), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
 

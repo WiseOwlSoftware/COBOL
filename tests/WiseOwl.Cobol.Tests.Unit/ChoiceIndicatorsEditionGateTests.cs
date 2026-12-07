@@ -183,8 +183,34 @@ public sealed class ChoiceIndicatorsEditionGateTests
             STOP RUN.
         """;
 
-    /// <summary>⛔ THE RULE IS THE ARM'S, NOT THE PHRASE'S (kb/Work PB6883 review R1-4): every gate of the parse arm reports a
-    /// construct once per statement or entry, so a data description clause written twice in one entry (its clauses come in any
+    private const string MoveSubscripts = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 T.
+           05 E PIC 9 OCCURS 5.
+        01 I PIC 9 VALUE 1.
+        01 J PIC 9 VALUE 2.
+        PROCEDURE DIVISION.
+        MAIN.
+            MOVE E (I * 1) TO E (J * 1).
+            STOP RUN.
+        """;
+
+    /// <summary>⛔ TWO INDEPENDENT OCCURRENCES ARE TWO CONSTRUCTS (kb/Work PB6883 review R2-2): the arithmetic subscripts of a MOVE's
+    /// sending and receiving operands are two sites, each refused where it stands, as on main; only a format phrase written twice is one.</summary>
+    [Fact]
+    public void TwoSubscriptsOfOneMoveAt85_AreTwoRefusals()
+    {
+        var all = ErrorsAt(MoveSubscripts, 85);
+        var errors = all.Where(e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("subscript", StringComparison.OrdinalIgnoreCase)).ToList();
+        Assert.True(errors.Count == 2, "two COBOL0900 expected, one per subscript:\n" + string.Join("\n", all));
+        Assert.NotEqual(errors[0], errors[1]);   // two positions
+    }
+
+    /// <summary>⛔ THE RULE IS THE ARM'S, NOT THE PHRASE'S (kb/Work PB6883 review R1-4, R2-2): every gate of the parse arm reports a
+    /// construct once among the format phrases of one statement or entry, so a data description clause written twice in one entry (its clauses come in any
     /// order) draws one COBOL0900 at 85, with the text that names the edition, and two entries that each write it draw one each.</summary>
     [Theory]
     [InlineData(GroupUsageTwice, "requires COBOL-2002 (targeting COBOL-85) — the GROUP-USAGE clause (", 1)]

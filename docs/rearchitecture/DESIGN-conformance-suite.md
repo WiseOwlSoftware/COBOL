@@ -410,14 +410,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
   STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
   is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
-  USE procedure the generated I-O hook selects for a file's status (`use`, naming the file: `CobolFile.UseSelected`, emitted in every
-  case `UseTierEmitter` renders and before the EC-I-O tier), per declarative's start (`enter`) and end, per RESUME, per STOP RUN (or a
-  main program's GOBACK) and the run unit's end. The USE procedure's activation
+  declarative's start (`enter`, naming the file whose I-O status selected it: the generated hook invokes the procedure inside
+  `CobolFile.UseSelected`'s scope, written in every case `UseTierEmitter` renders and around the EC-I-O tier, so a procedure the
+  invoker declines, already active by §2023:14.9.49.4 GR2, names nothing) and end, per RESUME, per STOP RUN (or a main program's
+  GOBACK) and the run unit's end. The USE procedure's activation
   record that the EC model opens (`ExceptionState.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
   same at every edition (the EC-free program names it in full, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`, and
   still imports no exception namespace). `critical_status.classify` reads the lines: a critical status arises at a depth d and is
-  taken only by a USE procedure that applies to IT, so the next events must be its file's `use` at d and that procedure's `enter`
-  at d + 1 (a later, unrelated declarative, an EC-SIZE one or another file's, does not take it: kb/Work PB6883 review R1-1). Then
+  taken only by a USE procedure that applies to IT, so the next event must be the `enter` at d + 1 of a declarative its own file's
+  status selected (a later, unrelated declarative, an EC-SIZE one or another file's, does not take it: kb/Work PB6883 review R1-1, R2-1). Then
   the run unit may do exactly one of two things, inside that procedure or one it chains into, at a depth above d, and stay
   portable: `use-ends-run` (it executes STOP RUN or GOBACK, so the implementor's action has nothing left to decide) or `resume`
   (RESUME transfers control by §2023:14.9.33.4 GR2, GR3); anything else is `continues` (no USE procedure applies; the one selected

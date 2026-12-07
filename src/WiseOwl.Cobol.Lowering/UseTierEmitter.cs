@@ -45,13 +45,13 @@ internal static class UseTierEmitter
     /// <paramref name="modeTierNote"/> is the trailing generated-source comment that explains it.
     /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c>
     /// declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).
-    /// <para>Every case first tells the I-O status trace which file's status selected the procedure
-    /// (<see cref="RuntimeApi.FileUseSelected"/>, kb/Work PB6883): written here, once, so no selection path can omit it.</para></summary>
+    /// <para>Every case invokes its procedure inside the I-O status trace's selection scope, naming the file whose status selected
+    /// it (<see cref="RuntimeApi.FileUseSelected"/>, kb/Work PB6883): written here, once, so no selection path can omit it.</para></summary>
     public static void EmitScopeTiers(CodeWriter w, IReadOnlyList<BoundDeclarative> decls,
         Func<int, string> action, string? modeTierWhen = null, string? modeTierNote = null,
         bool globalOnly = false)
     {
-        string Selected(int i) => $"{RuntimeApi.FileUseSelected("__f")} {action(i)}";
+        string Selected(int i) => RuntimeApi.FileUseSelected("__f", action(i));
         bool Qualifies(BoundDeclarative d) => !globalOnly || d.Global;
         if (decls.Any(d => Qualifies(d) && d.Files.Count > 0))
             using (w.Block("switch (__f)"))   // file-name scope first (§2023:14.9.49.4 GR3a/GR5)

@@ -11,12 +11,13 @@ the execution of the run unit" (§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1). 
 value, so a test whose expected output was produced by WiseOwl's determination is not portable.
 
 THE READING. WiseOwl runs the test with `WISEOWL_COBOL_IO_TRACE` naming a file (IoStatusTrace.cs): one line per I-O status a file
-connector is told (with whether it is critical and how many declaratives are executing), per USE procedure the generated I-O hook
-selects for a file's status (`use`, naming the file), per declarative's start (`enter`) and end (`leave`), per RESUME, per STOP RUN
-(or a main program's GOBACK) and the run unit's end. `classify` reads the lines in order. A critical status arises at a depth d
-(the declaratives executing when it is told) and is left to the implementor unless a USE procedure that APPLIES TO IT takes it:
-the next events must be that file's `use` at d and the procedure's `enter` at d + 1 (a later declarative, an EC-SIZE one or
-another file's, is not the procedure the status invoked; kb/Work PB6883 review R1-1). Then the run unit stays portable only by
+connector is told (with whether it is critical and how many declaratives are executing), per declarative's start (`enter`, naming
+the file whose I-O status selected it: the generated hook invokes the procedure inside `CobolFile.UseSelected`'s scope, so a
+procedure it declines to run, already active by §2023:14.9.49.4 GR2, names nothing) and end (`leave`), per RESUME, per STOP RUN (or a
+main program's GOBACK) and the run unit's end. `classify` reads the lines in order. A critical status arises at a depth d (the
+declaratives executing when it is told) and is left to the implementor unless a USE procedure that APPLIES TO IT takes it: the
+next event must be the start, at d + 1, of a declarative its own file's status selected (a later declarative, an EC-SIZE one or
+another file's, is not the procedure the status invoked; kb/Work PB6883 review R1-1, R2-1). Then the run unit stays portable only by
 one of these, inside that procedure or one it chains into, at a depth of at least d + 1:
 
     use-ends-run   it executes STOP RUN or GOBACK (the stop begins inside it): the implementor's action has nothing left to
@@ -58,39 +59,32 @@ VERDICTS = PORTABLE + (CONTINUES, UNRUN)
 # ── the reading ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def parse(trace: str) -> list[tuple[str, ...]]:
-    """The trace's events: `status` (file, told status, critical 0|1, depth), `use` (file, depth), `enter` (depth), `leave`
-    (depth), `resume` (depth), `stop` (depth), `end` (depth), each a tuple of its fields."""
+    """The trace's events: `status` (file, told status, critical 0|1, depth), `enter` (depth, the file whose status selected
+    the declarative or `-`), `leave` (depth), `resume` (depth), `stop` (depth), `end` (depth), each a tuple of its fields."""
     return [tuple(line.split("\t")) for line in trace.splitlines() if line.strip()]
 
 
 def classify(events: list[tuple[str, ...]]) -> tuple[str, str]:
     """The verdict of one run and, for `continues`, why: see the module's THE READING. The first critical status that the
     run unit goes on past decides; otherwise the last portable outcome seen. `pending` holds the critical statuses not yet
-    taken care of, innermost last: [what, file, depth, state], the state `use` (its file's USE procedure is yet to be
-    selected), `enter` (selected, yet to start) or `in` (executing at depth + 1)."""
+    taken care of, innermost last: [what, file, depth, state], the state `enter` (its file's USE procedure is yet to start)
+    or `in` (executing at depth + 1)."""
     verdict = NONE
     pending: list[list[Any]] = []
     for event in events:
         kind = event[0]
         top = pending[-1] if pending else None
-        if top is not None and top[3] == "use":
-            if kind == "use" and event[1] == top[1] and int(event[2]) == top[2]:
-                top[3] = "enter"
-                continue
-            return CONTINUES, f"{top[0]}, and no USE procedure applies to it"
         if top is not None and top[3] == "enter":
-            if kind == "enter" and int(event[1]) == top[2] + 1:
+            if kind == "enter" and int(event[1]) == top[2] + 1 and event[2] == top[1]:
                 top[3] = "in"
                 continue
-            if kind == "use" and event[1] == top[1] and int(event[2]) == top[2]:
-                continue   # the next tier selects (the EC-I-O tier, the outward GLOBAL walk) when the first ran nothing
-            return CONTINUES, f"{top[0]}, and the USE procedure selected for it is not executed"
+            return CONTINUES, f"{top[0]}, and no USE procedure that applies to it is executed"
         if kind == "status":
             _, file, told, flag, depth = event
             if top is not None and int(depth) <= top[2]:
                 return CONTINUES, f"{top[0]}, then the run unit does another input-output statement ({told} on {_name(file)})"
             if flag == "1":
-                pending.append([f"{told} on {_name(file)}", file, int(depth), "use"])
+                pending.append([f"{told} on {_name(file)}", file, int(depth), "enter"])
         elif top is None:
             if kind == "end":
                 return verdict, ""
