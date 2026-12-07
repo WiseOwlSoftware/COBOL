@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -15,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// is a constructor parameter and nothing is wired back after construction: the layout used to carry each field's
 /// initializer text, which made it depend on the initializers that walk it (a four-type cycle of set-once <c>null!</c>
 /// properties) and keyed its memo on every context an initializer varies with. Built by <see cref="DataEmitter"/>.</summary>
-internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals, ImageInitializer images, GroupValueSlicer slicer)
+internal sealed class FieldInitializer(EmitContext ctx, PhysicalModel phys, ValueInitializer vals, ImageInitializer images, GroupValueSlicer slicer)
 {
     /// <summary>The C# initializer for a field: an array literal for an OCCURS table (every element initialized so
     /// none is left at <c>default</c>), a composed object-initializer for a group, else the elementary VALUE.
@@ -62,7 +63,9 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// (or takes its own §2023:13.18.63.4 GR5 area VALUE), an elementary item takes the literal its VALUE clause gives
     /// this occurrence.</summary>
     private string ElementInit(DataItem item, Subscripts subs, SeedRecipe recipe) =>
-        item.IsGroup ? ComposedInit(item, subs, recipe) : vals.InitializerFor(item, subs, recipe);
+        item.IsGroup ? ComposedInit(item, subs, recipe)
+        : AlphanumericSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var seed) ? EmitHole.Text(seed)   // a node in the field's text (kb/Work PB6882, decision 1)
+        : vals.InitializerFor(item, subs, recipe);
 
     /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
     /// from the record root (see <see cref="FieldInit"/>). It selects WHICH occurrence's

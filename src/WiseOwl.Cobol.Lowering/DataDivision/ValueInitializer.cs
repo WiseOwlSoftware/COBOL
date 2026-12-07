@@ -338,19 +338,30 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// REDEFINES (a Tier-B image-backed record) seeded `PIC X(6) VALUE ALL "."` with the parse text `ALL"."`
     /// instead of six periods (kb/Work PB1910 sibling sweep; the image seed is a second copy of this recipe).</summary>
     public static string? AllLiteralInitializer(string raw, PicInfo pic) =>
+        AllLiteralValue(raw, pic) is { } filled ? EmitText.CsLiteral(filled) : null;
+
+    /// <summary>The characters of a non-numeric item's <c>ALL literal</c> VALUE repeated to its width, or null when <paramref name="raw"/> is none (the text and the node
+    /// initializer, <see cref="AlphanumericSeed"/>, both read it here).</summary>
+    internal static string? AllLiteralValue(string raw, PicInfo pic) =>
         pic.Category is not PicCategory.Numeric && FigurativeConstants.Classify(raw).AllLiteral is { } allLit
-            ? EmitText.CsLiteral(EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length))
+            ? EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length)
             : null;
 
     /// <summary>If <paramref name="raw"/> is a figurative constant, its C# initializer given the receiver's category
     /// and width; otherwise null (ISO §2023:8.3.3.6; native HIGH/LOW = U+FFFF/U+0000, owner R52).</summary>
     public string? FigurativeInitializer(string raw, PicInfo pic)
     {
-        if (FigurativeKind(raw) is not { } k) return null;
-        string fillChar = FigurativeLiterals.Fill(k, ctx.Data.Configuration.Collating,
-            IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating);   // the CLASS (kb/Work PB442)
-        return pic.Category is PicCategory.Numeric ? pic.DefaultInitializer : $"new string({fillChar}, {pic.Length})";
+        if (FigurativeFill(raw, pic) is not { } fill) return null;
+        return pic.Category is PicCategory.Numeric ? pic.DefaultInitializer : $"new string({FigurativeLiterals.Literal(fill)}, {pic.Length})";
     }
+
+    /// <summary>The fill character of a figurative VALUE (null when <paramref name="raw"/> is not one), by the CLASS of the item's picture (kb/Work PB442): the one fill rule, shared by the
+    /// text initializer above and the node one (<see cref="AlphanumericSeed"/>).</summary>
+    internal char? FigurativeFill(string raw, PicInfo pic) =>
+        FigurativeKind(raw) is { } k
+            ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.Collating,
+                IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
+            : null;
 
     /// <summary>The figurative KIND of a VALUE text — Formats 1–5, where the word <c>ALL</c> is OPTIONAL
     /// (ISO §2023:8.3.3.6.2) — or null when it is not one of those (a Format-6 <c>ALL literal-1</c> is the literal
