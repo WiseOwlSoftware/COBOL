@@ -143,11 +143,11 @@ public sealed class CilCatalogueDriftTests
             return Defines(type, md.GetString(member.Name), CilMetadata.MemberSignature(md, member.Signature), CilMetadata.FullName(md, p));
         }
 
-        /// <summary>Why the catalogue entry <paramref name="entry"/> is not defined in the reference set, or null when its declaring
-        /// type defines a member whose canonical text it is.</summary>
         /// <summary>Whether the reference set defines the type <paramref name="fullName"/> of <paramref name="assembly"/>.</summary>
         public bool Has(string assembly, string fullName) => FindType(assembly, fullName, depth: 0) is not null;
 
+        /// <summary>Why the catalogue entry <paramref name="entry"/> is not defined in the reference set, or null when its declaring
+        /// type defines a member whose canonical text it is.</summary>
         public string? Find(MemberEntry entry)
         {
             TypeEntry declaring = entry.Declaring;

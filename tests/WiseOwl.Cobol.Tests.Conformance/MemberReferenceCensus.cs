@@ -46,11 +46,35 @@ internal static class MemberReferenceCensus
             ? md.GetString(md.GetTypeReference((TypeReferenceHandle)reference.Parent).Namespace) + "." + md.GetString(md.GetTypeReference((TypeReferenceHandle)reference.Parent).Name)
             : reference.Parent.Kind.ToString();
 
-    /// <summary>The member references of the assemblies <paramref name="cases"/> compile that the catalogue lacks, each with the
-    /// first case (in id order) whose assembly holds it.</summary>
-    public static SortedDictionary<string, string> Missing(IReadOnlyList<ArchOracle.OracleCase> cases, int jobs, out int compiled)
+    /// <summary>
+    /// ⛔ D3'S WHOLE-POPULATION CENSUS, FAILING LOUDLY (kb/Work PB6850 R1-1; the oracle's <c>memberrefs</c> verb, run every night by
+    /// <c>.github/workflows/nightly.yml</c>'s <c>member-census</c> job): writes to <paramref name="outFile"/> every member reference of
+    /// the assemblies <paramref name="cases"/> compile that <paramref name="catalogued"/> lacks, one a line (the paste-ready key, a
+    /// TAB, the first case that has it; an empty file is a complete catalogue), and returns 0 only when there is none and at least
+    /// one assembly was read; else 5, so the job that runs it is red.
+    /// </summary>
+    public static int Run(IReadOnlyList<ArchOracle.OracleCase> cases, int jobs, ImmutableHashSet<string> catalogued, string outFile, TextWriter stdout)
     {
-        ImmutableHashSet<string> catalogued = Catalogued();
+        var missing = Missing(cases, jobs, catalogued, out int compiled);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outFile))!);
+        File.WriteAllText(outFile, missing.Count == 0 ? "" : string.Join("\n", missing.Select(m => $"{m.Key}\t{m.Value}")) + "\n");
+        stdout.WriteLine($"{missing.Count} member references of {compiled} assemblies are not in the catalogue; written to {outFile}");
+        if (compiled == 0)
+        {
+            stdout.WriteLine($"error: none of the {cases.Count} cases wrote an assembly, so the census read nothing");
+            return 5;
+        }
+        if (missing.Count == 0) return 0;
+        stdout.WriteLine("error: a runtime member: mark it [GeneratedCodeCallable] in the runtime. A base-library member: add the line to "
+            + "src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt.");
+        foreach ((string key, string first) in missing) stdout.WriteLine($"missing: {key}    (first in {first})");
+        return 5;
+    }
+
+    /// <summary>The member references of the assemblies <paramref name="cases"/> compile that <paramref name="catalogued"/> lacks, each
+    /// with the first case (in id order) whose assembly holds it.</summary>
+    public static SortedDictionary<string, string> Missing(IReadOnlyList<ArchOracle.OracleCase> cases, int jobs, ImmutableHashSet<string> catalogued, out int compiled)
+    {
         var found = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
         int count = 0;
         Parallel.ForEach(cases, new ParallelOptions { MaxDegreeOfParallelism = jobs }, c =>
