@@ -9,8 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
 /// ⛔ THE FIXED-POINT NUMERIC MOVE INTO A NATIVE CARRIER IS EMIT-TREE NODES (kb/Work PB6872). Each MOVE of the class is one recorded statement node of family
-/// <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the receiver's store of §2023:14.9.25.4 GR6d (alignment by decimal point,
-/// §2023:14.6.8.2 GR4): <c>CobolNum.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to a <c>long</c> carrier. Every
+/// <see cref="EmitFamily.Move"/>, with no hole and no text of its own, and prints as the receiver's store of a numeric sender (§2023:14.9.25.4 GR6d.2), aligned by
+/// decimal point (§2023:14.6.8.2 GR4): <c>CobolNum.Store</c> of the sender's unscaled value at its scale through the receiver's profile, narrowed to the receiver's
+/// carrier. Every
 /// numeric MOVE outside the class keeps the text it always had, so the same program shows both arms side by side. The Roslyn IL of every program of the oracle is
 /// unchanged by the conversion (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
 /// </summary>
@@ -32,6 +33,7 @@ public sealed class NumericMoveTests
                01 F COMP-2.
                01 E PIC ZZ9.99.
                01 X PIC X(3) VALUE "123".
+               01 U USAGE BINARY-DOUBLE UNSIGNED.
                PROCEDURE DIVISION.
                MAIN-PARA.
                    MOVE A TO B.
@@ -45,6 +47,8 @@ public sealed class NumericMoveTests
                    MOVE A TO F.
                    MOVE A TO E.
                    MOVE X TO B.
+                   MOVE A TO U.
+                   MOVE U TO B.
                    STOP RUN.
         """;
 
@@ -55,13 +59,13 @@ public sealed class NumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The seven MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the four others stay lines of text.</summary>
+    /// <summary>The ten MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the three others stay lines of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(7, nodes.Count);
+        Assert.Equal(10, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -69,8 +73,9 @@ public sealed class NumericMoveTests
         Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
     }
 
-    /// <summary>The printed statements are the receiver's store (§2023:14.9.25.4 GR6d; §2023:14.6.8.2 GR4): the sender's unscaled value widened to <c>Int128</c>, its scale and the
-    /// receiver's profile, narrowed back to a <c>long</c> carrier and left as it is for an <c>Int128</c> one; a fill that sends a number stores its repeated digits
+    /// <summary>The printed statements are the receiver's store (§2023:14.9.25.4 GR6d.2; §2023:14.6.8.2 GR4): the sender's unscaled value widened to <c>Int128</c> (a literal
+    /// past 18 digits parsed as one), its scale and the receiver's profile, narrowed back to a <c>long</c> or <c>ulong</c> carrier and left as it is for an <c>Int128</c> one;
+    /// a fill that sends a number stores its repeated digits
     /// (§2023:14.9.25.4 GR6d.3.b); two run-time identifications keep GR1's order through a local.</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheReceiversStore()
@@ -85,6 +90,9 @@ public sealed class NumericMoveTests
             "B = (long)(CobolNum.Store((Int128)(0L), 0, _P_",
             "C = (long)(CobolNum.Store((Int128)(5555L), 0, _P_",
             "long __sending = (long)(CobolNum.Store((Int128)(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
+            "W = CobolNum.Store(global::System.Int128.Parse(\"12345678901234567890\"), 0, _P_",
+            "U = (ulong)(CobolNum.Store((Int128)(A), 2, _P_",
+            "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -94,14 +102,13 @@ public sealed class NumericMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>A literal past 18 digits (an <c>Int128</c> the C# printer has no constant for), a floating-point receiver, a numeric-edited receiver and an alphanumeric sender
-    /// are not the class: each stays the text its emitter writes (kb/Work PB6872 states why).</summary>
+    /// <summary>A floating-point receiver, a numeric-edited receiver and an alphanumeric sender are not the class: each stays the text its emitter writes (kb/Work
+    /// PB6886 states why).</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
         var (_, printed) = Lower();
-        Assert.Contains("W = CobolNum.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_", printed, StringComparison.Ordinal);
-        Assert.Contains("CobolRounding.Truncation)", printed, StringComparison.Ordinal);
+        Assert.Contains("F = ", printed, StringComparison.Ordinal);
         Assert.Contains("CobolNum.FromAlphanumericSending(X)", printed, StringComparison.Ordinal);
         Assert.Contains("E = CobolEdit.", printed, StringComparison.Ordinal);
     }
