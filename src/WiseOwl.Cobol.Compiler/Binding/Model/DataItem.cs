@@ -526,7 +526,7 @@ public sealed class DataItem
 
     /// <summary>The "corresponding external data item" identity of this item (ISO §2023:14.8.4.2: the file status, linage and
     /// relative key data items "shall refer to the same corresponding storage in each runtime element"; §1985:VIII.2.4.4 GR8's
-    /// "that same external data item"): the external storage it lies in (<see cref="ExternalStorageName"/>), the item's OWN name, and
+    /// "that same external data item"): the external storage it lies in (<see cref="ExternalStorageName"/>), and
     /// the storage it occupies in that record, its character offset (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>,
     /// the offset the RECORD KEY identity <c>FileEntryIdentity.KeyEntry</c> carries) and its width; null when the item is NOT an
     /// external data item (<see cref="HasExternalAttribute"/>: an item of an <c>FD … IS EXTERNAL</c> file's record IS one,
@@ -534,14 +534,16 @@ public sealed class DataItem
     /// type, kb/Work PB3212). Two file-referencing items are the SAME corresponding external item iff their identities are equal,
     /// so a same-named item at other character positions of the record is another item (kb/Work PB5857: an external record is
     /// storage the run unit's programs share, and two programs that took the relative record number from different characters
-    /// shared a file connector undetected).
+    /// shared a file connector undetected), and a differently named item at the same positions is the same item (kb/Work PB6771).
     /// <para>⛔ THE NAMES OF THE GROUPS BETWEEN THE RECORD AND THE ITEM ARE NO PART OF IT (kb/Work PB5888). Each program describes
     /// the subordinate entries of an external record its own way, so long as the record-name and the size agree
     /// (§1985:X.4.5.4 GR2; §2023:13.18.22.4 GR1 speaks only of a runtime element "that describes the same record as external"), so a group named GA in one program and GB in
     /// another is no difference in the item: while the whole dotted name path was the identity, <c>EXT-KEYS.GA.REL-KEY</c> and
-    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. The item's own name stays in it, as kb/Work
-    /// PB5857 decided: the rule speaks of "that same external data item", and an item is a named data description entry, so
-    /// another name at the same characters is another description (not ruled otherwise).</para>
+    /// <c>EXT-KEYS.GB.REL-KEY</c> at the same characters were refused COBOL1575. NO NAME BELOW THE RECORD IS PART OF IT EITHER (kb/Work PB6771): the rule speaks of "that same external data item"
+    /// (§1985:VIII.2.4.4 GR8) and "References to an external object from different programs using separate descriptions of the
+    /// object are always to the same object" (§1985:II.6.2.2.2), so the item is the storage (record, offset, width), and a program that
+    /// names the same characters <c>RRN</c>, or reaches them through a REDEFINES of the record, names the same item. The usage and
+    /// class are no part of it: the descriptions may differ (§1985:X.4.5.4 GR2), and the width alone says the storage is the same.</para>
     /// Read by the external file connector rules (<c>ExternalFileConnectorRules</c>), the entry identity
     /// (<c>FileEntryIdentity</c>) and the emitted external descriptor (<c>OoEmitter</c>; kb/Work PB2418), so the compile-time and
     /// the run-time agreement ask one identity. It is a VALUE whose parts stay apart (<see cref="ExternalDataItemIdentity"/>,
@@ -578,9 +580,7 @@ public sealed class DataItem
     {
         var storage = ExternalStorageRecord;
         if (storage is null) return null;   // not an external data item
-        var root = Root;
         return new ExternalDataItemIdentity(storage.ExternalStorageName(),
-            ReferenceEquals(root, this) ? null : CobolNames.UpperFold(CobolName ?? "?"),
             string.Join(",", occurrence.Select(o => o.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             RecordLayout.OffsetOf(this, occurrence), ByteWidth);
     }

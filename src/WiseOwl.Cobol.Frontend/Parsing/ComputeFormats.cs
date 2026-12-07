@@ -28,12 +28,19 @@ public static class ComputeFormats
     /// anything else, including <c>ALL B"…"</c> (the ALL literal, §2023:8.3.3.6.3) and any boolean operator.</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFigurativeZero(CobolParserCore.BooleanExpressionContext? b)
     {
+        var literal = SoleNonNumericLiteral(b);
+        return literal?.figurativeConstant()?.zeroWord() is not null ? literal : null;
+    }
+
+    /// <summary>The nonnumeric literal (a quoted or hexadecimal literal, a figurative constant, NULL) a parsed boolean
+    /// right side consists of alone, or null for any other right side. Below COBOL-2002, where the boolean alternative is no
+    /// Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work PB6851).</summary>
+    public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b)
+    {
         if (b?.booleanXorTerm() is not [{ } xor]) return null;
         if (xor.booleanAndTerm() is not [{ } and]) return null;
         if (and.booleanShiftTerm() is not [{ } shift]) return null;
         if (shift.booleanShiftSuffix().Length != 0) return null;
-        if (shift.booleanFactor() is not { } factor) return null;
-        var literal = factor.valueOperand()?.nonNumericLiteral();
-        return literal?.figurativeConstant()?.zeroWord() is not null ? literal : null;
+        return shift.booleanFactor() is { } factor ? factor.valueOperand()?.nonNumericLiteral() : null;
     }
 }

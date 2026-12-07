@@ -260,9 +260,9 @@ internal static class BackendContract
         [
             "Model.DataItem.PointerRestrictionIdentity", "Model.PictureClauseIdentity.Key",
             // the corresponding external data item an external file's clauses name, compared across describers (kb/Work PB2418)
-            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name, the item's own
-            // name, the selected occurrence, and the length-prefixed Key the run-time descriptor carries
-            "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record", "Model.ExternalDataItemIdentity.Item",
+            // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name, the
+            // selected occurrence, and the length-prefixed Key the run-time descriptor carries
+            "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record",
             // ... and the one ISO §2023:13.18.22.4 GR5 reading both that name and an FD's ExternalName are formed by (kb/Work PB2724)
             "Model.ExternalClauseName.Of()",
             "Model.ExternalDataItemIdentity.Occurrence", "Model.ExternalDataItemIdentity.Key",
