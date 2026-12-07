@@ -407,6 +407,14 @@ internal sealed class StatementValidation(DataBinder data)
                     "§2023:8.4.2.2.3 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
                     + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
                     + "§2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2002: "§2002:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2014: "§2014:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
                     + "it. Rename one of the paragraphs or one of the sections."));
             return false;
         }

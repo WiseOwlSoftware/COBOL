@@ -5,8 +5,8 @@
       *>---
       *> §1985:IV.4.3.8.1 SRL2.1: "uniqueness must be established through a sequence of qualifiers which
       *> precludes any ambiguity of reference"; SRL2.2: "A name can be qualified even though it does not
-      *> need qualification". S1 is declared twice and P2 lies in only one of them, so the reference 
-      *> P2 lies in BOTH sections named S1, so P2 OF S1 is a nonunique paragraph reference
+      *> need qualification". S1 is declared twice and P2 lies in BOTH sections named S1,
+      *> so P2 OF S1 is a nonunique paragraph reference
       *> and no qualifier separates the two: refused, naming the paragraph reference.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6498D.
