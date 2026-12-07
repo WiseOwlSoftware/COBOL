@@ -323,7 +323,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
 
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
   items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
-  edited", §1985:VI.5.4.4 GR2, §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
+  edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
   national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
   CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE and REVERSE by their arguments, §2023:15.97.1; but a
   character the program collating sequence chooses is the implementor's, as a symbolic-character's is: CHAR's, "the

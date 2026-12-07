@@ -24,9 +24,9 @@
       *> l1c17-paren-not-delimiting.
       *>
       *> DERIVED OUTPUT:
-      *>   PIC=01250   picture exception: "9(3)V9(2)" is ONE picture
+      *>   PIC= 12.50  picture exception: "9(3)V9(2)" is ONE picture
       *>               character-string (5 digit positions, 2 after the
-      *>               implied point), so 12.5 displays as 01250.
+      *>               implied point); 12.5 moved to ZZ9.99 shows 12.50.
       *>   SUB=BB CC   subscripts: W-E (2) and W-E (W-I) with W-I = 3.
       *>   FN=  7 AB   function argument lists: MAX (3 7 5) = 7;
       *>               UPPER-CASE ("ab") = "AB".
