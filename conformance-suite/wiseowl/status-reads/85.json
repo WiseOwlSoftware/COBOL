@@ -445,9 +445,17 @@
    "inputs": "2adb1207a25a",
    "verdict": "none"
   },
+  "1985-GR-IX_4_2_4-2-use-85": {
+   "inputs": "2776d0865342",
+   "verdict": "use-ends-run"
+  },
   "1985-GR-IX_4_2_4-5": {
    "inputs": "11d8410cff35",
    "verdict": "none"
+  },
+  "1985-GR-IX_4_4_4-1-use-85": {
+   "inputs": "6f96c4348ff0",
+   "verdict": "use-ends-run"
   },
   "1985-GR-IX_4_4_4-12": {
    "inputs": "7e037537b86a",
@@ -461,6 +469,18 @@
    "inputs": "0a7b35f21a72",
    "verdict": "none"
   },
+  "1985-GR-IX_4_4_4-19-use-85": {
+   "inputs": "32e42b82c641",
+   "verdict": "use-ends-run"
+  },
+  "1985-GR-IX_4_4_4-3-use-85": {
+   "inputs": "cc6e6ac21db8",
+   "verdict": "use-ends-run"
+  },
+  "1985-GR-IX_4_4_4-5-use-85": {
+   "inputs": "2db3cc9e8134",
+   "verdict": "use-ends-run"
+  },
   "1985-GR-IX_4_4_4-7": {
    "inputs": "ebf0f0910349",
    "verdict": "none"
@@ -468,6 +488,14 @@
   "1985-GR-IX_4_5_4-10": {
    "inputs": "e17e9c7dcdc7",
    "verdict": "none"
+  },
+  "1985-GR-IX_4_5_4-11-use-85": {
+   "inputs": "44e06370d923",
+   "verdict": "use-ends-run"
+  },
+  "1985-GR-IX_4_5_4-12-use-85": {
+   "inputs": "3c79aac5c1f7",
+   "verdict": "use-ends-run"
   },
   "1985-GR-IX_4_5_4-18": {
    "inputs": "2f735681c517",
@@ -500,6 +528,10 @@
   "1985-GR-IX_4_8_4-7": {
    "inputs": "734aa59a747b",
    "verdict": "none"
+  },
+  "1985-GR-IX_4_9_4-1-use-85": {
+   "inputs": "a8bff7133437",
+   "verdict": "use-ends-run"
   },
   "1985-GR-IX_4_9_4-10": {
    "inputs": "0a58f7d8c96f",
@@ -1901,8 +1933,16 @@
    "inputs": "9761cf9db37a",
    "verdict": "none"
   },
+  "g85_bf18_07-use-85": {
+   "inputs": "6176c21af63d",
+   "verdict": "use-ends-run"
+  },
   "g85_bf18_08": {
    "inputs": "526a04929195",
+   "verdict": "none"
+  },
+  "g85_bf19_03-use-85": {
+   "inputs": "2f206c28fefa",
    "verdict": "none"
   },
   "g85_bf19_05": {
@@ -2037,6 +2077,14 @@
    "inputs": "b31014ad4a4d",
    "verdict": "none"
   },
+  "g85_bf25_05-use-85": {
+   "inputs": "b5d8ce58a8aa",
+   "verdict": "none"
+  },
+  "g85_bf25_06-use-85": {
+   "inputs": "dac880c1cdd9",
+   "verdict": "none"
+  },
   "g85_bf25_07": {
    "inputs": "99a817e603e5",
    "verdict": "none"
@@ -2055,6 +2103,14 @@
   },
   "g85_bf26_06": {
    "inputs": "cee2bcf41196",
+   "verdict": "none"
+  },
+  "g85_bf26_07-use-85": {
+   "inputs": "8f53a18fe408",
+   "verdict": "use-ends-run"
+  },
+  "g85_bf26_08-use-85": {
+   "inputs": "c62a874410a3",
    "verdict": "none"
   },
   "g85_bf27_01": {
@@ -2124,6 +2180,10 @@
   "g85_bf30_02": {
    "inputs": "d2c6e56d3f8a",
    "verdict": "none"
+  },
+  "g85_bf30_04-use-85": {
+   "inputs": "520043883bfe",
+   "verdict": "use-ends-run"
   },
   "g85_bf31_01": {
    "inputs": "3a89b3321f65",
@@ -2297,6 +2357,10 @@
    "inputs": "0f4156829485",
    "verdict": "none"
   },
+  "g85_f16_03-use-85": {
+   "inputs": "5ea78fce076d",
+   "verdict": "none"
+  },
   "g85_f16_04": {
    "inputs": "538586595bf2",
    "verdict": "none"
@@ -2381,6 +2445,10 @@
    "inputs": "96bf17b3dce4",
    "verdict": "none"
   },
+  "g85_f20_08-use-85": {
+   "inputs": "cdfa3757bcb3",
+   "verdict": "use-ends-run"
+  },
   "g85_f21_01": {
    "inputs": "61cb5ccf5f77",
    "verdict": "none"
@@ -2453,6 +2521,10 @@
    "inputs": "df7aec260270",
    "verdict": "none"
   },
+  "g85_f25_01-use-85": {
+   "inputs": "67704a86ab05",
+   "verdict": "use-ends-run"
+  },
   "g85_f25_02": {
    "inputs": "a2b8794de7ea",
    "verdict": "none"
@@ -2460,6 +2532,10 @@
   "g85_f25_03": {
    "inputs": "7843fa553c76",
    "verdict": "none"
+  },
+  "g85_f25_04-use-85": {
+   "inputs": "0dcaf19bc7c9",
+   "verdict": "use-ends-run"
   },
   "g85_f25_05": {
    "inputs": "e8a0f753a828",
@@ -2701,6 +2777,14 @@
    "inputs": "975a1db28424",
    "verdict": "none"
   },
+  "l1c26_rewrite_relative_invalid_key-bounds-use-85": {
+   "inputs": "453d96dc7a0b",
+   "verdict": "use-ends-run"
+  },
+  "l1c26_rewrite_relative_invalid_key-use-85": {
+   "inputs": "445904dfb0af",
+   "verdict": "none"
+  },
   "l1c27_global_report_counters": {
    "inputs": "4d2d48fa7752",
    "verdict": "none"
@@ -2817,6 +2901,10 @@
    "inputs": "1381b9b58a28",
    "verdict": "none"
   },
+  "pb1190_varying_advancing_bounds-use-85": {
+   "inputs": "4d3d6a8817e7",
+   "verdict": "use-ends-run"
+  },
   "pb1192_relative_write_boundary_85": {
    "inputs": "ff9023fa95fd",
    "verdict": "none"
@@ -2868,6 +2956,10 @@
   "pb1299_report_summary_control_footing_only": {
    "inputs": "7b3b94064b52",
    "verdict": "none"
+  },
+  "pb140_close_status-use-85": {
+   "inputs": "cfddf651f113",
+   "verdict": "use-ends-run"
   },
   "pb1456_other_report_counters_85": {
    "inputs": "ee06729c7213",
@@ -3653,6 +3745,10 @@
    "inputs": "7a9a0dc51a94",
    "verdict": "none"
   },
+  "pb5924-io-critical-use-continues-85-use-85": {
+   "inputs": "860f16f2fdf4",
+   "verdict": "use-ends-run"
+  },
   "pb5924-line-counter-range-85": {
    "inputs": "c9ccc7fd5671",
    "verdict": "none"
@@ -3804,6 +3900,10 @@
   "pb773_legal_file_control_entries_85": {
    "inputs": "a5b903c5fad4",
    "verdict": "none"
+  },
+  "pb810_read_46_takes_no_at_end-use-85": {
+   "inputs": "27ed925121cd",
+   "verdict": "use-ends-run"
   },
   "pb829_assign_device_class": {
    "inputs": "ce3ab015a534",
