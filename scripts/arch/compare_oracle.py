@@ -26,8 +26,9 @@ emit tree's canonical dump) and RoslynIlHash (the decoded IL and metadata of the
 A reviewed change to the C# text with nothing else in it, a presentation re-base package, is neutral exactly when Roslyn compiles the old and
 the new text to one IL: with --presentation a case whose C# differs and whose RoslynIlHash and TreeHash are unchanged is printed
 `PRESENTATION <id>` and accepted, and every other difference (diagnostics, a changed tree, a changed IL) is still a difference. The verdict
-is `=== ARCH-ORACLE: PRESENTATION-ONLY ...` (exit 0) when only such cases differ. A baseline captured before the two hashes existed has
-nothing to prove it with: exit 2, never a verdict.
+is `=== ARCH-ORACLE: PRESENTATION-ONLY ...` (exit 0) when only such cases differ. The proof is the IL: a case whose RoslynIlHash is not a
+SHA-256 on both sides (`-`/null, the compile wrote no assembly) has no IL to compare, so its C# change is reported `CSHARP <id>`, never
+accepted. A baseline captured before the two hashes existed has nothing to prove it with: exit 2, never a verdict.
 
 USAGE
   python scripts/arch/compare_oracle.py [--parse] [--presentation] [--base REV] [--diff] [--no-build] [--jobs N]
@@ -47,7 +48,7 @@ OUTPUT
   DIAGNOSTICS <id>  the diagnostic stream differs
   TREE <id>         the emit tree's dump differs (when both captures hold the hash)
   IL <id>           the assembly's decoded IL differs (when both captures hold the hash)
-  PRESENTATION <id> (--presentation) only the C# text differs, the IL and the tree do not: accepted
+  PRESENTATION <id> (--presentation) only the C# text differs, the IL and the tree do not, and both sides hold a real IL hash: accepted
   TOKENS <id>       (--parse) a token stream differs
   TREES <id>        (--parse) a parse tree's shape differs
   ADDED <id>        only the new capture has the case (a golden the change adds)
@@ -62,6 +63,7 @@ import argparse
 import difflib
 import gzip
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -75,6 +77,9 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 DIFF_LINES_PER_CASE = 80
 MAIN = "refs/remotes/origin/main"
+# A RoslynIlHash that proves something: a SHA-256 of the decoded IL. A null (no assembly written) or any other value is no
+# evidence, and --presentation never accepts a C# change on it (kb/Work PB6856, review R1-1).
+IL_HASH = re.compile(r"[0-9a-f]{64}")
 
 #: Per kind: the verdict line's name, and the observations of a manifest's row, each its label and blob suffix (None: the manifest holds
 #: the hash only). A baseline older than an observation has a shorter row, and only the observations both rows hold are compared.
@@ -195,7 +200,8 @@ def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool 
             if all(a == b for a, b in pairs):
                 continue
             differences = [(label, suffix) for (label, suffix), (a, b) in zip(observed, pairs) if a != b]
-            if presentation and [label for label, _ in differences] == ["CSHARP"]:
+            if presentation and [label for label, _ in differences] == ["CSHARP"] and all(
+                    isinstance(row[hashed - 1], str) and IL_HASH.fullmatch(row[hashed - 1]) for row in (old_cases[case_id], new_cases[case_id])):
                 print(f"PRESENTATION {case_id}")   # the C# text changed and the tree and the Roslyn IL did not
                 if show:
                     show_diff(case_id, ".g.cs", old_dir, new_dir)

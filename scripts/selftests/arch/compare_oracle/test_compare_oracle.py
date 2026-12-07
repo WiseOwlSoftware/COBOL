@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import gzip
+import hashlib
 import io
 import json
 import sys
@@ -72,28 +73,49 @@ def case_a_parse_capture_names_its_tokens_and_trees(expect) -> None:
         expect("the verdict counts the cases", "=== PARSE-ORACLE: DIFFERENT — 2 of 2 cases differ" in text)
 
 
+def _h(text: str) -> str:
+    """A stand-in RoslynIlHash: a real SHA-256 shape, which --presentation requires as its proof."""
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 def case_a_presentation_change_is_accepted_only_with_its_il_unchanged(expect) -> None:
     """kb/Work PB6856: the row is [C#, diagnostics, TreeHash, RoslynIlHash]; --presentation accepts a C# change that leaves the tree
     and the IL alone, and nothing else."""
     with tempfile.TemporaryDirectory() as td:
-        old = _manifest(Path(td, "old"), {"a": ["c1", "d1", "t1", "i1"], "b": ["c2", "d2", "t2", "i2"], "c": ["c3", "d3", "t3", "i3"],
-                                          "d": ["c4", "d4", "t4", "i4"]}, "emit")
-        new = _manifest(Path(td, "new"), {"a": ["c1x", "d1", "t1", "i1"], "b": ["c2x", "d2", "t2", "i2x"], "c": ["c3x", "d3x", "t3", "i3"],
-                                          "d": ["c4x", "d4", "t4x", "i4"]}, "emit")
+        old = _manifest(Path(td, "old"), {"a": ["c1", "d1", "t1", _h("i1")], "b": ["c2", "d2", "t2", _h("i2")], "c": ["c3", "d3", "t3", _h("i3")],
+                                          "d": ["c4", "d4", "t4", _h("i4")]}, "emit")
+        new = _manifest(Path(td, "new"), {"a": ["c1x", "d1", "t1", _h("i1")], "b": ["c2x", "d2", "t2", _h("i2x")], "c": ["c3x", "d3x", "t3", _h("i3")],
+                                          "d": ["c4x", "d4", "t4x", _h("i4")]}, "emit")
         code, text = _compare(old, new, presentation=True)
         expect.equal("a change that is not only presentation is DIFFERENT", code, 1)
         expect("a C# change with the IL unchanged is accepted", "PRESENTATION a" in text and "CSHARP a" not in text)
         expect("a C# change with a changed IL is a difference", "CSHARP b" in text and "IL b" in text and "PRESENTATION b" not in text)
         expect("a diagnostic change beside a C# change is a difference", "CSHARP c" in text and "DIAGNOSTICS c" in text)
         expect("a changed tree is a difference even with the IL unchanged", "TREE d" in text and "CSHARP d" in text)
-        only = _manifest(Path(td, "only"), {"a": ["c1x", "d1", "t1", "i1"], "b": ["c2", "d2", "t2", "i2"]}, "emit")
-        base = _manifest(Path(td, "base"), {"a": ["c1", "d1", "t1", "i1"], "b": ["c2", "d2", "t2", "i2"]}, "emit")
+        only = _manifest(Path(td, "only"), {"a": ["c1x", "d1", "t1", _h("i1")], "b": ["c2", "d2", "t2", _h("i2")]}, "emit")
+        base = _manifest(Path(td, "base"), {"a": ["c1", "d1", "t1", _h("i1")], "b": ["c2", "d2", "t2", _h("i2")]}, "emit")
         code, text = _compare(base, only, presentation=True)
         expect.equal("only presentation changes: accepted", code, 0)
         expect("the verdict says so", "=== ARCH-ORACLE: PRESENTATION-ONLY — 1 of 2 cases" in text)
         code, text = _compare(base, only)
         expect.equal("without --presentation the same change is DIFFERENT", code, 1)
         expect("and names the C#", "CSHARP a" in text and "PRESENTATION" not in text)
+
+
+def case_presentation_needs_a_real_il_hash_on_both_sides(expect) -> None:
+    """kb/Work PB6856, review R1-1: two equal IL values that are not hashes (null: no assembly written; a placeholder such as the
+    old "clock") compare nothing, so a C# change beside them is CSHARP, never PRESENTATION."""
+    with tempfile.TemporaryDirectory() as td:
+        old = _manifest(Path(td, "old"), {"n": ["c1", "d1", "t1", "-"], "k": ["c2", "d2", "t2", "clock"],
+                                          "h": ["c3", "d3", "t3", _h("i3")], "o": ["c4", "d4", "t4", "-"]}, "emit")
+        new = _manifest(Path(td, "new"), {"n": ["c1x", "d1", "t1", "-"], "k": ["c2x", "d2", "t2", "clock"],
+                                          "h": ["c3x", "d3", "t3", _h("i3")], "o": ["c4x", "d4", "t4", _h("i4")]}, "emit")
+        code, text = _compare(old, new, presentation=True)
+        expect.equal("a C# change with no IL hash to prove it is DIFFERENT", code, 1)
+        expect("no assembly on either side: CSHARP", "CSHARP n" in text and "PRESENTATION n" not in text)
+        expect("a placeholder on both sides: CSHARP", "CSHARP k" in text and "PRESENTATION k" not in text)
+        expect("an assembly on one side only: CSHARP and IL", "CSHARP o" in text and "IL o" in text and "PRESENTATION o" not in text)
+        expect("a real hash on both sides still proves it", "PRESENTATION h" in text and "CSHARP h" not in text)
 
 
 def case_presentation_needs_both_hashes_in_both_captures(expect) -> None:
