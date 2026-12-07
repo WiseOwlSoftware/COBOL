@@ -1595,6 +1595,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     public bool EmitGoback(BoundGoback g)
     {
         var w = ctx.Writer;
+        if (TerminationNodes.TryGoback(ctx, dispatch, ec, g, out var before, out var after))
+        {
+            foreach (var node in before) w.Node(node);
+            if (g.ReturningMove is { } returning) move.Emit(returning);
+            foreach (var node in after) w.Node(node);
+            return true;
+        }
         // §2023:14.9.18.4 GR6 — "If a GOBACK statement is executed within the range of a declarative procedure whose
         // USE statement contains the GLOBAL phrase and that USE statement is specified in the same program as
         // the GOBACK statement, the EC-FLOW-GLOBAL-GOBACK exception condition is set to exist." This is the
@@ -1608,13 +1615,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // keeps byte-identical generated source — which also keeps the raise out of an EC-FREE group, whose
         // generated file carries no ExceptionState using.
         if (dispatch.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
-            w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}(\"a GOBACK statement executed "
-                + "within the range of a USE ... GLOBAL declarative procedure of the same program "
-                + "(ISO 14.9.18.4 GR6)\");");
+            w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}({CsLiteral(TerminationNodes.GlobalGobackDetail)});");
         // §2002:14.8.17.3 GR1/GR3 (kb/Work PB5715): a GOBACK in a function, or in a program under a calling element, "operates as if
         // executing" the EXIT FUNCTION / EXIT PROGRAM statement, so it also sets EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2). A
         // GOBACK in a main program operates as STOP (GR2) and sets nothing; `__asCalled` is true in every function activation.
-        EmitFlowGlobalExit("a GOBACK statement operating as an EXIT PROGRAM or EXIT FUNCTION statement", calledOnly: true);
+        EmitFlowGlobalExit(TerminationNodes.GobackAsExit, calledOnly: true);
         // The move was BOUND by CallBinder.BindGoback (kb/Work PB880) into the header's RETURNING item. A RETURNING
         // source with no such item has no move: the binder folded it into Status (the main-program exit status,
         // kb/Work PB4335), emitted below with the written status phrase.
@@ -1648,8 +1653,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (dispatch.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
             return;
         string called = calledOnly ? "__asCalled && " : "";
-        ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}(\"{statement} executed within the range of a "
-            + "USE ... GLOBAL declarative procedure of the same element (ISO §2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2)\");");
+        ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}({CsLiteral(TerminationNodes.GlobalExitDetail(statement))});");
     }
 
     /// <summary>Emit EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2): GR2 — in a program NOT under the control
@@ -1662,7 +1666,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 (kb/Work PB5715): FIRST, like GOBACK's GR6 — the condition exists when the statement
         // is executed, before GR6's return. __asCalled-gated: in a program not under a calling runtime element GR5 treats the statement as
         // CONTINUE and "No exception condition is raised" (§2002:14.8.13.3 GR5, §2014:14.9.13.3 GR5), the more specific rule.
-        EmitFlowGlobalExit("an EXIT PROGRAM statement", calledOnly: true);
+        if (TerminationNodes.TryExitProgram(ctx, dispatch, ec, debug, ep, out var nodes))
+        {
+            foreach (var node in nodes) w.Node(node);
+            return;
+        }
+        EmitFlowGlobalExit(TerminationNodes.ExitProgram, calledOnly: true);
         if (ep.Raising is null)
         {
             using (w.Block("if (__asCalled)   // ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one"))

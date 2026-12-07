@@ -124,6 +124,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     {
         // STOP RUN … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.42.4 GR5): pass the status to the OS (the process
         // exit code) before unwinding. No status phrase ⇒ no SetExitStatus (exit stays 0 — byte-identical default).
+        if (TerminationNodes.TryStopRun(_ctx, n, out var nodes))
+        {
+            foreach (var node in nodes) _ctx.Writer.Node(node);
+            return true;
+        }
         if (n.Status is { } st) _ctx.Writer.Line(RuntimeApi.SetExitStatus(_num.ExitStatus(st)) + ";");
         _ctx.Writer.Line("throw new StopRun();");
         return true;
@@ -132,6 +137,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundStopLiteral n)
     {
         // X3.23-1985 STOP literal: communicate to the operator (stderr), then continue (BoundTree doc).
+        if (TerminationNodes.TryStopLiteral(_ctx, n, out var node)) { _ctx.Writer.Node(node); return false; }
         _ctx.Writer.Line($"global::System.Console.Error.WriteLine({CSharpLiteral.Format(n.Text, quote: true)});");
         return false;
     }

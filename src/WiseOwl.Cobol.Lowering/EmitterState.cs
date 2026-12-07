@@ -92,7 +92,15 @@ internal sealed class DispatchState
     /// EC-FLOW-GLOBAL-GOBACK (<c>CallEmitter.EmitGoback</c>) and §2023:14.9.33.4 GR1's RESUME-is-CONTINUE
     /// (<c>EcEmitter.EmitResume</c>, kb/Work PB1160).</para></summary>
     public string? InGlobalDeclarativeRangeTest =>
-        GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"__useActive[{i}]"));
+        GlobalDeclIds.Count == 0 ? null : string.Join(" || ", GlobalDeclIds.Select(i => $"{UseActiveField}[{i}]"));
+
+    /// <summary>The program class's <c>bool[]</c> field of the activated-and-not-yet-returned flag of each USE procedure (<c>DispatchEmitter.EmitUseMachinery</c>; a local of
+    /// the method in a COBOL-class method body), which <see cref="InGlobalDeclarativeRangeTest"/> and its tree twin (<c>TerminationNodes</c>) read.</summary>
+    public const string UseActiveField = "__useActive";
+
+    /// <summary>The program class's <c>bool</c> field that is true during a CALL activation (<c>ProgramClassEmitter</c>): EXIT PROGRAM is CONTINUE otherwise
+    /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
+    public const string AsCalledField = "__asCalled";
 
     /// <summary>The goto target NEXT SENTENCE jumps to (null in the last sentence). Written per sentence by the
     /// paragraph-body emission.</summary>
@@ -144,6 +152,10 @@ internal sealed class DispatchState
     /// <summary>The parameter of every dispatch method that says the frames above it, up to the activation entry, all test
     /// its result for <c>ElementReturn.Returned</c> (<see cref="DispatchCall"/> and the activation entry's own call).</summary>
     public const string DirectParam = "__direct";
+
+    /// <summary>The index of <see cref="DirectParam"/> among a dispatch method's parameters (<c>this</c> not counted): every dispatch method is declared
+    /// <c>(int __startPc, int __exitPc, bool __direct = false, …)</c>, the order <c>DispatchEmitter</c> and <c>OoEmitter</c> write and the tree's parameter place names.</summary>
+    public const int DirectParamIndex = 2;
 
     /// <summary>The direct return value, as emitted C#.</summary>
     private const string Returned = $"{RuntimeApi.Access.ElementReturnReturned}";

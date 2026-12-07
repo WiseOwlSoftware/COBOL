@@ -91,7 +91,7 @@ public static class EmitFamilies
              typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean), typeof(BoundPositionValue)],
             S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ConditionalPhrase.cs")),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
-            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)]),
+            [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")),
         Row(EmitFamily.IfAndEvaluate, "the IF and EVALUATE statements",
             [typeof(BoundIf), typeof(BoundEvaluate), typeof(BoundNextSentence), typeof(BoundNop), typeof(BoundContinueAfter), typeof(BoundSequence),
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],

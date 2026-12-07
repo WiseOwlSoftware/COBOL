@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>A real program lowered (kb/Work PB6848): the module the lowering returns while every emitter still writes text is a sound tree, its units are the hatch, its dump
-/// and hash are stable, and the C# printed from it is the text the recording replays. No family converts in this package, so the text is the oracle's text.</summary>
+/// and hash are stable, and the C# printed from it is the text the recording replays, with each converted statement it holds printed where it stands.</summary>
 public sealed class EmitTreeLoweringTests
 {
     private const string Source =
@@ -67,12 +67,18 @@ public sealed class EmitTreeLoweringTests
     [Fact]
     public void ThePrintedText_IsTheReplayOfTheRecording()
     {
-        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds.
+        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds; a converted
+        // statement the recording holds (the STOP RUN, kb/Work PB6893) prints where it stands as the lines the printer prints for it alone.
         var module = Lowered();
         string printed = CSharpPrinter.Print(module);
-        var recorded = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording).Where(o => o.Kind == RecordedKind.Line).Select(o => o.Text!.TrimEnd()).Where(t => t.Length > 0);
-        var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
-        Assert.Equal(recorded.Select(t => t.Trim()), printedLines);
+        var recording = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording).ToList();
+        Assert.Contains(recording, o => o.Kind == RecordedKind.Statement);
+        var recorded = recording.Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(o => o.Kind == RecordedKind.Line ? [o.Text!] : Lines(Alone(o, module)));
+        Assert.Equal(recorded.Select(t => t.Trim()).Where(t => t.Length > 0), Lines(printed));
+
+        static string Alone(RecordedOperation statement, EmitModule module) =>
+            CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([statement], "test") { Origin = EmitFamily.Unconverted })], module.Declaration));
+        static IEnumerable<string> Lines(string text) => text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
     }
 
     [Fact]

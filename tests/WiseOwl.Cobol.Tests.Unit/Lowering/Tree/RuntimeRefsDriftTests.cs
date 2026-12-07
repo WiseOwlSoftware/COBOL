@@ -186,12 +186,13 @@ public sealed class RuntimeRefsDriftTests
     };
 
     /// <summary>The reflected type a reference's declaring type names: a runtime type from the built runtime, a base-library type (a line of the Lowering project's
-    /// <c>base-library.members.txt</c>) from the base library the tests run on.</summary>
+    /// <c>base-library.members.txt</c>) from the base library the tests run on, by the reference assembly that names it (<c>System.Runtime</c> forwards to the core library,
+    /// <c>System.Console</c> is its own; kb/Work PB6893).</summary>
     private static Type DeclaringOf(EmitType declaring)
     {
         TypeRef type = ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type;
         string fullName = (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
-        return type.Assembly == RuntimeAssemblyName ? Runtime.GetType(fullName, throwOnError: true)! : typeof(object).Assembly.GetType(fullName, throwOnError: true)!;
+        return type.Assembly == RuntimeAssemblyName ? Runtime.GetType(fullName, throwOnError: true)! : Type.GetType($"{fullName}, {type.Assembly}", throwOnError: true)!;
     }
 
     private static void Check(EmitValue reference, List<string> findings, string name)

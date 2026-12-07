@@ -91,7 +91,7 @@ internal sealed class ProgramClassEmitter
                 w.Line($"private readonly {parent.ClassName} __outer;   // the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27)");
                 using (w.Block($"public {unit.ClassName}({parent.ClassName} __o)")) w.Line("__outer = __o;");
             }
-            w.Line("private bool __asCalled;   // true during a CALL activation — EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)");
+            w.Line($"private bool {DispatchState.AsCalledField};   // true during a CALL activation — EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)");
             if (data.Files.Declared.Count > 0)
                 // The guard's storage duration IS the connector's scope (kb/Work PB168): §2023:14.6.2.3.2
                 // action 3 puts internal connectors in no open mode only when data enters the INITIAL
