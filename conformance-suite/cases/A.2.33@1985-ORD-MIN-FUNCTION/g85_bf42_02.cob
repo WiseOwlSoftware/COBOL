@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.33.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.33.2 - FUNCTION ORD-MIN ( { argument-1 } ... ): the
       *> repeated argument-1 in each permitted spelling. Expected values

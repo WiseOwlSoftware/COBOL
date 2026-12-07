@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.1.2-2, GR-8.8.1.2-3]
       *> accept: [85, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> P7 Step 12 probe - FUNCTION arguments are real arithmetic expressions (ISO 8.4.3.2 SR8):
       *> compound arguments with * / ** and parentheses (8.8.1; ** folds LEFT per 8.8.1.2 r3), the
