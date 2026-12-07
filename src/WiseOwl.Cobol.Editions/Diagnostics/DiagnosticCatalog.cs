@@ -4118,7 +4118,10 @@ public static class DiagnosticCatalog
         + "not apply; §2023:8.4.2.2.3 SR1 then requires \"a sequence of qualifiers that precludes any ambiguity of "
         + "reference\". Write the qualifier (paragraph-name IN section-name — §2023:8.4.2.2.2 format 4), or rename "
         + "one of the duplicated procedures. Duplicated SECTION-names cannot be qualified at all, since a "
-        + "section-name takes no qualifier, so those shall be renamed. Reported at every statement whose "
+        + "section-name takes no qualifier, so those shall be renamed. A paragraph reference that wrote its "
+        + "section-name still matches paragraphs of two or more sections of that name is reported as a nonunique "
+        + "PARAGRAPH reference (no qualifier separates them); a paragraph in only one of several same-named "
+        + "sections is identified (kb/Work PB6498). Reported at every statement whose "
         + "general format prints procedure-name — PERFORM (both operands of a THRU range), GO TO in both "
         + "formats, ALTER, RESUME AT and the SORT/MERGE INPUT and OUTPUT PROCEDURE phrases — from the ONE "
         + "resolution step, ProcedureTableBuilder.ResolveProcedureOperand.",
