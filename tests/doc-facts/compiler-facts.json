@@ -1325,6 +1325,7 @@
     "--backend",
     "--conformance-checking",
     "--copy",
+    "--emit-csharp",
     "--flag-extensions",
     "--flat",
     "--frames",

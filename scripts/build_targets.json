@@ -183,6 +183,7 @@
         "conformance-suite/harness/cobol_source.py": "imported by generate.py alone"
       },
       "judged": {
+        "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCache.cs|.Append(typeof(Backends).Assembly.Location)   // the host that composes the back end (kb/Work PB6855, F8): its own bits, never its references, which name every back end": "the cobol command's own assembly, keyed as a compiler input of the cache (src/, which @build covers): a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|var psi = new ProcessStartInfo(\"python\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of the python child (the repository root), never a read: the script it runs, scripts/gate_slot.py, is spelled through TestRepo.At beside it and declared above",
         "tests/WiseOwl.Cobol.Tests.Conformance/RotatingRealRuns.cs|var psi = new ProcessStartInfo(\"git\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of `git rev-parse HEAD^{tree}`, which names the tree's hash from .git's metadata, never a tracked file; the hash seeds the rotating sample of real command runs, a function of the tree and nothing else (kb/Work PB6829)",
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|var psi = new ProcessStartInfo(\"git\") { WorkingDirectory = TestRepo.Root };": "the WORKING DIRECTORY of `git rev-parse --git-common-dir`, which reads .git's metadata, never a tracked file",
@@ -237,6 +238,7 @@
         "conformance-suite/harness/": "the generator and its modules: conformance-suite's program, reached only through it (SuiteManifest takes its output from the gate in WISEOWL_COBOL_GATE_SUITE and runs it only when no gate did); no Unit test runs harness/run.py"
       },
       "judged": {
+        "tests/WiseOwl.Cobol.Tests.Unit/Backend/BackendLoadingDriftTests.cs|string root = Path.GetDirectoryName(typeof(Backends).Assembly.Location)!;": "the directory the test host's product assemblies were built into (src/, which @build covers): the test loads them into an isolated context to list what a compile loads; no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/GateLegDriftTests.cs|\"host\" => GateLegAudit.HostRoot,": "arm (5)'s witness on this host: the root AS TEXT, planted into display names the audit must flag; nothing is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|var walk = TypeReferenceWalk.Read([Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Compiler.dll\"), Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Lowering.dll\"),": "the compiler, lowering and C# back-end assemblies this test host was built with (src/, which @build covers), beside the host",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Backend.CSharp.dll\")],": "the C# back-end assembly this test host was built with (src/, which @build covers), beside the host",

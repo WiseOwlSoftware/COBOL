@@ -99,7 +99,7 @@ TABLE = [
                  B + "/EcNameResolution.cs", B + "/ReportGroupResolution.cs", B + "/NameTables/**"]},
     {"key": "validation", "area": "binding/validation", "name": "validation and edition gating", "include": [C + "/Validation/**", B + "/Validation/**"]},
     {"key": "bound-tree", "area": "binding", "name": "lowering and the bound tree",
-     "include": [B + "/Bound/**", "src/WiseOwl.Cobol.Compiler.SourceGen/**"]},
+     "include": [B + "/Bound/**", "src/WiseOwl.Cobol.Compiler.SourceGen/BoundVisitorGenerator.cs", "src/WiseOwl.Cobol.Compiler.SourceGen/EmitNodeGenerator.cs", "src/WiseOwl.Cobol.Compiler.SourceGen/*.csproj"]},
     {"key": "codegen", "area": "codegen", "name": "Roslyn code generation", "include": ["src/WiseOwl.Cobol.Lowering/**", "src/WiseOwl.Cobol.Backend.CSharp/**", C + "/Backend/**", C + "/*.{cs,csproj}"]},
     {"key": "cil-codegen", "area": "codegen", "name": "CIL code generation (the lowering, the SRM and Cecil writers)",
      "include": ["src/WiseOwl.Cobol.Backend.Cil/**", "src/WiseOwl.Cobol.Backend.Cil.Srm/**", "src/WiseOwl.Cobol.Backend.Cil.Cecil/**", "src/WiseOwl.Cobol.Compiler.SourceGen/RuntimeMembersGenerator.cs", "src/WiseOwl.Cobol.Compiler.SourceGen/CatalogSignature.cs"]},
