@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
@@ -126,6 +127,19 @@ public sealed class EmitBuilder
         new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
     /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
+
+    /// <summary>⛔ UNCONVERTED TEXT AS AN OPERAND OF A CONVERTED NODE (kb/Work PB6863; the migration hatch's expression door): <paramref name="text"/>, which an emitter
+    /// that is not converted yet wrote or returned, becomes an <see cref="UnconvertedExpr"/> of type <paramref name="type"/> that replays it, its holes (<see cref="EmitHole"/>)
+    /// resolved. A text that is nothing but one hole is that node itself, so a node that crossed into text and back is not wrapped. Each call is a site of the ratchet
+    /// (<c>UnconvertedCSharpRatchetDriftTests</c>) and of the analyzer that keeps a Converted family's file free of raw text (WOCA0006): the number of them only falls.</summary>
+    public EmitExpr Text(string text, EmitType type, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    {
+        if (EmitHole.TryExpression(text, out var node)) return node;
+        var line = EmitHole.Has(text)
+            ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(text, out var holes), Holes: holes)
+            : new RecordedOperation(RecordedKind.Line, text);
+        return UnconvertedExpr([line], SiteName.Of(file, member), type);
+    }
 
     // ── statements ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Text;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -21,7 +22,7 @@ namespace WiseOwl.Cobol.Lowering;
 public sealed class CodeWriter
 {
     private readonly List<RecordedOperation> _operations = [];
-    private readonly List<(string Name, int Start, string Site)> _units = [];
+    private readonly List<(string Name, int Start, string Site, string? SelfType)> _units = [];
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
@@ -29,10 +30,10 @@ public sealed class CodeWriter
     /// <summary>Begin the next emitted unit (the module header, an interface, a class, a program class, the host entries, the module
     /// trailer): the operations written from here until the next call are that unit's <see cref="UnconvertedStatements"/>. The caller's file and
     /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
-    public void StartUnit(string name, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    public void StartUnit(string name, string? selfType = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         if (_capture is not null) throw new InvalidOperationException($"unit '{name}' started inside a captured text");
-        _units.Add((name, _operations.Count, SiteName.Of(file, member)));
+        _units.Add((name, _operations.Count, SiteName.Of(file, member), selfType));
     }
 
     /// <summary>The recorded program as an emit module: one <see cref="EmitUnit"/> per <see cref="StartUnit(string, string, string)"/>, each one
@@ -42,17 +43,17 @@ public sealed class CodeWriter
     {
         var units = new List<EmitUnit>(_units.Count + 1);
         int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
-        if (first > 0 || _units.Count == 0) units.Add(Unit("module", 0, first, SiteName.Of(file, member)));
+        if (first > 0 || _units.Count == 0) units.Add(Unit("module", 0, first, SiteName.Of(file, member), null));
         for (int i = 0; i < _units.Count; i++)
         {
             int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
-            units.Add(Unit(_units[i].Name, _units[i].Start, end, _units[i].Site));
+            units.Add(Unit(_units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
         }
         return new EmitModule(units, new ModuleDecl(moduleName, [], []) { Origin = EmitFamily.Unconverted });
     }
 
-    private EmitUnit Unit(string name, int start, int end, string site) =>
-        new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted });
+    private EmitUnit Unit(string name, int start, int end, string site, string? selfType) =>
+        new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted }, selfType);
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent()
@@ -93,7 +94,23 @@ public sealed class CodeWriter
             if (text.Length > 0) capture.Append(' ', _capturedIndent * 4).Append(text);
             capture.Append('\n');
         }
+        else if (EmitHole.Has(text))
+        {
+            // A converted node stands in this line (EmitHole): the operation holds the nodes, and the text its markers renumbered to them.
+            string resolved = EmitHole.Resolve(text, out var holes);
+            _operations.Add(new RecordedOperation(RecordedKind.Line, resolved, Holes: holes));
+        }
         else _operations.Add(new RecordedOperation(RecordedKind.Line, text));
+    }
+
+    /// <summary>⛔ WRITE A CONVERTED STATEMENT (kb/Work PB6863): the node is recorded as it is, and the C# printer prints it where the recording stands, at the indentation the
+    /// recording has reached. Inside <see cref="CaptureText(Action)"/> the statement is captured as a hole, which the printer prints as one line, so a statement that is more
+    /// than one line (a block) cannot be captured: the printer refuses it where the captured text lands.</summary>
+    public void Node(EmitStmt statement)
+    {
+        if (_capture is not null) { Append(EmitHole.Text(statement)); return; }
+        _deferred?.Open();
+        _operations.Add(new RecordedOperation(RecordedKind.Statement, Node: statement));
     }
 
     /// <summary>
@@ -236,6 +253,8 @@ public sealed class CodeWriter
     /// into another, as the host entry emitter splices its records.</summary>
     public override string ToString()
     {
+        if (_operations.Any(o => o.Kind == RecordedKind.Statement || !o.Holes.IsDefaultOrEmpty))
+            throw new InvalidOperationException("a recording that holds converted nodes is not plain text: it cannot be spliced as a string (kb/Work PB6863)");
         var text = new StringBuilder();
         int indent = 0;
         foreach (var operation in _operations)
@@ -281,10 +300,15 @@ public enum RecordedKind : byte
     BeginStatement,
     /// <summary>The innermost statement's mapping ends.</summary>
     EndStatement,
+    /// <summary><see cref="CodeWriter.Node"/>: <see cref="RecordedOperation.Node"/> is a converted statement the printer prints where the recording stands.</summary>
+    Statement,
 }
 
 /// <summary>One call the emitters made on the <see cref="CodeWriter"/>, in the order they made it.</summary>
 /// <param name="Kind">Which call.</param>
 /// <param name="Text">The line (<see cref="RecordedKind.Line"/>) or the document root (<see cref="RecordedKind.HideUnmappedLines"/>).</param>
 /// <param name="Span">The statement's place (<see cref="RecordedKind.BeginStatement"/>).</param>
-public readonly record struct RecordedOperation(RecordedKind Kind, string? Text = null, StatementSpan? Span = null);
+/// <param name="Holes">The converted nodes a <see cref="RecordedKind.Line"/>'s text stands for: the marker numbered n in the text is hole n (<see cref="EmitHole"/>); default when none.</param>
+/// <param name="Node">The converted statement of a <see cref="RecordedKind.Statement"/>.</param>
+public readonly record struct RecordedOperation(RecordedKind Kind, string? Text = null, StatementSpan? Span = null, ImmutableArray<EmitNode> Holes = default,
+    EmitStmt? Node = null);
