@@ -410,15 +410,21 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
   STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
   is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
-  USE procedure's end, per RESUME, per STOP RUN (or a main program's GOBACK) and the run unit's end. The USE procedure's activation
+  USE procedure the generated I-O hook selects for a file's status (`use`, naming the file: `CobolFile.UseSelected`, emitted in every
+  case `UseTierEmitter` renders and before the EC-I-O tier), per declarative's start (`enter`) and end, per RESUME, per STOP RUN (or a
+  main program's GOBACK) and the run unit's end. The USE procedure's activation
   record that the EC model opens (`ExceptionState.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
   same at every edition (the EC-free program names it in full, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`, and
-  still imports no exception namespace). `critical_status.classify` reads the lines: after a critical status the run unit may do exactly
-  one of two things and stay portable, `use-ends-run` (a USE procedure it invoked executes STOP RUN or GOBACK, so the implementor's
-  action has nothing left to decide) or `resume` (RESUME transfers control by §2023:14.9.33.4 GR2, GR3); anything else is
-  `continues` (the USE procedure returned, by falling off its end or EXIT PROGRAM; another input-output statement ran outside a
-  USE procedure; STOP RUN or the end of the run unit came outside one), and a status the USE procedure merely counts and returns
-  from is as much a continuation as one the program displays. The reading's output is a RECORD, `wiseowl/status-reads/<edition>.json`
+  still imports no exception namespace). `critical_status.classify` reads the lines: a critical status arises at a depth d and is
+  taken only by a USE procedure that applies to IT, so the next events must be its file's `use` at d and that procedure's `enter`
+  at d + 1 (a later, unrelated declarative, an EC-SIZE one or another file's, does not take it: kb/Work PB6883 review R1-1). Then
+  the run unit may do exactly one of two things, inside that procedure or one it chains into, at a depth above d, and stay
+  portable: `use-ends-run` (it executes STOP RUN or GOBACK, so the implementor's action has nothing left to decide) or `resume`
+  (RESUME transfers control by §2023:14.9.33.4 GR2, GR3); anything else is `continues` (no USE procedure applies; the one selected
+  is not executed; it returned, by falling off its end or EXIT PROGRAM; another input-output statement ran at d or less; STOP RUN or
+  the end of the run unit came outside it). A critical status inside a USE procedure is judged the same way at its own depth, so a
+  nested one whose procedure returns into the outer procedure is a continuation too, and a status the USE procedure merely counts
+  and returns from is as much a continuation as one the program displays. The reading's output is a RECORD, `wiseowl/status-reads/<edition>.json`
   (one entry per portable test the edition accepts whose program declares a file: the digest of its source, declared files and
   standard input, its verdict and why), recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
   `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a

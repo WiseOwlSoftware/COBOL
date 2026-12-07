@@ -37,7 +37,11 @@ semantics).
   plus the gates conditioned on file-organization / access-mode / USAGE / pointer-category). Recognition-based
   syntactic gating is required so an introduction gate names its edition even when the below-edition construct
   ALSO fails to bind: the bound node it would have produced is dropped (`BoundUnsupported`/`BoundNop`), but its
-  PARSE node is always present. The binder is edition-AGNOSTIC (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1) (zero `Check` calls of its own; the one principled
+  PARSE node is always present. Every parse-arm gate goes through `ParseArm.Check`, which reports a construct ONCE per
+  statement or entry (the nearest `…Statement` or `…Entry` rule node, the gated node included, `ParseArm.OwnerOf`;
+  kb/Work PB6883): a clause or phrase written twice in one statement or entry (GOBACK's `(raisingPhrase | statusPhrase)*`,
+  a data description entry's clauses in any order) is one construct the edition lacks, whose repetition is the binder's
+  own error, so a gate reports it once and never per copy. The binder is edition-AGNOSTIC (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1) (zero `Check` calls of its own; the one principled
   exception is the UDF-invocation gate, which stays bind-time because an intrinsic FUNCTION and a user-function
   call are syntactically identical). ALL severity routes through `Removed()`/the registry
   (see `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).

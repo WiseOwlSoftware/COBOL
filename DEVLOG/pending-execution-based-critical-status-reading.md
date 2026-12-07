@@ -30,14 +30,21 @@ suites hold none. PB6880's 129 unverified tests are confirmed (128 `continues` a
 (the 26th is `-12`). No test is restored. Suites over all editions: 2272 -> 2263 tests; `suite_status --edition 85` rows 928 -> 936.
 
 **Item 5, a repeated GOBACK RAISING.** `ParseArm.VisitRaisingPhrase` gated each phrase of GOBACK's `(raisingPhrase | statusPhrase)*`
-tail, so a phrase written twice drew COBOL0879 twice, against PB6881's one refusal per construct. The gate is asked of the statement
-(`VisitGobackStatement`, `VisitExitStatement`), as the status phrase's and OPEN ... SHARING's are, and the phrase visitor is deleted.
-The sibling sweep over the 176 gating parse visitors and the grammar's repeatable uses found no other phrase reported per occurrence
-(the repeatable ones are distinct constructs each). Item 6: the 2002 usage citation is `§2002:13.16.58.1`.
+tail, so a phrase written twice drew COBOL0879 twice, against PB6881's one refusal per construct; review R1-4 found the same of a data
+description clause written twice (GROUP-USAGE, ANY LENGTH: two COBOL0900). The rule is the arm's now: every parse-arm gate goes through
+`ParseArm.Check`, which reports a construct once per statement or entry (`ParseArm.OwnerOf`, the nearest `...Statement` or `...Entry` rule
+node; `CursorFollowingVisitor.Current` names the node being visited), so the phrase visitor stays and no gate needs its own copy. The
+grammar sweep lists 74 gated rules that can repeat inside one statement or entry; all of them now report once per owner.
 
 **Checks.** `critical_status` self-test (must-withdraw: a status shown then the run goes on, a status only counted by a returning USE, EXIT
 PROGRAM out of a USE, another statement outside a USE, STOP RUN outside a USE, a 9x; must-keep: USE then STOP RUN, chained USE ending in
 STOP RUN, no critical status, RESUME; the record's refusals); `ChoiceIndicatorsEditionGateTests` (exactly one gate error per construct at
 the lower edition, and the GOBACK and EXIT PROGRAM RAISING text at 85); `generate.py --check` GREEN (2263 in the suites).
 
-**Finisher (the gate's two reds).** The trace wrote with `File.AppendAllText` (`FileShare.Read`, an `IOException` inside the `FileConnector.Status` setter that a connector reads as its own failure): it now writes through `SharedAppendLog`, the message server's multi-writer log moved to `Control/` and renamed, one sink per process, and an unwritable trace is a `CobolImplementorFatalException` (`IoStatusTraceTests`). Row 1985-FMT-X.5.4.2 retired the deleted `VisitRaisingPhrase` witness through `record_verdicts.py --edition 1985`; no code read is owed (kb/Work/PB6883/2026-12-07-finisher-trace-sink-and-raising-row.md).
+**Finisher (the gate's two reds).** The trace wrote with `File.AppendAllText` (`FileShare.Read`, an `IOException` inside the `FileConnector.Status` setter that a connector reads as its own failure): it now writes through `SharedAppendLog`, the message server's multi-writer log moved to `Control/` and renamed, one sink per process, and an unwritable trace is a `CobolImplementorFatalException` (`IoStatusTraceTests`). Round 2 restored `VisitRaisingPhrase`, so row 1985-FMT-X.5.4.2 is as main has it; no code read is owed (kb/Work/PB6883/2026-12-07-finisher-trace-sink-and-raising-row.md).
+
+**Finisher round 2 (review R1-1, R1-2, R1-4).** The reading compared a STOP's depth with 0 and let any later declarative take a
+critical status: the trace now has `use` (the I-O hook selected that file's USE procedure, `CobolFile.UseSelected`, emitted in every
+`UseTierEmitter` case and before the EC-I-O tier) and `enter` (a declarative starts), and a critical status at depth d is taken only by
+its file's `use` at d then `enter` at d + 1, after which a STOP or RESUME counts only above d. The four editions re-recorded with no
+verdict changed. PB6883's spec_refs cite §2002:9.1.12 p3, §2014:9.1.12, §2023:9.1.13.1.

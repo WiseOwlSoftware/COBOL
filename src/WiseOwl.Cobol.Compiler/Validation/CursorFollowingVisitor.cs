@@ -20,11 +20,18 @@ internal closed class CursorFollowingVisitor(IDiagnosticSink sink) : CobolParser
     /// <summary>The sink whose cursor follows the walk — the same sink the pass reports to.</summary>
     protected IDiagnosticSink Sink { get; } = sink;
 
+    /// <summary>The rule node being visited now: the node a gate fired from any <c>VisitXxx</c> was recognized in (its
+    /// <see cref="Sink"/> position is this node's).</summary>
+    protected ParserRuleContext? Current { get; private set; }
+
     /// <summary>Visit the root with its own position set; every node below is positioned by <see cref="VisitChildren"/>.</summary>
     public object? VisitPositioned(ParserRuleContext root)
     {
         using var _ = Sink.At(root);
-        return Visit(root);
+        var outer = Current;
+        Current = root;
+        try { return Visit(root); }
+        finally { Current = outer; }
     }
 
     public override object? VisitChildren(IRuleNode node)
@@ -37,7 +44,10 @@ internal closed class CursorFollowingVisitor(IDiagnosticSink sink) : CobolParser
             if (child is ParserRuleContext prc)
             {
                 using var _ = Sink.At(prc);
-                result = AggregateResult(result, child.Accept(this));
+                var outer = Current;
+                Current = prc;
+                try { result = AggregateResult(result, child.Accept(this)); }
+                finally { Current = outer; }
             }
             else
                 result = AggregateResult(result, child.Accept(this));

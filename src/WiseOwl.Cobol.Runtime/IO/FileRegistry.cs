@@ -706,6 +706,10 @@ public sealed class FileRegistry
     /// told, <see cref="FileConnector.ProgramStatus"/> (kb/Work PB5882: at COBOL-85, the 1985 value of the condition).</summary>
     public string Status(string name) => Require(name).ProgramStatus;
 
+    /// <summary>A USE procedure that applies to <paramref name="name"/>'s I-O status is selected: the I-O status trace's
+    /// <c>use</c> event (<see cref="CobolFile.UseSelected"/>, kb/Work PB6883).</summary>
+    internal void TraceUseSelected(string name) => IoStatusTrace.UseSelected(Require(name));
+
     /// <summary>⛔ THE ONE PLACE THE EC-I-O CONDITION OF THE LAST I-O OPERATION IS DECIDED (ISO §2023:9.1.13.1;
     /// kb/Work PB526) — the level-3 exception-name set to exist by the operation just executed on
     /// <paramref name="name"/>, or null when it set none. Two sources, ONE answer:
