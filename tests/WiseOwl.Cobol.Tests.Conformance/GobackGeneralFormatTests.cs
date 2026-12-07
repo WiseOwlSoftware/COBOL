@@ -192,4 +192,26 @@ public sealed class GobackGeneralFormatTests
         if (expectOk) Assert.True(ok, string.Join("\n", diagnostics));
         else EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0900");
     }
+
+    /// <summary>kb/Work PB6444 — an alternative COBOL-85 lacks has no 1985 clause, so at --std 85 the repeat message cites the
+    /// §2023 clause with its own standard and never a 1985 locator composed from the later clause number (which no 1985 text
+    /// holds). INITIAL, which §1985:X.3.1.2 prints, keeps its 1985 citation.</summary>
+    [Theory]
+    [InlineData("PBFM19 RECURSIVE RECURSIVE", "ISO §2023:11.10.2", "§1985:11.10.2")]
+    [InlineData("PBFM20 INITIAL INITIAL", "§1985:X.3.1.2", "§2023:11.10.2")]
+    public void ARepeatedAttribute_At85_CitesAClauseOfItsOwnEdition(string pid, string cited, string notCited)
+    {
+        string message = EditionHarness.GetDiagnostics(Prog(pid, "STOP RUN"), 85).First(d => d.Contains(ChoiceRepeated));
+        Assert.Contains(cited, message);
+        Assert.DoesNotContain(notCited, message);
+    }
+
+    [Fact]
+    public void ARepeatedStatusPhrase_At85_CitesTheClauseOfItsOwnEdition()
+    {
+        string message = EditionHarness.GetDiagnostics(Prog("PBFM21", "GOBACK WITH ERROR STATUS 5 WITH NORMAL STATUS 6"), 85)
+            .First(d => d.Contains(ChoiceRepeated));
+        Assert.Contains("ISO §2023:14.9.18.2", message);
+        Assert.DoesNotContain("§1985:14.9.18.2", message);
+    }
 }
