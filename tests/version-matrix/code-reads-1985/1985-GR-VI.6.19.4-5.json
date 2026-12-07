@@ -78,22 +78,12 @@
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupMove",
-   "digest": "251fb26a17cd63688be0f6e1ef2225d601935d83a746040218a9bbc2bba4e64f"
+   "digest": "9bab4d557ec5588c5e9b1682643be2e7c35a053a548b8d42831b76ebed5d3b3b"
   },
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove",
-   "digest": "7552a0737c5999722f8e6e102a552b906bf45182337757d6274108d0c376bb8c"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#NonElementaryMoveSender",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#NonElementaryMoveSender",
-   "digest": "93855dd822b1e70fe6e5015fabf74709d7fcadece8381fcd7c3b63d93bf27829"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
-   "digest": "a994168d4c0def0c8010b3768b3062ec825d1060b93f644d99ee4a0c0fbacd93"
+   "digest": "b9f5b2dba3ff5ecbe82c72525144e3766bc94b8057960bcaaf53066915bd9ec7"
   },
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage",
@@ -101,14 +91,24 @@
    "digest": "b9c117e23e317a22641dd5150a652855269c9a3469136f957cdd6611aeb1f188"
   },
   {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+   "digest": "d7c935e45181498b824c34a7cb291e3d450420ddf13a97218d1d7e61c415a9cf"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto",
    "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#ReceiveInto",
    "digest": "1bc163b45eb93aaa95ed3c7f3fac5bad2cf66c862fa037edbbc59cd44cc05b84"
   },
   {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupImage",
-   "digest": "d7c935e45181498b824c34a7cb291e3d450420ddf13a97218d1d7e61c415a9cf"
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "digest": "a994168d4c0def0c8010b3768b3062ec825d1060b93f644d99ee4a0c0fbacd93"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingGroupImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#SendingGroupImage",
+   "digest": "f3e9624adb133fda49669e83a8c01b845341641814910d7f69fa3d9fa11f2a22"
   }
  ]
 }
