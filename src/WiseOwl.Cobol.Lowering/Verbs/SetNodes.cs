@@ -112,6 +112,55 @@ internal static class SetNodes
         _ => false,
     };
 
+    // ── Formats 7, 8, 9 and 17: a handle copy ───────────────────────────────────────────────────
+
+    /// <summary>The kind of handle a pointer-format SET copies: its family, the runtime's NULL constant, the stem of the local a several-receiver statement evaluates the sender into
+    /// (<c>EmitCore.SendOnce</c>'s), and the comment each store carries.</summary>
+    internal enum HandleKind { DataPointer, ProgramPointer, FunctionPointer, MessageTag }
+
+    /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7, identifier-5 receivers only), program pointers (Format 9), function pointers (Format 8) and a message
+    /// tag (Format 17): the sender's handle is evaluated once (§2023:14.9.39.4 GR12, GR14, GR16 — "the address … is stored in each data item … in the order specified") and stored
+    /// into each receiver in order. A receiver's "Item identification ... is done immediately before the value of that data item is changed", so with ONE receiver that identifies
+    /// at run time beside a sender that does, the sender is evaluated first into a local (<see cref="PlaceIdentification.SenderFirst"/>'s rule, kb/Work PB3261).</summary>
+    public static bool TryHandleCopy(EmitContext ctx, HandleKind kind, IReadOnlyList<Place> receivers, Place? source, bool toNull, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
+    {
+        statements = default;
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        using var family = b.Family(kind switch { HandleKind.MessageTag => EmitFamily.MessagingAndTransactions, _ => EmitFamily.PointersAndAllocation });
+        var nullRef = kind switch
+        {
+            HandleKind.DataPointer => RuntimeRefs.ManagedPointer.Null,
+            HandleKind.ProgramPointer => RuntimeRefs.ProgramPointer.Null,
+            HandleKind.FunctionPointer => RuntimeRefs.FunctionPointer.Null,
+            _ => RuntimeRefs.MessageTag.Null,
+        };
+        var nothing = b.Load(b.FieldAt(null, nullRef));
+        EmitExpr? sent = null;
+        if (!toNull && !tree.Places.TryRead(source!, out sent)) return false;
+        var sender = toNull ? nothing : sent!;
+        // Every receiver's store builds before a local is allocated: a refusal leaves nothing behind.
+        if (receivers.Any(r => !tree.Places.TryWrite(r, sender, out _))) return false;
+        string stem = kind switch { HandleKind.DataPointer => "setPtr", HandleKind.ProgramPointer => "setPp", _ => "setFp" };
+        var result = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (!toNull && kind != HandleKind.MessageTag && receivers.Count > 1)
+        {
+            // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store (kb/Work PB394).
+            var once = b.NewLocal($"__{stem}{ctx.Names.NextStoreTmp()}", sender.Type);
+            result.Add(b.LocalDecl(once, sender));
+            foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));
+        }
+        else if (!toNull && kind != HandleKind.MessageTag && ItemIdentification.IdentifiesAtRunTime(source!) && ItemIdentification.IdentifiesAtRunTime(receivers[0]))
+        {
+            var sending = b.NewLocal("__sending", sender.Type);
+            result.Add(b.Block(b.LocalDecl(sending, sender), tree.Places.Write(receivers[0], b.Load(b.LocalAt(sending)))));
+        }
+        else
+            foreach (var r in receivers) result.Add(tree.Places.Write(r, sender));
+        statements = result.ToImmutable();
+        return true;
+    }
+
     // ── Format 14 ──────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>SET capacity-register {TO | UP BY | DOWN BY} amount</c> (§2023:14.9.39 Format 14, GR29): the amount landed once (it must be a nonnegative integer), then the
