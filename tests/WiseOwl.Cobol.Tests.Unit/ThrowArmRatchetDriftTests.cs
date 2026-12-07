@@ -102,8 +102,8 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Backend.CSharp/RoslynBackend.cs"] = 1,
         // The C# printer's arms (kb/Work PB6863), each over an open domain: an AddressOf's EmitRefKind (an enum, whose by-value member is no address) and a constant's
         // boxed value (an object; the checker's ConstantProblem bounds it, and the printer names a type it cannot spell yet); the statements that are one line (a partial
-        // function over EmitStmt: a block statement cannot stand in text); and EmitType, an abstract record that is not closed.
-        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 2,
+        // function over EmitStmt: a block statement cannot stand in text); EmitType, an abstract record that is not closed; and a BinaryOp outside the operators C# spells (the enum also holds checked and logical forms the printer refuses).
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 3,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpTypeText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/StatementEmitter.cs"] = 3,
