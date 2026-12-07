@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -148,6 +149,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var printer = new CSharpExprPrinter(Self.QualifiedName);
         string readText, writeText;
         string readTree, writeTree;
+        EmitExpr readNode;
+        EmitStmt writeNode;
         try
         {
             // The text first: a place the text renders is the only one the tree is owed.
@@ -157,9 +160,14 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         catch (Exception e) when (e is InvalidOperationException or NotSupportedException) { return; }
         try
         {
-            readTree = printer.Print(tree.Read(place));
-            var rhs = b.Load(b.LocalAt(b.NewLocal("RHS", StorageTypes.Of(StorageType.OfElement(item)))));
-            writeTree = CSharpStmtPrinter.OneLine(tree.Write(place, rhs), printer);
+            readNode = tree.Read(place);
+            readTree = printer.Print(readNode);
+            var rhsLocal = b.NewLocal("RHS", StorageTypes.Of(StorageType.OfElement(item)));
+            writeNode = tree.Write(place, b.Load(b.LocalAt(rhsLocal)));
+            writeTree = CSharpStmtPrinter.OneLine(writeNode, printer);
+            // R5-2 (kb/Work PB6869 round 5): the emit-tree checker, B2 included, holds the trees a family records: the read as a local's initializer, the write after the local it stores.
+            foreach (var finding in EmitTreeChecker.Check(RecordedModule(readNode, writeNode)))
+                census.Mismatches.Add($"{program} {item.CobolName ?? item.ClrName}: the checker finds {finding}");
         }
         catch (NotSupportedException e)
         {
@@ -169,15 +177,35 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         }
         foreach (var segment in path.Segments) census.SegmentKinds.Add(segment.GetType().Name);
         CheckTypes(census, program, item, path);
-        foreach (var (text, built, what) in new[] { (readText, readTree, "read"), (writeText, writeTree, "write") })
+        foreach (var (text, built, node, what) in new (string, string, EmitNode, string)[] { (readText, readTree, readNode, "read"), (writeText, writeTree, writeNode, "write") })
         {
             census.Compared++;
             if (text == built) census.Exact++;
             if (text == built) { }
-            else if (!SameIgnoringParentheses(text, built))
+            else if (!SameAsTree(text, built, node))
                 census.Mismatches.Add($"{program} {item.CobolName ?? item.ClrName} {what}: text [{text}] tree [{built}]");
             else census.SegmentKinds.Add("ParenthesisOnly");
         }
+    }
+
+    /// <summary>The comparison that lets the tree's print differ from the text only by the conversions the text leaves to C# (<c>SameAsTree</c>) is not blind: a tree that drops a
+    /// widening the text writes, or adds one the text does not write, is a mismatch.</summary>
+    [Fact]
+    public void ADroppedWidening_AndASpuriousCast_AreNotTakenForTheTextsConversions()
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Move);
+        var i = b.Load(b.LocalAt(b.NewLocal("i", new PrimitiveType(Primitive.Int32))));
+        var eight = b.Constant(new PrimitiveType(Primitive.Int32), 8);
+        var printer = new CSharpExprPrinter(Self.QualifiedName);
+        // the text widens the local before it multiplies: a tree that multiplies two ints wraps where the text does not
+        var widened = b.Binary(BinaryOp.Multiply, b.Convert(i, new PrimitiveType(Primitive.Int64), ConversionKind.NumericWiden), b.Convert(eight, new PrimitiveType(Primitive.Int64), ConversionKind.NumericWiden));
+        Assert.True(SameAsTree("(long)i * 8", printer.Print(widened), widened));
+        var dropped = b.Binary(BinaryOp.Multiply, i, eight);
+        Assert.False(SameAsTree("(long)i * 8", printer.Print(dropped), dropped));
+        // a widening of a local that the text does not write is no conversion the text leaves to C#
+        var spurious = b.Binary(BinaryOp.Add, b.Convert(i, new PrimitiveType(Primitive.Int64), ConversionKind.NumericWiden), b.Constant(new PrimitiveType(Primitive.Int64), 8L));
+        Assert.False(SameAsTree("i + 8", printer.Print(spurious), spurious));
     }
 
     /// <summary>Every shape of position an elementary place's subscript can take (the census witnesses constants, index cells and item reads; the arithmetic, the locals and the wide constant
@@ -212,14 +240,68 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         {
             string text = PositionRenderer.Render(position);
             string built = printer.Print(tree.PositionOf(position));
-            Assert.True(SameIgnoringParentheses(text, built), $"{position.GetType().Name}: text [{text}] tree [{built}]");
+            var node = tree.PositionOf(position);
+            Assert.True(SameAsTree(text, built, node), $"{position.GetType().Name}: text [{text}] tree [{built}]");
         }
     }
 
-    /// <summary>Whether two C# texts are the same syntax tree once parentheses, trivia and the widening casts to <c>long</c> and <c>Occurrence</c> are ignored. The text writes a position
-    /// where C# applies those conversions itself (<c>CobolTable.At(t, 1)</c>); the tree states each conversion and, since B2 (DESIGN-emit-tree.md section 5) allows no implicit one in an
-    /// argument, prints it as a cast. A caller that converts a family prints the casts C# needs, so the oracle on the generated code, not this text, holds the family.</summary>
-    internal static bool SameIgnoringParentheses(string a, string b) => Shape(a) == Shape(b);
+    /// <summary>The module the checker sees when a family records its trees (kb/Work PB6863): one unit of unconverted text whose recording holds the write as a converted statement
+    /// and the read as the hole of a line, which the checker checks as fragments (<see cref="EmitBodyChecker.ForFragment"/>).</summary>
+    private static EmitModule RecordedModule(EmitExpr read, EmitStmt write)
+    {
+        var recording = ImmutableArray.Create(
+            new RecordedOperation(RecordedKind.Statement, Node: write),
+            new RecordedOperation(RecordedKind.Line, "read", Holes: [read]));
+        return new EmitModule([new EmitUnit("place", new UnconvertedStatements(recording, "PlaceTreeDriftTests") { Origin = EmitFamily.Unconverted })],
+            new ModuleDecl("PlaceTreeWitness", [], []) { Origin = EmitFamily.Unconverted });
+    }
+
+    /// <summary>Whether the text of a place and the printer's text of its tree <paramref name="node"/> are the same C# (see <see cref="SameAsTree(string, string, EmitNode)"/>).</summary>
+    internal static void AssertSameAsTree(string text, CSharpExprPrinter printer, EmitPlace node)
+    {
+        string built = printer.Print(node);
+        Assert.True(SameAsTree(text, built, node), $"the tree path differs from the text path: text [{text}] tree [{built}]");
+    }
+
+    /// <summary>
+    /// Whether <paramref name="text"/> (<see cref="PlaceRenderer"/>'s) and <paramref name="built"/> (the printer's text of <paramref name="node"/>) are one C# syntax tree once parentheses
+    /// are ignored, and the casts to <c>long</c> and <c>Occurrence</c> are accounted for (kb/Work PB6869 round 5, R5-1). The text leaves a conversion to C# where C# applies it itself
+    /// (<c>CobolTable.At(t, 1)</c>, a position passed as an <c>Occurrence</c>) and writes the one cast it needs: the <c>(long)</c> of a local that a position's arithmetic reads as a <c>long</c>
+    /// (<c>(long)i * 8</c>). Since B2 (DESIGN-emit-tree.md section 5) allows no implicit conversion in an argument, the tree states each as a cast. So the shapes are compared with those
+    /// casts removed from both sides, and the casts are compared by number: the tree has exactly the text's, plus one for each conversion the tree marks <c>NumericWiden</c> or
+    /// <c>UserDefined</c> other than the widening of a local the text writes. A widening the tree drops (a <c>long</c> multiply turned into a wrapping <c>int</c> one) leaves the tree one cast
+    /// short, and a cast the tree adds that the text does not leave to C# leaves it one over.
+    /// </summary>
+    internal static bool SameAsTree(string text, string built, EmitNode node) =>
+        Shape(text) == Shape(built) && Casts(built) - Casts(text) == ConversionsTheTextLeavesToCSharp(EmitTreeDump.Dump(node));
+
+    private static int Casts(string text)
+    {
+        var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
+        return root.DescendantNodes().OfType<CastExpressionSyntax>().Count(c => c.Type.ToString() is "long" or "Occurrence");
+    }
+
+    /// <summary>The conversions of a tree's dump that the text writes no cast for: each <c>Conversion</c> of kind <c>NumericWiden</c> or <c>UserDefined</c>, less each <c>NumericWiden</c>
+    /// whose operand is the load of a place (the <c>(long)</c> the text writes before a local).</summary>
+    private static int ConversionsTheTextLeavesToCSharp(string dump)
+    {
+        var lines = dump.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var node = new Regex(@"^(\s*)(?:- |[A-Za-z]+: )?([A-Z][A-Za-z]*)$");
+        int count = 0;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            var at = node.Match(lines[i]);
+            if (!at.Success || at.Groups[2].Value != "Conversion") continue;
+            int indent = at.Groups[1].Length;
+            // the node's own properties are the lines one level in: an operand's dump holds a Kind of its own deeper
+            var children = lines.Skip(i + 1).TakeWhile(l => l.Length - l.TrimStart().Length > indent)
+                .Where(l => l.Length - l.TrimStart().Length == indent + 2).Select(l => l.Trim()).ToArray();
+            string kind = children.First(l => l.StartsWith("Kind = ", StringComparison.Ordinal));
+            string operand = children.First(l => l.StartsWith("Operand: ", StringComparison.Ordinal));
+            if (kind == "Kind = UserDefined" || (kind == "Kind = NumericWiden" && operand != "Operand: Load")) count++;
+        }
+        return count;
+    }
 
     private static string Shape(string text)
     {

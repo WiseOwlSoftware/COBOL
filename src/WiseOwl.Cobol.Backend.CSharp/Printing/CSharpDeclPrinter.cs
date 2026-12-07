@@ -1,0 +1,97 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Backend.CSharp.Printing;
+
+/// <summary>
+/// ⛔ THE C# PRINTER'S DECLARATIONS (kb/Work PB6838, PB6879; DESIGN-emit-tree.md sections 2 and 6): a <see cref="TypeDecl"/> as the C# type it states, member by member, each in the
+/// order the declaration holds them (constants, fields, properties, methods, nested types). The tree states what a declaration IS (kind, access, interfaces, explicit implementation,
+/// initializer); this class states how C# spells it: an access keyword, <c>static</c>, <c>readonly</c> and <c>sealed</c> by the member's own state, an explicit implementation as
+/// <c>Interface.Member</c> with no access, a nullable annotation as <c>?</c>, a get-only property as <c>{ get { … } }</c>. A record struct prints as <c>record struct</c>, whose
+/// <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c> and equality operators the C# compiler synthesizes (rule D8). A body prints through
+/// <see cref="CSharpStmtPrinter"/>, a field's initializer and an attribute's constants through <see cref="CSharpExprPrinter"/>.
+/// </summary>
+internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions)
+{
+    /// <summary>Write <paramref name="type"/> and the types nested in it into <paramref name="writer"/>.</summary>
+    public static void Print(TypeDecl type, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Type(type);
+
+    private void Type(TypeDecl type)
+    {
+        Attributes(type.Attributes);
+        string kind = type.Kind switch
+        {
+            TypeDeclKind.SealedClass => "sealed class",
+            TypeDeclKind.StaticClass => "static class",
+            TypeDeclKind.RecordStruct => "record struct",
+            _ => throw new InvalidOperationException($"the C# printer has no spelling for the type kind {type.Kind}"),
+        };
+        string bases = type.Interfaces.IsDefaultOrEmpty ? "" : " : " + string.Join(", ", type.Interfaces.Select(CSharpTypeText.Of));
+        writer.Line($"{Access(type.Visibility)} {kind} {type.Name}{bases}");
+        writer.Line("{");
+        writer.Indent();
+        foreach (var c in type.Constants) writer.Line($"{Access(c.Visibility)} const {CSharpTypeText.Of(c.Value.ConstantType)} {c.Name} = {expressions.Print(c.Value)};");
+        foreach (var f in type.Fields) Field(f);
+        foreach (var p in type.Properties) Property(p);
+        foreach (var m in type.Methods) Method(m);
+        foreach (var n in type.Nested) Type(n);
+        writer.Outdent();
+        writer.Line("}");
+    }
+
+    private void Field(FieldDecl f)
+    {
+        Attributes(f.Attributes);
+        string initializer = f.Initializer is { } value ? " = " + expressions.Target(value) : "";
+        writer.Line($"{Access(f.Visibility)} {(f.IsStatic ? "static " : "")}{(f.IsReadOnly ? "readonly " : "")}{TypeText(f.Type, f.Nullability)} {f.Name}{initializer};");
+    }
+
+    private void Property(PropertyDecl p)
+    {
+        string head = p.ExplicitInterface is { } via
+            ? $"{TypeText(p.Type, p.Nullability)} {CSharpTypeText.Of(via)}.{p.Name}"
+            : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{TypeText(p.Type, p.Nullability)} {p.Name}";
+        writer.Line(head);
+        writer.Line("{");
+        writer.Indent();
+        writer.Line("get");
+        CSharpStmtPrinter.Print(p.Getter, writer, expressions);
+        writer.Outdent();
+        writer.Line("}");
+    }
+
+    private void Method(MethodDecl m)
+    {
+        Attributes(m.Attributes);
+        string parameters = string.Join(", ", m.Parameters.Select(Parameter));
+        string result = TypeText(m.Return, m.ReturnNullability);
+        writer.Line(m.ExplicitInterface is { } via
+            ? $"{result} {CSharpTypeText.Of(via)}.{m.Name}({parameters})"
+            : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{result} {m.Name}({parameters})");
+        CSharpStmtPrinter.Print(m.Body, writer, expressions);
+    }
+
+    private string Parameter(ParameterDecl p) =>
+        $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
+
+    private void Attributes(ImmutableArray<AttributeUse> attributes)
+    {
+        foreach (var a in attributes)
+        {
+            var args = a.PositionalArgs.Select(expressions.Print).Concat(a.NamedArgs.Select(n => $"{n.Name} = {expressions.Print(n.Value)}")).ToList();
+            writer.Line($"[{CSharpTypeText.Of(a.Ctor.DeclaringType)}{(args.Count == 0 ? "" : "(" + string.Join(", ", args) + ")")}]");
+        }
+    }
+
+    private static string TypeText(EmitType type, Nullability nullability) => CSharpTypeText.Of(type) + (nullability == Nullability.Nullable ? "?" : "");
+
+    private static string Access(Visibility visibility) => visibility switch
+    {
+        Visibility.Private => "private",
+        Visibility.Internal => "internal",
+        Visibility.Public => "public",
+        _ => throw new InvalidOperationException($"the C# printer has no spelling for the visibility {visibility}"),
+    };
+}

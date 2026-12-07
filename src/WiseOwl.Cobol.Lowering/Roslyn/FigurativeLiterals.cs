@@ -9,6 +9,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// rule (the binder asks it too), rendered through Roslyn's literal formatter.</summary>
 internal static class FigurativeLiterals
 {
+    /// <summary>The C# <c>char</c>-literal FRAGMENT of a fill character the binder recorded (<c>BoundFigurative.FillFor</c>).</summary>
+    public static string Literal(char fill) => CSharpLiteral.Format(fill, quote: true);
+
+    /// <summary>The C# <c>string</c>-literal FRAGMENT of one fill character the binder recorded.</summary>
+    public static string TextLiteral(char fill) => CSharpLiteral.Format(fill.ToString(), quote: true);
+
     /// <summary>The C# <c>char</c>-literal FRAGMENT a figurative kind fills with — <see cref="FigurativeConstants.FillChar"/> rendered through
     /// Roslyn's <see cref="CSharpLiteral.Format(char, bool)"/>, which escapes the control and noncharacter
     /// code units the HIGH-/LOW-VALUE extremes are. ONE fill rule: this used to be a second switch that kept the

@@ -98,6 +98,15 @@ public static class EmitCensus
 
         public void Item(object? node) => Child("", node);
 
-        public void ScalarItem(object? value) { }
+        /// <summary>A recording's converted nodes (<see cref="RecordedOperation.Node"/>, the statements, and <see cref="RecordedOperation.Holes"/>, the expressions of a recorded line;
+        /// kb/Work PB6863) are walked where the recording stands, as <see cref="EmitTreeChecker"/> checks them: a family that converts a statement is census-visible
+        /// (kb/Work PB6861 review R3-1), and a recording's text is still its one raw node.</summary>
+        public void ScalarItem(object? value)
+        {
+            if (value is not RecordedOperation op) return;
+            if (op.Node is not null) EmitShape.Describe(op.Node, this);
+            if (!op.Holes.IsDefaultOrEmpty)
+                foreach (EmitNode hole in op.Holes) EmitShape.Describe(hole, this);
+        }
     }
 }

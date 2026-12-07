@@ -63,6 +63,11 @@ public sealed class RoslynBackend : TreePrinterBackend
             string treePath = Path.ChangeExtension(options.OutputPath, ".tree.txt");
             File.WriteAllText(treePath, TreeFile(module, options.DocumentRoot));
             written.Add(Path.GetFullPath(treePath));
+            // The families that built at least one node, beside the tree (the canonical dump carries no origin): what the architecture oracle's
+            // `--conversion --families` reads to hold a moved tree to the family that moved it (kb/Work PB6871).
+            string familiesPath = Path.ChangeExtension(options.OutputPath, ".families.txt");
+            File.WriteAllText(familiesPath, string.Join('\n', EmitCensus.Of(module).FamiliesUsed) + "\n");
+            written.Add(Path.GetFullPath(familiesPath));
         }
         writeSpan.Dispose();
 
