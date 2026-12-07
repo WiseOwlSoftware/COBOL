@@ -354,6 +354,7 @@ public static class MoveClassifier
         MoveKind.FigurativeToNumericImage => IsFillSender(sender) && receiver is Table16Category.NumericInteger or Table16Category.NumericNoninteger,
         // Every other elementary receiver, from any sender the arms above did not take.
         MoveKind.Convert => receiver is not Table16Category.None,
+        // A partial function: MoveKind is an enum, whose unnamed values no switch can exclude; a named kind it does not state is refused here, loudly.
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a MoveKind CanClassify does not state"),
     };
 
