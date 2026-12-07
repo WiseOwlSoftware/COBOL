@@ -1,4 +1,4 @@
-## The program shell's declaration shapes: explicit interface implementation and field initializers, with their rules (PB6838 P2, step 1)
+## Entry 4484 — 2026-12-07 07:25 PST — The program shell's declaration shapes: explicit interface implementation and field initializers, with their rules (PB6838 P2, step 1)
 
 PB6838's P2 turns the program class, its fields, dispatcher, host entries and registrar into emit-tree nodes. Its first step is the part the node set could not yet state, which DESIGN-emit-tree.md section 6 had deferred to P2 (kb/Work PB6848, R5-2): the explicit interface implementations every program class carries (`void ICobolProgram.Activate()`, `bool ICobolProgram.IsCobol85`, and `int INonfatalSelector.NonfatalDispatch`, which belongs to `ICobolProgram`'s base interface) and fields with initializers.
 
@@ -7,3 +7,4 @@ PB6838's P2 turns the program class, its fields, dispatcher, host entries and re
 The C# printer now prints declarations (`CSharpDeclPrinter`: type, constants, fields with initializers, get-only properties, methods, the explicit form as `Interface.Member`, attributes), and `EmitUnit.Types` names the module types a unit prints after its body, so a converted family's declarations stand where the text around them always stood. Each planted defect is red by its rule and, where C# can print the module, by the Roslyn error the rule table names (CS0540, CS0539, CS0535, CS0737, CS0738, CS0029, CS0236); the sound program-class shape prints C# Roslyn compiles with no diagnostic.
 
 Behaviour-neutral: no emitter changed, so the PB2116 oracle with `--presentation` is the check that nothing moved. The remaining four steps of P2 (DataEmitter, FieldInitializer and the elementary ValueInitializer; ProgramClassEmitter and ProgramEmitter; DispatchEmitter; HostEntryEmitter, ModuleRegistrarEmitter, UnitEmitters, UseTierEmitter) are not built here: each is a conversion of text-returning emitters whose callers are unconverted (kb/Work PB6879 names the order and the coupling found).
+
