@@ -1,4 +1,4 @@
-## An implementer runs the gate's preflight classes before READY
+## Entry 4489 — 2026-12-07 11:52 PST — An implementer runs the gate's preflight classes before READY
 
 PB6889. Four of six branches on 2026-12-07 reported READY and then went `PREFLIGHT RED` in seconds (a new architecture edge in
 ArchitectureEdgesDriftTests twice; an emitted-C# snapshot not re-recorded twice), each costing a whole gate run and a fix round.
@@ -27,3 +27,4 @@ copy of the RED rules that `Legs.preflight` now calls too. The filter guard and 
 DESIGN-test-build-ci.md 3.3's, with a table of every switch (snapshots, diagnostic snapshots, listing schema, NIST files).
 check_practices.py requires `scripts/preflight.py` in the implementer definition and the dispatch template. New self-test
 cases: a caller's UPDATE switches still give RED, and a failed build gives RED with no host started.
+
