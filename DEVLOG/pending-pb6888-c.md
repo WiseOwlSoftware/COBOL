@@ -17,7 +17,7 @@ the sequential-access DELETE and REWRITE tests (g85_f25_01, g85_f25_04) now read
 removal and the replacement as well.
 
 **Rows.** `suite_status --edition 85` rows 936 to 899 (37 rows, all of them), points 1006 and NIST 6651
-unchanged, second compiler 0. Two pairs are partial, each with its reason in `kb/Work/PB6888/2026-12-07-rows-C.md`: a key described
+unchanged, second compiler 0. Two pairs are partial, each with its reason in `kb/Work/PB6888/2026-12-07-rows-c.md`: a key described
 differently from the file's creation (IX.2.5.4-2, IX.2.7.4-2: what an OPEN does with it is the implementor's, §1985:IX.4.4.4 GR8) and
 "the update does not take place" (IX.4.6.4-12, IX.4.9.4-8: visible only past the critical status).
 
