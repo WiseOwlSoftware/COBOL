@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using System.Net.Sockets;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Runtime.Mcs;
@@ -13,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A SERVER'S ACTIVATION OVER A STARVED THREAD POOL (kb/Work PB6793; docs/rearchitecture/DESIGN-message-control.md §5.4.5 and §5.5). The activation's waits (the notify
-/// socket's accept, the command's end, its pipes) run on threads of their own, so a run unit's blocking work that holds every pool thread delays the start by nothing; and a
+/// socket's accept and the command's end on the calling thread, its pipes on threads of their own) take no pool thread, so a run unit's blocking work that holds every pool thread delays the start by nothing; and a
 /// requestor killed during the wait ends the wait, and the launched command is killed (DESIGN-message-control.md §5.4.5).
 /// The started command is one small C# program, compiled once per class with Roslyn and run as <c>dotnet server.dll &lt;mode&gt;</c> (python's socket module has no AF_UNIX on
 /// every host; a file-based <c>dotnet server.cs</c> builds through the SDK on every launch and leaves a build cache under the temporary directory): it connects to
@@ -160,6 +161,47 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
         Assert.True(ended.Succeeded, ended.Detail);
     }
 
+    /// <summary>PB6828, the structural witness: the command's end is read before the backlog, so a connection queued before the end is seen is the notification whatever the observer's
+    /// timing. Here the command "has ended" at the first look and the connection is queued first: it is taken, as no accept thread is there to be between its accept and its answer.</summary>
+    [Fact]
+    public void AConnectionQueuedBeforeTheCommandsEndIsSeenIsTheNotification()
+    {
+        using var listener = BindNotifySocket(out var endPoint);
+        using var client = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        client.Connect(endPoint);
+        using var notification = ServerActivation.AwaitNotification(listener, () => true, CancellationToken.None);
+        Assert.NotNull(notification);
+    }
+
+    [Fact]
+    public void ACommandThatEndsWithNothingQueuedIsNoNotification()
+    {
+        using var listener = BindNotifySocket(out _);
+        Assert.Null(ServerActivation.AwaitNotification(listener, () => true, CancellationToken.None));
+    }
+
+    [Fact]
+    public void TheKillEndsTheWaitForTheNotification()
+    {
+        using var listener = BindNotifySocket(out _);
+        using var kill = new CancellationTokenSource();
+        kill.Cancel();
+        Assert.Throws<OperationCanceledException>(() => ServerActivation.AwaitNotification(listener, () => false, kill.Token));
+    }
+
+    private Socket BindNotifySocket(out UnixDomainSocketEndPoint endPoint)
+    {
+        var mcs = McsDirectory.Resolve(_work);
+        var sockets = McsSocketDirectory.Resolve(mcs.Identity);
+        string path = Path.Combine(sockets.Path, "n", McsSocketDirectory.NewRunId());
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        endPoint = McsSocketDirectory.EndPointOf(path);
+        var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(endPoint);
+        listener.Listen(1);
+        return listener;
+    }
+
     /// <summary>Design 5.4.5: a requestor killed while it waits for a server that never notifies ends the wait (an interrupted start, EC-MCS-IMP) and the launched command
     /// is killed. The kill arrives once the command is running (its process id file is in place), and the run unit's kill is the only cancellation: no guard cancels the
     /// wait, so a wait that ignores the kill fails at the guard instead of passing. The command is watched from a thread of its own: a <see cref="FileSystemWatcher"/> raises its
@@ -195,5 +237,6 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
             Assert.True(launched.WaitForExit(Guard), $"the launched command (process {pid}) outlived the requestor's kill");
         }
         catch (ArgumentException) { /* already ended and reaped */ }
+        File.Delete(HungPidFile);                                      // the command is seen ended: its pid is free to be reused, and Dispose kills only a pid the test failed to see end (PB6802)
     }
 }
