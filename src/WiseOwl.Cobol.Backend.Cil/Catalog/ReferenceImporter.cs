@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Reflection;
 using WiseOwl.Cobol.Backend.Cil.Model;
 
@@ -37,16 +38,16 @@ internal sealed class ReferenceImporter
         module.CoreLibrary = AssemblyOf(CoreLibraryReference);
     }
 
-    /// <summary>The module's reference to <paramref name="type"/>; a generic definition is instantiated over <paramref name="arguments"/>.</summary>
+    /// <summary>The module's reference to <paramref name="type"/>; a generic definition is instantiated over <paramref name="arguments"/>,
+    /// exactly as many as the arity its text states (none for a non-generic type), else <see cref="IlModelException"/>.</summary>
     public IlType Type(TypeEntry type, params IlType[] arguments)
     {
-        if (!_types.TryGetValue(type.Signature, out IlType? definition))
-            _types.Add(type.Signature, definition = SignatureReader.Type(this, _module, type.Signature));
-        return arguments.Length == 0 ? definition : _module.Generic(Named(definition), [.. arguments]);
+        IlType definition = Definition(type);
+        return Instantiate(definition, [.. arguments], type.Signature);
     }
 
-    /// <summary>The module's reference to the named type <paramref name="type"/> (not a constructed generic).</summary>
-    public IlNamedType Named(TypeEntry type) => Named(Type(type));
+    /// <summary>The module's reference to the named type <paramref name="type"/>: its definition, never a constructed generic.</summary>
+    public IlNamedType Named(TypeEntry type) => Named(Definition(type));
 
     /// <summary>The module's reference to <paramref name="method"/> (a method or constructor): of a member of a generic type,
     /// over <paramref name="declaringArguments"/>; of a generic method, instantiated over <paramref name="methodArguments"/>.</summary>
@@ -54,7 +55,7 @@ internal sealed class ReferenceImporter
     {
         SignatureReader.MemberShape shape = Shape(method);
         if (shape.Signature is null) throw new IlModelException($"{method.Signature} is a field, not a method");
-        IlType declaring = declaringArguments.IsDefaultOrEmpty ? shape.Declaring : _module.Generic(Named(shape.Declaring), declaringArguments);
+        IlType declaring = Instantiate(shape.Declaring, declaringArguments, method.Signature);
         IlMethod made = _module.MethodRef(declaring, shape.Name, shape.Signature);
         return methodArguments.IsDefaultOrEmpty ? made : _module.MethodInstance(made, methodArguments);
     }
@@ -64,7 +65,7 @@ internal sealed class ReferenceImporter
     {
         SignatureReader.MemberShape shape = Shape(field);
         if (shape.FieldType is null) throw new IlModelException($"{field.Signature} is a method, not a field");
-        IlType declaring = declaringArguments.IsDefaultOrEmpty ? shape.Declaring : _module.Generic(Named(shape.Declaring), declaringArguments);
+        IlType declaring = Instantiate(shape.Declaring, declaringArguments, field.Signature);
         return _module.FieldRef(declaring, shape.Name, shape.FieldType);
     }
 
@@ -85,6 +86,39 @@ internal sealed class ReferenceImporter
     }
 
     private SignatureReader.MemberShape Shape(MemberEntry member) => SignatureReader.Member(this, _module, member.Signature);
+
+    private IlType Definition(TypeEntry type)
+    {
+        if (!_types.TryGetValue(type.Signature, out IlType? definition))
+            _types.Add(type.Signature, definition = SignatureReader.Type(this, _module, type.Signature));
+        return definition;
+    }
+
+    /// <summary>⛔ <paramref name="definition"/> over <paramref name="arguments"/>, which must be exactly as many as the arity the entry's
+    /// text states (the <c>`n</c> suffixes of the type and of every type that encloses it; none for a non-generic type). A short or
+    /// missing list would make a reference whose parent is the open definition, which the module validator cannot tell from a
+    /// legal one when the signature names no <c>!n</c>, and the program would fail only when it ran (kb/Work PB6850 R1-3).</summary>
+    private IlType Instantiate(IlType definition, ImmutableArray<IlType> arguments, string entry)
+    {
+        int given = arguments.IsDefault ? 0 : arguments.Length;
+        int arity = definition is IlNamedType named ? GenericArity(named) : 0;   // a primitive (object, string) is never generic
+        if (given != arity)
+            throw new IlModelException($"{entry}: its declaring type {definition} takes {arity} type argument(s) and {given} were given");
+        return arity == 0 ? definition : _module.Generic(Named(definition), arguments);
+    }
+
+    /// <summary>The number of generic parameters of <paramref name="type"/>'s definition: the sum of the arity suffixes (<c>Func`2</c>) of
+    /// its name and of each enclosing type's (a nested type carries its enclosers' generic parameters too).</summary>
+    internal static int GenericArity(IlNamedType type)
+    {
+        int arity = 0;
+        for (IlTypeRef? t = type as IlTypeRef; t is not null; t = t.Enclosing)
+        {
+            int tick = t.Name.LastIndexOf('`');
+            if (tick >= 0) arity += int.Parse(t.Name.AsSpan(tick + 1), NumberStyles.None, CultureInfo.InvariantCulture);
+        }
+        return arity;
+    }
 
     private static IlNamedType Named(IlType type) => type as IlNamedType ?? throw new IlModelException($"{type} is not a named type");
 }
