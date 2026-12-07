@@ -19,15 +19,17 @@ then the 42), and `pb6888-rel-write-size-large/small-85` are new relative WRITE 
 `g85_bf29_02`'s DK widened to PIC 99 so the 14-status key-size leg is not part of the witness.
 
 **Goldens.** 33 new tests in `conformance-suite/cases/<clause>@1985-<Name>/`, all accepted at 85 only, each beside the sibling it
-adapts; expected outputs are the 1985 rules' (the notes' 39 citations all `cite.py --check` OK), not runs; WiseOwl passes all 33
+adapts; expected outputs are the 1985 rules' (the notes' 39 citations all `cite.py --check` OK), not runs; WiseOwl passes all 32 that remain
 and `status_reads.py --edition 85 --record` reads every one `use-ends-run` (28 kept before, 61 now). `coverage.py --edition 85 --record` gave
-them their points records. `suite_status --edition 85`: rows 936 to 882 (the 54), points, NIST and transcription unchanged.
+them their points records. `suite_status --edition 85`: rows 936 to 882 for this group alone (the 54), points, NIST and transcription unchanged. Review
+round 1 reopened two of the 54 with no portable witness (VIII.4.5.4-16, the READ length conflict, whose OPEN may refuse the file first,
+§1985:VIII.4.4.4 GR8; XIII.4.5.4-8, NO REWIND ignored where the medium makes it inapplicable) and withdrew `1985-GR-VIII_4_5_4-16-use-85`.
 
-**Second compiler.** GnuCOBOL 3.2.0 at `-std=cobol85`: 25 PASS, 8 FAIL, each FAIL adjudicated `gnucobol-nonconformance`: the first six are
-the causes of their withdrawn originals (REWRITE/DELETE of an absent record in dynamic access without an invalid key, the missing 39,
-OPTIONAL applied to OUTPUT, DELETE moving the file position indicator, a REWRITE that keeps the old record length); two are new
-(`pb6888-rel-write-size-large-85`: no 44 for a record above the maximum; `pb6888-report-close-forms-85`: OPEN OUTPUT WITH NO REWIND answers 00
-where §1985:VII.1.3.5 GRL2.1 d requires 07).
+**Second compiler.** GnuCOBOL 3.2.0 at `-std=cobol85`: 26 PASS, 6 FAIL over the 32 tests that review round 1 left, each FAIL adjudicated `gnucobol-nonconformance`: the first five are
+the causes of their withdrawn originals (REWRITE/DELETE of an absent record in dynamic access without an invalid key,
+OPTIONAL applied to OUTPUT, DELETE moving the file position indicator, a REWRITE that keeps the old record length); one is new
+(`pb6888-rel-write-size-large-85`: no 44 for a record above the maximum). The 39 of a record-size mismatch at OPEN and the 07 of an
+OPEN WITH NO REWIND are implementor latitude (§1985:VIII.4.4.4 GR8; the medium), so their tests were withdrawn or now show the status class.
 
 **Not done, with the reason.** `pb5878-report-file-both-modes-85` stays `portable: unverified`: its two USE procedures both apply to an
 OPEN EXTEND of a file open OUTPUT and the standard orders neither (an implementor choice). Row-by-row mapping and the no-sibling

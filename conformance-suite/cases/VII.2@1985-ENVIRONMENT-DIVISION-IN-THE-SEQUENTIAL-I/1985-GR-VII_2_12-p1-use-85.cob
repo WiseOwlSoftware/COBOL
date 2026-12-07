@@ -12,8 +12,12 @@
       *> attempted on a file not open in the I-O mode"
       *> A sequential file with RERUN, VALUE OF and DATA RECORD
       *> entries is written, read, rewritten and read to its end; a
-      *> REWRITE after the CLOSE ends 49 and the USE procedure runs
-      *> once.
+      *> REWRITE of the file reopened INPUT, after a successful READ,
+      *> ends 49 and the USE procedure runs once. The READ before it
+      *> leaves 49 the only applicable value: a REWRITE not preceded
+      *> by a successful READ is 43 as well, and "If more than one
+      *> value applies, the implementor determines" which
+      *> (§1985:VII.1.3.5 p5).
       *> Sibling of the withdrawn 1985-GR-VII_2_12-p1 (kb/Work
       *> PB6880, PB6883, PB6888): the critical I-O status is
       *> displayed inside a USE procedure that ends the run unit by
@@ -73,6 +77,8 @@
            DISPLAY "READ2 " SREC.
            READ SFILE AT END DISPLAY "AT END " WS-STAT.
            CLOSE SFILE.
+           OPEN INPUT SFILE.
+           READ SFILE AT END DISPLAY "UNEXPECTED END".
            REWRITE SREC.
            DISPLAY "UNREACHED".
            STOP RUN.
