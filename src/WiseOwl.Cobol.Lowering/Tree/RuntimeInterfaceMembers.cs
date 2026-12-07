@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Reflection;
 using WiseOwl.Cobol.Runtime;
@@ -16,7 +17,8 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <param name="IsProperty">Whether this is a property.</param>
 /// <param name="IsAbstract">Whether an implementing type MUST implement it (C# CS0535): false for a member the interface gives a default body.</param>
 /// <param name="HasSetter">For a property: whether the interface also declares a setter, which a get-only declaration cannot implement.</param>
-internal sealed record InterfaceMember(string Interface, string Name, ImmutableArray<string> Parameters, string Type, bool IsProperty, bool IsAbstract, bool HasSetter);
+/// <param name="IsStaticAbstract">Whether this is a static abstract member (C# 11): the checker does not model what implements one, so a type that lists such an interface is refused (D17) rather than passed.</param>
+internal sealed record InterfaceMember(string Interface, string Name, ImmutableArray<string> Parameters, string Type, bool IsProperty, bool IsAbstract, bool HasSetter, bool IsStaticAbstract = false);
 
 /// <summary>
 /// ⛔ THE INTERFACE MEMBERS A DECLARATION IS HELD TO (kb/Work PB6879, rules D16 and D17; DESIGN-emit-tree.md section 6): read from the runtime's own metadata, by reflection over
@@ -35,7 +37,11 @@ internal static class RuntimeInterfaceMembers
     /// <summary>The key of an interface: its namespace-qualified metadata name.</summary>
     public static string Key(TypeRef type) => (type.Namespace.Length == 0 ? "" : type.Namespace + ".") + type.Name;
 
-    private static Type? Resolve(TypeRef type) => s_runtime.GetType(Key(type), throwOnError: false) ?? Type.GetType(Key(type), throwOnError: false);
+    private static Type? Resolve(TypeRef type) => ByKey(Key(type));
+
+    private static Type? ByKey(string key) =>
+        s_runtime.GetType(key, throwOnError: false)
+        ?? Type.GetType(key, throwOnError: false);   // not a compilation input: the core library's own metadata, the same for every compilation of this compiler build
 
     /// <summary>The members <paramref name="type"/> declares ITSELF (its bases' are theirs), or null when the runtime has no such interface.</summary>
     public static ImmutableArray<InterfaceMember>? Declared(TypeRef type) => s_declared.GetOrAdd(Key(type), _ => Resolve(type) is { IsInterface: true } t ? Members(t) : null);
@@ -46,14 +52,33 @@ internal static class RuntimeInterfaceMembers
 
     /// <summary>The members of the interface the key names (a key <see cref="Bases"/> gave), or null when the runtime has none.</summary>
     public static ImmutableArray<InterfaceMember>? DeclaredByKey(string key) =>
-        s_declared.GetOrAdd(key, _ => (s_runtime.GetType(key, throwOnError: false) ?? Type.GetType(key, throwOnError: false)) is { IsInterface: true } t ? Members(t) : null);
+        s_declared.GetOrAdd(key, _ => ByKey(key) is { IsInterface: true } t ? Members(t) : null);
+
+    private static readonly ConcurrentDictionary<string, FrozenSet<string>> s_defaults = new(StringComparer.Ordinal);
+
+    /// <summary>⛔ THE BASE MEMBERS AN INTERFACE GIVES A BODY (kb/Work PB6879, review R1-1): C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
+    /// class that lists <c>IProg</c> needs no <c>D</c> (CS0535 asks for a most-specific implementation among the class's interfaces, default bodies included). Each is the interface's own
+    /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member</c> for each.</summary>
+    public static FrozenSet<string> DefaultBodiesOf(string key) => s_defaults.GetOrAdd(key, _ =>
+    {
+        var supplied = new HashSet<string>(StringComparer.Ordinal);
+        if (ByKey(key) is { IsInterface: true } iface)
+            foreach (var m in iface.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(m => !m.IsAbstract && m.IsVirtual))
+            {
+                int dot = m.Name.LastIndexOf('.');
+                if (dot <= 0) continue;
+                string member = m.Name[(dot + 1)..];
+                supplied.Add(m.Name[..dot] + "|" + (member.StartsWith("get_", StringComparison.Ordinal) ? member[4..] : member));
+            }
+        return supplied.ToFrozenSet(StringComparer.Ordinal);
+    });
 
     private static ImmutableArray<InterfaceMember> Members(Type iface)
     {
         const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         var members = new List<InterfaceMember>();
-        foreach (var m in iface.GetMethods(All).Where(m => !m.IsSpecialName && !m.IsStatic))
-            members.Add(new(iface.FullName!, m.Name, [.. m.GetParameters().Select(Shape)], Shape(m.ReturnType), false, m.IsAbstract, false));
+        foreach (var m in iface.GetMethods(All | BindingFlags.Static).Where(m => !m.IsSpecialName && (m.IsAbstract || !m.IsStatic)))
+            members.Add(new(iface.FullName!, m.Name, [.. m.GetParameters().Select(Shape)], Shape(m.ReturnType), false, m.IsAbstract, false, m.IsStatic && m.IsAbstract));
         foreach (var p in iface.GetProperties(All))
         {
             if (p.GetMethod is not { IsStatic: false } getter || p.GetIndexParameters().Length != 0) continue;
@@ -92,15 +117,19 @@ internal static class RuntimeInterfaceMembers
     }
 
     /// <summary>The canonical shape of a tree type, by the same rules as the reflected one.</summary>
-    public static string Shape(EmitType type) => type switch
+    public static string Shape(EmitType type) => type.Accept(ShapeOfTree.Instance);
+
+    /// <summary>The exhaustive shape of a tree type (a type kind added to the tree fails to compile here).</summary>
+    private sealed class ShapeOfTree : IEmitTypeVisitor<string>
     {
-        PrimitiveType p => EmitTypeText.PrimitiveName(p.Kind),
-        RuntimeType r => Key(r.Type),
-        ModuleType m => "this:" + m.QualifiedName,
-        ArrayType a => Shape(a.Element) + "[]",
-        ByRefType b => b.Kind.ToString().ToLowerInvariant() + " " + Shape(b.Element),
-        GenericInstance g => $"{Shape(g.Definition)}<{string.Join(", ", g.Args.Select(Shape))}>",
-        GenericParameter gp => (gp.Owner == GenericOwner.Type ? "!" : "!!") + gp.Position,
-        _ => throw new InvalidOperationException($"no shape for a {type.GetType().Name}"),
-    };
+        public static readonly ShapeOfTree Instance = new();
+
+        public string Visit(PrimitiveType n) => EmitTypeText.PrimitiveName(n.Kind);
+        public string Visit(RuntimeType n) => Key(n.Type);
+        public string Visit(ModuleType n) => "this:" + n.QualifiedName;
+        public string Visit(ArrayType n) => Shape(n.Element) + "[]";
+        public string Visit(ByRefType n) => n.Kind.ToString().ToLowerInvariant() + " " + Shape(n.Element);
+        public string Visit(GenericInstance n) => $"{Shape(n.Definition)}<{string.Join(", ", n.Args.Select(Shape))}>";
+        public string Visit(GenericParameter n) => (n.Owner == GenericOwner.Type ? "!" : "!!") + n.Position;
+    }
 }
