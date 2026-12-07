@@ -122,6 +122,11 @@
  },
  "resited": [
   {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
    "digest": "8c3ce2666efc091bcf04e3b1c06b3a6a51b49098ef3a02667b039f29b007ff31"

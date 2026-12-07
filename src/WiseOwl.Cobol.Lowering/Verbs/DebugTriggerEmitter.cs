@@ -322,11 +322,11 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     {
         string contents = fire.Contents switch
         {
-            DebugContents.Register => OperandText.CounterRegisterStorageImage(new BoundComputedOperand(fire.Target.Register!), num),   // rule 24 c: the register has no place
+            DebugContents.Register => StorageImage.OfCounterRegister(new BoundComputedOperand(fire.Target.Register!), num),   // rule 24 c: the register has no place
             DebugContents.Spaces => "\"\"",   // rule 23 d: the register is space-filled, and nothing is moved into it
             // rule 23 c: "the entire record read" - the WHOLE area, never cut to its widest record's OCCURS DEPENDING extent (kb/Work PB5217)
-            DebugContents.FileRecord => places.RecordArea(fire.Target.File!) is { } area ? OperandText.RecordAreaImage(area, use: OperandText.AreaUse.Whole) : "\"\"",
-            _ when fire.Target.Kind is DebugTargetKind.CdName => OperandText.RecordAreaImage(fire.Referenced!),
+            DebugContents.FileRecord => places.RecordArea(fire.Target.File!) is { } area ? RecordAreaImage.Of(area, use: AreaUse.Whole) : "\"\"",
+            _ when fire.Target.Kind is DebugTargetKind.CdName => RecordAreaImage.Of(fire.Referenced!),
             _ => DataItemImage(fire.Referenced!),
         };
         string occurrences = fire.Referenced is null ? "" : string.Concat(OccurrenceNumbers(fire.Referenced).Select(o => ", " + o));
@@ -339,14 +339,14 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// DEBUGGING general rule 24 c) — the WHOLE item, never the window a reference-modified statement used (syntax rule 12 bars
     /// reference modification of identifier-1, and the item is what the rule moves), and moved "exactly as if it was an alphanumeric to
     /// alphanumeric elementary move with no conversion of data from one form of internal representation to another" (general rule 11):
-    /// its storage image, the one channel (<see cref="OperandText.AsStorageImage"/>) a binary, packed or float item's bytes travel in.
+    /// its storage image, the one channel (<see cref="StorageImage.Of"/>) a binary, packed or float item's bytes travel in.
     /// <para>A WHOLE table (a <see cref="TableAllPlace"/>: SEARCH's identifier-1, a table SORT's data-name-2 and keys, INITIALIZE of a
     /// whole dynamic-capacity table; kb/Work PB4855) is every current occurrence of the item, so its content is their storage images
     /// in storage order (<c>CobolTable.AllImage</c>, each level's range read as the walk enters it).</para></summary>
     private static string DataItemImage(Place referenced)
     {
-        if (referenced is not TableAllPlace whole) return OperandText.AsStorageImage(WholeItem(referenced), "the DEBUG-CONTENTS of");
-        string element = OperandText.AsStorageImage(whole.Element.Undecorated, "the DEBUG-CONTENTS of");
+        if (referenced is not TableAllPlace whole) return StorageImage.Of(WholeItem(referenced), "the DEBUG-CONTENTS of");
+        string element = StorageImage.Of(whole.Element.Undecorated, "the DEBUG-CONTENTS of");
         return RuntimeApi.TableAllImage(PlaceRenderer.AllCountLambdas(whole), $"{LocalNames.Of(whole.Indices.Local)} => {element}");
     }
 

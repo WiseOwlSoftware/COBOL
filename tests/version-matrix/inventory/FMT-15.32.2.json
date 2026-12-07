@@ -2,8 +2,8 @@
  "rule-id": "FMT-15.32.2",
  "rule-digest": "f69f00038619",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#writeStatement",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#writeStatement",
  "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field; conformance-test:ExceptionConditionConformanceTests.WithoutLocation_StatementAndLocationAreSpaces",
  "editions": "2002,2014,2023",
- "notes": "LANDED 2026-08-18 (kb/Work PB63 — the exception surface: the FD screen, the SELECT-spelled name on the connector, the one access-recording path, the r2b procedure field and element name, the MODULE-NAME determinations). `FUNCTION EXCEPTION-STATEMENT` as a WRITE … FROM sending operand (§8.4.3.1.2 Format 1 makes a function-identifier an identifier; §14.9.51.4 GR5a a MOVE sender) — pinned: golden WR=[RAISE] (the Table-12 statement name read back from the file)."
+ "notes": "LANDED 2026-08-18 (kb/Work PB63 — the exception surface: the FD screen, the SELECT-spelled name on the connector, the one access-recording path, the r2b procedure field and element name, the MODULE-NAME determinations). `FUNCTION EXCEPTION-STATEMENT` as a WRITE … FROM sending operand (§8.4.3.1.2 Format 1 makes a function-identifier an identifier; §14.9.51.4 GR5a a MOVE sender) — pinned: golden WR=[RAISE] (the Table-12 statement name read back from the file). retired-witness: src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#writeStatement (moved, unchanged, by the parser grammar regroup (kb/Work PB2410; DESIGN-architecture-review section 8.4): the rule now lives in the fragment of its division)"
 }
