@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -15,19 +16,21 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <c>status</c> (file, the status the PROGRAM is told, 1 when <see cref="ExceptionCatalog.IsFatalIoStatus"/> calls it
 /// critical, the USE-procedure depth), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c> (a RESUME statement executes; the depth), <c>stop</c> (STOP RUN, or a main
 /// program's GOBACK, begins; the depth it begins at) and <c>end</c> (the run unit terminates; the depth). A trace that cannot
-/// be written stops the run (the IOException), never a silent gap.</para>
+/// be opened or written stops the run (<see cref="Sink.Write"/>), never a silent gap.</para>
 /// </summary>
 internal static class IoStatusTrace
 {
     /// <summary>The environment variable naming the trace file (registered in <see cref="RuntimeConfig"/>).</summary>
     internal const string Variable = "WISEOWL_COBOL_IO_TRACE";
 
-    private static readonly string? Path = Environment.GetEnvironmentVariable(Variable) is { Length: > 0 } p ? p : null;
+    /// <summary>The trace of this process, or null when <see cref="Variable"/> is unset or empty: one sink, so every run unit
+    /// and thread of the process appends through one <see cref="SharedAppendLog"/> and its one lock.</summary>
+    private static readonly Sink? Trace = Environment.GetEnvironmentVariable(Variable) is { Length: > 0 } p ? new Sink(p) : null;
 
     /// <summary>An I-O status was assigned to a connector (the <c>FileConnector.Status</c> setter, the one assignment path).</summary>
     internal static void Status(FileConnector connector)
     {
-        if (Path is null) return;
+        if (Trace is null) return;
         string told = connector.ProgramStatus;
         Write($"status\t{connector.HostPath}\t{told}\t{(ExceptionCatalog.IsFatalIoStatus(told) ? 1 : 0)}\t{Depth()}");
     }
@@ -35,32 +38,65 @@ internal static class IoStatusTrace
     /// <summary>A USE procedure ended (by falling off its end, EXIT PROGRAM, GOBACK or any unwinding): <paramref name="depthLeft"/> are still running.</summary>
     internal static void Leave(int depthLeft)
     {
-        if (Path is null) return;
+        if (Trace is null) return;
         Write($"leave\t{depthLeft}");
     }
 
     /// <summary>A RESUME statement is executed (§2023:14.9.33.4 GR2, GR3: the transfer of control it defines); returns <paramref name="targetPc"/> unchanged.</summary>
     internal static int Resume(int targetPc)
     {
-        if (Path is not null) Write($"resume\t{Depth()}");
+        if (Trace is not null) Write($"resume\t{Depth()}");
         return targetPc;
     }
 
     /// <summary>STOP RUN, or a main program's GOBACK, begins.</summary>
     internal static void Stop()
     {
-        if (Path is null) return;
+        if (Trace is null) return;
         Write($"stop\t{Depth()}");
     }
 
     /// <summary>The run unit terminates (normally or not).</summary>
     internal static void End(ExceptionEngine exceptions)
     {
-        if (Path is null) return;
+        if (Trace is null) return;
         Write($"end\t{exceptions.DeclarativeDepth}");
     }
 
     private static int Depth() => RunUnit.Current.Exceptions.DeclarativeDepth;
 
-    private static void Write(string line) => File.AppendAllText(Path!, line + "\n");
+    private static void Write(string line) => Trace!.Write(line);
+
+    /// <summary>⛔ ONE TRACE FILE, AND WHAT ITS FAILURE IS. The trace is an implementor diagnostic, no COBOL file connector, so it
+    /// is written through the runtime's multi-writer log (<see cref="SharedAppendLog"/>: opened once, at the first event, shared
+    /// with every other reader and writer of the path, each line positioned at the end and written whole under one lock),
+    /// never through <c>HostFile</c>, the opener of a connector's paths.
+    /// <para>It must not change what the run does. Its events are written in the middle of I-O statements (the
+    /// <c>FileConnector.Status</c> setter), where a connector reads an <see cref="IOException"/> as its own host's failure and
+    /// turns it into an I-O status: a trace that let one escape would change the status the PROGRAM is told. So a log that
+    /// cannot be opened or written is a <see cref="CobolImplementorFatalException"/>, which raises no exception condition and
+    /// which no connector catches: the run stops at its activation boundary, naming the variable and the path, and the reading
+    /// of a trace that ends early is "the run never reached the run unit's end" (<c>critical_status.py</c>), never a verdict.
+    /// A failure to open is kept and is every later event's failure too (<see cref="Lazy{T}"/> caches it).</para></summary>
+    internal sealed class Sink(string path) : IDisposable
+    {
+        private readonly Lazy<SharedAppendLog> _log = new(() => SharedAppendLog.Open(path), LazyThreadSafetyMode.ExecutionAndPublication);
+
+        /// <summary>Appends <paramref name="line"/> and its newline, whole.</summary>
+        internal void Write(string line)
+        {
+            try { _log.Value.Write(Encoding.UTF8.GetBytes(line + "\n")); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                throw new CobolImplementorFatalException($"{Variable}='{path}': the I-O status trace cannot be written: {e.Message}");
+            }
+        }
+
+        /// <summary>Closes the log, if it was opened. The process's own sink is never disposed (it lives as long as the
+        /// process, and every line is flushed as it is written); a test's is.</summary>
+        public void Dispose()
+        {
+            if (_log.IsValueCreated) _log.Value.Dispose();
+        }
+    }
 }
