@@ -118,6 +118,8 @@ public readonly record struct Carrier
         CarrierKind.Unstored => "object",
         CarrierKind.None => throw new InvalidOperationException(
             "default(Carrier) is not a carrier: it was read before the binder decided the item's storage type"),
+        // A partial function (kb/Work PB6169): an enum is no closed root, so CS8509 cannot prove this switch total; every
+        // named kind has its arm, and this arm refuses a value cast in from outside the enum.
         _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "a carrier kind with no key text"),
     };
 
