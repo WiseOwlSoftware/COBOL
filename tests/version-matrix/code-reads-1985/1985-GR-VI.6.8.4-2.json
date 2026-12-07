@@ -2,53 +2,84 @@
  "rule-id": "1985-GR-VI.6.8.4-2",
  "rule-digest": "b7574cf58073",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-c",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-d",
   "sources": {
-   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
-   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
+   "reader": "ec696539bd0eee406a9c35d555877bc05ae245af9517152f2f03625c364ffc42",
+   "refuter": "4b804f648bc9fcef090b9fa6dd5f61888c6524114411d0dc6f5cbb89c44c3aad"
   },
   "imported": {
-   "reader": "b0ff1176dd3ed8df829b73da178ef0c8eba4844e43ee0bd455ea9548d142e011",
-   "refuter": "7a08a75386c3ad180c708de34db383e27ad57961c06d9885e2a6d04c19d5d140"
+   "reader": "b48f4c294ca5740f1bb67bc10da5b4f082826b62d51b8330253e1fb45c11b519",
+   "refuter": "86e0b97264d0c73a37beb545be8882877e75914f95f7868a7b558526538b569f"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.8.4-2",
   "verdict": "CONFORMS",
-  "requirement": "A COMPUTE with several identifier-1 must develop the expression's value once and store that one value in each receiver with its own truncation/ROUNDED and size-error test, so a receiver that is also an operand or a subscript does not change what later receivers get; the witness covers additive expressions and differing receiver shapes, not the root * or / arm, exponentiation, subscripted or ODO receivers, or size error.",
-  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitCompute; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#Snapshot; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#GuardedStore; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
+  "requirement": "At COBOL-85 a COMPUTE with several identifier-1 develops the arithmetic expression's value once and stores that one value into each resultant, left to right as a sequence of single stores (VI.6.4.6), each with its own ROUNDED phrase and size-error test, so a resultant that aliases a sender or a later resultant's subscript does not change the value the others receive.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitCompute; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#Snapshot; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#GuardedStore; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#ReceiverStore; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#Receivers",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitArith",
-    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal: at 1985 an arithmetic statement without ON SIZE ERROR takes the catch-every-condition two-phase shape (each receiver in its own try, the next receiver still stored); from 2002 the plain unchecked store. It governs size-error handling, not the order initial evaluation -> temporary -> left-to-right stores, which is the same Snapshot/GuardedStore code at every edition",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
+    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal (2002+): at 85 a statement without ON SIZE ERROR catches every raise and continues (VI.6.4.2); with the phrase both editions take the same two-phase shape",
     "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep DialectBehavior|DialectLevel|Edition over ArithmeticEmitter.cs; EmitCompute itself consults no edition",
-  "behaviour-differs-by-edition": "no: EmitCompute's multi-target arms are edition-free; only the unphrased size-error shape (EmitArith) differs at 1985",
-  "witnesses-cover": "part: the root multiply/divide arm, **, subscripted and ODO receivers whose subscript or DEPENDING item is an earlier receiver, 18-digit negatives, a ROUNDED/edited receiver mix and size error per receiver and in the evaluation are not in the witness (probed here)",
-  "probes": [
-   {
-    "class": "a,d,f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p2comp.cob",
-    "printed": "C1 X=+25 Y=+25 | C2 X=+12 Y=+12 | C3 X=+06 Y=+06 | C4 X=+09 Y=+09 | C5 I=2 T=020 | C6 N=3 D=003 | C7 BX=-999999999999999999 BY=-999999999999999999 | C8 R1=-0.7 R2=-0.66 R3=+0 E1=- 0.66 | D2 X=+00 Y=+00",
-    "expected": "one value developed, stored in each receiver with its own truncation/ROUNDED (GR2)"
    },
    {
-    "class": "b,f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p2comp.cob",
-    "printed": "C9 SE / S1=7 S2=12 | D1 SE / X=+03 Y=+04",
-    "expected": "a size error on one receiver leaves only it unchanged; division by zero changes no receiver"
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
+    "switches": "NumericRenderer.StandardDecimal (ARITHMETIC IS STANDARD-DECIMAL option, unreachable at 85); otherwise the same store funnel",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Dialect|Edition|StandardDecimal over ArithmeticEmitter.cs and NumericRenderer.cs; the multi-receiver path itself (Snapshot then per-receiver Settle/StoreArith) is edition-free.",
+  "behaviour-differs-by-edition": "no: for this rule the one-value-stored-in-each shape is the same; only the unphrased size-error disposition differs (85 continues, 2002+ fatal EC).",
+  "witnesses-cover": "part: g85_bf02_02 exercises plain multi-receiver COMPUTE; not an aliasing receiver, a subscript set by an earlier receiver, mixed ROUNDED, or a size error on some receivers.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/cmp1.cob",
+    "printed": "A +14.0 B 014 C  14.05  (COMPUTE A B ROUNDED C = A + 1.75); A +24.6 B 024 C  24.60  (COMPUTE B A C = A * 2)",
+    "expected": "one value 14.05 / 24.6 stored in each, A's own store not changing C's value"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/cmp1.cob",
+    "printed": "I 3 T 0000030000 (COMPUTE I TE (I) = 3)",
+    "expected": "VI.6.4.6: the second single store identifies TE(I) after I is stored, so TE(3) = 3"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/cmp1.cob",
+    "printed": "SIZE / A +12.3 E 0 D +0.0 (COMPUTE A E D = 12.3 ON SIZE ERROR)",
+    "expected": "A stored, E and D (too small) unchanged, imperative runs (VI.6.4.2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/cmpr4.cob",
+    "printed": "error COBOL1675: the arithmetic resultant 'G' is a group item; §1985:VI.6.8.3 SR1 requires an elementary numeric or numeric-edited data item",
+    "expected": "a group resultant refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/cmpr3.cob",
+    "printed": "error COBOL0001: cannot parse construct near 'EQUAL'",
+    "expected": "the 1985 format prints only '='"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.8.4 GR2",
-    "check": "OK  §1985:VI.6.8.4 GR2  (║6.8.4 General Rules║)  the text is in GR2 -- \"the value of the arithmetic expression is developed, and then this value is stored as the new value of each of the data items\""
+    "check": "OK  §1985:VI.6.8.4 GR2  (║6.8.4 General Rules║)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:VI.6.4.6",
+    "check": "OK  §1985:VI.6.4.6  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in the clause; it lies in GR2"
+   },
+   {
+    "cite": "§1985:VI.6.4.2",
+    "check": "OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in p3"
    }
   ],
-  "notes": "EmitCompute with Targets.Count > 1 snapshots either the whole right-hand side or, for a root * or /, both root operands once, then settles per receiver. Probes over both arms with aliasing receivers, subscripts, ODO, ROUNDED and edited receivers store the once-developed value.",
+  "notes": "EmitCompute's several-receiver arm renders the RHS once for the receiver set, Snapshots it, and stores it per receiver through GuardedStore/StoreArith with that receiver's ROUNDED mode; a root * or / is snapshotted operand-wise and divided per receiver. Probes show the aliasing, the identification order and the per-receiver size error all as the 1985 text requires.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,36 +92,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.8.4-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "Read EmitCompute's multi-target arm: the whole RHS snapshotted once (or both operands of a root * or /), then a per-receiver Settle/Combine; no edition consult beyond EmitArith's size-error shape. Probe runs/r1arith-002 --std 85 aimed at a value that would differ if developed twice: COMPUTE RX RY = FUNCTION RANDOM (7) * 1000, = FUNCTION RANDOM, = FUNCTION RANDOM * 10 / 3, = (FUNCTION RANDOM + 1) ** 2 -> K8..KB SAME in all four (root *, bare function, root /, root **); COMPUTE X Y = (X / Z0) + 1 with no phrase continues (KC). Class c: runs/r7eq-001 COMPUTE X Y EQUAL 5 refused (COBOL0001) at 85, whose format prints only '='. cite.py: OK  §1985:VI.6.8.4 GR2 'the value of the arithmetic expression is developed'.",
+  "classes": "d,f",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/refute-1985-pb6849-d/src/cm1.cob at --std 85 (runs/cm1-001): COMPUTE A B = A / 4 -> +02.50 +02.50 (A's own store does not change B's value); COMPUTE A B C ROUNDED = A * 0.25 + A / 8 -> 3.75 3.75 3.8; COMPUTE A B = 1 / Z ON SIZE ERROR -> SZ, A and B unchanged; COMPUTE T (I) I = I + 2 -> I 3, T(1)=3; COMPUTE I T (I) = T (I) + 1 -> value 4 from T(1), stored in I then T(4) (VI.6.4.6 order); COMPUTE A B = A ** 2 + B -> 7 7; COMPUTE B C ROUNDED = 2 / 3 -> .66 / .7. cite.py: OK §1985:VI.6.8.4 GR2 (6.8.4 General Rules) the text is in GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitCompute",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitCompute",
-   "digest": "bf11c34f15df2066e1be45d800546582b4cf938b73f5f9395e8aa21d591e40f8"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#Snapshot",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#Snapshot",
-   "digest": "307aa2af0bd5cafa92dc16ce5d4c4c9a836e41b7774d1a33ab5a3f5c4dc69a59"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#GuardedStore",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#GuardedStore",
-   "digest": "a67c446a9b60989672580d87dc428fd6c281c7d329c8fd2a70834b3db54f1f8e"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#MaterializesInitialEvaluation",
-   "digest": "d6cc339ecda4dbd0afaf08b25900fd00ff89166864e7113f673637d214d10475"
-  }
- ]
+ }
 }

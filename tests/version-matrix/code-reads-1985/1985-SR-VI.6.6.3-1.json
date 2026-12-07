@@ -2,61 +2,77 @@
  "rule-id": "1985-SR-VI.6.6.3-1",
  "rule-digest": "e54d1eaae33b",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-061",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-d",
   "sources": {
-   "reader": "19a1b68739c8a501f314c55dcb2bf4acfc3981c694766c8c8858499010645818",
-   "refuter": "c924c9b72f38a1cb5d858b2aa79df0b05d2e78c6c9da2886301456a06ac8265b"
+   "reader": "ec696539bd0eee406a9c35d555877bc05ae245af9517152f2f03625c364ffc42",
+   "refuter": "4b804f648bc9fcef090b9fa6dd5f61888c6524114411d0dc6f5cbb89c44c3aad"
   },
   "imported": {
-   "reader": "6076189eff27f3bbdefa5578831e067493af9101224259da043dd1593abc8ffb",
-   "refuter": "4b016a103a845405543ae22f8f46aaaa660b64f6cdae30e489d5f62d72876968"
+   "reader": "6fb77e814f5f5032289596b20a7dd4175af2d5eff9bbea425d7f42f708124fc4",
+   "refuter": "3cdaad4e853039c52c42c2b3b776c6d475fb03be82c15f5f1d3229af3ea2a1ca"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.6.6.3-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, in ADD formats 1 and 2 every identifier (sending and TO receiver) must be an elementary numeric item, a GIVING identifier may be elementary numeric or numeric edited, and in format 3 (CORRESPONDING) both identifiers must be group items; alphanumeric, group, numeric-edited (outside GIVING) and reference-modified operands are refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckCorrespondingGroupOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
+  "requirement": "At COBOL-85 every identifier of ADD formats 1 and 2 must be an elementary numeric item, except that a format 2 GIVING identifier may also be elementary numeric edited; every identifier of format 3 (CORRESPONDING) must be a group item; a group, alphanumeric, reference-modified (alphanumeric at 85), index data or misplaced numeric-edited operand is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#OperandRef; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#Receivers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckCorrespondingGroupOperand",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckCorrespondingGroupOperand",
-    "switches": "data.Edition.DialectLevel < 2002 adds the §1985:VI.6.4.3 GR3 refusal of a level-66 or USAGE INDEX CORRESPONDING operand (a 1985-only arm beside the shared group-item check)",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "ScreenResultant uses ctx.Edition.At(written) for position only; the sending-side COBOL0844 numeric-operand screen and ScreenResultant have no CobolVersion/DialectLevel test (grep). The only edition switch on the path is the 1985 GR3 arm in CheckCorrespondingGroupOperand, which serves a neighbouring rule; the group-item and numeric/numeric-edited checks of this rule are the same code at every edition.",
-  "behaviour-differs-by-edition": "no: for this rule's categories the 1985 and later arms are the same code (the 1985-only arm adds level-66/USAGE INDEX refusal under the CORRESPONDING phrase's GR3)",
-  "witnesses-cover": "part: the witnesses cover alphanumeric, group and refmod sending operands and the CORR elementary / level-66 cases; not exercised: numeric-edited TO receiver, numeric-edited sending operand, alphanumeric GIVING, refmod receiver",
-  "probes": [
-   {
-    "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-061/src/r2ref.cob",
-    "printed": "15 diagnostics, one per statement: COBOL0844 for alphanumeric, group, numeric-edited and refmod sending operands (incl. format 2 before GIVING); COBOL1675 for alphanumeric, numeric-edited, group, refmod TO receivers and alphanumeric/group GIVING receivers; COBOL1757 for ADD CORR with an elementary operand on either side",
-    "expected": "every one refused by SR1"
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#OperandRef",
+    "switches": "IndexDataItemAdmittedAt(DialectLevel): the contexts an index data item may appear in; ADD is not one at 85 or 2023",
+    "same-arm-as-latest": true
    },
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-061/src/r2ok.cob",
-    "printed": "0.5 / -  1.00 / -  0.50 / 005 / 5.5    5.50 / 011022 / SZ / 001",
-    "expected": "1+(-2)+1.5=0.5 into 9V9; GIVING numeric-edited -ZZ9.99 gets -1 and -0.5; subscripted receiver 4+1=5; multiple GIVING 5.5; ADD CORR GR TO GS gives 011 022; 999+1 into 9(3) raises SIZE ERROR and leaves 001"
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckCorrespondingGroupOperand",
+    "switches": "DialectLevel < 2002 adds Level85Forbidden (VI.6.4.3 GR3: no level 66/77/88 or USAGE INDEX in D1/D2)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant",
+    "switches": "Cite / CiteByChain message text only; the category screen is edition-free",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "read ScreenResultant, OperandRef and CheckCorrespondingGroupOperand; grep DialectLevel|Edition in them.",
+  "behaviour-differs-by-edition": "no: the SR1 category screen is the same; 85 adds VI.6.4.3 GR3's level-66/77/88/INDEX refusal on CORRESPONDING operands.",
+  "witnesses-cover": "part: the witnesses cover alphanumeric/group/refmod sending operands, CORR elementary and level-66, GIVING alphanumeric and refmod; not a numeric-edited TO operand, an index data item, a group as format 1 receiver, a numeric-edited GIVING acceptance, or a level-66 alias of an elementary numeric item.",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ar1.cob",
+    "printed": "ar1-ar19 all EXIT 65: COBOL0844 for X, G1, E, N(1:2), IXD as sending; COBOL1675 for X, G1, E, M(2:2), IXD as TO receivers and X, G1, M(1:2), IXD as GIVING (citing §1985:VI.6.6.3 SR1); COBOL1757 for CORR N TO M, CORR G1 TO K OF G2, CORR K OF G1 TO G2",
+    "expected": "each lettered violation refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/aracc.cob",
+    "printed": "E [ -18.5] (ADD N M 0.5 GIVING edited); TE 06 M -019 (TO subscripted and COMP); G2 03B (ADD CORR groups); RN 008 (ADD 1 TO 66 RR RENAMES RN)",
+    "expected": "GIVING edited admitted; elementary numeric receivers admitted; format 3 groups admitted; a non-THRU level 66 of an elementary numeric item is that item"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ar20.cob",
+    "printed": "EXIT 0 (ADD 1 TO RR, RR a level-66 alias of 9(3))",
+    "expected": "accepted at 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.6.3 SR1",
-    "check": "OK  §1985:VI.6.6.3 SR1  (6.6.3 Syntax Rules)  the text is in SR1 [each identifier must refer to a group item]"
-   },
-   {
-    "cite": "§1985:VI.6.6.3 SR1",
-    "check": "OK  §1985:VI.6.6.3 SR1  the text is in SR1 [each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item]"
+    "check": "OK  §1985:VI.6.6.3 SR1  (6.6.3 Syntax Rules)  the text is in SR1"
    },
    {
     "cite": "§1985:VI.6.4.3 GR3",
-    "check": "OK  §1985:VI.6.4.3 GR3  (6.4.3 The CORRESPONDING Phrase)  the text is in GR3 [must not contain level-number 66, 77, or 88]"
+    "check": "OK  §1985:VI.6.4.3 GR3  (║6.4.3 The CORRESPONDING Phrase║)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VI.6.2.1",
+    "check": "OK  §1985:VI.6.2.1  (║6.2.1 Definition of an Arithmetic Expression║)  the text is in the clause; it lies in p1"
    }
   ],
-  "notes": "Sending operands are screened by the COBOL0844 arithmetic-operand class check, TO and GIVING receivers by ScreenResultant (editedOk only at GIVING), and CORR operands by CheckCorrespondingGroupOperand (COBOL1757). Every violation probed draws one diagnostic and the admitted forms compute correctly at --std 85. DISPLAY of 9V9 as 0.5 is the documented --numeric-display decimal default (DOC-A.1-56).",
+  "notes": "ScreenResultant takes editedOk per position (false for TO, true for GIVING) and refuses groups, ref-mod slices, index items and non-numeric categories; OperandRef refuses non-numeric senders; CheckCorrespondingGroupOperand and CorrespondingBinder refuse elementary CORR operands. All twenty refusal probes and the acceptance probe matched the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -69,16 +85,9 @@
  "refuter": {
   "rule-id": "1985-SR-VI.6.6.3-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "q2ref.cob (--compile-only, --std 85): ADD 1 TO alphabetic A(3) and to alphanumeric-edited XBX -> COBOL1675; ADD .. GIVING XBX -> COBOL1675 (GIVING admits only numeric or numeric edited); ADD 1 TO USAGE INDEX item -> COBOL1675, ADD index-data-item TO N -> COBOL0844; ADD 1 TO index-name -> COBOL1637; condition-name as sender and receiver -> COBOL1639; ADD FUNCTION LENGTH(AX) TO N1 -> COBOL0900 (an integer function where an identifier is written needs 2002, matching §1985:IV.4.3.8.3.3 SR4); level-66 RENAMES of a range (a group) as receiver -> COBOL1675; alphanumeric literal sender -> COBOL0844 (SR2); 2014 ROUNDED MODE phrase -> COBOL0803. q2ok.cob (run): level-66 RENAMES of a single elementary numeric item is an elementary numeric item and is admitted (10+5 = 015); SIGN SEPARATE and COMP signed senders with GIVING 9(3) -> 090; 9PP receiver 100+200 -> 300; GIVING $$$9.99- -> ' $10.00-'; literal-only format 2 ADD 1 2 GIVING -> 003. The reader's probes plus these cover every operand class 1985 has. cite.py: OK §1985:VI.6.6.3 SR1 [each identifier must refer to an elementary numeric item].",
+  "classes": "b,c,d",
+  "evidence": "At --std 85: E:/COBOL-coord/scratch/reread-1985-pb6849/out/refute-1985-pb6849-d/src/bwz1.cob ADD 1 TO N (PIC 9(3) BLANK WHEN ZERO, numeric edited by §1985:VI.5.4.4 GR2) -> COBOL1675 citing §1985:VI.6.6.3 SR1; bwz2 ADD N TO A -> COBOL0844; bwz4 ADD A 4 GIVING N and ADD A TO 7 GIVING N (a BWZ GIVING receiver admitted) -> [005] [008]; ac2 66 AB RENAMES A THRU B as sender (COBOL0844) and as TO receiver (COBOL1675); ac1 ADD CORR G1 (I) TO G2 (1) over subscripted table groups -> '27ZZ06ZZ' (only the numeric K pair added). Class c: af1 ADD FUNCTION LENGTH (X) TO N and af2 ADD N FUNCTION INTEGER (2.5) GIVING M -> COBOL0900 'requires COBOL-2002' (§1985:IV.4.3.4: 'Integer and numeric functions may be used only in arithmetic expressions'), while af3 COMPUTE M = N + FUNCTION LENGTH (X) runs -> 006. cite.py: OK §1985:VI.6.6.3 SR1; OK §1985:VI.5.4.4 GR2; OK §1985:IV.4.3.4 (it lies in p3).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
-  }
- ]
+ }
 }

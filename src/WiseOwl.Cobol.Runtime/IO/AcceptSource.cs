@@ -77,15 +77,15 @@ public static class AcceptSource
     public static long DayOfWeek() => ((int)Now().DayOfWeek + 6) % 7 + 1;
 
     /// <summary>
-    /// The Format 1 device transfer (ISO §2023:14.9.1.4 GR1–GR5): read 80-character card-image records from standard
-    /// input until <paramref name="width"/> characters are available, and return EXACTLY <paramref name="width"/>
-    /// characters. An input line shorter than 80 characters is space-padded to the full record (the card image);
-    /// a line LONGER than 80 characters is consecutive records, each padded (GR2 — the transfer size is one
-    /// record, never one oversized line). A receiver no larger than one record consumes exactly ONE record
-    /// (GR3 / GR4b — only the leftmost characters that fit are kept, the rest ignored); a larger receiver
-    /// requests ADDITIONAL records until filled (GR4a — stored aligned left, the next transfer landing in the
-    /// unoccupied positions); end-of-input leaves the unfilled remainder as spaces. A zero-length receiver
-    /// still consumes one record and ignores ALL of its characters (GR4b's closing sentence).
+    /// The Format 1 device transfer (ISO §2023:14.9.1.4 GR1–GR5): one transfer is one LINE of standard input, its size
+    /// a whole number of 80-character card-image records (GR2, CONFORMANCE.md §7 DOC-A.1-5): a line of up to 80
+    /// characters is one space-padded record, a longer line consecutive records, each padded. Transfers are read until
+    /// <paramref name="width"/> characters are available, and EXACTLY <paramref name="width"/> characters return. A
+    /// receiver smaller than a transfer keeps its leftmost characters and the rest of that transfer, the line's later
+    /// records included, is ignored (GR4b), so the next ACCEPT begins at a new line; a larger receiver stores the
+    /// transfer aligned left and requests the next line for its unoccupied positions (GR4a); end-of-input leaves the
+    /// unfilled remainder as spaces. A zero-length receiver still consumes one line and ignores ALL of its
+    /// characters (GR4b's closing sentence).
     /// The standard input IS the device for both the FROM-omitted default (GR5) and the CONSOLE / SYSIN
     /// mnemonics (§2023:12.3.7 — the implementor's device set; stdin redirection is the process-level seam).
     /// </summary>
@@ -106,10 +106,10 @@ public static class AcceptSource
         {
             string? line = Console.In.ReadLine();
             if (line is null) break;                                       // EOF — the tail space-fills (GR4a)
-            // GR2: one transfer is EXACTLY one 80-character card-image record. A shorter input line pads to
-            // the record; a LONGER line is CONSECUTIVE records, each padded — never one oversized transfer
-            // (the old whole-line append put line characters 81+ where record 2's padding belongs). Records
-            // of this line beyond the receiver's remaining need are ignored (GR4b — no push-back exists).
+            // GR2: one transfer is this line, a whole number of 80-character card-image records. A shorter
+            // line pads to the record; a LONGER line is CONSECUTIVE records, each padded (the old whole-line
+            // append put line characters 81+ where record 2's padding belongs). The transfer's characters
+            // beyond the receiver's remaining need, its later records included, are ignored (GR4b).
             int records = Math.Max(1, (line.Length + RecordSize - 1) / RecordSize);
             for (int r = 0; r < records && sb.Length < width; r++)
                 sb.Append(line.Substring(r * RecordSize, Math.Min(RecordSize, line.Length - r * RecordSize)).PadRight(RecordSize));

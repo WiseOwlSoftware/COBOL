@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
@@ -294,10 +295,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             // A data pointer's NULL is the runtime's Null singleton (the value the predefined address NULL denotes),
             // never a .NET null reference, which the activated program's pointer reads would dereference.
             HostTypeKind.Pointer when pic.Category is PicCategory.Pointer =>
-                $"ManagedPointer<{pic.ClrType}>.Cell({value} ?? {RuntimeApi.Access.ManagedPointerNull})",
+                $"ManagedPointer<{pic.EmitType()}>.Cell({value} ?? {RuntimeApi.Access.ManagedPointerNull})",
             HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference
                 or HostTypeKind.MessageTag =>
-                $"ManagedPointer<{pic.ClrType}>.Cell({value})",
+                $"ManagedPointer<{pic.EmitType()}>.Cell({value})",
             HostTypeKind.Text when d.IsAnyLength =>
                 $"ManagedPointer<string>.Cell({RuntimeApi.Access.HostLandingLandVariable}({value}, {RuntimeApi.UnstatedBoundaryLength},{Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
             HostTypeKind.Text when d.IsDynamicLength =>
@@ -348,10 +349,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         {
             HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec =>
                 $"ManagedPointer<string>.Cell({RuntimeApi.NumFormatImage("(Int128)0", r.Profile!)})",
-            HostTypeKind.Pointer when pic.Category is PicCategory.Pointer => $"ManagedPointer<{pic.ClrType}>.Cell({RuntimeApi.Access.ManagedPointerNull})",
+            HostTypeKind.Pointer when pic.Category is PicCategory.Pointer => $"ManagedPointer<{pic.EmitType()}>.Cell({RuntimeApi.Access.ManagedPointerNull})",
             HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference
                 or HostTypeKind.MessageTag =>
-                $"ManagedPointer<{pic.ClrType}>.Cell(default!)",
+                $"ManagedPointer<{pic.EmitType()}>.Cell(default!)",
             HostTypeKind.Text when d.IsAnyLength || d.IsDynamicLength => "ManagedPointer<string>.Cell(\"\")",
             HostTypeKind.Text => $"ManagedPointer<string>.Cell(new string('{(pic.Category is PicCategory.Boolean ? '0' : ' ')}', {CallEmitter.BoundaryImageWidth(d)}))",
             _ => throw Unsupported(r),

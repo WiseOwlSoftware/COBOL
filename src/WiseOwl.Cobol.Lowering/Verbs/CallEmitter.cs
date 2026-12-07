@@ -581,7 +581,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// GR1 — the IEEE receiver takes the algebraic value, rounded as the no-ROUNDED COMPUTE rounds it).
     /// <c>a.Formal</c> is null for exactly GR9's FIRST branch, whose
     /// record is moved "without conversion" — see <see cref="BoundCallArg.Formal"/>.</para>
-    /// <para>⛔ The carrier is <c>PicInfo.ClrType</c>, NOT <c>DataItem.ElementType</c>: an IMAGE-STORED numeric
+    /// <para>⛔ The carrier is <c>PicInfo.Carrier</c>, NOT <c>DataItem.Carrier</c>: an IMAGE-STORED numeric
     /// formal (a REDEFINED elementary one, a Tier-B window) answers <c>"string"</c> for its field type, which
     /// the landing's <c>where T : struct, INumberBase&lt;T&gt;</c> constraint cannot take — generated C# that
     /// does not compile. The allocated record of GR9/GR10 is a data item of the FORMAL'S DESCRIPTION, and that
@@ -597,7 +597,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         && a.Formal is { } f
         && NumericLandingPic(f) is { } fp
             ? RuntimeApi.ArgLandForFormal(built, fp.ProfileInitializer(ctx.SignEncoding), $"{fp.Scale}",
-                                          fp.ClrType, ecState.SizeTruncationChecking)
+                                          fp.EmitType(), ecState.SizeTruncationChecking)
             : built;
 
     /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the trailing
@@ -663,7 +663,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private string? FormalLanding(DataItem formal)
     {
         const string sending = "__s";
-        return NumericLandingPic(formal) is { } pic ? RuntimeApi.CarrierLanding(pic.ClrType)
+        return NumericLandingPic(formal) is { } pic ? RuntimeApi.CarrierLanding(pic.EmitType())
             : IsMovedFormal(formal) ? RuntimeApi.MoveLandingNew(sending, records.MovedRecord(formal, sending))
             : null;
     }
@@ -1379,7 +1379,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// decoded through the RECEIVER's zoned profile (<c>CobolArgAdapt.NumValue</c>'s string arm calls
     /// <c>CobolNum.ParseDisplay</c>) — a numeric item read as digit characters it was never written as. The
     /// float lane's own carrier is <c>double</c>/<c>float</c>, <c>CallCellCarrier</c> already answers with it
-    /// (<c>DataItem.ElementType</c>), and <c>CobolArgAdapt.ReadRealCell</c> is the callee half — so the same
+    /// (<c>DataItem.Carrier</c>), and <c>CobolArgAdapt.ReadRealCell</c> is the callee half — so the same
     /// R12 sentence now covers all six carriers rather than four. A float reaching a CHARACTER formal has no
     /// arm on either side and takes the OMITTED (loud) carrier: §2023:14.8.2.3.2 requires the same category and
     /// usage for a BY REFERENCE pairing and §2023:14.8.2.3.3's MOVE rules give a float sender no alphanumeric
@@ -1392,12 +1392,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>The C# carrier type of a place that crosses in its OWN storage type rather than as an image —
     /// <see cref="CallCrossing.Native"/> and <see cref="CallCrossing.Managed"/> alike. It is the item's own
-    /// <c>ElementType</c> (kb/Work R12: the cell type IS the field type, so the aliasing lambdas and the
+    /// <c>EmitElementType</c> (kb/Work R12: the cell type IS the field type, so the aliasing lambdas and the
     /// callee's carrier-typed reads compile and carry the full container range by construction), which for a
-    /// managed item is its <c>PicInfo.ClrType</c> — <c>ManagedPointer</c>, <c>ProgramPointer</c>,
+    /// managed item is its <c>PicInfo.Carrier</c> — <c>ManagedPointer</c>, <c>ProgramPointer</c>,
     /// <c>FunctionPointer</c> or the object reference's own class type. §2023:14.8.2.3.2 forces the two sides to the
     /// same category and the same object class, so the same <c>T</c> arrives on both ends by construction.</summary>
-    internal static string CallCellCarrier(Place p) => p.Item.ElementType;
+    internal static string CallCellCarrier(Place p) => p.Item.EmitElementType();
 
     /// <summary>The string image a place contributes ACROSS THE CALL BOUNDARY. An occurs-depending group reads
     /// its FULL maximum-allocation image here, never the ODO window: BY REFERENCE "operates as if the [formal]
