@@ -53,9 +53,10 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
                             return 0;
                         case "end":                         // ends without notifying
                             return 3;
-                        case "hang":                        // records its process id at args[1], never notifies, never ends
+                        case "hang":                        // records its process id at args[1], says so, never notifies, never ends
                             File.WriteAllText(args[1] + ".tmp", Environment.ProcessId.ToString());
-                            File.Move(args[1] + ".tmp", args[1]);
+                            File.Move(args[1] + ".tmp", args[1], overwrite: true);   // a start retried by LiveProcess writes it again
+                            Console.WriteLine("hanging");
                             Thread.Sleep(Timeout.Infinite);
                             return 0;
                         default:
@@ -278,26 +279,16 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
     [Fact]
     public void AProcessIdentityWhoseStartTimeDiffersNamesNoProcess()
     {
-        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, RedirectStandardInput = true };
+        var start = new ProcessStartInfo("dotnet");
         foreach (string argument in new[] { server.Dll, "hang", HungPidFile }) start.ArgumentList.Add(argument);
-        using var hang = Process.Start(start)!;
-        try
-        {
-            var waited = Stopwatch.StartNew();
-            while (!File.Exists(HungPidFile) && !hang.HasExited && waited.Elapsed < Guard) Thread.Sleep(10);
-            Assert.True(File.Exists(HungPidFile), "the hang server did not start");
-            var identity = ProcessIdentity.Of(hang.Id);
+        using var hang = LiveProcess.StartExpecting(start, out string? said);   // disposed: killed with its tree and reaped
+        Assert.Equal("hanging", said);
+        var identity = ProcessIdentity.Of(hang.Id);
 
-            using (var reused = (identity with { StartTime = identity.StartTime.AddTicks(1) }).OpenIfRunning())
-                Assert.Null(reused);
-            Assert.False(hang.HasExited);
-            using (var same = identity.OpenIfRunning())
-                Assert.Equal(hang.Id, Assert.IsType<Process>(same).Id);
-        }
-        finally
-        {
-            hang.Kill(entireProcessTree: true);
-            hang.WaitForExit(Guard);
-        }
+        using (var reused = (identity with { StartTime = identity.StartTime.AddTicks(1) }).OpenIfRunning())
+            Assert.Null(reused);
+        Assert.False(hang.HasExited);
+        using (var same = identity.OpenIfRunning())
+            Assert.Equal(hang.Id, Assert.IsType<Process>(same).Id);
     }
 }
