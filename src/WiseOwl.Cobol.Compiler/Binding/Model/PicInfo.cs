@@ -1084,7 +1084,7 @@ public sealed record PicInfo(
     /// <see cref="NumericTruncation.DigitCount"/> yet occupy entirely different bytes.</para>
     /// <para>Consulted only where a <c>NumProfile</c> is emitted (every numeric item, floats included since
     /// kb/Work PB164 wave 2 and USAGE INDEX since the R40 owner decision — see
-    /// <c>RecordStructEmitter.EmitProfiles</c>); <see cref="NumericByteForm.None"/> remains only for the
+    /// <c>RecordStructEmitter.ProfiledItems</c>); <see cref="NumericByteForm.None"/> remains only for the
     /// usages that carry no profile at all. <c>NumericByteFormDriftTests</c> pins the whole table.</para>
     /// </summary>
     public NumericByteForm ByteForm => Usage switch

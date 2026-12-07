@@ -13,7 +13,6 @@
     "WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs#GroupImageCodec.EmitVarImageMethods(DataItem, CodeWriter)",
     "WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#RecordStructEmitter.Emit()",
     "WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#RecordStructEmitter.EmitLeafMethods(DataItem, CodeWriter)",
-    "WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#RecordStructEmitter.EmitProfiles(DataItem, CodeWriter)",
     "WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#RecordStructEmitter.EmitStaticReset(CodeWriter)",
     "WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#RecordStructEmitter.EmitStructTypeDecls(DataItem, CodeWriter)",
     "WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.EmitDebugRunner(CodeWriter)",

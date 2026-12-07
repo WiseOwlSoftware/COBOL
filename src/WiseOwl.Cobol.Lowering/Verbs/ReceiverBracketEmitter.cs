@@ -120,6 +120,10 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         w.Line($"{sizeErrorFlag} |= {prior};");
     }
 
+    /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, string?, Action)"/> would emit statements
+    /// for it): a converted store that cannot place them keeps the text (kb/Work PB6874).</summary>
+    public bool HasBrackets(Place receiver) => Find(receiver).Count > 0;
+
     /// <summary><see cref="Receive(Place, string?, Action)"/> for a SET-family receiver: an index-name is no data item and
     /// has no accessors.</summary>
     public void Receive(BoundSetTarget receiver, Action store)

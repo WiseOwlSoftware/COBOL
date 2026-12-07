@@ -75,7 +75,7 @@ public sealed class NameTableOwnershipDriftTests
     {
         // The whole compiler's sources, its lowering's and its C# back end's: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler,
         // src/WiseOwl.Cobol.Lowering and src/WiseOwl.Cobol.Backend.CSharp (the compiler's CodeGen folder until kb/Work PB6832, PB6839).
-        CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(),
+        CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(), GeneratorManifests(),
             TestRepo.Src("WiseOwl.Cobol.Compiler.SourceGen", "bin", TestRepo.Configuration, "netstandard2.0", "WiseOwl.Cobol.Compiler.SourceGen.dll"));
         Diagnostic[] errors = [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
         IReadOnlyList<NameFinding> findings = NameTableOwnership.Findings(compilation, NameTableShape.Product);
@@ -88,6 +88,19 @@ public sealed class NameTableOwnershipDriftTests
     /// <summary>The compiler's sources compiled once for every sweep of this folder that reads them by symbol
     /// (<see cref="IdentificationAnswerDriftTests"/> too), with the compiler's own source generator run.</summary>
     internal static CSharpCompilation ProductCompilation => Product.Value.Compilation;
+
+    /// <summary>The additional files the compiler's source generator reads in the build: the Lowering project's base-library member manifests (<c>*.members.txt</c>,
+    /// kb/Work PB6872), each by its path relative to the project and its text.</summary>
+    private static IEnumerable<(string Path, string Text)> GeneratorManifests()
+    {
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
+        foreach (string f in Directory.EnumerateFiles(root, "*.members.txt", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
+            if (!rel.StartsWith("obj/", StringComparison.Ordinal) && !rel.StartsWith("bin/", StringComparison.Ordinal))
+                yield return (rel, File.ReadAllText(f));
+        }
+    }
 
     /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler, src/WiseOwl.Cobol.Lowering and src/WiseOwl.Cobol.Backend.CSharp but their build output, in
     /// ordinal order within each, each by its path relative to its project.</summary>

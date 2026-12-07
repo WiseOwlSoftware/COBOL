@@ -132,6 +132,8 @@ public sealed class ExceptionEngine
     public int EnterDeclarative(object owner)
     {
         _declaratives.Add((owner, false));
+        IO.IoStatusTrace.Enter(_declaratives.Count, SelectedBy);
+        SelectedBy = null;   // taken: a declarative this one runs was not selected by that status
         return _declaratives.Count - 1;
     }
 
@@ -140,8 +142,19 @@ public sealed class ExceptionEngine
     /// invoker was running something that is not a declarative — is a no-op.</summary>
     public void LeaveDeclarative(int token)
     {
-        if (token >= 0 && token < _declaratives.Count) _declaratives.RemoveRange(token, _declaratives.Count - token);
+        if (token >= 0 && token < _declaratives.Count)
+        {
+            _declaratives.RemoveRange(token, _declaratives.Count - token);
+            IO.IoStatusTrace.Leave(_declaratives.Count);
+        }
     }
+
+    /// <summary>The file whose I-O status selected the USE procedure the I-O hook is invoking now, or null: the I-O status trace's
+    /// pairing of a declarative with its status (<c>IoStatusTrace.Select</c>, kb/Work PB6883 review R2-1).</summary>
+    internal string? SelectedBy { get; set; }
+
+    /// <summary>How many declaratives are executing now (the I-O status trace's USE-procedure depth, kb/Work PB6883).</summary>
+    internal int DeclarativeDepth => _declaratives.Count;
 
     /// <summary>Did the declarative <paramref name="token"/> names fail to complete normally (§2023:14.6.13.1.2 GR1)?
     /// False for the −1 token of a non-declarative.</summary>
