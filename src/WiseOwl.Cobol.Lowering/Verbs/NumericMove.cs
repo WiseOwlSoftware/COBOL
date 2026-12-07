@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE MOVE OF A FIXED-POINT NUMBER TO AN ELEMENTARY FIXED-POINT NUMERIC RECEIVER, AS EMIT-TREE NODES (kb/Work PB6872; the plan's P1a; DESIGN-emit-tree.md section 4). The second family conversion on the PB6863
 /// scaffold, after <see cref="AlphanumericMove"/>: the statement is one assignment of the receiver's stored value, <c>CobolNum.Store(sending value, its scale, receiver's profile)</c> cast to the receiver's
-/// carrier (§2023:14.9.25.4 GR6d: "the data is moved ... aligned by the decimal point and with zero fill or truncation on either end as required", §2023:14.6.8.2 GR4), built from <see cref="NumericSending"/> for the sender
+/// carrier (§2023:14.9.25.4 GR6d.2: a numeric sending operand takes any necessary conversion to the receiving item's representation, §2023:14.6.8.2 GR4: "the data is aligned by decimal point and is transferred to the receiving digits with zero fill or truncation on either end as required"; the unsigned receiver takes the absolute value, GR6d.2.b), built from <see cref="NumericSending"/> for the sender
 /// and <see cref="PlaceTree"/> for the receiver, with the runtime call named by <c>RuntimeRefs</c>, and no hole and no text of its own.
 /// <para><b>What it converts.</b> A MOVE of kind <see cref="MoveKind.Convert"/> whose receiver is an elementary numeric item of category numeric (not floating-point, not edited, not stored as an image: those take
 /// <see cref="MoveEmitter.ConvertSource"/>'s float, edited and image arms, and the sender's sign of 1985 and 2002, §1985:VI.6.19.4 GR4b.1, is a store into an image) and whose sender
-/// <see cref="NumericSending"/> builds. The store truncates by rule (§2023:14.6.8.2 GR4), so the mode is <see cref="CobolRounding.Truncation"/>, the runtime's own default; it is stated, and the C# printer leaves it out as every emitter did.</para>
+/// <see cref="NumericSending"/> builds. The store truncates by rule (§2023:14.6.8.2 GR4: truncation on either end), so the mode is <see cref="CobolRounding.Truncation"/>, the runtime's own default; it is stated, and the C# printer leaves it out as every emitter did.</para>
 /// <para><b>Order.</b> As <see cref="AlphanumericMove"/>: §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one, so when both identify at run time the stored value is evaluated into a local first.</para>
 /// <para>Every other MOVE (a figurative or ALL-literal sender, a function, an alphanumeric, group, edited or float sender, an edited, float or image-stored receiver, a literal beyond 18 digits, an overlapping store, a frozen
 /// identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and keeps <see cref="MoveEmitter"/>'s text, so a refusal is the unconverted path and never another meaning.</para>
@@ -61,6 +61,6 @@ internal static class NumericMove
         var profile = tree.Places.ProfileOf(target.Item);
         var truncation = b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation);
         var call = b.Call(sent.Carrier == NumXCarrier.UnsignedWide ? StoreUnsigned : Store, null, sent.Value, b.Constant(IntType, sent.Scale), profile, truncation);
-        return Int128Operators.Narrow(b, call, PlaceTree.ValueTypeOf(target));
+        return WideIntegerRefs.Narrow(b, call, PlaceTree.ValueTypeOf(target));
     }
 }
