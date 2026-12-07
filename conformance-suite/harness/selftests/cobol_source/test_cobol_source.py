@@ -499,7 +499,7 @@ def _usages(editions, *ws):
 
 def case_usage_a_later_edition_usage_is_refused_below_it(expect):
     # PB6880: the 2002 format adds the sized binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT
-    # REFERENCE, POINTER and PROGRAM-POINTER (§2002:13.16.58); the 2014 format the FLOAT-BINARY and FLOAT-DECIMAL
+    # REFERENCE, POINTER and PROGRAM-POINTER (§2002:13.16.58.1); the 2014 format the FLOAT-BINARY and FLOAT-DECIMAL
     # usages and FUNCTION-POINTER (§2014:13.18.60.1); the 2023 format MESSAGE-TAG (§2023:13.18.60.2). A test is held to
     # the format of every edition it is accepted at.
     added = {"2002": ("BINARY-CHAR", "BINARY-SHORT UNSIGNED", "BINARY-LONG", "BINARY-DOUBLE", "FLOAT-SHORT", "FLOAT-LONG",
@@ -519,7 +519,7 @@ def case_usage_a_later_edition_usage_is_refused_below_it(expect):
 
 
 def case_usage_an_implementor_usage_is_refused_at_every_edition(expect):
-    # PB6852: no edition's USAGE format (§1985:VI.5.14.2, §2002:13.16.58, §2014:13.18.60.1, §2023:13.18.60.2) names
+    # PB6852: no edition's USAGE format (§1985:VI.5.14.2, §2002:13.16.58.1, §2014:13.18.60.1, §2023:13.18.60.2) names
     # COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n: they are the implementor's.
     for word in ("COMP-1", "COMP-2", "COMP-3", "COMP-4", "COMP-5", "COMP-X", "COMPUTATIONAL-3"):
         for ed in EVERY_EDITION:
@@ -549,7 +549,7 @@ def case_usage_message_cites_the_format_of_the_accepted_edition(expect):
                  ["NATIONAL is no usage of the 1985 USAGE format (§1985:VI.5.14.2), an edition this test is accepted at"])
     expect.equal("a test accepted from 2002 on is judged at 2002 and never at 1985",
                  why(("2002", "2014", "2023"), "       01 A PIC 9 COMP-5."),
-                 ["COMP-5 is no usage of the 2002 USAGE format (§2002:13.16.58), an edition this test is accepted at"])
+                 ["COMP-5 is no usage of the 2002 USAGE format (§2002:13.16.58.1), an edition this test is accepted at"])
     expect.equal("the oldest accepted edition whose format lacks the word is named", why(("2014", "2023"), "       01 A MESSAGE-TAG."),
                  ["MESSAGE-TAG is no usage of the 2014 USAGE format (§2014:13.18.60.1), an edition this test is accepted at"])
     expect.equal("a format a test is accepted at that names the word refuses nothing",
