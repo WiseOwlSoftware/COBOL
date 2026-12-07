@@ -12,7 +12,7 @@ The cobol-implementer brief, the land-a-fix skill and DESIGN-emit-tree.md sectio
 Ride-along fixes. (1) `IlIdioms.CallResolver` tested `modreq(InAttribute)` with Contains over the whole parameter type, so
 `ref delegate*<in int, void>` read as `in`; it is StartsWith now, with a planted Cecil test that fails on the old line. (2)
 `ModuleRegistrarEmitter` and `ProgramEmitter` write `ModuleNamespace.MainClass`, not the literal. (3) `CallEmitter.ValueMeta` stated its
-own `NumProfile`; it now calls `PicInfo.ProfileInitializer`, and `NoEmitterWritesItsOwnNumProfileInitializer` holds the C# emitters
+own `NumProfile`; it now calls `PicInfo.ProfileInitializer`, and `NumProfileEmitterSourcesDriftTests` holds the C# emitters
 to that. The three `RuntimeApi.Access` constants it alone used are deleted. Re-based: no golden or snapshot (none carried the text);
 the generated C# of a literal CALL argument gains `StorageLength = 0` in its profile, so the PB2116 oracle differs for programs with
 one.
