@@ -1313,7 +1313,7 @@ internal static class ParseErrorDiagnoses
         var recognizer = fault.Recognizer;
         var token = fault.Token;
         var stream = fault.Stream;
-        if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token,
+        if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token, EditionOf(recognizer),
                 (y1985, later) => CiteAt(recognizer, y1985, later)) is { } phraseMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [phraseMsg]));
     }
