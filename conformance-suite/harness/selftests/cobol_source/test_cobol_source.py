@@ -75,32 +75,6 @@ def case_collated_results_are_portable_only_under_standard_1(expect):
         "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1 ALPHABET S2 IS NATIVE."), refused)
 
 
-def case_copy_replacing_period_in_pseudo_text(expect):
-    lib = _toks("           SHOW.")
-    cp = _toks(*HEAD, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==",
-               "               ==Q== BY ==P2. CONTINUE==.",
-               "           STOP RUN.")
-    expect.equal("the pair before the period-holding operand still replaces", _operands(T.expand_copies(cp, lambda n: lib)), ["N"])
-    expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
-
-
-def case_copy_replacing_reaches_a_word_inside_picture_parentheses(expect):
-    # §1985:III.2 GRL4.1: parentheses are always text words, so LEN in X(LEN) is a text word
-    lib = _toks("       01 A PIC X(LEN).", "       01 B PIC 9(LEN)V9(LEN).", "       01 C PIC X(2).")
-    cp = _toks(*HEAD, "           COPY LIB REPLACING ==LEN== BY ==3==.", "           STOP RUN.")
-    got = [t.text for t in T.expand_copies(cp, lambda n: lib) if t.kind == T.PICTURE]
-    expect.equal("each picture holds the replacement, the untouched one stays", got[1:], ["X(3)", "9(3)V9(3)", "X(2)"])
-
-
-def case_currency_symbol_is_no_national_picture_symbol(expect):
-    # §1985:VI.4.5.4 GR11: literal-6 may be any character the clause does not exclude, and "N" is not excluded at 85
-    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
-           '           CURRENCY SIGN IS "N".']
-    ws = ["       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.", "       01 W2 PIC NNN9.99."]
-    expect.equal("with CURRENCY SIGN IS N the pictures are numeric-edited", _issues(ws, "W1", "W2", environment=env), [])
-    expect.equal("without it PIC N is national", _issues(ws, "W1", "W2"), ["W1", "W2"])
-
-
 def case_contained_program_reads_its_containers_special_names(expect):
     # §1985:VI.4.2 and §1985:VI.4.5.4 GR1: the containing program's Configuration Section applies to a contained one
     env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
@@ -126,6 +100,32 @@ def case_contained_program_reads_its_containers_special_names(expect):
                 "       PROCEDURE DIVISION.", "           DISPLAY W1.")
     expect.equal("a program after P's end marker is no contained program: its PIC N99 stays national",
                  _operands(seq), ["W1"])
+
+
+def case_copy_replacing_period_in_pseudo_text(expect):
+    lib = _toks("           SHOW.")
+    cp = _toks(*HEAD, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==",
+               "               ==Q== BY ==P2. CONTINUE==.",
+               "           STOP RUN.")
+    expect.equal("the pair before the period-holding operand still replaces", _operands(T.expand_copies(cp, lambda n: lib)), ["N"])
+    expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
+
+
+def case_copy_replacing_reaches_a_word_inside_picture_parentheses(expect):
+    # §1985:III.2 GRL4.1: parentheses are always text words, so LEN in X(LEN) is a text word
+    lib = _toks("       01 A PIC X(LEN).", "       01 B PIC 9(LEN)V9(LEN).", "       01 C PIC X(2).")
+    cp = _toks(*HEAD, "           COPY LIB REPLACING ==LEN== BY ==3==.", "           STOP RUN.")
+    got = [t.text for t in T.expand_copies(cp, lambda n: lib) if t.kind == T.PICTURE]
+    expect.equal("each picture holds the replacement, the untouched one stays", got[1:], ["X(3)", "9(3)V9(3)", "X(2)"])
+
+
+def case_currency_symbol_is_no_national_picture_symbol(expect):
+    # §1985:VI.4.5.4 GR11: literal-6 may be any character the clause does not exclude, and "N" is not excluded at 85
+    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           '           CURRENCY SIGN IS "N".']
+    ws = ["       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.", "       01 W2 PIC NNN9.99."]
+    expect.equal("with CURRENCY SIGN IS N the pictures are numeric-edited", _issues(ws, "W1", "W2", environment=env), [])
+    expect.equal("without it PIC N is national", _issues(ws, "W1", "W2"), ["W1", "W2"])
 
 
 def case_function_results_are_judged_by_their_standard_type(expect):
