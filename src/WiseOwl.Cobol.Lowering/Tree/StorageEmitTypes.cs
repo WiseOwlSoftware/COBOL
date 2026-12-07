@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A <see cref="Carrier"/> BECOMES THE TREE'S <see cref="EmitType"/> (kb/Work PB6869, PB6849 finding F7; DESIGN-emit-tree.md section 4.3). The binder decides which storage type an
+/// ⛔ THE ONE PLACE A <see cref="Carrier"/> BECOMES THE TREE'S <see cref="EmitType"/> (kb/Work PB6869, PB6849 finding F7; DESIGN-emit-tree.md section 4). The binder decides which storage type an
 /// item's value is held in; this is its meaning in the tree, and every converted family reads a carrier's type from here, never from a printer's spelling. The C# printer spells
 /// the result (<c>CSharpTypeText</c>); <c>CSharpTypes.EmitType</c> is the text twin the unconverted emitters still use, and <c>StorageEmitTypesTests</c> holds the two to each other for
 /// every carrier kind, so a kind added to one and not the other is red. The twin is deleted with the last unconverted emitter.

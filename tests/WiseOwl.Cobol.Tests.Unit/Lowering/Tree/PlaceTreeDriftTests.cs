@@ -19,7 +19,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE TREE PLACE IS THE TEXT PLACE (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4.3). <see cref="PlaceTree"/> builds the read, the write and the path of an elementary place as
+/// ⛔ THE TREE PLACE IS THE TEXT PLACE (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4). <see cref="PlaceTree"/> builds the read, the write and the path of an elementary place as
 /// emit-tree nodes typed from the access path's own facts; <see cref="PlaceRenderer"/> still writes them as text for the families not yet converted. For every elementary and table-element
 /// place of a FIXED witness set of programs (the NIST programs named below, which hold every kind of table, subscript and root the compiler binds, and the one program of
 /// <c>ModelAccessStructureTests</c> that holds a carrier-resident formal), the C# printer's text of the tree must be the text, so the conversion of a caller is behaviour-neutral

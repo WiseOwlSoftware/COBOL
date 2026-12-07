@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE TREE TWIN OF <see cref="PlaceRenderer"/>'S ELEMENTARY ACCESS (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4.3): the read, the write and the path of an
+/// ⛔ THE TREE TWIN OF <see cref="PlaceRenderer"/>'S ELEMENTARY ACCESS (kb/Work PB6869, PB6838; DESIGN-emit-tree.md section 4): the read, the write and the path of an
 /// elementary place, built as <see cref="EmitBuilder"/> nodes typed from the path's own facts (<see cref="AccessSegment.Type"/>, <see cref="StorageTypes"/>), never from text. The
 /// caller opens its family scope (<c>using (b.Family(EmitFamily.Move))</c>); every node made here carries it.
 /// <para><b>Ownership.</b> The text members <c>PlaceRenderer.Read</c>, <c>PlaceRenderer.Write</c>, <c>PlaceRenderer.RenderPath</c> and <c>PositionRenderer.Render</c> stay until the
@@ -65,6 +65,7 @@ internal sealed class PlaceTree
             throw Unbuilt("a read of a dynamic-length LINKAGE item (the runtime's DynAgree agreement, kb/Work PB1118)"),
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
+        PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
         _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
     };
 
@@ -78,6 +79,7 @@ internal sealed class PlaceTree
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
+            PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
         };
     }
@@ -105,48 +107,40 @@ internal sealed class PlaceTree
         return at;
     }
 
-    private Access Step(Access at, AccessSegment segment, AccessDir dir)
+    /// <summary>One step of a path. <see cref="AccessSegment"/> is closed, so a segment kind added to the model is a compile error here (CS8509) until it has its arm.</summary>
+    private Access Step(Access at, AccessSegment segment, AccessDir dir) => segment switch
     {
-        var type = StorageTypes.Of(segment.Type);
-        switch (segment)
-        {
-            case RootSegment { Guard: not null }:
-                throw Unbuilt("a root guarded by a *-ARG-OMITTED condition (kb/Work PB971; its presence flag is C# text on the model)");
-            case RootFieldSegment root:
-                {
-                    bool isStatic = _staticRootFields.Contains(root.MemberClrName);
-                    return Placed(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, root.MemberClrName, type, isStatic)), segment);
-                }
-            case LocalRootSegment local:
-                return Placed(_b.LocalAt(Local(local.Local)), segment);
-            case MemberSegment member:
-                // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
-                return Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")), new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, type, false)), segment);
-            case CarrierValueSegment:
-                {
-                    var carrier = Loaded(at);
-                    var pointer = (GenericInstance)StorageTypes.Of(at.Type);
-                    return new Access(null, _b.Call(Instance(CarrierGet, pointer), carrier), carrier, segment.Type);
-                }
-            case CellBackingSegment:
-                return Placed(_b.FieldAt(Loaded(at), CellRef), segment);
-            case FixedTableSegment { Odo: null } table:
-                return Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAt, type), null, Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)))), segment);
-            case FixedTableSegment { Odo: { } odo } table:
-                return Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAtOdo, type), null, Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)),
-                    CountRead(odo.Depending), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs))), segment);
-            case DynTableSegment dynamic:
-                {
-                    var accessor = dir == AccessDir.Sending ? RefSending : RefReceiving;
-                    return Placed(_b.DerefAt(_b.Call(Instance(accessor, (GenericInstance)StorageTypes.Of(at.Type)), Loaded(at), ToOccurrence(PositionOf(dynamic.OneBasedIndex)))), segment);
-                }
-            case CellTableSegment cellTable:
-                return new Access(null, _b.Call(DynTableAt, Loaded(at),
-                    _b.Convert(ToLong(PositionOf(cellTable.Ordinal)), Int, ConversionKind.NumericNarrowUnchecked),
-                    _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type);
-            default:
-                throw Unbuilt($"a {segment.GetType().Name}");
-        }
+        RootSegment { Guard: not null } =>
+            throw Unbuilt("a root guarded by a *-ARG-OMITTED condition (kb/Work PB971; its presence flag is C# text on the model)"),
+        RootFieldSegment root => RootField(root),
+        LocalRootSegment local => Placed(_b.LocalAt(Local(local.Local)), segment),
+        // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
+        MemberSegment member => Placed(_b.FieldAt(_b.AddressOf(Place(at, "a member")),
+            new FieldRef(StorageTypes.Of(at.Type), member.MemberClrName, StorageTypes.Of(segment.Type), false)), segment),
+        CarrierValueSegment => CarrierValue(at, segment),
+        CellBackingSegment => Placed(_b.FieldAt(Loaded(at), CellRef), segment),
+        FixedTableSegment { Odo: null } table => Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAt, StorageTypes.Of(segment.Type)), null,
+            Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)))), segment),
+        FixedTableSegment { Odo: { } odo } table => Placed(_b.DerefAt(_b.Call(RuntimeRefs.Apply(TableAtOdo, StorageTypes.Of(segment.Type)), null,
+            Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)), CountRead(odo.Depending), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs))), segment),
+        DynTableSegment dynamic => Placed(_b.DerefAt(_b.Call(Instance(dir == AccessDir.Sending ? RefSending : RefReceiving, (GenericInstance)StorageTypes.Of(at.Type)),
+            Loaded(at), ToOccurrence(PositionOf(dynamic.OneBasedIndex)))), segment),
+        CellTableSegment cellTable => new Access(null, _b.Call(DynTableAt, Loaded(at),
+            _b.Convert(ToLong(PositionOf(cellTable.Ordinal)), Int, ConversionKind.NumericNarrowUnchecked),
+            _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
+    };
+
+    private Access RootField(RootFieldSegment root)
+    {
+        bool isStatic = _staticRootFields.Contains(root.MemberClrName);
+        return Placed(_b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, root.MemberClrName, StorageTypes.Of(root.Type), isStatic)), root);
+    }
+
+    /// <summary>The value a carrier holds: the getter of its <c>Value</c>, with the carrier kept as the receiver of the setter a store calls.</summary>
+    private Access CarrierValue(Access at, AccessSegment segment)
+    {
+        var carrier = Loaded(at);
+        return new Access(null, _b.Call(Instance(CarrierGet, (GenericInstance)StorageTypes.Of(at.Type)), carrier), carrier, segment.Type);
     }
 
     /// <summary><paramref name="method"/>, a member of an open generic runtime type, as the member of that type applied to <paramref name="declaring"/>'s arguments.</summary>
@@ -191,7 +185,8 @@ internal sealed class PlaceTree
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
         PositionGroup g => PositionOf(g.Inner),
-        _ => throw Unbuilt($"a {p.GetType().Name} (its type is no fact of the model)"),
+        // A pointer's displacement and a window's offset state no type of their own yet: the window families add them (kb/Work PB6869).
+        PositionPointerOffset or PositionPointerDynBase or PositionOffset => throw Unbuilt($"a {p.GetType().Name} (its type is no fact of the model)"),
     };
 
     /// <summary>A compile-time position: an <c>int</c> constant widened where it fits (it prints as the bare digits every emitter wrote), else a <c>long</c> constant.</summary>

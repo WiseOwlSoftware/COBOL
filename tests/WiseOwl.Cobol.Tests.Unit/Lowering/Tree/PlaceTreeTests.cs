@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The Carrier-to-EmitType map and the tree place builders (kb/Work PB6869; DESIGN-emit-tree.md section 4.3), one test per arm the census of <see cref="PlaceTreeDriftTests"/> does not
+/// The Carrier-to-EmitType map and the tree place builders (kb/Work PB6869; DESIGN-emit-tree.md section 4), one test per arm the census of <see cref="PlaceTreeDriftTests"/> does not
 /// witness: the segment kinds only a cell-backed area or a method reaches, the guard and the unbuilt forms that refuse, and each carrier kind's type.
 /// </summary>
 public sealed class PlaceTreeTests
