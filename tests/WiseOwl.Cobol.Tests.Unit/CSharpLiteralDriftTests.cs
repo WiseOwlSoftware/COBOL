@@ -54,7 +54,7 @@ public sealed class CSharpLiteralDriftTests
     {
         var bad = new List<string>();
         for (int high = 0xD800; high <= 0xDBFF; high++)
-            for (int low = 0xDC00; low <= 0xDFFF; low += 0x3F)
+            for (int low = 0xDC00; low <= 0xDFFF; low++)
                 Check($"{(char)high}{(char)low}", bad);
         for (int low = 0xDC00; low <= 0xDFFF; low++)
             foreach (string s in new[] { $"{(char)low}", $"{(char)low}\ud800", $"x{(char)low}y", $"\ud800{(char)low}\ud800{(char)low}", $"{(char)low}{(char)low}" })

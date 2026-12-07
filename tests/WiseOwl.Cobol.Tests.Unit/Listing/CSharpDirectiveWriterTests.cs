@@ -227,7 +227,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
                 if (trailer.Length > 0) w.Line(trailer);
             }
         }
-        var points = VisiblePoints(CSharpPrinter.Print(w.ToModule()));
+        var points = VisiblePoints(CSharpPrinter.Print(w.ToModule("test")));
         Assert.All(points, p => Assert.Equal("brace.cob", p.Document));
         var atOuter = points.Where(p => (p.Line, p.Column) == (1, 8)).OrderBy(p => p.Offset).ToList();
         var atInner = Assert.Single(points, p => (p.Line, p.Column) == (2, 12));
@@ -281,7 +281,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
                 }
             }
         }
-        var points = VisiblePoints(CSharpPrinter.Print(w.ToModule()));
+        var points = VisiblePoints(CSharpPrinter.Print(w.ToModule("test")));
         Assert.Equal(0, Assert.Single(points, p => p.Line == 1).Offset);
         if (resumed)
         {

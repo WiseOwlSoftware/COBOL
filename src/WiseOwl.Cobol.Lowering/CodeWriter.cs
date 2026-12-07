@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.CompilerServices;
 using System.Text;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -19,34 +21,38 @@ namespace WiseOwl.Cobol.Lowering;
 public sealed class CodeWriter
 {
     private readonly List<RecordedOperation> _operations = [];
-    private readonly List<(string Name, int Start)> _units = [];
-    private int _indent;                                       // the indentation the operations leave, for CaptureText and ToString
+    private readonly List<(string Name, int Start, string Site)> _units = [];
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
 
     /// <summary>Begin the next emitted unit (the module header, an interface, a class, a program class, the host entries, the module
-    /// trailer): the operations written from here until the next call are that unit's <see cref="UnconvertedStatements"/>.</summary>
-    public void StartUnit(string name)
+    /// trailer): the operations written from here until the next call are that unit's <see cref="UnconvertedStatements"/>. The caller's file and
+    /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
+    public void StartUnit(string name, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         if (_capture is not null) throw new InvalidOperationException($"unit '{name}' started inside a captured text");
-        _units.Add((name, _operations.Count));
+        _units.Add((name, _operations.Count, SiteName.Of(file, member)));
     }
 
-    /// <summary>The recorded program as an emit module: one <see cref="EmitUnit"/> per <see cref="StartUnit(string)"/>. Operations written
-    /// before the first unit form a unit named <c>module</c>.</summary>
-    public EmitModule ToModule()
+    /// <summary>The recorded program as an emit module: one <see cref="EmitUnit"/> per <see cref="StartUnit(string, string, string)"/>, each one
+    /// <see cref="UnconvertedStatements"/> of <see cref="EmitFamily.Unconverted"/>. Operations written before the first unit form a unit named
+    /// <c>module</c>. <paramref name="moduleName"/> names the module's (empty) declaration: the emitted assembly's simple name.</summary>
+    public EmitModule ToModule(string moduleName, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         var units = new List<EmitUnit>(_units.Count + 1);
         int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
-        if (first > 0 || _units.Count == 0) units.Add(new EmitUnit("module", new UnconvertedStatements(_operations.GetRange(0, first))));
+        if (first > 0 || _units.Count == 0) units.Add(Unit("module", 0, first, SiteName.Of(file, member)));
         for (int i = 0; i < _units.Count; i++)
         {
             int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
-            units.Add(new EmitUnit(_units[i].Name, new UnconvertedStatements(_operations.GetRange(_units[i].Start, end - _units[i].Start))));
+            units.Add(Unit(_units[i].Name, _units[i].Start, end, _units[i].Site));
         }
-        return new EmitModule(units);
+        return new EmitModule(units, new ModuleDecl(moduleName, [], []) { Origin = EmitFamily.Unconverted });
     }
+
+    private EmitUnit Unit(string name, int start, int end, string site) =>
+        new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted });
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent()
@@ -54,7 +60,6 @@ public sealed class CodeWriter
         if (_capture is not null) _capturedIndent++;
         else
         {
-            _indent++;
             _operations.Add(new RecordedOperation(RecordedKind.Indent));
         }
     }
@@ -65,7 +70,6 @@ public sealed class CodeWriter
         if (_capture is not null) _capturedIndent = Math.Max(0, _capturedIndent - 1);
         else
         {
-            _indent = Math.Max(0, _indent - 1);
             _operations.Add(new RecordedOperation(RecordedKind.Outdent));
         }
     }

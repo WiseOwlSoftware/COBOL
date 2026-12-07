@@ -4,6 +4,7 @@ using System.Linq;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
@@ -15,16 +16,35 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// </summary>
 public sealed class CodeWriterTests
 {
-    private static string Print(CodeWriter w) => CSharpPrinter.Print(w.ToModule());
+    private static string Print(CodeWriter w) => CSharpPrinter.Print(w.ToModule("test"));
 
-    /// <summary>The printer's replay names every <see cref="RecordedKind"/> in a <c>switch</c> with no default (a hand throw arm over a closed
-    /// enum is the shape kb/Work PB6169 forbids): a seventh kind must be named there, and this pin is the red that says so.</summary>
+    private static RecordedOperation Op(RecordedKind kind, string? text = null, StatementSpan? span = null) => new(kind, text, span);
+
+    private static string Replayed(params RecordedOperation[] operations) =>
+        CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([.. operations], "test"))], new ModuleDecl("m", [], [])));
+
+    /// <summary>Each <see cref="RecordedKind"/> has a replay arm in the printer, proved by replaying one operation sequence per kind and reading the effect only that
+    /// kind can have: a kind the printer skips (its <c>switch</c> has no default, a hand throw arm over a closed enum being the shape kb/Work PB6169 forbids) leaves the
+    /// text unchanged and fails here, and a kind with no probe fails the coverage assertion, so a new kind is a red test whichever file the person forgets.</summary>
     [Fact]
     public void EveryRecordedKind_HasAReplayArm()
     {
-        Assert.Equal(
-            ["Indent", "Outdent", "Line", "HideUnmappedLines", "BeginStatement", "EndStatement"],
-            System.Enum.GetNames<RecordedKind>());
+        var span = new StatementSpan("prog.cob", 12, 8, 12, 30, 15);
+        var probes = new Dictionary<RecordedKind, Action>
+        {
+            [RecordedKind.Line] = () => Assert.Equal("x\n", Replayed(Op(RecordedKind.Line, "x"))),
+            [RecordedKind.Indent] = () => Assert.Equal("    x\n", Replayed(Op(RecordedKind.Indent), Op(RecordedKind.Line, "x"))),
+            [RecordedKind.Outdent] = () => Assert.Equal("    x\n",
+                Replayed(Op(RecordedKind.Indent), Op(RecordedKind.Indent), Op(RecordedKind.Outdent), Op(RecordedKind.Line, "x"))),
+            [RecordedKind.HideUnmappedLines] = () => Assert.StartsWith("#line hidden\n", Replayed(Op(RecordedKind.HideUnmappedLines), Op(RecordedKind.Line, "x"))),
+            [RecordedKind.BeginStatement] = () => Assert.Contains("#line (12, 8) - (12, 29)",
+                Replayed(Op(RecordedKind.HideUnmappedLines), Op(RecordedKind.BeginStatement, span: span), Op(RecordedKind.Line, "int a = 1;"), Op(RecordedKind.EndStatement)),
+                StringComparison.Ordinal),
+            // An EndStatement with no statement open is the writer's refusal: a skipped kind would not throw.
+            [RecordedKind.EndStatement] = () => Assert.ThrowsAny<System.Exception>(() => Replayed(Op(RecordedKind.EndStatement))),
+        };
+        Assert.Equal(System.Enum.GetValues<RecordedKind>().Order(), probes.Keys.Order());
+        foreach (var probe in probes.Values) probe();
     }
 
     [Fact]
@@ -57,15 +77,15 @@ public sealed class CodeWriterTests
             w.Line("// trailer");
         }
         Assert.Equal(Print(whole), Print(split));
-        Assert.Equal(["a", "b", "c"], split.ToModule().Units.Select(u => u.Name));
-        Assert.Equal(["module"], whole.ToModule().Units.Select(u => u.Name));
+        Assert.Equal(["a", "b", "c"], split.ToModule("test").Units.Select(u => u.Name));
+        Assert.Equal(["module"], whole.ToModule("test").Units.Select(u => u.Name));
         Assert.Equal(["module", "a"], Units(w => { w.Line("x"); w.StartUnit("a"); w.Line("y"); }));
 
         static string[] Units(System.Action<CodeWriter> write)
         {
             var w = new CodeWriter();
             write(w);
-            return [.. w.ToModule().Units.Select(u => u.Name)];
+            return [.. w.ToModule("test").Units.Select(u => u.Name)];
         }
     }
 
@@ -149,7 +169,7 @@ public sealed class CodeWriterTests
             using (w.MapStatement(span)) w.Line("F();");
             using (w.MapStatement(null)) w.Line("G();");
         }
-        var kinds = w.ToModule().Units.SelectMany(u => u.Statements.Operations).Select(o => o.Kind).ToList();
+        var kinds = w.ToModule("test").Units.SelectMany(u => ((WiseOwl.Cobol.Lowering.Tree.UnconvertedStatements)u.Body).Recording).Select(o => o.Kind).ToList();
         Assert.Equal([RecordedKind.BeginStatement, RecordedKind.Line, RecordedKind.Line, RecordedKind.EndStatement], kinds);
     }
 

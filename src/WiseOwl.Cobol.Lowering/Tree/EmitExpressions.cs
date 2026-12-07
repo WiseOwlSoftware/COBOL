@@ -1,0 +1,334 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+
+namespace WiseOwl.Cobol.Lowering.Tree;
+
+/// <summary>A storage location at .NET level. It is used only through <see cref="Load"/>, <see cref="Store"/> or <see cref="AddressOf"/>, so a chain of struct
+/// fields is explicit (the IL printer emits <c>ldflda … ldfld</c>, the C# printer <c>a.b.c</c>). A property is never a place: its access is a <see cref="Call"/>.</summary>
+[EmitNode]
+public abstract record EmitPlace : EmitNode
+{
+    /// <summary>The type of the value the place holds.</summary>
+    public abstract EmitType Type { get; }
+}
+
+/// <summary>A local variable.</summary>
+public sealed record LocalPlace(Local Local) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Local.Type;
+}
+
+/// <summary>The enclosing method's parameter at <paramref name="Index"/>.</summary>
+public sealed record ParamPlace(int Index, EmitType ParameterType) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => ParameterType;
+}
+
+/// <summary><c>this</c>.</summary>
+public sealed record ThisPlace(EmitType SelfType) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => SelfType;
+}
+
+/// <summary>A field of <paramref name="Instance"/> (null for a static field).</summary>
+public sealed record FieldPlace(EmitExpr? Instance, FieldRef Field) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Field.Type;
+}
+
+/// <summary>An element of an array.</summary>
+public sealed record ElementPlace(EmitExpr Array, EmitExpr Index) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Array.Type is ArrayType a ? a.Element : throw new InvalidOperationException("an element place of a value that is no array");
+}
+
+/// <summary>The location a by-reference value refers to.</summary>
+public sealed record DerefPlace(EmitExpr ByRef) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => ByRef.Type is ByRefType b ? b.Element : throw new InvalidOperationException("a dereference of a value that is no by-ref");
+}
+
+/// <summary>A variable a <see cref="DisplayClassDecl"/> captured, reached through that environment's instance.</summary>
+public sealed record CapturedPlace(int EnvironmentId, Local Variable) : EmitPlace
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Variable.Type;
+}
+
+/// <summary>An expression. Its <see cref="Type"/> is stated, never inferred by a printer. Children evaluate in the order they are listed: the order of the properties
+/// of the record, which is the evaluation order.</summary>
+[EmitNode]
+public abstract record EmitExpr : EmitNode
+{
+    /// <summary>The expression's type.</summary>
+    public abstract EmitType Type { get; }
+}
+
+/// <summary>A constant of <paramref name="ConstantType"/>: a boxed primitive, a string, an enum's underlying value, or null (a null reference of that type).</summary>
+public sealed record Constant(EmitType ConstantType, object? Value) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => ConstantType;
+}
+
+/// <summary><c>default(T)</c>.</summary>
+public sealed record DefaultValue(EmitType ValueType) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => ValueType;
+}
+
+/// <summary>The value at a place.</summary>
+public sealed record Load(EmitPlace Place) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Place.Type;
+}
+
+/// <summary>The address of a place, as a by-reference value of <paramref name="Kind"/>.</summary>
+public sealed record AddressOf(EmitPlace Place, EmitRefKind Kind) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new ByRefType(Place.Type, Kind);
+}
+
+/// <summary>An assignment: stores the value and is itself the value stored, so it may serve as an assignment expression.</summary>
+public sealed record Store(EmitPlace Place, EmitExpr Value) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Place.Type;
+}
+
+/// <summary>A call of one exact method. Arguments are positional against the exact signature, an omitted optional argument is filled in from metadata, and a
+/// struct receiver is an <see cref="AddressOf"/>. The receiver is null for a static method.</summary>
+public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArray<EmitExpr> Args) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => EmitTypeText.Substitute(Target.Definition.ReturnType, EmitTypeText.ArgumentsOf(Target.Definition.DeclaringType), Target.TypeArguments);
+}
+
+/// <summary>A constructor call.</summary>
+public sealed record New(CtorRef Ctor, ImmutableArray<EmitExpr> Args) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Ctor.DeclaringType;
+}
+
+/// <summary><c>new T[length]</c>.</summary>
+public sealed record NewArray(EmitType Element, EmitExpr Length) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new ArrayType(Element);
+}
+
+/// <summary>An array of its elements.</summary>
+public sealed record ArrayInit(EmitType Element, ImmutableArray<EmitExpr> Elements) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new ArrayType(Element);
+}
+
+/// <summary>One member assignment of an <see cref="ObjectInit"/> or a <see cref="CloneWith"/>.</summary>
+[EmitNode]
+public abstract record MemberInit : EmitNode;
+
+/// <summary>A property set by an initializer.</summary>
+public sealed record PropertyInit(PropertyRef Property, EmitExpr Value) : MemberInit;
+
+/// <summary>A field set by an initializer.</summary>
+public sealed record FieldInit(FieldRef Field, EmitExpr Value) : MemberInit;
+
+/// <summary>A construction followed by member assignments (<c>new T(…) { A = x }</c>).</summary>
+public sealed record ObjectInit(New New, ImmutableArray<MemberInit> Inits) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => New.Type;
+}
+
+/// <summary>"Copy through <c>&lt;Clone&gt;$</c>, then call the init setters": the C# printer prints <c>record with { … }</c>.</summary>
+public sealed record CloneWith(EmitExpr Record, ImmutableArray<PropertyInit> Inits) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Record.Type;
+}
+
+/// <summary>How a <see cref="Conversion"/> changes a value.</summary>
+public enum ConversionKind
+{
+    /// <summary>The same type.</summary>
+    Identity,
+    /// <summary>A numeric conversion that cannot lose a value.</summary>
+    NumericWiden,
+    /// <summary>A numeric conversion that may lose a value and throws when it does (<c>checked</c>).</summary>
+    NumericNarrowChecked,
+    /// <summary>A numeric conversion that may lose a value and wraps (<c>unchecked</c>).</summary>
+    NumericNarrowUnchecked,
+    /// <summary>A user-defined operator (<see cref="Conversion.UserMethod"/>): <c>Occurrence ↔ long</c>, <c>long → Int128</c>.</summary>
+    UserDefined,
+    /// <summary>A value to <c>object</c>.</summary>
+    Box,
+    /// <summary>An <c>object</c> to a value type.</summary>
+    Unbox,
+    /// <summary>A reference to another reference type of its hierarchy.</summary>
+    Reference,
+}
+
+/// <summary>An explicit conversion; the lowering inserts every one, from one fixed table. <paramref name="Implicit"/> is semantic: it is the conversion C# applies with
+/// no cast, which the C# printer prints as nothing.</summary>
+public sealed record Conversion(EmitExpr Operand, EmitType To, ConversionKind Kind, bool Implicit, MethodRef? UserMethod) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => To;
+}
+
+/// <summary>A unary operator on a primitive.</summary>
+public enum UnaryOp
+{
+    /// <summary>Arithmetic negation.</summary>
+    Negate,
+    /// <summary>Logical not.</summary>
+    Not,
+    /// <summary>Bitwise complement.</summary>
+    BitwiseNot,
+}
+
+/// <summary>A binary operator on primitives.</summary>
+public enum BinaryOp
+{
+    /// <summary><c>+</c>.</summary>
+    Add,
+    /// <summary><c>-</c>.</summary>
+    Subtract,
+    /// <summary><c>*</c>.</summary>
+    Multiply,
+    /// <summary><c>/</c>.</summary>
+    Divide,
+    /// <summary><c>%</c>.</summary>
+    Remainder,
+    /// <summary><c>&amp;</c>.</summary>
+    And,
+    /// <summary><c>|</c>.</summary>
+    Or,
+    /// <summary><c>^</c>.</summary>
+    Xor,
+    /// <summary><c>&lt;&lt;</c> (the right operand is <c>int</c>).</summary>
+    ShiftLeft,
+    /// <summary><c>&gt;&gt;</c> (the right operand is <c>int</c>).</summary>
+    ShiftRight,
+    /// <summary><c>==</c>.</summary>
+    Equal,
+    /// <summary><c>!=</c>.</summary>
+    NotEqual,
+    /// <summary><c>&lt;</c>.</summary>
+    Less,
+    /// <summary><c>&lt;=</c>.</summary>
+    LessOrEqual,
+    /// <summary><c>&gt;</c>.</summary>
+    Greater,
+    /// <summary><c>&gt;=</c>.</summary>
+    GreaterOrEqual,
+}
+
+/// <summary>Whether an operator yields a <c>bool</c>.</summary>
+public static class BinaryOps
+{
+    /// <summary>True for the six comparisons.</summary>
+    public static bool IsComparison(this BinaryOp op) => op >= BinaryOp.Equal;
+    /// <summary>True for a shift.</summary>
+    public static bool IsShift(this BinaryOp op) => op is BinaryOp.ShiftLeft or BinaryOp.ShiftRight;
+}
+
+/// <summary>A unary operator on a primitive. Its operand is promoted and its type is the one <see cref="EmitOperators.UnaryResult"/> gives (<c>-b</c> of a <c>byte</c> is an
+/// <c>int</c>). Int128 and UInt128 arithmetic is a <see cref="Call"/> of <c>op_UnaryNegation</c> and the like, never this.</summary>
+public sealed record Unary(UnaryOp Op, EmitExpr Operand) : EmitExpr
+{
+    /// <inheritdoc/>
+    /// <remarks>Defined only on a node <see cref="EmitTreeChecker"/> passes; the checker computes its own operand types and reports, and never reads this.</remarks>
+    public override EmitType Type => Operand.Type is PrimitiveType p && EmitOperators.UnaryResult(Op, p.Kind) is { } result
+        ? new PrimitiveType(result)
+        : throw new InvalidOperationException($"{Op} of {EmitTypeText.Format(Operand.Type)} is no operator of the tree (EmitOperators)");
+}
+
+/// <summary>A binary operator on two primitives that promote to one type (<see cref="EmitOperators.BinaryResult"/>: <c>byte + byte</c> is an <c>int</c>; a shift's count
+/// promotes to <c>int</c>), or <c>==</c> and <c>!=</c> of two references of one type; <paramref name="Checked"/> makes integer <c>+</c>, <c>-</c> and <c>*</c> throw on overflow.</summary>
+public sealed record Binary(BinaryOp Op, EmitExpr Left, EmitExpr Right, bool Checked) : EmitExpr
+{
+    /// <inheritdoc/>
+    /// <remarks>Defined only on a node <see cref="EmitTreeChecker"/> passes; the checker computes its own operand types and reports, and never reads this.</remarks>
+    public override EmitType Type => Op.IsComparison() ? new PrimitiveType(Primitive.Boolean)
+        : Left.Type is PrimitiveType l && Right.Type is PrimitiveType r && EmitOperators.BinaryResult(Op, l.Kind, r.Kind) is { } result ? new PrimitiveType(result)
+        : throw new InvalidOperationException($"{Op} of {EmitTypeText.Format(Left.Type)} and {EmitTypeText.Format(Right.Type)} is no operator of the tree (EmitOperators)");
+}
+
+/// <summary>Which short-circuit operator.</summary>
+public enum LogicalOp
+{
+    /// <summary><c>&amp;&amp;</c>.</summary>
+    AndAlso,
+    /// <summary><c>||</c>.</summary>
+    OrElse,
+}
+
+/// <summary>A short-circuit logical operator on two <c>bool</c>s.</summary>
+public sealed record Logical(LogicalOp Op, EmitExpr Left, EmitExpr Right) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new PrimitiveType(Primitive.Boolean);
+}
+
+/// <summary><c>c ? a : b</c>; both arms have one type.</summary>
+public sealed record Conditional(EmitExpr Condition, EmitExpr WhenTrue, EmitExpr WhenFalse) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => WhenTrue.Type;
+}
+
+/// <summary><c>x is T</c>.</summary>
+public sealed record IsType(EmitExpr Operand, EmitType Tested) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new PrimitiveType(Primitive.Boolean);
+}
+
+/// <summary><c>x as T</c>: the value as <paramref name="Target"/>, or null.</summary>
+public sealed record AsType(EmitExpr Operand, EmitType Target) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Target;
+}
+
+/// <summary>"Concatenate these strings, in order." The IL printer chooses the <c>string.Concat</c> overload.</summary>
+public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new PrimitiveType(Primitive.String);
+}
+
+/// <summary>A lambda of <paramref name="DelegateType"/>. <paramref name="EnvironmentId"/> is the <see cref="DisplayClassDecl"/> it captures through (null: it captures
+/// nothing, and <paramref name="IsStatic"/> says whether it may be cached as a static delegate).</summary>
+public sealed record Lambda(int? EnvironmentId, ImmutableArray<ParameterDecl> Parameters, Block Body, EmitType DelegateType, bool IsStatic) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => DelegateType;
+}
+
+/// <summary>
+/// ⛔ THE MIGRATION HATCH, expression form (kb/Work PB6838 decision 7): the text an unconverted emitter wrote as an expression, recorded as the exact
+/// <see cref="CodeWriter"/> operations it made, with the type its caller declared for it. The C# printer replays it; the IL printer has no arm for it, and admission
+/// (<c>Admission.Decide</c>) guarantees it is never reached. <c>UnconvertedCSharpRatchetDriftTests</c> holds the set of members that make one to a set that only shrinks.
+/// </summary>
+/// <param name="Recording">The operations, in the order they were made.</param>
+/// <param name="Site">The emitter member that recorded it, <c>file#member</c>.</param>
+/// <param name="DeclaredType">The expression's type, as the caller declared it.</param>
+public sealed record UnconvertedExpr(ImmutableArray<RecordedOperation> Recording, string Site, EmitType DeclaredType) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => DeclaredType;
+}

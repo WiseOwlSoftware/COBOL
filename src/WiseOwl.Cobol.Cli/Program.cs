@@ -218,6 +218,14 @@ internal static class Program
                 result.AddError($"--backend must be one of {string.Join(", ", BackendNames.All)} (got {v}).");
         });
 
+        // kb/Work PB6848: the emit tree the C# back end lowered (DESIGN-emit-tree.md §6), written beside the assembly as BASE.tree.txt. A debugging
+        // aid for the lowering's authors, so it is hidden from the help and the manual; it needs the back end that lowers through the tree today.
+        var emitTreeOption = new Option<bool>("--emit-tree")
+        {
+            Description = "Write the lowered emit tree (canonical text, under the tree checker's verdict) beside the assembly as BASE.tree.txt; the csharp back end only.",
+            Hidden = true,
+        };
+
         // kb/Work PB1525: ISO §2023:4.2.10 — "An implementation shall provide a warning mechanism that optionally may be
         // invoked by the user at compile time to indicate use of a nonstandard extension in a compilation group."
         // This is that mechanism. It is a pure opt-in: without it a compile prints exactly what it printed before.
@@ -383,7 +391,7 @@ internal static class Program
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -394,6 +402,13 @@ internal static class Program
             if (result.GetValue(listingFormatOption) is { Length: > 0 } named
                 && WiseOwl.Cobol.Listing.ListingRequest.FormatsProblem(result.GetValue(listingOutputOption), ListingFormatsOf(named)) is { } problem)
                 result.AddError($"--listing-format: {problem}.");
+        });
+
+        root.Validators.Add(result =>
+        {
+            if (result.GetValue(emitTreeOption)
+                && (BackendNames.TryParse(result.GetValue(backendOption) ?? "", out var named) ? named : Backends.Default) != BackendId.CSharp)
+                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)}: the CIL back ends do not lower through the emit tree yet.");
         });
 
         CliOptions Resolve(ParseResult parse)
@@ -456,7 +471,7 @@ internal static class Program
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
                 parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking,
-                parse.GetValue(timingsOption), backend);
+                parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption));
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -708,7 +723,7 @@ internal static class Program
     private static int RunCompile(CliOptions options)
     {
         var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
-        var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend));
+        var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree));
         if (timings is not null)
         {
             timings.Stop();

@@ -1,0 +1,106 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+
+namespace WiseOwl.Cobol.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE ROOT OF THE EMIT TREE (kb/Work PB6838, PB6848; docs/rearchitecture/DESIGN-emit-tree.md): the bound compilation lowered once into nodes that state
+/// .NET semantics (typed values, storage locations, exact member identity, explicit conversions, evaluation order, structured control, exception regions,
+/// closure environments and metadata declarations), neither C# in disguise nor IL. Every node is an immutable sealed record carrying the
+/// <see cref="EmitFamily"/> that decided it; build one through <see cref="EmitBuilder"/>, which stamps <see cref="Origin"/>.
+/// </summary>
+[EmitNode]
+public abstract record EmitNode
+{
+    /// <summary>The construct family whose lowering made this node: the innermost <see cref="EmitBuilder.Family"/> scope open when it was built.
+    /// <see cref="EmitFamily.None"/> only for a node built by hand, which <see cref="EmitTreeChecker"/> reports.</summary>
+    public EmitFamily Origin { get; init; }
+
+    /// <summary>This node with <paramref name="family"/> as its origin (a copy of the same kind).</summary>
+    public EmitNode WithOrigin(EmitFamily family) => this with { Origin = family };
+}
+
+// ── declarations ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>A declaration of the module: the assembly, a type or a member of one.</summary>
+[EmitNode]
+public abstract record EmitDecl : EmitNode;
+
+/// <summary>The assembly's one module: its types and its assembly attributes.</summary>
+public sealed record ModuleDecl(string Name, ImmutableArray<TypeDecl> Types, ImmutableArray<AttributeUse> AssemblyAttributes) : EmitDecl;
+
+/// <summary>Which kind of type a <see cref="TypeDecl"/> declares: the three the pilot's families declare (kb/Work PB6848, the narrowing decision; DESIGN-emit-tree.md
+/// §6). A kind is one value, not a kind plus modifier flags, so an abstract struct, a sealed static class or a record interface cannot be stated. A family that needs
+/// another kind (an open class, an interface, a delegate, a base type) adds it here together with its rules.</summary>
+public enum TypeDeclKind
+{
+    /// <summary>A sealed class with no base but <c>object</c> (ECMA-335 II.10.1.4 <c>sealed</c>): the program class.</summary>
+    SealedClass,
+    /// <summary>A C# static class (metadata: <c>abstract sealed</c>): every member static, no instance, no interface.</summary>
+    StaticClass,
+    /// <summary>A C# <c>record struct</c>: a value type whose <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c>, <c>op_Equality</c>,
+    /// <c>op_Inequality</c> and <c>IEquatable&lt;T&gt;</c> the compiler synthesizes, so a printer that does not get them from its compiler synthesizes them.</summary>
+    RecordStruct,
+}
+
+/// <summary>Who may see a declaration. The module is one assembly, so only <see cref="Private"/> narrows what a body may name; <see cref="Internal"/> and
+/// <see cref="Public"/> differ to the assembly's users.</summary>
+public enum Visibility
+{
+    /// <summary>Private: the declaring type and the types nested in it.</summary>
+    Private,
+    /// <summary>Internal.</summary>
+    Internal,
+    /// <summary>Public.</summary>
+    Public,
+}
+
+/// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces
+/// (the module declares none), each a non-generic <see cref="RuntimeType"/>.</summary>
+public sealed record TypeDecl(
+    string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<RuntimeType> Interfaces, ImmutableArray<ConstDecl> Constants,
+    ImmutableArray<FieldDecl> Fields, ImmutableArray<MethodDecl> Methods, ImmutableArray<PropertyDecl> Properties, ImmutableArray<TypeDecl> Nested,
+    ImmutableArray<AttributeUse> Attributes) : EmitDecl;
+
+/// <summary>A constant (C# <c>const</c>; ECMA-335 II.22.15 a <c>static literal</c> field): its type is its value's. It has no storage, so no body names it
+/// through a <see cref="FieldRef"/>: a use of it is the <see cref="Constant"/> itself.</summary>
+public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitDecl;
+
+/// <summary>A field. A readonly field is never stored to (the node set declares no constructor).</summary>
+public sealed record FieldDecl(
+    string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes) : EmitDecl;
+
+/// <summary>A method with its body. Its parameters are by value; it is static or an instance method, never virtual (the node set declares no base and no
+/// interface member).</summary>
+public sealed record MethodDecl(
+    string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
+    ImmutableArray<AttributeUse> Attributes) : EmitDecl;
+
+/// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies.</summary>
+public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue) : EmitDecl;
+
+/// <summary>A get-only property: its getter is the method <c>get_</c><see cref="Name"/> of no parameters returning <see cref="Type"/>, with the property's staticness
+/// and visibility and <see cref="Getter"/> as its body. A body calls it as that method (<see cref="Getter"/> is the accessor's whole definition, so no accessor names
+/// another method).</summary>
+public sealed record PropertyDecl(string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter) : EmitDecl
+{
+    /// <summary>The getter's metadata name.</summary>
+    public string GetterName => "get_" + Name;
+}
+
+/// <summary>A custom attribute: its constructor, its positional arguments and its named ones. The values come from the compiler's <c>RepositoryAttributes</c>.</summary>
+public sealed record AttributeUse(CtorRef Ctor, ImmutableArray<Constant> PositionalArgs, ImmutableArray<NamedArg> NamedArgs) : EmitDecl;
+
+/// <summary>A named argument of an attribute: a field (<paramref name="IsField"/>) or a property.</summary>
+public sealed record NamedArg(string Name, bool IsField, Constant Value) : EmitDecl;
+
+// ── closures ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>
+/// A closure environment (the plan's section 2.1, closures): the lowering performed capture analysis once and states, on the block that owns the
+/// captured variables, which are captured (<paramref name="Fields"/>) and whether the lambdas capture <c>this</c>. A statement: it creates the
+/// environment at scope entry and runs <paramref name="Scope"/> in it. A captured variable is reached only through <see cref="CapturedPlace"/>.
+/// The IL printer lays out the nested class, its creation, the delegate and its method; the C# printer prints the variable's name and the lambda.
+/// </summary>
+public sealed record DisplayClassDecl(int Id, ImmutableArray<Local> Fields, bool CapturesThis, Block Scope) : EmitStmt;
