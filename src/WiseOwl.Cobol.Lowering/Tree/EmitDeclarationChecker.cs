@@ -19,7 +19,7 @@ internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSh
 /// </summary>
 internal static class EmitDeclarationChecker
 {
-    /// <summary>Every declaration rule, in id order. B1 and B2 are checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
+    /// <summary>Every declaration rule, in id order. B1 to B4 are checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
     public static readonly ImmutableArray<EmitDeclarationRule> Rules =
     [
         new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
@@ -32,7 +32,7 @@ internal static class EmitDeclarationChecker
         new("D8", "a record struct declares a member its compiler synthesizes (Equals, GetHashCode, ToString, PrintMembers, op_Equality, op_Inequality)", "CS0111", "(C# only: the printer synthesizes them)"),
         new("D9", "a record struct contains itself through its instance fields, directly or as a generic argument", "CS0523", "II.10.7 (a value type's layout is finite)"),
         new("D10", "a declared type (field, parameter, property, method return) holds void (other than a method's return), a by-ref, a generic parameter, a static class, or a generic instance whose definition is no runtime type of its argument count", "CS0670, CS1547, CS0721, CS0722, CS0723, CS0305", "II.23.2.4, II.23.2.10, II.23.2.12 (no void field or parameter; a GENERICINST names its arity)"),
-        new("D11", "a value type (a primitive other than string and object, or a module record struct) carries a nullability annotation", "(T? of a value type is Nullable<T>, another type)", "(NullableAttribute applies to references)"),
+        new("D11", "a value type (a primitive other than string and object, a module record struct, or a runtime value type) carries a nullability annotation, as a declaration's annotation or as a type argument annotated possibly null (NullableType)", "(T? of a value type is Nullable<T>, another type)", "(NullableAttribute applies to references)"),
         new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default", "CS0100, CS1750, CS1737", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's)"),
         new("D13", "a constant is not a non-null bool, char, integer up to 64 bits, float, double or string", "CS0283, CS0133", "II.22.9 (a Constant is a primitive, a string or a null class)"),
         new("D14", "a field, property, method return or parameter type names a module type less accessible than the member", "CS0050, CS0051, CS0052, CS0053", "(C# only)"),
@@ -43,6 +43,7 @@ internal static class EmitDeclarationChecker
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a parameterless constructor of a type that is no static class), reads a constant through a field reference, or stores to a readonly field or takes its address by ref or out", "CS0117, CS1061, CS0191, CS0198, CS0712", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
+        new("B4", "a lambda's delegate type is no runtime delegate, its parameters are not the delegate's Invoke parameters, or its returned value is not of the delegate's return type (a lambda of a void delegate returns a value, one of another returns none), by the runtime's metadata", "CS1593, CS1661, CS1662, CS8030, CS0029", "II.14.6 (a delegate's Invoke states the signature of the method it binds)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -96,7 +97,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["ParameterDecl.Name"] = "D3 D12",
-        ["ParameterDecl.Type"] = "D10 D12 D14",
+        ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
         ["ParameterDecl.DefaultValue"] = "D12",
         ["PropertyDecl.Name"] = "D3 D6 B1",
@@ -156,6 +157,8 @@ internal static class EmitDeclarationChecker
                 findings.Add(new(p.Origin, null, where, $"D10: the parameter '{p.Name}' {EmitTypeText.Format(p.Type)} {problem}"));
             if (p.Nullability != Nullability.Oblivious && IsValueType(types, p.Type))
                 findings.Add(new(p.Origin, null, where, $"D11: the parameter '{p.Name}' {EmitTypeText.Format(p.Type)} is a value type with a nullability annotation"));
+            if (NullableValueArgument(types, p.Type) is { } annotated)
+                findings.Add(new(p.Origin, null, where, NullableValueArgumentMessage(annotated, $"the parameter '{p.Name}' {EmitTypeText.Format(p.Type)}")));
             if (!names.Add(p.Name)) findings.Add(new(p.Origin, null, where, $"D12: two parameters are named '{p.Name}'"));
             if (p.DefaultValue is { } value)
             {
@@ -200,6 +203,21 @@ internal static class EmitDeclarationChecker
         if (!identifier) findings.Add(new(node.Origin, null, where, $"D3: '{name}' is no C# identifier"));
     }
 
+    /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705; review r2 R2-2 and PB6882 review R1-6), apart from the runtime's metadata so it is testable: for each base
+    /// member (<c>Base|Member(parameters)</c>) that two or more interfaces of the set give a default body, the pairs of givers neither of which inherits the other, unless
+    /// <paramref name="ownImplementation"/> says the type implements the member itself (explicitly, or by a public instance member), which is then the most specific one.</summary>
+    internal static IEnumerable<(string Member, string First, string Second)> AmbiguousDefaults(IReadOnlyDictionary<string, List<string>> givers, Func<string, string, bool> inherits,
+        Func<string, bool> ownImplementation)
+    {
+        foreach (var (d, list) in givers.OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            if (list.Count < 2 || ownImplementation(d)) continue;
+            for (int i = 0; i < list.Count; i++)
+                for (int j = i + 1; j < list.Count; j++)
+                    if (!inherits(list[i], list[j]) && !inherits(list[j], list[i])) yield return (d, list[i], list[j]);
+        }
+    }
+
     internal static string? ShapeProblem(IReadOnlyDictionary<string, TypeDecl> types, EmitType t, bool top, bool isReturn) => t switch
     {
         PrimitiveType { Kind: Primitive.Void } => top && isReturn ? null : "holds void",
@@ -218,8 +236,27 @@ internal static class EmitDeclarationChecker
     {
         PrimitiveType p => p.Kind is not (Primitive.String or Primitive.Object or Primitive.Void),
         ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.RecordStruct,
+        RuntimeType r => RuntimeInterfaceMembers.IsValueType(r.Type),
+        GenericInstance { Definition: RuntimeType r } => RuntimeInterfaceMembers.IsValueType(r.Type),   // Nullable<T>, ReadOnlySpan<T>
         _ => false,
     };
+
+    /// <summary>⛔ D11 over a type argument (PB6882 review R1-4): the first <see cref="NullableType"/> in <paramref name="t"/> that annotates a value type, or null. C# reads
+    /// <c>long?</c> as <c>Nullable&lt;long&gt;</c>, another type, while an IL printer drops the annotation as the metadata it is for a reference, so the two back ends would disagree;
+    /// the tree states <c>Nullable&lt;T&gt;</c> as that generic instance, and an annotation only over a reference type.</summary>
+    internal static NullableType? NullableValueArgument(IReadOnlyDictionary<string, TypeDecl> types, EmitType t) => t switch
+    {
+        NullableType n when IsValueType(types, n.Inner) => n,
+        NullableType n => NullableValueArgument(types, n.Inner),
+        ArrayType a => NullableValueArgument(types, a.Element),
+        ByRefType r => NullableValueArgument(types, r.Element),
+        GenericInstance g => g.Args.Select(x => NullableValueArgument(types, x)).FirstOrDefault(x => x is not null),
+        _ => null,
+    };
+
+    /// <summary>The D11 finding of a value type annotated as a type argument, in <paramref name="within"/>.</summary>
+    internal static string NullableValueArgumentMessage(NullableType annotated, string within) =>
+        $"D11: the type argument {EmitTypeText.Format(annotated)} of {within} is a value type with a nullability annotation (C# reads it as Nullable<T>, an IL printer as T)";
 
     /// <summary>Who may name a declaration: everyone (rank 2, public), the assembly (rank 1, internal), or the inside of the type <see cref="Scope"/> (rank 0, private).</summary>
     private readonly record struct Domain(int Rank, string? Scope)
@@ -331,9 +368,21 @@ internal static class EmitDeclarationChecker
             foreach (var p in type.Properties.Where(p => p.ExplicitInterface is not null))
                 Explicit(p, p.ExplicitInterface!, p.Name, true, [], p.Type, p.IsStatic, p.Visibility);
 
+            // what implements an interface member in the type ITSELF: an explicit implementation of it, or a public instance member of its name and signature (a non-public
+            // one implements nothing, CS0737); a class's own implementation is the most specific one, before any default body an interface gives
+            bool Fits(MethodDecl m, InterfaceMember member) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.Type)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
+            bool FitsProperty(PropertyDecl p, InterfaceMember member) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;
+            bool Explicitly(string key, InterfaceMember member) => member.IsProperty
+                ? type.Properties.Any(p => p.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && FitsProperty(p, member))
+                : type.Methods.Any(m => m.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && Fits(m, member));
+            MethodDecl? ImplicitMethod(InterfaceMember member) => member.IsProperty ? null : type.Methods.FirstOrDefault(m => m.ExplicitInterface is null && !m.IsStatic && Fits(m, member));
+            PropertyDecl? ImplicitProperty(InterfaceMember member) => member.IsProperty ? type.Properties.FirstOrDefault(p => p.ExplicitInterface is null && !p.IsStatic && FitsProperty(p, member)) : null;
+            bool ImplementsItself(string key, InterfaceMember member) =>
+                Explicitly(key, member) || (ImplicitMethod(member)?.Visibility ?? ImplicitProperty(member)?.Visibility) == Visibility.Public;
+
             // an interface member a derived interface of the set gives a body (C#: `interface IProg : ISel { int ISel.D(string s) => -1; }`) is implemented by default (review R1-1)
             // by signature (an overload's default releases that overload alone); two interfaces of the set that each give one and neither inherits the other make the
-            // member ambiguous (CS8705; an AmbiguousImplementationException at run time, review r2 R2-2)
+            // member ambiguous (CS8705; an AmbiguousImplementationException at run time, review r2 R2-2), unless the type implements the member itself (PB6882 review R1-6)
             var byDefault = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             foreach (string k in closure.Keys.OrderBy(k => k, StringComparer.Ordinal))
                 foreach (string d in RuntimeInterfaceMembers.DefaultBodiesOf(k))
@@ -341,12 +390,15 @@ internal static class EmitDeclarationChecker
                     if (!byDefault.TryGetValue(d, out var givers)) byDefault[d] = givers = [];
                     givers.Add(k);
                 }
-            foreach (var (d, givers) in byDefault.OrderBy(b => b.Key, StringComparer.Ordinal))
-                for (int i = 0; i < givers.Count; i++)
-                    for (int j = i + 1; j < givers.Count; j++)
-                        if (!Inherits(givers[i], givers[j]) && !Inherits(givers[j], givers[i]))
-                            Report(type, qualified, $"D17: {givers[i]} and {givers[j]} each give a default body for {d.Replace("|", ".")}, and neither inherits the other, so no implementation is most specific (CS8705)");
-            bool Inherits(string derived, string baseKey) => RuntimeInterfaceMembers.BasesByKey(derived).Contains(baseKey);
+            bool OwnImplementation(string d)
+            {
+                int bar = d.IndexOf('|');
+                string baseKey = d[..bar], signature = d[(bar + 1)..];
+                return closure.TryGetValue(baseKey, out var declared)
+                    && declared.Any(m => RuntimeInterfaceMembers.SignatureKey(m.Name, m.IsProperty ? [] : m.Parameters) == signature && ImplementsItself(baseKey, m));
+            }
+            foreach (var (d, first, second) in AmbiguousDefaults(byDefault, (derived, baseKey) => RuntimeInterfaceMembers.BasesByKey(derived).Contains(baseKey), OwnImplementation))
+                Report(type, qualified, $"D17: {first} and {second} each give a default body for {d.Replace("|", ".")}, and neither inherits the other, and the type does not implement it itself, so no implementation is most specific (CS8705)");
             foreach (var (key, members) in closure.OrderBy(c => c.Key, StringComparer.Ordinal))
                 foreach (var member in members.Where(m => m.IsAbstract))
                 {
@@ -354,14 +406,9 @@ internal static class EmitDeclarationChecker
                     if (member.IsStaticAbstract) { Report(type, qualified, $"D17: {name} is static abstract, which the checker does not model: a type that lists its interface is refused rather than passed"); continue; }
                     if (byDefault.ContainsKey(key + "|" + RuntimeInterfaceMembers.SignatureKey(member.Name, member.IsProperty ? [] : member.Parameters))) continue;
                     if (member.IsProperty && member.HasSetter) { Report(type, qualified, $"D17: {name} has a setter, which a get-only property cannot implement"); continue; }
-                    bool Fits(MethodDecl m) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.Type)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
-                    bool FitsProperty(PropertyDecl p) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;
-                    bool explicitly = member.IsProperty
-                        ? type.Properties.Any(p => p.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && FitsProperty(p))
-                        : type.Methods.Any(m => m.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && Fits(m));
-                    if (explicitly) continue;
-                    var implicitMethod = member.IsProperty ? null : type.Methods.FirstOrDefault(m => m.ExplicitInterface is null && !m.IsStatic && Fits(m));
-                    var implicitProperty = member.IsProperty ? type.Properties.FirstOrDefault(p => p.ExplicitInterface is null && !p.IsStatic && FitsProperty(p)) : null;
+                    if (Explicitly(key, member)) continue;
+                    var implicitMethod = ImplicitMethod(member);
+                    var implicitProperty = ImplicitProperty(member);
                     var visibility = implicitMethod?.Visibility ?? implicitProperty?.Visibility;
                     if (visibility is null) Report(type, qualified, $"D17: the type implements neither {name}({string.Join(", ", member.Parameters)}) nor lists it explicitly (CS0535)");
                     else if (visibility != Visibility.Public) Report((EmitNode?)implicitMethod ?? implicitProperty!, At(member.Name), $"D17: {name} is implemented by a member that is not public (CS0737)");
@@ -445,6 +492,7 @@ internal static class EmitDeclarationChecker
         {
             if (ShapeProblem(types, declared, top: true, isReturn) is { } problem) Report(node, where, $"D10: the {what} {EmitTypeText.Format(declared)} {problem}");
             if (nullability != Nullability.Oblivious && IsValueType(types, declared)) Report(node, where, $"D11: the {what} {EmitTypeText.Format(declared)} is a value type with a nullability annotation");
+            if (NullableValueArgument(types, declared) is { } annotated) Report(node, where, NullableValueArgumentMessage(annotated, $"the {what} {EmitTypeText.Format(declared)}"));
             Accessible(node, where, declared, what, memberVisibility);
         }
 

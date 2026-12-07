@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// string expression a BYTE-ADDRESSED shared area starts at (a Tier-B REDEFINES backing, an EXTERNAL run-unit cell, a
 /// BASED/ADDRESS-OF cell, an OO backing) and the seeds of such a cell's variable-length half. It is the compile-time twin
 /// of the run-time image <see cref="GroupImageCodec"/> emits, member for member, so a backing starts at the bytes its group
-/// would image; the §2023:8.5.1.6.3 bit-group area it composes is <see cref="BitImageCodec.BitAreaOf"/>, the one placement
+/// would image; the §2023:8.5.1.6.3 bit-group area it composes is <see cref="BitImageCodec.BitAreaNode"/>, the one placement
 /// the emitted <c>AsBits()</c> face uses too. It reads VALUE clauses through <see cref="ValueInitializer"/> and emits no
 /// member of its own. Wired by <see cref="DataEmitter"/>.</summary>
 internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
@@ -290,7 +290,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // `01 K GROUP-USAGE BIT. 05 K1 PIC 1(2) VALUE B"11". 05 K2 PIC 1(2) VALUE B"01".
             //  01 KV REDEFINES K PIC X(1).`: K2 read back as `00` and the backing byte was 0xC0, because the
             // 2-character composition was truncated to the group's 1-character width and K2's byte fell off.
-            // The composition is BitImageCodec.BitAreaOf's — the same §2023:8.5.1.6.3 placement the VALUE arm above and
+            // The composition is BitImageCodec.BitAreaNode's — the same §2023:8.5.1.6.3 placement the VALUE arm above and
             // AsBits()/FromBits use.
             if (item.GroupUsage is GroupUsage.Bit)
                 return SeedNodes.BitsPack(b, BitImageCodec.BitAreaNode(b, item, m => InitialBitCarrierOf(b, m, useValues, subs)), BitLayout.ExtentBits(item));
@@ -395,7 +395,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         SlotWindow.CarriesTokenImage(item) ? SeedNodes.PointerNullImage(b) : SeedNodes.SlotPlaceholder(b, item.ByteWidth);
 
     /// <summary>One bit member's INITIAL boolean carrier — the compile-time twin of <c>BitImageCodec.BitCarrierOf</c>,
-    /// for the image seed: a nested bit group composes its own area (the same <see cref="BitImageCodec.BitAreaOf"/> walk, so
+    /// for the image seed: a nested bit group composes its own area (the same <see cref="BitImageCodec.BitAreaNode"/> walk, so
     /// §2023:8.5.1.6.3 applies "within that group" at every level), a bit leaf stores its VALUE into its declared
     /// boolean positions (§2023:14.6.8.6 — zero pad, truncate right) or takes the all-zero boolean initial state, and
     /// a fixed-OCCURS member repeats that for every occurrence (§2023:13.18.63.4 GR9).</summary>
