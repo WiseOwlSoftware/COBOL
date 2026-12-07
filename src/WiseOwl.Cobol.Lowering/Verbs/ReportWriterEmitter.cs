@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// The Report Writer half of the Roslyn backend (ISO/IEC 1989:2023 §2023:13.14–§2023:13.18 / §2023:14.9.16/.21/.46;
@@ -53,7 +54,7 @@ internal sealed class ReportWriterEmitter(
         foreach (var r in reports)
             foreach (var family in r.SumFamilies)
                 if (family.Register.Pic is { } rpic)
-                    w.Line($"private static readonly NumProfile {family.Register.ProfileName} = {rpic.ProfileInitializer(ctx.SignEncoding)};"
+                    w.Line($"private static readonly NumProfile {family.Register.ProfileName} = {EmitHole.Text(NumProfileTree.Of(rpic, ctx.SignEncoding))};"
                         + $"   // {r.Name} sum counter {family.BaseId}{(family.Count > 1 ? $"..{family.BaseId + family.Count - 1}" : "")}"
                         + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)");
         // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1 — a temporary unsigned
@@ -62,7 +63,7 @@ internal sealed class ReportWriterEmitter(
         // (kb/Work PB429).
         foreach (var r in reports)
             if (r.PageCounterRegister.Pic is { } ppic)
-                w.Line($"private static readonly NumProfile {r.PageCounterRegister.ProfileName} = {ppic.ProfileInitializer(ctx.SignEncoding)};"
+                w.Line($"private static readonly NumProfile {r.PageCounterRegister.ProfileName} = {EmitHole.Text(NumProfileTree.Of(ppic, ctx.SignEncoding))};"
                     + $"   // {r.Name} PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1)");
         foreach (var r in reports)
             foreach (var (group, gi) in r.Groups.Select((g, i) => (g, i)))
@@ -73,7 +74,7 @@ internal sealed class ReportWriterEmitter(
                     // Profiles first (declaration order is irrelevant for statics, but keep them adjacent).
                     foreach (var f in line.Fields)
                         if (f.PrintItem.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic)
-                            w.Line($"private static readonly NumProfile {f.PrintItem.ProfileName} = {pic.ProfileInitializer(ctx.SignEncoding)};");
+                            w.Line($"private static readonly NumProfile {f.PrintItem.ProfileName} = {EmitHole.Text(NumProfileTree.Of(pic, ctx.SignEncoding))};");
                     EmitCompose(r, group, gi, line, li, w);
                 }
             }

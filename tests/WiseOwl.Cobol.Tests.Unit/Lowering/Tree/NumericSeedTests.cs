@@ -36,7 +36,7 @@ public sealed class NumericSeedTests
     {
         var module = EmitTreeLoweringTests.Lowered(Source);
         var holes = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording)
-            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).ToList();
+            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).Where(h => h is not ObjectInit).ToList();
         Assert.Equal(3, holes.Count(h => h.Origin == EmitFamily.ZonedIntegerData));
         Assert.Equal(1, holes.Count(h => h.Origin == EmitFamily.BinaryPackedData));
     }

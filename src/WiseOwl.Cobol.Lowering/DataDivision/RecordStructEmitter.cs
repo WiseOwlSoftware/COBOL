@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -270,7 +271,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // INTERNAL (not private): an INVOKE BY CONTENT conversion composes the FORMAL's value/image at
             // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
             // generated file (the OO slice-2 review's cross-class-profile rule).
-            w.Line($"internal static readonly NumProfile {item.ProfileName} = {item.Pic.ProfileInitializer(ctx.SignEncoding)};");
+            w.Line($"internal static readonly NumProfile {item.ProfileName} = {EmitHole.Text(NumProfileTree.Of(item.Pic, ctx.SignEncoding))};");
         foreach (var child in item.Children) EmitProfiles(child, w);
     }
 

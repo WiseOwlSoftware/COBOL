@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -85,7 +86,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (memberProfiles.TryGetValue(leaf, out var field)) return field;
             field = $"__hm{memberProfiles.Count}";
             memberProfiles.Add(leaf, field);
-            profiles.Add((field, leaf.Pic!.ProfileInitializer(signEncoding)));
+            profiles.Add((field, EmitHole.Text(NumProfileTree.Of(leaf.Pic!, signEncoding))));
             return field;
         }
         var records = new List<(DataItem Group, string Name)>();
@@ -112,7 +113,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 seeds.Add((seed, dataEmitterFor(unit.Data).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
                 foreach (var leaf in DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }))
                     if (seedProfiles.Add(leaf.ProfileName))
-                        profiles.Add((leaf.ProfileName, leaf.Pic!.ProfileInitializer(signEncoding)));
+                        profiles.Add((leaf.ProfileName, EmitHole.Text(NumProfileTree.Of(leaf.Pic!, signEncoding))));
             }
             return new Item(description, activation, type, csType, name, $"__hc{n}", profile, byValue, optional, seed);
         }
