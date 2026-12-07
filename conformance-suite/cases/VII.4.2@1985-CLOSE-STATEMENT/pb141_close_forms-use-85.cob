@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb141_close_forms-use-85
-      *> rules: [1985-GR-VII.4.2.4-2]
+      *> rules: [1985-GR-VII.4.2.4-3]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -17,6 +17,9 @@
       *> its status class, 0: the status is 07 on a non-reel/unit
       *> medium and 00 on a reel/unit one, and which medium the ASSIGN
       *> literal names is the implementor's (§1985:VII.2.3.4 GR3).
+      *> kb/Work PB6897: the test claims row GR3 (table 1), whose outcomes it shows, and not row GR2: GR2 only defines the
+      *> three file categories, and the one output that told a category apart, the 07, is now hidden behind the status
+      *> class. Every outcome left holds for every category, so no portable program shows which category a file is in.
       *> Sibling of the withdrawn pb141_close_forms
       *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
       *> status: every I-O statement it runs is successful or an
