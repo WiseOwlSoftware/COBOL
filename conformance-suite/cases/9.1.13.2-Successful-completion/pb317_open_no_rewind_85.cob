@@ -22,6 +22,11 @@
       *> no phrase is written (9.1.13.2 item 1), and AAAAAAAA because an
       *> IGNORED phrase leaves 14.9.27.4 GR14's file position indicator
       *> of 1 exactly as a plain OPEN INPUT does.
+      *>
+      *> kb/Work PB6897: the three NO REWIND statements show only the status class, 0. '07' holds "if it does not
+      *> apply to the storage medium" and 00 where it applies, and which medium the ASSIGN literal names is the
+      *> implementor's (§1985:VII.2.3.4 GR3; §2002:14.8.26.3 GR9 carries the same condition), so no portable
+      *> program pins 07.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -41,13 +46,13 @@
            WRITE F-REC
            CLOSE F
            OPEN INPUT F WITH NO REWIND
-           DISPLAY "IN-NOREW=" WS-ST
+           DISPLAY "IN-NOREW=" WS-ST (1:1)
            READ F AT END CONTINUE END-READ
            DISPLAY "READ1=" WS-ST " " F-REC
            CLOSE F
            DISPLAY "CLOSE-PLAIN=" WS-ST
            OPEN OUTPUT F WITH NO REWIND
-           DISPLAY "OUT-NOREW=" WS-ST
+           DISPLAY "OUT-NOREW=" WS-ST (1:1)
            CLOSE F WITH NO REWIND
-           DISPLAY "CLOSE-NOREW=" WS-ST
+           DISPLAY "CLOSE-NOREW=" WS-ST (1:1)
            STOP RUN.
