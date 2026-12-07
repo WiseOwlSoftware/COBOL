@@ -10,10 +10,14 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
 /// ⛔ THE C# PRINTER'S EXPRESSIONS AND PLACES (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). It prints a node as the text the emitters wrote before the node existed (the
-/// PB2116 oracle holds it byte-identical), from three sources and no per-node flag: the node's semantics (an <see cref="Conversion"/> with <c>Implicit</c> prints as its operand), the
-/// spelling tables of the printer (<see cref="CSharpTypeText"/>), and the precedence rule below.
+/// PB2116 oracle holds it byte-identical), from three sources and no per-node flag: the node's semantics, the spelling tables of the printer (<see cref="CSharpTypeText"/>), and the
+/// precedence rule below.
 /// <para><b>Precedence.</b> An operand of an operator, a conversion or a member access is parenthesized unless it is an atom (a constant, a place, a call, a construction); an
-/// argument, an initializer or a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter spelled one.</para>
+/// argument, an initializer, a hole in text that is primary and a statement's own expression is not. A conversion prints <c>(T)(operand)</c>, which is how every emitter
+/// spelled one.</para>
+/// <para><b>Implicit conversions (B2).</b> A <see cref="Conversion"/> marked <c>Implicit</c> prints as its operand, and only as the value of a typed target
+/// (<see cref="Target"/>: a store, a local's initializer, a return, an array element), where C# applies that same conversion; the checker refuses one anywhere else, and the
+/// printer throws on one met through any other arm, since printing nothing would let C# type the operand by its own type.</para>
 /// <para>A node kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm, so a family that starts building one fails its
 /// own test at once, never prints something else.</para>
 /// </summary>
@@ -25,24 +29,27 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     /// <summary>The C# text of <paramref name="expression"/>.</summary>
     public string Print(EmitExpr expression) => expression.Accept(this);
 
+    /// <summary>The C# text of <paramref name="value"/> as the value of a typed target (a store, a local's initializer, a return, an array element): an implicit conversion
+    /// there prints as its operand, since C# applies the same conversion at that position (B2).</summary>
+    public string Target(EmitExpr value) => value is Conversion { Implicit: true } c ? Print(c.Operand) : Print(value);
+
     /// <summary>The C# text of <paramref name="place"/>.</summary>
     public string Print(EmitPlace place) => place.Accept(this);
 
-    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>).</summary>
-    private string Operand(EmitExpr expression)
+    /// <summary>An operand: the text of <paramref name="expression"/>, parenthesized unless it is an atom (<see cref="IsAtom"/>). A hole in text is one too
+    /// (<see cref="HolePrinter"/>): nothing is known of the text around it, so it binds like any operand.</summary>
+    internal string Operand(EmitExpr expression)
     {
         string text = Print(expression);
         return IsAtom(expression, text) ? text : "(" + text + ")";
     }
 
-    /// <summary>Whether <paramref name="text"/>, which prints <paramref name="expression"/>, binds tighter than every operator, a conversion and a member access. An implicit
-    /// conversion prints as its operand and is an atom only when that is; a negative numeric constant is not one (<c>-(-5L)</c>, never <c>--5L</c>); the text of unconverted code is
-    /// judged by <see cref="IsPrimaryText"/>, since nothing else is known of it.</summary>
+    /// <summary>Whether <paramref name="text"/>, which prints <paramref name="expression"/>, binds tighter than every operator, a conversion and a member access. A negative
+    /// numeric constant is not one (<c>-(-5L)</c>, never <c>--5L</c>); the text of unconverted code is judged by <see cref="IsPrimaryText"/>, since nothing else is known of it.</summary>
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
         DefaultValue or Load or Call or New or NewArray or ArrayInit => true,
-        Conversion { Implicit: true } c => IsAtom(c.Operand, text),
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
@@ -79,7 +86,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
             {
                 if (--depth < 0) return false;
             }
-            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;
+            else if (depth == 0 && !(char.IsLetterOrDigit(c) || c is '_' or '.' or '@')) return false;   // not a COBOL character: a character of the C# text an emitter wrote
         }
         return depth == 0;
     }
@@ -127,7 +134,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         _ => throw new InvalidOperationException("the address of a place is not a by-value reference"),
     };
 
-    string IEmitExprVisitor<string>.Visit(Store n) => $"{Print(n.Place)} = {Print(n.Value)}";
+    string IEmitExprVisitor<string>.Visit(Store n) => $"{Print(n.Place)} = {Target(n.Value)}";
 
     /// <summary>A call prints as the C# that names it: <c>Type.Method(args)</c> or <c>receiver.Method(args)</c>; a property accessor prints as the property (<c>receiver.Prop</c>,
     /// <c>receiver[args]</c>, <c>receiver.Prop = value</c>), since C# cannot call <c>get_Prop</c> by name. A user-defined operator has no arm until a family builds one, and an init accessor never is one (a <see cref="PropertyInit"/> sets it).</summary>
@@ -155,7 +162,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     /// emitters wrote, since the runtime member declares the default). Only trailing arguments can be left out, never one with another after it.</summary>
     private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<ParameterDefault> defaults, bool isParams)
     {
-        // a params call's expanded form (rule B2): the elements are the last arguments, as every emitter wrote them
+        // a params call's expanded form (rule B3): the elements are the last arguments, as every emitter wrote them
         if (isParams && args is [.., ArrayInit expanded])
             return args.Take(args.Length - 1).Select(Print).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
         int count = args.Length;
@@ -182,14 +189,15 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 
     string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
-        $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Print))} }}";
+        $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
 
     string IEmitExprVisitor<string>.Visit(ObjectInit n) => throw Unbuilt(n);
 
     string IEmitExprVisitor<string>.Visit(CloneWith n) => throw Unbuilt(n);
 
-    string IEmitExprVisitor<string>.Visit(Conversion n) =>
-        n.Implicit ? Print(n.Operand) : $"({CSharpTypeText.Of(n.To)})({Print(n.Operand)})";
+    string IEmitExprVisitor<string>.Visit(Conversion n) => n.Implicit
+        ? throw new InvalidOperationException($"an implicit conversion to {CSharpTypeText.Of(n.To)} stands where C# would not apply it (B2): the lowering writes it explicit")
+        : $"({CSharpTypeText.Of(n.To)})({Print(n.Operand)})";
 
     string IEmitExprVisitor<string>.Visit(Unary n) => n.Op switch
     {
@@ -242,7 +250,8 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         BinaryOp.Less => "<",
         BinaryOp.LessOrEqual => "<=",
         BinaryOp.Greater => ">",
-        _ => op == BinaryOp.GreaterOrEqual ? ">=" : throw new InvalidOperationException($"no C# operator for {op}"),
+        BinaryOp.GreaterOrEqual => ">=",
+        _ => throw new InvalidOperationException($"no C# operator for {op}"),
     };
 }
 

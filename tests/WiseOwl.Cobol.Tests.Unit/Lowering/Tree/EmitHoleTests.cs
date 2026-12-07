@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
 using System.Linq;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -97,7 +101,23 @@ public sealed class EmitHoleTests
         using var family = b.Family(EmitFamily.Move);
         var w = ProgramWriter();
         w.Line($"B = Align({EmitHole.Text(MoveStatement(b).Expr)}, 0);");
-        Assert.Equal("B = Align(B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation)), 0);\n", Printed(w));
+        Assert.Equal("B = Align((B = (long)(CobolNum.Store(A, 0, _P_1, CobolRounding.Truncation))), 0);\n", Printed(w));
+    }
+
+    /// <summary>Review R3-1: the text around a marker may be any operator, so a hole's expression prints as an operand. <c>{x + 1} * 2</c> is <c>(x + 1) * 2</c>, never
+    /// <c>x + 1 * 2</c>; an atom (a place, a call, a constant) stays bare, and a negative constant is no atom.</summary>
+    [Fact]
+    public void AHolesExpression_InsideText_IsParenthesizedUnlessItIsAnAtom()
+    {
+        using var table = EmitHole.Begin();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Move);
+        var x = b.Load(b.LocalAt(b.NewLocal("x", Long)));
+        var w = ProgramWriter();
+        w.Line($"t = {EmitHole.Text(b.Binary(BinaryOp.Add, x, b.Constant(Long, 1L)))} * 2;");
+        w.Line($"u = {EmitHole.Text(x)} * 2;");
+        w.Line($"v = -{EmitHole.Text(b.Constant(Long, -5L))};");
+        Assert.Equal("t = (x + 1L) * 2;\nu = x * 2;\nv = -(-5L);\n", Printed(w));
     }
 
     [Fact]
@@ -220,6 +240,47 @@ public sealed class EmitHoleTests
         string made = EmitHole.Text(b.Constant(Long, 1L));
         w.Line($"x = {made};");                                                                 // a hole it made is accepted
         w.Line("x = \"\\u0001\";");                                                             // an escaped one is plain text
+    }
+
+    /// <summary>⛔ THE ESCAPE PROOF OVER A WHOLE COMPILE (review R3-3; <see cref="EmitHole.Check"/>): a program whose literals carry every control character, U+0000 to
+    /// U+001F (a VALUE clause, a MOVE source, a comparison, a DISPLAY operand, a figurative ALL, INSPECT's operands), lowers with every recorded line checked for a stray marker
+    /// character (a raw U+0001 or U+0002 would throw), and the C# it writes holds no control character other than a line break or a tab.</summary>
+    [Fact]
+    public void AProgramWhoseLiteralsCarryEveryControlCharacter_CompilesAndWritesNoneRaw()
+    {
+        string low = string.Concat(Enumerable.Range(0x00, 16).Select(i => i.ToString("X2", CultureInfo.InvariantCulture)));
+        string high = string.Concat(Enumerable.Range(0x10, 16).Select(i => i.ToString("X2", CultureInfo.InvariantCulture)));
+        string source = $$"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB6863ESC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 W-LOW  PIC X(16) VALUE X"{{low}}".
+            01 W-HIGH PIC X(16) VALUE X"{{high}}".
+            01 W-T    PIC X(16).
+            PROCEDURE DIVISION.
+            MAIN.
+                MOVE X"{{low}}" TO W-T
+                IF W-T = X"{{high}}" DISPLAY "EQ" END-IF
+                DISPLAY X"{{high}}" X"{{low}}"
+                MOVE ALL X"01" TO W-T
+                INSPECT W-T REPLACING ALL X"01" BY X"02"
+                STOP RUN.
+            """;
+        string dir = ScratchDirectory.Create("pb6863esc");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, source);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false,
+                SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
+            string generated = File.ReadAllText(r.GeneratedCsPath!);
+            var raw = generated.Where(c => c < ' ' && c is not ('\n' or '\r' or '\t')).Distinct().Select(c => $"U+{(int)c:X4}").ToList();
+            Assert.True(raw.Count == 0, "the generated C# holds raw control characters: " + string.Join(", ", raw));
+            Assert.Contains("\\u0001", generated, StringComparison.Ordinal);      // the literal reached the text, escaped
+        }
+        finally { ScratchDirectory.Remove(dir); }
     }
 
     [Fact]

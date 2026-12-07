@@ -55,6 +55,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private Flow _flow = new();
     private StatementSpan? _span;
     private EmitFamily _family;
+    private EmitExpr? _target;                                          // the value now checked at a typed target, the one place an implicit conversion may stand (B2)
 
     public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method)
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, []) { }
@@ -130,7 +131,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         _localScopes[^1].Add(n.Local.Id);
         if (n.Init is { } init)
         {
-            Same(n, Value(init), n.Local.Type, $"the initializer of local '{n.Local.Name}'");
+            Same(n, TargetValue(init), n.Local.Type, $"the initializer of local '{n.Local.Name}'");
             _flow.Assigned.Add(n.Local.Id);
         }
         return default;
@@ -237,7 +238,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             bool isVoid = EmitTypeText.Is(returns, Primitive.Void);
             if (isVoid && n.Value is not null) Report(n, "a return of a void method has a value");
             else if (!isVoid && n.Value is null) Report(n, $"a return of a method returning {T(returns)} has no value");
-            else if (n.Value is { } value) Same(n, Value(value), returns, "the returned value");
+            else if (n.Value is { } value) Same(n, TargetValue(value), returns, "the returned value");
         }
         else if (n.Value is { } lambdaValue) Value(lambdaValue);
         _flow = new Flow { Dead = true };
@@ -376,6 +377,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>⛔ B2 (kb/Work PB6863, review round 3): <paramref name="expr"/> is the value of a TYPED TARGET (a store, a local's initializer, a method's return, an array
+    /// element, a member initializer), whose type the checker holds equal to the target's. There, and only there, C# applies the same implicit conversion the tree states,
+    /// so the value may be an implicit <see cref="Conversion"/>, which the C# printer prints as its operand. Anywhere else (an operand, an argument, a receiver, a condition, a hole)
+    /// C# would type the operand by its own type (<c>(long)x * (long)y</c> printed <c>x * y</c> multiplies ints; <c>M((double)i)</c> printed <c>M(i)</c> binds <c>M(int)</c>),
+    /// so the lowering writes an explicit conversion, which prints as a cast.</summary>
+    private EmitType TargetValue(EmitExpr expr)
+    {
+        var saved = _target;
+        _target = expr;
+        try { return Value(expr); }
+        finally { _target = saved; }
+    }
+
     /// <summary>The type of a value-position expression: a void expression is no value.</summary>
     private EmitType Value(EmitExpr expr)
     {
@@ -458,7 +472,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Store n)
     {
-        var value = Value(n.Value);
+        var value = TargetValue(n.Value);
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
@@ -494,10 +508,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             var expected = EmitTypeText.Substitute(parameters[i], typeArgs, methodArgs);
             if (isParams && i == args.Length - 1 && args[i] is ArrayInit expanded)
             {
-                // B2: the expanded form of a params call: the elements of the last parameter's element type
+                // B3: the expanded form of a params call: the elements of the last parameter's element type
                 Value(expanded);
-                if (ParamsElement(expected) is not { } element) Report(expanded, $"B2: the last parameter of '{callee}' is {T(expected)}, which has no params element type");
-                else if (!EmitTypeText.Same(expanded.Element, element)) Report(expanded, $"B2: the params elements of '{callee}' are {T(expanded.Element)}, the parameter's are {T(element)}");
+                if (ParamsElement(expected) is not { } element) Report(expanded, $"B3: the last parameter of '{callee}' is {T(expected)}, which has no params element type");
+                else if (!EmitTypeText.Same(expanded.Element, element)) Report(expanded, $"B3: the params elements of '{callee}' are {T(expanded.Element)}, the parameter's are {T(element)}");
                 continue;
             }
             var actual = Value(args[i]);
@@ -526,7 +540,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(ArrayInit n)
     {
-        foreach (var element in n.Elements) Same(element, Value(element), n.Element, "an array element");
+        foreach (var element in n.Elements) Same(element, TargetValue(element), n.Element, "an array element");
         return n.Type;
     }
 
@@ -554,19 +568,23 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         ModuleProperty(n, n.Property);
         if (n.Property.Setter is null) Report(n, $"property '{n.Property.Name}' has no setter");
-        Same(n, Value(n.Value), n.Property.Type, $"the value of property '{n.Property.Name}'");
+        Same(n, TargetValue(n.Value), n.Property.Type, $"the value of property '{n.Property.Name}'");
         return default;
     }
 
     Unit IMemberInitVisitor<Unit>.Visit(FieldInit n)
     {
         ModuleField(n, n.Field, writes: true);
-        Same(n, Value(n.Value), n.Field.Type, $"the value of field '{n.Field.Name}'");
+        Same(n, TargetValue(n.Value), n.Field.Type, $"the value of field '{n.Field.Name}'");
         return default;
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Conversion n)
     {
+        bool atTarget = ReferenceEquals(n, _target);
+        _target = null;
+        if (n.Implicit && !atTarget)
+            Report(n, $"B2: an implicit conversion to {T(n.To)} stands where C# would not apply it (only the value of a store, a local's initializer, a return, an array element or a member initializer; elsewhere the conversion is explicit)");
         var from = Value(n.Operand);
         bool numeric = from is PrimitiveType f && EmitOperators.IsConvertibleNumeric(f.Kind) && n.To is PrimitiveType t && EmitOperators.IsConvertibleNumeric(t.Kind);
         switch (n.Kind)
@@ -593,6 +611,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 if (!user.IsStatic || user.ParameterTypes.Length != 1) Report(n, $"'{user.Name}' is no conversion operator (static, one parameter)");
                 else Same(n, from, user.ParameterTypes[0], $"the operand of '{user.Name}'");
                 Same(n, user.ReturnType, n.To, $"the result of '{user.Name}'");
+                if (n.Implicit && user.Name == "op_Explicit") Report(n, $"B2: an implicit conversion to {T(n.To)} names the explicit operator '{user.Name}', which C# applies only to a cast (CS0266)");
             }
         }
         else if (n.UserMethod is not null) Report(n, $"a {n.Kind} conversion names an operator");

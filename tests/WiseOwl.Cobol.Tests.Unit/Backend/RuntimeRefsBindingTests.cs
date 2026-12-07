@@ -54,6 +54,9 @@ public sealed class RuntimeRefsBindingTests
         Assert.True(shortened > 1);
         Assert.NotEmpty(findings);
         Assert.Contains(findings, f => f.Contains("as int", StringComparison.Ordinal));
+        // M(long, bool f = false) and M(long, string s = null): M(p0) is ambiguous (CS0121), which is no resolution
+        (List<string> ambiguous, _) = Shortened([m], "public class Planted { public static int M(long x, bool f = false) => 1; public static int M(long x, string s = null) => 2; }\n");
+        Assert.Contains(ambiguous, f => f.Contains("does not bind", StringComparison.Ordinal));
         // a second overload that no argument converts to is clean
         (List<string> clean, _) = Shortened([m], "public class Planted { public static int M(long x, bool f = false) => 1; public static int M(string x) => 2; }\n");
         Assert.Empty(clean);
@@ -62,7 +65,7 @@ public sealed class RuntimeRefsBindingTests
     /// <summary>For each member with defaults and each shortening of it that the printer makes, the findings where the shortened call binds another symbol than the full one.</summary>
     private static (List<string> Findings, int Shortened) Shortened(IReadOnlyList<EmitValue> members, string declarations)
     {
-        var source = new StringBuilder(declarations).Append("static class Harness {\n");
+        var source = new StringBuilder("using System;\n").Append(declarations).Append("static class Harness {\n");
         var checks = new List<string>();
         int count = 0;
         for (int index = 0; index < members.Count; index++)
@@ -117,11 +120,19 @@ public sealed class RuntimeRefsBindingTests
             var declarators = methods[i].DescendantNodes().OfType<VariableDeclaratorSyntax>().Where(v => v.Identifier.Text is "full" or "shortened").ToList();
             ISymbol? Bound(VariableDeclaratorSyntax v)
             {
+                // resolved means ONE symbol: an ambiguous call (CS0121) has candidates and no symbol, and is not resolved; a member the harness may not reach (a protected
+                // constructor) is the one candidate Roslyn names for it
                 SymbolInfo info = model.GetSymbolInfo(v.Initializer!.Value);
-                return (info.Symbol ?? info.CandidateSymbols.FirstOrDefault())?.OriginalDefinition;
+                if (info.Symbol is { } symbol) return symbol.OriginalDefinition;
+                return info.CandidateReason == CandidateReason.Inaccessible && info.CandidateSymbols.Length == 1 ? info.CandidateSymbols[0].OriginalDefinition : null;
             }
             ISymbol? fullSymbol = Bound(declarators[0]), shortSymbol = Bound(declarators[1]);
-            if (fullSymbol is null || shortSymbol is null) findings.Add($"{checks[i]}: a call does not bind ({declarators[fullSymbol is null ? 0 : 1].Initializer!.Value})");
+            if (fullSymbol is null || shortSymbol is null)
+            {
+                var unbound = declarators[fullSymbol is null ? 0 : 1].Initializer!.Value;
+                string why = string.Join("; ", model.GetDiagnostics(unbound.Span).Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id + " " + d.GetMessage()).Take(2));
+                findings.Add($"{checks[i]}: a call does not bind ({unbound}): {why}");
+            }
             else if (!SymbolEqualityComparer.Default.Equals(fullSymbol, shortSymbol)) findings.Add($"{checks[i]}: the shortened call binds {shortSymbol}, the full call {fullSymbol}");
         }
         return (findings, count);
