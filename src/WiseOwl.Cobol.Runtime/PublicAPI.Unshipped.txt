@@ -558,7 +558,7 @@ WiseOwl.Cobol.Runtime.IO.ReportPageRegions.Paged.get -> bool
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.ReportPageRegions() -> void
 WiseOwl.Cobol.Runtime.IO.ReportPageRegions.ReportPageRegions(bool paged, int heading, int firstDetail, int footing) -> void
 WiseOwl.Cobol.Runtime.IO.UseSelection
-WiseOwl.Cobol.Runtime.IO.UseSelection.Dispose() -> void
+WiseOwl.Cobol.Runtime.IO.UseSelection.End() -> void
 WiseOwl.Cobol.Runtime.IO.UseSelection.UseSelection() -> void
 WiseOwl.Cobol.Runtime.IPositionUse
 WiseOwl.Cobol.Runtime.IPositionUse.NotAnInteger(string! shown) -> void

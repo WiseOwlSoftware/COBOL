@@ -135,15 +135,16 @@ internal static class IoStatusTrace
 /// trace, kb/Work PB6883): on its end the selection is gone, whether the procedure ran or was declined. The default value (the trace is
 /// off) does nothing.</summary>
 [GeneratedCodeCallable]
-public readonly struct UseSelection : IDisposable
+public readonly struct UseSelection
 {
     private readonly bool _active;
 
     internal UseSelection(bool active) => _active = active;
 
-    /// <summary>Ends the invocation.</summary>
+    /// <summary>Ends the invocation (the generated hook calls it in a <c>finally</c>: no interface dispatch, so the generated code
+    /// references only catalogued runtime members).</summary>
     [GeneratedCodeCallable]
-    public void Dispose()
+    public void End()
     {
         if (_active) IoStatusTrace.EndSelection();
     }
