@@ -197,8 +197,8 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D14")]
     public void TheRoundFiveProbeCasesStillStatable_AreRefused(string rule) => Assert.NotEmpty(EmitTreeChecker.Check(Planted(rule)));
 
-    /// <summary>A module of the shapes the narrowed set states is clean (the interface is listed only: implementing its members is P2's form and rule): a public
-    /// sealed program class listing a runtime interface, with a constant, static, readonly
+    /// <summary>A module of the shapes the narrowed set states is clean: a public sealed program class listing a runtime interface and implementing its one
+    /// member implicitly (a public <c>Dispose</c>; the explicit form and the CS0535 rule are P2's), with a constant, static, readonly
     /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
     /// a private method and created by <c>new</c>, an attribute; and an internal static class.</summary>
     [Fact]
@@ -219,6 +219,7 @@ public sealed class EmitDeclarationRulesTests
                         b.Do(b.Call(new MethodRef(prog, "get_Ready", [], Bool, true, 0), null)),
                         b.Do(b.Call(new MethodRef(prog, "Make", [], rec, true, 0), null)),
                         b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
+                    MethodOf(b, "Dispose"),
                     MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),
                 ],
                 nested: [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Private, fields: [FieldOf(b, "x", Int), FieldOf(b, "items", new ArrayType(rec))])],
