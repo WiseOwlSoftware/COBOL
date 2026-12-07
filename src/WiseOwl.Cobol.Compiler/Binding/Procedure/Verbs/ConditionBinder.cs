@@ -1266,8 +1266,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (operand is null) return Refused("sign condition with no operand");
         return new BoundSignCondition(
             host.Expr.BindOperandExpr(operand,
-                "ISO §2023:8.8.4.7.3 SR1 admits only a single numeric data item or an arithmetic expression as a "
-                + "sign-condition operand"),
+                ctx.Edition.Edition.Cite(
+                    "§1985:VI.6.3.1.5 admits only an arithmetic expression as a sign-condition operand",
+                    "ISO §2023:8.8.4.7.3 SR1 admits only a single numeric data item or an arithmetic expression as a "
+                    + "sign-condition operand",
+                    y2002: "ISO §2002:8.8.4.1.6 admits only an arithmetic expression as a sign-condition operand",
+                    y2014: "ISO §2014:8.8.4.1.6.2 SR1 admits only a single numeric data item or an arithmetic expression as a "
+                    + "sign-condition operand")),
             kind, not, IsFormat2FloatSign(operand));
     }
 

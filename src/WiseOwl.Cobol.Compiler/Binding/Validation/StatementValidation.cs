@@ -393,6 +393,31 @@ internal sealed class StatementValidation(DataBinder data)
                     + "both declarations carry the same one — rename one of the paragraphs."));
             return false;
         }
+        if (ambiguity.Rule == Procedure.ProcedureAmbiguityRule.QualifiedParagraph)
+        {
+            data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
+                $"{verb} '{ambiguity.Name} OF {ambiguity.Section}': the paragraph reference is not unique — "
+                + $"{ambiguity.Candidates.Count} paragraphs named '{ambiguity.Name}' lie in sections named '{ambiguity.Section}' "
+                + $"({candidates}) — so it identifies no one paragraph ({data.Edition.Edition.Quoted()}). "
+                + data.Edition.Edition.Cite(
+                    "§1985:IV.4.3.8.1 SRL2.1 requires that \"uniqueness must be established through a sequence of qualifiers which "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: the only "
+                    + "qualifier a paragraph-name takes is its section-name (§1985:IV.4.3.8.1 format 2), and every candidate carries it. "
+                    + "Rename one of the paragraphs or one of the sections.",
+                    "§2023:8.4.2.2.3 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2002: "§2002:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections.",
+                    y2014: "§2014:8.4.1.1.2 SR1 requires that \"uniqueness shall be established through a sequence of qualifiers that "
+                    + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: "
+                    + "§2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and every candidate carries "
+                    + "it. Rename one of the paragraphs or one of the sections."));
+            return false;
+        }
         data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
             $"{verb} '{ambiguity.Name}': the reference is not unique — this source element declares that name "
             + $"{ambiguity.Candidates.Count} times ({candidates}) — so it identifies no one procedure ({data.Edition.Edition.Quoted()}). "

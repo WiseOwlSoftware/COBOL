@@ -9,7 +9,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text;
 
-namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
+namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// THE DECODED VIEW OF AN EMITTED ASSEMBLY (kb/Work PB6834 package P3): an assembly and its portable PDB, read with
