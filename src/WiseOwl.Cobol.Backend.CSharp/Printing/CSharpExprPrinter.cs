@@ -275,6 +275,15 @@ internal static class ConstantText
         return text.AsSpan().IndexOfAny('.', 'E', 'e') >= 0 ? text : text + ".0";
     }
 
+    /// <summary>A float prints with the <c>f</c> suffix, so C# types it as a float; its shortest round-trip digits are the value's (<c>R</c>).</summary>
+    private static string SingleText(float f)
+    {
+        if (float.IsNaN(f)) return "float.NaN";
+        if (float.IsPositiveInfinity(f)) return "float.PositiveInfinity";
+        if (float.IsNegativeInfinity(f)) return "float.NegativeInfinity";
+        return f.ToString("R", CultureInfo.InvariantCulture) + "f";
+    }
+
     public static string Of(Constant n)
     {
         if (n.Value is null) return "null";
@@ -289,6 +298,7 @@ internal static class ConstantText
             uint u => u.ToString(CultureInfo.InvariantCulture) + "U",
             ulong ul => ul.ToString(CultureInfo.InvariantCulture) + "UL",
             double d => DoubleText(d),
+            float f => SingleText(f),
             _ => throw new NotSupportedException($"the C# printer has no spelling of a {n.Value.GetType().Name} constant yet (kb/Work PB6863)"),
         };
     }

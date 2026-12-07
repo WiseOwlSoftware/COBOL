@@ -91,4 +91,29 @@ public sealed class StringSeedTests
         Assert.Contains("new string('0', 3)", CSharpPrinter.Print(module), StringComparison.Ordinal);
         Assert.Contains("\"  5.00\"", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
+
+    /// <summary>A COMP-2 and a COMP-1 field are one FloatingData node each (no VALUE, a literal; the literal is the carrier's type) and the printed values are the standard's.</summary>
+    [Fact]
+    public void TheFloatFields_HoldOneNodeEach()
+    {
+        const string src = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. FSEED.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 D1 COMP-2.
+               01 D2 COMP-2 VALUE 1.5.
+               01 S1 COMP-1 VALUE 2.25.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   STOP RUN.
+        """;
+        var module = EmitTreeLoweringTests.Lowered(src);
+        var holes = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording)
+            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).ToList();
+        Assert.Equal(3, holes.Count(h => h.Origin == EmitFamily.FloatingData));
+        string printed = CSharpPrinter.Print(module);
+        Assert.Contains("= 1.5", printed, StringComparison.Ordinal);
+        Assert.Contains("2.25f", printed, StringComparison.Ordinal);
+    }
 }

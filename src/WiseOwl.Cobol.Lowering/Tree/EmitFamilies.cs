@@ -70,7 +70,7 @@ public static class EmitFamilies
         Unit(EmitFamily.Tables, "tables (OCCURS)", S("DataDivision/OccurrenceRunEmit.cs"), S("Verbs/TableHoldEmitter.cs"), S("Roslyn/PositionRenderer.cs")),
         Unit(EmitFamily.EditedData, "edited data items"),
         Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items"),
-        Unit(EmitFamily.FloatingData, "floating-point data items"),
+        Unit(EmitFamily.FloatingData, "floating-point data items", S("DataDivision/FloatSeed.cs")),
         Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs"), S("Emit/BooleanRenderer.cs")),
         Unit(EmitFamily.ConditionNames, "condition-names"),
         Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),

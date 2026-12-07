@@ -66,6 +66,7 @@ internal sealed class FieldInitializer(EmitContext ctx, PhysicalModel phys, Valu
         item.IsGroup ? ComposedInit(item, subs, recipe)
         : StringSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var seed) ? EmitHole.Text(seed)   // a node in the field's text (kb/Work PB6882, decision 1)
         : NumericSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var number) ? EmitHole.Text(number)
+        : FloatSeed.TryBuild(ctx, vals, item, item.ValueAt(subs), recipe, subs, out var real) ? EmitHole.Text(real)
         : vals.InitializerFor(item, subs, recipe);
 
     /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
