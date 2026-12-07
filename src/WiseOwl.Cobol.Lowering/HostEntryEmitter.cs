@@ -392,7 +392,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 : $", Area: {RuntimeApi.ArgArea(f.Cell, "0")}";
         }
         string built = $"new CobolArg({RuntimeApi.PassModeText(mode)}, {carrier}, {f.Profile ?? "null"}{area})";
-        string? description = f.Activation is { } d ? RuntimeApi.ActivationDescriptionNew(d) : null;
+        string? description = f.Activation is { } d ? EmitHole.Text(ActivationDescriptionTree.Of(d)) : null;
         return CallEmitter.Described(built, StorageLength(f), description);
     }
 

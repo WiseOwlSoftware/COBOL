@@ -676,7 +676,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         return profile is null && length == RuntimeApi.UnstatedBoundaryLength && description is null && landing is null ? null
             : $"new BoundaryItem({profile ?? "null"}"
               + $"{(length == RuntimeApi.UnstatedBoundaryLength ? "" : $", {length}")}"
-              + $"{(description is null ? "" : $", Description: {RuntimeApi.ActivationDescriptionNew(description)}")}"
+              + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
               + $"{(landing is null ? "" : $", Landing: {landing}")})";
     }
 
@@ -703,8 +703,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         int length = a.Place is { } p ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
         string? description = a.Description is not { } d ? null
             : a.Place is RefModPlace slice
-                ? $"({RuntimeApi.ActivationDescriptionNew(d)} with {{ Positions = {OperandText.FieldImage(slice)}.Length }})"
-                : RuntimeApi.ActivationDescriptionNew(d);
+                ? $"({EmitHole.Text(ActivationDescriptionTree.Of(d))} with {{ Positions = {OperandText.FieldImage(slice)}.Length }})"
+                : EmitHole.Text(ActivationDescriptionTree.Of(d));
         return Described(built, length, description);
     }
 
@@ -841,7 +841,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private string ReturningArgText(Place rp, ActivationDescription? description) =>
         $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RefCarrier(rp)}, {PlaceDescription(rp)}"
         + $"{(BoundaryLength(rp) is var length && length != RuntimeApi.UnstatedBoundaryLength ? $", Length: {length}" : "")}"
-        + $"{(description is null ? "" : $", Description: {RuntimeApi.ActivationDescriptionNew(description)}")}"
+        + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
         // A receiver whose values ride managed slots states its AREA, the storage §2023:14.6.5's delivery places the result
         // in (§2023:14.2.3 GR6 NOTE 1 — "the storage for the returning item is allocated in the activating source unit";
         // kb/Work PB1940): its references cannot cross as characters.

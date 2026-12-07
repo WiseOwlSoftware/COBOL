@@ -783,9 +783,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             var described = FormalDescriptionsOf(cases[c]);
             for (int i = 0; i < b.Formals.Count; i++)
                 if (described[i] is { } fd)
-                    w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, i)} = {RuntimeApi.ActivationDescriptionNew(fd)};");
+                    w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, i)} = {EmitHole.Text(ActivationDescriptionTree.Of(fd))};");
             if (b.ReturningDescription is { } rd)
-                w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, -1)} = {RuntimeApi.ActivationDescriptionNew(rd)};");
+                w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, -1)} = {EmitHole.Text(ActivationDescriptionTree.Of(rd))};");
         }
         using (w.Block("public override void __CobolInvoke(string __name, CobolInvokeArg[] __a, CobolInvokeArg? __ret)"))
         {
@@ -1075,23 +1075,23 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         string boxes = string.Join(", ", u.Args.Select((a, i) => a.Address is { } ao
             // An ADDRESS-IDENTIFIER (kb/Work PB1137) boxes its pointer VALUE — the ONE address-operand renderer the
             // typed path uses — under its class-pointer descriptor; SR19 makes it sending, so nothing copies back.
-            ? $"new CobolInvokeArg({RuntimeApi.ActivationDescriptionNew(a.Description)}, (object?){U.Ptr.AddressOperandText(ao)})"
+            ? $"new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(a.Description))}, (object?){U.Ptr.AddressOperandText(ao)})"
             : a.Source is not { } src
             ? RuntimeApi.ObjOmittedArgument
             // ⛔ THE BOX IS LIVE OVER THE ARGUMENT (§2023:14.2.3 GR8; kb/Work PB2087): its accessors read and write the
             // argument's own storage, so the method's formal (a view over the box) is the argument, and there is no
             // copy-out. A forwarded formal that is omitted boxes as omitted and is never read (GR1c / GR10).
-            : (fwd[i] is { } t ? $"{t} ? new CobolInvokeArg({RuntimeApi.ActivationDescriptionNew(a.Description)}, null, true) : " : "")
+            : (fwd[i] is { } t ? $"{t} ? new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(a.Description))}, null, true) : " : "")
               // A reference-modified argument's length is its EVALUATED length (§2023:8.4.3.3.4 GR5c): the runtime measures
               // the slice the box reads, whatever the modifier's form (a literal one measures to its static length).
               + (src is RefModPlace
-                ? RuntimeApi.ObjReferenceModifiedArgument(RuntimeApi.ActivationDescriptionNew(a.Description),
+                ? RuntimeApi.ObjReferenceModifiedArgument(EmitHole.Text(ActivationDescriptionTree.Of(a.Description)),
                     $"(object?){OoUnivCallerRead(src)}", OoUnivCallerWrite(src, "__v", argumentView: true), U.Call.ArgumentArea(src))
-                : RuntimeApi.ObjLiveArgument(RuntimeApi.ActivationDescriptionNew(a.Description),
+                : RuntimeApi.ObjLiveArgument(EmitHole.Text(ActivationDescriptionTree.Of(a.Description)),
                     $"(object?){OoUnivCallerRead(src)}", OoUnivCallerWrite(src, "__v", argumentView: true), U.Call.ArgumentArea(src)))));
         w.Line($"var __ua{id} = new CobolInvokeArg[] {{ {boxes} }};");
         w.Line(u.Returning is not null
-            ? $"var __ur{id} = new CobolInvokeArg({RuntimeApi.ActivationDescriptionNew(u.ReturningDescription!)});"
+            ? $"var __ur{id} = new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(u.ReturningDescription!))});"
             : $"CobolInvokeArg? __ur{id} = null;");
         string selector = u.MethodLiteral is { } lit
             ? CSharpLiteral.Format(lit, quote: true)
