@@ -93,6 +93,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value AND the receiving
     /// references the activated element made in the fresh area the value was copied into (<see cref="Watch"/>), or null
     /// when nothing recorded them (the view stored into directly).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> OverStorage(Func<T> get, Action<T, ReceivingReferences?> store) =>
         new(get, v => store(v, null), overStorage: store);
 
@@ -100,6 +101,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// §2023:14.2.3 GR8 realized by a copy): from now on the area records the receiving references made through it, and the
     /// store back hands them to the view. A no-op for a view that cannot create storage — every carrier but
     /// <see cref="OverStorage"/>'s.</summary>
+    [GeneratedCodeCallable]
     public void Watch(ManagedPointer area)
     {
         if (_overStorage is null || area is not CellPointer cell) return;
@@ -120,6 +122,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>An accessor carrier over a native field: reads/writes go straight through to the owner's storage
     /// — the BY REFERENCE "same storage area" semantics (ISO §2023:14.2.3 GR8) with zero indirection on the owner's
     /// own accesses.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> OverField(Func<T> get, Action<T> set) => new(get, set);
 
     /// <summary>An <see cref="OverField"/> accessor that records <paramref name="tag"/>, the window it is
@@ -130,6 +133,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). NOT the ALLOCATE backing — dynamic
     /// storage lives in <see cref="StorageCell"/> behind a <see cref="CellPointer"/> window (increment 2:
     /// closures carry no address identity for §2023:8.8.4.2 structural equality and no byte offset for F10).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> Cell(T initial)
     {
         var box = new T[1] { initial };
@@ -144,6 +148,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     }
 
     /// <summary>The referenced storage's current value (get) / store into the referenced storage (set).</summary>
+    [GeneratedCodeCallable]
     public T Value
     {
         get => _get();

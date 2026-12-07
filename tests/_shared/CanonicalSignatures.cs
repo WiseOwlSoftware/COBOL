@@ -150,7 +150,7 @@ internal static class CanonicalSignatures
 
         public string GetByReferenceType(string elementType) => elementType + "&";
 
-        public string GetPointerType(string elementType) => throw new InvalidOperationException("the catalogue states no pointer");
+        public string GetPointerType(string elementType) => elementType + "*";
 
         public string GetPinnedType(string elementType) => throw new InvalidOperationException("the catalogue states no pinned local");
 

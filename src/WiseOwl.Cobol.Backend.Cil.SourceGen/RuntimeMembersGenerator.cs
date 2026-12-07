@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
-namespace WiseOwl.Cobol.Compiler.SourceGen;
+namespace WiseOwl.Cobol.Backend.Cil.SourceGen;
 
 /// <summary>
 /// Emits <c>RuntimeMembers</c>, THE CATALOGUE of every runtime and base-library member a lowered CIL module may name
@@ -120,9 +120,9 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             foreach (ISymbol member in type.GetMembers())
             {
                 if (member is IMethodSymbol { AssociatedSymbol: not null } || !IsMarked(member, mark)) continue;   // an accessor is its property's
-                if (member.DeclaredAccessibility != Accessibility.Public || !ChainIsPublic(type))
+                if (member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected) || !ChainIsPublic(type))   // a protected member is called by the generated subclass
                 {
-                    errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable] but is not public");
+                    errors.Add($"{member.ToDisplayString()} is marked [GeneratedCodeCallable] but is neither public nor protected");
                     continue;
                 }
                 switch (member)
@@ -172,6 +172,9 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
 
     // ── the BCL manifest ─────────────────────────────────────────────────────────────────────────────────────────────
 
+    private static readonly HashSet<string> ObjectMemberNames = new(StringComparer.Ordinal)
+        { "Equals", "GetHashCode", "ToString", "GetType", "MemberwiseClone", "Finalize", "ReferenceEquals" };
+
     private static void ReadManifest(Compilation compilation, ManifestFile file, SortedDictionary<string, Member> members,
         SortedDictionary<string, INamedTypeSymbol> types, List<string> errors)
     {
@@ -187,27 +190,29 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             if (declaring is null) { errors.Add($"{where}: no referenced assembly defines the type of '{line}'"); continue; }
             if (typeLine)
             {
-                if (CatalogSignature.Definition(declaring) != StripArguments(key)) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
+                if (CatalogSignature.Normalize(CatalogSignature.Definition(declaring)) != CatalogSignature.Normalize(StripArguments(key))) { errors.Add($"{where}: '{key}' is not the canonical text of {declaring} ('{CatalogSignature.Definition(declaring)}')"); continue; }
                 types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
                 continue;
             }
             bool found = false;
+            string wanted = CatalogSignature.Normalize(key);
             foreach (ISymbol symbol in declaring.GetMembers())
             {
                 switch (symbol)
                 {
-                    case IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor) && CatalogSignature.TryMethod(method) == key:
-                        members[key] = new(key, method.OriginalDefinition, null, declaring.OriginalDefinition);
+                    case IMethodSymbol method when method.MethodKind is not (MethodKind.StaticConstructor or MethodKind.Destructor)
+                        && CatalogSignature.TryMethod(method) is { } methodText && CatalogSignature.Normalize(methodText) == wanted:
+                        members[methodText] = new(methodText, method.OriginalDefinition, null, declaring.OriginalDefinition);
                         found = true;
                         break;
-                    case IFieldSymbol field when CatalogSignature.TryField(field) == key:
-                        members[key] = new(key, null, field.OriginalDefinition, declaring.OriginalDefinition);
+                    case IFieldSymbol field when CatalogSignature.TryField(field) is { } fieldText && CatalogSignature.Normalize(fieldText) == wanted:
+                        members[fieldText] = new(fieldText, null, field.OriginalDefinition, declaring.OriginalDefinition);
                         found = true;
                         break;
                 }
                 if (found) break;
             }
-            if (!found) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}'");
+            if (!found) errors.Add($"{where}: {declaring} has no member whose canonical text is '{key}' (as the drift test writes it: no value-type marker on the declaring type, no static or instance word on a field)");
             else types[CatalogSignature.Definition(declaring)] = declaring.OriginalDefinition;
         }
     }
@@ -250,7 +255,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             text.Append("// no entry (the seam states no such shape): ").Append(note.Replace("\r", " ").Replace("\n", " ")).Append('\n');
         text.Append("namespace ").Append(CatalogueNamespace).Append(";\n\n");
         text.Append("/// <summary>THE CATALOGUE of the runtime and base-library members a lowered module names (kb/Work PB6850), generated from the runtime's [GeneratedCodeCallable] members and the *.members.txt manifest.</summary>\n");
-        text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"WiseOwl.Cobol.Compiler.SourceGen.RuntimeMembersGenerator\", \"1.0\")]\n");
+        text.Append("[global::System.CodeDom.Compiler.GeneratedCode(\"WiseOwl.Cobol.Backend.Cil.SourceGen.RuntimeMembersGenerator\", \"1.0\")]\n");
         text.Append("internal static class RuntimeMembers\n{\n");
 
         // container names: the simple name, qualified by the namespace when two types share it
@@ -277,8 +282,14 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
                 foreach (var m in group)
                 {
                     string name = group.Key;
-                    if (overloaded) name += "_" + Disambiguator(m.Entry.Value, includeReturn: false);
-                    if (used.Contains(name)) name += "_" + Disambiguator(m.Entry.Value, includeReturn: true);
+                    if (overloaded)
+                    {
+                        // every overload that shares its parameter types with another is told apart by its return type, none by order
+                        string byParameters = Disambiguator(m.Entry.Value, includeReturn: false);
+                        bool shared = group.Count(o => Disambiguator(o.Entry.Value, includeReturn: false) == byParameters) > 1;
+                        name += "_" + (shared ? Disambiguator(m.Entry.Value, includeReturn: true) : byParameters);
+                    }
+                    if (ObjectMemberNames.Contains(name)) name += "_"; // a name of System.Object's would hide it (CS0108)
                     string unique = name;
                     for (int i = 2; used.Contains(unique); i++) unique = name + "_" + i;
                     used.Add(unique);

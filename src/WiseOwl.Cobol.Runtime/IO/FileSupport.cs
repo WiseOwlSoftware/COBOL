@@ -125,6 +125,7 @@ public enum WriteAdvanceKind : byte
 /// statement's BEFORE/AFTER words.</param>
 /// <param name="Lines">The phrase's single line count (§2023:14.9.51.4 GR25 a)–d)); <c>-1</c> is ADVANCING PAGE,
 /// which §2023:14.9.51.3 SR17 forbids when both words are written.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct WriteAdvance(WriteAdvanceKind Kind, int Lines)
 {

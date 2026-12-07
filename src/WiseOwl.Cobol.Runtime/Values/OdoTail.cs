@@ -42,6 +42,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// occurrence has no next one, so the table ends <paramref name="Trailing"/> units short of its stride count. A table
 /// that begins inside a character (<paramref name="Lead"/> above zero) then ends a character earlier than the stride count
 /// says (kb/Work PB3167 review R1-1).</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead = 0, int PositionsPerCharacter = 1,
                                       int Trailing = 0)

@@ -275,7 +275,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     {
         _il.EmitArgument(IlOp.Ldarg, 0);
         _il.Emit(IlOp.Ldfld, item.Field);
-        if (!item.Wide) _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Implicit));
+        if (!item.Wide) _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Implicit_Int64));
     }
 
     /// <summary>Store into <paramref name="receiver"/> the integer <paramref name="pushValue"/> pushes (an
@@ -288,7 +288,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
         _il.Emit(IlOp.Ldsflda, receiver.Profile);
         _il.Emit(IlOp.Ldc_I4, (int)rounding);
         _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding));
-        if (!receiver.Wide) _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Explicit));
+        if (!receiver.Wide) _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Explicit_Int128_Returns_Int64));
         _il.Emit(IlOp.Stfld, receiver.Field);
     }
 }

@@ -37,5 +37,6 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// exactly the distinction this nullability exists to make.</param>
 /// <param name="Top">The top margin (GR4, integer-3 / data-name-3); 0 when the phrase is absent (GR1).</param>
 /// <param name="Bottom">The bottom margin (GR5, integer-4 / data-name-4); 0 when absent (GR1).</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct LinagePage(int Body, int? Footing, int Top, int Bottom);

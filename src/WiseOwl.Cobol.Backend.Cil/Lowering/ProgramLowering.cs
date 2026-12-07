@@ -280,7 +280,7 @@ internal sealed class ProgramLowering
         if (value >= long.MinValue && value <= long.MaxValue)
         {
             il.Emit(IlOp.Ldc_I8, (long)value);
-            il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Implicit));
+            il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Implicit_Int64));
             return;
         }
         var number = (Int128)value;

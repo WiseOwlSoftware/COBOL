@@ -56,6 +56,7 @@ public static class CobolSort
     /// FIXED run: the record image the store holds is contiguous (§2023:8.5.1.11.2), so the key's byte positions in THIS
     /// record are found by the same take step that decomposes it (<see cref="CobolContiguousLayout.Position"/>).
     /// Null for every key no variable-length member precedes — its window is the same in every record.</para></summary>
+    [method: GeneratedCodeCallable]
     [GeneratedCodeCallable]
     public readonly record struct Key(int Offset, int Length, bool Descending, KeyClass Class, NumProfile Profile,
         CobolContiguousLayout? Layout = null)

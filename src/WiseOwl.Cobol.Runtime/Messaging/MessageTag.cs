@@ -57,6 +57,7 @@ public readonly struct MessageTag
     internal long Message { get; }
 
     /// <summary>True when this tag holds the null content.</summary>
+    [GeneratedCodeCallable]
     public bool IsNull => Party == MessageParty.None;
 
     /// <summary>ISO §2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or message server

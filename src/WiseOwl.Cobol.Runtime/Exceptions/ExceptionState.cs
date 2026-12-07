@@ -2010,6 +2010,7 @@ public static class ExceptionState
 
 
     /// <inheritdoc cref="ExceptionEngine.DataPtrNullChecking"/>
+    [GeneratedCodeCallable]
     public static bool DataPtrNullChecking
     {
         get => E.DataPtrNullChecking;
@@ -2023,6 +2024,7 @@ public static class ExceptionState
     public static CobolImplementorFatalException DataPtrNullViolation(string detail) => E.DataPtrNullViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundPtrChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundPtrChecking
     {
         get => E.BoundPtrChecking;
@@ -2044,6 +2046,7 @@ public static class ExceptionState
     public static CobolImplementorFatalException BoundPtrViolation(string detail) => E.BoundPtrViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SizeAddressChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeAddressChecking
     {
         get => E.SizeAddressChecking;
@@ -2054,6 +2057,7 @@ public static class ExceptionState
     public static void SizeAddressError(string detail) => E.SizeAddressError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SizeOverflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeOverflowChecking
     {
         get => E.SizeOverflowChecking;
@@ -2061,6 +2065,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.SizeUnderflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeUnderflowChecking
     {
         get => E.SizeUnderflowChecking;
@@ -2068,9 +2073,11 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.SizeChecksEnabled"/>
+    [GeneratedCodeCallable]
     public static SizeChecks SizeChecksEnabled => E.SizeChecksEnabled;
 
     /// <inheritdoc cref="ExceptionEngine.SizeTruncationChecking"/>
+    [GeneratedCodeCallable]
     public static bool SizeTruncationChecking
     {
         get => E.SizeTruncationChecking;
@@ -2078,6 +2085,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.RangePtrChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangePtrChecking
     {
         get => E.RangePtrChecking;
@@ -2088,6 +2096,7 @@ public static class ExceptionState
     public static void RangePtrError(string detail) => E.RangePtrError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundSubscriptChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundSubscriptChecking
     {
         get => E.BoundSubscriptChecking;
@@ -2098,6 +2107,7 @@ public static class ExceptionState
     public static void SubscriptError(string detail) => E.SubscriptError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ProgramArgOmittedChecking"/>
+    [GeneratedCodeCallable]
     public static bool ProgramArgOmittedChecking
     {
         get => E.ProgramArgOmittedChecking;
@@ -2105,6 +2115,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FunctionArgOmittedChecking"/>
+    [GeneratedCodeCallable]
     public static bool FunctionArgOmittedChecking
     {
         get => E.FunctionArgOmittedChecking;
@@ -2112,6 +2123,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.OoArgOmittedChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoArgOmittedChecking
     {
         get => E.OoArgOmittedChecking;
@@ -2119,6 +2131,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.OoResourceChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoResourceChecking
     {
         get => E.OoResourceChecking;
@@ -2129,6 +2142,7 @@ public static class ExceptionState
     public static void OoResourceError(string detail) => E.OoResourceError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundOdoChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundOdoChecking
     {
         get => E.BoundOdoChecking;
@@ -2139,6 +2153,7 @@ public static class ExceptionState
     public static void OdoError(string detail) => E.OdoError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.RangeIndexChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangeIndexChecking
     {
         get => E.RangeIndexChecking;
@@ -2149,6 +2164,7 @@ public static class ExceptionState
     public static void RangeIndexError(string detail) => E.RangeIndexError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.RangeInspectSizeChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangeInspectSizeChecking
     {
         get => E.RangeInspectSizeChecking;
@@ -2159,6 +2175,7 @@ public static class ExceptionState
     public static void RangeInspectSizeError(string detail) => E.RangeInspectSizeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OoConformanceChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoConformanceChecking
     {
         get => E.OoConformanceChecking;
@@ -2169,6 +2186,7 @@ public static class ExceptionState
     public static void OoConformanceError(string detail) => E.OoConformanceError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OoNullChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoNullChecking
     {
         get => E.OoNullChecking;
@@ -2182,6 +2200,7 @@ public static class ExceptionState
     public static CobolImplementorFatalException OoNullViolation(string detail) => E.OoNullViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OoMethodChecking"/>
+    [GeneratedCodeCallable]
     public static bool OoMethodChecking
     {
         get => E.OoMethodChecking;
@@ -2203,6 +2222,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowSearchChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowSearchChecking
     {
         get => E.FlowSearchChecking;
@@ -2213,6 +2233,7 @@ public static class ExceptionState
     public static void FlowSearchError(string detail) => E.FlowSearchError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowReleaseChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowReleaseChecking
     {
         get => E.FlowReleaseChecking;
@@ -2223,6 +2244,7 @@ public static class ExceptionState
     public static void FlowReleaseError(string detail) => E.FlowReleaseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowCommitChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowCommitChecking
     {
         get => E.FlowCommitChecking;
@@ -2230,6 +2252,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowRollbackChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowRollbackChecking
     {
         get => E.FlowRollbackChecking;
@@ -2237,6 +2260,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowApplyCommitChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowApplyCommitChecking
     {
         get => E.FlowApplyCommitChecking;
@@ -2244,6 +2268,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.FlowReturnChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowReturnChecking
     {
         get => E.FlowReturnChecking;
@@ -2254,6 +2279,7 @@ public static class ExceptionState
     public static void FlowReturnError(string detail) => E.FlowReturnError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeReturnChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeReturnChecking
     {
         get => E.SortMergeReturnChecking;
@@ -2264,6 +2290,7 @@ public static class ExceptionState
     public static void SortMergeReturnError(string detail) => E.SortMergeReturnError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeActiveChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeActiveChecking
     {
         get => E.SortMergeActiveChecking;
@@ -2274,6 +2301,7 @@ public static class ExceptionState
     public static void SortMergeActiveError(string detail) => E.SortMergeActiveError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeFileOpenChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeFileOpenChecking
     {
         get => E.SortMergeFileOpenChecking;
@@ -2284,6 +2312,7 @@ public static class ExceptionState
     public static void SortMergeFileOpenError(string detail) => E.SortMergeFileOpenError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeReleaseChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeReleaseChecking
     {
         get => E.SortMergeReleaseChecking;
@@ -2294,6 +2323,7 @@ public static class ExceptionState
     public static void SortMergeReleaseError(string detail) => E.SortMergeReleaseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SortMergeSequenceChecking"/>
+    [GeneratedCodeCallable]
     public static bool SortMergeSequenceChecking
     {
         get => E.SortMergeSequenceChecking;
@@ -2304,6 +2334,7 @@ public static class ExceptionState
     public static void SortMergeSequenceError(string detail) => E.SortMergeSequenceError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowReportChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowReportChecking
     {
         get => E.FlowReportChecking;
@@ -2314,6 +2345,7 @@ public static class ExceptionState
     public static void FlowReportError(string detail) => E.FlowReportError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowUseChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowUseChecking
     {
         get => E.FlowUseChecking;
@@ -2325,6 +2357,7 @@ public static class ExceptionState
     public static void FlowUseError(string detail) => E.FlowUseError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowGlobalGobackChecking
     {
         get => E.FlowGlobalGobackChecking;
@@ -2336,6 +2369,7 @@ public static class ExceptionState
     public static void FlowGlobalGobackError(string detail) => E.FlowGlobalGobackError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitChecking"/>
+    [GeneratedCodeCallable]
     public static bool FlowGlobalExitChecking
     {
         get => E.FlowGlobalExitChecking;
@@ -2347,6 +2381,7 @@ public static class ExceptionState
     public static void FlowGlobalExitError(string detail) => E.FlowGlobalExitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportActiveChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportActiveChecking
     {
         get => E.ReportActiveChecking;
@@ -2357,6 +2392,7 @@ public static class ExceptionState
     public static void ReportActiveError(string detail) => E.ReportActiveError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportInactiveChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportInactiveChecking
     {
         get => E.ReportInactiveChecking;
@@ -2367,6 +2403,7 @@ public static class ExceptionState
     public static void ReportInactiveError(string detail) => E.ReportInactiveError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportFileModeChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportFileModeChecking
     {
         get => E.ReportFileModeChecking;
@@ -2377,6 +2414,7 @@ public static class ExceptionState
     public static void ReportFileModeError(string detail) => E.ReportFileModeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportSumSizeChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportSumSizeChecking
     {
         get => E.ReportSumSizeChecking;
@@ -2387,6 +2425,7 @@ public static class ExceptionState
     public static void ReportSumSizeError(string detail) => E.ReportSumSizeError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportVaryingChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportVaryingChecking
     {
         get => E.ReportVaryingChecking;
@@ -2397,6 +2436,7 @@ public static class ExceptionState
     public static void ReportVaryingError(string detail) => E.ReportVaryingError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportNotTerminatedChecking
     {
         get => E.ReportNotTerminatedChecking;
@@ -2407,6 +2447,7 @@ public static class ExceptionState
     public static void ReportNotTerminatedError() => E.ReportNotTerminatedError();
 
     /// <inheritdoc cref="ExceptionEngine.ReportLineOverlapChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportLineOverlapChecking
     {
         get => E.ReportLineOverlapChecking;
@@ -2417,6 +2458,7 @@ public static class ExceptionState
     public static bool ReportLineOverlapError(string detail) => E.ReportLineOverlapError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportPageLimitChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportPageLimitChecking
     {
         get => E.ReportPageLimitChecking;
@@ -2427,6 +2469,7 @@ public static class ExceptionState
     public static bool ReportPageLimitError(string detail) => E.ReportPageLimitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportColumnOverlapChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportColumnOverlapChecking
     {
         get => E.ReportColumnOverlapChecking;
@@ -2437,6 +2480,7 @@ public static class ExceptionState
     public static bool ReportColumnOverlapError(string detail) => E.ReportColumnOverlapError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ReportPageWidthChecking"/>
+    [GeneratedCodeCallable]
     public static bool ReportPageWidthChecking
     {
         get => E.ReportPageWidthChecking;
@@ -2447,6 +2491,7 @@ public static class ExceptionState
     public static void ReportPageWidthError(string detail) => E.ReportPageWidthError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundTableLimitChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundTableLimitChecking
     {
         get => E.BoundTableLimitChecking;
@@ -2457,6 +2502,7 @@ public static class ExceptionState
     public static void BoundTableLimitError(string detail) => E.BoundTableLimitError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.OrderNotSupportedChecking"/>
+    [GeneratedCodeCallable]
     public static bool OrderNotSupportedChecking
     {
         get => E.OrderNotSupportedChecking;
@@ -2467,6 +2513,7 @@ public static class ExceptionState
     public static void OrderNotSupportedError(string detail) => E.OrderNotSupportedError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleMissingChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleMissingChecking
     {
         get => E.LocaleMissingChecking;
@@ -2477,6 +2524,7 @@ public static class ExceptionState
     public static void LocaleMissingError(string detail) => E.LocaleMissingError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleInvalidPtrChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleInvalidPtrChecking
     {
         get => E.LocaleInvalidPtrChecking;
@@ -2487,6 +2535,7 @@ public static class ExceptionState
     public static void LocaleInvalidPtrError(string detail) => E.LocaleInvalidPtrError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleIncompatibleChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleIncompatibleChecking
     {
         get => E.LocaleIncompatibleChecking;
@@ -2497,6 +2546,7 @@ public static class ExceptionState
     public static void LocaleIncompatibleError(string detail) => E.LocaleIncompatibleError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleInvalidChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleInvalidChecking
     {
         get => E.LocaleInvalidChecking;
@@ -2507,6 +2557,7 @@ public static class ExceptionState
     public static void LocaleInvalidError(string detail) => E.LocaleInvalidError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.LocaleSizeChecking"/>
+    [GeneratedCodeCallable]
     public static bool LocaleSizeChecking
     {
         get => E.LocaleSizeChecking;
@@ -2529,6 +2580,7 @@ public static class ExceptionState
     public static void RestoreChecking(CheckingFlags saved) => E.RestoreChecking(saved);
 
     /// <inheritdoc cref="ExceptionEngine.ArgumentFunctionChecking"/>
+    [GeneratedCodeCallable]
     public static bool ArgumentFunctionChecking
     {
         get => E.ArgumentFunctionChecking;
@@ -2554,6 +2606,7 @@ public static class ExceptionState
     public static string ArgumentErrorSpaces(string detail, int positions) => E.ArgumentErrorSpaces(detail, positions);
 
     /// <inheritdoc cref="ExceptionEngine.DataConversionChecking"/>
+    [GeneratedCodeCallable]
     public static bool DataConversionChecking
     {
         get => E.DataConversionChecking;
@@ -2564,6 +2617,7 @@ public static class ExceptionState
     public static void DataConversionError(string detail) => E.DataConversionError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundOverflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundOverflowChecking
     {
         get => E.BoundOverflowChecking;
@@ -2574,6 +2628,7 @@ public static class ExceptionState
     public static void BoundOverflowError(string detail) => E.BoundOverflowError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundSetChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundSetChecking
     {
         get => E.BoundSetChecking;
@@ -2584,6 +2639,7 @@ public static class ExceptionState
     public static void BoundSetError(string detail) => E.BoundSetError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.RangeInvalidChecking"/>
+    [GeneratedCodeCallable]
     public static bool RangeInvalidChecking
     {
         get => E.RangeInvalidChecking;
@@ -2594,6 +2650,7 @@ public static class ExceptionState
     public static void RangeInvalidError(string detail) => E.RangeInvalidError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.StorageNotAvailChecking"/>
+    [GeneratedCodeCallable]
     public static bool StorageNotAvailChecking
     {
         get => E.StorageNotAvailChecking;
@@ -2604,6 +2661,7 @@ public static class ExceptionState
     public static void StorageNotAvailError(string detail) => E.StorageNotAvailError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
+    [GeneratedCodeCallable]
     public static bool BoundRefModChecking
     {
         get => E.BoundRefModChecking;
@@ -2615,6 +2673,7 @@ public static class ExceptionState
     public static void RefModViolation(string detail) => E.RefModViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.PerformVaryingChecking"/>
+    [GeneratedCodeCallable]
     public static bool PerformVaryingChecking
     {
         get => E.PerformVaryingChecking;
@@ -2626,6 +2685,7 @@ public static class ExceptionState
     public static void PerformVaryingIndexError(long value, string detail) => E.PerformVaryingIndexError(value, detail);
 
     /// <inheritdoc cref="ExceptionEngine.FloatNotFiniteChecking"/>
+    [GeneratedCodeCallable]
     public static bool FloatNotFiniteChecking
     {
         get => E.FloatNotFiniteChecking;
@@ -2636,6 +2696,7 @@ public static class ExceptionState
     public static void FloatNotFiniteError(string detail) => E.FloatNotFiniteError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleChecking"/>
+    [GeneratedCodeCallable]
     public static bool DataIncompatibleChecking
     {
         get => E.DataIncompatibleChecking;
@@ -2655,6 +2716,7 @@ public static class ExceptionState
     public static string? DataIncompatibleDeferEnd() => E.DataIncompatibleDeferEnd();
 
     /// <inheritdoc cref="ExceptionEngine.FloatOverflowChecking"/>
+    [GeneratedCodeCallable]
     public static bool FloatOverflowChecking
     {
         get => E.FloatOverflowChecking;
@@ -2665,6 +2727,7 @@ public static class ExceptionState
     public static void FloatOverflowError(string detail) => E.FloatOverflowError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.ExternalFormatConflictChecking"/>
+    [GeneratedCodeCallable]
     public static bool ExternalFormatConflictChecking
     {
         get => E.ExternalFormatConflictChecking;
@@ -2672,6 +2735,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.ExternalDataMismatchChecking"/>
+    [GeneratedCodeCallable]
     public static bool ExternalDataMismatchChecking
     {
         get => E.ExternalDataMismatchChecking;
@@ -2679,6 +2743,7 @@ public static class ExceptionState
     }
 
     /// <inheritdoc cref="ExceptionEngine.ExternalFileMismatchChecking"/>
+    [GeneratedCodeCallable]
     public static bool ExternalFileMismatchChecking
     {
         get => E.ExternalFileMismatchChecking;

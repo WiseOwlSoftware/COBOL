@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 
-namespace WiseOwl.Cobol.Compiler.SourceGen;
+namespace WiseOwl.Cobol.Backend.Cil.SourceGen;
 
 /// <summary>
 /// THE CANONICAL SIGNATURE TEXT of a type or a member (kb/Work PB6850), written from a compiled symbol. One grammar serves
@@ -40,6 +40,25 @@ internal static class CatalogSignature
     {
         var text = new StringBuilder();
         AppendNamed(text, type.OriginalDefinition, withArguments: false);
+        return text.ToString();
+    }
+
+    /// <summary>A key with the facts a member REFERENCE cannot state removed (the form the drift test's census prints and the
+    /// manifest accepts): the declaring type's value-type marker and the enclosing types' (<c>Ns.~Outer+Inner</c>), and a
+    /// field's <c>static</c> or <c>instance</c> word. The drift test's <c>CanonicalSignatures.Normalize</c> is its twin.</summary>
+    public static string Normalize(string key)
+    {
+        int declaringEnd = key.IndexOf("::", StringComparison.Ordinal);
+        if (declaringEnd < 0) return key.Replace("~", "");
+        string head = key.Substring(0, declaringEnd), rest = key.Substring(declaringEnd);
+        foreach (string word in new[] { "field static ", "field instance " })
+            if (head.StartsWith(word, StringComparison.Ordinal)) head = "field " + head.Substring(word.Length);
+        int space = head.LastIndexOf(' ');
+        head = head.Substring(0, space + 1) + head.Substring(space + 1).Replace("~", "");
+        // an enclosing type's marker follows a namespace dot or the assembly's bracket
+        var text = new StringBuilder(head + rest);
+        for (int i = text.Length - 1; i > 0; i--)
+            if (text[i] == '~' && (text[i - 1] == '.' || text[i - 1] == ']')) text.Remove(i, 1);
         return text.ToString();
     }
 
@@ -135,7 +154,11 @@ internal static class CatalogSignature
                 return;
             case IArrayTypeSymbol:
                 throw new UnsupportedShapeException($"the catalogue states no multi-dimensional array: {type}");
-            case IPointerTypeSymbol or IFunctionPointerTypeSymbol or IDynamicTypeSymbol:
+            case IPointerTypeSymbol pointer:
+                AppendType(text, pointer.PointedAtType);
+                text.Append('*');
+                return;
+            case IFunctionPointerTypeSymbol or IDynamicTypeSymbol:
                 throw new UnsupportedShapeException($"the catalogue states no {type.TypeKind} type: {type}");
             case ITypeParameterSymbol parameter:
                 text.Append(parameter.TypeParameterKind == TypeParameterKind.Method ? "!!" : "!").Append(parameter.Ordinal);
@@ -158,7 +181,7 @@ internal static class CatalogSignature
         if (type.IsValueType) text.Append('~');
         text.Append('[').Append(type.ContainingAssembly.Name).Append(']');
         AppendName(text, type, leaf: true);
-        if (withArguments && type.IsGenericType && !SymbolEqualityComparer.Default.Equals(type, type.OriginalDefinition))
+        if (withArguments && type.IsGenericType)
         {
             text.Append('<');
             for (int i = 0; i < type.TypeArguments.Length; i++)

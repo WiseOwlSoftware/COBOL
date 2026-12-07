@@ -10,10 +10,12 @@ namespace WiseOwl.Cobol.Runtime;
 /// storage has ended — FREE, the end of the activation that owned it, a CANCEL — the address is no longer a valid
 /// address of storage (§2023:13.18.5.4 GR4), which <c>CobolPtr.Deref</c> tests.
 /// </summary>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class CellPointer(StorageCell cell, long offset, int generation) : ManagedPointer
 {
     /// <summary>A pointer into the cell's CURRENT life.</summary>
+    [GeneratedCodeCallable]
     public CellPointer(StorageCell cell, long offset) : this(cell, offset, cell.Generation) { }
 
     /// <summary>The <see cref="StorageCell.Generation"/> this pointer was taken in.</summary>

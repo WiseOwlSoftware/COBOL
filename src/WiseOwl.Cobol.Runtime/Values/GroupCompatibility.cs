@@ -33,6 +33,7 @@ public enum GroupAtomKind
 /// <param name="ElementChars">A table's one-occurrence character length; zero otherwise.</param>
 /// <param name="Element">A table's element atoms when the element is a GROUP (§2023:8.5.1.12.3's "their elements are
 /// compatible" recurses into them); null for an elementary element and for every non-table atom.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int ElementBytes = 0, int ElementChars = 0,
     GroupAtom[]? Element = null)

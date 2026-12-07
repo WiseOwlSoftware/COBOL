@@ -87,6 +87,7 @@ internal sealed class SignatureReader
         {
             if (TryEat("[]")) type = _module.ArrayOf(type);
             else if (TryEat("&")) type = _module.ByRef(type);
+            else if (TryEat("*")) throw Fail("the seam has no pointer type: a catalogue entry that states one is never imported");
             else if (TryEat(" modreq(")) type = Modified(type, required: true);
             else if (TryEat(" modopt(")) type = Modified(type, required: false);
             else return type;
@@ -146,7 +147,7 @@ internal sealed class SignatureReader
         Expect("[");
         string assembly = ReadWhile(c => c != ']');
         Expect("]");
-        string name = ReadWhile(c => c is not ('<' or '>' or ',' or '(' or ')' or '[' or ']' or '&' or ' ' or ':'));
+        string name = ReadWhile(c => c is not ('<' or '>' or ',' or '(' or ')' or '[' or ']' or '&' or '*' or ' ' or ':'));
         if (name.Length == 0) throw Fail("a type has no name");
         if (assembly == "System.Runtime" && name.StartsWith(IlPrimitiveType.ClrNamespace + ".", StringComparison.Ordinal)
             && IlPrimitiveType.IsClrName(name[(IlPrimitiveType.ClrNamespace.Length + 1)..]))
