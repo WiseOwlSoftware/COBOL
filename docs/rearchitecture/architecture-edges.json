@@ -541,6 +541,10 @@
     ],
     [
       "backend.cil",
+      "lowering"
+    ],
+    [
+      "backend.cil",
       "compiler.backend"
     ],
     [

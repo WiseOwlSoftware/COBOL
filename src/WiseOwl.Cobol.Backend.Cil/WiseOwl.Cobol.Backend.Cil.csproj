@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- The bound tree and the back-end contract. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
+    <!-- The construct families (EmitFamilies) the refusals name and the emit tree the IL printer will print (kb/Work PB6838, PB6855). -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Lowering\WiseOwl.Cobol.Lowering.csproj" />
     <!-- Build-time source generator: emits RuntimeMembers (the catalogue every CIL reference is imported from, kb/Work PB6850)
          from the runtime's [GeneratedCodeCallable] members and Catalog/base-library.members.txt. Analyzer-only. -->
     <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil.SourceGen\WiseOwl.Cobol.Backend.Cil.SourceGen.csproj"
