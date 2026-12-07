@@ -16,6 +16,7 @@ ActivationDescription.get_AnyLength	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobo
 ActivationDescription.get_AnyLengthClauses	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_AnyLengthClauses()string
 ActivationDescription.get_Atoms	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_Atoms()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[]
 ActivationDescription.get_BinaryWidth	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_BinaryWidth()bool
+ActivationDescription.get_ByValue	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_ByValue()bool
 ActivationDescription.get_Category	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_Category()string
 ActivationDescription.get_ClausePhrases	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_ClausePhrases()string[]
 ActivationDescription.get_Clauses	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_Clauses()string
@@ -27,6 +28,7 @@ ActivationDescription.get_ObjectClasses	instance [WiseOwl.Cobol.Runtime]WiseOwl.
 ActivationDescription.get_ObjectInterfaces	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_ObjectInterfaces()string[]
 ActivationDescription.get_ObjectKind	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_ObjectKind()~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ObjectReferenceKind
 ActivationDescription.get_ObjectName	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_ObjectName()string
+ActivationDescription.get_ObjectNameIsParameter	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_ObjectNameIsParameter()bool
 ActivationDescription.get_Omitted	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_Omitted()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription
 ActivationDescription.get_Only	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_Only()bool
 ActivationDescription.get_Optional	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::get_Optional()bool
@@ -40,6 +42,7 @@ ActivationDescription.set_AnyLength	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobo
 ActivationDescription.set_AnyLengthClauses	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_AnyLengthClauses(string)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_Atoms	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_Atoms([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[])void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_BinaryWidth	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_BinaryWidth(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
+ActivationDescription.set_ByValue	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_ByValue(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_Category	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_Category(string)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_ClausePhrases	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_ClausePhrases(string[])void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_Clauses	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_Clauses(string)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
@@ -51,6 +54,7 @@ ActivationDescription.set_ObjectClasses	instance [WiseOwl.Cobol.Runtime]WiseOwl.
 ActivationDescription.set_ObjectInterfaces	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_ObjectInterfaces(string[])void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_ObjectKind	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_ObjectKind(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ObjectReferenceKind)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_ObjectName	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_ObjectName(string)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
+ActivationDescription.set_ObjectNameIsParameter	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_ObjectNameIsParameter(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_Only	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_Only(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_Optional	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_Optional(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 ActivationDescription.set_PointerType	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ActivationDescription::set_PointerType(string)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)

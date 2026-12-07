@@ -1,4 +1,4 @@
-## Program shell steps 2 to 5: the interface-default rules and the host-route exemption (checkpoint 1)
+## Program shell step 2: data initialization as emit-tree nodes, and the interface-default rules
 
 PB6879's second review left two leads. R2-1: a test split a string literal to dodge OneHostSurfaceDriftTests; the file now states the literal and carries an `AbiTests` entry with its reason. R2-2: rule D17 matched interface default bodies by member name only, accepted a diamond (two listed interfaces each defaulting one base member, CS8705) and skipped static abstract properties and operators. D17 now keys defaults by signature, refuses the diamond and models every static abstract member kind. The runtime has no such interface today, so the change is latent protection. Targeted tests: InterfaceImplementationRulesTests and EmitDeclarationRulesTests 80 passed; OneHostSurfaceDriftTests 2 passed.
 
@@ -27,3 +27,7 @@ Profile references (`in _P_<uid>`) need the unit's class: `EmitContext.UnitType`
 Then `GroupAtomTable` keys its fields on the atoms' node (`EmitTreeDump`), not printed C#; `ActivationDescriptionTree.Of` and `.Atoms` replace `RuntimeApi.ActivationDescriptionNew` and `GroupAtomsNew`; `ObjectNameIsParameter` and `ByValue` became `[GeneratedCodeCallable]` so the node form can name them. `RegisteredFormal` and `RegisteredReturning` take the profile and the description as nodes through holes; the landing arm stays text because its `MovedRecord` is the MOVE emitter's.
 
 Proof: `compare_oracle.py --conversion` over AlphanumericData, ZonedIntegerData, BinaryPackedData, EditedData, NationalAndBooleanData, FloatingData, Tables, GroupRecords, ParametersAndLinkage: CONVERSION, 8814 of 24324 cases moved, Roslyn IL and diagnostics identical. Unit tests 45626 and RepoDrift 330 passed after repairing seven drift tests that read the old text signatures (and re-pinning the call ABI hash, whose fixture text moved, and the hand-throw pins). Stop-rule numbers: converted lines about 1,960 against 2,250; printer lines 0 against 500.
+
+### Landing step 2 alone (decision 9)
+
+Step 2 lands as its own unit; steps 3 to 5 (program class, dispatch, host entry, registrar, unit emitters, use tier) continue on a successor branch. The merge with origin/main met PB6872's numeric MOVE, which had replaced the recursive profile emission with `RecordStructEmitter.ProfiledItems` and handed `TreeEmission` the unit's own profile names. The resolution keeps `ProfiledItems` as the one enumeration of profiled items and `NumProfileTree.Of` as the one profile builder. The branch's step 2 had marked `ByValue` and `ObjectNameIsParameter` `[GeneratedCodeCallable]` without pinning them in `runtime-member-names.txt`; the four accessors are pinned now.
