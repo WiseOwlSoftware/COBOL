@@ -503,13 +503,13 @@ internal sealed class BinderDriver
         using var attributePosition = edition.At(pid);   // the PROGRAM-ID paragraph, for the repeat / 0886 / 0887 messages
         var initialAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().INITIAL_() is not null).ToArray(),
-            group, "the INITIAL attribute", "11.10.2", clause1985: "X.3.1.2");
+            group, "the INITIAL attribute", "11.10.2", clause1985: "X.3.1.2", construct: null);
         var commonAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().COMMON() is not null).ToArray(),
-            group, "the COMMON attribute", "11.10.2", clause1985: "X.3.1.2");
+            group, "the COMMON attribute", "11.10.2", clause1985: "X.3.1.2", construct: null);
         var recursiveAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().RECURSIVE() is not null).ToArray(),
-            group, "the RECURSIVE attribute", "11.10.2", clause1985: null);
+            group, "the RECURSIVE attribute", "11.10.2", clause1985: null, ConstructRegistry.Row(Constructs.ProgramIdRecursive2002));
         bool initial = initialAttr is not null, common = commonAttr is not null, recursive = recursiveAttr is not null;
 
         // §2023:11.10.3 SR5 / SR6 — the CONTAINER chain ("directly or indirectly contains this program"). SR5 reads the

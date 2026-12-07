@@ -193,25 +193,49 @@ public sealed class GobackGeneralFormatTests
         else EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0900");
     }
 
-    /// <summary>kb/Work PB6444 — an alternative COBOL-85 lacks has no 1985 clause, so at --std 85 the repeat message cites the
-    /// §2023 clause with its own standard and never a 1985 locator composed from the later clause number (which no 1985 text
-    /// holds). INITIAL, which §1985:X.3.1.2 prints, keeps its 1985 citation.</summary>
-    [Theory]
-    [InlineData("PBFM19 RECURSIVE RECURSIVE", "ISO §2023:11.10.2", "§1985:11.10.2")]
-    [InlineData("PBFM20 INITIAL INITIAL", "§1985:X.3.1.2", "§2023:11.10.2")]
-    public void ARepeatedAttribute_At85_CitesAClauseOfItsOwnEdition(string pid, string cited, string notCited)
+    /// <summary>A program of one paragraph, <paramref name="body"/>, with nothing else COBOL-85 lacks (no PROCEDURE DIVISION
+    /// RAISING header), so every error it draws at --std 85 is about the construct under test.</summary>
+    private static string Plain(string pid, string body) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. {pid}.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            {body}.
+
+        """;
+
+    /// <summary>kb/Work PB6881 — a repeated alternative COBOL-85 LACKS is the edition gate's to refuse, and the gate's refusal is
+    /// the program's one error: §2023:5.2.6.4's "only once" rule is not also applied to a phrase the edition does not have (it drew
+    /// a COBOL2104 citing a later standard beside the gate's COBOL0885). RECURSIVE begins in 2002; §1985:X.3.1.2 prints only
+    /// COMMON and INITIAL.</summary>
+    [Fact]
+    public void ARepeatedRecursiveAttribute_At85_DrawsTheEditionGatesErrorAlone()
     {
-        string message = EditionHarness.GetDiagnostics(Prog(pid, "STOP RUN"), 85).First(d => d.Contains(ChoiceRepeated));
-        Assert.Contains(cited, message);
-        Assert.DoesNotContain(notCited, message);
+        var errors = EditionHarness.GetDiagnostics(Plain("PBFM19 RECURSIVE RECURSIVE", "STOP RUN"), 85);
+        Assert.DoesNotContain(errors, d => d.Contains(ChoiceRepeated));
+        Assert.Contains("COBOL0885", Assert.Single(errors));
     }
 
+    /// <summary>kb/Work PB6444 — an alternative COBOL-85 HAS keeps the repetition rule at 85, and its message cites the 1985
+    /// clause (§1985:X.3.1.2 prints INITIAL in choice indicators), never the §2023 one.</summary>
     [Fact]
-    public void ARepeatedStatusPhrase_At85_CitesTheClauseOfItsOwnEdition()
+    public void ARepeatedInitialAttribute_At85_CitesTheClauseOfItsOwnEdition()
     {
-        string message = EditionHarness.GetDiagnostics(Prog("PBFM21", "GOBACK WITH ERROR STATUS 5 WITH NORMAL STATUS 6"), 85)
-            .First(d => d.Contains(ChoiceRepeated));
-        Assert.Contains("ISO §2023:14.9.18.2", message);
-        Assert.DoesNotContain("§1985:14.9.18.2", message);
+        string message = EditionHarness.GetDiagnostics(Plain("PBFM20 INITIAL INITIAL", "STOP RUN"), 85).First(d => d.Contains(ChoiceRepeated));
+        Assert.Contains("§1985:X.3.1.2", message);
+        Assert.DoesNotContain("§2023:11.10.2", message);
+    }
+
+    /// <summary>kb/Work PB6881 — the status phrase begins in 2023 (§2023:14.9.18.2), so at --std 85 a repeated status phrase is
+    /// refused by its edition gate alone (one COBOL0900), with no COBOL2104. GOBACK itself begins in 2002, so the statement's own
+    /// gate (COBOL0880) is the program's one other error.</summary>
+    [Fact]
+    public void ARepeatedStatusPhrase_At85_DrawsTheEditionGatesErrorAlone()
+    {
+        var errors = EditionHarness.GetDiagnostics(Plain("PBFM21", "GOBACK WITH ERROR STATUS 5 WITH NORMAL STATUS 6"), 85);
+        Assert.DoesNotContain(errors, d => d.Contains(ChoiceRepeated));
+        Assert.Contains("GOBACK WITH NORMAL/ERROR STATUS", Assert.Single(errors, d => d.Contains("COBOL0900")));
+        Assert.Single(errors, d => d.Contains("COBOL0880"));
+        Assert.Equal(2, errors.Count);
     }
 }
