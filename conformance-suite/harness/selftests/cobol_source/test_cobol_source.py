@@ -245,26 +245,6 @@ def case_special_registers_have_the_class_the_standard_gives(expect):
                  _issues(["       WORKING-STORAGE SECTION.", "       01 DEBUG-NAME PIC 9."], "DEBUG-NAME"), ["DEBUG-NAME"])
 
 
-def case_sum_counter_has_an_operational_sign(expect):
-    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
-                 "       REPORT SECTION.", "       RD R.", "       01 TYPE DETAIL.", "          02 SK COLUMN 3 PIC 999 SUM A.",
-                 "       PROCEDURE DIVISION.", "           DISPLAY SK.")
-    expect("a SUM clause's counter is numeric with an operational sign (§1985:XIII.3.19.4 GR1), its display the implementor's",
-           [i.why for i in T.display_issues(toks)] == ["a data item of class numeric (signed, its operational sign not separate)"])
-
-
-def case_symbolic_characters_are_the_implementors(expect):
-    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
-           "           SYMBOLIC CHARACTERS S1 S2 ARE 1 2 IN AL2 S3 IS 66", "           CLASS C1 IS 'A'.", ]
-    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X."]
-    got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *env, "       DATA DIVISION.", *data,
-                "       PROCEDURE DIVISION.", "           DISPLAY S1 S3 W C1.")
-    expect.equal("each symbolic-character is named, a CLASS name after them is not", sorted(
-        T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
-    expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
-                 [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
-
-
 def _storage(data, *statements):
     """The (operand, the start of why) of each storage issue of a one-unit program with WORKING-STORAGE `data`, a group
     holding the edited item E-ED, and `statements`."""
@@ -299,6 +279,29 @@ def case_storage_a_computational_item_written_only_by_its_own_description(expect
     expect.equal("no issue", _storage(data, *stmts), [])
     expect.equal("both items are offered to the rewrite, a RENAMES of one item alone with them", _offered(data, *stmts),
                  ["B", "BR", "P"])
+
+
+def case_storage_file_records(expect):
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                 "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
+                 "           SELECT K ASSIGN TO 'K'.", "       DATA DIVISION.", "       FILE SECTION.", "       FD F.",
+                 "       01 FR PIC X(4).", "       01 FN.", "          05 FB PIC S9(4) COMP.", "       FD K.",
+                 "       01 KR.", "          05 KB PIC S9(4) COMP.", "       WORKING-STORAGE SECTION.", "       01 W.",
+                 "          05 WB PIC S9(4) COMP.", "       01 V.", "          05 VB PIC S9(4) COMP.",
+                 "       PROCEDURE DIVISION.", "           READ F INTO W.", "           READ K.",
+                 "           WRITE KR FROM V.", "           DISPLAY 'X' FB WB KB VB.")
+    expect.equal("two records of one file share storage; READ INTO and WRITE FROM move a group as characters; a plain "
+                 "READ is judged by the declarations", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "KB", "WB"])
+
+
+def case_storage_overlapping_move(expect):
+    data = ["       01 A1.", "          05 AD PIC 9(6) VALUE 123456.", "       01 A2 REDEFINES A1.",
+            "          05 FILLER PIC X.", "          05 AN PIC 9(4).", "       01 W.", "          05 W1 PIC X(3).",
+            "          05 W2 PIC X(3).", "       01 T.", "          05 TX PIC X OCCURS 3."]
+    expect.equal("a MOVE between redefinitions or into an item of its own sender is undefined (§1985:VI.6.4.5); "
+                 "two items of one record that hold no one another and one entry are not",
+                 _storage(data, "MOVE AD TO AN", "MOVE W TO W2", "MOVE W1 TO W2", "MOVE TX (1) TO TX (2)"),
+                 [("MOVE AD TO AN", OVERLAP), ("MOVE W TO W2", OVERLAP)])
 
 
 def case_storage_redefines_either_way(expect):
@@ -338,27 +341,24 @@ def case_storage_written_as_characters(expect):
                  ["the MOVE at line 13 writes it as characters"])
 
 
-def case_storage_file_records(expect):
-    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
-                 "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'.",
-                 "           SELECT K ASSIGN TO 'K'.", "       DATA DIVISION.", "       FILE SECTION.", "       FD F.",
-                 "       01 FR PIC X(4).", "       01 FN.", "          05 FB PIC S9(4) COMP.", "       FD K.",
-                 "       01 KR.", "          05 KB PIC S9(4) COMP.", "       WORKING-STORAGE SECTION.", "       01 W.",
-                 "          05 WB PIC S9(4) COMP.", "       01 V.", "          05 VB PIC S9(4) COMP.",
-                 "       PROCEDURE DIVISION.", "           READ F INTO W.", "           READ K.",
-                 "           WRITE KR FROM V.", "           DISPLAY 'X' FB WB KB VB.")
-    expect.equal("two records of one file share storage; READ INTO and WRITE FROM move a group as characters; a plain "
-                 "READ is judged by the declarations", sorted(i.operand for i in T.storage_issues(toks)), ["FB", "KB", "WB"])
+def case_sum_counter_has_an_operational_sign(expect):
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                 "       REPORT SECTION.", "       RD R.", "       01 TYPE DETAIL.", "          02 SK COLUMN 3 PIC 999 SUM A.",
+                 "       PROCEDURE DIVISION.", "           DISPLAY SK.")
+    expect("a SUM clause's counter is numeric with an operational sign (§1985:XIII.3.19.4 GR1), its display the implementor's",
+           [i.why for i in T.display_issues(toks)] == ["a data item of class numeric (signed, its operational sign not separate)"])
 
 
-def case_storage_overlapping_move(expect):
-    data = ["       01 A1.", "          05 AD PIC 9(6) VALUE 123456.", "       01 A2 REDEFINES A1.",
-            "          05 FILLER PIC X.", "          05 AN PIC 9(4).", "       01 W.", "          05 W1 PIC X(3).",
-            "          05 W2 PIC X(3).", "       01 T.", "          05 TX PIC X OCCURS 3."]
-    expect.equal("a MOVE between redefinitions or into an item of its own sender is undefined (§1985:VI.6.4.5); "
-                 "two items of one record that hold no one another and one entry are not",
-                 _storage(data, "MOVE AD TO AN", "MOVE W TO W2", "MOVE W1 TO W2", "MOVE TX (1) TO TX (2)"),
-                 [("MOVE AD TO AN", OVERLAP), ("MOVE W TO W2", OVERLAP)])
+def case_symbolic_characters_are_the_implementors(expect):
+    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           "           SYMBOLIC CHARACTERS S1 S2 ARE 1 2 IN AL2 S3 IS 66", "           CLASS C1 IS 'A'.", ]
+    data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X."]
+    got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *env, "       DATA DIVISION.", *data,
+                "       PROCEDURE DIVISION.", "           DISPLAY S1 S3 W C1.")
+    expect.equal("each symbolic-character is named, a CLASS name after them is not", sorted(
+        T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
+    expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
+                 [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
 
 
 if __name__ == "__main__":
