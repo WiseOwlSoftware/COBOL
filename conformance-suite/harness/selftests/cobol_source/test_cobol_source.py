@@ -75,6 +75,33 @@ def case_collated_results_are_portable_only_under_standard_1(expect):
         "       SPECIAL-NAMES. ALPHABET S1 IS STANDARD-1 ALPHABET S2 IS NATIVE."), refused)
 
 
+def case_contained_program_reads_its_containers_special_names(expect):
+    # §1985:VI.4.2 and §1985:VI.4.5.4 GR1: the containing program's Configuration Section applies to a contained one
+    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           '           CURRENCY SIGN IS "N"', "           SYMBOLIC CHARACTERS SA IS 66", "           CONSOLE IS CON."]
+
+    def group(*inner_env):
+        return _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *env, "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", "       01 W0 PIC N9.", "       PROCEDURE DIVISION.",
+                     "           DISPLAY W0.", "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. Q.", *inner_env,
+                     "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.",
+                     "       PROCEDURE DIVISION.", "           DISPLAY W1 SA.", "           ACCEPT W1 FROM CON.",
+                     "       END PROGRAM Q.", "       END PROGRAM P.")
+
+    tokens = group()
+    expect.equal("Q is contained in P", [u.container for u in T.source_units(tokens)], [None, 0])
+    expect.equal("W1 is numeric-edited under P's currency sign; P's symbolic character is still refused in Q",
+                 _operands(tokens), ["SA"])
+    expect.equal("an ACCEPT FROM P's mnemonic for CONSOLE reads standard input in Q",
+                 [t.line for t in T.device_accepts(tokens)], [21])
+    seq = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", *env, "       PROCEDURE DIVISION.",
+                "           STOP RUN.", "       END PROGRAM P.", "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. Q.",
+                "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.",
+                "       PROCEDURE DIVISION.", "           DISPLAY W1.")
+    expect.equal("a program after P's end marker is no contained program: its PIC N99 stays national",
+                 _operands(seq), ["W1"])
+
+
 def case_copy_replacing_period_in_pseudo_text(expect):
     lib = _toks("           SHOW.")
     cp = _toks(*HEAD, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==",
@@ -82,6 +109,23 @@ def case_copy_replacing_period_in_pseudo_text(expect):
                "           STOP RUN.")
     expect.equal("the pair before the period-holding operand still replaces", _operands(T.expand_copies(cp, lambda n: lib)), ["N"])
     expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
+
+
+def case_copy_replacing_reaches_a_word_inside_picture_parentheses(expect):
+    # §1985:III.2 GRL4.1: parentheses are always text words, so LEN in X(LEN) is a text word
+    lib = _toks("       01 A PIC X(LEN).", "       01 B PIC 9(LEN)V9(LEN).", "       01 C PIC X(2).")
+    cp = _toks(*HEAD, "           COPY LIB REPLACING ==LEN== BY ==3==.", "           STOP RUN.")
+    got = [t.text for t in T.expand_copies(cp, lambda n: lib) if t.kind == T.PICTURE]
+    expect.equal("each picture holds the replacement, the untouched one stays", got[1:], ["X(3)", "9(3)V9(3)", "X(2)"])
+
+
+def case_currency_symbol_is_no_national_picture_symbol(expect):
+    # §1985:VI.4.5.4 GR11: literal-6 may be any character the clause does not exclude, and "N" is not excluded at 85
+    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           '           CURRENCY SIGN IS "N".']
+    ws = ["       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.", "       01 W2 PIC NNN9.99."]
+    expect.equal("with CURRENCY SIGN IS N the pictures are numeric-edited", _issues(ws, "W1", "W2", environment=env), [])
+    expect.equal("without it PIC N is national", _issues(ws, "W1", "W2"), ["W1", "W2"])
 
 
 def case_function_results_are_judged_by_their_standard_type(expect):
@@ -93,6 +137,28 @@ def case_function_results_are_judged_by_their_standard_type(expect):
                  "a numeric result, an unlisted function and a mixed argument list are refused", _issues(data, *shown),
                  ["FUNCTION MAX", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE",
                   "FUNCTION MIN"])
+
+
+def case_index_name_spelled_object_is_no_object_reference(expect):
+    # §1985:IV.4.2.2.1.1 p1 (a user-defined word): OBJECT is no reserved word at 85, so INDEXED BY OBJECT names an index
+    ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",
+          "       01 U PIC X USAGE OBJECT REFERENCE."]
+    expect.equal("the item is alphanumeric; USAGE OBJECT REFERENCE still is not", _issues(ws, "S (1)", "U"), ["U"])
+
+
+def case_names_a_clause_takes_are_user_words(expect):
+    # §1985:IV.4.2.2.1.1 p1: OBJECT and NATIONAL are no reserved words at 85, so in a name slot of the OCCURS,
+    # REDEFINES or RENAMES clause (§1985:VI.5.2 format) each is a data-name or index-name, not a USAGE
+    ws = ["       WORKING-STORAGE SECTION.", "       01 OBJECT PIC 9.", "       01 G.", "           05 NATIONAL PIC 9.",
+          "       01 T1.", "           05 S1 PIC X OCCURS 1 TO 3 DEPENDING ON OBJECT.",
+          "       01 T2.", "           05 S2 PIC X OCCURS 1 TO 3 DEPENDING NATIONAL OF G.",
+          "       01 T3.", "           05 E3 OCCURS 3 ASCENDING KEY IS OBJECT INDEXED BY I3.",
+          "              10 OBJECT PIC X.",
+          "       01 T4.", "           05 E4 OCCURS 3 DESCENDING OBJECT INDEXED NATIONAL.",
+          "              10 OBJECT PIC X.",
+          "       01 U PIC X USAGE OBJECT REFERENCE.", "       01 V PIC N USAGE NATIONAL."]
+    expect.equal("only the items whose USAGE says so are refused", _issues(ws, "S1 (1)", "S2 (1)", "E3 (1)", "E4 (1)",
+                                                                          "U", "V"), ["U", "V"])
 
 
 def case_period_before_closing_pseudo_text_is_a_period(expect):
