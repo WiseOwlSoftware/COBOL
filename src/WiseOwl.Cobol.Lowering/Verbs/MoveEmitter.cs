@@ -259,6 +259,13 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             : Ordered(senderFirst, source, target, ConvertSource(source, target.Item,
                 target.Item.IsAnyLength ? ReceivingStore.AnyLengthWidth(target) : null), v => PlaceRenderer.Write(target, v));
 
+    /// <summary>The fill character a figurative sender stores into <paramref name="target"/>: the figurative's kind in the receiver's CLASS context
+    /// (§2023:14.9.25.4 GR7 Table 17; kb/Work PB442). The one place a Verbs node reads the binder's class rules, so the converted store and the
+    /// text stores agree.</summary>
+    internal static char ReceiverFillChar(EmitContext ctx, char kind, DataItem target) =>
+        FigurativeLiterals.FillCharacter(kind, ctx.Data.Configuration.Collating,
+            IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(target)), ctx.Data.Configuration.NationalCollating);
+
     /// <summary>The elementary-move store into a REFERENCE-MODIFIED receiver — ISO §2023:8.4.3.3.4 GR6's unique data
     /// item, "an elementary data item without the JUSTIFIED clause" of <see cref="RefModPlace.Category"/>'s
     /// category (alphanumeric, national or boolean; never numeric or edited). It differs from

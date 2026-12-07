@@ -36,16 +36,20 @@ and is neutral exactly when the IL is unchanged and the diagnostics are. With --
 diagnostics are equal and whose RoslynIlHash is a SHA-256 on both sides and equal is printed `CONVERTED <id>` and accepted; a case that
 differs in nothing is IDENTICAL. A changed diagnostic stream or IL is still `DIAGNOSTICS`/`IL`, and a moved case with no real IL hash on
 both sides (`-`/null, a placeholder) has no IL to prove it by: it is printed with `NOIL <id>` and is a difference, never accepted. The
-verdict is `=== ARCH-ORACLE: CONVERSION ...` (exit 0) when every difference is a conversion. A baseline with no hashes: exit 2.
+conversion names its families (`--families Move`, comma-separated EmitFamily names, required): a case whose tree moved must hold a node of one
+of them (the new capture's families column, the census of the tree's origins), else it is `NOFAMILY <id>` and a difference, so a tree that moved
+for any other reason cannot hide in the conversion's count. The verdict is `=== ARCH-ORACLE: CONVERSION ...` (exit 0) when every difference is a
+conversion. A baseline with no hashes, or a new capture with no families column: exit 2.
 
 USAGE
-  python scripts/arch/compare_oracle.py [--parse] [--presentation | --conversion] [--base REV] [--diff] [--no-build] [--jobs N]
+  python scripts/arch/compare_oracle.py [--parse] [--presentation | --conversion --families F[,F...]] [--base REV] [--diff] [--no-build] [--jobs N]
   python scripts/arch/compare_oracle.py <baseline-manifest> [<new-manifest>] [--diff] [--no-build] [--jobs N]
 
   --base REV           the commit to compare against (default: `git merge-base HEAD origin/main`), captured as above
   --parse              compare the token streams and parse trees (TestResults/arch-oracle-parse/), not the C#
   --presentation       accept a C# text change whose RoslynIlHash and TreeHash are unchanged (a presentation re-base package)
   --conversion         accept a moved tree and/or C# text whose RoslynIlHash and diagnostics are unchanged (a family conversion package)
+  --families F[,F]     (--conversion) the converted families a moved tree must hold a node of, e.g. Move
   <baseline-manifest>  instead, an existing capture's TestResults/arch-oracle[-parse]/<label>/manifest.json (its kind
                        is the manifest's own; a new capture is made of the same kind)
   <new-manifest>       default: capture the current tree now (scripts/arch/capture_oracle.py, into TestResults/)
@@ -60,6 +64,7 @@ OUTPUT
   PRESENTATION <id> (--presentation) only the C# text differs, the IL and the tree do not, and both sides hold a real IL hash: accepted
   CONVERTED <id>    (--conversion) the tree and/or the C# differ, the IL and diagnostics do not, and both sides hold a real IL hash: accepted
   NOIL <id>         (--conversion) a moved case with no real IL hash on one side or both: the change cannot be proved neutral, a difference
+  NOFAMILY <id>     (--conversion) the tree moved and holds no node of the named families: not this package's change, a difference
   TOKENS <id>       (--parse) a token stream differs
   TREES <id>        (--parse) a parse tree's shape differs
   ADDED <id>        only the new capture has the case (a golden the change adds)
@@ -185,7 +190,8 @@ def show_diff(case_id: str, suffix: str | None, old_dir: Path, new_dir: Path) ->
         print(f"    ... {len(diff) - DIFF_LINES_PER_CASE} more diff lines")
 
 
-def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool = False, conversion: bool = False) -> int:
+def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool = False, conversion: bool = False,
+            families: frozenset[str] = frozenset()) -> int:
     old, new = load(baseline_path), load(new_path)
     if kind_of(old) != kind_of(new):
         print(f"compare_oracle: the baseline is a {kind_of(old)} capture and the new one a {kind_of(new)} capture; "
@@ -200,6 +206,10 @@ def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool 
             print(f"compare_oracle: --{'presentation' if presentation else 'conversion'} needs two emit captures that both hold TreeHash and RoslynIlHash "
                   "(kb/Work PB6856); a capture made before them cannot prove a C# change neutral", file=sys.stderr)
             return 2
+        if conversion and any(len(row) <= hashed for row in new_cases.values()):
+            print("compare_oracle: --conversion --families needs a new capture that holds each case's families (the host's seventh column); "
+                  "capture the new side with this tree's host (kb/Work PB6871)", file=sys.stderr)
+            return 2
     differing = presentational = converted = 0
     for case_id in sorted(old_cases.keys() | new_cases.keys()):
         if case_id not in new_cases:
@@ -212,13 +222,16 @@ def compare(baseline_path: Path, new_path: Path, show: bool, presentation: bool 
                 continue
             differences = [(label, suffix) for (label, suffix), (a, b) in zip(observed, pairs) if a != b]
             if conversion and {label for label, _ in differences} <= {"CSHARP", "TREE"}:
-                if all(isinstance(row[hashed - 1], str) and IL_HASH.fullmatch(row[hashed - 1]) for row in (old_cases[case_id], new_cases[case_id])):
+                if "TREE" in {label for label, _ in differences} and not families & set(str(new_cases[case_id][hashed]).split(",")):
+                    print(f"NOFAMILY {case_id}")   # the tree moved, and no node of the converted families is in it
+                elif all(isinstance(row[hashed - 1], str) and IL_HASH.fullmatch(row[hashed - 1]) for row in (old_cases[case_id], new_cases[case_id])):
                     print(f"CONVERTED {case_id}")   # the tree and/or the C# moved; the diagnostics and the Roslyn IL did not
                     if show:
                         show_diff(case_id, ".g.cs", old_dir, new_dir)
                     converted += 1
                     continue
-                print(f"NOIL {case_id}")
+                else:
+                    print(f"NOIL {case_id}")
             if presentation and [label for label, _ in differences] == ["CSHARP"] and all(
                     isinstance(row[hashed - 1], str) and IL_HASH.fullmatch(row[hashed - 1]) for row in (old_cases[case_id], new_cases[case_id])):
                 print(f"PRESENTATION {case_id}")   # the C# text changed and the tree and the Roslyn IL did not
@@ -260,6 +273,7 @@ def main() -> int:
                         help="accept a C# text change whose Roslyn IL and emit tree are unchanged (a presentation re-base package)")
     parser.add_argument("--conversion", action="store_true",
                         help="accept a moved tree and/or C# text whose Roslyn IL and diagnostics are unchanged (a family conversion package)")
+    parser.add_argument("--families", help="(--conversion) the converted EmitFamily names, comma-separated: a moved tree must hold a node of one")
     parser.add_argument("--diff", action="store_true", help="print a unified diff of each differing case")
     parser.add_argument("--no-build", action="store_true", help="capture with the already-built host")
     parser.add_argument("--jobs", type=int, help="parallel compiles for the capture")
@@ -273,6 +287,8 @@ def main() -> int:
     # A named baseline manifest carries its own kind, and the new capture is made of the same one.
     if args.presentation and args.parse:
         parser.error("--presentation compares emit captures; it is not a --parse option")
+    if bool(args.families) != args.conversion:
+        parser.error("--conversion names its converted families with --families, and --families is a --conversion option")
     if args.conversion and (args.parse or args.presentation):
         parser.error("--conversion compares emit captures and excludes --presentation and --parse")
     kind = kind_of(load(args.baseline)) if args.baseline else ("parse" if args.parse else "emit")
@@ -289,7 +305,8 @@ def main() -> int:
             raise
         print(f"compare_oracle: no capture to compare ({e}); NOT RUN", file=sys.stderr)
         return 2
-    return compare(baseline, new, args.diff, args.presentation, args.conversion)
+    return compare(baseline, new, args.diff, args.presentation, args.conversion,
+                   frozenset(args.families.split(",")) if args.families else frozenset())
 
 
 if __name__ == "__main__":
