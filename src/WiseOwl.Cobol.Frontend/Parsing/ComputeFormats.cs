@@ -61,9 +61,15 @@ public static class ComputeFormats
     /// right side consists of alone, within any enclosing parentheses, or null for any other right side. Below COBOL-2002,
     /// where the boolean alternative is no Format 2, the binder reads it as the arithmetic operand it was written as (kb/Work
     /// PB6851): `("5")` is "an arithmetic expression enclosed in parentheses" (§1985:VI.6.2.1 p1), and breaks
-    /// §1985:VI.6.2.1's operand rule exactly as `"5"` does (kb/Work PB6868). Every other right side writes a boolean
-    /// operator (<c>booleanFactor</c>: a B-NOT, a parenthesized expression or a value operand).</summary>
-    public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b)
+    /// §1985:VI.6.2.1's operand rule exactly as `"5"` does (kb/Work PB6868).</summary>
+    public static CobolParserCore.NonNumericLiteralContext? SoleNonNumericLiteral(CobolParserCore.BooleanExpressionContext? b) =>
+        SoleValueOperand(b)?.nonNumericLiteral();
+
+    /// <summary>The value operand (an arithmetic expression or a nonnumeric literal) a parsed boolean right side consists of
+    /// alone, within any enclosing parentheses, or null when it writes a boolean operator. The grammar makes the two cases
+    /// exhaustive: a right side with one term at every tier and no shift is a <c>booleanFactor</c>, which is a B-NOT, a
+    /// parenthesized expression (read through) or a value operand (kb/Work PB6868 review R1-1).</summary>
+    public static CobolParserCore.ValueOperandContext? SoleValueOperand(CobolParserCore.BooleanExpressionContext? b)
     {
         for (; ; )
         {
@@ -72,7 +78,7 @@ public static class ComputeFormats
             if (and.booleanShiftTerm() is not [{ } shift]) return null;
             if (shift.booleanShiftSuffix().Length != 0) return null;
             if (shift.booleanFactor() is not { } factor) return null;
-            if (factor.valueOperand() is { } value) return value.nonNumericLiteral();
+            if (factor.valueOperand() is { } value) return value;
             if (factor.B_NOT() is not null) return null;
             b = factor.booleanExpression();
         }

@@ -32,6 +32,9 @@ public sealed class Refusal1985CitationTests
            STOP RUN.
 """;
 
+    /// <summary>A boolean item A (refused at 85 as boolean data, COBOL0900) beside a numeric N.</summary>
+    private const string BoolWs = "       01 A PIC 1(4).\n       01 N PIC 9(4).";
+
     private static string Joined(string ws, string body, int edition) =>
         string.Join("\n", EditionHarness.GetDiagnostics(Program(ws, body), edition));
 
@@ -164,6 +167,21 @@ public sealed class Refusal1985CitationTests
     [InlineData("       01 A PIC 1(4).\n       01 X PIC 1(4).", "A = 1 + 2 NOT ON SIZE ERROR DISPLAY \"N\"", "§1985:VI.6.8.3 SR1")]
     [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8)", "§1985:VI.6.2.1")]
     [InlineData("       01 A PIC 9(4).", "A = FUNCTION BOOLEAN-OF-INTEGER(5, 8) ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
+    // Review R1-1 of PB6868: a boolean FIRST receiver with a sole literal or figurative right side crashed the compiler
+    // (exit 70) below 2002; the sole operand is Format 1 there whatever the receiver.
+    [InlineData(BoolWs, "A = \"5\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = ZERO", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = B\"1\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = SPACE ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.2.1")]
+    [InlineData(BoolWs, "A = ALL \"1\"", "§1985:VI.6.2.1")]
+    [InlineData(BoolWs, "A = 5", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = N", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = (\"5\")", "§1985:VI.6.2.1")]
+    [InlineData(BoolWs, "A = (ZERO)", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A = (N)", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A N = \"5\" ON SIZE ERROR DISPLAY \"SE\"", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "A N = ZERO", "§1985:VI.6.8.3 SR1")]
+    [InlineData(BoolWs, "N A = B\"1\"", "§1985:VI.6.8.3 SR1")]
     public void ComputeWithABooleanReceiverOrOperand_At85_IsRefusedByThe1985Format(string ws, string compute, string cite)
     {
         string d = Joined(ws, $"           COMPUTE {compute}.", 85);

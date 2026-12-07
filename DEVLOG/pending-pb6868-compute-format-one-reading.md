@@ -25,3 +25,10 @@ Tests: `Refusal1985CitationTests` filter (with the conditional-phrase and comput
    own COBOL0900 or the function's COBOL1502. `ComputeFormats.SoleNonNumericLiteral` reads through parentheses, so
    `COMPUTE A = ("5")` at 85 is COBOL0844 like `"5"`. 2002, 2014 and 2023 unchanged (a real boolean COMPUTE runs; its
    Format 2 refusals stay).
+6. Review R1-1 (round 1, high): the below-2002 throw was reachable. With a boolean FIRST receiver the Format 1 re-route
+   skipped a sole literal (its boolean-receiver guard is Format 2's), so `COMPUTE <PIC 1> = "5"` (and `= ZERO`, `= B"1"`)
+   at 85 crashed with exit 70. Below 2002 the sole literal is now Format 1 whatever the receiver, which draws its own
+   §1985:VI.6.8.3 SR1 refusal (COBOL1675). The 85 arm is made total by the grammar: `ComputeFormats.SoleValueOperand`
+   reads a right side with no boolean operator through its parentheses to its value operand, so a parenthesized
+   arithmetic expression the parse put in the boolean alternative binds as Format 1 too; only an operator the gate
+   refuses binds the no-op, and the throw names a booleanFactor alternative the reader does not know.
