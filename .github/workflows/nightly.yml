@@ -16,6 +16,10 @@ name: Nightly
 #   member-census  drift test D3 over the WHOLE oracle population (`WiseOwl.Cobol.ArchOracle memberrefs`, kb/Work PB6850): every
 #               member reference to the runtime or the base library a compiled program holds is a catalogue entry. The
 #               merge group runs every 60th case of it; this job compiles all of them, red on any miss.
+#   cil-census  the CIL census (kb/Work PB6861, `scripts/arch/cil_census.py`): the whole oracle population under csharp, cecil
+#               and srm in 8 shards, per family the promotion bar of the Cecil parity plan's section 4.5 over the programs
+#               admitted under the explicit policy; red on a census error or an admitted program that fails the bar, green
+#               while no family is converted (no program is admitted).
 #   shard-spread  how evenly the day's merge-group shards divided the test work (scripts/shard_weights.py report): above
 #               1.5 times the mean is the signal that the weights file needs regenerating (kb/Work PB4323, R7;
 #               `python scripts/shard_weights.py generate`); live since the merge group shards by it (PB4329).
@@ -358,6 +362,60 @@ jobs:
         with:
           name: nightly-member-census
           path: member-census-out/
+
+  # ── THE CIL CENSUS (kb/Work PB6861; the Cecil parity plan section 4.1 W1-5 and 4.5; DESIGN-emit-tree.md section 11). Every
+  # case of the oracle population is compiled under csharp, cecil and srm; the census records which families built the tree
+  # and how much of it is raw text, whether Admission takes it under each policy, and, per writer, ILVerify, the public
+  # metadata surface, the visible and hidden sequence points and the program's run, then compares the writers (D4, D5, the
+  # twin). `scripts/arch/cil_census.py` builds the host, runs it and reports the promotion bar per family over E_F, the
+  # compiles admitted under the explicit policy: red on a census error or an admitted program that fails the bar, and green
+  # while no family is Converted (E_F is empty, which the report says as NO EVIDENCE). The population is partitioned by
+  # position into 8 legs; each leg's artifact is the census a promotion note cites. The legs' limit is a first estimate from
+  # 82 cases in 20 s at 8 threads on the dev host (24,315 cases is about 100 min there, so about 13 min a leg at 8 legs on 8
+  # threads, more on a runner); re-measure from the first runs (ci_bounds.py --durations). Never part of the gate. ──
+  cil-census:
+    name: CIL census, shard ${{ matrix.shard }}/8 (the oracle population under csharp, cecil and srm)
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - id: checkout
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        with:
+          submodules: false
+      - if: steps.checkout.outcome != 'success'
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Build the solution (Debug, the local gate's configuration)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      - name: The census of this leg's shard (cil_census.py run, then its report; red on the promotion bar)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p cil-census-out
+          python scripts/arch/cil_census.py run --no-build --shard "${{ matrix.shard }}/8" --out "cil-census-out/census-${{ matrix.shard }}.jsonl"
+      - name: Upload the census
+        if: ${{ always() }}
+        uses: ./.github/actions/upload-results
+        with:
+          name: nightly-cil-census-${{ matrix.shard }}
+          path: cil-census-out/
 
   # ── How evenly the merge group divided the work (scripts/shard_weights.py report): the slowest shard's wall over the
   # mean shard wall of one OS in one run, the worst of the newest 8 shard runs of the last 24 hours (one run's artifacts
