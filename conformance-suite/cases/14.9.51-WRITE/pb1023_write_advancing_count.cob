@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.51.3-14, SR-14.9.51.3-15, 1985-SR-VII.4.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1023 - the WRITE ... ADVANCING count, both of its
       *> alternatives at their admitted shapes. ISO 14.9.51.3 SR14:
@@ -35,23 +34,29 @@
        01 N-BIN PIC S9(4) COMP VALUE 2.
        01 N-PACK PIC 9(3) COMP-3 VALUE 1.
        01 LC PIC 9(3).
+       01  LC-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRTF.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "OPEN LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "OPEN LC=" LC-E.
            MOVE "LINE1" TO PR.
            WRITE PR AFTER ADVANCING N-DISP LINES.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "DISPLAY-ITEM LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "DISPLAY-ITEM LC=" LC-E.
            WRITE PR AFTER ADVANCING 0 LINES.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "ZERO-LITERAL LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "ZERO-LITERAL LC=" LC-E.
            WRITE PR BEFORE ADVANCING N-BIN LINES.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "BINARY-ITEM LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "BINARY-ITEM LC=" LC-E.
            WRITE PR AFTER ADVANCING N-PACK LINE.
            MOVE LINAGE-COUNTER TO LC.
-           DISPLAY "PACKED-ITEM LC=" LC.
+           MOVE LC TO LC-E
+           DISPLAY "PACKED-ITEM LC=" LC-E.
            CLOSE PRTF.
            STOP RUN.

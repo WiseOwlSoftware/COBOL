@@ -3,7 +3,6 @@
       *> rules: [GR-8.8.4.2.13-1, 1985-GR-VI.6.3.1.1.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.8.4.2.13 GR1 — two index-names compare by their occurrence numbers
       *>

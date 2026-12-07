@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.4.4-5, 1985-GR-X.5.2.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB131 - ISO 14.9.4.4 GR5 (FORMAT 1): BY CONTENT and BY REFERENCE are TRANSITIVE across
       *> the parameters that follow them until another BY CONTENT or BY REFERENCE phrase; BY REFERENCE is
@@ -18,10 +17,18 @@
        01 B PIC 9(4) VALUE 2.
        01 C PIC 9(4) VALUE 3.
        01 D PIC 9(4) VALUE 4.
+       01  A-E PIC ZZZ9.
+       01  B-E PIC ZZZ9.
+       01  C-E PIC ZZZ9.
+       01  D-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB131GR5S" USING BY CONTENT A B BY REFERENCE C D
-           DISPLAY "A=" A " B=" B " C=" C " D=" D
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE C TO C-E
+           MOVE D TO D-E
+           DISPLAY "A=" A-E " B=" B-E " C=" C-E " D=" D-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB131GR5S.

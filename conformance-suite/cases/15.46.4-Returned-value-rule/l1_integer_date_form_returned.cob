@@ -3,7 +3,6 @@
       *> rules: [RV-15.46.4-1, RV-15.47.4-1, FMT-15.46.2]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.46.4 RV1 / §2023:15.47.4 RV1 — INTEGER-OF-DATE and INTEGER-OF-DAY each
       *> return a value IN INTEGER DATE FORM, and §2023:15.46.2's one-argument format.
@@ -52,42 +51,57 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N7 PIC 9(7).
+       01  N7-E PIC ZZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
       *> §2023:15.5.2's two endpoints, through the standard-date form.
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(16010101)
-           DISPLAY "DATE-MIN=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-MIN=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(99991231)
-           DISPLAY "DATE-MAX=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-MAX=" N7-E
       *> ...and through the Julian form, which must agree.
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(1601001)
-           DISPLAY "DAY-MIN=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-MIN=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(9999365)
-           DISPLAY "DAY-MAX=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-MAX=" N7-E
       *> §2023:15.5.1 Note branch 1 — 1604, divisible by four, not a century.
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(16040229)
-           DISPLAY "DATE-L4=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-L4=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(1604060)
-           DISPLAY "DAY-L4=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-L4=" N7-E
       *> branch 3 — 2000, a century divisible by four hundred.
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(20000229)
-           DISPLAY "DATE-L400=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-L400=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(2000060)
-           DISPLAY "DAY-L400=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-L400=" N7-E
       *> branch 2 — 1700, a century NOT divisible by four hundred: the two dates
       *> either side of the absent February 29 are one apart, not two.
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(17000228)
-           DISPLAY "DATE-C100A=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-C100A=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(17000301)
-           DISPLAY "DATE-C100B=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-C100B=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(1700059)
-           DISPLAY "DAY-C100A=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-C100A=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(1700060)
-           DISPLAY "DAY-C100B=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-C100B=" N7-E
       *> a mid value in both forms.
            COMPUTE N7 = FUNCTION INTEGER-OF-DATE(19950215)
-           DISPLAY "DATE-MID=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DATE-MID=" N7-E
            COMPUTE N7 = FUNCTION INTEGER-OF-DAY(1995046)
-           DISPLAY "DAY-MID=" N7
+           MOVE N7 TO N7-E
+           DISPLAY "DAY-MID=" N7-E
            STOP RUN.
        END PROGRAM L1IDF01.

@@ -4,7 +4,6 @@
       *>    GR-6.5-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1491 - fixed-form literal continuation joins the
       *>   LATEST LOGICAL LINE; comment and blank lines interspersed

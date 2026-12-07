@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.43.3-8, SR-14.9.48.3-1, SR-14.9.48.3-4]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.43.3 SR8 and 14.9.48.3 SR1 / SR4 (kb/Work PB1181, PB1182): the POSITIVE CONTROLS of the STRING /
       *> UNSTRING operand screens - every legal neighbour of a form the compiler now refuses must keep working, or the
@@ -25,7 +24,7 @@
       *>      "123" (no 5), "-" has none, "AB5CD" stops before the 5 -> "123-AB".
       *>   2) UNSTRING "AB,,CD,EF" DELIMITED BY ALL ",": the run of commas is ONE delimiter -> AB / CD / EF.
       *>   3) UNSTRING "12,34" INTO NV (PIC 9V9) M (PIC 9(4)): "12" is moved as the integer 12 to 9V9, keeping the low
-      *>      order digits -> 2.0, shown "20"; "34" -> 0034.
+      *>      order digits -> 2.0, shown " 2.0"; "34" -> 34, shown "  34".
       *>   4) UNSTRING "AB,CD" DELIMITED BY "," into alphanumeric receivers: AB / CD.
       *>   5) UNSTRING "AB,CD5EF" DELIMITED BY "," OR "5": AB / CD / EF.
       *>   6) UNSTRING FUNCTION UPPER-CASE("a,b") DELIMITED BY ",": a function-identifier is an identifier-1 -> A / B.
@@ -43,6 +42,8 @@
        01 C PIC X(4).
        01 NV PIC 9V9.
        01 M PIC 9(4).
+       01  NV-E PIC Z9.9.
+       01  M-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            STRING N3 "-" "AB5CD" DELIMITED BY D2 INTO OUT1.
@@ -52,7 +53,9 @@
            DISPLAY "2=[" A "][" B "][" C "]".
            MOVE "12,34" TO S.
            UNSTRING S DELIMITED BY "," INTO NV M.
-           DISPLAY "3=[" NV "][" M "]".
+           MOVE NV TO NV-E
+           MOVE M TO M-E
+           DISPLAY "3=[" NV-E "][" M-E "]".
            MOVE "AB,CD" TO S.
            UNSTRING S DELIMITED BY "," INTO A B.
            DISPLAY "4=[" A "][" B "]".

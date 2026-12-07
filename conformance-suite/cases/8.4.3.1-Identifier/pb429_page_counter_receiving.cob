@@ -4,7 +4,6 @@
       *>    1985-SR-VI.6.19.3-1, 1985-SR-XIII.3.5.5-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ PAGE-COUNTER IS A LEGAL RECEIVING OPERAND, IN EVERY CONTEXT THAT ADMITS AN INTEGER DATA ITEM
       *> (kb/Work PB429). Before this, `MOVE 7 TO PAGE-COUNTER` drew COBOL0899 "PAGE-COUNTER as a
@@ -27,22 +26,22 @@
       *> arithmetic of the statement itself. INITIATE sets PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1c and no page
       *> advance occurs here (one GENERATE on a 60-line page), so the counter's whole history is the program's.
       *>
-      *>   MOVE 7 TO PAGE-COUNTER OF RPT1        -> 0007   (§2023:14.9.25 — the qualified spelling, §2023:8.4.3.15.3 SR2)
-      *>   ADD 3 TO PAGE-COUNTER                 -> 0010
-      *>   SUBTRACT 4 FROM PAGE-COUNTER          -> 0006
-      *>   MULTIPLY 2 BY PAGE-COUNTER            -> 0012
-      *>   DIVIDE 3 INTO PAGE-COUNTER            -> 0004   (truncation, §2023:14.9.12.4 — 12 / 3 = 4 exactly)
-      *>   COMPUTE PAGE-COUNTER = PAGE-COUNTER + 40 -> 0044  (it is a SENDING operand in the same statement)
-      *>   ADD 1 2 GIVING PAGE-COUNTER           -> 0003   (a GIVING resultant)
-      *>   INITIALIZE PAGE-COUNTER               -> 0000   (§2023:14.9.20.4 GR6 c: the receiving operand is of
+      *>   MOVE 7 TO PAGE-COUNTER OF RPT1        ->    7   (§2023:14.9.25 — the qualified spelling, §2023:8.4.3.15.3 SR2)
+      *>   ADD 3 TO PAGE-COUNTER                 ->   10
+      *>   SUBTRACT 4 FROM PAGE-COUNTER          ->    6
+      *>   MULTIPLY 2 BY PAGE-COUNTER            ->   12
+      *>   DIVIDE 3 INTO PAGE-COUNTER            ->    4   (truncation, §2023:14.9.12.4 — 12 / 3 = 4 exactly)
+      *>   COMPUTE PAGE-COUNTER = PAGE-COUNTER + 40 ->   44  (it is a SENDING operand in the same statement)
+      *>   ADD 1 2 GIVING PAGE-COUNTER           ->    3   (a GIVING resultant)
+      *>   INITIALIZE PAGE-COUNTER               ->    0   (§2023:14.9.20.4 GR6 c: the receiving operand is of
       *>                                                   category Numeric, so the sending operand is the
       *>                                                   figurative constant ZEROES)
-      *>   INSPECT WT TALLYING PAGE-COUNTER FOR ALL "X" -> 0002  ("AXBXC" holds two X's; §2023:14.9.22.4
+      *>   INSPECT WT TALLYING PAGE-COUNTER FOR ALL "X" ->    2  ("AXBXC" holds two X's; §2023:14.9.22.4
       *>                                                   GR12 a: "the content of the data item
       *>                                                   referenced by identifier-2 is incremented by
       *>                                                   one for each occurrence of literal-1 matched",
       *>                                                   and it starts at 0 from the INITIALIZE above)
-      *>   UNSTRING ... WITH POINTER PAGE-COUNTER -> 0007  (§2023:14.9.48.4 GR13: the pointer is "incremented by
+      *>   UNSTRING ... WITH POINTER PAGE-COUNTER ->    7  (§2023:14.9.48.4 GR13: the pointer is "incremented by
       *>                                                   one for each character examined"; it starts at 1,
       *>                                                   "AA," and "BB," are 6 characters, so it ends at 7)
       *>
@@ -64,6 +63,7 @@
        01  WS-SRC PIC X(11) VALUE "AA,BB,CC,DD".
        01  WS-A   PIC X(2).
        01  WS-B   PIC X(2).
+       01  W-E PIC ZZZ9.
        REPORT SECTION.
        RD  RPT1 PAGE LIMIT 60 LINES.
        01  DETAIL-LINE TYPE IS DETAIL LINE PLUS 1.
@@ -74,28 +74,48 @@
            INITIATE RPT1.
            GENERATE DETAIL-LINE.
            MOVE 7 TO PAGE-COUNTER OF RPT1.
-           MOVE PAGE-COUNTER TO W. DISPLAY "MOVE=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "MOVE=" W-E.
            ADD 3 TO PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "ADD=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "ADD=" W-E.
            SUBTRACT 4 FROM PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "SUB=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "SUB=" W-E.
            MULTIPLY 2 BY PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "MUL=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "MUL=" W-E.
            DIVIDE 3 INTO PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "DIV=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "DIV=" W-E.
            COMPUTE PAGE-COUNTER = PAGE-COUNTER + 40.
-           MOVE PAGE-COUNTER TO W. DISPLAY "COMPUTE=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "COMPUTE=" W-E.
            ADD 1 2 GIVING PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "GIVING=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "GIVING=" W-E.
            INITIALIZE PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "INITIALIZE=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "INITIALIZE=" W-E.
            INSPECT WT TALLYING PAGE-COUNTER FOR ALL "X".
-           MOVE PAGE-COUNTER TO W. DISPLAY "TALLY=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "TALLY=" W-E.
            MOVE 1 TO PAGE-COUNTER.
            UNSTRING WS-SRC DELIMITED BY ","
                INTO WS-A WS-B
                WITH POINTER PAGE-COUNTER.
-           MOVE PAGE-COUNTER TO W. DISPLAY "POINTER=" W.
+           MOVE PAGE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "POINTER=" W-E.
            TERMINATE RPT1.
            CLOSE RPT.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.40.5-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.40.5 editing rule 4 PICTURE clause (special
       *> insertion editing) —

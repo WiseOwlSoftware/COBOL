@@ -4,7 +4,6 @@
       *>    1985-GR-IV.4.2.2.2.3-2, 1985-GR-IV.4.2.2.2.3-5, GR-8.3.3.6.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.3.6.4 GR5/GR8/GR1 — SPACE QUOTE ZERO char values
       *>
@@ -43,7 +42,7 @@
       *>             '"', so the literal content is three '"'.
       *>  ZR=[000]   MOVE ZERO to X(3): GR1/GR4 the character '0'.
       *>  ZREQ=Y     X3 = "000".
-      *>  ORD=033 033 049 035   ORD of X(1) holding the literal " ",
+      *>  ORD= 33  33  49  35   ORD of X(1) holding the literal " ",
       *>             then SPACE, ZERO, QUOTE: the DOC-A.1-74 values
       *>             33/49/35; the first two equal proves SPACE is the
       *>             same character as the literal space.
@@ -57,6 +56,10 @@
        01 O2 PIC 999.
        01 O3 PIC 999.
        01 O4 PIC 999.
+       01  O1-E PIC ZZ9.
+       01  O2-E PIC ZZ9.
+       01  O3-E PIC ZZ9.
+       01  O4-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACE TO X3.
@@ -78,5 +81,9 @@
            COMPUTE O3 = FUNCTION ORD (X1).
            MOVE QUOTE TO X1.
            COMPUTE O4 = FUNCTION ORD (X1).
-           DISPLAY "ORD=" O1 " " O2 " " O3 " " O4.
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           MOVE O3 TO O3-E
+           MOVE O4 TO O4-E
+           DISPLAY "ORD=" O1-E " " O2-E " " O3-E " " O4-E.
            STOP RUN.

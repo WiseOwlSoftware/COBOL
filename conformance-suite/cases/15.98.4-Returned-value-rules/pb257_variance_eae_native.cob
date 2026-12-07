@@ -4,7 +4,6 @@
       *>    1989-RV-A.2.45.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB257 - FUNCTION VARIANCE's three lettered arms (ISO 15.98.4 r1) on the NATIVE carrier, the
       *> lane 15.4.1 licenses as "an implementor-defined approximation of the value of that expression". The
@@ -26,14 +25,22 @@
        01 VA2 PIC 9V9(5).
        01 VA3 PIC 9V9(5).
        01 SD2 PIC 9V9(5).
+       01  VA1-E PIC Z9.99999.
+       01  VA2-E PIC Z9.99999.
+       01  VA3-E PIC Z9.99999.
+       01  SD2-E PIC Z9.99999.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE VA1 = FUNCTION VARIANCE(5)
-           DISPLAY "VA1=" VA1
+           MOVE VA1 TO VA1-E
+           DISPLAY "VA1=" VA1-E
            COMPUTE VA2 = FUNCTION VARIANCE(1, 3)
-           DISPLAY "VA2=" VA2
+           MOVE VA2 TO VA2-E
+           DISPLAY "VA2=" VA2-E
            COMPUTE VA3 = FUNCTION VARIANCE(1, 2, 3)
-           DISPLAY "VA3=" VA3
+           MOVE VA3 TO VA3-E
+           DISPLAY "VA3=" VA3-E
            COMPUTE SD2 = FUNCTION STANDARD-DEVIATION(1, 3)
-           DISPLAY "SD2=" SD2
+           MOVE SD2 TO SD2-E
+           DISPLAY "SD2=" SD2-E
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.13.7-4, GR-14.9.35.4-14, GR-14.9.35.4-16]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1168 -- a REWRITE on a RECORD sequential file whose
       *> record-name-1 is not the size of the record being replaced.

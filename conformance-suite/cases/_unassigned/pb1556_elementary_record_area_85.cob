@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1556 - a record description entry that is ONE
       *> elementary numeric item, of every 85 usage, through every

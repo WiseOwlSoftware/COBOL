@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.3.3.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1457 - POSITIVE CONTROL for the data-name-n reference-modifier screen on SEARCH ALL Format 2
       *> (ISO 14.9.37.3 SR8 + 8.4.3.3.3 NOTE). The screen is for data-name-1 / data-name-2 ONLY: the KEY side is
@@ -21,6 +20,7 @@
           05 T OCCURS 3 TIMES ASCENDING KEY IS K1 K2 INDEXED BY IX.
              10 K1 PIC X(2).
              10 K2 PIC X(2).
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "AA" TO K1 (1).
@@ -34,6 +34,7 @@
                WHEN K1 (IX) = W (1:2)
                 AND K2 (IX) = W (3:2)
                    SET N TO IX
-                   DISPLAY "FOUND=" N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND=" N-E
            END-SEARCH.
            STOP RUN.

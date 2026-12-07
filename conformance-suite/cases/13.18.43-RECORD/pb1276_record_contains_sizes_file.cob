@@ -4,7 +4,6 @@
       *>    DOC-A.1-146]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1276 -- a Format 1 RECORD CONTAINS integer-1 SIZES THE FILE, on an
       *> FD and on an SD alike. Until PB1276 integer-1 was stored only for a report
@@ -29,7 +28,7 @@
       *>                   records, each beginning with the ten characters WRITE R1
       *>                   sent. Positions 11-20 are not shown: no record
       *>                   description of F1 describes them.
-      *>   RECORDS=02, and the third READ is at end: FS=10 (9.1.13.4 item 1 a).
+      *>   RECORDS= 2, and the third READ is at end: FS=10 (9.1.13.4 item 1 a).
       *>   F1 reads R1     the same two records through F1 itself: R1 is their
       *>                   first ten bytes.
       *>   OUT=            SORT SRT (fixed length 20 by GR6) of two 20-byte USING
@@ -68,6 +67,7 @@
        WORKING-STORAGE SECTION.
        01  FS PIC XX.
        01  N PIC 99 VALUE 0.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -85,7 +85,8 @@
                DISPLAY "R2=[" R2 (1:10) "]"
                READ F2 AT END CONTINUE END-READ
            END-PERFORM
-           DISPLAY "RECORDS=" N " FS=" FS
+           MOVE N TO N-E
+           DISPLAY "RECORDS=" N-E " FS=" FS
            CLOSE F2
            OPEN INPUT F1
            READ F1 AT END CONTINUE END-READ

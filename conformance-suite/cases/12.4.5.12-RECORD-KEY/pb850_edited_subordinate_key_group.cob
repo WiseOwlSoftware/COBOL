@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.5.12.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 12.4.5.12.3 SR2 names "a data item of category
       *> alphanumeric or category national" for the RECORD KEY. An edited

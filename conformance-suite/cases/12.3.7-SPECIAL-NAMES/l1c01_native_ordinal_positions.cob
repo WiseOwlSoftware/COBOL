@@ -3,7 +3,6 @@
       *> rules: [GR-12.3.7.4-6, DOC-A.1-8, 1985-GR-III.2-p179]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.3.7.4 GR6 (SPECIAL-NAMES) — native ordinal positions
       *> THE RULE (A.1 item 8; documented choice: docs/CONFORMANCE.md
@@ -30,36 +29,43 @@
       *> No PROGRAM COLLATING SEQUENCE is written, so ORD and CHAR see
       *> the native order directly (§2023:12.3.6.4 10).
       *> DERIVATION of every .out line:
-      *>   ORD(" ")  U+0020 = 32  -> 32 + 1   -> ORD-SPACE=00033
-      *>   ORD("0")  U+0030 = 48              -> ORD-ZERO=00049
-      *>   ORD("A")  U+0041 = 65              -> ORD-A=00066
-      *>   ORD("a")  U+0061 = 97              -> ORD-LC-A=00098
-      *>   ORD("~")  U+007E = 126             -> ORD-TILDE=00127
+      *>   ORD(" ")  U+0020 = 32  -> 32 + 1   -> ORD-SPACE=   33
+      *>   ORD("0")  U+0030 = 48              -> ORD-ZERO=   49
+      *>   ORD("A")  U+0041 = 65              -> ORD-A=   66
+      *>   ORD("a")  U+0061 = 97              -> ORD-LC-A=   98
+      *>   ORD("~")  U+007E = 126             -> ORD-TILDE=  127
       *>   CHAR(66)  ordinal 66 = U+0041      -> C-66=[A]
       *>   CHAR(49)  ordinal 49 = U+0030      -> C-49=[0]
-      *>   ORD(CHAR(98)) round trip           -> ROUND-98=00098
+      *>   ORD(CHAR(98)) round trip           -> ROUND-98=   98
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C01A.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R  PIC 9(5).
        01 C  PIC X.
+       01  R-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE R = FUNCTION ORD(" ")
-           DISPLAY "ORD-SPACE=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-SPACE=" R-E
            COMPUTE R = FUNCTION ORD("0")
-           DISPLAY "ORD-ZERO=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-ZERO=" R-E
            COMPUTE R = FUNCTION ORD("A")
-           DISPLAY "ORD-A=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-A=" R-E
            COMPUTE R = FUNCTION ORD("a")
-           DISPLAY "ORD-LC-A=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-LC-A=" R-E
            COMPUTE R = FUNCTION ORD("~")
-           DISPLAY "ORD-TILDE=" R
+           MOVE R TO R-E
+           DISPLAY "ORD-TILDE=" R-E
            MOVE FUNCTION CHAR(66) TO C
            DISPLAY "C-66=[" C "]"
            MOVE FUNCTION CHAR(49) TO C
            DISPLAY "C-49=[" C "]"
            COMPUTE R = FUNCTION ORD(FUNCTION CHAR(98))
-           DISPLAY "ROUND-98=" R
+           MOVE R TO R-E
+           DISPLAY "ROUND-98=" R-E
            STOP RUN.

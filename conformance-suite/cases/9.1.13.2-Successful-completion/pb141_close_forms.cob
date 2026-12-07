@@ -8,7 +8,6 @@
       *>    1985-GR-XIII.4.5.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB141CF.

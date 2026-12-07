@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR6b at COBOL-85 — the edition-invariant half.
       *> Same shape as the 2023 witness: the OCCURS clause declares

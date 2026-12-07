@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.57.3-9]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.57.3 SR9 — RH/PH/CH/DE/CF/PF/RF abbreviate the
       *>   seven types

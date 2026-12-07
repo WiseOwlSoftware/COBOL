@@ -3,7 +3,6 @@
       *> rules: [SR-12.4.6.4.3-10]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5250 - a SAME RECORD AREA clause (F1 F2) that shares F1 with a SAME SORT AREA clause (S1 F1) and
       *> omits F2 from it. §2023:12.4.6.4.3 SR10 asks only a FILE-AREA format SAME clause to lie inside the sort-merge-area

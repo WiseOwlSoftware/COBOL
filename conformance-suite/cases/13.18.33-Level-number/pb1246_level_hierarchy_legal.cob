@@ -5,7 +5,6 @@
       *>    1985-GR-XIII.3.14.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1246 - the positive twin of the pb1246-* negatives.  ISO 13.11.1 (a record description's first entry has level-number 1), 8.5.1.3.2 (a level-77
       *> item stands alone; all items immediately subordinate to a group carry numerically equal level-numbers greater than the group's) and

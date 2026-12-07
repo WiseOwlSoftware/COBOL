@@ -4,7 +4,6 @@
       *>    DOC-A.1-107]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1192RB.
@@ -96,6 +95,9 @@
        01 NR PIC 99.
        01 RK PIC 9(18).
        01 BR PIC X(7).
+       01  RK-E PIC ZZZZZZZZZZZZZZZZZ9.
+       01  RK1-E PIC X.
+       01  NR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RV.
@@ -127,9 +129,11 @@
            OPEN INPUT RV.
            MOVE SPACES TO RVR.
            READ RV NEXT RECORD AT END DISPLAY "READ1 AT END".
-           DISPLAY "READ1=" FS " " RK " " RVR.
+           MOVE RK TO RK-E
+           DISPLAY "READ1=" FS " " RK-E " " RVR.
            READ RV NEXT RECORD AT END DISPLAY "READ2 AT END".
-           DISPLAY "READ2=" FS " " RK " " RVR.
+           MOVE RK TO RK-E
+           DISPLAY "READ2=" FS " " RK-E " " RVR.
            READ RV NEXT RECORD AT END DISPLAY "READ3 AT END".
            DISPLAY "READ3=" FS.
            CLOSE RV.
@@ -139,7 +143,8 @@
                WRITE RSR INVALID KEY DISPLAY "SEQ EARLY " FS1
                END-WRITE
            END-PERFORM.
-           DISPLAY "SEQ9=" FS1 " " RK1.
+           MOVE RK1 TO RK1-E
+           DISPLAY "SEQ9=" FS1 " " RK1-E.
            MOVE "NONE" TO BR.
            WRITE RSR INVALID KEY MOVE "INVALID" TO BR
                NOT INVALID KEY MOVE "VALID" TO BR
@@ -155,6 +160,7 @@
                    NOT AT END ADD 1 TO NR
                END-READ
            END-PERFORM.
-           DISPLAY "READ4=" NR " READ5=" FS1.
+           MOVE NR TO NR-E
+           DISPLAY "READ4=" NR-E " READ5=" FS1.
            CLOSE RS.
            STOP RUN.

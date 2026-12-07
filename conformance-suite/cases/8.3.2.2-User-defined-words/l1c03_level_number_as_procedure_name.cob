@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.2.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.2.2 2) — a level-number spelled as a paragraph-name
       *> and as a section-name
@@ -44,6 +43,8 @@
            05  X     PIC 9 VALUE 0.
                88  X-TWO VALUE 2.
        77  N         PIC 9 VALUE 0.
+       01  X-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-S SECTION.
        MAIN-P.
@@ -55,10 +56,12 @@
        05 SECTION.
        01.
            ADD 1 TO X.
-           DISPLAY "01 RAN X=" X.
+           MOVE X TO X-E
+           DISPLAY "01 RAN X=" X-E.
        88 SECTION.
        77.
            ADD 1 TO N.
            IF X-TWO
-               DISPLAY "77 RAN N=" N " X-TWO"
+               MOVE N TO N-E
+               DISPLAY "77 RAN N=" N-E " X-TWO"
            END-IF.

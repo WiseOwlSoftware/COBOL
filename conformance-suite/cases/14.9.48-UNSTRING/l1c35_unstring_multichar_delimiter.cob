@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.48.4-9, 1985-GR-VI.6.27.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.4 GR9 — a multi-character delimiter is contiguous,
       *>   ordered
@@ -54,6 +53,9 @@
        01 C1 PIC 9.
        01 C2 PIC 9.
        01 C3 PIC 9.
+       01  C1-E PIC X.
+       01  C2-E PIC X.
+       01  C3-E PIC X.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            PERFORM PRESET
@@ -62,15 +64,21 @@
                     R2 DELIMITER IN D2 COUNT IN C2
                     R3 DELIMITER IN D3 COUNT IN C3
            END-UNSTRING
-           DISPLAY "M1 [" R1 "][" D1 "]" C1 " [" R2 "][" D2 "]" C2
-                   " [" R3 "][" D3 "]" C3
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           MOVE C3 TO C3-E
+           DISPLAY "M1 [" R1 "][" D1 "]" C1-E " [" R2 "][" D2 "]" C2-E
+                   " [" R3 "][" D3 "]" C3-E
            PERFORM PRESET
            UNSTRING T DELIMITED BY W-AB
                INTO R1 COUNT IN C1
                     R2 COUNT IN C2
                     R3 COUNT IN C3
            END-UNSTRING
-           DISPLAY "M2 [" R1 "]" C1 " [" R2 "]" C2 " [" R3 "]" C3
+           MOVE C1 TO C1-E
+           MOVE C2 TO C2-E
+           MOVE C3 TO C3-E
+           DISPLAY "M2 [" R1 "]" C1-E " [" R2 "]" C2-E " [" R3 "]" C3-E
            STOP RUN.
        PRESET.
            MOVE "*****" TO R1 R2 R3

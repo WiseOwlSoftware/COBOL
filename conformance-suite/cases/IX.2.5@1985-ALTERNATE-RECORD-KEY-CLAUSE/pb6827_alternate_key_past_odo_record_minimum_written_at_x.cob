@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.5.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (FK, N, a table
       *> OCCURS 1 TO 10 DEPENDING ON N) and R2 (the alternate keys AK, WITH

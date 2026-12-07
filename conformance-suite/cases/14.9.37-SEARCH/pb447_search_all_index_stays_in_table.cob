@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-9, DOC-A.1-170]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 — WHERE EACH SEARCH FORMAT LEAVES ITS SEARCH
       *> INDEX. The standard writes the scan twice and the two texts
@@ -46,6 +45,7 @@
           05 EY OCCURS 1 TO 5 TIMES DEPENDING ON C
              ASCENDING KEY IS J INDEXED BY JX.
              10 J PIC 9.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO K (1).
@@ -61,7 +61,8 @@
                    IF N >= 1 AND N <= 5
                        DISPLAY "A=IN-RANGE"
                    ELSE
-                       DISPLAY "A=OUT-OF-RANGE " N
+                       MOVE N TO N-E
+                       DISPLAY "A=OUT-OF-RANGE " N-E
                    END-IF
                WHEN K (KX) = 4
                    DISPLAY "A=FOUND"
@@ -69,7 +70,8 @@
            SET KX TO 1.
            SEARCH EL
                AT END SET N TO KX
-                   DISPLAY "B=" N
+                   MOVE N TO N-E
+                   DISPLAY "B=" N-E
                WHEN K (KX) = 4
                    DISPLAY "B=FOUND"
            END-SEARCH.
@@ -78,7 +80,8 @@
                    IF N >= 1 AND N <= C
                        DISPLAY "C=IN-RANGE"
                    ELSE
-                       DISPLAY "C=OUT-OF-RANGE " N
+                       MOVE N TO N-E
+                       DISPLAY "C=OUT-OF-RANGE " N-E
                    END-IF
                WHEN J (JX) = 4
                    DISPLAY "C=FOUND"
@@ -87,6 +90,7 @@
                AT END DISPLAY "D=ATEND"
                WHEN K (KX) = 5
                    SET N TO KX
-                   DISPLAY "D=" N
+                   MOVE N TO N-E
+                   DISPLAY "D=" N-E
            END-SEARCH.
            STOP RUN.

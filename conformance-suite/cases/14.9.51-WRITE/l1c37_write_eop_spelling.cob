@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.51.3-20, 1985-SR-VII.4.7.3-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.3 SR20 — EOP and END-OF-PAGE are equivalent
       *> Rule: "The words END-OF-PAGE and EOP are equivalent."
@@ -56,6 +55,7 @@
        01 PREC PIC X(8).
        WORKING-STORAGE SECTION.
        01 LC PIC 9.
+       01  LC-E PIC X.
        PROCEDURE DIVISION.
        M1.
            OPEN OUTPUT PRTF
@@ -63,28 +63,34 @@
            WRITE PREC
                AT END-OF-PAGE
                    MOVE LINAGE-COUNTER TO LC
-                   DISPLAY "W1 AT " LC
+                   MOVE LC TO LC-E
+                   DISPLAY "W1 AT " LC-E
                NOT AT EOP
                    MOVE LINAGE-COUNTER TO LC
-                   DISPLAY "W1 NOT " LC
+                   MOVE LC TO LC-E
+                   DISPLAY "W1 NOT " LC-E
            END-WRITE
            MOVE "LINE2" TO PREC
            WRITE PREC
                AT EOP
                    MOVE LINAGE-COUNTER TO LC
-                   DISPLAY "W2 AT " LC
+                   MOVE LC TO LC-E
+                   DISPLAY "W2 AT " LC-E
                NOT AT END-OF-PAGE
                    MOVE LINAGE-COUNTER TO LC
-                   DISPLAY "W2 NOT " LC
+                   MOVE LC TO LC-E
+                   DISPLAY "W2 NOT " LC-E
            END-WRITE
            MOVE "LINE3" TO PREC
            WRITE PREC
                AT EOP
                    MOVE LINAGE-COUNTER TO LC
-                   DISPLAY "W3 AT " LC
+                   MOVE LC TO LC-E
+                   DISPLAY "W3 AT " LC-E
                NOT EOP
                    MOVE LINAGE-COUNTER TO LC
-                   DISPLAY "W3 NOT " LC
+                   MOVE LC TO LC-E
+                   DISPLAY "W3 NOT " LC-E
            END-WRITE
            CLOSE PRTF
            STOP RUN.

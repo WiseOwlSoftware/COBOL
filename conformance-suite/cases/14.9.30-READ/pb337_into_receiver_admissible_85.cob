@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.30.3-1, SR-14.9.34.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 14.9.30.3 syntax rule 1 (READ) and 14.9.34.3 syntax rule 2 (RETURN) admit the
       *> INTO phrase on two grounds: a) "If no record description entry or only one record
@@ -21,7 +20,7 @@
       *>    a screen that tested only arm b) would reject this legal program.  14.9.30.4 GR4 b)
       *>    moves the record area to WS-NUM "according to the rules for the MOVE statement", and
       *>    Table 16 admits an alphanumeric sender into an integer numeric receiver, so the four
-      *>    characters "0042" written into the record arrive as the value 42: A=0042.
+      *>    characters "0042" written into the record arrive as the value 42: A=  42.
       *>  . B: TWO record descriptions, so arm a) FAILS and arm b) carries it -- both record-names
       *>    and identifier-1 are alphanumeric group items (13.18.29.4 GR3: no GROUP-USAGE clause,
       *>    not strongly typed, not a variable-length group).  The move is a group move, 14.9.25.4
@@ -63,6 +62,7 @@
        01 WS-SEND PIC X(4) VALUE "WXYZ".
        01 WS-GRP.
           05 WS-A PIC X(4).
+       01  WS-NUM-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT F1
@@ -71,7 +71,8 @@
            CLOSE F1
            OPEN INPUT F1
            READ F1 INTO WS-NUM AT END CONTINUE END-READ
-           DISPLAY "A=" WS-NUM
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "A=" WS-NUM-E
            CLOSE F1
            OPEN OUTPUT F2
            MOVE WS-SEND TO A-1

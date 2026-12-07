@@ -3,7 +3,6 @@
       *> rules: [AR-15.8.3-2, 1989-AR-A.2.5.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.8.3 AR2 — the ACCEPT arm of ACOS's argument VALUE domain, at the EARLIEST edition
       *> that has the function. The closed interval [-1, +1] is admitted at BOTH endpoints.
