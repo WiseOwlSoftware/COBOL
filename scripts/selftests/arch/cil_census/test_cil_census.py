@@ -2,9 +2,11 @@
 """Cases of cil_census.py's evaluation of a census (kb/Work PB6861; the Cecil parity plan's section 4.5): E_F is every
 compile whose tree has an F-origin node and that is admitted under the explicit policy; a family with an empty E_F has NO
 EVIDENCE (never clean); an admitted compile fails the bar by a D4 difference, a tree-check finding, a writer's refusal or
-crash, a twin difference, an ILVerify finding, a D5 difference or a skeleton difference, and an unmeasured skeleton is said so;
-a refusal of a program the policy did not admit is no failure; a nondeterministic case is listed; the report is red on an
-admitted failure or a census error and green on a census in which nothing is admitted.
+crash, a twin difference, an ILVerify finding, a D5 difference or a skeleton difference; an admitted compile that some column of
+the bar did not compare (D4 not run, a column not compared, a writer or the twin missing) is NO EVIDENCE, never CLEAN and never
+red; a refusal of a program the policy did not admit is no failure; a nondeterministic case is listed; the MoveClassifier cells
+of the header's universe that no case reached are listed; the report is red on an admitted failure or a census error and green
+on a census in which nothing is admitted.
 Run: python scripts/self_tests.py --only scripts/selftests/arch/cil_census/test_cil_census.py"""
 from __future__ import annotations
 
@@ -38,7 +40,8 @@ def _entry(*, d4: str = "equal", d5: str = "equal", twin: str = "equal", skeleto
         return {"d4": _column(d4, ["standard output differs"] if d4 == "differs" else []), "d5_surface": _column(d5, ["- a"] if d5 == "differs" else []),
                 "d5_visible_points": _column(), "d5_hidden_points": _column()}
     return {"cecil": per_writer(), "srm": per_writer(),
-            "skeleton": {w: {"status": skeleton, "statements": 2, "differences": ["range"] if skeleton == "differs" else []} for w in ("cecil", "srm")},
+            "skeleton": {w: {"status": skeleton, "statements": 2, "hidden_reference": 3, "hidden_writer": 2,
+                             "differences": ["range"] if skeleton == "differs" else [], "excused": []} for w in ("cecil", "srm")},
             "twin": _column(twin, ["a line"] if twin == "differs" else [])}
 
 
@@ -58,12 +61,30 @@ def case_a_census_error_is_red_and_never_a_clean_family(expect) -> None:
     expect("the report prints it", "CENSUS ERRORS" in cc.render(result))
 
 
-def case_a_clean_admitted_program_is_clean_once_the_skeleton_is_measured(expect) -> None:
+def case_a_clean_admitted_program_is_clean_only_when_every_column_was_compared(expect) -> None:
     clean = _row([_record("a", _tree({"Move": (4, 0)}, explicit=True), _entry())])
     expect.equal("E_F holds the program", clean["admitted"], 1)
-    expect.equal("it is clean", cc.verdict(clean), "CLEAN")
-    unmeasured = _row([_record("a", _tree({"Move": (4, 0)}, explicit=True), _entry(skeleton="not-measured"))])
-    expect.equal("an unmeasured skeleton is said so", cc.verdict(unmeasured), "CLEAN, skeleton not measured")
+    expect.equal("every column compared and equal is clean", cc.verdict(clean), "CLEAN")
+
+    def entry_where(change) -> dict:
+        entry = _entry()
+        change(entry)
+        return entry
+    uncompared = {
+        "D4 not run (a library, an unobserved run, --no-run)": _entry(d4="not-run"),
+        "a D5 column not compared (no PDB)": entry_where(lambda e: e["cecil"].update(d5_visible_points=_column("not-compared"))),
+        "a skeleton not compared": _entry(skeleton="not-compared"),
+        "a skeleton absent": entry_where(lambda e: e.pop("skeleton")),
+        "the twin not compared": _entry(twin="not-compared"),
+        "the twin absent": entry_where(lambda e: e.pop("twin")),
+        "an IL writer the census did not run (--writers csharp,cecil)": entry_where(lambda e: (e.pop("srm"), e.pop("twin"))),
+    }
+    for what, entry in uncompared.items():
+        records = [_record("a", _tree({"Move": (4, 0)}, explicit=True), entry)]
+        row = _row(records)
+        expect(f"{what}: NO EVIDENCE, never a pass", cc.verdict(row).startswith("NO EVIDENCE ("), cc.verdict(row))
+        expect.equal(f"{what}: one admitted compile not compared", row["uncompared"], 1)
+        expect(f"{what}: not the nightly's red", not cc.red(cc.evaluate(records)))
 
 
 def case_a_compile_count_that_disagrees_is_a_writer_failure(expect) -> None:
@@ -133,9 +154,22 @@ def case_raw_nodes_moves_and_nondeterminism_are_tallied(expect) -> None:
                          _record("b", _tree({"Unconverted": (5, 4)}, False, {"Convert|Numeric|Numeric": 1, "Group|Group|Group": 3}), _entry(refused=True))])
     expect.equal("raw nodes add up per family", result["families"]["Unconverted"]["raw"], 8)
     expect.equal("the moves add up per cell", result["moves"], {"Convert|Numeric|Numeric": 3, "Group|Group|Group": 3})
+    expect.equal("with no header there is no universe to list unreached cells of", result["moves_unreached"], [])
     expect.equal("the emitter's raw nodes are counted", result["raw_sites"], {"Emitter.cs#Emit": 2})
     expect.equal("the nondeterministic case is listed with what moved", result["nondeterministic"], [("a", ["compile 0: x"])])
     expect("the report prints the list", "NONDETERMINISTIC" in cc.render(result))
+
+
+def case_the_header_universe_lists_the_cells_no_case_reached(expect) -> None:
+    header = {"header": {"move_universe": ["Convert|NumericInteger|NumericInteger", "FillNumber|None|NumericEdited", "Group|None|None"]}}
+    records = [header, _record("a", _tree({"Move": (4, 0)}, False, {"Convert|NumericInteger|NumericInteger": 2, "Group|None|Alphanumeric": 1}), _entry(refused=True))]
+    result = cc.evaluate(records)
+    expect.equal("the header is not a case", result["cases"], 1)
+    expect.equal("the universe's cells no case reached", result["moves_unreached"], ["FillNumber|None|NumericEdited", "Group|None|None"])
+    expect.equal("a reached cell outside the universe is named", result["moves_outside"], ["Group|None|Alphanumeric"])
+    text = cc.render(result)
+    expect("the report lists the unreached cells", "NOT REACHED (2): FillNumber|None|NumericEdited, Group|None|None" in text, text)
+    expect("the report names the cell outside", "REACHED OUTSIDE THE UNIVERSE" in text, text)
 
 
 if __name__ == "__main__":

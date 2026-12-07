@@ -7,18 +7,23 @@ under each writer (csharp, cecil, srm) and writes one JSON line per case (tests/
 CilCensus.cs). This script builds and runs it (`run`) and reads the lines (`report`). It runs nightly and at each promotion
 and NEVER in the gate.
 
+THE FILE's first line is the census's header, {"header": {"move_universe": [...]}}: every MoveClassifier cell the binder can
+produce (MoveCoverage.Universe, derived from the classifier's arms and ISO Table 16's cells), so `report` lists the cells no case
+reached. Every other line is one case.
+
 THE RECORD, per case (a case that compiles several times has one entry per compile in each array):
   tree[]        the C# compile's lowered tree: `families_used`, `families` {name: {nodes, raw}}, `raw_nodes`, `raw_sites`
                 {emitter: raw nodes it recorded}, `tree_check` (the checker's findings), `admitted_auto` and
                 `admitted_explicit` (Admission.Decide, the one predicate), `declined` (why not, explicit policy), `moves`
-                (MoveClassifier kind|sender category|receiver category -> count, the plan's F5)
+                (MoveClassifier kind|sending Table 16 position|receiving position -> count, the plan's F5)
   writers{}[]   per writer (csharp, cecil, srm): `status`, `crash`, `tree_check`, `image`, `verify` {findings, tagged, first}
                 (ILVerify), `surface`, `visible_points`, `hidden_points`, `run`
-  compare[]     per compile, per IL writer: `d4` (outcome, diagnostics, stdout, stderr, exit code, files), `d5_surface`,
-                `d5_visible_points`, `d5_hidden_points`, each {status: equal|differs|not-run, differences}; or
-                {status: refused, reason} when the writer declined a program csharp compiled; `twin` (cecil's decoded view
-                against srm's); `skeleton` {writer: {status, statements, differences}}, the column PB6862's statement-skeleton
-                differential fills (status `not-measured` until then)
+  compare[]     per compile, per IL writer: `d4` (outcome, diagnostics, stdout, stderr, exit code, files), `d5_surface`
+                (types and members with their nullability decoded per member), `d5_visible_points`, `d5_hidden_points`, each
+                {status: equal|differs|not-run|not-compared, differences, excused}; or {status: refused, reason} when the writer
+                declined a program csharp compiled; `twin` (cecil's decoded view against srm's); `skeleton` {writer: {status,
+                statements, hidden_reference, hidden_writer, differences, excused}}, PB6862's statement-skeleton differential.
+                `excused` lists what PB6834 decision 11's rules excuse (a statement after an unconditional STOP RUN or GOBACK)
   nondeterministic  false, or the list of what moved when csharp was run against itself (section 4.5 item 8)
   error         present only when the census itself failed on the case
 
@@ -26,8 +31,10 @@ THE PROMOTION BAR (section 4.5), per family F. E_F is every compile whose tree h
 EXPLICIT policy. `report` evaluates items 2 to 6 and 8 over E_F: zero D4 differences, zero tree-check findings, zero IL-printer or
 writer failures (a refusal or a crash of a program the policy admitted), a twin that decodes equal, ILVerify clean, D5 equal and
 the skeleton equal; and lists every nondeterministic case with its moves. Item 7 (the fuzz pair) and item 9 (witnesses) are not
-census columns; the MoveClassifier coverage table is item 7's second half. A family with an empty E_F has NO EVIDENCE: it is not
-clean, and `report` says so.
+census columns; the MoveClassifier coverage, with the cells of the universe no case reached, is item 7's second half.
+A pass is only what was COMPARED: a family with an empty E_F, or one with an admitted compile any column of the bar did not
+compare (D4 `not-run`, a `not-compared` column, a writer or the twin missing), has NO EVIDENCE: it is not clean, and `report`
+says what was not compared.
 
 USAGE
   python scripts/arch/cil_census.py run [--no-build] [--jobs N] [--sample N] [--shard K/N] [--no-run] [--writers LIST] [--only IDFILE] [--out FILE]
@@ -54,12 +61,16 @@ REPO = capture_oracle.REPO
 RESULTS = REPO / "TestResults" / "cil-census"
 IL_WRITERS = ("cecil", "srm")
 
-#: The bar's per-family counts, in the order the report prints them, with the heading each has.
-BAR = ("cases", "d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton", "unmeasured")
+#: The bar's items, each a count of the admitted compiles that fail it, in the order the report prints them.
+BLOCKING = ("d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton")
+#: The admitted compiles some column of the bar did not compare: no evidence, never a pass.
+UNCOMPARED = "uncompared"
+#: The comparison columns of one IL writer's entry that the bar reads, by the bar item each feeds.
+COLUMNS = (("d4", "d4"), ("d5_surface", "d5"), ("d5_visible_points", "d5"), ("d5_hidden_points", "d5"))
 
 
 def load(path: Path) -> list[dict]:
-    """The census lines of `path`, one record per line."""
+    """The census lines of `path`, one record per line (the header line among them)."""
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
@@ -87,51 +98,64 @@ def _writer_failure(record: dict, i: int, entry: dict) -> list[str]:
     return failures
 
 
+def _judge(found: dict[str, list[str]], item: str, what: str, column: dict | None) -> None:
+    """One column of the bar: a difference fails `item`; anything but `equal` (not-run, not-compared, absent) compared nothing."""
+    status = None if column is None else column.get("status")
+    if status == "differs":
+        found[item] += [f"{what}: {d}" for d in column.get("differences", [])] or [f"{what} differs"]
+    elif status != "equal":
+        found[UNCOMPARED].append(f"{what} {status or 'absent'}")
+
+
 def evaluate_compile(record: dict, i: int, tree: dict, entry: dict) -> dict[str, list[str]]:
-    """The failures of one admitted compile, by bar item (an empty list is clean)."""
-    found: dict[str, list[str]] = {key: [] for key in BAR if key not in ("cases", "unmeasured")}
-    found["unmeasured"] = []
+    """The failures of one admitted compile, by bar item, and what it did not compare (all lists empty: CLEAN)."""
+    found: dict[str, list[str]] = {key: [] for key in (*BLOCKING, UNCOMPARED)}
+    compared = []
     for writer in IL_WRITERS:
         column = entry.get(writer)
-        if column is None or column.get("status") == "refused":
+        if column is None:
+            found[UNCOMPARED].append(f"{writer} not compiled by the census")
             continue
+        if column.get("status") == "refused":
+            continue   # a failure of the bar, read by _writer_failure below
         if "compiles" in column:   # the writer compiled the case a different number of times than the reference did
             found["failures"].append(f"{writer}: {column['compiles']}")
             continue
-        if column["d4"]["status"] == "differs":
-            found["d4"] += [f"{writer}: {d}" for d in column["d4"]["differences"]]
-        for key in ("d5_surface", "d5_visible_points", "d5_hidden_points"):
-            if column[key]["status"] == "differs":
-                found["d5"] += [f"{writer} {key}: {d}" for d in column[key]["differences"]]
-        skeleton = (entry.get("skeleton") or {}).get(writer)
-        if skeleton is None or skeleton["status"] == "not-measured":
-            found["unmeasured"].append(f"{writer} skeleton not measured")
-        elif skeleton["status"] == "differs":
-            found["skeleton"] += [f"{writer}: {d}" for d in skeleton["differences"]]
+        compared.append(writer)
+        for key, item in COLUMNS:
+            _judge(found, item, f"{writer} {key}", column.get(key))
+        _judge(found, "skeleton", f"{writer} skeleton", (entry.get("skeleton") or {}).get(writer))
         w = record.get("writers", {}).get(writer) or []
-        if i < len(w):
-            if w[i]["verify"]["findings"]:
-                found["verify"] += [f"{writer}: {d}" for d in w[i]["verify"]["first"]] or [f"{writer}: {w[i]['verify']['findings']} finding(s)"]
-            found["tree_check"] += [f"{writer}: {d}" for d in w[i].get("tree_check", [])]
+        if i >= len(w):
+            found[UNCOMPARED].append(f"{writer} has no image record")
+            continue
+        if w[i]["verify"]["findings"]:
+            found["verify"] += [f"{writer}: {d}" for d in w[i]["verify"]["first"]] or [f"{writer}: {w[i]['verify']['findings']} finding(s)"]
+        found["tree_check"] += [f"{writer}: {d}" for d in w[i].get("tree_check", [])]
     found["tree_check"] += tree.get("tree_check", [])
     found["failures"] += _writer_failure(record, i, entry)
-    twin = entry.get("twin")
-    if twin is not None and twin["status"] == "differs":
-        found["twin"] += twin["differences"]
+    if len(compared) == len(IL_WRITERS):
+        _judge(found, "twin", "twin", entry.get("twin"))
+    else:
+        found[UNCOMPARED].append("twin not compared (both IL writers' images are needed)")
     return found
 
 
 def evaluate(records: list[dict], only: list[str] | None = None) -> dict:
     """Aggregate the census: the per-family bar, the tree columns, the writers' outcomes and the MoveClassifier coverage."""
     families: dict[str, dict] = defaultdict(lambda: {"programs": 0, "nodes": 0, "raw": 0, "admitted": 0,
-                                                       **{k: 0 for k in BAR if k != "cases"}, "detail": defaultdict(list)})
+                                                       **{k: 0 for k in (*BLOCKING, UNCOMPARED)}, "detail": defaultdict(list)})
     outcomes: dict[str, Counter] = defaultdict(Counter)
     moves: Counter = Counter()
     sites: Counter = Counter()
     errors, nondeterministic = [], []
     compiles = admitted_auto = admitted_explicit = 0
     verify = Counter()
+    universe: set[str] = set()
     for record in records:
+        if "header" in record:
+            universe.update(record["header"].get("move_universe", []))
+            continue
         if "error" in record:
             errors.append((record["id"], record["error"]))
             continue
@@ -163,29 +187,31 @@ def evaluate(records: list[dict], only: list[str] | None = None) -> dict:
     wanted = set(only) if only else None
     shown = {name: row for name, row in sorted(families.items()) if wanted is None or name in wanted}
     for name in (wanted or set()) - set(shown):
-        shown[name] = {"programs": 0, "nodes": 0, "raw": 0, "admitted": 0, **{k: 0 for k in BAR if k != "cases"}, "detail": {}}
-    return {"cases": len(records), "compiles": compiles, "admitted_auto": admitted_auto, "admitted_explicit": admitted_explicit,
+        shown[name] = {"programs": 0, "nodes": 0, "raw": 0, "admitted": 0, **{k: 0 for k in (*BLOCKING, UNCOMPARED)}, "detail": {}}
+    return {"cases": sum("header" not in r for r in records), "compiles": compiles, "admitted_auto": admitted_auto, "admitted_explicit": admitted_explicit,
             "families": shown, "outcomes": {w: dict(c) for w, c in sorted(outcomes.items())}, "verify": dict(verify),
-            "moves": dict(sorted(moves.items())), "raw_sites": dict(sorted(sites.items(), key=lambda kv: (-kv[1], kv[0]))),
+            "moves": dict(sorted(moves.items())), "move_universe": sorted(universe),
+            "moves_unreached": sorted(universe - set(moves)), "moves_outside": sorted(set(moves) - universe) if universe else [],
+            "raw_sites": dict(sorted(sites.items(), key=lambda kv: (-kv[1], kv[0]))),
             "errors": errors, "nondeterministic": nondeterministic}
 
 
 def verdict(row: dict) -> str:
-    """One family's verdict over its E_F: NO EVIDENCE, CLEAN (the census items hold), or what blocks."""
+    """One family's verdict over its E_F: BLOCKED (what fails), NO EVIDENCE (E_F is empty, or some admitted compile was not
+    compared on every column of the bar), or CLEAN (every column of every admitted compile was compared and holds)."""
     if row["admitted"] == 0:
         return "NO EVIDENCE (E_F is empty: no admitted program uses it)"
-    blocked = [key for key in ("d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton") if row[key]]
+    blocked = [key for key in BLOCKING if row[key]]
     if blocked:
         return "BLOCKED: " + ", ".join(blocked)
-    if row["unmeasured"]:
-        return "CLEAN, skeleton not measured"
+    if row[UNCOMPARED]:
+        return f"NO EVIDENCE ({row[UNCOMPARED]} of {row['admitted']} admitted compile(s) not compared on every column of the bar)"
     return "CLEAN"
 
 
 def red(result: dict) -> bool:
-    """The nightly's red: a census error, or an admitted program that fails the bar."""
-    return bool(result["errors"]) or any(
-        any(row[key] for key in ("d4", "tree_check", "failures", "twin", "verify", "d5", "skeleton")) for row in result["families"].values())
+    """The nightly's red: a census error, or an admitted program that fails the bar (no evidence is not red, and never CLEAN)."""
+    return bool(result["errors"]) or any(any(row[key] for key in BLOCKING) for row in result["families"].values())
 
 
 def render(result: dict) -> str:
@@ -204,10 +230,15 @@ def render(result: dict) -> str:
         out.append("")
         out.append("raw-text nodes by emitter (the hatch's dynamic count):")
         out += [f"  {n:>8}  {site}" for site, n in list(result["raw_sites"].items())[:15]]
-    if result["moves"]:
+    if result["moves"] or result["move_universe"]:
         out.append("")
-        out.append("MoveClassifier coverage (kind | sending | receiving: stores):")
+        out.append(f"MoveClassifier coverage (kind | sending | receiving Table 16 position: stores), {len(result['moves'])} of "
+                   f"{len(result['move_universe'])} cells of the universe reached:")
         out += [f"  {cell:60} {n}" for cell, n in result["moves"].items()]
+        if result["moves_unreached"]:
+            out.append(f"  NOT REACHED ({len(result['moves_unreached'])}): " + ", ".join(result["moves_unreached"]))
+        if result["moves_outside"]:
+            out.append("  REACHED OUTSIDE THE UNIVERSE (MoveClassifier.CanClassify fell behind an arm): " + ", ".join(result["moves_outside"]))
     if result["nondeterministic"]:
         out.append("")
         out.append("NONDETERMINISTIC (csharp differs from itself; section 4.5 item 8):")

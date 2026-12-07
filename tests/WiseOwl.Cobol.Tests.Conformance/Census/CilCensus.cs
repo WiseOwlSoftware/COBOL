@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Tests.Shared;
@@ -11,15 +12,69 @@ using WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 namespace WiseOwl.Cobol.Tests.Conformance.Census;
 
-/// <summary>The statement-skeleton differential's column (kb/Work PB6862, the plan's W1-6): per compile, whether the Roslyn image's and the writer's images agree statement by statement.
-/// The census names the column <c>skeleton</c> and fills it from <see cref="CensusOptions.Skeleton"/>; with none set it reports <see cref="NotMeasured"/>.</summary>
-/// <param name="Status"><c>equal</c>, <c>differs</c>, or <c>not-measured</c>.</param>
+/// <summary>The statement-skeleton differential's column (kb/Work PB6862, the plan's W1-6, section 4.5 item 6): per compile, whether the Roslyn image and the writer's image agree
+/// statement by statement (<see cref="StatementSkeleton.Compare"/>), with each image's hidden sequence points.</summary>
+/// <param name="Status"><c>equal</c>, <c>differs</c>, or <c>not-compared</c> (an image has no PDB, so there are no ranges to compare: NO EVIDENCE, never a pass).</param>
 /// <param name="Statements">How many statement ranges were compared.</param>
-/// <param name="Differences">One line per statement range that differs, naming the range and what differs, at most a few.</param>
-internal sealed record SkeletonColumn(string Status, int Statements, IReadOnlyList<string> Differences)
+/// <param name="HiddenReference">The reference image's hidden sequence points.</param>
+/// <param name="HiddenWriter">The writer's image's hidden sequence points.</param>
+/// <param name="Differences">One line per statement range that differs and no rule excuses, naming the range and what differs.</param>
+/// <param name="Excused">One line per difference a named rule excuses (<see cref="PointRules"/>), the rule first.</param>
+internal sealed record SkeletonColumn(string Status, int Statements, int HiddenReference, int HiddenWriter, IReadOnlyList<string> Differences, IReadOnlyList<string> Excused)
 {
-    /// <summary>The column of a census with no skeleton differential attached.</summary>
-    public static SkeletonColumn NotMeasured { get; } = new("not-measured", 0, []);
+    /// <summary>The column of a pair one of whose images has no PDB.</summary>
+    public static SkeletonColumn NotCompared { get; } = new("not-compared", 0, 0, 0, [], []);
+}
+
+/// <summary>
+/// THE TWO DIFFERENCES PB6834 DECISION 11 STATES AS RULES (section 4.5 item 5: the sequence-point sets are equal "apart from PB6834 decision 11's two rules"). A CIL image has one
+/// sequence point per statement, at its span, reachable or not; the Roslyn image is a comparison, not the authority, and differs in two ways the bar excuses:
+/// <list type="number">
+/// <item><b>One point per receiver</b>: Roslyn gives <c>ADD 1 TO A B</c> a point per receiver, each at the statement's span. The census compares DISTINCT spans
+/// (<see cref="SequencePointSets"/> reads each method's visible points as a set), so the repeated points are one, as <c>CilPdbTests</c> compares them.</item>
+/// <item><b>No point after an unconditional STOP RUN or GOBACK</b>: Roslyn drops the code after the throw that ends the run unit, so a statement that follows an unconditional
+/// STOP RUN or GOBACK in its paragraph (<see cref="StatementReachability"/>, read from the bound program) has a CIL point, and a skeleton range, the Roslyn image lacks. A
+/// writer-only point or a skeleton difference that starts at such a statement is EXCUSED, recorded under the rule's name and never counted. So is the one consequence of it on
+/// the STOP RUN or GOBACK itself: the Roslyn image has no range for the unreachable statements, so the paragraph's code after them (its fall-through return) is read into the
+/// ending statement's range, whose facts then run on past the writer's; a difference there is excused when the writer's facts are the reference's first ones. That the CIL
+/// lowering emits the unreachable code at all is kb/Work PB6867.</item>
+/// </list>
+/// </summary>
+internal static class PointRules
+{
+    /// <summary>The name an excused difference is recorded under.</summary>
+    public const string AfterUnconditionalEnd = "PB6834 decision 11, after an unconditional STOP RUN or GOBACK (PB6867)";
+
+    /// <summary>The start of a point line (<c>owner (line,col)-(line,col)</c>) or a skeleton range (<c>doc (line,col)-(line,col)</c>): <c>(line,col)</c>.</summary>
+    public static string StartOf(string spanned)
+    {
+        string span = spanned[(spanned.LastIndexOf(" (", StringComparison.Ordinal) + 1)..];
+        int end = span.IndexOf(")-", StringComparison.Ordinal);
+        return end >= 0 ? span[..(end + 1)] : span;
+    }
+
+    /// <summary>The starts, as <see cref="StartOf"/> writes them, of the statements of <paramref name="lowered"/> after an unconditional STOP RUN or GOBACK and of the
+    /// ending statements they follow.</summary>
+    public static Unreachable Of(LoweredProgram lowered) =>
+        new([.. lowered.AfterUnconditionalEnd.Select(Start)], [.. lowered.EndsBeforeUnreachable.Select(Start)]);
+
+    private static string Start(StatementSpan s) => $"({s.Line},{s.Column})";
+
+    /// <summary>Whether the skeleton difference <paramref name="d"/> is the rule's: at an unreachable statement, or at the ending statement it follows where the writer's
+    /// facts are the reference's first ones (the reference's range ran on into the code the writer gave the unreachable statements).</summary>
+    public static bool Excuses(Unreachable unreachable, SkeletonDifference d)
+    {
+        string start = StartOf(d.Range);
+        return unreachable.Statements.Contains(start)
+            || (unreachable.Ends.Contains(start) && d.Right.Length < d.Left.Length && d.Left.Take(d.Right.Length).SequenceEqual(d.Right, StringComparer.Ordinal));
+    }
+}
+
+/// <summary>The starts (<c>(line,col)</c>) of a compile's statements after an unconditional STOP RUN or GOBACK, and of the ending statements they follow (<see cref="PointRules"/>).</summary>
+internal sealed record Unreachable(ImmutableHashSet<string> Statements, ImmutableHashSet<string> Ends)
+{
+    /// <summary>A compile with none (or whose tree the census did not read).</summary>
+    public static Unreachable None { get; } = new([], []);
 }
 
 /// <summary>How the census runs.</summary>
@@ -37,8 +92,9 @@ internal sealed class CensusOptions
     /// <summary>A test's admission verdict in place of <see cref="Admission.Decide"/>: how a planted case is forced admitted so every column is exercised while no family is Converted.</summary>
     public Func<EmitModule, AdmissionPolicy, AdmissionResult>? Decide { get; init; }
 
-    /// <summary>The skeleton differential, given the reference writer's image and another writer's (null: <see cref="SkeletonColumn.NotMeasured"/>).</summary>
-    public Func<WriterImage, WriterImage, SkeletonColumn>? Skeleton { get; init; }
+    /// <summary>The skeleton differential, given the reference writer's image, another writer's (both with a PDB) and the starts of the statements after an unconditional
+    /// end (<see cref="PointRules"/>): <see cref="CilCensus.SkeletonOf"/> (<see cref="StatementSkeleton.Compare"/>) unless a test states another.</summary>
+    public Func<WriterImage, WriterImage, Unreachable, SkeletonColumn> Skeleton { get; init; } = CilCensus.SkeletonOf;
 }
 
 /// <summary>What the census learned of the tree one compile lowered.</summary>
@@ -48,7 +104,9 @@ internal sealed class CensusOptions
 /// <param name="Auto">The verdict under <see cref="AdmissionPolicy.Auto"/>.</param>
 /// <param name="Explicit">The verdict under <see cref="AdmissionPolicy.Explicit"/>.</param>
 /// <param name="Moves">The MOVE classification coverage (<see cref="MoveCell.Key"/> to count).</param>
-internal sealed record TreeFacts(EmitTreeCensus Census, string Hash, IReadOnlyList<string> Check, AdmissionResult Auto, AdmissionResult Explicit, ImmutableSortedDictionary<string, int> Moves);
+/// <param name="Unreachable">The statements after an unconditional STOP RUN or GOBACK, and the ending statements they follow (<see cref="PointRules.Of"/>).</param>
+internal sealed record TreeFacts(EmitTreeCensus Census, string Hash, IReadOnlyList<string> Check, AdmissionResult Auto, AdmissionResult Explicit, ImmutableSortedDictionary<string, int> Moves,
+    Unreachable Unreachable);
 
 /// <summary>
 /// ⛔ THE CIL CENSUS (kb/Work PB6861; the Cecil parity plan's section 4.1 W1-5 and 4.5): for each case of <see cref="ArchOracle.Population"/>, the evidence a family's promotion reads.
@@ -58,7 +116,7 @@ internal sealed record TreeFacts(EmitTreeCensus Census, string Hash, IReadOnlyLi
 /// <item><b>Each writer</b> (csharp, cecil, srm; the plan's section 12 compares both IL writers wherever the IL image is compared): the driver's outcome, ILVerify's findings, the public
 /// metadata surface, the visible and hidden sequence-point sets, and the program's run (<see cref="WriterImage"/>).</item>
 /// <item><b>The comparisons</b>, per compile: D4 (outcome, diagnostics, standard output and error, exit code, files written) of each IL writer against csharp; D5 (surface, visible points,
-/// hidden points) likewise; the twin (cecil's decoded view against srm's); and the <c>skeleton</c> column W1-6 fills.</item>
+/// hidden points, apart from <see cref="PointRules"/>) likewise; the twin (cecil's decoded view against srm's); and the <c>skeleton</c> column (<see cref="StatementSkeleton"/>). A column that could compare nothing says <c>not-compared</c>.</item>
 /// <item><b>The nondeterminism control</b> (4.5 item 8): a case with any difference is compiled and run by csharp a second time and compared with itself; one that differs from itself is listed.</item>
 /// </list>
 /// Nothing here refuses a case: a writer that crashes, a program that cannot be run and a difference are all RECORDED, because the promotion bar counts them. The census is a nightly and
@@ -85,6 +143,7 @@ internal static class CilCensus
             {
                 var entry = new JsonObject();
                 WriterImage head = images[reference][i];
+                Unreachable dead = i < trees.Count && trees[i] is { } facts ? facts.Unreachable : Unreachable.None;
                 var skeleton = new JsonObject();
                 foreach (string writer in options.Writers.Skip(1))
                 {
@@ -105,16 +164,22 @@ internal static class CilCensus
                     var d4 = RunDifferences(head, other);
                     var surface = SetDifferences(head.Surface, other.Surface);
                     var visible = SetDifferences(head.VisiblePoints, other.VisiblePoints);
+                    // PB6834 decision 11's second rule: a writer-only point of a statement after an unconditional end is excused, by name (PointRules).
+                    var excused = visible.Where(d => d.StartsWith("+ ", StringComparison.Ordinal) && dead.Statements.Contains(PointRules.StartOf(d))).ToList();
+                    visible.RemoveAll(excused.Contains);
                     var hidden = SetDifferences(head.HiddenPoints, other.HiddenPoints);
                     anyDifference |= d4.Count + surface.Count + visible.Count + hidden.Count > 0;
+                    bool bothImages = head.HasImage && other.HasImage, points = head.Pdb is not null && other.Pdb is not null;
                     entry[writer] = new JsonObject
                     {
                         ["d4"] = Column(d4, head, other),
-                        ["d5_surface"] = Column(surface),
-                        ["d5_visible_points"] = Column(visible),
-                        ["d5_hidden_points"] = Column(hidden),
+                        ["d5_surface"] = bothImages ? Column(surface) : NotCompared("an image is missing"),
+                        ["d5_visible_points"] = points ? Column(visible, excused: [.. excused.Select(d => $"{PointRules.AfterUnconditionalEnd}: {d}")]) : NotCompared("an image has no PDB"),
+                        ["d5_hidden_points"] = points ? Column(hidden) : NotCompared("an image has no PDB"),
                     };
-                    skeleton[writer] = SkeletonJson(options.Skeleton is null || !head.HasImage || !other.HasImage ? SkeletonColumn.NotMeasured : options.Skeleton(head, other));
+                    SkeletonColumn column = points ? options.Skeleton(head, other, dead) : SkeletonColumn.NotCompared;
+                    anyDifference |= column.Differences.Count > 0;
+                    skeleton[writer] = SkeletonJson(column);
                 }
                 if (skeleton.Count > 0) entry["skeleton"] = skeleton;
                 if (options.Writers.Contains("cecil") && options.Writers.Contains("srm") && images["cecil"].Count == compiles && images["srm"].Count == compiles)
@@ -177,7 +242,23 @@ internal static class CilCensus
         EmitModule module = lowered.Module;
         AdmissionResult Decide(AdmissionPolicy policy) => options.Decide?.Invoke(module, policy) ?? Admission.Decide(module, policy, options.Statuses);
         return new TreeFacts(EmitCensus.Of(module), ArchOracle.Sha256(ArchOracle.Portable(EmitTreeDump.Dump(module), scratch)),
-            [.. EmitTreeChecker.Check(module).Select(f => f.ToString())], Decide(AdmissionPolicy.Auto), Decide(AdmissionPolicy.Explicit), lowered.Moves);
+            [.. EmitTreeChecker.Check(module).Select(f => f.ToString())], Decide(AdmissionPolicy.Auto), Decide(AdmissionPolicy.Explicit), lowered.Moves, PointRules.Of(lowered));
+    }
+
+    /// <summary>The skeleton column of <paramref name="reference"/> against <paramref name="writer"/>, both with a PDB (<see cref="StatementSkeleton.Compare"/>, kb/Work PB6862): a
+    /// difference the rule of the statements after an unconditional end owns (<see cref="PointRules.Excuses"/>) is excused under <see cref="PointRules.AfterUnconditionalEnd"/>.</summary>
+    public static SkeletonColumn SkeletonOf(WriterImage reference, WriterImage writer, Unreachable dead)
+    {
+        SkeletonReport report = StatementSkeleton.Compare((reference.Dll!, reference.Pdb!), (writer.Dll!, writer.Pdb!));
+        var differences = new List<string>();
+        var excused = new List<string>();
+        foreach (SkeletonDifference d in report.Differences)
+        {
+            string line = $"{d.Method} @ {d.Range} {d.Kind}: {string.Join(" | ", d.Left)} against {string.Join(" | ", d.Right)}";
+            if (PointRules.Excuses(dead, d)) excused.Add($"{PointRules.AfterUnconditionalEnd}: {line}");
+            else differences.Add(line);
+        }
+        return new SkeletonColumn(differences.Count == 0 ? "equal" : "differs", report.Ranges, report.HiddenLeft, report.HiddenRight, differences, excused);
     }
 
     // ── the comparisons ────────────────────────────────────────────────────────────────────────────────────────────
@@ -243,19 +324,29 @@ internal static class CilCensus
 
     // ── the record ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static JsonObject Column(List<string> differences, WriterImage? reference = null, WriterImage? other = null)
+    /// <summary>A comparison column: <c>equal</c>, <c>differs</c>, or for D4 <c>not-run</c> when both images exist and either was not run (no evidence of the run, never a
+    /// pass). <paramref name="excused"/> lists the differences a named rule excused (<see cref="PointRules"/>).</summary>
+    private static JsonObject Column(List<string> differences, WriterImage? reference = null, WriterImage? other = null, IReadOnlyList<string>? excused = null)
     {
         string status = differences.Count == 0 ? "equal" : "differs";
         if (differences.Count == 0 && reference is { HasImage: true } && other is { HasImage: true } && (reference.Run is null || other.Run is null))
             status = "not-run";
-        return new JsonObject { ["status"] = status, ["differences"] = new JsonArray([.. differences.Take(8).Select(d => (JsonNode?)d)]) };
+        var column = new JsonObject { ["status"] = status, ["differences"] = new JsonArray([.. differences.Take(8).Select(d => (JsonNode?)d)]) };
+        if (excused is { Count: > 0 }) column["excused"] = new JsonArray([.. excused.Take(8).Select(d => (JsonNode?)d)]);
+        return column;
     }
+
+    /// <summary>A column that compared nothing, with why: the promotion bar reads it as NO EVIDENCE, never as a pass.</summary>
+    private static JsonObject NotCompared(string reason) => new() { ["status"] = "not-compared", ["reason"] = reason, ["differences"] = new JsonArray() };
 
     private static JsonObject SkeletonJson(SkeletonColumn column) => new()
     {
         ["status"] = column.Status,
         ["statements"] = column.Statements,
+        ["hidden_reference"] = column.HiddenReference,
+        ["hidden_writer"] = column.HiddenWriter,
         ["differences"] = new JsonArray([.. column.Differences.Take(8).Select(d => (JsonNode?)d)]),
+        ["excused"] = new JsonArray([.. column.Excused.Take(8).Select(d => (JsonNode?)d)]),
     };
 
     private static JsonNode? TreeJson(TreeFacts? tree)
@@ -324,7 +415,10 @@ internal static class CilCensus
             lines[i] = record.ToJsonString(new JsonSerializerOptions { WriteIndented = false });
         });
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
-        File.WriteAllText(outPath, lines.Length == 0 ? "" : string.Join("\n", lines) + "\n");
+        // The first line is the census's header: the MOVE cells the classifier can produce (MoveCoverage.Universe), of which the report lists the unreached ones.
+        string header = new JsonObject { ["header"] = new JsonObject { ["move_universe"] = new JsonArray([.. MoveCoverage.Universe.Select(c => (JsonNode?)c)]) } }
+            .ToJsonString(new JsonSerializerOptions { WriteIndented = false });
+        File.WriteAllText(outPath, string.Join("\n", [header, .. lines]) + "\n");
         stdout.WriteLine($"cil census of {cases.Count} cases written to {outPath} ({failed} with a census error)");
         return failed == 0 ? 0 : 4;
     }

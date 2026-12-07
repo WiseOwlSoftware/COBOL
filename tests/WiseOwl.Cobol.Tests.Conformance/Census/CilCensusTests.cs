@@ -4,6 +4,8 @@ using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
 
@@ -21,11 +23,11 @@ public sealed class CilCensusTests
     private static string Fixed(string body) =>
         string.Join("\n", body.Replace("\r\n", "\n").Split('\n').Select(line => line.Length == 0 ? "" : "       " + line)) + "\n";
 
-    private static ArchOracle.OracleCase Case(string id, Func<string> source) => new(id, "planted", () => ArchOracle.InScratch(dir =>
+    private static ArchOracle.OracleCase Case(string id, Func<string> source, int edition = 2023) => new(id, "planted", () => ArchOracle.InScratch(dir =>
     {
         string path = Path.Combine(dir, "planted.cob");
         File.WriteAllText(path, source());
-        return CompiledProgramCache.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), Path.Combine(dir, "planted.dll"), SourceFormat: InitialReferenceFormat.Fixed));
+        return CompiledProgramCache.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), Path.Combine(dir, "planted.dll"), SourceFormat: InitialReferenceFormat.Fixed));
     }));
 
     /// <summary>The program every IL writer takes today (it uses only what the CIL lowering covers: an elementary numeric DISPLAY integer item, MOVE to it, DISPLAY of a literal and the item):
@@ -62,8 +64,55 @@ public sealed class CilCensusTests
         if (tree["raw_nodes"]!.GetValue<int>() > 0)
             Assert.False(tree["admitted_explicit"]!.GetValue<bool>(), "a module with a raw-text node is declined under every policy");
         Assert.Empty(tree["tree_check"]!.AsArray());
-        // One MOVE of a numeric literal to a numeric item: a Convert store from a numeric literal to the numeric category.
-        Assert.Equal(1, tree["moves"]!["Convert|NumericLiteral|Numeric"]!.GetValue<int>());
+        // One MOVE of an integer literal to an integer item: a Convert store, Table 16's Numeric Integer row and column.
+        Assert.Equal(1, tree["moves"]!["Convert|NumericInteger|NumericInteger"]!.GetValue<int>());
+        Assert.Contains("Convert|NumericInteger|NumericInteger", MoveCoverage.Universe);
+    }
+
+    /// <summary>The MOVE coverage's universe is derived from the classifier and Table 16 (section 4.5 item 7: the note lists each pair not reached), and every cell a program
+    /// reaches is in it: a group move, a group sender into an elementary item, a figurative into a numeric item's image (QUOTE, legal before ISO 2023's
+    /// §2023:14.9.25.3 SR5, so the program is 2014's), a digit fill that sends a number, and conversions into the numeric-edited, alphanumeric and national positions. A cell
+    /// reached outside it names the arm <c>MoveClassifier.CanClassify</c> fell behind.</summary>
+    [Fact]
+    public void TheMoveCoverage_ReachesOnlyCellsOfTheDerivedUniverse()
+    {
+        string source = Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PLANTED.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 G1.
+               05 G1A PIC X(3).
+            01 G2.
+               05 G2A PIC X(3).
+            01 N PIC 9(4).
+            01 E PIC ZZ9.99.
+            01 X PIC X(4).
+            01 W PIC N(4).
+            PROCEDURE DIVISION.
+                MOVE G1 TO G2.
+                MOVE G1 TO X.
+                MOVE QUOTE TO N.
+                MOVE ALL "7" TO N.
+                MOVE N TO E.
+                MOVE N TO X.
+                MOVE "AB" TO W.
+                STOP RUN.
+
+            """);
+        JsonObject record = Census(Case("planted/moves", () => source, 2014), new CensusOptions { Run = false, Writers = ["csharp"] });
+        Assert.False(record.ContainsKey("error"), record["error"]?.ToString());
+        JsonObject moves = record["tree"]!.AsArray().Single()!["moves"]!.AsObject();
+        string[] reached = [.. moves.Select(m => m.Key)];
+        Assert.Equal(7, moves.Sum(m => m.Value!.GetValue<int>()));
+        foreach (string kind in Enum.GetNames<MoveKind>())
+            Assert.Contains(reached, cell => cell.StartsWith(kind + "|", StringComparison.Ordinal));
+        Assert.Empty(reached.Except(MoveCoverage.Universe));
+        Assert.Equal(7, reached.Length);
+        // The universe holds cells this program never reached, which a promotion lists; and none Table 16 refuses or the kind's arm cannot answer.
+        Assert.True(MoveCoverage.Universe.Count > reached.Length);
+        Assert.DoesNotContain("Convert|NumericNoninteger|Boolean", MoveCoverage.Universe);
+        Assert.DoesNotContain("Group|NumericInteger|NumericInteger", MoveCoverage.Universe);
     }
 
     /// <summary>A planted admitted case exercises the writer columns: each IL writer compiled and ran the program, ILVerify and the sets were read, the twin compared, and the skeleton hook's
@@ -74,7 +123,6 @@ public sealed class CilCensusTests
         var options = new CensusOptions
         {
             Decide = static (_, _) => new AdmissionResult(true, []),
-            Skeleton = static (_, _) => new SkeletonColumn("differs", 3, ["Type::Method (1,1)-(1,9): a member reference differs"]),
         };
         JsonObject record = Census(Case("planted/admitted", Hello), options);
         Assert.False(record.ContainsKey("error"), record["error"]?.ToString());
@@ -92,6 +140,8 @@ public sealed class CilCensusTests
             Assert.Equal(0, image["verify"]!["findings"]!.GetValue<int>());
             Assert.NotEqual(0, image["surface"]!.GetValue<int>());
             Assert.NotEqual(0, image["visible_points"]!.GetValue<int>());
+            // Every image has hidden points, so the hidden-point column (the D1-refutation's objection 7) compares something on both sides.
+            Assert.NotEqual(0, image["hidden_points"]!.GetValue<int>());
             // The run is the program's own: DISPLAY writes "HELLO", then A's four digit positions zero-padded (the decimal device form of an unsigned 9(4) holding 5) and a line end;
             // STOP RUN of a main program is a normal termination, exit status 0.
             JsonObject run = image["run"]!.AsObject();
@@ -107,20 +157,54 @@ public sealed class CilCensusTests
             foreach (string key in (string[])["d4", "d5_surface", "d5_visible_points", "d5_hidden_points"])
                 Assert.Contains(column[key]!["status"]!.GetValue<string>(), (string[])["equal", "differs"]);
             Assert.Equal("equal", column["d5_surface"]!["status"]!.GetValue<string>());
+            Assert.Equal("equal", column["d5_visible_points"]!["status"]!.GetValue<string>());
+            // The hidden points are compared, method by method with their count: the Roslyn image and the CIL images place different numbers of them (the census
+            // records the difference; the two CIL writers agree, below).
+            Assert.Contains(column["d5_hidden_points"]!["status"]!.GetValue<string>(), (string[])["equal", "differs"]);
+            // The skeleton is StatementSkeleton.Compare's (kb/Work PB6862): the three statements' ranges, and both images' hidden points counted.
             JsonObject skeleton = compare["skeleton"]![writer]!.AsObject();
-            Assert.Equal("differs", skeleton["status"]!.GetValue<string>());
+            Assert.Equal("equal", skeleton["status"]!.GetValue<string>());
             Assert.Equal(3, skeleton["statements"]!.GetValue<int>());
+            Assert.NotEqual(0, skeleton["hidden_reference"]!.GetValue<int>());
+            Assert.NotEqual(0, skeleton["hidden_writer"]!.GetValue<int>());
         }
         Assert.Equal("equal", compare["twin"]!["status"]!.GetValue<string>());
+        // The two CIL writers place the same number of hidden points.
+        Assert.Equal(compare["skeleton"]!["cecil"]!["hidden_writer"]!.GetValue<int>(), compare["skeleton"]!["srm"]!["hidden_writer"]!.GetValue<int>());
     }
 
-    /// <summary>Without a skeleton differential the column is stated, not absent: <c>not-measured</c>, so the promotion report can say what it did not see.</summary>
+    /// <summary>PB6834 decision 11's second rule, applied by name (section 4.5 item 5): a statement after an unconditional STOP RUN has a CIL sequence point and skeleton range the
+    /// Roslyn image lacks (kb/Work PB6867), which the census EXCUSES under the rule rather than counting, so the family is not blocked by a difference the bar allows. The
+    /// run was not asked for, so the D4 column says <c>not-run</c> and never reads equal.</summary>
     [Fact]
-    public void TheSkeletonColumn_IsNotMeasuredUntilADifferentialIsAttached()
+    public void AStatementAfterStopRun_IsExcusedByDecision11_NotCounted()
     {
-        JsonObject record = Census(Case("planted/skeleton", Hello), new CensusOptions { Run = false, Writers = ["csharp", "cecil"] });
+        string source = Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PLANTED.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 A PIC 9(4).
+            PROCEDURE DIVISION.
+                MOVE 5 TO A.
+                STOP RUN.
+                DISPLAY "NEVER" A.
+
+            """);
+        JsonObject record = Census(Case("planted/after-stop", () => source),
+            new CensusOptions { Run = false, Writers = ["csharp", "cecil"], Decide = static (_, _) => new AdmissionResult(true, []) });
+        Assert.False(record.ContainsKey("error"), record["error"]?.ToString());
         JsonObject compare = record["compare"]!.AsArray().Single()!.AsObject();
-        Assert.Equal("not-measured", compare["skeleton"]!["cecil"]!["status"]!.GetValue<string>());
+        JsonObject visible = compare["cecil"]!["d5_visible_points"]!.AsObject();
+        Assert.Equal("equal", visible["status"]!.GetValue<string>());
+        string excused = Assert.Single(visible["excused"]!.AsArray())!.GetValue<string>();
+        Assert.StartsWith(PointRules.AfterUnconditionalEnd, excused, StringComparison.Ordinal);
+        // The DISPLAY's line and column: the ninth line, after seven columns of sequence area and indicator and four of indent.
+        Assert.Contains("(9,12)", excused, StringComparison.Ordinal);
+        JsonObject skeleton = compare["skeleton"]!["cecil"]!.AsObject();
+        Assert.Equal("equal", skeleton["status"]!.GetValue<string>());
+        Assert.NotEmpty(skeleton["excused"]!.AsArray());
+        Assert.Equal("not-run", compare["cecil"]!["d4"]!["status"]!.GetValue<string>());
     }
 
     /// <summary>A writer that declines a program the reference compiled is a refusal (the writer's reason), never a difference: the promotion bar reads admitted programs only, and counts a
