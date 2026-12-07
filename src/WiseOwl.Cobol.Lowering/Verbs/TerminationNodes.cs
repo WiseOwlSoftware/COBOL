@@ -4,15 +4,13 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE TERMINATION STATEMENTS AS EMIT-TREE NODES (kb/Work PB6893; the plan's P1b; DESIGN-emit-tree.md section 4): STOP RUN, STOP literal, GOBACK and EXIT PROGRAM,
-/// and the return to the activator they share, built from <c>RuntimeRefs</c> for every runtime member and from the program shell's own fields and parameter, with no
+/// with the return to the activator they share (<see cref="DispatchState.ReturnToActivatorNodes"/>), built from <c>RuntimeRefs</c> for every runtime member and from the program shell's own fields and parameter, with no
 /// hole and no text of their own.
 /// <para><b>What it converts.</b> STOP RUN with no status phrase or with <c>WITH {NORMAL|ERROR} STATUS</c> and no value (§2023:14.9.42.4 GR2, GR3, GR5: the status
 /// 0 or 1 passed by <c>RunUnit.SetExitStatus</c> before <c>throw new StopRun()</c>); STOP literal (the X3.23-1985 operator message, a line on the standard error stream,
@@ -98,7 +96,7 @@ internal static class TerminationNodes
         if (g.Status is { } status)
             tail.Add(b.Commented(b.If(b.Unary(UnaryOp.Not, AsCalled(b, tree)), b.Block(SetExitStatus(b, status))),
                 "§2023:14.9.18.4 GR3/GR10 — a main program passes the status", CommentPlacement.OwnLine));
-        tail.AddRange(ReturnToActivator(b, dispatch, "return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)"));
+        tail.AddRange(dispatch.ReturnToActivatorNodes(b, "return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)"));
         (before, after) = (head.ToImmutable(), tail.ToImmutable());
         return true;
     }
@@ -116,26 +114,12 @@ internal static class TerminationNodes
         if (FlowGlobalExit(b, tree, dispatch, ec, ExitProgram) is { } exit) list.Add(exit);
         var called = ImmutableArray.CreateBuilder<EmitStmt>();
         if (ep.Raising is { } raising) called.Add(Staging(b, raising));
-        called.AddRange(ReturnToActivator(b, dispatch, ep.Raising is null ? null : "return to the activator (ISO §2023:14.9.14.4 GR3)"));
+        called.AddRange(dispatch.ReturnToActivatorNodes(b, ep.Raising is null ? null : "return to the activator (ISO §2023:14.9.14.4 GR3)"));
         list.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(called.ToImmutable())),
             ep.Raising is null ? "ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one" : "GR2 — a non-called program raises nothing, even with RAISING",
             CommentPlacement.OwnLine));
         statements = list.ToImmutable();
         return true;
-    }
-
-    /// <summary>The return of the program being emitted to its activator, from a statement of a dispatch frame: <c>return ElementReturn.Returned</c> when the frame's
-    /// <see cref="DispatchState.DirectParam"/> says every frame above it tests for it, the thrown <c>ProgramReturn</c> otherwise, and always the throw inside an
-    /// operand-evaluation step, where no <c>return</c> leaves the frame. The tree twin of <see cref="DispatchState.ReturnToActivator"/>'s program arm (kb/Work PB6140), which
-    /// keeps its text for the dispatcher's implicit GOBACK and a method's return until those convert.</summary>
-    private static ImmutableArray<EmitStmt> ReturnToActivator(EmitBuilder b, DispatchState dispatch, string? comment)
-    {
-        EmitStmt signal = b.Throw(b.New(RuntimeRefs.ProgramReturn.New));
-        if (comment is not null) signal = b.Commented(signal, comment);
-        if (dispatch.InOperandEvaluation) return [signal];
-        var direct = b.Load(b.ParamAt(DispatchState.DirectParamIndex, DispatchState.DirectParam, Bool));
-        var returned = b.Commented(b.Return(b.Constant(Int, ElementReturn.Returned)), $"{RuntimeApi.Access.ElementReturnReturned}: every frame above returns it in turn (kb/Work PB6140)");
-        return [b.If(direct, b.Block(returned)), signal];
     }
 
     /// <summary>The EC-FLOW-GLOBAL-EXIT raise (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2) for <paramref name="statement"/>, under <c>__asCalled</c> (a GOBACK is an EXIT only when it
