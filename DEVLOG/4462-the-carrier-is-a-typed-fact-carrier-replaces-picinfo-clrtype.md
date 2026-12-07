@@ -1,4 +1,4 @@
-## The carrier is a typed fact: Carrier replaces PicInfo.ClrType and DataItem.ElementType/FieldType (PB6849, W1-8 of PB6838)
+## Entry 4462 — 2026-12-06 18:09 PST — The carrier is a typed fact: Carrier replaces PicInfo.ClrType and DataItem.ElementType/FieldType (PB6849, W1-8 of PB6838)
 
 The type an elementary item's value is held in was a C# type NAME computed in the binder (`PicInfo.ClrType`, `DataItem.ElementType`,
 `DataItem.FieldType`) and read as text by the emitters, the type-identity key and the host surface. The Cecil back end cannot print a
@@ -22,3 +22,4 @@ base `5d214144aba8`: `=== ARCH-ORACLE: IDENTICAL - 24291 cases`.
 **Not done here.** Two tables (KeyText, the C# spelling) hold one set of spellings on purpose: the key is a cross-run-unit wire contract, the spelling a
 printer's; the census test holds them equal. Prose in the surveys, scout notes and DATA_MODEL_DESIGN history still names `ClrType`; they describe the
 tree of their day. Runtime comments naming `PicInfo.ClrType` were left to avoid touching the Runtime beside W1-9.
+
