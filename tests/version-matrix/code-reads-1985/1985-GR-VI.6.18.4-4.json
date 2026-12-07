@@ -94,17 +94,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#OperandTextOf",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#OperandTextOf",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#OperandTextOf",
    "digest": "a9350931671b6b798497843e21c0dacbdab64373128c68364988830340c847be"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#IdentifyOperands",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands",
    "digest": "a7a9551eb01e2af70b497c925c8563840e6f65e77e5f6336f13347cda657284c"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsItemCharacters",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsItemCharacters",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsItemCharacters",
    "digest": "3f769273deb1900dab9b1dcc829afc5e1b003b6690121d269d2e2ca4e5ed1fd9"
   }
  ]

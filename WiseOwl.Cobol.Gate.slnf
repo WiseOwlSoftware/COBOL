@@ -7,6 +7,7 @@
       "src\\WiseOwl.Cobol.Backend.Cil.Srm\\WiseOwl.Cobol.Backend.Cil.Srm.csproj",
       "src\\WiseOwl.Cobol.Backend.Cil\\WiseOwl.Cobol.Backend.Cil.csproj",
       "src\\WiseOwl.Cobol.Backend.CSharp\\WiseOwl.Cobol.Backend.CSharp.csproj",
+      "src\\WiseOwl.Cobol.Lowering\\WiseOwl.Cobol.Lowering.csproj",
       "src\\WiseOwl.Cobol.Cli\\WiseOwl.Cobol.Cli.csproj",
       "src\\WiseOwl.Cobol.Compiler.SourceGen\\WiseOwl.Cobol.Compiler.SourceGen.csproj",
       "src\\WiseOwl.Cobol.Compiler\\WiseOwl.Cobol.Compiler.csproj",

@@ -68,17 +68,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
    "digest": "a87e8596cf6e7c9f4f244e33a5663a05b69e54a7bf1bcb41a9e21601993de56d"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord",
    "digest": "207cc58a11a6804324e63682e44507463c3a8a110f5824d620f2ff9190422856"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
    "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
   }
  ]

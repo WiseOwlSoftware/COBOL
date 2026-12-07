@@ -1188,7 +1188,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// unreachable and a signed image's sign was dropped. Only a NON-numeric operand — the two <c>--permissive</c>
     /// carriers COBOL0844 admits — keeps the bare <c>CobolPosition.Digits(path)</c> digit decode.</para>
     /// <para>The read is a typed <see cref="PositionItemRead"/> (kb/Work PB2151): the item, its structural path
-    /// and the overload form; <c>Backend.CSharp.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
+    /// and the overload form; <c>Lowering.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
     private PositionItemRead? PositionRead(DataItem item, SegmentPosition position)
     {
         // A level-66 entry owns no field to name (a THROUGH span, or an alias the caller did not resolve): its place is composed

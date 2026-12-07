@@ -80,12 +80,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
    "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
    "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
   }
  ]

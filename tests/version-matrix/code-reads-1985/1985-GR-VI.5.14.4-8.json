@@ -59,5 +59,37 @@
   "evidence": "src/ua.cob (runs/ua-002): INDEXED DYNAMIC file whose record holds USAGE INDEX; WRITE, WRITE FROM, READ INTO, REWRITE, START + READ NEXT, random READ, then MOVE record->X(18) group->group with index: printed '1 K01 d4 00 / 2 K02 f6 / 3 K01 h8 / 4 K01 h8' (TE(TI) after SET TI TO the transferred index item names the right occurrence each time). The reader's probes covered sequential, relative and sort; indexed with REWRITE/START was the gap and conforms. OK  §1985:VI.5.14.4 GR8 (no conversion of the index data item takes place).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupImageCodec.cs#EmitImageMethods",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs#EmitImageMethods",
+   "digest": "4e3e65e501b93303676bd4e1f63a7581ccf88e2ecb383994abb0aaf7242fae3a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupMove",
+   "digest": "251fb26a17cd63688be0f6e1ef2225d601935d83a746040218a9bbc2bba4e64f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "98da111b791d67d006ca9ec18fdb2786961f16f6741fe1acf89c4dbf593ceb13"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "digest": "b61a7a4f5e97c1c1bbe38e221c8dfeabc35d7b4ac6ddbfe39e22cd7ec97c3680"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitRelease",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+   "digest": "ceb2baf4c3820e2893b6bfb5bd923c6f21a5ee59a1e361973348dd8178f8b1da"
+  }
+ ]
 }

@@ -77,7 +77,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitInputFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
    "digest": "d54c73a8d7d780dab902a0bc1a4837938ea92e4713ae44e396172f6d63451f68"
   }
  ]

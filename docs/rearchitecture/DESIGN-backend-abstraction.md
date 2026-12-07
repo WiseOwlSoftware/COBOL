@@ -101,7 +101,7 @@ droppable in without touching the frontend/binder/bound tree, every fact a backe
   CIL method addresses its locals by slot, so a local's name is the Roslyn backend's alone). A local is referenced
   by its IDENTITY, a `MethodLocal` (`Binding/Model/MethodLocal.cs`): the binder's are `StatementLocal`s (the
   declaring construct's `StatementLocalRole` and an ordinal), and the Roslyn backend spells every one in
-  `Backend.CSharp/Roslyn/LocalNames.cs` (`LocalNames.Of`), its own locals being `CSharpLocal`s it makes itself (§1.3 L8,
+  `Lowering/Roslyn/LocalNames.cs` (`LocalNames.Of`), its own locals being `CSharpLocal`s it makes itself (§1.3 L8,
   DONE). An access path rooted at a local starts at a `LocalRootSegment`; a `RootFieldSegment` holds only the CLR name
   of a MEMBER of the program class (kb/Work PB4380). A METHOD's own data is a local too: each level-1 LOCAL-STORAGE and
   LINKAGE root is a `MethodDataLocal` (`DataItem.ActivationLocal`) and a method Tier-B REDEFINES class's string backing a
@@ -264,7 +264,7 @@ internal sealed class CilRuntimeApi(IlReferences refs)   // → a seam member ha
 
 Both derive their target-specific form from the SAME `RuntimeMembers` descriptor, so a runtime member rename breaks the
 catalogue's `nameof` at compile time and every renderer with it. This **reconciles** `DESIGN-codegen-backend.md §3`:
-the C# back end's `RuntimeApi` stays (`Backend.CSharp/Roslyn/RuntimeApi.cs`), now sourced from `RuntimeMembers`; the CIL back ends get
+the C# back end's `RuntimeApi` stays (`Lowering/Roslyn/RuntimeApi.cs`), now sourced from `RuntimeMembers`; the CIL back ends get
 their resolver for free.
 
 ### 2.4 The one CLR name allocator — `CsNames.Allocate`
@@ -316,7 +316,8 @@ and compiles every program; each CIL back end compiles the construct families §
 | Assembly | Holds | References |
 |---|---|---|
 | `WiseOwl.Cobol.Compiler` | Front end, binder, validation, and the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`, `BackendId`, `BackendNames`, `AssemblyPackager`, `OutputFileProtocol`, `RepositoryAttributes` in `Compiler/Backend/`) | No Roslyn, Cecil or writer package, and no back-end assembly |
-| `WiseOwl.Cobol.Backend.CSharp` | The C# printer and the Roslyn compile: `RoslynBackend : CodeGenBackend` (`src/WiseOwl.Cobol.Backend.CSharp/`) | Compiler, Microsoft.CodeAnalysis* |
+| `WiseOwl.Cobol.Lowering` | The emitters of the bound tree (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), `CodeWriter`, `CSharpLiteral` and `Lowerer.Lower`, which answers an `EmitModule` (one `UnconvertedStatements` recording per emit unit, kb/Work PB6839; the emit-tree node set that replaces it is PB6838's W1-2) (`src/WiseOwl.Cobol.Lowering/`) | Compiler only; names no Microsoft.CodeAnalysis type |
+| `WiseOwl.Cobol.Backend.CSharp` | The C# printer and the Roslyn compile: `CSharpPrinter` replays an `EmitModule` into `CSharpDirectiveWriter` (the directive half: sequence points, `#line`), and `RoslynBackend : CodeGenBackend` is Lower, Print, Roslyn compile (`src/WiseOwl.Cobol.Backend.CSharp/`) | Compiler, Lowering, Microsoft.CodeAnalysis* |
 | `WiseOwl.Cobol.Backend.Cil` | The shared CIL half: the IL data model and the writer seam (`IlModule`, `IlBodyBuilder`, `IIlWriter`, `Model/`), the runtime catalogue (`Catalog/`), the lowering of the bound tree (`Lowering/`), the construct-family coverage table and the refusal (`Families/`), and `CilBackend : CodeGenBackend` with a sealed `Emit` | Compiler only (by the compiler's friend grant); no writer library, not even SRM |
 | `WiseOwl.Cobol.Backend.Cil.Srm` | The System.Reflection.Metadata writer: `SrmWriter : IIlWriter`, and `SrmBackend : CilBackend` (`BackendId.CilSrm`) | Backend.Cil, System.Reflection.Metadata (shared framework) |
 | `WiseOwl.Cobol.Backend.Cil.Cecil` | The Mono.Cecil writer, the same shape: `CecilWriter`, `CecilBackend` (`BackendId.CilCecil`) | Backend.Cil, Mono.Cecil |
@@ -486,8 +487,8 @@ describe the tree as it is; the rest are design.
 | Action | From → To | Why |
 |---|---|---|
 | built | `Compiler/Backend/CodeGenBackend.cs` (`CodeGenBackend`, `BackendId`, `BackendOptions`, `BackendArtifact`) + `AssemblyPackager.cs` + `OutputFileProtocol.cs`; `Cli/Backends.cs` (`Backends.Create(BackendId)`) in the host | The seam (also in P7 Step 1 / `DESIGN-codegen-backend.md §2.2`) and the host's one composition point (§2.1). There is no `BackendFactory`. |
-| built | `RoslynBackend : CodeGenBackend` in assembly `WiseOwl.Cobol.Backend.CSharp` (`src/WiseOwl.Cobol.Backend.CSharp/`) | The default back end behind the seam; owns all C# syntax; the compiler no longer references Roslyn. |
-| create | `Model/RuntimeMembers.cs` (neutral catalogue) + `Backend.CSharp/Roslyn/RoslynRuntimeApi.cs` (was `RuntimeApi`) | ONE runtime ABI for BOTH backends (§2.3); generalizes `DESIGN-codegen-backend.md §3`. |
+| built | `RoslynBackend : CodeGenBackend` in assembly `WiseOwl.Cobol.Backend.CSharp` (`src/WiseOwl.Cobol.Backend.CSharp/`) over the emitters of `WiseOwl.Cobol.Lowering` | The default back end behind the seam; its printer owns the C# directive text, the lowering owns the statement text and no Roslyn type; the compiler no longer references Roslyn. |
+| create | `Model/RuntimeMembers.cs` (neutral catalogue) + `Lowering/Roslyn/RoslynRuntimeApi.cs` (was `RuntimeApi`) | ONE runtime ABI for BOTH backends (§2.3); generalizes `DESIGN-codegen-backend.md §3`. |
 | exists | `Binding/Model/CsNames.cs` (`CsNames.Allocate`, the seeded `CsNameScope`s) — the ONE allocator of the CLR names both backends emit | §2.4; no per-backend name mangler is created. |
 | refactor | `Binding/Model/Place.cs` `Read()/Write()` strings → structural `Place` + `AccessSegment` | L1/L2 removal (also P7 Step 11 / `DESIGN-codegen-backend.md §2.3`). |
 | refactor | `BoundTree.cs` C#-text node fields (`BoundSearch.IndexField`; `BoundIndexRef.IndexField`; `SetIndexTarget.IndexField`) → symbol/`Place` references; the binder's C# access text (§1.3 L7) → structure (DONE, kb/Work PB4320); the model's C# locals (§1.3 L8) → `MethodLocal` identities (DONE, kb/Work PB4321, PB4380, PB4416) | **L3/L4 removal — NEW; not in P7.** (§5, addition to P6.) |

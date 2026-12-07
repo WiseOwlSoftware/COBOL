@@ -73,17 +73,18 @@ src/WiseOwl.Cobol.Compiler/
                    ProcedureTableBuilder.cs, PhraseBlocks.cs, MnemonicRegistry.cs, EcBindState.cs, OoMethodScope.cs,
                    SectionInfo.cs, and Verbs/*Binder.cs (one binder per statement family)
     Validation/    StatementValidation.cs (the pure statement-shape + relational checks)
-  Backend.CSharp/Emit/    EmitCore.cs (the `EmitContext`), NumericRenderer.cs (the NumX machinery), ConditionRenderer.cs,
+  Lowering/Emit/    EmitCore.cs (the `EmitContext`), NumericRenderer.cs (the NumX machinery), ConditionRenderer.cs,
                    BooleanRenderer.cs, IntrinsicRenderer.cs, OperandText.cs — the shared expression/condition renderers
-  Backend.CSharp/DataDivision/  DataEmitter.cs, RecordStructEmitter.cs, GroupImageCodec.cs, BitImageCodec.cs,
+  Lowering/DataDivision/  DataEmitter.cs, RecordStructEmitter.cs, GroupImageCodec.cs, BitImageCodec.cs,
                    ImageInitializer.cs, GroupValueSlicer.cs, PhysicalModel.cs, ValueInitializer.cs — DATA DIVISION → C# fields / record structs
-  Backend.CSharp/Verbs/   one *Emitter.cs per statement family (MoveEmitter, ArithmeticEmitter, EvaluateEmitter, CallEmitter, …)
-  Backend.CSharp/         The `CodeGenBackend` seam: RoslynBackend.cs (primary — C# source), AssemblyPackager.cs,
-                   CodeWriter.cs. The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
+  Lowering/Verbs/   one *Emitter.cs per statement family (MoveEmitter, ArithmeticEmitter, EvaluateEmitter, CallEmitter, …)
+  Lowering/        (its own assembly, kb/Work PB6839) The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
                    UnitEmitters.cs (per-unit composition root) → DispatchEmitter.cs/StatementEmitter.cs + the
                    Verbs/*Emitter.cs, with EcEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
-                   (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); CSharpEmitter.cs (+ .Oo.cs) is now only
-                   the bind-host facade (Bind/EmitBound + IOoBindHost) until P9 relocates the OO bind bodies. The
+                   (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); CodeWriter.cs is the writer they
+                   write through and Lowerer.cs answers the EmitModule; no Microsoft.CodeAnalysis reference.
+  Backend.CSharp/         The `CodeGenBackend` seam: RoslynBackend.cs (primary — C# source), CSharpPrinter.cs (replays the
+                   EmitModule), CodeWriter.cs (the sequence-point directives). The
                    CIL back ends (built; two writers, SRM and Cecil, over one shared lowering) slot in as assemblies
                    of their own beside the C# back end, behind the same abstract class (DESIGN §1.1/§18.23).
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
@@ -130,7 +131,7 @@ PB2110) and are preserved at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`)
 
 ## 2. No god classes — structural discipline
 
-The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitter`s sharing an `EmissionContext`. The WiseOwl COBOL backend follows the same discipline — emission is split one-file-per-statement-family rather than accreting into a single class, with the proven legacy shape as the template. `Backend.CSharp/CSharpEmitter.cs` (+ `.Oo.cs`) is now only the bind-host facade (`Bind`/`EmitBound` + `IOoBindHost`); emission proper lives on `Backend.CSharp/ProgramEmitter.cs` (run-unit orchestration) → `Backend.CSharp/UnitEmitters.cs` (per-unit composition root) → `Backend.CSharp/DispatchEmitter.cs`/`Backend.CSharp/StatementEmitter.cs` + the `Backend.CSharp/Verbs/*Emitter.cs` family emitters, over the shared `Backend.CSharp/Emit/{EmitCore (the EmitContext), NumericRenderer, ConditionRenderer, BooleanRenderer, IntrinsicRenderer, OperandText}` renderers and `Backend.CSharp/DataDivision/*` for the DATA DIVISION. The binder is decomposed the same way: `Binding/Bound/StatementBinder.cs` is dispatch + composition-root over `Binding/Procedure/*`, `Binding/Procedure/Verbs/*Binder.cs`, and `Binding/Validation/StatementValidation.cs`. Continue the one-file-per-statement-family split as verb families are added.
+The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitter`s sharing an `EmissionContext`. The WiseOwl COBOL backend follows the same discipline — emission is split one-file-per-statement-family rather than accreting into a single class, with the proven legacy shape as the template. `Backend.CSharp/CSharpEmitter.cs` (+ `.Oo.cs`) is now only the bind-host facade (`Bind`/`EmitBound` + `IOoBindHost`); emission proper lives on `Lowering/ProgramEmitter.cs` (run-unit orchestration) → `Lowering/UnitEmitters.cs` (per-unit composition root) → `Lowering/DispatchEmitter.cs`/`Lowering/StatementEmitter.cs` + the `Lowering/Verbs/*Emitter.cs` family emitters, over the shared `Lowering/Emit/{EmitCore (the EmitContext), NumericRenderer, ConditionRenderer, BooleanRenderer, IntrinsicRenderer, OperandText}` renderers and `Lowering/DataDivision/*` for the DATA DIVISION. The binder is decomposed the same way: `Binding/Bound/StatementBinder.cs` is dispatch + composition-root over `Binding/Procedure/*`, `Binding/Procedure/Verbs/*Binder.cs`, and `Binding/Validation/StatementValidation.cs`. Continue the one-file-per-statement-family split as verb families are added.
 
 ### 2.1 Rules (non-negotiable, in PROMPT.md spirit)
 
@@ -147,7 +148,7 @@ The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitt
 > **Note:** read the table below for the target file granularity, not for method signatures. Dispatch is over **bound
 > nodes** (`BoundDisplay`, `BoundMove`, … from `Binding/Bound/BoundTree.cs`), not the parse-tree `*Context` types shown
 > in the "Lifted from" column — emitters only render the bound tree, so that column names each responsibility's original
-> home, not the emitter's input. The realized family emitters live under `Backend.CSharp/Verbs/*Emitter.cs` (see §1.2).
+> home, not the emitter's input. The realized family emitters live under `Lowering/Verbs/*Emitter.cs` (see §1.2).
 
 | New class (file) | Responsibility | Lifted from current `CSharpEmitter` |
 |---|---|---|
@@ -164,7 +165,7 @@ The legacy `CilEmitter` reached 2600 lines before being split into 11 `Cil*Emitt
 | `Emit/Conditions/ConditionRenderer.cs` | COBOL condition → C# boolean (`RenderCondition`, logical chains). | `RenderCondition` |
 | `Emit/Conditions/ComparisonRenderer.cs` | Relational comparison + `MapOperator` + operand string/number rendering. | `RenderComparison`, `MapOperator`, `IsStringOperand`, `OperandAsString`, `OperandNum` |
 | `Binding/ReferenceResolver.cs` | `DataReferenceContext` → `DataItem` (name/qualified/subscript). | `Resolve`, `ReadAsString` |
-| `Backend.CSharp/CodeWriter.cs` | unchanged (already single-purpose). | — |
+| `Backend.CSharp/CSharpDirectiveWriter.cs` | unchanged (already single-purpose). | — |
 | `Backend.CSharp/RoslynBackend.cs` | split: keep `Compile`; extract `ReferenceAssemblies.cs` + `RuntimeConfigWriter.cs` (each already a distinct concern in the file). | — |
 
 The free helpers (`DecodeCobolString`, `CsStringLiteral`, `Children`, `FirstToken`) become a small internal `EmitHelpers` static class or move next to their primary user. `RenderLiteralAsString` lives with whoever owns literals (the renderers).

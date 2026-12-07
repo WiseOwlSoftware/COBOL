@@ -80,7 +80,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderClass",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#RenderClass",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderClass",
    "digest": "ea73a0de3b5d7403b5e0e5006e0e79c98125c2753eaa4cba83ad545f12dd935a"
   }
  ]

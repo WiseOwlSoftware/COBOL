@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.16.4-3",
  "rule-digest": "e5737149427c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddControl; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
  "test-ref": "conformance-test:ReportWriterConformanceTests.ControlBreak_Gr4a_CfSeesPriorValue_ChSeesNew; conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1131: the save is the control item's image; the break test is the program's equality comparison under the program collating sequence (§12.3.6.4 GR11 c), §13.18.16.4 GR3), emitted as the collated CobolString.Compare a relation condition renders."
+ "notes": "kb/Work PB1131: the save is the control item's image; the break test is the program's equality comparison under the program collating sequence (§12.3.6.4 GR11 c), §13.18.16.4 GR3), emitted as the collated CobolString.Compare a relation condition renders. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitReportConstruction (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

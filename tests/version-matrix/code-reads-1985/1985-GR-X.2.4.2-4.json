@@ -63,7 +63,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ModuleRegistrarEmitter.cs#EmitModuleRegistrar",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/ModuleRegistrarEmitter.cs#EmitModuleRegistrar",
+   "to": "src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#EmitModuleRegistrar",
    "digest": "f3425fbe4053bbab3ab1333ad72deaf81704b05487071d0379d5ca620651a066"
   }
  ]

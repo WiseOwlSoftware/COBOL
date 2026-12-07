@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class StaleDeferralDriftTests
 {
-    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+    private static readonly string CodeGenDir = TestRepo.Src("WiseOwl.Cobol.Lowering");
 
     /// <summary>Strip <c>///</c> doc comments, whole-line <c>//</c> comments and trailing <c>//</c> tails, so the
     /// scan sees CODE only. These arms are discussed at length in prose — that is the point of the prose — and a

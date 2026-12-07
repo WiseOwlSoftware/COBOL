@@ -98,17 +98,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
    "digest": "b6908ec4dcf3bb95042e5858457d2aef5ebe91e0c4547afebec36d35fb514709"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient",
    "digest": "2448787c671064c9853b672e254ea02f46e1241ca002cea390c69d14cc9dac87"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
    "digest": "e4dbd6502ffd31f31c864f201e2bf6907296a4e613231db3428aa01e903c4b74"
   }
  ]

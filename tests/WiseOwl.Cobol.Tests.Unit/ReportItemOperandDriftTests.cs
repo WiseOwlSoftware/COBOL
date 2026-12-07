@@ -35,7 +35,7 @@ public sealed class ReportItemOperandDriftTests
 
     private static readonly Regex Call = new(@"\bReportEntryReferenceRefused\(", RegexOptions.Compiled);
 
-    private static readonly string[] Roots = [TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp")];
+    private static readonly string[] Roots = [TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp")];
 
     private static IEnumerable<string> CompilerSources() =>
         Roots.SelectMany(root => Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))

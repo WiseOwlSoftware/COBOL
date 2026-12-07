@@ -82,7 +82,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#ArgCarrierText",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#ArgCarrierText",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#ArgCarrierText",
    "digest": "d856635b7a765c1a69fc0ec030e8f3fb6b3e56878a5434aa064933dae6d406af"
   }
  ]

@@ -69,7 +69,7 @@ public sealed class SignedIntegerSlotDriftTests
         // ⛔ GetText() of an integerLiteral includes a refused sign; a binder that read '-3' as a value would raise a second
         // diagnostic from a range rule (or lay out a negative table). Every reader goes through IntegerLiteralParts.Digits or
         // IntegerOperandRules.HostValue (kb/Work PB6021); a GetText() of the node is only ever a quotation of what was written, in a message.
-        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
+        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
         var offenders = new System.Collections.Generic.List<string>();
         int readers = 0;
         foreach (string f in sources)
@@ -118,7 +118,7 @@ public sealed class SignedIntegerSlotDriftTests
         // both read back as "+1" and §2023:8.3.3.3.2 SR2's adjacency violation is INVISIBLE to any caller that goes
         // straight to the text. SignedIntegerLiteral.Read measures it on the token stream's own indices
         // (LiteralScreen reports it, kb/Work PB1445); this assertion keeps it the only door (kb/Work PB553).
-        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
+        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
         var offenders = new System.Collections.Generic.List<string>();
         int callers = 0;
         foreach (string f in sources)

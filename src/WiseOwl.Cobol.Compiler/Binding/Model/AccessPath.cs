@@ -13,7 +13,7 @@ public enum AccessDir { Sending, Receiving }
 /// <see cref="AccessSegment"/>s the BACKEND renders to a C# lvalue expression (a field chain, table accessors), so a
 /// <see cref="MemberPlace"/>/<see cref="RedefViewPlace"/>/<see cref="CapacityRegisterPlace"/> carries STRUCTURE, not
 /// C# text. A table segment's subscript INDEX is a typed <see cref="Position"/> (kb/Work PB2151;
-/// DESIGN-binder-bound-tree.md §3.9). The rendering lives in <c>Backend.CSharp.Roslyn.PlaceRenderer.RenderPath</c>.
+/// DESIGN-binder-bound-tree.md §3.9). The rendering lives in <c>Lowering.Roslyn.PlaceRenderer.RenderPath</c>.
 /// </summary>
 [OperandModel]
 public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)

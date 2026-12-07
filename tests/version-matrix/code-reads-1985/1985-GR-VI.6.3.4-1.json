@@ -2,72 +2,79 @@
  "rule-id": "1985-GR-VI.6.3.4-1",
  "rule-digest": "9ca7c1e3752e",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-a",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "b1708edd2a544e7e0bf14eb16729c61d818ec7a48d17792fc73f2503fc099e9f",
-   "refuter": "ad70480ebe1b14735a6b6829a56049b3c65f8f4a3b2589a3613cf97dc1f50b72"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "332a0592432bba2b77b12ef00d2b6639eeaac3d2ed71ff5b6fc0c79b95b7cc3c",
-   "refuter": "3947b0e0aab7dec2dca4b6d23387a79c3239345bac8464233dcff895915b2455"
+   "reader": "eb9c4f0dca3cd41bd9b8a2129373466407d03841971068dd8f6fb7e72cec826d",
+   "refuter": "a6047caea02b2613d301d7ce8ece4b06d00f713d6b56fc28b5066853835bd003"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-VI.6.3.4-1",
-  "verdict": "CONFORMS",
-  "requirement": "At 1985 the connected conditions of each hierarchical level (explicit or implicit parentheses, an AND-only or OR-only run) are evaluated left to right and the level's evaluation stops as soon as its truth value is known, for every statement that evaluates a condition (IF, PERFORM UNTIL, EVALUATE WHEN, SEARCH WHEN), including abbreviated combined relations and negated conditions; the witness covers IF with explicit parentheses and NOT, not PERFORM UNTIL, EVALUATE, implicit AND-over-OR precedence or the abbreviated form.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#SizeErrorGuarded",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#SizeErrorGuarded",
-    "switches": "DialectBehavior.UnphrasedSizeErrorIsFatal: at 1985 a relation or sign leaf whose operand reaches arithmetic is wrapped so a size error makes the leaf false; the wrap is per leaf and keeps the && / || chain and its order",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep of ConditionBinder.cs and ConditionRenderer.cs for Edition, DialectBehavior, CobolVersion, ConstructRegistry; the logical combinator (BindFlatSequence builds BoundLogical(op, parts) in source order; Visit(BoundLogical) joins with C# && / ||) consults no edition.",
-  "behaviour-differs-by-edition": "no: the order and short-circuit of connected conditions is the same code at every edition; only a size-error leaf differs (false at 1985, fatal later), which is another rule.",
-  "witnesses-cover": "part: g85_bf15_02 exercises IF with explicit parentheses and NOT; PERFORM UNTIL, EVALUATE WHEN, implicit AND-binds-tighter levels, abbreviated combined relations and a skipped zero divisor were exercised by the probe here.",
-  "probes": [
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c1cond.cob",
-    "printed": "A TRUE  SEQ=5 / B SEQ=5 / C TRUE  SEQ=5 / D TRUE  SEQ=5 / F OTHER / F SEQ=5",
-    "expected": "FUNCTION RANDOM(seed) in a connected condition whose level is already decided is never evaluated, and a needed one is evaluated left to right, so the last applied seed is 5 in every leg (SEQ=5): abbreviated OR, PERFORM UNTIL, nested parenthesized levels, implicit AND under OR, EVALUATE WHEN"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c1cond.cob",
-    "printed": "E TRUE",
-    "expected": "IF Z = 0 OR 5 / Z > 1 with Z zero: the level is TRUE after the first condition and the division is never evaluated"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:VI.6.3.4 GR1",
-    "check": "OK  §1985:VI.6.3.4 GR1  (║6.3.4 Order of Evaluation of Conditions║)  the text is in GR1"
-   }
-  ],
-  "notes": "BindFlatSequence binds each AND/OR chain's operands in source order into one BoundLogical, and the renderer emits it as a parenthesized C# && / || chain, which evaluates left to right and short-circuits exactly as the rule requires; parentheses and AND-over-OR precedence come from the grammar's nesting, so each hierarchical level is its own C# group. Function references in non-first operands are attached per evaluation (AttachPerEvaluation) so they run only when reached, as the RANDOM-seed probe shows.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-VI.6.3.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, the connected conditions of each hierarchical level of a complex condition (AND-level and OR-level, explicit and implicit parentheses, abbreviated relations, negations) must be evaluated left to right and evaluation must stop once the level's truth value is known, in every statement that evaluates a condition (IF, EVALUATE, PERFORM UNTIL); the witness covers IF with OR, AND, NOT and one parenthesized level.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Frontend/Expressions/LogicalOperatorGate.cs#Check",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Expressions/LogicalOperatorGate.cs#Check",
+    "switches": "registry row logical-xor-operator-2023: the XOR connective (the one non-short-circuit tier, rendered '^') is refused COBOL0900 below 2023",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition/Version/ConstructRegistry over ConditionBinder#BindCondition and #BindFlatSequence and ConditionRenderer: AND/OR bind to && and || (C# short-circuit) with no edition branch; XOR is the only edition-gated connective.",
+  "behaviour-differs-by-edition": "no: AND/OR short-circuit identically; XOR exists only from 2023 and is refused at 85.",
+  "witnesses-cover": "part: g85_bf15_02 covers IF with OR/AND/NOT and one parenthesized level; not implicit AND-over-OR levels, abbreviated combined relations, sign conditions, PERFORM UNTIL, EVALUATE WHEN, a condition guarding a zero divisor or a zero subscript, or a positive control proving the detector sees an evaluated operand.",
+  "probes": [
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c7sc.cob",
+    "printed": "M1 TRUE SEQ=5 (F = 1 OR F = 2 AND RANDOM(7) < 2); M2 FALSE SEQ=5; M3 TRUE SEQ=5 (abbreviated OR > RANDOM(7)); M6 TRUE SEQ=5 (sign condition); M7 TRUE SEQ=X (positive control: a needed operand is evaluated); M9 TRUE SEQ=5 (NOT (...)); MA FALSE SEQ=5 (two levels); M4 SEQ=5 (PERFORM UNTIL); M5 TRUE SEQ=5 (EVALUATE WHEN); M8 TRUE (D = 0 OR 10 / D > 1 with D = 0: no division); MB FALSE (K > 0 AND TE (K) with K = 0)",
+    "expected": "a skipped operand is never evaluated (SEQ=5 keeps the seed-5 sequence) and a needed one is (SEQ=X) (§1985:VI.6.3.4 GR1, GR2)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c7xor.cob",
+    "printed": "COBOL0900 the logical XOR/EXCLUSIVE-OR operator requires COBOL-2023 (targeting COBOL-85)",
+    "expected": "refused at 85: XOR is not a 1985 logical operator"
+   },
+   {
+    "class": "witness",
+    "file": "conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_bf15_02.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the .out"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.3.4 GR1",
+    "check": "OK  §1985:VI.6.3.4 GR1  (║6.3.4 Order of Evaluation of Conditions║)  the text is in GR1"
+   },
+   {
+    "cite": "§1985:VI.6.3.4 GR2",
+    "check": "OK  §1985:VI.6.3.4 GR2  (║6.3.4 Order of Evaluation of Conditions║)  the text is in GR2"
+   }
+  ],
+  "notes": "FUNCTION RANDOM's seeded sequence is the side-effect detector (the witness's technique), with a positive control (M7) proving it sees an evaluated operand. Short-circuit holds across IF, EVALUATE and PERFORM UNTIL, implicit precedence levels, abbreviations and negation; a zero divisor and a zero subscript guarded by the left operand are never touched."
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.3.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "Probes at --std 85 using FUNCTION RANDOM(seed) reseeding as the side-effect witness: E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x1cond.cob printed '1 TRUE / 1 SAME' (NOT (K = 2 AND RANDOM(7) > 0): the AND level stops at the false first leaf, RANDOM(7) not evaluated), '2 FOUND 2 / 2 DIFF' (SEARCH WHEN TE (IX) = 2 OR RANDOM(7) > 2: evaluated on the non-matching occurrence, skipped on the matching one), '3 TRUE / 3 SAME' (nested (K=1 OR f) AND (K=2 AND f OR K=1): both function leaves skipped), '4 FALSE / 4 RAN7' (K=1 AND (K=2 OR RANDOM(7)>2): the needed leaf is evaluated). E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x1abbr.cob (the 1985 negated abbreviated form, NOT as the logical operator per GRL2.2): 'K > 5 AND NOT < RANDOM(7) OR = 4' printed '1 TRUE / 1 SAME' (skipped), 'K < 5 AND NOT > RANDOM(7) OR = 9' printed '2 FALSE / 2 RAN7' (evaluated, negated). cite.py: 'OK  §1985:VI.6.3.4 GR1  (6.3.4 Order of Evaluation of Conditions)  the text is in GR1'; 'OK  §1985:VI.6.3.3 GRL2.2  (6.3.3 Abbreviated Combined Relation Conditions)  the text is in GRL2.2'.",
+  "classes": "c,f",
+  "evidence": "Attacked ORDER (not only skipping) and the operand positions where a lowering could hoist a function call out of the condition. refute-1985-pb6839-a/src/o1.cob (runs/o1-001, --std 85): IF FUNCTION RANDOM (7) > 2 OR FUNCTION RANDOM > 2 (both evaluated) leaves the generator at the seed-7 third value (O1 LTR) - the reseed on the left ran before the right; same for an AND level (O2 LTR); NOT F = 1 AND RANDOM skips the right (O3); SEARCH WHEN TE(IX) = \"B\" OR RANDOM > 2 evaluates RANDOM only for the non-matching first element (O4); PERFORM VARYING UNTIL K > 2 OR RANDOM > 2 calls RANDOM exactly twice (O5 OK). src/o2.cob (runs/o2-001): an intrinsic inside a reference modifier of a skipped relation operand (TB (FUNCTION INTEGER (FUNCTION RANDOM * 2) + 1 : 1), legal by the 1989 amendment) is not evaluated in an OR level whose first operand is true (Q1), an AND level whose first operand is false (Q2), or an EVALUATE WHEN (Q5), nor as the argument of an alphanumeric function (Q4); the positive control Q3 evaluates it. src/o3.cob (runs/o3-001): the 85-only arm where a relation's size error makes the leaf FALSE (ConditionRenderer#SizeErrorGuarded) keeps the order: 10 / D > 1 OR RANDOM < 2 with D = 0 goes on to evaluate RANDOM (W1 TRUE EVALUATED), and the AND form stops (W2 FALSE SKIPPED). ConditionRenderer#Visit(BoundLogical) joins the operands with the C# && / || operators; no hoisting site. cite.py: OK  §1985:VI.6.3.4 GR1 (6.3.4 Order of Evaluation of Conditions) the text is in GR1; OK  §1985:VI.6.3.4 (6.3.4 Order of Evaluation of Conditions) the text is in the clause; it lies in p1.",
   "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation: Edition.Has(2002) chooses the 1985 logical-NOT expansion of a negated abbreviated relation against the 2002+ negated-operator reading; it shapes the leaves of a hierarchical level, not their order, and the 1985 arm probed correct",
-   "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#ComparisonText: DialectLevel < 2002 renders a comparison operand through AsComparisonTemporary1985 (a leaf's value, not the order)",
-   "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#DropsOperationalSign: GroupComparisonIsElementaryAlphanumeric (a leaf's value only)",
-   "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#RenderNumericRelational: NativeArithmeticComparison (a leaf's value only)"
+   "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#SizeErrorGuarded: DialectBehavior.UnphrasedSizeErrorIsFatal - at 85 a relation or sign condition whose arithmetic raises a size error evaluates FALSE and the level's evaluation continues; from 2002 it is fatal. Probed (o3): the left-to-right order and termination hold on the 85 arm, so the verdict stands."
   ],
   "corrected": ""
  }

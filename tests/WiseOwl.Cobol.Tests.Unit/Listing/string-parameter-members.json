@@ -490,11 +490,11 @@
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Backend.CSharp.Roslyn.CSharpLocal.Position(string)",
+      "member": "WiseOwl.Cobol.Lowering.Roslyn.CSharpLocal.Position(string)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Backend.CSharp.Roslyn.PositionRenderer.OneBased(string)",
+      "member": "WiseOwl.Cobol.Lowering.Roslyn.PositionRenderer.OneBased(string)",
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {

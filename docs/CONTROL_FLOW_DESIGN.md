@@ -4,7 +4,7 @@
 > typed-native C# via Roslyn; no byte substrate). The condensed cross-referenced view is
 > `docs/DESIGN.md` §5; THIS is the full design (decisions + rationale + C# mapping + hard
 > problems + edge cases). The locked invariants and cross-cutting consistency live in the SSOT.
-> **IMPLEMENTED** as `__Dispatch` in `src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs` — emitted names
+> **IMPLEMENTED** as `__Dispatch` in `src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs` — emitted names
 > are `__`-prefixed (`__Dispatch`/`__pc`/`__startPc`/`__exitPc`/`__atExit`/`__N`) to avoid collision with translated
 > COBOL names; this doc's unprefixed `Dispatch`/`pc` sketches denote the same shapes.
 

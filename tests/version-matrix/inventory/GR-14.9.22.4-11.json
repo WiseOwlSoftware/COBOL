@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.22.4-11",
  "rule-digest": "92494d7b3b23",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
  "test-ref": "conformance:cases/14.9.22-INSPECT/l1p5_inspect_general_rules",
  "editions": "85,2002,2014,2023",
- "notes": "GR11: counter VALUE 5 plus 2 matches = 07 (C1)"
+ "notes": "GR11: counter VALUE 5 plus 2 matches = 07 (C1) retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

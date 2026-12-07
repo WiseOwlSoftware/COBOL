@@ -26,10 +26,10 @@ public sealed class DecimalPointModeDriftTests
     /// <summary>The unit-mode readers that are NOT about an item's PICTURE: (file, expected count, why).</summary>
     private static readonly (string File, int Count, string Why)[] Allowed =
     [
-        ("WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs", 1,
+        ("WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs", 1,
             "CommaFlag: NUMVAL / NUMVAL-C / NUMVAL-F parse a STRING at run time under the mode of the unit that "
             + "references the function (§15 NUMVAL), not an item's picture"),
-        ("WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs", 1,
+        ("WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs", 1,
             "UnitDecimalPointIsComma: the literal-form text image of a numeric function's returned value is spelled with "
             + "the separator of the unit that evaluates it (kb/Work PB2507), as a literal's image is"),
         ("WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs", 3,
@@ -47,7 +47,7 @@ public sealed class DecimalPointModeDriftTests
     public void NoPictureConsumer_ReadsTheEmittingOrBindingUnitsMode()
     {
         string root = TestRepo.Src();
-        var dirs = new[] { TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure") };
+        var dirs = new[] { TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure") };
         var found = new Dictionary<string, int>();
         foreach (string dir in dirs)
             foreach (string f in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))

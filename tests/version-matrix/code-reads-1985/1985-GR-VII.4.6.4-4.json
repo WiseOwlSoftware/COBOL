@@ -74,22 +74,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
    "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
    "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/ProgramClassEmitter.cs#EmitRunGlobalUse",
+   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse",
    "digest": "2771b03cbbbdbe2fbf440f1eea3c26ef0f34359f530d9c046b5929ec6c4aa8e9"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/EcEmitter.cs#EmitIoCheckEc",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
    "digest": "59c07b9ed88f7f4f7f3e040b42abbee2ce68a35bdb7694b15867b4f223eee33f"
   }
  ]

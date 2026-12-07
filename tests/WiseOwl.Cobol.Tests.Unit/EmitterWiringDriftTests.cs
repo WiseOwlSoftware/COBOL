@@ -22,7 +22,7 @@ public sealed class EmitterWiringDriftTests
 {
     private static IEnumerable<(string Path, PropertyDeclarationSyntax Property)> CodeGenProperties()
     {
-        string dir = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string dir = TestRepo.Src("WiseOwl.Cobol.Lowering");
         return Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories)
             .Order(StringComparer.Ordinal)
             .SelectMany(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f)).GetRoot().DescendantNodes().OfType<PropertyDeclarationSyntax>()

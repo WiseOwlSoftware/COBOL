@@ -87,17 +87,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/InitialStateBackground.cs#InitialStateBackground",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/InitialStateBackground.cs#InitialStateBackground",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs#InitialStateBackground",
    "digest": "c6edaa1d90658ab0a2b714a6e623e09e9b9ac8d46728536ee8ccd738c8979698"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#InitializerFor",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ValueInitializer.cs#InitializerFor",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor",
    "digest": "aa6e046a3fb8bdca374da266f1bba90cdc2087d66385a986e04679b3d7c4403a"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AlterSwitchEmitter.cs#EmitFields",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AlterSwitchEmitter.cs#EmitFields",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#EmitFields",
    "digest": "2529912bf61d68beaca8f56f6782c93c58a58de95411b0223a5245d19f1c615f"
   }
  ]

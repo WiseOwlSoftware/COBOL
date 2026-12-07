@@ -90,5 +90,22 @@
   "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x7conv.cob at --std 85: a figurative literal-4 (SR3: an implicit one-character item) 'CONVERTING SPACE TO \"-\"' printed '1 [A-B'C-]'; 'CONVERTING QUOTE TO SPACE' after MOVE QUOTE TO T (4:1) printed '2 [A-B C-]'; identifier-6 'CBA' TO \"zyx\" AFTER INITIAL \"C\" on ABCABC printed '3 [ABCxyz]' (ordinal correspondence C->z, B->y, A->x, inside the region only); identifier-6 and identifier-7 subordinates of identifier-1 printed '4 [xyzxyz]'. cite.py: 'OK  §1985:VI.6.18.4 GR18  (6.18.4 General Rules)  the text is in GR18'; 'OK  §1985:VI.6.18.3 SR3  (6.18.3 Syntax Rules)  the text is in SR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupValue",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupValue",
+   "digest": "0d24dfd59b36657f6d4aaa68424bd483f00cd6cf1ae80cc47a23d4a01142bb8a"
+  }
+ ]
 }
