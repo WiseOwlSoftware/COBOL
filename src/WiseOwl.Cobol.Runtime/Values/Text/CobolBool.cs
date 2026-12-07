@@ -186,6 +186,7 @@ public static class CobolBool
     /// pattern <paramref name="bits"/> is repeated/truncated to the concrete operand's length, then combined —
     /// so the concrete side is evaluated ONCE (never double-rendered). The result length is the concrete
     /// operand's length (the ALL side is positionless, rule 10).</summary>
+    [GeneratedCodeCallable]
     public static string AndAll(string? concrete, string bits) => CombineAll(concrete, bits, And);
     public static string OrAll(string? concrete, string bits) => CombineAll(concrete, bits, Or);
     public static string XorAll(string? concrete, string bits) => CombineAll(concrete, bits, Xor);
@@ -221,6 +222,7 @@ public static class CobolBool
     public static CobolBoolSized Or(CobolBoolSized a, CobolBoolSized b) => new(Or(a.Bits, b.Bits), System.Math.Max(a.ItemWidth, b.ItemWidth));
     [GeneratedCodeCallable]
     public static CobolBoolSized Xor(CobolBoolSized a, CobolBoolSized b) => new(Xor(a.Bits, b.Bits), System.Math.Max(a.ItemWidth, b.ItemWidth));
+    [GeneratedCodeCallable]
     public static CobolBoolSized AndAll(CobolBoolSized concrete, string bits) => new(AndAll(concrete.Bits, bits), concrete.ItemWidth);
     public static CobolBoolSized OrAll(CobolBoolSized concrete, string bits) => new(OrAll(concrete.Bits, bits), concrete.ItemWidth);
     public static CobolBoolSized XorAll(CobolBoolSized concrete, string bits) => new(XorAll(concrete.Bits, bits), concrete.ItemWidth);

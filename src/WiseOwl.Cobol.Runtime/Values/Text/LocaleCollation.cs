@@ -68,6 +68,7 @@ public sealed class LocaleCollation : CobolCollation
     /// a locale like any other, e.g. <c>LOCALE INV IS "INVARIANT"</c>; any spelling L1 accepts selects it); NULL = the
     /// current locale at each use. ⚠ "" and null differ: a sequence bound to the root stays the root after a SET
     /// LOCALE; the current-locale form follows it.</summary>
+    [GeneratedCodeCallable]
     public LocaleCollation(string? localeTag) : this(localeTag, pins: false) { }
 
     private LocaleCollation(string? localeTag, bool pins)

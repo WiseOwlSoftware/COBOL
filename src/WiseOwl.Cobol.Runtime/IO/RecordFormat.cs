@@ -64,6 +64,7 @@ public enum RecordStepKind : byte
 /// <paramref name="Offset"/> and <paramref name="Length"/> are in bytes of the INTERNAL image; <paramref name="Profile"/>
 /// is the numeric item's own profile (the step kinds that carry a value); <paramref name="Bits"/> lists, for a
 /// <see cref="RecordStepKind.BitRun"/>, the absolute start bit and the bit count of each item in the run, two integers per item.</summary>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Length, NumProfile Profile = default,
     int[]? Bits = null);
@@ -83,9 +84,11 @@ public sealed class RecordPlan
     /// <summary>Whether the entry is described as national — "a national data item or … an elementary data item of usage national and of category
     /// numeric, numeric-edited, or boolean" (§2023:14.9.40.4 GR7a): the record a SORT or MERGE transfer fills with national spaces, not
     /// alphanumeric ones, when it is shorter than a fixed-length file's records.</summary>
+    [GeneratedCodeCallable]
     public bool National { get; init; }
 
     /// <summary>The plan of a record description whose image is <paramref name="width"/> bytes.</summary>
+    [GeneratedCodeCallable]
     public RecordPlan(int width, params RecordStep[] steps)
     {
         Width = width;
@@ -144,6 +147,7 @@ public sealed class RecordFormat
     /// <param name="selectorOffset">The byte offset of the conditional variable of the SELECT WHEN conditions (SELECT WHEN SR4:
     /// the same in every entry), or −1 for a file with one entry.</param>
     /// <param name="codeSetToNative">The CODE-SET correspondence (<see cref="CodeSetConversion"/>), or null.</param>
+    [GeneratedCodeCallable]
     public RecordFormat(RecordFormatKinds kinds, RecordPlan[] plans, int selectorOffset, char[]? codeSetToNative = null)
     {
         ArgumentNullException.ThrowIfNull(plans);

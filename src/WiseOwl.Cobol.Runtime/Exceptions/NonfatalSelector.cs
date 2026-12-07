@@ -24,6 +24,7 @@ public interface INonfatalSelector
 
 /// <summary>A method activation's <see cref="INonfatalSelector"/> — the method's own generated selection (a local
 /// function capturing the activation's data) behind the runtime's one interface (kb/Work PB1010).</summary>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class NonfatalSelectorFn(Func<string, int> select) : INonfatalSelector
 {

@@ -98,23 +98,28 @@ public static class CobolPosition
 public static class CobolPosition<TUse> where TUse : struct, IPositionUse
 {
     /// <summary>A numeric item held on the native <c>long</c> carrier, as a position.</summary>
+    [GeneratedCodeCallable]
     public static Occurrence Read(long unscaled, in NumProfile item) => Scaled(unscaled, item.FractionDigits);
 
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static Occurrence Read(Int128 unscaled, in NumProfile item) => Scaled(unscaled, item.FractionDigits);
 
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static Occurrence Read(string image, in NumProfile item) => item.ImageExceedsInt128
         ? Read(CobolNum.ParseImageU128Sending(image, item), item)
         : Scaled(CobolNum.ParseImageSending(image, item), item.FractionDigits);
 
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
+    [GeneratedCodeCallable]
     public static Occurrence Read(ulong unscaled, in NumProfile item) => Scaled(unscaled, item.FractionDigits);
 
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
     /// <remarks>Read as the UNSIGNED-WIDE value it is — never narrowed through <see cref="Int128"/> first, which a
     /// value at or above 2^127 does not fit — so the integrality test and the position both see the value itself (a
     /// scale that divides it back inside <c>long</c>'s range makes it a valid position).</remarks>
+    [GeneratedCodeCallable]
     public static Occurrence Read(UInt128 unscaled, in NumProfile item)
     {
         if (CobolNum.HasFraction(unscaled, item.FractionDigits))
@@ -130,6 +135,7 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     }
 
     /// <summary>An arithmetic-expression position evaluated on the exact scaled carrier.</summary>
+    [GeneratedCodeCallable]
     public static Int128 Value(Int128 unscaled, int scale)
     {
         if (CobolNum.HasFraction(unscaled, scale))
@@ -138,6 +144,7 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     }
 
     /// <summary>An arithmetic-expression position evaluated on the standard-decimal carrier.</summary>
+    [GeneratedCodeCallable]
     public static Int128 ValueDec(CobolDec value)
     {
         if (value.HasFraction) TUse.NotAnInteger(value.ToDouble().ToString("R", CultureInfo.InvariantCulture));
@@ -145,6 +152,7 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     }
 
     /// <summary>An arithmetic-expression position (or a floating-point item) evaluated on the binary64 carrier.</summary>
+    [GeneratedCodeCallable]
     public static Int128 ValueReal(double value)
     {
         if (CobolNum.HasFraction(value)) TUse.NotAnInteger(value.ToString("R", CultureInfo.InvariantCulture));

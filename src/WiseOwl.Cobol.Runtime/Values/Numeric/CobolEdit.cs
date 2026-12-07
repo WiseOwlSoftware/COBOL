@@ -65,6 +65,7 @@ public static partial class CobolEdit
     /// editing is indicated by specifying a string of at least two identical floating insertion editing symbols",
     /// and rule 6's first sentence lists "the extended editing sign control symbols, if specified" among the
     /// floating insertion symbols. It is decided at bind, where the character-string is in hand.</para></summary>
+    [method: GeneratedCodeCallable]
     [GeneratedCodeCallable]
     public readonly record struct EditRule(char Char1, string Neg, string Pos, bool SimpleInsertion, bool Floating)
     {

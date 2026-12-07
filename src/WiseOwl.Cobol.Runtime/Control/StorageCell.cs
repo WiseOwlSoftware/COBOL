@@ -12,6 +12,10 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public sealed class StorageCell
 {
+    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public StorageCell() { }
+
     /// <summary>The storage's character image (its full width; every view windows it).</summary>
     [GeneratedCodeCallable]
     public string Ref = "";
@@ -36,6 +40,7 @@ public sealed class StorageCell
     /// also releases the image and the managed slots, which are one storage area with it; the activation and CANCEL
     /// ends (§2023:8.6.4) leave the image to its owner, who re-seeds or drops it. Every pointer taken before this call
     /// now fails its dereference loud (<c>CobolPtr.Deref</c>).</summary>
+    [GeneratedCodeCallable]
     public void End(StorageEnd reason)
     {
         Generation++;
@@ -548,6 +553,7 @@ public sealed class StorageCell
     /// aliases: a RECURSIVE unit's WORKING-STORAGE is ONE static copy (§2023:13.5.4 GR1) and the window keeps naming it —
     /// but the window's generation (<see cref="Generation"/>) no longer matches, so a pointer taken BEFORE the CANCEL
     /// is an invalid address (§2023:8.6.5, §2023:13.18.5.4 GR4) and one taken after is live.</summary>
+    [GeneratedCodeCallable]
     public StorageCell Reinitialize(string image)
     {
         End(StorageEnd.Cancelled);   // §2023:8.6.4: the static item persisted "to … the execution of a CANCEL statement" — every pointer taken into the old life is dead (kb/Work PB1216)

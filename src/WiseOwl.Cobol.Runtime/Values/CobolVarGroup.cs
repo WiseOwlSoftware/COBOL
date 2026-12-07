@@ -56,8 +56,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// REFERENCE crossing (their <c>byReference</c> argument), never for a MOVE's sender or a BY CONTENT copy, so the carrier
 /// itself says which it is: <see cref="Reshape"/> shows a storage table's occurrences past its capacity as they would be
 /// created, and <see cref="Overlay"/> creates the ones the callee stored into from it.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixed, string[] Dynamic, CobolVarGroup[]?[]? Elements = null,
+public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixed, [property: GeneratedCodeCallable] string[] Dynamic, [property: GeneratedCodeCallable] CobolVarGroup[]?[]? Elements = null,
     Func<int, CobolVarGroup>?[]? Created = null)
 {
     /// <summary>The empty carrier — an absent / OMITTED argument's value (ISO §2023:14.9.4.4 GR11 hands out a
@@ -169,6 +170,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// <paramref name="fixedAt"/> (space-padded when the sender's fixed run was shorter — the same store rule
     /// every image distribution uses), and <paramref name="dynCount"/> components starting at
     /// <paramref name="dynAt"/>.</summary>
+    [GeneratedCodeCallable]
     public CobolVarGroup Slice(int fixedAt, int fixedWidth, int dynAt, int dynCount)
     {
         string f = CobolString.Store(

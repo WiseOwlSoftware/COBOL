@@ -43,6 +43,7 @@ namespace WiseOwl.Cobol.Runtime;
 public sealed class CobolCallException(string message, string ecName = "EC-PROGRAM-IMP") : Exception(message)
 {
     /// <summary>The Table 13 level-3 exception-name of this failure (uppercase).</summary>
+    [GeneratedCodeCallable]
     public string EcName { get; } = ecName;
 
     /// <summary>ISO §2023:14.9.4.4 GR3i — "If the program was successfully called, after control is returned from
@@ -53,6 +54,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     /// that actually failed, control HAD been transferred, so those sites leave the condition to §2023:14.6.13.1
     /// instead of running their own imperative-statement-1. Without it a nested failure ran — and was
     /// swallowed by — every enclosing CALL's ON EXCEPTION phrase (kb/Work PB233).</summary>
+    [GeneratedCodeCallable]
     public bool ControlTransferred { get; set; }
 
     /// <summary>ISO §2023:14.9.4.4 GR3d — a §2023:14.8.2 conformance violation detected while the ACTIVATED element adopts
@@ -183,6 +185,7 @@ public static class ProgramRegistry
     /// argument array is built, before the registry is entered, so the CALL site's GR3h arms take it exactly as
     /// they take its locate failure. Unchecked, the condition is not raised (§2023:14.6.13.1.4) and the argument is
     /// GR4's predefined address NULL.</summary>
+    [GeneratedCodeCallable]
     public static ProgramPointer EntryOfArgument(string name, bool checkNotFound)
     {
         var p = EntryOf(name, out bool notFound);
@@ -202,6 +205,7 @@ public static class ProgramRegistry
     /// last-exception status set, then the fatal throw the statement guard selects a USE declarative for. Unchecked,
     /// the condition is not raised (§2023:14.6.13.1.4) and the value is GR4's NULL. The CALL argument has its own
     /// <see cref="EntryOfArgument"/>, because §2023:14.9.4.4 GR3a/GR3h make the miss the CALL's pre-transfer failure.</summary>
+    [GeneratedCodeCallable]
     public static ProgramPointer EntryOfOperand(string name, bool checkNotFound)
     {
         var p = EntryOf(name, out bool notFound);

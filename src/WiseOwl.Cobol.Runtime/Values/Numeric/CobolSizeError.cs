@@ -38,6 +38,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (then <c>CobolNum.DivideOrThrow</c>) latched the wrong level-3 name, so a USE AFTER EC-SIZE-TRUNCATION declarative
 /// never saw it (kb/Work PB1147). Every raise site now says which Table 13 condition it is.</para>
 /// </summary>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class CobolSizeError(string detail, string ecName) : CobolFatalException(ecName, detail)
 {

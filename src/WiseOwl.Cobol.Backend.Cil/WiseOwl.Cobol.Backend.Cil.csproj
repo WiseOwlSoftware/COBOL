@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.RepoDrift" />
   </ItemGroup>
 
@@ -25,7 +26,7 @@
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
     <!-- Build-time source generator: emits RuntimeMembers (the catalogue every CIL reference is imported from, kb/Work PB6850)
          from the runtime's [GeneratedCodeCallable] members and Catalog/base-library.members.txt. Analyzer-only. -->
-    <ProjectReference Include="..\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj"
+    <ProjectReference Include="..\WiseOwl.Cobol.Backend.Cil.SourceGen\WiseOwl.Cobol.Backend.Cil.SourceGen.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 

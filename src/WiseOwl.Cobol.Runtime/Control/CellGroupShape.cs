@@ -22,5 +22,6 @@ namespace WiseOwl.Cobol.Runtime;
 /// (what a space-filled element is made of, ISO §2023:14.6.9.4; kb/Work PB3441), 0 otherwise.</param>
 /// <param name="Elems">For each component that is a table, the shape of ITS element when that element is itself a
 /// variable-length group; null where every component's element is a fixed image.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record CellGroupShape(int Width, int[] DynFixedAt, int[] DynTable, int[] DynMax, int[] DynLayout, CellGroupShape?[]? Elems = null);

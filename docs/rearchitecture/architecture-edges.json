@@ -166,6 +166,10 @@
       "reason": "build-time generator; references no product assembly (census projects[].projectReferences = [])"
     },
     {
+      "assembly": "WiseOwl.Cobol.Backend.Cil.SourceGen",
+      "reason": "build-time generator of the CIL catalogue (RuntimeMembers); references no product assembly (census projects[].projectReferences = [])"
+    },
+    {
       "assembly": "WiseOwl.Cobol.Analyzers",
       "reason": "build-time analyzer (src/Directory.Build.props loads it into every src project); references no product assembly (census projects[].projectReferences = [])"
     }

@@ -74,6 +74,8 @@ public enum DebugCause
 ///                                    *> (X3.23-1985 USE FOR DEBUGGING general rule 15; docs/CONTROL_FLOW_DESIGN.md D20).
 /// </code>
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
 {
     /// <summary>DEBUG-LINE width — PIC X(6).</summary>
@@ -101,20 +103,26 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     /// <summary>DEBUG-LINE — the source line of the CAUSING statement (the statement whose execution
     /// triggered the debugging declarative — the Wave F review fix, pinned by DB101A; implementor-defined
     /// format: WiseOwl COBOL right-justifies the decimal image in X(6)).</summary>
+    [GeneratedCodeCallable]
     public string DebugLine { get; private set; } = new string(' ', LineWidth);
 
     /// <summary>DEBUG-NAME — the leftmost 30 characters of the triggering name.</summary>
+    [GeneratedCodeCallable]
     public string DebugName { get; private set; } = new string(' ', NameWidth);
 
     /// <summary>DEBUG-SUB-1 — SPACES unless the triggering reference is subscripted (its outermost occurrence number).</summary>
+    [GeneratedCodeCallable]
     public string DebugSub1 { get; private set; } = new string(' ', SubWidth);
     /// <summary>DEBUG-SUB-2 — SPACES unless the triggering reference has a second subscript.</summary>
+    [GeneratedCodeCallable]
     public string DebugSub2 { get; private set; } = new string(' ', SubWidth);
     /// <summary>DEBUG-SUB-3 — SPACES unless the triggering reference has a third subscript.</summary>
+    [GeneratedCodeCallable]
     public string DebugSub3 { get; private set; } = new string(' ', SubWidth);
 
     /// <summary>DEBUG-CONTENTS — the DEBUG-CONTENTS taxonomy string for the triggering cause (X3.23-1985), or the
     /// referenced item's content.</summary>
+    [GeneratedCodeCallable]
     public string DebugContents { get; private set; } = new string(' ', MinContentsWidth);
 
     /// <summary>The single-character FILLER entries that follow DEBUG-LINE, DEBUG-NAME, DEBUG-SUB-1, DEBUG-SUB-2 and DEBUG-SUB-3
@@ -124,6 +132,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
 
     /// <summary>The whole DEBUG-ITEM group image (§2023:13.18 group MOVE reads this): the members concatenated with the
     /// FILLER entries between them.</summary>
+    [GeneratedCodeCallable]
     public string Image =>
         DebugLine + _fillers[0] + DebugName + _fillers[1] + DebugSub1 + _fillers[2] + DebugSub2 + _fillers[3] + DebugSub3 + _fillers[4] + DebugContents;
 
@@ -133,6 +142,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     /// <param name="line">The subject procedure's source line number.</param>
     /// <param name="name">The triggering procedure-name (left-justified/truncated to 30).</param>
     /// <param name="cause">The transfer-of-control cause selecting the DEBUG-CONTENTS token.</param>
+    [GeneratedCodeCallable]
     public void Populate(int line, string name, DebugCause cause) => Set(line, name, ContentsFor(cause), []);
 
     /// <summary>Space-fill the register, then set it for a data-name or cd-name trigger (X3.23-1985 USE FOR DEBUGGING
@@ -145,6 +155,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     /// <param name="contents">The content of the referenced item.</param>
     /// <param name="occurrences">The occurrence number of each subscripted level of the reference, outermost first
     /// (at most three: the 1985 implicit description has DEBUG-SUB-1 to DEBUG-SUB-3).</param>
+    [GeneratedCodeCallable]
     public void PopulateReference(int line, string name, string contents, params long[] occurrences) =>
         Set(line, name, contents, occurrences);
 
@@ -162,12 +173,15 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     /// <summary>A program store into DEBUG-LINE (<c>MOVE ... TO DEBUG-LINE</c>): the image is fitted to the member's PICTURE X(6), left-justified.
     /// The standard names only the facility's updates (X3.23-1985 USE FOR DEBUGGING general rule 11) and states no rule against a program's own
     /// store, whose effect lasts until the facility updates the register again (the GnuCOBOL 3.2 behavior).</summary>
+    [GeneratedCodeCallable]
     public void StoreLine(string image) => DebugLine = Fit(image, LineWidth, right: false);
 
     /// <summary>A program store into DEBUG-NAME, as <see cref="StoreLine"/>.</summary>
+    [GeneratedCodeCallable]
     public void StoreName(string image) => DebugName = Fit(image, NameWidth, right: false);
 
     /// <summary>A program store into DEBUG-SUB-<paramref name="level"/> (1 to 3): the item's five-character image.</summary>
+    [GeneratedCodeCallable]
     public void StoreSub(int level, string image)
     {
         var fitted = Fit(image, SubWidth, right: false);
@@ -180,10 +194,12 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     }
 
     /// <summary>A program store into DEBUG-CONTENTS, as <see cref="StoreLine"/>.</summary>
+    [GeneratedCodeCallable]
     public void StoreContents(string image) => DebugContents = Fit(image, ContentsWidth, right: false);
 
     /// <summary>A program store into the whole DEBUG-ITEM group (a group MOVE, §2023:14.9.25.4 GR4): the group image is distributed over
     /// every entry of the implicit description at its offset, the FILLER entries included (kb/Work PB4903).</summary>
+    [GeneratedCodeCallable]
     public void StoreImage(string image)
     {
         var whole = Fit(image, GroupWidthFor(ContentsWidth), right: false);

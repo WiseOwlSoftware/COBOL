@@ -87,10 +87,11 @@ public enum CobolPassMode
 /// so the activation boundary can fill a non-numeric formal's record when the program reached is one the element has a
 /// program-specifier for (<see cref="MoveLanding"/>). Null everywhere else: the activating element that knows the formal
 /// performs the MOVE itself, and BY REFERENCE and BY VALUE have no MOVE leg.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrier, NumProfile? Num, GroupAtom[]? Atoms = null,
-    int Length = CobolArg.Unstated, ActivationDescription? Description = null, CellPointer? Area = null,
-    MoveSending? Sending = null)
+    [property: GeneratedCodeCallable] int Length = CobolArg.Unstated, [property: GeneratedCodeCallable] ActivationDescription? Description = null, CellPointer? Area = null,
+    [property: GeneratedCodeCallable] MoveSending? Sending = null)
 {
     /// <summary><see cref="Length"/> of an item with no fixed character length.</summary>
     public const int Unstated = -1;
@@ -129,6 +130,7 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
 /// "otherwise, a MOVE statement"). Stated by EVERY unit for each such formal, whatever its checking state, because the
 /// crossing's conversion is not a check; null for every other item (a group formal, whose GR4 move is its text adapter's
 /// character copy, and a formal of class index, object or pointer).</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolArg.Unstated, ActivationDescription? Description = null,
     CarrierLanding? Landing = null)
@@ -231,9 +233,11 @@ public abstract class CarrierLanding
 /// <summary>The <see cref="CarrierLanding"/> of a numeric formal whose CLR carrier is <typeparamref name="T"/> (the
 /// compiler's <c>PicInfo.ClrType</c>, the same type argument the compile-time landing is emitted with). One stateless
 /// instance per carrier type (<see cref="Instance"/>).</summary>
+[GeneratedCodeCallable]
 public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.Numerics.INumberBase<T>
 {
     /// <summary>The one instance per carrier type.</summary>
+    [GeneratedCodeCallable]
     public static readonly CarrierLanding<T> Instance = new();
 
     private CarrierLanding() { }
@@ -257,6 +261,7 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
 /// own (GR11). An argument that states no sending operand — a non-COBOL activator's — crosses unchanged.
 /// </summary>
 /// <param name="Record">The record's characters for one sending operand — the compiler's receiving half of the MOVE.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLanding
 {
@@ -301,6 +306,7 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// there is nothing for §2023:14.2.3 GR9's first regime to move "without conversion", and a formal that read the cell's image would
 /// read a 38-digit container's leading zeros. The activation boundary lands it through the formal's own description
 /// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
     [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,

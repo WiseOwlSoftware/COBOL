@@ -116,6 +116,7 @@ public sealed class ConformanceClauses
 
     /// <summary>COBOL-2002, §2002:14.7: "the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE, and SIGN clauses" (§2002:14.7.1.2.1).
     /// COBOL-2002 has no variable-length group; those rules cite COBOL-2014, which introduced them.</summary>
+    [GeneratedCodeCallable]
     public static readonly ConformanceClauses Iso2002 = new(
         field: nameof(Iso2002), parameters: "§2002:14.7.1", argumentCount: "§2002:14.7.1",
         groupItems: "§2002:14.7.1.1", byReference: "§2002:14.7.1.2.1", byContent: "§2002:14.7.1.2.2",
@@ -128,6 +129,7 @@ public sealed class ConformanceClauses
         arithmeticExpressions: "§2002:8.8.1", universalInvoke: "§2002:14.8.22.3 GR7c");
 
     /// <summary>COBOL-2014, §2014:14.8: "the same BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" (§2014:14.8.1.2.1).</summary>
+    [GeneratedCodeCallable]
     public static readonly ConformanceClauses Iso2014 = new(
         field: nameof(Iso2014), parameters: "§2014:14.8.1", argumentCount: "§2014:14.8.1",
         groupItems: "§2014:14.8.1.1", byReference: "§2014:14.8.1.2.1", byContent: "§2014:14.8.1.2.2",
@@ -141,6 +143,7 @@ public sealed class ConformanceClauses
 
     /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>
+    [GeneratedCodeCallable]
     public static readonly ConformanceClauses Iso2023 = new(
         field: nameof(Iso2023), parameters: "§2023:14.8.2", argumentCount: "§2023:14.8.2.1",
         groupItems: "§2023:14.8.2.2", byReference: "§2023:14.8.2.3.2", byContent: "§2023:14.8.2.3.3",

@@ -50,6 +50,7 @@ public sealed class CharacterClassification
     public LocaleFacts? National { get; }
 
     /// <summary>The facts for an operand of the given class.</summary>
+    [GeneratedCodeCallable]
     public LocaleFacts? For(bool national) => national ? National : Alphanumeric;
 
     /// <summary>Resolve the clause's two phrases for the module being activated (§2023:12.3.6.4 GR5 — the eight cases;

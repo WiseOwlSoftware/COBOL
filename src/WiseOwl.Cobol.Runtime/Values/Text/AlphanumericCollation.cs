@@ -23,6 +23,7 @@ public sealed class AlphanumericCollation : LiteralPhraseCollation
     /// <param name="nextFree">The first position after the specified block (§2023:12.3.7.4 GR7 k3).</param>
     /// <param name="highValue">The sequence's HIGH-VALUE character (§2023:12.3.7.4 GR8, binder-computed).</param>
     /// <param name="lowValue">The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9).</param>
+    [GeneratedCodeCallable]
     public AlphanumericCollation(ushort[] codes, ushort[] positions, ushort[] repByPos, int nextFree,
         char highValue = NativeCollatingSequence.HighValue, char lowValue = NativeCollatingSequence.LowValue)
         : base(codes, positions, repByPos, nextFree, highValue, lowValue) { }

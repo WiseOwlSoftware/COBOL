@@ -26,6 +26,7 @@ public sealed class StandardDataPart
     /// data format is its digits; null for an item whose storage IS its standard characters.</param>
     /// <param name="count">The occurrences (an OCCURS DEPENDING table at its maximum).</param>
     /// <param name="members">The parts of a group item's one occurrence, null for an elementary item.</param>
+    [GeneratedCodeCallable]
     public StandardDataPart(int offset, int width, NumProfile? profile = null, int count = 1, StandardDataPart[]? members = null)
     {
         Offset = offset;

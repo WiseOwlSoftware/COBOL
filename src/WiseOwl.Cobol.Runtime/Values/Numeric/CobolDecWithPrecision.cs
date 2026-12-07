@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 /// <param name="Value">The SDIDI value.</param>
 /// <param name="Precision">The fraction digits its operands carry (never a quotient's guard digits).</param>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct CobolDecWithPrecision([property: GeneratedCodeCallable] CobolDec Value, int Precision)
 {

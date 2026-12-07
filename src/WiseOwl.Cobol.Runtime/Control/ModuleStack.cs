@@ -31,6 +31,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// misreading was three wrong answers inside every method: CURRENT returned the CALLER, STACK omitted the method,
 /// and ACTIVATING returned the single space r5 reserves for a MAIN PROGRAM.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class ModuleStack : IActivationIdentity
 {
     private readonly record struct Frame(string Name, string Outermost, bool IsNested, bool IsMain, bool Recursive, long Activation,
@@ -59,6 +60,7 @@ public sealed class ModuleStack : IActivationIdentity
     /// element — a program with the RECURSIVE attribute, a function or a method (§2023:8.6.6). <paramref name="context"/>:
     /// the activation's own facts (kb/Work PB6294); null inherits the running context, as a method's frame does (its
     /// prologue installs its own selector with <see cref="InstallSelector"/> where its selection is in scope).</summary>
+    [GeneratedCodeCallable]
     public void Push(string name, string outermost, bool isNested, bool recursive, ActivationContext? context = null)
         => Add(new(name, outermost, isNested, IsMain: false, recursive, ++_lastActivation, context ?? Running));
 
@@ -119,6 +121,7 @@ public sealed class ModuleStack : IActivationIdentity
     public void InstallSelector(INonfatalSelector selector) => Running = Running with { Selector = selector };
 
     /// <summary>Pop the current element on activation return (paired with every push in a finally).</summary>
+    [GeneratedCodeCallable]
     public void Pop()
     {
         if (_stack.Count == 0) return;

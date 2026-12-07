@@ -20,6 +20,7 @@ public enum MessageWaitKind
 }
 
 /// <summary>How long a RECEIVE waits for a message (§2023:14.9.31.4 GR2).</summary>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 {
@@ -39,9 +40,10 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 /// of a reply that raised, or of a message longer than identifier-1, still carries its message, §0 Q6, Q7); <see cref="Length"/> is what data-name-2 receives, or
 /// null when it stays unchanged; <see cref="Tag"/> is the server tag a SEND Format 1 returns or the requestor tag a RECEIVE reports.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly record struct MessageOutcome(
-    bool Successful, MessageTag Tag, string? Image, RecordExtents? Extents, MessageSlot[]? Slots, long? Length,
-    string? Raised, bool RaisedFatal, string? Detail);
+    [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, RecordExtents? Extents, MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
+    [property: GeneratedCodeCallable] string? Raised, bool RaisedFatal, string? Detail);
 
 /// <summary>
 /// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY'S STATEMENTS, AS GENERATED CODE CALLS THEM (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE;

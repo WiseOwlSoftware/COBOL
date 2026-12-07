@@ -16,6 +16,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// the argument's own storage on every access, the callee's formal is a converting view over it, and its
 /// <see cref="Area"/> is the cell an area formal is laid over. A box built from a value (a RETURNING slot) holds it.
 /// </summary>
+[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class CobolInvokeArg(ActivationDescription description, object? value = null, bool omitted = false)
 {
@@ -25,6 +26,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
     /// <summary>A LIVE identifier argument (kb/Work PB2087): <paramref name="get"/> / <paramref name="set"/> read and write
     /// the argument's own storage in its canonical box form, and <paramref name="area"/> is the cell it lives in.</summary>
+    [GeneratedCodeCallable]
     public CobolInvokeArg(ActivationDescription description, Func<object?> get, Action<object?> set, CellPointer? area)
         : this(description)
     {
@@ -35,6 +37,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
     /// <summary>The storage area the argument occupies when it lives in a cell (ISO §2023:14.2.3 GR8 — an area formal is laid
     /// over it), else null.</summary>
+    [GeneratedCodeCallable]
     public CellPointer? Area { get; }
 
     /// <summary>A spelled OMITTED argument (kb/Work PB757): it has no description (§2023:14.9.23.2), and §2023:9.3.6 match rule
@@ -52,10 +55,12 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
         new(description with { Positions = ((string?)get())?.Length ?? 0 }, get, set, area);
 
     /// <summary>The caller's description of the operand.</summary>
+    [GeneratedCodeCallable]
     public ActivationDescription Description { get; } = description;
 
     /// <summary>The argument in its canonical box form — read from and written to the argument's own storage when the
     /// box is live.</summary>
+    [GeneratedCodeCallable]
     public object? Value
     {
         get => _get is null ? _value : _get();
@@ -69,6 +74,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     /// <summary>True when the omitted-argument condition for the corresponding formal shall be true in the
     /// invoked method (ISO §2023:14.9.23.4 GR9; §2023:8.8.4.8.4 GR1) — a spelled OMITTED argument, or an identifier that
     /// is itself a formal parameter for which that condition is true (GR1 c), whose description still conforms.</summary>
+    [GeneratedCodeCallable]
     public bool Omitted { get; } = omitted;
 }
 

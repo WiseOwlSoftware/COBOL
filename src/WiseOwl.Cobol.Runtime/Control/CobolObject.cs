@@ -36,6 +36,7 @@ public abstract class CobolObject
     /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING.</summary>
     /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
     /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>; kb/Work PB6353).</para>
+    [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
         throw ExceptionState.OoMethodViolation(
             $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' that matches "
@@ -202,11 +203,13 @@ public abstract class CobolObject
     /// and a finalizer on the universal object root would put EVERY object on the GC finalization queue. Only an
     /// object that actually tracks an instance file re-registers (<see cref="__TrackInstanceFile"/>), so the §2023:9.1.4
     /// deletion-time CLOSE burdens the GC for exactly the objects that need it.</summary>
+    [GeneratedCodeCallable]
     protected CobolObject() => System.GC.SuppressFinalize(this);
 
     /// <summary>Record a per-object instance-file connector key for the deletion-time implicit CLOSE (§2023:9.1.4).
     /// Called from the emitted object constructor after the file registers; the FIRST tracked file re-arms the
     /// finalizer this object suppressed at construction.</summary>
+    [GeneratedCodeCallable]
     protected void __TrackInstanceFile(string key)
     {
         if (__instFiles is null)

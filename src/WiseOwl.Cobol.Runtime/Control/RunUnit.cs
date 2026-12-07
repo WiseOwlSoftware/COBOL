@@ -108,6 +108,7 @@ public sealed class RunUnit
     /// <summary>The run unit's LOCALE state (ISO §2023:8.2.1 / §2023:14.6.6; DESIGN-locale-facility §4.3): the two implementor
     /// defaults (determination L2) and the locale current per category — what a LOCALE-based collating sequence
     /// resolves at each use (<see cref="LocaleCollation"/>).</summary>
+    [GeneratedCodeCallable]
     public LocaleState Locale { get; } = new();
 
     /// <summary>The X3.23-1985 OBJECT-TIME (run-time) debug switch (the '85 debug module — deleted 2002, absent 2023;
@@ -121,6 +122,7 @@ public sealed class RunUnit
     /// CCVS posture), so a user of a built program turns it either way with no recompilation (kb/Work PB4997). A value
     /// that is neither stops the run (an input the runtime cannot resolve; kb/Work PB5839's rule for the clock pin).
     /// HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
+    [GeneratedCodeCallable]
     public bool DebugMode
     {
         get => _debugMode ??= DebugSwitchFromEnvironment();
