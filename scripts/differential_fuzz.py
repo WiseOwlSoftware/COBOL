@@ -2530,7 +2530,7 @@ def main(argv: list[str]) -> int:
     if a.report:
         print(write_report(Path(a.report)))
         return 0
-    if a.pair or a.replay or a.limit is not None or a.families:
+    if a.pair or a.replay or a.limit is not None or a.families is not None:
         sys.modules.setdefault("differential_fuzz", sys.modules[__name__])   # fuzz_pair imports this module by name: one copy, not two
         import fuzz_pair  # noqa: E402
         return fuzz_pair.main(a, ap)
