@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -15,11 +16,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class IoStatusTraceTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("wiseowl-io-trace-").FullName;
+    private readonly string _dir = ScratchDirectory.Create("io-trace-");
 
     public void Dispose()
     {
-        try { Directory.Delete(_dir, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        ScratchDirectory.Remove(_dir);
     }
 
     /// <summary>Eight threads (the run units and threads of one process share the process's one sink) append 400 lines each:
