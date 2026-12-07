@@ -41,6 +41,9 @@ public sealed class GroupMoveTests
                01 M PIC 9(4) COMP.
                01 I PIC 9 VALUE 2.
                01 K PIC 9 VALUE 1.
+               01 NI PIC N(3).
+               01 BI PIC 1(8) USAGE BIT.
+               01 BD PIC 1(4).
                PROCEDURE DIVISION.
                MAIN-PARA.
                    MOVE G1 TO G2.
@@ -55,6 +58,12 @@ public sealed class GroupMoveTests
                    MOVE GE(I) TO GE(K).
                    MOVE CORRESPONDING G1 TO G3.
                    MOVE G1 TO N.
+                   MOVE NI TO G1.
+                   MOVE BI TO G1.
+                   MOVE N"AB" TO G1.
+                   MOVE G1 TO NI.
+                   MOVE G1 TO BI.
+                   MOVE G1 TO BD.
                    STOP RUN.
         """;
 
@@ -65,7 +74,7 @@ public sealed class GroupMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The ten group MOVEs of the class, the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
+    /// <summary>The sixteen group MOVEs of the class (national, usage-bit and boolean operands among them, kb/Work PB6873 review R1-1), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
     /// a hole or text; the CORRESPONDING pair of a numeric sender (an alphanumeric receiver of a numeric item is PB6886's text) and the group MOVE into a numeric item
     /// stay lines of text.</summary>
     [Fact]
@@ -73,7 +82,7 @@ public sealed class GroupMoveTests
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(13, nodes.Count);
+        Assert.Equal(19, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -84,7 +93,8 @@ public sealed class GroupMoveTests
     /// <summary>The printed statements are GR4's transfer (§2023:14.9.25.4 GR4): the sending image (a group's <c>AsImage()</c>, an item's characters or its native bytes, a
     /// numeric literal's digits, D-B4) fitted to the receiver and taken by its <c>FromImage</c>; a figurative or <c>ALL literal</c> fills the whole width (§2023:8.3.3.6.4 GR2);
     /// a JUSTIFIED receiver is fitted on the right (§2023:13.18.32.4 GR2); two run-time identifications keep GR1's order through a local; the CORRESPONDING operands are
-    /// <c>ref</c> locals.</summary>
+    /// <c>ref</c> locals. A national sender is its UTF-16BE pairs and a usage-bit sender its packed bits (D-N1; §2023:8.5.1.6.3), and an elementary receiver decodes its
+    /// characters from the fitted area by its usage (a boolean one's made boolean positions, D-B5).</summary>
     [Fact]
     public void TheConvertedMoves_PrintAsTheTransfer()
     {
@@ -103,6 +113,12 @@ public sealed class GroupMoveTests
             "string __sending = CobolString.Store(CobolTable.At(GT.GE, ",
             "ref _T_0 __corr0s = ref G1;",
             "__corr0t.A = CobolString.Store(__corr0s.A, 3);",
+            "G1.FromImage(CobolString.Store(NationalImage.Bytes(NI), 6));",
+            "G1.FromImage(CobolString.Store(CobolBits.Pack(BI, 8), 6));",
+            "G1.FromImage(CobolString.Store(NationalImage.Bytes(\"AB\"), 6));",
+            "NI = NationalImage.ReadWindow(CobolString.Store(G1.AsImage(), 6), 0, 3);",
+            "BI = CobolBits.Unpack(CobolString.Store(G1.AsImage(), 1), 8);",
+            "BD = CobolBool.FromCharacters(CobolString.Store(G1.AsImage(), 4));",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

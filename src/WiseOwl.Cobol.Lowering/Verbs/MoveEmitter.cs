@@ -536,8 +536,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     }
 
     /// <summary>⛔ THE ISO §2023:14.9.25.4 GR9 MOVE — "If both the sending operand and the receiving data item are
-    /// group items and one or both is a variable-length group" (kb/Work PB393). Returns false when GR9's own
-    /// antecedent does not hold, so the caller falls through to GR4's plain group move.
+    /// group items and one or both is a variable-length group" (kb/Work PB393). Reached only through <see cref="GroupRoute"/>'s
+    /// <see cref="GroupMoveArm.VariableLength"/>, which took GR9's antecedent from the same reading
+    /// (<c>MoveClassifier.VariableLengthGroupSender</c>) before any GR4 arm, so the antecedent holds here by construction.
     ///
     /// <para><b>GR9 is a STRUCTURAL walk over the two groups' §2023:8.5.1.12 components, not a flat byte copy</b>, and
     /// the standard says so in its COMPARISON twin: §2023:8.8.4.2.17 has the identical operation proceed "from left to
@@ -583,7 +584,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// (<c>MoveTable16.Validity</c>, framed by <c>MoveBinder.MoveCategoryLegality</c>), so the two component sequences correspond one for
     /// one by construction — which is why an ordinal carrier is faithful here for the same reason it is at the
     /// activation boundary.</para></summary>
-    private bool VariableLengthGroupMove(Place target, BoundOperand source, bool senderFirst)
+    private void VariableLengthGroupMove(Place target, BoundOperand source, bool senderFirst)
     {
         // §2023:14.9.25.4 GR9's antecedent: BOTH operands are group items AND one or both is a VARIABLE-LENGTH group. A
         // reference-modified operand is an ELEMENTARY alphanumeric item by rule (§2023:8.4.3.3.4 GR6), never a group.
@@ -593,15 +594,16 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // MoveClassifier.VariableLengthGroupSender, which this method asks). It is never
         // VARIABLE-LENGTH (§2023:13.18.45.3 SR8), so it takes the FIXED-group arm of PlaceRenderer.VarGroupOperand / VarCarrierWrite:
         // its atoms are its span (VariableLengthCompatibility.GroupAtoms), and its image is the composed RenamesPlace string (PlaceRenderer).
-        // The antecedent is MoveClassifier's ONE reading, which the binder's §2023:14.6.9.2 element moves ask too (kb/Work PB1144).
-        if (MoveClassifier.VariableLengthGroupSender(source, target) is not { } send) return false;
+        // The antecedent is MoveClassifier's ONE reading, which the binder's §2023:14.6.9.2 element moves ask too (kb/Work PB1144); GroupRoute asked it to
+        // choose this arm, and this asks it again for the sending operand it names (a pure reading of the two operands, so the two answers are one).
+        var send = MoveClassifier.VariableLengthGroupSender(source, target)
+            ?? throw new InvalidOperationException("GroupRoute chose GR9's arm for a pair whose sender is not a variable-length group operand");
         ctx.Writer.Line(PlaceRenderer.VarGroupOperand(send, "the sending variable-length group",
                 "the sending group of a variable-length group MOVE") is not var (carrier, sendShape)
             ? LoudStmt(VarShapeReason(send.Item, "the sending operand of a variable-length group MOVE"))
             : VarCarrierWrite(target, carrier, sendShape) is null ? LoudStmt(
                 VarShapeReason(target.Item, "the receiving operand of a variable-length group MOVE"))
             : Ordered(senderFirst, source, target, carrier, c => VarCarrierWrite(target, c, sendShape)!));
-        return true;
     }
 
     /// <summary>The RECEIVING half of <see cref="PlaceRenderer.VarGroupOperand"/> (the ONE sending-side reader, shared
