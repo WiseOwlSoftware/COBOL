@@ -109,7 +109,7 @@ public sealed class PlaceTreeTests
                 new CellTableSegment(new PositionConstant(2), 1, 8),
                 TestSegments.DynTable(new PositionConstant(5), new StorageType.Cell()),
                 CellBackingSegment.Instance]);
-            Assert.True(PlaceTreeDriftTests.SameIgnoringParentheses(PlaceRenderer.RenderPath(path, dir), printer.Print(tree.PathPlace(path, dir))), "the tree path differs from the text path");
+            PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(path, dir), printer, tree.PathPlace(path, dir));
         }
     }
 
@@ -125,11 +125,11 @@ public sealed class PlaceTreeTests
         var odo = new AccessPath([
             TestSegments.RootField("T", new StorageType.Array(Long)),
             TestSegments.FixedTable(new PositionConstant(3), Long, new OdoReferenceCheck(dependingPlace, 1, 9))]);
-        Assert.True(PlaceTreeDriftTests.SameIgnoringParentheses(PlaceRenderer.RenderPath(odo, AccessDir.Sending), printer.Print(tree.PathPlace(odo, AccessDir.Sending))), "the tree path differs from the text path");
+        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(odo, AccessDir.Sending), printer, tree.PathPlace(odo, AccessDir.Sending));
 
         var dynamic = new AccessPath([TestSegments.RootField("D", new StorageType.DynTable(Str)), TestSegments.DynTable(new PositionConstant(2), Str)]);
-        Assert.True(PlaceTreeDriftTests.SameIgnoringParentheses(PlaceRenderer.RenderPath(dynamic, AccessDir.Sending), printer.Print(tree.PathPlace(dynamic, AccessDir.Sending))), "the tree path differs from the text path");
-        Assert.True(PlaceTreeDriftTests.SameIgnoringParentheses(PlaceRenderer.RenderPath(dynamic, AccessDir.Receiving), printer.Print(tree.PathPlace(dynamic, AccessDir.Receiving))), "the tree path differs from the text path");
+        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(dynamic, AccessDir.Sending), printer, tree.PathPlace(dynamic, AccessDir.Sending));
+        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(dynamic, AccessDir.Receiving), printer, tree.PathPlace(dynamic, AccessDir.Receiving));
         Assert.Contains("RefSending", printer.Print(tree.PathPlace(dynamic, AccessDir.Sending)));
         Assert.Contains("RefReceiving", printer.Print(tree.PathPlace(dynamic, AccessDir.Receiving)));
     }
@@ -142,13 +142,13 @@ public sealed class PlaceTreeTests
         using var _ = scope;
         var guard = new OmittedFormalGuard("__omit1", ActivatedElementKind.Program, "F");
         var guarded = new AccessPath([TestSegments.RootField("F", Long, guard)]);
-        Assert.Contains("*-ARG-OMITTED", Assert.Throws<NotSupportedException>(() => tree.PathPlace(guarded, AccessDir.Sending)).Message);
+        Assert.Contains("*-ARG-OMITTED", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(guarded, AccessDir.Sending)).Message);
 
         var pointer = new AccessPath([TestSegments.RootField("T", new StorageType.Array(Long)), TestSegments.FixedTable(new PositionPointerOffset("PTR"), Long)]);
-        Assert.Contains("PositionPointerOffset", Assert.Throws<NotSupportedException>(() => tree.PathPlace(pointer, AccessDir.Sending)).Message);
+        Assert.Contains("PositionPointerOffset", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(pointer, AccessDir.Sending)).Message);
 
         var undeclared = new AccessPath([TestSegments.LocalRoot(new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, 9), Long)]);
-        Assert.Contains("no family declared", Assert.Throws<NotSupportedException>(() => tree.PathPlace(undeclared, AccessDir.Sending)).Message);
+        Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(undeclared, AccessDir.Sending)).Message);
     }
 
     /// <summary>The path of a carrier's value is a property, which is no place: asked for as one, it refuses; read and written it is the accessor.</summary>
@@ -160,7 +160,7 @@ public sealed class PlaceTreeTests
         using var _ = scope;
         var path = new AccessPath([TestSegments.RootField("__lnk1", new StorageType.CarrierPointer(Long)), TestSegments.CarrierValue(Long)]);
         var place = new MemberPlace(path, item);
-        Assert.Throws<NotSupportedException>(() => tree.PathPlace(path, AccessDir.Sending));
+        Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(path, AccessDir.Sending));
         Assert.Equal(PlaceRenderer.Read(place), printer.Print(tree.Read(place)));
         var rhs = b.Load(b.LocalAt(b.NewLocal("RHS", new PrimitiveType(Primitive.Int64))));
         Assert.Equal(PlaceRenderer.Write(place, "RHS"), CSharpStmtPrinter.OneLine(tree.Write(place, rhs), printer));

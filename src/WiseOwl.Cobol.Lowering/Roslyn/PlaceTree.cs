@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -166,8 +167,28 @@ internal sealed class PlaceTree
     private Local Local(MethodLocal identity) =>
         _locals.TryGetValue(identity, out var local) ? local : throw Unbuilt($"the local {identity} that no family declared (PlaceTree.Declare)");
 
-    private static NotSupportedException Unbuilt(string what) =>
+    private static UnbuiltPlaceException Unbuilt(string what) =>
         new($"PlaceTree builds no tree for {what} yet: the family package that first needs it adds the fact and the arm (kb/Work PB6869)");
+
+    /// <summary>The place has a form <see cref="PlaceTree"/> states no tree for yet (kb/Work PB6878). A family that converts a store only where its places build asks
+    /// <see cref="TryRead"/> and <see cref="TryWrite"/>, which answer false for exactly this and let every other failure through; a caller of <see cref="Read"/> or
+    /// <see cref="Write"/> that expects the place to build sees it as the defect it is.</summary>
+    public sealed class UnbuiltPlaceException(string message) : NotSupportedException(message);
+
+    /// <summary><see cref="Read"/> of <paramref name="p"/>, or false when <paramref name="p"/> has a form no tree is stated for (<see cref="UnbuiltPlaceException"/>): the
+    /// caller then keeps the text it wrote before it converted. Nothing but <see cref="UnbuiltPlaceException"/> is caught, and the builder allocates nothing a refused read leaves behind.</summary>
+    public bool TryRead(Place p, [NotNullWhen(true)] out EmitExpr? value)
+    {
+        try { value = Read(p); return true; }
+        catch (UnbuiltPlaceException) { value = null; return false; }
+    }
+
+    /// <summary><see cref="Write"/> of <paramref name="rhs"/> into <paramref name="p"/>, or false for a place with no tree (<see cref="TryRead"/>).</summary>
+    public bool TryWrite(Place p, EmitExpr rhs, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        try { statement = Write(p, rhs); return true; }
+        catch (UnbuiltPlaceException) { statement = null; return false; }
+    }
 
     // ── positions (the tree twin of PositionRenderer.Render) ─────────────────────────────────────────────────────────────────────────────────
 

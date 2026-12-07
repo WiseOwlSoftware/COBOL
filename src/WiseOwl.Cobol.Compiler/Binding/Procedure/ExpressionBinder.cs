@@ -428,6 +428,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         {
             AlphanumericDigit = FillDigit(kind, literals, PicCategory.Alphanumeric),
             NationalDigit = FillDigit(kind, literals, PicCategory.National),
+            Fills = new FigurativeFills(literals.FigurativeCharacter(kind, PicCategory.Alphanumeric), literals.FigurativeCharacter(kind, PicCategory.National),
+                literals.FigurativeCharacter(kind, PicCategory.Boolean)),
         };
     }
 

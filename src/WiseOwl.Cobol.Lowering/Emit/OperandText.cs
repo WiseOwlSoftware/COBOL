@@ -106,7 +106,7 @@ internal static class OperandText
         // any other the alphanumeric one (kb/Work PB1185 — this arm passed null for every caller, so an UNSTRING
         // delimiter against a national sender took the ALPHANUMERIC sequence's HIGH-/LOW-VALUE and never matched).
         : op is BoundFigurative fig
-            ? $"new string({FigurativeLiterals.Fill(fig.Kind, num.Collating, characterCategory, num.NationalCollating)}, 1)"
+            ? $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(fig, characterCategory ?? PicCategory.Alphanumeric))}, 1)"
         // A boolean EXPRESSION operand's string is its '0'/'1' image through the ONE boolean renderer (kb/Work PB65
         // — a legal intrinsic argument, §2023:8.4.3.2.3 SR8, and any other string position a boolean expression reaches);
         // intercepted at the ENTRY because the renderer needs the per-unit NumericRenderer (shift counts).
@@ -516,7 +516,7 @@ internal static class OperandText
         public string Visit(BoundCurrentRecord n) => RecordAreaImage.CurrentRecord(n);
         // A bare figurative is intercepted PCS-aware at AsString's ENTRY (the collating context lives on the
         // renderer, not this visitor); this arm is the unreachable native-pin fallback the visitor interface requires.
-        public string Visit(BoundFigurative n) => $"new string({FigurativeLiterals.Fill(n.Kind, null)}, 1)";   // DISPLAY shows one occurrence (GR3)
+        public string Visit(BoundFigurative n) => $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(n, PicCategory.Alphanumeric))}, 1)";   // DISPLAY shows one occurrence (GR3)
         public string Visit(BoundPredefinedNull n) =>
             throw new InvalidOperationException("the predefined NULL reached a character rendering: only a §2023:8.4.3.10.3 SR1 context "
             + "binds it (ExpressionBinder.NullAdmittingOperand), and every such context renders it itself (kb/Work PB1427)");
