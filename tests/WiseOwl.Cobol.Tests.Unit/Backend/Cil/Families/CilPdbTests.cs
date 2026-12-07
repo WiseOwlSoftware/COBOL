@@ -7,6 +7,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
@@ -205,7 +206,7 @@ public sealed class CilPdbTests
         md.MethodDefinitions.Select(md.GetMethodDefinition).Single(m => md.GetString(m.Name) == "__Dispatch");
 
     /// <summary>The span of every statement of the witness's bound program, as the lowering marks it (the end column
-    /// exclusive, at least one past the start), and whether an unconditional STOP RUN or GOBACK precedes it in its paragraph.
+    /// exclusive, at least one past the start), and whether an unconditional STOP RUN or GOBACK precedes it in its paragraph (<see cref="StatementReachability"/>, the one reading the CIL census shares).
     /// The test binds the source through the front end alone, whose spans name the text and count columns from the program
     /// text area, so a statement is matched to a point by its lines and width (<see cref="Point.Shape"/>).</summary>
     private static List<Statement> StatementSpans(CilCompilation c)
@@ -213,17 +214,12 @@ public sealed class CilPdbTests
         var compilation = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
         var statements = new List<Statement>();
         foreach (var unit in compilation.Units)
-            foreach (var paragraph in unit.Bound.Paragraphs)
+            foreach (var (statement, ended) in StatementReachability.Of(unit.Bound))
             {
-                bool ended = false;
-                foreach (BoundStatement statement in paragraph.Statements)
-                {
-                    StatementSpan span = statement.Span ?? throw new InvalidOperationException($"{statement.GetType().Name} of {c.Witness} has no span");
-                    int endLine = Math.Max(span.EndLine, span.Line);
-                    int endColumn = endLine == span.Line ? Math.Max(span.EndColumn, span.Column + 1) : Math.Max(span.EndColumn, 2);
-                    statements.Add(new Statement(new Point(span.File, span.Line, span.Column, endLine, endColumn), ended));
-                    ended |= statement is BoundStop or BoundGoback;
-                }
+                StatementSpan span = statement.Span ?? throw new InvalidOperationException($"{statement.GetType().Name} of {c.Witness} has no span");
+                int endLine = Math.Max(span.EndLine, span.Line);
+                int endColumn = endLine == span.Line ? Math.Max(span.EndColumn, span.Column + 1) : Math.Max(span.EndColumn, 2);
+                statements.Add(new Statement(new Point(span.File, span.Line, span.Column, endLine, endColumn), ended));
             }
         return statements;
     }
