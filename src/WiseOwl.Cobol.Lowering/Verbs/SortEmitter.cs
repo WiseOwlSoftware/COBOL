@@ -883,7 +883,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         var w = ctx.Writer;
         // The element's STORAGE type is final only after the post-bind whole-group analysis (StoreAsImage) —
         // read it now, at emit time, never at bind time.
-        string elem = ts.Table.ElementType;
+        string elem = ts.Table.EmitElementType();
         // The WHOLE-TABLE path, an index for each ENCLOSING table (§2023:8.4.2.3.3 SR5e); the sort writes the table, so an
         // enclosing dynamic-capacity level is reached through its receiving accessor.
         w.Line($"var __ta{id} = {PlaceRenderer.RenderPath(typed.Array, AccessDir.Receiving)};   // SORT table (ISO §2023:14.9.40.4 GR18/GR24, Format 2 — in place)");

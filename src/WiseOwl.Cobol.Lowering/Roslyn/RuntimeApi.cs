@@ -2793,7 +2793,7 @@ internal static class RuntimeApi
     //    nor the character image can carry it — see CobolArgAdapt.Slot.
 
     /// <summary>A LINKAGE formal of class pointer or object-reference adopting the caller's carrier —
-    /// <c>CobolArgAdapt.Slot&lt;T&gt;</c> over the formal's OWN <c>PicInfo.ClrType</c> (ISO §2023:14.2.3 GR8's
+    /// <c>CobolArgAdapt.Slot&lt;T&gt;</c> over the formal's OWN <c>PicInfo.Carrier</c> (ISO §2023:14.2.3 GR8's
     /// "same storage area"; §2023:14.8.2.3.2 forces the same category/class on both sides, so T matches).</summary>
     public static string ArgAdaptSlot(string args, int position, string carrier) =>
         $"{nameof(CobolArgAdapt)}.{nameof(CobolArgAdapt.Slot)}<{carrier}>({args}, {position})";
@@ -2824,7 +2824,7 @@ internal static class RuntimeApi
 
     /// <summary>The ACTIVATING element's §2023:14.2.3 GR9/GR10 argument crossing — <c>CobolArgAdapt.LandForFormal</c>
     /// wrapped around a built <c>CobolArg</c> (kb/Work PB640). <paramref name="carrier"/> is the FORMAL's
-    /// <c>PicInfo.ClrType</c> and <paramref name="profile"/> / <paramref name="scale"/> come from the same
+    /// <c>PicInfo.Carrier</c> and <paramref name="profile"/> / <paramref name="scale"/> come from the same
     /// <c>PicInfo</c>, so the landing's rescale target and its capacity discipline cannot disagree;
     /// <paramref name="checking"/> is this statement's <c>&gt;&gt;TURN EC-SIZE</c> state, which selects the
     /// raising kernel exactly as the arithmetic store's <c>checkedLanding</c> does.</summary>
@@ -2934,7 +2934,7 @@ internal static class RuntimeApi
     public const string UnstatedBoundaryItem = "new " + nameof(BoundaryItem) + "(null)";
 
     /// <summary>The registered CARRIER of a numeric formal (<see cref="WiseOwl.Cobol.Runtime.CarrierLanding{T}"/>; kb/Work PB2549):
-    /// <paramref name="clrType"/> is the formal's <c>PicInfo.ClrType</c>, the type argument <see cref="ArgLandForFormal"/>
+    /// <paramref name="clrType"/> is the formal's <c>PicInfo.Carrier</c>, the type argument <see cref="ArgLandForFormal"/>
     /// lands with.</summary>
     public static string CarrierLanding(string clrType) =>
         $"{nameof(WiseOwl.Cobol.Runtime.CarrierLanding)}<{clrType}>.{nameof(WiseOwl.Cobol.Runtime.CarrierLanding<long>.Instance)}";
