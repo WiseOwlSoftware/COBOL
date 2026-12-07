@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -47,12 +48,13 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public void EmitSetTo(BoundSetTo s)
     {
         var w = ctx.Writer;
+        bool tableRange = s.ValueIsArithmeticExpression && SetIndexTableRange;
+        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Value, null, tableRange, out var nodes)) { WriteNodes(nodes); return; }
         string guard = LandAmount(s.Value, SetAmountRule.IndexTo, "SET index-name TO", out string tmp, "set");
         // GR2: each receiver is identified as it is changed, so an object-property receiver's accessors go around ITS store
         // (kb/Work PB2078), and a debugging section that describes it reads the identification its store made (§1985:VI.6.23.4 GR3d: "Any
         // subscripting associated with identifier-1 is evaluated immediately before the value of the respective data item is changed";
         // kb/Work PB5385).
-        bool tableRange = s.ValueIsArithmeticExpression && SetIndexTableRange;
         using (w.Block($"if ({guard})"))
             foreach (var t in s.Targets)
             {
@@ -64,6 +66,12 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
                 }
                 else brackets.Receive(t, () => StoreSetTarget(IdentifiedAtStore(t), new NumX(tmp, 0)));
             }
+    }
+
+    /// <summary>Write the statements of a converted SET (<see cref="SetNodes"/>) where the text it replaces would stand.</summary>
+    private void WriteNodes(IEnumerable<EmitStmt> nodes)
+    {
+        foreach (var node in nodes) ctx.Writer.Node(node);
     }
 
     /// <summary>Whether this edition's SET of an index-name tests the table range: where checking for EC-BOUND-SUBSCRIPT can be
@@ -225,9 +233,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     public void EmitSetUpDown(BoundSetUpDown s)
     {
         var w = ctx.Writer;
+        bool tableRange = SetIndexTableRange;
+        if (SetNodes.TryIndexes(ctx, brackets, debug, s.Targets, s.Amount, s.Down, tableRange, out var nodes)) { WriteNodes(nodes); return; }
         string verb = $"SET index-name {(s.Down ? "DOWN" : "UP")} BY";
         string guard = LandAmount(s.Amount, SetAmountRule.IndexBy, verb, out string tmp, "set");
-        bool tableRange = SetIndexTableRange;
         using (w.Block($"if ({guard})"))
             foreach (var t in s.Targets)
             {
@@ -244,6 +253,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// active (GR31). The register carries no storage; the operation is on the <c>CobolDynTable&lt;T&gt;</c> itself.</summary>
     public void EmitSetCapacity(BoundSetCapacity s)
     {
+        if (SetNodes.TryCapacity(ctx, s, out var nodes)) { WriteNodes(nodes); return; }
         var w = ctx.Writer;
         string call = s.Kind switch
         {

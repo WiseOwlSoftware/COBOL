@@ -140,6 +140,11 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// modified so its associated condition-names evaluate per the ON/OFF phrase (GR5).</summary>
     public void EmitSetSwitches(BoundSetSwitches s)
     {
+        if (SetNodes.TrySwitches(ctx, s, out var nodes))
+        {
+            foreach (var node in nodes) ctx.Writer.Node(node);
+            return;
+        }
         foreach (var (name, on) in s.Switches)
             ctx.Writer.Line($"{RuntimeApi.Access.ExternalSwitchesSet}({CsLiteral(name)}, {(on ? "true" : "false")});");
     }
