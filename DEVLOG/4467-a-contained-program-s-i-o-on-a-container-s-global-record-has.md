@@ -1,4 +1,4 @@
-## A contained program's I/O on a container's global record has a Place for every item it writes (PB6752)
+## Entry 4467 — 2026-12-06 23:09 PST — A contained program's I/O on a container's global record has a Place for every item it writes (PB6752)
 
 At `--std 85` a contained program's WRITE or REWRITE of a record that is a global name (its own GLOBAL clause) under an FD
 with no GLOBAL clause crashed in `PlaceTable.Of` when the file had FILE STATUS (exit 70, "no Place was built for data item
@@ -27,3 +27,4 @@ programs and global files names the added case.
 
 **Tests.** The six pb6752 conformance tests pass; the Conformance filter over the global/PB4454/PB3766/PB5628 family passed
 342 of 342; the Unit filter over FileClauseOperandDrift, Global and PlaceTable passed 93 of 93.
+
