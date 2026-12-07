@@ -8,7 +8,7 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
-from gate_host import Host
+from gate_host import Host, _Live
 
 
 def case_00_real_host_reads_toolchain(expect):
@@ -84,6 +84,43 @@ def case_03_real_host_starts_every_test_process_on_the_built_assembly(expect):
     # starts at most 3N test processes and one build; a start folded away lowers the pin, one added fails here.
     expect("the gate starts at most 3 test hosts per assembly (listing, preflight, population)",
            gate_host.HOST_STARTS_PER_ASSEMBLY == 3, str(gate_host.HOST_STARTS_PER_ASSEMBLY))
+
+
+class _Proc:
+    """A registered audit process of `_Live`: `popen.poll()` None while running, a kill that may report the tree survived."""
+
+    def __init__(self, pid: int, survives: bool) -> None:
+        self.pid, self.survives, self.killed = pid, survives, False
+        self.popen = self
+
+    def poll(self) -> None:
+        return None
+
+    def kill(self) -> None:
+        self.killed = True
+        if self.survives:
+            raise OSError(f"process_job: pids [{self.pid}] of a tree survived its kill")
+
+
+def case_04_a_tree_that_survives_its_kill_neither_spares_its_siblings_nor_hides_the_red_audit(expect):
+    """kb/Work PB6856: gate 000008 reported `AUDITS FAILED` after a RED audit because `_Live.stop_all` raised at the first survivor."""
+    live = _Live()
+    first, stuck, last = _Proc(1, False), _Proc(2, True), _Proc(3, False)
+    live.procs.update((first, stuck, last))
+    try:
+        live.stop_all()
+        raised = ""
+    except OSError as e:
+        raised = str(e)
+    expect("every registered process is killed although one tree survived its kill, and the failure is raised after the loop",
+           first.killed and stuck.killed and last.killed and "[2]" in raised and live.stopped == {1, 2, 3}, f"{raised!r} {live.stopped}")
+    said: list[str] = []
+    Host._stop_the_rest(live, "CITATIONS", "RED", said.append)
+    expect("the audit phase says the stop failed, names the red audit, and does not raise",
+           len(said) == 1 and "CITATIONS is RED" in said[0] and "stopping the audits still running FAILED" in said[0], repr(said))
+    said.clear()
+    Host._stop_the_rest(_Live(), "CITATIONS", "RED", said.append)
+    expect("with nothing running the stop says nothing", said == [], repr(said))
 
 
 if __name__ == "__main__":
