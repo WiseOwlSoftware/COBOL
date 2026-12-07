@@ -16,6 +16,8 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// <param name="name">The unit's user-defined word as declared (the program-name, user-function-name, class-name or
 /// interface-name); the word <see cref="CobolRepositoryAttribute.Units"/> lists.</param>
 /// <param name="externalizedName">The unit's externalized name as formed (DOC-A.1-68), compared by the Annex C fold.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Interface, Inherited = false, AllowMultiple = false)]
 public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, string externalizedName) : Attribute
 {

@@ -82,5 +82,12 @@
   "evidence": "Read §1985:VII.4.7.2-3 (both phrases print END-OF-PAGE | EOP as alternatives; SR9 equivalence) and the reader's sites (one grammar alternative AT? (END_OF_PAGE | EOP), ConditionalPhrases.FamilyOfHeadToken maps both tokens to EndOfPage). Probes at --std 85 (refute-1985-07/c3): fte.cob / ftl.cob, identical programs except EOP vs END-OF-PAGE in BOTH the AT-less end-of-page phrase and the AT-less NOT phrase, on a LINAGE 6 WITH FOOTING AT 3 file over five writes: both print 'NOT 1 2 | AT 2 3 | AT 3 4 | AT 4 5 | AT 5 6' and diff reports them identical, which is GR18's footing-area condition reached by both spellings at the same line; eopsec.cob END-OF-PAGE as a data-name -> COBOL0901 reserved at COBOL-85 (the reader had probed EOP; both are reserved, so neither spelling can be shadowed). cite.py: 'OK  §1985:VII.4.7.3 SR9  (4.7.3 Syntax Rules)  the text is in SR9'. No form of 1985 where the words diverge was found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhraseHead",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhraseHead",
+   "digest": "558ae18e372bb4477c522241be69645e8ba72a8da4836cdb1fe4cf7c3042a0d6"
+  }
+ ]
 }

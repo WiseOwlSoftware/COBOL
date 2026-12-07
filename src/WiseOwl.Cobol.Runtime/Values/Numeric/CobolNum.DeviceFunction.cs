@@ -18,6 +18,7 @@ public static partial class CobolNum
     /// </summary>
     /// <param name="value">The exact returned value (an SDIDI, which carries any scale the value has).</param>
     /// <param name="commaMode">The unit's decimal separator (§2023:12.3.7.4 GR14a).</param>
+    [GeneratedCodeCallable]
     public static string DeviceFunctionText(CobolDec value, bool commaMode) =>
         DeviceFunctionText(value, signedItem: value.Sig < 0, commaMode);
 
@@ -31,12 +32,14 @@ public static partial class CobolNum
 
     /// <summary>The same text for a returned value carried as a scaled integer (<c>unscaled</c> at <paramref name="scale"/> fraction
     /// digits, the native exact lanes') - the value lifted to an SDIDI with no rounding, then <see cref="DeviceFunctionText(CobolDec, bool)"/>.</summary>
+    [GeneratedCodeCallable]
     public static string DeviceFunctionText(Int128 unscaled, int scale, bool commaMode) =>
         DeviceFunctionText(CobolDec.From(unscaled, scale), commaMode);
 
     /// <summary>The same text for a returned value carried on the EXACT WIDE intermediate (<paramref name="value"/> at
     /// <paramref name="scale"/> fraction digits; kb/Work PB3953): an argument expression past the <see cref="Int128"/> carrier, and
     /// the value of an exact function over one, show every digit, as GnuCOBOL's arbitrary-precision temporary does.</summary>
+    [GeneratedCodeCallable]
     public static string DeviceFunctionText(CobolWide value, int scale, bool commaMode) =>
         DeviceFunctionText(value, scale, signedItem: value.Sign < 0, commaMode);
 

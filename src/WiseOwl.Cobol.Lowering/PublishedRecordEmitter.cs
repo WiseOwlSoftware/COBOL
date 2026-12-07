@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
@@ -501,8 +502,8 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// The image walk (<c>__Put</c>) has already required every table to have its occurrences.</summary>
     private static void EmitPutSlots(DataItem group, Member m, CodeWriter w)
     {
-        string Value(string value, string cell, string at) => RuntimeApi.PtrSlotWrite(cell, $"({at}) / 8", m.Item.Pic!.ClrType,
-            m.Item.Pic.Category is PicCategory.Pointer ? $"{value} ?? {RuntimeApi.Access.ManagedPointerNull}" : value) + ";";
+        string Value(string value, string cell, string at) => RuntimeApi.PtrSlotWrite(cell, $"({at}) / 8", m.Item.Pic!.EmitType(),
+            m.Item.Pic!.Category is PicCategory.Pointer ? $"{value} ?? {RuntimeApi.Access.ManagedPointerNull}" : value) + ";";
         if (m.Item.IsDynamicTable)
         {
             // A dynamic-capacity table whose elements hold references: each ELEMENT CELL is a scope of its own (its slots are
@@ -638,7 +639,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         // table of references (kb/Work PB3273).
         if (SlotWindow.CarriedBySlot(leaf))
             return $"{target} = {cell} is null ? {pic.DefaultInitializer} : "
-                + $"{RuntimeApi.PtrSlotRead(cell, $"({at}) / 8", pic.ClrType, pic.DefaultInitializer)};";
+                + $"{RuntimeApi.PtrSlotRead(cell, $"({at}) / 8", pic.EmitType(), pic.DefaultInitializer)};";
         string bytes = $"({at}) / 8";
         string chars = Characters(leaf, $"__s.Substring({bytes}, {leaf.ByteWidth})");
         return type.Kind switch
@@ -654,7 +655,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             // the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the decode is
             // the codec's, exactly as an elementary floating-point formal's write-back takes its cell's value.
             HostTypeKind.Float =>
-                $"{target} = ({pic.ClrType}){RuntimeApi.NumParseImageFloat(chars, profileOf(leaf), pic.IsSingle)};",
+                $"{target} = ({pic.EmitType()}){RuntimeApi.NumParseImageFloat(chars, profileOf(leaf), pic.IsSingle)};",
             HostTypeKind.Text when BitLayout.IsBitLeaf(leaf) => $"{target} = {RuntimeApi.BitsReadWindow("__s", at, $"{pic.Length}")};",
             HostTypeKind.Text => $"{target} = {chars};",
             _ => throw new InvalidOperationException(

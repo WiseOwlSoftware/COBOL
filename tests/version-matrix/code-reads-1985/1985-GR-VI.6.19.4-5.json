@@ -2,32 +2,44 @@
  "rule-id": "1985-GR-VI.6.19.4-5",
  "rule-digest": "7056d0d6937a",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-d",
+  "pin": "1ead6311c27be9be9b02b882d34e4ab289d8a0e2",
+  "slice": "1985-pb5575-a",
   "sources": {
-   "reader": "0c2947fc8a271650d7425633533e320d6f523a440e360c001258dd15a7b1b3b8",
-   "refuter": "a2c5a6d74f77b1099785c3e4c9c4fc6537071a7ddcb64a67037957ebb6339295"
+   "reader": "e71bda6a6e1b6591feefea73dd397f4078b1541beea2c34c1b7330b73c41b3e5",
+   "refuter": "bc1341eadc6f4f7f8389dbd0c9cad6e1f7174fcb639abb13c6197e788c1aef9e"
   },
   "imported": {
-   "reader": "2df8b0882cb366a20ed4f0a223679601a62b0b37c4ccfa587b21955108402b38",
-   "refuter": "06b16685bc829483d7c9e61954ba2d3e865962834b22fd6455a692e154cdbb21"
+   "reader": "e7b2347cb2c472cf99966c8b552eae26ca4023492b0e5bbe6474504730816e94",
+   "refuter": "1852268df4403e100a0e2b3b12ddd6ae07e45367c27cd69d1470643cc7e2507a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.19.4-5",
   "verdict": "CONFORMS",
-  "requirement": "A MOVE with a group sender or a group receiver moves the sender's characters as stored (no representation conversion, no editing, no de-editing) into the receiving area left-aligned with space fill or right truncation, ignoring the subordinate items, except that an occurring-depending group uses the part fixed by §1985:VI.5.8.4 GR3 (current occurrences when sending or when the object is outside the group; the maximum length when receiving with the object inside).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#IsGroupSender; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#NonElementaryMoveSender; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+  "requirement": "At 85, a MOVE whose sender or receiver is a group (group to group, group to any elementary category, elementary item, literal or figurative to group) stores the sending characters as an alphanumeric-to-alphanumeric move with no representation conversion, editing, de-editing or sign handling: left-aligned, space-filled, truncated on the right (JUSTIFIED of an elementary receiver honoured), ignoring the subordinate structure, except that a group holding a format-2 OCCURS uses its current extent when sending or when data-name-1 lies outside it, and its maximum length when it receives and data-name-1 lies inside it (VI.5.8.4 GR3). The witnesses cover the no-conversion, RENAMES-sender and ODO-direction parts; justification, figuratives and literal senders are probe-only.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#IsGroupSender; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove; src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingGroupImage",
   "edition-consulted": [],
-  "edition-search": "grep Edition|DialectBehavior|Has( in MoveClassifier.cs and PlaceRenderer.cs: none; in MoveEmitter.cs the only switch (FillNumberSpansReceiverDigits in AllLiteralNumber) governs an ALL literal sent to a numeric item, an elementary move outside this rule. UsesCurrentExtent is one law for every edition",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses cover RENAMES THRU groups, a signed and a packed item into groups, and the ODO direction law; the probes add group to numeric, numeric-edited and JUSTIFIED receivers, binary through a group round trip, and the receiving-maximum arm",
+  "edition-search": "grep -i 'edition|CobolVersion|Dialect|Cobol85' over MoveClassifier.cs and MoveEmitter.cs, and over PlaceRenderer.UsesCurrentExtent/GroupImageAs/WriteGroupImage/ReceiveInto: the only DialectBehavior read in MoveEmitter (FillNumberSpansReceiverDigits, SendersSignStore.KeepsSendersSign) concerns figurative-to-numeric and elementary numeric moves, not the group path; UsesCurrentExtent (dir == Sending || !DependingInside) is one law for every edition.",
+  "behaviour-differs-by-edition": "no: the group-move path and the ODO direction law are the same code at every edition, and 1985's VI.5.8.4 GR3 states the same direction split the later text keeps",
+  "witnesses-cover": "part: pb430 (no conversion, group to edited, numeric to group), pb3563 (RENAMES sender), pb202 (ODO direction, ref-modified group); not exercised by them: JUSTIFIED RIGHT elementary receiver, figurative and ALL-literal senders to a group, a COMP subordinate filled by a group move, ODO-outside receiving group",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-d/src/m1.cob",
-    "printed": "1 RN=3 R=3abc / 2 tail=abcde / 3 S6=[2ab   ] / 4 OX=[vw   ] / 5 N4=[12AB] / 6 E5=[12AB ] / 7 J5=[ 12AB] / 8 GR3=[12L] / 9 GL=[12AB    ] / 10 GR3=[12A] / 11 GCC=0002 / 12 GCC=0002 (identical at --std 2023)",
-    "expected": "receiving group with its object inside takes all 6 characters (maximum length); sending uses RN=2 current part; object outside uses NX=2 when receiving; group into numeric and numeric-edited items moves characters unedited; signed DISPLAY into a group keeps the overpunch; space fill and truncation; a binary item survives a group round trip unconverted"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb5575/out/work-1985-pb5575-a/mv1.cob",
+    "printed": "A1=[ABC] A2=[AB   ] A3=[12   ] A4=[00000] A5=[     ] A6=[XYXYX] A7=[\"\"\"] A8=[ABC  ] A9=[01K  ] (S9(3) -12 raw overpunch image) A10=[-012 ] (SIGN LEADING SEPARATE raw) A12=[12  ] (group to PIC 9(4), no conversion) A13=[   12 ] (JUSTIFIED RIGHT) A14=[12    ] (group to $$9.99, no editing) A15=[QQQQ] A16=[0000] (COMP subordinate filled with characters) A17=[123] A18=[1XYZ ] A19=[Z  ] A20=HV",
+    "expected": "alphanumeric-to-alphanumeric move without conversion (§1985:VI.6.19.4 GR5): left alignment, space fill, right truncation, the sender's stored image moved as is, no editing"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb5575/out/work-1985-pb5575-a/mv2.cob",
+    "printed": "B1=[2abcd       ] (sending, ODO inside, count 2) B2=[4YXWVUTSR] (receiving, ODO inside: maximum 9) B3=[<####       ] (sending, ODO outside) B4=[ZYXWV####] (receiving, ODO outside: current 5) B5=[4ab      ] B7=[AB   ####] B8=[     ####] B9=[4********]",
+    "expected": "§1985:VI.5.8.4 GR3a current extent when data-name-1 is outside the group; GR3b current when sending, maximum when receiving with data-name-1 inside"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb5575/out/work-1985-pb5575-a/mv3.cob",
+    "printed": "C1=[5 ] (MOVE -5 TO group) C2=[7 ] C3=[15  ] (MOVE 1.5) C4=[1234] (MOVE 123456 to 4 chars) C5=[0000]",
+    "expected": "alphanumeric treatment: right truncation; the character image of a numeric literal is the implementor's (no sign, no decimal point stored), the same in two program shapes"
    }
   ],
   "citations": [
@@ -36,11 +48,15 @@
     "check": "OK  §1985:VI.6.19.4 GR5  (6.19.4 General Rules)  the text is in GR5"
    },
    {
-    "cite": "§1985:VI.5.8.4 GR3b",
-    "check": "OK  §1985:VI.5.8.4 GR3b  (5.8.4 General Rules)  the text is in GR3b"
+    "cite": "§1985:VI.5.8.4 GR3",
+    "check": "OK  §1985:VI.5.8.4 GR3  (5.8.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VI.6.19.4 GR4",
+    "check": "OK  §1985:VI.6.19.4 GR4  (6.19.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "MoveClassifier routes every move with a group operand to EmitGroupMove or EmitGroupToElementaryMove, which copy the stored character image; the OCCURS exception is the one UsesCurrentExtent law (sending or object outside: current extent; receiving with object inside: maximum). A group moved to a JUSTIFIED RIGHT item is right-justified, read as the alphanumeric-to-alphanumeric move the rule names.",
+  "notes": "MoveClassifier classifies any move with a group operand as non-elementary; MoveEmitter moves the sender's character image (PlaceRenderer.SendingGroupImage / OperandText.NonElementaryMoveSender) into the receiver's storage through WriteGroupImage/ReceiveInto, with the ODO direction law in UsesCurrentExtent. Every probe printed what GR5 and OCCURS GR3 give. The character image of a signed or noninteger numeric LITERAL sent to a group (C1 '5 ', C3 '15  ') is the implementor's representation of a literal, which 1985 does not fix; it was stable across program shapes here.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -48,13 +64,13 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "none open: kb/Work/PB5807 (report SOURCE group, landed) and kb/Work/PB5419/2026-11-12-held-row-adjudication.md (signed literal to group context dependence) cite GR5; the latter's shape printed a stable '5 ' here"
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.19.4-5",
   "refutation": "UPHELD",
-  "classes": "a,d",
-  "evidence": "src/ma.cob (runs/ma-002): group to alphanumeric-edited XBXBX0X -> 'ab12   ' (no editing), group to A(6) -> 'ab12  ', numeric literal 123 to group -> '123     ', 999PP item to group -> '234     ' (its stored characters, the P positions having no storage: the reading that the sender is treated as alphanumeric), SIGN LEADING SEPARATE -123 -> '-123    ', numeric-edited -> '  1.50  ', COMP group round trip 1234, MOVE ZERO to group -> all '0'. src/fc.cob: ODO object inside receiving group uses the maximum length. OK  §1985:VI.6.19.4 GR5; OK  §1985:VI.5.8.4 GR3b.",
+  "classes": "a,d,f",
+  "evidence": "Read §1985:VI.6.19.4 GR2-GR5 and §1985:VI.5.8.4 GR2-GR3. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-pb5575/out/refute-1985-pb5575-a/src/rm1.cob: a group holding S9(4) COMP -123, USAGE INDEX (set to occurrence 4), X(3), S9(5)V99 COMP -9876.54 moved group-to-group and group->X(40)->group: N=-0123 K=04 X=ABC D=-09876.54 both ways (storage image carried with no conversion, index item included). rm2.cob: MOVE G TO C R1 with C the ODO object OUTSIDE sending G (C=3, T='9ABCD'): C=9, R1=[9AB   ] (sender length evaluated once before the first receiver, GR2 second paragraph); MOVE \"4\" TO C2 GR with C2 outside receiving GR: GR=[4   #] (receiver length evaluated immediately before its move, GR2 first paragraph). rm3.cob: ALL \"XY\" to receiving group with ODO object outside (C=3) -> [XYX--]; ZERO with C=2 -> [00---]; ALL \"7Q\" to receiving group with ODO object inside -> maximum length [7Q7Q7Q] (CI=7 after); sending GI with CI=2 -> [2Q7     ]; sending G with C=3 -> [00-     ]. Every result matches GR5 + OCCURS GR3. The numeric-literal sender image (MOVE -5 / 1.5 TO group) is a reading the 1985 text leaves open (no representation of a literal is fixed); not a ground to overturn. Citations: OK §1985:VI.6.19.4 GR5; OK §1985:VI.6.19.4 GR2; OK §1985:VI.5.8.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
  },
@@ -62,22 +78,12 @@
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupMove",
-   "digest": "251fb26a17cd63688be0f6e1ef2225d601935d83a746040218a9bbc2bba4e64f"
+   "digest": "9bab4d557ec5588c5e9b1682643be2e7c35a053a548b8d42831b76ebed5d3b3b"
   },
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove",
-   "digest": "7552a0737c5999722f8e6e102a552b906bf45182337757d6274108d0c376bb8c"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#NonElementaryMoveSender",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#NonElementaryMoveSender",
-   "digest": "93855dd822b1e70fe6e5015fabf74709d7fcadece8381fcd7c3b63d93bf27829"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
-   "digest": "a994168d4c0def0c8010b3768b3062ec825d1060b93f644d99ee4a0c0fbacd93"
+   "digest": "b9f5b2dba3ff5ecbe82c72525144e3766bc94b8057960bcaaf53066915bd9ec7"
   },
   {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage",
@@ -85,14 +91,24 @@
    "digest": "b9c117e23e317a22641dd5150a652855269c9a3469136f957cdd6611aeb1f188"
   },
   {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+   "digest": "d7c935e45181498b824c34a7cb291e3d450420ddf13a97218d1d7e61c415a9cf"
+  },
+  {
    "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto",
    "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#ReceiveInto",
    "digest": "1bc163b45eb93aaa95ed3c7f3fac5bad2cf66c862fa037edbbc59cd44cc05b84"
   },
   {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
-   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupImage",
-   "digest": "d7c935e45181498b824c34a7cb291e3d450420ddf13a97218d1d7e61c415a9cf"
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "digest": "a994168d4c0def0c8010b3768b3062ec825d1060b93f644d99ee4a0c0fbacd93"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingGroupImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#SendingGroupImage",
+   "digest": "f3e9624adb133fda49669e83a8c01b845341641814910d7f69fa3d9fa11f2a22"
   }
  ]
 }

@@ -125,7 +125,7 @@ internal static class PlaceRenderer
         // property whose GR3/GR4 deref guard the byte half already fires.
         RedefViewPlace { Coding: SlotWindow s } v => RuntimeApi.PtrSlotRead(
             RenderPath(s.Cell, AccessDir.Sending), $"(int)({PositionRenderer.Render(v.Offset)})",
-            v.ViewItem.ElementType, v.ViewItem.Pic!.DefaultInitializer),
+            v.ViewItem.EmitElementType(), v.ViewItem.Pic!.DefaultInitializer),
         // A DYNAMIC-LENGTH member of a cell-backed class (kb/Work PB1026): its content rides the cell's dynamic
         // slot (§2023:8.5.1.10.3 — "located elsewhere"), so every description sharing the cell reads the same content —
         // and any of them may have written it, so the read asks §2023:14.6.13.2 GR5's agreement with THIS member's
@@ -360,7 +360,7 @@ internal static class PlaceRenderer
         // DOC-A.1-216 image, written by the runtime's one store beside the slot) and no other member's positions are
         // touched (§2023:13.18.44.4 GR1 — one storage area, and every other member's positions are its own).
         SlotWindow s =>
-            $"{RuntimeApi.PtrSlotWrite(RenderPath(s.Cell, AccessDir.Receiving), $"(int)({PositionRenderer.Render(v.Offset)})", v.ViewItem.ElementType, rhs)};",
+            $"{RuntimeApi.PtrSlotWrite(RenderPath(s.Cell, AccessDir.Receiving), $"(int)({PositionRenderer.Render(v.Offset)})", v.ViewItem.EmitElementType(), rhs)};",
         // Store a DYNAMIC-LENGTH member's new content into the cell's dynamic slot (kb/Work PB1026) — the receiving
         // twin of the slot read. rhs already carries §2023:8.5.1.10.4's receiving rule (CobolDynString.Store).
         // The cell is reached RECEIVING: inside a dynamic-capacity table's element cell (kb/Work PB1042) the store
@@ -654,14 +654,14 @@ internal static class PlaceRenderer
                 var element = at.DynamicElement(CSharpLocal.Position(k))
                     ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}' (kb/Work PB3139)");
                 string elem = c.IsGroup ? $"(object?){CellLeaves(element, depth + 1, slotsFromPositions)}"
-                    : $"(object?)({c.ElementType})({Leaf(element.ToPlace())})";
+                    : $"(object?)({c.EmitElementType()})({Leaf(element.ToPlace())})";
                 parts.Add($"global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Range(1, (int){CellTable(at)}.Capacity), {k} => {elem}))");
             }
             else if (c.Occurs is int n)
             {
                 string k = $"__lk{depth}";
                 string elem = c.IsGroup ? $"(object?){CellLeaves(at.Indexed(CSharpLocal.Position(k)), depth + 1, slotsFromPositions)}"
-                    : $"({c.ElementType})({Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace())})";
+                    : $"({c.EmitElementType()})({Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace())})";
                 parts.Add($"global::System.Linq.Enumerable.ToArray(global::System.Linq.Enumerable.Select(global::System.Linq.Enumerable.Range(1, {n}), {k} => {elem}))");
             }
             else parts.Add(c.IsGroup ? CellLeaves(at, depth + 1, slotsFromPositions) : $"(object?)({Leaf(at.ToPlace())})");
@@ -695,17 +695,17 @@ internal static class PlaceRenderer
                 string e = $"__le{depth}", part = $"__lp{depth}";
                 var element = ViewCursor.AtElementCell(c, new CSharpLocal(e));
                 string store = c.IsGroup ? CellLeavesStore(element, part, depth + 1)
-                    : LeafCarrierWrite(element.ToPlace(), $"({c.ElementType}){part}");
+                    : LeafCarrierWrite(element.ToPlace(), $"({c.EmitElementType()}){part}");
                 stmts.Add($"{CellTable(at)}.Recreate((object?[]){slot}!, (object?)null, ({e}, {part}) => {{ if ({part} is not null) {{ {store} }} return {e}; }});");
             }
             else if (c.Occurs is int n)
                 stmts.Add(c.IsGroup
                     ? $"for (int {k} = 1; {k} <= {n}; {k}++) {{ {CellLeavesStore(at.Indexed(CSharpLocal.Position(k)), $"((object?[]){slot}!)[{k} - 1]", depth + 1)} }}"
-                    : $"for (int {k} = 1; {k} <= {n}; {k}++) {{ {LeafCarrierWrite(at.Indexed(CSharpLocal.Position(k)).ToPlace(), $"(({c.ElementType}[]){slot}!)[{k} - 1]")} }}");
+                    : $"for (int {k} = 1; {k} <= {n}; {k}++) {{ {LeafCarrierWrite(at.Indexed(CSharpLocal.Position(k)).ToPlace(), $"(({c.EmitElementType()}[]){slot}!)[{k} - 1]")} }}");
             else
                 stmts.Add(c.IsGroup
                     ? $"{{ {CellLeavesStore(at, slot, depth + 1)} }}"
-                    : LeafCarrierWrite(at.ToPlace(), $"({c.ElementType}){slot}!"));
+                    : LeafCarrierWrite(at.ToPlace(), $"({c.EmitElementType()}){slot}!"));
         }
         // The inverse of the filler entries CellLeaves appends: a table's pad takes its gaps from the entry in turn.
         foreach (var filler in BitLayout.WindowFillersOf(cur.Item))
@@ -1108,7 +1108,7 @@ internal static class PlaceRenderer
     /// used"; only a RECEIVING operand takes the maximum length, which is <see cref="WriteGroupImage"/>'s
     /// <c>DependingInside</c> split.
     /// <para>Three consumers used to spell this dispatch themselves — <c>OperandText.FieldAsString</c>,
-    /// <c>OperandText.AsStorageImage</c> and <c>NumericRenderer.FieldNumCore</c> — and the third had the ODO arm
+    /// <c>StorageImage.Of</c> and <c>NumericRenderer.FieldNumCore</c> — and the third had the ODO arm
     /// MISSING, so <c>Read(OdoGroupPlace o) =&gt; Read(o.Inner)</c> handed a Tier-B / BASED string window straight
     /// into <c>.AsImage()</c> (CS1061), and it returned the MAXIMUM image where GR8 wants the current extent
     /// (kb/Work PB178). One rule, one place.</para></summary>

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>StorageFormPass.BaseElementary</c>'s category switch and the promotion, the carrier by
 /// <see cref="PicInfo.IsStringCarrier"/>'s category list and the form's numeric projection. The pass once carried a
 /// second, test-only spelling of the item's .NET type and character-image fact (identities #2 and #4 of the PHASE-05
-/// prove-then-delete gate); it disagreed with <see cref="DataItem.ElementType"/> on the unsigned-binary carriers
+/// prove-then-delete gate); it disagreed with <see cref="DataItem.Carrier"/> on the unsigned-binary carriers
 /// (<c>ulong</c>, <c>UInt128</c>) and is deleted, so the oracle here is the form's character-ness, not a type name.</para>
 /// </summary>
 internal static class StorageFormEquivalence
@@ -107,7 +107,7 @@ internal static class StorageFormEquivalence
         if (!item.IsElementary) return null;
         if (item.Storage is not { } form) return $"NO-STORAGE: {Desc(item)}";
         return HoldsCharacters(form) == item.IsStringCarrier ? null
-            : $"CARRIER: {Desc(item)} form={form.GetType().Name} IsStringCarrier={item.IsStringCarrier} ElementType={item.ElementType}";
+            : $"CARRIER: {Desc(item)} form={form.GetType().Name} IsStringCarrier={item.IsStringCarrier} Carrier={item.Carrier.KeyText}";
     }
 
     private static bool HoldsCharacters(StorageForm form) => form switch

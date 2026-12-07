@@ -76,5 +76,12 @@
   "verdict": "CONFORMS",
   "reason": "An unqualified LINE-COUNTER counts the report descriptions of the program it is written in (kb/Work PB5800): a recorded determination (register entry D-85-COUNTER-QUAL). The 1985 text leaves the count open (§1985:IV.4.3.8.1 SRL2.9, §1985:XIII.3.5.6 SR3); GnuCOBOL counts per program, and that decided it. The re-read after kb/Work PB2338 raised the same doubt (rfcnt-001) and nothing new.",
   "ref": "kb/Work/PB5683/2026-11-16-rulings-open-readings.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#dataReference",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
+   "digest": "3861777f7e3a2d174be0f466d189f089bcfea55f6bfc44b440ba8da2e2fc435a"
+  }
+ ]
 }

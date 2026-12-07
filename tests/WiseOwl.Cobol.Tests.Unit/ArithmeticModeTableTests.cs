@@ -35,9 +35,10 @@ public sealed class ArithmeticModeTableTests
     [InlineData(ArithmeticMode.Native, 31)]           //  2) "…greater than 31 digits is the 32nd digit…"
     [InlineData(ArithmeticMode.StandardBinary, 35)]   //  3) "…the argument has more than 35 digits…"
     [InlineData(ArithmeticMode.StandardDecimal, 34)]  //  4) "…the argument has more than 34 digits…"
-    // Not named by the sub-notes: the 2002 STANDARD mode routes to the same SDIDI decimal engine, so it takes
-    // STANDARD-DECIMAL's cap. Asserted so the reasoning is pinned and not re-derived from scratch each time.
-    [InlineData(ArithmeticMode.Standard, 34)]
+    // The 2002 STANDARD mode takes native's 31 in both editions that have it (kb/Work PB5718): §2002:15.54.2 AR1 "digit is a
+    // string of one to 31 digits" for every mode, and §2014:15.86.3 RV1 NOTE 2 "If either standard arithmetic or native
+    // arithmetic is in effect, because the character in error for an argument that is greater than 31 digits is the 32nd digit".
+    [InlineData(ArithmeticMode.Standard, 31)]
     public void NumvalDigitCap_PinnedToSpec(ArithmeticMode mode, int expected) =>
         Assert.Equal(expected, ArithmeticModes.NumvalDigitCap(mode));
 
@@ -60,6 +61,19 @@ public sealed class ArithmeticModeTableTests
         Assert.Equal(35, ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardBinary));
         Assert.NotEqual(ArithmeticModes.DefaultDigitCap, ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardBinary));
     }
+
+    [Theory]
+    // kb/Work PB5719 — TEST-NUMVAL-F's magnitude leg (§2014:15.88.3 RV1 NOTE 6) names the standard modes from 2014; 2002 states
+    // none (§2002:15.77.3 RV1). Standard arithmetic's item reaches 10**1000 - 10**968 (§2014:8.8.1.3.1.1): adjusted exponent 999
+    // for a significand of at most 31 digits.
+    [InlineData(ArithmeticMode.Native, 2002, null)]
+    [InlineData(ArithmeticMode.Native, 2023, null)]
+    [InlineData(ArithmeticMode.Standard, 2002, null)]
+    [InlineData(ArithmeticMode.Standard, 2014, 999)]
+    [InlineData(ArithmeticMode.StandardDecimal, 2014, 6144)]
+    [InlineData(ArithmeticMode.StandardDecimal, 2023, 6144)]
+    public void NumvalFCapacityExponent_PinnedToSpec(ArithmeticMode mode, int edition, int? expected) =>
+        Assert.Equal(expected, ArithmeticModes.NumvalFCapacityExponent(mode, edition));
 
     // ── kb/Work PB194 — the mode SET, and the bounds it selects, live in ONE place ────────────────────────────
 
@@ -102,8 +116,6 @@ public sealed class ArithmeticModeTableTests
             ArithmeticModes.IsDecimalEngine(ArithmeticMode.Standard));
         Assert.Equal(ArithmeticModes.IntermediateExponentRange(ArithmeticMode.StandardDecimal),
             ArithmeticModes.IntermediateExponentRange(ArithmeticMode.Standard));
-        Assert.Equal(ArithmeticModes.NumvalDigitCap(ArithmeticMode.StandardDecimal),
-            ArithmeticModes.NumvalDigitCap(ArithmeticMode.Standard));
         Assert.Equal(ArithmeticModes.IntermediateName(ArithmeticMode.StandardDecimal),
             ArithmeticModes.IntermediateName(ArithmeticMode.Standard));
     }

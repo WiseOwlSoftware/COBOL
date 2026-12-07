@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// relations (§2023:8.8.4.2.7), SORT/MERGE keys (§2023:14.9.40.4 GR5), indexed keys (§2023:12.4.5.7) and MAX/MIN read it
 /// through the ONE <see cref="CobolCollation"/> carrier.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class AlphanumericCollation : LiteralPhraseCollation
 {
     /// <param name="codes">The specified code units, sorted ascending by code.</param>
@@ -22,6 +23,7 @@ public sealed class AlphanumericCollation : LiteralPhraseCollation
     /// <param name="nextFree">The first position after the specified block (§2023:12.3.7.4 GR7 k3).</param>
     /// <param name="highValue">The sequence's HIGH-VALUE character (§2023:12.3.7.4 GR8, binder-computed).</param>
     /// <param name="lowValue">The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9).</param>
+    [GeneratedCodeCallable]
     public AlphanumericCollation(ushort[] codes, ushort[] positions, ushort[] repByPos, int nextFree,
         char highValue = NativeCollatingSequence.HighValue, char lowValue = NativeCollatingSequence.LowValue)
         : base(codes, positions, repByPos, nextFree, highValue, lowValue) { }

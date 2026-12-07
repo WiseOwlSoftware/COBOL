@@ -372,6 +372,13 @@
     "14.8.47"
    ],
    "why": "the I-O status clause, §2002:9.1.12, whose list has no '06', '09', '62' or '71' and whose 9x (§2002:9.1.12.9 GR1) answers a condition the implementor adds; the REWRITE and WRITE statements, §2002:14.8.33 and §2002:14.8.47, whose refusal of a line-framed record holding a character outside the line set is told '99' until 2023 (kb/Work PB5900, VCR row 7.137)"
+  },
+  "numval-f-exponent-rules": {
+   "sections": [
+    "15.56",
+    "15.77"
+   ],
+   "why": "the NUMVAL-F argument format, §2002:15.56.2 AR1 (one to three exponent digits), and TEST-NUMVAL-F, §2002:15.77.3 RV1 (the 4th exponent digit in error, no magnitude leg) at 2002 (kb/Work PB5719, VCR row 7.141)"
   }
  },
  "holds": {

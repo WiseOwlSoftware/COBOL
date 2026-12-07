@@ -305,7 +305,7 @@ no parse alternative reads (kb/Work PB4090).
   identity, the party's role (server or requestor), the server's name or the requestor run unit's identity, and the
   message's serial number. NULL is the value with no party.
 - **`StorageForm.MessageTagRef`** (`Binding/Model/StorageForm.cs`): zero image width, not a character image;
-  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.ClrType` renders `MessageTag`.
+  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.Carrier` renders `MessageTag`.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one (kb/Work PB4772) carries it as the record's leaf vector
@@ -390,11 +390,11 @@ binds through its existing arms (§2.3), and its "no elementary item can reach t
 `MessagingEmitter` (`Lowering/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
 outcome back through the ordinary channels:
 
-- The message is identifier-1 as a file record is sent: its image, `OperandText.RecordAreaImage(place)`, and beside it
-  its extent table, `OperandText.RecordAreaExtents(place)`, decided by the same predicate. A national item sends two
+- The message is identifier-1 as a file record is sent: its image, `RecordAreaImage.Of(place)`, and beside it
+  its extent table, `RecordAreaImage.Extents(place)`, decided by the same predicate. A national item sends two
   positions per character. A variable-length group (one with an OCCURS DYNAMIC table, which SEND SR3 and RECEIVE SR2
   leave legal) sends its contiguous image at its current extent, and that image "carries no marker of where a dynamic
-  member ends" (`OperandText.cs#RecordAreaExtents`), so its `RecordExtents` table travels with it through the API, the
+  member ends" (`RecordAreaImage.cs#Extents`), so its `RecordExtents` table travels with it through the API, the
   `GRANT` and `REPLY` frames and the receiver's store, as it travels through a file frame. Every other identifier-1
   sends no table. The message-tag slots of a strongly-typed identifier-1 travel beside the image
   (`SlotWindow.MembersOf`).
@@ -678,7 +678,7 @@ EC-MCS-IMP. The requestor releases the lock, closes and deletes `n/<r>`, and con
 
 `ServerActivation.Run` does the lock and the second enumeration; `ServerActivation.Launch` does the rest and is the one launch (the conformance suite's `servers` field uses it, Q9).
 `start` is a command line or an array of the program and its arguments; the process gets no standard input, and its standard output and error are drained into the log
-while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793):** the notify socket's blocking accept and each pipe's drain run on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the accept's answer in 20 ms slices, looking at the process's end and the kill between them (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
+while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793) and has one order (kb/Work PB6828):** each pipe's drain runs on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the notification (`ServerActivation.AwaitNotification`): it polls the listener in 20 ms slices and takes the connection itself, with no accept thread to race. The command's end is read before the listener's backlog, so a server that connects and ends at once (its connection is already queued when its end is seen) is a started server, and a command that ends with nothing queued is a failed start; the kill is looked at between slices (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
 `WISEOWL_COBOL_MCS_LOG`, appended (`ServerLog`: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
 and the launched process is killed; one whose server has published leaves it running.
 
@@ -759,7 +759,7 @@ public readonly record struct MessageOutcome(bool Successful, MessageTag Tag, st
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds);
 ```
 
-`extents` is `OperandText.RecordAreaExtents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
+`extents` is `RecordAreaImage.Extents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
 with the received message, which the emitter hands to `PlaceRenderer.WriteVarGroupContiguous` for a variable-length
 identifier-1.
 
