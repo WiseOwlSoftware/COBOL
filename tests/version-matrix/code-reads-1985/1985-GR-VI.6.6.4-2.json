@@ -2,67 +2,72 @@
  "rule-id": "1985-GR-VI.6.6.4-2",
  "rule-digest": "801ea6f97b5d",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-116",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-a",
   "sources": {
-   "reader": "801d4846124ac220b1bb6d8fe84b092470ef8cb2a20ab9c98f819dc3fc238061",
-   "refuter": "dfd9f2514c7aac4fd17adc5db6898145f3a8d752b7c419d5c6c57cb550382fda"
+   "reader": "77cff5dd34ac2d6304e80f26b22be292da44a411db003115a66af50ae6efc6d5",
+   "refuter": "9dbb2ee5af718d63105415421025e3de6db940b8952a5353fdf9725f87eb6340"
   },
   "imported": {
-   "reader": "de880a3f312fd5672c2b54ded29639b089a808e02f7727e76ea839aa02046aa2",
-   "refuter": "5aefb4ec3d5a77ee60e8a643cd4c26320c37467c9b264ccd3bd815c658365dba"
+   "reader": "3e3fc486c4dc092d9f3f1b1133c131c223dd3ec4bcaac5ac633f4e662795ccb7",
+   "refuter": "ac91b3818934b6b95cd3c24a54170f8a80e3d66bea0d37338d93145eeac1d62d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.6.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 ADD format 2 (with or without the optional word TO, at least two addends) must sum every operand before GIVING once and store that sum as the new content of each identifier-3, left to right with its own ROUNDED and size-error handling, into elementary numeric or numeric-edited receivers.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#GivingSendingOperand; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitGiving; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
+  "requirement": "At 1985, ADD format 2 ({identifier-1 | literal-1}... [TO] {identifier-2 | literal-2} GIVING {identifier-3 [ROUNDED]}..., TO an optional word) must add together every operand before GIVING (at least two) without losing significant digits, and store that one sum as the new content of each identifier-3 in left-to-right order, with ROUNDED, truncation, size error and the edited/unsigned/P-scaled/COMP store rules applied per receiver.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#GivingSendingOperand; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-    "switches": "UnphrasedSizeErrorIsFatal: unphrased size error continues at 85; with the phrase same arm",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+    "switches": "the composite-of-operands cap: data.Edition.MaxDigits (18 at 1985, 31 later) and the literal significand rule below 2014",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRoundedPhrase",
-    "switches": "ROUNDED MODE IS refused below 2014",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd",
+    "switches": "only the edition-specific citation text of the refusals (ctx.Edition.Edition.Cite / CiteRule)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardDecimal",
+    "switches": "the standard-arithmetic settle in EmitGiving (num.Settle) applies only under an ARITHMETIC mode 1985 does not have; 1985 takes the native arm the latest edition takes by default",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel|IsActive in ArithmeticBinder.cs#BindAdd and ArithmeticEmitter.cs#EmitGiving: neither consults the edition; only EmitArith's size-error disposition does.",
-  "behaviour-differs-by-edition": "no for the sum-and-store semantics.",
-  "witnesses-cover": "part: g85_bf14_03 L3-L5, L9 cover TO-less and TO forms, two receivers, a numeric-edited receiver, a receiver that is also an operand, an 18-digit sum. Not exercised by it: per-receiver ROUNDED, a size error on one receiver of several, a subscript changed by an earlier GIVING receiver, P scaling, currency/CR editing, ODO elements, and the refusals.",
+  "edition-search": "read BindAdd and EmitGiving; grep Edition|DialectLevel in StatementValidation.CheckComposite; the store (StoreArith) has no edition switch",
+  "behaviour-differs-by-edition": "no for the sum and its stores; the composite cap (18 at 1985, 31 later) is the syntax-rule half",
+  "witnesses-cover": "part: g85_bf14_03 exercises integer ADD ... GIVING; not the TO-less form, ROUNDED versus truncation, edited/BLANK WHEN ZERO/P-scaled/COMP/unsigned receivers, a size error on one of several receivers, an 18-digit sum or a subscript changed by an earlier receiver",
   "probes": [
    {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-116/add2.cob",
-    "printed": "G1 I=3 T1=0 T3=3 (ADD 1 2 GIVING I T (I)) / G9 N=3 OT=000003000 (ADD N 1 GIVING O (N) N)",
-    "expected": "the sum is formed once; each receiver identified as it is reached (T(3) after I=3; O(2) before N changes)"
-   },
-   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-116/add2.cob",
-    "printed": "G2 C=-2 D=-02.2 ED=- 2.25 / G3 EB=     $2.25CR / G6 PP=300 / G10 F=09",
-    "expected": "-2.25 stored ROUNDED into S9, truncated into S99V9, edited into -Z9.99 and $$$,$$9.99CR; 9PP truncates 399; F+E TO F GIVING F uses F's old value"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/addg.cob",
+    "printed": "NO-TO C=03; TO C=03; LITS C=10; ROUND R2=0.01 R3=0.005 R0=0; TRUNC R2=0.00; X+X R0=1; NEG U=3 S=-3; EDIT E1=[ $2.50-]; BWZ E2=[   ]; P RP=700; COMP CB=99; ALIAS A=3 B=3; Y+X S=+0",
+    "expected": "the one sum (0.0054) rounded or truncated per receiver; unsigned receiver takes the magnitude; edited and BLANK WHEN ZERO by the MOVE editing; P-scaled truncated at the rightmost allocated integer position (§1985:VI.6.4.1)"
    },
    {
     "class": "f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-116/add2.cob",
-    "printed": "G4 SE E=6 F=10 / G5 NOSE E=3 F=03 / G7 R18=999999999999999999 / G8 SE 999999999999999999",
-    "expected": "the overflowing receiver keeps its value while the other is stored; an 18-digit sum is exact; past 18 digits a size error with the receiver unchanged"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/addg.cob",
+    "printed": "SE C2=77 C3=110 (ON SIZE ERROR, 110 into PIC 99 and PIC 999); NOSE C2=03; BIG=999999999999999999; BS=-999999999999999997; ZERO C=00",
+    "expected": "the size-error receiver unchanged, the other stored (§1985:VI.6.4.2); 18-digit sums exact"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/addg.cob",
+    "printed": "SUBS I=3 TE1=00 TE3=03 (ADD 1 2 GIVING I TE (I), TE an OCCURS DEPENDING ON element)",
+    "expected": "receivers stored left to right, TE(I) identified after I is stored (§1985:VI.6.4.6)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-116/add2r.cob",
-    "printed": "COBOL1689 one operand before GIVING; COBOL1675 alphanumeric X, group G, ref-mod X(1:2); (first run) COBOL5506 literal after GIVING",
-    "expected": "format 2 needs identifier-1/literal-1 and identifier-2/literal-2; identifier-3 elementary numeric or numeric-edited"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/addgb.cob",
+    "printed": "COBOL1689 ADD A GIVING C (one operand); COBOL1689 two TO operands; COBOL1689 ROUNDED on the TO operand; COBOL1675 group receiver; COBOL0844 numeric-edited addend; COBOL0805 composite 19 digits; END-ADD accepted",
+    "expected": "format 2 needs two operands, one TO operand without ROUNDED; SR1 classes; SR3 18-digit composite excluding GIVING receivers"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "witness golden"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/addgb.cob",
+    "printed": "the 1985 TO-optional form ADD A B GIVING C accepted and computed (addg.cob NO-TO C=03); a 20-digit PICTURE refused COBOL0802 at 85; the 19-digit composite refused at 85",
+    "expected": "TO is not underlined in the 1985 Format 2 diagram (rendered PDF page 305): optional; 18-digit limits are the 1985 arm"
    }
   ],
   "citations": [
@@ -71,11 +76,19 @@
     "check": "OK  §1985:VI.6.6.4 GR2  (6.6.4 General Rules)  the text is in GR2"
    },
    {
-    "cite": "§1985:VI.6.4.6 GR2",
-    "check": "OK  §1985:VI.6.4.6 GR2  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in GR2"
+    "cite": "§1985:VI.6.6.4 GR4",
+    "check": "OK  §1985:VI.6.6.4 GR4  (6.6.4 General Rules)  the text is in GR4"
+   },
+   {
+    "cite": "§1985:VI.6.4.6",
+    "check": "OK  §1985:VI.6.4.6  (6.4.6 Multiple Results in Arithmetic Statements)  the text is in the clause; it lies in GR2"
+   },
+   {
+    "cite": "§1985:VI.6.4.2",
+    "check": "OK  §1985:VI.6.4.2  (6.4.2 The ON SIZE ERROR Phrase)  the text is in the clause; it lies in p2"
    }
   ],
-  "notes": "BindAdd folds the TO operand in as an addend and needs two addends at least; EmitGiving computes once, snapshots it when there are several receivers, and stores each in its own guard. All probes matched the 1985 text. Class (c) is covered by the ROUNDED MODE refusal probed under GR1 (same RoundingOf/VersionConformancePass path).",
+  "notes": "BindAdd folds the TO operand in as an addend and refuses fewer than two; EmitGiving computes the sum once for the receiver set and stores it through StoreArith per receiver with that receiver's rounding inside its own size-error guard. Every probed form gave the value the rule requires; ROUNDED saw the unrounded 0.0054, so no digit was lost before the per-receiver store.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -88,26 +101,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.6.4-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "ra1.cob (ra1-001) at --std 85: ADD T (I) I GIVING I T (I) with I=1,T(1)=2 printed 'E3 I=3 T1=002 T3=003' (sum formed once, T re-identified with I=3); ADD S1 9 GIVING R1 ROUNDED R2 R3 (9.5) printed 'E4 SE 0 9.5 9' (R1 rounded to 10 overflows and is kept, R2 9.5, R3 truncated to 9 with no size error). ra2.cob (ra2-001), class b against the 1985 format 2 diagram (a single operand after TO): ADD A TO B C GIVING D refused COBOL1689 (same at --std 2023, ra2-002). ra3.cob: NOT ON SIZE ERROR before ON SIZE ERROR in format 2 refused COBOL0900 at 85. cite.py: 'OK  §1985:VI.6.4.6 GR2'.",
+  "classes": "a,b,c,d,f",
+  "evidence": "Rendered PDF page 305 (1985, 110 dpi): in Format 2 the word TO is not underlined, so the TO-less form the compiler admits is legal. Probes at --std 85 (refute-1985-pb6849-a/runs/rad-001, rc1-001, rc2-001): ADD A B GIVING A C with A=1 B=2 -> A=+3 C=+03 (one sum from the initial evaluation, §1985:VI.6.4.6); ADD A B TO B GIVING B C -> 5/5; ADD TE (I) 2 GIVING I X -> X=12 (TE(1) evaluated before I is stored); numeric-edited +++9 receiver -12 -> ' -12'; 18-digit sum 99999999999999999.9+0.1 into S9(18) ROUNDED -> 100000000000000000; P-scaled SPPP9 0.0009 (with and without ROUNDED); BINARY ROUNDED -0.54 -> -0001; PACKED-DECIMAL -0.5 into unsigned 9V9 -> 0.5; ON SIZE ERROR 10 into 9V9 leaves 0.5 and runs the phrase. Class c refusals at 85: ROUNDED MODE IS COBOL0803; a numeric/integer function-identifier as an ADD operand (FUNCTION MOD, FUNCTION LENGTH) COBOL0900 citing §1985:IV.4.3.8.3.3 SR4 (an integer or numeric function only in an arithmetic expression, 1989 amendment). Results whose receiver overflowed without SIZE ERROR are undefined (VI.6.4.2) and were not counted. cite.py: OK §1985:VI.6.6.4 GR2 (the text is in GR2); OK §1985:VI.6.4.6 (lies in GR2); OK §1985:VI.6.4.2 (lies in p3); OK §1985:VI.6.4.1 (lies in p2).",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitGiving",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving",
-   "digest": "15052ce810b01c50143b65c7b931b8dd04f420fec3d287017f7873e2d25ebcde"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitArith",
-   "digest": "d9c395b5d9b9ff988bb452de43e2a5385537d3562be2e43d66e50e91c70b2668"
-  }
- ]
+ }
 }
