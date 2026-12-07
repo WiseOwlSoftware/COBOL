@@ -11,6 +11,12 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// appearing in an arithmetic expression must represent either numeric elementary items or numeric literals"),
 /// §1985:VI.6.25.3 SR6 ("it must be described as an integer without the symbol 'P' in its PICTURE character-string"),
 /// §1985:VI.6.18.4 GR6 ("each properly matched occurrence of literal-1 is tallied (format 1) or replaced by literal-3 (format 2)").
+/// <para>The same refusals at <c>--std 2002</c> and <c>--std 2014</c> cite that edition's own rule, never the §2023 clause
+/// (kb/Work PB6488): §2002:14.8.39.2 SR7 and §2014:14.9.39.2 SR8 ("it shall be described as an integer without the symbol 'P'
+/// in its picture character-string"), §2002:14.8.21.3 GR19 and §2014:14.9.21.3 GR20 ("A format 4 INSPECT statement is
+/// interpreted and executed as though a format 2"), §2002:14.8.21.3 GR6 and §2014:14.9.21.3 GR7, §2002:8.8.4.1.6 ("determines
+/// whether or not the algebraic value of an arithmetic expression") and §2014:8.8.4.1.6.2 SR1 ("Arithmetic-expression-1 shall
+/// be any single numeric data item").</para>
 /// </summary>
 public sealed class Refusal1985CitationTests
 {
@@ -111,5 +117,39 @@ public sealed class Refusal1985CitationTests
         string d = Joined("       01 A PIC S9(3).", "           IF \"AB\" IS POSITIVE DISPLAY \"X\" END-IF.", 85);
         Assert.Contains("§1985:VI.6.3.1.5", d);
         Assert.DoesNotContain("§2023", d);
+    }
+
+    [Theory]
+    [InlineData(2002, "SR7 requires an integer (ISO §2002:14.8.39.2 SR7)")]
+    [InlineData(2014, "SR8 requires an integer (ISO §2014:14.9.39.2 SR8)")]
+    public void StringDelimiterNotInteger_At2002And2014_NamesThatEditionsRule(int edition, string expected)
+    {
+        string d = Joined(StringWs, StringBody, edition);
+        Assert.Contains("COBOL1651", d);
+        Assert.Contains(expected, d);
+        Assert.DoesNotContain("§2023", d);
+    }
+
+    [Theory]
+    [InlineData(2002, "REPLACING ALL \"A\" BY \"B\"", "REPLACES characters in it (ISO §2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6)")]
+    [InlineData(2002, "CONVERTING \"A\" TO \"B\"", "CONVERTS it (ISO §2002:14.8.21.1 Format 4, which §2002:14.8.21.3 GR19 executes as a Format 2")]
+    [InlineData(2014, "REPLACING ALL \"A\" BY \"B\"", "REPLACES characters in it (ISO §2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7)")]
+    [InlineData(2014, "CONVERTING \"A\" TO \"B\"", "CONVERTS it (ISO §2014:14.9.21.1 Format 4, which §2014:14.9.21.3 GR20 executes as a Format 2")]
+    public void InspectOfAFunctionIdentifier_At2002And2014_CitesThatEditionsInspectRule(int edition, string phrase, string expected)
+    {
+        string d = Joined("       01 X PIC X(10).", $"           INSPECT FUNCTION WHEN-COMPILED {phrase}.", edition);
+        Assert.Contains("COBOL1632", d);
+        Assert.Contains(expected, d);
+        Assert.DoesNotContain("§2023:14.9.22", d);
+    }
+
+    [Theory]
+    [InlineData(2002, "ISO §2002:8.8.4.1.6 admits only an arithmetic expression as a sign-condition operand")]
+    [InlineData(2014, "ISO §2014:8.8.4.1.6.2 SR1 admits only a single numeric data item")]
+    [InlineData(2023, "ISO §2023:8.8.4.7.3 SR1 admits only a single numeric data item")]
+    public void SignConditionOfANonNumericLiteral_CitesThatEditionsSignCondition(int edition, string expected)
+    {
+        string d = Joined("       01 A PIC S9(3).", "           IF \"AB\" IS POSITIVE DISPLAY \"X\" END-IF.", edition);
+        Assert.Contains(expected, d);
     }
 }

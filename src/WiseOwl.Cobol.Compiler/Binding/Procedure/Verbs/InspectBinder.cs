@@ -51,10 +51,14 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.FunctionIdentifierReceiving,
                     $"INSPECT identifier-1 is the function-identifier '{spelling}', but this INSPECT "
                     + (ins.inspectConvertingPhrase() is not null
-                        ? "CONVERTS it (" + ctx.Edition.Edition.Cite(ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.22.4 GR20"),
-                              "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1") + ")"
+                        ? "CONVERTS it (" + ctx.Edition.Edition.Cite("§1985:VI.6.18.4 GR18",
+                              "ISO §2023:14.9.22.2 Format 4, which §2023:14.9.22.4 GR20 executes as a Format 2 over the same identifier-1",
+                              y2002: "ISO §2002:14.8.21.1 Format 4, which §2002:14.8.21.3 GR19 executes as a Format 2 over the same identifier-1",
+                              y2014: "ISO §2014:14.9.21.1 Format 4, which §2014:14.9.21.3 GR20 executes as a Format 2 over the same identifier-1") + ")"
                         : "REPLACES characters in it (" + ctx.Edition.Edition.CiteRule("§1985:VI.6.18.4 GR6",
-                              "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7") + ")")
+                              "§2023:14.9.22.2 Format 2/3, §2023:14.9.22.4 GR7",
+                              y2002: "§2002:14.8.21.1 Format 2/3, §2002:14.8.21.3 GR6",
+                              y2014: "§2014:14.9.21.1 Format 2/3, §2014:14.9.21.3 GR7") + ")")
                     + $" — a receiving operand, which {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1")} bars a function-identifier from. A "
                     + "function-identifier IS legal as INSPECT identifier-1 in Format 1 (TALLYING only)");
             }
