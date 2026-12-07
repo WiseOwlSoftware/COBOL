@@ -18,13 +18,18 @@ public static partial class ConstructRegistry
     public static ConstructDialectStatus? Find(string id) =>
         (_byId ??= Entries.ToDictionary(e => e.Id, StringComparer.Ordinal)).GetValueOrDefault(id);
 
+    /// <summary>The registry row of construct <paramref name="id"/>, the construct's typed identity for a member that takes a
+    /// construct as a parameter (kb/Work PB6881: <c>ChoiceIndicators.AtMostOnce</c>), so no such member takes a string; an
+    /// unregistered id throws rather than reading as "no construct".</summary>
+    public static ConstructDialectStatus Row(string id) =>
+        Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
+
     /// <summary>True when the construct <paramref name="id"/> is in force at <paramref name="edition"/> — the quiet
     /// twin of <see cref="Check"/> for a site that must BRANCH on the edition fact instead of reporting it (a binder
     /// route that is inert below the edition that introduced its declaration surface, kb/Work PB2589). It reads the
     /// same row <see cref="Check"/> reports from, so the branch and the diagnostic cannot name different editions.</summary>
     public static bool IsAvailable(EditionInfo edition, string id) =>
-        (Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id)))
-            .Window.IsInForceAt(edition.Year);
+        Row(id).Window.IsInForceAt(edition.Year);
 
     /// <summary>The code <see cref="Check"/> reports construct <paramref name="id"/> under at <paramref name="edition"/> when that
     /// report is an ERROR, else null (in force, obsolete, or removed under a permissive edition, all of which report a warning
@@ -45,7 +50,7 @@ public static partial class ConstructRegistry
     /// stages) takes its severity, code and flag from here, so no stage spells a flag code of its own.</summary>
     public static EditionVerdict? VerdictAt(EditionInfo edition, string id)
     {
-        var c = Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
+        var c = Row(id);
         var codes = new EditionGateCodes(
             NotYetIntroduced: c.RemovedIn is null ? c.DiagnosticCode : EditionCodes.Introduction,
             Removed: c.DiagnosticCode);
