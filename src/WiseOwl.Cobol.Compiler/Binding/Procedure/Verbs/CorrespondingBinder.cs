@@ -456,7 +456,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 MemberPlace m => perPair
                     ? new CorrOperand(m, PlaceCursor.Over(m), hoist: null, hoists, refs)
                     // The anchor is the group's `ref var` local: a pair's path is the member path off it.
-                    : new CorrOperand(m, PlaceCursor.Over(new MemberPlace(new AccessPath([new LocalRootSegment(local)]), m.MemberItem)),
+                    : new CorrOperand(m, PlaceCursor.Over(new MemberPlace(new AccessPath([new LocalRootSegment(local, StorageType.OfElement(m.MemberItem))]), m.MemberItem)),
                         new CorrespondingHoist(local, RefGroup: m, ViewOffset: null), hoists, refs),
                 // The cursor's Base is the entry window's offset, so re-basing it on the hoisted `long` local anchors every
                 // pair's window there — the group's subscript and BASED displacement inside the hoisted value apply to each

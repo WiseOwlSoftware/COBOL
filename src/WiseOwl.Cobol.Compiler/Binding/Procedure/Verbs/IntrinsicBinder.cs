@@ -2756,7 +2756,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             foreach (var c in g.StorageChildren)
             {
                 if (failure is not null) return;
-                var cPath = path?.Add(new MemberSegment(c.ClrName));
+                var cPath = path?.Add(new MemberSegment(c.ClrName, StorageType.OfField(c)));
                 var cView = view?.Child(c) as ViewCursor;
                 if (c.IsDynamicTable)
                 {
@@ -2838,7 +2838,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     if (perOccurrence)
                     {
                         for (int i = 1; i <= times && failure is null; i++)
-                            Walk(c, cPath?.Add(new FixedTableSegment(new PositionConstant(i))), cView?.Indexed(new PositionConstant(i)) as ViewCursor);
+                            Walk(c, cPath?.Add(new FixedTableSegment(new PositionConstant(i), StorageType.OfElement(c))), cView?.Indexed(new PositionConstant(i)) as ViewCursor);
                     }
                     else if (HasRuntimeLength(c) || c.IsDynamicLength)
                     { failure = ImageOrStage($"the table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }

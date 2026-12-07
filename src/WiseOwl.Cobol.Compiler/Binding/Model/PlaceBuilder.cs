@@ -312,10 +312,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     private AccessPath? BuildBackingPath(RedefinesClass cls, IReadOnlyList<Position> outerIndexExprs)
     {
         if (cls.Canonical.Parent is not { } parent)
-            return new AccessPath([StorageRoot(cls.BackingLocal, cls.BackingClrName, OmittedFormalGuard.Of(cls.Canonical))]);
+            return new AccessPath([StorageRoot(cls.BackingLocal, cls.BackingClrName, StorageType.Characters, OmittedFormalGuard.Of(cls.Canonical))]);
         // The enclosing element carries the same §2023:13.18.38.4 GR7 OCCURS DEPENDING check every other element path does.
         return BuildAccessPath(parent, outerIndexExprs, OdoReferenceCheckFor) is { } parentPath
-            ? parentPath.Add(new MemberSegment(cls.BackingClrName)) : null;
+            ? parentPath.Add(new MemberSegment(cls.BackingClrName, StorageType.Characters)) : null;
     }
 
     /// <summary>The STRUCTURAL access path to the <c>StorageCell</c> behind a CELL-BACKED class's backing —
@@ -330,7 +330,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         cls is { IsCellBacked: true, Canonical.Parent: null }
             // The cell is a reference-type StorageCell held in a READONLY field, so its guard passes it through
             // rather than taking it by ref (kb/Work PB971).
-            ? new AccessPath([new RootFieldSegment(cls.BackingCellClrName,
+            ? new AccessPath([new RootFieldSegment(cls.BackingCellClrName, new StorageType.Cell(),
                 OmittedFormalGuard.Of(cls.Canonical) is { } g ? g with { PassesCarrier = true } : null)])
             : null;
 
@@ -393,11 +393,12 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         var guard = OmittedFormalGuard.Of(root);
         if (root.ResidentCarrier is { } carrier)
         {
-            segs.Add(carrier.Root(guard));
-            segs.Add(CarrierValueSegment.Instance);
+            var value = StorageType.OfElement(root);
+            segs.Add(carrier.Root(guard, new StorageType.CarrierPointer(value)));
+            segs.Add(new CarrierValueSegment(value));
         }
         else
-            segs.Add(StorageRoot(root.ActivationLocal, root.ClrName, guard));
+            segs.Add(StorageRoot(root.ActivationLocal, root.ClrName, StorageType.OfField(root), guard));
     }
 
     /// <summary>⛔ THE ONE CHOICE OF A STORAGE ROOT'S KIND (kb/Work PB4416): a local of the generated method when the storage
@@ -405,8 +406,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// Tier-B class backing, <see cref="RedefinesClass.BackingLocal"/>), else the program class's member named
     /// <paramref name="memberClrName"/> (DESIGN-backend-abstraction §1.2: a local is referenced by its identity, never its
     /// name).</summary>
-    private static RootSegment StorageRoot(MethodLocal? local, string memberClrName, OmittedFormalGuard? guard) =>
-        local is not null ? new LocalRootSegment(local, guard) : new RootFieldSegment(memberClrName, guard);
+    private static RootSegment StorageRoot(MethodLocal? local, string memberClrName, StorageType type, OmittedFormalGuard? guard) =>
+        local is not null ? new LocalRootSegment(local, type, guard) : new RootFieldSegment(memberClrName, type, guard);
 
     /// <summary>The STRUCTURAL access path for an item — the <see cref="MemberPlace"/>/<see cref="DynTablePlace"/>
     /// twin of the string <see cref="AccessPath"/>: each chain node is a field segment, each OCCURS level a fixed or
@@ -426,10 +427,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         foreach (var seg in chain)
         {
             if (first) AddRoot(segs, seg);
-            else segs.Add(new MemberSegment(seg.ClrName));
+            else segs.Add(new MemberSegment(seg.ClrName, StorageType.OfField(seg)));
             first = false;
-            if (seg.Occurs is not null) segs.Add(new FixedTableSegment(indexExprs[si++], odo?.Invoke(seg)));   // fixed OCCURS → CobolTable.At
-            else if (seg.IsDynamicTable) segs.Add(new DynTableSegment(indexExprs[si++]));         // dynamic OCCURS → RefSending/RefReceiving
+            if (seg.Occurs is not null) segs.Add(new FixedTableSegment(indexExprs[si++], StorageType.OfElement(seg), odo?.Invoke(seg)));   // fixed OCCURS → CobolTable.At
+            else if (seg.IsDynamicTable) segs.Add(new DynTableSegment(indexExprs[si++], StorageType.OfElement(seg)));         // dynamic OCCURS → RefSending/RefReceiving
         }
         return new AccessPath(segs);
     }
@@ -521,14 +522,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         foreach (var n in chain)
         {
             if (first) AddRoot(segs, n);
-            else segs.Add(new MemberSegment(n.ClrName));
+            else segs.Add(new MemberSegment(n.ClrName, StorageType.OfField(n)));
             first = false;
             if (ReferenceEquals(n, table)) break;
             if (!n.IsTable) continue;
             if (oi >= outerIndexExprs.Count) return null;   // an enclosing table with no index — ambiguous
             segs.Add(n.Occurs is not null
-                ? new FixedTableSegment(outerIndexExprs[oi++])
-                : new DynTableSegment(outerIndexExprs[oi++]));
+                ? new FixedTableSegment(outerIndexExprs[oi++], StorageType.OfElement(n))
+                : new DynTableSegment(outerIndexExprs[oi++], StorageType.OfElement(n)));
         }
         return new AccessPath(segs);
     }

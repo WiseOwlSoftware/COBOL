@@ -388,7 +388,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// §2023:15.3 type-6 screen sees for <c>FUNCTION CHAR(WS-F)</c>.</summary>
     private static BoundFieldOperand ItemOperand(Usage usage, PicInfo pic) =>
         new(new MemberPlace(
-            new AccessPath([new RootFieldSegment("WS_" + usage)]),
+            new AccessPath([new RootFieldSegment("WS_" + usage, new StorageType.Scalar(Carrier.Int64))]),
             new DataItem { Level = 1, CobolName = "WS-" + usage, ClrName = "WS_" + usage, Pic = pic }));
 
     /// <summary>Every <see cref="Usage"/> whose synthesized profile is a FLOATING-POINT item (§2023:14.6.8.3 plus the

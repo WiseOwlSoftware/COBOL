@@ -102,7 +102,7 @@ public sealed class ArgumentPolynomialTests
     }
 
     private static BoundNumRef Ref(DataItem item) =>
-        new(new MemberPlace(new AccessPath([new RootFieldSegment(item.ClrName)]), item));
+        new(new MemberPlace(new AccessPath([new RootFieldSegment(item.ClrName, StorageType.OfField(item))]), item));
 
     private static DataItem Item(string name) => new()
     {
@@ -145,8 +145,8 @@ public sealed class ArgumentPolynomialTests
     }
 
     private static BoundNumRef Element(DataItem table, DataItem subscript) =>
-        new(new MemberPlace(new AccessPath([new RootFieldSegment(table.ClrName),
-            new FixedTableSegment(new PositionItemRead(new AccessPath([new RootFieldSegment(subscript.ClrName)]), subscript, PositionReadForm.Subscript))]),
+        new(new MemberPlace(new AccessPath([new RootFieldSegment(table.ClrName, StorageType.OfField(table)),
+            new FixedTableSegment(new PositionItemRead(new AccessPath([new RootFieldSegment(subscript.ClrName, StorageType.OfField(subscript))]), subscript, PositionReadForm.Subscript), StorageType.OfElement(table))]),
             table));
 
     /// <summary>kb/Work PB5891 review R1-1: a subscript is part of the place, compared structurally: T (I) twice is one term (each

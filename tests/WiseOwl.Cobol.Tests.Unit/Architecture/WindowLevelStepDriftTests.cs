@@ -31,7 +31,7 @@ public sealed class WindowLevelStepDriftTests
             Level = 5, CobolName = "T", ClrName = "T", Pic = Picture("T", "X(3)"), PictureText = "X(3)", Occurs = 4,
             OccursSpec = new OccursSpec { Min = 4, Max = 4 },
         };
-        var scope = new WindowScope(Cell: null, new AccessPath([new RootFieldSegment("_redef_R")]), OrdinalBase: null, Entry: null, ScopeTable: null);
+        var scope = new WindowScope(Cell: null, new AccessPath([new RootFieldSegment("_redef_R", StorageType.Characters)]), OrdinalBase: null, Entry: null, ScopeTable: null);
         var index = new PositionConstant(2);
         var bound = new OccurrenceBound(4, null);
 
