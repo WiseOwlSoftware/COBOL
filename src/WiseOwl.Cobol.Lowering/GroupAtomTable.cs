@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// literal never repeats.
 /// <para>One instance per run unit, shared by every per-unit <see cref="Emit.EmitContext"/> like the
 /// <see cref="NameAllocator"/>, and emitted once, after every unit, by <see cref="Emit"/>. Arrays are identified by their
-/// rendered text (<see cref="RuntimeApi.GroupAtomsNew"/>), so two descriptions of one shape share a field.</para>
+/// node (<see cref="ActivationDescriptionTree.Atoms(GroupAtom[])"/>, keyed by <see cref="EmitTreeDump"/>), never by printed C#, so two descriptions of one shape share a field.</para>
 /// </summary>
 internal sealed class GroupAtomTable
 {
@@ -24,19 +24,20 @@ internal sealed class GroupAtomTable
     /// out of the names a program is published under.</summary>
     public const string ClassName = WiseOwl.Cobol.Compiler.Binding.Model.ModuleNamespace.GroupAtomsClass;
 
-    private readonly Dictionary<string, string> _fieldOfLiteral = new(StringComparer.Ordinal);
-    private readonly List<(string Field, string Literal)> _fields = [];
+    private readonly Dictionary<string, string> _fieldOfShape = new(StringComparer.Ordinal);
+    private readonly List<(string Field, EmitExpr Array)> _fields = [];
 
     /// <summary>The C# expression naming the field that holds <paramref name="atoms"/>; the first use of a shape adds
     /// the field.</summary>
     public string Ref(GroupAtom[] atoms)
     {
-        string literal = RuntimeApi.GroupAtomsNew(atoms);
-        if (!_fieldOfLiteral.TryGetValue(literal, out string? field))
+        var array = ActivationDescriptionTree.Atoms(atoms);
+        string key = EmitTreeDump.Dump(array);
+        if (!_fieldOfShape.TryGetValue(key, out string? field))
         {
             field = $"A{_fields.Count}";
-            _fieldOfLiteral[literal] = field;
-            _fields.Add((field, literal));
+            _fieldOfShape[key] = field;
+            _fields.Add((field, array));
         }
         return $"{ClassName}.{field}";
     }
@@ -47,8 +48,8 @@ internal sealed class GroupAtomTable
     {
         if (_fields.Count == 0) return;
         using (w.Block($"internal static class {ClassName}"))
-            foreach (var (field, literal) in _fields)
-                w.Line($"internal static readonly {nameof(GroupAtom)}[] {field} = {literal};");
+            foreach (var (field, array) in _fields)
+                w.Line($"internal static readonly {nameof(GroupAtom)}[] {field} = {EmitHole.Text(array)};");
         w.Line();
     }
 }

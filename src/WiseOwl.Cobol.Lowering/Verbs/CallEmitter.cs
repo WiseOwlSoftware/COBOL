@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The CALL / CANCEL / GOBACK / EXIT PROGRAM verb emitter (P7 Step 9m, BATCH-3a — a real collaborator
 /// over the per-unit <see cref="EmitContext"/>; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.9.14 / §2023:14.9.18): the activation
@@ -596,7 +597,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         && a.Mode is CobolPassMode.Content or CobolPassMode.Value
         && a.Formal is { } f
         && NumericLandingPic(f) is { } fp
-            ? RuntimeApi.ArgLandForFormal(built, fp.ProfileInitializer(ctx.SignEncoding), $"{fp.Scale}",
+            ? RuntimeApi.ArgLandForFormal(built, EmitHole.Text(NumProfileTree.Of(fp, ctx.SignEncoding)), $"{fp.Scale}",
                                           fp.EmitType(), ecState.SizeTruncationChecking)
             : built;
 
@@ -625,7 +626,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// §2023:4.3).</summary>
     internal static string? BoundaryProfile(DataItem? item, SignEncoding signEncoding) =>
         item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index
-            ? pp.ProfileInitializer(signEncoding)
+            ? EmitHole.Text(NumProfileTree.Of(pp, signEncoding))
             : null;
 
     /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>, kb/Work PB1040): the same
@@ -675,7 +676,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         return profile is null && length == RuntimeApi.UnstatedBoundaryLength && description is null && landing is null ? null
             : $"new BoundaryItem({profile ?? "null"}"
               + $"{(length == RuntimeApi.UnstatedBoundaryLength ? "" : $", {length}")}"
-              + $"{(description is null ? "" : $", Description: {RuntimeApi.ActivationDescriptionNew(description)}")}"
+              + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
               + $"{(landing is null ? "" : $", Landing: {landing}")})";
     }
 
@@ -702,8 +703,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         int length = a.Place is { } p ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
         string? description = a.Description is not { } d ? null
             : a.Place is RefModPlace slice
-                ? $"({RuntimeApi.ActivationDescriptionNew(d)} with {{ Positions = {OperandText.FieldImage(slice)}.Length }})"
-                : RuntimeApi.ActivationDescriptionNew(d);
+                ? $"({EmitHole.Text(ActivationDescriptionTree.Of(d))} with {{ Positions = {OperandText.FieldImage(slice)}.Length }})"
+                : EmitHole.Text(ActivationDescriptionTree.Of(d));
         return Described(built, length, description);
     }
 
@@ -840,7 +841,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private string ReturningArgText(Place rp, ActivationDescription? description) =>
         $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RefCarrier(rp)}, {PlaceDescription(rp)}"
         + $"{(BoundaryLength(rp) is var length && length != RuntimeApi.UnstatedBoundaryLength ? $", Length: {length}" : "")}"
-        + $"{(description is null ? "" : $", Description: {RuntimeApi.ActivationDescriptionNew(description)}")}"
+        + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
         // A receiver whose values ride managed slots states its AREA, the storage §2023:14.6.5's delivery places the result
         // in (§2023:14.2.3 GR6 NOTE 1 — "the storage for the returning item is allocated in the activating source unit";
         // kb/Work PB1940): its references cannot cross as characters.
@@ -1338,7 +1339,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// this replaced (digits, scale) spelled only the unsigned digit run and so could not carry a negative
     /// literal's sign to a formal that reads the argument as characters.</summary>
     private static string ValueMeta(SignEncoding signEncoding, int digits, int scale, bool signed) =>
-        new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed).ProfileInitializer(signEncoding);
+        EmitHole.Text(NumProfileTree.Of(new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed), signEncoding));
 
     /// <summary>An accessor carrier over a caller place — the BY REFERENCE / RETURNING aliasing form (design D1:
     /// <c>OverField</c> over the native field; a whole group crosses as its character image, distributed back

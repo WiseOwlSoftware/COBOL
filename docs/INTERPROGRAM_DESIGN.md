@@ -580,7 +580,7 @@ conversion". The `(Digits, Scale)` pair it replaced could spell only a digit run
 argument reached a REDEFINED (image-carried) `PIC S9(4)V99` formal as `00123D` (+12.34) where the storage holds
 `00123M`, on both arms. Now:
 
-- the ACTIVATING side emits the argument's own `PicInfo.ProfileInitializer` for every elementary numeric place
+- the ACTIVATING side emits the argument's own `PicInfo.ProfileValues` (as `NumProfileTree.Of`) for every elementary numeric place
   (a reference-modified view and a USAGE INDEX item carry `null`), and a signed DISPLAY profile of the value's own
   digits and scale for a literal or a computed expression (signed exactly when the value can be negative);
 - `Text` renders the cell through THE record-image codec under that description (`CobolNum.FormatImage` /

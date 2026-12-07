@@ -41,6 +41,13 @@ internal static class CarrierTypes
 /// under, a table by its element, a cell and a carrier pointer by the runtime's own types.</summary>
 internal static class StorageTypes
 {
+    /// <summary>The tree type of one element of <paramref name="item"/> (a table's element, or the item itself): a group is the record struct it declares, an elementary item its carrier's type. The node twin of
+    /// <c>CSharpTypes.EmitElementType</c>.</summary>
+    public static EmitType ElementTreeType(this DataItem item) =>
+        item.IsGroup ? new ModuleType(item.StructName)
+        : item.Carrier.Kind is CarrierKind.ObjectReference ? new NullableType(CarrierTypes.Of(item.Carrier))   // an object reference is held as possibly null (§2023:13.18.63: its initial state is NULL), as a type argument too
+        : CarrierTypes.Of(item.Carrier);
+
     /// <summary>The tree type of <paramref name="storage"/>.</summary>
     public static EmitType Of(StorageType storage) => storage switch
     {

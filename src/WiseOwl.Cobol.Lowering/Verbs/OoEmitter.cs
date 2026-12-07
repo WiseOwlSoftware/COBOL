@@ -14,6 +14,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The OO EMIT half (P7 Step 9m, BATCH-3b; direct-wired at 9n — the BIND half stays on the
 /// CSharpEmitter bind-host facade behind the P6→P9 <c>IOoBindHost</c> seam): class/factory/interface unit
@@ -639,7 +640,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     {
         if (methodRecords is not null && methodRecords.Count != roster.Count)
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
-        program.BeginUnit(w, data, places, container: null);
+        program.BeginUnit(w, data, places, container: null, unitType: csName);
         callState.SelfPath = CallUnitState.NoProgramPath;   // a method is contained in no program (§2023:8.4.6.3; kb/Work PB2843)
         callState.ReturningPlace = null;      // methods deliver results via slice-2 RETURNING, never the program ABI
         callState.Formals = [];               // a class has no program-ABI formals — clear the last program's (GR1c recognition)
@@ -782,9 +783,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             var described = FormalDescriptionsOf(cases[c]);
             for (int i = 0; i < b.Formals.Count; i++)
                 if (described[i] is { } fd)
-                    w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, i)} = {RuntimeApi.ActivationDescriptionNew(fd)};");
+                    w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, i)} = {EmitHole.Text(ActivationDescriptionTree.Of(fd))};");
             if (b.ReturningDescription is { } rd)
-                w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, -1)} = {RuntimeApi.ActivationDescriptionNew(rd)};");
+                w.Line($"private static readonly {nameof(ActivationDescription)} {CaseDescription(c, -1)} = {EmitHole.Text(ActivationDescriptionTree.Of(rd))};");
         }
         using (w.Block("public override void __CobolInvoke(string __name, CobolInvokeArg[] __a, CobolInvokeArg? __ret)"))
         {
@@ -1074,23 +1075,23 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         string boxes = string.Join(", ", u.Args.Select((a, i) => a.Address is { } ao
             // An ADDRESS-IDENTIFIER (kb/Work PB1137) boxes its pointer VALUE — the ONE address-operand renderer the
             // typed path uses — under its class-pointer descriptor; SR19 makes it sending, so nothing copies back.
-            ? $"new CobolInvokeArg({RuntimeApi.ActivationDescriptionNew(a.Description)}, (object?){U.Ptr.AddressOperandText(ao)})"
+            ? $"new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(a.Description))}, (object?){U.Ptr.AddressOperandText(ao)})"
             : a.Source is not { } src
             ? RuntimeApi.ObjOmittedArgument
             // ⛔ THE BOX IS LIVE OVER THE ARGUMENT (§2023:14.2.3 GR8; kb/Work PB2087): its accessors read and write the
             // argument's own storage, so the method's formal (a view over the box) is the argument, and there is no
             // copy-out. A forwarded formal that is omitted boxes as omitted and is never read (GR1c / GR10).
-            : (fwd[i] is { } t ? $"{t} ? new CobolInvokeArg({RuntimeApi.ActivationDescriptionNew(a.Description)}, null, true) : " : "")
+            : (fwd[i] is { } t ? $"{t} ? new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(a.Description))}, null, true) : " : "")
               // A reference-modified argument's length is its EVALUATED length (§2023:8.4.3.3.4 GR5c): the runtime measures
               // the slice the box reads, whatever the modifier's form (a literal one measures to its static length).
               + (src is RefModPlace
-                ? RuntimeApi.ObjReferenceModifiedArgument(RuntimeApi.ActivationDescriptionNew(a.Description),
+                ? RuntimeApi.ObjReferenceModifiedArgument(EmitHole.Text(ActivationDescriptionTree.Of(a.Description)),
                     $"(object?){OoUnivCallerRead(src)}", OoUnivCallerWrite(src, "__v", argumentView: true), U.Call.ArgumentArea(src))
-                : RuntimeApi.ObjLiveArgument(RuntimeApi.ActivationDescriptionNew(a.Description),
+                : RuntimeApi.ObjLiveArgument(EmitHole.Text(ActivationDescriptionTree.Of(a.Description)),
                     $"(object?){OoUnivCallerRead(src)}", OoUnivCallerWrite(src, "__v", argumentView: true), U.Call.ArgumentArea(src)))));
         w.Line($"var __ua{id} = new CobolInvokeArg[] {{ {boxes} }};");
         w.Line(u.Returning is not null
-            ? $"var __ur{id} = new CobolInvokeArg({RuntimeApi.ActivationDescriptionNew(u.ReturningDescription!)});"
+            ? $"var __ur{id} = new CobolInvokeArg({EmitHole.Text(ActivationDescriptionTree.Of(u.ReturningDescription!))});"
             : $"CobolInvokeArg? __ur{id} = null;");
         string selector = u.MethodLiteral is { } lit
             ? CSharpLiteral.Format(lit, quote: true)
@@ -1765,7 +1766,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // Interface units emit no statements, so the per-unit resolver is never consulted — and none can
         // exist: interfaces emit FIRST, before any program/class unit begins (the pre-9n code passed the
         // host's null-or-stale _refs field here, equally unread). The fresh renderers are unused but harmless.
-        program.BeginUnit(w, data, null!, container: null);
+        program.BeginUnit(w, data, null!, container: null, unitType: iface.ClrName);
         string bases = iface.Inherits.Count > 0
             ? " : " + string.Join(", ", iface.Inherits.Select(b => b.ClrName))
             : "";
@@ -1959,7 +1960,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // The owner's internal profile field when the owner is a class of this module; for a class IMPORTED from another assembly
             // (whose profile fields are its own internals, named by ITS binder's uids) the same profile, spelled out (kb/Work PB2104).
             string qualProfile = a.Formal.Pic is not { Category: PicCategory.Numeric } ? ""
-                : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? a.Formal.Pic.ProfileInitializer(Ctx.SignEncoding)
+                : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? EmitHole.Text(NumProfileTree.Of(a.Formal.Pic, Ctx.SignEncoding))
                 : $"{inv.OwnerClrName}.{a.Formal.ProfileName}";
 
             string crossing = OoFormalCrossingType(a.Formal);
