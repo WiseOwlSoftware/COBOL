@@ -86,11 +86,40 @@ public sealed class PlaceTreeTests
         Assert.Equal("ManagedPointer<long>", CSharpTypeText.Of(StorageTypes.Of(new StorageType.CarrierPointer(Long))));
     }
 
-    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) Make(params string[] staticRoots)
+    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) Make(params string[] staticRoots) =>
+        MakeDeclaring(None, staticRoots);
+
+    /// <summary><see cref="Make"/> for a class that declares the profiles <paramref name="ownProfiles"/>.</summary>
+    private static (PlaceTree Tree, EmitBuilder Builder, CSharpExprPrinter Printer, EmitBuilder.FamilyScope Scope) MakeDeclaring(IReadOnlySet<string> ownProfiles, params string[] staticRoots)
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, None), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, "P", new HashSet<string>(staticRoots), None, ownProfiles), b, new CSharpExprPrinter("P"), scope);
+    }
+
+    /// <summary>A profile is a static field of the class only when the class declares it (kb/Work PB6872): a GLOBAL item of a containing program (§2023:13.18.27.4 GR2) has its
+    /// profile in the container's class, which the text reaches by C#'s lookup through the enclosing class and the tree cannot name yet, so it is refused by name and the
+    /// caller keeps its text; a declared one prints as the bare field.</summary>
+    [Fact]
+    public void AProfileTheClassDoesNotDeclare_IsRefused_AndADeclaredOneIsTheField()
+    {
+        var item = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
+        var (foreign, _, _, foreignScope) = Make();
+        using (foreignScope)
+        {
+            Assert.False(foreign.TryProfile(item, out _));
+            Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => foreign.Profile(item));
+        }
+        var (own, _, _, ownScope) = MakeDeclaring(new HashSet<string> { item.ProfileName });
+        using (ownScope)
+        {
+            Assert.True(own.TryProfile(item, out var profile));
+            var address = Assert.IsType<AddressOf>(profile);
+            Assert.Equal(EmitRefKind.In, address.Kind);
+            var field = Assert.IsType<FieldPlace>(address.Place);
+            Assert.Null(field.Instance);
+            Assert.Equal((item.ProfileName, "P", true), (field.Field.Name, ((ModuleType)field.Field.DeclaringType).QualifiedName, field.Field.IsStatic));
+        }
     }
 
     /// <summary>The path of a cell-backed area's dynamic-capacity table element's backing (kb/Work PB1042): a method local that is the area's cell, the table component, the element's
@@ -119,7 +148,7 @@ public sealed class PlaceTreeTests
     public void AnOccursDependingElement_AndADynamicElement_PrintAsTheTextDoes()
     {
         var depending = new DataItem { Level = 1, CobolName = "N", ClrName = "N", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
-        var (tree, b, printer, scope) = Make("T");
+        var (tree, b, printer, scope) = MakeDeclaring(new HashSet<string> { depending.ProfileName }, "T");
         using var scoped = scope;
         var dependingPlace = new MemberPlace(new AccessPath([TestSegments.RootField("N", StorageType.OfField(depending))]), depending);
         var odo = new AccessPath([
