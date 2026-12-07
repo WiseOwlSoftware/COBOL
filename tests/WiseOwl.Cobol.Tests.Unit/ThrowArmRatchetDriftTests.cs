@@ -94,6 +94,8 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,
         ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Roslyn/ConstantEvaluator.cs"] = 2,   // partial functions: the default arm declines the fold (FoldDeclined), PB6898
+        ["WiseOwl.Cobol.Lowering/Roslyn/ConstantExpression.cs"] = 1,   // partial function: an unknown escape declines the fold, PB6898
         ["WiseOwl.Cobol.Lowering/Roslyn/LocalNames.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"] = 1,
         // PlaceTree: Read and Write over the open Place (a place kind with no tree refuses by name), and the PositionOperator enum (a partial function over an enum).
