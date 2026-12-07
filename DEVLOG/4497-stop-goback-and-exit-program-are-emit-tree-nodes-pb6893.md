@@ -1,4 +1,4 @@
-## STOP, GOBACK and EXIT PROGRAM are emit-tree nodes (PB6893)
+## Entry 4497 — 2026-12-07 15:55 PST — STOP, GOBACK and EXIT PROGRAM are emit-tree nodes (PB6893)
 
 PB6838's P1b, the termination half. STOP RUN (with no status phrase or a valueless one), X3.23-1985 STOP literal, GOBACK and EXIT PROGRAM are now recorded statement nodes of family Termination (`Verbs/TerminationNodes.cs`), with no hole and no text of their own; a refused statement builds nothing and keeps the text `StatementEmitter` or `CallEmitter` wrote. kb/Work PB6896 owns the refusals.
 
@@ -11,3 +11,4 @@ PB6838's P1b, the termination half. STOP RUN (with no status phrase or a valuele
 **Left on the text path (kb/Work PB6896).** A status VALUE (`NumericRenderer.ExitStatus`); RAISING LAST EXCEPTION and RAISING identifier (`EcEmitter.ObjectApplicableTest`, `PlaceRenderer`); an EXIT PROGRAM that owes debugging sections; STOP in an OO unit (no tree); and `DispatchState.ReturnToActivator`'s other callers, the dispatcher's implicit GOBACK (kb/Work PB6879) and a method's return. PB6867 (the CIL lowering's statements after STOP RUN) is unchanged.
 
 **Snapshots.** None re-recorded: the emitted-C# and diagnostic snapshots of the preflight classes pass unchanged. The first preflight was RED on `RuntimeApiGuardTests` (the return's comment spelled `ElementReturn.Returned` as text); the comment now names it through `RuntimeApi.Access.ElementReturnReturned`.
+
