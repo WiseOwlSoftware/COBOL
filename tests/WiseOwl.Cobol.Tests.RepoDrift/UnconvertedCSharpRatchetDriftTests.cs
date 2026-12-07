@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ THE MIGRATION HATCH ONLY SHRINKS (kb/Work PB6838 decision 7, PB6848; DESIGN-emit-tree.md §5; the plan's section 2.5). A Roslyn semantic walk over
 /// <c>src/WiseOwl.Cobol.Lowering</c> lists every member that writes raw C# text, that is, that calls a method of the emitters' writer (<c>CodeWriter</c>) or makes an
-/// <c>UnconvertedStatements</c> or <c>UnconvertedExpr</c> node (by <c>new</c> or through <c>EmitBuilder</c>). The committed file <c>Architecture/UnconvertedCSharpSites.json</c>
+/// <c>UnconvertedStatements</c> or <c>UnconvertedExpr</c> node (by <c>new</c> or through <c>EmitBuilder</c>), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
+/// signature, so a new overload of a listed member, or a member of a same-named nested type, is a new member. The committed file <c>Architecture/UnconvertedCSharpSites.json</c>
 /// lists the members allowed to, seeded with the members that wrote text when the lowering assembly was made (kb/Work PB6839).
 /// <list type="bullet">
 /// <item>A member may LEAVE the list: it was converted, and the list follows (a stale entry fails here, so the list is never wider than the code).</item>
@@ -51,7 +52,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
         catch (BadImageFormatException) { return false; }
     }
 
-    /// <summary>The members of <paramref name="documents"/> that write raw text, as <c>project/relative/File.cs#Type.Member</c> sorted. The documents are compiled as the Lowering assembly
+    /// <summary>The members of <paramref name="documents"/> that write raw text, as <c>project/relative/File.cs#Type.Member(ParameterTypes)</c> sorted. The documents are compiled as the Lowering assembly
     /// against the built product (<paramref name="withLoweringReference"/> false), or as a client of the built Lowering assembly (a planted counterexample).</summary>
     internal static SortedSet<string> Census(IReadOnlyList<string> documents, string relativeTo, bool withLoweringReference, IReadOnlyList<string>? skip = null)
     {
@@ -74,7 +75,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
             foreach (var node in tree.GetRoot().DescendantNodes())
             {
                 if (!WritesRawText(node, model)) continue;
-                sites.Add($"{relative}#{MemberOf(node)}");
+                sites.Add($"{relative}#{MemberOf(node, model)}");
             }
         }
         return sites;
@@ -95,30 +96,31 @@ public sealed class UnconvertedCSharpRatchetDriftTests
         }
     }
 
-    private static string MemberOf(SyntaxNode node)
+    /// <summary>How a site names its member: the containing types and the member with its parameter types (<c>EcEmitter.EmitChecked(CodeWriter, BoundStatement)</c>), so an
+    /// overload, or a member of a nested type of the same name, is a site of its own.</summary>
+    private static readonly SymbolDisplayFormat SiteFormat = new(
+        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
+        genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+        memberOptions: SymbolDisplayMemberOptions.IncludeContainingType | SymbolDisplayMemberOptions.IncludeParameters,
+        parameterOptions: SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeParamsRefOut,
+        miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes);
+
+    /// <summary>The member <paramref name="node"/> lies in, by its full signature: the innermost method, constructor, operator, property, indexer, event or field
+    /// declaration (a local function or a lambda belongs to the member that holds it).</summary>
+    private static string MemberOf(SyntaxNode node, SemanticModel model)
     {
-        string member = "<unnamed>";
-        string? type = null;
         foreach (var ancestor in node.Ancestors())
         {
-            if (type is null && member == "<unnamed>")
+            ISymbol? member = ancestor switch
             {
-                string? named = ancestor switch
-                {
-                    MethodDeclarationSyntax m => m.Identifier.Text,
-                    ConstructorDeclarationSyntax => "ctor",
-                    PropertyDeclarationSyntax p => p.Identifier.Text,
-                    OperatorDeclarationSyntax o => "operator " + o.OperatorToken.Text,
-                    ConversionOperatorDeclarationSyntax => "conversion",
-                    IndexerDeclarationSyntax => "indexer",
-                    FieldDeclarationSyntax f => f.Declaration.Variables[0].Identifier.Text,
-                    _ => null,
-                };
-                if (named is not null) member = named;
-            }
-            if (ancestor is TypeDeclarationSyntax t) { type = t.Identifier.Text; break; }
+                BaseMethodDeclarationSyntax or BasePropertyDeclarationSyntax => model.GetDeclaredSymbol(ancestor),
+                VariableDeclaratorSyntax field when field.Ancestors().Take(2).Any(a => a is BaseFieldDeclarationSyntax) => model.GetDeclaredSymbol(field),     // a field, not a local
+                _ => null,
+            };
+            if (member is not null) return member.ToDisplayString(SiteFormat);
+            if (ancestor is BaseTypeDeclarationSyntax type && model.GetDeclaredSymbol(type) is { } owner) return owner.ToDisplayString(SiteFormat) + ".<unnamed>";
         }
-        return $"{type ?? "<global>"}.{member}";
+        return "<global>.<unnamed>";
     }
 
     private static HashSet<string> Allowed()
@@ -158,7 +160,8 @@ public sealed class UnconvertedCSharpRatchetDriftTests
         File.WriteAllText(SitesFile, text.ReplaceLineEndings("\n") + "\n");
     }
 
-    /// <summary>A member that calls the writer, one that makes a hatch node by <c>new</c>, one that makes it through the builder, and one that does neither are each classified.</summary>
+    /// <summary>A member that calls the writer, one that makes a hatch node by <c>new</c>, one that makes it through the builder, and one that does neither are each classified;
+    /// an overload of a writing member and a same-named member of a nested type are sites of their own (a list holding only <c>Writes(CodeWriter)</c> would not admit them).</summary>
     [Fact]
     public void TheWalk_SeesACounterexample()
     {
@@ -173,6 +176,8 @@ public sealed class UnconvertedCSharpRatchetDriftTests
                 internal sealed class Planted
                 {
                     public void Writes(CodeWriter w) { w.Line("x"); }
+                    public void Writes(CodeWriter w, bool extra) { w.Line(extra ? "y" : "z"); }
+                    internal sealed class Nested { public void Writes(CodeWriter w) { w.Line("n"); } }
                     public object MakesStatements() => new UnconvertedStatements([], "site");
                     public object MakesThroughTheBuilder(EmitBuilder b) => b.Unconverted([], "site");
                     public object MakesAnExpression() => new UnconvertedExpr([], "site", new PrimitiveType(Primitive.Int32));
@@ -181,7 +186,8 @@ public sealed class UnconvertedCSharpRatchetDriftTests
                 }
                 """);
             var sites = Census([file], dir, withLoweringReference: true);
-            Assert.Equal(["Planted.cs#Planted.MakesAnExpression", "Planted.cs#Planted.MakesStatements", "Planted.cs#Planted.MakesThroughTheBuilder", "Planted.cs#Planted.Writes"], sites);
+            Assert.Equal(["Planted.cs#Planted.MakesAnExpression()", "Planted.cs#Planted.MakesStatements()", "Planted.cs#Planted.MakesThroughTheBuilder(EmitBuilder)",
+                "Planted.cs#Planted.Nested.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter, bool)"], sites);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -42,7 +42,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly ImmutableArray<ParameterDecl> _parameters;
     private readonly EmitType? _returns;
 
-    private readonly HashSet<int> _declared = [];                       // every local declared so far in this body
+    private readonly HashSet<int> _declared = [];                       // every local declared so far in this body (a second declaration is a defect)
+    private readonly List<HashSet<int>> _localScopes = [];              // the locals each open block declares, outermost first (a local ends with its block)
     private readonly HashSet<int> _labelsSeen = [];                     // every label whose position has been passed
     private readonly HashSet<int> _labelsDeclared = [];                 // every label of the body (duplicates)
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
@@ -65,7 +66,12 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary>Check <paramref name="body"/> as this checker's whole body.</summary>
-    public void CheckBody(EmitStmt body) => Statement(body);
+    public void CheckBody(EmitStmt body)
+    {
+        _localScopes.Add([]);                   // the body's own scope, for a body that is not a block
+        Statement(body);
+        _localScopes.RemoveAt(_localScopes.Count - 1);
+    }
 
     private void Report(EmitNode node, string message) => _findings.Add(new(node.Origin, _span, _where, message));
 
@@ -91,15 +97,21 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 here.Add(label.Target.Id);
             }
         _blockLabels.Add(here);
+        _localScopes.Add([]);
         foreach (var statement in block.Statements) Statement(statement);
+        _localScopes.RemoveAt(_localScopes.Count - 1);
         _blockLabels.RemoveAt(_blockLabels.Count - 1);
     }
+
+    /// <summary>Whether <paramref name="local"/> is declared by an open block.</summary>
+    private bool InScope(Local local) => _localScopes.Exists(scope => scope.Contains(local.Id));
 
     Unit IEmitStmtVisitor<Unit>.Visit(Block n) { BlockBody(n); return default; }
 
     Unit IEmitStmtVisitor<Unit>.Visit(LocalDecl n)
     {
         if (!_declared.Add(n.Local.Id)) Report(n, $"local '{n.Local.Name}' is declared twice");
+        _localScopes[^1].Add(n.Local.Id);
         if (n.Init is { } init)
         {
             Same(n, Value(init), n.Local.Type, $"the initializer of local '{n.Local.Name}'");
@@ -239,16 +251,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         foreach (var clause in n.Catches)
         {
             _flow = entry.Copy();
+            _localScopes.Add([]);                   // the catch variable's scope: its filter and its body
             if (clause.Variable is { } variable)
             {
                 Same(clause, variable.Type, clause.ExceptionType, $"the variable of a catch of {T(clause.ExceptionType)}");
                 if (!_declared.Add(variable.Id)) Report(clause, $"local '{variable.Name}' is declared twice");
+                _localScopes[^1].Add(variable.Id);
                 _flow.Assigned.Add(variable.Id);
             }
             if (clause.Filter is { } filter) Boolean(clause, Value(filter), "a catch filter");
             _catchDepth++;
             BlockBody(clause.Body);
             _catchDepth--;
+            _localScopes.RemoveAt(_localScopes.Count - 1);
             result = Flow.Join(result, _flow);
         }
         if (n.Finally is { } final)
@@ -288,7 +303,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (place is LocalPlace local)
         {
-            if (!_declared.Contains(local.Local.Id)) Report(place, $"local '{local.Local.Name}' is used outside the scope that declares it");
+            if (!InScope(local.Local)) Report(place, $"local '{local.Local.Name}' is used outside the scope that declares it");
             else if (reading && !_flow.Dead && !_flow.Assigned.Contains(local.Local.Id)) Report(place, $"local '{local.Local.Name}' is read before it is definitely assigned");
             return local.Type;
         }
@@ -320,9 +335,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(ElementPlace n)
     {
-        if (Value(n.Array) is not ArrayType) Report(n, "an element of a value that is no array");
+        var array = Value(n.Array);
+        if (array is not ArrayType) Report(n, "an element of a value that is no array");
         Integral(n, Value(n.Index), "an array index");
-        return n.Array.Type is ArrayType a ? a.Element : new PrimitiveType(Primitive.Object);
+        return array is ArrayType a ? a.Element : new PrimitiveType(Primitive.Object);
     }
 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(DerefPlace n)
@@ -350,32 +366,62 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Constant n)
     {
-        if (n.Value is null) return n.Type;
-        bool fits = n.Type is PrimitiveType p && p.Kind switch
-        {
-            Primitive.Boolean => n.Value is bool,
-            Primitive.Char => n.Value is char,
-            Primitive.String => n.Value is string,
-            Primitive.SByte => n.Value is sbyte,
-            Primitive.Byte => n.Value is byte,
-            Primitive.Int16 => n.Value is short,
-            Primitive.UInt16 => n.Value is ushort,
-            Primitive.Int32 => n.Value is int,
-            Primitive.UInt32 => n.Value is uint,
-            Primitive.Int64 => n.Value is long,
-            Primitive.UInt64 => n.Value is ulong,
-            Primitive.Int128 => n.Value is Int128,
-            Primitive.UInt128 => n.Value is UInt128,
-            Primitive.Single => n.Value is float,
-            Primitive.Double => n.Value is double,
-            Primitive.Decimal => n.Value is decimal,
-            _ => false,
-        };
-        if (n.Type is PrimitiveType { Kind: not (Primitive.Object or Primitive.Void) } && !fits)
-            Report(n, $"a constant of type {T(n.Type)} holds a {n.Value.GetType().Name}");
-        else if (n.Type is PrimitiveType { Kind: Primitive.Void }) Report(n, "a constant of type void");
+        if (ConstantProblem(n, _types) is { } problem) Report(n, problem);
         return n.Type;
     }
+
+    /// <summary>What is wrong with a constant's value for its declared type, or null. A constant holds a boxed primitive of exactly its primitive type, a string, an
+    /// integer as the underlying value of a runtime enum type, or null for a reference. Nothing else is a constant: a struct, a record or an
+    /// object of any other type would leave each printer to spell it, a boxed value is a <see cref="Conversion"/> of kind Box, and a value type's null is
+    /// <c>default(T)</c>, a <see cref="DefaultValue"/>.</summary>
+    internal static string? ConstantProblem(Constant n, IReadOnlyDictionary<string, TypeDecl> types)
+    {
+        var type = n.Type;
+        if (type is PrimitiveType { Kind: Primitive.Void }) return "a constant of type void";
+        if (n.Value is null)
+        {
+            bool valueType = type switch
+            {
+                PrimitiveType p => p.Kind is not (Primitive.String or Primitive.Object),
+                ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.Struct,
+                ByRefType => true,
+                _ => false,
+            };
+            return valueType ? $"a null constant of {T(type)}, a value type (its default is a DefaultValue)" : null;
+        }
+        bool fits = type switch
+        {
+            PrimitiveType p => PrimitiveHolds(p.Kind, n.Value),
+            RuntimeType => IsEnumUnderlying(n.Value),
+            _ => false,
+        };
+        return fits ? null : $"a constant of type {T(type)} holds a {n.Value.GetType().Name}";
+    }
+
+    /// <summary>An integer that can be an enum's underlying value.</summary>
+    private static bool IsEnumUnderlying(object value) => value is sbyte or byte or short or ushort or int or uint or long or ulong;
+
+    /// <summary>Whether <paramref name="value"/> is exactly the CLR type of primitive <paramref name="kind"/>; a constant of type object holds no value (null only).</summary>
+    private static bool PrimitiveHolds(Primitive kind, object value) => kind switch
+    {
+        Primitive.Boolean => value is bool,
+        Primitive.Char => value is char,
+        Primitive.String => value is string,
+        Primitive.SByte => value is sbyte,
+        Primitive.Byte => value is byte,
+        Primitive.Int16 => value is short,
+        Primitive.UInt16 => value is ushort,
+        Primitive.Int32 => value is int,
+        Primitive.UInt32 => value is uint,
+        Primitive.Int64 => value is long,
+        Primitive.UInt64 => value is ulong,
+        Primitive.Int128 => value is Int128,
+        Primitive.UInt128 => value is UInt128,
+        Primitive.Single => value is float,
+        Primitive.Double => value is double,
+        Primitive.Decimal => value is decimal,
+        _ => false,
+    };
 
     EmitType IEmitExprVisitor<EmitType>.Visit(DefaultValue n) => n.Type;
 
@@ -453,13 +499,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(CloneWith n)
     {
-        EmitTypeText.Unref(Value(n.Record));
+        var record = Value(n.Record);
         foreach (var init in n.Inits)
         {
             if (!init.Property.InitOnly) Report(init, $"property '{init.Property.Name}' is set by a clone but is not init-only");
             Init(init);
         }
-        return n.Type;
+        return record;
     }
 
     private void Init(MemberInit init) => init.Accept(this);
@@ -480,12 +526,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(Conversion n)
     {
         var from = Value(n.Operand);
-        bool numeric = from is PrimitiveType f && IsNumeric(f.Kind) && n.To is PrimitiveType t && IsNumeric(t.Kind);
+        bool numeric = from is PrimitiveType f && EmitOperators.IsConvertibleNumeric(f.Kind) && n.To is PrimitiveType t && EmitOperators.IsConvertibleNumeric(t.Kind);
         switch (n.Kind)
         {
             case ConversionKind.Identity: Same(n, from, n.To, "an identity conversion"); break;
             case ConversionKind.NumericWiden or ConversionKind.NumericNarrowChecked or ConversionKind.NumericNarrowUnchecked:
-                if (!numeric) Report(n, $"a numeric conversion from {T(from)} to {T(n.To)}");
+                if (!numeric) Report(n, $"a numeric conversion from {T(from)} to {T(n.To)} (decimal, Int128 and UInt128 convert through their operator methods)");
+                else if (n.Kind == ConversionKind.NumericWiden && !EmitOperators.IsWidening(((PrimitiveType)from).Kind, ((PrimitiveType)n.To).Kind))
+                    Report(n, $"a widening conversion from {T(from)} to {T(n.To)}, which C# does not convert implicitly: it is a narrowing, checked or not");
                 break;
             case ConversionKind.Box:
                 if (EmitTypeText.IsKnownReference(from)) Report(n, $"a box of {T(from)}, which is a reference");
@@ -513,42 +561,33 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(Unary n)
     {
         var type = Value(n.Operand);
-        bool ok = type is PrimitiveType p && n.Op switch
-        {
-            UnaryOp.Negate => IsNumeric(p.Kind) && p.Kind is not (Primitive.Char or Primitive.Int128 or Primitive.UInt128 or Primitive.Decimal),
-            UnaryOp.Not => p.Kind == Primitive.Boolean,
-            UnaryOp.BitwiseNot => IsIntegral(p.Kind) && p.Kind is not (Primitive.Int128 or Primitive.UInt128),
-            _ => false,
-        };
-        if (!ok) Report(n, $"{n.Op} of {T(type)}: an operator works on primitives only (Int128, UInt128 and decimal arithmetic is a call of its operator method)");
-        return type;
+        if (type is PrimitiveType p && EmitOperators.UnaryResult(n.Op, p.Kind) is { } result) return new PrimitiveType(result);
+        Report(n, $"{n.Op} of {T(type)}: no operator of the tree takes it (EmitOperators: the operand is a promoted primitive, a uint is widened to long by a conversion "
+            + "before it is negated, and Int128, UInt128 and decimal arithmetic is a call of its operator method)");
+        return n.Op == UnaryOp.Not ? new PrimitiveType(Primitive.Boolean) : type;
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Binary n)
     {
         var left = Value(n.Left);
         var right = Value(n.Right);
-        if (left is not PrimitiveType l || right is not PrimitiveType r || !IsBinaryOperand(l.Kind) || !IsBinaryOperand(r.Kind))
+        EmitType fallback = n.Op.IsComparison() ? new PrimitiveType(Primitive.Boolean) : left;
+        if (left is not PrimitiveType l || right is not PrimitiveType r || !IsOperand(l.Kind) || !IsOperand(r.Kind))
         {
             if (!(n.Op is BinaryOp.Equal or BinaryOp.NotEqual && EmitTypeText.Same(left, right) && IsReferenceComparison(left)))
                 Report(n, $"{n.Op} of {T(left)} and {T(right)}: an operator works on primitives only (Int128, UInt128, decimal and string operators are calls of their operator methods)");
+            return fallback;
         }
-        else if (n.Op.IsShift())
+        if (EmitOperators.BinaryResult(n.Op, l.Kind, r.Kind) is not { } result)
         {
-            if (!IsIntegral(l.Kind) || r.Kind != Primitive.Int32) Report(n, $"{n.Op} needs an integral left operand and an int count, not {T(left)} and {T(right)}");
+            if (n.Op.IsShift()) Report(n, $"{n.Op} needs an integral left operand and an int count, not {T(left)} and {T(right)}");
+            else if (EmitOperators.Promoted(l.Kind) != EmitOperators.Promoted(r.Kind) || (l.Kind == Primitive.Boolean) != (r.Kind == Primitive.Boolean))
+                Report(n, $"{n.Op} of {T(left)} and {T(right)}: the operands are one type after promotion (the tree has no implicit conversion; EmitOperators)");
+            else Report(n, $"{n.Op} of {T(left)}");
+            return fallback;
         }
-        else
-        {
-            if (l.Kind != r.Kind) Report(n, $"{n.Op} of {T(left)} and {T(right)}: the operands are one type (the tree has no implicit conversion)");
-            bool boolean = l.Kind == Primitive.Boolean;
-            bool arithmetic = n.Op <= BinaryOp.Remainder;
-            bool bitwise = n.Op is BinaryOp.And or BinaryOp.Or or BinaryOp.Xor;
-            if (boolean && !(bitwise || n.Op is BinaryOp.Equal or BinaryOp.NotEqual)) Report(n, $"{n.Op} of bool");
-            if (bitwise && !(boolean || IsIntegral(l.Kind))) Report(n, $"{n.Op} of {T(left)}");
-            if (arithmetic && !IsNumeric(l.Kind)) Report(n, $"{n.Op} of {T(left)}");
-        }
-        if (n.Checked && n.Op is not (BinaryOp.Add or BinaryOp.Subtract or BinaryOp.Multiply)) Report(n, $"{n.Op} has no checked form");
-        return n.Type;
+        if (n.Checked && !EmitOperators.HasCheckedForm(n.Op, l.Kind)) Report(n, $"{n.Op} of {T(left)} has no checked form");
+        return new PrimitiveType(result);
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Logical n)
@@ -623,9 +662,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     private static bool IsNumeric(Primitive p) => IsIntegral(p) || p is Primitive.Single or Primitive.Double or Primitive.Decimal;
 
-    /// <summary>The primitives an operator node may take: not Int128, UInt128 or decimal (their operators are methods), not string or object.</summary>
-    private static bool IsBinaryOperand(Primitive p) => p is not (Primitive.Void or Primitive.String or Primitive.Object or Primitive.Int128 or Primitive.UInt128 or Primitive.Decimal);
+    /// <summary>The primitives an operator node may take (<see cref="EmitOperators"/>): <c>bool</c> and the promotable numerics; not Int128, UInt128 or decimal (their
+    /// operators are methods), not string or object.</summary>
+    private static bool IsOperand(Primitive p) => p == Primitive.Boolean || EmitOperators.Promoted(p) is not null;
 
-    /// <summary>A reference comparison: two values of one reference type compared for identity (the one operator a non-primitive takes).</summary>
-    private static bool IsReferenceComparison(EmitType type) => type is not PrimitiveType { Kind: Primitive.Void } && !EmitTypeText.Is(type, Primitive.String);
+    /// <summary>A reference comparison: two values of one type compared for identity (the one operator a non-primitive takes). Of the primitives only <c>object</c> is
+    /// compared so: <c>string</c>, <c>Int128</c>, <c>UInt128</c> and <c>decimal</c> equality is a call of <c>op_Equality</c>.</summary>
+    private static bool IsReferenceComparison(EmitType type) => type is not PrimitiveType || EmitTypeText.Is(type, Primitive.Object);
 }

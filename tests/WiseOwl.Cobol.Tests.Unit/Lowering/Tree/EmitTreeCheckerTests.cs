@@ -143,11 +143,12 @@ public sealed class EmitTreeCheckerTests
 
     [Theory]
     [InlineData(ConversionKind.Identity, "an identity conversion is long, expected int")]
-    [InlineData(ConversionKind.NumericWiden, null)]
+    [InlineData(ConversionKind.NumericWiden, "a widening conversion from long to int, which C# does not convert implicitly")]
+    [InlineData(ConversionKind.NumericNarrowChecked, null)]
     [InlineData(ConversionKind.Box, "a box of long")]
     public void AConversion_HasTheOperandsItsKindStates(ConversionKind kind, string? expected)
     {
-        // long -> int is identity only when the types are equal; box wants a value type; widen wants numeric primitives.
+        // long -> int is identity only when the types are equal, a narrowing and never a widening; box wants a value type.
         var module = Wrap(b => b.Block(b.Do(b.Convert(b.Constant(Long, 1L), Int, kind))));
         if (expected is null) { Assert.Empty(Findings(module)); return; }
         if (kind == ConversionKind.Box)
@@ -181,7 +182,7 @@ public sealed class EmitTreeCheckerTests
             "an operator works on primitives only");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.ShiftLeft, b.Constant(Int, 1), b.Constant(Long, 1L))))), "needs an integral left operand and an int count");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Divide, b.Constant(Int, 1), b.Constant(Int, 1), isChecked: true)))), "has no checked form");
-        AssertFinding(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Not, b.Constant(Int, 1))))), "an operator works on primitives only");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Not, b.Constant(Int, 1))))), "no operator of the tree takes it");
         AssertFinding(Wrap(b => b.Block(b.If(b.Constant(Int, 1), b.Block()))), "an if's condition is int, expected bool");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Int, 1))))), "the right of AndAlso is int, expected bool");
         Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Equal, b.Constant(Int, 1), b.Constant(Int, 1)))))));
@@ -372,6 +373,145 @@ public sealed class EmitTreeCheckerTests
             var l = b.NewLabel("l");
             return b.Block(b.Label(l), b.Do(b.Lambda(null, [], b.Block(b.Goto(l)), FuncOfInt, isStatic: true)));
         }), "goto 'l' names no label of an enclosing block");
+    }
+
+    // ── operator result types, scopes, totality, constants, signatures (kb/Work PB6848 review round 1) ────────────────────────────────────────
+
+    private static readonly EmitType ByteT = new PrimitiveType(Primitive.Byte);
+    private static readonly EmitType UIntT = new PrimitiveType(Primitive.UInt32);
+    private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
+
+    /// <summary>R1-1: <c>byte + byte</c> is an <c>int</c> (both C# and the CLI promote), so storing it into a <c>byte</c> without a narrowing conversion is a finding, and the
+    /// node's own type says <c>int</c>.</summary>
+    [Fact]
+    public void AByteSum_IsAnInt_SoItsStoreIntoAByte_NeedsANarrowingConversion()
+    {
+        static EmitModule Sum(Func<EmitBuilder, EmitExpr, EmitExpr> stored) => Wrap(b =>
+        {
+            var (x, a, c) = (b.NewLocal("x", ByteT), b.NewLocal("a", ByteT), b.NewLocal("c", ByteT));
+            var sum = b.Binary(BinaryOp.Add, b.Load(b.LocalAt(a)), b.Load(b.LocalAt(c)));
+            Assert.Equal(new PrimitiveType(Primitive.Int32), sum.Type);
+            return b.Block(b.LocalDecl(a, b.Constant(ByteT, (byte)1)), b.LocalDecl(c, b.Constant(ByteT, (byte)2)), b.LocalDecl(x),
+                b.Do(b.Store(b.LocalAt(x), stored(b, sum))));
+        });
+        AssertFinding(Sum((_, sum) => sum), "the value stored is int, expected byte");
+        Assert.Empty(Findings(Sum((b, sum) => b.Convert(sum, ByteT, ConversionKind.NumericNarrowUnchecked))));
+        Assert.Empty(Findings(Sum((b, sum) => b.Convert(sum, ByteT, ConversionKind.NumericNarrowChecked))));
+        // Unary promotion too: the negation of a byte is an int.
+        AssertFinding(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("y", ByteT), b.Unary(UnaryOp.Negate, b.Constant(ByteT, (byte)1))))), "the initializer of local 'y' is int, expected byte");
+    }
+
+    /// <summary>R1-1: the pairs on which C# and the CLI disagree are refused, so the lowering states the widening: <c>-uint</c> (C# long, CLI int32), <c>byte + uint</c>
+    /// (C# converts the byte to uint), and a checked float operation (no <c>add.ovf</c> of a float).</summary>
+    [Fact]
+    public void TheOperatorsCSharpAndTheCliDisagreeOn_AreRefused()
+    {
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Negate, b.Constant(UIntT, 1u))))), "Negate of uint: no operator of the tree takes it");
+        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Unary(UnaryOp.Negate, b.Convert(b.Constant(UIntT, 1u), Long, ConversionKind.NumericWiden, isImplicit: true)))))));
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Add, b.Constant(ByteT, (byte)1), b.Constant(UIntT, 1u))))), "the operands are one type after promotion");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Add, b.Constant(DoubleT, 1d), b.Constant(DoubleT, 2d), isChecked: true)))), "Add of double has no checked form");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Binary(BinaryOp.Equal, b.Constant(new PrimitiveType(Primitive.Decimal), 1m), b.Constant(new PrimitiveType(Primitive.Decimal), 1m))))),
+            "an operator works on primitives only");
+        // Two narrow operands of different types promote to one int.
+        Assert.Empty(Findings(Wrap(b => b.Block(b.LocalDecl(b.NewLocal("z", Int), b.Binary(BinaryOp.Add, b.Constant(ByteT, (byte)1), b.Constant(new PrimitiveType(Primitive.Int16), (short)2)))))));
+    }
+
+    /// <summary>R1-2: a local ends with the block that declares it; a catch variable with its clause.</summary>
+    [Fact]
+    public void ALocal_IsUsedOnlyInsideTheBlockThatDeclaresIt()
+    {
+        AssertFinding(Wrap(b =>
+        {
+            var v = b.NewLocal("v", Int);
+            return b.Block(b.Block(b.LocalDecl(v, b.Constant(Int, 1))), b.Do(b.Load(b.LocalAt(v))));
+        }), "local 'v' is used outside the scope that declares it");
+        AssertFinding(Wrap(b =>
+        {
+            var v = b.NewLocal("v", Int);
+            return b.Block(b.If(b.Constant(Bool, true), b.Block(b.LocalDecl(v, b.Constant(Int, 1)))), b.Do(b.Store(b.LocalAt(v), b.Constant(Int, 2))));
+        }), "local 'v' is used outside the scope that declares it");
+        AssertFinding(Wrap(b =>
+        {
+            var e = b.NewLocal("e", ExceptionT);
+            return b.Block(b.Try(b.Block(), [b.Catch(ExceptionT, e, null, b.Block())]), b.Do(b.Load(b.LocalAt(e))));
+        }), "local 'e' is used outside the scope that declares it");
+        // Inside its block, and in a block nested in it, the local is in scope.
+        Assert.Empty(Findings(Wrap(b =>
+        {
+            var v = b.NewLocal("v", Int);
+            return b.Block(b.Block(b.LocalDecl(v, b.Constant(Int, 1)), b.Block(b.Do(b.Load(b.LocalAt(v))))));
+        })));
+    }
+
+    /// <summary>R1-3: the checker never throws, though the tree's own types cannot be computed: an element of a non-array and a dereference of a non-by-ref under an
+    /// operator, a call, a clone and a conditional.</summary>
+    [Fact]
+    public void TheChecker_NeverThrows_OnATreeWhoseTypesCannotBeComputed()
+    {
+        static EmitExpr BadElement(EmitBuilder b) => b.Load(b.ElementAt(b.Constant(Int, 1), b.Constant(Int, 0)));
+        static EmitExpr BadDeref(EmitBuilder b) => b.Load(b.DerefAt(b.Constant(Int, 1)));
+        var record = new PropertyRef(Self, "A", Int, null, new MethodRef(Self, "set_A", [Int], VoidT, false, 0), true);
+        var module = Wrap(b => b.Block(
+            b.Do(b.Binary(BinaryOp.Add, BadElement(b), b.Constant(Int, 1))),
+            b.Do(b.Unary(UnaryOp.Negate, BadDeref(b))),
+            b.Do(b.Call(WriteLine, null, b.Binary(BinaryOp.Multiply, BadDeref(b), BadElement(b)))),
+            b.Do(b.CloneWith(BadElement(b), b.PropertyInit(record, b.Constant(Int, 1)))),
+            b.Do(b.Conditional(b.Constant(Bool, true), BadElement(b), BadDeref(b))),
+            b.Do(b.Store(b.ElementAt(BadElement(b), b.Constant(Int, 0)), b.Constant(Int, 1)))));
+        Assert.Throws<InvalidOperationException>(() => ((ExprStmt)module.Declaration.Types[0].Methods[0].Body!.Statements[0]).Expr.Type);
+        var findings = Findings(module);       // returns, and reports
+        Assert.Contains(findings, f => f.Message.Contains("an element of a value that is no array", StringComparison.Ordinal));
+        Assert.Contains(findings, f => f.Message.Contains("a dereference of a value that is no by-ref", StringComparison.Ordinal));
+        Assert.Throws<EmitTreeCheckException>(() => EmitTreeChecker.CheckOrThrow(module));
+    }
+
+    /// <summary>R1-5: a constant holds a value of exactly its type, in a body and in a declaration.</summary>
+    [Fact]
+    public void AConstant_HoldsAValueOfItsType_OrNullForAReference()
+    {
+        var enumT = new RuntimeType(new TypeRef("System.Runtime", "System", "DayOfWeek", 0));
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(Self, "new Rec { A = 1 }")))), "a constant of type this:Prog holds a String");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(Obj, "boxed")))), "a constant of type object holds a String");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(Int, null)))), "a null constant of int, a value type");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(new ArrayType(Int), new[] { 1 })))), "a constant of type int[] holds a Int32[]");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Constant(enumT, "Monday")))), "holds a String");
+        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Constant(enumT, 1)), b.Do(b.Constant(Str, null)), b.Do(b.Constant(Obj, null)), b.Do(b.Constant(Self, null))))));
+        // A declaration's constants obey the same rule: a field's value, a parameter's default.
+        var b0 = new EmitBuilder();
+        using var scope = b0.Family(EmitFamily.ProgramShell);
+        var field = b0.Stamp(new FieldDecl("F", Int, Nullability.Oblivious, true, true, Visibility.Public, b0.Constant(Int, "seven"), []));
+        var parameter = b0.Stamp(new ParameterDecl("p", Int, Nullability.Oblivious, EmitRefKind.None, b0.Constant(Int, null)));
+        var method = b0.Stamp(new MethodDecl("M", [parameter], VoidT, Nullability.Oblivious, MethodModifiers.Static, Visibility.Public, [], null, b0.Block(), []));
+        var type = b0.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, null, [], [], [field], [method], [], [], [], [], Synthesis.None));
+        var module = new EmitModule([], b0.Stamp(new ModuleDecl("M", [type], [])));
+        AssertFinding(module, "a constant of type int holds a String");
+        AssertFinding(module, "a null constant of int, a value type");
+    }
+
+    /// <summary>R1-6: no two methods of a type share a signature; an overload by parameter type is fine, one by ref kind alone is not (C# overloads on neither ref, in nor out).</summary>
+    [Fact]
+    public void TwoMethodsOfOneSignature_AreRefused_AndAnOverloadIsNot()
+    {
+        static EmitModule Methods(params (string Name, EmitType Parameter, EmitRefKind Kind)[] methods)
+        {
+            var b = new EmitBuilder();
+            using var scope = b.Family(EmitFamily.ProgramShell);
+            var declared = methods.Select(m => b.Stamp(new MethodDecl(m.Name, [b.Stamp(new ParameterDecl("p", m.Kind == EmitRefKind.None ? m.Parameter : new ByRefType(m.Parameter, m.Kind),
+                Nullability.Oblivious, m.Kind, null))], VoidT, Nullability.Oblivious, MethodModifiers.Static, Visibility.Public, [], null, b.Block(), []))).ToImmutableArray();
+            var type = b.Stamp(new TypeDecl("C", TypeDeclKind.Class, Visibility.Public, null, [], [], [], declared, [], [], [], [], Synthesis.None));
+            return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
+        }
+        Assert.Empty(Findings(Methods(("M", Int, EmitRefKind.None), ("M", Long, EmitRefKind.None), ("N", Int, EmitRefKind.None))));
+        AssertFinding(Methods(("M", Int, EmitRefKind.None), ("M", Int, EmitRefKind.None)), "two methods of the type have the signature M`0(int)");
+        AssertFinding(Methods(("M", Int, EmitRefKind.Ref), ("M", Int, EmitRefKind.Out)), "two methods of the type have the signature M`0(byref int)");
+    }
+
+    /// <summary>R1-6: the test hosts check every lowered tree in throwing mode (the plan's D7): this host carries the switch, under the spelling the shared audit asserts.</summary>
+    [Fact]
+    public void ThisTestHost_ChecksEveryLoweredTree()
+    {
+        Assert.Equal(WiseOwl.Cobol.Tests.Shared.Gate.GateLegAudit.CheckEmitTreeSwitch, EmitTreeChecker.TestHostSwitch);
+        Assert.True(EmitTreeChecker.CheckedOnEveryLowering);
     }
 
     // ── the hatch ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

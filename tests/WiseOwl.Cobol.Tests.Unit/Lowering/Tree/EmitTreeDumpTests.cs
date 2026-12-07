@@ -107,6 +107,21 @@ public sealed class EmitTreeDumpTests
             EmitTreeDump.Hash(Wrap(b => b.Block(b.Do(b.Constant(Int, 1))), family: EmitFamily.Move)));
     }
 
+    /// <summary>R1-4: a lone surrogate is escaped, so two trees that differ only in one (a national literal of NX"D800" against NX"DBFF") have different texts and
+    /// different hashes; UTF-8 would otherwise turn both into U+FFFD. A paired surrogate is escaped too, one unit at a time.</summary>
+    [Fact]
+    public void ALoneSurrogate_IsEscaped_SoTwoTreesThatDifferOnlyInOneHashApart()
+    {
+        static EmitModule Holding(string text) => Wrap(b => b.Block(b.Do(b.Call(WriteLine, null, b.Constant(Str, text)))));
+        string low = EmitTreeDump.Dump(Holding("\uD800")), high = EmitTreeDump.Dump(Holding("\uDBFF"));
+        Assert.Contains("\"\\ud800\"", low, StringComparison.Ordinal);
+        Assert.Contains("\"\\udbff\"", high, StringComparison.Ordinal);
+        Assert.NotEqual(EmitTreeDump.Hash(Holding("\uD800")), EmitTreeDump.Hash(Holding("\uDBFF")));
+        Assert.NotEqual(EmitTreeDump.Hash(Holding("\uDC00")), EmitTreeDump.Hash(Holding("\uFFFD")));
+        Assert.Contains("\"\\ud83d\\ude00\"", EmitTreeDump.Dump(Holding("\U0001F600")), StringComparison.Ordinal);
+        Assert.Contains("\"\\ud800\"", EmitTreeDump.Dump(Wrap(b => b.Block(b.Do(b.Constant(new PrimitiveType(Primitive.Char), '\uD800'))))), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AFilesNameIsRelativeToTheDocumentRoot_SoTheTextIsTheSameOnEveryMachine()
     {

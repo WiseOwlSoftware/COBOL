@@ -51,7 +51,8 @@ public static class EmitTreeDump
     public static string Hash(EmitModule module, string? documentRoot = null) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Dump(module, documentRoot))));
 
-    /// <summary>A string as a quoted, escaped literal (the dump's one spelling of text).</summary>
+    /// <summary>A string as a quoted, escaped literal (the dump's one spelling of text): every control character and every UTF-16 surrogate is a <c>\uXXXX</c> escape,
+    /// so distinct strings stay distinct after the UTF-8 encoding <see cref="Hash"/> takes.</summary>
     internal static string Quote(string text)
     {
         var sb = new StringBuilder(text.Length + 2).Append('"');
@@ -63,7 +64,9 @@ public static class EmitTreeDump
                 case '\n': sb.Append("\\n"); break;
                 case '\r': sb.Append("\\r"); break;
                 case '\t': sb.Append("\\t"); break;
-                case < ' ' or '\u007f': sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture)); break;
+                // A surrogate is escaped too, paired or not: Hash encodes the text as UTF-8, whose replacement fallback maps every lone surrogate to U+FFFD,
+                // so a raw one would make two different trees hash alike.
+                case < ' ' or '\u007f' or (>= '\ud800' and <= '\udfff'): sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture)); break;
                 default: sb.Append(c); break;
             }
         return sb.Append('"').ToString();

@@ -195,7 +195,7 @@ public static class EmitTypeText
     public static bool Same(EmitType a, EmitType b) => ReferenceEquals(a, b) || Format(a) == Format(b);
 
     /// <summary>The C# keyword of a primitive (<c>int</c>, <c>string</c>), which is also its canonical spelling; one per <see cref="Primitive"/>, in its order
-    /// (<c>EmitTypeTests</c> holds the two aligned).</summary>
+    /// (<c>EmitTreeDumpTests.ThePrimitiveNames_AlignWithThePrimitiveEnum</c> holds the two aligned).</summary>
     private static readonly string[] s_primitiveNames =
         ["void", "bool", "char", "sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "Int128", "UInt128", "float", "double", "decimal", "string", "object"];
 

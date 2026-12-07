@@ -28,12 +28,16 @@ public sealed class RoslynBackend : CodeGenBackend
     /// canonical text of the lowered module, under the verdict of <see cref="EmitTreeChecker"/>. A debugging aid: the file is neither the program nor a cache input.</summary>
     public bool EmitTree { get; init; }
 
-    /// <summary>The <c>--emit-tree</c> file: a comment line per checker finding (or one saying there is none), then the canonical dump.</summary>
+    /// <summary>The <c>--emit-tree</c> file: a comment line per checker finding (or one saying there is none), then the canonical dump. The checker never throws, so a
+    /// defective tree still yields its findings; when the dump itself refuses a defective tree (a constant holding a value it has no spelling for, which the checker
+    /// has already reported), the file says so where the dump would be.</summary>
     internal static string TreeFile(EmitModule module, string? documentRoot)
     {
         var findings = EmitTreeChecker.Check(module);
-        string verdict = findings.IsEmpty ? "# tree check: clean\n" : $"# tree check: {findings.Length} finding(s)\n" + string.Concat(findings.Select(f => $"#   {f}\n"));
-        return verdict + EmitTreeDump.Dump(module, documentRoot);
+        if (findings.IsEmpty) return "# tree check: clean\n" + EmitTreeDump.Dump(module, documentRoot);
+        string verdict = $"# tree check: {findings.Length} finding(s)\n" + string.Concat(findings.Select(f => $"#   {f}\n"));
+        try { return verdict + EmitTreeDump.Dump(module, documentRoot); }
+        catch (InvalidOperationException refused) { return verdict + $"# the dump cannot print this tree: {refused.Message}\n"; }
     }
 
     /// <inheritdoc/>

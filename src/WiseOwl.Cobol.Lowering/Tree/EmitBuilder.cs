@@ -172,7 +172,8 @@ public sealed class EmitBuilder
     /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
 
-    /// <summary>Attach a comment to a statement.</summary>
-    public T Commented<T>(T statement, string text, CommentPlacement placement = CommentPlacement.EndOfLine) where T : EmitStmt =>
-        (T)statement.WithComment(new Comment(text, placement) { Origin = Current });
+    /// <summary>Attach a comment to a statement: a copy of the same kind. (Not generic: an open type parameter beside a string reads as a name lookup to
+    /// <c>NameTableOwnershipDriftTests</c> rule (3), and a comment is no COBOL name.)</summary>
+    public EmitStmt Commented(EmitStmt statement, string text, CommentPlacement placement = CommentPlacement.EndOfLine) =>
+        statement.WithComment(new Comment(text, placement) { Origin = Current });
 }
