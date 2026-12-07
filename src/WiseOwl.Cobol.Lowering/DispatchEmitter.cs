@@ -352,7 +352,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // pc-range synthesis wave, so a non-F3-PERFORM unit's array is byte-identical.
         if (decls.Count > 0 || hasF3Perform)
         {
-            w.Line($"{(asLocal ? "" : "private readonly ")}bool[] __useActive = new bool[{decls.Count + f3Handlers}];   // §2023:14.9.49.4 GR2 re-entrancy guards");
+            w.Line($"{(asLocal ? "" : "private readonly ")}bool[] {DispatchState.UseActiveField} = new bool[{decls.Count + f3Handlers}];   // §2023:14.9.49.4 GR2 re-entrancy guards");
             if (ecState.Active)
                 // The EC-model form: __RunUse RETURNS the declarative's resume action (the dispatch result
                 // protocol — EcEmitter): a RESUME statement unwinds via ResumeSignal (§2023:14.9.33; the

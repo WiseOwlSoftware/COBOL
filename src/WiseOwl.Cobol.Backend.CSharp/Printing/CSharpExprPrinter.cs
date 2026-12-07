@@ -98,7 +98,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitPlaceVisitor<string>.Visit(LocalPlace n) => n.Local.Name;
 
-    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => throw Unbuilt(n);
+    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => n.Name;
 
     string IEmitPlaceVisitor<string>.Visit(ThisPlace n) => "this";
 

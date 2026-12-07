@@ -19,6 +19,9 @@ internal sealed class TreeEmission
     /// <summary>The typed twin of <c>PlaceRenderer</c>'s elementary access, built over <see cref="Builder"/> for the unit's program class.</summary>
     public PlaceTree Places { get; }
 
+    /// <summary>The program class the unit's code stands in: the declaring type of the fields the program shell declares (<c>__asCalled</c>, <c>__useActive</c>).</summary>
+    public ModuleType Self { get; }
+
     /// <param name="selfType">The qualified name of the program class the unit's code stands in.</param>
     /// <param name="staticRootFields">The unit's static root fields (<c>StorageTierSlice.StaticRootFields</c>): a name in neither set is an instance member.</param>
     /// <param name="staticIndexCells">The unit's static index cells (<c>StorageTierSlice.StaticIndexCells</c>).</param>
@@ -26,6 +29,7 @@ internal sealed class TreeEmission
     public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlySet<string> ownProfiles)
     {
         Builder = new EmitBuilder();
+        Self = new ModuleType(selfType);
         Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, ownProfiles);
     }
 }

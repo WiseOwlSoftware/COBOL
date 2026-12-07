@@ -204,11 +204,13 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, instanceField)))), isStatic: false, fields: fields), "instance field 'count' has no instance");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), staticField)))), fields: fields), "static field 'total' is accessed through an instance");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ThisAt(Self)))), isStatic: true), "this is used where there is no instance");
-        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(3, Int))))), "parameter 3 does not exist");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(3, "p", Int))))), "parameter 3 does not exist");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(0, "q", Int)))), parameters: [new ParameterDecl("p", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+            "parameter 0 is named 'p', not 'q'");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.ElementAt(b.Constant(Int, 1), b.Constant(Int, 0)))))), "an element of a value that is no array");
         AssertFinding(Wrap(b => b.Block(b.Do(b.Load(b.DerefAt(b.Constant(Int, 1)))))), "a dereference of a value that is no by-ref");
         Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), instanceField)))), isStatic: false, fields: fields)));
-        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(0, Int)))), parameters: [new ParameterDecl("p", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }])));
+        Assert.Empty(Findings(Wrap(b => b.Block(b.Do(b.Load(b.ParamAt(0, "p", Int)))), parameters: [new ParameterDecl("p", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }])));
     }
 
     // ── locals and definite assignment ───────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -20,8 +20,9 @@ public sealed record LocalPlace(Local Local) : EmitPlace
     public override EmitType Type => Local.Type;
 }
 
-/// <summary>The enclosing method's parameter at <paramref name="Index"/>.</summary>
-public sealed record ParamPlace(int Index, EmitType ParameterType) : EmitPlace
+/// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>: the IL printer reads the index,
+/// the C# printer the name, and the checker holds both to the method's <see cref="ParameterDecl"/> (kb/Work PB6893).</summary>
+public sealed record ParamPlace(int Index, string Name, EmitType ParameterType) : EmitPlace
 {
     /// <inheritdoc/>
     public override EmitType Type => ParameterType;

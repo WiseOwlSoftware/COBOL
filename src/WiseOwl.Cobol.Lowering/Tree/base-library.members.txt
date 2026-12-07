@@ -12,3 +12,8 @@ static ~[System.Runtime]System.Int128::op_Implicit(u8)~[System.Runtime]System.In
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)i8
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)u8
 static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
+#
+# STOP literal (Verbs/TerminationNodes.cs): the X3.23-1985 operator message is one line written to the standard error stream (the text's
+# global::System.Console.Error.WriteLine(literal)).
+static [System.Console]System.Console::get_Error()[System.Runtime]System.IO.TextWriter
+instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
