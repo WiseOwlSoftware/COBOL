@@ -8,7 +8,10 @@ group, window, register, expression or current-record operand keeps its text, an
 reason (`FunctionDeviceText` reads every value from `NumericRenderer`'s text lanes, which convert with the arithmetic families). The
 Console and TextWriter members join `Tree/base-library.members.txt`; `RuntimeRefsDriftTests` now resolves a base-library type by the
 assembly its line names, and `EmitTreeLoweringTests.ThePrintedText_IsTheReplayOfTheRecording` reads a converted statement as its
-printed line. `DisplayNodesTests` holds the shape.
+printed line. `DisplayNodesTests` holds the shape. Review round 1: the folded-literal arm of `FunctionDeviceText` (the ALGEBRAIC
+family, `FUNCTION HIGHEST-ALGEBRAIC (S)`) converts too, as `CobolNum.DeviceFunctionText` of `NumericMove.Literal`'s value; the
+`--numeric-display` form is read once by `EmitDisplay` and handed to both paths (`NumericDisplayFormDriftTests`); the SYSERR citation
+is §2023:14.9.11.3 SR2.
 
 Proof: `python scripts/arch/compare_oracle.py --conversion --families Display` printed `=== ARCH-ORACLE: CONVERSION — 7603 of 24324
 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 70b5f0184e5e, new

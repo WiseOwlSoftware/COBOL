@@ -40,6 +40,7 @@ public sealed class DisplayNodesTests
                    DISPLAY S W WITH NO ADVANCING.
                    DISPLAY X E B F UPON ERRDEV.
                    DISPLAY SPACE ALL "*" 42.
+                   DISPLAY FUNCTION HIGHEST-ALGEBRAIC(S).
                    DISPLAY FUNCTION MAX(A S).
                    DISPLAY G.
                    STOP RUN.
@@ -52,13 +53,13 @@ public sealed class DisplayNodesTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The four DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
+    /// <summary>The five DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
     [Fact]
     public void EveryDisplayOfTheClass_IsOneDisplayStatementNode_AndNoOtherDisplayIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display).ToList();
-        Assert.Equal(4, nodes.Count);
+        Assert.Equal(5, nodes.Count);
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
@@ -67,7 +68,7 @@ public sealed class DisplayNodesTests
 
     /// <summary>The printed statements: a fixed-point item in the decimal device form (its carrier widened to <c>Int128</c>, B2), an alphanumeric or edited item as its characters,
     /// a boolean item checked (§2023:14.6.13.2 GR1), a float through its display image, a figurative as one character (§2023:14.9.11.4 GR3) and an <c>ALL literal</c> once, and a mnemonic bound to
-    /// SYSERR writing the standard-error stream.</summary>
+    /// SYSERR writing the standard-error stream; a call the binder folded to a literal shows the temporary its value describes (DOC-A.1-92).</summary>
     [Fact]
     public void TheConvertedDisplays_PrintAsTheDevicesWrite()
     {
@@ -78,6 +79,7 @@ public sealed class DisplayNodesTests
             "global::System.Console.Write(CobolNum.DisplayDecimal((Int128)(S), _P_",
             "global::System.Console.Error.WriteLine(X + E + CobolBool.Sending(B) + CobolFloat.Display(F));",
             "global::System.Console.WriteLine(new string(' ', 1) + \"*\" + \"42\");",
+            "global::System.Console.WriteLine(CobolNum.DeviceFunctionText((Int128)(999L), 0, false));",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
