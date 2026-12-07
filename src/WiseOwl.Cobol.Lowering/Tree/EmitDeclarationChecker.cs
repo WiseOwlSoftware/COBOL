@@ -331,13 +331,27 @@ internal static class EmitDeclarationChecker
                 Explicit(p, p.ExplicitInterface!, p.Name, true, [], p.Type, p.IsStatic, p.Visibility);
 
             // an interface member a derived interface of the set gives a body (C#: `interface IProg : ISel { int ISel.D(string s) => -1; }`) is implemented by default (review R1-1)
-            var byDefault = closure.Keys.SelectMany(k => RuntimeInterfaceMembers.DefaultBodiesOf(k)).ToHashSet(StringComparer.Ordinal);
+            // by signature (an overload's default releases that overload alone); two interfaces of the set that each give one and neither inherits the other make the
+            // member ambiguous (CS8705; an AmbiguousImplementationException at run time, review r2 R2-2)
+            var byDefault = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (string k in closure.Keys.OrderBy(k => k, StringComparer.Ordinal))
+                foreach (string d in RuntimeInterfaceMembers.DefaultBodiesOf(k))
+                {
+                    if (!byDefault.TryGetValue(d, out var givers)) byDefault[d] = givers = [];
+                    givers.Add(k);
+                }
+            foreach (var (d, givers) in byDefault.OrderBy(b => b.Key, StringComparer.Ordinal))
+                for (int i = 0; i < givers.Count; i++)
+                    for (int j = i + 1; j < givers.Count; j++)
+                        if (!Inherits(givers[i], givers[j]) && !Inherits(givers[j], givers[i]))
+                            Report(type, qualified, $"D17: {givers[i]} and {givers[j]} each give a default body for {d.Replace("|", ".")}, and neither inherits the other, so no implementation is most specific (CS8705)");
+            bool Inherits(string derived, string baseKey) => RuntimeInterfaceMembers.BasesByKey(derived).Contains(baseKey);
             foreach (var (key, members) in closure.OrderBy(c => c.Key, StringComparer.Ordinal))
                 foreach (var member in members.Where(m => m.IsAbstract))
                 {
                     string name = $"{key}.{member.Name}";
                     if (member.IsStaticAbstract) { Report(type, qualified, $"D17: {name} is static abstract, which the checker does not model: a type that lists its interface is refused rather than passed"); continue; }
-                    if (byDefault.Contains(key + "|" + member.Name)) continue;
+                    if (byDefault.ContainsKey(key + "|" + RuntimeInterfaceMembers.SignatureKey(member.Name, member.IsProperty ? [] : member.Parameters))) continue;
                     if (member.IsProperty && member.HasSetter) { Report(type, qualified, $"D17: {name} has a setter, which a get-only property cannot implement"); continue; }
                     bool Fits(MethodDecl m) => m.Name == member.Name && m.Parameters.Select(x => RuntimeInterfaceMembers.Shape(x.Type)).SequenceEqual(member.Parameters) && RuntimeInterfaceMembers.Shape(m.Return) == member.Type;
                     bool FitsProperty(PropertyDecl p) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;

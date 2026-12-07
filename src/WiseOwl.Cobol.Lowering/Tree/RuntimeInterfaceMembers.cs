@@ -50,6 +50,10 @@ internal static class RuntimeInterfaceMembers
     public static ImmutableArray<string>? Bases(TypeRef type) =>
         Resolve(type) is { IsInterface: true } t ? s_bases.GetOrAdd(Key(type), _ => [.. t.GetInterfaces().Select(i => i.FullName!).OrderBy(x => x, StringComparer.Ordinal)]) : null;
 
+    /// <summary>The keys of every interface the interface <paramref name="key"/> names inherits (empty when the runtime has none).</summary>
+    public static ImmutableArray<string> BasesByKey(string key) =>
+        s_bases.GetOrAdd(key, _ => ByKey(key) is { IsInterface: true } t ? [.. t.GetInterfaces().Select(i => i.FullName!).OrderBy(x => x, StringComparer.Ordinal)] : []);
+
     /// <summary>The members of the interface the key names (a key <see cref="Bases"/> gave), or null when the runtime has none.</summary>
     public static ImmutableArray<InterfaceMember>? DeclaredByKey(string key) =>
         s_declared.GetOrAdd(key, _ => ByKey(key) is { IsInterface: true } t ? Members(t) : null);
@@ -58,7 +62,8 @@ internal static class RuntimeInterfaceMembers
 
     /// <summary>⛔ THE BASE MEMBERS AN INTERFACE GIVES A BODY (kb/Work PB6879, review R1-1): C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
     /// class that lists <c>IProg</c> needs no <c>D</c> (CS0535 asks for a most-specific implementation among the class's interfaces, default bodies included). Each is the interface's own
-    /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member</c> for each.</summary>
+    /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member(parameter shapes)</c> for each, so a default for one overload
+    /// releases that overload alone (review r2, R2-2).</summary>
     public static FrozenSet<string> DefaultBodiesOf(string key) => s_defaults.GetOrAdd(key, _ =>
     {
         var supplied = new HashSet<string>(StringComparer.Ordinal);
@@ -68,19 +73,28 @@ internal static class RuntimeInterfaceMembers
                 int dot = m.Name.LastIndexOf('.');
                 if (dot <= 0) continue;
                 string member = m.Name[(dot + 1)..];
-                supplied.Add(m.Name[..dot] + "|" + (member.StartsWith("get_", StringComparison.Ordinal) ? member[4..] : member));
+                bool getter = member.StartsWith("get_", StringComparison.Ordinal);
+                supplied.Add(m.Name[..dot] + "|" + SignatureKey(getter ? member[4..] : member, getter ? [] : [.. m.GetParameters().Select(Shape)]));
             }
         return supplied.ToFrozenSet(StringComparer.Ordinal);
     });
+
+    /// <summary>The key of one member signature, as <see cref="DefaultBodiesOf"/> and the checker both write it.</summary>
+    public static string SignatureKey(string name, IEnumerable<string> parameters) => name + "(" + string.Join(", ", parameters) + ")";
 
     private static ImmutableArray<InterfaceMember> Members(Type iface)
     {
         const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         var members = new List<InterfaceMember>();
-        foreach (var m in iface.GetMethods(All | BindingFlags.Static).Where(m => !m.IsSpecialName && (m.IsAbstract || !m.IsStatic)))
+        foreach (var m in iface.GetMethods(All | BindingFlags.Static).Where(m => (!m.IsSpecialName && (m.IsAbstract || !m.IsStatic)) || (m.IsStatic && m.IsAbstract && m.Name.StartsWith("op_", StringComparison.Ordinal))))
             members.Add(new(iface.FullName!, m.Name, [.. m.GetParameters().Select(Shape)], Shape(m.ReturnType), false, m.IsAbstract, false, m.IsStatic && m.IsAbstract));
         foreach (var p in iface.GetProperties(All))
         {
+            if ((p.GetMethod ?? p.SetMethod) is { IsStatic: true, IsAbstract: true })      // a static abstract property: refused by D17, never skipped
+            {
+                members.Add(new(iface.FullName!, p.Name, [], Shape(p.PropertyType), true, true, p.SetMethod is not null, true));
+                continue;
+            }
             if (p.GetMethod is not { IsStatic: false } getter || p.GetIndexParameters().Length != 0) continue;
             members.Add(new(iface.FullName!, p.Name, [], Shape(p.PropertyType), true, getter.IsAbstract || (p.SetMethod?.IsAbstract ?? false), p.SetMethod is not null));
         }
