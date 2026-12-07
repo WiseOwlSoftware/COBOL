@@ -47,7 +47,7 @@ internal static class ChoiceIndicators
     /// has no clause to cite and the message names §2023's, printed with its own standard (<see cref="EditionInfo.Designated"/>),
     /// never a 1985 locator composed from the later clause number, which no 1985 text holds.</param>
     public static T? AtMostOnce<T>(EditionContext edition, T[] occurrences,
-                                   string statement, string alternative, string clause, string? clause1985, string? construct)
+                                   string statement, string alternative, string clause, string? clause1985, ConstructDialectStatus? construct)
         where T : ParserRuleContext
     {
         string later = $"§2023:{clause}";
@@ -77,9 +77,9 @@ internal static class ChoiceIndicators
     /// not also applied to a phrase the edition lacks, so the program draws one error per construct, not the gate's and a COBOL2104
     /// citing a later standard.</param>
     public static void AtMostOnce(EditionContext edition, int count, string statement, string alternative, string format,
-                                  string? construct)
+                                  ConstructDialectStatus? construct)
     {
-        if (count > 1 && !(construct is not null && ConstructRegistry.GateErrorCodeAt(edition.Edition, construct) is not null))
+        if (count > 1 && !(construct is not null && ConstructRegistry.GateErrorCodeAt(edition.Edition, construct.Id) is not null))
             edition.Error(DiagnosticCatalog.ChoiceAlternativeRepeated,
                 $"{statement}: {alternative} is specified {count} times; {format}'s general "
                 + edition.Edition.Cite(
@@ -103,7 +103,7 @@ internal static class ChoiceIndicators
     /// <param name="clause">The subclause whose general format prints the pair.</param>
     /// <param name="construct">The construct row the edition gate reports the FOR phrases under (see the count overload of <c>AtMostOnce</c>).</param>
     public static (T? Alphanumeric, T? National) ForPhrasePair<T>(EditionContext edition, T[] forPhrases,
-        Func<T, bool> isNational, string statement, string clause, string construct) where T : ParserRuleContext
+        Func<T, bool> isNational, string statement, string clause, ConstructDialectStatus construct) where T : ParserRuleContext
     {
         var alnum = AtMostOnce(edition, forPhrases.Where(f => !isNational(f)).ToArray(), statement,
             "the FOR ALPHANUMERIC phrase", clause, clause1985: null, construct);
@@ -126,7 +126,7 @@ internal static class ChoiceIndicators
     /// <returns>The alphabet-name WORDS as written, so each is identified through the symbol table where it stands.</returns>
     public static (ParserRuleContext? Alphanumeric, ParserRuleContext? National) AlphabetPair<T>(EditionContext edition, T[] forPhrases,
         Func<T, bool> isNational, Func<T, ParserRuleContext> alphabetOf, IReadOnlyList<ParserRuleContext> isForm,
-        string statement, string clause, string construct) where T : ParserRuleContext
+        string statement, string clause, ConstructDialectStatus construct) where T : ParserRuleContext
     {
         if (forPhrases.Length == 0)
             return (isForm.Count > 0 ? isForm[0] : null, isForm.Count > 1 ? isForm[1] : null);

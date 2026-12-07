@@ -440,7 +440,7 @@ public sealed partial class FileControlBinder
         if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
-            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", Constructs.FileCollatingClause2002);
+            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", ConstructRegistry.Row(Constructs.FileCollatingClause2002));
         file.FileLevelCollating = (alnumWord?.GetText(), natWord?.GetText());
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
         _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
