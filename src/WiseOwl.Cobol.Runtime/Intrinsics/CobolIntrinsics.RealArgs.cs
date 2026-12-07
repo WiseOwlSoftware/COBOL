@@ -58,19 +58,24 @@ namespace WiseOwl.Cobol.Runtime;
 public static partial class CobolIntrinsics
 {
     /// <summary>§2023:15.7 ABS — the absolute value of a floating-point argument.</summary>
+    [GeneratedCodeCallable]
     public static double AbsReal(double v) => Math.Abs(v);
 
     /// <summary>§2023:15.81 SIGN — −1 / 0 / +1. Mirrors the exact body: only a value that IS zero returns 0, so a
     /// negative zero reports 0 rather than −1 (IEEE −0.0 compares equal to 0.0).</summary>
+    [GeneratedCodeCallable]
     public static long SignOfReal(double v) => v > 0 ? 1 : v < 0 ? -1 : 0;
 
     /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (a FLOOR, so −3.5 gives −4).</summary>
+    [GeneratedCodeCallable]
     public static double FloorReal(double v) => Math.Floor(v);
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (so −3.5 gives −3, unlike §2023:15.44).</summary>
+    [GeneratedCodeCallable]
     public static double TruncateReal(double v) => Math.Truncate(v);
 
     /// <summary>§2023:15.42 FRACTION-PART — argument minus its integer part, keeping the argument's sign.</summary>
+    [GeneratedCodeCallable]
     public static double FractionPartReal(double v) => v - Math.Truncate(v);
 
     /// <summary>§2023:15.77 REM — the TRUNCATED remainder, whose result takes the sign of argument-1
@@ -81,12 +86,15 @@ public static partial class CobolIntrinsics
     /// site per rule, fix-queue PB32), and computes C#'s <c>%</c> on the two doubles — IEC 60559's exact truncated
     /// remainder, which IS §2023:15.77.4's value; the literal <c>a − (b × truncate(a / b))</c> cancels catastrophically
     /// once <c>b·⌊a/b⌋</c> passes 2⁵³ (fix-queue PB65's sweep).</summary>
+    [GeneratedCodeCallable]
     public static double RemReal(double a, double b) => b == 0 ? RemZeroDivisor() : a % b;
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule, kb/Work PB2635).</summary>
+    [GeneratedCodeCallable]
     public static double MaxReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), true, "MAX")];
 
     /// <summary>§2023:15.63 MIN — the leftmost argument with the least value.</summary>
+    [GeneratedCodeCallable]
     public static double MinReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), false, "MIN")];
 
     // ⛔ THE binary64 LIST BODIES FORM THEIR EQUIVALENT ARITHMETIC EXPRESSION IN THE binary64 INTERMEDIATE (kb/Work
@@ -112,6 +120,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.88 SUM.</summary>
+    [GeneratedCodeCallable]
     public static double SumReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "SUM");
@@ -121,6 +130,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.76 RANGE — MAX minus MIN.</summary>
+    [GeneratedCodeCallable]
     public static double RangeReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "RANGE");
@@ -129,6 +139,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.61 MEDIAN — the middle value of the sorted arguments; the mean of the two middle values when
     /// the count is even (§2023:15.61.4).</summary>
+    [GeneratedCodeCallable]
     public static double MedianReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "MEDIAN");
@@ -139,6 +150,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.62 MIDRANGE — the mean of the greatest and least arguments.</summary>
+    [GeneratedCodeCallable]
     public static double MidrangeReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "MIDRANGE");
@@ -146,6 +158,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>§2023:15.60 MEAN — the arithmetic mean of the arguments.</summary>
+    [GeneratedCodeCallable]
     public static double MeanReal(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "MEAN");
@@ -157,6 +170,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>§2023:15.71 ORD-MAX — the 1-based ORDINAL POSITION of the greatest argument, leftmost on a tie
     /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count — not the arguments — bounds the result.</summary>
+    [GeneratedCodeCallable]
     public static double OrdMaxReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), true, "ORD-MAX") + 1;
 
     /// <summary>
@@ -175,11 +189,13 @@ public static partial class CobolIntrinsics
     /// the LEAP-SECOND state reaches here for the same reason it reaches them: §2023:7.3.17.4 GR4/GR5 is what sets
     /// the bound.</para>
     /// </remarks>
+    [GeneratedCodeCallable]
     public static double CombinedDatetimeReal(double integerDate, double seconds, bool leapSecond = false) =>
         CobolDate.CombinedDatetimeOutOfRangeReal(integerDate, seconds, leapSecond)
             ? 0
             : integerDate + (seconds / 100000.0);
 
     /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal position of the least argument, leftmost on a tie.</summary>
+    [GeneratedCodeCallable]
     public static double OrdMinReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), false, "ORD-MIN") + 1;
 }

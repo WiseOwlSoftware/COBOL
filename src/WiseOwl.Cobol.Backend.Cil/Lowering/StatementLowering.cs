@@ -28,7 +28,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
 {
     private readonly ProgramLowering _program;
     private readonly IlModule _module;
-    private readonly RuntimeCatalog _catalog;
+    private readonly ReferenceImporter _imports;
     private readonly BoundUnit _unit;
     private readonly BackendOptions _options;
     private readonly RefusalLog _refusals;
@@ -37,12 +37,12 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     private readonly Dictionary<string, IlDocument> _documents = new(StringComparer.Ordinal);
     private IlLocal? _initialEvaluation;
 
-    public StatementLowering(ProgramLowering program, IlModule module, RuntimeCatalog catalog, BoundUnit unit, BackendOptions options,
+    public StatementLowering(ProgramLowering program, IlModule module, ReferenceImporter imports, BoundUnit unit, BackendOptions options,
         RefusalLog refusals, IlBodyBuilder il, int directArgument)
     {
         _program = program;
         _module = module;
-        _catalog = catalog;
+        _imports = imports;
         _unit = unit;
         _options = options;
         _refusals = refusals;
@@ -86,14 +86,14 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
                 && !(operand is BoundFieldOperand field && _program.ItemOf(field.Place) is not null))
                 return Refuse(n, "an operand that is neither an alphanumeric literal nor an elementary numeric DISPLAY integer item");
 
-        MethodInfo write;
+        MemberEntry write;
         if (n.ToStdErr)
         {
-            _il.Emit(IlOp.Call, _catalog.Ref(_catalog.Getter(typeof(Console), nameof(Console.Error))));
-            write = _catalog.Method(typeof(TextWriter), n.NoAdvancing ? nameof(TextWriter.Write) : nameof(TextWriter.WriteLine), typeof(string));
+            _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Console.get_Error));
+            write = n.NoAdvancing ? RuntimeMembers.TextWriter.Write : RuntimeMembers.TextWriter.WriteLine;
         }
         else
-            write = _catalog.Method(typeof(Console), n.NoAdvancing ? nameof(Console.Write) : nameof(Console.WriteLine), typeof(string));
+            write = n.NoAdvancing ? RuntimeMembers.Console.Write : RuntimeMembers.Console.WriteLine;
 
         int count = n.Operands.Count;
         IlType text = IlPrimitiveType.Of(IlPrimitive.String);
@@ -105,7 +105,12 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
             case <= 4:
                 foreach (BoundOperand operand in n.Operands) EmitDeviceForm(operand);
                 if (count > 1)
-                    _il.Emit(IlOp.Call, _catalog.Ref(_catalog.Method(typeof(string), nameof(string.Concat), [.. Enumerable.Repeat(typeof(string), count)])));
+                    _il.Emit(IlOp.Call, _imports.Method(count switch
+                    {
+                        2 => RuntimeMembers.String.Concat_String_String,
+                        3 => RuntimeMembers.String.Concat_String_String_String,
+                        _ => RuntimeMembers.String.Concat_String_String_String_String,
+                    }));
                 break;
             default:
                 _il.Emit(IlOp.Ldc_I4, count);
@@ -117,10 +122,10 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
                     EmitDeviceForm(n.Operands[i]);
                     _il.Emit(IlOp.Stelem_Ref);
                 }
-                _il.Emit(IlOp.Call, _catalog.Ref(_catalog.Method(typeof(string), nameof(string.Concat), typeof(string[]))));
+                _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.String.Concat_StringArray));
                 break;
         }
-        _il.Emit(n.ToStdErr ? IlOp.Callvirt : IlOp.Call, _catalog.Ref(write));
+        _il.Emit(n.ToStdErr ? IlOp.Callvirt : IlOp.Call, _imports.Method(write));
         return false;
     }
 
@@ -135,7 +140,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
         EmitRead(item);
         _il.Emit(IlOp.Ldsflda, item.Profile);
         _il.Emit(IlOp.Ldc_I4, _unit.Data.Configuration.DecimalPointIsComma ? 1 : 0);
-        _il.Emit(IlOp.Call, _catalog.Ref(_catalog.NumDisplayDecimal));
+        _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.CobolNum.DisplayDecimal_Int128_RefNumProfile_Boolean));
     }
 
     // ── MOVE (§2023:14.9.25) ──────────────────────────────────────────────────────────────────────────────────────────
@@ -216,8 +221,8 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
             if (_program.ItemOf(receiver.Place) is not { Wide: false })
                 return Refuse(n, "a receiving operand that is not an elementary numeric DISPLAY integer item of at most 18 digits");
 
-        IlMethod add = _catalog.Ref(_catalog.Int128Add);
-        _initialEvaluation ??= _il.DeclareLocal(_catalog.Ref(typeof(Int128)), "__ie");
+        IlMethod add = _imports.Method(RuntimeMembers.Int128.op_Addition);
+        _initialEvaluation ??= _il.DeclareLocal(_imports.Type(RuntimeMembers.Types.Int128), "__ie");
         for (int i = 0; i < n.Addends.Count; i++)
         {
             if (n.Addends[i] is BoundNumLiteral literal)
@@ -251,7 +256,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     public bool Visit(BoundStop n)
     {
         if (n.Status is not null) return Refuse(n, "a WITH STATUS phrase");
-        _il.Emit(IlOp.Newobj, _catalog.Ref(_catalog.Constructor(typeof(StopRun))));
+        _il.Emit(IlOp.Newobj, _imports.Method(RuntimeMembers.StopRun.New));
         _il.Emit(IlOp.Throw);
         return true;
     }
@@ -273,7 +278,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     {
         _il.EmitArgument(IlOp.Ldarg, 0);
         _il.Emit(IlOp.Ldfld, item.Field);
-        if (!item.Wide) _il.Emit(IlOp.Call, _catalog.Ref(_catalog.Int128FromInt64));
+        if (!item.Wide) _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Implicit_Int64));
     }
 
     /// <summary>Store into <paramref name="receiver"/> the integer <paramref name="pushValue"/> pushes (an
@@ -285,8 +290,8 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
         _il.Emit(IlOp.Ldc_I4, 0);
         _il.Emit(IlOp.Ldsflda, receiver.Profile);
         _il.Emit(IlOp.Ldc_I4, (int)rounding);
-        _il.Emit(IlOp.Call, _catalog.Ref(_catalog.NumStore));
-        if (!receiver.Wide) _il.Emit(IlOp.Call, _catalog.Ref(_catalog.Int128ToInt64));
+        _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding));
+        if (!receiver.Wide) _il.Emit(IlOp.Call, _imports.Method(RuntimeMembers.Int128.op_Explicit_Int128_Returns_Int64));
         _il.Emit(IlOp.Stfld, receiver.Field);
     }
 }

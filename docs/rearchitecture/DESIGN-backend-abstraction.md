@@ -226,46 +226,56 @@ source-generated from `[BoundNode]`. Those interfaces + the generated `Accept<T>
 The **exhaustiveness guarantee is inherited for free**: a new `BoundStatement` leaf is a compile error in *both*
 `StatementEmitter` and `CilStatementEmitter` — the source generator forces every back end's visitor to add an arm.
 
-### 2.3 One runtime, one ABI catalogue — how both backends call `WiseOwl.Cobol.Runtime`
+### 2.3 One runtime, one ABI catalogue — how a CIL back end names `WiseOwl.Cobol.Runtime` and the base library
 
-`DESIGN-codegen-backend.md §3`'s `RuntimeApi` returns **C# fragment strings** — correct for Roslyn, useless for a CIL writer
-(which needs member references). To keep the singular-pattern rule (`feedback_one_mechanism_per_job`) across two backends,
-split it into a **neutral catalogue** + one thin renderer per back end family:
+> **Replaced 2026-12-06 (kb/Work PB6850, plan W1-9 of PB6838).** This section sketched a hand-written `RuntimeMembers` of
+> `typeof`/`nameof` descriptors beside one thin renderer per back end. The catalogue is now **generated from compiled
+> symbols**, and the CIL writers import references from it by signature. The two names `RuntimeAbi` (the runtime's
+> version and call ABI) and `RuntimeMembers` (the catalogue) stay distinct, as in the 2026-10-07 amendment.
 
-> **Amended 2026-10-07 (DESIGN-architecture-review §8.3 (9), R1 Draft 3):** the catalogue is named `RuntimeMembers`, not
-> `RuntimeAbi`. The owner-approved `DESIGN-external-repository.md` (2026-10-05, the later decision) has the RUNTIME
-> declare `RuntimeAbi` (its `Version` and `CallAbi`, read by `ProgramTable.RegisterModule`), and two types of one name
-> would meet in every emitter that has `using WiseOwl.Cobol.Runtime` (CS0104). Nothing else in this section changes.
+`RuntimeApi` (`Lowering/Roslyn/RuntimeApi.cs`) returns C# fragment strings, which is right for the C# printer and useless to
+a CIL writer, which needs a reference to a member: its declaring type, its name and its exact signature. One catalogue
+serves it, and nothing in a compile reads a reflection object or looks a member up by name:
 
-```csharp
-// SHARED (WiseOwl.Cobol.Compiler) — the ONE typed description of the runtime ABI, nameof-anchored.
-public static class RuntimeMembers
-{
-    // Each member is a typed descriptor: declaring type + method name + arity, anchored to the real symbol so a
-    // runtime rename is a COMPILE error here (the single codegen↔runtime contract, for BOTH backends).
-    public static readonly RuntimeMember NumStore        = M(typeof(CobolNum),    nameof(CobolNum.Store));
-    public static readonly RuntimeMember NumFormatDisplay= M(typeof(CobolNum),    nameof(CobolNum.FormatDisplay));
-    public static readonly RuntimeMember StrRefMod       = M(typeof(CobolString), nameof(CobolString.RefMod));
-    public static readonly RuntimeMember StrSpliceInto   = M(typeof(CobolString), nameof(CobolString.SpliceInto));
-    // … one per emitted runtime member (~60) …
-}
-public sealed record RuntimeMember(Type Declaring, string Name /* + arity/overload key */);
-```
+- **The runtime marks what generated code may call.** `[GeneratedCodeCallable]` (`WiseOwl.Cobol.Runtime`) is applied to
+  each public member and type a compiled program names: a method, a constructor, a property (both accessors), a field, a
+  type. Its drift test is D3 (below), so the mark follows what the emitters really emit.
+- **`Backend.Cil.SourceGen`'s `RuntimeMembersGenerator` emits `WiseOwl.Cobol.Backend.Cil.Catalog.RuntimeMembers`.** It reads
+  the marked symbols from the referenced runtime assembly and the base-library members from
+  `Backend.Cil/Catalog/base-library.members.txt` (one canonical signature a line; `type ` names a type), which it resolves
+  against the compilation's reference assemblies, so a line naming a member no reference defines is a build error.
+  Each entry is `MemberEntry(Signature, Parameters)` or `TypeEntry(Signature)`: the **canonical signature text** and the
+  parameters' names and defaults. `RuntimeMembers.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding`,
+  `RuntimeMembers.Types.Int128` and `RuntimeMembers.AllMembers` are generated names; a runtime member that is renamed or
+  re-shaped stops the build of `Backend.Cil`. **A name is a function of its member's own signature, never of its place among
+  its overloads:** an overloaded member adds its parameter types' simple names (and its return type's, when overloads share
+  their parameters); entries that still meet on a name all take their types' namespace-qualified names; a name that meets
+  another even then is a build error, never a number. So a new overload can take a name away (the old name stops compiling)
+  but never give it to another member. `RuntimeMemberNamesDriftTests` pins every name (`runtime-member-names.txt`).
+- **The canonical signature text** is `static|instance [assembly]Declaring::name`arity(parameters)return`, a field
+  `field static|instance [assembly]Declaring::name:type`, with `~` for a value type, `<…>` for an instantiation, `!n` and `!!n`
+  for generic parameters, `T[]`, `T&` and `modreq(…)`/`modopt(…)`. Three writers state the one grammar:
+  `CatalogSignature` (the generator, from a symbol), `SignatureReader` (the importer, into the seam's references) and
+  `CanonicalSignatures` (the drift test, from a built assembly's metadata).
+- **`ReferenceImporter` imports by signature.** `Type(TypeEntry, arguments)`, `Method(MemberEntry, declaringArguments,
+  methodArguments)` and `Field(MemberEntry, declaringArguments)` parse the text into `IlType`/`IlMethod`/`IlFieldRef` (a
+  core-library built-in is the seam's primitive), naming the assembly by the reference assembly of its simple name. A
+  declaring type is instantiated over exactly the arity its text states (`Func`2` takes two; a non-generic type none), or the
+  import throws `IlModelException`: a reference to the open definition would pass the module validator and fail only when
+  the program ran. `Named(TypeEntry)` is the one way to the open definition. The few places where the
+  compiler's own data names a runtime member (the repository attributes the binder builds, the members of a `NumProfile` its
+  picture states) go through `CatalogIndex`, which answers an entry or fails loudly.
+- **D3, `RuntimeMemberCatalogueDriftTests`:** every member reference to the runtime or the base library in the assemblies of
+  the oracle population is a catalogue entry. The gate and the merge group check every 60th case; the nightly's
+  `member-census` job (`.github/workflows/nightly.yml`) runs `WiseOwl.Cobol.ArchOracle memberrefs --out FILE` over the whole
+  population every day, writing the paste-ready line of each missing member and exiting 5 on any miss. The whole census does
+  not ride the gate's program-differential capture: that capture compiles only the cases it cannot carry, and by design never
+  decides a verdict (`scripts/gate_differential.py`), so a census there would be neither whole nor loud. Its cost, 146 s at 8
+  threads for 24,291 cases on the dev host, is a nightly's. `CilCatalogueDriftTests` holds every catalogue entry to
+  a definition in the reference assemblies and the runtime.
 
-```csharp
-// PER-BACKEND renderers over the ONE catalogue (the CIL one is a design sketch; the writer-neutral reference handle is
-// the lowering's, §3.2):
-internal sealed class RoslynRuntimeApi(EmitContext ctx)   // → C# fragment strings
-{ public string NumStore(string expr, string profile) => Call(RuntimeMembers.NumStore, expr, profile); /* $"CobolNum.Store(…)" */ }
-
-internal sealed class CilRuntimeApi(IlReferences refs)   // → a seam member handle (interned once; each writer maps it)
-{ public MemberHandle NumStore => refs.Member(RuntimeMembers.NumStore); }
-```
-
-Both derive their target-specific form from the SAME `RuntimeMembers` descriptor, so a runtime member rename breaks the
-catalogue's `nameof` at compile time and every renderer with it. This **reconciles** `DESIGN-codegen-backend.md §3`:
-the C# back end's `RuntimeApi` stays (`Lowering/Roslyn/RuntimeApi.cs`), now sourced from `RuntimeMembers`; the CIL back ends get
-their resolver for free.
+The C# printer keeps emitting text (`RuntimeApi` names members with `nameof`), and the emit tree of PB6838 will call
+`RuntimeMembers` entries from the lowering for both printers (plan r2 section 4.2, P1a).
 
 ### 2.4 The one CLR name allocator — `CsNames.Allocate`
 
