@@ -15,8 +15,12 @@ admitted.
 `Backend.Cil.Catalog.RuntimeMembers` from the marked symbols plus `Catalog/base-library.members.txt` (BCL members, one
 canonical signature a line, each resolved against the references; an unresolved line is a build error, so a stale line cannot
 linger). Entries carry the canonical signature text and the parameters' names and defaults. Overloads are named by parameter
-types, and by return type where two share them (`op_Explicit_Int128_Returns_Int64`), never by order; a name `System.Object`
-owns gets a trailing `_`.
+types, and by return type where two share them (`op_Explicit_Int128_Returns_Int64`); entries that still meet on a name all
+take their types' namespace-qualified names, and a name that meets another even then is a build error. No name depends on
+order (review R1-2 found a `_2` fallback that a new overload could renumber; none was in use): `RuntimeMemberNamesDriftTests`
+pins all 1,757 names in `runtime-member-names.txt`, and a generator test over a planted runtime shows a third overload moves
+no existing name. A name `System.Object` owns gets a trailing `_`. `ReferenceImporter` refuses a declaring type instantiated
+over any count but the arity its text states (review R1-3), so a forgotten `Func`2` argument list fails at COBOL compile time.
 
 **One grammar, three writers.** `CatalogSignature` (symbol to text), `SignatureReader` (text to the seam's `Il*` references,
 a core-library built-in becoming the seam's primitive) and the test-side `CanonicalSignatures` (metadata to text). The CIL
@@ -26,7 +30,9 @@ lowering (`ProgramLowering`, `StatementLowering`, `CilLowering`) and `ReferenceI
 
 **D3.** `RuntimeMemberCatalogueDriftTests` compiles a deterministic sample of the oracle population (every 60th case;
 `WISEOWL_D3_STRIDE=1` for all) and fails with the paste-ready line of any member reference the catalogue lacks.
-`WiseOwl.Cobol.ArchOracle memberrefs --out FILE` does the whole population. The first census over 9,399 assemblies listed 399
+`WiseOwl.Cobol.ArchOracle memberrefs --out FILE` does the whole population and exits 5 on any miss; the nightly's new
+`member-census` job runs it every day (review R1-1; 146 s at 8 threads on the dev host). It does not ride the gate's
+differential capture, which compiles only the cases it cannot carry and never decides a verdict. The first census over 9,399 assemblies listed 399
 missing references (290 runtime, 107 BCL and C# compiler attributes); the marks and manifest lines it named closed them.
 `CilCatalogueDriftTests` now holds every entry to a definition in the reference assemblies instead of reflecting on the runtime.
 
