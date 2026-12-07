@@ -12,7 +12,7 @@ had not been swept at all.
 USE-procedure depth. The depth needed the declarative activation record the EC model already opens (`ExceptionState.EnterDeclarative`)
 in an EC-free `__RunUse` too (`DispatchEmitter.EmitRunUseBody`, two branches); the EC-free program names the record in full and still
 imports no exception namespace, so the zero-scaffolding test (a program with no declarative) is unchanged. `conformance-suite/harness/
-status_reads.py` reads a run in order: after a critical status the run unit may do exactly one of two things and stay portable, a USE
+critical_status.py` reads a run in order: after a critical status the run unit may do exactly one of two things and stay portable, a USE
 procedure it invoked executes STOP RUN or GOBACK (`use-ends-run`), or executes RESUME, whose control transfer the standard defines
 (§2023:14.9.33.4 GR2, GR3); anything else is `continues`. Its output is a record per edition, `wiseowl/status-reads/<edition>.json`
 (digest of the source, declared files and standard input, verdict), read by a new `generate.py --check` rule (`check_tree`, the shape of
@@ -35,7 +35,7 @@ tail, so a phrase written twice drew COBOL0879 twice, against PB6881's one refus
 The sibling sweep over the 176 gating parse visitors and the grammar's repeatable uses found no other phrase reported per occurrence
 (the repeatable ones are distinct constructs each). Item 6: the 2002 usage citation is `§2002:13.16.58.1`.
 
-**Checks.** `status_reads` self-test (must-withdraw: a status shown then the run goes on, a status only counted by a returning USE, EXIT
+**Checks.** `critical_status` self-test (must-withdraw: a status shown then the run goes on, a status only counted by a returning USE, EXIT
 PROGRAM out of a USE, another statement outside a USE, STOP RUN outside a USE, a 9x; must-keep: USE then STOP RUN, chained USE ending in
 STOP RUN, no critical status, RESUME; the record's refusals); `ChoiceIndicatorsEditionGateTests` (exactly one gate error per construct at
 the lower edition, and the GOBACK and EXIT PROGRAM RAISING text at 85); `generate.py --check` GREEN (2263 in the suites).

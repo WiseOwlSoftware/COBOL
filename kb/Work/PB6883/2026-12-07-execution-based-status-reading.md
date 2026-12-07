@@ -16,8 +16,9 @@ was in the tree, and design 3.3 no longer describes it):
   `RunUnit.Terminate` each append a line; the EC-free `__RunUse` now opens the declarative activation record the EC model opened, so
   the USE-procedure depth exists at every edition (DispatchEmitter; an EC-free program names it `global::...Exceptions.ExceptionState`
   and imports no namespace, so the zero-scaffolding test, which has no declarative, is unchanged);
-- `conformance-suite/harness/status_reads.py`: `classify` reads a run's lines, `--record` writes `wiseowl/status-reads/<edition>.json`,
-  `--survey` reads every test an edition accepts and records nothing, `check_tree` is the rule `generate.py --check` runs.
+- `conformance-suite/harness/critical_status.py`: `classify` reads a run's lines, `check_tree` is the rule `generate.py --check` runs;
+  `status_reads.py` runs the tests: `--record` writes `wiseowl/status-reads/<edition>.json`, `--survey` reads every test an edition
+  accepts and records nothing.
 
 ## 2. The probe, on this tree (build 0/0)
 
@@ -79,5 +80,5 @@ design 3.3.
 ## 8. Owner test requirement (I11)
 
 The change reaches no SORT, MERGE or file-I/O behaviour: the trace only observes the status the runtime assigned and the USE procedure
-activation record, and the 9 withdrawn tests are unchanged. Its tests are the self-test of the reading (`status_reads`: the must-withdraw
+activation record, and the 9 withdrawn tests are unchanged. Its tests are the self-test of the reading (`critical_status`: the must-withdraw
 and must-keep shapes, the record's refusals) and the run of all 1147 + 727 + 244 + 478 tests under the trace.
