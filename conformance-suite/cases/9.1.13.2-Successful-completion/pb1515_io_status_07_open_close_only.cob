@@ -6,6 +6,7 @@
       *>    GR-14.9.49.4-6, DOC-A.1-103]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1515OC.

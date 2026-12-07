@@ -3,6 +3,7 @@
       *> rules: [GR-9.1.13.6-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       * §2023:9.1.13.6 GR4b is a 2023 condition: I-O status 34 for a READ
       * of a record whose OCCURS DEPENDING ON item makes it longer than

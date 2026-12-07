@@ -82,6 +82,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         _localScopes.RemoveAt(_localScopes.Count - 1);
     }
 
+    /// <summary>⛔ D18 (kb/Work PB6879): check the initializer of <paramref name="field"/>, made by a checker that has no method (so no <c>this</c>, parameter or local): its value is
+    /// the field's type at a typed target, where an implicit conversion may stand (B2), as a local's initializer.</summary>
+    public void CheckInitializer(FieldDecl field, EmitExpr initializer)
+    {
+        _localScopes.Add([]);
+        _family = field.Origin;
+        Same(field, TargetValue(initializer), field.Type, $"the initializer of field '{field.Name}'");
+        _localScopes.RemoveAt(_localScopes.Count - 1);
+    }
+
     /// <summary>Check <paramref name="body"/> as this checker's whole body.</summary>
     public void CheckBody(EmitStmt body)
     {
@@ -736,7 +746,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private void ModuleMethod(EmitNode at, MethodRef method)
     {
         if (ModuleDeclOf(method.DeclaringType) is not { } decl) return;
-        bool declared = method.GenericArity == 0 && decl.Methods.Concat(decl.Properties.Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name
+        // an explicit implementation is no member a body can name: it is reached through its interface (kb/Work PB6879, rule D16)
+        bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name
             && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
             && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second)));
         if (!declared)
@@ -748,7 +759,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private void ModuleProperty(EmitNode at, PropertyRef property)
     {
         if (ModuleDeclOf(property.DeclaringType) is not { } decl) return;
-        var declared = decl.Properties.FirstOrDefault(p => p.Name == property.Name);
+        var declared = decl.Properties.FirstOrDefault(p => p.ExplicitInterface is null && p.Name == property.Name);
         if (declared is null) { Report(at, $"B1: {T(property.DeclaringType)} declares no property '{property.Name}'"); return; }
         bool getterMatches = property.Getter is { } g && g.Name == declared.GetterName && EmitTypeText.Same(g.DeclaringType, property.DeclaringType)
             && g.ParameterTypes.IsEmpty && EmitTypeText.Same(g.ReturnType, declared.Type) && g.IsStatic == declared.IsStatic && g.GenericArity == 0;

@@ -3,6 +3,7 @@
       *> rules: [SR-13.18.43.3-6, GR-13.18.43.4-7, GR-13.18.43.4-12]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:13.18.43.4 7) and 12) — VARYING min/max bounds; DEPENDING item untouched by I-O verbs
       *> GR7: "Format 2 is used to specify variable-length records. Integer-2 specifies the minimum

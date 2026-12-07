@@ -6,6 +6,7 @@
       *>    1985-GR-IX.4.9.4-8]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1190 -- a WRITE with an ADVANCING phrase on a RECORD
       *> VARYING ... DEPENDING file is bound by the VARYING clause like
