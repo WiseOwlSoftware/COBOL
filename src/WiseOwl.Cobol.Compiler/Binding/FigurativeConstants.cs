@@ -101,12 +101,9 @@ internal static class FigurativeConstants
     {
         bool pinned = cat is PicCategory.National or PicCategory.Boolean;
         bool nat = cat is PicCategory.National && natCollate is not null;
+        if (IntrinsicArgumentRules.ConstantFill(kind, cat) is { } constant) return constant;   // ZERO, SPACE (DETERMINATION D-B2 above), QUOTE
         return kind switch
         {
-            'Z' => '0',
-            'S' when cat is PicCategory.Boolean => '0',   // DETERMINATION D-B2 — see the remarks above
-            'S' => ' ',
-            'Q' => '"',
             'H' when nat => natCollate!.HighValue,
             'L' when nat => natCollate!.LowValue,
             'H' => !pinned && collate is { } hc ? hc.HighValue : WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue,

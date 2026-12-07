@@ -392,6 +392,24 @@ public static class MoveClassifier
             _ => null,
         };
 
+    /// <summary>The character the figurative <paramref name="f"/> fills a receiver of character context <paramref name="context"/> with (§2023:14.9.25.4 GR7
+    /// Table 17; §2023:8.3.3.6.4 GR2, GR6, GR7; kb/Work PB6871): the one the binder recorded for the program's collating sequences
+    /// (<see cref="BoundFigurative.Fills"/>), or, for a kind no sequence changes (ZERO, SPACE, QUOTE: <see cref="IntrinsicArgumentRules.ConstantFill"/>),
+    /// the constant. A HIGH-VALUE or LOW-VALUE with no recorded table is a defect of its producer and throws, never a guessed character.</summary>
+    public static char FillFor(BoundFigurative f, PicCategory context) => f.Fills is { } t
+        ? context switch { PicCategory.National => t.National, PicCategory.Boolean => t.Boolean, _ => t.Alphanumeric }
+        : IntrinsicArgumentRules.ConstantFill(f.Kind, context)
+            ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (ExpressionBinder.FigurativeOperand is the one producer)");
+
+    /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
+    /// context (§2023:14.9.25.4 GR7 Table 17; kb/Work PB442), as <see cref="FillDigit"/> reads it.</summary>
+    public static char FillFor(BoundFigurative f, DataItem receiver) =>
+        FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)));
+
+    /// <summary>The same for a store into a place (a reference-modified slice reads its own class, never the inner item's raw picture; kb/Work PB173).</summary>
+    public static char FillFor(BoundFigurative f, Place receiver) =>
+        FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver)));
+
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader
     /// <see cref="RefModPlace.Category"/> — never numeric), every other place's is its item's operand PICTURE's
