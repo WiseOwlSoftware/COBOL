@@ -14,10 +14,10 @@ STOP RUN. The expected output is the withdrawn test's lines up to that point, de
 status (`none`): the REDEFINES record-size
 test, the two CANCEL / EXIT PROGRAM implicit-close tests, and pb141 and VII.1.2-p1 and XV.3.2.4-2 (no critical status remains).
 
-**Rows.** 58 of the 61 rows are witnessed again (rows 936 -> 878); three have no portable witness, each with its reason in
-`kb/Work/PB6888/2026-12-07-rows-A.md`: III.2-p100 (the withdrawn test pinned WiseOwl's validation of fixed file attributes, which
-§1985:VII.4.3.4 GR8 leaves to the implementor, and the row's page is the subscripting example) and VII.1.3.5-L2.5 and -p5 (the 9x
-status is the implementor's). PB6888 stays open for groups B and C.
+**Rows.** 59 of the 61 rows are witnessed again; two have no portable witness, each with its reason in
+`kb/Work/PB6888/2026-12-07-rows-a.md`: III.2-p100 (the glossary entry File Attribute Conflict Condition: which fixed file attributes
+OPEN validates is the implementor's, §1985:VII.4.3.4 GR8) and VII.1.3.5-L2.5 (the 9x status is the implementor's). VII.1.3.5-p5, the
+preamble of the status list, is witnessed by `1985-GR-VII_1_3_5-p1-use-85`.
 
 **What the sibling work found in the withdrawn tests.** pb3256's R2 status 04 and the pb5845 / pb5882 9x statuses were
 WiseOwl's determinations, not the standard's: the framing of a plain byte file into records and the value of x in 9x are the

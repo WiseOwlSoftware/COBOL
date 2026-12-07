@@ -23,9 +23,10 @@ differently from the file's creation (IX.2.5.4-2, IX.2.7.4-2: what an OPEN does 
 
 **GnuCOBOL (cobc 3.2.0, -std=cobol85).** 24 PASS; one FAIL, 1985-GR-IX_4_5_4-12-use-85 (READ NEXT after an unsuccessful READ goes on
 instead of giving 46), gnucobol-nonconformance §1985:IX.4.5.4 GR12, the cause its withdrawn twin carries. The first measurement also
-showed four legs that were not the rows' observable on which GnuCOBOL differs (random REWRITE of an absent key gives 21 not 23; WRITE
-of an over-long VARYING record gives 00 not 44; status 02 on a READ by a duplicated alternate key; EXTEND WRITE of a lower key gives
-00 not 21); each leg was taken out of its test rather than pinned.
+showed three legs that were not the rows' observable on which GnuCOBOL differs (random REWRITE of an absent key gives 21 not 23;
+status 02 on a READ by a duplicated alternate key; EXTEND WRITE of a lower key gives 00 not 21); each leg was taken out of its test
+rather than pinned. A fourth, a WRITE of an over-long VARYING record that GnuCOBOL answers 00 not 44, is the other half of row
+IX.4.9.4-8 and has its own witness, `pb1190_varying_advancing_bounds-max-indexed-use-85`.
 
 **Self-review.** Architecture: no code changed, only tests, their records (`status-reads/85.json`, `points`, the two GnuCOBOL
 files). Duplication: each new test is a rule's witness, not a copy; the derived ones add STOP RUN to the USE and drop what is not the
