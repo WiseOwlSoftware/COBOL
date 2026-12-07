@@ -90,22 +90,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
    "digest": "5c353a688d08900ef1416477a47198a581c3af4d361784661ee509eed204331f"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitOverflow",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitOverflow",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
    "digest": "e85387fb37f8135f228395ea6b4b3f7cadaa23edac6f47f648c30253abc8041b"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ConditionalPhrase.cs#EmitPair",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ConditionalPhrase.cs#EmitPair",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#EmitPair",
    "digest": "c13557ed5f816724ce128a0ca3dff84b7144246ecf1faf14d73b1ffa0b398caa"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitOverflow",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/EcEmitter.cs#EmitOverflow",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitOverflow",
    "digest": "dc24e9ed278059e568b22ed8818fd32e851523f42d0bfaea7205280c4257305b"
   }
  ]

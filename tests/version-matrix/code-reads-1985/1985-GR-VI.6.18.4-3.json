@@ -96,22 +96,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#Emit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
    "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#OperandTextOf",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#OperandTextOf",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#OperandTextOf",
    "digest": "a9350931671b6b798497843e21c0dacbdab64373128c68364988830340c847be"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/InspectEmitter.cs#EmitStore",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
    "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#AsItemCharacters",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsItemCharacters",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsItemCharacters",
    "digest": "3f769273deb1900dab9b1dcc829afc5e1b003b6690121d269d2e2ca4e5ed1fd9"
   }
  ]

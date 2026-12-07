@@ -69,5 +69,12 @@
   "evidence": "src/la.cob (runs/la-001, la-002): UNSTRING DELIMITED BY ZERO -> [AB][ ][CD] (empty field between two zeros, one-character delimiter); DELIMITED BY ALL ZEROES -> DELIMITER IN '0' (one character), COUNT 2; STRING with QUOTE and a symbolic character, and DELIMITED BY QUOTE -> 'AB\"CD*EXY'; STRING ZERO HIGH-VALUE STAR -> pointer 4 (three one-character strings); DISPLAY ZERO SPACE QUOTE STAR ALL STAR UPON a CONSOLE mnemonic -> '0 \"**'. Class c refusal: STRING sending ALL \"Q\" / ALL STAR refused COBOL1757 (§1985:VI.6.25.3 SR1). OK  §1985:IV.4.2.2.2.3 GRL2.2; OK  §1985:VI.6.27.4 GR8; OK  §1985:VI.6.25.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
+   "digest": "9357086557b02bead8bc3e70fe9ab04b1e0730f482f66a6119658bfc78787eae"
+  }
+ ]
 }

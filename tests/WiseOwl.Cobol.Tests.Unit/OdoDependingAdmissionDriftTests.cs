@@ -45,7 +45,7 @@ public sealed class OdoDependingAdmissionDriftTests
     public void OccursSpecDepending_IsWrittenOnlyByTheAdmissionAndTheExtentFreeze()
     {
         var writers = new List<(string File, string Line)>();
-        foreach (string file in new[] { CompilerSrc(), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+        foreach (string file in new[] { CompilerSrc(), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
                      .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string text = File.ReadAllText(file);

@@ -48,7 +48,7 @@ drifted** in five concrete, survey-confirmed ways:
 5. **Dead / mislabeled files in the tree.** Five top-level grammars (`CobolParserJsonXml.g4`, `CobolParserGenerics.g4`,
    `CobolParserOO.g4`, `CobolDialect.g4`, `CobolPreprocessor.g4`) are neither generated nor referenced. JSON/XML lives in
    a LIVE imported fragment (`Core/CobolExtensionsJsonXml.g4`) though it is non-ISO (0 spec occurrences). `FieldEmitter`
-   (a 484-LOC DATA DIVISION emitter) is miscategorized under `Backend.CSharp/Emit/` (value renderers). The `Accept` partials
+   (a 484-LOC DATA DIVISION emitter) is miscategorized under `Lowering/Emit/` (value renderers). The `Accept` partials
    are the ACCEPT *verb*, not a visitor `Accept` — an actively-misleading name. Committed `.antlr`/`obj/antlr-lib`
    caches sit in the source tree.
 
@@ -271,8 +271,8 @@ The critique's duplication findings each resolve to a **single owning file** in 
 
 | Job | ONE owner (target path) | Deletes |
 |---|---|---|
-| Literal decode/encode | `Backend.CSharp/Emit/CsLiteralCodec.cs` | 3 `DecodeCobolString` copies + hard-coded `'"'` delimiter tests |
-| Figurative fill | `Backend.CSharp/Emit/FigurativeConstants.cs` | `FigurativeFill`/`FillCharFor`/`FigurativeFillChar`/`FigFill` |
+| Literal decode/encode | `Lowering/Emit/CsLiteralCodec.cs` | 3 `DecodeCobolString` copies + hard-coded `'"'` delimiter tests |
+| Figurative fill | `Lowering/Emit/FigurativeConstants.cs` | `FigurativeFill`/`FillCharFor`/`FigurativeFillChar`/`FigFill` |
 | Record offset/width/key geometry | `Model/RecordLayout.cs` | `SortPhysicalWidth`/`KeyedAreaOffset`/… (Sort vs KeyedIo dup) |
 | Phrase-pair (ON/NOT-ON) | `Binding/Procedure/PhraseBlocks.cs` | ~8 inline copies |
 | Tree root walk | `DataItem.Root` (+ scoped variant on `ScopeResolver`) | 4 `RootOf` copies |
@@ -341,9 +341,9 @@ to `EmitContext` (ends the cross-tree name collision with the legacy tree) and i
 `Render`/`AsNum` (or a `using ctx.WithReceiver(...)` disposable) — closing the H1 write-before-read hazard by
 construction.
 
-### 2.13 Backend.CSharp/Emit hygiene
+### 2.13 Lowering/Emit hygiene
 
-`FieldEmitter` moves out of `Backend.CSharp/Emit/` (value renderers) into `Backend.CSharp/DataDivision/` and splits into
+`FieldEmitter` moves out of `Lowering/Emit/` (value renderers) into `Lowering/DataDivision/` and splits into
 `RecordStructEmitter` / `GroupImageCodec` / `GroupValueSlicer` / `ValueInitializer`. `OperandText` merges into
 `OperandRenderer` (one operand channel). `RoslynBackend` splits into `Backend/RoslynCompiler` (pure, cached reference
 set — the efficiency HIGH fix) + `Backend/AssemblyPackager` (deploy/runtimeconfig).
@@ -444,10 +444,10 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | # | Action | From | To | Why |
 |---|---|---|---|---|
 | 39 | S | `Backend.CSharp/CSharpEmitter.Call.cs` (`CallEmitRunUnit`) | `Pipeline/BindPhase.cs` (binder passes) + `Pipeline/EmitPhase.cs` | Real Bind phase; emitter renders only |
-| 40 | R/M | `CSharpEmitter.{Evaluate,Accept,Corresponding,Inspect,AlterSwitches,StringUnstring,Exceptions,Sort,ReportWriter,KeyedIo,Ptr,Oo,Initialize}.cs` | `Backend.CSharp/Emit/Statements/Emit{IfEvaluate,AcceptDisplay,Corresponding,...}.cs` real renderer classes | Match binder decomposition |
-| 41 | M/S | `Backend.CSharp/Emit/FieldEmitter.cs` | `Backend.CSharp/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
-| 42 | F | `Backend.CSharp/Emit/OperandText.cs` | merged into `Backend.CSharp/Emit/OperandRenderer.cs` | ONE operand channel |
-| 43 | R/refactor | `Backend.CSharp/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `FigurativeConstants.cs` + `LoudGuards.cs` | Rename + split grab-bag; scoped ReceiverContext |
+| 40 | R/M | `CSharpEmitter.{Evaluate,Accept,Corresponding,Inspect,AlterSwitches,StringUnstring,Exceptions,Sort,ReportWriter,KeyedIo,Ptr,Oo,Initialize}.cs` | `Lowering/Emit/Statements/Emit{IfEvaluate,AcceptDisplay,Corresponding,...}.cs` real renderer classes | Match binder decomposition |
+| 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
+| 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
+| 43 | R/refactor | `Lowering/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `FigurativeConstants.cs` + `LoudGuards.cs` | Rename + split grab-bag; scoped ReceiverContext |
 | 44 | C | (~60 bare Runtime member strings) | `Backend.CSharp/RuntimeApi.cs` | Typed façade; rename-safe |
 | 45 | S | `Backend.CSharp/RoslynBackend.cs` | `Backend/RoslynCompiler.cs` + `Backend/AssemblyPackager.cs` | Pure compile vs deploy; cache refs |
 

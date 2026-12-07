@@ -387,7 +387,7 @@ binds through its existing arms (§2.3), and its "no elementary item can reach t
 
 ### 4.4 Code generation
 
-`MessagingEmitter` (`Backend.CSharp/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
+`MessagingEmitter` (`Lowering/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
 outcome back through the ordinary channels:
 
 - The message is identifier-1 as a file record is sent: its image, `OperandText.RecordAreaImage(place)`, and beside it

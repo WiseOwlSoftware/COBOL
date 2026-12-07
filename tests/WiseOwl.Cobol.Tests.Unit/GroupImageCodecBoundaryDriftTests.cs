@@ -3,7 +3,8 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Backend.CSharp.DataDivision;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -126,7 +127,7 @@ public sealed class GroupImageCodecBoundaryDriftTests
     public void AnAreasInitialStorage_IsComposedByTheOneComposer()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", SearchOption.AllDirectories))
         {
             if (Path.GetFileName(file) is "ImageInitializer.cs") continue;
             int n = 0;

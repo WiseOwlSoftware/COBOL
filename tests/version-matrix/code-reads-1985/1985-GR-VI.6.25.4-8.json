@@ -75,17 +75,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
    "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#WriteImage",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#WriteImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
    "digest": "684eb60abadef39608c8529b4b6f695062835bbbd3ecd80ab0f2c1d67800a79f"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#ReadImage",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#ReadImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#ReadImage",
    "digest": "fbfe2f888f43dfe795cb8c320fe995622842eb3d299d611cde0e0200f13b341a"
   }
  ]

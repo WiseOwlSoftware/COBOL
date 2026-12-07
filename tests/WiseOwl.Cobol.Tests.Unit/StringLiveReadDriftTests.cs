@@ -278,7 +278,7 @@ public sealed class StringLiveReadDriftTests
     [Fact]
     public void TheEmitterAsksTheOnePredicate_AndWalksNoRecords()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "StringEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "StringEmitter.cs"));
         Assert.Contains("StorageOverlap.MayShareStorage(", src);
         Assert.DoesNotContain(".Parent", src);
         Assert.DoesNotContain(".RedefinesTarget", src);

@@ -39,7 +39,7 @@ public sealed class RuntimeApiWindowDriftTests
     public void OnlyAProgramsReferenceModification_IsRenderedThroughTheRangeCheckedPair()
     {
         var found = new Dictionary<string, int>();
-        foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp"), "*.cs",
+        foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs",
                      SearchOption.AllDirectories))
         {
             string name = Path.GetFileName(f);

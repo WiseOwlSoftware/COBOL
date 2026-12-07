@@ -86,12 +86,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#EmitCallMethod",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/ActivatedFormalEmitter.cs#EmitCallMethod",
+   "to": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
    "digest": "0d5ec7304e4350551e2a54a5019ca147118217e6c94c70831438c5d3233e5a16"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#FormalAdopt",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/ActivatedFormalEmitter.cs#FormalAdopt",
+   "to": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt",
    "digest": "becaee01a42aa48fe09d360ea3ce2d7f147a3629c76fb1adac6226f9ca46f623"
   }
  ]

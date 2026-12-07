@@ -144,7 +144,7 @@ public sealed class NameTableCompositionDriftTests
         Assert.Matches(ReachesAMethodTier, "        var table = method is null ? _dataNames : MethodTiers.Of(method).DataNames;");
         Assert.Matches(ReachesAMethodTier, "        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) ? l : null));");
         string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var reaching = new[] { src, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var reaching = new[] { src, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && ReachesAMethodTier.IsMatch(l)))
             .Select(f => Path.GetRelativePath(TestRepo.Src(), f).Replace('\\', '/')).ToList();
@@ -166,7 +166,7 @@ public sealed class NameTableCompositionDriftTests
         var declares = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+)?(?<partial>partial\s+)?class\s+SymbolTable\b", RegexOptions.Multiline);
         Assert.Matches(declares, "public sealed partial class SymbolTable");
         string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = new[] { src, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var files = new[] { src, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Select(f => (File: Path.GetRelativePath(TestRepo.Src(), f).Replace('\\', '/'), Match: declares.Match(File.ReadAllText(f))))
             .Where(x => x.Match.Success).ToList();

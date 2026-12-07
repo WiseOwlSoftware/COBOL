@@ -2990,7 +2990,7 @@ rule itself stated that the first record would be retrieved"*) and is the regist
 says only that the prior text was missing or unclear, which is a silence, and rows 25/26 are `ref-only`. That
 test is written on the `DialectBehavior` enum itself and in the `VERSION_CHANGE_REFERENCE` legend, because the
 cost of getting it wrong was measured: five NIST programs red on CI and a whole landing dropped.
-(2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `Backend.CSharp/UseTierEmitter`, for all THREE
+(2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `Lowering/UseTierEmitter`, for all THREE
 selectors that need it — `DispatchEmitter.__IoCheck`, `EcEmitter.__IoCheckEc` and `ProgramEmitter`'s GR4 b)
 outward GLOBAL walk `__RunGlobalUse`. Both tiers are edition-invariant and the determination above is written
 on that one emitter, so a fourth selector cannot acquire a per-edition guard by copy. That last clause is a TEST, not a hope:

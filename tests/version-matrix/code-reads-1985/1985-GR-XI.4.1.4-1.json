@@ -97,22 +97,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
    "digest": "9da1bae96440a6e87b2f4ffff652482c75222163a0ac80855cf16ff36468d5f2"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitInputFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
    "digest": "9a64767d5fe432709b8c6476cd3f60990bf786fe5844d0fdae43d4fbc77b3617"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitGivingFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
    "digest": "8a4a8121d77416bd515f32434a2aff6b0c8c750755830784db7103c8c2471759"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#RuleFor",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#RuleFor",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#RuleFor",
    "digest": "bada4c29ccaa46a82b51115a4c412b40675bf48b683f46875e3eedf3385ca159"
   }
  ]

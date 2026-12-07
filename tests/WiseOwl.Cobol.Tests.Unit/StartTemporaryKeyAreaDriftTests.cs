@@ -48,7 +48,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "IndexedConnector.cs"));
 
     private static string KeyedIoEmitterSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "KeyedIoEmitter.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "KeyedIoEmitter.cs"));
 
     // ── the pure predicates (driven by the real sources below, and by fabricated ones in the failure proof) ──
 

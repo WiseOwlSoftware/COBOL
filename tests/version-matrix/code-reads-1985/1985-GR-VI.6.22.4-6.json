@@ -69,7 +69,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitAllScan",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitAllScan",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitAllScan",
    "digest": "54a18548f29bf35d66553abfd099c974e56c0adb185c6373f3d5668419ffe09b"
   }
  ]

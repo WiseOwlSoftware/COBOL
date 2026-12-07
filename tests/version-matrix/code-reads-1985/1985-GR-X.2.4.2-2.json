@@ -94,7 +94,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
    "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
   }
  ]

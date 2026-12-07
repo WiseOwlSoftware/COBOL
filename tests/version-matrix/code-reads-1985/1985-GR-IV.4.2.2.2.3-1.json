@@ -2,44 +2,69 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-1",
  "rule-digest": "e3c2e552c11b",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-b",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "8e2b38e93a5fefd1802766db44a296072fd2b789e78a9e0112d2084fdd7bc97d",
-   "refuter": "80fce781c245caae9acc61bf2f24b9b19273c9ebe3b0c496e92d18e6c6632911"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "fc454d5f8fbd271d5a2a9bcce0400a8587b10c9b2f09982ef519437b6946ade0",
-   "refuter": "169e7a0d0809cffda708c99efb5d535d48d3a3139362d34932dbb684705f6515"
+   "reader": "5572a9cbaa1c6fb6dbfbcf49e4c5500ab251876ee705d17ef994eebca0e107d1",
+   "refuter": "994e6f9d26704c59e7a3f1f7bb55362229e11a514e98d3176387d4bc5e77ad71"
   }
  },
  "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "rule-id": "1985-GR-IV.4.2.2.2.3-1",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 ZERO, ZEROS and ZEROES, with or without the redundant word ALL, denote the numeric value 0 in a numeric context (MOVE, VALUE, arithmetic operand, numeric comparison) and one or more '0' characters (sized to the associated item, or one character where none is associated) in an alphanumeric, edited or group context.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateAllZeroAsNumeric; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateAllZeroAsArithmeticOperand; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Backend.CSharp/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+  "requirement": "At --std 85 the figurative ZERO/ZEROS/ZEROES (with or without ALL) must act as the numeric value 0 where a numeric value is required (MOVE to or comparison with a numeric item of any usage, arithmetic operand, numeric VALUE) and as one or more '0' characters where it is associated with an alphanumeric, group or reference-modified item; the witness covers display numeric, edited and alphanumeric receivers, not COMP/COMP-3/scaled/group/refmod/VALUE/arithmetic-statement positions.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#KindOf; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateAllZeroAsNumeric; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateAllZeroAsArithmeticOperand; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateAllZeroAsNumeric",
-    "switches": "ConstructRegistry row FigurativeAllZeroNumericRemoved2002: ALL ZERO in a numeric-restricted position (numeric VALUE, arithmetic operand) is accepted at 85 and refused COBOL0902 at 2002+",
+    "switches": "ConstructRegistry row figurative-all-zero-numeric-removed-2002: ALL ZERO in a numeric-restricted position (numeric VALUE, arithmetic operand) accepted at 85, COBOL0902 at 2002+",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateAllZeroAsArithmeticOperand",
+    "switches": "the same registry row, asked for an arithmetic-operand ALL ZERO",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition/ConstructRegistry in FigurativeAssociation.cs, FigurativeConstants.cs (FillChar: no edition), FigurativeLiterals.cs and the OperandText figurative arm (none); the one edition consultation is the ALL ZERO numeric gate.",
-  "behaviour-differs-by-edition": "yes: ALL ZERO(S/ES) where a numeric literal is required is legal at 1985 (ALL is redundant, §1985:IV.4.2.2.2.3 SRL3.3) and refused from 2002 (COBOL0902); the value 0 / '0' fill is the same",
-  "witnesses-cover": "part: the witness exercises a figurative ZERO in one context; not exercised are ZEROES/ALL ZERO in numeric VALUE and arithmetic operands, binary and edited receivers, group receivers, comparisons both numeric and alphanumeric, the sign condition, DISPLAY and INSPECT",
+  "edition-search": "grep Edition/CobolVersion/ConstructRegistry over FigurativeConstants.cs, FigurativeLiterals.cs and ExpressionBinder#FigurativeOperand: the fill character '0' (FillChar kind 'Z') has no edition branch; only the ALL-ZERO-as-numeric gate consults the edition.",
+  "behaviour-differs-by-edition": "yes: ALL ZERO(S) in a numeric VALUE or as an arithmetic operand is accepted at 85 (value 0) and refused COBOL0902 at 2002 and 2023; the value of ZERO itself is the same at every edition.",
+  "witnesses-cover": "part: g85_bf02_01 exercises display numeric, numeric-edited and alphanumeric receivers and a numeric comparison; not COMP/COMP-3/scaled (P) receivers, group and reference-modified receivers, VALUE ZERO / VALUE ALL ZEROS, SUBTRACT/MULTIPLY/DIVIDE/COMPUTE operands, size error on DIVIDE by ZERO, an alphanumeric comparison or INSPECT.",
   "probes": [
    {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c1zero.cob",
+    "printed": "A1..A4 0.00 (S9(5)V99, COMP, COMP-3, 9PP); A5 [      0.00]; B1 0.00 (VALUE ZERO); B2 000 (VALUE ALL ZEROS); B3 [0000] (X VALUE ZEROES); B4 [0000] (JUST RIGHT); C2 [A000EF] (refmod); D1 NE (9(18) all 9s vs ZERO); D2 EQ; D3 EQ; D4 NE ('00 0'); D5 LT; E1 3.00 (7*ZERO+3); E2 0.00; E3 SIZE / E4 9.00 (DIVIDE ZERO INTO: size error, receiver kept); F1 [0][0]; F2 [A*B*] (INSPECT REPLACING ALL ZERO)",
+    "expected": "ZERO is numeric 0 against numeric items and '0' characters against alphanumeric ones (§1985:IV.4.2.2.2.3 GR1); one character in DISPLAY (GRL2.2)"
+   },
+   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c3zero.cob",
-    "printed": "V [000][000][0000][0000] / N3 ZERO / M1 [+00000] / M2 [+00000] / M3 OK / M4 [  0.00] / M5 [000] / M6 [0000] 00 / M7 [0000] / A1 [+00007] / A2 [+00007] / A3 [+00004] / A4 [-00003] / C1 T / C2 T / C3 F / C4 T / C5 T / C6 T / C7 F / D1 [0][0][0] / I1 [A0B0C0] / I2 [03]",
-    "expected": "VALUE ZERO / VALUE ALL ZEROS on PIC 999 = 000 and on PIC X(4) = 0000; COMP item VALUE ZEROES = 0; MOVE ZERO/ALL ZEROS to signed numeric = 0; to ZZ9.99 = '  0.00'; to X0X = '000'; to a group = '0000'; ADD ZERO / ADD ALL ZEROES leave 7; COMPUTE ALL ZERO + 4 = 4; ZEROS*9-3 = -3; '0000' = ZERO and = ALL ZEROS true, '000A' = ZEROES false; numeric 0 = ZERO/ALL ZERO true; -1 < ZERO true; -1 IS ZERO false; DISPLAY ZERO / ALL ZEROS / ZEROES = one '0' (§1985:IV.4.2.2.2.3 length rule 2); INSPECT replacing by ZERO and tallying ALL ZEROS as one character"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c1grp.cob",
+    "printed": "G1 [00000 ] [00][00] (5-byte group redefined by X(6)); H1 [000000] 00",
+    "expected": "every character position of a group receiver is '0'; the 6th byte lies outside the 5-byte group (9(2) COMP is one byte here)"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-b/src/c3zero.cob (--std 2002, run c3zero-002)",
-    "printed": "error COBOL0902: the figurative constant ALL ZERO where the literal is restricted to a numeric literal was removed in COBOL-2002 ... (three sites: VALUE ALL ZEROS on N2, ADD ALL ZEROES, COMPUTE ALL ZERO)",
-    "expected": "the 1985-only form (ALL ZERO in a numeric-restricted position) compiles at 85 and is refused at 2002, confirming the 85 arm is its own"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c1allz.cob",
+    "printed": "--std 85: Z1 000  12.5 / Z2  00.0; --std 2002 and --std 2023: COBOL0902 on VALUE ALL ZEROS and on ADD ALL ZERO",
+    "expected": "at 85 ALL before a figurative word is redundant and ALL ZERO is the value zero; later editions refuse it in a numeric-restricted position"
+   },
+   {
+    "class": "witness",
+    "file": "conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf02_01.cob",
+    "printed": "EXPECT: MATCH",
+    "expected": "the .out"
    }
   ],
   "citations": [
@@ -48,25 +73,17 @@
     "check": "OK  §1985:IV.4.2.2.2.3 GR1  (4.2.2.2.3 Figurative Constant Values)  the text is in GR1"
    },
    {
-    "cite": "§1985:IV.4.2.2.2.3",
-    "check": "OK  §1985:IV.4.2.2.2.3  (4.2.2.2.3 Figurative Constant Values)  the text is in the clause; it lies in SRL3.3"
+    "cite": "§1985:IV.4.2.2.2.3 GRL2.2",
+    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.2  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.2"
    }
   ],
-  "notes": "The grammar admits ZERO/ZEROS/ZEROES and ALL forms; ExpressionBinder.FigurativeOperand binds them to the figurative 'Z', whose fill character is '0' and whose numeric value is 0 on every path probed. The single edition arm (ALL ZERO as a numeric literal) takes the 1985-correct accept path at 85.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Fresh read at pin 5d214144ab. The '0' fill is the single FillChar arm and the numeric value is the binder's figurative kind 'Z'; every receiver usage, group, refmod, VALUE, arithmetic statement, comparison and INSPECT position probed gives 0 or '0'. The only edition consult is the ALL-ZERO-as-numeric registry row, whose 85 arm accepts, as the 1985 text (ALL redundant before a figurative word) requires."
  },
  "refuter": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-1",
   "refutation": "UPHELD",
-  "classes": "b,d,f",
-  "evidence": "r3zero.cob (r3zero-001): a numeric-edited ZZ9.99 holding 0 compared = ZERO -> F and = ALL ZEROS -> F (a nonnumeric comparison against '000000', §1985:VI.6.3.1.1.2). X(3) '0  ' = ZERO -> F. EVALUATE X(3) WHEN ZERO: '0  ' -> F, '000' -> T (ZERO takes the subject's class, VI.6.14.4 GR1b). Numeric N3 WHEN ZERO -> T; 9V99 holding 0 = ZERO -> T; group '000' = ZERO -> T; 99PP after MOVE ZERO = ZERO -> T. S99 SIGN LEADING SEPARATE gets [+00]. DIVIDE ZERO INTO Q -> SIZE ERROR, Q unchanged at 07. A BWZ item holding spaces = ZERO -> F; ZERO = N3 -> T; ZERO < +00 -> F. r3bad1.cob: MOVE ZERO TO PIC A(3) -> COBOL0819 refused. cite.py: OK §1985:IV.4.2.2.2.3 GR1 \"Represents the numeric value '0', or one or more of the character '0'\"; OK §1985:VI.6.3.1.1.2 (p1); OK §1985:VI.6.19.4 GR3 'must not be moved to an alphabetic data item' and 'when moved to a numeric or numeric edited item, belongs to the category numeric'.",
+  "classes": "a,b,c,d",
+  "evidence": "Attacked the nonnumeric-association half the reader did not probe: ZERO against numeric-edited, BLANK WHEN ZERO and alphanumeric-edited items, in VALUE and in comparison. refute-1985-pb6839-a/src/z1.cob (runs/z1-001): ZZ9 holding '  0' = ZERO -> NE (nonnumeric comparison against '000', correct); BLANK WHEN ZERO after MOVE 0 is blank and = ZERO -> NE; MOVE ZERO TO PIC XBX -> [0 0]; MOVE ZERO TO N3(1:2) -> 005 (characters into a refmod of a numeric item); N3(1:2) = ZERO EQ; SIGN LEADING SEPARATE -> +000; group with COMP field: MOVE ZERO then = ZERO EQ, after MOVE 0 to the COMP field NE (binary zero is not '0'); OCCURS table group -> 000000; EVALUATE numeric-edited WHEN ZERO -> OTHER; INITIALIZE REPLACING ALPHANUMERIC/NUMERIC BY ZERO -> 000/000; ZERO = N3 reversed operand order EQ. src/z2.cob (runs/z2-001): VALUE ZERO on ZZ9 -> [000], on $$,$$9.99 -> [000000000], on BLANK WHEN ZERO 999 and 9(3)V99 -> [000]/[00000] (VALUE not edited and not affected by BWZ), XBX VALUE ZERO -> [000], group VALUE ZERO over an ODO group -> 7 zeros at max occurrences, COMP-3/COMP VALUE ZERO(ES) -> 0; numeric-edited VALUE ZERO = ZERO -> EQ. Every result is the numeric value 0 for numeric items and '0' characters for nonnumeric ones. Edition grep over FigurativeConstants.cs, FigurativeLiterals.cs, FigurativeAssociation.cs: only the ConstructRegistry gates the reader listed. cite.py: OK  §1985:IV.4.2.2.2.3 GR1 (4.2.2.2.3 Figurative Constant Values) the text is in GR1; OK  §1985:VI.5.15.4 GR1b (5.15.4 General Rules) the text is in GR1b; OK  §1985:VI.5.15.4 GR1c (5.15.4 General Rules) the text is in GR1c; OK  §1985:VI.6.3.1.1.2 (6.3.1.1.2 Comparison of Nonnumeric Operands) the text is in the clause; it lies in p1.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -75,7 +75,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitMerge",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitMerge",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge",
    "digest": "9af1a0b19e1a56ebf46ae19c8ef0b7a3e2e76dcd42a45e5691fbbea312be9d94"
   }
  ]

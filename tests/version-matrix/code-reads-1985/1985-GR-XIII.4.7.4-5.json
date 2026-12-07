@@ -85,7 +85,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitTerminate",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitTerminate",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitTerminate",
    "digest": "5f438051248d0751ac7597f3f36b22cdf263956b136f08c1d9fe82848ee02e6c"
   }
  ]

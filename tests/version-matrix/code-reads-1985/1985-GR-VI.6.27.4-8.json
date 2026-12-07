@@ -86,5 +86,27 @@
   "evidence": "r2uns.cob (run r2uns-002): DELIMITED BY ALL HIGH-VALUE OR ALL LOW-VALUE over runs of 3 and 2 -> [AB][CD][EF] counts 02 02. ALL \"AA\" over XAAAYAAAAZ -> [X][AA ][AY][AA ][Z] P=13 T=03: a 3-A run is one AA plus a leftover A, and a 4-A run is one occurrence (GR11/GR12). ALL SPACE OR \",\" over 'A , B' -> [A][ ][ ]: an ALL run does not swallow a different delimiter. ALL SPACES running to the end of the sender -> DELIMITER IN gets one space, the next receiver is untouched, P=06 T=01. ALL ZEROES with a leading run -> the first receiver is space-filled, the numeric receiver gets 0012, then [34]. Class c: a reference-modified UNSTRING sender is refused at 85 (COBOL0900, §1985:VI.6.27.3 SR7). cite.py: OK §1985:VI.6.27.4 GR8 'are treated as if they were only one occurrence'; OK §1985:VI.6.27.4 GR12 'No character(s) in the sending field can be considered a part of more than one delimiter'; OK §1985:VI.6.27.3 SR7 'Identifier-1 must not be reference modified'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "5c353a688d08900ef1416477a47198a581c3af4d361784661ee509eed204331f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#DelimiterText",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#DelimiterText",
+   "digest": "8459247e4e1d442dec94aa6b931af5a46a7b488fb2dcd6a92e40f1d6f2f3c46d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitAllRun",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitAllRun",
+   "digest": "9a24fbef3bbdd6181aba16b1bcfee70f98381821f7c28a4fe4f4d84e864bd32e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
+   "digest": "9357086557b02bead8bc3e70fe9ab04b1e0730f482f66a6119658bfc78787eae"
+  }
+ ]
 }

@@ -81,7 +81,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactArg",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#ExactArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ExactArg",
    "digest": "95f59d3e28253c670e4018ac0faca23d55e3688d7a766165935db0c47be52570"
   }
  ]

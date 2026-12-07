@@ -109,7 +109,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#Collate",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#Collate",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#Collate",
    "digest": "07da5745ac08513244833b1b5acd04dc190bae4933d83ac3522f980657e22cae"
   }
  ]

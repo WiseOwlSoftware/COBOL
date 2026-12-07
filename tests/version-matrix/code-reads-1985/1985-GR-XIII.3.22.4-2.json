@@ -84,12 +84,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements",
    "digest": "1b360c94b04110ef025da0a889c83aeff3f6132c0f348b8f02fd70c13da5ae70"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#FieldImage",
    "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
   }
  ]

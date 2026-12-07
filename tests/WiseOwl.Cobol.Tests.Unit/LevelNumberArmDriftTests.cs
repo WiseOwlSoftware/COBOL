@@ -127,7 +127,7 @@ public sealed class LevelNumberArmDriftTests
         Assert.Single(Regex.Matches(pass, @"internal bool Permits\(int level\)"));
 
         // No OTHER compiler source may re-decide the permitted set: a second range test would be a second rule.
-        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
             .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.EndsWith("LevelNumberPass.cs", StringComparison.Ordinal))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",

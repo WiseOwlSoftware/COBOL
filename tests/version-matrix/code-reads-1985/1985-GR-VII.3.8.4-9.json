@@ -64,5 +64,57 @@
   "evidence": "Grepped every DEPENDING site (EmitReadLengthStore callers: SequentialIoEmitter READ, KeyedIoEmitter READ; SortMergePhraseBinder#SortVaryingOf; MoveBinder#BindIntoPhrase only reads it). Attacked the implicit WRITE the reader did not reach: SORT GIVING records 'are written as if a WRITE statement without any optional phrases had been executed' (cite.py: OK  §1985:XI.4.4.4 GR12), so GR9 binds the GIVING file's data-name-1. Probe runs/r5sort-002 --std 85: OL=88 before SORT WF ... USING IF1 GIVING OF1 and OL=88 after (unchanged); the GIVING file holds the records at their own lengths 03/07/05. Sibling seen, NOT this rule: IF1's DEPENDING item stayed 77 after the USING phase although each USING record is obtained 'as if a READ statement' had been executed (cite.py: OK  §1985:XI.4.4.4 GR9): a successful-READ store, which is the RECORD clause's following rule, not GR9 (which only forbids alteration). cite.py: OK  §1985:VII.3.8.4 GR9 'does not alter the content of the data item referenced by data-name-1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore",
+   "digest": "d2d6d13636919ccfd75ea26fc11e527d995dcdbf13e07cc2172c301c13fb9a6e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "98da111b791d67d006ca9ec18fdb2786961f16f6741fe1acf89c4dbf593ceb13"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingDepending",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingDepending",
+   "digest": "f2e74a4d42861a5480ea878966e54e74c9fffcfe6b60e066669a11216f346a87"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "8aee9708a0380c9c7b329bb20a73739012858653ef96483137dde5ccaabca722"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "366833909c9fa7f04e0942ce56b5b4991da1ceeab91eaba4a413ed4ca9901a29"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "f8776f0e89eeb3c7caa28f7a3ddc4093ea7d01c748afda41ddd8f6a3351093fb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete",
+   "digest": "57e169b20db407e0080007590a91e01bd560dfd2492f9ea3965f10dd0d5d0052"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "06ff6f0645e9905052adc4e9967ce8599565c1adeedcd540cf1d32108a25ef89"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SortEmitter.cs#EmitReturn",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+   "digest": "ceb2baf4c3820e2893b6bfb5bd923c6f21a5ee59a1e361973348dd8178f8b1da"
+  }
+ ]
 }

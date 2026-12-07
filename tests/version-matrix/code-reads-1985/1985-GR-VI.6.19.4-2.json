@@ -63,12 +63,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#Emit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
    "digest": "54acbedd03c41ea24760f08c36535cae09dc4eedda01661a2970a97191a10330"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceiverBracketEmitter.cs#Receive",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceiverBracketEmitter.cs#Receive",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#Receive",
    "digest": "16d120bcbf3c26ad9af6b1af11b2dd9d1628225208dc603e7c4bacbaa3750cb4"
   }
  ]

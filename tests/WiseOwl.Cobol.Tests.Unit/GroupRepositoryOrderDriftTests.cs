@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class GroupRepositoryOrderDriftTests
 {
-    private static readonly string[] SourceRoots = ["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Editions", "WiseOwl.Cobol.Runtime"];
+    private static readonly string[] SourceRoots = ["WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Editions", "WiseOwl.Cobol.Runtime"];
 
     private static IEnumerable<string> SourceFiles() =>
         SourceRoots.SelectMany(p => Directory.EnumerateFiles(TestRepo.Src(p), "*.cs", SearchOption.AllDirectories))

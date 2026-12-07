@@ -105,7 +105,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#WriteRenames",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteRenames",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteRenames",
    "digest": "a494c905081852d5634aaee19b99b132c1eba10f9aa734b97ec798bd1d5d4510"
   }
  ]

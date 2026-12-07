@@ -60,7 +60,7 @@ public sealed class WindowLevelStepDriftTests
         var build = new Regex(@"new\s+OffsetTerm\s*\(", RegexOptions.CultureInvariant);
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
         string home = Path.Combine(compiler, "Binding", "Model", "WindowScope.cs");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(home), StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => build.IsMatch(File.ReadAllText(f)))
@@ -85,7 +85,7 @@ public sealed class WindowLevelStepDriftTests
     {
         var compose = new Regex(@"RedefViewPlace\s*\.\s*For\s*\(", RegexOptions.CultureInvariant);
         string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
             .Where(r => r != Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Model", "WindowScope.cs") && !WindowComposers.ContainsKey(r))

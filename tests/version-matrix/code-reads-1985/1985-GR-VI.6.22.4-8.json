@@ -84,7 +84,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
    "digest": "76f2a87d328c488210ab315ec31c4910da7ec54fe3f07a663ea1ac33e838517f"
   }
  ]

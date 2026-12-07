@@ -104,12 +104,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#EmitMembers",
    "digest": "b2f9c1da92042e7113de0394a538a917619f3a1298cba356ab906399e218c19e"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/EmitCore.cs#CollateArgFor",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#CollateArgFor",
    "digest": "24a633691d60434e195cb6af4a7e2c6299466672061b803907edfd85e7f23373"
   }
  ]

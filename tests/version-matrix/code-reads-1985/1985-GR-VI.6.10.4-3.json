@@ -63,5 +63,22 @@
   "evidence": "src/la.cob (runs/la-002): DISPLAY ZERO SPACE QUOTE STAR ALL STAR UPON CONS -> '0 \"**' (each once); DISPLAY \"Z\" ALL QUOTES \"Z\" WITH NO ADVANCING then \"|\" -> 'Z\"Z|'. OK  §1985:VI.6.10.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsDeviceString",
+   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
+   "digest": "9357086557b02bead8bc3e70fe9ab04b1e0730f482f66a6119658bfc78787eae"
+  }
+ ]
 }

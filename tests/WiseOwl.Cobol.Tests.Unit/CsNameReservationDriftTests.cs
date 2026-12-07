@@ -48,7 +48,7 @@ public sealed class CsNameReservationDriftTests
 
     private static IEnumerable<(string Rel, string Name)> EmittedMemberNames()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             foreach (string line in File.ReadLines(f))
             {

@@ -74,17 +74,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
    "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#IoStatusClass",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#IoStatusClass",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass",
    "digest": "cca4267e963d2cdf7e47a5072b7b6cfdee5b1b5e220fbd702dfc058c1b9cdd4a"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
    "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
   }
  ]
