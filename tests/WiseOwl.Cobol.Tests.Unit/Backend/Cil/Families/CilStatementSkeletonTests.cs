@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// strings. Two layers:
 /// <list type="bullet">
 /// <item>PLANTED PAIRS prove the comparison itself: a loop tested at the top against the same loop tested at the bottom
-/// (equal, the condition under the body's point), and pairs that differ by exactly one member, field or string (reported, with
-/// the kind and both sides).</item>
+/// (equal, the condition under the body's point, or under its own point as Roslyn lays out a <c>while</c>), and pairs that
+/// differ by exactly one member, field or string (reported, with the kind and both sides).</item>
 /// <item>The WITNESSES (<see cref="CilWitnesses"/>) are compiled by the C# back end and by each CIL writer; the Roslyn image is
 /// compared with srm's and with cecil's, and srm's with cecil's (the lowering is writer-neutral, so those two are equal).</item>
 /// </list>
@@ -30,12 +30,13 @@ public sealed class CilStatementSkeletonTests
     // ── The planted pairs ───────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>What a planted module calls, loads and stores, so a pair differs in exactly one of them.</summary>
-    private readonly record struct Plan(bool Rotated, string BodyCallee = "Max", string Text = "T", string FieldName = "F1", bool Hidden = false);
+    private readonly record struct Plan(bool Rotated, string BodyCallee = "Max", string Text = "T", string FieldName = "F1", bool Hidden = false, bool PointAtCondition = false);
 
     /// <summary>Four statements: (1) TOTAL = 0 and I = 0; (2) the loop, whose condition calls Math.Max(I, 0) and tests it against 3;
     /// (3) the body, TOTAL = Math.Max|Min(TOTAL, I) and I = I + 1; (4) a string, a static field and the return. A top-tested loop
     /// holds its condition at the head of statement 2; a bottom-tested loop enters it by a <c>br</c> and holds it after the body,
-    /// under statement 3's point.</summary>
+    /// under statement 3's point, or (<see cref="Plan.PointAtCondition"/>, Roslyn's layout of a <c>while</c>: the <c>br</c> under
+    /// statement 1's range with no point of its own) under statement 2's point, marked at the condition.</summary>
     private static IlModule Module(Plan plan)
     {
         IlModule m = NewModule("Skeleton");
@@ -54,7 +55,7 @@ public sealed class CilStatementSkeletonTests
             b.MarkSequencePoint(source, 1, 8, 1, 30);
             b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Stloc, total); b.Emit(IlOp.Ldc_I4, 0); b.Emit(IlOp.Stloc, i);
 
-            b.MarkSequencePoint(source, 2, 8, 2, 40);
+            if (!plan.PointAtCondition) b.MarkSequencePoint(source, 2, 8, 2, 40);
             if (plan.Rotated)
             {
                 b.Branch(IlOp.Br, check);
@@ -75,6 +76,7 @@ public sealed class CilStatementSkeletonTests
             if (plan.Rotated)
             {
                 b.MarkLabel(check);
+                if (plan.PointAtCondition) b.MarkSequencePoint(source, 2, 8, 2, 40);
                 Condition(b, i, max);
                 b.Branch(IlOp.Blt, top);
             }
@@ -116,6 +118,21 @@ public sealed class CilStatementSkeletonTests
         SkeletonReport report = Differ(new Plan(Rotated: false), new Plan(Rotated: true), Writers.Of(writer));
         Assert.True(report.Equal, report.Describe());
         Assert.Equal(4, report.Ranges);
+    }
+
+    /// <summary>ROSLYN'S LAYOUT (kb/Work PB6862 review R1-1; a MOVE then an inline PERFORM UNTIL compiled with <c>--backend
+    /// csharp</c>): the entry <c>br</c> carries no point and lies in the statement before the loop, and the condition after the
+    /// body starts with the loop's own visible point. That condition is the loop's range already, so it is not moved, and the
+    /// image equals the top-tested loop's. Moving it would put the condition under statement 1 and leave statement 2 empty.</summary>
+    [Theory]
+    [MemberData(nameof(WriterNames))]
+    public void RoslynsLoopLayout_PointAtTheCondition_HasTheSkeletonOfATopTestedLoop(string writer)
+    {
+        SkeletonReport report = Differ(new Plan(Rotated: false), new Plan(Rotated: true, PointAtCondition: true), Writers.Of(writer));
+        Assert.True(report.Equal, report.Describe());
+        Assert.Equal(4, report.Ranges);
+        SkeletonReport againstRotated = Differ(new Plan(Rotated: true), new Plan(Rotated: true, PointAtCondition: true), Writers.Of(writer));
+        Assert.True(againstRotated.Equal, againstRotated.Describe());
     }
 
     /// <summary>Hidden points end no range: a hidden point inside statement 3 changes no range, and is only counted.</summary>
@@ -191,8 +208,36 @@ public sealed class CilStatementSkeletonTests
 
     private static bool Update => Environment.GetEnvironmentVariable("WISEOWL_COBOL_UPDATE_SNAPSHOTS") == "1";
 
-    private static string BaselineFile(string witness) =>
-        Path.Combine(TestRepo.Root, "tests", "WiseOwl.Cobol.Tests.Unit", "Backend", "Cil", "Families", "skeleton-baseline", witness + ".txt");
+    private static string BaselineDirectory => Path.Combine(TestRepo.Root, "tests", "WiseOwl.Cobol.Tests.Unit", "Backend", "Cil", "Families", "skeleton-baseline");
+
+    private static string BaselineFile(string witness) => Path.Combine(BaselineDirectory, witness + ".txt");
+
+    /// <summary>Every baseline names an enrolled witness (kb/Work PB6862 review R1-3): a baseline whose witness was renamed or
+    /// removed from <see cref="CilWitnesses"/> is never read again, so it is an orphan and fails here by name.</summary>
+    [Fact]
+    public void EveryBaseline_NamesAnEnrolledWitness()
+    {
+        string[] orphans = Orphans(Directory.EnumerateFiles(BaselineDirectory), CilWitnesses.All.Select(w => w.Name));
+        Assert.True(orphans.Length == 0, $"skeleton-baseline/ holds file(s) of no enrolled witness: {string.Join(", ", orphans)}");
+    }
+
+    /// <summary>The orphan check finds a renamed witness's baseline and a file that is no baseline, and passes an enrolled one.</summary>
+    [Fact]
+    public void TheOrphanCheck_FindsABaselineOfNoWitness()
+    {
+        string[] files = [Path.Combine("d", "cil2.txt"), Path.Combine("d", "renamed.txt"), Path.Combine("d", "cil3.bak")];
+        Assert.Equal(["cil3.bak", "renamed.txt"], Orphans(files, ["cil2", "cil3"]));
+    }
+
+    /// <summary>The files of <paramref name="files"/> that are not <c>&lt;witness&gt;.txt</c> of an enrolled witness, by name.</summary>
+    private static string[] Orphans(IEnumerable<string> files, IEnumerable<string> witnesses)
+    {
+        HashSet<string> enrolled = new(witnesses, StringComparer.Ordinal);
+        return [.. files
+            .Where(f => Path.GetExtension(f) != ".txt" || !enrolled.Contains(Path.GetFileNameWithoutExtension(f)))
+            .Select(f => Path.GetFileName(f))
+            .Order(StringComparer.Ordinal)];
+    }
 
     /// <summary>A report's differences as baseline text: one entry per differing range and kind, both sides in full.</summary>
     private static string Lines(SkeletonReport report) => string.Concat(report.Differences.Select(d =>
