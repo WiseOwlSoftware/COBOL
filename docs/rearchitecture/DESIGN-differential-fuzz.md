@@ -297,15 +297,22 @@ after PB3490 changed the classes, so its survivor counts are that file's, not th
 of the WiseOwl compiler. Both sides run through `adapters/wiseowl.json` with `--backend NAME` added to its compile and flag commands
 (`side_run`); side A is `we` and side B is `they` in every `classify` class, so THEY_REJECT is "B refused what A compiled". Pair mode adds
 `THEY_CRASH` and reads a difference that A does not reproduce on a second run as `UNDEFINED_RESULT` (CURRENT-DATE, a random number); it
-applies no display fold and no `undefined_results` analysis, because the sides are one compiler. A THEY_REJECT whose first error carries
-a `CIL` code is the back end naming a program it does not compile yet (an admission gap), counted apart from the disagreements in
-`pair-report.md`; every other lead class is a csharp/cecil disagreement to be read. `Settings.pair` is the one hook in `Fuzz` (the compilers it loads,
+applies no display fold and no `undefined_results` analysis, because the sides are one compiler. A THEY_REJECT whose error codes are EVERY
+one a `CIL` code is the back end naming a program it does not compile yet (an admission gap), counted apart from the disagreements in
+`pair-report.md` (a refusal that also carries a front-end code is a lead); every other lead class is a csharp/cecil disagreement to be
+read. A pair run's report is `pair-report.md`, written where the GnuCOBOL differential writes `report.md` (`Fuzz.write_report`, every
+REPORT_EVERY rows and at the end); a pair run writes no `report.md`, whose headings are GnuCOBOL's. `Settings.pair` is the one hook in `Fuzz` (the compilers it loads,
 its judge and its correction text); the cadence rule of section 1 does not bind a pair run, whose leads are not GnuCOBOL's.
 `--replay DIR...` judges the programs stored under run directories with no model call, one judgement per distinct program text (SHA-256 of
 the text with LF line ends), a correction round's `.rN.cob` excluded, `--limit N` taking a seeded sample (`--seed`) and a rerun over the same
-`--out` skipping what it holds. Generation is the Ollama writer's only (`--writer claude` and `files` are refused). `--families F` keeps a
-replayed program only when `cobol --emit-tree` shows a node of family F; the compiler without that hidden option (PB6838 W1-2) stops the run
-naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump. `scripts/selftests/fuzz_pair/test_pair.py` is its self-test.
+`--out` skipping what it holds except a RUNNER_ERROR row (the harness's failure: the row is dropped and the program judged again). A text is
+left out as the model's failure only when EVERY stored copy of it was recorded BOTH_REJECT or NO_PROGRAM (`stored_programs` represents a
+text by its first copy recorded otherwise), so a program one night's compilers both refused and a later night's WiseOwl compiled is judged. Generation is the Ollama writer's only (`--writer claude` and `files` are refused). `--families F` keeps a
+replayed program only when `cobol --emit-tree` shows a node of family F; F must be members of `CilFamily` (`CilFamilies.cs`, the dump's
+vocabulary), and an empty or unknown name is refused before anything runs. The compiler without that hidden option (PB6838 W1-2) stops the run
+naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump; a program whose tree the compiler cannot build, and one
+using none of the wanted families, are counted in the report's header. Its self-test is
+`python scripts/self_tests.py --only scripts/selftests/fuzz_pair/test_pair.py`.
 
 ## 7. Tests and drift
 

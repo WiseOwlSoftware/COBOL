@@ -1055,8 +1055,9 @@ class Settings:
     #: no key file (the CLI's own sign-in pays) or the file's one unlabeled key. Never the key.
     api_account: str | None = None
     #: Pair mode (kb/Work PB6847, scripts/fuzz_pair.py): the judge that replaces GnuCOBOL, an object with `load(out, work, settings)`
-    #: giving the two compilers' Runs (side A as `we`, side B as `they`), `judge(we, they)` giving the verdict, and
-    #: `repair_request(we, program)`; None: the differential against GnuCOBOL.
+    #: giving the two compilers' Runs (side A as `we`, side B as `they`), `judge(we, they)` giving the verdict,
+    #: `repair_request(we, program)` and `write_report(out)`, the run's report in place of report.md; None: the differential
+    #: against GnuCOBOL.
     pair: Any = None
 
 
@@ -1296,7 +1297,7 @@ class Fuzz:
             print(f"[{self.done}] {rec['id']} {rec['clause']:<10} {rec['verdict']:<14} "
                   f"{rec.get('signature', rec.get('reason', ''))[:70]}", flush=True)
             if self.done % REPORT_EVERY == 0:
-                write_report(self.out)
+                self.write_report()
 
     def run(self) -> None:
         (self.out / "run.json").write_text(json.dumps({**dataclasses.asdict(self.s), "out": str(self.out),
@@ -1325,7 +1326,11 @@ class Fuzz:
         finally:
             if self.s.writer == "ollama":
                 unload(self.s.model)
-            write_report(self.out)
+            self.write_report()
+
+    def write_report(self) -> Path:
+        """The run's report: report.md, or a pair run's own (Settings.pair.write_report, pair-report.md), never both."""
+        return write_report(self.out) if self.s.pair is None else self.s.pair.write_report(self.out)
 
 
 def cut_off_reason(done: str, thinking_chars: int, content_chars: int, writer: str = "ollama") -> str:
