@@ -1,4 +1,4 @@
-## The five 1985 WRITE and REWRITE record-name reads, re-read after PB6752
+## Entry 4469 — 2026-12-06 23:39 PST — The five 1985 WRITE and REWRITE record-name reads, re-read after PB6752
 
 PB6752 (PR #2490, 7dc0bab046) fixed the crash of a contained program's WRITE or REWRITE of a container's GLOBAL record
 under a non-GLOBAL FD with FILE STATUS. The five code reads left PARTIAL on it (1985-SR-VII.4.5.3-2, VII.4.7.3-2,
@@ -15,3 +15,4 @@ GLOBAL record, records sharing one area). All five read CONFORMS and all five we
 
 Filed PB6854: PB6752's goldens never show a contained statement's non-zero status reaching the container, and no test
 fails if its non-global record-roots line is removed (the train review's leads R1-1, R1-2).
+
