@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 
@@ -14,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// The declaration rules of <c>EmitDeclarationChecker</c> (kb/Work PB6848, the narrowing decision of review round 5; DESIGN-emit-tree.md §6, the table). Every property of
 /// every declaration node has a rule row or a "none: why" row (<see cref="EveryDeclarationProperty_HasARuleRowOrANoRuleRow"/>, by reflection, so a property added to a
-/// node arrives with its rules); every rule is red on a module that breaks exactly it, the finding naming the rule by its id; the design doc's table lists the same ids;
-/// and a module that keeps every rule (the shapes the pilot declares) is clean.
+/// node arrives with its rules); every rule is red on a module that breaks exactly it, the finding naming the rule by its id (the design doc's table is held to the
+/// same ids by the doc audit, scripts/docchecks/design.py); and a module that keeps every rule (the shapes the pilot declares) is clean.
 /// </summary>
 public sealed class EmitDeclarationRulesTests
 {
@@ -182,15 +181,6 @@ public sealed class EmitDeclarationRulesTests
             $"declaration properties with no rule row: [{string.Join(", ", missing)}]; rows for no property: [{string.Join(", ", stale)}]; rows naming no rule or no reason: [{string.Join("; ", bad)}]");
         var unused = ids.Where(id => !EmitDeclarationChecker.PropertyRules.Values.Any(v => v.Split(' ').Contains(id))).ToList();
         Assert.True(unused.Count == 0, $"rules no property row names: {string.Join(", ", unused)}");
-    }
-
-    /// <summary>The design doc's §6 table lists exactly the checker's rule ids, in order.</summary>
-    [Fact]
-    public void TheDesignDocTable_ListsTheCheckersRules()
-    {
-        string doc = File.ReadAllText(TestRepo.At("docs", "rearchitecture", "DESIGN-emit-tree.md"));
-        var documented = Regex.Matches(doc, @"^\| ([DB]\d+) \|", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(EmitDeclarationChecker.Rules.Select(r => r.Id), documented);
     }
 
     /// <summary>The review rounds' probe cases that the narrowed node set can still state are refused by a rule: a private top-level type (round 5 case F, D2), a void
