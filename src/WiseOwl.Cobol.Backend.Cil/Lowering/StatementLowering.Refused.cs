@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 namespace WiseOwl.Cobol.Backend.Cil.Lowering;
 
 // THE STATEMENTS NO FAMILY LOWERS YET (kb/Work PB6834): one arm per bound statement kind, each a refusal that names the
-// statement's family (CilFamilies.Of). The visitor interface is generated from the closed BoundStatement hierarchy, so a
+// statement's family (EmitFamilies.Of). The visitor interface is generated from the closed BoundStatement hierarchy, so a
 // statement kind the binder adds does not compile here until it has an arm: a refusal, or its lowering in
 // StatementLowering.cs, which is where an arm moves when its family is lowered.
 internal sealed partial class StatementLowering

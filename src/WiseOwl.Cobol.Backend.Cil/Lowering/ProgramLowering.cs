@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Reflection;
 using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Families;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -194,7 +195,7 @@ internal sealed class ProgramLowering
     {
         DataBindResult data = _unit.Data;
         if (data.Forest.Roots.Count != data.Forest.WorkingStorageRoots.Count)
-            _refusals.Refuse(CilFamily.OtherData, "a data description outside the WORKING-STORAGE section");
+            _refusals.Refuse(EmitFamily.ParametersAndLinkage, "a data description outside the WORKING-STORAGE section");
         foreach (DataItem item in data.Forest.Roots)
         {
             if (Unlowered(item) is { } why)
@@ -210,40 +211,53 @@ internal sealed class ProgramLowering
         }
     }
 
-    private static (CilFamily Family, string Shape)? Unlowered(DataItem item)
+    /// <summary>The family of an elementary item that is not a numeric DISPLAY integer, by its category and usage.</summary>
+    private static EmitFamily NonZonedFamily(PicInfo pic) => pic switch
+    {
+        { IsFloat: true } => EmitFamily.FloatingData,
+        { Category: PicCategory.Numeric, Usage: not Usage.Display } => EmitFamily.BinaryPackedData,
+        { Category: PicCategory.NumericEdited } => EmitFamily.EditedData,
+        { Category: PicCategory.National or PicCategory.Boolean } => EmitFamily.NationalAndBooleanData,
+        { Category: PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer } => EmitFamily.PointersAndAllocation,
+        { Category: PicCategory.ObjectReference } => EmitFamily.ObjectOrientedStatements,
+        { Category: PicCategory.MessageTag } => EmitFamily.MessagingAndTransactions,
+        _ => EmitFamily.AlphanumericData,
+    };
+
+    private static (EmitFamily Family, string Shape)? Unlowered(DataItem item)
     {
         if (item.Pic is not { } pic || item.HasSubordinates)
-            return (CilFamily.OtherData, "a group item");
+            return (EmitFamily.GroupRecords, "a group item");
         if (pic is not { Category: PicCategory.Numeric, Usage: Usage.Display, IsFloat: false })
-            return (CilFamily.OtherData, "an elementary item that is not numeric with usage DISPLAY");
-        if (pic.Scale != 0) return (CilFamily.ZonedIntegerData, "a numeric item with a fraction or a scaling position");
+            return (NonZonedFamily(pic), "an elementary item that is not numeric with usage DISPLAY");
+        if (pic.Scale != 0) return (EmitFamily.ZonedIntegerData, "a numeric item with a fraction or a scaling position");
         if (item.Storage is not StorageForm.NativeInt || item.StoreAsImage)
-            return (CilFamily.ZonedIntegerData, "a numeric item held as its character image");
+            return (EmitFamily.ZonedIntegerData, "a numeric item held as its character image");
         if (item.Level is not (1 or 77) || item.Section is not EntrySection.WorkingStorage || item.Parent is not null)
-            return (CilFamily.OtherData, "an item that is not a level 01 or 77 WORKING-STORAGE entry");
+            return (EmitFamily.GroupRecords, "an item that is not a level 01 or 77 WORKING-STORAGE entry");
         if (item.IsTable || item.Occurs is not null || item.OccursSpec is not null || item.Indexes.Count > 0 || item.IndexNames.Count > 0
             || item.TableValues is not null || item.TableValuePlan is not null || item.ContainsTableValue)
-            return (CilFamily.OtherData, "a table");
+            return (EmitFamily.Tables, "a table");
         if (item.RedefinesTarget is not null || item.RedefinesTargetName is not null || item.Class is not null || !item.IsCanonical
             || item.Renames is not null || item.Renames66.Count > 0)
-            return (CilFamily.OtherData, "an item that redefines, is redefined or is renamed");
-        if (item.Own88s.Count > 0) return (CilFamily.OtherData, "an item with condition-names");
+            return (EmitFamily.GroupRecords, "an item that redefines, is redefined or is renamed");
+        if (item.Own88s.Count > 0) return (EmitFamily.ConditionNames, "an item with condition-names");
         if (item.HasExternalClause || item.HasGlobalClause || item.ExternalizedAs is not null || item.ExternalFromType || item.IsBased
             || item.IsConstantRecord || item.Property is not null || item.IsAnyLength || item.IsDynamicLength || item.DynStructure is not null)
-            return (CilFamily.OtherData, "an EXTERNAL, GLOBAL, BASED, CONSTANT RECORD, PROPERTY, ANY LENGTH or DYNAMIC LENGTH item");
+            return (EmitFamily.ExternalAndGlobalData, "an EXTERNAL, GLOBAL, BASED, CONSTANT RECORD, PROPERTY, ANY LENGTH or DYNAMIC LENGTH item");
         if (item.IsTypedef || item.TypeName is not null || item.TypeRefName is not null || item.WrittenTypeName is not null
             || item.TypeDeclaration is not null || item.SameAs is not null || item.StrongType || item.ClonedFrom is not null
             || item.ValueCopiedFrom is not null || item.ReferencedByTypeClause)
-            return (CilFamily.OtherData, "a TYPEDEF, TYPE or SAME AS item");
+            return (EmitFamily.GroupRecords, "a TYPEDEF, TYPE or SAME AS item");
         if (item.BlankWhenZero || item.Justified || item.Synchronized is not null || item.IsAligned || item.AlignedAsLevelOne
             || item.SelectWhen is not null || item.GroupUsage != default)
-            return (CilFamily.OtherData, "a BLANK WHEN ZERO, JUSTIFIED, SYNCHRONIZED, ALIGNED or SELECT WHEN item");
+            return (EmitFamily.ZonedIntegerData, "a BLANK WHEN ZERO, JUSTIFIED, SYNCHRONIZED, ALIGNED or SELECT WHEN item");
         if (item.OmittedGuard is not null || item.ResidentCarrier is not null || item.ActivationLocal is not null || item.IsCompilerTemp
             || item.IsImported || item.RecordOfFile is not null || item.HoldsApproximation || item.Pending != default
             || item.FunctionValueSeparator is not null || item.FunctionDeviceDigits is not null)
-            return (CilFamily.OtherData, "an item the compiler synthesized or carries for another unit");
+            return (EmitFamily.ZonedIntegerData, "an item the compiler synthesized or carries for another unit");
         if (item.RawValue is { } value && !IntegerLiteral(value, out _))
-            return (CilFamily.ZonedIntegerData, "a VALUE that is not an integer literal");
+            return (EmitFamily.ZonedIntegerData, "a VALUE that is not an integer literal");
         return null;
     }
 

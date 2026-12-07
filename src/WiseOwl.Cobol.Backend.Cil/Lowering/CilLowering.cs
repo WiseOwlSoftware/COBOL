@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Families;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -21,7 +22,7 @@ internal sealed record CilLoweringResult(IlModule? Module, IReadOnlyList<CilRefu
 internal sealed class RefusalLog
 {
     private readonly List<CilRefusal> _refusals = [];
-    private readonly HashSet<(CilFamily, string?)> _seen = [];
+    private readonly HashSet<(EmitFamily, string?)> _seen = [];
 
     /// <summary>The refusals so far.</summary>
     public IReadOnlyList<CilRefusal> All => _refusals;
@@ -30,7 +31,7 @@ internal sealed class RefusalLog
     public bool Any => _refusals.Count > 0;
 
     /// <summary>Refuse <paramref name="shape"/> of <paramref name="family"/> (null: the whole family), met at <paramref name="at"/>.</summary>
-    public void Refuse(CilFamily family, string? shape = null, StatementSpan? at = null)
+    public void Refuse(EmitFamily family, string? shape = null, StatementSpan? at = null)
     {
         if (_seen.Add((family, shape))) _refusals.Add(new CilRefusal(family, shape, at));
     }
@@ -71,18 +72,18 @@ internal static class CilLowering
     {
         if (program.ClassUnits.Count > 0 || program.Interfaces.Count > 0 || program.OoAdapters.Count > 0
             || program.InterfaceData.Count > 0 || program.InterfaceRecords.Count > 0)
-            refusals.Refuse(CilFamily.ObjectOrientedUnits);
+            refusals.Refuse(EmitFamily.ObjectOrientedUnits);
         if (program.Expansions.All.Any() || program.Expansions.Skeletons.Count > 0 || program.Expansions.ToWrite.Count > 0
             || program.Imported.Assemblies.Count > 0 || options.RepositoryReferences is { Count: > 0 })
-            refusals.Refuse(CilFamily.Repository);
-        if (program.EcActive || program.Turn.AnyEnabled) refusals.Refuse(CilFamily.ExceptionMachinery);
-        if (program.AnyFiles) refusals.Refuse(CilFamily.FilesAndDeclaratives);
+            refusals.Refuse(EmitFamily.Repository);
+        if (program.EcActive || program.Turn.AnyEnabled) refusals.Refuse(EmitFamily.ExceptionMachinery);
+        if (program.AnyFiles) refusals.Refuse(EmitFamily.FilesAndDeclaratives);
 
-        if (program.Units.Any(u => u.IsFunction || u.IsPrototype)) refusals.Refuse(CilFamily.FunctionsAndPrototypes);
+        if (program.Units.Any(u => u.IsFunction || u.IsPrototype)) refusals.Refuse(EmitFamily.FunctionsAndPrototypes);
         if (program.Units.Any(u => u.Children.Count > 0 || u.Parent is not null || u.Initial || u.Common || u.Recursive))
-            refusals.Refuse(CilFamily.ContainedAndAttributedPrograms);
-        if (program.Units.Count == 0) refusals.Refuse(CilFamily.ProgramShell, "a compilation group that defines no program");
-        else if (program.Units.Count > 1) refusals.Refuse(CilFamily.ProgramShell, "a compilation group of more than one program");
+            refusals.Refuse(EmitFamily.ContainedAndAttributedPrograms);
+        if (program.Units.Count == 0) refusals.Refuse(EmitFamily.ProgramShell, "a compilation group that defines no program");
+        else if (program.Units.Count > 1) refusals.Refuse(EmitFamily.ProgramShell, "a compilation group of more than one program");
         // The unit's own facts are read even when the compilation is already refused: the user is told every reason at once.
         if (program.Units is not [var unit]) return null;
         if (program.EntryUnits is not [var entry] || !ReferenceEquals(entry, unit) || !ReferenceEquals(program.MainUnit, unit))
@@ -90,45 +91,45 @@ internal static class CilLowering
             // A unit of a kind already refused above (a function, a contained program) is not the entry for that reason;
             // the shape is named only when nothing else explains it.
             if (!refusals.Any)
-                refusals.Refuse(CilFamily.ProgramShell, "a program that is not the compilation group's one host entry and main program");
+                refusals.Refuse(EmitFamily.ProgramShell, "a program that is not the compilation group's one host entry and main program");
             return null;
         }
 
         DataBindResult data = unit.Data;
-        if (unit.Bridges.Count > 0 || data.Forest.InheritsGlobalData) refusals.Refuse(CilFamily.ContainedAndAttributedPrograms);
+        if (unit.Bridges.Count > 0 || data.Forest.InheritsGlobalData) refusals.Refuse(EmitFamily.ContainedAndAttributedPrograms);
         if (data.Linkage.Formals.Count > 0 || data.Linkage.Returning is not null || data.Linkage.Roots.Count > 0
             || data.Linkage.SuppressedRootFields.Count > 0 || data.Linkage.ExternalBackings.Count > 0
             || unit.FormalDescriptions.Count > 0 || unit.ReturningDescription is not null || data.Forest.LocalStorageRoots.Count > 0)
-            refusals.Refuse(CilFamily.ParametersAndLinkage);
+            refusals.Refuse(EmitFamily.ParametersAndLinkage);
         if (data.Files.Declared.Count > 0 || unit.Bound.Declaratives is { Count: > 0 } || data.ApplyCommit is not null)
-            refusals.Refuse(CilFamily.FilesAndDeclaratives);
+            refusals.Refuse(EmitFamily.FilesAndDeclaratives);
         if (data.Reports.Declared.Count > 0 || data.Communication.Declared.Count > 0)
-            refusals.Refuse(CilFamily.ReportScreenCommunicationSections);
+            refusals.Refuse(EmitFamily.ReportScreenCommunicationSections);
         if (unit.Bound.Ec is not null and not { HasChecked: false, HasIoChecked: false, HasRaise: false, HasResume: false, HasF3: false, HasEcFunctions: false, HasRaising: false, HasF3Perform: false }
             || unit.Bound.F3HandlerBasePc is not null || unit.Bound.Raising is { Count: > 0 } || unit.RaisingObjects.Count > 0
             || data.UnitChecking != UnitChecking.None)
-            refusals.Refuse(CilFamily.ExceptionMachinery);
+            refusals.Refuse(EmitFamily.ExceptionMachinery);
         if (unit.Bound.DebugSubjects is { Count: > 0 } || unit.Bound.DebugTargets is { Count: > 0 } || unit.Bound.DebugSubRegisters is { Count: > 0 })
-            refusals.Refuse(CilFamily.Debugging);
-        if (unit.Bound.Methods is { Count: > 0 }) refusals.Refuse(CilFamily.ObjectOrientedUnits);
-        if (unit.Bound.Segments is not null) refusals.Refuse(CilFamily.ControlFlow, "independent segments");
+            refusals.Refuse(EmitFamily.Debugging);
+        if (unit.Bound.Methods is { Count: > 0 }) refusals.Refuse(EmitFamily.ObjectOrientedUnits);
+        if (unit.Bound.Segments is not null) refusals.Refuse(EmitFamily.PerformAndGoTo, "independent segments");
 
         // The environment the first families state no rule for: an OPTIONS paragraph, an OBJECT-COMPUTER classification,
         // a collating sequence, PROGRAM specifiers, and the storage a static or cell-backed description takes.
         ConfigurationFacts configuration = data.Configuration;
-        if (configuration.Options != OptionsModel.Default) refusals.Refuse(CilFamily.ProgramShell, "an OPTIONS paragraph");
+        if (configuration.Options != OptionsModel.Default) refusals.Refuse(EmitFamily.ProgramShell, "an OPTIONS paragraph");
         if (configuration.Classification is not null || configuration.Collating is not null || configuration.NationalCollating is not null
             || data.RangeCollations.Count > 0)
-            refusals.Refuse(CilFamily.ProgramShell, "an OBJECT-COMPUTER classification or collating sequence");
-        if (configuration.ProgramSpecifierNames.Count > 0) refusals.Refuse(CilFamily.InterProgramCommunication, "program specifiers");
+            refusals.Refuse(EmitFamily.ProgramShell, "an OBJECT-COMPUTER classification or collating sequence");
+        if (configuration.ProgramSpecifierNames.Count > 0) refusals.Refuse(EmitFamily.InterProgramCommunication, "program specifiers");
         if (data.SignEncoding != program.SignEncoding)
-            refusals.Refuse(CilFamily.ProgramShell, "a unit whose sign encoding is not the compilation's");
+            refusals.Refuse(EmitFamily.ProgramShell, "a unit whose sign encoding is not the compilation's");
         if (data.UnitStaticWs || data.EmitsStaticReset || data.StorageTier.HasStaticMembers || data.CellLifetimes.Count > 0
             || data.StorageTier.AddressableBackings.Count > 0 || data.StorageTier.BasedBridges.Count > 0
             || data.DeclaredCapacityRegisterTables.Count > 0 || data.Forest.OwnIndexes.Count > 0 || data.Forest.TypeDeclarations.Count > 0)
-            refusals.Refuse(CilFamily.OtherData);
+            refusals.Refuse(EmitFamily.ExternalAndGlobalData);
         if (data.NumericDisplay is not NumericDisplayForm.Decimal)
-            refusals.Refuse(CilFamily.Display, "the digit-image form of a numeric item (--numeric-display digits)");
+            refusals.Refuse(EmitFamily.Display, "the digit-image form of a numeric item (--numeric-display digits)");
         return refusals.Any ? null : unit;
     }
 }

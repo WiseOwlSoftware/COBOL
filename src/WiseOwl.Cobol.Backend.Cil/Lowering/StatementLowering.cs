@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Reflection;
 using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Families;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -69,7 +70,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
 
     private bool Refuse(BoundStatement statement, string? shape = null)
     {
-        _refusals.Refuse(CilFamilies.Of(statement).Family, shape, statement.Span);
+        _refusals.Refuse(EmitFamilies.Of(statement).Family, shape, statement.Span);
         return false;
     }
 
@@ -153,7 +154,7 @@ internal sealed partial class StatementLowering : IBoundStatementVisitor<bool>
     {
         BoundStatement written = n.Inner;
         while (written is BoundSequence { Steps: [.., var last] }) written = last;
-        _refusals.Refuse(CilFamilies.Of(written).Family,
+        _refusals.Refuse(EmitFamilies.Of(written).Family,
             "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)",
             n.Span);
         return false;
