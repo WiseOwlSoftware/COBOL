@@ -36,7 +36,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         IncrementalValueProvider<ManifestSet> manifests = context.AdditionalTextsProvider
-            .Where(t => t.Path.EndsWith(ManifestSuffix, StringComparison.OrdinalIgnoreCase))
+            .Where(t => t.Path.EndsWith(ManifestSuffix, StringComparison.OrdinalIgnoreCase))   // not a COBOL word: a file-name suffix
             .Select((t, ct) => new ManifestFile(t.Path, t.GetText(ct)?.ToString() ?? ""))
             .Collect()
             .Select((files, _) => new ManifestSet(files));

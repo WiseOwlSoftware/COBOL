@@ -31,6 +31,7 @@ public sealed class RuntimeMemberCatalogueDriftTests
         ArchOracle.OracleCase[] sample = [.. population.Where((_, i) => i % Stride == 0)];
         Assert.NotEmpty(sample);
 
+        // child-budget-exempt: the census compiles in-process on its own threads (MemberReferenceCensus.Missing), no child process.
         var missing = MemberReferenceCensus.Missing(sample, Environment.ProcessorCount, MemberReferenceCensus.Catalogued(), out int compiled);
         Assert.True(compiled > 0, $"none of the {sample.Length} sampled cases wrote an assembly");
         Assert.True(missing.Count == 0,
