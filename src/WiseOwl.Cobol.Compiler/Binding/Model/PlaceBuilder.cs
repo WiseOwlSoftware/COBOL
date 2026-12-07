@@ -427,10 +427,10 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         foreach (var seg in chain)
         {
             if (first) AddRoot(segs, seg);
-            else segs.Add(new MemberSegment(seg.ClrName, StorageType.OfField(seg)));
+            else segs.Add(new MemberSegment(seg));
             first = false;
-            if (seg.Occurs is not null) segs.Add(new FixedTableSegment(indexExprs[si++], StorageType.OfElement(seg), odo?.Invoke(seg)));   // fixed OCCURS → CobolTable.At
-            else if (seg.IsDynamicTable) segs.Add(new DynTableSegment(indexExprs[si++], StorageType.OfElement(seg)));         // dynamic OCCURS → RefSending/RefReceiving
+            if (seg.Occurs is not null) segs.Add(new FixedTableSegment(indexExprs[si++], seg, odo?.Invoke(seg)));   // fixed OCCURS → CobolTable.At
+            else if (seg.IsDynamicTable) segs.Add(new DynTableSegment(indexExprs[si++], seg));         // dynamic OCCURS → RefSending/RefReceiving
         }
         return new AccessPath(segs);
     }
@@ -522,14 +522,14 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         foreach (var n in chain)
         {
             if (first) AddRoot(segs, n);
-            else segs.Add(new MemberSegment(n.ClrName, StorageType.OfField(n)));
+            else segs.Add(new MemberSegment(n));
             first = false;
             if (ReferenceEquals(n, table)) break;
             if (!n.IsTable) continue;
             if (oi >= outerIndexExprs.Count) return null;   // an enclosing table with no index — ambiguous
             segs.Add(n.Occurs is not null
-                ? new FixedTableSegment(outerIndexExprs[oi++], StorageType.OfElement(n))
-                : new DynTableSegment(outerIndexExprs[oi++], StorageType.OfElement(n)));
+                ? new FixedTableSegment(outerIndexExprs[oi++], n)
+                : new DynTableSegment(outerIndexExprs[oi++], n));
         }
         return new AccessPath(segs);
     }
