@@ -178,7 +178,8 @@ STRUCTURAL = re.compile(r"^(General|" + GENERAL_FORMAT_NOUN + r"|Syntax rules?|G
 #: "Returned value rules" 49, "Returned value rule" 43, "Argument rule" 37, "Arguments rules" 2, "Returned values rules" 1,
 #: "Returned Value rule" 1, "Syntax rule" 2. The first version folded "Arguments" and "Returned value(s)" only, so
 #: "15.66.3 Argument rules" became a seed of its own with no function name in it, and every model guessed the function.
-DIAG_CODE = re.compile(r"\b((?:COBOL|CBL)\d{4})\b")
+#: WiseOwl's diagnostic codes: COBOL and CBL (the front end), CIL (a back end refusing a program it does not compile yet, kb/Work PB6834)
+DIAG_CODE = re.compile(r"\b((?:COBOL|CBL|CIL)\d{4})\b")
 
 FUNCTION_HEADING = re.compile(r"^#{2,6} 15\.\d+ ([A-Z][A-Z0-9-]*) function\s*$")
 #: Annex E.3.3's function items: "22) **FUNCTION BASECONVERT.** This function has been added …", "23) **FUNCTION CONCAT.** The
@@ -1053,6 +1054,11 @@ class Settings:
     #: The account NAME the Claude writer's API key bills (`--api-account`, kb/Work PB4916), which run.json records; None:
     #: no key file (the CLI's own sign-in pays) or the file's one unlabeled key. Never the key.
     api_account: str | None = None
+    #: Pair mode (kb/Work PB6847, scripts/fuzz_pair.py): the judge that replaces GnuCOBOL, an object with `load(out, work, settings)`
+    #: giving the two compilers' Runs (side A as `we`, side B as `they`), `judge(we, they)` giving the verdict,
+    #: `repair_request(we, program)` and `write_report(out)`, the run's report in place of report.md; None: the differential
+    #: against GnuCOBOL.
+    pair: Any = None
 
 
 def prompt_plan(prefixes: tuple[str, ...], seed: int, in_order: bool) -> tuple[list[tuple[str, str, str]], int, dict[str, str]]:
@@ -1135,8 +1141,11 @@ class Fuzz:
         if not self.seeds:
             raise SystemExit(f"no clauses under {s.prefixes} in {SPEC}")
         work = self.out / "work"
-        self.we = load_compiler("wiseowl", self.out, work / "wiseowl", {"cobol": s.cobol_exe}, s.keep)
-        self.they = load_compiler("gnucobol", self.out, work / "gnucobol", {}, s.keep)
+        if s.pair is not None:
+            self.we, self.they = s.pair.load(self.out, work, s)
+        else:
+            self.we = load_compiler("wiseowl", self.out, work / "wiseowl", {"cobol": s.cobol_exe}, s.keep)
+            self.they = load_compiler("gnucobol", self.out, work / "gnucobol", {}, s.keep)
         self.deadline = time.monotonic() + s.hours * 3600 if s.hours else None
         self.done = 0
         self.model_options = s.model_options.get(s.model, {})
@@ -1251,12 +1260,16 @@ class Fuzz:
                 rec["stopped_early"] = True
                 break
             messages += [{"role": "assistant", "content": reply},
-                         {"role": "user", "content": repair_request(they.diagnostics, we.diagnostics, program)}]
+                         {"role": "user", "content": repair_request(they.diagnostics, we.diagnostics, program) if self.s.pair is None
+                          else self.s.pair.repair_request(we, program)}]
         if we is None:
             we = observe_fresh(self.we, entry, name)
-        display_fold = display_fold_applies(NUMERIC_DISPLAY, program)
-        undefined = [str(f) for f in undefined_results(program)]
-        verdict = classify(we, they, display_fold, bool(undefined))
+        if self.s.pair is not None:
+            display_fold, undefined, verdict = False, [], self.s.pair.judge(we, they, lambda: observe_fresh(self.we, entry, name))
+        else:
+            display_fold = display_fold_applies(NUMERIC_DISPLAY, program)
+            undefined = [str(f) for f in undefined_results(program)]
+            verdict = classify(we, they, display_fold, bool(undefined))
         rec.update(verdict=verdict, signature=signature(verdict, number, we), display_fold=display_fold,
                    numeric_display=NUMERIC_DISPLAY, undefined=undefined,
                    we={"compiled": we.compiled, "codes": we.codes,
@@ -1267,6 +1280,8 @@ class Fuzz:
                          "first_error": first_error(they.diagnostics) if they.compiled is False else "",
                          "run_rc": they.run_rc, "hung": they.hung, "output": they.output[:RECORDED_OUTPUT],
                          "runner_error": they.runner_error})
+        if self.s.pair is not None:
+            self.s.pair.annotate(rec, they)
         if not self.s.keep:
             for r in (self.we, self.they):
                 shutil.rmtree(r.work / name, ignore_errors=True)
@@ -1282,7 +1297,7 @@ class Fuzz:
             print(f"[{self.done}] {rec['id']} {rec['clause']:<10} {rec['verdict']:<14} "
                   f"{rec.get('signature', rec.get('reason', ''))[:70]}", flush=True)
             if self.done % REPORT_EVERY == 0:
-                write_report(self.out)
+                self.write_report()
 
     def run(self) -> None:
         (self.out / "run.json").write_text(json.dumps({**dataclasses.asdict(self.s), "out": str(self.out),
@@ -1311,7 +1326,11 @@ class Fuzz:
         finally:
             if self.s.writer == "ollama":
                 unload(self.s.model)
-            write_report(self.out)
+            self.write_report()
+
+    def write_report(self) -> Path:
+        """The run's report: report.md, or a pair run's own (Settings.pair.write_report, pair-report.md), never both."""
+        return write_report(self.out) if self.s.pair is None else self.s.pair.write_report(self.out)
 
 
 def cut_off_reason(done: str, thinking_chars: int, content_chars: int, writer: str = "ollama") -> str:
@@ -1459,7 +1478,7 @@ def rederived(rec: dict[str, Any], out: Path) -> dict[str, Any]:
     fold is row_display_fold()'s: a row compiled with the decimal form has none (kb/Work PB3505), a digit-image row follows
     the recorded `display_fold` or the program's source under `out`."""
     we, they = rec.get("we"), rec.get("they")
-    if not we or not they or rec["verdict"] in ("WE_CRASH", "RUNNER_ERROR") or \
+    if not we or not they or rec["verdict"] in ("WE_CRASH", "RUNNER_ERROR") or rec.get("pair") or \
             len(we.get("output") or "") >= RECORDED_OUTPUT or len(they.get("output") or "") >= RECORDED_OUTPUT:
         return rec
     undefined = row_undefined(rec, out) if we.get("output") != they.get("output") else []
@@ -2130,7 +2149,7 @@ def self_test() -> int:
         try:
             globals()["ollama_chat"], globals()["observe_fresh"] = chat, fresh
             gate = PauseGate(one_dir, sleep=lambda _s: gate.path.unlink(missing_ok=True), say=lambda _m: None)
-            fake = types.SimpleNamespace(s=types.SimpleNamespace(model="m", temperature=0.3, repairs=3, keep=True, writer="ollama"), out=one_dir,
+            fake = types.SimpleNamespace(s=types.SimpleNamespace(model="m", temperature=0.3, repairs=3, keep=True, writer="ollama", pair=None), out=one_dir,
                                          programs=one_dir / "programs", we=types.SimpleNamespace(name="we", work=one_dir / "w"),
                                          they=types.SimpleNamespace(name="they", work=one_dir / "t"), pause=gate,
                                          model_options=model_options or {}, spent_out=spent_out,
@@ -2493,6 +2512,17 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--model-option", action="append", default=[], metavar="MODEL:KEY=VALUE",
                     help="an Ollama option for one model, repeatable (repeat_penalty=FLOAT, repeat_last_n=INT): damps a model "
                          "that falls into enumeration loops, without touching the others of a bake-off")
+    ap.add_argument("--pair", metavar="wiseowl:A,wiseowl:B",
+                    help="judge two back ends of the WiseOwl compiler against each other instead of GnuCOBOL (scripts/fuzz_pair.py, "
+                         "kb/Work PB6847): `wiseowl:csharp,wiseowl:cecil`. No GnuCOBOL, no adjudication; the model writes the programs "
+                         "(Ollama only) unless --replay is given")
+    ap.add_argument("--replay", nargs="+", metavar="DIR",
+                    help="with --pair: re-judge the programs stored under these run directories, deduplicated by content hash, "
+                         "with no model call")
+    ap.add_argument("--limit", type=int, help="with --replay: judge a seeded sample of this many programs (--seed)")
+    ap.add_argument("--families", metavar="F[,F]",
+                    help="with --pair: keep only programs whose emit tree uses one of these families (needs `cobol --emit-tree`, "
+                         "kb/Work PB6838 W1-2)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -2500,6 +2530,10 @@ def main(argv: list[str]) -> int:
     if a.report:
         print(write_report(Path(a.report)))
         return 0
+    if a.pair or a.replay or a.limit is not None or a.families:
+        sys.modules.setdefault("differential_fuzz", sys.modules[__name__])   # fuzz_pair imports this module by name: one copy, not two
+        import fuzz_pair  # noqa: E402
+        return fuzz_pair.main(a, ap)
     if not (a.model or a.bake_off or a.writer == "files"):
         ap.error("--model or --bake-off is required")
     if a.count is None and a.hours is None and a.writer != "files":
