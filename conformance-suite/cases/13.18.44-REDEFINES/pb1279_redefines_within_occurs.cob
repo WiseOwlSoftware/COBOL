@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2, 1985-GR-VI.5.10.4-2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1279 - an item REDEFINED inside a table. ISO/IEC 1989:2023 section 13.18.44.3 SR5: "However,
       *> data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause."

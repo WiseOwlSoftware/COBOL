@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.63.4-19]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB560 - ONE recipe places a level-88 literal, and the ROUND TRIP proves it. ISO 14.9.39.4 GR6:
       *> "the literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable

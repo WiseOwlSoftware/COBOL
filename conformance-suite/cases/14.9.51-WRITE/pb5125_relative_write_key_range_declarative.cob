@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-105, DOC-A.1-107]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB5125 - a random WRITE of a relative file whose key is outside the file's boundaries, written WITHOUT an
       *> INVALID KEY phrase, under a USE AFTER EXCEPTION procedure and with a FILE STATUS item.
