@@ -154,6 +154,42 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         }
     }
 
+    /// <summary>Every shape of position an elementary place's subscript can take (the census witnesses constants, index cells and item reads; the arithmetic, the locals and the wide constant
+    /// are the compiler's own loops and the largest literals, which the suite's cases rarely reach): the tree's print is <see cref="PositionRenderer"/>'s text, the arithmetic as the same
+    /// expression with the parentheses the structure needs.</summary>
+    [Fact]
+    public void EveryPositionShape_PrintsAsThePositionRendererWritesIt()
+    {
+        var item = new DataItem { Level = 1, CobolName = "S", ClrName = "S", Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false) };
+        var read = new AccessPath([new RootFieldSegment("S", StorageType.OfField(item))]);
+        var counter = new StatementLocal(StatementLocalRole.InitializeOccurrence, 1);
+        var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 2));
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Move);
+        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" });
+        tree.Declare(counter, b.NewLocal(LocalNames.Of(counter), new PrimitiveType(Primitive.Int32)));
+        tree.Declare(vector.Local, b.NewLocal(LocalNames.Of(vector.Local), new ArrayType(new PrimitiveType(Primitive.Int64))));
+        var printer = new CSharpExprPrinter(Self.QualifiedName);
+        Position one = new PositionConstant(1);
+        Position[] positions =
+        [
+            new PositionConstant(7), new PositionWideConstant(Int128.Parse("123456789012345678901234567890", CultureInfo.InvariantCulture)), new PositionIndexCell("IX1"),
+            new PositionIndexCell("IX2"), new PositionItemRead(read, item, PositionReadForm.Subscript), new PositionItemRead(read, item, PositionReadForm.RefMod),
+            new PositionItemRead(read, item, PositionReadForm.Digits), new PositionLocal(counter), new PositionLocal(counter, AsLong: true), new PositionLocalElement(vector, 1),
+            new PositionBinary(new PositionLocal(counter, AsLong: true), PositionOperator.Add, one),
+            new PositionGroup(new PositionBinary(new PositionLocal(counter, AsLong: true), PositionOperator.Add, one)),
+            new PositionBinary(new PositionGroup(new PositionBinary(new PositionLocal(counter, AsLong: true), PositionOperator.Subtract, one)), PositionOperator.Multiply, new PositionConstant(8)),
+            new PositionBinary(new PositionConstant(4), PositionOperator.Add, new PositionBinary(new PositionLocal(counter, AsLong: true), PositionOperator.Multiply, new PositionConstant(2))),
+            new PositionNegate(new PositionGroup(new PositionBinary(new PositionLocal(counter, AsLong: true), PositionOperator.Add, one))),
+        ];
+        foreach (var position in positions)
+        {
+            string text = PositionRenderer.Render(position);
+            string built = printer.Print(tree.PositionOf(position));
+            Assert.True(SameIgnoringParentheses(text, built), $"{position.GetType().Name}: text [{text}] tree [{built}]");
+        }
+    }
+
     /// <summary>Whether two C# texts are the same syntax tree once parentheses and trivia are ignored.</summary>
     private static bool SameIgnoringParentheses(string a, string b) => Shape(a) == Shape(b);
 
