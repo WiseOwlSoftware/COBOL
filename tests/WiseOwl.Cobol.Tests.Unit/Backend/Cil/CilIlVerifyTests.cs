@@ -161,6 +161,23 @@ public sealed class CilIlVerifyTests
         AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
     }
 
+    /// <summary>The address of a readonly static passed to a plain <c>ref</c> parameter (a callee free to write through it) is
+    /// not the address-of class, which passes it to an <c>in</c> parameter (R1-2).</summary>
+    [Fact]
+    public void TheAddressOfAnInitOnlyFieldPassedByRef_IsNotTheTaggedClass()
+    {
+        byte[] planted = PlantInDispatcher(p =>
+        {
+            // static void Sink(ref NumProfile profile) { }: no [IsReadOnly], no modreq(InAttribute)
+            var sink = new MethodDefinition("Sink", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, p.Module.TypeSystem.Void);
+            sink.Parameters.Add(new ParameterDefinition("profile", ParameterAttributes.None, new ByReferenceType(p.InitOnly.FieldType)));
+            sink.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+            p.Dispatcher.DeclaringType.Methods.Add(sink);
+            return [Instruction.Create(OpCodes.Ldsflda, p.InitOnly), Instruction.Create(OpCodes.Call, sink)];
+        });
+        AssertUntaggedInDispatcher(planted, "InitOnly", offset: 0);
+    }
+
     /// <summary>A native int stored into an ordinary <c>object</c> local (a reference forged from an integer) is not the unpin
     /// idiom (R1-1), zero or not.</summary>
     [Theory]
