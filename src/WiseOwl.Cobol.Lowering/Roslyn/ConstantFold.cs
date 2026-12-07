@@ -35,7 +35,7 @@ internal static class ConstantFold
     /// change what a parallel test compiles.</summary>
     private static readonly AsyncLocal<bool> s_disabledHere = new();
 
-    private static readonly Mode s_mode = Environment.GetEnvironmentVariable("WISEOWL_COBOL_FOLD")?.Trim().ToLowerInvariant() switch
+    private static readonly Mode s_mode = Environment.GetEnvironmentVariable("WISEOWL_COBOL_FOLD")?.Trim().ToLowerInvariant() switch   // not a compilation input: a developer switch (off, trace) that exists to diff the fold; // not a COBOL word: a switch value
     {
         "off" or "0" => Mode.Off,
         "trace" => Mode.Trace,

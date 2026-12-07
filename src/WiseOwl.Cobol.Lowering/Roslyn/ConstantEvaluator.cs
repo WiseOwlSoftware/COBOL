@@ -30,7 +30,7 @@ internal static class ConstantEvaluator
         [nameof(CobolWide)] = typeof(CobolWide),
         [nameof(CobolString)] = typeof(CobolString),
         [nameof(DecArithmetic)] = typeof(DecArithmetic),
-        [nameof(FunctionValueField)] = typeof(FunctionValueField),
+        [typeof(FunctionValueField).Name] = typeof(FunctionValueField),
         [nameof(CobolRounding)] = typeof(CobolRounding),
         [nameof(Int128)] = typeof(Int128),
         [nameof(UInt128)] = typeof(UInt128),
