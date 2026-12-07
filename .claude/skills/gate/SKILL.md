@@ -72,6 +72,17 @@ kb/Work PB2526), each population then checked by name against its `--list-tests`
   unchanged key after a preflight red carries its passes and retries only its red case. CI's merge group has no preflight:
   it runs every target.
 
+- ⭐ **THE PRINTER LANES** (kb/Work PB6855, PB6838 plan r2 F6; DESIGN-test-build-ci.md §3.14.17; `printer_lanes` of
+  `scripts/build_targets.json`, `scripts/printer_lanes.py`): a code-lane gate triggers a lane for each printer whose own code
+  the change touches: `cecil` for `src/WiseOwl.Cobol.Backend.Cil*` (explicit cecil over every program admitted at the
+  Converted floor), `csharp` for `src/WiseOwl.Cobol.Backend.CSharp/` (csharp over the programs auto prints by IL) and `auto`
+  for `src/WiseOwl.Cobol.Lowering/` (the population, which the gate's hosts run under auto). What each selected ends every
+  code-lane verdict line: `… · printer lanes: cecil lane: 0 admitted under cecil (no family is converted; …) ===` — zero
+  while no family is at the lane's floor, a static fact read from `tests/doc-facts/compiler-facts.json`
+  (`emitFamilyStatuses`). Once a family reaches a floor, a gate that triggers that lane ends `RED — PRINTER LANE RED — …
+  PB6838 P3's …` before the slot until P3 builds the per-program run: never a silently empty lane. Regenerate the facts
+  after a status flip (`WISEOWL_COBOL_WRITE_DOC_FACTS=1 dotnet test --filter DocumentedFactsDriftTests`).
+
 - ⭐ **THE POPULATION IS THE SELECTION** (owner decision 1 of PB4323, 2026-10-31; kb/Work PB4328). There is no plan, no
   tier, no impact map and no leg 2: the gate runs every case and is done on `=== BUILD-LOCAL GATE: GREEN — Conformance
   n/n · Unit n/n · Characterization n/n cases ran … ===` (or `RED`). Ordering changes WHEN a case runs, never WHETHER:
