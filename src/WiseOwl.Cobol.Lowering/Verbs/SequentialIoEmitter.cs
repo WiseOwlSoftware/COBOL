@@ -12,6 +12,8 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The sequential file-I/O emitter (P7 Step 9j — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>): registration (incl. LINAGE/SHARING), OPEN/CLOSE/UNLOCK/WRITE/READ/REWRITE, and
@@ -600,7 +602,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private string RenderStep(PlanStep step)
     {
         string profile = step.Pic is { } pic && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float
-            ? $", {step.Pic!.ProfileInitializer(ctx.SignEncoding)}" : "";
+            ? $", {EmitHole.Text(NumProfileTree.Of(step.Pic!, ctx.SignEncoding))}" : "";
         string bits = step.Bits is { } b ? $"{(profile.Length == 0 ? ", default" : "")}, Bits: new int[] {{ {string.Join(", ", b)} }}" : "";
         return $"new {nameof(RecordStep)}({nameof(RecordStepKind)}.{step.Kind}, {step.Offset}, {step.Length}{profile}{bits})";
     }

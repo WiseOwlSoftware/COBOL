@@ -1728,11 +1728,6 @@ internal static class RuntimeApi
     public static string OccurrenceOfLiteral(string integerText) =>
         $"{nameof(Occurrence)}.{nameof(Occurrence.OfLiteral)}({EmitText.CsLiteral(integerText)})";
 
-    /// <summary>A fixed table's initial elements — <c>CobolTable.Fill&lt;T&gt;(count, (int param) =&gt; element)</c>,
-    /// the element composed afresh per occurrence (kb/Work PB1722).</summary>
-    public static string TableFill(string elementType, int count, string param, string element) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.Fill)}<{elementType}>({count}, (int {param}) => {element})";
-
     /// <summary>The INITIALIZE … TO VALUE occurrence test over one Format-2 phrase's rank range —
     /// <c>CobolTable.InSpan(rank, lo, hi, modulus, residue)</c> (kb/Work PB1722).</summary>
     public static string TableInSpan(string rank, long lo, long hi, int modulus, int residue) =>
@@ -3073,10 +3068,6 @@ internal static class RuntimeApi
     public static string PtrSlotWrite(string cellExpr, string byteOffsetExpr, string carrierType, string valueExpr) =>
         $"{nameof(CobolPtr)}.{nameof(CobolPtr.SlotWrite)}<{carrierType}>({cellExpr}, {byteOffsetExpr}, {valueExpr})";
 
-    /// <summary>The NULL pointer image — <c>PointerImage.NullImage</c>, eight zero positions (DOC-A.1-216): what a
-    /// pointer member's reserved positions hold in a freshly seeded shared area (kb/Work PB1071).</summary>
-    public static string PointerNullImage() => $"{nameof(PointerImage)}.{nameof(PointerImage.NullImage)}";
-
     /// <summary>The storage image of the VALUE expression of the slot-carried item <paramref name="slot"/> (a
     /// <see cref="SlotWindow.CarriesTokenImage"/> item): <c>MessageTagImage.Of</c> for a message tag, else <c>PointerImage.Of</c>
     /// (data-, program- or function-pointer by the expression's static type; DOC-A.1-216, DOC-A.1-212).</summary>
@@ -3125,12 +3116,6 @@ internal static class RuntimeApi
     /// minimum and element width (ISO §2023:14.6.13.2 GR6) — <c>StorageCell.DynTableAt</c> (kb/Work PB1042).</summary>
     public static string CellDynTable(string cellExpr, string ordinal, int min, int elementWidth) =>
         $"{cellExpr}.{nameof(StorageCell.DynTableAt)}((int)({ordinal}), {min}, {elementWidth})";
-
-    /// <summary>Seed a cell's dynamic-capacity table component — the chained <c>.SeedDynTable(ordinal, table)</c> of a
-    /// cell initializer (kb/Work PB1042). <paramref name="tableExpr"/> is the table's construction from its own OCCURS
-    /// clause, <c>ValueInitializer.DynTableNew</c> — the one construction site.</summary>
-    public static string CellSeedDynTable(int ordinal, string tableExpr) =>
-        $".{nameof(StorageCell.SeedDynTable)}({ordinal}, {tableExpr})";
 
     /// <summary>A C# collection expression of int constants — the <c>ReadOnlySpan&lt;int&gt;</c> layout arguments
     /// of the cell's variable-length group helpers (constant data, so no allocation at the call).</summary>
@@ -3271,44 +3256,6 @@ internal static class RuntimeApi
     /// (§2023:14.2.3 GR8; kb/Work PB2087) — <c>new CobolInvokeArg(description, get, set, area)</c>.</summary>
     public static string ObjLiveArgument(string descriptionExpr, string getExpr, string setStatement, string areaExpr) =>
         $"new {nameof(CobolInvokeArg)}({descriptionExpr}, () => {getExpr}, __v => {{ {setStatement} }}, {areaExpr})";
-
-    /// <summary>⛔ THE ONE C# RENDERING OF AN <see cref="ActivationDescription"/> (kb/Work PB480): an object initializer
-    /// naming every member that differs from its default, so the generated code rebuilds exactly the description the
-    /// compiler's <c>ActivationDescriptions</c> built. Every member is rendered (reflection over the init properties),
-    /// so a member added to the description cannot be dropped on its way to the run-time relations.</summary>
-    public static string ActivationDescriptionNew(ActivationDescription d)
-    {
-        if (d.Shape is ActivationShape.Omitted) return $"{nameof(ActivationDescription)}.{nameof(ActivationDescription.Omitted)}";
-        var members = new List<string>();
-        foreach (var prop in typeof(ActivationDescription).GetProperties(
-                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
-        {
-            object? v = prop.GetValue(d);
-            string? text = v switch
-            {
-                null => null,
-                string s => s.Length == 0 ? null : CSharpLiteral.Format(s, quote: true),
-                bool b => b ? "true" : null,
-                int n => n == 0 ? null : n.ToString(),
-                int[] a => $"new int[] {{ {string.Join(", ", a.Select(x => x.ToString()))} }}",
-                string[] names => $"new string[] {{ {string.Join(", ", names.Select(x => CSharpLiteral.Format(x, quote: true)))} }}",
-                GroupAtom[] atoms => GroupAtomsNew(atoms),
-                Enum e =>Convert.ToInt32(e) == 0 ? null : $"{e.GetType().Name}.{e}",
-                _ => throw new InvalidOperationException(
-                    $"ActivationDescription.{prop.Name} is of a type ({v.GetType().Name}) the renderer does not spell"),
-            };
-            if (text is not null) members.Add($"{prop.Name} = {text}");
-        }
-        return $"new {nameof(ActivationDescription)} {{ {string.Join(", ", members)} }}";
-    }
-
-    /// <summary>The C# expression constructing a group's ISO §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, element atoms
-    /// included) — the ONE rendering of the layout the run-time compatibility walk and carrier reshaping read (kb/Work
-    /// PB480).</summary>
-    public static string GroupAtomsNew(GroupAtom[] atoms) =>
-        $"new {nameof(GroupAtom)}[] {{ {string.Join(", ", atoms.Select(a =>
-            $"new {nameof(GroupAtom)}({nameof(GroupAtomKind)}.{a.Kind}, {a.Bytes}, {a.Chars}, {a.ElementBytes}, "
-            + $"{a.ElementChars}, {(a.Element is { } e ? GroupAtomsNew(e) : "null")})"))} }}";
 
     /// <summary>⛔ THE ONE WAY A NAME HELD IN A DATA ITEM REACHES THE RUN TIME'S NAME LOOKUPS (kb/Work PB2991): the item's
     /// character image <paramref name="valueExpr"/>, formed and written in the compiled program's edition spelling

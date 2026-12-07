@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -12,9 +13,14 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// ONE element per run period and emits the run, never one element per occurrence. The runs come from
 /// <see cref="TableValueRuns.Of"/> (or, for the slicer, <see cref="RunsOfRepeats"/>), so the emitted text is
 /// proportional to the table's DESCRIPTION, not to its element count: a `10000 x 10000` table used to compile to an
-/// array literal of one hundred million element initializers.</summary>
+/// array literal of one hundred million element initializers.
+/// <para>⛔ EMIT-TREE NODES (kb/Work PB6882, decision 8): each form is a node of the Tables family built with <see cref="EmitBuilder"/> and <c>RuntimeRefs</c>, and an element is a node too, composed by a producer that
+/// states nodes (no text enters here, so no hatch node is made). Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes. A caller that composes text takes a node
+/// through <see cref="EmitHole.Text"/>.</para></summary>
 internal static class OccurrenceRunEmit
 {
+    private static readonly PrimitiveType IntType = SeedNodes.IntType;
+
     /// <summary>Every occurrence 1..<paramref name="n"/> in one uniform run — a table whose occurrences all
     /// initialize alike (§2023:13.18.63.4 GR9).</summary>
     public static IReadOnlyList<OccurrenceRun> Uniform(int n) => n > 0 ? [new OccurrenceRun(1, n, 1)] : [];
@@ -49,93 +55,112 @@ internal static class OccurrenceRunEmit
     /// __oD) =&gt; …)</c>, the lambda selecting the run and, inside a periodic run, the element by its phase.
     /// <paramref name="depth"/> (the number of OCCURS levels above the table) names the parameter, so a nested
     /// table's lambda never shadows its enclosing one.</summary>
-    public static string Array(string elementType, int n, IReadOnlyList<OccurrenceRun> runs, Func<int, string> elementAt,
-        int depth)
+    public static EmitExpr Array(EmitBuilder b, EmitType elementType, int n, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt, int depth)
     {
-        string param = $"__o{depth}";
-        var arms = Arms(runs, elementAt, param);
-        string body = arms.Count switch
+        using var family = b.Family(EmitFamily.Tables);
+        var parameter = Parameter(b, $"__o{depth}");
+        var arms = Arms(b, runs, elementAt);
+        EmitExpr body = arms.Count switch
         {
-            0 => "default!",
+            0 => b.Default(elementType),
             1 => arms[0].Expr,
-            _ => $"{param} switch {{ {string.Concat(arms.Take(arms.Count - 1).Select(a => $"<= {a.Last} => {a.Expr}, "))}_ => {arms[^1].Expr} }}",
+            _ => b.SwitchExpr(Occurrence(b),
+                [.. arms.Take(arms.Count - 1).Select(a => b.SwitchArm(b.RelationalPattern(BinaryOp.LessOrEqual, b.Constant(IntType, a.Last)), a.Expr))], arms[^1].Expr),
         };
-        return RuntimeApi.TableFill(elementType, n, param, body);
+        var fill = new MethodInstance(RuntimeRefs.CobolTable.Fill, [elementType]);
+        return b.Call(fill, null, SeedNodes.Int(b, n), Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_2, [IntType, elementType]), [parameter], body));
     }
 
     /// <summary>A DYNAMIC-capacity table's per-occurrence seed, <c>(int __i) =&gt; …</c> over occurrences
     /// 1..cap (the runs), and <paramref name="beyond"/> for every other occurrence number — the element as it
     /// stands with no table VALUE keyed to it. A run that composes exactly <paramref name="beyond"/> needs no arm.</summary>
-    public static string Switch(IReadOnlyList<OccurrenceRun> runs, Func<int, string> elementAt, string beyond)
+    public static EmitExpr Switch(EmitBuilder b, EmitType elementType, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt, EmitExpr beyond)
     {
-        const string param = "__i";
-        var arms = Arms(runs, elementAt, param).Where(a => !(a.Uniform && a.Expr == beyond)).ToList();
-        return arms.Count == 0
-            ? $"(int {param}) => {beyond}"
-            : $"(int {param}) => {param} switch {{ {string.Concat(arms.Select(a => $">= {a.First} and <= {a.Last} => {a.Expr}, "))}_ => {beyond} }}";
+        using var family = b.Family(EmitFamily.Tables);
+        var parameter = Parameter(b, "__i");
+        string beyondKey = EmitTreeDump.Dump(beyond);
+        var arms = Arms(b, runs, elementAt).Where(a => !(a.Uniform && a.Key == beyondKey)).ToList();
+        EmitExpr body = arms.Count == 0
+            ? beyond
+            : b.SwitchExpr(Occurrence(b),
+                [.. arms.Select(a => b.SwitchArm(b.AndPattern(b.RelationalPattern(BinaryOp.GreaterOrEqual, b.Constant(IntType, a.First)),
+                    b.RelationalPattern(BinaryOp.LessOrEqual, b.Constant(IntType, a.Last))), a.Expr))],
+                beyond);
+        return Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_2, [IntType, elementType]), [parameter], body);
     }
 
     /// <summary>A table's initial IMAGE (a string expression): each run's period of element images concatenated
     /// once and repeated (<c>CobolString.Repeat</c>), the remainder of a periodic run appended.</summary>
-    public static string Image(IReadOnlyList<OccurrenceRun> runs, Func<int, string> elementAt)
+    public static EmitExpr Image(EmitBuilder b, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {
-        var parts = new List<string>();
+        using var family = b.Family(EmitFamily.Tables);
+        var parts = new List<EmitExpr>();
         foreach (var run in Merged(runs, elementAt))
         {
-            int p = run.Texts.Count;
-            string unit = p == 1 ? run.Texts[0] : "(" + string.Join(" + ", run.Texts) + ")";
+            int p = run.Nodes.Count;
+            EmitExpr unit = p == 1 ? run.Nodes[0] : b.Concat([.. run.Nodes]);
             int reps = run.Length / p, rem = run.Length % p;
-            if (reps > 0) parts.Add(reps == 1 ? unit : RuntimeApi.StrRepeat(unit, $"{reps}"));
-            if (rem > 0) parts.Add(string.Join(" + ", run.Texts.Take(rem)));
+            if (reps > 0) parts.Add(reps == 1 ? unit : SeedNodes.Repeat(b, unit, reps));
+            if (rem > 0) parts.AddRange(run.Nodes.Take(rem));
         }
-        return parts.Count switch
-        {
-            0 => "\"\"",
-            1 => parts[0],
-            _ => "(" + string.Join(" + ", parts) + ")",
-        };
+        return SeedNodes.Concat(b, parts);
     }
 
-    private readonly record struct Arm(int First, int Last, bool Uniform, string Expr);
+    /// <summary>The parameter of a lambda over an occurrence number: <c>int name</c>.</summary>
+    public static ParameterDecl Parameter(EmitBuilder b, string name) => b.Stamp(new ParameterDecl(name, IntType, Nullability.Oblivious, null));
+
+    /// <summary>The occurrence number: the first parameter of the lambda being built.</summary>
+    private static Load Occurrence(EmitBuilder b) => b.Load(b.ParamAt(0, IntType));
+
+    /// <summary>The lambda <c>(parameters) =&gt; body</c> of <paramref name="delegateType"/>, which captures nothing: a field initializer has no <c>this</c> to capture, so it is static.</summary>
+    public static Lambda Lambda(EmitBuilder b, EmitType delegateType, ImmutableArray<ParameterDecl> parameters, EmitExpr body) =>
+        b.Lambda(null, parameters, b.Block(b.Return(body)), delegateType, isStatic: true);
+
+    private readonly record struct Arm(int First, int Last, bool Uniform, string Key, EmitExpr Expr);
 
     /// <summary>One expression per (merged) run: its one element, or — for a periodic run — a switch on the
     /// occurrence's phase within the run.</summary>
-    private static List<Arm> Arms(IReadOnlyList<OccurrenceRun> runs, Func<int, string> elementAt, string param)
+    private static List<Arm> Arms(EmitBuilder b, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {
         var arms = new List<Arm>();
         foreach (var run in Merged(runs, elementAt))
         {
-            int p = run.Texts.Count;
-            string expr = p == 1
-                ? run.Texts[0]
-                : $"(({param} - {run.First}) % {p}) switch {{ "
-                  + string.Concat(run.Texts.Take(p - 1).Select((t, i) => $"{i} => {t}, ")) + $"_ => {run.Texts[^1]} }}";
-            arms.Add(new Arm(run.First, run.Last, p == 1, expr));
+            int p = run.Nodes.Count;
+            EmitExpr expr = p == 1
+                ? run.Nodes[0]
+                : b.SwitchExpr(b.Binary(BinaryOp.Remainder, b.Binary(BinaryOp.Subtract, Occurrence(b), b.Constant(IntType, run.First)), b.Constant(IntType, p)),
+                    [.. run.Nodes.Take(p - 1).Select((t, i) => b.SwitchArm(b.ConstantPattern(b.Constant(IntType, i)), t))], run.Nodes[^1]);
+            arms.Add(new Arm(run.First, run.Last, p == 1, run.Keys[0], expr));
         }
         return arms;
     }
 
-    private sealed record ComposedRun(int First, int Last, IReadOnlyList<string> Texts)
+    private sealed record ComposedRun(int First, int Last, IReadOnlyList<EmitExpr> Nodes, IReadOnlyList<string> Keys)
     {
         public int Length => Last - First + 1;
     }
 
-    /// <summary>Each run with its period's element texts composed ONCE, adjacent uniform runs of identical text
-    /// merged (an occurrence range two phrases split for no visible difference is one run).</summary>
-    private static List<ComposedRun> Merged(IReadOnlyList<OccurrenceRun> runs, Func<int, string> elementAt)
+    /// <summary>Each run with its period's elements composed ONCE, adjacent uniform runs of identical element merged (an occurrence range two phrases split for no visible difference is one run).
+    /// Elements are compared by their canonical dump (<see cref="EmitTreeDump"/>), the one equality of nodes.</summary>
+    private static List<ComposedRun> Merged(IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt)
     {
         var merged = new List<ComposedRun>();
         foreach (var run in runs)
         {
-            var texts = new string[run.Period];
-            for (int i = 0; i < texts.Length; i++) texts[i] = elementAt(run.First + i);
-            if (merged.Count > 0 && merged[^1] is { Texts.Count: 1 } prev && texts.Length == 1
-                && prev.Last + 1 == run.First && string.Equals(prev.Texts[0], texts[0], StringComparison.Ordinal))
+            var nodes = new EmitExpr[run.Period];
+            var keys = new string[run.Period];
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                nodes[i] = elementAt(run.First + i);
+                keys[i] = EmitTreeDump.Dump(nodes[i]);
+            }
+            if (merged.Count > 0 && merged[^1] is { Nodes.Count: 1 } prev && nodes.Length == 1
+                && prev.Last + 1 == run.First && string.Equals(prev.Keys[0], keys[0], StringComparison.Ordinal))
             {
                 merged[^1] = prev with { Last = run.Last };
                 continue;
             }
-            merged.Add(new ComposedRun(run.First, run.Last, texts));
+            merged.Add(new ComposedRun(run.First, run.Last, nodes, keys));
         }
         return merged;
     }
