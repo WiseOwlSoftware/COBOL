@@ -47,7 +47,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     private static readonly DataItem K = Item("K", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 2, Digits: 2, Scale: 1, Signed: false));
     private static readonly DataItem P2 = Item("P2", new PicInfo(PicCategory.Numeric, Usage.Display, Length: 2, Digits: 2, Scale: -1, Signed: false));
 
-    private static Place PlaceOf(DataItem item) => new MemberPlace(new AccessPath([new RootFieldSegment(item.ClrName)]), item);
+    private static Place PlaceOf(DataItem item) => new MemberPlace(new AccessPath([new RootFieldSegment(item.ClrName, StorageType.OfField(item))]), item);
 
     private static BoundIntrinsicCall Call(string name, params BoundOperand[] args)
     {

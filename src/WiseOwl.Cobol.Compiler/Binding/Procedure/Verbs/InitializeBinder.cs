@@ -223,7 +223,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // enters is the whole occurrence key a Format-2 VALUE on the element is looked up by. A cell-backed
             // table's occurrence is an element cell (kb/Work PB1042), a record's a typed element.
             PlaceCursor element = ViewCursor.AtCellTable(dtbl)?.DynamicElement(new PositionLocal(v))
-                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v))), dtbl);
+                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v), StorageType.OfElement(dtbl))), dtbl);
             ExpandInitialize(element, spec, body, dtbl, [new OccurrenceDim(new PositionLocal(v), null)], identifier1: true);
             if (body.Count > 0 && OccurrenceCounts.Capacity(dtbl, tblPath) is { } cap) actions.Add(new InitializeLoop(v, cap, body));
             else if (body.Count > 0) actions.Add(new InitializeErrorAction(

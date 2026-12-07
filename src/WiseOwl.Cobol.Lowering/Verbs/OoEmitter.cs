@@ -50,7 +50,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// struct root: never a <c>RedefViewPlace</c>, never an <c>OdoGroupPlace</c> (a method boundary carries the
     /// FULL allocation, §2023:14.2.3 GR8, exactly as <c>CallEmitter.CallStringRead</c> derives for CALL).</para></summary>
     private static Place MethodRootPlace(DataItem root) =>
-        new MemberPlace(new AccessPath([new LocalRootSegment(ActivationLocalOf(root))]), root);
+        new MemberPlace(new AccessPath([new LocalRootSegment(ActivationLocalOf(root), StorageType.OfField(root))]), root);
 
     /// <summary>The local that holds a METHOD root's own storage, the identity <c>OoDataBinder.BindMethodData</c> gave it
     /// (ISO §2023:8.6.4; kb/Work PB4416). Its declaration and every read spell it through <see cref="LocalNames.Of"/>, so they
