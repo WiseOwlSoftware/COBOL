@@ -113,7 +113,7 @@ unit's `.stderr.txt` before its stream: it names the real cause (the 600 s backg
 
 ## 6. Templates (substitute the session's paths for `{SCRATCH}`, `{PIN}`)
 
-`templates/` beside this file: `dispatch-spec-implementer.md` (the group's own spec; standing rules: `.claude/agents/cobol-implementer.md`, PB6357) · `finisher-brief.md` (ONE branch `enqueue.py land` stopped on, or the merge queue bounced) ·
+`templates/` beside this file: `dispatch-spec-implementer.md` (the group's own spec; standing rules: `.claude/agents/cobol-implementer.md`, PB6357) · `dispatch-lean-conversion.md` (one emit-tree conversion row dispatched by hand: the default since kb/Work PB6885 measured it) · `finisher-brief.md` (ONE branch `enqueue.py land` stopped on, or the merge queue bounced) ·
 `golden-lane-brief.md` · `registrar-brief.md` · `implementer-report-template.md` · `wf_rolling_wave.js` · `wf_lane3_adjudicate.js` · `wf_lane3_refute.js` ·
 `wf_lane1_draft.js` · `wf_lane1_validate.js` · `merge_batch.py` · `build_lane1_inputs.py`. Each carries the checkpoint protocol and its turn cap
 already; dispatch by pointing the agent at the file plus the substitutions, never by pasting the brief into the prompt.
