@@ -4,7 +4,6 @@
     "projects": [
       "src\\WiseOwl.Cobol.Analyzers\\WiseOwl.Cobol.Analyzers.csproj",
       "src\\WiseOwl.Cobol.Backend.Cil.Cecil\\WiseOwl.Cobol.Backend.Cil.Cecil.csproj",
-      "src\\WiseOwl.Cobol.Backend.Cil.SourceGen\\WiseOwl.Cobol.Backend.Cil.SourceGen.csproj",
       "src\\WiseOwl.Cobol.Backend.Cil.Srm\\WiseOwl.Cobol.Backend.Cil.Srm.csproj",
       "src\\WiseOwl.Cobol.Backend.Cil\\WiseOwl.Cobol.Backend.Cil.csproj",
       "src\\WiseOwl.Cobol.Backend.CSharp\\WiseOwl.Cobol.Backend.CSharp.csproj",

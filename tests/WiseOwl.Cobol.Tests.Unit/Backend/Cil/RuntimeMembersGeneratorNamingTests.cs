@@ -3,7 +3,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using WiseOwl.Cobol.Backend.Cil.SourceGen;
+using WiseOwl.Cobol.Compiler.SourceGen;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;

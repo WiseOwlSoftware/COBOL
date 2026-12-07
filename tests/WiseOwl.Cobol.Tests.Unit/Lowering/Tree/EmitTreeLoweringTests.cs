@@ -19,7 +19,7 @@ public sealed class EmitTreeLoweringTests
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TREEPROBE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
         + "       01 N PIC 9(3) VALUE 7.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           ADD 1 TO N.\n           DISPLAY \"N=\" N.\n           STOP RUN.\n";
 
-    private static EmitModule Lowered(string source = Source)
+    internal static EmitModule Lowered(string source = Source)
     {
         string path = Path.Combine(Path.GetTempPath(), $"treeprobe_{Guid.NewGuid():N}.cob");
         File.WriteAllText(path, source);

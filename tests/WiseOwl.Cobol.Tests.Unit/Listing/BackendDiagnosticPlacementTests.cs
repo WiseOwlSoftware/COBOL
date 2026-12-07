@@ -75,7 +75,7 @@ public sealed class BackendDiagnosticPlacementTests : WiseOwlCobolTestBase
         Assert.Equal([7, 0], neutral.Select(d => d.Location!.Value.Line));   // 0-based: the MOVE's line 8, the copybook's line 1
 
         facts.DepositDiagnostics(neutral);
-        var listing = ListingBuilder.Build(facts, ListingOutcome.BackendError);
+        var listing = ListingBuilder.Build(facts, ListingOutcome.BackendError, backend: null, backendReason: null);
         var placed = listing.Diagnostics.Where(d => d.Code == "CS0103").ToList();
         Assert.Equal(2, placed.Count);
         int Line(int file, int fileLine) => Assert.Single(listing.Lines, l => l.File == file && l.FileLine == fileLine).Number;

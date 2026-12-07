@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "bc260fd11ad344238fb57f39c32928bfbe33d09d",
+  "census": "25b09b6aeefcccc85b0df67af80bf1fdad391752",
   "layers": [
     {
       "id": "listing",
@@ -163,11 +163,7 @@
   "excluded": [
     {
       "assembly": "WiseOwl.Cobol.Compiler.SourceGen",
-      "reason": "build-time generator; references no product assembly (census projects[].projectReferences = [])"
-    },
-    {
-      "assembly": "WiseOwl.Cobol.Backend.Cil.SourceGen",
-      "reason": "build-time generator of the CIL catalogue (RuntimeMembers); references no product assembly (census projects[].projectReferences = [])"
+      "reason": "build-time generators of the bound tree, the emit tree and the CIL catalogue (RuntimeMembers); references no product assembly (census projects[].projectReferences = [])"
     },
     {
       "assembly": "WiseOwl.Cobol.Analyzers",
@@ -528,6 +524,10 @@
       "compiler.backend"
     ],
     [
+      "lowering",
+      "frontend.diagnostics"
+    ],
+    [
       "backend.csharp",
       "lowering"
     ],
@@ -538,6 +538,14 @@
     [
       "cli",
       "backend.csharp"
+    ],
+    [
+      "cli",
+      "lowering"
+    ],
+    [
+      "backend.cil",
+      "lowering"
     ],
     [
       "backend.cil",

@@ -231,7 +231,7 @@ public abstract class CarrierLanding
 }
 
 /// <summary>The <see cref="CarrierLanding"/> of a numeric formal whose CLR carrier is <typeparamref name="T"/> (the
-/// compiler's <c>PicInfo.ClrType</c>, the same type argument the compile-time landing is emitted with). One stateless
+/// compiler's <c>PicInfo.Carrier</c>, the same type argument the compile-time landing is emitted with). One stateless
 /// instance per carrier type (<see cref="Instance"/>).</summary>
 [GeneratedCodeCallable]
 public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.Numerics.INumberBase<T>
@@ -572,7 +572,7 @@ public static class CobolArgAdapt
         i < args.Length && ReferenceEquals(args[i].Area, area);
 
     /// <summary>Read any NATIVE NUMERIC carrier cell as its Int128-lane unscaled value, or null when the cell is
-    /// not a native numeric (kb/Work R12 — the carrier set is the four <c>PicInfo.ClrType</c> integer carriers;
+    /// not a native numeric (kb/Work R12 — the carrier set is the four <c>PicInfo.Carrier</c> integer carriers;
     /// a <c>UInt128</c> value beyond <see cref="Int128.MaxValue"/> passes as its container BITS, the same
     /// contract the R10 store path uses, so the typed write below reinterprets it exactly).</summary>
     private static Int128? ReadNumericCell(ManagedPointer p) => p switch
@@ -798,7 +798,7 @@ public static class CobolArgAdapt
     /// <para><paramref name="checking"/> is the CALL statement's own TURN state — decided at COMPILE time on the
     /// compile-time lane, the same kernel selection the arithmetic store makes, and stated by the site on the
     /// activation-boundary lane — so a unit with checking off lands as it always did.</para></summary>
-    /// <typeparam name="T">The formal's carrier (<c>PicInfo.ClrType</c>), so the callee's own adapter sees a
+    /// <typeparam name="T">The formal's carrier (<c>PicInfo.Carrier</c>), so the callee's own adapter sees a
     /// same-carrier same-scale argument and aliases it (§2023:14.2.3 GR9's "treated … as if it were passed by
     /// reference") rather than converting it a second time.</typeparam>
     [GeneratedCodeCallable]
@@ -965,7 +965,7 @@ public static class CobolArgAdapt
 
     /// <summary>Adapt argument <paramref name="i"/> to a NUMERIC formal described by <paramref name="formal"/>
     /// (the callee's profile) at <paramref name="formalScale"/>. GENERIC over the formal's CARRIER
-    /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.ClrType</c>'s integer set;
+    /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.Carrier</c>'s integer set;
     /// kb/Work R12: the wide and unsigned tiers used to be routed onto a STRING crossing whose write half was
     /// never implemented — the generated C# did not compile — while the callee side hardcoded a
     /// <c>ManagedPointer&lt;long&gt;</c> cell its own carrier-typed reads could not use). A same-carrier
@@ -1326,7 +1326,7 @@ public static class CobolArgAdapt
     /// pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding
     /// items shall be of the same category"</i>, and its object-reference rules 1–3 likewise force the same
     /// universal/interface-name/object-class-name on both sides. Same category plus same class means the same
-    /// <c>PicInfo.ClrType</c>, so a conforming pairing IS a same-<c>T</c> carrier (§2023:14.2.3 GR8's "same storage
+    /// <c>PicInfo.Carrier</c>, so a conforming pairing IS a same-<c>T</c> carrier (§2023:14.2.3 GR8's "same storage
     /// area", realized with zero indirection). A carrier of any other shape means the two sides disagreed about
     /// the crossing — it degrades to the loud omitted carrier rather than reinterpreting storage, the same way
     /// <see cref="VarGroup"/> does.</para>

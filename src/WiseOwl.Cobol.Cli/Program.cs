@@ -102,9 +102,13 @@ internal static class Program
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
     /// the configured <see cref="RootCommand"/> plus a pure resolver that maps a <see cref="ParseResult"/> to the
-    /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).</summary>
-    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser()
+    /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).
+    /// <paramref name="environment"/> reads an environment variable (the process's when null): the one the parser reads is
+    /// <see cref="BackendSelection.EnvironmentVariable"/>, so a test states it instead of setting the process's.</summary>
+    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null)
     {
+        environment ??= Environment.GetEnvironmentVariable;
+        string? backendVariable = environment(BackendSelection.EnvironmentVariable);
         var sourceArgument = new Argument<string>("source")
         {
             Description = "The COBOL source file to compile.",
@@ -207,16 +211,19 @@ internal static class Program
         var backendOption = new Option<string?>("--backend")
         {
             Description = $"The back end that generates the assembly, one of {string.Join(", ", BackendNames.All)} (default: "
-                + $"{BackendNames.Of(Backends.Default)}, C# compiled by Roslyn; the others write CIL directly). A back end refuses, "
+                + $"{BackendNames.Of(Backends.Default)}: chooses per program, and prints C# for Roslyn while no construct family is lowered to IL; csharp is C# compiled by Roslyn; "
+                + $"srm and cecil write CIL directly). Without the option the environment variable {BackendSelection.EnvironmentVariable} selects it. An explicit srm or cecil refuses, "
                 + "by name, a program it does not compile yet (exit "
                 + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",
             HelpName = string.Join("|", BackendNames.All),
         };
-        backendOption.Validators.Add(result =>
+
+        // kb/Work PB6855: write the generated C# beside the assembly. auto and csharp always write it (the C# printer runs on every compile), so the option names what an IL
+        // back end does once it prints the emit tree (PB6838 P3); until then the explicit srm and cecil back ends lower from the bound tree and have no C# to write.
+        var emitCSharpOption = new Option<bool>("--emit-csharp")
         {
-            if (result.GetValueOrDefault<string?>() is { } v && !BackendNames.TryParse(v, out _))
-                result.AddError($"--backend must be one of {string.Join(", ", BackendNames.All)} (got {v}).");
-        });
+            Description = "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.",
+        };
 
         // kb/Work PB6848: the emit tree the C# back end lowered (DESIGN-emit-tree.md §6), written beside the assembly as BASE.tree.txt. A debugging
         // aid for the lowering's authors, so it is hidden from the help and the manual; it needs the back end that lowers through the tree today.
@@ -391,7 +398,7 @@ internal static class Program
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -406,9 +413,21 @@ internal static class Program
 
         root.Validators.Add(result =>
         {
-            if (result.GetValue(emitTreeOption)
-                && (BackendNames.TryParse(result.GetValue(backendOption) ?? "", out var named) ? named : Backends.Default) != BackendId.CSharp)
-                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)}: the CIL back ends do not lower through the emit tree yet.");
+            // THE ONE JUDGE OF THE SELECTION (kb/Work PB6855): the option when it is given, else the variable. A name that is no back end is an error naming its
+            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent auto. An option with no argument is the option's own error, and the
+            // variable is judged in its place.
+            var named = result.GetResult(backendOption);
+            BackendId? chosen = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), backendVariable, out string? problem);
+            if (chosen is null)
+            {
+                result.AddError(problem!);
+                return;
+            }
+            BackendId selected = chosen.Value;
+            if (result.GetValue(emitTreeOption) && selected is not (BackendId.CSharp or BackendId.Auto))
+                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
+            if (result.GetValue(emitCSharpOption) && selected is not (BackendId.CSharp or BackendId.Auto))
+                result.AddError($"--emit-csharp needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
         });
 
         CliOptions Resolve(ParseResult parse)
@@ -440,8 +459,9 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
             // Likewise: on, the documented default (kb/Work PB6127).
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
-            // Likewise: false can only be the absent option, the default back end (kb/Work PB6834).
-            BackendId backend = BackendNames.TryParse(parse.GetValue(backendOption) ?? "", out var namedBackend) ? namedBackend : Backends.Default;
+            // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855): a parse it refused never reaches here.
+            BackendId backend = BackendSelection.Resolve(parse.GetValue(backendOption), backendVariable, out string? backendProblem)
+                ?? throw new InvalidOperationException($"the parser accepted a back end selection it cannot resolve: {backendProblem}");
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
@@ -719,6 +739,12 @@ internal static class Program
         return ExitCode(result.Status);
     }
 
+    /// <summary>The <c>--timings</c> line that says which back end <c>auto</c> chose and why it did not choose IL (kb/Work PB6855, F9); null when no composite chose.</summary>
+    internal static string? BackendLine(CompilerDriver.Result result) =>
+        result.Backend is { } chosen
+            ? $"back end: {BackendNames.Of(chosen)} (auto{(result.BackendReason is { } reason ? ": " + reason : "")})"
+            : null;
+
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
     {
@@ -728,6 +754,7 @@ internal static class Program
         {
             timings.Stop();
             Console.Error.Write(timings.Render());
+            if (BackendLine(result) is { } chosen) Console.Error.WriteLine(chosen);
         }
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the

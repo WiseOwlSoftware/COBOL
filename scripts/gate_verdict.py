@@ -304,6 +304,10 @@ class Outcome:
     #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).
     preflight: dict = field(default_factory=dict)
+    #: THE PRINTER LANES (kb/Work PB6855; scripts/printer_lanes.py, `Host.printer_lanes`): the verdict line's fragment naming
+    #: each lane the change triggered and what it selected (`cecil lane: 0 admitted …`), or that none is; None outside a
+    #: code-lane gate.
+    printer_lanes: str | None = None
 
 
 class Ending(NamedTuple):

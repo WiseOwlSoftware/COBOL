@@ -99,7 +99,7 @@ public readonly record struct Carrier
     /// <summary>⛔ THE TYPE-IDENTITY KEY TEXT: one frozen, compiler-owned switch, independent of every printer. Its spellings are the
     /// ones the key carried before the carrier was a fact; §2023:14.8.2.2 compares keys across separately compiled programs, so a
     /// spelling here is a wire contract (<c>CarrierKeyTextDriftTests</c> holds it to a census captured from the former
-    /// <c>PicInfo.ClrType</c>).</summary>
+    /// <c>PicInfo.Carrier</c>).</summary>
     public string KeyText => Kind switch
     {
         CarrierKind.Int64 => "long",
