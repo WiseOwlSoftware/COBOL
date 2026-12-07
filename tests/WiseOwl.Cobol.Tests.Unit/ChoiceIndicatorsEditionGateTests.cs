@@ -146,6 +146,57 @@ public sealed class ChoiceIndicatorsEditionGateTests
         Assert.Contains("the GOBACK / EXIT ... RAISING phrase requires COBOL-2002 (targeting COBOL-85)", errors[0], StringComparison.Ordinal);
     }
 
+    private const string GroupUsageTwice = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PGU.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G GROUP-USAGE NATIONAL GROUP-USAGE NATIONAL.
+           05 A PIC N.
+        PROCEDURE DIVISION.
+        MAIN.
+            STOP RUN.
+        """;
+
+    private const string AnyLengthTwice = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PAL.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 B PIC X ANY LENGTH ANY LENGTH.
+        PROCEDURE DIVISION USING B.
+        MAIN.
+            GOBACK.
+        """;
+
+    private const string GroupUsageInTwoEntries = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PG2.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 G GROUP-USAGE NATIONAL.
+           05 A PIC N.
+        01 H GROUP-USAGE NATIONAL.
+           05 C PIC N.
+        PROCEDURE DIVISION.
+        MAIN.
+            STOP RUN.
+        """;
+
+    /// <summary>⛔ THE RULE IS THE ARM'S, NOT THE PHRASE'S (kb/Work PB6883 review R1-4): every gate of the parse arm reports a
+    /// construct once per statement or entry, so a data description clause written twice in one entry (its clauses come in any
+    /// order) draws one COBOL0900 at 85, with the text that names the edition, and two entries that each write it draw one each.</summary>
+    [Theory]
+    [InlineData(GroupUsageTwice, "requires COBOL-2002 (targeting COBOL-85) — the GROUP-USAGE clause (", 1)]
+    [InlineData(AnyLengthTwice, "requires COBOL-2002 (targeting COBOL-85) — the ANY LENGTH clause (", 1)]
+    [InlineData(GroupUsageInTwoEntries, "requires COBOL-2002 (targeting COBOL-85) — the GROUP-USAGE clause (", 2)]
+    public void ADataDescriptionClauseAt85_IsOneCobol0900PerEntry(string source, string text, int expected)
+    {
+        var all = ErrorsAt(source, 85);
+        var errors = all.Where(e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains(text, StringComparison.Ordinal)).ToList();
+        Assert.True(errors.Count == expected, $"{expected} COBOL0900 naming the clause expected, got {errors.Count}:\n" + string.Join("\n", all));
+    }
+
     /// <summary>The control: where the construct is in force, a real repetition still draws COBOL2104.</summary>
     [Theory]
     [MemberData(nameof(Cases))]

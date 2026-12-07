@@ -14,9 +14,13 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// depends on that determination out of the portable suites (<c>conformance-suite/harness/status_reads.py</c>).
 /// <para>Off unless <see cref="Variable"/> names a file; then each event is one tab-separated line appended to it:
 /// <c>status</c> (file, the status the PROGRAM is told, 1 when <see cref="ExceptionCatalog.IsFatalIoStatus"/> calls it
-/// critical, the USE-procedure depth), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c> (a RESUME statement executes; the depth), <c>stop</c> (STOP RUN, or a main
-/// program's GOBACK, begins; the depth it begins at) and <c>end</c> (the run unit terminates; the depth). A trace that cannot
-/// be opened or written stops the run (<see cref="Sink.Write"/>), never a silent gap.</para>
+/// critical, the USE-procedure depth), <c>use</c> (the generated I-O hook selected a USE procedure for that file's status and
+/// invokes it: file, the depth it is selected at; <see cref="CobolFile.UseSelected"/>), <c>enter</c> (a declarative begins; the
+/// depth it runs at), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c> (a RESUME statement executes; the
+/// depth), <c>stop</c> (STOP RUN, or a main program's GOBACK, begins; the depth it begins at) and <c>end</c> (the run unit
+/// terminates; the depth). <c>use</c> is what ties a declarative to the status it applies to: without it a later, unrelated
+/// declarative (an EC-SIZE one, another file's) would read as the procedure the status invoked (kb/Work PB6883 review R1-1). A
+/// trace that cannot be opened or written stops the run (<see cref="Sink.Write"/>), never a silent gap.</para>
 /// </summary>
 internal static class IoStatusTrace
 {
@@ -26,6 +30,23 @@ internal static class IoStatusTrace
     /// <summary>The trace of this process, or null when <see cref="Variable"/> is unset or empty: one sink, so every run unit
     /// and thread of the process appends through one <see cref="SharedAppendLog"/> and its one lock.</summary>
     private static readonly Sink? Trace = Environment.GetEnvironmentVariable(Variable) is { Length: > 0 } p ? new Sink(p) : null;
+
+    /// <summary>Whether this process traces (a caller with work to do before an event asks first).</summary>
+    internal static bool On => Trace is not null;
+
+    /// <summary>A USE procedure was selected for <paramref name="connector"/>'s I-O status and is about to be invoked.</summary>
+    internal static void UseSelected(FileConnector connector)
+    {
+        if (Trace is null) return;
+        Write($"use\t{connector.HostPath}\t{Depth()}");
+    }
+
+    /// <summary>A declarative began executing: <paramref name="depth"/> are now running, it among them.</summary>
+    internal static void Enter(int depth)
+    {
+        if (Trace is null) return;
+        Write($"enter\t{depth}");
+    }
 
     /// <summary>An I-O status was assigned to a connector (the <c>FileConnector.Status</c> setter, the one assignment path).</summary>
     internal static void Status(FileConnector connector)

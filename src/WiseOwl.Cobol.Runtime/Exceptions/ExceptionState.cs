@@ -132,6 +132,7 @@ public sealed class ExceptionEngine
     public int EnterDeclarative(object owner)
     {
         _declaratives.Add((owner, false));
+        IO.IoStatusTrace.Enter(_declaratives.Count);
         return _declaratives.Count - 1;
     }
 

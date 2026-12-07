@@ -26,6 +26,8 @@ is `CobolImplementorFatalException` at its first and every later event, never an
 
 ## 2. 1985-FMT-X.5.4.2 named `VersionConformancePass.cs#VisitRaisingPhrase`
 
+Superseded by round 2 (`2026-12-07-finisher-round-2.md`): `VisitRaisingPhrase` is restored and the row is as main has it.
+
 PB6883 deleted the phrase visitor (the RAISING gate is asked once per statement). The row's witness was retired through
 `record_verdicts.py --edition 1985` (verdict CONFORMS restated unchanged; the prose names `VisitExitStatement`, already a witness, as
 the refusal; the earlier PB2410 retirement mark kept). No other row of any edition names the member. `code_read_landing.py --base

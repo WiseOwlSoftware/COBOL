@@ -13,27 +13,36 @@ from standard_streams import ensure_utf8
 T = selftest_cases.subject(__file__)   # conformance-suite/harness/critical_status.py
 
 F = "run/f.dat"
+G = "run/g.dat"
 
 
 def _trace(*lines):
     return T.parse("\n".join("\t".join(str(p) for p in line) for line in lines) + "\n")
 
 
-def _status(told, critical, depth=0):
-    return ("status", F, told, 1 if critical else 0, depth)
+def _status(told, critical, depth=0, file=F):
+    return ("status", file, told, 1 if critical else 0, depth)
+
+
+def _use(depth=0, file=F):
+    """The file's USE procedure, selected at `depth` by the I-O hook and started at depth + 1."""
+    return ("use", file, depth), ("enter", depth + 1)
 
 
 def _verdict(*lines):
-    return T.classify(_trace(*lines))[0]
+    flat = []
+    for line in lines:
+        flat.extend(line if isinstance(line[0], tuple) else [line])
+    return T.classify(_trace(*flat))[0]
 
 
 def case_01_a_run_unit_that_goes_on_past_a_critical_status_continues(expect):
     expect.equal("a status shown and the run goes on to its end (the program DISPLAYs the status, then ends)",
                  _verdict(_status("46", True), ("end", 0)), T.CONTINUES)
     expect.equal("a status only counted by a USE procedure that returns (PB6883 item 1: the READ after AT END)",
-                 _verdict(_status("10", False), _status("46", True), ("leave", 0), _status("00", False), ("end", 0)), T.CONTINUES)
+                 _verdict(_status("10", False), _use(), ("leave", 0), _status("46", True), _use(), ("leave", 0), _status("00", False), ("end", 0)), T.CONTINUES)
     expect.equal("a USE procedure left by EXIT PROGRAM, and the run goes on (item 2): the leave arrives, then the caller's statements",
-                 _verdict(_status("46", True), ("leave", 0), ("end", 0)), T.CONTINUES)
+                 _verdict(_status("46", True), _use(), ("leave", 0), ("end", 0)), T.CONTINUES)
     expect.equal("another input-output statement outside a USE procedure after the status",
                  _verdict(_status("35", True), _status("00", False), ("stop", 0), ("end", 0)), T.CONTINUES)
     expect.equal("STOP RUN written after the statement, outside any USE procedure",
@@ -41,40 +50,65 @@ def case_01_a_run_unit_that_goes_on_past_a_critical_status_continues(expect):
     expect.equal("a 9x the runtime calls critical is critical too",
                  _verdict(_status("92", True), ("end", 0)), T.CONTINUES)
     expect.equal("the run unit ends abnormally inside the USE procedure that was running (no STOP RUN begins there)",
-                 _verdict(_status("46", True), ("end", 1)), T.CONTINUES)
-    why = T.classify(_trace(_status("46", True), ("leave", 0), ("end", 0)))[1]
+                 _verdict(_status("46", True), _use(), ("end", 1)), T.CONTINUES)
+    why = T.classify(_trace(_status("46", True), *_use(), ("leave", 0), ("end", 0)))[1]
     expect("the reason names the status, the file and what followed", "46 on f.dat" in why and "USE procedure returns" in why, why)
 
 
 def case_02_a_use_procedure_that_ends_the_run_unit_leaves_nothing_to_the_implementor(expect):
     expect.equal("USE procedure, then STOP RUN inside it",
-                 _verdict(_status("46", True), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+                 _verdict(_status("46", True), _use(), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
     expect.equal("chained USE procedures, the second raised by a critical status inside the first, ending in STOP RUN",
-                 _verdict(_status("46", True), _status("42", True, 1), ("stop", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+                 _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("stop", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
     expect.equal("the first USE procedure does its own input-output (a CLOSE, status 00) before STOP RUN",
-                 _verdict(_status("46", True), _status("00", False, 1), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
-    expect.equal("a USE procedure whose nested USE procedure returns, and which then ends the run unit itself",
-                 _verdict(_status("46", True), _status("42", True, 1), ("leave", 1), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+                 _verdict(_status("46", True), _use(), _status("00", False, 1, G), ("stop", 1), ("leave", 0), ("end", 0)), T.USE_ENDS_RUN)
+    expect.equal("a USE procedure selected by the second tier (the EC-I-O tier, or the outward GLOBAL walk) after the first ran none",
+                 _verdict(_status("46", True), ("use", F, 0), ("use", F, 0), ("enter", 1), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
+    expect.equal("a non-critical status's USE procedure that returns, then a critical status whose USE procedure ends the run",
+                 _verdict(_status("10", False), _use(), ("leave", 0), _status("46", True), _use(), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
 
 
 def case_03_a_run_with_no_critical_status_pins_nothing(expect):
     expect.equal("successful statements, an AT END and an INVALID KEY (1x, 2x: not critical)",
                  _verdict(_status("00", False), _status("10", False), _status("23", False), _status("21", False), ("stop", 0), ("end", 0)), T.NONE)
     expect.equal("no statement at all", _verdict(("end", 0)), T.NONE)
-    expect.equal("a USE procedure for a status that is not critical returns", _verdict(_status("10", False), ("leave", 0), ("end", 0)), T.NONE)
+    expect.equal("a USE procedure for a status that is not critical returns", _verdict(_status("10", False), _use(), ("leave", 0), ("end", 0)), T.NONE)
 
 
 def case_04_a_resume_is_a_transfer_the_standard_defines(expect):
     expect.equal("RESUME in the USE procedure (§2023:14.9.33.4 GR2): the run goes on by a rule of the standard, not the implementor",
-                 _verdict(_status("46", True), ("resume", 1), ("leave", 0), _status("00", False), ("end", 0)), T.RESUME)
+                 _verdict(_status("46", True), _use(), ("resume", 1), ("leave", 0), _status("00", False), ("end", 0)), T.RESUME)
     expect.equal("a status after the RESUME is judged afresh",
-                 _verdict(_status("46", True), ("resume", 1), ("leave", 0), _status("35", True), ("end", 0)), T.CONTINUES)
+                 _verdict(_status("46", True), _use(), ("resume", 1), ("leave", 0), _status("35", True), ("end", 0)), T.CONTINUES)
 
 
 def case_05_a_run_that_never_ends_has_no_verdict(expect):
     expect.equal("no run-unit end in the trace", _verdict(_status("00", False)), T.UNRUN)
-    expect.equal("a USE procedure that ends the run unit needs no run-unit end in the trace", _verdict(_status("46", True), ("stop", 1)), T.USE_ENDS_RUN)
-    expect.equal("a critical status inside no USE procedure, the trace cut off", _verdict(_status("46", True)), T.UNRUN)
+    expect.equal("a USE procedure that ends the run unit needs no run-unit end in the trace", _verdict(_status("46", True), _use(), ("stop", 1)), T.USE_ENDS_RUN)
+    expect.equal("a critical status whose USE procedure runs, the trace cut off", _verdict(_status("46", True), _use()), T.UNRUN)
+
+
+def case_06_only_a_use_procedure_that_applies_to_the_status_takes_it(expect):
+    """kb/Work PB6883 review R1-1: the depth a critical status arose at, and the procedure it invoked, decide; not depth 0 and not
+    any declarative that happens to run later."""
+    expect.equal("(a) p2.cob at 85: inside FA's USE procedure a CLOSE of FB (not open) is 42 with no USE procedure for FB; the "
+                 "procedure DISPLAYs and STOPs RUN at the depth the 42 arose at",
+                 _verdict(_status("10", False), _use(), _status("42", True, 1, G), ("stop", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("(b) p1.cob at 2023: an OPEN's 35 with no USE procedure; the program goes on, and a later EC-SIZE declarative RESUMEs",
+                 _verdict(_status("35", True), ("enter", 1), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)), T.CONTINUES)
+    why = T.classify(_trace(_status("35", True), ("enter", 1), ("resume", 1), ("leave", 0), ("stop", 0), ("end", 0)))[1]
+    expect("(b) says no USE procedure applies", "35 on f.dat" in why and "no USE procedure applies" in why, why)
+    expect.equal("another file's USE procedure selected after the status is not its own",
+                 _verdict(_status("46", True), _use(0, G), ("stop", 1), ("end", 0)), T.CONTINUES)
+    expect.equal("the selected USE procedure is not executed (GR2: it is already active), and the run goes on",
+                 _verdict(_status("46", True), ("use", F, 0), _status("00", False), ("end", 0)), T.CONTINUES)
+    expect.equal("a nested critical status whose USE procedure returns, after which the outer procedure STOPs RUN: what follows the "
+                 "return of an applicable USE procedure is the implementor's (§1985:C.2 item 43)",
+                 _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("leave", 1), ("stop", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("a RESUME in a declarative nested inside the USE procedure does not take the outer status; the procedure then returns",
+                 _verdict(_status("46", True), _use(), ("enter", 2), ("resume", 2), ("leave", 1), ("leave", 0), ("end", 0)), T.CONTINUES)
+    expect.equal("a RESUME takes the nested status; the outer USE procedure then STOPs RUN",
+                 _verdict(_status("46", True), _use(), _status("42", True, 1, G), _use(1, G), ("resume", 2), ("leave", 1), ("stop", 1), ("end", 0)), T.USE_ENDS_RUN)
 
 
 class _Case:
@@ -96,7 +130,7 @@ def _entry(root, case, verdict, why=""):
     return {"inputs": T.case_inputs(root, case), "verdict": verdict, "why": why}
 
 
-def case_06_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expect):
+def case_07_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expect):
     root = scratch_dir("status-reads-record")
     ok, bad, blind = _Case("ok"), _Case("bad"), _Case("nofile", words=("DISPLAY",))
     unverified, later = _Case("unverified", in_suite=False), _Case("later", accept=("2002",))
@@ -131,7 +165,7 @@ def case_06_the_record_keeps_a_test_that_goes_on_out_of_the_portable_suite(expec
     expect("an edition with no record is refused at its first test", len(T.check_tree(root, cases, ["2002"])) == 1)
 
 
-def case_07_a_declared_file_and_the_standard_input_are_inputs_of_the_reading(expect):
+def case_08_a_declared_file_and_the_standard_input_are_inputs_of_the_reading(expect):
     root = scratch_dir("status-reads-inputs")
     case = _Case("with", files=("data.dat",), stdin="in.txt")
     (root / "cases/c").mkdir(parents=True)

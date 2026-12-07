@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -43,11 +44,14 @@ internal static class UseTierEmitter
     /// the mode tier (null = unconditional; it is never an EDITION condition — see the type remarks);
     /// <paramref name="modeTierNote"/> is the trailing generated-source comment that explains it.
     /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c>
-    /// declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).</summary>
+    /// declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).
+    /// <para>Every case first tells the I-O status trace which file's status selected the procedure
+    /// (<see cref="RuntimeApi.FileUseSelected"/>, kb/Work PB6883): written here, once, so no selection path can omit it.</para></summary>
     public static void EmitScopeTiers(CodeWriter w, IReadOnlyList<BoundDeclarative> decls,
         Func<int, string> action, string? modeTierWhen = null, string? modeTierNote = null,
         bool globalOnly = false)
     {
+        string Selected(int i) => $"{RuntimeApi.FileUseSelected("__f")} {action(i)}";
         bool Qualifies(BoundDeclarative d) => !globalOnly || d.Global;
         if (decls.Any(d => Qualifies(d) && d.Files.Count > 0))
             using (w.Block("switch (__f)"))   // file-name scope first (§2023:14.9.49.4 GR3a/GR5)
@@ -59,8 +63,8 @@ internal static class UseTierEmitter
                             // case guard (a METHOD's USE ON an object file — kb/Work PB1010; C# CS9135 otherwise). A
                             // program file's literal key keeps its constant label.
                             w.Line(f.InstanceKeyField is null
-                                ? $"case {FileKeyExpr(f)}: {action(i)}"
-                                : $"case var _ when __f == {FileKeyExpr(f)}: {action(i)}");
+                                ? $"case {FileKeyExpr(f)}: {Selected(i)}"
+                                : $"case var _ when __f == {FileKeyExpr(f)}: {Selected(i)}");
             }
         if (!decls.Any(d => Qualifies(d) && d.ModeIndex is not null)) return;
         // A file the container names in a USE statement without GLOBAL is excepted from the container's open-mode procedures
@@ -88,7 +92,7 @@ internal static class UseTierEmitter
         {
             for (int i = 0; i < decls.Count; i++)
                 if (Qualifies(decls[i]) && decls[i].ModeIndex is { } m)
-                    w.Line($"case {m}: {action(i)}");
+                    w.Line($"case {m}: {Selected(i)}");
         }
     }
 }

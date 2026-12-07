@@ -385,6 +385,7 @@ CobolFile.TerminateOnRefusalWithoutStatusItem	static [WiseOwl.Cobol.Runtime]Wise
 CobolFile.TerminateOnUncoveredFatalStatus	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::TerminateOnUncoveredFatalStatus(string,string)void
 CobolFile.Unlock	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::Unlock(string,bool)void
 CobolFile.UseModeOf	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::UseModeOf(string,i4)i4
+CobolFile.UseSelected	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::UseSelected(string)void
 CobolFile.WriteShared	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::WriteShared(string,string,i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.FileRecordLock,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.FileRetryKind,i8,~[System.Runtime]System.Nullable`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage>,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents,bool,i4)string
 CobolFloat.AddChecked	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolFloat::AddChecked(r8,r8,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.SizeChecks)r8
 CobolFloat.Display_Double	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolFloat::Display(r8)string

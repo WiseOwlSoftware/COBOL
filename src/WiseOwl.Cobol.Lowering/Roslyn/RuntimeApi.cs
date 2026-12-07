@@ -2177,6 +2177,11 @@ internal static class RuntimeApi
     public static string FileStatus(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.Status)}({name})";
 
+    /// <summary>The I-O hook has selected a USE procedure for the file's I-O status (the I-O status trace's <c>use</c> event,
+    /// kb/Work PB6883) — <c>CobolFile.UseSelected</c>; a statement.</summary>
+    public static string FileUseSelected(string name) =>
+        $"{nameof(CobolFile)}.{nameof(CobolFile.UseSelected)}({name});";
+
     /// <summary>Terminate the run unit on a fatal I-O status that nothing covers (a file with no FILE STATUS clause
     /// and no applicable USE procedure; A.1 item 103) — <c>CobolFile.TerminateOnUncoveredFatalStatus</c>.
     /// <paramref name="verbLiteral"/> is the statement's name as a C# string literal.</summary>

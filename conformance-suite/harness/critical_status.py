@@ -11,17 +11,23 @@ the execution of the run unit" (§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1). 
 value, so a test whose expected output was produced by WiseOwl's determination is not portable.
 
 THE READING. WiseOwl runs the test with `WISEOWL_COBOL_IO_TRACE` naming a file (IoStatusTrace.cs): one line per I-O status a file
-connector is told (with whether it is critical and how many USE procedures are executing), per USE procedure's end, per RESUME,
-per STOP RUN (or a main program's GOBACK) and the run unit's end. `classify` reads the lines in order. After a critical status
-the run unit may do exactly one of these and stay portable:
+connector is told (with whether it is critical and how many declaratives are executing), per USE procedure the generated I-O hook
+selects for a file's status (`use`, naming the file), per declarative's start (`enter`) and end (`leave`), per RESUME, per STOP RUN
+(or a main program's GOBACK) and the run unit's end. `classify` reads the lines in order. A critical status arises at a depth d
+(the declaratives executing when it is told) and is left to the implementor unless a USE procedure that APPLIES TO IT takes it:
+the next events must be that file's `use` at d and the procedure's `enter` at d + 1 (a later declarative, an EC-SIZE one or
+another file's, is not the procedure the status invoked; kb/Work PB6883 review R1-1). Then the run unit stays portable only by
+one of these, inside that procedure or one it chains into, at a depth of at least d + 1:
 
-    use-ends-run   a USE procedure it invoked executes STOP RUN or GOBACK (the stop begins inside a USE procedure): the
-                   implementor's action has nothing left to decide;
-    resume         a USE procedure executes RESUME, whose transfer of control the standard defines (§2023:14.9.33.4 GR2, GR3).
+    use-ends-run   it executes STOP RUN or GOBACK (the stop begins inside it): the implementor's action has nothing left to
+                   decide;
+    resume         the procedure executes RESUME, whose transfer of control the standard defines (§2023:14.9.33.4 GR2, GR3).
 
-Anything else is `continues`: the USE procedure returned (fell off its end, EXIT PROGRAM), another I-O statement ran outside a
-USE procedure, STOP RUN or the end of the run unit came outside one. A test that sets no critical status is `none`; a run that
-never reached the run unit's end is `unrun` and no verdict.
+Anything else is `continues`: no USE procedure applies (the status is followed by anything but its file's `use`), the procedure
+selected is not executed, it returns (falls off its end, EXIT PROGRAM: a `leave` to d or less), another I-O statement runs at d
+or less, STOP RUN begins or the run unit ends outside it. A critical status inside a USE procedure is an obligation of its own,
+judged the same way at its own depth. A test that sets no critical status is `none`; a run that never reached the run unit's end
+is `unrun` and no verdict.
 
 THE RECORD, `wiseowl/status-reads/<edition>.json`: `{"reading": <digest of classify>, "tests": {<id>: {"inputs": <digest of
 the test's source, declared files and standard input>, "verdict": ..., "why": ...}}}`, one entry for each portable test accepted at
@@ -52,44 +58,66 @@ VERDICTS = PORTABLE + (CONTINUES, UNRUN)
 # ── the reading ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def parse(trace: str) -> list[tuple[str, ...]]:
-    """The trace's events: `status` (file, told status, critical 0|1, depth), `leave` (depth), `resume` (depth), `stop` (depth),
-    `end` (depth), each a tuple of its fields."""
+    """The trace's events: `status` (file, told status, critical 0|1, depth), `use` (file, depth), `enter` (depth), `leave`
+    (depth), `resume` (depth), `stop` (depth), `end` (depth), each a tuple of its fields."""
     return [tuple(line.split("\t")) for line in trace.splitlines() if line.strip()]
 
 
 def classify(events: list[tuple[str, ...]]) -> tuple[str, str]:
     """The verdict of one run and, for `continues`, why: see the module's THE READING. The first critical status that the
-    run unit goes on past decides; otherwise the last portable outcome seen."""
+    run unit goes on past decides; otherwise the last portable outcome seen. `pending` holds the critical statuses not yet
+    taken care of, innermost last: [what, file, depth, state], the state `use` (its file's USE procedure is yet to be
+    selected), `enter` (selected, yet to start) or `in` (executing at depth + 1)."""
     verdict = NONE
-    critical: str | None = None   # the critical status the run unit is yet to leave behind, as `<status> on <file>`
+    pending: list[list[Any]] = []
     for event in events:
         kind = event[0]
+        top = pending[-1] if pending else None
+        if top is not None and top[3] == "use":
+            if kind == "use" and event[1] == top[1] and int(event[2]) == top[2]:
+                top[3] = "enter"
+                continue
+            return CONTINUES, f"{top[0]}, and no USE procedure applies to it"
+        if top is not None and top[3] == "enter":
+            if kind == "enter" and int(event[1]) == top[2] + 1:
+                top[3] = "in"
+                continue
+            if kind == "use" and event[1] == top[1] and int(event[2]) == top[2]:
+                continue   # the next tier selects (the EC-I-O tier, the outward GLOBAL walk) when the first ran nothing
+            return CONTINUES, f"{top[0]}, and the USE procedure selected for it is not executed"
         if kind == "status":
             _, file, told, flag, depth = event
-            if critical is not None and int(depth) == 0:
-                return CONTINUES, f"{critical}, then the run unit does another input-output statement ({told} on {Path(file.replace(chr(92), '/')).name})"
-            if flag == "1" and critical is None:
-                critical = f"{told} on {Path(file.replace(chr(92), '/')).name}"
-        elif critical is None:
+            if top is not None and int(depth) <= top[2]:
+                return CONTINUES, f"{top[0]}, then the run unit does another input-output statement ({told} on {_name(file)})"
+            if flag == "1":
+                pending.append([f"{told} on {_name(file)}", file, int(depth), "use"])
+        elif top is None:
             if kind == "end":
                 return verdict, ""
         elif kind == "leave":
-            if int(event[1]) == 0:
-                return CONTINUES, f"{critical}, then the USE procedure returns and the run unit goes on"
+            if int(event[1]) <= top[2]:
+                return CONTINUES, f"{top[0]}, then the USE procedure returns and the run unit goes on"
         elif kind == "resume":
-            critical, verdict = None, RESUME
+            if int(event[1]) == top[2] + 1:
+                pending.pop()
+                verdict = RESUME
         elif kind == "stop":
-            if int(event[1]) > 0:
+            if int(event[1]) > top[2]:
                 return USE_ENDS_RUN, ""
-            return CONTINUES, f"{critical}, then STOP RUN outside any USE procedure"
+            return CONTINUES, f"{top[0]}, then STOP RUN outside the USE procedure"
         elif kind == "end":
-            return CONTINUES, f"{critical}, then the run unit ends outside any USE procedure"
-    return UNRUN, "the run never reached the run unit's end" + (f" after {critical}" if critical else "")
+            return CONTINUES, f"{top[0]}, then the run unit ends outside a STOP RUN of the USE procedure"
+    top = pending[-1] if pending else None
+    return UNRUN, "the run never reached the run unit's end" + (f" after {top[0]}" if top else "")
+
+
+def _name(file: str) -> str:
+    return Path(file.replace(chr(92), "/")).name
 
 
 def reading() -> str:
-    """The digest of the reading: the classifier's text, so a change of it makes every record stale."""
-    return hashlib.sha256(inspect.getsource(classify).encode()).hexdigest()[:12]
+    """The digest of the reading: the classifier's text and its helper's, so a change of either makes every record stale."""
+    return hashlib.sha256((inspect.getsource(classify) + inspect.getsource(_name)).encode()).hexdigest()[:12]
 
 
 def inputs_of(root: Path, source: Path, files: Iterable[Path], stdin: Path | None) -> str:
