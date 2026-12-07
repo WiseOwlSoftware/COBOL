@@ -640,9 +640,9 @@ floatFormatPhrase
 
 // encoding-phrase / endianness-phrase (ISO §2023:13.18.60.2 "where encoding-phrase is" / "where endianness-phrase is").
 // ONE definition, THREE citing clauses: the USAGE clause above, the OPTIONS FLOAT-BINARY clause (§2023:11.9.8) and the
-// OPTIONS FLOAT-DECIMAL clause (§2023:11.9.9) — the two OPTIONS rules live in CobolParserCore.g4 and reach these
-// through the import merge. They are DEFINED here, in the imported fragment, so the reference direction is always
-// importing-grammar → imported-rule.
+// OPTIONS FLOAT-DECIMAL clause (§2023:11.9.9) — the two OPTIONS rules live in CobolIdentification.g4 and reach these
+// through the import merge. They are DEFINED here, in the imported fragment, so each rule has its one definition and every fragment
+// reaches it through the import merge.
 encodingPhrase
     : BINARY_ENCODING
     | DECIMAL_ENCODING

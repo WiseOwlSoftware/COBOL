@@ -162,7 +162,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
             int elemWidth = c.IsGroup ? PhysicalImageWidth(c) : c.ByteWidth;
             int occurs = RecordLayout.DeclaredOccurrences(c);
             int width = RecordLayout.ItemSize(RecordLayout.Times(elemWidth, c));
-            // A NATIVE fixed-point numeric field (the ElementType test excludes the string-stored shapes —
+            // A NATIVE fixed-point numeric field (the Carrier test excludes the string-stored shapes —
             // StoreAsImage leaves, edited items — and floats): its slice of the group image is its BYTE FORM
             // (zoned digits, radix-2, BCD — PicInfo.HasImageByteForm, THE ONE image predicate; kb/Work PB164
             // admitted COMP-5/BINARY-CHAR..DOUBLE, whose drifted exclusion here was the second copy of the
@@ -190,7 +190,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
                 var run = runs.RunLedBy(c);
                 // A bit GROUP member keeps its record-struct type (IsGroupStruct) — its own AsImage/FromImage still exist
                 // for the standalone (record) case — but inside the run its slice is the run's (D20/PB79).
-                yield return new Physical(c.ClrName, c.FieldType, run is null ? 0 : BitLayout.RunCharacters(run),
+                yield return new Physical(c.ClrName, c.EmitFieldType(), run is null ? 0 : BitLayout.RunCharacters(run),
                     c.IsGroup, c, comment, occurs, null, run);
                 // ⛔ THE IMPLICIT FILLER THIS MEMBER OPENS OR PADS HAS A FIELD OF ITS OWN (§2023:8.5.1.6.3, kb/Work PB3564) — see
                 // Physical.FillerBits: the positions after the run's last member (asked of its LEADER) and the ones
@@ -202,7 +202,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
             // A class pointer/object leaf (kb/Work PB244): its slice of the one-way transfer image is its pointer image
             // (PB1071) or its reserved placeholder positions (D-SLOT) - GroupImageCodec.SlotImageOf, the same recipe
             // the storage seed uses.
-            yield return new Physical(c.ClrName, c.FieldType, width, c.IsGroup, c, comment, occurs, numLeaf, null, natLeaf,
+            yield return new Physical(c.ClrName, c.EmitFieldType(), width, c.IsGroup, c, comment, occurs, numLeaf, null, natLeaf,
                 SlotWindow.CarriedBySlot(c) ? c : null);
         }
     }

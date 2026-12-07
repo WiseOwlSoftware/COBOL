@@ -154,7 +154,7 @@ is tracked tooling with a self-test, so the next batch is a command, never a bri
 | validation and edition gating (`validation`) | `src/WiseOwl.Cobol.Compiler/Validation/**` `src/WiseOwl.Cobol.Compiler/Binding/Validation/**` | — |
 | lowering and the bound tree (`bound-tree`) | `src/WiseOwl.Cobol.Compiler/Binding/Bound/**` `src/WiseOwl.Cobol.Compiler.SourceGen/**` | — |
 | Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Lowering/**` `src/WiseOwl.Cobol.Backend.CSharp/**` `src/WiseOwl.Cobol.Compiler/Backend/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
-| CIL code generation (the lowering, the SRM and Cecil writers) (`cil-codegen`) | `src/WiseOwl.Cobol.Backend.Cil/**` `src/WiseOwl.Cobol.Backend.Cil.Srm/**` `src/WiseOwl.Cobol.Backend.Cil.Cecil/**` | — |
+| CIL code generation (the lowering, the SRM and Cecil writers) (`cil-codegen`) | `src/WiseOwl.Cobol.Backend.Cil/**` `src/WiseOwl.Cobol.Backend.Cil.Srm/**` `src/WiseOwl.Cobol.Backend.Cil.Cecil/**` `src/WiseOwl.Cobol.Backend.Cil.SourceGen/**` | — |
 | OO (`oo`) | `src/WiseOwl.Cobol.Compiler/Oo/**` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` | — |
 | runtime values and numerics (`runtime-values`) | `src/WiseOwl.Cobol.Runtime/{Values,Intrinsics,Verbs}/**` `src/WiseOwl.Cobol.Runtime/*.{cs,csproj}` | — |
 | runtime collation, Unicode and globalization (`runtime-text`) | `src/WiseOwl.Cobol.Runtime/{Collation,Unicode,Globalization}/**` | — |
@@ -1804,7 +1804,7 @@ check, `:2598`, and RESET at each program unit, `:627-630`); the flagged-word se
 diagnostic once per word (`_flaggedWords`, `:616`, read by both of the word gate's contexts, `:2600` and `:2639`); and
 the over-long-word set that reports COBOL1567 once per word (`_overlongWords`, `:618`, `:2524-2544`). The core
 skeleton keeps its own gate, `CompilationGroupConstructGate`, which owns the contexts the core still defines after the
-regroup (`programUnit` and the §10 shells, `CobolParserCore.g4:62`); its `ProgramUnitContext` check calls
+regroup (`programUnit` and the §10 shells, `CobolParserCore.g4#programUnit`); its `ProgramUnitContext` check calls
 `walk.BeginProgramUnit()`, the walk's one method that resets the per-unit posture, so the second program of a
 compilation group never inherits the first one's WITH DEBUGGING MODE. The walk's context-type → gate map is total, pinned by a drift
 test over the generated parser's context types (the chain's first step adds it), so a new grammar rule without a gate
@@ -2577,7 +2577,7 @@ carries its order and blockers):
 | `Runtime.ProgramTable` (R0-0047 of the 9e65164eb census, kb/Work PB6607) | the program catalog and module registration; the sibling-module probe; the §2023:14.9.4.4 GR3 activation with GR3d's argument admission; the run-unit entries; CANCEL; the program and function pointer entries | **LANDED (kb/Work PB6607):** `ProgramCatalog` (the registered units by path, the outermost ones by externalized name, the module-registration set; `Register`, `RegisterModule`, `Stage`, `Commit`, `Outermost`, `Find`, `ParentOf`, `OutermostName`), `ProgramNode` (the unit, its own file), `SiblingModuleProbe` (the memo, the one reader of `RuntimeFeatures.DynamicProbe`, the one reflection, `ProbeFaultReason`, `NotLocatedReason`, `AddressNotLocated`), `ActivationConformance` (GR3d's count, argument and RETURNING checks and GR9/GR10's landing), `CodeLoadFaults`. ProgramTable keeps the activation boundary (`Activate`, `Create`, `EndInitialActivation`), CANCEL (`Cancel`, `CancelNode`, `CancelContained`, `InstanceForClose`), the run-unit entries (`RunMain`, `RunModule`, `RunOnThisThread`, `ActivateMain`, `CallFromHost`) and `ResolveVisible`: stored 1985 code reads name those members in `ProgramTable.cs`, and moving one is refused at the landing until the read is redone (`code_read_landing.py`), so their extraction into ProgramActivation, RunUnitEntry and ProgramCancel waits for that re-read | `Register` and `RegisterModule` stay ProgramTable's public entries (shipped surface; the catalog is internal); `ProbeSiblingModule` answers the unit the probe registered; `ActivationConformance.Admit(node, args, returning, …)` → the arguments the activation passes |
 | `Runtime.IO.Store.PagedFile` (R0-0074, kb/Work PB6609) | page I/O and the cache; creation and the OPEN's adoption rule; the coherent entry, promotion, retirement, COMMIT and the UNACKNOWLEDGED rollback; the mints; the reservation and the changing statement | **LANDED (kb/Work PB6609):** `PageIo` (the medium, the cache, the counters, every refusal), `StoreMints` (the generation last seen and the three mints), `StorePromotion` (the entry and R5's restart rule, `PromoteAt`, `Retire`, CHECKPOINT, CLOSE, `Commit`, `RollBackUnacknowledged`: the one part that knows the transaction trees), `StoreOpening` (`Create` with its undo, `Open` with the adoption rule and the fence); `StoreStatus`, `WorkSlotClass`, `Adoption`, `IoCounters`, `BoundaryAt`, `PageOrigin`, `Reservation`, `StatementBound`, `PageStatement` and `RejectedDescendant` one file each. PagedFile keeps the state (meta, ledger, active statement), the changing statement (`Begin`, `Complete`, `WriteBookkeeping`) and the reservation (`Reserve`, `TakeLowest`; a stored 1985 code read names `PagedFile.cs#Reserve`) | PagedFile's public operations are the entries its callers use, unchanged; the engines reach the store's state through its internal `Pages`, `Mints`, `Promotion`, `Meta` and `SetState` |
 | `Binding.BinderDriver` (R0-0025) | the unit forest and scopes, the ordered pass schedule (the `Validation.*Pass.Run` calls) | `CompilationGroupBinder`; ValidationSchedule (both in compiler.pipeline) | CompilationGroupBinder.Bind(tree, edition, directives) → BoundCompilation; ValidationSchedule.Run(BoundCompilation) |
-| `CodeGen.Emit.NumericRenderer` (R0-0026) | the numeric visitor; the Dec/Real/Int128 arm choice (`Power` → `CobolDec.Pow` vs `Math.Pow`, PB28) | the carrier law lives in `Binding.Bound.NumericLanes`, not a CodeGen type (amended by kb/Work PB6307): `Combine` and `Power` choose the lane and `Additive`, `Product`, `NestedQuotient` and `LiteralPower` the exact carrier with its scale, digit bound and precision, read by the bound lane walk and by the visitor, which only spells the answer; the visitor stays | NumericLanes.Combine / Power / Additive / Product / NestedQuotient / LiteralPower(…) → the NumericLane (the NumX re-model of §8.5, PB2411, then makes it the closed carrier) |
+| `CodeGen.Emit.NumericRenderer` (R0-0026) | the numeric visitor; the Dec/Real/Int128 arm choice (`Power` → `CobolDec.Pow` vs `Math.Pow`, PB28) | the carrier law lives in `Binding.Bound.NumericLanes`, not a CodeGen type (amended by kb/Work PB6307): `Combine` and `Power` choose the lane and `Additive`, `Product`, `NestedQuotient` and `LiteralPower` the exact carrier with its scale, digit bound and precision, read by the bound lane walk and by the visitor, which only spells the answer; the visitor stays | NumericLanes.Combine / Power / Additive / Product / NestedQuotient / LiteralPower(…) → the NumericLane (the NumX re-model of §8.5, PB2411, then makes it the closed carrier). The windowed decode is already one: `WindowedNum(image, item, pic, sending, WindowedRead)`, whose intent picks a float window's carrier, serves the arithmetic read, the SORT key, the float content copy and the operand text (kb/Work PB6287) |
 | `Binding.Procedure.ExpressionBinder` (R0-0027) | operands (`Operand`), arithmetic expressions, index and literal operands | OperandContextRules to its own file; `ArithmeticExpressionBinder`; `OperandBinder` | OperandBinder.Bind(ctx, operand context) → BoundOperand (the one operand funnel of DESIGN-binder-bound-tree §3.6) |
 | `Binding.Model.DataItem` (R0-0028) | a record that grew methods; the most-depended-on type | DataItem (data only); DataItemQueries (category, usage, class); DataItemLayout (sizes, offsets) | DataItem's fields, immutable after binding; the queries and layout as types over it |
 | `Frontend.Preprocessor.CopyProcessor` (R0-0029) | text location and case probing, REPLACING matching (§2023:7.2.3; R36), nesting | `CopyTextLocator`; `ReplacingMatcher`; CopyProcessor keeps the nesting driver | CopyTextLocator.Locate(text-name, library-name) → source text; ReplacingMatcher.Apply(text, REPLACING operands) |
@@ -2605,6 +2605,7 @@ carries its order and blockers):
 | `Binding.Procedure.ProcedureTableBuilder` (R0-0050) | pc indices and ranges; the procedure-name scope (`ProcedureNameUniquenessDriftTests`) | `ProcedureTableBuilder`; `ProcedureScopeRecorder` (landed, kb/Work PB2345, as two named by what they record: `UseStatementBinder`, a USE statement's trigger scope with the SR7/SR8/SR9/SR14 repeat screens, and `DebugDeclarativeResolver`, the USE FOR DEBUGGING subjects and targets; the table keeps the pc space, sections, declarative scopes and procedure-name resolution; `ProcedureTableBoundaryDriftTests`) | the procedure table it returns (pc index → range), unchanged |
 | `Runtime.CobolDate` (R0-0051) | calendar arithmetic (`Of`, `To`), FORMATTED-* rendering (`Datetime`), parsing | `CobolDate`; `DateTimeFormatter`; `DateTimeParser` | emitted entries unchanged; the formatter and parser are owned collaborators |
 | `Binding.Bound.StatementBinder` (R0-0052) | dispatch and composition root; its fields; the `SubscriptSegments` partial dies with PB2151 | StatementBinder moves to Binding/Procedure; StatementBindContext (its fields) | StatementBindContext, passed to the verb binders in place of StatementBinder's fields |
+| `CodeGen.Emit.OperandText` (R0-0065) | the operand character text (`AsString` and its two visitors, `AsTransferString`, the 1985 comparison temporaries); the record-area channel; the storage-representation codec; DISPLAY's device form | `OperandText` (the character text); `RecordAreaImage` (with `AreaUse`) beside the input-output, sort, messaging, communication and debug emitters; `StorageImage` (the storage bytes, the group-move sender, the representation-by-usage codec); `DisplayDeviceText` beside `FunctionDeviceText`, the one home of DISPLAY's §2023:14.9.11.4 GR1 device form | RecordAreaImage.Of / Extents / SendImage / SendExtents / CurrentRecord (a Place or the bound current record, an `AreaUse`); StorageImage.Of(Place, context, transfer) and StorageImage.GroupMoveSender(BoundOperand, NumericRenderer, context); DisplayDeviceText.Of(operand, renderer, form, context), which reaches the field text through the one entry `OperandText.FieldDeviceImage`. Landed (kb/Work PB6285); a non-zoned windowed leaf's text decodes through NumericRenderer.WindowedNum, the one windowed reader (kb/Work PB6287) |
 
 ### 8.4 Grammar structure
 
@@ -2619,6 +2620,17 @@ environment division and configuration section (429–635), the procedure divisi
 statement dispatcher (636–1026), the shared arithmetic rules and ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE
 (1027–1200), MOVE, CALL, ENTRY, ENTER, CANCEL, SET (1201–1843), ACCEPT, DISPLAY, GOBACK, RAISE/RESUME and the reusable
 exception phrases (1844–2001).
+
+**Landed (kb/Work PB2410, 2026-11-28).** The regroup the target below describes is the tree: `CobolParserCore.g4` is
+69 lines and five rules, the compilation-group skeleton (`compilationUnit`, `compilationGroup`, `programUnit`, `nestedProgram`,
+`endProgramHeader`) and the import list; `CobolIdentification` (34 rules), `CobolEnvironment` (51: the
+division, the configuration section and the SPECIAL-NAMES fragment folded in, so `CobolSpecialNames.g4` is gone) and
+`CobolProcedure` (92) are new; `CobolExpressions` gained the 24 identifier rules ("Additional forms of reference are identifiers and condition-names", §2023:8.4.1) that the core
+held among its statements (`dataReference` and its suffixes, the subscripts and reference modifier, the three
+address-identifiers, `receivingIdentifier` and its forms, `objectReference` with its view and `selfAndSuper`), beside
+the function-identifier (`functionCall`) it already held — the target's rule placing each in the fragment
+of the clause that defines it, which the list of `CobolProcedure`'s contents below did not name. The cut moved each
+rule whole with its comments and changed no body; the parse oracle compared 23,835 cases IDENTICAL.
 
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
 disambiguation (`{boolExprAhead()}?`, `{!numericLiteralIsLeftOperand()}?` …). **The rule:** EDITION STATE is the
@@ -2662,10 +2674,10 @@ a predicate); the `DialectLevel` setter shim is deleted (the front end sets `Edi
 `({is2002()}? validateValidPhrase)?` (`CobolData.g4:828`; these two construct gates were deleted by kb/Work PB5007, and
 the union grammar plus VersionConformancePass replaced them), `| {is2023()}? applyCommitClause` (`CobolIO.g4:334`;
 deleted by kb/Work PB5025 the same way) and
-OPEN's `{is2002() || retryPhraseAhead()}?` (`CobolIO.g4:393`); `{reservedHere("CRT")}?` and `{reservedHere("CURSOR")}?`
-(`CobolSpecialNames.g4:33-34`); the five `{facilityWord(…)}?` statement arms (`CobolParserCore.g4:929-933`);
-`{setLocaleAhead()}?` (`CobolParserCore.g4:1475`); DISPLAY's operand loop `{!screenPositionAhead()}?`
-(`CobolParserCore.g4:1898`: at `--std=85` `DISPLAY A COLS` takes COLS as a second operand, from 2002 it ends the loop,
+OPEN's `{is2002() || retryPhraseAhead()}?` (`CobolIO.g4#openClause`); `{reservedHere("CRT")}?` and `{reservedHere("CURSOR")}?`
+(`CobolEnvironment.g4#specialNameEntry`); the two `{facilityWord(…)}?` statement arms (`CobolProcedure.g4#statement`);
+`{setLocaleAhead()}?` (`CobolProcedure.g4#setLocaleStatement`); DISPLAY's operand loop `{!screenPositionAhead()}?`
+(`CobolProcedure.g4#displayStatement`: at `--std=85` `DISPLAY A COLS` takes COLS as a second operand, from 2002 it ends the loop,
 kb/Work PB260); the `reservedGatedWord` action `{ gatedDeclaration(…); }` (`CobolWords.g4:218`, which decides the
 words the re-parse retypes); the 71 `{!keywordContinuesHere()}?` alternatives of the generated `CobolWords.g4` — 86
 grammar sites — and the one listener. Applied to the lexer and the retype stage at `d4eb89eac` (the fourth refuter's
@@ -2695,7 +2707,7 @@ dispatcher, the shared arithmetic rules, and the nucleus verbs the core holds to
 `CobolControlFlow`, `CobolIO`, `CobolOO`, `CobolReportWriter`, `CobolScreen`, `CobolDeclined` and `CobolExpressions`
 keep their families. The core keeps the §10 compilation-group skeleton (`compilationUnit`, `compilationGroup`, the
 program, class and interface shells and end markers) and the import list, and nothing else. The parse arm of §8.3 (6)
-dispatches by the same fragments; the regroup is kb/Work PB2410. What ANTLR's import rules give and withhold, and the design's use of each: a parser
+dispatches by the same fragments; the regroup is kb/Work PB2410 (landed, above). What ANTLR's import rules give and withhold, and the design's use of each: a parser
 grammar may import parser grammars, their rules merge, the importing grammar's rule wins over an imported one of the
 same name, and imported fragments may reference each other's rules — that is how the ten fragments already work. When
 two IMPORTED grammars define the same rule, ANTLR keeps the first one it finds, depth-first in import order, so the

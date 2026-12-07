@@ -2,49 +2,66 @@
  "rule-id": "1985-GR-VI.6.11.4-7",
  "rule-digest": "34b1fd2530c2",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-193",
+  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
+  "slice": "1985-pb6849-a",
   "sources": {
-   "reader": "eae6d14c6d368e86e72a72f9c7a1a4202a67d8f178fa4af9d42e57273d386c39",
-   "refuter": "749ba570009cf3d3f58a8ebcbdfcde9d03f3fb5eaee484f0cf11a686ed824448"
+   "reader": "77cff5dd34ac2d6304e80f26b22be292da44a411db003115a66af50ae6efc6d5",
+   "refuter": "9dbb2ee5af718d63105415421025e3de6db940b8952a5353fdf9725f87eb6340"
   },
   "imported": {
-   "reader": "8418d67a259a256039e72263ad7752e86d45abf9fe9081b79c8d66dde5b42543",
-   "refuter": "13f27a60a10956a00e15a79bede1e02fecf526ea125da56fefbf35584d8dd4f0"
+   "reader": "045d69b6d87b083c1b106dfe8b5983eb5f0a34ec2d79f4bf96ff167e4947d4bc",
+   "refuter": "40f1233e3ae71e53a28e65fde8579332f966fb09af177dbaae16fac5dbe36956"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.11.4-7",
   "verdict": "CONFORMS",
-  "requirement": "At 85, in DIVIDE formats 4 and 5 the remainder must be dividend minus (subsidiary quotient x divisor), the subsidiary quotient being identifier-3's digits, decimal point and sign presence, unedited and truncated even under ROUNDED (GR6), and the remainder must be stored into identifier-4 (numeric or numeric-edited) with decimal alignment and truncation, never rounding.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindDivide; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#CarriedSubsidiaryQuotient; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#FixedPointSubsidiary; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
+  "requirement": "At 1985, DIVIDE formats 4 and 5 (INTO/BY ... GIVING ... REMAINDER) must store into identifier-4 the remainder dividend - (subsidiary quotient x divisor) computed exactly per GR6, then aligned on the decimal point and TRUNCATED (never rounded) at identifier-4's low-order end (fraction, or the rightmost allocated integer position for a P-scaled item), for numeric and numeric-edited, signed and unsigned identifier-4, subscripted or not.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#CarriedSubsidiaryQuotient; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#FixedPointSubsidiary; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindDivide",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
-    "switches": "below 2002 an UNSIGNED fixed-point identifier-3 makes the subsidiary quotient its absolute value (§1985:VI.6.11.4 GR6 sign presence); from 2002 the subsidiary is always signed",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
+    "switches": "DialectBehavior.DivideRemainderSignedSubsidiary (from 2002): at 1985 an unsigned fixed-point identifier-3 gives the subsidiary quotient its absolute value (GR6 'same presence or absence of a sign'); from 2002 it stays signed",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
-    "switches": "composite-of-operands cap 18 at 85 (receivers only), 31 from 2002",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StandardDecimal",
+    "switches": "ARITHMETIC IS STANDARD-DECIMAL lane (an option absent at 1985); 1985 takes the native lane, the same lane --std 2023 takes by default",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindDivide",
+    "switches": "only the edition-specific citation text of refusal diagnostics (ctx.Edition.Edition.CiteRule)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel/Edition in ArithmeticEmitter.cs: lines 264 (UnsignedSubsidiary) and 719 (EmitArith UnphrasedSizeErrorIsFatal)",
-  "behaviour-differs-by-edition": "yes: with an unsigned identifier-3 and a negative quotient, 85 forms the remainder from the unsigned quotient (DIVIDE -11 BY 3 GIVING PIC 99 REMAINDER gives -20) and 2023 from the signed one (-2)",
-  "witnesses-cover": "part: g85_f04_04 covers truncation of the remainder to fewer decimals, zero-fill to more, and ROUNDED quotient; the probes add numeric-edited remainder and quotient, SIGN SEPARATE, COMP/COMP-3, unsigned identifier-3 and identifier-4 with negative operands, an 18-digit dividend",
+  "edition-search": "grep of ArithmeticEmitter.cs and ArithmeticBinder.cs BindDivide for Edition/Version/Dialect/Construct; DialectBehavior.cs for the DIVIDE row",
+  "behaviour-differs-by-edition": "yes: only via GR6's subsidiary sign at an unsigned identifier-3 (DIVIDE -11 BY 3 GIVING PIC 9 REMAINDER PIC S99 gives -20 at 85, -02 at 2023); the GR7 truncating store of identifier-4 is the same code at every edition",
+  "witnesses-cover": "part: g85_f04_04 exercises integer and simple fraction remainders; not P-scaled, edited, COMP, subscripted (GR4), ROUNDED-quotient or 18-digit identifier-4 forms",
   "probes": [
    {
-    "class": "d,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/div7.cob",
-    "printed": "A 0.1 0.5345 / B NO SIZE ERROR / B 0.1 0.53 / C 0.1 .5 / D 0.1 [ 0.53] / E [ .2] 0.53+ / F -03 -02 / G 03 -20 / H 03 20 / I -0142 -0006.5 / J 142857142857142856 000000000000000006 / K 0.3 0.1000 / L 0.7 0.2000",
-    "expected": "1.2345-0.7=0.5345 truncated to .53/.5 (not rounded, no size error for low-order truncation); edited quotient: unedited truncated 0.1 used; ROUNDED 2/3 -> Q 0.7, remainder from 0.6 = 0.2; unsigned id-3 at 85 -> |q|=3, 11-... = -20; 18-digit dividend exact"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/div7.cob",
+    "printed": "F5 TRUNC V99 Q=1 R=.00; F4 TRUNC 9V999 Q=1 R=0.007; NEG SV999 R=-.007; NEG EDIT -.999 R=-.007; EDIT -9.99 R= 0.00; UNSIGNED R=1; SCALED COMP RB=+0.007; EDITED Q QE= 1.00 R=0.007; P R=40 (98/50 rem 48 into 9P)",
+    "expected": "remainder 0.0075 truncated (not rounded) to .00/0.007/-.007; 48 into PIC 9P truncates to 40 (rounding would give 50); edited quotient uses unedited quotient"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/div7.cob",
+    "printed": "MAX Q=142857142857142856 R=6; ZERO Q=0 R=0; SUBS I=2 TR1=0.0 TR2=1.0; SE R1=.00 (remainder size error, R1 unchanged); SE RU=7 Q=5; DIV0 Q=5 R=7",
+    "expected": "18-digit dividend exact remainder 6; subscript of identifier-4 evaluated after quotient stored (GR4); remainder size error under ON SIZE ERROR leaves identifier-4 unchanged and quotient stored (GR8b); zero divisor leaves both"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/div7.cob",
+    "printed": "SUBS I=2 TR1=0.0 TR2=1.0 (identifier-4 an element of an OCCURS DEPENDING ON table)",
+    "expected": "TR(2)=1.0"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-193/div7.cob",
-    "printed": "--std 2023: G 03 -02 / H 03 02, all other lines identical",
-    "expected": "2023 uses a signed subsidiary quotient; 1985 keeps identifier-3's sign absence"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-a/src/div7b.cob",
+    "printed": "--std 85: ROUNDED Q=3 R=+03; UNSIGNED Q Q=3 R=-20; NEG ROUNDED Q=-2.0 R=+0.0. --std 2023: same except UNSIGNED Q R=-02",
+    "expected": "ROUNDED quotient 3 with truncated subsidiary 2 gives remainder 3 (GR6); 1985 unsigned identifier-3: -11 - 3x3 = -20; -1.99 - (-1.9) = -0.09 truncates to 0.0 in S9V9"
    }
   ],
   "citations": [
@@ -55,9 +72,13 @@
    {
     "cite": "§1985:VI.6.11.4 GR6",
     "check": "OK  §1985:VI.6.11.4 GR6  (6.11.4 General Rules)  the text is in GR6"
+   },
+   {
+    "cite": "§1985:VI.6.4.1",
+    "check": "OK  §1985:VI.6.4.1  (6.4.1 The ROUNDED Phrase)  the text is in the clause; it lies in p2"
    }
   ],
-  "notes": "The remainder is formed exactly (Combine with keepWide) and stored with CobolRounding.Truncation; REMAINDER has no ROUNDED in the grammar. The 1985 sign arm UnsignedSubsidiary is exercised by G/H and differs from 2023 as the editions' texts differ.",
+  "notes": "The remainder is formed from the subsidiary quotient (truncated at identifier-3's scale, absolute for an unsigned identifier-3 at 1985) and stored with CobolRounding.Truncation through the common StoreArith funnel, which aligns and truncates for numeric, numeric-edited, COMP and P-scaled receivers. Every probed form printed the value GR7 requires. The 1985-only GR6 sign arm is gated by DialectBehavior.DivideRemainderSignedSubsidiary.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -70,43 +91,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.11.4-7",
   "refutation": "UPHELD",
-  "classes": "c,d,f",
-  "evidence": "div7r.cob at --std 85 (runs/div7r-001) vs --std 2023 (runs/div7r-002), DD = -11: unsigned EDITED quotient PIC Z9 -> R -020 at 85 (subsidiary |q|=3) and -002 at 2023; signed edited -9 and 9CR -> -002 at both (PicInfo.HoldsSign reads +,-,CR,DB in the mask); P-scaled 99P: 157/1 -> Q 150, R +007; VPP9: 1/997 -> .001, R +.00300; unsigned ROUNDED: Q 4, R -020 (subsidiary truncated, not rounded); unsigned COMP-3 and COMP quotient -> -020; unsigned remainder 999 -> 020; signed ROUNDED -7/2 -> Q -4, R -001. All match GR6's intermediate field and GR7's truncation. cites: OK  §1985:VI.6.11.4 GR7  (6.11.4 General Rules)  the text is in GR7; OK  §1985:VI.6.11.4 GR6  (6.11.4 General Rules)  the text is in GR6.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs#VisitDivideStatement: FLAG-85 d flag on DIVIDE REMAINDER with an unsigned quotient and signed operand (a flagger, not on the 1985 run-time path)"
-  ],
+  "classes": "a,b,c,d,f",
+  "evidence": "Re-read §1985:VI.6.11.4 GR4-GR8 and VI.6.4.1/6.4.2 and ArithmeticEmitter.cs#EmitDivideRemainder/UnsignedSubsidiary/NativeSubsidiaryQuotient/ScaleOf. Probes at --std 85 (refute-1985-pb6849-a/runs/rdiv-001, rdiv2-001, rc1-001), forms the reader did not try: unsigned numeric-edited identifier-3 (Z9) with negative quotient R=-020 (GR6 absence of sign; signed -9 gives -002); P-scaled identifier-3 PIC 9P: 100/3 Q=30 R=+010, ROUNDED Q=30 R=+010, S9P -100/3 R=-010, unsigned 9P -100/3 R=-190; SVP9 identifier-3 1/30 Q=.03 R=0.1000; identifier-4 SVPP9 and VPP9 from 0.0075 -> .007 (truncated, magnitude for unsigned); COMP/BINARY/PACKED-DECIMAL identifier-3/4; edited identifier-4 -ZZ9.99 -23.105 -> -23.10; unsigned identifier-3 ROUNDED -11/3 QU=04 R=-020 (subsidiary truncated, not rounded); aliasing (dividend or divisor = identifier-3, identifier-4 = dividend) Q=03 R=002, Q=02 R=003, R=003 Q=02; identifier-4 subscripted by identifier-3 TR(4)=01 (GR4). ROUNDED MODE IS refused at 85 (COBOL0803). Cases whose remainder overflowed identifier-4 without SIZE ERROR are undefined by VI.6.4.2 and not counted. cite.py: OK §1985:VI.6.11.4 GR7 (the text is in GR7); OK §1985:VI.6.11.4 GR6 (the text is in GR6); OK §1985:VI.6.4.1 (lies in p2); OK §1985:VI.6.4.2 (lies in p3).",
+  "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivideRemainder",
-   "digest": "b6908ec4dcf3bb95042e5858457d2aef5ebe91e0c4547afebec36d35fb514709"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#NativeSubsidiaryQuotient",
-   "digest": "2448787c671064c9853b672e254ea02f46e1241ca002cea390c69d14cc9dac87"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#CarriedSubsidiaryQuotient",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#CarriedSubsidiaryQuotient",
-   "digest": "b52eadf559f7865f9065f1eaab3cff01be977feb92086eebe46a10e29e61a762"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#FixedPointSubsidiary",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#FixedPointSubsidiary",
-   "digest": "8b43bdfa75ff9d0c716b3d649f843a7cdc65925fdb8c536e944c8a76d5f6a0fb"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#UnsignedSubsidiary",
-   "digest": "e4dbd6502ffd31f31c864f201e2bf6907296a4e613231db3428aa01e903c4b74"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
-  }
- ]
+ }
 }

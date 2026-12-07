@@ -99,7 +99,7 @@
  ],
  "counts": {
   "pairs": 1928,
-  "marked": 1180,
+  "marked": 1181,
   "ambiguous": 2,
   "normalized": 41,
   "absent-from-2014": 41,
@@ -107,7 +107,7 @@
   "definition-dropped": 386,
   "cross-reference": 29,
   "pending-clause": 0,
-  "behaviour-switch": 513,
+  "behaviour-switch": 516,
   "held": 6,
   "band-formats": 85,
   "clause-identity": 1925,
@@ -676,7 +676,8 @@
    "behaviour-switch": "test-numval-c-imports-numval-c-argument-rules"
   },
   "2002-AR-15.56.2-3": {
-   "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)"
+   "definition-dropped": "character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)",
+   "behaviour-switch": "numval-f-exponent-rules"
   },
   "2002-AR-15.57.2-1": {
    "definition-dropped": "character position (newer: undefined); character | in a coded character set (newer: undefined); character | in a screen item (newer: undefined); character | in cobol character repertoire (newer: undefined); character | in computer storage (newer: undefined)"
@@ -740,7 +741,8 @@
    "definition-changed": "class | of a data item"
   },
   "2002-AR-15.77.2-1": {
-   "definition-changed": "class | of a data item"
+   "definition-changed": "class | of a data item",
+   "behaviour-switch": "numval-f-exponent-rules"
   },
   "2002-AR-15.78.2-1": {
    "definition-changed": "class | of a data item",
@@ -2859,6 +2861,9 @@
   },
   "2002-RV-15.55.3-2": {
    "behaviour-switch": "test-numval-c-imports-numval-c-argument-rules"
+  },
+  "2002-RV-15.56.3-1": {
+   "behaviour-switch": "numval-f-exponent-rules"
   },
   "2002-RV-15.57.3-1": {
    "definition-changed": "class | of a data item"

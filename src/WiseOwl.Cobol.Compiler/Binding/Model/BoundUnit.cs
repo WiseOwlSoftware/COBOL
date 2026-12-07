@@ -132,7 +132,7 @@ internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, 
 /// <summary>The member shape a <see cref="CallBridge"/> aliases (kb/Work PB1009).</summary>
 internal enum CallBridgeKind
 {
-    /// <summary>A global root's own typed field (<c>ref {ElementType}</c>).</summary>
+    /// <summary>A global root's own typed field (<c>ref {the element type}</c>).</summary>
     Field,
     /// <summary>A Tier-B class's string backing (<c>ref string</c>).</summary>
     Backing,

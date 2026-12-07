@@ -106,5 +106,22 @@
    "literal lexing/edition gate emitting COBOL0900 for X/N/B/floating literals: an edition consultation on the sending-operand path the reader's edition-consulted list omits; it takes the correct 1985 arm (refuse)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#moveStatement",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement",
+   "digest": "1b4231dbc227d29d665cc348571170a3c7d1e8c28da393834ed4f5cbb46808af"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#moveReceivingPhrase",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveReceivingPhrase",
+   "digest": "a78cabb5d4eba461e780b71f8594415383be9a6d25bdb3b1cead969de03a1bb1"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sendingOperand",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sendingOperand",
+   "digest": "6bc97bb7701062e8347241e70ec2001b8d2aa4df90dd098ccf981f4bfbf51e6a"
+  }
+ ]
 }

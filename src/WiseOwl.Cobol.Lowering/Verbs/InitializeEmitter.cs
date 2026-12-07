@@ -88,7 +88,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // the category mismatch, so the pair is a valid SET by the time it reaches here.
         w.Line(PlaceRenderer.Write(s.Target,
                 s.Target.Item.Pic is { Category: PicCategory.ObjectReference } orp
-                    ? $"({orp.ClrType})({PlaceRenderer.Read(s.Source)})"
+                    ? $"({orp.EmitType()})({PlaceRenderer.Read(s.Source)})"
                     : PlaceRenderer.Read(s.Source))
             + "   // INITIALIZE REPLACING — implicit SET (ISO §2023:14.9.20.4 GR4/GR6b)");
         return false;
