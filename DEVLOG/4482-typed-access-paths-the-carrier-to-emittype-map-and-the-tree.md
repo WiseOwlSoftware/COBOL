@@ -1,4 +1,4 @@
-## Typed access paths, the Carrier-to-EmitType map and the tree place builders (PB6869, PB6838 P1a-1)
+## Entry 4482 — 2026-12-07 05:51 PST — Typed access paths, the Carrier-to-EmitType map and the tree place builders (PB6869, PB6838 P1a-1)
 
 PB6863 stopped at the shared dependency closure of the MOVE and SET conversion: every family that reads or writes a data item needs a typed access path and a tree-typed place. This package is that
 closure's first half (the runtime catalogue, PB6870, is the second), counted as infrastructure apart from MOVE and SET's own conversion.
@@ -25,3 +25,4 @@ OCCURS DEPENDING five-argument form, the carrier's accessor, and the refusals (a
 
 **Found on the way.** Five tests of PB6863's head were already red and are fixed here (their pins and exemptions): `ThrowArmRatchetDriftTests` (four printer files unpinned), `BasicLetterDriftTests`
 (`char.IsLetterOrDigit` in `IsPrimaryText`), `EmittedGlobalNameDriftTests` (`WiseOwl.Cobol.Runtime` compared with metadata), plus the three new ones the model type raised.
+
