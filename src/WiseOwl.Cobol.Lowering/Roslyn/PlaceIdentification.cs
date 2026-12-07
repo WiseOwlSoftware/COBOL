@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -73,7 +74,19 @@ internal static class PlaceIdentification
     public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
         ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
 
-    /// <summary>The block-scoped local <see cref="SenderFirst"/> evaluates the sending value into, in text and in nodes. Each use is its own
+    /// <summary>⛔ <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> AS NODES, THE ONE NODE FORM OF §2023:14.9.25.4 GR1's ORDER (kb/Work PB6873
+    /// review R1-5): when <paramref name="keepsOrder"/> (the store keeps its statement's own order of identification) and <see cref="SenderFirstApplies"/>, the block of
+    /// <see cref="SendingValueLocal"/>, of <paramref name="type"/>, holding <paramref name="value"/>, and the store <paramref name="store"/> makes of the local; otherwise the
+    /// store of <paramref name="value"/> itself. Null when the store has no tree. Every converted family's store asks it (<c>AlphanumericMove</c>, <c>NumericMove</c>,
+    /// <c>GroupMove</c>, <c>SetNodes</c>), so the local's name, its scope and the test are stated once in text and once in nodes.</summary>
+    public static EmitStmt? SenderFirst(EmitBuilder b, bool keepsOrder, BoundOperand sender, Place receiver, EmitExpr value, EmitType type, Func<EmitExpr, EmitStmt?> store)
+    {
+        if (!keepsOrder || !SenderFirstApplies(sender, receiver)) return store(value);
+        var sending = b.NewLocal(SendingValueLocal, type);
+        return store(b.Load(b.LocalAt(sending))) is { } stored ? b.Block(b.LocalDecl(sending, value), stored) : null;
+    }
+
+    /// <summary>The block-scoped local <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> evaluates the sending value into, in text and in nodes. Each use is its own
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
