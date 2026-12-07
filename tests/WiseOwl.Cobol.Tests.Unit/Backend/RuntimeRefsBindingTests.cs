@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend;
@@ -31,7 +30,8 @@ public sealed class RuntimeRefsBindingTests
     private static readonly EmitType Str = new PrimitiveType(Primitive.String);
 
     private static IReadOnlyList<MetadataReference> References =>
-        [.. EditionCiteAnalyzerTests.Framework, MetadataReference.CreateFromFile(typeof(CobolNum).Assembly.Location)];
+        [.. EditionCiteAnalyzerTests.Framework, .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(f => Path.GetFileName(f) == "WiseOwl.Cobol.Runtime.dll").Select(f => MetadataReference.CreateFromFile(f))];
 
     // ── the shortened calls ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
