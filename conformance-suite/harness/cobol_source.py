@@ -452,9 +452,28 @@ def replace_text(tokens: list[Token], pairs: list[Pair]) -> list[Token]:
                 i += n
                 break
         else:
-            out.append(tokens[i])
+            out.append(_replace_in_picture(tokens[i], pairs))
             i += 1
     return out
+
+
+_PICTURE_PART = re.compile(r"[()]|[^()]+")
+
+
+def _replace_in_picture(token: Token, pairs: list[Pair]) -> Token:
+    """`token`, when it is a PICTURE holding a parenthesis, with each of its text words a one-word pair matches
+    replaced: "The right parenthesis and left parenthesis characters, regardless of context within the library,
+    source program, or pseudo-text, are always considered text words" (§1985:III.2 GRL4.1), so in `X(LEN)` the
+    word LEN is a text word a REPLACING operand may match (§1985:XII.2.4 GR5). The words are joined again with no
+    space, as the library text had none."""
+    if token.kind != PICTURE or "(" not in token.text:
+        return token
+    parts = []
+    for part in _PICTURE_PART.findall(token.text):
+        word = Token(PUNCT if part in "()" else NUMBER if part.isdigit() else WORD, part, token.line, token.source)
+        match = next((new for old, new in pairs if len(old) == 1 and _same_word(word, old[0])), None)
+        parts.append(part if match is None else "".join(t.text for t in match))
+    return Token(PICTURE, "".join(parts), token.line, token.source)
 
 
 def apply_replace_statements(tokens: list[Token]) -> list[Token]:
@@ -662,22 +681,29 @@ _SECTIONS = frozenset({"FILE", "WORKING-STORAGE", "LOCAL-STORAGE", "LINKAGE", "R
 _USAGE_DISPLAY = "display"
 
 
-def picture_class(picture: str) -> str:
+def picture_class(picture: str, currency: frozenset[str] = frozenset()) -> str:
     """The class a PICTURE character-string gives (ISO 13.18.40): national, alphanumeric, boolean, numeric or
-    numeric-edited. Repetition counts are irrelevant to the class and are removed first."""
+    numeric-edited. Repetition counts are irrelevant to the class and are removed first, and so is a currency symbol
+    the unit's CURRENCY SIGN clause names: the 1985 text lets literal-6 be any character but the digits, ten
+    uppercase letters, the lowercase letters, the space and twelve special characters (§1985:VI.4.5.4 GR11), so
+    "N" is a currency symbol there and no national picture symbol (kb/Work PB6844)."""
     symbols = set(re.sub(r"\([0-9]+\)", "", picture.upper()))
+    edited = bool(symbols & currency)  # a currency symbol makes the picture numeric-edited (§1985:VI.5.4.4)
+    symbols -= currency
     if "N" in symbols:
         return NATIONAL_CLASS
     if symbols & {"X", "A"}:
         return ALPHANUMERIC_CLASS
     if symbols and symbols <= {"1"}:
         return BOOLEAN_CLASS
-    if symbols and symbols <= set("9SVP"):
+    if symbols and symbols <= set("9SVP") and not edited:
         return NUMERIC_DISPLAY_CLASS
     return NUMERIC_EDITED_CLASS
 
 
 def _usage_class(words: list[str]) -> str | None:
+    """The class a USAGE clause decides, read from the entry's words with the names other clauses take already
+    removed (`_entry`): an index-name or a REDEFINES subject spelled OBJECT is a name, no USAGE OBJECT REFERENCE."""
     for w in words:
         if w == "NATIONAL":
             return NATIONAL_CLASS
@@ -752,13 +778,14 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
     level = int(sentence[0].text)
     rest = sentence[1:]
     name = None
-    if rest and rest[0].kind == WORD and rest[0].upper not in ("FILLER",) and not _is_clause_word(rest[0].upper):
+    if rest and rest[0].kind == WORD and rest[0].upper not in ("FILLER",) and not _is_clause_word([t.upper for t in rest], 0):
         name = rest[0].upper
         rest = rest[1:]
     elif rest and rest[0].upper == "FILLER":
         rest = rest[1:]
     e = _Entry(level, name, screen=screen)
     words = [t.upper for t in rest]
+    operands: set[int] = set()  # the positions of words that are names a clause takes, not clause words
     for i, tok in enumerate(rest):
         w = words[i]
         if tok.kind == PICTURE:
@@ -768,8 +795,10 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             e.rename_from = words[i + 1] if i + 1 < len(words) else None
             thru = [j for j in range(i + 2, len(words)) if words[j] in ("THRU", "THROUGH")]
             e.rename_thru = words[thru[0] + 1] if thru and thru[0] + 1 < len(words) else None
+            operands.update(range(i + 1, thru[0] + 2 if thru else i + 2))
         elif w == "REDEFINES" and i + 1 < len(words):
             e.redefines = words[i + 1]
+            operands.add(i + 1)
         elif w in ("SYNC", "SYNCHRONIZED"):
             e.synchronized = True
         elif w in ("LEADING", "TRAILING") and e.sign is None:
@@ -789,13 +818,14 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             j = i + 1
             if j < len(words) and words[j] == "BY":
                 j += 1
-            while j < len(rest) and rest[j].kind == WORD and not _is_clause_word(words[j]):
+            while j < len(rest) and rest[j].kind == WORD and not _is_clause_word(words, j):
                 e.indexes.append(words[j])
+                operands.add(j)
                 j += 1
     e.blank_when_zero = "BLANK" in words
     e.sum_counter = "SUM" in words
     e.is_global = "GLOBAL" in words
-    e.usage = _usage_class([w for w in words if w not in ("USAGE", "IS")])
+    e.usage = _usage_class([w for i, w in enumerate(words) if w not in ("USAGE", "IS") and i not in operands])
     return e
 
 
@@ -855,9 +885,14 @@ _CLAUSE_WORDS = frozenset({
 })
 
 
-def _is_clause_word(word: str) -> bool:
+def _is_clause_word(words: list[str], j: int) -> bool:
+    """Is `words[j]` a word of a data description clause rather than a user-defined name? OBJECT begins a clause only
+    as OBJECT REFERENCE (§2023:13.18.60 USAGE clause); alone it is a user word at 85 (§1985:IV.4.2.2.1.1 p1)."""
+    word = words[j]
+    if word == "OBJECT":
+        return words[j + 1:j + 2] == ["REFERENCE"]
     return word in _CLAUSE_WORDS or bool(_COMPUTATIONAL.match(word)) or word in _POINTER_USAGES or word in (
-        "DISPLAY", "NATIONAL", "INDEX", "BIT", "OBJECT")
+        "DISPLAY", "NATIONAL", "INDEX", "BIT")
 
 
 class _Tree:
@@ -866,8 +901,10 @@ class _Tree:
     or implied at a group level, it applies only to each elementary item in the group"; 13.18.52.4 GR 1-3; 13.18.55.4
     GR 1) and the storage areas the entries share."""
 
-    def __init__(self, entries: list[_Entry], shared_record_areas: Iterable[Iterable[str]]) -> None:
+    def __init__(self, entries: list[_Entry], shared_record_areas: Iterable[Iterable[str]],
+                 currency: frozenset[str] = frozenset()) -> None:
         self.entries = entries
+        self.currency = currency
         n = len(entries)
         self.parent: list[int | None] = [None] * n
         self.kids: list[list[int]] = [[] for _ in range(n)]
@@ -918,7 +955,7 @@ class _Tree:
         usage = self.usage[i]
         if e.picture is None:
             return usage if usage not in (None, _USAGE_DISPLAY) else UNKNOWN_CLASS
-        pic = picture_class(e.picture)
+        pic = picture_class(e.picture, self.currency)
         if usage == NATIONAL_CLASS or pic == NATIONAL_CLASS:
             return NATIONAL_CLASS
         if usage not in (None, _USAGE_DISPLAY):
@@ -1058,9 +1095,11 @@ class _Tree:
         return found | self.shared[i]
 
 
-def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str]] = ()) -> dict[str, set[str]]:
+def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str]] = (),
+                 currency: frozenset[str] = frozenset()) -> dict[str, set[str]]:
     """`{data-name -> what a DISPLAY of each entry declaring it shows}` for one data division's tokens (COPY already
-    expanded, the header excluded); `shared_record_areas` are the file-names of its unit's SAME RECORD AREA clauses.
+    expanded, the header excluded); `shared_record_areas` are the file-names of its unit's SAME RECORD AREA clauses and `currency` the symbols its
+    CURRENCY SIGN clause names (`currency_symbols`), which are no picture symbols of their own.
 
     An elementary item's class comes from its PICTURE and from its own USAGE and SIGN clauses or those its groups
     pass to it; a signed numeric display item no SIGN SEPARATE clause applies to is classed apart, because its sign is
@@ -1069,7 +1108,7 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
     RECORD AREA) is also judged by what the other descriptions of that storage hold. An index-name is an index. A
     name declared twice keeps the classes of both, so an unqualified reference the lint cannot tie to one entry is
     judged by the worst of them."""
-    tree = _Tree(_entries(tokens), shared_record_areas)
+    tree = _Tree(_entries(tokens), shared_record_areas, currency)
     classes: dict[str, set[str]] = {}
     for i, e in enumerate(tree.entries):
         for idx in e.indexes:
@@ -1237,7 +1276,7 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
     whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's."""
     units = source_units(tokens)
-    own = [data_classes(u.data, same_record_areas(u.environment)) for u in units]
+    own = [data_classes(u.data, same_record_areas(u.environment), currency_symbols(u.environment)) for u in units]
     every: dict[str, set[str]] = {}
     for classes in own:
         for name, found in classes.items():
@@ -1250,6 +1289,24 @@ def display_issues(tokens: list[Token]) -> list[DisplayIssue]:
             unit.procedure, lambda name, c=classes, y=symbolic: c.get(name) or every.get(name) or (
                 {SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name)), portable))
     return issues
+
+
+def currency_symbols(environment: list[Token]) -> frozenset[str]:
+    """The currency symbols a unit's SPECIAL-NAMES paragraph names: the alphanumeric literal after CURRENCY SIGN IS
+    (§1985:VI.4.5.2 format), or after WITH PICTURE SYMBOL from 2002 (the last literal written), one character, as a PICTURE character-string
+    holds it (§1985:VI.4.5.4 GR11)."""
+    symbols: set[str] = set()
+    for i, tok in enumerate(environment):
+        if tok.upper == "CURRENCY":
+            literals: list[Token] = []
+            for t in environment[i + 1:i + 8]:
+                if t.kind == ALPHANUMERIC:
+                    literals.append(t)
+                elif t.upper not in ("SIGN", "IS", "WITH", "PICTURE", "SYMBOL"):
+                    break
+            if literals and len(literals[-1].text) == 3:  # the picture symbol is the last literal written
+                symbols.add(literals[-1].text[1].upper())
+    return frozenset(symbols)
 
 
 #: A symbolic-character: a figurative constant for "the character whose ordinal position in the native character set is

@@ -84,6 +84,23 @@ def case_copy_replacing_period_in_pseudo_text(expect):
     expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
 
 
+def case_copy_replacing_reaches_a_word_inside_picture_parentheses(expect):
+    # §1985:III.2 GRL4.1: parentheses are always text words, so LEN in X(LEN) is a text word
+    lib = _toks("       01 A PIC X(LEN).", "       01 B PIC 9(LEN)V9(LEN).", "       01 C PIC X(2).")
+    cp = _toks(*HEAD, "           COPY LIB REPLACING ==LEN== BY ==3==.", "           STOP RUN.")
+    got = [t.text for t in T.expand_copies(cp, lambda n: lib) if t.kind == T.PICTURE]
+    expect.equal("each picture holds the replacement, the untouched one stays", got[1:], ["X(3)", "9(3)V9(3)", "X(2)"])
+
+
+def case_currency_symbol_is_no_national_picture_symbol(expect):
+    # §1985:VI.4.5.4 GR11: literal-6 may be any character the clause does not exclude, and "N" is not excluded at 85
+    env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           '           CURRENCY SIGN IS "N".']
+    ws = ["       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.", "       01 W2 PIC NNN9.99."]
+    expect.equal("with CURRENCY SIGN IS N the pictures are numeric-edited", _issues(ws, "W1", "W2", environment=env), [])
+    expect.equal("without it PIC N is national", _issues(ws, "W1", "W2"), ["W1", "W2"])
+
+
 def case_function_results_are_judged_by_their_standard_type(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 W PIC X(3).", "       01 N PIC 99."]
     shown = ['FUNCTION UPPER-CASE (W)', 'FUNCTION UPPER-CASE ("abc")', "FUNCTION REVERSE (W)", "FUNCTION MAX (W W)",
@@ -93,6 +110,13 @@ def case_function_results_are_judged_by_their_standard_type(expect):
                  "a numeric result, an unlisted function and a mixed argument list are refused", _issues(data, *shown),
                  ["FUNCTION MAX", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE",
                   "FUNCTION MIN"])
+
+
+def case_index_name_spelled_object_is_no_object_reference(expect):
+    # §1985:IV.4.2.2.1.1 p1 (a user-defined word): OBJECT is no reserved word at 85, so INDEXED BY OBJECT names an index
+    ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",
+          "       01 U PIC X USAGE OBJECT REFERENCE."]
+    expect.equal("the item is alphanumeric; USAGE OBJECT REFERENCE still is not", _issues(ws, "S (1)", "U"), ["U"])
 
 
 def case_period_before_closing_pseudo_text_is_a_period(expect):

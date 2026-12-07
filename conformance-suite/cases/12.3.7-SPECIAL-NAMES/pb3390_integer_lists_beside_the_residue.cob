@@ -3,7 +3,6 @@
       *> rules: [FMT-12.3.6.2, FMT-12.3.7.2, FMT-12.4.5.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3390 - outside the data division the closed formats' error
       *> production now opens and continues at an unsigned integer (no
@@ -18,6 +17,9 @@
       *> by alphabet-name-3"; GR7 k) 2.: the literals' order "specifies, in
       *> ascending sequence, the ordinal number of the character". AL-LIT
       *> is "A" "B" "C" "D", so ordinals 2, 3 and 4 are B, C and D: BCD.
+      *> kb/Work PB6844: the program compares each symbolic character with its
+      *> literal and DISPLAYs the literal verdict, since the form of a DISPLAYed
+      *> symbolic character is the implementor's (§1985:VI.4.5.4 GR8).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3390IL.
        ENVIRONMENT DIVISION.
@@ -40,5 +42,8 @@
        01 R1 PIC X(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY SC-B SC-C SC-D.
+           IF SC-B = "B" AND SC-C = "C" AND SC-D = "D"
+               DISPLAY "BCD"
+           ELSE
+               DISPLAY "NOT BCD".
            STOP RUN.
