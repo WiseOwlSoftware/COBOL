@@ -24,6 +24,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import external_corpus  # noqa: E402
 import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN code-lane gate (kb/Work PB4333)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import printer_lanes  # noqa: E402  — THE printer lanes: which printer a change's own code runs, over which programs (kb/Work PB6855)
 from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, this_platform  # noqa: E402
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 from gate_slot import GateSlots, Slot  # noqa: E402
@@ -231,6 +232,15 @@ class Host:
         except (subprocess.CalledProcessError, OSError) as e:
             return lane_classification.Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True,
                                    reads_tooling=True)
+
+    def printer_lanes(self, base: str | None, tree: str | None) -> printer_lanes.Decision:
+        """The printer lanes the change triggers and what each selects (scripts/printer_lanes.py, kb/Work PB6855), over the
+        measured tree's declaration and facts. A change that cannot be listed triggers every lane, as it is the full lane."""
+        try:
+            changed = lane_classification.changed(self.repo, base, tree) if base and tree else None
+        except (subprocess.CalledProcessError, OSError):
+            changed = None
+        return printer_lanes.decide_at(self.repo, changed)
 
     def graph(self) -> buildgraph.Graph:
         """THE BUILD'S GRAPH (scripts/build_targets.json, checked by `buildgraph.load_targets`): raises GraphError on a

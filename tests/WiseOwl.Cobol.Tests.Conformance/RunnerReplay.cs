@@ -54,9 +54,9 @@ internal static class RunnerReplay
     private const string HookFile = "replay_hook.py";
     private static readonly string Hook = TestRepo.At("tests", "WiseOwl.Cobol.Tests.Conformance", "Replay", HookFile);
 
-    /// <summary>The command's parser, built once: <see cref="Program.BuildParser"/> is pure.</summary>
+    /// <summary>The command's parser, built once under the process environment (the one <see cref="CompiledProgramCache.DefaultBackend"/> reads): <see cref="Program.BuildParser"/> is pure.</summary>
     private static readonly Lazy<(System.CommandLine.RootCommand Command, Func<System.CommandLine.ParseResult, CliOptions> Resolve)> Parser =
-        new(Program.BuildParser, LazyThreadSafetyMode.ExecutionAndPublication);
+        new(() => Program.BuildParser(), LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>run.py over the tests <paramref name="tests"/> of ONE edition's suite, every operation answered from the observations
     /// they carry, in <paramref name="scratch"/>.</summary>
