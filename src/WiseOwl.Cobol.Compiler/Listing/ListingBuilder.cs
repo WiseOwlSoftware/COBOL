@@ -23,7 +23,7 @@ internal static class ListingBuilder
 {
     /// <summary>Build the listing of a compilation that read its source (<see cref="ListingFacts.Frontend"/> is set) and
     /// reached <paramref name="outcome"/>.</summary>
-    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend = null, string? backendReason = null)
+    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
         var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text (DESIGN-listing.md section 4.6)");
         // The compilation's one instant (DESIGN-listing.md section 5): the emitter's WHEN-COMPILED, if it ran, captured it first.
