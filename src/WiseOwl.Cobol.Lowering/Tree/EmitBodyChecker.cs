@@ -329,7 +329,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(FieldPlace n)
     {
         if (n.Field.IsStatic != (n.Instance is null)) Report(n, n.Field.IsStatic ? $"static field '{n.Field.Name}' is accessed through an instance" : $"instance field '{n.Field.Name}' has no instance");
-        if (n.Instance is { } instance) Same(n, EmitTypeText.Unref(Value(instance)), n.Field.DeclaringType, $"the instance of field '{n.Field.Name}'");
+        if (n.Instance is { } instance) Instance(n, Value(instance), n.Field.DeclaringType, $"the instance of field '{n.Field.Name}'");
         return n.Type;
     }
 
@@ -450,7 +450,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (method.IsStatic == (n.Receiver is not null)) Report(n, method.IsStatic ? $"static method '{method.Name}' is called on a receiver" : $"instance method '{method.Name}' has no receiver");
         if (n.Target is MethodInstance && n.Target.TypeArguments.Length != method.GenericArity) Report(n, $"'{method.Name}' has {method.GenericArity} type parameter(s), {n.Target.TypeArguments.Length} given");
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
-        if (n.Receiver is { } receiver) Same(n, EmitTypeText.Unref(Value(receiver)), method.DeclaringType, $"the receiver of '{method.Name}'");
+        if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args);
         return n.Type;
     }
@@ -645,6 +645,12 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── rules ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>A receiver or a field's instance (or a by-ref to one) is a value of the member's declaring type or of a module class deriving from it.</summary>
+    private void Instance(EmitNode at, EmitType actual, EmitType declaring, string what)
+    {
+        if (!IsOrDerivesFrom(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)} or a class deriving from it");
+    }
+
     private void Same(EmitNode at, EmitType actual, EmitType expected, string what)
     {
         if (!EmitTypeText.Same(actual, expected)) Report(at, $"{what} is {T(actual)}, expected {T(expected)}");
@@ -678,9 +684,43 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         PrimitiveType p => p.Kind == Primitive.Object,
         ArrayType => true,
-        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl)
-            && (decl.Kind == TypeDeclKind.Interface
-                || (decl.Kind == TypeDeclKind.Class && decl.Synthesis == Synthesis.None && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"))),
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && (decl.Kind == TypeDeclKind.Interface || IsIdentityClass(m)),
         _ => false,
     };
+
+    /// <summary>A module class C# compares by reference: it and every base class are module classes that are no record and declare no <c>op_Equality</c> or
+    /// <c>op_Inequality</c>, ending at no base or at <c>object</c>. A base's user operator applies to its derived classes (ECMA-334 clause 12.4.6, the candidate
+    /// user-defined operators are those of the type and its base classes), so one anywhere in the chain makes C# bind it; a runtime or generic-instance base is a
+    /// class whose operators the tree does not state, so it is refused too.</summary>
+    private bool IsIdentityClass(ModuleType type)
+    {
+        foreach (var t in SelfAndBases(type))
+            switch (t)
+            {
+                case PrimitiveType { Kind: Primitive.Object }: return true;
+                case ModuleType m when _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.Class && decl.Synthesis == Synthesis.None
+                    && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"):
+                    if (decl.Base is null) return true;
+                    break;
+                default: return false;
+            }
+        return false;       // a cycle of bases
+    }
+
+    /// <summary><paramref name="type"/>, then each base the module declares for it, outermost last; a non-module base ends the walk after it is given, and so does a
+    /// cycle.</summary>
+    private IEnumerable<EmitType> SelfAndBases(EmitType type)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (EmitType? t = type; t is not null;)
+        {
+            yield return t;
+            if (t is not ModuleType m || !seen.Add(m.QualifiedName) || !_types.TryGetValue(m.QualifiedName, out var decl)) yield break;
+            t = decl.Base;
+        }
+    }
+
+    /// <summary>Whether a value of <paramref name="actual"/> is one of <paramref name="declaring"/> without a conversion, for a receiver or a field's instance: the
+    /// same type, or a module class deriving from it (an inherited member is reached through the derived instance in C# and in IL alike).</summary>
+    private bool IsOrDerivesFrom(EmitType actual, EmitType declaring) => SelfAndBases(actual).Any(t => EmitTypeText.Same(t, declaring));
 }

@@ -418,7 +418,9 @@ public sealed class EmitTreeCheckerTests
 
     /// <summary>R2-1: <c>==</c> and <c>!=</c> of a non-primitive are an identity comparison only on a class C# compares by reference and the CLI by <c>ceq</c> on
     /// <c>O</c>: object, an array, a module interface, a module class with no equality operator. A struct, a record struct, a record class, a delegate, a class that
-    /// declares <c>op_Equality</c>, a generic parameter, a runtime type and a string are each a finding (their equality is a call).</summary>
+    /// declares <c>op_Equality</c>, a generic parameter, a runtime type and a string are each a finding (their equality is a call). R3-1: so is a class whose base
+    /// class is one of those (a base's operator applies to its derived classes, ECMA-334 clause 12.4.6) or a runtime type; a class deriving from a plain class or
+    /// from object compares by identity.</summary>
     [Theory]
     [InlineData("struct", false)]
     [InlineData("record struct", false)]
@@ -433,6 +435,11 @@ public sealed class EmitTreeCheckerTests
     [InlineData("interface", true)]
     [InlineData("array", true)]
     [InlineData("object", true)]
+    [InlineData("derived from class with op_Equality", false)]
+    [InlineData("derived from record class", false)]
+    [InlineData("derived from runtime type", false)]
+    [InlineData("derived from class", true)]
+    [InlineData("derived from object", true)]
     public void AnEqualityOfNonPrimitives_IsIdentityOnlyOnAReferenceClass(string shape, bool identity)
     {
         EmitType operand = shape switch
@@ -452,26 +459,60 @@ public sealed class EmitTreeCheckerTests
                 b.Do(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y)))), b.Do(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y)))));
         }, extraTypes: b =>
         {
-            var (kind, synthesis) = shape switch
+            TypeDecl Declare(string name, string kind, EmitType? baseType)
             {
-                "struct" => (TypeDeclKind.Struct, Synthesis.None),
-                "record struct" => (TypeDeclKind.Struct, Synthesis.RecordMembers),
-                "record class" => (TypeDeclKind.Class, Synthesis.RecordMembers),
-                "delegate" => (TypeDeclKind.Delegate, Synthesis.None),
-                "interface" => (TypeDeclKind.Interface, Synthesis.None),
-                _ => (TypeDeclKind.Class, Synthesis.None),
+                var (declKind, synthesis) = kind switch
+                {
+                    "struct" => (TypeDeclKind.Struct, Synthesis.None),
+                    "record struct" => (TypeDeclKind.Struct, Synthesis.RecordMembers),
+                    "record class" => (TypeDeclKind.Class, Synthesis.RecordMembers),
+                    "delegate" => (TypeDeclKind.Delegate, Synthesis.None),
+                    "interface" => (TypeDeclKind.Interface, Synthesis.None),
+                    _ => (TypeDeclKind.Class, Synthesis.None),
+                };
+                var self = new ModuleType("Prog." + name);
+                ImmutableArray<MethodDecl> methods = kind == "class with op_Equality"
+                    ? [b.Stamp(new MethodDecl("op_Equality", [b.Stamp(new ParameterDecl("a", self, Nullability.Oblivious, EmitRefKind.None, null)),
+                        b.Stamp(new ParameterDecl("c", self, Nullability.Oblivious, EmitRefKind.None, null))], Bool, Nullability.Oblivious, MethodModifiers.Static,
+                        Visibility.Public, [], null, b.Block(b.Return(b.Constant(Bool, true))), []))]
+                    : [];
+                return b.Stamp(new TypeDecl(name, declKind, Visibility.Public, baseType, [], [], [], methods, [], [], [], [], synthesis));
+            }
+            if (!shape.StartsWith("derived from ", StringComparison.Ordinal)) return [Declare("T", shape, null)];
+            string baseShape = shape["derived from ".Length..];
+            return baseShape switch
+            {
+                "object" => [Declare("T", "class", Obj)],
+                "runtime type" => [Declare("T", "class", ExceptionT)],
+                _ => [Declare("B", baseShape, null), Declare("T", "class", new ModuleType("Prog.B"))],
             };
-            var self = new ModuleType("Prog.T");
-            ImmutableArray<MethodDecl> methods = shape == "class with op_Equality"
-                ? [b.Stamp(new MethodDecl("op_Equality", [b.Stamp(new ParameterDecl("a", self, Nullability.Oblivious, EmitRefKind.None, null)),
-                    b.Stamp(new ParameterDecl("c", self, Nullability.Oblivious, EmitRefKind.None, null))], Bool, Nullability.Oblivious, MethodModifiers.Static,
-                    Visibility.Public, [], null, b.Block(b.Return(b.Constant(Bool, true))), []))]
-                : [];
-            return [b.Stamp(new TypeDecl("T", kind, Visibility.Public, null, [], [], [], methods, [], [], [], [], synthesis))];
         });
         var findings = Findings(module).Where(f => f.Message.Contains("compared for identity", StringComparison.Ordinal)).ToList();
         if (identity) Assert.Empty(findings);
         else Assert.Equal(2, findings.Count);       // the == and the !=
+    }
+
+    /// <summary>R3-1 sibling: an inherited field or method is reached through an instance of a derived module class (C# and IL alike, no conversion); an
+    /// instance of an unrelated class is still a finding.</summary>
+    [Fact]
+    public void AnInheritedMember_IsReachedThroughADerivedInstance()
+    {
+        var (baseT, derived, other) = (new ModuleType("Prog.B"), new ModuleType("Prog.D"), new ModuleType("Prog.O"));
+        var field = new FieldRef(baseT, "count", Int, false);
+        var method = new MethodRef(baseT, "Touch", [], VoidT, false, 0);
+        EmitModule Through(EmitType instanceType) => Wrap(b =>
+        {
+            var x = b.NewLocal("x", instanceType);
+            return b.Block(b.LocalDecl(x, b.Default(instanceType)), b.Do(b.Load(b.FieldAt(b.Load(b.LocalAt(x)), field))), b.Do(b.Call(method, b.Load(b.LocalAt(x)))));
+        }, extraTypes: b =>
+        [
+            b.Stamp(new TypeDecl("B", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [], [], [], [], [], Synthesis.None)),
+            b.Stamp(new TypeDecl("D", TypeDeclKind.Class, Visibility.Public, baseT, [], [], [], [], [], [], [], [], Synthesis.None)),
+            b.Stamp(new TypeDecl("O", TypeDeclKind.Class, Visibility.Public, null, [], [], [], [], [], [], [], [], Synthesis.None)),
+        ]);
+        Assert.Empty(Findings(Through(derived)));
+        AssertFinding(Through(other), "the instance of field 'count' is this:Prog.O, expected this:Prog.B or a class deriving from it");
+        AssertFinding(Through(other), "the receiver of 'Touch' is this:Prog.O");
     }
 
     /// <summary>R1-2: a local ends with the block that declares it; a catch variable with its clause.</summary>
