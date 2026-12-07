@@ -14,6 +14,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The OO EMIT half (P7 Step 9m, BATCH-3b; direct-wired at 9n — the BIND half stays on the
 /// CSharpEmitter bind-host facade behind the P6→P9 <c>IOoBindHost</c> seam): class/factory/interface unit
@@ -1959,7 +1960,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // The owner's internal profile field when the owner is a class of this module; for a class IMPORTED from another assembly
             // (whose profile fields are its own internals, named by ITS binder's uids) the same profile, spelled out (kb/Work PB2104).
             string qualProfile = a.Formal.Pic is not { Category: PicCategory.Numeric } ? ""
-                : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? a.Formal.Pic.ProfileInitializer(Ctx.SignEncoding)
+                : OwnerIsInAnotherAssembly(inv.OwnerClrName) ? EmitHole.Text(NumProfileTree.Of(a.Formal.Pic, Ctx.SignEncoding))
                 : $"{inv.OwnerClrName}.{a.Formal.ProfileName}";
 
             string crossing = OoFormalCrossingType(a.Formal);

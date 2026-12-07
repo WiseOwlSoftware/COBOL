@@ -25,6 +25,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 {
     private readonly Stack<ImmutableArray<ParameterDecl>> _lambdaParameters = new();
     private PatternPrinter? _patterns;
+    private MemberInitPrinter? _memberInits;
 
     /// <summary>The printer of code that stands in no type (a unit with no <see cref="EmitUnit.SelfType"/>).</summary>
     public static CSharpExprPrinter OutsideAnyType => new(null);
@@ -52,7 +53,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
-        DefaultValue or Load or Call or New or NewArray or ArrayInit => true,
+        DefaultValue or Load or Call or New or NewArray or ArrayInit or ObjectInit => true,
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
@@ -201,7 +202,19 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
         $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";
 
-    string IEmitExprVisitor<string>.Visit(ObjectInit n) => throw Unbuilt(n);
+    /// <summary><c>new T { Member = value, … }</c>: a construction with no arguments prints without its parentheses, as C# source states an initializer; one with arguments keeps them.</summary>
+    string IEmitExprVisitor<string>.Visit(ObjectInit n)
+    {
+        string construction = n.New.Args.IsDefaultOrEmpty ? $"new {CSharpTypeText.Of(n.New.Ctor.DeclaringType)}" : Print(n.New);
+        return $"{construction} {{ {string.Join(", ", n.Inits.Select(i => i.Accept(_memberInits ??= new MemberInitPrinter(this))))} }}";
+    }
+
+    /// <summary>The exhaustive printer of a member initializer (a kind added to the tree fails to compile here).</summary>
+    private sealed class MemberInitPrinter(CSharpExprPrinter printer) : IMemberInitVisitor<string>
+    {
+        public string Visit(PropertyInit n) => $"{n.Property.Name} = {printer.Target(n.Value)}";
+        public string Visit(FieldInit n) => $"{n.Field.Name} = {printer.Target(n.Value)}";
+    }
 
     string IEmitExprVisitor<string>.Visit(CloneWith n) => throw Unbuilt(n);
 

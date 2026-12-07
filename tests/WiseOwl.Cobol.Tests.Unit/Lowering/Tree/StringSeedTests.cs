@@ -44,7 +44,7 @@ public sealed class StringSeedTests
     [Fact]
     public void EveryAlphanumericFieldOfTheClass_HoldsOneAlphanumericDataNode()
     {
-        var holes = FieldLines().SelectMany(o => o.Holes).ToList();
+        var holes = FieldLines().SelectMany(o => o.Holes).Where(h => h is not ObjectInit).ToList();
         Assert.Equal(5, holes.Count(h => h.Origin == EmitFamily.AlphanumericData));
         Assert.DoesNotContain("Unconverted", string.Join("\n", holes.Select(h => EmitTreeDump.Dump(h))), StringComparison.Ordinal);
     }
@@ -84,7 +84,7 @@ public sealed class StringSeedTests
     {
         var module = EmitTreeLoweringTests.Lowered(EditedSource, 2023);
         var holes = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording)
-            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).ToList();
+            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).Where(h => h is not ObjectInit).ToList();
         Assert.Equal(2, holes.Count(h => h.Origin == EmitFamily.EditedData));
         Assert.Equal(5, holes.Count(h => h.Origin == EmitFamily.NationalAndBooleanData));
         Assert.Contains("CobolBool.Store(\"101\", 4, false)", CSharpPrinter.Print(module), StringComparison.Ordinal);
@@ -110,7 +110,7 @@ public sealed class StringSeedTests
         """;
         var module = EmitTreeLoweringTests.Lowered(src);
         var holes = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording)
-            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).ToList();
+            .Where(o => o.Kind == RecordedKind.Line && !o.Holes.IsDefaultOrEmpty).SelectMany(o => o.Holes).Where(h => h is not ObjectInit).ToList();
         Assert.Equal(3, holes.Count(h => h.Origin == EmitFamily.FloatingData));
         string printed = CSharpPrinter.Print(module);
         Assert.Contains("= 1.5", printed, StringComparison.Ordinal);
