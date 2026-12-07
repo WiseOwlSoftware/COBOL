@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -92,12 +93,19 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // The elementary alphanumeric to alphanumeric store is emit-tree nodes (kb/Work PB6871). A receiver identified again at its store (a debugging section describes it) names the
         // statement's text locals, which no tree builder states, so it keeps the text; so does every other store.
         if (kind is MoveKind.Convert && ReferenceEquals(identified, target) && m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None }
-            && AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var node))
+            && ConvertedStore(target, source, senderFirst) is { } node)
             ctx.Writer.Node(node);
         else
             EmitStore(identified, source, kind, origin, senderFirst, m.Stores[i].Overlap);
         EmitElementMoves(m, i);
     }
+
+    /// <summary>The store of an elementary MOVE that is emit-tree nodes (kb/Work PB6871, PB6872): the alphanumeric-to-alphanumeric class, else the fixed-point numeric class; null when the store is neither
+    /// or a place has no tree, and the caller writes the text.</summary>
+    private EmitStmt? ConvertedStore(Place target, BoundOperand source, bool senderFirst) =>
+        AlphanumericMove.TryBuild(ctx, target, source, senderFirst, out var alphanumeric) ? alphanumeric
+        : NumericMove.TryBuild(ctx, target, source, senderFirst, out var numeric) ? numeric
+        : null;
 
     /// <summary>ISO §2023:14.6.9.2's last sentence, after a §2023:14.9.25.4 GR9 group transfer into receiver
     /// <paramref name="target"/>: "Correspondingly numbered elements are moved according to the rules of the MOVE

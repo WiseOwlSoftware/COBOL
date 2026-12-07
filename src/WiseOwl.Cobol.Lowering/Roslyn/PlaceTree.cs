@@ -43,13 +43,15 @@ internal sealed class PlaceTree
     private readonly ModuleType _self;
     private readonly IReadOnlySet<string> _staticRootFields;
     private readonly IReadOnlySet<string> _staticIndexCells;
+    private readonly Func<DataItem, string> _profileOwner;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
-    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells)
+    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwner"/> names the class that declares an item's numeric profile.</summary>
+    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, Func<DataItem, string> profileOwner)
     {
         _b = builder;
+        _profileOwner = profileOwner;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
         _staticIndexCells = staticIndexCells;
@@ -84,6 +86,15 @@ internal sealed class PlaceTree
             _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
         };
     }
+
+    /// <summary>The type of the value an elementary or table-element place holds, from its path's last segment (the storage type the binder stated): the type <see cref="Read"/> yields and
+    /// <see cref="Write"/> stores. A family that converts a store of a computed value asks it to choose the conversion into the place.</summary>
+    public static EmitType ValueTypeOf(Place p) => p switch
+    {
+        MemberPlace m => StorageTypes.Of(m.Path.Segments[^1].Type),
+        DynTablePlace d => StorageTypes.Of(d.Path.Segments[^1].Type),
+        _ => throw Unbuilt($"the value type of a {p.GetType().Name}"),
+    };
 
     /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: <c>PlaceRenderer.RenderPath</c>. A path that ends in the value
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
@@ -258,9 +269,13 @@ internal sealed class PlaceTree
         }
         var use = form == PositionReadForm.RefMod ? RuntimeRefs.Types.PositionUse_RefMod : RuntimeRefs.Types.PositionUse_Subscript;
         var read = PositionRead(value.Type)?.On(use) ?? throw Unbuilt($"a position read of a {EmitTypeText.Format(value.Type)}");
-        var profile = _b.AddressOf(_b.FieldAt(null, new FieldRef(_self, item.ProfileName, NumProfileType, true)), EmitRefKind.In);
-        return _b.Call(read, null, value, profile);
+        return _b.Call(read, null, value, ProfileOf(item));
     }
+
+    /// <summary>The numeric profile of <paramref name="item"/> passed by <c>in</c>: the static <c>_P_n</c> field of the class that declares the item (§2023:14.6.13.2 GR2 reads and stores an item through its
+    /// own profile). A GLOBAL item of a containing program is declared by the container, whose profile a contained class names through it.</summary>
+    public EmitExpr ProfileOf(DataItem item) =>
+        _b.AddressOf(_b.FieldAt(null, new FieldRef(new ModuleType(_profileOwner(item)), item.ProfileName, NumProfileType, true)), EmitRefKind.In);
 
     private EmitExpr ToOccurrence(EmitExpr e) =>
         EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(e, OccurrenceType, ConversionKind.UserDefined, false, OccurrenceOfLong);

@@ -41,13 +41,22 @@ internal sealed class ProgramClassEmitter
         _formals = formals;
     }
 
+    /// <summary>The class that declares the numeric profile of <paramref name="item"/> as seen from <paramref name="unit"/>: the nearest program, itself first and then its containers, whose data division
+    /// declares the item's root (a contained program names a GLOBAL item of its container as its own member, but the profile stays in the container's class, §2023:13.18.27.4 GR2).</summary>
+    private static string ProfileOwner(BoundUnit unit, DataItem item)
+    {
+        for (var u = unit; u is not null; u = u.Parent)
+            if (u.Data.Forest.Roots.Contains(item.Root)) return u.ClassName;
+        return unit.ClassName;
+    }
+
     /// <summary>Emit one program's instantiable class (design D3 — a static class cannot recurse or hold the
     /// per-activation copies INITIAL/RECURSIVE need; the registry's cached singleton realizes last-used state,
     /// §2023:14.6.2.3.3), its <see cref="ICobolProgram"/> ABI surface, and its contained programs as nested classes.</summary>
     internal void EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        _owner.BeginUnit(w, data, unit.Places, unit.Parent, unit.ClassName);
+        _owner.BeginUnit(w, data, unit.Places, unit.Parent, unit.ClassName, item => ProfileOwner(unit, item));
         var places = _owner.Current.Places;
         _callState.SelfPath = unit.RegistryKey;
         _callState.ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null;
