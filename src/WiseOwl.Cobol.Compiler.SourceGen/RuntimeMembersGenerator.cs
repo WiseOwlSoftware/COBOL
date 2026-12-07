@@ -28,6 +28,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 public sealed class RuntimeMembersGenerator : IIncrementalGenerator
 {
     private const string CatalogueNamespace = "WiseOwl.Cobol.Backend.Cil.Catalog";
+    private const string TreeNamespace = "WiseOwl.Cobol.Lowering.Tree";
     private const string RuntimeAssembly = "WiseOwl.Cobol.Runtime";
     private const string MarkName = "WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute";
     private const string ManifestSuffix = ".members.txt";
@@ -43,7 +44,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(context.CompilationProvider.Combine(manifests), (output, input) =>
         {
             if (Generate(input.Left, input.Right.Files) is { } source)
-                output.AddSource("RuntimeMembers.g.cs", SourceText.From(source, Encoding.UTF8));
+                output.AddSource(input.Left.Assembly.GetTypeByMetadataName(TreeNamespace + ".MethodRef") is not null ? "RuntimeRefs.g.cs" : "RuntimeMembers.g.cs", SourceText.From(source, Encoding.UTF8));
         });
     }
 
@@ -69,7 +70,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     }
 
     /// <summary>One catalogue member: its canonical signature and the parameters' names and defaults.</summary>
-    private sealed class Member(string signature, IMethodSymbol? method, IFieldSymbol? field, INamedTypeSymbol declaring)
+    internal sealed class Member(string signature, IMethodSymbol? method, IFieldSymbol? field, INamedTypeSymbol declaring)
     {
         public string Signature { get; } = signature;
 
@@ -82,7 +83,10 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
 
     private static string? Generate(Compilation compilation, IReadOnlyList<ManifestFile> manifests)
     {
-        if (compilation.GetTypeByMetadataName(CatalogueNamespace + ".MemberEntry") is null) return null;
+        // each target declares its own marker type: the CIL catalogue's entry type, or the emit tree's MethodRef (a compilation that merely references them gets nothing)
+        bool catalogue = compilation.Assembly.GetTypeByMetadataName(CatalogueNamespace + ".MemberEntry") is not null;
+        bool treeRefs = compilation.Assembly.GetTypeByMetadataName(TreeNamespace + ".MethodRef") is not null;
+        if (!catalogue && !treeRefs) return null;
         IAssemblySymbol? runtime = compilation.SourceModule.ReferencedAssemblySymbols.FirstOrDefault(a => a.Name == RuntimeAssembly);
         INamedTypeSymbol? mark = compilation.GetTypeByMetadataName(MarkName);
         if (runtime is null || mark is null) return null;
@@ -142,7 +146,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         foreach (ManifestFile file in manifests.OrderBy(f => f.Path, StringComparer.Ordinal))
             ReadManifest(compilation, file, members, types, errors);
 
-        return Render(members, types, errors, skipped);
+        return catalogue ? Render(members, types, errors, skipped) : RuntimeRefsRenderer.Render(members, types, errors, skipped);
     }
 
     private static bool IsMarked(ISymbol symbol, INamedTypeSymbol mark) =>
@@ -303,7 +307,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     /// Adding an overload can therefore only take a name away (the old name stops compiling), never move one to another member.
     /// <c>RuntimeMemberNamesDriftTests</c> pins every name the catalogue holds.
     /// </summary>
-    private static List<(KeyValuePair<string, Member> Entry, string Name)> Names(List<KeyValuePair<string, Member>> entries, List<string> errors)
+    internal static List<(KeyValuePair<string, Member> Entry, string Name)> Names(List<KeyValuePair<string, Member>> entries, List<string> errors)
     {
         var named = new List<(KeyValuePair<string, Member> Entry, string Name)>();
         foreach (IGrouping<string, KeyValuePair<string, Member>> group in entries.GroupBy(m => MemberIdentifier(m.Value)))
@@ -338,9 +342,9 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     }
 
     /// <summary>A name of System.Object's would hide it (CS0108), so it takes a trailing underscore.</summary>
-    private static string ObjectSafe(string name) => ObjectMemberNames.Contains(name) ? name + "_" : name;
+    internal static string ObjectSafe(string name) => ObjectMemberNames.Contains(name) ? name + "_" : name;
 
-    private static string TypeName(INamedTypeSymbol type) =>
+    internal static string TypeName(INamedTypeSymbol type) =>
         (type.ContainingType is { } outer ? TypeName(outer) + "_" : "") + type.Name + (type.Arity > 0 ? "_" + type.Arity : "");
 
     private static string MemberIdentifier(Member member) =>
@@ -362,7 +366,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
     private static string TypeWord(ITypeSymbol type, bool qualified) =>
         qualified ? type.ToDisplayString(QualifiedFormat) : CatalogSignature.ShortName(type);
 
-    private static string Identifier(string name)
+    internal static string Identifier(string name)
     {
         var text = new StringBuilder();
         foreach (char c in name) text.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
@@ -379,7 +383,7 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
             : $"new({Literal(p.Name)})"));
     }
 
-    private static string Value(object? value) => value switch
+    internal static string Value(object? value) => value switch
     {
         null => "null",
         string s => Literal(s),
@@ -398,5 +402,5 @@ public sealed class RuntimeMembersGenerator : IIncrementalGenerator
         _ => throw new InvalidOperationException($"the catalogue states no default of type {value.GetType()}"),
     };
 
-    private static string Literal(string text) => SymbolDisplay.FormatLiteral(text, quote: true);
+    internal static string Literal(string text) => SymbolDisplay.FormatLiteral(text, quote: true);
 }

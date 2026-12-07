@@ -131,17 +131,69 @@ public abstract record MethodTarget : EmitValue
     public abstract ImmutableArray<EmitType> TypeArguments { get; }
 }
 
+/// <summary>What a method is to the language that names it: the C# printer prints a property accessor as the property (<c>x.Prop</c>, <c>x[i]</c>, <c>x.Prop = v</c>) and refuses
+/// an operator it has no arm for, rather than print a call C# cannot compile. The IL printers call every role alike.</summary>
+public enum MethodRole
+{
+    /// <summary>An ordinary method.</summary>
+    Ordinary,
+    /// <summary>A property's or indexer's <c>get</c> accessor.</summary>
+    Getter,
+    /// <summary>A property's or indexer's <c>set</c> accessor.</summary>
+    Setter,
+    /// <summary>A property's <c>init</c> accessor, which C# calls only in an object initializer or a <c>with</c> expression (<see cref="PropertyInit"/>).</summary>
+    Initializer,
+    /// <summary>A user-defined operator or conversion (<c>op_Addition</c>, <c>op_Implicit</c>), which source never calls by name.</summary>
+    Operator,
+}
+
+/// <summary>The default value of an optional parameter, as the metadata states it: the parameter's position and name, and its value as the boxed primitive, string or enum underlying
+/// value the tree's <see cref="Constant"/> holds (null for a null reference or a <c>default</c> struct). A call that passes a constant equal to it as the last arguments may leave them
+/// out of its text, which is the C# printer's rule and not the tree's: the tree states every argument.</summary>
+public sealed record ParameterDefault(int Position, string Name, object? Value) : EmitValue
+{
+    /// <summary>Whether <paramref name="constant"/> is this default: the same integral or character value whatever its width, else equal.</summary>
+    public bool Matches(object? constant) => (Value, constant) switch
+    {
+        (null, null) => true,
+        (null, _) or (_, null) => false,
+        (bool a, bool b) => a == b,
+        (string a, string b) => string.Equals(a, b, StringComparison.Ordinal),
+        _ when Integral(Value) is { } a && Integral(constant) is { } b => a == b,
+        _ => Value.Equals(constant),
+    };
+
+    private static decimal? Integral(object value) => value switch
+    {
+        char c => c,
+        sbyte or byte or short or ushort or int or uint or long or ulong => Convert.ToDecimal(value, System.Globalization.CultureInfo.InvariantCulture),
+        _ => null,
+    };
+}
+
 /// <summary>A method by exact identity: parameter types (a <see cref="ByRefType"/> states <c>ref</c>, <c>in</c> and <c>out</c>), return type, staticness and
-/// generic arity. A runtime or BCL member comes from the generated catalogue (W1-9), never from text.</summary>
-public sealed record MethodRef(EmitType DeclaringType, string Name, ImmutableArray<EmitType> ParameterTypes, EmitType ReturnType, bool IsStatic, int GenericArity)
+/// generic arity. A runtime or BCL member comes from the generated catalogue (<c>RuntimeRefs</c>, kb/Work PB6870), never from text. A member of a generic type
+/// is held on its open definition (<c>DeclaringType</c> a <see cref="RuntimeType"/>, its parameters <see cref="GenericParameter"/>s); <see cref="On"/> applies it to
+/// the arguments of the receiver it is called on.</summary>
+public sealed record MethodRef(EmitType DeclaringType, string Name, ImmutableArray<EmitType> ParameterTypes, EmitType ReturnType, bool IsStatic, int GenericArity,
+    MethodRole Role, ImmutableArray<ParameterDefault> Defaults)
     : MethodTarget
 {
+    /// <summary>An ordinary method with no optional parameter.</summary>
+    public MethodRef(EmitType declaringType, string name, ImmutableArray<EmitType> parameterTypes, EmitType returnType, bool isStatic, int genericArity)
+        : this(declaringType, name, parameterTypes, returnType, isStatic, genericArity, MethodRole.Ordinary, [])
+    {
+    }
+
     /// <inheritdoc/>
     public override string MethodName => Name;
     /// <inheritdoc/>
     public override MethodRef Definition => this;
     /// <inheritdoc/>
     public override ImmutableArray<EmitType> TypeArguments => [];
+
+    /// <summary>This method of the declaring type applied to <paramref name="typeArguments"/>.</summary>
+    public MethodRef On(params EmitType[] typeArguments) => this with { DeclaringType = new GenericInstance(DeclaringType, [.. typeArguments]) };
 }
 
 /// <summary>A generic method applied to its type arguments (a MethodSpec): <c>Enumerable.Select&lt;int, object?&gt;</c>.</summary>
@@ -156,10 +208,23 @@ public sealed record MethodInstance(MethodRef Method, ImmutableArray<EmitType> T
 }
 
 /// <summary>A constructor by exact identity.</summary>
-public sealed record CtorRef(EmitType DeclaringType, ImmutableArray<EmitType> ParameterTypes) : EmitValue;
+public sealed record CtorRef(EmitType DeclaringType, ImmutableArray<EmitType> ParameterTypes, ImmutableArray<ParameterDefault> Defaults) : EmitValue
+{
+    /// <summary>A constructor with no optional parameter.</summary>
+    public CtorRef(EmitType declaringType, ImmutableArray<EmitType> parameterTypes) : this(declaringType, parameterTypes, [])
+    {
+    }
+
+    /// <summary>This constructor of the generic declaring type applied to <paramref name="typeArguments"/>.</summary>
+    public CtorRef On(params EmitType[] typeArguments) => this with { DeclaringType = new GenericInstance(DeclaringType, [.. typeArguments]) };
+}
 
 /// <summary>A field by exact identity.</summary>
-public sealed record FieldRef(EmitType DeclaringType, string Name, EmitType Type, bool IsStatic) : EmitValue;
+public sealed record FieldRef(EmitType DeclaringType, string Name, EmitType Type, bool IsStatic) : EmitValue
+{
+    /// <summary>This field of the generic declaring type applied to <paramref name="typeArguments"/>.</summary>
+    public FieldRef On(params EmitType[] typeArguments) => this with { DeclaringType = new GenericInstance(DeclaringType, [.. typeArguments]) };
+}
 
 /// <summary>A property by exact identity. Its access is a <see cref="Call"/> of an accessor and is never a place; an <c>init</c> setter carries
 /// <c>modreq(IsExternalInit)</c>, which <paramref name="InitOnly"/> states.</summary>
