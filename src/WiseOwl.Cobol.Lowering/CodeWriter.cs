@@ -22,7 +22,6 @@ public sealed class CodeWriter
 {
     private readonly List<RecordedOperation> _operations = [];
     private readonly List<(string Name, int Start, string Site)> _units = [];
-    private int _indent;                                       // the indentation the operations leave, for CaptureText and ToString
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
@@ -61,7 +60,6 @@ public sealed class CodeWriter
         if (_capture is not null) _capturedIndent++;
         else
         {
-            _indent++;
             _operations.Add(new RecordedOperation(RecordedKind.Indent));
         }
     }
@@ -72,7 +70,6 @@ public sealed class CodeWriter
         if (_capture is not null) _capturedIndent = Math.Max(0, _capturedIndent - 1);
         else
         {
-            _indent = Math.Max(0, _indent - 1);
             _operations.Add(new RecordedOperation(RecordedKind.Outdent));
         }
     }
