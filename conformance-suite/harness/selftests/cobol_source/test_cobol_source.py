@@ -203,6 +203,30 @@ def case_function_results_are_judged_by_their_standard_type(expect):
                  ["FUNCTION MAX", "FUNCTION LENGTH", "FUNCTION UPPER-CASE", "FUNCTION MIN"])
 
 
+def case_implementor_usages_are_refused(expect):
+    # PB6852: the 1985 USAGE clause names BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX and PACKED-DECIMAL and no other
+    # usage (§1985:VI.5.14.3 SR3, SR4); COMP-1 to COMP-5, COMP-X and COMPUTATIONAL-n are the implementor's.
+    def usages(*ws):
+        toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", *ws, "       PROCEDURE DIVISION.", "           STOP RUN.")
+        return [i.operand for i in T.usage_issues(toks)]
+
+    for word in ("COMP-1", "COMP-2", "COMP-3", "COMP-4", "COMP-5", "COMP-X", "COMPUTATIONAL-3"):
+        expect.equal(f"{word} is no 1985 usage", usages(f"       01 A PIC S9(4) {word}."), [f"USAGE {word}"])
+        expect.equal(f"USAGE IS {word} in a group's subordinate entry",
+                     usages("       01 G.", f"          05 B PIC 9 USAGE IS {word}."), [f"USAGE {word}"])
+    expect.equal("the usages the 1985 format names are not refused",
+                 usages("       01 A PIC S9(4) COMP.", "       01 B PIC S9(4) COMPUTATIONAL.", "       01 C PIC S9(4) BINARY.",
+                        "       01 D PIC S9(4) PACKED-DECIMAL.", "       01 E PIC X USAGE DISPLAY.", "       01 F USAGE INDEX."), [])
+    expect.equal("a word in a name slot is a user word, no usage",
+                 usages("       01 T.", "          05 TX PIC X OCCURS 3 INDEXED BY COMP-3."), [])
+    expect.equal("the line is the entry's own",
+                 [i.line for i in T.usage_issues(_toks(
+                     "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                     "       WORKING-STORAGE SECTION.", "       01 A PIC X.", "       01 B PIC 9 COMP-3.",
+                     "       PROCEDURE DIVISION.", "           STOP RUN."))], [6])
+
+
 def case_index_name_spelled_object_is_no_object_reference(expect):
     # §1985:IV.4.2.2.1.1 p1 (a user-defined word): OBJECT is no reserved word at 85, so INDEXED BY OBJECT names an index
     ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",

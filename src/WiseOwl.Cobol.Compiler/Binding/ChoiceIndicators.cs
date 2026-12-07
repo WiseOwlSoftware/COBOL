@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -38,14 +39,17 @@ internal static class ChoiceIndicators
     /// <param name="alternative">The alternative as the figure names it ("the RAISING phrase").</param>
     /// <param name="clause">The clause whose general format this is ("14.9.18.2"), so the message cites the
     /// FIGURE as well as §2023:5.2.6.4.</param>
-    /// <param name="clause1985">The 1985 locator of the same general format ("X.3.1.2"), when COBOL-85 has one; null for an
-    /// alternative that begins later, whose refusal at COBOL-85 is the edition gate's and cites the later clause.</param>
+    /// <param name="clause1985">REQUIRED, never defaulted (kb/Work PB6444): the 1985 locator of the same general format
+    /// ("X.3.1.2") where COBOL-85 has one; <c>null</c>, written at the call, where the alternative begins later. COBOL-85 then
+    /// has no clause to cite and the message names §2023's, printed with its own standard (<see cref="EditionInfo.Designated"/>),
+    /// never a 1985 locator composed from the later clause number, which no 1985 text holds.</param>
     public static T? AtMostOnce<T>(EditionContext edition, T[] occurrences,
-                                   string statement, string alternative, string clause, string? clause1985 = null)
+                                   string statement, string alternative, string clause, string? clause1985)
         where T : ParserRuleContext
     {
+        string later = $"§2023:{clause}";
         AtMostOnce(edition, occurrences.Length, statement, alternative,
-            $"{edition.Edition.CiteRule($"§1985:{clause1985 ?? clause}", $"§2023:{clause}")}");
+            clause1985 is null ? EditionInfo.Designated(later) : edition.Edition.CiteRule($"§1985:{clause1985}", later));
         return occurrences.Length > 0 ? occurrences[0] : null;
     }
 
@@ -92,8 +96,8 @@ internal static class ChoiceIndicators
         Func<T, bool> isNational, string statement, string clause) where T : ParserRuleContext
     {
         var alnum = AtMostOnce(edition, forPhrases.Where(f => !isNational(f)).ToArray(), statement,
-            "the FOR ALPHANUMERIC phrase", clause);
-        var nat = AtMostOnce(edition, forPhrases.Where(isNational).ToArray(), statement, "the FOR NATIONAL phrase", clause);
+            "the FOR ALPHANUMERIC phrase", clause, clause1985: null);
+        var nat = AtMostOnce(edition, forPhrases.Where(isNational).ToArray(), statement, "the FOR NATIONAL phrase", clause, clause1985: null);
         return (alnum, nat);
     }
 
