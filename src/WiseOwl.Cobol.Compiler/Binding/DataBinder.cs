@@ -4496,6 +4496,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <item>the items a GLOBAL file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE KEY, ASSIGN USING, RECORD
     /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
     /// ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454);</item>
+    /// <item>the same operands, and the file's non-global record roots, of a file whose FD has no GLOBAL clause but one of whose records is a
+    /// global name, below 2002 (<c>StatementValidation.ResolveRecordName</c>; §1985:X.4.6.4 GR2, kb/Work PB6752);</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b; kb/Work PB5577 review
     /// R2-1): DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>
@@ -4510,8 +4512,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root)) roots.Add(root);
         }
         foreach (var file in State.Files.Declared)
+        {
             if (file.IsGlobal)
                 foreach (var item in file.ClauseOperandItems) Add(item);
+            else if (file.Records.Any(r => r.IsGlobalName))
+            {
+                // COBOL-85 only compiles a contained program's I-O statement on such a file (StatementValidation.ResolveRecordName: no
+                // §2023:14.9.51.3 SR21 below 2002, §1985:X.4.6.4 GR2): the file is the container's, reached through its GLOBAL record,
+                // and the statement reads every item the file's clauses name and writes the record area, global or not (kb/Work PB6752).
+                foreach (var item in file.ClauseOperandItems) Add(item);
+                foreach (var record in file.Records) Add(record);
+            }
+        }
         foreach (var clauses in State.Clauses.ValidationClauseEntries)
             if (clauses.Item.IsGlobalName)
                 foreach (var item in ValidationOperandItems(clauses)) Add(item);
