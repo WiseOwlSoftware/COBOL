@@ -509,7 +509,7 @@ internal sealed class BinderDriver
             group, "the COMMON attribute", "11.10.2", clause1985: "X.3.1.2");
         var recursiveAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().RECURSIVE() is not null).ToArray(),
-            group, "the RECURSIVE attribute", "11.10.2");
+            group, "the RECURSIVE attribute", "11.10.2", clause1985: null);
         bool initial = initialAttr is not null, common = commonAttr is not null, recursive = recursiveAttr is not null;
 
         // §2023:11.10.3 SR5 / SR6 — the CONTAINER chain ("directly or indirectly contains this program"). SR5 reads the

@@ -4497,7 +4497,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// VARYING DEPENDING ON, FILE STATUS and LINAGE operands), which the contained program's I-O statements on the file read although
     /// ISO §2023:13.18.27.4 GR2 lets it name only the global names (kb/Work PB4454);</item>
     /// <item>the same operands, and the file's non-global record roots, of a file whose FD has no GLOBAL clause but one of whose records is a
-    /// global name, below 2002 (<c>StatementValidation.ResolveRecordName</c>; §1985:X.4.6.4 GR2, kb/Work PB6752);</item>
+    /// global name. The arm has no edition gate: the edition rule is <c>StatementValidation.ResolveRecordName</c>'s, which hands a contained
+    /// program the file of a global record under a non-GLOBAL FD only below 2002 (§1985:X.4.6.4 GR2; from 2002 §2023:14.9.51.3 SR21 refuses
+    /// the statement), so a later edition never reaches such a file and the list never needs the items (kb/Work PB6752, PB6854);</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b; kb/Work PB5577 review
     /// R2-1): DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>

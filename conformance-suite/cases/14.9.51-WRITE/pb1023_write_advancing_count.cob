@@ -3,6 +3,7 @@
       *> rules: [SR-14.9.51.3-14, SR-14.9.51.3-15, 1985-SR-VII.4.7.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1023 - the WRITE ... ADVANCING count, both of its
       *> alternatives at their admitted shapes. ISO 14.9.51.3 SR14:
