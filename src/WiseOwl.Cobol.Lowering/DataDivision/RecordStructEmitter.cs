@@ -247,8 +247,8 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                     (true, false) => $"__s.{f.Name} = __s.{f.Name}.WithLeaves((object?[]){v}!);",
                     (true, true) => FixedGroupTableIn(f, v),
                 };
-        w.Line($"public readonly object?[] AsLeaves() => [{string.Join(", ", fs.Select((f, i) => Out(f, members[i])).Concat(fillers.Select(f => f.ClrName)))}];   // kb/Work PB1116");
-        using (w.Block($"public readonly {item.StructName} WithLeaves(object?[] __l)"))
+        w.Line($"public readonly object?[] {RecordStructMembers.AsLeavesName}() => [{string.Join(", ", fs.Select((f, i) => Out(f, members[i])).Concat(fillers.Select(f => f.ClrName)))}];   // kb/Work PB1116");
+        using (w.Block($"public readonly {item.StructName} {RecordStructMembers.WithLeavesName}(object?[] __l)"))
         {
             w.Line("var __s = this;");
             for (int i = 0; i < fs.Count; i++) w.Line(In(fs[i], members[i], $"__l[{i}]"));
