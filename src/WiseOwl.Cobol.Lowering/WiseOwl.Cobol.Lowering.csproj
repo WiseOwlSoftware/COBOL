@@ -31,4 +31,11 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The files of the Converted emit families, which live in this project alone. ConvertedFamilyRawTextAnalyzer
+         (src/WiseOwl.Cobol.Analyzers, kb/Work PB6857) refuses a text-recording call in each (WOCA0006), this compilation without the table
+         (WOCA0007) and an entry that names no file of it (WOCA0008). No other project holds a family, so no other project carries it. -->
+    <AdditionalFiles Include="Tree\ConvertedFamilySources.txt" />
+  </ItemGroup>
+
 </Project>
