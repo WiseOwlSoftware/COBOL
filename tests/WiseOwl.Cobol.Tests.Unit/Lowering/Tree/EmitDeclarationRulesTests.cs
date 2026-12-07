@@ -26,6 +26,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
+    private static readonly EmitType FuncOfIntToNullableLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, new NullableType(Long)]);
 
     /// <summary>B2's sound counterpart: at a typed target (a local's initializer, a store, a return, an array element) C# applies the conversion the tree states, so there an
     /// implicit conversion is legal.</summary>
@@ -84,6 +85,7 @@ public sealed class EmitDeclarationRulesTests
         { "D10d", "holds a generic parameter" },
         { "D10e", "holds a generic runtime type named without its arguments" },
         { "D11", "is a value type with a nullability annotation" },
+        { "D11b", "the type argument long? of the value's type System.Runtime:System.Func`2<int, long?>" },
         { "D12", "two parameters are named 'a'" },
         { "D12b", "has a default of long" },
         { "D12c", "has no default but follows one that has" },
@@ -111,6 +113,8 @@ public sealed class EmitDeclarationRulesTests
         { "B2d", "names the explicit operator 'op_Explicit'" },
         { "B3", "the params elements of 'Sum' are long, the parameter's are int" },
         { "B3b", "which has no params element type" },
+        { "B4", "the lambda's returned value is int, its delegate returns long" },
+        { "B4b", "the lambda's parameters (int) are not its delegate's ()" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -175,6 +179,9 @@ public sealed class EmitDeclarationRulesTests
         "B2c" => Wrap(b => b.Block(b.Do(b.Lambda(null, [], b.Block(b.Return(b.Convert(K(b, 1), Long, ConversionKind.NumericWiden, isImplicit: true))), FuncOfLong, isStatic: true))),
             isStatic: true),
         "B3" => Wrap(b => b.Block(b.Do(b.Call(SumParams, null, b.ArrayInit(Long, b.Constant(Long, 1L)))))),
+        "D11b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "i", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToNullableLong, isStatic: true)))),
+        "B4" => Wrap(b => b.Block(b.Do(b.Lambda(null, [], b.Block(b.Return(b.Constant(Int, 1))), FuncOfLong, isStatic: true)))),
+        "B4b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfLong, isStatic: true)))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };

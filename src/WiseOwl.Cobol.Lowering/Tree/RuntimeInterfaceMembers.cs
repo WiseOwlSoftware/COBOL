@@ -43,12 +43,22 @@ internal static class RuntimeInterfaceMembers
         s_runtime.GetType(key, throwOnError: false)
         ?? Type.GetType(key, throwOnError: false);   // not a compilation input: the core library's own metadata, the same for every compilation of this compiler build
 
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library VALUE type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
+    /// False when neither declares the type.</summary>
+    public static bool IsValueType(TypeRef type) => s_valueTypes.GetOrAdd(Key(type), _ => Resolve(type) is { IsValueType: true });
+
+    private static readonly ConcurrentDictionary<string, bool> s_valueTypes = new(StringComparer.Ordinal);
+
     /// <summary>The members <paramref name="type"/> declares ITSELF (its bases' are theirs), or null when the runtime has no such interface.</summary>
     public static ImmutableArray<InterfaceMember>? Declared(TypeRef type) => s_declared.GetOrAdd(Key(type), _ => Resolve(type) is { IsInterface: true } t ? Members(t) : null);
 
     /// <summary>The keys of every interface <paramref name="type"/> inherits (its bases, transitively), or null when the runtime has no such interface.</summary>
     public static ImmutableArray<string>? Bases(TypeRef type) =>
         Resolve(type) is { IsInterface: true } t ? s_bases.GetOrAdd(Key(type), _ => [.. t.GetInterfaces().Select(i => i.FullName!).OrderBy(x => x, StringComparer.Ordinal)]) : null;
+
+    /// <summary>The keys of every interface the interface <paramref name="key"/> names inherits (empty when the runtime has none).</summary>
+    public static ImmutableArray<string> BasesByKey(string key) =>
+        s_bases.GetOrAdd(key, _ => ByKey(key) is { IsInterface: true } t ? [.. t.GetInterfaces().Select(i => i.FullName!).OrderBy(x => x, StringComparer.Ordinal)] : []);
 
     /// <summary>The members of the interface the key names (a key <see cref="Bases"/> gave), or null when the runtime has none.</summary>
     public static ImmutableArray<InterfaceMember>? DeclaredByKey(string key) =>
@@ -58,7 +68,8 @@ internal static class RuntimeInterfaceMembers
 
     /// <summary>⛔ THE BASE MEMBERS AN INTERFACE GIVES A BODY (kb/Work PB6879, review R1-1): C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
     /// class that lists <c>IProg</c> needs no <c>D</c> (CS0535 asks for a most-specific implementation among the class's interfaces, default bodies included). Each is the interface's own
-    /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member</c> for each.</summary>
+    /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member(parameter shapes)</c> for each, so a default for one overload
+    /// releases that overload alone (review r2, R2-2).</summary>
     public static FrozenSet<string> DefaultBodiesOf(string key) => s_defaults.GetOrAdd(key, _ =>
     {
         var supplied = new HashSet<string>(StringComparer.Ordinal);
@@ -68,19 +79,28 @@ internal static class RuntimeInterfaceMembers
                 int dot = m.Name.LastIndexOf('.');
                 if (dot <= 0) continue;
                 string member = m.Name[(dot + 1)..];
-                supplied.Add(m.Name[..dot] + "|" + (member.StartsWith("get_", StringComparison.Ordinal) ? member[4..] : member));
+                bool getter = member.StartsWith("get_", StringComparison.Ordinal);
+                supplied.Add(m.Name[..dot] + "|" + SignatureKey(getter ? member[4..] : member, getter ? [] : [.. m.GetParameters().Select(Shape)]));
             }
         return supplied.ToFrozenSet(StringComparer.Ordinal);
     });
+
+    /// <summary>The key of one member signature, as <see cref="DefaultBodiesOf"/> and the checker both write it.</summary>
+    public static string SignatureKey(string name, IEnumerable<string> parameters) => name + "(" + string.Join(", ", parameters) + ")";
 
     private static ImmutableArray<InterfaceMember> Members(Type iface)
     {
         const BindingFlags All = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
         var members = new List<InterfaceMember>();
-        foreach (var m in iface.GetMethods(All | BindingFlags.Static).Where(m => !m.IsSpecialName && (m.IsAbstract || !m.IsStatic)))
+        foreach (var m in iface.GetMethods(All | BindingFlags.Static).Where(m => (!m.IsSpecialName && (m.IsAbstract || !m.IsStatic)) || (m.IsStatic && m.IsAbstract && m.Name.StartsWith("op_", StringComparison.Ordinal))))
             members.Add(new(iface.FullName!, m.Name, [.. m.GetParameters().Select(Shape)], Shape(m.ReturnType), false, m.IsAbstract, false, m.IsStatic && m.IsAbstract));
         foreach (var p in iface.GetProperties(All))
         {
+            if ((p.GetMethod ?? p.SetMethod) is { IsStatic: true, IsAbstract: true })      // a static abstract property: refused by D17, never skipped
+            {
+                members.Add(new(iface.FullName!, p.Name, [], Shape(p.PropertyType), true, true, p.SetMethod is not null, true));
+                continue;
+            }
             if (p.GetMethod is not { IsStatic: false } getter || p.GetIndexParameters().Length != 0) continue;
             members.Add(new(iface.FullName!, p.Name, [], Shape(p.PropertyType), true, getter.IsAbstract || (p.SetMethod?.IsAbstract ?? false), p.SetMethod is not null));
         }
@@ -116,6 +136,27 @@ internal static class RuntimeInterfaceMembers
         return t.FullName ?? t.Name;
     }
 
+    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rule B4, PB6882 review R1-3), as canonical shapes: the parameters and the return type a lambda of <paramref name="delegateType"/>
+    /// must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments (<c>Func&lt;int, T&gt;</c> returns
+    /// the tree's <c>T</c>). Null when <paramref name="delegateType"/> names no runtime delegate of that arity.</summary>
+    public static (ImmutableArray<string> Parameters, string Return)? DelegateSignature(EmitType delegateType)
+    {
+        var (definition, args) = delegateType switch
+        {
+            RuntimeType r => (r.Type, ImmutableArray<EmitType>.Empty),
+            GenericInstance { Definition: RuntimeType r } g => (r.Type, g.Args),
+            _ => default,
+        };
+        if (definition is null || Resolve(definition) is not { } t || !t.IsSubclassOf(typeof(MulticastDelegate)) || t.GetGenericArguments().Length != args.Length) return null;
+        if (t.GetMethod("Invoke") is not { } invoke) return null;
+        string Of(Type x) => x.IsGenericParameter ? Shape(args[x.GenericParameterPosition])
+            : x.IsArray ? Of(x.GetElementType()!) + "[]"
+            : x.IsByRef ? Of(x.GetElementType()!)
+            : x.IsConstructedGenericType ? $"{Shape(x.GetGenericTypeDefinition())}<{string.Join(", ", x.GetGenericArguments().Select(Of))}>"
+            : Shape(x);
+        return ([.. invoke.GetParameters().Select(p => p.ParameterType.IsByRef ? (p.IsOut ? "out " : p.IsIn ? "in " : "ref ") + Of(p.ParameterType) : Of(p.ParameterType))], Of(invoke.ReturnType));
+    }
+
     /// <summary>The canonical shape of a tree type, by the same rules as the reflected one.</summary>
     public static string Shape(EmitType type) => type.Accept(ShapeOfTree.Instance);
 
@@ -131,5 +172,6 @@ internal static class RuntimeInterfaceMembers
         public string Visit(ByRefType n) => n.Kind.ToString().ToLowerInvariant() + " " + Shape(n.Element);
         public string Visit(GenericInstance n) => $"{Shape(n.Definition)}<{string.Join(", ", n.Args.Select(Shape))}>";
         public string Visit(GenericParameter n) => (n.Owner == GenericOwner.Type ? "!" : "!!") + n.Position;
+        public string Visit(NullableType n) => Shape(n.Inner);   // an annotation of a type argument is metadata, which no signature shape holds
     }
 }

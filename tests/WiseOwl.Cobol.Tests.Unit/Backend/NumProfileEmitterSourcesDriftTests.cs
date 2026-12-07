@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend;
 /// <summary>⛔ NO C# EMITTER STATES A <c>NumProfile</c> OF ITS OWN (kb/Work PB6857). <c>CallEmitter.ValueMeta</c> wrote one for a literal CALL
 /// argument (member names, enum spellings, the sign-encoding rule) beside <see cref="PicInfo.ProfileValues"/>, so a member the list gained
 /// reached every item's profile but not a literal argument's. The sources of the Lowering and C# back-end projects hold no
-/// <c>new NumProfile</c> in code: they ask <see cref="PicInfo.ProfileInitializer"/>, the one statement <c>NumProfileStatementDriftTests</c>
+/// <c>new NumProfile</c> in code: they build <c>NumProfileTree.Of</c>, the node form of the one statement <c>NumProfileStatementDriftTests</c>
 /// holds to the runtime's members.</summary>
 [Trait("Sweep", "tree")]
 public sealed class NumProfileEmitterSourcesDriftTests
@@ -24,6 +24,6 @@ public sealed class NumProfileEmitterSourcesDriftTests
             .Where(l => l.line.Contains("new NumProfile", StringComparison.Ordinal) && !l.line.TrimStart().StartsWith("//", StringComparison.Ordinal))
             .Select(l => $"{Path.GetFileName(l.file)}:{l.n}")
             .ToList();
-        Assert.True(offenders.Count == 0, "an emitter states its own NumProfile; use PicInfo.ProfileInitializer: " + string.Join(", ", offenders));
+        Assert.True(offenders.Count == 0, "an emitter states its own NumProfile; use NumProfileTree.Of: " + string.Join(", ", offenders));
     }
 }

@@ -664,7 +664,7 @@ kb/Work PB480): shape, §2023:8.5.2 class and category, the §2023:9.3.6 3 e) cl
 ANY LENGTH, positions, the §2023:8.5.3.1 strong-type identity, the §2023:8.5.1.12 layout and signature, the object-reference
 phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every description in ONE place
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
-`static readonly` fields of the class half) and renders it through ONE renderer (`RuntimeApi.ActivationDescriptionNew`).
+`static readonly` fields of the class half) and renders it through ONE node form (`ActivationDescriptionTree.Of`).
 The same description crosses a CALL whose activated program the activating element holds no signature for
 (`BoundaryItem.Description`, `ArgumentConformance.CallArgumentViolation` / `ReturningConformance.CallReturningViolation`; kb/Work PB165 —
 INTERPROGRAM_DESIGN), which shares the §2023:14.8.2.2 group core and the §2023:14.8.3 returning core with this lane.
