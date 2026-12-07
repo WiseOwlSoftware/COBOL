@@ -329,9 +329,18 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                 || ctx.Refs.Probe(r0) is not { Item.OperandPic.Category: PicCategory.Boolean }))
         {
             // §2023:8.3.3.6.4 GR4 — "the numeric value '0' … depending on context"; a numeric receiver IS that context.
-            return new BoundCompute(host.Expr.ComputeZeroOperand(zero), host.Expr.Receivers(compute.computeStore()),
+            return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(zero), host.Expr.Receivers(compute.computeStore()),
                 host.BindSizeError(compute.conditionalPhrases()));
         }
+
+        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 (kb/Work PB6851): the grammar's boolean alternative is only where a
+        // right side that is no arithmetic expression lands, and for a sole nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`,
+        // `= ALL "1"`) the program breaks §1985:VI.6.2.1's operand rule, not a boolean one. The operand takes the numeric
+        // reading every arithmetic operand takes, so it is refused as a non-numeric arithmetic operand citing 1985.
+        if (!ctx.Edition.Edition.Has(2002) && compute.computeStore().Length > 0
+            && ComputeFormats.SoleNonNumericLiteral(boolExpr) is { } sole)
+            return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Expr.Receivers(compute.computeStore()),
+                host.BindSizeError(compute.conditionalPhrases()));
 
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
         // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, HasBoolOp on the F2
