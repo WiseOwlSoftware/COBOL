@@ -6,9 +6,9 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// The construct family a node was built for (kb/Work PB6838, PB6848; the plan's section 2.4): <see cref="EmitNode.Origin"/>, stamped by
 /// <see cref="EmitBuilder.Family"/>, is the innermost open family scope when the node is constructed, so cross-family use is recorded by the
 /// code that makes the decision. Two bytes, so a node carries it for free.
-/// <para>The values are the CIL back ends' construct families (<c>CilFamily</c>), the seed of the table W1-3 (PB6838) moves here and splits
-/// (<c>OtherData</c> into its data families, <c>ControlFlow</c> into four, and the new Conditions, IntrinsicFunctions, PlaceAccess and
-/// NumericExpressions); it replaces <c>CilFamily</c> there and with it this seed's copy of the names.</para>
+/// <para>The values are the construct families of <see cref="EmitFamilies"/>, the one table of what each family owns and how far it is converted (kb/Work PB6855).
+/// They are the CIL back ends' former families with <c>OtherData</c> split into its nine data families, <c>ControlFlow</c> into four, and Conditions, IntrinsicFunctions,
+/// PlaceAccess and NumericExpressions added: families of a decision no one statement states.</para>
 /// </summary>
 public enum EmitFamily : ushort
 {
@@ -30,9 +30,24 @@ public enum EmitFamily : ushort
     ParametersAndLinkage,
     /// <summary>Elementary numeric items of usage DISPLAY held as native integers.</summary>
     ZonedIntegerData,
-    /// <summary>Every other data description: groups, tables, REDEFINES, alphanumeric, national, edited, binary, packed,
-    /// floating, pointer, object and bit items, condition-names, and EXTERNAL or GLOBAL data.</summary>
-    OtherData,
+    /// <summary>Alphanumeric and alphabetic elementary items: PIC X and A, JUSTIFIED, figurative fill and VALUE.</summary>
+    AlphanumericData,
+    /// <summary>Group items and the records they form: group images, group VALUE, REDEFINES, RENAMES, TYPEDEF and the shape of a record.</summary>
+    GroupRecords,
+    /// <summary>Tables: OCCURS, OCCURS DEPENDING ON, indexes and subscripts.</summary>
+    Tables,
+    /// <summary>Numeric-edited and alphanumeric-edited items, and the editing and de-editing a MOVE does.</summary>
+    EditedData,
+    /// <summary>Binary and packed-decimal items.</summary>
+    BinaryPackedData,
+    /// <summary>Floating-point items.</summary>
+    FloatingData,
+    /// <summary>National, boolean and bit items.</summary>
+    NationalAndBooleanData,
+    /// <summary>Condition-names (level 88).</summary>
+    ConditionNames,
+    /// <summary>EXTERNAL, GLOBAL and BASED data, and the static and shared storage a unit keeps.</summary>
+    ExternalAndGlobalData,
     /// <summary>Files: the FILE SECTION, file-control entries and declaratives.</summary>
     FilesAndDeclaratives,
     /// <summary>The exception-condition machinery: checking TURNed on, last-exception state, and what it wraps statements in.</summary>
@@ -54,8 +69,14 @@ public enum EmitFamily : ushort
     Arithmetic,
     /// <summary>STOP, GOBACK and EXIT PROGRAM.</summary>
     Termination,
-    /// <summary>IF, EVALUATE, PERFORM, GO TO, SEARCH, ALTER, CONTINUE, NEXT SENTENCE and the EXIT statements.</summary>
-    ControlFlow,
+    /// <summary>IF, EVALUATE, CONTINUE, NEXT SENTENCE, and the receiver brackets and statement sequences that frame them.</summary>
+    IfAndEvaluate,
+    /// <summary>PERFORM, GO TO, and the EXIT PARAGRAPH, EXIT SECTION and EXIT PERFORM statements.</summary>
+    PerformAndGoTo,
+    /// <summary>SEARCH and SEARCH ALL.</summary>
+    Search,
+    /// <summary>ALTER and GO TO DEPENDING, the jumps whose target is data.</summary>
+    AlterAndGoToDepending,
     /// <summary>SET of conditions, switches, indexes, capacities, sizes and content.</summary>
     Set,
     /// <summary>Pointers and dynamic storage: SET of addresses, program and function pointers, ALLOCATE and FREE.</summary>
@@ -83,4 +104,14 @@ public enum EmitFamily : ushort
     /// <summary>Nodes that never reach a back end in a program that compiled: a refused or unsupported statement, one
     /// deferred to an expansion.</summary>
     BinderResidue,
+
+    // Families of a decision no one statement states: they own members, never a statement kind.
+    /// <summary>Conditions: relation, class, sign, abbreviated and combined conditions, and the condition-name tests.</summary>
+    Conditions,
+    /// <summary>Intrinsic functions, as an operand.</summary>
+    IntrinsicFunctions,
+    /// <summary>Access to a data place: subscripting, reference modification, qualification and the identification hoists.</summary>
+    PlaceAccess,
+    /// <summary>The numeric plan: the carrier of each subexpression, scaling, rounding and size checking.</summary>
+    NumericExpressions,
 }

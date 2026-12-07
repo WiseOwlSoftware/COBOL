@@ -50,7 +50,7 @@ internal sealed class SumCounters(CobolReport report)
     private sealed class SumEntry(int resetLevel, ReportGroup printedIn, int presentSlot)
     {
         /// <summary>The counter's content, unscaled at its own scale. ⛔ THE CARRIER IS <see cref="Int128"/>, THE
-        /// WIDEST NATIVE FIXED-POINT CARRIER THE COMPILER USES (the 19–38-digit tier of <c>PicInfo.ClrType</c>),
+        /// WIDEST NATIVE FIXED-POINT CARRIER THE COMPILER USES (the 19–38-digit tier of <c>PicInfo.Carrier</c>),
         /// NOT A <c>long</c> (kb/Work PB1509/PB1560/PB1666). GR1 derives the counter's digit count from the
         /// entry's PICTURE, and a numeric PICTURE may describe up to 31 digit positions (§2023:13.18.40.3 SR14), so
         /// a <c>long</c> — 18 digits — wrapped a 20-digit total modulo 2^64 or reported a false size error.</summary>

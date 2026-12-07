@@ -27,13 +27,13 @@ the form `--output=out.dll`.
 | `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
 | `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
 | `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation |
-| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, C# emit, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time |
+| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time, then (under `auto`) a `back end:` line naming the back end that produced the assembly and why it was not the IL writer |
 | `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
-| `--backend <csharp\|srm\|cecil>` | the back end that generates the assembly (default `csharp`, C# compiled by Roslyn); `srm` and `cecil` write CIL directly and refuse, with exit status 69, a program they do not compile yet |
+| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`, which is `csharp` today; the variable `WISEOWL_COBOL_BACKEND` sets the default when the option is absent); `srm` and `cecil` write CIL directly and refuse, with exit status 69, a program they do not compile yet |
 | `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
 | `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
 | `--numeric-display <decimal\|digits>` | how DISPLAY shows, and ACCEPT reads, a numeric item (default `decimal`) |
-| `--backend <csharp\|srm\|cecil>` | the back end that generates the assembly (default `csharp`): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. A back end refuses by name a program that uses a construct it does not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
+| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. A back end refuses by name a program that uses a construct it does not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
 | `--repository-update <on\|off>` | whether the assembly carries the signatures other compilations bind against (default `on`) |
 | `--repository <DIR>` | a directory of compiled assemblies searched for a program or function the REPOSITORY paragraph names and the compilation group does not define (repeatable; default: the output directory) — see [Separately compiled units](../../separately-compiled-units/) |
 | `--reference <FILE.dll>` | a compiled assembly searched after the `--repository` directories (repeatable) |
@@ -55,14 +55,15 @@ runtime library and produces the same output for a program it compiles.
 
 | `--backend` | How the assembly is made |
 |---|---|
-| `csharp` (default) | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
+| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL printer owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the listing header name the choice and, when it declined IL, why (a decline is never an error) |
+| `csharp` | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
 | `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
 | `cecil` | the same with Mono.Cecil |
 
 `srm` and `cecil` compile the constructs they have been built for. A program that uses any other construct is refused:
 no file is written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit
-status is 69. Nothing is compiled another way; recompile with `--backend csharp`. A value other than the three names is
-a usage error that lists them.
+status is 69. Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is
+a usage error that lists them. `--emit-csharp` writes the `.g.cs` under `auto` and `csharp` (they always do today) and is refused with `srm` and `cecil`.
 
 ### The representation options
 
