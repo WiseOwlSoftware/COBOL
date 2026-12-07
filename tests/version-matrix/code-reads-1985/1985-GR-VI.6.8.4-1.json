@@ -94,5 +94,10 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindComputeBoolean: the Format 2 arm a sole nonnumeric literal or a figurative other than ZERO takes at --std 85; its receiver refusal cites §2023:14.9.8.3 SR2"
   ],
   "corrected": "CONFORMS for the setting behaviour. If the refusal diagnostic is in the rule's scope, a misleads-diagnosis non-conformance of cause (a): at 85 a sole nonnumeric literal or figurative right-hand side should be refused as a non-numeric arithmetic operand under §1985:VI.6.2.1 (as COBOL0844 does for identifiers), not as a boolean COMPUTE."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "GR1 store conforms; the 2023-worded 85 refusal is PB6851",
+  "ref": "kb/Work/PB6851.md"
  }
 }
