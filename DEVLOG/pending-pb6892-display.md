@@ -1,0 +1,15 @@
+## PB6892: the DISPLAY statement is built as emit-tree nodes
+
+The DISPLAY half of plan P1b (kb/Work PB6838). `Verbs/DisplayNodes.cs` builds a DISPLAY whose every operand is a literal, an ALL
+literal, a figurative constant or an elementary item held in its own carrier as one node: `Console.Write`/`WriteLine`, or
+`Console.Error`'s under SYSERR, of the operands' characters concatenated, each in DISPLAY's GR1 device form (`CobolNum.DisplayDecimal`
+or `FormatDisplay`, `CobolBool.Sending`, `CobolFloat.Display`). The statement is built whole or not at all; a DISPLAY with a function,
+group, window, register, expression or current-record operand keeps its text, and kb/Work PB6895 owns each of those shapes with its
+reason (`FunctionDeviceText` reads every value from `NumericRenderer`'s text lanes, which convert with the arithmetic families). The
+Console and TextWriter members join `Tree/base-library.members.txt`; `RuntimeRefsDriftTests` now resolves a base-library type by the
+assembly its line names, and `EmitTreeLoweringTests.ThePrintedText_IsTheReplayOfTheRecording` reads a converted statement as its
+printed line. `DisplayNodesTests` holds the shape.
+
+Proof: `python scripts/arch/compare_oracle.py --conversion --families Display` printed `=== ARCH-ORACLE: CONVERSION — 7603 of 24324
+cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 70b5f0184e5e, new
+64b4203335d5-dirty) ===`, exit 0 (7,603 CONVERTED, no IL or diagnostics change).
