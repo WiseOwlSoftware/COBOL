@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -330,6 +331,36 @@ public static class MoveClassifier
             return MoveKind.FigurativeToNumericImage;
         return MoveKind.Convert;
     }
+
+    /// <summary>
+    /// ⛔ THE CODOMAIN OF <see cref="Kind"/>, ARM BY ARM, over ISO §2023:14.9.25.3 Table 16's own positions (kb/Work PB6861; the Cecil
+    /// parity plan's section 4.5 item 7): whether a store of <paramref name="kind"/> can have a sending operand at Table 16 position
+    /// <paramref name="sender"/> (<see cref="MoveTable16.SenderPosition"/>) and a receiver at <paramref name="receiver"/>
+    /// (<see cref="Table16Operand.Of(Place)"/>). A group operand, a figurative constant and every class SR1 governs read
+    /// <see cref="Table16Category.None"/>. The MOVE coverage of a promotion derives its universe from this and Table 16's cells
+    /// (<c>MoveCoverage.Universe</c>), so the pairs no corpus reached are listed rather than unknown. It states only what each arm
+    /// tests, so it may admit a cell another syntax rule (SR5 to SR9) refuses, never omit one the arm answers; a census that reaches
+    /// a cell outside it reports the cell, which names the arm this predicate fell behind.
+    /// </summary>
+    public static bool CanClassify(MoveKind kind, Table16Category sender, Table16Category receiver) => kind switch
+    {
+        // IsGroupPlace(target): an alphanumeric group or a level-66 THROUGH alias, neither of which is a Table 16 heading.
+        MoveKind.Group => receiver is Table16Category.None,
+        // IsGroupSender(source) into an elementary receiver (a bit or national group receiver reads as its as-if picture's heading).
+        MoveKind.GroupToElementary => sender is Table16Category.None && receiver is not Table16Category.None,
+        // SendsNumber: a figurative (None) or an ALL literal (its literal's category) into a numeric or numeric-edited receiver.
+        MoveKind.FillNumber => IsFillSender(sender) && receiver is Table16Category.NumericInteger or Table16Category.NumericNoninteger or Table16Category.NumericEdited,
+        // A figurative or non-digit ALL literal into a receiver whose category is numeric.
+        MoveKind.FigurativeToNumericImage => IsFillSender(sender) && receiver is Table16Category.NumericInteger or Table16Category.NumericNoninteger,
+        // Every other elementary receiver, from any sender the arms above did not take.
+        MoveKind.Convert => receiver is not Table16Category.None,
+        // A partial function: MoveKind is an enum, whose unnamed values no switch can exclude; a named kind it does not state is refused here, loudly.
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a MoveKind CanClassify does not state"),
+    };
+
+    /// <summary>A fill's sending position: a figurative constant (no heading) or an ALL literal (an alphanumeric, national or boolean literal's).</summary>
+    private static bool IsFillSender(Table16Category sender) =>
+        sender is Table16Category.None or Table16Category.Alphanumeric or Table16Category.National or Table16Category.Boolean;
 
     /// <summary>⛔ THE ONE "A FILL SENDS A NUMBER" PREDICATE (kb/Work PB6322): a digit-only <c>ALL "literal"</c> into a numeric
     /// or numeric-edited receiver at every edition, and a figurative constant whose character is a digit
