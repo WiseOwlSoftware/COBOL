@@ -174,7 +174,7 @@ internal static class EmitDeclarationChecker
     /// <summary>D3: the name is a C# identifier and no keyword.</summary>
     private static void Name(EmitNode node, string name, List<EmitTreeFinding> findings, string where)
     {
-        bool identifier = name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);
+        bool identifier = name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);   // not a COBOL character: a C# identifier the emit tree declares
         if (!identifier) findings.Add(new(node.Origin, null, where, $"D3: '{name}' is no C# identifier"));
     }
 
