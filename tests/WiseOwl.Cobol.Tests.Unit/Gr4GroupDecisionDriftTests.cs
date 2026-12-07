@@ -26,7 +26,7 @@ public sealed class Gr4GroupDecisionDriftTests
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));
 
     private static string MoveEmitter() => StripComments(File.ReadAllText(
-        TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "MoveEmitter.cs")));
+        TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs")));
 
     /// <summary>The RECEIVING half of GR4's test goes through the SAME predicate the sending half does. A second
     /// spelling of the structural test is the defect: §2023:13.18.45.4 GR2 and §2023:13.18.29.4 GR1b/GR2b both make the
@@ -82,7 +82,7 @@ public sealed class Gr4GroupDecisionDriftTests
     [Fact]
     public void GroupMoveSender_NationalAndBooleanValues_SendTheirRepresentation()
     {
-        string src = Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "StorageImage.cs");
+        string src = Src("WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs");
         var body = Regex.Match(src, @"public\s+static\s+string\s+GroupMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
         Assert.True(body.Success, "StorageImage.GroupMoveSender is no longer recognizable");
@@ -119,7 +119,7 @@ public sealed class Gr4GroupDecisionDriftTests
     [InlineData("Verbs", "OoEmitter.cs", "a.Formal.IsPlainGroup")]
     public void GroupFormalCrossings_ReadTheSenderThroughTheOneRepresentationCodec(string dir, string file, string guard)
     {
-        string src = Src("WiseOwl.Cobol.Backend.CSharp", dir, file);
+        string src = Src("WiseOwl.Cobol.Lowering", dir, file);
         Assert.Contains(guard, src);
         Assert.Contains("StorageImage.CarrierDiffersFromStorage", src);
         Assert.Contains("StorageImage.GroupMoveSender", src);

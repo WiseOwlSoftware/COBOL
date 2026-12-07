@@ -110,12 +110,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
    "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#IdentifyOperands",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#IdentifyOperands",
    "digest": "06f165490168ec735b7c606c275d4f003b719d4a8aa3436a50cbdc295ffcfb3c"
   }
  ]

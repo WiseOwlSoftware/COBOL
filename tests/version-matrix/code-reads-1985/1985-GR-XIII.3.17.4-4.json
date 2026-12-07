@@ -63,7 +63,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#FieldImage",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#FieldImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#FieldImage",
    "digest": "c07f67736be860b87bdc2c2efe97bb898fdecadc4a22b94dc1a8dba70040286e"
   }
  ]

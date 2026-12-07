@@ -78,7 +78,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCancel",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CallEmitter.cs#EmitCancel",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitCancel",
    "digest": "22536db378a68489c697eae5bd199264c3b6af5071ab29563a2cc0e5de3c27d2"
   }
  ]

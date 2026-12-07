@@ -90,7 +90,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
    "digest": "9ee37efe8a7732ec85f62e0f0777693f76df9ab84e812ad54027460d92135ece"
   }
  ]

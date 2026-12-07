@@ -2,8 +2,8 @@
  "rule-id": "AR-15.56.3-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#FieldNumCore",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNumCore",
  "test-ref": "conformance:cases/15.56.3-Argument-rules/l1-log10-class-numeric; conformance:cases/15.49.3-Argument-rule/pb19_argument_class_batch5",
  "editions": "85,2002,2014,2023",
- "notes": "15.56.3 r1 cited from LOG10's own clause, never inherited from 15.55.3's identical text -- the rejecting branch (class-alphanumeric and numeric-edited operands) draws COBOL1627 at every edition; pb19's LOG10(1000) is the accepting side."
+ "notes": "15.56.3 r1 cited from LOG10's own clause, never inherited from 15.55.3's identical text -- the rejecting branch (class-alphanumeric and numeric-edited operands) draws COBOL1627 at every edition; pb19's LOG10(1000) is the accepting side. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#FieldNumCore (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

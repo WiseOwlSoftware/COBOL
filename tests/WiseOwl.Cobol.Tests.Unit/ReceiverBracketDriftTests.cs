@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ReceiverBracketDriftTests
 {
     private static string Binding(params string[] path) => TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", .. path]);
-    private static string Verbs(string file) => TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", file);
+    private static string Verbs(string file) => TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", file);
 
     [Fact]
     public void ArithmeticReceivers_AreBuiltBy_TheOneClaimingConstructor()

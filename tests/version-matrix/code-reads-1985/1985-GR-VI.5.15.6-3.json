@@ -73,22 +73,22 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#AreaImageOf",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ImageInitializer.cs#AreaImageOf",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#AreaImageOf",
    "digest": "b223ba26470a4c99fd44df146921853956d012ca24a46e8c60058641e52616e7"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ImageInitializer.cs#ImageInitOf",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/ImageInitializer.cs#ImageInitOf",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf",
    "digest": "a931d957e3373780680189bd393e099f0231a46e8bf38bd20e58757e6f1260cc"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#SliceInit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupValueSlicer.cs#SliceInit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#SliceInit",
    "digest": "994f8a91148c830a9b226fe41e7e92e9a4dddc622fefd82b95d3c5ff4d572427"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupValueSlicer.cs#MemberFromSlice",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/GroupValueSlicer.cs#MemberFromSlice",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#MemberFromSlice",
    "digest": "085acac28d1d6cc6bb7581f6d6b891e2d5c4592d82d5f3219a64f78fee2ff24c"
   }
  ]

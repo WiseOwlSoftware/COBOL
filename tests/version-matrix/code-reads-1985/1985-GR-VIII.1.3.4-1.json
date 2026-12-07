@@ -95,12 +95,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/IoStatusClass.cs#Successful",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/IoStatusClass.cs#Successful",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#Successful",
    "digest": "b4d153b23ec1d1eca6644a2b4d32fb1ccb421aebd9db266727a921f996bd0574"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
    "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
   }
  ]

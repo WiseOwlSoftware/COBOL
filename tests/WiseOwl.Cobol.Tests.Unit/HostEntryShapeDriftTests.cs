@@ -314,7 +314,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     {
         // The emitter's code without its comments: every token's text, string literals included.
         string src = string.Concat(CSharpSyntaxTree.ParseText(File.ReadAllText(
-                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "HostEntryEmitter.cs"))).GetRoot()
+                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering", "HostEntryEmitter.cs"))).GetRoot()
             .DescendantTokens().Select(t => t.Text));
         Assert.Contains("CallEmitter.Described(", src);
         Assert.Contains("CallEmitter.ArgumentLength(", src);
@@ -442,7 +442,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             try
             {
                 var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false, conformanceChecking: c.ConformanceChecking);
-                string generated = new WiseOwl.Cobol.Backend.CSharp.CSharpEmitter().EmitBound(comp, "corpus");
+                string generated = WiseOwl.Cobol.Backend.CSharp.RoslynBackend.Render(comp, "corpus");
                 var entries = comp.EntryUnits.ToList();
                 var expected = WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => $"{r.Kind}|{SymbolDisplay.FormatLiteral(r.Word, quote: true)}|{SymbolDisplay.FormatLiteral(r.ExternalizedName, quote: true)}").ToList();

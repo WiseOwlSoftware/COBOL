@@ -231,6 +231,15 @@ def case_08_a_not_a_rule_passes_its_class_test_its_guards_and_its_refuter(expect
     expect("data no row names is a row itself",
            any("no row's text names" in f for f in refused(table.replace("Table 4", "Table 5"), "data")))
     expect("data holds no sentence", any("holds no sentence" in f for f in refused("The values are listed here.", "data")))
+    note = "NOTE The colors above are a rough guide; the actual color may be affected by the HIGHLIGHT attribute."
+    expect.equal("an informative NOTE stands, its 'may' a possibility (kb/Work PB6840)", refused(note, "informative"), [])
+    expect("an informative unit opens with NOTE or EXAMPLE",
+           any("opens with NOTE or EXAMPLE" in f for f in refused("The colors above are a rough guide.", "informative")))
+    expect("an informative NOTE holding 'shall' is still refused: a requirement is a rule",
+           any("verbal form" in f for f in refused("NOTE The implementor shall map each color.", "informative")))
+    expect("'may' still guards every other class",
+           any("verbal form" in f for f in refused("**Table 4 — Key values**\n\n| Value | Meaning |\n|---|---|\n"
+                                                   "| 00 | the value may vary |", "data")))
     expect("a class outside the vocabulary is refused", any("is not one of" in f for f in refused("A label:", "summary")))
     expect("an OVERTURNED record does not let a not-a-rule stand",
            any("not UPHELD" in f for f in refused("See 8.4.6, Scope of names.", "cross-reference",
@@ -615,6 +624,24 @@ def case_21_a_key_says_the_units_symbols(expect):
     expect("a text repeated verbatim keeps its norm key and is told apart by order",
            again[0].digest == again[1].digest == U.digest("The set statement is unsuccessful.")
            and [o for _, o in U.keyed(again)] == [0, 1])
+
+
+def case_22_a_note_after_a_table_is_a_unit_of_its_own(expect):
+    """kb/Work PB6831: a NOTE after a table stayed in no unit (a table row takes none). It is a paragraph, labelled after
+    every other paragraph so that no existing label shifts."""
+    text = ("The rule applies.\n\n| Color | Value |\n|---|---|\n| red | 1 |\n\nNOTE The colors above are a guide.\n"
+            "It runs on.\n\nAnother rule applies.")
+    u = _seg(text)
+    note = [x for x in u if "guide" in x.text]
+    expect("the NOTE and its continuation are one unit of their own, outside the table's rows",
+           len(note) == 1 and "runs on" in note[0].text and note[0].shape == "paragraph"
+           and not any("guide" in x.text for x in u if x.shape != "paragraph"), _shown(u))
+    expect("its label follows every other paragraph's, which keep theirs",
+           [x.label for x in u if x.shape == "paragraph"] == ["p1", "p3", "p2"] and note[0].label == "p3", _shown(u))
+    expect("a rule's text keeps its NOTE after a table: it is no candidate margin paragraph",
+           [x.text for x in U.after_rule(list(enumerate(text.split("\n"), start=1)))] == ["Another rule applies."])
+    expect("a NOTE after a paragraph still stays in it",
+           [x.label for x in _seg("The rule applies.\n\nNOTE informative.")] == ["p1"])
 
 
 if __name__ == "__main__":

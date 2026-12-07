@@ -79,12 +79,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CorrespondingEmitter.cs#Emit",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/CorrespondingEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
    "digest": "7ee73e72a5fe79c8f1522de1c20eba839944489f17caa40402ddc9bae7294006"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreInPlace",
    "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
   }
  ]

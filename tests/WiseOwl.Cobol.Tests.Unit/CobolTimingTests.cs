@@ -3,7 +3,8 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Backend.CSharp.Emit;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;

@@ -23,7 +23,7 @@ public sealed class IoStatusClassDriftTests
     [Fact]
     public void OnlyIoStatusClass_ClassifiesAnIoStatus()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         Assert.True(Directory.Exists(codegen), $"The C# back end moved: {codegen} is not a directory.");
         Assert.True(File.Exists(Path.Combine(codegen, "Verbs", TableHome)), "the status-class table moved");
 
@@ -64,8 +64,8 @@ public sealed class IoStatusClassDriftTests
             _ when cond == $"st[0] == '2'" => st[0] == '2',
             _ => throw new InvalidOperationException("unexpected rendering: " + cond),
         };
-        Assert.Equal(ok, Eval(WiseOwl.Cobol.Backend.CSharp.Verbs.IoStatusClass.Successful("st"), status));
-        Assert.Equal(atEnd, Eval(WiseOwl.Cobol.Backend.CSharp.Verbs.IoStatusClass.AtEnd("st"), status));
-        Assert.Equal(invalid, Eval(WiseOwl.Cobol.Backend.CSharp.Verbs.IoStatusClass.InvalidKey("st"), status));
+        Assert.Equal(ok, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.Successful("st"), status));
+        Assert.Equal(atEnd, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.AtEnd("st"), status));
+        Assert.Equal(invalid, Eval(WiseOwl.Cobol.Lowering.Verbs.IoStatusClass.InvalidKey("st"), status));
     }
 }

@@ -74,5 +74,32 @@
   "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x5odo.cob at --std 85, the case the reader did not try: the DEPENDING object N inside the inspected group itself (01 G. 05 N PIC 9. 05 E PIC X OCCURS 1 TO 5 DEPENDING ON N), E(1..5)='2', N=2, 'INSPECT G REPLACING ALL \"2\" BY \"4\"' rewrites N to 4; after MOVE 5 TO N, DISPLAY G printed '1 N=4 / 1 [544222]' (length fixed from N=2 at the start, 3 positions replaced, E(3..5) unchanged; a write-back re-sized by the new N would have padded E(3..4)); CONVERTING printed '2 [544222]'; format 3 printed '3 C1=03 [544222]'; N=4 with REPLACING \"4\" BY \"1\" printed '4 [522222]'. cite.py: 'OK  §1985:VI.6.18.4 GR1  (6.18.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+   "digest": "a85e961e1ef92a82906ded6c7d721fce43682e92ce11a804531a414d0216691a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
+   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsItemCharacters",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsItemCharacters",
+   "digest": "3f769273deb1900dab9b1dcc829afc5e1b003b6690121d269d2e2ca4e5ed1fd9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupValue",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupValue",
+   "digest": "0d24dfd59b36657f6d4aaa68424bd483f00cd6cf1ae80cc47a23d4a01142bb8a"
+  }
+ ]
 }

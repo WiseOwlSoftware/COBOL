@@ -25,7 +25,7 @@ public sealed class AliasViewRuleDriftTests
     public void OnlyTheOwners_NameTheAliasTier()
     {
         var tierTest = new Regex(@"\bRedefinesTier\.Alias\b|\bTier\s*:\s*RedefinesTier\.Alias\b");
-        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !Owners.Contains(Path.GetFileName(f)))
             .SelectMany(f => File.ReadLines(f).Select((t, i) => (File: Path.GetFileName(f), Line: i + 1, Code: t.Split("//", 2)[0])))
             .Where(l => tierTest.IsMatch(l.Code))
@@ -40,7 +40,7 @@ public sealed class AliasViewRuleDriftTests
     [Fact]
     public void TheRetiredCopy_IsGone()
     {
-        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => File.ReadAllText(f).Contains("CorrPlainMember", StringComparison.Ordinal))
             .Select(Path.GetFileName)
             .ToList();

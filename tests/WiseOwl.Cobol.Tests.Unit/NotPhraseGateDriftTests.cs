@@ -41,7 +41,7 @@ public sealed class NotPhraseGateDriftTests
     [Fact]
     public void EveryNotPhraseReadInTheIoEmitters_ReachesAGatedRenderer()
     {
-        string verbs = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs");
+        string verbs = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs");
         var offenders = new List<string>();
         int reads = 0;
         foreach (string name in IoEmitters)
@@ -67,7 +67,7 @@ public sealed class NotPhraseGateDriftTests
     [Fact]
     public void EveryRendererCallInTheIoEmitters_PassesTheStatementsHook()
     {
-        string verbs = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs");
+        string verbs = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs");
         var offenders = new List<string>();
         int calls = 0;
         foreach (string name in IoEmitters)
@@ -89,10 +89,10 @@ public sealed class NotPhraseGateDriftTests
     [Fact]
     public void AUseHookResultIsBuiltOnlyByEmitUseHook()
     {
-        string owner = TestRepo.Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "SequentialIoEmitter.cs");
+        string owner = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs");
         var offenders = new List<string>();
         int inOwner = 0;
-        foreach (string compiler in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
+        foreach (string compiler in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string file in Directory.EnumerateFiles(compiler, "*.cs", SearchOption.AllDirectories))
         {
             string[] lines = CodeLines(file);

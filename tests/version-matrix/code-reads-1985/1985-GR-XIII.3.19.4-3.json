@@ -76,7 +76,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#SumAddition",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#SumAddition",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#SumAddition",
    "digest": "aeaa20e9417e5597892e51bd7f7d688c773849f6b40f3c5117b7c66775e02f27"
   }
  ]

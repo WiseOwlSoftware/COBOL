@@ -73,5 +73,42 @@
   "evidence": "Read §1985:VI.6.19.4 GR2-GR5 and §1985:VI.5.8.4 GR2-GR3. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-pb5575/out/refute-1985-pb5575-a/src/rm1.cob: a group holding S9(4) COMP -123, USAGE INDEX (set to occurrence 4), X(3), S9(5)V99 COMP -9876.54 moved group-to-group and group->X(40)->group: N=-0123 K=04 X=ABC D=-09876.54 both ways (storage image carried with no conversion, index item included). rm2.cob: MOVE G TO C R1 with C the ODO object OUTSIDE sending G (C=3, T='9ABCD'): C=9, R1=[9AB   ] (sender length evaluated once before the first receiver, GR2 second paragraph); MOVE \"4\" TO C2 GR with C2 outside receiving GR: GR=[4   #] (receiver length evaluated immediately before its move, GR2 first paragraph). rm3.cob: ALL \"XY\" to receiving group with ODO object outside (C=3) -> [XYX--]; ZERO with C=2 -> [00---]; ALL \"7Q\" to receiving group with ODO object inside -> maximum length [7Q7Q7Q] (CI=7 after); sending GI with CI=2 -> [2Q7     ]; sending G with C=3 -> [00-     ]. Every result matches GR5 + OCCURS GR3. The numeric-literal sender image (MOVE -5 / 1.5 TO group) is a reading the 1985 text leaves open (no representation of a literal is fixed); not a ground to overturn. Citations: OK §1985:VI.6.19.4 GR5; OK §1985:VI.6.19.4 GR2; OK §1985:VI.5.8.4 GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupMove",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupMove",
+   "digest": "251fb26a17cd63688be0f6e1ef2225d601935d83a746040218a9bbc2bba4e64f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitGroupToElementaryMove",
+   "digest": "7552a0737c5999722f8e6e102a552b906bf45182337757d6274108d0c376bb8c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#NonElementaryMoveSender",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#NonElementaryMoveSender",
+   "digest": "93855dd822b1e70fe6e5015fabf74709d7fcadece8381fcd7c3b63d93bf27829"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#UsesCurrentExtent",
+   "digest": "a994168d4c0def0c8010b3768b3062ec825d1060b93f644d99ee4a0c0fbacd93"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#SendingImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#SendingImage",
+   "digest": "b9c117e23e317a22641dd5150a652855269c9a3469136f957cdd6611aeb1f188"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#ReceiveInto",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#ReceiveInto",
+   "digest": "1bc163b45eb93aaa95ed3c7f3fac5bad2cf66c862fa037edbbc59cd44cc05b84"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#WriteGroupImage",
+   "digest": "d7c935e45181498b824c34a7cb291e3d450420ddf13a97218d1d7e61c415a9cf"
+  }
+ ]
 }

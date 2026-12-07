@@ -125,8 +125,8 @@ declined-module postures, the §2023:15.33 width advisory — `EcNameResolution.
 `AdviseResolved` for names the stage already resolved (a refused name never enters the `TurnEvent`).
 Compiler: `Binding/TurnState.cs` (the compile-time §2023:7.3.25.4 fold),
 `Binding/Procedure/Verbs/EcBinder.cs` (RAISE/RESUME/SET LAST EXCEPTION/RAISING binds + the per-statement
-`EcWrap` fold → `BoundEcChecked`), `Backend.CSharp/EcEmitter.cs` (guards + the generated `__EcDispatch` /
-`__IoCheckEc`), `Backend.CSharp/Verbs/CallEmitter.cs` (RAISING staging, the CALL-site propagation pickup, the EC-PROGRAM
+`EcWrap` fold → `BoundEcChecked`), `Lowering/EcEmitter.cs` (guards + the generated `__EcDispatch` /
+`__IoCheckEc`), `Lowering/Verbs/CallEmitter.cs` (RAISING staging, the CALL-site propagation pickup, the EC-PROGRAM
 catch). Runtime: `Runtime/Exceptions/` — `ExceptionCatalog` (Table 13 + `DirectiveCovers`, the §2023:7.3.25.4
 GR2/GR3/GR4 expansion), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
 run-time name — §2023:14.9.18.4 GR1b), `ExceptionState` (last-exception register +
@@ -244,7 +244,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   (`EcState.FlagsStanding`), so a list no flag guard encloses — every paragraph, every unchecked program — emits no
   scope at all. §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for imp-2..imp-5 is one instance of the baseline
   scope, not a separate mechanism. `CheckingScopeDriftTests` pins every boundary and the absence of any reset.
-- **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`Backend.CSharp/Emit/SendingRef.cs`).** The
+- **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`Lowering/Emit/SendingRef.cs`).** The
   clause states five sibling conditions over ONE subject — the content of a sending operand that is not valid —
   and each carries its own list of contexts in which the reference is exempt. `SendingRef` names the context ONCE
   at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`) and each
@@ -561,7 +561,7 @@ repertoire translator, result category National; golden `exception_file_n`, matr
 
 ## Decisions
 
-### D1. Conditions are bound to backend-neutral BoundCondition nodes (BoundRelational/BoundLogical/BoundNot/BoundCondition88/BoundSignCondition/BoundClassCondition); the Roslyn backend's ConditionRenderer.Render(BoundCondition)→string emits them as pure, side-effect-free C# boolean expressions. The grammar's rule cascade (logicalOr→logicalXor→logicalAnd→unaryLogical→primaryCondition) fixes precedence at parse/bind time. (src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs.)
+### D1. Conditions are bound to backend-neutral BoundCondition nodes (BoundRelational/BoundLogical/BoundNot/BoundCondition88/BoundSignCondition/BoundClassCondition); the Roslyn backend's ConditionRenderer.Render(BoundCondition)→string emits them as pure, side-effect-free C# boolean expressions. The grammar's rule cascade (logicalOr→logicalXor→logicalAnd→unaryLogical→primaryCondition) fixes precedence at parse/bind time. (src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs.)
 
 **Rationale.** COBOL condition precedence NOT>AND>XOR>OR is already encoded by the grammar's rule cascade, so precedence is preserved by construction without us re-grouping. Pure expressions compose into if/while(!(…))/?:/EVALUATE arms/level-88 properties — one translator serves every consumer.
 

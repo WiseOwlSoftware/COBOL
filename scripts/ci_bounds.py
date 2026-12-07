@@ -582,10 +582,13 @@ def self_test(repo: Path = REPO) -> int:
     reset = [("audits (x)", 25, "2026-12-06")]
     since_job = ("jobs:\n  a:\n    name: a\n    # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n"
                  "    timeout-minutes: 5\n    runs-on: x\n")
+    trailing_job = ("jobs:\n  a:\n    name: a\n    timeout-minutes: 5\n"
+                    "    # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n"
+                    "  b:\n    name: b\n    timeout-minutes: 5\n")
     banner_job = ("jobs:\n  # ci_bounds: durations since 2026-12-06 (PB1 made it faster)\n  a:\n    name: a\n"
                   "    timeout-minutes: 5\n    runs-on: x\n")
     arm("a job's `durations since` day drops its older runs and keeps that day and later; the comment is read from the "
-        "job's body or its banner; a malformed, reasonless, impossible or future day is an error, never an ignored "
+        "job's body (its last line included, never the next job's) or its banner; a malformed, reasonless, impossible or future day is an error, never an ignored "
         "reset or a check switched off (kb/Work PB6837, review R1-1, R2-1)",
         (slow_jobs("w.yml", reset, [("2026-12-06", [("audits (x)", 100.0)]), ("2026-12-05", [("audits (x)", 1400.0)])]),
          len(slow_jobs("w.yml", reset, [("2026-12-06", [("audits (x)", 1400.0)])])),
@@ -594,9 +597,15 @@ def self_test(repo: Path = REPO) -> int:
          fails(lambda: job_limits(since_job.replace("2026-12-06", "12/06/2026"), today=date(2026, 12, 6))),
          fails(lambda: job_limits(since_job.replace("2026-12-06", "2026-99-99"), today=date(2026, 12, 6))),
          fails(lambda: job_limits(since_job, today=date(2026, 12, 5))),
-         job_limits(banner_job, today=date(2026, 12, 6)))
+         job_limits(banner_job, today=date(2026, 12, 6)),
+         job_limits(trailing_job, today=date(2026, 12, 6)),
+         job_limits(trailing_job.replace("    # ci_bounds", "    runs-on: x\n    # ci_bounds", 1)
+                    .replace("  b:\n    name: b\n    timeout-minutes: 5\n", "")
+                    + "  b:\n    name: b\n    timeout-minutes: 5\n    # ci_bounds: durations since 2026-12-01 (PB2)\n",
+                    today=date(2026, 12, 6)))
         == ([], 1, [("a", 5, "2026-12-06")], "ValueError", "ValueError", "ValueError", "ValueError",
-            [("a", 5, "2026-12-06")]))
+            [("a", 5, "2026-12-06")], [("a", 5, "2026-12-06"), ("b", 5, None)],
+            [("a", 5, "2026-12-06"), ("b", 5, "2026-12-01")]))
     arm("the nightly runs `ci_bounds.py --durations` (a check nothing runs reports nothing)",
         "ci_bounds.py --durations" in (repo / ".github/workflows/nightly.yml").read_text(encoding="utf-8"))
 

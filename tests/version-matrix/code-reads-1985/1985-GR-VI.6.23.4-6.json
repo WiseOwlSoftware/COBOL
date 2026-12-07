@@ -2,55 +2,70 @@
  "rule-id": "1985-GR-VI.6.23.4-6",
  "rule-digest": "2786e2d8d675",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-a",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-a",
   "sources": {
-   "reader": "b1708edd2a544e7e0bf14eb16729c61d818ec7a48d17792fc73f2503fc099e9f",
-   "refuter": "ad70480ebe1b14735a6b6829a56049b3c65f8f4a3b2589a3613cf97dc1f50b72"
+   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
+   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
   },
   "imported": {
-   "reader": "94815f3bf4cd568f64cbe315cf8b1b592a7d93edbc8924c72b365b791ed3c8e0",
-   "refuter": "607df167764401bcfc24882d7e79dc3a402200f9ff903d3bf1a5caeace7fcd47"
+   "reader": "c774e75f8722f30fb9f71d15b9906b41cbcf228f0060ef3edcb3210e16fe88fd",
+   "refuter": "c8921e6d0ee546f5c2ce1158b292e7f6b5e314c0ccd4aeb6a6117595717f2488"
   }
  },
  "reader": {
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "seeded": true,
   "rule-id": "1985-GR-VI.6.23.4-6",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 SET {mnemonic-name-1}... TO {ON|OFF}... sets each external switch named through a SPECIAL-NAMES switch mnemonic, in written order, so that afterwards every switch-status condition-name of that switch (ON STATUS or OFF STATUS, in this or any program of the run unit that names the switch) evaluates to the set status; the witness covers switch-status conditions as EVALUATE subjects, not several mnemonics in one phrase, several phrases, the same switch twice, an OFF-only switch or another program's view.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Backend.CSharp/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches; src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Set; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get",
+  "requirement": "At --std 85, a format 3 SET {mnemonic-name-1}... TO {ON|OFF}, repeatable, must modify each named external switch so that its ON-status condition-name is true after TO ON and its OFF-status condition-name is true after TO OFF, run-unit wide; the witness covers one SET TO ON of one switch.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchStatement; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#setSwitchPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#EmitSetSwitches; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Set; src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#Get",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet",
-    "switches": "Edition.Cite picks the 1985, 2002, 2014 or 2023 wording of the SR5 refusal message only",
+    "switches": "the COBOL1757 citation text only (§1985:VI.6.23.3 SR5 vs the 2023 clause); binding is edition-invariant",
     "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataItemsRivalingSwitch",
-    "switches": "ConditionNamesShareTheDataNameSet: at 1985 a data item spelled like a switch-status condition-name makes the bare reference nonunique (refusal only; zero at later editions)",
-    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "",
-  "behaviour-differs-by-edition": "no: the switch store, the SET lowering (one Set call per receiver in written order) and the switch-status condition read are the same code at every edition.",
-  "witnesses-cover": "part: pb400_evaluate_condition_subject_forms covers switch-status conditions under EVALUATE; SET ON and OFF on a two-status switch, several mnemonics and phrases in one statement, the same switch set twice, an OFF-only and an ON-only switch, IF and EVALUATE reads, a PERFORMed paragraph's SET and a called program's view of the run-unit switch were probed here.",
+  "edition-search": "grep Edition/Version/ConstructRegistry over AlterSwitchEmitter.cs, SetAlterBinder#SwitchBindSet, SwitchStore.cs and the setSwitchStatement grammar rule: only diagnostic citation wording consults the edition.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb862_implementor_names sets one switch ON once; not several mnemonic-names in one phrase, several TO phrases in one statement, OFF, a later phrase overriding an earlier one, a SET in a contained program seen by its caller, or the SR5 refusals.",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c9set.cob",
-    "printed": "1 ON / 2 OFF / 3 OK / 4 SW2 ON / 5 LAST WINS / 6 SEEN AFTER PERFORM / 7 EVAL OFF",
-    "expected": "after SET SW1 TO ON, S1-ON true and S1-OFF false, and the reverse after OFF; SET SW1 SW3 TO ON SW2 TO OFF sets all three; an OFF-only switch set ON makes its OFF condition false; SET SW3 TO ON SW3 TO OFF leaves it off (written order); the status persists across PERFORM and is read by EVALUATE"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/c10call.cob",
-    "printed": "SUB SEES ON / CALLER OFF",
-    "expected": "a switch set ON by the caller is ON in a called program naming the same switch through its own mnemonic, and the callee's SET TO OFF is seen by the caller"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c4set.cob",
+    "printed": "A1 T (SET SW1 SW2 U3 TO ON); A2 T, A3 T, A4 T (SET SW1 TO OFF SW2 TO ON U3 TO OFF); A5 OFF (SET SW1 TO ON SW1 TO OFF); A6 ON; N1 OFF then A7 ON (a contained program's SET seen by its caller)",
+    "expected": "each switch reflects the ON/OFF phrase last applied to it (§1985:VI.6.23.4 GR6)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-a/src/r_set1.cob",
-    "printed": "COBOL1757 for SET CONS (a device mnemonic), SET D (a data item) and SET SWITCH-1 (an implementor-name) citing §1985:VI.6.23.3 SR5; COBOL1757 for SET S1-ON TO TRUE citing §1985:VI.6.23.3 SR6",
-    "expected": "only a switch mnemonic may be SET TO ON/OFF, and a switch-status condition-name is not a format 4 operand at 1985: all refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c4r1.cob",
+    "printed": "COBOL1757 SET device mnemonic TO ON refused (§1985:VI.6.23.3 SR5)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c4r2.cob",
+    "printed": "COBOL1757 SET switch mnemonic TO TRUE refused",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c4r3.cob",
+    "printed": "COBOL1757 SET condition-name TO ON refused (§1985:VI.6.23.3 SR5)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c4r4.cob",
+    "printed": "COBOL1757 SET data item TO ON refused",
+    "expected": "refused"
    }
   ],
   "citations": [
@@ -59,29 +74,17 @@
     "check": "OK  §1985:VI.6.23.4 GR6  (6.23.4 General Rules)  the text is in GR6"
    },
    {
-    "cite": "§1985:VI.6.3.1.4 p2",
-    "check": "OK  §1985:VI.6.3.1.4  (6.3.1.4 Switch-Status Condition)  the text is in the clause; it lies in p2"
-   },
-   {
     "cite": "§1985:VI.6.23.3 SR5",
     "check": "OK  §1985:VI.6.23.3 SR5  (6.23.3 Syntax Rules)  the text is in SR5"
    }
   ],
-  "notes": "SwitchBindSet resolves each receiver through the one mnemonic registry and keeps only switch rows, so EmitSetSwitches writes one run-unit SwitchStore.Set per receiver in source order; a switch-status condition-name binds to BoundSwitchCondition and renders as SwitchStore.Get (negated for an OFF STATUS name), so the condition reflects the last SET. The switch names, their settability and run-unit scope are implementor-defined (DOC-A.1-191).",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Format 3's repeated {mnemonic}... TO phrases apply left to right; the store is run-unit scoped, so a contained program's SET is seen by its caller. Classes a, e and f do not reach the statement (no data operand)."
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.23.4-6",
   "refutation": "UPHELD",
-  "classes": "c,d,e",
-  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/refute-1985-pb6832-a/src/x9set.cob at --std 85: a 1985 nested program (contained in the program whose SPECIAL-NAMES says SWITCH-1 IS SW1 ON STATUS IS S1-ON OFF STATUS IS S1-OFF) doing SET SW1 TO ON printed '0 INNER ON', and the container then printed '1 OUTER SEES ON / 1 OFF FALSE'; 'SET SW1 TO OFF SW1 TO ON' printed '2 ON' (phrases in written order). cite.py: 'OK  §1985:VI.6.23.4 GR6  (6.23.4 General Rules)  the text is in GR6'. AlterSwitchEmitter consults no edition (grep of Dialect|EditionContext|CobolVersion|Edition. found none).",
+  "classes": "b,c,d",
+  "evidence": "Read SwitchStore#Get/#Set (run-unit dictionary keyed by CobolNames.Comparer, initial status from COBOL_<NAME> read once, every switch settable per DOC-A.1-191, which answers SR5's implementor definition). Probes at --std 85 under refute-1985-pb6839-a: src/t1.cob with COBOL_SWITCH_7=on (runs/t1-001): initial ON seen (T1 ON); SET SW7 TO OFF overrides the external status (T2 OFF); a SEPARATELY compiled program naming the same switch in different letter case (`switch-7` lower case in the caller, `SWITCH-7` in the callee; `Switch-8 Is XSW8` mixed case) sees OFF (T3 NOT-ON) and its SET XSW7/XSW8 TO ON is seen by the caller's condition-names (T4 ON, T6 ON) - one switch per implementor-name across the run unit, case-insensitively. src/s1.cob (runs/s1-001): SET through one entry's mnemonic is seen by another entry's condition-name for the same switch (S5 ON); PERFORM UNTIL a switch condition terminates after SET TO OFF (S7 1); the callee's SET OFF reaches the caller (S9). The reader already covered multiple mnemonics/phrases, left-to-right override, contained programs and the SR5 refusals. cite.py: OK  §1985:VI.6.23.4 GR6 (6.23.4 General Rules) the text is in GR6; OK  §1985:VI.6.23.3 SR5 (6.23.3 Syntax Rules) the text is in SR5.",
   "edition-sites-missed": [],
   "corrected": ""
  },

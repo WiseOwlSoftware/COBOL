@@ -78,5 +78,37 @@
   "evidence": "I attacked the statement-specific timings the reader did not try. r4read.cob (r4read-003): READ F INTO W (RP:6), where RP is a field of the record. On the second read (RP 01 -> 04) the record landed at W(4:6) '...04BBBB...', so the modifier was evaluated after the record was read (§1985:VII.4.4.4 GR8b, applied through IV.4.3.8.4.4 GR3b). READ F INTO TE (RP) used the new RP (02). r4srch.cob: SEARCH WHEN TE (IX) (2:1) is re-evaluated at each index step (found at IX=3). PERFORM VARYING P UNTIL S (P:1) = 'E' -> P=05 K=04. PERFORM WITH TEST AFTER UNTIL S (P:2) -> P=03 K=02. SEARCH ... VARYING P WHEN TE (IX) (P:1) re-evaluates P at each step and prints NOTFOUND, which is correct (a P frozen at 1 would have matched TE(4)). EVALUATE S (P:1) is evaluated once at the start. cite.py: OK §1985:IV.4.3.8.4.4 GR3 'evaluated at the time subscripting would be evaluated if subscripts had been specified'; OK §1985:VII.4.4.4 GR8b 'evaluated after the record has been read'; OK §1985:VI.6.21.4 GR10c 'evaluated each time the condition is tested'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs#Freeze",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Freeze",
+   "digest": "703626f21f775f6958a7234c0956492917833a74a5f9544a9e7a4e33d78cf51c"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs#SenderFirst",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#SenderFirst",
+   "digest": "28dfcfa9188a8a2d22f4b9414b367a8cead8281024e61d700f2fb1bf9fafa930"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceIdentification.cs#Hoister",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Hoister",
+   "digest": "2fc87240d45b1516951d074c56a7c3c04f2f738931a9fa2816d6a176c24859ae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs#Read",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs#Read",
+   "digest": "d64ed55216a25a2f3ae6179148662caf858dec98dad8b222545b3bbcd1cd8393"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+   "digest": "bca993936713e090b512db5ab7f180e6cdb7bbb1f23ad42d2ef8e4dccce2c595"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/StringEmitter.cs#EmitUnstring",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+   "digest": "5c353a688d08900ef1416477a47198a581c3af4d361784661ee509eed204331f"
+  }
+ ]
 }

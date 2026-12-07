@@ -46,7 +46,7 @@ public sealed class SubscriptAdmissionDriftTests
     public void EverySegmentsOfCallSite_PassesTheOneSr2Predicate()
     {
         var sites = new List<(string File, string Args)>();
-        foreach (string file in new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+        foreach (string file in new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
                      .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string text = File.ReadAllText(file);
@@ -134,7 +134,7 @@ public sealed class SubscriptAdmissionDriftTests
     public void TheSr3ArityWalk_IsWrittenExactlyOnce()
     {
         var files = new List<string>();
-        foreach (string file in new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
+        foreach (string file in new[] { Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Compiler"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
                      .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
             string text = File.ReadAllText(file);

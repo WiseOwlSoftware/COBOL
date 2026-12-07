@@ -94,27 +94,27 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitGiving",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitGiving",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitGiving",
    "digest": "665a372495be6b6adf9334723cb72d225f30efac666db951b136f29422be724c"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#EmitInPlace",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#EmitInPlace",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitInPlace",
    "digest": "11f2cdd4d865d6a544e35a90cc7827c441b65d9d07a659aa325b4d4dadedbeec"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreArith",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ArithmeticEmitter.cs#StoreArith",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith",
    "digest": "74ced28ba3c9be5527ab7ce1fbfd34787c00c6c5a9988cfcd1f32fa129969111"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Combine",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Combine",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Combine",
    "digest": "3e63b48c32d0299d3bfb2df4cd403fefc191229392435722f2a82868b1e005d3"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Fold",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/NumericRenderer.cs#Fold",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Fold",
    "digest": "86d300c9f9a5c5e641f66165282259db52a15d4c9702c02b788c2832d600380b"
   }
  ]

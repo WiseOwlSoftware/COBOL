@@ -69,7 +69,7 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderNumericRelational",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Emit/ConditionRenderer.cs#RenderNumericRelational",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderNumericRelational",
    "digest": "8d439af20c4f5768760a39cec6e6beb83fc25aef10fd4977efed11a1e5b9a091"
   }
  ]

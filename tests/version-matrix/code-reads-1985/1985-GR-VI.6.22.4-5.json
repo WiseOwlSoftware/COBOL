@@ -57,17 +57,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
    "digest": "ac4f74a6847b28c85d6d408e2c13f03ee392d6a46a51dd8dbe915ec596913750"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitSearchWhens",
    "digest": "6cb0fad03519a15ca27b5494b56ee450e354a2d41a6ba3b82f97578fe7038cd6"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs#EmitStatementList",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/StatementEmitter.cs#EmitStatementList",
+   "to": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitStatementList",
    "digest": "d58fa2f24e10638baef927afaf3a91e369bccf3ca5c430356694ba9576558f73"
   }
  ]

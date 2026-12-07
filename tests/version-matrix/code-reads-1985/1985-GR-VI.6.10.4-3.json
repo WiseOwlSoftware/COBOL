@@ -84,5 +84,22 @@
   "evidence": "Read §1985:VI.6.10.4 GR1-GR9 and §1985:IV.4.2.2.2.3 (length rules 2 and 3, items 1-7 incl. symbolic-character IN alphabet-name) and AcceptDisplayEmitter.EmitDisplay + DisplayDeviceText.Of: one operand path, the UPON SYSERR arm changes only the sink (Console.Error), no edition switch. Probes at --std 85 (runs under refute-1985-pb5575-a/runs): E:/COBOL-coord/scratch/reread-1985-pb5575/out/refute-1985-pb5575-a/src/rd1.cob printed one occurrence for ZERO, ALL QUOTES, ALL \"A\"\"B\" (-> A\"B) UPON a SYSERR mnemonic (stderr), SPACES and ALL ZEROES UPON CONSOLE mnemonic with NO ADVANCING, SYMBOLIC CHARACTERS SQ IS 2 IN ALPH (alphabet \"Q\" \"R\" \"S\") -> [R][R], STAR SLASH ALL SLASH STAR -> [*//*], HIGH-VALUES alone with NO ADVANCING -> one character, SPACE W SPACE W SPACE -> ' ab  ab  ', QUOTE -> one quote. Class c refusals: rd2 DISPLAY ALL 5 -> COBOL5506 (IV.4.2.2.2.3 item 6: literal must be nonnumeric); rd3 ALL X\"41\" -> COBOL0900 hex literal requires 2002; rd4 ALL \"A\" & \"B\" and ALL N\"A\" -> COBOL0900. Citations: OK §1985:VI.6.10.4 GR3 (the text is in GR3); OK §1985:IV.4.2.2.2.3 (it lies in GRL2.2).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsDeviceString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsDeviceString",
+   "digest": "e3d0dd52bc0b27332012ec2f355fe6fad050d39559bc1fa094a967e5ab2ec070"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs#AsString",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
+   "digest": "9357086557b02bead8bc3e70fe9ab04b1e0730f482f66a6119658bfc78787eae"
+  }
+ ]
 }

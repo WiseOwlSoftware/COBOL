@@ -108,12 +108,12 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
    "digest": "60868358f20a43bc533012b3144e86139f5901e068a1689739f3596bc091f2f6"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReceivingStore.cs#CharacterPositions",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReceivingStore.cs#CharacterPositions",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#CharacterPositions",
    "digest": "ff76c44decfed452f72288ec21e39af69ce769d6d2628230a91a24a78618fd08"
   }
  ]

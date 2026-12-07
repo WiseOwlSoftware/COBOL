@@ -75,17 +75,17 @@
  "resited": [
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OoEmitter.cs#EmitExternalBackings",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/OoEmitter.cs#EmitExternalBackings",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitExternalBackings",
    "digest": "2fef460de5707166be3c61972126ab5256f39f0e84608e5279db2b758cfee179"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/DataEmitter.cs#ExternalCellSeed",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/DataEmitter.cs#ExternalCellSeed",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs#ExternalCellSeed",
    "digest": "d6d122b723119f34c083197189f4a18350e9387a064452f04c874293faf9f11c"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
-   "to": "src/WiseOwl.Cobol.Backend.CSharp/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
    "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
   }
  ]

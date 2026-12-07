@@ -33,7 +33,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         Regex.Replace(Regex.Replace(src, @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\n]*", "");
 
     private static IEnumerable<string> CompilerSources() =>
-        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
 
@@ -80,7 +80,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     [Fact]
     public void GroupMoveSender_NumericValue_SendsItsDigitsOnly_ThroughTheOneRule()
     {
-        string src = Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "StorageImage.cs");
+        string src = Src("WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs");
         var body = Regex.Match(src, @"public\s+static\s+string\s+GroupMoveSender\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
         Assert.True(body.Success, "StorageImage.GroupMoveSender is no longer recognizable");
@@ -112,13 +112,13 @@ public sealed class GroupMoveSenderChannelDriftTests
         foreach (string[] path in new[]
         {
             new[] { "WiseOwl.Cobol.Compiler", "Oo", "ActivationDescriptions.cs" },
-            new[] { "WiseOwl.Cobol.Backend.CSharp", "Verbs", "CallEmitter.cs" },
-            new[] { "WiseOwl.Cobol.Backend.CSharp", "Emit", "StorageImage.cs" },
+            new[] { "WiseOwl.Cobol.Lowering", "Verbs", "CallEmitter.cs" },
+            new[] { "WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs" },
             new[] { "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs" },
         })
             Assert.Contains("IsNumericFunctionValue: true", Src(path));
         // The INVOKE lane carries the fact from the binder to the emitter beside the expression it qualifies.
-        Assert.Contains("ContentFunctionValue", Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "OoEmitter.cs"));
+        Assert.Contains("ContentFunctionValue", Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs"));
     }
 
     /// <summary>⛔ A PARENTHESIZED FUNCTION IS AN ARITHMETIC EXPRESSION, WHATEVER TREE IT BINDS TO (kb/Work PB3678). The expression
@@ -189,7 +189,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     [Fact]
     public void RepresentationCodec_IsWrittenOnce_AndReadByBothTheSenderAndTheConverter()
     {
-        string src = Src("WiseOwl.Cobol.Backend.CSharp", "Emit", "StorageImage.cs");
+        string src = Src("WiseOwl.Cobol.Lowering", "Emit", "StorageImage.cs");
         var codec = Regex.Match(src, @"private\s+static\s+string\s+RepresentationOfText\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
         Assert.True(codec.Success, "StorageImage.RepresentationOfText is no longer recognizable");
@@ -272,7 +272,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         Assert.Matches(@"BoundStringLiteral\?\s+StringLiteral\b", record);
         string binder = Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs");
         Assert.DoesNotMatch(@"new\s+BoundInvokeArg\([^;]*\.Value\s*,\s*WriteBack", binder);
-        string emitter = Src("WiseOwl.Cobol.Backend.CSharp", "Verbs", "OoEmitter.cs");
+        string emitter = Src("WiseOwl.Cobol.Lowering", "Verbs", "OoEmitter.cs");
         Assert.DoesNotMatch(@"new\s+BoundStringLiteral\(\s*slit\s*\)", emitter);
     }
 }
