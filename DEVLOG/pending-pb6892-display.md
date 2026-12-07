@@ -13,3 +13,9 @@ printed line. `DisplayNodesTests` holds the shape.
 Proof: `python scripts/arch/compare_oracle.py --conversion --families Display` printed `=== ARCH-ORACLE: CONVERSION — 7603 of 24324
 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 70b5f0184e5e, new
 64b4203335d5-dirty) ===`, exit 0 (7,603 CONVERTED, no IL or diagnostics change).
+
+Re-recorded after the oracle showed the Roslyn IL identical (DESIGN-test-build-ci section 3.3), each moved only by the explicit
+`(Int128)(…)` widening B2 writes into `CobolNum.DisplayDecimal`'s argument (and one subscript's `(Occurrence)` cast):
+`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/` `char_arithmetic.85`, `char_initialize.85`, `char_intrinsics.85`,
+`char_move_basic.85`, `char_occurs.85`, `char_perform.85`, `char_redefines.85`, `char_string_ops.85` and `char_typedef.2002`
+(`.g.cs.txt`), with `WISEOWL_COBOL_UPDATE_SNAPSHOTS=1` on `EmittedCSharpSnapshotTests` alone.
