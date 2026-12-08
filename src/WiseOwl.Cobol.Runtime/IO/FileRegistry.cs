@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The run-unit file-connector registry (DESIGN-runtime-library §2.2): ONE lookup keyed by COBOL file-name over
 /// the polymorphic <see cref="FileConnector"/> — no sequential-first probe, no <c>Keyed*</c> fallthrough (the
 /// former second dispatch mechanism, deleted per the singular-pattern rule). Owns the GC deferred-close queue
-/// (per-object connectors, §2023:9.1.4), the per-object instance-key mint (M2-OO-1i), the CLOSE-WITH-LOCK set, the
+/// (per-object connectors, §2023:9.3.1), the per-object instance-key mint (M2-OO-1i), the CLOSE-WITH-LOCK set, the
 /// per-connector declared sharing postures, and the <see cref="PhysicalFileTable"/> (§2023:9.1.15/§2023:9.1.16). The
 /// static <see cref="CobolFile"/> facade (the emitted surface) is a pure delegator onto this instance.
 /// Verbs whose statement forms are organization-specific keep their organization checks here: a sequential-only
@@ -142,8 +142,8 @@ public sealed class FileRegistry
         while (_pendingObjectClose.TryDequeue(out var k)) CloseAndDrop(k);
     }
 
-    /// <summary>Mint a UNIQUE per-object connector key for an instance file (M2-OO-1i, ISO §2023:9.1.4 — one connector
-    /// per object instance): <paramref name="baseKey"/> suffixed with a monotone <c>#N</c>. Deterministic within
+    /// <summary>Mint a UNIQUE per-object connector key for an instance file (M2-OO-1i, ISO §2023:9.3.1 — "Each object contains its own
+    /// instance of data and file connectors"): <paramref name="baseKey"/> suffixed with a monotone <c>#N</c>. Deterministic within
     /// a run unit (the counter resets in <see cref="Reset"/>).</summary>
     public string MintInstanceKey(string baseKey) =>
         baseKey + "#" + System.Threading.Interlocked.Increment(ref _instSeq)

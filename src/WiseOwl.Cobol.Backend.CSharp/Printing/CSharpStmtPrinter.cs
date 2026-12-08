@@ -127,6 +127,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Goto or Return or Throw or Rethrow => false,
         Block b => b.Statements.LastOrDefault(s => s is not UnconvertedStatements { Recording.IsEmpty: true }) is not { } last || Completes(last),
         StatementScope s => Completes(s.Body),
+        DisplayClassDecl d => Completes(d.Scope),
         If { Else: { } otherwise } i => Completes(i.Then) || Completes(otherwise),
         // a try ends where its body or a catch does, and only if its finally does (ECMA-334 clause 13.11; kb/Work PB6908: a USE case's selection scope, `try { return …; } finally { … }`)
         Try t => (Completes(t.Body) || t.Catches.Any(c => Completes(c.Body))) && (t.Finally is null || Completes(t.Finally)),
@@ -199,7 +200,16 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return true;
     }
 
-    bool IEmitStmtVisitor<bool>.Visit(DisplayClassDecl n) => throw Unbuilt(n);
+    /// <summary>⛔ A CLOSURE ENVIRONMENT (kb/Work PB6912): C# makes the display class itself from the locals its lambdas capture, so the environment prints as those locals, each
+    /// declared with no initializer (<c>T name;</c>, no IL: the tree stores each before it is read, which the checker holds, so Roslyn stores nothing the tree does not), then
+    /// its scope's statements at the environment's own indentation (the environment is no C# block: the locals' scope is the enclosing block, where the emitters declared
+    /// them). A <see cref="CapturedPlace"/> prints as the local's name.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(DisplayClassDecl n)
+    {
+        foreach (var field in n.Fields) writer.Line($"{CSharpTypeText.Of(field.Type)} {field.Name};");
+        foreach (var inner in n.Scope.Statements) Statement(inner);
+        return true;
+    }
 
     bool IEmitStmtVisitor<bool>.Visit(UnconvertedStatements n)
     {
