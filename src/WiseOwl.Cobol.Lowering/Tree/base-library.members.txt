@@ -39,7 +39,7 @@ static [System.Runtime]System.String::op_Inequality(string,string)bool
 # occurrences are filled with "" (Array.Fill); a dynamic-capacity table's occurrences are concatenated in a StringBuilder; the carrier's kept
 # components are cloned (Array.Clone); a description's fresh cell is its factory's Invoke, a cell table's occurrences a Span read by index; an
 # unsigned 16-byte item's bits cross as UInt128 (Int128's explicit operator); the entry's two-ref alias test is Unsafe.AreSame, an OPTIONAL value
-# formal's value GetValueOrDefault, and a formal list of none Array.Empty.
+# formal's value GetValueOrDefault and its omission !HasValue, and a formal list of none Array.Empty.
 instance [System.Runtime]System.String::.ctor(char,i4)void
 instance [System.Runtime]System.String::.ctor(char[])void
 instance [System.Runtime]System.String::.ctor(char[],i4,i4)void
@@ -62,3 +62,4 @@ static [System.Runtime]System.Int128::op_Implicit(i4)~[System.Runtime]System.Int
 static [System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)~[System.Runtime]System.UInt128
 static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AreSame`1(!!0&,!!0&)bool
 instance [System.Runtime]System.Nullable`1::GetValueOrDefault()!0
+instance [System.Runtime]System.Nullable`1::get_HasValue()bool

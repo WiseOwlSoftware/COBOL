@@ -29,7 +29,17 @@ internal sealed class GroupAtomTable
 
     /// <summary>The C# expression naming the field that holds <paramref name="atoms"/>; the first use of a shape adds
     /// the field.</summary>
-    public string Ref(GroupAtom[] atoms)
+    public string Ref(GroupAtom[] atoms) => $"{ClassName}.{Field(atoms)}";
+
+    /// <summary>The node of <see cref="Ref"/>: a read of the static field that holds <paramref name="atoms"/> (kb/Work PB6912: the host entry's <c>Call</c>
+    /// states a variable-length record's area shape).</summary>
+    public EmitExpr RefNode(EmitBuilder b, GroupAtom[] atoms) => b.Load(b.FieldAt(null, new FieldRef(TableType, Field(atoms), ArrayOfAtoms, true)));
+
+    private static readonly ModuleType TableType = new(ClassName);
+    private static readonly ArrayType ArrayOfAtoms = new(RuntimeRefs.Types.GroupAtom);
+
+    /// <summary>The name of the field that holds <paramref name="atoms"/>; the first use of a shape adds the field.</summary>
+    private string Field(GroupAtom[] atoms)
     {
         var array = ActivationDescriptionTree.Atoms(atoms);
         string key = EmitTreeDump.Dump(array);
@@ -39,17 +49,18 @@ internal sealed class GroupAtomTable
             _fieldOfShape[key] = field;
             _fields.Add((field, array));
         }
-        return $"{ClassName}.{field}";
+        return field;
     }
 
-    /// <summary>Write the class holding every array <see cref="Ref"/> named — nothing when none was. Called once, after the
-    /// last unit has been emitted.</summary>
+    /// <summary>Declare the class holding every array <see cref="Ref"/> named — nothing when none was — as an emit-tree type (kb/Work PB6912): a node may then
+    /// name its fields (<see cref="RefNode"/>). Called once, after the last unit has been emitted.</summary>
     public void Emit(CodeWriter w)
     {
         if (_fields.Count == 0) return;
-        using (w.Block($"internal static class {ClassName}"))
-            foreach (var (field, array) in _fields)
-                w.Line($"internal static readonly {nameof(GroupAtom)}[] {field} = {EmitHole.Text(array)};");
-        w.Line();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        w.Declare(b.Stamp(new TypeDecl(ClassName, TypeDeclKind.StaticClass, Visibility.Internal, [],
+            [.. _fields.Select(f => (EmitMember)b.Stamp(new FieldDecl(f.Field, ArrayOfAtoms, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Internal, [], f.Array)))],
+            [])));
     }
 }
