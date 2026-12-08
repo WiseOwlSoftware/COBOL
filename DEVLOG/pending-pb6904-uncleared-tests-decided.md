@@ -1,4 +1,4 @@
-## PB6904: the 69 accepted-but-uncleared 1985 tests are decided: seven cleared, 62 kept out with their reasons
+## PB6904: the 69 accepted-but-uncleared 1985 tests are decided: nine cleared, 60 kept out with their reasons
 
 **What it was.** `suite_status --edition 85` read rows 791, and 99 of those rows were `accepted-uncleared`: the only tests naming
 them were 69 `cases/` tests that accept at 85 and carried a bare `portable: unverified` with no reason. This change decides each
@@ -12,7 +12,7 @@ VI.5.14.4 GR3/GR4/GR9), the device form of DISPLAY and ACCEPT (§1985:VI.6.10.4 
 (§1985:IV.7.2), SYNCHRONIZED positioning (§1985:VI.5.13.4 GR2), the debugging object time switch (§1985:XV.1.3.4), and, by the
 status reading (`status_reads.py --edition 85 --record`, five verdicts `continues`), the run going on past a critical I-O status
 (§1985:VII.1.3.5, C.2 item 43). A test the lint refused went back to `portable: unverified` with a `kb/Work PB6904: NOT PORTABLE.`
-block in its header naming those rules (every quotation checked with `cite.py --check`); 62 are kept out this way.
+block in its header naming those rules (every quotation checked with `cite.py --check`); 60 are kept out this way.
 
 **The five cleared** (all five run at `--std 85` and match their `.out`; GnuCOBOL at `-std=cobol85` is recorded for each):
 - `pb1279_redefines_within_occurs`: L7 read GA(1,1), an item with no VALUE clause, as spaces; its initial value "is undefined"
@@ -28,7 +28,7 @@ block in its header naming those rules (every quotation checked with `cite.py --
 A rewrite of `l1c10_figurative_space_quote_zero_chars` (the ORD leg to an equality leg) was tried and withdrawn: the inventory names
 the test as a witness of DOC-A.1-74, whose values are the ORD positions, and `generate.py` refuses the test when `rules` drops it.
 
-**Result.** `suite_status --edition 85`: rows 791 to 779 (accepted-uncleared 99 to 87), points, NIST, second compiler and
+**Result.** `suite_status --edition 85`: rows 791 to 777 (accepted-uncleared 99 to 85), points, NIST, second compiler and
 transcription unchanged. The status-read record lost the five `continues` entries it briefly held; the GnuCOBOL baseline gained the
 five cleared tests and its 2002 half re-recorded with one improvement (pb1279).
 
@@ -61,10 +61,17 @@ BASELINE RECORDED; `measurements.py record` RECORDED at 85 and 2002.
 `pb1023_write_advancing_count` (COMP-3 to PACKED-DECIMAL, its LINAGE-COUNTER lines re-derived from §1985:VII.3.7.4 GR9c.2 and GR9d;
 the only witness of `1985-SR-VII.4.7.3-4`) and `g85_f08_06` (its items carry SIGN clauses, so §1985:VI.5.12.4 GR5a governs, not GR4;
 two DISPLAYs of group pieces became comparisons; the only witness of `1985-GR-VI.5.12.4-5`); both PASS under GnuCOBOL at 85. A sweep
-of the other kept-out tests found no further one-word rewrite. pb5790 cites GR5c. The convention for the native order is decided and
+of the other kept-out tests for one-word rewrites found none. pb5790 cites GR5c. The convention for the native order is decided and
 recorded in DESIGN-conformance-suite.md section 3.3: 1985 fixes no order and no contiguity in the native character set or collating
 sequence (§1985:III.2 p179, p180), so a CLASS THRU class of alphanumeric literals holds for certain only its two end characters
 (§1985:VI.4.5.4 GR10). Thirteen portable tests with a CLASS THRU phrase were read under it and rewritten to read only end
 characters or a listed class (five lost a leg that needed a character outside a run), and `pb3153_inherited_special_names_words`
 no longer shows the character at native ordinal 66. `measurements.bucket_of` now finds a diagnostic by its line and tag, so a
 garbled cobc source name holding a colon stays out of the bucket (self-test arm added).
+
+**Review round 2** (acct2-r19b). `g85_f12_02` is cleared: its reason named a hardware device and GR4, but it uses only format 2
+ACCEPT (§1985:VI.6.5.4 GR6), and its one signed receiver is now SIGN LEADING SEPARATE. `pb5790-sign-separate-blank-when-zero-85` is
+cleared by removing its DISPLAY of WE, an embedded sign under BLANK WHEN ZERO; the proposed `IF WE = -7` was not portable, because the
+item is numeric edited (§1985:VI.5.4.4 GR2) and compares as a nonnumeric operand (§1985:VI.6.3.1.1.2 GR1). A whole-set sweep (every
+kept-out test unmarked at once on a scratch checkout, each refusal read) found no other test whose only refusal a rewrite removes.
+Rows 779 to 777; GnuCOBOL 85: g85_f12_02 PASS, pb5790 FAIL (S beside BLANK WHEN ZERO refused; adjudication already recorded).
