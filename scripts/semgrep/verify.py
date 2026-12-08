@@ -191,17 +191,31 @@ def rule_regexes(config_text: str) -> dict[str, str]:
     return out
 
 
+#: The rules that do NOT skip a comment or a string literal, each with why (kb/Work PB6913). Every other rule bans CODE, so a
+#: comment that names the banned thing is no violation: it opens with `(?m)^` + CODE_PREFIX, and check 0 refuses one that does
+#: not (the no-biginteger rule counted two comment lines of Pow10.cs as violations because it had no prefix).
+TEXT_SPAN_RULES = {
+    "wiseowl-cobol-no-silent-todo": "it matches the marker inside a `//` comment, which is where a TODO lives",
+    "wiseowl-cobol-integer-value-cast-narrowed": "it matches the generated C# a lowering writes INSIDE a string literal",
+}
+
+
 def prefix_drift(config_text: str) -> list[str]:
-    """Check 0: a rule whose regex opens `(?m)^(?:` (a prefix that walks the line) must open with `(?m)^` + CODE_PREFIX
-    exactly, and none may use the tempered form `(?:(?!//)[^\\n])*?`, which rules a match out after a `//` inside a string
-    literal (kb/Work PB4474). The rules that skip a comment share one text, which the YAML cannot interpolate."""
+    """Check 0: every rule's regex opens with `(?m)^` + CODE_PREFIX exactly, except the TEXT_SPAN_RULES, and none may use
+    the tempered form `(?:(?!//)[^\\n])*?`, which rules a match out after a `//` inside a string literal (kb/Work PB4474,
+    PB6913). The rules that skip a comment share one text, which the YAML cannot interpolate."""
     problems = []
-    for rid, rx in rule_regexes(config_text).items():
+    regexes = rule_regexes(config_text)
+    for rid, rx in regexes.items():
         if "(?!//)" in rx:
             problems.append(f"{rid}: uses the tempered `(?!//)` prefix, which hides a violation after a `//` inside a "
                             "string; begin with verify.CODE_PREFIX")
-        elif rx.startswith("(?m)^(?:") and not rx.startswith("(?m)^" + CODE_PREFIX):
-            problems.append(f"{rid}: its line prefix differs from verify.CODE_PREFIX")
+        elif rid in TEXT_SPAN_RULES:
+            if rx.startswith("(?m)^" + CODE_PREFIX):
+                problems.append(f"{rid}: is a TEXT_SPAN_RULES rule ({TEXT_SPAN_RULES[rid]}) yet skips comments and strings")
+        elif not rx.startswith("(?m)^" + CODE_PREFIX):
+            problems.append(f"{rid}: bans code, so it must open with `(?m)^` + verify.CODE_PREFIX (a comment naming the "
+                            "banned thing is no violation), or be listed in TEXT_SPAN_RULES with why")
     return problems
 
 
@@ -534,6 +548,15 @@ def self_test() -> int:
                "  - id: old\n    pattern-regex: '(?m)^(?:(?!//)[^\\n])*?decimal'\n"
                "  - id: own\n    pattern-regex: '(?m)^(?:[^/])*?decimal'\n"
                "  - id: ok\n    pattern-regex: '(?m)^" + CODE_PREFIX + "decimal'\n")], ["old", "own"])
+    # kb/Work PB6913: a rule that bans code and opens with no prefix counts a comment that names the banned thing
+    expect("a code rule with no line prefix is refused; a TEXT_SPAN_RULES rule without one is not, and one with it is",
+           [r.split(":")[0] for r in prefix_drift(
+               "  - id: bare\n    pattern-regex: '(?<![A-Za-z0-9_])BigInteger\\b'\n"
+               "  - id: wiseowl-cobol-no-silent-todo\n    pattern-regex: '(?m)^(?!\\s*///).*//[ \\t]*TODO\\b'\n"
+               "  - id: wiseowl-cobol-integer-value-cast-narrowed\n    pattern-regex: '(?m)^" + CODE_PREFIX + "x'\n")],
+           ["bare", "wiseowl-cobol-integer-value-cast-narrowed"])
+    expect("every TEXT_SPAN_RULES id names a rule of the real invariants.yml",
+           sorted(set(TEXT_SPAN_RULES) - set(rule_regexes(config_text))), [])
     # The line controls of Violations.cs, through the rules' real regexes (Python's `re` reads them as PCRE does here), so
     # CI's audits, which have no semgrep, still hold the string / char / comment behavior of the prefix.
     regexes = {rid: re.compile(rx) for rid, rx in rule_regexes(config_text).items()}
