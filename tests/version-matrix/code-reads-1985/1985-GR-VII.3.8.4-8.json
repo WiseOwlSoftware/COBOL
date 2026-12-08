@@ -75,5 +75,32 @@
   "evidence": "Probe refute-1985-121/src/dnr1.cob (dnr1-001) at --std 85, FROM 1 TO 12 DEPENDING ON L over an ODO record R (RN PIC 9 + RT OCCURS 1 TO 11) and R2 X(12): WRITE R with RN=3 (ODO size 4) and L=7 wrote 7 positions (read back L=07 3QQQQQQ): data-name-1, not the ODO, sizes the record (GR10 a); WRITE R2 FROM SRC with L=5 wrote ABCDE (L=05); L unchanged by each WRITE (GR9). Data-name-1 in the LINKAGE SECTION of a called program (SR4 allows it): OPEN EXTEND, WRITE G1 with LK=4 wrote SUBR, LK unchanged. cite.py: OK §1985:VII.3.8.4 GR10a; OK §1985:VII.3.8.3 SR4. No edition arm on the size read; the reader's RELEASE arm (DialectLevel<2002) governs only the out-of-range outcome, GR10's last paragraph.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingDepending",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingDepending",
+   "digest": "0f260c01d83b7e15ca1d1762dc814b23215793e5c37742ebeb2fd4a30a78311f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitWrite",
+   "digest": "a87e8596cf6e7c9f4f244e33a5663a05b69e54a7bf1bcb41a9e21601993de56d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RewriteLengthArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#RewriteLengthArg",
+   "digest": "d9d6ba36aeab9e37686325ccdc49d3d5aacf553212ab549f02f9d563a3044efb"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+   "digest": "bbc95733227df484c1943a9f460ab3ded8c25158b82ad4fa6ea9f84b3c306463"
+  }
+ ]
 }

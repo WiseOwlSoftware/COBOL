@@ -37,6 +37,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// at most four exact comparisons, which ride <see cref="CobolFloat.TryExactScaled"/>'s allocation-free carrier
 /// path for every PICTURE-shaped scale; the tie test is integer arithmetic.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class FloatResultant
 {
     // ── The entry points, one per value carrier; each has an UNCHECKED form (the no-phrase store) and a CHECKED
@@ -45,11 +46,13 @@ public static class FloatResultant
     /// <summary>The unchecked landing of a binary64 intermediate: the mode-rounded value (an overflow lands as ISO/IEC
     /// 60559's overflow result for the mode — the no-phrase disposition, CONFORMANCE.md DOC-A.1-70), and a
     /// PROHIBITED-inexact value raises (<see cref="Unchecked"/>).</summary>
+    [GeneratedCodeCallable]
     public static double FromReal(double v, CobolRounding mode, bool single) =>
         Unchecked(LandReal(v, mode, single, out Outcome o), o, mode);
 
     /// <summary>The checked landing of a binary64 intermediate: <c>false</c> is the size error condition —
     /// §2023:14.7.5 case 3 (further from zero than the resultant permits) or §2023:14.7.4.3 GR7 (PROHIBITED, inexact).</summary>
+    [GeneratedCodeCallable]
     public static bool TryFromReal(double v, CobolRounding mode, bool single, out double landed)
     {
         landed = LandReal(v, mode, single, out Outcome o);
@@ -57,10 +60,12 @@ public static class FloatResultant
     }
 
     /// <summary>The unchecked landing of an exact scaled value <c>unscaled × 10^(−scale)</c>.</summary>
+    [GeneratedCodeCallable]
     public static double FromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
         Unchecked(LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
+    [GeneratedCodeCallable]
     public static bool TryFromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single, out double landed)
     {
         landed = LandExact(unscaled < 0, CobolDec.UAbs(unscaled), scale, mode, single, out Outcome o);
@@ -81,10 +86,12 @@ public static class FloatResultant
 
     /// <summary>The unchecked landing of an SDIDI <c>Sig × 10^Exp</c> (exact — its significand never exceeds 34
     /// digits, so its magnitude always fits the carrier).</summary>
+    [GeneratedCodeCallable]
     public static double FromDec(CobolDec v, CobolRounding mode, bool single) =>
         Unchecked(LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
+    [GeneratedCodeCallable]
     public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, out double landed)
     {
         landed = LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
@@ -95,6 +102,7 @@ public static class FloatResultant
     /// whichever form holds it: a float item's 41-digit binary expansion lands as the item (the SDIDI's 34-digit image of it, truncated,
     /// sat one binary64 below), and a value past the 256-bit form lands from its arbitrary-precision integer. An engine's APPROXIMATION
     /// that entered the exact lane (<see cref="CobolExact.FromApproximation"/>) lands as the binary64 it is.</summary>
+    [GeneratedCodeCallable]
     public static double FromExact(CobolExact v, CobolRounding mode, bool single) =>
         Unchecked(LandExactValue(v, mode, single, out Outcome o), o, mode);
 
@@ -113,6 +121,7 @@ public static class FloatResultant
     //    (kb/Work PB1114). ──
 
     /// <summary>The raising landing of a binary64 intermediate.</summary>
+    [GeneratedCodeCallable]
     public static double FromRealOrRaise(double v, CobolRounding mode, bool single) =>
         TryFromReal(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
@@ -129,6 +138,7 @@ public static class FloatResultant
         TryFromDec(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 
     /// <summary>The raising landing of an exact native value.</summary>
+    [GeneratedCodeCallable]
     public static double FromExactOrRaise(CobolExact v, CobolRounding mode, bool single) =>
         TryFromExact(v, mode, single, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single);
 

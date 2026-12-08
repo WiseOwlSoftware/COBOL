@@ -73,5 +73,12 @@
   "evidence": "Attack: the fill must be in place before the sort compares keys, not only in the returned image the reader displayed. Probe refute-1985-r75-i/src/sortk.cob --std 85 (runs/sortk-001): fixed SD of 20 with key SK at 11-20 DESCENDING, USING a fixed-20 file (keys ALL '!' and LOW-VALUES), a fixed-10 file and a RECORD VARYING file whose 10-char record has stale Z beyond its length: printed 1-BANG [!!!!!!!!!!] / 2-SHORT [spaces] / 3-STALE-ZZ [spaces] / 1-LOW LOW - the short records sort as space keys (between '!' and LOW-VALUES), so the fill is spaces and precedes the comparison; stale bytes do not leak. A Format 1 SD wider than its record description (RECORD CONTAINS 25, 01 of 20) took USING records of 10 without complaint (runs/sortr-001). An SD with no RECORD clause is fixed or variable by implementor choice (§1985 II.2.1.4.3), so no reading of that form can overturn. cite.py: OK §1985:XI.4.4.4 GR1; OK §1985:VII.3.8.4 GR3; OK §1985:VII.3.8.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
+   "digest": "d54c73a8d7d780dab902a0bc1a4837938ea92e4713ae44e396172f6d63451f68"
+  }
+ ]
 }

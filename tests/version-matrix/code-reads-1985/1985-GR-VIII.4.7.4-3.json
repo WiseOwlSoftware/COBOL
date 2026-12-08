@@ -65,5 +65,12 @@
   "evidence": "EmitStart's relative arm passes only the record number; RelativeConnector.Start/StartAt set only the FPI and status. Probe q1ext.cob at --std 85, record with OCCURS 1 TO 5 DEPENDING ON R-CNT inside the record, area set to '4WXYZ': failed START (23) -> '4WXYZ CNT=4'; successful START (00) -> '4WXYZ CNT=4'; RK also unchanged (0009 / 0001); the following READ NEXT then delivers '2DE CNT=2'. Also START on a file open EXTEND (47) changed nothing visible. cite.py: 'OK  §1985:VIII.4.7.4 GR3 ... the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

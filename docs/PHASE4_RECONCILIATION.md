@@ -762,7 +762,7 @@ both ways); negative corpus +1 (based-level-05).
   **Representation (feedback_singular_pattern — ONE literal node per job):** `BoundStringLiteral`
   (Bound/BoundTree.cs:93) gains `PicCategory Category { get; init; } = PicCategory.Alphanumeric`; same prop on
   `BoundAllLiteral` (:164). NO new bound-literal classes. **Decode helper**: extend `EmitText.DecodeCobolString`
-  (CodeGen/Emit/EmitCore.cs:99–101) and `DataBinder.DecodeString` (DataBinder.cs:529) to strip a leading
+  (Backend.CSharp/Emit/EmitCore.cs:99–101) and `DataBinder.DecodeString` (DataBinder.cs:529) to strip a leading
   `N`/`B` (case-insensitive) when followed by the opening quote — safe (no other raw shape starts `N"`/`B"`).
   **Chokepoint arms** at `LiteralOperand` (StatementBinder.cs:937–943): `nn?.NATLIT()` ⇒
   `Check("national-data-2002")` + Latin-1 guard (any char > U+00FF ⇒ **COBOL0814**, the staged non-Latin-1
@@ -960,10 +960,10 @@ both ways); negative corpus +1 (based-level-05).
   [brief]; StatementBinder.Call.cs :68, :183 [brief]; StatementBinder.Oo.cs :986–1008;
   StatementBinder.MoveFigurative.cs :42–125 (:44–59 0809 SR1 precedent), :140–146; StatementBinder.Initialize.cs
   :36, :189–200, :206–215, :233–246; Bound/BoundTree.cs :93, :164 [brief]; CSharpEmitter.cs :467–474, :476–493,
-  :510–529, :551–570, :692–698, :701–762 (:709–715, :738–758); CodeGen/Emit/ConditionRenderer.cs :38–76
-  (:67–69), :81+; CodeGen/Emit/OperandText.cs :17–33, :37–47 (:41), :49–100 (:97); CodeGen/Emit/FieldEmitter.cs
-  :122–152 (:137–151), :174–228, :335–382 (:343, :376–377), :404–428; CodeGen/Emit/EmitCore.cs :89–101,
-  :103–115; CodeGen/Emit/NumericRenderer.cs (AsNum field-category dispatch — sweep site); Binding/DataItem.cs
+  :510–529, :551–570, :692–698, :701–762 (:709–715, :738–758); Backend.CSharp/Emit/ConditionRenderer.cs :38–76
+  (:67–69), :81+; Backend.CSharp/Emit/OperandText.cs :17–33, :37–47 (:41), :49–100 (:97); Backend.CSharp/Emit/FieldEmitter.cs
+  :122–152 (:137–151), :174–228, :335–382 (:343, :376–377), :404–428; Backend.CSharp/Emit/EmitCore.cs :89–101,
+  :103–115; Backend.CSharp/Emit/NumericRenderer.cs (AsNum field-category dispatch — sweep site); Binding/DataItem.cs
   :142–145, :160–164, :172–189, :193; Binding/DataBinder.cs :529, :667–668, :685–743 (:688, :729–743), :855
   [brief], :971–1042, :1050–1063, :1068–1099; Binding/DataBinder.Linkage.cs :205–223, :232–259;
   Runtime/Text/CobolString.cs :17–26, :34–44, :52–62, :68–79, :88–99; Runtime/Text/CobolClass.cs [brief];
@@ -1330,7 +1330,7 @@ binding. Guard re-green (556 integration, the 31 all pass). As-built vs the desi
   that never enters the numeric channel; the LoudValue defaults are the correct staging — note in code);
   `OperandText.AsString/IsString` (:17–47) — `BoundBoolOperand` correctly hits the loud default / returns false
   (a boolean EXPRESSION is not a DISPLAY/MOVE operand — MOVE takes identifiers/literals only; note in code).
-- **Emitter + runtime.** New `CodeGen\Emit\BooleanRenderer.cs`: `Render(BoundBoolExpr)` → side-effect-free C#
+- **Emitter + runtime.** New `Backend.CSharp\Emit\BooleanRenderer.cs`: `Render(BoundBoolExpr)` → side-effect-free C#
   over `CobolBool` — `BoundBoolBinary` ⇒ `CobolBool.And/Or/Xor(l, r)`; an ALL side (rule 4 guarantees at most
   one) ⇒ `CobolBool.AndAll/OrAll/XorAll(concrete, bits)` (no double-render of the concrete side — intrinsic/UDF
   operands must evaluate once); `BoundBoolNot` ⇒ `CobolBool.Not(…)`; ref ⇒ `Place.Read()`; literal ⇒
@@ -1494,10 +1494,10 @@ binding. Guard re-green (556 integration, the 31 all pass). As-built vs the desi
 
 | ItemId | Title | CatalogMark | GreenfieldStatus | Evidence | Phase4Track | Notes |
 |---|---|---|---|---|---|---|
-| M2-PROC-1 | INITIALIZE …TO VALUE/DEFAULT/WITH FILLER | done | LANDED | **Verified:** InitializeBinder.cs (Binding/Procedure/Verbs/) + InitializeEmitter.cs (CodeGen/Verbs/); initialize_phrases.cob ENABLED | none | Re-implemented greenfield; pre-85 phrases gated 0830-0835. |
+| M2-PROC-1 | INITIALIZE …TO VALUE/DEFAULT/WITH FILLER | done | LANDED | **Verified:** InitializeBinder.cs (Binding/Procedure/Verbs/) + InitializeEmitter.cs (Backend.CSharp/Verbs/); initialize_phrases.cob ENABLED | none | Re-implemented greenfield; pre-85 phrases gated 0830-0835. |
 | M2-PROC-2 | INSPECT …BACKWARD | done | LANDED | **Verified:** InspectBinder.cs (Binding/Procedure/Verbs/) Backward flag, gated 2023 via COBOL0845; inspect_backward.cob ENABLED (2023 manifest) | none | Gated 2023 (not 2002); ISO annex E.3.3 #34. |
 | M2-PROC-3 | VALIDATE statement + validation clauses | open | OBSOLETE | **Verified:** zero VALIDATE grammar hits; council decision-3 = documented non-support is conformance-legal (F.2 #5 obsolete) | phase 7 | By design. Residual = a flag-obsolete WARNING row (Phase 7). Currently bare parse error. |
-| M2-PROC-4 | Exception handling (RAISE/EC/>>TURN/RESUME/USE AFTER EXCEPTION) | open | LANDED | **Verified:** EcBinder.cs (Binding/Procedure/Verbs/), TurnState.cs (Binding/), EcEmitter.cs (CodeGen/); oo_ec_* ENABLED | none | Catalog stale-open; landed post-catalog. **The -N EC twins LANDED (P10 Step 11, 2026-07-16):** EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 (the ONLY two ISO defines) = `EcFunctions.FileN/LocationN`, the base renderings through the ONE `NationalOf` repertoire translator, result category National; `exception_file_n` ENABLED + `exception-file-n-2002` matrix row + the 85-window negative; the 2023 optional-argument form stays loud (VCR rows 68/69 → PHASE-13 Step 9). |
+| M2-PROC-4 | Exception handling (RAISE/EC/>>TURN/RESUME/USE AFTER EXCEPTION) | open | LANDED | **Verified:** EcBinder.cs (Binding/Procedure/Verbs/), TurnState.cs (Binding/), EcEmitter.cs (Backend.CSharp/); oo_ec_* ENABLED | none | Catalog stale-open; landed post-catalog. **The -N EC twins LANDED (P10 Step 11, 2026-07-16):** EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31 (the ONLY two ISO defines) = `EcFunctions.FileN/LocationN`, the base renderings through the ONE `NationalOf` repertoire translator, result category National; `exception_file_n` ENABLED + `exception-file-n-2002` matrix row + the 85-window negative; the 2023 optional-argument form stays loud (VCR rows 68/69 → PHASE-13 Step 9). |
 | M2-PROC-5 | ALLOCATE / FREE (based storage) | open | **LANDED (DEVLOG 617; GR7 complete DEVLOG 858)** | Both ALLOCATE formats (GR1 round-up / GR2 ≤0→NULL / GR6 zero-fill / GR3-GR4 based) + FREE's GR1 three-way (nonfatal EC-STORAGE-NOT-ALLOC through the TurnState-gated block; dangling aliases loud at Deref); pointer_alloc + allocate_initialized ENABLED byte-exact; allocate-2002/free-2002 matrix rows ACTIVE | none | **The based INITIALIZED GR7 lowering LANDED (P10 Step-6 slice, 2026-07-16):** the spec's INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT expansion via `InitializeBinder.BindAllocateInitialized` (a BoundSequence after the allocation); GR6/GR4b now runtime-byte-verified by `allocate_initialized`. |
 | M2-PROC-6 | GOBACK RETURNING (done); EXIT variants; CONTINUE AFTER (deferred) | partial | LANDED (+ EXIT FUNCTION) | **Verified:** BoundGoback ReturningSource+Raising (CallBinder.cs, Binding/Procedure/Verbs/), CallEmitGoback; goback_returning.cob ENABLED. **EXIT FUNCTION leg LANDED (Phase 4c):** UdfBindExitFunction → BoundGoback (the §2023:14.9.18.4 GR5 function-return synonym; RAISING tail rides GOBACK's), 0827 placement band, the exit-function-window matrix row flipped ACTIVE with a conforming FUNCTION-ID witness (expectDiagnosticBelow 0900 / 0902 at 2023); udf_exit_function golden proves the early return (X=0014) | phase 7 residue | EXIT SECTION → BoundUnsupported. CONTINUE AFTER not in grammar → Phase 7. |
 

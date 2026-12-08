@@ -3,8 +3,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

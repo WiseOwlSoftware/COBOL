@@ -54,7 +54,7 @@ immutability, which is exactly what the rearchitecture roadmap targets (see ROAD
 
 ### F1 — `sealed partial class` slicing is not decomposition (the three god classes share ALL private state)  — HIGH
 **Location:** `src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs:18` (+20 partials);
-`src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.cs:24` (+14 partials);
+`src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.cs:24` (+14 partials);
 `src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:15` (+5 partials).
 
 **Description.** Each of the three biggest types is one `sealed partial class` scattered across many files. The
@@ -88,7 +88,7 @@ roadmap changes 25-28 / 39-43 and PHASE-07.
 ---
 
 ### F2 — The emitter MUTATES the binder's data model (cross-layer write-back) — HIGH  *(worst invariant breach)*
-**Location:** `src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.cs:50-68` (`MarkStoreAsImage`, writes at `:65`);
+**Location:** `src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.cs:50-68` (`MarkStoreAsImage`, writes at `:65`);
 `CSharpEmitter.Call.cs:115-120` (compiler-temp `StoreAsImage` re-sync at `:118`, `MarkStoreAsImage` calls at
 `:119-120`); `CSharpEmitter.Oo.cs:697` (`native.StoreAsImage = true`); `CSharpEmitter.Call.cs:319`
 (`data.IndexFields.TryAdd(...)`).
@@ -124,7 +124,7 @@ CodeGen writes into the Binding data model").
 ---
 
 ### F3 — The Bind/Emit phase boundary does not exist; CodeGen drives binding (layer inversion) — HIGH
-**Location:** `src/WiseOwl.Cobol.Compiler/CodeGen/CSharpEmitter.Call.cs:88-194` (`CallEmitRunUnit`, the real
+**Location:** `src/WiseOwl.Cobol.Backend.CSharp/CSharpEmitter.Call.cs:88-194` (`CallEmitRunUnit`, the real
 middle-end orchestrator); `CSharpEmitter.Oo.cs:64,86,104` (`data.BindResolve(synthetic)` / `fdata.BindResolve`).
 
 **Description.** The compiler's *actual* pass pipeline — collect units, bind interface/class/program data,
@@ -141,7 +141,7 @@ CSharpEmitter.Call.cs:96-120    var (units, classes) = CallCollectUnits(...); �
 CSharpEmitter.Oo.cs:64          data.BindResolve(synthetic);    // emitter calling a binder resolution pass
 CSharpEmitter.Oo.cs:86,104      data.BindResolve(synthetic); fdata.BindResolve(fsynthetic);
 ```
-The emitter's read-coupling to the binder is also broad — `grep` of `CodeGen/*.cs` shows the emitter touching
+The emitter's read-coupling to the binder is also broad — `grep` of `Backend.CSharp/*.cs` shows the emitter touching
 `data.Files`, `data.ByName`, `data.Conditions`, `data.CallSeedUids`, `data.LinkageFormals`,
 `data.WholeGroupReferenced`, `data.RepositoryIntrinsics`, `data.PtrBasedBridges`, and ~20 more binder members.
 
@@ -247,7 +247,7 @@ The binder assembling emit-time C# strings is a pattern beyond `Place` too (e.g.
 build `CobolTable.At(...)` / member-path strings at bind time) — the same boundary blur.
 
 **Recommendation.** Make `Place` carry **structure** (root item + `BoundExpr` subscripts + optional ref-mod span)
-and move all C#-text rendering into a Roslyn-side `PlaceRenderer` behind an `ICodeGenBackend` seam. Route bare
+and move all C#-text rendering into a Roslyn-side `PlaceRenderer` behind an `CodeGenBackend` seam. Route bare
 runtime member names through a typed `RuntimeApi` façade so a runtime rename is a compile error, not a
 generated-code failure. Roadmap §2.12 / PHASE-07 Steps 5, 11-12.
 
@@ -312,7 +312,7 @@ keeps a false "reuses the legacy assembly" mental model.
   rather than guessing. This is exactly the read-only, no-side-effect posture the mutating passes lack; it is,
   however, one of the ≥5 hand-maintained bound-tree switches that a source-generated visitor should make
   exhaustive (see ROADMAP GAP CHECK).
-- **`EmissionContext` (`CodeGen/Emit/EmitCore.cs:15-80`) is a real injected collaborator spine** — the emitter's
+- **`EmissionContext` (`Backend.CSharp/Emit/EmitCore.cs:15-80`) is a real injected collaborator spine** — the emitter's
   decomposed renderers (`NumericRenderer`, `ConditionRenderer`, `FieldEmitter`) genuinely cooperate over it,
   which is the pattern the binder should copy. Its four public mutable fields
   (`TargetScale/TargetReal/TargetRounding/InSizeErrorContext`, `EmitCore.cs:60-79`) are the one blemish (a
@@ -334,7 +334,7 @@ the public dictionaries, and an immutable `BoundCompilation`. Concretely:
 | F3 no bind/emit boundary | DESIGN-binder-bound-tree §3.1 + PHASE-06 Steps 2/4 (`BinderDriver.Bind → BoundCompilation`, `EmitBound(comp)`, `CheckOnly` halts after Bind) | **Yes** |
 | F4 public-dict blackboard + lookup quadruple | DESIGN-binder-bound-tree §3.2 + PHASE-06 Steps 5/7 (`SymbolTable`/`SymbolTableBuilder`, read-only views, one `TryResolve(name, scope)`) | **Yes** |
 | F5 mutable `DataItem` | topology §2.7 + DESIGN-binder-bound-tree §3.1 (`StorageForm` init-only, `StrongTypeModel` side-table, watermark gate) + PHASE-06 Step 6 | **Yes** |
-| F6 `Place` leaks C# text | topology §2.12 + DESIGN-binder-bound-tree §3.3 + PHASE-07 Steps 5/11-12 (structural `Place`, `PlaceRenderer`, `RuntimeApi`, `ICodeGenBackend`) | **Yes** |
+| F6 `Place` leaks C# text | topology §2.12 + DESIGN-binder-bound-tree §3.3 + PHASE-07 Steps 5/11-12 (structural `Place`, `PlaceRenderer`, `RuntimeApi`, `CodeGenBackend`) | **Yes** |
 | F7 edition metadata dup | topology §2.1/§2.11 (new `WiseOwl.Cobol.Editions` leaf) | **Yes** |
 | F8 stale namespace | topology §2.2 (rename now, Wave 0) | **Yes** |
 
@@ -356,7 +356,7 @@ the OO `SymbolTable` collapse last behind goldens) is exactly right for a behavi
    for the duration of P6→P9 the "no CodeGen drives Bind" invariant (F3) is only *partially* restored — binder
    passes call back into methods that live in the codegen class. This is acknowledged as a P6→P9 seam (PHASE-06
    R3), but it is worth an explicit **exit assertion in P9** that zero binder-invoked methods remain on any
-   `CodeGen/` type. Recommend adding to P9 a grep-gate mirroring PHASE-06 exit criterion #2. (The evidence this
+   `Backend.CSharp/` type. Recommend adding to P9 a grep-gate mirroring PHASE-06 exit criterion #2. (The evidence this
    matters: `CSharpEmitter.Oo.cs:64,86,104` call `data.BindResolve` today — those must not survive as callbacks.)
 
 2. **`OoClasses` is publicly settable and assigned by the emitter *before* `Bind` — call it out as its own

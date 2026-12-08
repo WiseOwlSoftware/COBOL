@@ -28,6 +28,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// argument (kb/Work PB3953: the exact intrinsic family's wide bodies, <c>CobolIntrinsics.Wide.cs</c>, and the temporary
 /// DISPLAY shows, <see cref="FunctionValueField"/>).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public readonly struct CobolWide
 {
     /// <summary>The widest decimal magnitude every value of which fits the 256-bit magnitude: 10^77 &lt; 2^256 ≈ 1.158×10^77,
@@ -63,11 +64,13 @@ public readonly struct CobolWide
     internal int Sign => IsZero ? 0 : _negative ? -1 : 1;
 
     /// <summary>An <see cref="Int128"/> value (any scale) as a wide value of the same unscaled magnitude.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide From(Int128 value) => new(value < 0, 0, CobolDec.UAbs(value));
 
     /// <summary>An unsigned 16-byte value (a <see cref="UInt128"/> container, any scale) as a wide value of the same unscaled
     /// magnitude. A distinct NAME, not an overload of <see cref="From"/>: a <c>ulong</c> converts implicitly to both
     /// <see cref="Int128"/> and <see cref="UInt128"/>, so an overload pair would make an emitted call ambiguous (CS0121).</summary>
+    [GeneratedCodeCallable]
     public static CobolWide FromUnsigned(UInt128 value) => new(false, 0, value);
 
     /// <summary>The value as an <see cref="Int128"/> when it fits one (the same unscaled magnitude), else false.</summary>
@@ -128,10 +131,15 @@ public readonly struct CobolWide
             }
             chunks[count++] = (ulong)remainder;
         }
-        var text = new System.Text.StringBuilder(count * 19);
-        text.Append(chunks[count - 1].ToString(System.Globalization.CultureInfo.InvariantCulture));
-        for (int i = count - 2; i >= 0; i--) text.Append(chunks[i].ToString("D19", System.Globalization.CultureInfo.InvariantCulture));
-        return text.ToString();
+        // Formatted into a stack buffer and made into the string by its constructor: no virtual member is called, so a [CorrectlyRounded] body that reaches here is readable from the IL (kb/Work PB6898).
+        Span<char> text = stackalloc char[count * 19];
+        chunks[count - 1].TryFormat(text, out int length, default, System.Globalization.CultureInfo.InvariantCulture);
+        for (int i = count - 2; i >= 0; i--)
+        {
+            chunks[i].TryFormat(text[length..], out int written, "D19", System.Globalization.CultureInfo.InvariantCulture);
+            length += written;
+        }
+        return new string(text[..length]);
     }
 
     /// <summary>The magnitude as base-10^18 limbs, least significant first, into <paramref name="limbs"/>
@@ -262,9 +270,11 @@ public readonly struct CobolWide
         + "(ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, A.1 item 179: EC-SIZE-OVERFLOW)",
         "EC-SIZE-OVERFLOW");
 
+    [GeneratedCodeCallable]
     public static CobolWide Negate(CobolWide a) => new(!a._negative, a._hi, a._lo);
 
     /// <summary>The exact product of the unscaled values (the caller adds the scales).</summary>
+    [GeneratedCodeCallable]
     public static CobolWide Mul(CobolWide a, CobolWide b) =>
         TryMul(a, b, out CobolWide product) ? product : throw Overflow();
 
@@ -292,6 +302,7 @@ public readonly struct CobolWide
     /// scale by <paramref name="n"/>), for <paramref name="n"/> ≥ 1 — square-and-multiply over <see cref="Mul"/>. Every
     /// square it forms is a factor of the result, so the intermediates are never wider than the answer and the
     /// compiler's digit bound (<c>base digits × n</c> ≤ <see cref="MaxDigits"/>) proves the call cannot overflow.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide Pow(CobolWide a, int n) =>
         TryPow(a, n, out CobolWide power) ? power : throw Overflow();
 
@@ -310,6 +321,7 @@ public readonly struct CobolWide
 
     /// <summary><paramref name="a"/> × 10^<paramref name="digits"/> — the alignment of the lower-scaled operand of a sum
     /// to the higher scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide Up(CobolWide a, int digits) =>
         TryUp(a, digits, out CobolWide aligned) ? aligned : throw Overflow();
 
@@ -326,6 +338,7 @@ public readonly struct CobolWide
     }
 
     /// <summary>The exact sum of two unscaled values ALREADY at one scale (the compiler aligns with <see cref="Up"/>).</summary>
+    [GeneratedCodeCallable]
     public static CobolWide Add(CobolWide a, CobolWide b) =>
         TryAdd(a, b, out CobolWide sum) ? sum : throw Overflow();
 
@@ -357,6 +370,7 @@ public readonly struct CobolWide
     }
 
     /// <summary>The exact difference of two unscaled values already at one scale.</summary>
+    [GeneratedCodeCallable]
     public static CobolWide Sub(CobolWide a, CobolWide b) => Add(a, Negate(b));
 
     /// <summary>⛔ THE NESTED QUOTIENT ON THE EXACT WIDE FORM (kb/Work PB3538, review finding R1-1): the quotient of
@@ -368,6 +382,7 @@ public readonly struct CobolWide
     /// <para>A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2). The dividend's radix
     /// alignment is <see cref="Up"/>, which raises EC-SIZE-OVERFLOW past the 256-bit range (§2023:14.7.5 case 5; the compiler's
     /// bound proves it cannot); a divisor aligned past that range is larger than any dividend, so the quotient is 0.</para></summary>
+    [GeneratedCodeCallable]
     public static CobolWide DivTruncated(CobolWide a, int aScale, CobolWide b, int bScale, int resultScale)
     {
         if (b.IsZero) throw CobolSizeError.ZeroDivide();
@@ -412,6 +427,7 @@ public readonly struct CobolWide
 
     /// <summary>The algebraic comparison (−1/0/+1) of two scaled values — exact, and never a size error: an operand whose
     /// alignment to the other's scale would leave the 256-bit range is larger in magnitude than the other BY THAT FACT.</summary>
+    [GeneratedCodeCallable]
     public static int Compare(CobolWide a, int aScale, CobolWide b, int bScale)
     {
         int sa = a.Sign, sb = b.Sign;
@@ -429,15 +445,18 @@ public readonly struct CobolWide
     /// <see cref="CobolDec.TransferWide"/>, the kernel <see cref="CobolDec.MulAtScale"/> shares, with its two statement
     /// dispositions (<paramref name="checkedTransfer"/>: a value past the carrier is EC-SIZE-TRUNCATION and PROHIBITED
     /// raises on an inexact one; unchecked, the low-order digits a store can use).</summary>
+    [GeneratedCodeCallable]
     public Int128 ToUnscaled(int scale, int toScale, CobolRounding mode, bool checkedTransfer) =>
         IsZero ? 0 : CobolDec.TransferWide(_negative, _hi, _lo, scale - toScale, mode, checkedTransfer);
 
     /// <summary>This value, at <paramref name="scale"/>, as the SDIDI reduced to 34 significant digits by ROUND-TO-ODD
     /// (<see cref="CobolDec.FromWideToOdd"/>'s rule): the lowering a consumer that has no wide form takes, so that
     /// whatever rounds it next, in any mode, sees the exact value on the same side of every boundary.</summary>
+    [GeneratedCodeCallable]
     public CobolDec ToDec(int scale) => CobolDec.FromWideToOdd(_negative, _hi, _lo, -scale);   // a zero is held at -scale too
 
     /// <summary>This value, at <paramref name="scale"/>, as binary64 (through the round-to-odd SDIDI, as every exact
     /// value reaches the float lane).</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
     public double ToDouble(int scale) => ToDec(scale).ToDouble();
 }

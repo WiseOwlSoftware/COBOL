@@ -69,5 +69,12 @@
   "evidence": "Attack: a GIVING file whose Format 1 RECORD clause makes its fixed length larger than every record description (legal at 1985: VII.3.8.3 SR1 bounds only the other direction; VII.3.8.4 GR3 says integer-1 is the length of each record) must receive records filled to integer-1, not to the record description. Probe refute-1985-r75-i/src/sortr.cob --std 85 (runs/sortr-001): USING fixed-10 file, SD RECORD CONTAINS 25 (01 of 20), GIVING G RECORD CONTAINS 30 CHARACTERS with 01 GR PIC X(20); g.dat is 60 bytes (2 x 30) and reading it back through a second 30-char FD printed [A01-TWO-10 + 20 spaces] SP=20 and [B01-ONE-10 + 20 spaces] SP=20 - filled with spaces to the clause's 30. The reader's probes already cover relative/indexed GIVING and a variable Format 3 GIVING file (no fill). cite.py: OK §1985:XI.4.4.4 GR13; OK §1985:VII.3.8.4 GR3; OK §1985:VII.3.8.3 SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
+   "digest": "4ded686e13ebf65de38e15bb32ee6a9c3a99cd03f95929a0dae31080c2173950"
+  }
+ ]
 }

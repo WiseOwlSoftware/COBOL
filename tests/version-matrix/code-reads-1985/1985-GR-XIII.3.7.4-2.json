@@ -68,6 +68,11 @@
    "from": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SaveCurrentRestorePriors",
    "to": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#SaveCurrentRestorePriors",
    "digest": "f820ee823ef918550d23dd38fca980b80bcc919d88d70f9e8dcaa58bde60e94b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "a9e6f4db9a5230f63356640220c818cfb66b8846a2adc0c9f8da83939163d9d6"
   }
  ]
 }

@@ -349,11 +349,11 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>Code that writes no message: generated code (a <c>Generated</c> directory, a <c>.g.cs</c> file), the build's own compile
-    /// items (<c>obj/</c>), and the code generator (<c>CodeGen</c>), whose strings are the C# it emits, which no reader of a diagnostic sees.</summary>
+    /// items (<c>obj/</c>), and the C# lowering (<c>WiseOwl.Cobol.Lowering</c>), whose strings are the C# it emits, which no reader of a diagnostic sees.</summary>
     private static bool IsOutsideTheMessages(string path)
     {
         string[] segments = path.Replace('\\', '/').Split('/');
-        return segments.Contains("Generated") || segments.Contains("obj") || segments.Contains("CodeGen")
+        return segments.Contains("Generated") || segments.Contains("obj") || segments.Contains("WiseOwl.Cobol.Lowering")
             || path.EndsWith(".g.cs", StringComparison.Ordinal);
     }
 

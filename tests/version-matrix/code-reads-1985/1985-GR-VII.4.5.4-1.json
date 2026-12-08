@@ -85,5 +85,12 @@
   "evidence": "r6rw.cob (refute-1985-124/r6rw-001, --std 85): OPEN I-O on a file open INPUT gives 41 and leaves it INPUT; REWRITE FROM then 49, the FROM move made (AREA=FROM), USE run; OPEN INPUT on a file open I-O gives 41 and leaves it I-O; REWRITE then 43 (the file IS open I-O, and the failed OPEN was the last input-output statement, §1985:VII.4.5.4 GR2), not 49; after the 1985-only CLOSE WITH LOCK REWRITE 49, OPEN I-O 38, REWRITE 49; an EXTERNAL connector opened I-O and READ in the caller is REWRITTEN 00 by another program describing it (read back SUBR), and 49 after CLOSE; a device file (ASSIGN TO NUL) answers OPEN I-O 35, so no non-mass-storage file reaches I-O mode and its REWRITE is 49. cite.py: OK  §1985:VII.4.5.4 GR1 (4.5.4 General Rules) the text is in GR1; OK  §1985:VII.1.3.5 ... GRL2.4h (49).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRewrite",
+   "digest": "fe90e17cb1d926904624dd6e0fbb8ac62fd7a38a817c6fe74f4899e429876cba"
+  }
+ ]
 }

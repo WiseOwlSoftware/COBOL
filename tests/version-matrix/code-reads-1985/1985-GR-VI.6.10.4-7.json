@@ -65,5 +65,12 @@
   "evidence": "disp7r.cob at --std 85 (runs/disp7r-001): SPECIAL-NAMES SYSERR IS ERRDEV, SYSOUT IS OUTDEV; no-UPON DISPLAY in the main program and in a nested program (CALL \"INNER\") both on stdout, UPON OUTDEV on stdout, UPON ERRDEV on stderr; NO ADVANCING on the default device continues into the next no-UPON DISPLAY ('O4|O5') across an intervening stderr DISPLAY. AcceptDisplayEmitter.cs#EmitDisplay picks Console.Error only when BoundDisplay.ToStdErr, set only by BindDisplayUpon; no edition test on the device choice. cite: OK  §1985:VI.6.10.4 GR7  (6.10.4 General Rules)  the text is in GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  }
+ ]
 }

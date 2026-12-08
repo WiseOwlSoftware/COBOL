@@ -86,5 +86,12 @@
   "evidence": "Same probe as A.2.12.4 RV2: refute-1985-r75-i/src/doi2.cob --std 85 (runs/doi2-002) computes FUNCTION DAY-OF-INTEGER for the same 48 counts, expected YYYY*1000+day-of-year from Python's proleptic Gregorian calendar: EXPECT: MATCH, including day 366 only in leap years (1604, 2000) and day 365 in 1700/1800/1900. Past 9999 (1989 lower-only year bound, §1989:A.2.17.3 AR1 a. 'greater than 1600'): 3067672 -> 10000001, 3652425 -> 11600366 (11600 divisible by 400, leap), 3652426 -> 11601001, 14609701 -> 41601001. Round trip FUNCTION DAY-OF-INTEGER(FUNCTION INTEGER-OF-DAY(2000366)) printed 2000366. DayOfInteger shares YearAndDayOf with DateOfInteger, the edition arm is the same unbounded flag. cite.py: OK §1989:A.2.13.4 RV2; OK §1989:A.2.12.3 AR1 (same argument wording at A.2.13.3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderNum",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+   "digest": "dce5f726096cea810ec9af37793df76d7708ddb8de74ed257f7ce99f6bfe597c"
+  }
+ ]
 }

@@ -53,5 +53,12 @@
   "evidence": "cite.py: OK  §1985:VI.6.10.4 GR5. With the defined unbounded transfer size (DOC-A.1-58) arm a is unreachable and level 1's single transfer holds; arm b holds: refute-1985-192/src/dspxfr2.cob at --std 85 shows a 1-character DISPLAY ('A') at column 1 with no padding before it, and 921- and 302-character items each as one unsplit, left-aligned line on SYSOUT and SYSERR mnemonics. No edition consultation in AcceptDisplayEmitter#EmitDisplay; ImplementorNames#Build is edition-free.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  }
+ ]
 }

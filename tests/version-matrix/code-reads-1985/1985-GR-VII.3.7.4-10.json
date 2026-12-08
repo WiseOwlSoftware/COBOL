@@ -65,5 +65,12 @@
   "evidence": "refute-1985-022/r6lin-001 at --std 85, the arms the reader did not try, read off the produced files byte for byte: (1) LINAGE 5 TOP 2 BOTTOM 1 (8-line pages), three AFTER 1 writes on lines 4-6, then AFTER ADVANCING 4 overflowing -> A4 on line 11 (page 2 = lines 9-16, body line 1), then AFTER ADVANCING 9 (more than a page body) -> A5 on line 19 (page 3 body line 1), no page skipped and no form feed; (2) LINAGE 3 TOP 1 BOTTOM 1, four BEFORE 1 writes -> lines 2,3,4 then 7 (BEFORE overflow with both margins); (3) LINAGE 3 TOP 1 BOTTOM 2, BEFORE ADVANCING PAGE then BEFORE 2 overflowing and AFTER 0 -> B1 line 2, B2 line 8, B3 line 10, B4 line 14; (4) LINAGE 4 BOTTOM 2 with AFTER ADVANCING PAGE as the first write -> C1 on line 7, C2 on line 13. Every page boundary falls at a multiple of the logical page size, as §1985:VII.4.7.4 GR16g and the automatic-overflow paragraph place each record. r6lin-002 at --std 2023 writes byte-identical files (cmp). Class c: r6mn-001 WRITE AFTER ADVANCING mnemonic-name on a LINAGE file refused COBOL0862 (§1985:VII.4.7.3 SR3). cite.py: OK  §1985:VII.3.7.4 GR10  (║3.7.4 General Rules║)  the text is in GR10; OK  §1985:VII.4.7.4 GR16g  (4.7.4 General Rules)  the text is in GR16g; OK  §1985:VII.4.7.3 SR3  (4.7.3 Syntax Rules)  the text is in SR3",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  }
+ ]
 }

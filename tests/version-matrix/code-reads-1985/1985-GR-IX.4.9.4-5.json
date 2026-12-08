@@ -80,5 +80,12 @@
    "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom: DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly decides the 02 of a format-2 READ that establishes the FPI; it changes the status only, not the indicator the WRITE must leave (85 printed 02, the 1985 list's value)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "366833909c9fa7f04e0942ce56b5b4991da1ceeab91eaba4a413ed4ca9901a29"
+  }
+ ]
 }

@@ -95,5 +95,12 @@
   "evidence": "stcol-002 at --std 85: 14 prime keys incl. space, '-', digits, '_', lowercase, FUNCTION CHAR(128) and CHAR(201) come back in byte order (1, A 1, A-1, A1, AA, AB10, AB20, ABC, A_, Ab, B, a, x80, È), so no culture comparison; truncation on every 85 operator: KEY > 1-char 'A' -> 'B   ' (AB.. equal after truncation, skipped), KEY > 3-char 'ABx' -> 'A_  ', NOT < 'AB ' -> AB10, = 'AB1' -> AB10, >= 'AB2' -> AB20, > 'z' succeeds on x80. gr10s-001: KEY > 'ZZ' against 'ZZ00' -> INVALID 23 (equal after truncation), then READ NEXT 46. stpcs-001: PROGRAM COLLATING SEQUENCE IS EBCDIC changes the relation 'a' < 'A' but not the key order (START KEY > 'A' -> 'a'), which is §1985:IX.2.3.4 GR3's native sequence. stcsq-001: a file COLLATING SEQUENCE clause is refused at 85 (COBOL0900). cite.py: 'OK  §1985:IX.4.7.4 GR4  (║4.7.4 General Rules║)  the text is in GR4'; 'OK  §1985:IX.2.3.4 GR3  (2.3.4 General Rules)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "06ff6f0645e9905052adc4e9967ce8599565c1adeedcd540cf1d32108a25ef89"
+  }
+ ]
 }

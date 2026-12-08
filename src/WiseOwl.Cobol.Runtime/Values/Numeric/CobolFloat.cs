@@ -15,14 +15,17 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="Int128"/> at a receiver's scale (so the existing store funnel applies ROUNDED + SIZE ERROR), and
 /// <see cref="Display(double)"/> renders the algebraic value for DISPLAY (ISO §2023:14.9.11.4 GR1 — implementor-defined).
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolFloat
 {
     /// <summary>DISPLAY of a float item (§2023:14.9.11.4 GR1, implementor-defined): the .NET shortest round-trippable
     /// decimal in the invariant culture (a leading '-' only when negative; E-notation for extreme magnitudes, as
     /// .NET produces). The ONE float→string path — never a bare <c>.ToString()</c>.</summary>
+    [GeneratedCodeCallable]
     public static string Display(float v) => v.ToString(CultureInfo.InvariantCulture);
 
     /// <inheritdoc cref="Display(float)"/>
+    [GeneratedCodeCallable]
     public static string Display(double v) => v.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>⛔ THE ONE scaled-value→double conversion (kb/Work PB115): the CORRECTLY-ROUNDED double of the
@@ -35,6 +38,7 @@ public static class CobolFloat
     /// EC-ARGUMENT-FUNCTION where §2023:15.10.4 RV1 requires an approximation of the arcsine; <c>CobolDec.ToDouble</c>'s
     /// <c>(double)Sig * Math.Pow(10, Exp)</c> failed independently at other scales. A NEGATIVE scale (a PICTURE-P
     /// trailing-scaled operand, or an SDIDI with a positive exponent) multiplies: 10^(−scale).</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double ScaledToDouble(Int128 unscaled, int scale)
     {
         if (scale == 0) return (double)unscaled;
@@ -44,7 +48,7 @@ public static class CobolFloat
         if (CobolDec.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
         {
             double v = (double)(long)unscaled;                 // exact: |value| ≤ 2^53
-            return scale > 0 ? v / ExactPow10[scale] : v * ExactPow10[-scale];
+            return scale > 0 ? v / ExactPow10(scale) : v * ExactPow10(-scale);
         }
         // The slow path: one correctly-rounded decimal parse of "<unscaled>E<-scale>", formatted on the stack.
         Span<char> text = stackalloc char[ScientificTextCapacity];
@@ -60,13 +64,14 @@ public static class CobolFloat
     /// IEEE single divide/multiply rounds once; past either bound, one decimal parse of the value's scientific text
     /// (<c>float.Parse</c> is IEEE correctly rounded in this runtime). ±Infinity is the overflow
     /// result — the caller's checked store decides whether that raises.</summary>
+    [GeneratedCodeCallable]
     public static float ScaledToSingle(Int128 unscaled, int scale)
     {
         if (unscaled == 0) return 0f;
         if (CobolDec.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe (PB2641)
         {
             float v = (float)(int)unscaled;                    // exact: |value| ≤ 2^24
-            return scale > 0 ? v / ExactPow10Single[scale] : v * ExactPow10Single[-scale];
+            return scale > 0 ? v / ExactPow10Single(scale) : v * ExactPow10Single(-scale);
         }
         Span<char> text = stackalloc char[ScientificTextCapacity];
         return float.Parse(ScientificText(unscaled, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -103,8 +108,13 @@ public static class CobolFloat
         return buffer[..(length + exponentLength)];
     }
 
-    private static readonly float[] ExactPow10Single =
-        [1f, 1e1f, 1e2f, 1e3f, 1e4f, 1e5f, 1e6f, 1e7f, 1e8f, 1e9f, 1e10f];
+    /// <summary>10^<paramref name="n"/> for 0 ≤ n ≤ 10 as a binary32, exact. Switch arms, not an array: an array can be written after its initializer ran, which the [CorrectlyRounded] walk
+    /// refuses (kb/Work PB6898 decision 5), and a span over constant data allocates on every read in unoptimized code.</summary>
+    private static float ExactPow10Single(int n) => n switch
+    {
+        0 => 1f, 1 => 1e1f, 2 => 1e2f, 3 => 1e3f, 4 => 1e4f, 5 => 1e5f, 6 => 1e6f, 7 => 1e7f, 8 => 1e8f, 9 => 1e9f, 10 => 1e10f,
+        _ => throw new ArgumentOutOfRangeException(nameof(n), n, "10^n is exact in binary32 only for 0..10"),
+    };
 
     /// <summary>⛔ THE ONE WAY GENERATED CODE MATERIALIZES A FLOAT FROM ITS INTERCHANGE BITS (ISO §2023:14.9.39.4 rules
     /// 33–35 — the SET Format-15 canonical values; kb/Work PB961). An OPAQUE call, deliberately: a
@@ -116,19 +126,21 @@ public static class CobolFloat
     /// is an integer, so rule 35's "canonical representation of a signaling NaN" survives by construction, not
     /// by the JIT's current folding policy. The binary64 twin is not affected today and takes the same shape so
     /// there is one mechanism, not a width-dependent pair.</summary>
+    [GeneratedCodeCallable]
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     public static float FromBinary32Bits(uint bits) => BitConverter.UInt32BitsToSingle(bits);
 
     /// <inheritdoc cref="FromBinary32Bits"/>
+    [GeneratedCodeCallable]
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     public static double FromBinary64Bits(ulong bits) => BitConverter.UInt64BitsToDouble(bits);
 
     /// <summary>10^0 … 10^22 — every power of ten a double represents EXACTLY.</summary>
-    private static readonly double[] ExactPow10 =
-    [
-        1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,
-        1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
-    ];
+    private static double ExactPow10(int n) => n switch
+    {
+        0 => 1e0, 1 => 1e1, 2 => 1e2, 3 => 1e3, 4 => 1e4, 5 => 1e5, 6 => 1e6, 7 => 1e7, 8 => 1e8, 9 => 1e9, 10 => 1e10, 11 => 1e11, 12 => 1e12, 13 => 1e13, 14 => 1e14, 15 => 1e15, 16 => 1e16, 17 => 1e17, 18 => 1e18, 19 => 1e19, 20 => 1e20, 21 => 1e21, 22 => 1e22,
+        _ => throw new ArgumentOutOfRangeException(nameof(n), n, "10^n is exact in binary64 only for 0..22"),
+    };
 
     /// <summary>The checked read of a standard-float SENDING operand (ISO §2023:14.6.13.2 GR3): return the value, but
     /// when EC-DATA-NOT-FINITE checking is enabled and the content is NaN or ±Infinity, raise the fatal
@@ -138,6 +150,7 @@ public static class CobolFloat
     /// (JIT-inlinable), so a directive-free run pays only that test and is byte-behaviour-identical. The four
     /// exemptions (class condition, sign condition, same-usage MOVE, VALIDATE) are realized as a RAW read at those
     /// sites, so this wrap never appears there.</summary>
+    [GeneratedCodeCallable]
     public static double Sending(double v)
     {
         if (!double.IsFinite(v))
@@ -146,6 +159,7 @@ public static class CobolFloat
     }
 
     /// <inheritdoc cref="Sending(double)"/>
+    [GeneratedCodeCallable]
     public static float Sending(float v)
     {
         if (!float.IsFinite(v))
@@ -156,6 +170,7 @@ public static class CobolFloat
     /// <summary>The checked store of a MOVE algebraic value that is a FIXED-POINT scaled sender into a SINGLE-precision
     /// receiver, converted ONCE by <see cref="ScaledToSingle"/> (kb/Work PB1110). A scaled value is never
     /// ±Infinity, so an infinite result IS the overflow past the single-precision range (§2023:14.9.25.4 GR6d.4.a).</summary>
+    [GeneratedCodeCallable]
     public static float StoreScaledSingleChecked(float converted)
     {
         if (float.IsInfinity(converted))
@@ -173,6 +188,7 @@ public static class CobolFloat
     /// <para>⛔ THIS OVERLOAD CANNOT SEE A DECIMAL SENDER'S MAGNITUDE — use <see cref="StoreChecked(CobolDec,bool)"/>
     /// for one. A binary64 conversion happens before this is called, so an SDIDI past binary64's range arrives
     /// ALREADY ±Infinity and <c>double.IsFinite(src)</c> is false.</para></summary>
+    [GeneratedCodeCallable]
     public static float StoreSingleChecked(double src)
     {
         float r = (float)src;
@@ -202,6 +218,7 @@ public static class CobolFloat
     /// exist during data conversion" (cite.py-verified), and WiseOwl COBOL's determination is the SAME condition —
     /// one rule for every float receiver, published in CONFORMANCE.md. The single-precision arm has raised it for
     /// COMP-1 since D21, so this makes the family consistent rather than adding a second regime.</para></summary>
+    [GeneratedCodeCallable]
     public static double StoreChecked(CobolDec src, bool single)
     {
         // ONE rounding into the receiver's own format (kb/Work PB1110) — a binary32 receiver never sees a binary64 detour.
@@ -363,6 +380,7 @@ public static class CobolFloat
     /// <see cref="ToScaledIntermediate"/> (an INTERMEDIATE consumer — <c>CobolDec.ToUnscaledIntermediate</c>'s twin).
     /// The forms differ ONLY in what they do with a value the carrier cannot hold: the VALUE itself is
     /// <see cref="TryExactScaled"/> for all three (kb/Work PB623).</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 ToScaled(double v, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
@@ -394,6 +412,7 @@ public static class CobolFloat
     /// the answer (the two-arm shape). A consumer that WANTS a membership answer for an out-of-range value (the date
     /// functions' "out of the standard numeric time form") states its own screen before it lands
     /// (<c>CobolDate.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
+    [GeneratedCodeCallable]
     public static Int128 ToScaledIntermediate(double v, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
@@ -412,6 +431,7 @@ public static class CobolFloat
     /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
     /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as ZERO: not a number, no digits — the
     /// disposition <see cref="ToScaled"/> already gave NaN.</summary>
+    [GeneratedCodeCallable]
     public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
     {
         if (!double.IsFinite(v)) return Int128.Zero;
@@ -435,16 +455,19 @@ public static class CobolFloat
     /// <summary>The CHECKED landing of an APPROXIMATION - <see cref="ToScaled"/>'s value rule replaced by the
     /// approximation's shortest round-trip decimal, <see cref="CobolDec.ToUnscaledChecked"/>'s past-the-carrier
     /// raise (EC-SIZE-TRUNCATION).</summary>
+    [GeneratedCodeCallable]
     public static Int128 ToScaledApproximation(double v, int scale, CobolRounding mode) =>
         double.IsFinite(v) ? CobolDec.FromApproximation(v).ToUnscaledChecked(scale, mode) : ToScaled(v, scale, mode);
 
     /// <summary>The UNCHECKED landing of an APPROXIMATION (a MOVE, the no-phrase store) - the twin of
     /// <see cref="ToScaledUnchecked"/>: the low-order digits past the carrier, zero for a non-finite value.</summary>
+    [GeneratedCodeCallable]
     public static Int128 ToScaledApproximationUnchecked(double v, int scale, CobolRounding mode) =>
         double.IsFinite(v) ? CobolDec.FromApproximation(v).ToUnscaled(scale, mode) : ToScaledUnchecked(v, scale, mode);
 
     /// <summary>The INTERMEDIATE landing of an APPROXIMATION (an alignment, an argument) - the twin of
     /// <see cref="ToScaledIntermediate"/>, EC-SIZE-OVERFLOW past the carrier.</summary>
+    [GeneratedCodeCallable]
     public static Int128 ToScaledApproximationIntermediate(double v, int scale, CobolRounding mode) =>
         double.IsFinite(v) ? CobolDec.FromApproximation(v).ToUnscaledIntermediate(scale, mode) : ToScaledIntermediate(v, scale, mode);
 
@@ -497,6 +520,7 @@ public static class CobolFloat
     /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <c>CobolNum.AddChecked</c> on the scaled carrier. A sum of
     /// finite binary64 values that is nonzero is never rounded to zero (every such sum is a multiple of the smallest
     /// subnormal), so only the overflow half applies. <paramref name="taken"/>: see <see cref="InBinary64Range"/>.</summary>
+    [GeneratedCodeCallable]
     public static double AddChecked(double a, double b, SizeChecks taken)
     {
         double r = a + b;
@@ -504,6 +528,7 @@ public static class CobolFloat
     }
 
     /// <inheritdoc cref="AddChecked"/>
+    [GeneratedCodeCallable]
     public static double SubChecked(double a, double b, SizeChecks taken)
     {
         double r = a - b;
@@ -512,6 +537,7 @@ public static class CobolFloat
 
     /// <summary>The CHECKED native binary64 product: overflow, and the
     /// underflow of a product of two nonzero operands. <paramref name="taken"/>: see <see cref="InBinary64Range"/>.</summary>
+    [GeneratedCodeCallable]
     public static double MulChecked(double a, double b, SizeChecks taken)
     {
         double r = a * b;
@@ -525,6 +551,7 @@ public static class CobolFloat
     /// then overflow, and the underflow of a nonzero dividend's quotient. Before it the floating arm rendered a bare
     /// <c>/</c>: <c>COMPUTE FR = FL / FZ ON SIZE ERROR</c> took NOT ON SIZE ERROR and stored +Infinity (kb/Work
     /// PB1147).</summary>
+    [GeneratedCodeCallable]
     public static double DivChecked(double a, double b, SizeChecks taken)
     {
         double r = Div(a, b);
@@ -538,5 +565,6 @@ public static class CobolFloat
     /// <c>CobolDec.Div</c> (kb/Work PB1605). The bare <c>/</c> this replaced stored +Infinity, or NaN for 0/0, and
     /// the run went on. Overflow and underflow of a nonzero divisor's quotient stay the IEEE results, as the
     /// unchecked sum, difference and product do.</summary>
+    [GeneratedCodeCallable]
     public static double Div(double a, double b) => b == 0 ? throw CobolSizeError.ZeroDivide() : a / b;
 }

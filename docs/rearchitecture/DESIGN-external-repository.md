@@ -356,8 +356,7 @@ Current LTS (`net10.0` until .NET 12 LTS), moving within the next LTS's first su
 release, no multi-targeting (no user base; the compiler deploys its own runtime).
 
 ### 3.9 The emission axis
-Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributeRenderer` is
-the one place attribute syntax is written). A direct backend emits the same types and the same `RepositoryRecord`
+Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided, and `RepositoryAttributeRenderer` the one C# spelling of it). A direct backend emits the same types and the same `RepositoryRecord`
 through `MetadataBuilder` (§17.4 proves equal decoding). The repository requires no direct emission; adopting one for
 other reasons costs that backend's slices, not these.
 
@@ -819,8 +818,8 @@ a definition publish the same record shape from one `RepositoryRecord.Of(BoundUn
    interface-name as declared), with every `:` and `\` inside either name written `\:` and `\\` so the three fields
    split unambiguously. The word field is what §7.4's word rows read and what `FunctionByWord` (§8.3, D-R3 step 2)
    answers from without opening a unit's attributes; it equals `[CobolUnit]`'s `name` argument, and §17.4's test
-   asserts that too. `RepositoryIndex` is the one reader of this encoding and `RepositoryAttributeRenderer` its one
-   writer.
+   asserts that too. `RepositoryIndex` is the one reader of this encoding and `RepositoryAttributes` its one
+   writer (`RepositoryAttributeRenderer` spells it as C#).
 4. Data-names and the publishing unit's words: recorded for diagnostics, for the host surface and for `RepositoryScope`
    decoding; no comparator reads them (§6.3).
 5. An expansion's triple, key and placement; a skeleton's source, resolutions and compile state (§10.5).
@@ -856,8 +855,10 @@ internal sealed record RepositoryRecord(
 /// A class's or an interface's own facts (null for a program, a function, a prototype); an interface's Implements is its
 /// INHERITS list. A class's or an interface's record has no formals, returning item or RAISING phrase of its own, and its
 /// tables are the ones its methods' descriptions index (one encoder per record).
-internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> Implements, RecordList<string> FactoryImplements,
-    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods);
+internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> SuperSearches,
+    RecordList<string> FactorySuperSearches, RecordList<string> Implements, RecordList<string> FactoryImplements,
+    string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName,
+    string? EmittedBase = null);
 internal sealed record PropertyRecord(string Name, string ExternalizedName, bool IsFactory, bool Get, bool Set);
 internal sealed record MethodRecord(string Name, string ExternalizedName, bool IsFactory, RepositoryAccessor Accessor, string? PropertyName,
     bool Override, bool Final, string EntryConvention, RecordList<RaisingRecord> Raising, RecordList<FormalRecord> Formals,
@@ -1014,8 +1015,7 @@ prototype's formals and entries are joined by the prototype's index and the form
 
 **Encoding — what an attribute argument can hold.** ECMA-335 §II.23.3 custom-attribute arguments are primitives,
 strings, `System.Type`, enums and one-dimensional arrays of those; a named argument is present only when the renderer
-writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributeRenderer` (the ONE place attribute syntax
-is written) and the reader (the ONE decoder) are their two halves:
+writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributes` (the ONE place an attribute is decided; `RepositoryAttributeRenderer` is its one C# spelling) and the reader (the ONE decoder) are their two halves:
 1. **Enums are the runtime's own persisted vocabulary.** The compiler's model enums (`PicCategory`, `Usage`,
    `GroupUsage` in `PicInfo.cs`; `ObjectRefKind`, `DynamicLengthPrefix`, `NumericDisplayForm` in the compiler;
    `LiteralClass` in the Frontend) cannot type a property of an attribute in the runtime, which references neither. The
@@ -1261,6 +1261,22 @@ needs no record and is unaffected (`RegisterModule` compares the runtime major a
 replaced the one `BaseIdentity`) and whether a class of its compilation carries it as a copy (`Carried`), so an
 importer sees a multi-superclass class's whole lineage and types a reference to a carried class by its class
 interfaces. A version-2 module is any other version, as above.
+**Version 3 → 4 (kb/Work PB5580, the SUPER contract).** A class's unit records the superclass its type derives from when
+that is not the first (`EmittedBase`, an externalized name the reader requires to be one of `Superclasses`), so an
+importer knows which classes of an imported class's lineage its module emitted as copies inside that class's type, and
+so where each method's body is. The contract an imported class's module keeps, and an importer relies on without a
+record of it: (1) every type of a published class's derivation (the class's own type and every copy in it) renders,
+for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
+OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
+`DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
+lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
+`__SUPER_4_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
+a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of
+its `SuperSearches` and `FactorySuperSearches`, whose default body reaches the method its superclass resolves the name
+to, and every unqualified SUPER of the class calls it. What an importer overrides: a subclass in another module, as the
+runtime class, overrides each SUPER entry of an imported lineage class whose §2023:8.4.3.8.4 GR3 answer it changes, and
+reaches that answer by a base call or by a SUPER target cast to the type that holds the body. A version-3 module is any
+other version, as above (the reader implements one).
 
 ---
 
@@ -2150,7 +2166,7 @@ still changes (the planner holds a group only where running work edits the same 
 | `OoExpansion.Expand(tree, classes, interfaces, edition, words)` | slice 8: resolver-driven; imported skeletons re-parsed under their recorded `CompileState` with recorded resolutions; the `ExpansionKey`; import by key; placement (4a)/(4b); stale detection (REPO-9 with the referencing assemblies); publishes keys and skeleton records (§10.5) | `BinderDriver`, `FragmentParse.ParseTokens` (a `CompileState` parameter), the binder's option-dependent arms, `CompilerDriver`, `RepositoryIndex` (`AssemblyRef` listing) |
 | `DataBinder.BindDeclarations` REPOSITORY loop (never resolved) | **landed differently, slice 7 part 2 (kb/Work PB2103):** every PROGRAM and FUNCTION specifier resolves in `BinderDriver.ProgramPrototypesOf` / `UserFunctionsOf`, which `ResolvePointerRestrictions` asks for every forest before any signature is compared or any body binds, and REPO-1 is reported once per specifier (`RepositoryResolver.ReportUnanswered`, keyed by the specifier a contained program inherits); a separate `ResolveRepositorySpecifiers` pass would have been a second walk of the same tables. `ProgramSpecifier` carries its entry (`At`) as `FunctionSpecifier` does. Class and interface specifiers are slice 8's | `BinderDriver`, `OoDriver.BindClassData` |
 | `OoNameResolution.Resolve` message "no … is defined in this compilation group" | slice 8: adds "and no information exists for it in the external repository" | — |
-| `RoslynBackend.Compile(csharp, path, name)` (console only; no extra refs; the driver keeps only `Error` diagnostics) | Slice 8: the `RepositoryReferences` appended to the framework set; CS0435/CS0436/CS0437 escalated to errors (§10.2). **Landed, slice 7 part 2 (kb/Work PB2103):** GUID temp + retrying rename (§7.5), `CodeGen/OutputFileProtocol.Replace`, which `AssemblyPackager`'s runtime copy and runtimeconfig write take too; a failed Emit leaves the previous build in place. Already landed, slice 3: `Compile(csharp, path, name, OutputKind)` (a library for a group with no main unit) | `RoslynBackend.Emit`, `CompilerDriver`, `AssemblyPackager` |
+| `RoslynBackend.Compile(csharp, path, name)` (console only; no extra refs; the driver keeps only `Error` diagnostics) | Slice 8: the `RepositoryReferences` appended to the framework set; CS0435/CS0436/CS0437 escalated to errors (§10.2). **Landed, slice 7 part 2 (kb/Work PB2103):** GUID temp + retrying rename (§7.5), `Backend.CSharp/OutputFileProtocol.Replace`, which `AssemblyPackager`'s runtime copy and runtimeconfig write take too; a failed Emit leaves the previous build in place. Already landed, slice 3: `Compile(csharp, path, name, OutputKind)` (a library for a group with no main unit) | `RoslynBackend.Emit`, `CompilerDriver`, `AssemblyPackager` |
 | `BackendOptions`; `CompilerDriver.Options` | Slice 8: `BackendOptions + RepositoryReferences`. **Landed, slice 7 part 2 (kb/Work PB2103):** `Options + RepositoryPaths`, `+ ReferencePaths`, `+ RepositoryCheck = true` and `--repository`, `--reference`, `--repository-check on|off` (`CliOptions`; the one on/off parser `Program.TryParseOnOff` replaced `TryParseRepositoryUpdate`); the driver builds the bind's `RepositorySearchSpace`. **Landed, slice 4 (kb/Work PB2100):** `--repository-update` (carried since kb/Work PB4319 by `EditionContext.RepositoryUpdate` to the binder and stated as `BoundCompilation.PublishesSignatures`, no longer a `BackendOptions` member), its `AssemblyName` remark ("the COBOL PROGRAM-ID") corrected to the output file's base name, `Options + RepositoryUpdate = true` and `--repository-update on|off` (`CliOptions.RepositoryUpdate`, `Program.TryParseRepositoryUpdate`). (`OutputKind` is not an option: slice 3 landed it as `Compile`'s parameter, §10.2) | `WiseOwl.Cobol.Cli BuildParser`, test harnesses, `OptionsModelConsumerDriftTests` |
 | `Directory.Build.props` (no `Version`) | **landed, slice 1:** `<Version>` from the package version; `RuntimeAbi.Version` reads the runtime's `AssemblyVersion`; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt`; the measured `RuntimeAbi.pin` (kb/Work PB3610) | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
 | `WiseOwl.Cobol.Runtime.csproj` | **landed, slice 5 (kb/Work PB2101):** `IsTrimmable`, `EnableTrimAnalyzer`; `RuntimeFeatures.DynamicProbe` (`[FeatureSwitchDefinition("WiseOwl.Cobol.Runtime.DynamicProbe")]`; no `FeatureGuard`, see §15.5) guarding `ProbeSiblingModule` (§15.5) | — |
@@ -2462,7 +2478,12 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 - Every `repositoryEntry` alternative has a `RepositoryResolver.Resolve*` arm.
 - Repository metadata is read only through the two halves of §7.4 (a Roslyn-analysis test): `RepositoryIndex` (whose
   callers are `RepositoryLocator`, `RepositoryReader` and §10.5's `AssemblyRef` scan) and `RepositoryReader` (whose
-  callers are `RepositoryResolver` and the §9.2 check); nothing else names `PEReader` or `MetadataReader`. Slice 4 lands
+  callers are `RepositoryResolver` and the §9.2 check); nothing else names `PEReader` or `MetadataReader`. The index's
+  `BuildOf(path)` is the one reader of a file's build identity (its module version id, `Mvid`) when the file need hold no
+  repository record: the compiler's `AssemblyPackager.DeployRuntime` asks it whether the runtime beside a program is
+  already this compiler's own build (kb/Work PB6825), so that question reads metadata through this half too. (The source
+  listing's object-code map reads an assembly the compilation itself wrote, and no repository attribute, through its own
+  three readers, DESIGN-listing.md section 6.9; the test names them beside the two halves.) Slice 4 lands
   the test with the halves it has; slices 5 and 7 add their callers to it. Every specifier of a bound group is resolved
   before any body binds (slice 7).
 - `PrototypeSignatures.Same` and `ProgramPrototype.Signature` have no nullable path (slice 7).
@@ -2517,12 +2538,12 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 
 ### 17.4 Backend-independence
 Slice 4, **landed (kb/Work PB2100, `RepositoryBackendIndependenceTests`)**. A fixture record set (the encoding fixtures,
-the codec's program group, a class, an interface and their program) rendered (a) by `RepositoryAttributeRenderer` through
+the codec's program group, a class, an interface and their program) written (a) by `RepositoryAttributes` and spelled by `RepositoryAttributeRenderer` through
 Roslyn and (b) by `MetadataBuilder` + the ECMA-335 custom-attribute encoders decodes equal; `Units` equals the record set.
-What makes (b) a second backend rather than a second statement of the encoding: the renderer has two layers. Its
-`…Attribute` / `…Attributes` members turn a record into `AttributeApplication` values (type, constructor arguments, named
-arguments in order) and hold every rule of §6.2; its `…Record` members spell those values as C# (`CSharp`), and the
-metadata writer encodes the same values. A `CilBackend` takes the first layer as it is.
+What makes (b) a second backend rather than a second statement of the encoding: the writer has two layers, two classes. `RepositoryAttributes` (the compiler's, `Compiler/Backend`) has the
+`…Attribute` / `…Attributes` members, which turn a record into `AttributeApplication` values (type, constructor arguments, named
+arguments in order) and hold every rule of §6.2; the C# back end's `RepositoryAttributeRenderer` has the `…Record` members, which spell those values as C# (`CSharp`), and the
+metadata writer encodes the same values. A `CilBackend` takes the first class as it is.
 
 ### 17.5 Trim and AOT tests
 `WiseOwl.Cobol.Runtime` builds analyzer-clean. A caller is published trimmed with the probe switch ON and

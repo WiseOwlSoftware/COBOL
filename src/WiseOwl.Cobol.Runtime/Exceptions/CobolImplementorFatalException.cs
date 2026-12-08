@@ -19,4 +19,6 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// cross into typed-native code with mismatched descriptors. This type is that stop: loud, greppable, and
 /// unmistakably not a raised condition.</para>
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class CobolImplementorFatalException(string detail) : Exception(detail);

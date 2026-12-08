@@ -61,22 +61,52 @@ public static class NamingConvention
     /// <summary>The emitted type of the <paramref name="index"/>-th (1-based) copy a class carries of a superclass's
     /// definitions (<c>OoClassSymbol.CopiedSuperclasses</c>; §2002:9.3.9 NOTE; kb/Work PB5580): <c>__COPY_2_FOO</c>. The index,
     /// not the superclass's name, makes it unique, because a class-name may itself contain <c>__</c>. Its factory half is
-    /// <see cref="FactoryClassName"/> of it.</summary>
-    public static string CopyClassName(string classClrName, int index) => $"{CopyClassPrefix}{index}_{classClrName}";
+    /// <see cref="FactoryClassName"/> of it. An imported class's name keeps its namespace (a SUPER in an importing module reaches a
+    /// copy that class's module emitted, kb/Work PB5580).</summary>
+    public static string CopyClassName(string classClrName, int index) => OnLastSegment(classClrName, $"{CopyClassPrefix}{index}_");
 
     /// <summary>The <see cref="CopyClassName"/> family's tag.</summary>
     public const string CopyClassPrefix = "__COPY_";
 
     /// <summary>The non-virtual C# name under which a type of a class's emitted derivation renders a SUPER TARGET, the method a
-    /// SUPER call selects and reaches by no base call (<c>OoClassSymbol.SuperTargets</c>; kb/Work PB5580):
-    /// <c>__SUPER_3_FOO_M1</c> for method <c>M1</c> of class <c>FOO</c>. The owner's name keeps two targets of one derivation
-    /// apart (one class's definitions sit in one type of it), and its length keeps the name injective when either word
-    /// contains an underscore.</summary>
-    public static string SuperTargetName(string ownerClrName, string methodClrName) =>
-        $"{SuperTargetPrefix}{ownerClrName.Length}_{ownerClrName}_{methodClrName}";
+    /// SUPER call selects and reaches by no base call (<c>OoClassSymbol.SuperTargets</c>; kb/Work PB5580), and the name under which
+    /// a class whose module publishes its repository record renders every method, so a module that imports it reaches the body
+    /// too: <c>__SUPER_3_FOO_M1</c> for method <c>M1</c> of class <c>FOO</c>. Part of the SUPER contract
+    /// (DESIGN-external-repository §6.2): a module that imports <paramref name="owner"/> spells the name as the owner's module did,
+    /// so it is formed from what both modules know of the class alike, its externalized name (<see cref="SuperClassKey"/>).</summary>
+    public static string SuperTargetName(OoClassSymbol owner, string methodClrName) => SuperName(SuperTargetPrefix, owner, methodClrName);
 
     /// <summary>The <see cref="SuperTargetName"/> family's tag.</summary>
     public const string SuperTargetPrefix = "__SUPER_";
+
+    /// <summary>The C# name of a class's SUPER ENTRY for one method-name (<c>OoClassSymbol.SuperEntries</c>; kb/Work PB5580): the
+    /// virtual member through which an UNQUALIFIED SUPER in the class's method bodies dispatches on the runtime class
+    /// (§2023:8.4.3.8.4 GR3), <c>__SUPERCALL_3_FOO_M1</c> for <c>SUPER "M1"</c> in class <c>FOO</c>, where <c>M1</c> is the C#
+    /// name of the method the class's superclass resolves the name to (<c>OoMethodSymbol.ClrName</c>). A module that imports the
+    /// class overrides it by this name, so the class is named by its externalized name (<see cref="SuperClassKey"/>), as in
+    /// <see cref="SuperTargetName"/>.</summary>
+    public static string SuperEntryName(OoClassSymbol containing, string methodClrName) => SuperName(SuperEntryPrefix, containing, methodClrName);
+
+    /// <summary>The word of a SUPER target or entry name that names its class: the class's EXTERNALIZED name in its one upper-case
+    /// spelling (<see cref="CobolNames.UpperFold"/>, the fold <c>ExternalizedNames.Same</c> compares by, edition-independent), written
+    /// by the injective <see cref="DataItem.IdentifierCharacters"/>. Never the C# type name: two classes in two modules may share one
+    /// (<c>QX AS "QX-ONE"</c> and <c>QX AS "QX-TWO"</c>, each <c>QX</c> in its own namespace), and when both are on one lineage a
+    /// subclass would declare two members of one name (Roslyn CS0111 on legal source, review R1-1 of kb/Work PB5580). Two classes of
+    /// one run unit never share an externalized name (§2023:8.3.2.2: source elements naming the same externalized name refer to the
+    /// same instance; §2023:9.3.12 for two expansions), so two classes of one lineage never share a key.</summary>
+    internal static string SuperClassKey(OoClassSymbol cls) => DataItem.IdentifierCharacters(CobolNames.UpperFold(cls.ExternalizedName));
+
+    /// <summary><paramref name="prefix"/>, the class key's length, the key and the method's C# name: the length keeps the name
+    /// injective when the key or the method name contains an underscore.</summary>
+    private static string SuperName(string prefix, OoClassSymbol cls, string methodClrName)
+    {
+        string key = SuperClassKey(cls);
+        return $"{prefix}{key.Length}_{key}_{methodClrName}";
+    }
+
+    /// <summary>The <see cref="SuperEntryName"/> family's tag (no <see cref="SuperTargetPrefix"/> name begins with it: that tag
+    /// ends in an underscore where this one has a C).</summary>
+    public const string SuperEntryPrefix = "__SUPERCALL_";
 
     private static string OnLastSegment(string clrName, string prefix)
     {
@@ -101,7 +131,7 @@ public static class NamingConvention
     /// the runtime recognizes this prefix: the wire contract noted above).</summary>
     public const string ExternalFileBand = "::EXT::";
 
-    /// <summary>The per-object INSTANCE file-connector key band (M2-OO-1i, §2023:9.1.4 — one connector per object).</summary>
+    /// <summary>The per-object INSTANCE file-connector key band (M2-OO-1i, §2023:9.3.1 — one connector per object).</summary>
     public const string InstanceFileBand = "::INST::";
 
     /// <summary>The FACTORY file-connector key band (one connector per class singleton).</summary>
@@ -139,7 +169,7 @@ public static class NamingConvention
     [
         FormalParameterPrefix, AddressCarrierPrefix, InstanceFileKeyPrefix, CapacityRegisterPrefix,
         DebugRegisterPrefix, SumCounterPrefix, "__GET_", "__SET_", FactoryClassPrefix, ClassNamedMethodPrefix,
-        ClassInterfacePrefix, FactoryInterfacePrefix, CopyClassPrefix, SuperTargetPrefix,
+        ClassInterfacePrefix, FactoryInterfacePrefix, CopyClassPrefix, SuperTargetPrefix, SuperEntryPrefix,
     ];
 
     /// <summary>A method formal's C# <c>ref</c> parameter (the carrier; the body reads the capturable LOCAL

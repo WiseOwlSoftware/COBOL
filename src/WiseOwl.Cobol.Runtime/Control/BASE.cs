@@ -27,8 +27,13 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="CobolObject"/> directly, and has neither New nor FactoryObject (§2023:16.1: "This use is not required").
 /// §2023:16.2's NOTE — "The standard class BASE need not be implemented in COBOL" — is what this class is.
 /// </summary>
+[GeneratedCodeCallable]
 public class BASE : CobolObject
 {
+    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public BASE() { }
+
     /// <summary>The factory object of THIS object's runtime class (§2023:16.2.2.2 GR1: FactoryObject "determines the
     /// class of the object"). Every emitted BASE-derived class overrides it with its own factory singleton, so the
     /// most-derived override IS the runtime class's factory; a plain BASE object (created by New on BASE's own
@@ -43,10 +48,19 @@ public class BASE : CobolObject
     /// class." Virtual, because BaseInterface's method is not FINAL — a COBOL subclass may override it
     /// (<c>METHOD-ID. FactoryObject OVERRIDE.</c>), and its emitted C# member then overrides this one by name. The name
     /// is one no class-name spells, so a class named FactoryObject can declare that override (kb/Work PB3342).</summary>
-    public virtual CobolObject? __FactoryObject() => __FactoryOfClass;
+    [GeneratedCodeCallable]
+    public virtual CobolObject? __FactoryObject() => __SUPER_4_BASE___FactoryObject();
+
+    /// <summary>FactoryObject's body under its SUPER target name (the compiler's <c>NamingConvention.SuperTargetName</c> of BASE and
+    /// <see cref="__FactoryObject"/>), NON-virtual: a SUPER that selects BASE's FactoryObject where a class's derivation reaches an
+    /// override of it first (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this, as it runs any published class's target
+    /// (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER contract).</summary>
+    [GeneratedCodeCallable]
+    public CobolObject? __SUPER_4_BASE___FactoryObject() => __FactoryOfClass;
 
     /// <summary>The universal-receiver dispatch (D10; §2023:14.9.23.3 SR6/SR7) for BaseInterface: an emitted class's
     /// switch falls through <c>default:</c> to here for a method no COBOL class of the hierarchy declares.</summary>
+    [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
         if (CobolNames.Same(name, "FACTORYOBJECT")   // the normalized key is the Annex C fold (PB1402)
@@ -67,12 +81,18 @@ public class BASE : CobolObject
 /// that provides a standard mechanism for creating instance objects of a class" (§2023:16.2.1.1). §2023:9.3.14.3: "An
 /// instance object is created as the result of the NEW method being invoked on a factory object."
 /// </summary>
+[GeneratedCodeCallable]
 public class __FACTORY_BASE : CobolObject
 {
+    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public __FACTORY_BASE() { }
+
     /// <summary>The factory object of the standard class BASE in the CURRENT run unit, created on first reference
     /// (§2023:9.3.14.2: "A factory object is created before it is first referenced by a run unit") — the same accessor,
     /// by the same name and through the same <see cref="RunUnit.FactoryObject{T}"/>, every generated factory
     /// emits for its own class.</summary>
+    [GeneratedCodeCallable]
     public static __FACTORY_BASE __Instance => RunUnit.Current.FactoryObject<__FACTORY_BASE>();
 
     /// <summary>§2023:9.3.6 match rule 3 d) 4.: the INSTANCE type of the class this factory belongs to — BASE itself.</summary>
@@ -83,6 +103,7 @@ public class __FACTORY_BASE : CobolObject
     /// overrides it covariantly with <c>new C()</c> (the generated constructor IS the initialization, OO deep-dive
     /// D4), so New invoked on a subclass's factory — or through SELF in an inherited factory method — creates the
     /// runtime factory's class. BASE's own factory creates a plain BASE.</summary>
+    [GeneratedCodeCallable]
     protected virtual BASE __Create() => new BASE();
 
     /// <summary>New (§2023:16.2.1.2): create an object through <see cref="__Create"/>, or — GR2 — "If resources needed to
@@ -95,11 +116,18 @@ public class __FACTORY_BASE : CobolObject
     /// receiving item's type — a cast the binder's §2023:14.8.3.3 conformance check has already proved safe.
     /// <para>VIRTUAL, because §2023:16.2 does not declare New FINAL: a BASE subclass may write <c>METHOD-ID. NEW
     /// OVERRIDE.</c> (§2023:11.7.3 SR3; kb/Work PB1582), whose emitted member overrides this one, and <c>INVOKE SUPER
-    /// "NEW"</c> inside it reaches this body as <c>base.__New()</c>. Its result type is the universal object type
+    /// "NEW"</c> inside it reaches this body (a base call through its class's SUPER entry). Its result type is the universal object type
     /// because that is how §2023:16.2's returning item — <c>object reference active-class</c> — crosses the method ABI
     /// (an ACTIVE-CLASS item crosses as the universal type, OoEmitter.OoFormalCrossingType), so a COBOL override's
     /// emitted signature is this one.</para></summary>
-    public virtual CobolObject? __New()
+    [GeneratedCodeCallable]
+    public virtual CobolObject? __New() => __SUPER_4_BASE___New();
+
+    /// <summary>New's body under its SUPER target name (the compiler's <c>NamingConvention.SuperTargetName</c> of BASE and
+    /// <see cref="__New"/>), NON-virtual: a SUPER that selects BASE's New where a class's derivation reaches a NEW OVERRIDE first
+    /// (multiple inheritance, §2023:8.4.3.8.4 GR3/GR4) runs this (kb/Work PB5580; DESIGN-external-repository §6.2, the SUPER
+    /// contract).</summary>
+    public CobolObject? __SUPER_4_BASE___New()
     {
         try
         {
@@ -116,6 +144,7 @@ public class __FACTORY_BASE : CobolObject
 
     /// <summary>The universal-receiver dispatch (D10) for BaseFactoryInterface — a factory object held in a
     /// universal reference, <c>INVOKE u "New" RETURNING r</c>.</summary>
+    [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
         if (CobolNames.Same(name, "NEW")   // the normalized key is the Annex C fold (PB1402)

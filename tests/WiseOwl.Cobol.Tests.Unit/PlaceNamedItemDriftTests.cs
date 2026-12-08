@@ -49,7 +49,7 @@ public sealed class PlaceNamedItemDriftTests
     }
 
     private static IEnumerable<(string File, int Line, string Text)> CodeLines() =>
-        Directory.EnumerateFiles(CompilerRoot, "*.cs", SearchOption.AllDirectories)
+        new[] { CompilerRoot, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains(Path.Combine("obj", ""), StringComparison.Ordinal)
                         && !f.Contains(Path.Combine("bin", ""), StringComparison.Ordinal)
                         && Path.GetFileName(f) != "Place.cs")
@@ -67,6 +67,6 @@ public sealed class PlaceNamedItemDriftTests
         Assert.True(sites.Count == 0,
             "the data-name a reference names is asked of Place.NamedItem, never by reading DenotesAs or unwrapping decorators "
             + "(kb/Work PB5801 review R1-1). Found:\n"
-            + string.Join("\n", sites.Select(s => $"  {Path.GetRelativePath(CompilerRoot, s.File)}:{s.Line}: {s.Text}")));
+            + string.Join("\n", sites.Select(s => $"  {Path.GetRelativePath(TestRepo.Src(), s.File)}:{s.Line}: {s.Text}")));
     }
 }

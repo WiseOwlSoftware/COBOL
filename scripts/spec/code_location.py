@@ -423,6 +423,9 @@ class _Declarations:
         self.kind = [x.kind for x in toks]
         self.n = len(self.t)
         self.paths: set[str] = set()
+        #: Every parameter name of a method, constructor, indexer or local function (a declaration the rename rule of a re-site
+        #: asks, `CSharpSymbols.declares`; never a scope path, so no location resolves to one).
+        self.parameter_names: set[str] = set()
         #: Every name declared, each as its full scope path in declaration order, and the token span [start, end) of each
         #: member's declaration and body by its dotted path (the text a RE-SITE compares, kb/Work PB6614).
         self.declared: list[tuple[str, ...]] = []
@@ -566,16 +569,18 @@ class _Declarations:
                 continue
             if self.tok(self.close(j) + 1) in ("{", "=>", "where"):
                 self.declare(scope, name)
+                self.parameters(j, self.parameter_names.add)
 
-    def parameters(self, k: int, scope: list[str]) -> None:
-        """Each parameter name of the list opening at `k` (`(`): the last name before its `=` or its end."""
+    def parameters(self, k: int, declare: Callable[[str], None]) -> None:
+        """Each parameter name of the list opening at `k` (`(` or `[`), handed to `declare`: the last name before its `=` or
+        its end."""
         end = self.close(k)
         j, depth, last, in_default = k + 1, 0, None, False
         while j <= end:
             x = self.t[j]
             if j == end or (x == "," and depth == 0):
                 if last:
-                    self.declare(scope, last)
+                    declare(last)
                 last, in_default = None, False
             elif x in ("(", "[", "{"):
                 j = self.close(j)
@@ -682,7 +687,7 @@ class _Declarations:
                 inner = scope + [name]
                 j = self.skip_angle(j + 1)
                 if head == "record" and self.tok(j) == "(":
-                    self.parameters(j, inner)
+                    self.parameters(j, lambda name: self.declare(inner, name))
                     j = self.close(j) + 1
                 while j < end and self.t[j] not in ("{", ";"):
                     if self.t[j] in ("(", "["):
@@ -720,6 +725,7 @@ class _Declarations:
                 continue
             if self.is_type_start(j) and self.tok(j + 1) == "(":   # a constructor
                 self.declare(scope, head)
+                self.parameters(j + 1, self.parameter_names.add)
                 k = self.rest(j + 1)
                 self.locals_in(j, k, scope)
                 continue
@@ -735,6 +741,8 @@ class _Declarations:
             nxt = self.tok(nk)
             if nxt in ("(", "<") or (name == "this" and nxt == "[") or nxt in ("{", "=>"):
                 self.declare(scope, name)
+                if self.tok(opens := self.skip_angle(nk)) in ("(", "["):
+                    self.parameters(opens, self.parameter_names.add)
                 k = self.rest(nk)
                 self.locals_in(nk, k, scope)
             elif nxt in ("=", ";", ",", "["):
@@ -753,10 +761,28 @@ class CSharpSymbols:
     #: The tokens, and each declared member's token spans by its dotted path (`member_digest`).
     tokens: tuple[str, ...] = ()
     spans: dict[str, frozenset[tuple[int, int]]] = dataclasses.field(default_factory=dict)
+    #: Every parameter name a method, constructor, indexer or local function of the file declares (`_Declarations`).
+    parameters: frozenset[str] = frozenset()
 
     def member_keys(self, symbol: str) -> list[str]:
         """The dotted paths `symbol` names: the one itself, or every path that ends in `.symbol`."""
         return sorted(k for k in self.spans if k == symbol or k.endswith("." + symbol))
+
+    def declares(self, name: str) -> bool:
+        """Does this file DECLARE the simple name `name`: a type, a member, a field, an enum member, a local function, or a
+        parameter of any of them (the declarations whose rename a re-site may carry, kb/Work PB6839)? A local variable is no
+        declaration here, so its rename is an edit."""
+        return name in self.paths or name in self.parameters
+
+    def member_tokens(self, symbol: str) -> list[str] | None:
+        """The tokens `member_digest` hashes, in order (every outermost span of `symbol`, accessibility modifiers left out), for
+        a comparison token by token (the rename rule of a re-site, kb/Work PB6839); None when the file declares no such name."""
+        spans = self._outermost(symbol)
+        return [t for a, b in spans for t in self.tokens[a:b] if t not in ACCESS] if spans else None
+
+    def _outermost(self, symbol: str) -> list[tuple[int, int]]:
+        spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
+        return [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
 
     def member_digest(self, symbol: str) -> str | None:
         """THE DIGEST OF A MEMBER'S TEXT (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
@@ -766,8 +792,7 @@ class CSharpSymbols:
         internal, reserved words that stand nowhere else): a member moved out of the type it was private to must widen its
         access to be called from the type it left, and access does not change what the member computes, which is what the read
         judged (kb/Work PB6669). Nothing else can. None when the file declares no such name."""
-        spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
-        spans = [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
+        spans = self._outermost(symbol)
         if not spans:
             return None
         body = "\n".join(" ".join(t for t in self.tokens[a:b] if t not in ACCESS) for a, b in spans)
@@ -787,7 +812,7 @@ def csharp_symbols(src: str) -> CSharpSymbols:
     d = _Declarations(toks)
     d.members(0, d.n, [])
     return CSharpSymbols(" ".join(t.text for t in toks), frozenset(d.paths), tuple(d.t),
-                         {k: frozenset(v) for k, v in d.spans.items()})
+                         {k: frozenset(v) for k, v in d.spans.items()}, frozenset(d.parameter_names))
 
 
 # -- a grammar rule's text (kb/Work PB6683) -------------------------------------------------------------------------------------
@@ -872,6 +897,13 @@ class Tree:
         if pathlib.PurePosixPath(path).suffix.lower() != ".cs":
             return self.symbol_resolves(path, symbol)
         return symbol in self.symbols(path).paths
+
+    def member_tokens(self, path: str, symbol: str) -> list[str] | None:
+        """The tokens of the C# member `symbol` declared in `path` (`CSharpSymbols.member_tokens`); None for any other file
+        or no such declaration. A grammar rule has no rename rule (kb/Work PB6839), so it has no tokens here."""
+        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
+            return None
+        return self.symbols(path).member_tokens(symbol)
 
     def member_digest(self, path: str, symbol: str) -> str | None:
         """The digest of the text of the member `symbol` declared in `path`: a C# member (`CSharpSymbols.member_digest`) or a

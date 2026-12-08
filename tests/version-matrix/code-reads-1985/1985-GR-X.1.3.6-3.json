@@ -78,5 +78,12 @@
   "evidence": "Read §1985:X.1.3.6 GR3, X.5.2.3 SR3/SR4 and X.5.2.4 GR10-GR14. p3.cob at --std 85 (runs/p3-002; runs/p3-001 ended EC-PROGRAM-NOT-FOUND because P3F was a non-COMMON sibling, correct per X.1.3.8.1 SR1, fixed by COMMON): (f) CALL USING K T(K) with the callee moving 3 to L-K before storing L-E -> 'MAIN T 711 K 3' (the element bound at CALL time, not re-subscripted); (d) PIC X(4) passed to a PIC 9(4) Linkage item with a group REDEFINES -> 'A SEES AB/CD', caller then 'X4 1234' (one storage, different description); a GLOBAL item passed by reference to a contained program -> 'B GLOBAL NOW NEW' after a store through the parameter and 'B PARAM NOW MID' after a store through the global name, 'MAIN GL MID' (no copy-in/copy-out during the call); BY CONTENT CC and 77-level W77 then BY REFERENCE X4, the callee forwarding L-X BY CONTENT to COMMON P3F that stores into it -> 'MAIN CC CC W77 -005 X4 1234' (GR12 transitivity, GR14); a reference-modified operand RM(3:2) -> 'E SEES cd', 'MAIN RM abZZef' (shared at the offset). cite.py: 'OK  §1985:X.1.3.6 GR3 ... the text is in GR3'; 'OK  §1985:X.5.2.4 GR13 ... the text is in GR13'; 'OK  §1985:X.5.2.4 GR14 ... the text is in GR14'; 'OK  §1985:X.1.3.8.1 ... it lies in SR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#ArgCarrierText",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#ArgCarrierText",
+   "digest": "d856635b7a765c1a69fc0ec030e8f3fb6b3e56878a5434aa064933dae6d406af"
+  }
+ ]
 }

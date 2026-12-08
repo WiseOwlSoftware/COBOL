@@ -7,4 +7,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// unwinding out of however many nested paragraph/PERFORM method calls are active (ISO §2023:14.9.42.4 GR1). A program's
 /// entry point catches it; reaching the end of the procedure division falls through normally without throwing.
 /// </summary>
-public sealed class StopRun : Exception;
+[GeneratedCodeCallable]
+public sealed class StopRun : Exception
+{
+    /// <summary>The signal, thrown by a program's own code.</summary>
+    [GeneratedCodeCallable]
+    public StopRun() => IO.IoStatusTrace.Stop();   // the I-O status trace's record of where STOP RUN begins (kb/Work PB6883)
+}

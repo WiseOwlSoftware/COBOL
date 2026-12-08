@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -87,7 +87,7 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         int labels = 0;
         foreach (string file in new[] { "IntrinsicRenderer.cs", "IntrinsicCarrierBodies.cs", "FunctionDeviceText.cs" })
         {
-            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", file));
+            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", file));
             // A label of an arm keyed on the function: `case "MAX" or "MIN":`, `"SUM" => …`, `case (_, "ABS"):`, `Name is "MOD"`.
             foreach (Match m in Regex.Matches(src, @"(?:case\s+\(_,\s*|case\s+|^\s+|Name\s+(?:is|==|!=)\s+|\bor\s+)""(?<fn>[A-Z][A-Z0-9-]*)""(?=[\s:)=,;]|\s+or\b)",
                          RegexOptions.Multiline))

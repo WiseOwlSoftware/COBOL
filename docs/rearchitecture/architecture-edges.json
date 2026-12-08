@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "be8b678b3a02364921690dfec2d91a4638bde955",
+  "census": "25b09b6aeefcccc85b0df67af80bf1fdad391752",
   "layers": [
     {
       "id": "listing",
@@ -97,13 +97,45 @@
       ]
     },
     {
-      "id": "compiler.codegen",
+      "id": "compiler.backend",
       "namespaces": [
-        "WiseOwl.Cobol.Compiler.CodeGen",
-        "WiseOwl.Cobol.Compiler.CodeGen.Emit",
-        "WiseOwl.Cobol.Compiler.CodeGen.DataDivision",
-        "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
-        "WiseOwl.Cobol.Compiler.CodeGen.Verbs"
+        "WiseOwl.Cobol.Compiler.Backend"
+      ]
+    },
+    {
+      "id": "lowering",
+      "namespaces": [
+        "WiseOwl.Cobol.Lowering",
+        "WiseOwl.Cobol.Lowering.*"
+      ]
+    },
+    {
+      "id": "backend.csharp",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.CSharp",
+        "WiseOwl.Cobol.Backend.CSharp.Printing"
+      ]
+    },
+    {
+      "id": "backend.cil",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil",
+        "WiseOwl.Cobol.Backend.Cil.Catalog",
+        "WiseOwl.Cobol.Backend.Cil.Families",
+        "WiseOwl.Cobol.Backend.Cil.Lowering",
+        "WiseOwl.Cobol.Backend.Cil.Model"
+      ]
+    },
+    {
+      "id": "backend.cil.srm",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil.Srm"
+      ]
+    },
+    {
+      "id": "backend.cil.cecil",
+      "namespaces": [
+        "WiseOwl.Cobol.Backend.Cil.Cecil"
       ]
     },
     {
@@ -132,7 +164,7 @@
   "excluded": [
     {
       "assembly": "WiseOwl.Cobol.Compiler.SourceGen",
-      "reason": "build-time generator; references no product assembly (census projects[].projectReferences = [])"
+      "reason": "build-time generators of the bound tree, the emit tree and the CIL catalogue (RuntimeMembers); references no product assembly (census projects[].projectReferences = [])"
     },
     {
       "assembly": "WiseOwl.Cobol.Analyzers",
@@ -313,32 +345,20 @@
       "runtime"
     ],
     [
-      "compiler.codegen",
+      "backend.csharp",
       "compiler.bound"
     ],
     [
-      "compiler.codegen",
+      "backend.csharp",
       "compiler.model"
     ],
     [
-      "compiler.codegen",
+      "backend.csharp",
       "frontend.diagnostics"
     ],
     [
-      "compiler.codegen",
+      "backend.csharp",
       "frontend.common"
-    ],
-    [
-      "compiler.codegen",
-      "editions"
-    ],
-    [
-      "compiler.codegen",
-      "runtime"
-    ],
-    [
-      "compiler.pipeline",
-      "compiler.codegen"
     ],
     [
       "compiler.pipeline",
@@ -459,87 +479,129 @@
     [
       "cli",
       "listing"
+    ],
+    [
+      "compiler.pipeline",
+      "compiler.backend"
+    ],
+    [
+      "compiler.backend",
+      "compiler.model"
+    ],
+    [
+      "compiler.backend",
+      "editions"
+    ],
+    [
+      "compiler.backend",
+      "frontend.diagnostics"
+    ],
+    [
+      "backend.csharp",
+      "compiler.backend"
+    ],
+    [
+      "lowering",
+      "compiler.bound"
+    ],
+    [
+      "lowering",
+      "compiler.model"
+    ],
+    [
+      "lowering",
+      "frontend.common"
+    ],
+    [
+      "lowering",
+      "editions"
+    ],
+    [
+      "lowering",
+      "runtime"
+    ],
+    [
+      "lowering",
+      "compiler.backend"
+    ],
+    [
+      "lowering",
+      "frontend.diagnostics"
+    ],
+    [
+      "backend.csharp",
+      "lowering"
+    ],
+    [
+      "cli",
+      "compiler.backend"
+    ],
+    [
+      "cli",
+      "backend.csharp"
+    ],
+    [
+      "cli",
+      "lowering"
+    ],
+    [
+      "backend.cil",
+      "lowering"
+    ],
+    [
+      "backend.cil",
+      "compiler.backend"
+    ],
+    [
+      "backend.cil",
+      "compiler.bound"
+    ],
+    [
+      "backend.cil",
+      "compiler.model"
+    ],
+    [
+      "backend.cil",
+      "frontend.common"
+    ],
+    [
+      "backend.cil",
+      "frontend.diagnostics"
+    ],
+    [
+      "backend.cil",
+      "runtime"
+    ],
+    [
+      "compiler.backend",
+      "runtime"
+    ],
+    [
+      "backend.cil.srm",
+      "backend.cil"
+    ],
+    [
+      "backend.cil.srm",
+      "compiler.backend"
+    ],
+    [
+      "backend.cil.cecil",
+      "backend.cil"
+    ],
+    [
+      "backend.cil.cecil",
+      "compiler.backend"
+    ],
+    [
+      "cli",
+      "backend.cil.srm"
+    ],
+    [
+      "cli",
+      "backend.cil.cecil"
     ]
   ],
   "tolerated": [
-    {
-      "from": "WiseOwl.Cobol.Compiler.Binding",
-      "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
-      "uses": 7,
-      "walkUses": 4,
-      "removedBy": [
-        "PB2395"
-      ],
-      "plan": "PB2395 (extract: the figurative-constant classification and FillChar to compiler.model — DataBinder.cs:2435,2470,2850,4855; DataBinder.ImpliedPicture.cs:212); and the numeric-edited VALUE image compose, DataBinder.cs:4792 -> ValueInitializer.EditedImageOfNumericValue, which PB2395 also moves to compiler.model once the alphabet family is there (Draft 6, G1); kb/Work PB6464 moved the VALUE-literal screen, text unchanged, from DataBinder to ValueLiteralScreen.cs with its figurative classification, so that pair moved with it and PB2395 removes it there; the census at be8b678b3a02 (recorded for R2's re-pin, kb/Work PB6526 2026-12-02) measured 7 against 5: PB6464's ValueLiteralScreen split counts the same figurative-classification uses from two types (DataBinder and ValueLiteralScreen); no new dependency, admitted by hand in the change that recorded the census; the remover is unchanged",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.DataBinder",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "removedBy": [
-            "PB2395"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "removedBy": [
-            "PB2395"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "removedBy": [
-            "PB2395"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "removedBy": [
-            "PB2395"
-          ]
-        }
-      ]
-    },
-    {
-      "from": "WiseOwl.Cobol.Compiler.Binding",
-      "to": "WiseOwl.Cobol.Compiler.CodeGen.DataDivision",
-      "uses": 1,
-      "walkUses": 1,
-      "removedBy": [
-        "PB2395"
-      ],
-      "plan": "PB2395 (extract: the figurative-constant classification and FillChar to compiler.model — DataBinder.cs:2435,2470,2850,4855; DataBinder.ImpliedPicture.cs:212); and the numeric-edited VALUE image compose, DataBinder.cs:4792 -> ValueInitializer.EditedImageOfNumericValue, which PB2395 also moves to compiler.model once the alphabet family is there (Draft 6, G1)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.DataBinder",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer",
-          "removedBy": [
-            "PB2395"
-          ]
-        }
-      ]
-    },
-    {
-      "from": "WiseOwl.Cobol.Compiler.Binding",
-      "to": "WiseOwl.Cobol.Compiler.CodeGen.Emit",
-      "uses": 1,
-      "walkUses": 1,
-      "removedBy": [
-        "PB2396"
-      ],
-      "plan": "PB2396 (move: EmitText.RepeatToWidth to frontend.common — ValueLiteralScreen.cs, the VALUE-literal screen kb/Work PB6464 moved out of DataBinder.cs)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText",
-          "removedBy": [
-            "PB2396"
-          ]
-        }
-      ]
-    },
     {
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.Validation",
@@ -685,14 +747,14 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding.Bound",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 42,
-      "walkUses": 42,
+      "uses": 43,
+      "walkUses": 41,
       "removedBy": [
         "PB2347",
         "PB2405",
         "PB2420"
       ],
-      "plan": "PB2347 (move: StatementBinder and its SubscriptSegments partial out of Bound/) and PB2405 (the rule families the bound nodes read move into compiler.bound); PB2420 (move: EditionContext, SortCollation, IeeeSpecial to compiler.model) and PB2419 (BoundAllLiteral.Of leaves for ConcatFolder) end the last nine pairs (Draft 6, G1); StatementBinder's read of DataBindState is binder-to-binder state, so it ends with PB2347's move out of Bound/ (PB2361 landed: the result is frozen after the group tail, after StatementBinder runs, so StatementBinder cannot read it); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 48 against 47: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); kb/Work PB3230 (decision, 2026-11-23) traded three pairs for two: StatementBinder stopped installing hooks on ObjectPropertyResolver, RefModBinder and SubscriptBinder and instead implements the resolver's IStatementSite (answering SegmentValue), the one edge from a statement site to the resolver it is constructed with; both new pairs end with PB2347's move of StatementBinder out of Bound/, where the edge is within compiler.binding; kb/Work PB6322 added one pair, MoveClassifier -> IntrinsicArgumentRules (FillDigit reads the receiver's Table 2 class through CharacterContext and ClassOfItem, so a figurative's fill digit follows Table 17), which PB2405's move of the intrinsic and class rule family into compiler.bound ends",
+      "plan": "PB2347 (move: StatementBinder and its SubscriptSegments partial out of Bound/) and PB2405 (the rule families the bound nodes read move into compiler.bound); PB2420 (move: EditionContext, SortCollation, IeeeSpecial to compiler.model) and PB2419 (BoundAllLiteral.Of leaves for ConcatFolder) end the last nine pairs (Draft 6, G1); StatementBinder's read of DataBindState is binder-to-binder state, so it ends with PB2347's move out of Bound/ (PB2361 landed: the result is frozen after the group tail, after StatementBinder runs, so StatementBinder cannot read it); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 48 against 47: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); kb/Work PB3230 (decision, 2026-11-23) traded three pairs for two: StatementBinder stopped installing hooks on ObjectPropertyResolver, RefModBinder and SubscriptBinder and instead implements the resolver's IStatementSite (answering SegmentValue), the one edge from a statement site to the resolver it is constructed with; both new pairs end with PB2347's move of StatementBinder out of Bound/, where the edge is within compiler.binding; kb/Work PB6322 added one pair, MoveClassifier -> IntrinsicArgumentRules (FillDigit reads the receiver's Table 2 class through CharacterContext and ClassOfItem, so a figurative's fill digit follows Table 17), which PB2405's move of the intrinsic and class rule family into compiler.bound ends PB6832 (the back-end split) moved the structural identification walk out of the emitter into Binding/Bound/ItemIdentification.cs, whose census uses of the binder raised this row by one (census 7f836cc6bc); its removers are unchanged.",
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundBoolError",
@@ -853,13 +915,6 @@
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2405"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Bound.SetContentStore",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IeeeSpecial",
-          "removedBy": [
-            "PB2420"
           ]
         },
         {
@@ -1549,32 +1604,6 @@
     },
     {
       "from": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
-      "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
-      "uses": 3,
-      "walkUses": 2,
-      "removedBy": [
-        "PB2395"
-      ],
-      "plan": "PB2395 (the same extract — InitializeBinder.cs:869)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.InitializeBinder",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
-          "removedBy": [
-            "PB2395"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.MoveBinder",
-          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceIdentification",
-          "removedBy": [
-            "PB2395"
-          ]
-        }
-      ]
-    },
-    {
-      "from": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Validation",
       "uses": 2,
       "walkUses": 2,
@@ -1600,10 +1629,10 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs",
+      "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 49,
-      "walkUses": 46,
+      "walkUses": 41,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1613,27 +1642,7 @@
       "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.CallEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.CobolClass",
-          "removedBy": [
-            "PB2418",
-            "PB2399",
-            "PB2405",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.CallEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
-          "removedBy": [
-            "PB2418",
-            "PB2399",
-            "PB2405",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.CallEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.CallEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2399",
@@ -1641,7 +1650,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.InspectEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.InspectEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2418",
@@ -1651,7 +1660,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.KeyedIoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.KeyedIoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
@@ -1659,17 +1668,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.MoveEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
-          "removedBy": [
-            "PB2418",
-            "PB2399",
-            "PB2405",
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.OoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.OoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.CallExternalBacking",
           "removedBy": [
             "PB2418",
@@ -1678,14 +1677,14 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.OoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.OoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.CellLifetime",
           "removedBy": [
             "PB2418"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.OoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.OoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2418",
@@ -1694,7 +1693,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.OoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.OoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2418",
@@ -1702,7 +1701,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingSelection",
           "removedBy": [
             "PB2399",
@@ -1710,210 +1709,196 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.FieldComputeSource",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.FieldReferenceSource",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.FieldSumSource",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.FieldValueSource",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportCodeModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportColumnKindModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportColumnSpec",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportControlModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportDetailRef",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportEntryFamily",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportFieldModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportFieldSource",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportGroupKindModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportGroupModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportItemOccurrence",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportLineKindModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportLineModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportOccursSpec",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportRepetitionGuard",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportSumAddend",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportSumFamily",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportSumModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportSumTerm",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportVaryingModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportVaryingUse",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SequentialIoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.SequentialIoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SetEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IeeeSpecial",
-          "removedBy": [
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SetEmitter",
-          "to": "WiseOwl.Cobol.Compiler.Binding.IeeeSpecials",
-          "removedBy": [
-            "PB2420"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.SortEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
@@ -1921,7 +1906,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.SortEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingClass",
           "removedBy": [
             "PB2399",
@@ -1929,7 +1914,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.SortEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingSelection",
           "removedBy": [
             "PB2399",
@@ -1937,7 +1922,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.SortEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.SortCollation",
           "removedBy": [
             "PB2399",
@@ -1945,14 +1930,14 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.ReportWriterEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Verbs.SequentialIoEmitter",
+          "from": "WiseOwl.Cobol.Lowering.Verbs.SequentialIoEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
           "removedBy": [
             "PB2420"
@@ -1961,7 +1946,7 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen",
+      "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 10,
       "walkUses": 10,
@@ -1972,7 +1957,7 @@
       "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69; kb/Work PB6286 split ProgramEmitter (2026-11-30): its LinkageFormal, ReportModel and ReportScope pairs moved unchanged with the members that read them (ActivatedFormalEmitter, ModuleRegistrarEmitter and ProgramClassEmitter each read LinkageFormal), so the same three uses are five pairs, admitted by hand in that change; the removers are unchanged; the census at be8b678b3a02 (recorded for R2's re-pin, kb/Work PB6526 2026-12-02), the first since PB6286 landed, measured 10 against 7: the ProgramEmitter split above, the same uses from ActivatedFormalEmitter, ModuleRegistrarEmitter and ProgramClassEmitter; no new dependency, admitted by hand in the change that recorded the census; the removers are unchanged",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.CallUnitState",
+          "from": "WiseOwl.Cobol.Lowering.CallUnitState",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2399",
@@ -1980,21 +1965,21 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.DispatchEmitter",
+          "from": "WiseOwl.Cobol.Lowering.DispatchEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.DispatchState",
+          "from": "WiseOwl.Cobol.Lowering.DispatchState",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.HostEntryEmitter",
+          "from": "WiseOwl.Cobol.Lowering.HostEntryEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2399",
@@ -2002,7 +1987,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ActivatedFormalEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ActivatedFormalEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2399",
@@ -2010,7 +1995,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ModuleRegistrarEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ModuleRegistrarEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2399",
@@ -2018,7 +2003,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramClassEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ProgramClassEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
           "removedBy": [
             "PB2399",
@@ -2026,21 +2011,21 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramClassEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ProgramClassEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.DispatchEmitter",
+          "from": "WiseOwl.Cobol.Lowering.DispatchEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramClassEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ProgramClassEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
           "removedBy": [
             "PB2420"
@@ -2049,19 +2034,20 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
+      "from": "WiseOwl.Cobol.Lowering.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 8,
-      "walkUses": 9,
+      "uses": 9,
+      "walkUses": 10,
       "removedBy": [
+        "PB2395",
         "PB2399",
         "PB2405",
         "PB2420"
       ],
-      "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69",
+      "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69 PB6832 (the back-end split) moved the figurative-constant classifier and the VALUE-clause edited image out of the emitter into compiler.binding (Binding/FigurativeConstants.cs, Binding/ValueClauseImage.cs), re-keying their binder edges as these emitter reads; PB2395 ends them by the extract to compiler.model. Census uses at 7f836cc6bc.",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CollationEmit",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.CollationEmit",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
@@ -2069,7 +2055,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CollationEmit",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.CollationEmit",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingTable",
           "removedBy": [
             "PB2399",
@@ -2077,7 +2063,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.CollationEmit",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.CollationEmit",
           "to": "WiseOwl.Cobol.Compiler.Binding.LocaleCollatingSpec",
           "removedBy": [
             "PB2399",
@@ -2085,7 +2071,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.FigurativeLiterals",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
@@ -2093,7 +2079,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.ObjectComputerEmit",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.ObjectComputerEmit",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
@@ -2101,7 +2087,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.ObjectComputerEmit",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.ObjectComputerEmit",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicResultType",
           "removedBy": [
             "PB2399",
@@ -2110,7 +2096,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.ObjectComputerEmit",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.ObjectComputerEmit",
           "to": "WiseOwl.Cobol.Compiler.Binding.RangeCollationCarrier",
           "removedBy": [
             "PB2399",
@@ -2118,7 +2104,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.RuntimeApi",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.RuntimeApi",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingClass",
           "removedBy": [
             "PB2399",
@@ -2126,31 +2112,39 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.RuntimeApi",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.RuntimeApi",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicDomain",
           "removedBy": [
             "PB2399",
             "PB2405",
             "PB2420"
           ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.FigurativeLiterals",
+          "to": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
         }
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen.DataDivision",
+      "from": "WiseOwl.Cobol.Lowering.DataDivision",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 3,
-      "walkUses": 3,
+      "uses": 9,
+      "walkUses": 7,
       "removedBy": [
+        "PB2395",
         "PB2399",
         "PB2405",
         "PB2418",
         "PB2420"
       ],
-      "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69",
+      "plan": "PB2361 (landed: DataBindResult replaced the binder on EmitContext.Data, BoundUnit.Data and the class units, so no pair here names DataBinder or ReferenceResolver), PB2290 and PB2320 (the BinderDriver calls of CSharpEmitter, ProgramEmitter and OoEmitter leave code generation), PB2402 (landed: the OPTIONS types moved to compiler.model) and PB2399 (the alphabet and linkage types move to compiler.model) and PB2405 (the report-model, intrinsic-rule, class-rule and MOVE-rule families move to compiler.bound); PB2418 (landed in part: ExternalItemIdentity is a DataItem member, so OoEmitter no longer calls BinderDriver) and PB2420 (the value types: EditionContext, CallExternalBacking, ProgramSpecifier, RangeCollationCarrier, CellLifetime, IeeeSpecials, the report field sources) end the pairs onto types other than DataBinder and ReferenceResolver (Draft 6, G1). PB2375 (landed) removed UnitEmitters.Refs and the emit-time ResolveItem calls: the emitters read the PlaceTable the binder builds (BoundUnit.Places, OoClassUnit.Places); the census at ac83984ddba9 (recorded by kb/Work PB5923's listing step 1, the first since 2a581b75c6) measured 68 against 66: growth that landed on main between the two records, admitted by hand in the change that recorded the census (no listing type is in it); the removers are unchanged (kb/Work PB5923 lead 2026-11-18-census-growth); the census at 9e65164eb3a9 (recorded for R2's new pin, kb/Work PB2911 2026-11-24) measured 70 against 68: AcceptDisplayEmitter reads the --numeric-display option's enum NumericDisplayForm, declared in binding; an enum constant compiles to an integer, so the IL walk does not see the pair. Admitted by hand in the change that recorded the census; PB6172 (landed) moved NumericDisplayForm to compiler.model beside the other OPTIONS types (PB2402), and the census at d0c58f441211 (recorded by PB6172's landing) measured 69 PB6832 (the back-end split) moved the figurative-constant classifier and the VALUE-clause edited image out of the emitter into compiler.binding (Binding/FigurativeConstants.cs, Binding/ValueClauseImage.cs), re-keying their binder edges as these emitter reads; PB2395 ends them by the extract to compiler.model. Census uses at 7f836cc6bc.",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.DataDivision.DataEmitter",
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.DataEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.CallExternalBacking",
           "removedBy": [
             "PB2399",
@@ -2158,7 +2152,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.DataDivision.GroupValueSlicer",
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.GroupValueSlicer",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2418",
@@ -2168,7 +2162,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer",
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.ValueInitializer",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2418",
@@ -2176,11 +2170,39 @@
             "PB2405",
             "PB2420"
           ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.GroupValueSlicer",
+          "to": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.InitialStateBackground",
+          "to": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.ValueInitializer",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ValueClauseImage",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.DataDivision.ValueInitializer",
+          "to": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
         }
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen",
+      "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
       "uses": 2,
       "walkUses": 2,
@@ -2190,14 +2212,14 @@
       "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.EcEmitter",
+          "from": "WiseOwl.Cobol.Lowering.EcEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.EcBinder",
           "removedBy": [
             "PB2406"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ProgramEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
           "removedBy": [
             "PB2406"
@@ -2206,7 +2228,7 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
+      "from": "WiseOwl.Cobol.Lowering.Roslyn",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure",
       "uses": 2,
       "walkUses": 2,
@@ -2216,14 +2238,14 @@
       "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.PlaceRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.PlaceCursor",
           "removedBy": [
             "PB2406"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.PlaceRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Roslyn.PlaceRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.ViewCursor",
           "removedBy": [
             "PB2406"
@@ -2232,31 +2254,24 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen",
+      "from": "WiseOwl.Cobol.Lowering",
       "to": "WiseOwl.Cobol.Frontend.Pipeline",
-      "uses": 3,
-      "walkUses": 3,
+      "uses": 2,
+      "walkUses": 2,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.BackendOptions",
+          "from": "WiseOwl.Cobol.Lowering.Lowerer",
           "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter",
-          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramEmitter",
+          "from": "WiseOwl.Cobol.Lowering.ProgramEmitter",
           "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
@@ -2265,33 +2280,53 @@
       ]
     },
     {
-      "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit",
-      "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 22,
-      "walkUses": 18,
+      "from": "WiseOwl.Cobol.Backend.CSharp",
+      "to": "WiseOwl.Cobol.Frontend.Pipeline",
+      "uses": 1,
+      "walkUses": 1,
       "removedBy": [
+        "PB2407"
+      ],
+      "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
+      "pairs": [
+        {
+          "from": "WiseOwl.Cobol.Backend.CSharp.RoslynBackend",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
+          "removedBy": [
+            "PB2407"
+          ]
+        }
+      ]
+    },
+    {
+      "from": "WiseOwl.Cobol.Lowering.Emit",
+      "to": "WiseOwl.Cobol.Compiler.Binding",
+      "uses": 25,
+      "walkUses": 20,
+      "removedBy": [
+        "PB2395",
         "PB2399",
         "PB2405",
         "PB2420"
       ],
-      "plan": "PB2399 and PB2405 (the same moves; PB2361 landed DataBindResult on EmitContext.Data, PB2402 the OPTIONS types' move); PB2420 ends EditionContext, RangeCollationCarrier and RelationPair (Draft 6, G1). PB2375 (landed) removed this layer's pairs onto the resolver",
+      "plan": "PB2399 and PB2405 (the same moves; PB2361 landed DataBindResult on EmitContext.Data, PB2402 the OPTIONS types' move); PB2420 ends EditionContext, RangeCollationCarrier and RelationPair (Draft 6, G1). PB2375 (landed) removed this layer's pairs onto the resolver PB6832 (the back-end split) moved the figurative-constant classifier and the VALUE-clause edited image out of the emitter into compiler.binding (Binding/FigurativeConstants.cs, Binding/ValueClauseImage.cs), re-keying their binder edges as these emitter reads; PB2395 ends them by the extract to compiler.model. Census uses at 7f836cc6bc.",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlgebraicRange",
           "removedBy": [
             "PB2405"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlgebraicRanges",
           "removedBy": [
             "PB2405"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingClass",
           "removedBy": [
             "PB2399",
@@ -2300,7 +2335,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingSelection",
           "removedBy": [
             "PB2399",
@@ -2309,21 +2344,21 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicResultType",
           "removedBy": [
             "PB2405"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.RelationPair",
           "removedBy": [
             "PB2405"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitContext",
+          "from": "WiseOwl.Cobol.Lowering.Emit.EmitContext",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingClass",
           "removedBy": [
             "PB2399",
@@ -2332,7 +2367,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitContext",
+          "from": "WiseOwl.Cobol.Lowering.Emit.EmitContext",
           "to": "WiseOwl.Cobol.Compiler.Binding.CollatingSelection",
           "removedBy": [
             "PB2399",
@@ -2341,7 +2376,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.FunctionDeviceText",
+          "from": "WiseOwl.Cobol.Lowering.Emit.FunctionDeviceText",
           "to": "WiseOwl.Cobol.Compiler.Binding.FunctionDeviceForm",
           "removedBy": [
             "PB2399",
@@ -2350,7 +2385,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.FunctionDeviceText",
+          "from": "WiseOwl.Cobol.Lowering.Emit.FunctionDeviceText",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicCatalog",
           "removedBy": [
             "PB2399",
@@ -2359,7 +2394,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.FunctionDeviceText",
+          "from": "WiseOwl.Cobol.Lowering.Emit.FunctionDeviceText",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicSig",
           "removedBy": [
             "PB2399",
@@ -2368,7 +2403,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.IntrinsicRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2399",
@@ -2377,7 +2412,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.IntrinsicRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicResultType",
           "removedBy": [
             "PB2399",
@@ -2386,7 +2421,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.IntrinsicRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicSig",
           "removedBy": [
             "PB2399",
@@ -2395,7 +2430,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.NumericRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.NumericRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlphabetDef",
           "removedBy": [
             "PB2399",
@@ -2403,14 +2438,14 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.NumericRenderer",
+          "from": "WiseOwl.Cobol.Lowering.Emit.NumericRenderer",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
           "removedBy": [
             "PB2420"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.OperandText",
+          "from": "WiseOwl.Cobol.Lowering.Emit.OperandText",
           "to": "WiseOwl.Cobol.Compiler.Binding.AlgebraicRanges",
           "removedBy": [
             "PB2399",
@@ -2419,12 +2454,26 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.OperandText",
+          "from": "WiseOwl.Cobol.Lowering.Emit.StorageImage",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2399",
             "PB2405",
             "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
+          "to": "WiseOwl.Cobol.Compiler.Binding.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.Emit.ConditionRenderer",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ValueClauseImage",
+          "removedBy": [
+            "PB2395"
           ]
         }
       ]
@@ -2454,6 +2503,141 @@
           ]
         }
       ]
+    },
+    {
+      "from": "WiseOwl.Cobol.Compiler.Backend",
+      "to": "WiseOwl.Cobol.Frontend.Pipeline",
+      "uses": 1,
+      "walkUses": 1,
+      "removedBy": [
+        "PB2407"
+      ],
+      "plan": "PB2407 (move: CompilationInputs to frontend.common). PB6832 (the back-end split) moved BackendOptions from the emitter into the compiler's contract (Backend/BackendOptions.cs), re-keying its CompilationInputs read from the C# back end's row to this one",
+      "pairs": [
+        {
+          "from": "WiseOwl.Cobol.Compiler.Backend.BackendOptions",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
+          "removedBy": [
+            "PB2407"
+          ]
+        }
+      ]
+    },
+    {
+      "from": "WiseOwl.Cobol.Backend.Cil.Lowering",
+      "to": "WiseOwl.Cobol.Compiler.Binding",
+      "uses": 2,
+      "walkUses": 7,
+      "removedBy": [
+        "PB2399",
+        "PB2405",
+        "PB2420"
+      ],
+      "plan": "kb/Work PB6834: the CIL lowering reads the binder-namespace types the C# back end's rows (WiseOwl.Cobol.Lowering* -> WiseOwl.Cobol.Compiler.Binding) carry, and their moves end these pairs: PB2399 moves TurnState (the turn facts) and LinkageFormal to compiler.model, PB2405 moves ReportModel to compiler.bound, PB2420 moves the value types CallExternalBacking, RangeCollationCarrier and CellLifetime and, with ReportModel, ReportScope. the census at 4a860501a38b, the first to record the namespace, measured 2 uses.",
+      "pairs": [
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.CallExternalBacking",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.CellLifetime",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.LinkageFormal",
+          "removedBy": [
+            "PB2399"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.RangeCollationCarrier",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ReportModel",
+          "removedBy": [
+            "PB2405"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.ReportScope",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Backend.Cil.Lowering.CilLowering",
+          "to": "WiseOwl.Cobol.Compiler.Binding.TurnState",
+          "removedBy": [
+            "PB2399"
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "assemblies": {
+    "rule": "kb/Work PB6832, PB6834: the compiler references no back end, no back-end library and no back end's toolchain; no back end references another; a back-end library (the emit-tree lowering, kb/Work PB6839, and the CIL lowering and writer seam) references no back end and is referenced only by a back end or a host; only Backend.CSharp references Microsoft.CodeAnalysis, so the lowering names no Roslyn type; a toolchain is referenced only by its owners; an assembly of forbidden references none of its names; only a host composes the compiler with a back end; the compiler's InternalsVisibleTo grants are exactly compilerFriends (the back ends and back-end libraries that read the bound tree, and the test hosts that read internals). Read from each built product assembly's AssemblyRef table and assembly attributes. Names are assembly names (the CLI project WiseOwl.Cobol.Cli builds the assembly cobol)",
+    "compiler": "WiseOwl.Cobol.Compiler",
+    "backends": [
+      "WiseOwl.Cobol.Backend.CSharp",
+      "WiseOwl.Cobol.Backend.Cil.Srm",
+      "WiseOwl.Cobol.Backend.Cil.Cecil"
+    ],
+    "backendLibraries": [
+      "WiseOwl.Cobol.Backend.Cil",
+      "WiseOwl.Cobol.Lowering"
+    ],
+    "toolchains": [
+      {
+        "owners": [
+          "WiseOwl.Cobol.Backend.CSharp"
+        ],
+        "assemblies": [
+          "Microsoft.CodeAnalysis",
+          "Microsoft.CodeAnalysis.*"
+        ]
+      },
+      {
+        "owners": [
+          "WiseOwl.Cobol.Backend.Cil.Cecil"
+        ],
+        "assemblies": [
+          "Mono.Cecil",
+          "Mono.Cecil.*"
+        ]
+      }
+    ],
+    "forbidden": [
+      {
+        "assembly": "WiseOwl.Cobol.Backend.Cil",
+        "references": [
+          "System.Reflection.Metadata",
+          "System.Reflection.Metadata.*"
+        ],
+        "reason": "the CIL lowering and writer seam name no writer library (kb/Work PB6834): System.Reflection.Metadata is the SRM back end's"
+      }
+    ],
+    "hosts": [
+      "cobol"
+    ],
+    "compilerFriends": [
+      "WiseOwl.Cobol.Lowering",
+      "WiseOwl.Cobol.Backend.CSharp",
+      "WiseOwl.Cobol.Backend.Cil",
+      "WiseOwl.Cobol.Tests.RepoDrift",
+      "WiseOwl.Cobol.Tests.Unit"
+    ]
+  }
 }

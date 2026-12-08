@@ -176,7 +176,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
             // n bytes, n the minimum record size — for ANY record, so a key that follows a variable-length member is
             // measured at its furthest reach (every preceding member at its maximum). ⛔ The minimum is the file's
-            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.SpecifiedMinRecordSize; at 85 a format 3 clause's integer-4, §1985:VII.3.8.4 GR14, kb/Work PB6682), and the rule applies to
+            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.SpecifiedMinRecordSize; at 85 the smaller of a format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14, kb/Work PB6682, PB6770), and the rule applies to
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it used to fire only when a RECORD clause wrote integer-2.
             if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
@@ -231,7 +231,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(ctx.Edition, c.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), c.cobolWord(),
-            "SORT/MERGE COLLATING SEQUENCE", clauses.Format);
+            "SORT/MERGE COLLATING SEQUENCE", clauses.Format, ConstructRegistry.Row(Constructs.SortCollatingNational2002));
         // The written names are the phrase's §2023:8.3.2.2 uses (kb/Work PB3153); the screens below read the definitions.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) ctx.Data.SpecialNames.UseAlphabetName(word);
 

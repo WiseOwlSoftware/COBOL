@@ -25,9 +25,12 @@ public sealed class ThrowArmRatchetDriftTests
     /// <summary>The pins, measured when PB6169 landed. A file absent here is pinned at zero.</summary>
     private static readonly Dictionary<string, int> Pins = new(StringComparer.Ordinal)
     {
+        ["WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundAccept.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/BoundExceptionSelector.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs"] = 1,
+        // MoveClassifier.CanClassify, a switch over the MoveKind enum whose unnamed values its discard arm refuses (kb/Work PB6861).
+        ["WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/NumericLanes.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs"] = 1,
@@ -41,9 +44,12 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/MetadataRepositoryProvider.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/ActivationCrossing.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Model/Carrier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs"] = 6,
+        // The ArithmeticMode tables, each a switch over an enum whose unnamed values its discard arm refuses; raised from 6 by kb/Work
+        // PB5719, whose NumvalFCapacityExponent is one more such table.
+        ["WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs"] = 7,
         ["WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs"] = 2,
@@ -79,29 +85,48 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/SymbolTableFinish.cs"] = 3,
         ["WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/DataDivision/GroupImageCodec.cs"] = 4,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs"] = 4,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/HostEntryEmitter.cs"] = 3,
-        ["WiseOwl.Cobol.Compiler/CodeGen/ICodeGenBackend.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/PublishedRecordEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/RepositoryAttributeRenderer.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/LocalNames.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs"] = 3,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs"] = 12,
-        ["WiseOwl.Cobol.Compiler/CodeGen/RoslynBackend.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/StatementEmitter.cs"] = 3,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/CorrespondingEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/DataDivision/GroupImageCodec.cs"] = 4,
+        ["WiseOwl.Cobol.Lowering/ActivationDescriptionTree.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/DataDivision/SeedNodes.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Emit/CSharpTypes.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs"] = 4,
+        ["WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Emit/OperandText.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,
+        ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Roslyn/ConstantEvaluator.cs"] = 2,   // partial functions: the default arm declines the fold (FoldDeclined), PB6898
+        ["WiseOwl.Cobol.Lowering/Roslyn/ConstantExpression.cs"] = 1,   // partial function: an unknown escape declines the fold, PB6898
+        ["WiseOwl.Cobol.Lowering/Roslyn/LocalNames.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs"] = 1,
+        // PlaceTree: Read and Write over the open Place (a place kind with no tree refuses by name), and the PositionOperator enum (a partial function over an enum);
+        // the group channel's GroupImage, WriteGroupImage, GroupLeaves and WriteGroupLeaves, each a partial function over the open Place for the same reason (kb/Work PB6873).
+        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 8,
+        ["WiseOwl.Cobol.Lowering/Tree/StorageEmitTypes.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 2,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpTypeText.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs"] = 3,
+        ["WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"] = 11,
+        ["WiseOwl.Cobol.Backend.CSharp/RoslynBackend.cs"] = 1,
+        // The C# printer's arms (kb/Work PB6863), each over an open domain: an AddressOf's EmitRefKind (an enum, whose by-value member is no address) and a constant's
+        // boxed value (an object; the checker's ConstantProblem bounds it, and the printer names a type it cannot spell yet); the statements that are one line (a partial
+        // function over EmitStmt: a block statement cannot stand in text); EmitType, an abstract record that is not closed; and a BinaryOp outside the operators C# spells (the enum also holds checked and logical forms the printer refuses).
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 3,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpTypeText.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/StatementEmitter.cs"] = 3,
+        ["WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs"] = 2,
+        // the C# spelling of a TypeDeclKind and of a Visibility: a switch expression over an open enum, a partial function over its named members (kb/Work PB6879)
+        ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpDeclPrinter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/CompilerDriver.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Listing/CrossReferenceBuilder.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Listing/DataMapBuilder.cs"] = 2,
@@ -117,7 +142,11 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs"] = 3,
         ["WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs"] = 1,
-        ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 150,
+        // ANTLR's own `default: throw new NoViableAltException(this)` arm of every LL(1) decision: the generated parser is a
+        // partial function over the token stream by construction. Raised from 150 by kb/Work PB6811, which took the predicates
+        // off cobolWord: the decisions that read a cobolWord first stopped being adaptive predictions (whose dead end
+        // AdaptivePredict throws, no arm) and became LL(1) switches, each with its arm; the parse is the same.
+        ["WiseOwl.Cobol.Frontend/Generated/CobolParserCore.cs"] = 161,
         ["WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Parsing/RelationalOperator.cs"] = 1,
         ["WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs"] = 4,
@@ -126,7 +155,7 @@ public sealed class ThrowArmRatchetDriftTests
     private static Dictionary<string, int> Census()
     {
         Dictionary<string, int> counts = new(StringComparer.Ordinal);
-        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend" })
+        foreach (string project in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp", "WiseOwl.Cobol.Frontend" })
         {
             string dir = TestRepo.Src(project);
             foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
@@ -148,7 +177,7 @@ public sealed class ThrowArmRatchetDriftTests
     public void HandThrowArms_NeverRise_AndThePinsFollowThemDown()
     {
         var counts = Census();
-        Assert.True(counts.Count > 0, "The census found no throw arm under the compiler or the front end: the sweep's directories moved, and this test no longer measures anything.");
+        Assert.True(counts.Count > 0, "The census found no throw arm under the compiler, its C# back end or the front end: the sweep's directories moved, and this test no longer measures anything.");
         var risen = counts.Where(c => c.Value > Pins.GetValueOrDefault(c.Key)).Select(c => $"{c.Key}: {c.Value} (pin {Pins.GetValueOrDefault(c.Key)})").ToList();
         var fallen = Pins.Where(p => counts.GetValueOrDefault(p.Key) < p.Value).Select(p => $"{p.Key}: {counts.GetValueOrDefault(p.Key)} (pin {p.Value})").ToList();
         Assert.True(risen.Count == 0, "A new hand throw arm (kb/Work PB6169): over a closed root, name every case and let CS8509 guard the switch; over "

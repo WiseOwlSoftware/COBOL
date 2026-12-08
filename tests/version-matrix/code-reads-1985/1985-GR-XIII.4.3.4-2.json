@@ -81,5 +81,12 @@
   "evidence": "q9blank (run q9blank-002): GENERATE of a detail that is a bare print line presents it (two blank lines, LC 2 -> 4); q1upon2: GENERATE DE-G after summary GENERATEs presents 'DE 3'; q2gi2: GENERATE of each of two details presents the designated one. cite.py --check \"§1985:XIII.4.3.4 GR2\" \"causes the report writer control system to present the designated detail report group\" -> OK §1985:XIII.4.3.4 GR2 the text is in its rule",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitGenerate",
+   "digest": "751006bb77a7b46b1e4136a92903b47fba8209a4efc9c516b47723402a045cfc"
+  }
+ ]
 }

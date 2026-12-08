@@ -284,7 +284,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         Assert.Equal("global::System.Func<StorageCell>", seed.Declaration.Type.ToString());
         string factory = seed.Declaration.Variables.Single().Initializer!.Value.ToString();
         Assert.StartsWith("static () => new StorageCell { Ref = ", factory);
-        Assert.Contains("PointerImage.NullImage", factory);
+        Assert.Contains(WiseOwl.Cobol.Runtime.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
         Assert.Contains(both.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => factory.Contains(v.Identifier.Text) && v.Identifier.Text.StartsWith("_P_", StringComparison.Ordinal)));
 
         // (2) the area: fresh cell, the carrier distributed into it, then the references
@@ -314,7 +314,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
     {
         // The emitter's code without its comments: every token's text, string literals included.
         string src = string.Concat(CSharpSyntaxTree.ParseText(File.ReadAllText(
-                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "HostEntryEmitter.cs"))).GetRoot()
+                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering", "HostEntryEmitter.cs"))).GetRoot()
             .DescendantTokens().Select(t => t.Text));
         Assert.Contains("CallEmitter.Described(", src);
         Assert.Contains("CallEmitter.ArgumentLength(", src);
@@ -442,9 +442,9 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             try
             {
                 var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false, conformanceChecking: c.ConformanceChecking);
-                string generated = new WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter().EmitBound(comp, "corpus");
+                string generated = WiseOwl.Cobol.Backend.CSharp.RoslynBackend.Render(comp, "corpus");
                 var entries = comp.EntryUnits.ToList();
-                var expected = WiseOwl.Cobol.Compiler.CodeGen.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
+                var expected = WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => $"{r.Kind}|{SymbolDisplay.FormatLiteral(r.Word, quote: true)}|{SymbolDisplay.FormatLiteral(r.ExternalizedName, quote: true)}").ToList();
                 var lines = generated.Split('\n');
                 var emitted = new List<string>();
@@ -463,7 +463,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                     failures.Add($"{at}: the module's [CobolUnit]s are [{string.Join(", ", emitted)}], its units [{string.Join(", ", expected)}]");
                 var index = IndexRows.Match(generated);
                 string rows = index.Success ? index.Groups[1].Value : "";
-                string expectedRows = string.Join(", ", WiseOwl.Cobol.Compiler.CodeGen.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
+                string expectedRows = string.Join(", ", WiseOwl.Cobol.Compiler.Backend.RepositoryAttributes.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)
                     .Select(r => SymbolDisplay.FormatLiteral(WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(r.Kind, r.ExternalizedName, r.Word), quote: true)));
                 if (rows != expectedRows) failures.Add($"{at}: the Units index is [{rows}], the units [{expectedRows}]");
                 Interlocked.Add(ref units, emitted.Count);

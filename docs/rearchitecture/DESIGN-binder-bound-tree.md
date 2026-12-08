@@ -49,7 +49,7 @@ mis-computes with no failure. This is the exact "check gated on the wrong condit
 the rearchitecture targets.
 
 There is a SECOND, hidden pass pipeline: the real middle-end orchestrator is `CSharpEmitter.CallEmitRunUnit`
-(`CodeGen/CSharpEmitter.Call.cs:88-147`) — ~12 more implicit sequential passes (collect units, bind
+(`Backend.CSharp/CSharpEmitter.Call.cs:88-147`) — ~12 more implicit sequential passes (collect units, bind
 interface/class/program data, validate overrides, bind bodies, build the UDF table, bind procedures, re-sync
 `StoreAsImage`, `MarkStoreAsImage`, compute the EC gate, qualify file connectors) buried INSIDE the codegen
 class. The driver's own phase names (Bind / Emit / Roslyn) are a fiction: there is no Binder phase boundary.
@@ -362,8 +362,8 @@ elementary item, and §2023:8.4.3.3.4 GR6 makes a reference-modified result elem
 receiving side is how the two sides came to disagree (kb/Work PB430).
 
 **GR4's "no conversion of data from one form of internal representation to another" is ONE codec asked in BOTH
-directions** — `OperandText.NonElementaryMoveSender`, called by the group-receiver and group-sender arms of
-`MoveEmitter` alike. For a field operand it is `AsStorageImage`, the per-shape storage recipes (zoned, radix-2,
+directions** — `StorageImage.GroupMoveSender`, called by the group-receiver and group-sender arms of
+`MoveEmitter` alike. For a field operand it is `StorageImage.Of`, the per-shape storage recipes (zoned, radix-2,
 BCD, IEEE, UTF-16BE national, packed bits); for a literal or figurative it is the operand text, which has no
 internal representation to preserve — except that a numeric literal sends its DIGITS only (no sign, no decimal point:
 docs/CONFORMANCE.md D-B4, kb/Work PB3570), and a national or boolean value (a national literal, a national or boolean
@@ -782,7 +782,7 @@ sending image to the receiver's STORAGE width (`DataItem.ByteWidth`) and decodes
 from it — a USAGE NATIONAL receiver's two bytes per position (D-N1), a USAGE BIT receiver's packed bits, a native
 numeric receiver's zoned / radix-2 / BCD / IEEE bytes in its OWN byte form — because GR4 forbids "conversion of data
 from one form of internal representation to another"; the sending characters are never re-encoded into it. The
-decode is `ReceivingStore.StorageArea`, the receiving inverse of `OperandText.AsStorageImage`, shared with the
+decode is `ReceivingStore.StorageArea`, the receiving inverse of `StorageImage.Of`, shared with the
 READ / RETURN store into an elementary record area (kb/Work PB1556). And the §2023:13.18.38.4 GR8 current extent (`OdoModel.WrapGroup`) computes its
 per-occurrence stride on the same PHYSICAL basis as the group total it is subtracted from
 (`RecordLayout.PhysicalOccurrenceWidth`); a character-width stride against a byte-width total made a zero-count
@@ -939,7 +939,7 @@ operand and its own rule (`COBOL2113`) and the next amount-taking format is a bo
 **The rule: a position is a typed node from the parse to the code generator.** A subscript (ISO §2023:8.4.2.3.2
 `arithmetic-expression-1`), a reference-modifier leftmost position or length (§2023:8.4.3.3.3 SR4), and every offset and
 ordinal the place model computes from them is a `Position` (`Binding/Model/Position.cs`). The binder builds STRUCTURE;
-`CodeGen/Roslyn/PositionRenderer.Render` is the one place a position becomes C# (the §3.3 rule "Place stays the lvalue
+`Lowering/Roslyn/PositionRenderer.Render` is the one place a position becomes C# (the §3.3 rule "Place stays the lvalue
 abstraction but stops being a string", applied to the positions inside a place). No position travels between the binder
 and codegen as text, and `PositionCarrierDriftTests` keeps it so.
 
@@ -1071,7 +1071,7 @@ the walk and the cursor).
 
 #### 3.9.3 The code generator renders positions; identification hoists nodes
 
-`CodeGen/Roslyn/PositionRenderer.Render(Position)` is the ONE renderer: a constant renders its value, an index cell
+`Lowering/Roslyn/PositionRenderer.Render(Position)` is the ONE renderer: a constant renders its value, an index cell
 its cell, an item read `CobolPosition<PositionUse.Subscript>.Read(path, profile)` / `CobolPosition<PositionUse.RefMod>.Read(path, profile)` /
 `CobolPosition.Digits(path)` (the path through `PlaceRenderer.RenderPath`), a binary node `l op r`, a group `(x)`, a pointer
 offset `CobolPtr.OffsetOf(p)` (`RuntimeApi.PtrOffsetOf`), an offset `origin + (i - 1) * s …` term by term. A term over a
@@ -1139,7 +1139,7 @@ the bit-alignment proof and the string hoist deleted, and `PositionCarrierDriftT
 | add | `BoundMove` (`BoundTree.cs:317`) et al. | `MoveKind` + `StorageForm` fields on the node | MOVE classification computed once in binder; `EmitMove`/`ConvertSource` become pure renderers |
 | create | — | `Binding/Pipeline/StorageFormPass.cs` | Single owner of the storage-form decision, after procedure binding |
 | delete | `CSharpEmitter.MarkStoreAsImage` (`CSharpEmitter.cs:50-68`), `CompilerTemps.Clones` re-sync, FILE whole-group loop (`DataBinder.cs:238-257`) | folded into `StorageFormPass` | Remove the emitter→binder write-back; one StoreAsImage rule |
-| rename | `StatementBinder.Accept.cs`, `CSharpEmitter.Accept.cs` (the ACCEPT *verb*) | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` + `CodeGen/Verbs/AcceptDisplayEmitter.cs` (the AcceptDisplay* names) | End the Visitor-term collision once a real visitor exists |
+| rename | `StatementBinder.Accept.cs`, `CSharpEmitter.Accept.cs` (the ACCEPT *verb*) | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` + `Lowering/Verbs/AcceptDisplayEmitter.cs` (the AcceptDisplay* names) | End the Visitor-term collision once a real visitor exists |
 | rename | `BoundStores` | `BoundStoreAnalysis` | It is an analysis, not storage |
 | create | — | `Common/CobolLiteral.cs` (Decode), `Binding/RecordLayout.cs`, `Binding/PhraseBlocks.cs`, `DataItem.Root` | One canonical helper per job (dedup) |
 | move | `ReferenceResolver` subscript readers (`SegmentsOf`/`BindPosition`/`WindowScopeOf` — the hand-rolled token splitter is gone, kb/Work PB2113, and positions are the typed `Position` carrier, §3.9, kb/Work PB2151) | `NameResolver` collaborator | Thin the resolver; it becomes an orchestrator over SymbolTable |

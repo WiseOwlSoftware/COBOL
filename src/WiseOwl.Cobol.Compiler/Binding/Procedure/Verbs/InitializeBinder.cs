@@ -223,7 +223,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // enters is the whole occurrence key a Format-2 VALUE on the element is looked up by. A cell-backed
             // table's occurrence is an element cell (kb/Work PB1042), a record's a typed element.
             PlaceCursor element = ViewCursor.AtCellTable(dtbl)?.DynamicElement(new PositionLocal(v))
-                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v))), dtbl);
+                ?? new DynElementCursor(tblPath.Add(new DynTableSegment(new PositionLocal(v), dtbl)), dtbl);
             ExpandInitialize(element, spec, body, dtbl, [new OccurrenceDim(new PositionLocal(v), null)], identifier1: true);
             if (body.Count > 0 && OccurrenceCounts.Capacity(dtbl, tblPath) is { } cap) actions.Add(new InitializeLoop(v, cap, body));
             else if (body.Count > 0) actions.Add(new InitializeErrorAction(
@@ -844,7 +844,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.3.3.6.4 GR2 — "the string of characters is repeated character by character"); the category rides on
         // literal-1 (PB71). Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
         // classifier's business, not this site's.
-        var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
+        var form = FigurativeConstants.Classify(raw);
         if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);
         if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1);
         string t = raw.Trim();

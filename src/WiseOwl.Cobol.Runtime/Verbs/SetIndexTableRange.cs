@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// values layer, which names no exception engine of its own (kb/Work PB6247): it raises through <see cref="ExceptionState"/> and
 /// stores through <see cref="CobolIndex"/>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class SetIndexTableRange
 {
     /// <summary>⛔ THE COBOL-2002 TABLE-RANGE ARM OF SET FORMAT 1 (kb/Work PB5674): the occurrence number an arithmetic-expression
@@ -23,6 +24,7 @@ public static class SetIndexTableRange
     /// outcome is implementor-defined (§2002:B.1 item 51; determination D-SET-INDEX-UNCHECKED): the value is stored, so this
     /// returns <see langword="true"/> there. Emitted only where <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active;
     /// later editions state the implementor index range alone (<see cref="CobolIndex.Accept"/>).</summary>
+    [GeneratedCodeCallable]
     public static bool WithinTable(long occurrence, long highest, string detail)
     {
         if (CobolTable.Permissible(occurrence, highest)) return true;
@@ -36,6 +38,7 @@ public static class SetIndexTableRange
     /// so with checking enabled this returns <paramref name="index"/> itself on that leg. With checking not enabled the outcome is
     /// implementor-defined and this is <see cref="CobolIndex.Augment"/> (D-SET-INDEX-UNCHECKED). PERFORM VARYING and SEARCH, which the
     /// 2002 text gives no such rule, keep calling <see cref="CobolIndex.Augment"/> alone.</summary>
+    [GeneratedCodeCallable]
     public static long AugmentWithinTable(long index, Int128 amount, bool down, long highest, string detail)
     {
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;

@@ -73,5 +73,17 @@
   "evidence": "E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-008/e/mr.cob at --std 85: RECORD VARYING FROM 10 TO 30 with no DEPENDING ON and two record descriptions: REWRITE of the 10-character REC-B stores a 10-character record (read back LN=0010 under a DEPENDING ON FD), REWRITE REC-B FROM a working-storage group stores 10; with DEPENDING ON, REWRITE FROM identifier with LN=35 and LN=9 gives 44 and the stored record keeps LN=0030 and its content. Records below integer-2 cannot be described (VII.3.8.3 SR2), so the ODO path cannot leave the bounds legally. FROM FUNCTION UPPER-CASE admitted at 85 (Amendment 1, SR1), a numeric function refused. cite.py: 'OK  §1985:IX.4.6.4 GR12  (4.6.4 General Rules)  the text is in GR12'; 'OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10'; 'OK  §1985:IX.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  }
+ ]
 }

@@ -322,18 +322,22 @@ literal-1 or the data item referenced by identifier-1 and the device is defined 
 conforming compilers print one signed numeric item as `01E` and `+01.5`.
 
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
-  items and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
+  items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
+  edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
   national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
-  CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE and REVERSE by their arguments, §2023:15.97.1; but a
-  character the program collating sequence chooses is the implementor's, as a symbolic-character's is: CHAR's, "the
-  character in the alphanumeric program collating sequence having the ordinal position specified by argument-1"
-  (§2023:15.15.4 RV1), MAX's and MIN's of alphanumeric arguments, whose "comparisons used to determine the greatest value
-  are made according to the rules for simple conditions" (§2023:15.59.4 RV1), and a function of one of them, since "If
-  the current program collating sequence was not specified by an ALPHABET clause, the implementor determines the value"
-  (§1989:A.2.9.4 RV2). The lint passes them only in a unit whose PROGRAM COLLATING SEQUENCE clause names an alphabet
-  that is STANDARD-1 (§2023:12.3.7.4 GR7c); a test without one proves CHAR by `FUNCTION ORD (FUNCTION CHAR (n)) = n`
-  and DISPLAYs the outcome; WiseOwl
-  prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A number is MOVEd to a numeric-edited item
+  CURRENT-DATE, WHEN-COMPILED and CHAR always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments,
+  §2023:15.97.1; WiseOwl prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming).
+- **The lint judges a place in the collating sequence wherever it is read** (`cobol_source.collating_issues`, kb/Work
+  PB6843 review R2-2). ORD returns "the ordinal position of argument-1 in the collating sequence for the program"
+  (§1989:A.2.31.4 RV1), CHAR the character at a place, and ORD-MAX, ORD-MIN, MAX and MIN of arguments that are not all
+  numeric compare them "according to the rules for simple conditions" (§1989:A.2.23.4 RV1). Without a PROGRAM COLLATING
+  SEQUENCE clause "the program collating sequence is the native collating sequence" (§1985:VI.4.4.4 GR6), and "If the
+  current program collating sequence was not specified by the ALPHABET clause, the implementor determines the value"
+  (§1985:C.2 item 83). So the lint refuses every such reference, wherever its result goes (a DISPLAY, a MOVE, a
+  comparison), unless the unit's sequence fixes the place it reads: an alphabet that is STANDARD-1 or STANDARD-2 fixes
+  every place; an alphabet of literals fixes the characters it lists before its first THRU phrase or numeric literal,
+  since the characters it does not list follow in native order (§1985:VI.4.5.4 GR4d), so ORD and the comparing functions
+  pass only literals of listed characters and CHAR only a literal place among them. Under any sequence a result no sequence can change passes (review R3-1): ORD of CHAR and CHAR of ORD, the inner the outer's whole argument (inverses, §1989:A.2.9.1 p1); a comparing function of one argument, or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns the leftmost, §1989:A.2.32.4 RV3), each a literal or an item only its VALUE clause sets (named in no statement but as a function argument); and one whose arguments are all numeric, a numeric function's result among them (§1989:A.2.3 GR2, GR3). The lint reads no other identifier's value. **The convention (kb/Work PB6904, review R1-4): 1985 fixes no order and no contiguity in the native character set or the native collating sequence**, not even for the digits or the letters: the native character set is "The implementor-defined character set" (§1985:III.2 p179) and the native collating sequence "The implementor-defined collating sequence associated with the computer" (§1985:III.2 p180); no rule of the character set (§1985:IV.4.1), the comparison of nonnumeric operands (§1985:VI.6.3.1.1.2), the class condition or the CLASS and ALPHABET clauses (§1985:VI.4.5.4) orders them. So a portable test reads a place in the native order nowhere, and a CLASS THRU phrase, "the contiguous characters in the native character set" between its literals (§1985:VI.4.5.4 GR10), holds for certain only its two end characters (or, for numeric literals, the ordinal positions between them) and excludes no other character for certain: a class test of an alphanumeric THRU class reads only end characters, and a test that a character is outside a class uses a class whose literal lists its characters. A nonnumeric relation condition, a SORT or MERGE key and a class test of an alphanumeric THRU class read the native order too, and the lint does not yet see them (kb/Work PB6853); the portable 1985 tests with a CLASS THRU phrase were read by hand under this convention (`kb/Work/PB6904/2026-12-08-decisions.md`, review round 1). A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
   allowed characters are portable, since "The character that has the highest ordinal position in the program collating
@@ -345,12 +349,101 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   (`cobol_source.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
   and an operand a replacement introduces is judged (kb/Work PB3178: nine REPLACE tests and two COPY tests were refused
   for text no compiler reads).
+  A parenthesis is always a text word (§1985:III.2 GRL4.1), so a REPLACING operand matches a word inside the parentheses of a
+  PICTURE (`X(LEN)`), and a symbol the CURRENCY SIGN clause names is a currency symbol, never the national `N` (§1985:VI.4.5.4 GR11,
+  `picture_class`; kb/Work PB6844). A word in a name slot of a data description clause (REDEFINES, RENAMES ... THRU, OCCURS
+  DEPENDING ON, ASCENDING/DESCENDING KEY IS, INDEXED BY, the report and later clauses `_NAME_SLOTS` lists) is a user word
+  wherever it sits, so `INDEXED BY NATIONAL` or `DEPENDING ON OBJECT` declares no USAGE; OBJECT alone is a user word at 85.
+  A contained unit reads its containers' Configuration Section (§1985:VI.4.2, §1985:VI.4.5.4 GR1;
+  `configuration_environment`): their CURRENCY SIGN, symbolic characters, collating sequence and mnemonic-names apply to it.
 - **The lint judges the storage an operand shows.** A group is allowed only when every item it holds is alphanumeric,
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
   records of one FD, SAME RECORD AREA) is judged by that entry too. The lint reads declarations, not data flow, and
   refuses `UPON`, fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
   accepted tests pass it.
+- **The lint judges where a value's bytes came from** (`cobol_source.storage_issues`, kb/Work PB6843 review R1-1). An
+  item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
+  §1985:VI.5.14.4 GR3, GR4; §2023:13.18.60.4 GR4, GR6) has a portable value only while its own description writes it, so
+  an edited item can show it portably only then. The lint refuses ANY reference to such an item (a MOVE to an edited
+  item, a comparison, a subscript) when its bytes may be written another way: another entry describes its storage
+  the program writes (a VALUE clause, a name it holds that a procedure division names, a READ of its file), or a
+  statement copies bytes into it with no conversion. The flow runs both ways (review R2-1): an item of ANY description
+  that receives the bytes of such an item, or of one already foreign, holds the implementor's representation too, and a
+  reference reading it is refused. The copies it follows: a MOVE with a group sender or receiver (a 66-level span is a
+  group) or a reference-modified operand, "treated exactly as if it were an alphanumeric to alphanumeric elementary move,
+  except that there is no conversion of data" (§1985:VI.6.19.4 GR5); READ or RETURN INTO; WRITE, REWRITE or RELEASE
+  FROM; a MOVE CORRESPONDING pair with a group in it; an UNSTRING into a group and a STRING of one; ACCEPT; INSPECT
+  REPLACING or CONVERTING; a CALL whose callee in the compilation group describes the argument another way
+  (§1985:X.5.2.4 GR13), both ways BY REFERENCE. A copy between two identical layouts (the same PICTURE, usage, SIGN,
+  SYNCHRONIZED and OCCURS item for item) maps each item to its twin and passes only a foreign value over, so the
+  witness of §1985:VI.5.14.4 GR8 ("no conversion of the index data item takes place") stays portable (review R2-3); an
+  elementary sender to a reference-modified receiver is a conversion and passes no bytes. INITIALIZE and a MOVE
+  CORRESPONDING pair of elementary items write each item by its own description (§1985:VI.6.17.4 GR2). The receiver of
+  a MOVE or of a copy is written there, not read. The flow is read from the text, not one execution, and carried to a
+  fixed point. It also refuses a MOVE whose sender and receiver may share storage and are not one entry, whose result
+  is undefined (§1985:VI.6.4.5; §2023:14.6.10 GR1). `rewrite.py` reads the same analysis (`data_items`) and offers no
+  such item for routing. The sweep at its introduction restored `portable: unverified` on 18 tests, and review round 2's
+  on 57 more while it re-cleared two (kb/Work PB6843 addendum `2026-12-07-storage-lint.md`).
+- **The lint refuses a usage outside the accepted editions' USAGE format** (`cobol_source.usage_issues`, kb/Work PB6852,
+  PB6880). Each held edition's USAGE format names its usages and no others (`USAGE_FORMATS`, the one table, read once per
+  edition: §1985:VI.5.14.2 BINARY, COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL; §2002:13.16.58.1 adds the sized
+  binaries, BIT, FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, NATIONAL, OBJECT REFERENCE, POINTER and PROGRAM-POINTER;
+  §2014:13.18.60.1 adds FLOAT-BINARY-n, FLOAT-DECIMAL-n and FUNCTION-POINTER; §2023:13.18.60.2 adds MESSAGE-TAG), and no
+  format names COMP-1 to COMP-5, COMP-X or COMPUTATIONAL-n. A test is held to the format of every edition it is accepted at;
+  a usage word its format lacks makes it no program of that edition and a second compiler at the edition's own dialect
+  refuses it, so the generator refuses the test as portable. The message cites the format and names the oldest accepted
+  edition that lacks the word (pb3538, accepted from 2002, is never said to be wrong "in 1985"). `_entry` reads the usage
+  words once (`_Entry.usage_words`; a name-slot word and the word a GROUP-USAGE clause names excluded). The sweeps restored
+  `portable: unverified` on 3 tests (PB6852) and none for the later editions' usages (PB6880: no accepted test wrote one
+  below its edition).
+- **An implementor's file boundary is no portable expectation** (kb/Work PB6900, PB6903). I-O status 24 for "an attempt ... to write
+  beyond the externally defined boundaries of a relative file" comes with "The implementor specifies the manner in which these
+  boundaries are defined" (§1985:VIII.1.3.4; §2002:9.1.12.4 GR4), so which record number, key size, file size or record count lies
+  beyond them is the implementor's, and a test that expects a refusal (or an acceptance) at a size it names is `portable:
+  unverified`: WiseOwl runs it, no second compiler does, and the numbers that stay portable are the ones the text itself fixes (the
+  relative key data item's own maximum, GR29 a) of §2023:14.9.51.4). `pb5125_relative_write_key_range*` and
+  `pb1192_relative_write_implementor_boundary_85` are such tests. The sweep that found the last one is one query over every held
+  edition's suite manifests (a numeric literal of five or more digits in a program with a relative or indexed file, one of six or
+  more in any program that declares a file, a `PERFORM n TIMES` of a thousand or more, a RECORD CONTAINS or PICTURE size of 256
+  or more, an OCCURS of a hundred thousand or more): 14 hits in 2,284 tests, one of them a boundary (pb1192), the rest a record
+  count the text fixes (PAGE-COUNTER's range of 1 through 999999, §1985:XIII.1.2.2) or a value moved to an item.
+- **An implementor's action after a critical status is no portable expectation, and the run says whether a test pins it**
+  (`critical_status.py` and `status_reads.py`, kb/Work PB6880, PB6883). "Certain classes of I-O status values indicate critical error conditions. These are:
+  any that begin with the digit 3 or 4, and any that begin with the digit 9 that the implementor defines as critical. If the value
+  of the I-O status for an input-output operation indicates such an error condition, the implementor determines what action is
+  taken after the execution of any applicable USE AFTER STANDARD EXCEPTION procedure" (§1985:IX.1.3.4; §1985:C.2 item 43). The
+  later editions say it of the fatal exception conditions: "The implementor may either continue or terminate the execution of the
+  run unit" (§2002:9.1.12, §2014:9.1.12, §2023:9.1.13.1). Whether the run unit goes on, ends, or does anything else is not an
+  enumerated A.1 value, so no `implementor-defined` section can name it, and a test whose expected output was produced by the run
+  unit going on past a critical status is `portable: unverified` (WiseOwl's determination, DOC-A.1-103). A status that is not
+  critical (a `1x` AT END, `2x` invalid key; `21` is not critical) pins nothing.
+  **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
+  STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
+  is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
+  declarative's start (`enter`, naming the file whose I-O status selected it: the generated hook invokes the procedure inside
+  `CobolFile.UseSelected`'s scope, written in every case `UseTierEmitter` renders and around the EC-I-O tier, so a procedure the
+  invoker declines, already active by §2023:14.9.49.4 GR2, names nothing) and end, per RESUME, per STOP RUN (or a main program's
+  GOBACK) and the run unit's end. The USE procedure's activation
+  record that the EC model opens (`ExceptionState.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
+  same at every edition (the EC-free program names it in full, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`, and
+  still imports no exception namespace). `critical_status.classify` reads the lines: a critical status arises at a depth d and is
+  taken only by a USE procedure that applies to IT, so the next event must be the `enter` at d + 1 of a declarative its own file's
+  status selected (a later, unrelated declarative, an EC-SIZE one or another file's, does not take it: kb/Work PB6883 review R1-1, R2-1). Then
+  the run unit may do exactly one of two things, inside that procedure or one it chains into, at a depth above d, and stay
+  portable: `use-ends-run` (it executes STOP RUN or GOBACK, so the implementor's action has nothing left to decide) or `resume`
+  (RESUME transfers control by §2023:14.9.33.4 GR2, GR3); anything else is `continues` (no USE procedure applies; the one selected
+  is not executed; it returned, by falling off its end or EXIT PROGRAM; another input-output statement ran at d or less; STOP RUN or
+  the end of the run unit came outside it). A critical status inside a USE procedure is judged the same way at its own depth, so a
+  nested one whose procedure returns into the outer procedure is a continuation too, and a status the USE procedure merely counts
+  and returns from is as much a continuation as one the program displays. The reading's output is a RECORD, `wiseowl/status-reads/<edition>.json`
+  (one entry per portable test the edition accepts whose program declares a file: the digest of its source, declared files and
+  standard input, its verdict and why), recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
+  `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
+  stale one, or a verdict of `continues` is refused, so a new test cannot enter a portable suite in this shape. `--survey OUT.json`
+  runs every test an edition accepts and records nothing, the sweep that finds what to withdraw. An output-matching sweep (what the
+  program DISPLAYs of a FILE STATUS item against the expected text) is no reading of this rule: it missed a status that is only
+  counted and a USE procedure that leaves by EXIT PROGRAM (PB6883), so the run replaced it.
 - **Alphanumeric output is portable only by a profile statement.** GR 1 covers alphanumeric operands too, so a profile
   states its alphanumeric DISPLAY conversion as the encoding the adapter decodes stdout with (`identity` for WiseOwl
   and GnuCOBOL); a profile stating none gets UNDOCUMENTED on every accepted test.
@@ -750,7 +843,8 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014}`, base names of at most 31 characters. Its flag command enables every mechanism
   the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
-  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations. Shipped: WiseOwl and
+  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
+  returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
@@ -768,6 +862,17 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   suite test that declares it. Case files run in parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
   (`<library>/<file>`) keeps its library; `run.py` (`Run.staged`) and the in-process runner (`ConformanceSuiteRunner.Stage`)
   stage it the same way.
+- **A compiler that is slow to start may name a warm compile worker** (kb/Work PB6808; DESIGN-test-build-ci.md §3.20): the adapter's
+  optional `compile-server` is `{"command": [argv template], "operations": [compile and/or flag]}`, a process that reads one JSON
+  request per line on standard input (`{"args": [...], "cwd": "...", "env": {...}}`: what a cold start of the operation would get after
+  its program name, the directory it would run in and its whole environment) and answers one per line (`{"exit": N, "stdout":
+  "<base64>", "stderr": "<base64>"}`: what that cold process would have exited with and written). `run.py` starts at most
+  `--compile-workers` of them (default a quarter of `--jobs`, at least one; 0 starts none and every compile is its own process), sends
+  each served operation to an idle worker, and never sends a `run`: a program is its own process, so its crash or hang cannot touch
+  another test. A worker that ends before it answers, or does not answer within the hang guard, ends that one request, which is
+  NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
+  test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
+  The WiseOwl adapter's worker is `cobol serve`.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
@@ -792,19 +897,19 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   standard's, plus the names it defines that its edition does not reserve; the generator intersects them with a
   profile to build its group, and a runner does so for a solo test, reading no program.
 - **A second compiler's measurement** (kb/Work PB6054) is not its baseline. A baseline names only tests the edition's suite
-  holds (`config.check_tree` refuses any other), and Stage 2 has yet to clear most tests, so
+  holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date, kb/Work PB6900), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>.json` records, per held edition, the verdict of every test of `cases/` that accepts the edition
   and whose header names a row of that edition's own text (GnuCOBOL at 85: 1,762 tests, cobc 3.2.0, PASS 1,271, FAIL 470,
   NOT APPLICABLE 7, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
-  one of `gnucobol-nonconformance` (with its `§1985:` citation), `non-portable-test`, `wiseowl-expectation-defect`, or
+  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified: of the 484, 284 are gnucobol-nonconformance and 200
   non-portable-test, and none is a wiseowl-expectation-defect (kb/Work PB6054 and its addenda). `harness/measurements.py record` writes the file
-  from `run.py`'s `results.json` (keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
-  into the baseline; `generate.py --check` refuses a measurement naming a test of no population, a failure with no bucket
-  or cause, a cause outside the three and a citation off the held text. The 85 run took 1,624 tests from the 2026-11-22
+  from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside, kb/Work PB6903; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
+  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and refuses a failure with no bucket
+  or cause, a cause outside the three and a citation off its own edition's text. The 85 run took 1,624 tests from the 2026-11-22
   measurement (no conformance-suite file had changed since) and the 138 tests PB6048's header repair added to the
   population from a run of their own; a changed test's record is stale until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
@@ -813,7 +918,8 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
   PASS; with no baseline, on any FAIL or NO VERDICT; on WiseOwl, also on any INTERFERENCE. `--record-baseline`
-  replaces the baseline (with `--editions`, those editions' records).
+  replaces the baseline (with `--editions`, those editions' records), and is its one writer besides `measurements.py record`
+  (which adds the cleared tests' verdicts of the population it measures): no verdict of it is edited by hand.
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests
   in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/`; `wiseowl/points/` is a measurement
   `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). A drift test runs
@@ -1013,13 +1119,16 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    cleared accepted test WiseOwl passes at 85), points (every alternative of every 1985 general format, decisions 1 and
    7), NIST (every unit dispositioned and subsumed, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
    verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero
-   and the 1985 transcription's second independent pass has found nothing (owner 2026-11-22).
+   and the 1985 transcription's text-layer diff leaves nothing for a reader (owner 2026-11-22; the measure that replaced
+   a second full pass, kb/Work PB6135).
    The line names each term, read from its own tool: rows from `obligations.py` (the observable rows no cleared test
    witnesses), second compiler from `measurements.py` (tests with no recorded verdict plus failures with no cause),
    points from `coverage.py` `unmet(edition)` (PB6050), NIST from `crosswalk.py` `unmet(edition)` (PB6049) and the
-   transcription from the ledger's `second_pass` `{pages_swept, findings}` (PB6051). A term whose tool does not exist
-   yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a tool that exists and cannot answer fails the line
-   loudly (exit 2). Today: rows 2,961 · points 994 · NIST 6,931 · second compiler 0 · transcription UNMEASURED.
+   transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
+   an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
+   on; PB6791). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
+   inputs. Today: rows 1,036 · points 1,006 · NIST 6,661 · second compiler 6 · transcription 0.
 1. **The pilot** (PB3178, re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
    test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
    **Measured 2026-11-23** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
@@ -1038,10 +1147,26 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    mechanical part (kb/Work PB6562): `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
    subscripted, in a multi-line DISPLAY or after another statement on its line) through a numeric-edited item, or for a
    one-digit item through a one-character alphanumeric one (§1985:VI.6.19.4 GR3e, GR4a), and writes the rewrite only when a
-   run at 85 gives the old `.out` under zero suppression; `harness/clear.py` removes `portable: unverified` from every
+   run at 85 gives the old `.out` under zero suppression. It never touches an item with BLANK WHEN ZERO (numeric edited
+   already, and a move of it to another numeric-edited item is one §1985:VI.6.19.4 GR3d forbids), moves only a DISPLAY
+   it rewrites to a line of its own (the test's layout may be what it witnesses), and reads no pseudo-text as statements; `harness/clear.py` removes `portable: unverified` from every
    test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
-   residue's cause. Both run at the repository root over `cases/*@1985-*`; their self-tests are
+   residue's cause. Both run at the repository root over EVERY `cases/` folder that holds a test accepted at 85, not only
+   `cases/*@1985-*`: a 2023-numbered clause folder (`11.10-PROGRAM-ID`) holds tests that accept at 85 too (kb/Work PB6841).
+   A test accepted at other editions as well clears only when WiseOwl passes it at each of them, and a rewrite that
+   zero-suppresses a displayed number does the same to the test's per-edition `.out` files. Their self-tests are
    `harness/selftests/rewrite/` and `harness/selftests/clear/`.
+   The rewrite's reach (kb/Work PB6842, PB6843): a signed item without a separate sign, a COMP or packed item with a
+   PICTURE and a scaled item go through an edited item whose picture shows the value (a leading `+` for a sign position,
+   the algebraic value for a scaled item, §1985:VI.5.9.4 GR8; a float usage has no PICTURE and stays); a name qualified by
+   the groups that hold it (`NI OF G2`) is judged and routed by the entry those groups name, a reference-modified item is
+   alphanumeric and stays as written (§2023:8.4.3.3.4 GR2), and a nearest container's non-numeric GLOBAL hides an outer
+   numeric one (§1985:X.1.3.8.2). Adjacent operands with no separator are proved by a second run that fills the edited
+   field with `*` (`field_suppressed`), so each field's own digits are compared; a per-edition `.<edition>.out` is proved
+   at its first edition; a test that declares stdin is run with `run_probe.py --stdin`. A test whose point is the
+   item's own representation (a blank against zero, the sign position, a debug line, a float, a value read from bytes
+   another description wrote, §3.3) cannot become portable through an edited item and stays `portable: unverified`; each
+   such test keeps its reason in its note.
 3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
 4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.
@@ -1061,7 +1186,23 @@ windows, labels, sections, drivers, flags and `wiseowl/` lines) run as one audit
 gate's and CI's audits before the build, so a refused test is red in seconds. Beyond them:
 
 - Every suite `test-ref` resolves; no merge driver governs a suite path.
-- Both runners report the same verdict for every test; both normalizations agree on the fixture.
+- Both runners report the same verdict for every test; both normalizations agree on the fixture. The verdict comparison is a REPLAY
+  (kb/Work PB6829): `run.py` judges what the in-process runner observed of each test (its compiles as the command prints them and
+  exits, a compiler fault as the command reports one, exit 70, its program's output and output file) through the REAL adapter's
+  templates, answered by a hook, so no program runs twice, and the in-process judgement of a test is made once per test host, shared
+  with the suite test. One compile is not replayed: at 85 the command writes the default source listing (§1985:IV.7.1), which the
+  in-process compile omits (a listing reads the compile clock, so a compile that writes one is never cached, and the listing would make
+  every 85 compile of every gate cold); the hook declines each such compile and the real command makes it through the adapter's warm
+  compile server, so the command's listing path is compiled and judged for every 85 test. What a replay cannot see is held beside it:
+  the command line, standard input and staged files `run.py` builds for each operation equal what the in-process runner used (the
+  command's own parser and `Program.ToDriverOptions` read the command line, every public option compared, so an option added later is
+  compared with no edit; the default listing is the one difference, accepted only for the compiles the command made); the WHOLE
+  environment, both ways: every variable `run.py` sets, changes or removes of the environment it inherited equals what the in-process
+  runner changes of its own (a run's locale and MCS pins, `CutRunner.ProgramPins`), with one stated exception: `run.py` gives a compile
+  the adapter's one environment, pins included, which the in-process compile inside the test host cannot carry and does not read; and
+  real `cobol` and program runs on a sample that walks every stratum (edition by kind, in windows sized by the stratum and picked by the
+  commit's first-parent count, never a clock or a random draw), so every in-suite test runs through both real processes within 64
+  consecutive commits, equal the in-process verdicts.
 - No test shows INTERFERENCE on WiseOwl: any a run sees is RED (§5). Nightly, and in the authoring validator for the
   files a lane writes, every test also runs solo, which catches a grouped PASS whose solo run FAILs; this compiles every
   test twice, so it stays out of the gate.
@@ -1139,7 +1280,7 @@ lesson from 1985, 2026-11-22), so the point catalog (S14, S15) moves into Stage 
 **Revision 4's stage notes** (kb/Work, cluster PB3160; the notes hold status, §8 scope): Stage 0 is PB6047 (the status
 line and the 1985 completeness count), PB6048 (the 1985 row obligations and the 647 unnamed rows), PB6049 (the NIST-85
 unit list and its mechanical map, S17's first half), PB6050 (the 1985 coverage-point catalog and its credit from the
-parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent pass of `specs/ANSI_COBOL_1985.md`). Stage 1 is
+parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent check of `specs/ANSI_COBOL_1985.md`, closed on PB6135's text-layer diff). Stage 1 is
 PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
 below that revision 4 did not name are revision 3's, planned with the editions after 85.
 

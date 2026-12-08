@@ -83,5 +83,17 @@
   "evidence": "cite.py 'OK §1985:VI.6.25.4 GR4 the text is in GR4'. sp1.cob signed S99 -12 sender moved as raw characters '1K' (alphanumeric-to-alphanumeric, sign not stripped) '4 [1K******]'; group sender with embedded delimiter cut at it; subp.cob two senders T(P) T(P) with POINTER P give 'ABAB' (subscript evaluated once, §1985:IV.4.3.8 OK) and ON OVERFLOW after partial fill leaves the untouched prefix '**ABCDEF'. Reader's ODO and ref-mod probes stand.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitString",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+   "digest": "c8af79bd08c93ee4c6e8df96cdd628c94f910844c49969735eb256e864693583"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#WriteImage",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
+   "digest": "684eb60abadef39608c8529b4b6f695062835bbbd3ecd80ab0f2c1d67800a79f"
+  }
+ ]
 }

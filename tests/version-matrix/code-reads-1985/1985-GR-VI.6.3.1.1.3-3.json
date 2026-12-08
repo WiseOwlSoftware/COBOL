@@ -59,5 +59,17 @@
   "evidence": "refute-1985-021/idx3.cob --std 85 (idx3-001): group MOVE GA TO GB carrying an index data item, GIB = GIA EQ and GIB = I1 EQ; OCCURS USAGE INDEX elements TIX(1) > TIX(2) GT, TIX(K) = I1 EQ; SET J1 (PIC X table) TO TIX(1) then J1 = TIX(1) EQ (no conversion); CALL BY REFERENCE of a group holding an index data item, callee SET LO TO LI, LO = LI EQ, caller IDA = GIA EQ, IDA = I1 EQ; abbreviated TIX(K) = I1 AND I2 OR TIX(2) F and TIX(2) NOT = I1 AND NOT I2 T (both match hand expansion). idx3r.cob --compile-only: COBOL2533 at IDA = FUNCTION INTEGER(N), IDA = N + 1, IDA = HIGH-VALUES, IDA = FUNCTION REVERSE(X1), IDA = I1 OR 2 (the carried literal 2 opposite IDA); I1 = 1 AND IDA admitted (I1 = IDA is a legal pair). cite: OK  §1985:VI.6.3.1.1.3 GR3 the text is in GR3.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#Visit",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Visit",
+   "digest": "1428787148782fd80d9f418ac6658267fd2efd15e9b923624b65d7381f254e33"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderRelational",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderRelational",
+   "digest": "ce2809d7671c0747da5c89af709930f5e15f4ef2e77f951dc5944d3ecb067206"
+  }
+ ]
 }

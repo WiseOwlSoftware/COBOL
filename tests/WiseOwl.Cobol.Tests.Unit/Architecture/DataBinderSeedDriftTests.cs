@@ -24,12 +24,13 @@ public sealed class DataBinderSeedDriftTests
     public void ADataBinderIsBuiltOnlyByTheSessionSeed()
     {
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string parameterScope = Path.Combine("Oo", "OoExpansion.cs");
+        string parameterScope = Path.Combine("WiseOwl.Cobol.Compiler", "Oo", "OoExpansion.cs");
         var offenders = new List<string>();
         int exempt = 0;
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
+        foreach (string file in new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }
+                     .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
         {
-            string rel = Path.GetRelativePath(root, file);
+            string rel = Path.GetRelativePath(TestRepo.Src(), file);
             string[] lines = File.ReadAllLines(file);
             for (int i = 0; i < lines.Length; i++)
             {

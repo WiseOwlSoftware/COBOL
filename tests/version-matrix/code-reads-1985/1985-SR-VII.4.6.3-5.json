@@ -65,5 +65,17 @@
   "evidence": "Read §1985:VII.4.6.3 SR5 / VIII.4.8.3 SR5 and the module OPEN formats (EXTEND reaches relative and indexed files). DeclBindUse resolves each file independently; UseTierEmitter.EmitScopeTiers keys the file switch on the file and the mode switch on the open mode, never organization or access. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x6ext-001 (one USE ON FR FI naming a relative sequential and an indexed sequential file, plus USE ON EXTEND and USE ON OUTPUT; OPEN EXTEND of a missing relative file, out-of-order WRITE on indexed) printed NAMED SR=35 / NAMED SI=21 / OUTPUT-USE SJ=21 / EXTEND-USE SJ=21 / DONE; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x1forms-002 (indexed dynamic, relative dynamic, sequential under GLOBAL and plain USE) compiled and dispatched each. cite.py: 'OK  §1985:VII.4.6.3 SR5  (4.6.3 Syntax Rules)  the text is in SR5'; 'OK  §1985:VIII.4.8.3 SR5  (4.8.3 Syntax Rules)  the text is in SR5'. No same-organization check exists to refuse legal source; no refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }
