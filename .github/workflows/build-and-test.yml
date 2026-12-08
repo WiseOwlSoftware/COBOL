@@ -564,6 +564,9 @@ jobs:
       - name: NIST-85 crosswalk — every committed file agrees with its program and the catalog (crosswalk.py --check)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 conformance-suite/harness/crosswalk.py --check
+      - name: Row fields — the 2023 store holds the seed with the reviewers' decisions over it (row_fields.py --check)
+        if: ${{ !cancelled() && matrix.group == 'tree' }}
+        run: python3 scripts/spec/row_fields.py --check
       - name: Figure verdicts 1985 — every verdict names its block of the transcription (sweep_figures.py --edition 1985 --identity)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 scripts/spec/sweep_figures.py --edition 1985 --identity

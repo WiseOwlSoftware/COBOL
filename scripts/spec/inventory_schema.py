@@ -569,8 +569,10 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
     `notes` must still say why (it is not excused).
     """
     out: list[StatementLoss] = []
-    for field in ADJUDICATED:
-        if field in WITNESS_FIELDS or not (was := statement_text(before, field)) or statement_text(after, field):
+    # A row field is no statement (kb/Work PB4688, PB6925): its cited words go empty exactly when a decision turns to `no`
+    # (the schema's `present-when`), which `Schema.row_field_errors` checks instead.
+    for field in STATEMENT_FIELDS:
+        if not (was := statement_text(before, field)) or statement_text(after, field):
             continue
         if field == schema.derivation_field and schema.derivation_superseded(after, chain_closed):
             continue

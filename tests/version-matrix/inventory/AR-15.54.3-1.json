@@ -5,5 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsOutOfStandardFormFor",
  "test-ref": "conformance:cases/15.54.3-Argument-rules/pb64t4-time-from-seconds-class; unit:CobolLocaleTests.TimeFromSeconds_CarriesTheFraction_AndScreensTheStandardForm",
  "editions": "2014,2023",
- "notes": "kb/Work PB64 T4: class numeric at bind ('n' — a fractional value is legal); the §7.3.17 standard-numeric-time-form RANGE is the ONE exact Int128 screen FORMATTED-TIME uses (EC-ARGUMENT-FUNCTION; LEAP-SECOND ON admits 86400)."
+ "notes": "kb/Work PB64 T4: class numeric at bind ('n' — a fractional value is legal); the §7.3.17 standard-numeric-time-form RANGE is the ONE exact Int128 screen FORMATTED-TIME uses (EC-ARGUMENT-FUNCTION; LEAP-SECOND ON admits 86400).",
+ "sets-exception": "yes",
+ "sets-exception-by": "in standard numeric time form"
 }
