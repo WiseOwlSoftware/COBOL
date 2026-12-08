@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// predicates (StoreAsImage alone, with a REDEFINES view, with the numeric-image place) and two encoder spellings, so a storage
 /// form added to one predicate silently missed the others. No file of the C# emitters (WiseOwl.Cobol.Lowering) but those two owners may decide an encode on the
 /// image-stored flag.</summary>
+[Trait("Sweep", "tree")]
 public sealed class NumericCarrierStoreDriftTests
 {
     /// <summary>The owners of the store decision and the encoder choice, and the group image codec, which BUILDS a record's
