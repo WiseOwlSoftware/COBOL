@@ -254,8 +254,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private TypeDecl Emit(DataItem root, DataItem group, string qualified, string name)
     {
         var scope = CsNameScope.RecordStruct();
-        // a member never spells its enclosing type (CS0542), nor the host entry class, which every nested record's qualified name starts with
-        scope.Reserve([name, hostClass]);
+        // a member never spells its enclosing type (CS0542); the host entry class needs no reservation: the printer roots a nested type's static access at the module namespace (PB6919)
+        scope.Reserve([name]);
         var members = new List<Member>();
         foreach (var m in MembersOf(group))
         {
