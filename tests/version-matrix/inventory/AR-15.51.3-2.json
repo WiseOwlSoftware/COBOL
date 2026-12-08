@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
  "test-ref": "conformance-test:LocaleDispositionTests.LocaleFunctions_AreLive",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB64 T4: argument-2 screened as 's' by the same schema."
+ "notes": "kb/Work PB64 T4: argument-2 screened as 's' by the same schema.",
+ "sets-exception": "no"
 }

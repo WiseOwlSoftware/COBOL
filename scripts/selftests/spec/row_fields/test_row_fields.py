@@ -30,13 +30,20 @@ def case_02_a_definition_an_equivalence_and_a_permission_restrict_nothing(expect
 def case_03_the_heading_decides_what_a_rule_is_identified_as(expect):
     heads = {"14.9.14.3": "Syntax rules", "13.6.3": "Syntax rule", "14.9.14.2": "General formats", "8.3.2.1": "Reserved words"}
     sr = lambda section, text: {"id": "SR-x", "kind": "SR", "section": section, "text": text}  # noqa: E731
-    expect.equal("an SR under Syntax rules", T.identity(sr("14.9.14.3", "x"), heads, False), "syntax-rule")
-    expect.equal("an SR under Syntax rule", T.identity(sr("13.6.3", "x"), heads, False), "syntax-rule")
-    expect.equal("an SR elsewhere that restricts is a rule of syntax", T.identity(sr("8.3.2.1", "x"), heads, True), "syntax-rule")
-    expect.equal("an SR elsewhere that restricts nothing is other", T.identity(sr("8.3.2.1", "x"), heads, False), "other")
+    expect.equal("an SR under Syntax rules", T.identity(sr("14.9.14.3", "x"), heads), "syntax-rule")
+    expect.equal("an SR under Syntax rule", T.identity(sr("13.6.3", "x"), heads), "syntax-rule")
+    expect.equal("an SR elsewhere has no seed: a decision places it", T.identity(sr("8.3.2.1", "x"), heads), None)
     fmt = {"id": "FMT-x", "kind": "FMT", "section": "14.9.14.2", "text": "x"}
-    expect.equal("an FMT under General formats", T.identity(fmt, heads, True), "general-format")
-    expect.equal("an FMT elsewhere", T.identity({**fmt, "section": "8.3.2.1"}, heads, True), "other")
+    expect.equal("an FMT under General formats", T.identity(fmt, heads), "general-format")
+    expect.equal("an FMT elsewhere", T.identity({**fmt, "section": "8.3.2.1"}, heads), "other")
+    elsewhere = [{"id": "SR-8.3.2.1-9", "kind": "SR", "section": "8.3.2.1", "text": "It shall be."}]
+    try:
+        T.seed(elsewhere, {}, heads, {})
+        expect("an SR outside a Syntax rules heading with no decision is refused", False, "no error")
+    except ValueError as e:
+        expect("an SR outside a Syntax rules heading with no decision is refused", "SR-8.3.2.1-9" in str(e), str(e))
+    placed = T.seed(elsewhere, {"SR-8.3.2.1-9": {"identified-as": "other"}}, heads, {})
+    expect.equal("a decision places it", placed[0]["identified-as"], "other")
 
 
 def case_04_the_seed_is_one_record_per_row_and_a_decision_overrides_it(expect):
@@ -86,6 +93,54 @@ def case_05_a_rule_with_no_verdict_takes_its_row_fields_alone(expect):
            any("needs a row that is already adjudicated" in e for e in errors({"rule-id": rid, "test-ref": "conformance:cases/X/y"})))
     expect("a row field with a witness is no row-fields-only record",
            not record_verdicts.is_row_fields_only({**seeded[0], "test-ref": "conformance:cases/X/y"}, ed))
+
+
+def case_06_an_argument_rule_sets_an_exception_where_a_run_time_value_can_violate_it(expect):
+    """kb/Work PB6925: a value, content or length constraint sets EC-ARGUMENT-FUNCTION (§2023:15.3); a class, category or
+    kind-of-operand constraint is checked at compile time."""
+    for name, text, words in (
+            ("a value bound", "The value of argument-1 shall be greater than zero.",
+             "the value of argument-1 shall be greater than zero"),
+            ("a positive integer", "Argument-2 shall be a positive integer.", "positive integer"),
+            ("an integer range", "Argument-3 shall be an integer greater than 1600 and less than 10000.",
+             "integer greater than 1600 and less than 10000"),
+            ("a date form", "Argument-1 shall be a value in integer date form.", "a value in integer date form"),
+            ("a digit count", "The total number of digits in argument-1 shall not exceed 31.", "shall not exceed 31"),
+            ("a run-time length", "Argument-1 shall not be of zero length.", "shall not be of zero length"),
+            ("an exception named", "The EC-LOCALE-MISSING exception condition is set to exist.",
+             "ec-locale-missing exception condition is set to exist")):
+        expect.equal(name, T.exception_words(text), words)
+    for text in ("Argument-1 shall be of class numeric.", "Argument-1 shall not be a zero-length literal.",
+                 "Argument-1 shall be an integer.", "Locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph."):
+        expect.equal(text, T.exception_words(text), "")
+    rules = [{"id": "AR-1", "kind": "AR", "section": "15.9.3", "text": "The value of argument-1 shall be greater than zero."},
+             {"id": "AR-2", "kind": "AR", "section": "15.9.3", "text": "Argument-1 shall be of class numeric."}]
+    got = {r["rule-id"]: r for r in T.seed(rules, {"AR-1": {"sets-exception": "no"}}, {}, {})}
+    expect.equal("a decision of no drops the cited words", got["AR-1"], {"rule-id": "AR-1", "sets-exception": "no"})
+    expect.equal("a class rule sets none", got["AR-2"], {"rule-id": "AR-2", "sets-exception": "no"})
+
+
+def case_07_the_decisions_file_and_the_store_are_checked(expect):
+    """kb/Work PB6925: a decision states its `why` and row fields only; `drift` names a stored row the seed and decisions
+    disagree with, and cited words its rule's text does not carry."""
+    import json  # noqa: PLC0415
+    from scratch_repo import scratch_dir  # noqa: PLC0415
+    path = scratch_dir("row-fields-") / "decisions.json"
+    for name, entry in (("no why", {"restricts": "no"}), ("no field", {"why": "w"}), ("a field that is none", {"verdict": "X", "why": "w"})):
+        path.write_text(json.dumps({"decisions": {"SR-1": entry}}), encoding="utf-8", newline="\n")
+        try:
+            T.decisions_of(path)
+            expect(f"a decision with {name} is refused", False, "no error")
+        except ValueError:
+            expect(f"a decision with {name} is refused", True)
+    path.write_text(json.dumps({"decisions": {"SR-1": {"restricts": "no", "why": "w"}}}), encoding="utf-8", newline="\n")
+    expect.equal("a decision with its why", T.decisions_of(path), {"SR-1": {"restricts": "no"}})
+    rec = {"rule-id": "SR-1", "restricts": "yes", "restricts-by": "shall", "identified-as": "syntax-rule"}
+    text = {"SR-1": "It shall be."}
+    expect.equal("a store that holds the record", T.drift([rec], {"SR-1": dict(rec)}, text), [])
+    expect("a store that holds another value", len(T.drift([rec], {"SR-1": {**rec, "restricts": "no"}}, text)) == 1)
+    must = {**rec, "restricts-by": "must"}
+    expect("cited words the text lacks", any("does not carry" in p for p in T.drift([must], {"SR-1": must}, text)))
 
 
 if __name__ == "__main__":
