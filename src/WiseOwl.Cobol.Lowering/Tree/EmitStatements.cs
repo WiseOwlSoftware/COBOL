@@ -43,6 +43,11 @@ public sealed record If(EmitExpr Condition, Block Then, Block? Else) : EmitStmt;
 /// <summary><c>while</c>.</summary>
 public sealed record While(EmitExpr Condition, Block Body) : EmitStmt;
 
+/// <summary><c>for (init; condition; step) body</c> (kb/Work PB6912 step 3: the published record's walk over a table's occurrences): <paramref name="Init"/> declares the
+/// loop's variable, in scope in <paramref name="Condition"/>, <paramref name="Step"/> and <paramref name="Body"/> only; <paramref name="Step"/> runs after each pass of the body.
+/// An IL printer lowers it as C# does: the init, a branch to the condition, the body, the step, and the condition's branch back to the body.</summary>
+public sealed record For(LocalDecl Init, EmitExpr Condition, EmitExpr Step, Block Body) : EmitStmt;
+
 /// <summary><c>do … while</c>.</summary>
 public sealed record DoWhile(Block Body, EmitExpr Condition) : EmitStmt;
 
