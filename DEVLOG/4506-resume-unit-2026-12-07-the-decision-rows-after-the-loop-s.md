@@ -1,4 +1,4 @@
-## Resume unit 2026-12-07: the DECISION rows after the loop's two-day stop
+## Entry 4506 — 2026-12-07 23:23 PST — Resume unit 2026-12-07: the DECISION rows after the loop's two-day stop
 
 The loop's last resume unit (2026-12-05) ended without a handoff and left 13 DECISION rows and three OWNER UNKNOWN
 branches. This landing records each decision in kb/Work:
@@ -13,3 +13,4 @@ branches. This landing records each decision in kb/Work:
   account. Their finish decisions, recorded 2026-11-30 and 2026-12-01, stand. While no owner could be read, no lane
   planned their finishers.
 - Five detached scratch worktrees are removed (PB6759 addendum).
+
