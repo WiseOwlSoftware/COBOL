@@ -137,7 +137,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                 Assert.All(fin.Block.Statements, s => Assert.Matches(
                     @"^(\{ if \(HostLanding\.TryDecode\(|\{ if \(\w+_Record\.__TryGet(Area)?\(|if \(__hc\d+ is not null\) \{ |\w+ = __hc\d+\.Value;)", s.ToString()));
             var cancel = entry.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Cancel");
-            Assert.StartsWith("ProgramRegistry.Cancel(", cancel.ExpressionBody!.Expression.ToString());
+            Assert.StartsWith("ProgramRegistry.Cancel(", Assert.Single(cancel.Body!.Statements).ToString());   // a declared method (kb/Work PB6912)
         }
 
         // The door rules are one function: each landed formal's storage comes from a HostLanding call, never an inline test.
