@@ -101,8 +101,14 @@ public sealed class CodeWriterTests
         var w = new CodeWriter();
         w.StartUnit("first");
         w.Line("// first;");
-        var door = w.Members(() => { using (w.Block("public void M()")) w.Line("return;"); });
-        Assert.Throws<InvalidOperationException>(() => w.Members(() => w.StartUnit("inside")));
+        var run = w.OpenMembers();
+        using (w.Block("public void M()")) w.Line("return;");
+        Assert.Throws<InvalidOperationException>(() => w.StartUnit("inside"));
+        var inner = w.OpenMembers();
+        Assert.Throws<InvalidOperationException>(() => run.Close());   // innermost first
+        Assert.Empty(inner.Close().Recording);
+        var door = run.Close();
+        Assert.Throws<InvalidOperationException>(() => run.Close());
         var b = new EmitBuilder();
         using (b.Family(EmitFamily.ProgramShell))
             w.Declare(b.Stamp(new TypeDecl("C", TypeDeclKind.SealedClass, Visibility.Internal, [], [door], [])));

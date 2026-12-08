@@ -33,7 +33,7 @@ public sealed class CodeWriter
     /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
     public void StartUnit(string name, string? selfType = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
-        if (_capture is not null || _recording > 0) throw new InvalidOperationException($"unit '{name}' started inside a captured text or a nested recording");
+        if (_capture is not null || _runs.Count > 0) throw new InvalidOperationException($"unit '{name}' started inside a captured text or a nested recording");
         _units.Add((name, _operations.Count, SiteName.Of(file, member), selfType));
     }
 
@@ -64,32 +64,46 @@ public sealed class CodeWriter
     /// current unit after its recording (<see cref="EmitUnit.Types"/>), so it stands where the text around it always stood.</summary>
     public void Declare(TypeDecl type)
     {
-        if (_units.Count == 0 || _capture is not null || _recording > 0)
+        if (_units.Count == 0 || _capture is not null || _runs.Count > 0)
             throw new InvalidOperationException($"the type '{type.Name}' is declared outside a unit, or inside a captured text or a nested recording");
         _declared.Add((_units.Count - 1, type));
     }
 
-    private int _recording;   // the depth of nested Record calls
+    private readonly Stack<(List<RecordedOperation> Outer, MemberRun Run)> _runs = new();   // the open member runs, innermost on top
 
-    /// <summary>⛔ RECORD THE MEMBERS <paramref name="emit"/> WRITES AS TEXT (kb/Work PB6902): a run of a type's members whose emitters are not converted yet, recorded apart
-    /// from the unit as the class-body door (<see cref="UnconvertedMembers"/>) that stands among the type's declared members, at the indentation it is printed at; the caller's
-    /// file and member are its <see cref="UnconvertedMembers.Site"/>. Nothing it records is the unit's.</summary>
-    public UnconvertedMembers Members(Action emit, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    /// <summary>⛔ OPEN A RUN OF MEMBERS WRITTEN AS TEXT (kb/Work PB6902): until <see cref="MemberRun.Close"/>, what the emitters write is a run of a type's members whose
+    /// emitters are not converted yet, recorded apart from the unit as a class-body door (<see cref="UnconvertedMembers"/>) that stands among the type's declared members, at
+    /// the indentation it is printed at. The caller's file and member are its <see cref="UnconvertedMembers.Site"/>. A caller writes a type's members in order: a run, a
+    /// member node, the next run, so each node stands where its text stood.</summary>
+    public MemberRun OpenMembers([CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
-        if (_capture is not null) throw new InvalidOperationException("a nested recording cannot be made inside a captured text");
-        var outer = _operations;
-        var recorded = _operations = [];
-        _recording++;
-        try
+        if (_capture is not null) throw new InvalidOperationException("a run of members cannot be recorded inside a captured text");
+        var run = new MemberRun(this, SiteName.Of(file, member));
+        _runs.Push((_operations, run));
+        _operations = [];
+        return run;
+    }
+
+    /// <summary>An open run of members written as text (<see cref="OpenMembers"/>).</summary>
+    public sealed class MemberRun
+    {
+        private readonly CodeWriter _writer;
+        private readonly string _site;
+        private bool _closed;
+
+        internal MemberRun(CodeWriter writer, string site) => (_writer, _site) = (writer, site);
+
+        /// <summary>End the run: the members written since it opened, as the door that stands where they were written. Runs close innermost first.</summary>
+        public UnconvertedMembers Close()
         {
-            emit();
+            if (_closed || _writer._runs.Count == 0 || !ReferenceEquals(_writer._runs.Peek().Run, this))
+                throw new InvalidOperationException("a run of members is closed twice, or before a run opened inside it");
+            _closed = true;
+            var (outer, _) = _writer._runs.Pop();
+            var recorded = _writer._operations;
+            _writer._operations = outer;
+            return new UnconvertedMembers([.. recorded], _site) { Origin = EmitFamily.Unconverted };
         }
-        finally
-        {
-            _operations = outer;
-            _recording--;
-        }
-        return new UnconvertedMembers([.. recorded], SiteName.Of(file, member)) { Origin = EmitFamily.Unconverted };
     }
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
