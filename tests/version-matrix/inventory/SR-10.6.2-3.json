@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckPrototypeSignaturePairs; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
  "test-ref": "conformance-test:UdfInvocationTests.PrototypeDefinitionSignatureMismatch_1513",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB894 (the sibling arm of SR2): the function pair used to be an argument-COUNT comparison keyed on the declared word; it is now SR2's check — externalized name, full signature."
+ "notes": "kb/Work PB894 (the sibling arm of SR2): the function pair used to be an argument-COUNT comparison keyed on the declared word; it is now SR2's check — externalized name, full signature.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

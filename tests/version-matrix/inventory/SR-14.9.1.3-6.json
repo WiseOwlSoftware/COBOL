@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindAccept",
  "test-ref": "conformance:cases/14.9.1-ACCEPT/pb139-accept-vlg",
  "editions": "2002,2014,2023",
- "notes": "LANDED (kb/Work PB139): both formats screen a variable-length group receiver with COBOL1691 through the ONE predicate (ReferenceResolver.HasVariableLengthSubordinate - the same one CALL SR12 and the PB124 function-argument screens ask)."
+ "notes": "LANDED (kb/Work PB139): both formats screen a variable-length group receiver with COBOL1691 through the ONE predicate (ReferenceResolver.HasVariableLengthSubordinate - the same one CALL SR12 and the PB124 function-argument screens ask).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

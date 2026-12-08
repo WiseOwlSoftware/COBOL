@@ -66,6 +66,32 @@ OBLIGATION = {
     "DOC": "a test per value the row enumerates, otherwise the determination docs/CONFORMANCE.md carries",
 }
 NON_SUPPORT = "DOCUMENTED-NON-SUPPORT"
+
+
+def owed(row: dict[str, Any]) -> tuple[str, ...]:
+    """What a row owes (§6.1), from its kind and, on a 2023 row, its row fields (kb/Work PB4688):
+
+        accepted      a test that accepts at the edition and whose output shows the rule's effect (GR, RV, AR, SR, FMT)
+        flagged       a test the edition refuses: an FMT row, and an SR row with `restricts: yes` `identified-as: syntax-rule`
+        points        every coverage point of an FMT row (`coverage.py`; the points are PB6050's)
+        value:<v>     a test per value a DOC row `enumerates`
+        determination the determination docs/CONFORMANCE.md carries, for a DOC row that enumerates no value
+
+    A row of an older held edition's catalog has no row fields: its SR row owes an accepted test alone, and its FMT row an
+    accepted test and its points (a violation test at 85 is a diagnosis-layer test, §8). A kind this lacks is refused."""
+    kind = row.get("kind")
+    if kind not in OBLIGATION:
+        raise ValueError(f"{row.get('rule-id')}: row kind {kind!r} has no obligation in §6.1 (obligations.OBLIGATION)")
+    fields = "restricts" in row
+    if kind == "SR":
+        flagged = fields and row["restricts"] == "yes" and row.get("identified-as") == "syntax-rule"
+        return ("accepted", "flagged") if flagged else ("accepted",)
+    if kind == "FMT":
+        return ("accepted", "flagged", "points") if fields else ("accepted", "points")
+    if kind == "DOC":
+        values = row.get("enumerates", "none")
+        return tuple(f"value:{v}" for v in values.split(",")) if values not in ("", "none") else ("determination",)
+    return ("accepted",)
 #: The one tree whose tests can join a per-edition suite (`generate.Case.in_suite` requires it); the `wiseowl/` tree never does.
 SUITE_TREE = "cases"
 CONFORMANCE_REF = "conformance:"
@@ -83,6 +109,8 @@ class RowFacts:
     tests: tuple[str, ...]
     #: for `header-omits`: the accepted-at-85 tests of the row's `test-ref` whose header must name it
     repair: tuple[str, ...] = ()
+    #: what the row owes (`owed`)
+    owes: tuple[str, ...] = ()
 
 
 def accepts(case: Any, edition: str) -> bool:
@@ -108,9 +136,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
             named.setdefault(rule, []).append(c)
     out: list[RowFacts] = []
     for row in rows:
-        rule_id, kind = row["rule-id"], row.get("kind")
-        if kind not in OBLIGATION:
-            raise ValueError(f"{rule_id}: row kind {kind!r} has no obligation in §6.1 (obligations.OBLIGATION)")
+        rule_id, kind, owes = row["rule-id"], row["kind"], owed(row)   # owed refuses a kind §6.1 gives no obligation
         tests = named.get(rule_id, [])
         accepted = [c for c in tests if accepts(c, edition)]
         repair: tuple[str, ...] = ()
@@ -136,7 +162,8 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
                      if tid in by_id and by_id[tid].tree == SUITE_TREE and accepts(by_id[tid], edition)}
             repair = tuple(sorted(tid for tid in at_85 if tuple(by_id[tid].accept) == (edition,)))
             witness = "header-omits" if repair else "shared-test" if at_85 else "no-test"
-        out.append(RowFacts(rule_id, kind, OBLIGATION[kind], witness, tuple(sorted(c.test_id for c in tests)), repair))
+        out.append(RowFacts(rule_id, kind, OBLIGATION[kind], witness, tuple(sorted(c.test_id for c in tests)), repair,
+                            owes))
     return out
 
 

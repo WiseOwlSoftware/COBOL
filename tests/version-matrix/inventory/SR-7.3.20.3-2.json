@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#Run; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveSiteProcessor.cs#Process",
  "test-ref": "conformance:cases/7.3.20-POP/pb1377-pop-propagate-within-unit; unit:PushPopAllPlacementTests.FlagDirectivesAndNamedPushPop_InsideAStatement_Warn_BetweenStatements_DoNot; unit:CobolWordsDirectiveTests.PushOrPopNamingCobolWords_AfterIdDivision_Rejected",
  "editions": "2023",
- "notes": "kb/Work PB1377. A POP naming a directive inherits the named directive's placement rule, which is data on its constructs.json row (directivePlacement): COBOL-WORDS (text, DirectiveSiteProcessor), LEAP-SECOND/PROPAGATE (tree, COBOL2652), FLAG-02/FLAG-14 (tree, COBOL2344 warning)."
+ "notes": "kb/Work PB1377. A POP naming a directive inherits the named directive's placement rule, which is data on its constructs.json row (directivePlacement): COBOL-WORDS (text, DirectiveSiteProcessor), LEAP-SECOND/PROPAGATE (tree, COBOL2652), FLAG-02/FLAG-14 (tree, COBOL2344 warning).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

@@ -5,5 +5,6 @@
  "code-location": "docs/CONFORMANCE.md#DOC-A.1-219; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#Comparer; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#EXT_CHAR",
  "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1402: extended letters are permitted in externalized words (program-name PRUEFUNG with U+00DC reached by CALL of its lowercase spelling in the golden)."
+ "notes": "kb/Work PB1402: extended letters are permitted in externalized words (program-name PRUEFUNG with U+00DC reached by CALL of its lowercase spelling in the golden).",
+ "enumerates": "none"
 }

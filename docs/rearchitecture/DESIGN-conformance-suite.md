@@ -763,7 +763,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   text) is the ONE reader of blocks and `.flagged.jsonl` lines, the one writer of manifests and the one place
   refusals are raised. At 1,936 lines it is already large, so revision 3's derivations go to sibling modules that take
   the parsed tests and return facts or refusals, each with a `--self-test` and one owning slice: `casefile.py` (S5b),
-  `derive.py` (S6), `completeness.py` (S9), `obligations.py` (landed at Stage 0, cut to the held editions' catalogs: §6.1),
+  `derive.py` (S6), `completeness.py` (landed at S9, §4.1), `obligations.py` (landed at Stage 0, cut to the held editions' catalogs: §6.1),
   `measurements.py` (§5) and `suite_status.py` (§8; both landed at Stage 0), `placement.py` (S10-S12), `formats.py`, `points.py` and
   `coverage.py` (the format-point catalog and its credit, S14 and S15; landed at Stage 0 for the 1985 catalog, §3.4),
   `crosswalk.py` (landed at Stage 0 as the mechanical map, §6.3; S17 adjudicates its residue), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
@@ -830,6 +830,16 @@ measured on the 2023 rows banded at 85 and are the 2023 suite's cut, not the 85 
   cause, apart from regression.
 - **The catalog's own completeness** (§9): normative sentences no row holds; until zero, every figure is relative to
   the catalog.
+
+`harness/completeness.py` (S9) is the one home of the figures and adds three axes to each edition counted on the newest
+rows: the WiseOwl-only split (a `cases/` or `wiseowl/` test that accepts, one that refuses, both, one of another edition,
+an xUnit test, a NIST program, no reference); polarity (each observable row against what `obligations.owed` says it owes: an
+accepted test, or an accepted and a flagged one); and newly measured scope (the unmet rows each slice of
+`conformance-suite/measured-scope.json` added, apart from regression; the list is empty until S13, S14, S19 or S20 lands).
+Measured on 2023 (2026-12-08): the 3,429 WiseOwl-only rows are 1,010 positive only, 483 positive and negative, 922 negative
+only, 762 of another edition only, 251 xUnit only and 1 with no reference; of the rows owing both an accepted and a flagged test
+331 have both, 122 only the accepted, 735 only the flagged and 185 neither, and of those owing an accepted test alone 1,378 have
+one and 1,100 none.
 
 The generator writes the report to `suites/completeness.json`; `gen_conformance_notes.py` carries its figures into the
 kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new section there is raised as a lead.
@@ -996,6 +1006,25 @@ points are PB6050's, so its FMT obligation reads the accepted-test half until `c
 
 They sit on the inventory row, because the catalog is regenerated from the text and adjudications live in the
 inventory.
+
+**As built (S9, kb/Work PB4688).** The 2023 store holds four fields beside the verdict: `restricts` (`yes` or `no`),
+`restricts-by` (the restricting words cited from the rule's text, empty when `restricts` is `no`), `identified-as`
+(`syntax-rule`, `general-format` or `other`) and `enumerates` (`none`, or the lower-case values the standard enumerates,
+`,`-separated). The schema's `row-fields` object is their one rule: which kinds carry each (`restricts`, `restricts-by` and
+`identified-as` on SR and FMT, `enumerates` on DOC), the legal values and `restricts-by` present exactly when `restricts` is
+`yes`. The inventory view refuses a rule of such a kind whose field is not decided or is illegal (`Schema.row_field_errors`),
+so a regenerated catalog's new row is refused until a `record_verdicts` batch decides it; a record that names only row fields
+keeps the row's verdict, notes and witnesses (`ROW_FIELDS` are neither witnesses nor statements). `scripts/spec/row_fields.py`
+proposes the decisions: `restricts` from the first restricting form the rule's text carries (`shall`, `may ... only`,
+`cannot`, `only ... may`, an `except`, `neither`/`none of`/`no ... may`, `mutually exclusive`, a maximum), `identified-as`
+from the heading the rule stands under (an SR outside a Syntax rules heading, 65 of them, is a rule of syntax when it
+restricts), and `enumerates` from `implementor-defined.json`, whose entries the generator now refuses when they disagree
+with their row (S16 deletes the file). Measured on the 2023 catalog: of the 1,375 SR rows 1,151 restrict, all of them
+syntax rules, so 1,151 SR rows and all 322 FMT rows owe a flagged test; 2 of the 222 DOC rows enumerate values. The 1985 and
+2002 catalogs carry no row fields, so their SR rows owe the accepted test alone (`obligations.owed`).
+
+The seed is the one reviewer pass of the 2023 rows; the independent refuter the design asks of each decision has not read
+them yet, so a count above is the seed's.
 
 **Size.** Until the fields are decided: at least 1,010 of 1,375 SR rows restrict (911 with "shall", plus the 99); all
 322 FMT rows owe flagged tests at every edition in band, plus the must-diagnose points; about 2,300 format alternatives
@@ -1292,7 +1321,7 @@ parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL
 PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
 below that revision 4 did not name are revision 3's, planned with the editions after 85.
 
-**Landed:** S0a-S2 (PB3172-PB3177). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
+**Landed:** S0a-S2 (PB3172-PB3177), S9 (PB4688). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
 (PB3159).
 
 **Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8

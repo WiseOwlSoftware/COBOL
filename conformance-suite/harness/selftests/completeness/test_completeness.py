@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""The completeness report's axes on planted rows and tests (DESIGN-conformance-suite.md section 4.1, kb/Work PB4688): the
+WiseOwl-only split, the polarity of what a row owes, and the rows a measuring slice added."""
+import json
+import sys
+from dataclasses import dataclass
+
+import selftest_cases
+from scratch_repo import scratch_dir
+from standard_streams import ensure_utf8
+
+T = selftest_cases.subject(__file__)   # conformance-suite/harness/completeness.py
+
+
+@dataclass
+class Flag:
+    at: tuple
+
+
+@dataclass
+class Case:
+    test_id: str
+    rules: tuple
+    accept: tuple = ()
+    flag: object = None
+    in_suite: bool = False
+    tree: str = "cases"
+
+
+def _kind_of(refs, tests, diagnostics=None, edition="2023"):
+    return T.wiseowl_only_kind(refs, tests, diagnostics or {}, edition)
+
+
+def case_01_the_wiseowl_only_split_takes_the_first_that_holds(expect):
+    accept, refuse, other = Case("a", ("R",), ("2023",)), Case("f", ("R",), (), Flag(("2023",))), Case("o", ("R",), ("2002",))
+    expect.equal("an accepting test alone", _kind_of([], [accept]), "positive-only")
+    expect.equal("an accepting and a flagged test", _kind_of([], [accept, refuse]), "positive-and-negative")
+    expect.equal("a flagged test alone", _kind_of([], [refuse]), "negative-only")
+    expect.equal("a test WiseOwl refuses at the edition (wiseowl/diagnostics) is negative",
+                 _kind_of([], [Case("d", ("R",), ())], {"d": {"refuse-at": ["2023"]}}), "negative-only")
+    expect.equal("a test of another edition alone", _kind_of([], [other]), "other-edition-only")
+    expect.equal("an xUnit reference and no test", _kind_of(["unit:A.B", "nist:x"], []), "xunit-only")
+    expect.equal("a NIST program alone", _kind_of(["nist:x"], []), "nist-only")
+    expect.equal("no reference at all", _kind_of([], []), "no-reference")
+
+
+def case_02_polarity_counts_what_a_row_owes_against_what_witnesses_it(expect):
+    accept, refuse = Case("a", ("R",), ("2023",)), Case("f", ("R",), (), Flag(("2023",)))
+    both = ("accepted", "flagged")
+    expect.equal("both", T.polarity_of(both, [accept, refuse], {}, "2023"), ("owes-both", "both"))
+    expect.equal("an accepted test and no flagged one", T.polarity_of(both, [accept], {}, "2023"), ("owes-both", "accepted-only"))
+    expect.equal("a flagged test and no accepted one", T.polarity_of(both, [refuse], {}, "2023"), ("owes-both", "negative-only"))
+    expect.equal("neither", T.polarity_of(both, [], {}, "2023"), ("owes-both", "neither"))
+    expect.equal("a row owing an accepted test: witnessed", T.polarity_of(("accepted",), [accept], {}, "2023"),
+                 ("owes-accepted", "witnessed"))
+    expect.equal("a flagged test is no witness of an accepted obligation", T.polarity_of(("accepted",), [refuse], {}, "2023"),
+                 ("owes-accepted", "unwitnessed"))
+
+
+def case_03_the_measured_scope_is_read_and_its_rows_checked(expect):
+    d = scratch_dir("completeness-")
+    path = d / "measured-scope.json"
+    path.write_text(json.dumps({"measured": [{"slice": "S13", "rows": ["A", "B"]}]}), encoding="utf-8")
+    expect.equal("a slice's rows", T.load_measured(path, {"A", "B", "C"}), ({"S13": ("A", "B")}, []))
+    got, problems = T.load_measured(path, {"A"})
+    expect("a row that is no inventory row is refused", len(problems) == 1 and "'B'" in problems[0][1], str(problems))
+    path.write_text(json.dumps({"measured": [{"slice": "S13", "rows": []}, {"slice": "S13", "rows": []}]}), encoding="utf-8")
+    expect("a slice listed twice is refused", any("twice" in p[1] for p in T.load_measured(path, set())[1]))
+    path.write_text(json.dumps({"measured": [{"rows": []}]}), encoding="utf-8")
+    expect("an entry with no slice is refused", len(T.load_measured(path, set())[1]) == 1)
+    expect.equal("no file, no scope", T.load_measured(d / "none.json", set()), ({}, []))
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))
