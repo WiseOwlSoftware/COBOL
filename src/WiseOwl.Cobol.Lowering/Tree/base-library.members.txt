@@ -33,3 +33,30 @@ instance [System.Runtime]System.Int32::ToString()string
 # open-mode tier's outward walk excepts the files a non-GLOBAL USE names; string's == and != are the operator methods C# binds.
 static [System.Runtime]System.String::op_Equality(string,string)bool
 static [System.Runtime]System.String::op_Inequality(string,string)bool
+#
+# The host entry and its published records (HostEntryEmitter, PublishedRecordEmitter; kb/Work PB6912): a record's image is composed in a char buffer
+# (new string(' ', n), ToCharArray, a member's characters copied into a span of it, new string(buffer)) and read back by Substring; a table's text
+# occurrences are filled with "" (Array.Fill); a dynamic-capacity table's occurrences are concatenated in a StringBuilder; a description's fresh cell is its factory's Invoke, a cell table's occurrences a Span read by index; an
+# unsigned 16-byte item's bits cross as UInt128 (Int128's explicit operator); the entry's two-ref alias test is Unsafe.AreSame, an OPTIONAL value
+# formal's value GetValueOrDefault, and a formal list of none Array.Empty.
+instance [System.Runtime]System.String::.ctor(char,i4)void
+instance [System.Runtime]System.String::.ctor(char[])void
+instance [System.Runtime]System.String::.ctor(char[],i4,i4)void
+instance [System.Runtime]System.String::CopyTo(~[System.Runtime]System.Span`1<char>)void
+instance [System.Runtime]System.String::Substring(i4,i4)string
+instance [System.Runtime]System.String::ToCharArray()char[]
+instance [System.Runtime]System.Text.StringBuilder::.ctor(i4)void
+instance [System.Runtime]System.Text.StringBuilder::Append(char[])[System.Runtime]System.Text.StringBuilder
+instance [System.Runtime]System.Text.StringBuilder::Append(string)[System.Runtime]System.Text.StringBuilder
+instance [System.Runtime]System.Text.StringBuilder::Append(char,i4)[System.Runtime]System.Text.StringBuilder
+instance [System.Runtime]System.Text.StringBuilder::ToString()string
+static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4)~[System.Runtime]System.Span`1<!!0>
+static [System.Runtime]System.Array::Fill`1(!!0[],!!0)void
+static [System.Runtime]System.Array::Empty`1()!!0[]
+instance [System.Runtime]System.Func`1::Invoke()!0
+instance [System.Runtime]System.Span`1::get_Item(i4)!0&
+instance [System.Runtime]System.Span`1::get_Length()i4
+static [System.Runtime]System.Int128::op_Implicit(i4)~[System.Runtime]System.Int128
+static [System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)~[System.Runtime]System.UInt128
+static [System.Runtime]System.Runtime.CompilerServices.Unsafe::AreSame`1(!!0&,!!0&)bool
+instance [System.Runtime]System.Nullable`1::GetValueOrDefault()!0

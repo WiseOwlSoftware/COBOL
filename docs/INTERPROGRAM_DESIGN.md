@@ -637,8 +637,8 @@ adapter (`CobolArgAdapt.VarGroup/VarGroupValue(args, i, formalAtoms)`) and the R
 (`StoreReturnGroup`, `StoreReturn(ret, CobolVarGroup, atoms)`) pair them; a table-less fixed group states only
 its length (`GroupCompatibility.FixedRun`). The atoms are what travel because
 TWO VARIABLE-LENGTH GROUPS OF DIFFERENT SHAPES are compatible too (§2023:8.5.1.12.1 constrains only where the variable-length
-items lie): the formal sees the argument's carrier rebuilt in its own shape (`CobolVarGroup.Reshape`) and a BY REFERENCE
-store overlays the argument's storage (`CobolVarGroup.Overlay`, §2023:14.2.3 GR8), so the argument material the formal does not
+items lie): the formal sees the argument's carrier rebuilt in its own shape (`VarGroupConversion.Reshape`) and a BY REFERENCE
+store overlays the argument's storage (`VarGroupConversion.Overlay`, §2023:14.2.3 GR8), so the argument material the formal does not
 describe survives; a RETURNING value is rebuilt in the receiver's shape. This is the conversion the INVOKE lanes
 (`UniversalGroupCarrier`, `OoEmitter.VarGroupShapes`) already made; an incompatible pair met at run time fails the
 activation with EC-PROGRAM-ARG-MISMATCH. Golden `2014/pb2280_call_variable_length_shapes`. The §2023:14.9.25.4 GR9 MOVE and
@@ -666,9 +666,9 @@ the same correspondence: every group formal states its atoms to `CobolArgAdapt.T
 whose variable-carrier arm reads the argument through `ToImage`; the typed INVOKE does the same at compile time
 (`OoEmitter.VarPlaceShapes`), including both mixed RETURNING directions. ⚠ DETERMINATION D-VGB
 (docs/CONFORMANCE.md §3; kb/Work PB2690): a BY REFERENCE store OVERLAYS the argument's storage
-(`CobolVarGroup.OverlayImage`, §2023:14.2.3 GR8): the occurrences the argument has are written, one past its capacity that
+(`VarGroupConversion.OverlayImage`, §2023:14.2.3 GR8): the occurrences the argument has are written, one past its capacity that
 the callee STORED INTO is created (§2023:8.5.1.9.3: a receiving reference "exceeds the current capacity", so "a new element is
-automatically created" and the capacity is raised to the subscript; `CobolVarGroup.OverlaidTable` / `GrownCount`
+automatically created" and the capacity is raised to the subscript; `VarGroupConversion.OverlaidTable` / `GrownCount`
 take the store from the callee's recorded receiving references, below), one past the formal's count is
 untouched, and material past a prefix formal survives. Goldens
 `2014/pb965_vlg_into_fixed_boundary`, `2014/pb965_vlg_into_fixed_invoke`; negative
@@ -679,7 +679,7 @@ untouched, and material past a prefix formal survives. Goldens
 statement of the form INITIALIZE ... WITH FILLER ALL TO VALUE THEN TO DEFAULT"), and the conversions are pure functions
 of two carriers and two atom arrays, neither of which knew the table's default element (it exists only as the
 `CobolDynTable`'s creation seed, an emitted C# expression). So the creation travels on the ARGUMENT's carrier:
-`CobolVarGroup.Created` holds, per component, the element its dynamic-capacity table creates at an occurrence number
+`VarComponent.Created` holds, per component, the element its dynamic-capacity table creates at an occurrence number
 (`CobolDynTable.CreatedAs`, the same seed `RefReceiving` grows with), in the table's element shape — a nested element's
 carrier states its own inner creations. ⛔ Only a table that writes INITIALIZED states one (the emitted constructor
 passes the INITIALIZED seed exactly when the phrase is written, `ValueInitializer.DynTableNew`): without it §2023:8.5.1.9.5
@@ -694,7 +694,7 @@ the area is filled (`ManagedPointer<T>.Watch(area)`, emitted after each area for
 filling is no reference; a view over storage a store can GROW (`ManagedPointer<T>.OverStorage`: `CobolArgAdapt.Text`'s and
 `VarGroup`'s variable-argument arms, the typed INVOKE's overlaying argument store, the universal box's `WriteBackFixed` /
 `WriteBackVariable`) hands the record (`ReceivingReferences`, in the positions of the formal's STORAGE: its fixed run with
-each dynamic-capacity table's one-element reservation, `Geometry.StorageAt`) to `CobolVarGroup.Overlay`, and
+each dynamic-capacity table's one-element reservation, `Geometry.StorageAt`) to `VarGroupConversion.Overlay`, and
 `OverlaidTable` / `GrownCount` raise the capacity to the highest occurrence the callee referenced as a receiving item,
 whatever image it stored there (§2023:8.5.1.9.3). ⛔ AN OCCURRENCE OF THE FORMAL'S OWN DYNAMIC-CAPACITY TABLE IS A SCOPE OF ITS OWN (its element cell, positions and component ordinals from zero), and a fixed table nested in it may face a dynamic-capacity table nested in the argument's element: a store there is recorded on the AREA's cell, keyed by the subscript path it took (`StorageCell.Received(path, offset, width)`, the path being each level's component ordinal and occurrence number, `PlaceRenderer.ReceivedScope`), never on the element cell, which the store may just have created; `ReceivingReferences.Element` reads it back per occurrence. An occurrence the argument lacked is the argument's CREATED element (its INITIALIZED default, else `CobolVarGroup.SpaceFilled`) with the formal's element stored over it, never the formal's element reshaped, so a table nested in it holds only the occurrences the callee referenced (branch review of wave 1078 A, finding R1-1). ⛔ A BOUNDARY COPY records nothing: a formal's copy-in (program and method) and the write half of a
 BY REFERENCE argument's view or universal box of a GROUP (`CallEmitter.BoundaryCopyWrite` → `PlaceRenderer.WriteGroupCopy`,
@@ -727,14 +727,19 @@ sending data item." BY REFERENCE reads `CallEmitter.CallStringRead` (the whole a
 `CallEmitter.CallContentRead` — the §2023:13.18.38.4 GR8 current extent through `PlaceRenderer.SendingGroupImage` — at the
 CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`.
 
-`CobolVarGroup` is `(string Fixed, string[] Dynamic, CobolVarGroup[]?[]? Elements)` and is the §2023:8.5.1.12 model itself, not an encoding:
+`CobolVarGroup` is `(string Fixed, VarComponent[] Components)` and is the §2023:8.5.1.12 model itself, not an encoding:
 `Fixed` is the group's image with every variable-length component collapsed to nothing — the exact accounting
-§2023:8.5.1.12.3 states the relation in — and `Dynamic` carries each component's current content in declaration order.
+§2023:8.5.1.12.3 states the relation in — and `Components` carries each component in declaration order, ONE value per
+component (`VarComponent(Content, Elements, Created)`: its current content, a nested table's occurrence carriers, a table of
+storage's element creation), so a structural operation moves a component whole (kb/Work PB6534). The carrier record holds
+the accessors and the structural operations (`Slice`, `Concat`, `SplitTail`, `JoinTail`); the conversion between two
+shapes is `VarGroupConversion`, the §2023:8.8.4.2.17 comparison `VarGroupComparison`, the cell-window run codec
+`VarGroupRunCodec`, and the geometry they read `VarGroupGeometry` (kb/Work PB6531).
 Two compatible groups of the SAME shape lay the carrier out identically; §2023:8.5.1.12 constrains only where the
 variable-length items lie, so two of DIFFERENT shapes (fixed material differing in shape or in trailing length, a
 dynamic-capacity table opposite a fixed one — §2023:8.5.1.12.3 sentence 3 — or one beyond the shorter group's end) are
-converted at the INVOKE boundary (universal and typed) by `CobolVarGroup.Reshape` (the argument's carrier in the
-formal's shape) and `CobolVarGroup.Overlay` (the formal's stores back over the argument's storage, keeping what the
+converted at the INVOKE boundary (universal and typed) by `VarGroupConversion.Reshape` (the argument's carrier in the
+formal's shape) and `VarGroupConversion.Overlay` (the formal's stores back over the argument's storage, keeping what the
 formal does not reach), segment by segment of the
 correspondence the ONE §2023:8.5.1.12 walk reports (`GroupCompatibility.Walk`, the runtime walk the bind-time screens also
 ask; kb/Work PB480). A receiving dynamic-capacity table recovers its capacity by dividing its component by
@@ -742,7 +747,7 @@ its OWN element width, legitimate because §2023:8.5.1.12.3 admits corresponding
 their elements is equal". Nested variable-length groups FLATTEN into the same carrier (`CobolVarGroup.Slice`
 hands one its window back), because the relation is stated over relative byte positions and is blind to the
 declaration tree — except a dynamic-capacity table whose ELEMENTS are variable-length groups, which is ONE component
-whose occurrences ride beside it as their own carriers (`Elements`; kb/Work PB2496), because their count is a run-time
+whose occurrences ride in it as their own carriers (`VarComponent.Elements`; kb/Work PB2496), because their count is a run-time
 quantity; `Reshape` / `Overlay` convert it element by element over the element atoms. The emitted pair is
 `AsVarImage()`/`FromVarImage()`, gated on `DataItem.CurrentExtentImageCapable`
 — **the same** capability the §2023:14.9.11.4 GR7 DISPLAY format uses, so a group that displays is a group that

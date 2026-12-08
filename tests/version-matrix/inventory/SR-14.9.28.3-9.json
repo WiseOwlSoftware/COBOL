@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs",
  "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_varying_six_after",
  "editions": "85,2002,2014,2023",
- "notes": "Six AFTER phrases run, asserting 14.9.28.4 GR13 e)'s sequence: 128 body executions, second tuple 1111112, final tuple 3111111."
+ "notes": "Six AFTER phrases run, asserting 14.9.28.4 GR13 e)'s sequence: 128 body executions, second tuple 1111112, final tuple 3111111.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

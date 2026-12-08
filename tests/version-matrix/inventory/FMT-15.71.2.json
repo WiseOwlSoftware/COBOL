@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats",
  "editions": "85,2002,2014,2023",
- "notes": "15.71.2 FUNCTION ORD-MAX ( {argument-1} ... ) - the variadic format, now covered by a SPEC-DERIVED golden (the previous NIST-only cover is a regression net and cannot close a row). The golden also pins 15.71.4 r3 leftmost-wins on a tie."
+ "notes": "15.71.2 FUNCTION ORD-MAX ( {argument-1} ... ) - the variadic format, now covered by a SPEC-DERIVED golden (the previous NIST-only cover is a regression net and cannot close a row). The golden also pins 15.71.4 r3 leftmost-wins on a tie.",
+ "restricts": "yes",
+ "restricts-by": "general format",
+ "identified-as": "general-format"
 }
