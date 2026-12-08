@@ -50,6 +50,7 @@ internal static class EmitDeclarationChecker
         new("B6", "a try has neither a catch nor a finally; a catch type is not the class Exception or one derived from it, by the runtime's metadata; a catch follows an earlier catch with no filter of its type or a base of it; or a rethrow (throw;) stands outside every catch body, or in a finally nearer to it than any catch", "CS1524, CS0155, CS0160, CS0156, CS0724", "II.19 (a catch handler names a class; rethrow), III.4.24 (rethrow is permitted only in the body of a catch handler)"),
         new("B7", "a switch section names no case value, or a case value appears in two sections of one switch; a string switch's value is the null literal, its constant case no non-null string, or its guard no bool or a constant expression", "CS1513, CS0152, CS0029, CS8120, CS8119", "III.3.66 (a switch's jump table names one target per value)"),
         new("B8", "a label's name is no C# identifier, or two labels of one body share a name", "CS1002, CS0140, CS0158", "none: IL branches to offsets, not names"),
+        new("B10", "a span of constants (a collection expression typed ReadOnlySpan<T>) holds an element that is no constant of its element type, or its element type is no primitive integral type", "CS0029", "II.16.3.2 (a field's initial data in the assembly's data section, which a span is read over: constant bytes)"),
         new("B9", "a null test's operand is of no reference type (a value type, a generic parameter, a by-ref, or a module type the module does not declare), or no value (the null literal, a lambda, a method group)", "CS0037, CS8117, CS0837", "III.3.18 (brfalse tests an object reference)"),
     ];
 
@@ -101,7 +102,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
@@ -310,6 +311,8 @@ internal static class EmitDeclarationChecker
         GenericParameter => "holds a generic parameter, which nothing in the module declares",
         ModuleType m when types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.StaticClass => $"holds the static class {m.QualifiedName}",
         RuntimeType r when r.Type.Arity != 0 => "holds a generic runtime type named without its arguments",
+        // an array's element may be annotated possibly null over a reference type (CobolVarGroup[]?[], a published record's object-reference table, kb/Work PB6912)
+        ArrayType { Element: NullableType annotated } when !IsValueType(types, annotated.Inner) => ShapeProblem(types, annotated.Inner, false, false),
         ArrayType a => ShapeProblem(types, a.Element, false, false),
         NullableType => "holds a nullable annotation outside a type argument",
         GenericInstance { Definition: RuntimeType r } g when r.Type.Arity == g.Args.Length => g.Args.Select(x => ShapeProblem(types, x is NullableType annotated ? annotated.Inner : x, false, false)).FirstOrDefault(x => x is not null),

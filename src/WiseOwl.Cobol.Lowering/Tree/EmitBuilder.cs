@@ -96,6 +96,8 @@ public sealed class EmitBuilder
     /// <summary>A new array.</summary>
     public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
     /// <summary>An array of its elements.</summary>
+    public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
+
     public ArrayInit ArrayInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
     /// <summary>A property assignment of an initializer.</summary>
     public PropertyInit PropertyInit(PropertyRef property, EmitExpr value) => new(property, value) { Origin = Current };

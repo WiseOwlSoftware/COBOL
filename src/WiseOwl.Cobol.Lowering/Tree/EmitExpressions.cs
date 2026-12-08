@@ -136,6 +136,16 @@ public sealed record ArrayInit(EmitType Element, ImmutableArray<EmitExpr> Elemen
     public override EmitType Type => new ArrayType(Element);
 }
 
+/// <summary>⛔ A READ-ONLY SPAN OF CONSTANTS (C# 12's collection expression <c>[1, 2, 3]</c> as a <c>ReadOnlySpan&lt;T&gt;</c>; kb/Work PB6912: the published record's layout arguments of
+/// <c>CobolVarGroup.RunOf</c>, <c>WindowOf</c> and the cell's variable-length group helpers): constant data, so no array is allocated where it is passed (the C# compiler keeps the
+/// elements in the assembly's static data and reads a span over them, <c>RuntimeHelpers.CreateSpan</c>; an empty one is the default span). Each element is a <see cref="Constant"/>
+/// of <see cref="Element"/>, a primitive integral type (rule B10).</summary>
+public sealed record SpanInit(EmitType Element, ImmutableArray<EmitExpr> Elements) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Element]);
+}
+
 /// <summary>One member assignment of an <see cref="ObjectInit"/> or a <see cref="CloneWith"/>.</summary>
 [EmitNode]
 public abstract record MemberInit : EmitNode;
