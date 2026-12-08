@@ -74,7 +74,8 @@ public sealed class RuntimeAccessReaderDriftTests
     public void EveryAccessConstant_HasAReaderInSrc()
     {
         IReadOnlyList<string> declared = Declared();
-        Assert.True(declared.Count > 100, $"read only {declared.Count} Access constants from {RuntimeApiFile}: the reader is broken");
+        // The readers are proved by one constant both must find, never by a count the deletions this test asks for would cross.
+        Assert.Contains("ExceptionStateSet", declared);
         HashSet<string> read = Read();
         Assert.Contains("ExceptionStateSet", read);
         string[] unread = declared.Where(d => !read.Contains(d)).ToArray();
