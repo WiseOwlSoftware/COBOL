@@ -2935,16 +2935,6 @@ internal static class RuntimeApi
     /// spelling the emitters compare a <c>CallEmitter.BoundaryLength</c> against.</summary>
     public const int UnstatedBoundaryLength = CobolArg.Unstated;
 
-    /// <summary>A registered formal that states nothing (<see cref="BoundaryItem"/>): neither compared nor landed, and present
-    /// only so the registered array stays positional.</summary>
-    public const string UnstatedBoundaryItem = "new " + nameof(BoundaryItem) + "(null)";
-
-    /// <summary>The registered CARRIER of a numeric formal (<see cref="WiseOwl.Cobol.Runtime.CarrierLanding{T}"/>; kb/Work PB2549):
-    /// <paramref name="clrType"/> is the formal's <c>PicInfo.Carrier</c>, the type argument <see cref="ArgLandForFormal"/>
-    /// lands with.</summary>
-    public static string CarrierLanding(string clrType) =>
-        $"{nameof(WiseOwl.Cobol.Runtime.CarrierLanding)}<{clrType}>.{nameof(WiseOwl.Cobol.Runtime.CarrierLanding<long>.Instance)}";
-
     /// <summary>The registered RECORD BUILDER of a non-numeric elementary formal (<see cref="WiseOwl.Cobol.Runtime.MoveLanding"/>;
     /// kb/Work PB2587): a static lambda over the sending operand <paramref name="parameter"/> whose body
     /// <paramref name="record"/> is the receiving half of §2023:14.2.3 GR9's MOVE (<c>MovedRecordBuilder.MovedRecord</c>).</summary>

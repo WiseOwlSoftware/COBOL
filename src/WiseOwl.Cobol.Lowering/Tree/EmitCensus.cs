@@ -66,7 +66,7 @@ public static class EmitCensus
         {
             Frame frame = _stack.Pop();
             if (!frame.IsNode) return;   // a type or a member reference states no origin: it is no node of a family
-            bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr);
+            bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers);
             _families.TryGetValue(frame.Family, out FamilyNodeCount count);
             _families[frame.Family] = new FamilyNodeCount(count.Nodes + 1, count.RawNodes + (raw ? 1 : 0));
             if (raw)
@@ -83,7 +83,7 @@ public static class EmitCensus
             switch (name, value)
             {
                 case ("Origin", EmitFamily origin): top.Family = origin; top.IsNode = true; break;
-                case ("Site", string site) when top.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr): top.Site = site; break;
+                case ("Site", string site) when top.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers): top.Site = site; break;
             }
         }
 
