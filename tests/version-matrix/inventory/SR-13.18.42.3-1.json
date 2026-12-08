@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1273-property-in-method-storage; conformance:cases/13.18.42-PROPERTY/pb1273_property_subject",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1273: BindEntry records the PROPERTY clause on the item and refuses it (COBOL2563) unless the entry is in the working-storage section of an object or factory definition — a program / function element, a method's data, or any other section of a class. The clause used to be silently inert everywhere the OO pass did not look."
+ "notes": "kb/Work PB1273: BindEntry records the PROPERTY clause on the item and refuses it (COBOL2563) unless the entry is in the working-storage section of an object or factory definition — a program / function element, a method's data, or any other section of a class. The clause used to be silently inert everywhere the OO pass did not look.",
+ "restricts": "yes",
+ "restricts-by": "may be specified only",
+ "identified-as": "syntax-rule"
 }

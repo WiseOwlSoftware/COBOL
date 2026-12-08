@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#Partition",
  "test-ref": "conformance-test:OoSpineTests.MethodHeaderRaising_NonEcUser_0858; conformance-test:RaisingPhraseTupleTests.MethodRaising_EachMethodChecksItsOwnHeader",
  "editions": "2002,2014,2023",
- "notes": "kb/Work/PB815.md landed w46. A catalog exception-name in the header is accepted only at level 3 under EC-USER (COBOL0858 otherwise), with the 15.33 width advisory (EcNameResolution.Advise); the accepted names feed the GOBACK/EXIT SR2/SR3 EC-USER check per source element."
+ "notes": "kb/Work/PB815.md landed w46. A catalog exception-name in the header is accepted only at level 3 under EC-USER (COBOL0858 otherwise), with the 15.33 width advisory (EcNameResolution.Advise); the accepted names feed the GOBACK/EXIT SR2/SR3 EC-USER check per source element.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

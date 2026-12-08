@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen",
  "test-ref": "conformance:cases/11.6-INTERFACE-ID/pb303_as_interface_id_literal",
  "editions": "2002,2014,2023",
- "notes": "The INTERFACE-ID arm of the shared AS-literal screen. kb/Work PB303."
+ "notes": "The INTERFACE-ID arm of the shared AS-literal screen. kb/Work PB303.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }
