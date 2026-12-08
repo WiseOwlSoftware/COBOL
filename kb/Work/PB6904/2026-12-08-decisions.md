@@ -4,7 +4,7 @@
 NIST 6651, second compiler 0 and transcription 0 unchanged. Five tests are cleared (ten rows leave the owed list), 64 are kept out.
 
 **How each was decided.** The `portable: unverified` mark was dropped from all 69 and `generate.py --check` run (the one portability
-lint, §3.3): it refused 68 (63 on the lint itself, five more on the status reading, whose verdict `continues` means the run goes on
+lint, section 3.3 of DESIGN-conformance-suite.md): it refused 68 (63 on the lint itself, five more on the status reading, whose verdict `continues` means the run goes on
 past a critical I-O status). Each refusal is a rule of the 1985 text that leaves the value to the implementor, so a test that
 needed that value was either made portable by rewriting the leg (five tests, each verified by running WiseOwl at `--std 85`:
 `EXPECT: MATCH`, and by GnuCOBOL at `-std=cobol85`) or put back with `portable: unverified` and a reason block in its own header
