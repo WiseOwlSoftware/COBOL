@@ -83,6 +83,11 @@ public sealed class ElementReturnProtocolDriftTests
 
     private const string Direct = "if (__direct) return ElementReturn.Returned; throw new ProgramReturn();";
 
+    /// <summary>The same return as the converted termination statements print it (kb/Work PB6893, <c>DispatchState.ReturnToActivatorNodes</c>), flattened: the constant
+    /// <c>ElementReturn.Returned</c> is its value, named by its comment.</summary>
+    private static readonly Regex DirectNodes = new(
+        @"if \(__direct\) \{ return -2147483648; // ElementReturn\.Returned: [^}]*\} throw new ProgramReturn\(\);", RegexOptions.Compiled);
+
     /// <summary>A dispatch call: the method, its argument list (no nested parentheses in either shape the emitter writes).</summary>
     private static readonly Regex DispatchCall = new(@"__M?Dispatch\((?<args>[^()]*)\)", RegexOptions.Compiled);
 
@@ -120,8 +125,10 @@ public sealed class ElementReturnProtocolDriftTests
     public void ReturnsAreRenderedInBothFormsAndTheDeclarativeRunsBelowADirectFalseFrame()
     {
         string cs = Flat(Emit(Src));
-        // GOBACK in M2 and in the declarative's D2, EXIT PROGRAM in M2, and the dispatcher's implicit GOBACK.
-        int returns = Regex.Matches(cs, Regex.Escape(Direct)).Count;
+        // GOBACK in M2 and in the declarative's D2 and EXIT PROGRAM in M2 (as nodes, kb/Work PB6893), and the dispatcher's implicit GOBACK (as text).
+        int nodes = DirectNodes.Matches(cs).Count;
+        Assert.True(nodes >= 3, $"expected the GOBACKs and the EXIT PROGRAM as the converted return, found {nodes}");
+        int returns = Regex.Matches(cs, Regex.Escape(Direct)).Count + nodes;
         Assert.True(returns >= 4, $"expected the GOBACKs, the EXIT PROGRAM and the implicit GOBACK in the one form, found {returns}");
         Assert.Equal(returns, Regex.Matches(cs, Regex.Escape("throw new ProgramReturn();")).Count);   // no bare throw left behind
         // The declarative's bounded run passes no __direct, so its GOBACK throws through the GR17 filter.

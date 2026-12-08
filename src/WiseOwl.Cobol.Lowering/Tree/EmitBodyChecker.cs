@@ -355,7 +355,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (_open) return n.Type;
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
-        else Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
+        else
+        {
+            Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
+            if (n.Name != _parameters[n.Index].Name) Report(n, $"parameter {n.Index} is named '{_parameters[n.Index].Name}', not '{n.Name}'");
+        }
         return n.Type;
     }
 
