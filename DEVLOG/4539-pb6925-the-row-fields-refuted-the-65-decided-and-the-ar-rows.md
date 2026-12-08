@@ -1,4 +1,4 @@
-## PB6925: the row fields refuted, the 65 decided, and the AR rows owe their exception-condition test
+## Entry 4539 — 2026-12-08 15:48 PST — PB6925: the row fields refuted, the 65 decided, and the AR rows owe their exception-condition test
 
 **Mechanism.** S9 (PB4688) seeded the 2023 store's row fields by a lexical pass and left three parts of
 DESIGN-conformance-suite.md section 6.1 to PB6925: an independent refuter of the decisions, a one-by-one decision of the 65 SR
@@ -46,3 +46,4 @@ measured figures (1,165 of 1,375 SR rows restrict; 78 AR rows owe the exception 
 **Targeted tests.** Self-tests of row_fields, obligations, completeness GREEN; `inventory_view.py --self-test` PASS and
 `--check` GREEN; `row_fields.py --check` GREEN; RepoDrift SpecTraceabilityInventory/DocItemBand/DerivedVerdict filtered run
 (verdict in the report).
+
