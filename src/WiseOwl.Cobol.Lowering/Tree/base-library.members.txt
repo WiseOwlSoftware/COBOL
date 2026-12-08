@@ -13,7 +13,12 @@ static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int12
 static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)u8
 static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
 #
-# STOP literal (Verbs/TerminationNodes.cs): the X3.23-1985 operator message is one line written to the standard error stream (the text's
-# global::System.Console.Error.WriteLine(literal)).
+# DISPLAY (Verbs/DisplayNodes.cs, kb/Work PB6892): the standard display device is Console.Write or WriteLine of the operands' concatenated characters, and a
+# mnemonic bound to SYSERR writes the standard-error stream, Console.Error's TextWriter (§2023:14.9.11.3 SR2; with no UPON phrase the standard display device, §2023:14.9.11.4 GR8).
+# STOP literal (Verbs/TerminationNodes.cs, kb/Work PB6893): the X3.23-1985 operator message is one line written to the standard error stream
+# (the text's global::System.Console.Error.WriteLine(literal)), Console.Error's TextWriter::WriteLine below.
 static [System.Console]System.Console::get_Error()[System.Runtime]System.IO.TextWriter
+static [System.Console]System.Console::Write(string)void
+static [System.Console]System.Console::WriteLine(string)void
+instance [System.Runtime]System.IO.TextWriter::Write(string)void
 instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void

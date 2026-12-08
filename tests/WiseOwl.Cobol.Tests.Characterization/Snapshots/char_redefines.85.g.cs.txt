@@ -50,7 +50,7 @@ internal sealed class _PRG_CHAR_REDEFINES : ICobolProgram
 #line (13, 12) - (13, 28) 21 "char_redefines.cob"
                     WS_A = (long)(CobolNum.Store((Int128)(1234L), 0, _P_0));
 #line (14, 12) - (14, 25) 21 "char_redefines.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(WS_A, _P_1, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(WS_A), _P_1, false));
 #line (15, 12) - (15, 32) 21 "char_redefines.cob"
                     _redef_WS_G = CobolString.WindowInto(_redef_WS_G, (int)(0 + 1), 4, CobolString.Store("WXYZ", 4));
 #line (16, 12) - (16, 30) 21 "char_redefines.cob"

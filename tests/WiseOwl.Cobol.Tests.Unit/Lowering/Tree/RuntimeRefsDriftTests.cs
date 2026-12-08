@@ -186,8 +186,8 @@ public sealed class RuntimeRefsDriftTests
     };
 
     /// <summary>The reflected type a reference's declaring type names: a runtime type from the built runtime, a base-library type (a line of the Lowering project's
-    /// <c>base-library.members.txt</c>) from the base library the tests run on, by the reference assembly that names it (<c>System.Runtime</c> forwards to the core library,
-    /// <c>System.Console</c> is its own; kb/Work PB6893).</summary>
+    /// <c>base-library.members.txt</c>) from the base library the tests run on, by the assembly the line names (<c>System.Console</c> is no type of the core library; a
+    /// <c>System.Runtime</c> type forwards to it; kb/Work PB6892, PB6893).</summary>
     private static Type DeclaringOf(EmitType declaring)
     {
         TypeRef type = ((RuntimeType)(declaring is GenericInstance g ? g.Definition : declaring)).Type;

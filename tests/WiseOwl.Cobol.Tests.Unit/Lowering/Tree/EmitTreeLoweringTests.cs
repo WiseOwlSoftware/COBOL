@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
@@ -69,24 +70,24 @@ public sealed class EmitTreeLoweringTests
     public void ThePrintedText_IsTheReplayOfTheRecording()
     {
         // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds; a converted
-        // statement the recording holds (the STOP RUN, kb/Work PB6893) prints where it stands as the lines the printer prints for it alone.
+        // statement the recording holds (a DISPLAY, kb/Work PB6892; a STOP RUN, kb/Work PB6893) prints where it stands as the lines the printer prints for it alone.
         var module = Lowered();
         string printed = CSharpPrinter.Print(module);
-        var recording = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording).ToList();
-        Assert.Contains(recording, o => o.Kind == RecordedKind.Statement);
-        var expected = recording.Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(o => Expected(o, module)).ToList();
+        var recording = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording.Select(o => (o, u.SelfType))).ToList();
+        Assert.Contains(recording, r => r.o.Kind == RecordedKind.Statement);
+        var expected = recording.Where(r => r.o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(r => Expected(r.o, r.SelfType, module)).ToList();
         var printedLines = Lines(printed).ToList();
         Assert.Equal(expected.Count, printedLines.Count);
         for (int i = 0; i < expected.Count; i++)
             Assert.Matches(expected[i], printedLines[i]);
 
         // a line that holds a node (a field's initializer, kb/Work PB6882) prints the node where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
-        static IEnumerable<string> Expected(RecordedOperation o, EmitModule module) =>
+        static IEnumerable<string> Expected(RecordedOperation o, string? selfType, EmitModule module) =>
             o.Kind == RecordedKind.Line
                 ? o.Text!.Trim() is { Length: > 0 } line ? ["^" + string.Concat(EmitHole.Split(line).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"] : []
-                : Lines(Alone(o, module)).Select(l => "^" + Regex.Escape(l) + "$");
-        static string Alone(RecordedOperation statement, EmitModule module) =>
-            CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([statement], "test") { Origin = EmitFamily.Unconverted })], module.Declaration));
+                : Lines(Alone(o, selfType, module)).Select(l => "^" + Regex.Escape(l) + "$");
+        static string Alone(RecordedOperation statement, string? selfType, EmitModule module) =>
+            CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([statement], "test") { Origin = EmitFamily.Unconverted }, selfType)], module.Declaration));
         static IEnumerable<string> Lines(string text) => text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
     }
 
