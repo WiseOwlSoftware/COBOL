@@ -300,7 +300,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         var hostFiles = data.Files.Declared.Where(f => !f.IsSortMerge).ToList();   // an SD is the runtime's sort work, never a host connector
         if (hostFiles.Count == 0) return;
         w.Line();
-        // A per-object minted-key field for each instance file (§2023:9.1.4 — one connector per object): initialized once
+        // A per-object minted-key field for each instance file (§2023:9.3.1 — one connector per object): initialized once
         // per object (field initializers run before the ctor body), so the ctor's Register/track see it live. An
         // EXTERNAL file has a static literal key (InstanceKeyField null) and emits no field.
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))

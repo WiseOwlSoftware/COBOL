@@ -160,6 +160,9 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
                 return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
             case MethodRole.Initializer:
                 throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit (kb/Work PB6838, PB6870)");
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is { } symbol:
+                // string's == and != (kb/Work PB6908: the USE tiers' `__f == key`): C# binds the operator the tree names, so the call prints as it
+                return $"{Operand(n.Args[0])} {symbol} {Operand(n.Args[1])}";
             case MethodRole.Operator:
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
         }
@@ -168,6 +171,9 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
         return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
     }
+
+    /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
+    private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
 
     /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
     /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
@@ -250,6 +256,8 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Operand(n.WhenTrue)} : {Operand(n.WhenFalse)}";
 
+    string IEmitExprVisitor<string>.Visit(IsNull n) => $"{Operand(n.Operand)} is {(n.Negated ? "not " : "")}null";
+
     string IEmitExprVisitor<string>.Visit(IsType n) => $"{Operand(n.Operand)} is {CSharpTypeText.Of(n.Tested)}";
 
     string IEmitExprVisitor<string>.Visit(AsType n) => $"{Operand(n.Operand)} as {CSharpTypeText.Of(n.Target)}";
@@ -257,12 +265,17 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
 
     /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; a <see cref="ParamPlace"/>
-    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements is not built yet.</summary>
+    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements prints on the lambda's one line,
+    /// <c>(string v) =&gt; { stmt; … }</c>, each statement as <see cref="CSharpStmtPrinter.OneLine"/> writes it (kb/Work PB6912: the host entry's write-back closure
+    /// <c>__v =&gt; { cell.Ref = __v; }</c>). A lambda of an environment (<see cref="Lambda.EnvironmentId"/>) reads its captured variables by name (<see cref="CapturedPlace"/>):
+    /// C# makes the display class from what it captures.</summary>
     string IEmitExprVisitor<string>.Visit(Lambda n)
     {
-        if (n.EnvironmentId is not null || n.Body.Statements is not [Return { Value: { } value }]) throw Unbuilt(n);
         string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
-        return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
+        string head = $"{(n.IsStatic ? "static " : "")}({parameters}) => ";
+        return n.Body.Statements is [Return { Value: { } value }]
+            ? head + Target(value)
+            : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
     }
 
     /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>

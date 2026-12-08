@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
@@ -84,6 +85,109 @@ public sealed class DispatcherPrinterTests
         Assert.Empty(EmitTreeChecker.Check(module));
         string text = PrintDeclared(module);
         Assert.Contains("Run(int first, params long[] rest)", text);
+        Assert.Empty(CSharpErrors(text));
+    }
+
+    /// <summary>The goto rules are held to C# (kb/Work PB6906 review R1-1): each jump the checker refuses prints as C# that Roslyn refuses with the error named, a goto into a
+    /// nested block and one from a switch section to a label of another section (CS0159: the label is not in scope), and one out of a finally (CS0157). The checker reports
+    /// each by its own message.</summary>
+    [Theory]
+    [InlineData("into a nested block", "names no label of an enclosing block", "CS0159")]
+    [InlineData("into another switch section", "names no label of an enclosing block", "CS0159")]
+    [InlineData("out of a finally", "leaves a finally block", "CS0157")]
+    public void EachGotoTheCheckerRefuses_IsTheErrorCSharpReports(string jump, string finding, string error)
+    {
+        var module = Wrap(b =>
+        {
+            var target = b.NewLabel("target");
+            return jump switch
+            {
+                "into a nested block" => b.Block(b.Goto(target), b.If(b.Constant(Bool, true), b.Block(b.Label(target)))),
+                "into another switch section" => b.Block(b.Switch(b.Constant(Int, 1),
+                    [b.Section([1], b.Block(b.Goto(target))), b.Section([2], b.Block(b.Label(target)))])),
+                "out of a finally" => b.Block(b.Try(b.Block(), [], b.Block(b.Goto(target))), b.Label(target)),
+                _ => throw new ArgumentOutOfRangeException(nameof(jump)),
+            };
+        });
+        var findings = EmitTreeChecker.Check(module);
+        Assert.Contains(findings, f => f.Message.Contains(finding, StringComparison.Ordinal));
+        Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
+    }
+
+    /// <summary>A goto out of a lambda's body to a label of the method that holds it is refused (C# CS0159: a lambda's labels are its own), and the block-bodied lambda the C#
+    /// printer writes for it (kb/Work PB6912) is the C# Roslyn refuses with that error.</summary>
+    [Fact]
+    public void AGotoOutOfALambda_IsRefused_AndSoIsItsCSharp()
+    {
+        var action = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
+        var module = Wrap(b =>
+        {
+            var target = b.NewLabel("target");
+            return b.Block(b.LocalDecl(b.NewLocal("f", action), b.Lambda(null, [], b.Block(b.Goto(target)), action, isStatic: true)), b.Label(target));
+        });
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains("goto 'target' names no label of an enclosing block", StringComparison.Ordinal));
+        Assert.Contains("CS0159", CSharpErrors(PrintDeclared(module)));
+    }
+
+    /// <summary>The sound counterpart: a goto from a switch section to a label after the switch (the dispatcher's <c>goto __xfer;</c>), and one out of a try body, compile clean.</summary>
+    [Fact]
+    public void AGotoOutOfASwitchSectionOrATryBody_IsClean_AndCompiles()
+    {
+        var module = Wrap(b =>
+        {
+            var after = b.NewLabel("after");
+            var done = b.NewLabel("done");
+            return b.Block(
+                b.Switch(b.Constant(Int, 1), [b.Section([1], b.Block(b.Goto(after)))]),
+                b.Label(after),
+                b.Try(b.Block(b.Goto(done)), [], b.Block()),
+                b.Label(done));
+        });
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Assert.Empty(CSharpErrors(PrintDeclared(module)));
+    }
+
+    /// <summary>The USE file-name tier's shape (kb/Work PB6908): a string switch whose sections are reached by a constant (<c>case "F":</c>) or a guard over a field
+    /// (<c>case var _ when s == key:</c>, an object's file key), each body a selection scope <c>{ var u = …; try { … } finally { … } }</c>. A body whose try returns cannot
+    /// complete, so it prints no <c>break;</c>; one whose try stores completes, so it does; string's <c>==</c> and <c>!=</c> print as the operators, and a null test as <c>is null</c> or <c>is not null</c>. It checks clean and compiles.</summary>
+    [Fact]
+    public void AStringSwitchOfConstantAndGuardCases_PrintsItsLabelsInOrder_AndCompiles()
+    {
+        var prog = new ModuleType("Prog");
+        var key = new FieldRef(prog, "key", Str, false);
+        var module = Wrap(b =>
+        {
+            var s = b.NewLocal("s", Str);
+            var sel = b.NewLocal("sel", Int);
+            EmitExpr S() => b.Load(b.LocalAt(s));
+            EmitExpr Key() => b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), key));
+            Block Scoped(EmitStmt inner) => b.Block(b.Try(b.Block(inner), [], b.Block(b.Do(b.Call(WriteLine, null, b.Constant(Str, "end"))))));
+            return b.Block(
+                b.LocalDecl(s, b.Constant(Str, "F")),
+                b.LocalDecl(sel, b.Constant(Int, 0)),
+                b.StringSwitch(S(),
+                [
+                    b.StringSection(["F"], Scoped(b.Return(b.Constant(Int, 1)))),
+                    b.StringSection([b.GuardCase(b.Call(RuntimeRefs.String.op_Equality, null, S(), Key()))], Scoped(b.Do(b.Store(b.LocalAt(sel), b.Constant(Int, 2))))),
+                ]),
+                b.If(b.Logical(LogicalOp.AndAlso, b.IsNull(S(), negated: true), b.Call(RuntimeRefs.String.op_Inequality, null, S(), Key())), b.Block(b.Return(b.Load(b.LocalAt(sel))))),
+                b.If(b.IsNull(S()), b.Block(b.Return(b.Constant(Int, 3)))),
+                b.Return(b.Constant(Int, 0)));
+        }, ret: Int, fields: b => [FieldOf(b, "key", Str)]);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        var lines = Lines(text);
+        int at = lines.IndexOf("switch (s)");
+        Assert.True(at >= 0, text);
+        Assert.Equal(
+            [
+                "switch (s)", "{",
+                "case \"F\":", "{", "try", "{", "return 1;", "}", "finally", "{", "global::System.Console.WriteLine(\"end\");", "}", "}",
+                "case var _ when s == key:", "{", "try", "{", "sel = 2;", "}", "finally", "{", "global::System.Console.WriteLine(\"end\");", "}", "break;", "}",
+                "}",
+                "if ((s is not null) && s != key)",
+            ],
+            lines.Skip(at).Take(27));
         Assert.Empty(CSharpErrors(text));
     }
 }

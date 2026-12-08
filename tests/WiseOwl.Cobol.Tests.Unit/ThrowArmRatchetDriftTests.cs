@@ -95,6 +95,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,
         ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/RepositoryAttributeNodes.cs"] = 1,   // partial function: an attribute argument value is an object; a value the schema cannot hold is refused, as RepositoryAttributeRenderer's twin arm (PB6912)
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Roslyn/ConstantEvaluator.cs"] = 2,   // partial functions: the default arm declines the fold (FoldDeclined), PB6898
         ["WiseOwl.Cobol.Lowering/Roslyn/ConstantExpression.cs"] = 1,   // partial function: an unknown escape declines the fold, PB6898
