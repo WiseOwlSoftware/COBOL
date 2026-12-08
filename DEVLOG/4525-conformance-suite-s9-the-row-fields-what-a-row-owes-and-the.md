@@ -1,4 +1,6 @@
-## Conformance suite S9: the row fields, what a row owes and the completeness report's axes
+## Entry 4525 — 2026-12-08 10:39 PST — Conformance suite S9: the row fields, what a row owes and the completeness report's axes; The planner's oversize split no longer bins a free member unit beside a held one (PB6915)
+
+### Conformance suite S9: the row fields, what a row owes and the completeness report's axes
 
 kb/Work PB4688 (DESIGN-conformance-suite.md section 6.1, section 4.1). No COBOL semantics change: the slice is the suite's
 bookkeeping, so it carries self-tests and the design's measured figures rather than a golden.
@@ -34,3 +36,16 @@ witness-only rule). It now takes such a record (`is_row_fields_only`), checks it
 stays a GAP; the row_fields self-test's case 05 plants the new rule. R1-2: the refuter, the 65 non-Syntax-rules SR decisions
 and the AR exception-condition obligation were deferred in prose only; decision PB6924 records the deferral and open note
 PB6925 carries the work.
+
+### The planner's oversize split no longer bins a free member unit beside a held one (PB6915)
+
+`clusters._split_by_member`, step 1 of `pack_by_cost`, filled bins first-fit with no hold check, so a free member unit could
+share a group with a unit that running work holds, and the planner parked both. Step 2 already kept them apart (branch
+review R1-3). Now the split takes the same hold predicate, and a held unit and a free one never share a bin. Self-test
+`test_pack.py` case 036 is RED on the old code and GREEN on the fix.
+
+Found by the 2026-12-08 wave unit, whose plans (campaign PB3160 and the fix lane, wave 20262384) both came back with
+0 groups. The fix does not change that outcome. 23 of the 30 candidates are held on their own by running work, and the
+other 7 are linked to held clusters through whole-file claims, so the planner correctly parks them. The printed hold
+reasons named one group-level hit for every note; that is PB6916.
+
