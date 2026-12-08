@@ -65,5 +65,27 @@
   "evidence": "Read §1985:IX.1.3.5 GR1. r3.cob at --std 85 (refute-1985-089/r3-001) reaches USE forms the reader did not: an open-mode USE (USE AFTER ERROR PROCEDURE ON OUTPUT) and a USE GLOBAL ... ON I-O in the outer program fired from a nested program's WRITE on a GLOBAL file. Each USE body displays FS and it is already 22 (USE-OUT 22 K001, USE-IO 22 K002, and from the nested program USE-IO 22 K001); inside each INVALID KEY imperative the status is already the 2x value (IK-OUT 22, IK-IO 22, IK-DEL 23, IK-RDA 23 on an alternate-key READ, IN-IK 22, IN-IK-RW 23). cite.py: 'OK §1985:IX.1.3.5 GR1 (1.3.5 The Invalid Key Condition) the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid",
+   "digest": "bd198d17f57af098a14a4cc626af256538952b8af1dfc40083e159d29ed040df"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitPhrasePair",
+   "digest": "caadb7e7f1a625d289986914ab53f4e5f545aa264a1170190c8d825987d05956"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  }
+ ]
 }

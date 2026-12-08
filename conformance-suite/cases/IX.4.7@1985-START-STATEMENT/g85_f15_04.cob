@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.7.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.7.4 GR7 - transfer of control after START by the
       *> presence or absence of INVALID KEY and NOT INVALID KEY, per
@@ -45,13 +44,15 @@
            05 WS-S1 PIC X.
            05 WS-S2 PIC X.
        01  WS-USES PIC 9 VALUE 0.
+       01  WS-USES-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        IX-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON IX-FILE.
        IX-ERR-PARA.
            ADD 1 TO WS-USES.
-           DISPLAY "USE " WS-USES " CLASS " WS-S1.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "USE " WS-USES-E " CLASS " WS-S1.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -67,7 +68,8 @@
            WRITE IX-REC.
            CLOSE IX-FILE.
            OPEN INPUT IX-FILE.
-           DISPLAY "OPEN " WS-STAT " USES " WS-USES.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "OPEN " WS-STAT " USES " WS-USES-E.
       * L1
            MOVE "A003" TO IX-KEY.
            START IX-FILE KEY IS EQUAL TO IX-KEY
@@ -81,26 +83,31 @@
                INVALID KEY DISPLAY "L2 INVALID " WS-S1
                NOT INVALID KEY DISPLAY "L2 NOT INVALID"
            END-START.
-           DISPLAY "L2 END USES " WS-USES.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "L2 END USES " WS-USES-E.
       * L3
            MOVE "A009" TO IX-KEY.
            START IX-FILE KEY IS GREATER THAN IX-KEY
                NOT INVALID KEY DISPLAY "L3 NOT INVALID"
            END-START.
-           DISPLAY "L3 END USES " WS-USES.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "L3 END USES " WS-USES-E.
       * L4
            MOVE "A001" TO IX-KEY.
            START IX-FILE KEY IS GREATER THAN IX-KEY
                INVALID KEY DISPLAY "L4 INVALID"
            END-START.
-           DISPLAY "L4 END " WS-STAT " USES " WS-USES.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "L4 END " WS-STAT " USES " WS-USES-E.
       * L5
            MOVE "A005" TO IX-KEY.
            START IX-FILE KEY IS NOT LESS THAN IX-KEY.
-           DISPLAY "L5 END " WS-STAT " USES " WS-USES.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "L5 END " WS-STAT " USES " WS-USES-E.
       * L6
            MOVE "A006" TO IX-KEY.
            START IX-FILE KEY IS NOT LESS THAN IX-KEY.
-           DISPLAY "L6 END USES " WS-USES.
+           MOVE WS-USES TO WS-USES-E
+           DISPLAY "L6 END USES " WS-USES-E.
            CLOSE IX-FILE.
            STOP RUN.

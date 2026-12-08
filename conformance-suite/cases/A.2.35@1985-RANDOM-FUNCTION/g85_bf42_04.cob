@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.35.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.35.3 AR4 - subsequent references without argument-1
       *> return the next number in the CURRENT sequence. With AR2 (a

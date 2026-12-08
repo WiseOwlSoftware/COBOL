@@ -6,7 +6,6 @@
       *>    1985-GR-XIII.3.5.6-1, 1985-SR-XIII.3.5.6-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1456 + PB1049 - a report-section SOURCE may name the LINE-COUNTER or PAGE-COUNTER of ANOTHER
       *> report, qualified by its report-name (ISO 8.4.2.2.3 SR9/SR10), at the rule's INTRODUCING edition ('85).

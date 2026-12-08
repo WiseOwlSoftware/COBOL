@@ -3,7 +3,6 @@
       *> rules: [FMT-12.2.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.2.1 FMT — ENVIRONMENT DIVISION. with each optional
       *> section: neither, configuration only, input-output only, both

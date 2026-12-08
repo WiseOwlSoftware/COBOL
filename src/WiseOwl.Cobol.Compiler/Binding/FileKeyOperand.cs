@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// through <see cref="ItemCategory.IsAlphanumeric(DataItem, EditionInfo)"/>, which admits an alphabetic item at COBOL-2002 alone
 /// (§2002:8.5.2.1; kb/Work PB5871).</para>
 /// <para><paramref name="Refused"/>: this operand was refused and reported while it was resolved, so no row speaks about it
-/// again (<see cref="FileControlKeyRules.Screen"/>).</para></summary>
+/// again (<see cref="FileControlKeyScreen.Screen"/>).</para></summary>
 internal readonly record struct FileKeyOperand(
     FileKeyRole Role, string ClauseFace, string? Name, DataItem? Item, DiagnosticCursor At, EditionInfo Edition,
     SuppressWhenOperand? SuppressWhen = null, int Ordinal = 0, RecordKeySource? Source = null, int SourceIndex = -1,

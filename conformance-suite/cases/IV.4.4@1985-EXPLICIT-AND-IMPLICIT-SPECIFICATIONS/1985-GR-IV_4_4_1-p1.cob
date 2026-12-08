@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [S05REF.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.4.1 p1 (EXPLICIT AND IMPLICIT SPECIFICATIONS). An
       *> output test: the program must translate and run at 85 and
@@ -28,13 +27,16 @@
        01  G2.
            05  X       PIC X VALUE "2".
        77  I           PIC 9.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE G1 TO G2.
            DISPLAY "G2=" G2.
            PERFORM P2 VARYING I FROM 1 BY 1 UNTIL I > 3.
-           DISPLAY "I=" I.
+           MOVE I TO I-E
+           DISPLAY "I=" I-E.
            COPY S05REF.
            STOP RUN.
        P2.
-           DISPLAY "LOOP " I.
+           MOVE I TO I-E
+           DISPLAY "LOOP " I-E.

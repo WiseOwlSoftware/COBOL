@@ -3,7 +3,6 @@
       *> rules: [1985-SR-III.2-p212]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p212 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -26,6 +25,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-START.
            GO TO P-EMPTY.
@@ -38,5 +38,6 @@
            IF N = 3
                DISPLAY "P212 OK"
            ELSE
-               DISPLAY "P212 FAIL " N.
+               MOVE N TO N-E
+               DISPLAY "P212 FAIL " N-E.
            STOP RUN.

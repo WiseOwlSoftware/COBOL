@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-12, 1985-GR-VII.4.7.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR12 - the successor relationship is set by
       *> the order of the WRITEs that create the file (DELTA, ALPHA,
@@ -35,6 +34,7 @@
        WORKING-STORAGE SECTION.
        01  WS-CNT               PIC 9 VALUE 0.
        01  WS-EOF               PIC X VALUE "N".
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SEQ-A.
@@ -78,17 +78,21 @@
            READ SEQ-A
                AT END
                    MOVE "Y" TO WS-EOF
-                   DISPLAY "A END AFTER " WS-CNT
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "A END AFTER " WS-CNT-E
                NOT AT END
                    ADD 1 TO WS-CNT
-                   DISPLAY "A " WS-CNT " [" A-REC "]"
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "A " WS-CNT-E " [" A-REC "]"
            END-READ.
        READ-B.
            READ SEQ-B
                AT END
                    MOVE "Y" TO WS-EOF
-                   DISPLAY "B END AFTER " WS-CNT
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "B END AFTER " WS-CNT-E
                NOT AT END
                    ADD 1 TO WS-CNT
-                   DISPLAY "B " WS-CNT " [" B-REC "]"
+                   MOVE WS-CNT TO WS-CNT-E
+                   DISPLAY "B " WS-CNT-E " [" B-REC "]"
            END-READ.

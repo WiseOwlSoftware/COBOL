@@ -135,6 +135,12 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                 + $"{rule} — qualification shall establish uniqueness; qualify the reference to single one out).";
         else if (nonData is { Kind: DeclarationKind.ConditionName })
             msg = MisqualifiedConditionText(text, name, qualifiers, data.Edition.Edition);
+        // ⛔ A DECLARED MNEMONIC-NAME IS NOT UNDEFINED EITHER (kb/Work PB6711): SPECIAL-NAMES declares it, but it names an
+        // implementor switch, device or feature, never a data item, so `MOVE SW1 TO X` is refused for what SW1 is.
+        else if (qualifiers.Count == 0 && dref.dataReferenceSuffix().Length == 0
+                 && data.Symbols.Identify(dref.cobolWord(), NameClasses.Mnemonic, report: false)?.Symbol is { } mnemonic)
+            msg = $"'{text}' is the mnemonic-name of the {ImplementorNames.KindWord(mnemonic.Kind)} '{mnemonic.Name}' that SPECIAL-NAMES declares, "
+                + $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (nonData is { } declared)
             msg = $"'{text}' {declared.DeclaredAs(text, name, data.Edition.Edition)}, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).";
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
@@ -399,6 +405,10 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     {
         if (data.Symbols.IdentifyIndexName(reference, report: !refs.Probing) is not { } cands)
             return new IndexRef(IndexRefOutcome.NotAnIndexName, null);
+        // A written reference that names an index-name of a table in this scope, recorded for the post-bind reader (kb/Work
+        // PB6388: FLAG-02 e asks whether a SET receiver is an index-name).
+        if (cands.Count > 0 && refs.Site is not null && writtenAt is Core.DataReferenceContext indexRef)
+            data.State.ResolvedOperands.RecordIndexName(indexRef);
         string name = reference.Name;
         var qualifiers = reference.QualifierWords;
         // Every report about this written reference — the edition gate, the SR6 "not defined", the SR1 ambiguity, the

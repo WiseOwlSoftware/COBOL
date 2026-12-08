@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD returns "the
+      *> ordinal position of argument-1 in the collating sequence for
+      *> the program" (§1989:A.2.31.4 RV1). No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
       *> §1989:A.2.31.2 - the format FUNCTION ORD ( argument-1 ), with a
       *> literal, an alphanumeric and an alphabetic argument
       *> (§1989:A.2.31.3 AR1). §1989:A.2.31.4 RV1 - the returned value
@@ -28,14 +39,19 @@
        01  AA PIC A VALUE "A".
        01  XD PIC X VALUE "D".
        01  N5 PIC 9(5).
+       01  N5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE N5 = FUNCTION ORD ( "C" ).
-           DISPLAY "ORD-C=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-C=" N5-E.
            COMPUTE N5 = FUNCTION ORD(XB).
-           DISPLAY "ORD-B=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-B=" N5-E.
            COMPUTE N5 = FUNCTION ORD(AA).
-           DISPLAY "ORD-A=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-A=" N5-E.
            COMPUTE N5 = FUNCTION ORD(XD).
-           DISPLAY "ORD-D=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-D=" N5-E.
            STOP RUN.

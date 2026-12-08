@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// outcome. §2023:14.9.39.4's FOURTH amount-taking format, GR19's data pointer, has no member here because its
 /// receiver is not an index: it maps the same landing to EC-SIZE-ADDRESS and GR20's EC-RANGE-PTR in
 /// <see cref="CobolPtr.UpByAmount"/>.</summary>
+[GeneratedCodeCallable]
 public enum SetAmountRule
 {
     /// <summary>ISO §2023:14.9.39.4 GR2a.1 — Format 1, <c>SET index-name-1 TO arithmetic-expression-1</c>:
@@ -56,15 +57,19 @@ public enum SetAmountRule
 /// occurrence number (data-model D3), so the range is the full signed 64-bit interval
 /// [−9 223 372 036 854 775 808, +9 223 372 036 854 775 807] — documented as DOC-A.1-128 in
 /// <c>docs/CONFORMANCE.md</c> §7, which A.1 item 128 requires. A value OUTSIDE it is the EC-RANGE-INDEX case;
-/// a value inside it but outside the TABLE is NOT — every one of these rules ends "even if that occurrence is
+/// a value inside it but outside the TABLE is NOT, from COBOL-2014 — every one of these rules ends "even if that occurrence is
 /// not a valid occurrence within this table", so an index pointing past its own table is legal and must not
-/// raise. A table-bounds test here would reject conforming programs.</para>
+/// raise. A table-bounds test there would reject conforming programs. COBOL-2002 is the exception: its SET makes such a value
+/// the EC-BOUND-SUBSCRIPT condition (§2002:14.8.35.3 GR2a.1, GR3b), tested by <see cref="SetIndexTableRange"/>, a
+/// statement-level raise outside this layer, which the emitter reaches only where
+/// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active (kb/Work PB5674).</para>
 ///
 /// <para><b>Checking off.</b> Every raise routes through an <c>ExceptionState</c> helper that returns when
 /// checking for the condition is not enabled at this statement (§2023:14.6.13.1.1). The callers here then still apply
 /// the standard's own named outcome — unsuccessful, receiving operand unchanged — which is the owner's decided
 /// rule for checking-off leniency: lenient WITH the outcome the standard states, never a fabricated one.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolIndex
 {
     /// <summary>The lowest occurrence number an index may hold (§2023:13.18.38.4 GR2's implementor range; DOC-A.1-128).</summary>
@@ -86,6 +91,7 @@ public static class CobolIndex
     /// </list>
     /// <c>false</c> is "the execution of the SET statement is unsuccessful": the caller stores nothing, so every
     /// receiving operand is unchanged.</summary>
+    [GeneratedCodeCallable]
     public static bool TryAmount(Int128 scaled, int scale, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(scaled, scale, out Int128 whole), whole, rule, detail, out value);
 
@@ -93,11 +99,13 @@ public static class CobolIndex
     /// — the integrality test runs on the <c>double</c> itself, exactly as <see cref="CobolPtr.UpByAmountReal"/>
     /// does for GR19 (kb/Work PB151: an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely).
     /// A NaN or an infinity is not an integer, so it takes the same unsuccessful leg.</summary>
+    [GeneratedCodeCallable]
     public static bool TryAmountReal(double v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="TryAmount(System.Int128,int,SetAmountRule,string,out long)"/>
     /// (kb/Work PB5619): the amount arrived as an SDIDI value and the integrality test runs on its own exponent.</summary>
+    [GeneratedCodeCallable]
     public static bool TryAmountDec(CobolDec v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
 
@@ -158,6 +166,7 @@ public static class CobolIndex
     /// <remarks>The amount is <see cref="Int128"/>, not <see cref="long"/>: a PERFORM VARYING BY operand is an
     /// integer data item (§2023:14.9.28.3 SR4a) of up to 31 digits, and narrowing it at the emitter would wrap it
     /// before this guard could see it — the very shape kb/Work PB459 is about.</remarks>
+    [GeneratedCodeCallable]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static long Augment(long index, Int128 amount, bool down, string detail)
     {

@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs a numeric item
+      *> as it is, and "Any conversion of data required between
+      *> literal-1 or the data item referenced by identifier-1 and the
+      *> hardware device is defined by the implementor"
+      *> (§1985:VI.6.10.4 GR1), so the form of the digits is the
+      *> implementor's. The test puts program text past column 72, and
+      *> "Area B occupies a finite number of character positions
+      *> specified by the implementor" (§1985:C.2 item 7), so where
+      *> margin R lies is the implementor's. No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
       *> §1985:III.2 GRL4.3; §1985:III.2 p316 ((section preamble)). An
       *> output test: the program must translate and run at 85 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

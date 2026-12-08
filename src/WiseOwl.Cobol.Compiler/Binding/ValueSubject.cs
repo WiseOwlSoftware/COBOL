@@ -30,7 +30,7 @@ internal enum ValueSubjectKind
 }
 
 /// <summary>⛔ THE SUBJECT OF A VALUE CLAUSE, as ISO §2023:13.18.63.3 addresses it — the ONE currency
-/// <see cref="DataBinder.ScreenValueLiteral"/> and <see cref="DataBinder.ValidateValueCategory"/> take, so that
+/// <see cref="ValueLiteralScreen.ScreenValueLiteral"/> and <see cref="ValueLiteralScreen.ValidateValueCategory"/> take, so that
 /// "what size do the SR4/SR5/SR10 size sentences measure this literal against" is decided ONCE PER SUBJECT KIND,
 /// here, and never at a call site.
 ///
@@ -57,7 +57,7 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     public bool IsGroup => Kind is ValueSubjectKind.Group;
 
     /// <summary>The rule that bounds a CHARACTER literal by <see cref="SizePositions"/>, cited by the size arms of
-    /// <see cref="DataBinder.ValidateValueCategory"/>. An item's (elementary or group) is §2023:13.18.63.3 SR4. A
+    /// <see cref="ValueLiteralScreen.ValidateValueCategory"/>. An item's (elementary or group) is §2023:13.18.63.3 SR4. A
     /// condition-name is sized only below COBOL-2002 (<see cref="ForConditionName"/>), where the rule is
     /// §1985:VI.5.15.3 SR3, "Nonnumeric literals in a VALUE clause of an item must not exceed the size indicated by the
     /// PICTURE clause"; SR4 of 2023 bounds only "an elementary item" and "an alphanumeric group item", so citing it on

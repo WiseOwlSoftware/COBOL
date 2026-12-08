@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5296 (review R1-2). §1985:XV.3.2.4 GR6: the debugging
       *> section for A runs after a statement that causes A to be changed.
@@ -18,6 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A PIC 9 VALUE 4.
+       01  A-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D2 SECTION.
@@ -27,6 +27,8 @@
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
-           ADD 4 TO A A ON SIZE ERROR DISPLAY "SIZE".
-           DISPLAY "A=" A.
+           ADD 4 TO A A ON SIZE ERROR
+           DISPLAY "SIZE".
+           MOVE A TO A-E
+           DISPLAY "A=" A-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.11.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.11.3 SR5 (THE RENAMES CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

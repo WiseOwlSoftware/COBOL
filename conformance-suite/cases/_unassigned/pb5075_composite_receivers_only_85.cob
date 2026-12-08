@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5075 - the X3.23-1985 composite of operands. Each
       *> operand holds at most 18 digits and the composite must not

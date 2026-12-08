@@ -57,7 +57,8 @@ it; a pattern with `*` or `?` is a listing pattern (within one directory and cas
 listing matches, so a key changes for every file a test's listing reads); anything else is that path or, when it names a
 directory, every path below it. `@build` is the shared build inputs of the targets file;
 `@population-inputs` is every path a compiler test or the build may read (`lane_classification.Classification.is_population_input`).
-An EXCLUSION is a class, `@inert` (no test reads it, proven by the inert lane's watch) or `@tooling-lane` (no compiler
+An EXCLUSION is a class, `@inert` (no test reads it: the inert lane's watch for the compiler tests, self_tests.py's
+proof for the script self-tests, kb/Work PB6899) or `@tooling-lane` (no compiler
 test or build reads it, proven by the same watch and the INERT LANE audit), or a path pattern: a path a dependency reads
 for the target and the target does not read itself (the conformance suite's generator, for `conformance`).
 
@@ -651,10 +652,11 @@ class Store:
 
     @classmethod
     def for_repo(cls, repo: Path) -> "Store":
-        common = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=repo, check=True, capture_output=True,
-                                text=True, encoding="utf-8").stdout.strip()
-        common_dir = Path(common) if Path(common).is_absolute() else repo / common
-        return cls(common_dir.resolve() / STORE_DIR)
+        """The store in the git common dir of the repository `repo` is a checkout of, as `gate_slot.git_common_dir`
+        reads it (the one reader: the checkout's pointer files, so a Windows worktree resolves under WSL too, kb/Work
+        PB6845 and its review R1-5)."""
+        from gate_slot import git_common_dir  # noqa: PLC0415  (scripts/, beside this module)
+        return cls(git_common_dir(repo) / STORE_DIR)
 
     def _path(self, target: str, k: str) -> Path:
         """A key (`key`'s sha256 hex) names its file; any other string is hashed first, so no key can name a path."""
@@ -1930,6 +1932,10 @@ def self_test() -> int:
         wt = repo.worktree(root / "linked", detach=True)
         arm("every worktree of a repository has the ONE store (its git common directory)",
             Store.for_repo(wt.path).dir == real.dir and real.dir.name == STORE_DIR, f"{real.dir} {Store.for_repo(wt.path).dir}")
+        import gate_slot  # noqa: PLC0415
+        arm("the store's directory is gate_slot's git common dir, the one reader of it (PB6845 review R1-5)",
+            real.dir == gate_slot.git_common_dir(repo.path) / STORE_DIR
+            and Store.for_repo(wt.path).dir == gate_slot.git_common_dir(wt.path) / STORE_DIR, str(real.dir))
 
         # the declared-inputs audit, on planted sources
         conf = test("conformance", "tests/C/", ("src/", "conformance-suite/", "tests/nist/"), ("@inert",))

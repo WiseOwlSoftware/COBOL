@@ -254,7 +254,8 @@ public sealed class RepositoryCodecTests
         Assert.Equal(("ROC", "RO-CLASS"), (cls.Name, cls.ExternalizedName));
         Assert.True(cls.DecimalPointIsComma);
         var c = cls.Class!;
-        Assert.Equal("BASE", c.BaseIdentity);
+        Assert.Equal(["BASE"], c.Superclasses);
+        Assert.False(c.Carried);
         Assert.Equal(["ROI"], c.Implements);
         Assert.Empty(c.FactoryImplements);
         Assert.Equal(comp.ClassUnits.Single().Symbol.FactoryClrName, c.FactoryType);

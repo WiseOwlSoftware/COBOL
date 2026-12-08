@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.27.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.4 GR17 - an overflow condition arises when (a)
       *> the POINTER value at initiation is less than 1 or greater than
@@ -31,6 +30,7 @@
        01  R1    PIC X(3).
        01  R2    PIC X(3).
        01  P     PIC 99.
+       01  P-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE ALL "*" TO R1.
@@ -39,28 +39,32 @@
                ON OVERFLOW DISPLAY "A1 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "A1 NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "A1 [" R1 "] " P.
+           MOVE P TO P-E
+           DISPLAY "A1 [" R1 "] " P-E.
            MOVE ALL "*" TO R1.
            MOVE 7 TO P.
            UNSTRING SRC6 DELIMITED BY "," INTO R1 WITH POINTER P
                ON OVERFLOW DISPLAY "A2 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "A2 NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "A2 [" R1 "] " P.
+           MOVE P TO P-E
+           DISPLAY "A2 [" R1 "] " P-E.
            MOVE ALL "*" TO R1.
            MOVE 6 TO P.
            UNSTRING SRC6 DELIMITED BY "," INTO R1 WITH POINTER P
                ON OVERFLOW DISPLAY "A3 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "A3 NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "A3 [" R1 "] " P.
+           MOVE P TO P-E
+           DISPLAY "A3 [" R1 "] " P-E.
            MOVE ALL "*" TO R1.
            MOVE 1 TO P.
            UNSTRING SRC6 DELIMITED BY "," INTO R1 WITH POINTER P
                ON OVERFLOW DISPLAY "A4 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "A4 NO OVERFLOW"
            END-UNSTRING.
-           DISPLAY "A4 [" R1 "] " P.
+           MOVE P TO P-E
+           DISPLAY "A4 [" R1 "] " P-E.
            UNSTRING SRC8 DELIMITED BY "," INTO R1 R2
                ON OVERFLOW DISPLAY "B1 OVERFLOW"
                NOT ON OVERFLOW DISPLAY "B1 NO OVERFLOW"

@@ -78,7 +78,7 @@ objects or plain rules strings, or an array of `{ "type": "…", "rules": "…" 
 ## 4. Sources and the fallback chain
 
 `CldrLocaleLoader` looks for `<tag>.xml` / `<tag>.json` (CLDR spelling: `de_AT`, `sr_Latn`) in the directory named
-by **`COBOL_CLDR_DIR`**, then in **`Collation/CLDR/`** beside the application, then in the **embedded pack**. Parsed
+by **`WISEOWL_COBOL_CLDR_DIR`**, then in **`Collation/CLDR/`** beside the application, then in the **embedded pack**. Parsed
 files are cached per process (`ClearCache()` forgets them).
 
 The **chain** of a tag follows CLDR locale inheritance: the tag itself; then its explicit parent when
@@ -159,11 +159,11 @@ numeric value"), where ICU splits it into 254-digit numbers and orders a 255-dig
 
 ## 6. Integration with `CollationTable` and `LocaleManager`
 
-`CollationEngine.ResolveLocale(tag)` (cached per canonical tag, `Globalization/LocaleTag`: any spelling of a locale is
+`LocaleCollationResolver.ResolveLocale(tag)` (cached per canonical tag, `Globalization/LocaleTag`: any spelling of a locale is
 one key, kb/Work PB2763) = `CldrLocaleLoader.ResolveCollation(tag)` → `CldrTailoringBuilder.Build` over the root table
 → then `TailoringRules.ForLocale(baseTag)` (a `.tailor` for the tag or its language — site override) layered on top
 via `CollationTable.WithTailoring` → a `ResolvedLocaleCollation` (table, options, the CLDR selection, the tailoring,
-`Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `CollationEngine.ForLocale`,
+`Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `LocaleCollationResolver.ForLocale`,
 `TableForLocale`, `IsKnownLocale`, `TryGetOrderingTable` (an `ORDER TABLE` literal may name a locale) and
 `LocaleManager.GetLocale` / `SetLocale` all read that one resolution; `LocaleManager.CldrLocales` / `TailoredLocales` /
 `SupportedLocales` derive from what exists. Every `ALPHABET … IS LOCALE` comparison, SORT/MERGE, indexed key and

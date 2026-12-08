@@ -4,8 +4,16 @@
       *> accept: [85]
       *> files: [S17PAR.cpy, S17TXT.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: portable. The group of words that COPY REPLACING
+      *> replaces is an alphanumeric PIC XX item holding "07" (it was a
+      *> numeric PIC 99 item holding 7), because a numeric item's DISPLAY
+      *> form is the implementor's (§1985:VI.6.10.4 GR1: "Any conversion of
+      *> data required between literal-1 or the data item referenced by
+      *> identifier-1 and the hardware device is defined by the
+      *> implementor"). The pseudo-text match and the replacement are the
+      *> same (§1985:XII.2.4 GR5: "The comparison operation to
+      *> determine text replacement occurs in the following manner").
       *> §1985:XII.1.1 p1; §1985:XII.1.2 p1; §1985:XII.1.2 p2
       *> (INTRODUCTION TO THE SOURCE TEXT MANIPULATION MODULE). An
       *> output test: the program must translate and run at 85 and
@@ -27,7 +35,8 @@
        COPY S17TXT REPLACING "LIT-01" BY "NEW-01"
                              OLDNAME BY NEWNAME
                              W-WORD BY W-OTHER
-                             ==PIC 99 VALUE 7== BY ==PIC 99 VALUE 9==
+                             ==PIC XX VALUE "07"==
+                                BY ==PIC XX VALUE "09"==
                              GRPA BY GRPB.
        01  FOO-TXT PIC X(3) VALUE "ABC".
        01  BAR-TXT PIC X(3) VALUE "XYZ".

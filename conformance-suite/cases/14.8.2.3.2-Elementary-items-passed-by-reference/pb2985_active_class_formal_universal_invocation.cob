@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2985_active_class_formal_universal_invocation
 *> rules: [GR-14.8.2.3.2-4, GR-14.9.23.4-7]
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

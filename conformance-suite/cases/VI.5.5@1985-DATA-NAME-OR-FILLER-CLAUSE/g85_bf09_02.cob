@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.5.4 GR1 - an entry with no data-name-1 or FILLER
       *> clause is treated as though FILLER had been specified.

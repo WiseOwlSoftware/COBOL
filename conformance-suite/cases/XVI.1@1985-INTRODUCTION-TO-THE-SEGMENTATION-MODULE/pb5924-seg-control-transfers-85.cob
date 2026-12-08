@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XVI.1.6-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:XVI.1.6 (cite.py: OK): "the implementor must provide control transfers to maintain the logical flow specified in the source program"
       *> Sections of intermixed fixed and independent segments run in their physical (logical) order,

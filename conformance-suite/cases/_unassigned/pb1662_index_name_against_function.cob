@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1662 - ISO 8.8.4.2.13 row 2: "Relation tests may be
       *> made only between ... an index-name and a numeric data item or

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p143]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p143 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -21,12 +20,15 @@
        01  X PIC 9V99.
        01  W PIC X(5) VALUE "HELLO".
        01  C PIC X.
+       01  X-E PIC Z9.99.
        PROCEDURE DIVISION.
        MAIN-P.
            COMPUTE X = FUNCTION INTEGER (2.75).
-           DISPLAY "INTEGER " X.
+           MOVE X TO X-E
+           DISPLAY "INTEGER " X-E.
            COMPUTE X = FUNCTION LENGTH (W).
-           DISPLAY "LENGTH " X.
+           MOVE X TO X-E
+           DISPLAY "LENGTH " X-E.
            MOVE FUNCTION CHAR (FUNCTION ORD ("A")) TO C.
            DISPLAY "CHAR-ORD " C.
            IF FUNCTION INTEGER (2.75) = 2 AND

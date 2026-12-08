@@ -1,7 +1,7 @@
-MAIN TA=005
-TA=005
-L2 TB=010
-L3 TB=005
+MAIN TA=  5
+TA=  5
+L2 TB= 10
+L3 TB=  5
 [2                   ]
 [B 5                 ]
 [3                   ]

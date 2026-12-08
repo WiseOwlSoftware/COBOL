@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.21.3-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.21.3 SR12 - at least six AFTER phrases are
       *> permitted in format 4; this PERFORM writes six.
@@ -48,6 +47,7 @@
           05 Q5 PIC 9 VALUE 0.
           05 Q6 PIC 9 VALUE 0.
           05 Q7 PIC 9 VALUE 0.
+       01  CNT-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM BODY-P
@@ -65,7 +65,8 @@
            MOVE I5 TO Q5.
            MOVE I6 TO Q6.
            MOVE I7 TO Q7.
-           DISPLAY "SR12-COUNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "SR12-COUNT=" CNT-E.
            DISPLAY "SR12-SNAP2=" SNAP2.
            DISPLAY "SR12-FINAL=" FINALT.
            STOP RUN.

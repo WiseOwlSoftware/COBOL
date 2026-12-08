@@ -73,5 +73,22 @@
   "evidence": "refute-1985-011/c4/r1.cob (--std 85, indexed ACCESS SEQUENTIAL, VARYING 6..20 DEPENDING ON RL, two 01s of 6 and 20): WRITE RS (6-char 01) with RL=21 -> 44, RL unchanged; then K03 (lower than the refused K05) with RL=20 -> 00, so the failed WRITE did not take place (no '21'); RL=5 -> 44; OPEN EXTEND WRITE RLONG RL=6 -> 00, RL=0 -> 44; reread K03 (20 chars, RL 20) and K09abc (RL 06), EOF leaves RL 06. Size taken from data-name-1, not from the 01 written (§1985:VII.3.8.4 GR10a). OK  §1985:IX.4.9.4 GR8 the text is in GR8; OK  §1985:VII.3.8.4 GR9 the text is in GR9.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#VaryingLengthArg",
+   "digest": "8b1d04e85b5c232a8a7e199e66365e70b6e57af806c1b5eba225e9853e9f863b"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
+   "digest": "d11f27118acf202e3c235f8710c1cb6a3c21c411f0cd12d2f2061ffad3474e42"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "de6d359c64202e61c90abfdb4d60be5f0d32f9915fa3b4c604cbf6f51efb370f"
+  }
+ ]
 }

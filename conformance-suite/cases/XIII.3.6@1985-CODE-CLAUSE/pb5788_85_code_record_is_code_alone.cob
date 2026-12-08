@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.6.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5788. §1985:XIII.3.6.4 GR2 and §2023:13.18.12.4 GR2: the
       *> CODE characters "are not included in the descriptions of the lines

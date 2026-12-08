@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.2-T1.1, 1985-GR-VI.6.3.2-T1.2, 1985-GR-VI.6.3.2-p1, 1985-GR-VI.6.3.2.1-p1, 1985-GR-VI.6.3.2.3-p1, 1985-GR-VI.6.3.2.3-p2, 1985-SR-VI.6.3.2.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.2 Table 1 row 1; §1985:VI.6.3.2 Table 1 row 2;
       *> §1985:VI.6.3.2 p1; §1985:VI.6.3.2.1 p1; §1985:VI.6.3.2.3 p1;
@@ -42,6 +41,7 @@
        01  S-COMB  PIC X(4).
        01  S-NEST  PIC X.
        01  BAD     PIC 99 VALUE 0.
+       01  BAD-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            PERFORM VARYING X FROM 0 BY 1 UNTIL X > 1
@@ -125,6 +125,7 @@
                MOVE "F" TO S-NEST.
            DISPLAY "AND " S-AND "  OR " S-OR "  NOT " S-NOT
                "  PNOT " S-PNOT "  NOTP " S-NOTP.
-           DISPLAY "PREC " S-PREC "  PAREN " S-PAR "  EQV " BAD.
+           MOVE BAD TO BAD-E
+           DISPLAY "PREC " S-PREC "  PAREN " S-PAR "  EQV " BAD-E.
            DISPLAY "COMB " S-COMB "  NEST " S-NEST.
            STOP RUN.

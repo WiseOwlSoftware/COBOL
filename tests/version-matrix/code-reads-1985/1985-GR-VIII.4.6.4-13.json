@@ -71,5 +71,17 @@
   "evidence": "Probe probes-refute-c07/src/rr2.cob at --std 85 (runs/rr2-002, EXIT 0), dynamic access: after READ NEXT of record 1, RELATIVE KEY set to 3 and REWRITE replaces record 3, not the last record read (C1 00; C4 shows 000000003 NEW-THREE, record 1 unchanged until C2); after a random READ of 2, key set to 1 and REWRITE replaces 1 (C2 00); key 999999999 gives invalid key 23 with the record area unchanged (C3 INVALID 23 [HUGE]). KeyedIoEmitter.cs consults DialectLevel only at registration (lines 62, 72), as the reader found. cite.py: 'OK  §1985:VIII.4.6.4 GR13 ... logically replaces the record specified by the content of the relative key data'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "5a86612b85ce4cecd022342e74585e13e113fb6b38a77da8828fc4e6a4fee2b2"
+  }
+ ]
 }

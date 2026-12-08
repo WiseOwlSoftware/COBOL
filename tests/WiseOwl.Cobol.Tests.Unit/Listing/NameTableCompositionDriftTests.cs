@@ -144,15 +144,15 @@ public sealed class NameTableCompositionDriftTests
         Assert.Matches(ReachesAMethodTier, "        var table = method is null ? _dataNames : MethodTiers.Of(method).DataNames;");
         Assert.Matches(ReachesAMethodTier, "        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) ? l : null));");
         string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var reaching = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+        var reaching = new[] { src, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && ReachesAMethodTier.IsMatch(l)))
-            .Select(f => Path.GetRelativePath(src, f).Replace('\\', '/')).ToList();
-        string[] outside = [.. reaching.Where(f => !(f.StartsWith("Binding/NameTables/", StringComparison.Ordinal)
+            .Select(f => Path.GetRelativePath(TestRepo.Src(), f).Replace('\\', '/')).ToList();
+        string[] outside = [.. reaching.Where(f => !(f.StartsWith("WiseOwl.Cobol.Compiler/Binding/NameTables/", StringComparison.Ordinal)
             && MethodTierReaders.Contains(Path.GetFileName(f))))];
         Assert.True(outside.Length == 0, "a file other than the class tables reads or writes a method's table: " + string.Join(", ", outside));
         string[] silent = [.. MethodTierReaders.Where(r => r is not ("MethodTier.cs" or "MethodTiers.cs"))
-            .Where(r => !reaching.Contains("Binding/NameTables/" + r))];
+            .Where(r => !reaching.Contains("WiseOwl.Cobol.Compiler/Binding/NameTables/" + r))];
         Assert.True(silent.Length == 0, "a class table no longer reaches its method tier (renamed? the pin reads nothing): " + string.Join(", ", silent));
     }
 
@@ -166,11 +166,11 @@ public sealed class NameTableCompositionDriftTests
         var declares = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+)?(?<partial>partial\s+)?class\s+SymbolTable\b", RegexOptions.Multiline);
         Assert.Matches(declares, "public sealed partial class SymbolTable");
         string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var files = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+        var files = new[] { src, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(f => (File: Path.GetRelativePath(src, f).Replace('\\', '/'), Match: declares.Match(File.ReadAllText(f))))
+            .Select(f => (File: Path.GetRelativePath(TestRepo.Src(), f).Replace('\\', '/'), Match: declares.Match(File.ReadAllText(f))))
             .Where(x => x.Match.Success).ToList();
-        Assert.True(files.Count == 1 && files[0].File == "Binding/NameTables/SymbolTable.cs" && !files[0].Match.Groups["partial"].Success,
+        Assert.True(files.Count == 1 && files[0].File == "WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs" && !files[0].Match.Groups["partial"].Success,
             "SymbolTable is declared in more than one file, or as partial: " + string.Join(", ", files.Select(f => f.File)));
     }
 

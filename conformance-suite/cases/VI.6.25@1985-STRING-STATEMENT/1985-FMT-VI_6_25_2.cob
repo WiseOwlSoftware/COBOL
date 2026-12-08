@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.25.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.25.2 (THE STRING STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -17,6 +16,7 @@
        01  SRC PIC X(8) VALUE "ABC,DEF ".
        01  DST PIC X(10) VALUE SPACES.
        01  PTR PIC 99 VALUE 1.
+       01  PTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STRING SRC DELIMITED BY ","
@@ -26,5 +26,6 @@
                NOT ON OVERFLOW DISPLAY "OK"
            END-STRING
            DISPLAY "[" DST "]"
-           DISPLAY PTR
+           MOVE PTR TO PTR-E
+           DISPLAY PTR-E
            STOP RUN.

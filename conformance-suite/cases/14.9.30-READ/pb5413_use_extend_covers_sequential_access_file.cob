@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.30.4-24]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5413 - the LEGAL side of 1985:IX.4.9.3 SR3 ("The INVALID KEY phrase must be specified if an applicable USE AFTER
       *>   STANDARD EXCEPTION procedure is not specified for the associated file-name", cite.py: OK). XF is indexed in SEQUENTIAL
@@ -32,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01  FS   PIC XX.
        01  HITS PIC 9 VALUE 0.
+       01  HITS-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        U1 SECTION.
@@ -48,6 +48,7 @@
            OPEN EXTEND XF.
            MOVE "AAyy" TO XREC.
            WRITE XREC.
-           DISPLAY "EXTEND " FS " " HITS.
+           MOVE HITS TO HITS-E
+           DISPLAY "EXTEND " FS " " HITS-E.
            CLOSE XF.
            STOP RUN.

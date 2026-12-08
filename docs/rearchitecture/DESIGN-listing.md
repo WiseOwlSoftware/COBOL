@@ -173,7 +173,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | Offsets and lengths | `RecordLayout.OffsetInRootWithEveryIndexOne`, `RecordLayout.FirstOccurrenceOffsetOf`, `RecordLayout.OccupiedBytes`, `ItemLength.Positions` |
 | Data references of a statement | `BoundReferences.Of` returns `Reach` (the `Place`s a bound statement references, in source order) and a `Place` carries NO source position; `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers per ITEM per statement (`StoreKind.Write`, `ReadWrite`, `WriteInPart`), not per occurrence; a written name reaches its symbol along many paths (section 6.7.2), none of which records the use: `ReferenceResolver.ResolveImpl` is one of them, not a funnel every reference passes |
 | Statement position | `BoundStatement.At` (a resultant `DiagnosticCursor`, stamped by `StatementBinder.BindStatement`) |
-| The object code | The backend behind the `ICodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
+| The object code | The backend behind the `CodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
 | The compile timestamp | `IntrinsicBinder.CompileClock` (the clock seam), read through `CompilationInputs.ReadCompilationTime`, captured lazily once per emit in `ProgramEmitter._whenCompiledStamp` and baked as WHEN-COMPILED's constant (`IntrinsicRenderer`); `CompilationInputs.ReadsCompilationTime` records that the output depends on it. CURRENT-DATE reads the run-time clock (`WiseOwl.Cobol.Runtime.IO.Clock`), not the compile timestamp |
 | The CLI | `Program.BuildParser` (System.CommandLine options), `CliOptions`, `Program.RunCompile`; the library entry `CompilerDriver.Compile(CompilerDriver.Options)` returns `CompilerDriver.Result` on every outcome |
 
@@ -575,7 +575,9 @@ whether a page starts before it. Renderers never re-decide it.
   (this pass) and `Replacement` (a further comment-entry line of a replaced DATE-COMPILED paragraph,
   `SourceSectionBuilder.ReplaceDateCompiled`). The text renderer's source rows, the HTML renderer's `HiddenReason` and the
   statistics' `Unlisted` count read it and nothing else; it is not written to the JSON listing (`[JsonIgnore]`), so a reader of a
-  JSON listing derives the same answer from the same two written facts. `Unlisted` counts `NotListed` only, as it always has.
+  JSON listing derives the same answer from the same two written facts. `Unlisted` counts every line that is not `Printed`
+  (kb/Work PB6404, decided: "not listed" is what the reader of the source section sees missing, so a further DATE-COMPILED
+  comment-entry line counts with the suppressed lines, and the count agrees with the source section).
 
 ### 4.6 The builder
 
@@ -667,6 +669,13 @@ did not read the source cleanly (`LexAndParse`'s `parsed` is false: a syntax err
 `SourceUnitFacts.Recovered`; `ListingBuilder.ParseOf` only maps it. Everything read off the parse tree (the program map,
 section 6.5, and the statistics' programs, statements and verbs, section 6.8) is read off a recovered tree too, and the
 recovery may skip source, so after a recovery those parts hold only what it kept; each says so (below), from this one fact.
+
+(kb/Work PB6855:) the header also carries `Backend` and `BackendReason` (JSON `backend` and `backendReason`, HTML the "Back end" term; absent
+when null, and the text heading is unchanged): under the default `--backend auto`, the back end that produced the assembly (`csharp` or an IL
+writer, by the spelling `--backend` uses) and, when `auto` did not choose the IL writer, why (no family is lowered to IL yet, or the admission
+predicate's first decline). A decline is information, never a diagnostic. They are null when the back end is a named one (`csharp`, `srm`,
+`cecil`), which chose nothing. `CompilerDriver.Result.Backend` and `.BackendReason` carry them from `BackendArtifact.Chosen` and
+`.ChosenReason`; no existing text listing golden changed.
 
 ### 6.2 Source
 
@@ -849,11 +858,11 @@ or any binder type. Each attribute is written into the entry by the binder at th
 | level, name, definition position | the data division binder when it declares the item (`DataBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
 | section | the same (`DataItem.Section`, `EntrySection`) |
 | usage, picture, category | the same, once the picture is settled (`PicInfo`, `DataItem.PictureText`) |
-| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17) |
+| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [CAPACITY IN #id] [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17); the table links to the implicit register its CAPACITY IN phrase names (`DynamicCapacity.CapacityRegister`, §2023:13.18.38.3 SR30) and the register back (`CapacityOf`, printed `CAPACITY OF #id`), as a DEPENDING ON object is linked by entry id (PB6354) |
 | REDEFINES / RENAMES | the redefinition and renames passes (`DataItem.RedefinesTarget`, `Renames`), as entry ids |
 | GLOBAL / EXTERNAL / BASED | the declaring binder (`HasGlobalClause`, `HasExternalClause`, `IsBased`) |
 | offset in its record (first occurrence), length in character positions and bytes | the layout step that computes them (`RecordLayout.OffsetInRootWithEveryIndexOne`, `ItemLength.Positions`, `RecordLayout.OccupiedBytes`), once the sizes are final |
-| the native field and its .NET type | the storage-form decision (`StorageForm`, taken in Bind): the field's name (`DataItem.ClrName`, `StructName` for a group's record struct) and the .NET type the decision requires (`NativeInt` -> `long` or `Int128` of n digits, `CharImage` -> a character image of width n, `NativeFloat`, `DynamicTable`, `ObjectRef`, `PointerRef`, `TierBWindow` -> a window of a redefinition class), spelled by ONE function on `StorageForm` that both backends implement against. It is the binder's decision behind the backend-neutral seam, so it names no emitted source and is the same for the Roslyn and the CIL backend |
+| the native field and its .NET type | the storage-form decision (`StorageForm`, taken in Bind): the field's name (`DataItem.ClrName`, `StructName` for a group's record struct) and the .NET type the decision requires (`NativeInt` -> `long` or `Int128` of n digits, `CharImage` -> a character image of width n, `NativeFloat`, `DynamicTable`, `ObjectRef`, `PointerRef`, `TierBWindow` -> a window of a redefinition class), spelled by ONE function on `StorageForm` that both backends implement against. The map names a table of dynamic capacity's field as `dynamic table of <element type>` (`DataItem.ListedFieldType`), never the runtime class that holds it (PB6354). It is the binder's decision behind the backend-neutral seam, so it names no emitted source and is the same for the Roslyn and the CIL backend |
 
 Files get a file map, a view of the file entries: the file-name, organization, access, record keys, the record area and
 the connector's native field. (Step 6 review round 1, as built:) the record keys are the RECORD KEY's and each ALTERNATE
@@ -881,10 +890,11 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   (minimum, maximum, the DEPENDING ON object), `Indexes`, `RedefinesTarget`, `Renames`, GLOBAL, EXTERNAL, BASED, the offset
   (`RecordLayout.OffsetInRootWithEveryIndexOne`: the first occurrence's, none in a table of dynamic capacity), the length
   (`ItemLength.Positions`) and the bytes (`RecordLayout.OccupiedBytes`).
-- **The .NET type has one spelling already (correction).** "Spelled by ONE function on `StorageForm`" is
-  `StorageFormPass.StorageElementType` (made internal for this), which `DataItem.ElementType` reproduces and
-  `DataItem.FieldType` wraps for a table; the data map prints `DataItem.ClrName` and `FieldType`, and an index-name's cell
-  `StorageElementType(StorageForm.IndexCell)`. Both are the binder's decision, the same for every backend.
+- **The .NET type has one spelling already (correction).** It is `DataItem.Carrier` (over `DataItem.IsStringCarrier`
+  and `PicInfo.Carrier`, the one carrier decision, kb/Work PB3255), which `DataItem.ListedFieldType` composes for a table (a binder-owned `Carrier`, kb/Work PB6849); the data
+  map prints `DataItem.ClrName` and `ListedFieldType`, and an index-name's cell `long`, the type the record struct's field and a
+  method's per-activation local are declared with (`SymbolTableFinish.IndexCellNativeType`). Both are the binder's decision,
+  the same for every backend; `StorageForm` carries no spelling of its own.
 - **What the table holds.** Every name a source element declared, in definition order: each record's entries in the order
   written (FILLER included, each level-88 under its conditional variable, each INDEXED BY index-name under its table, a named
   CAPACITY register after its table's subordinates, marked implicit, the level-66 entries after their record), the type
@@ -922,8 +932,14 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
   keeps its template's `DeclaredAt`. The table places every data entry by ONE answer, `SymbolTableFinish.WrittenAt`: the entry's
   `DataItem.ReferenceSite` (the entry that wrote the clause), whose position is its own for a written entry; a copy's
   condition-names and index-names stand on the same line. So a copy belongs to the program, the line and the margin of its
-  reference, and the type declaration's lines carry only the declaration's own facts. `DataBinder.CloneRenamesOnto` now records
+  reference, and the type declaration's lines carry only the declaration's own facts. `TypeExpansion.CloneRenamesOnto` now records
   `ClonedFrom` like every other copy, so a level-66 entry of a type is placed the same way.
+- **The data map is numbered once.** `DataMapBuilder` decides which entries it lists by one predicate, the entry's attribute
+  record (`DataMapBuilder.Listed`: data, condition, index, constant, report and cd attributes), and numbers them once
+  (`DataMapBuilder.ItemIds`); each item's `Id`, every link inside the data map and the file map (owner, DEPENDING ON, REDEFINES,
+  RENAMES, indexes, a file's records and keys) and the cross-reference's `ListingSymbol.DataItem` read that one numbering, which
+  `DataMapBuilder.Build` returns with the map (`DataMapBuilder.DataMap`) for `ListingBuilder` to hand to `CrossReferenceBuilder`
+  (kb/Work PB6325; `ListingDataMapTests.TheDataMapsIds_AreTheNumberingTheCrossReferenceLinks` holds it).
 - **The program a name belongs to is placed, not carried.** A data map entry's `Program` is the innermost program of the listing
   line its declaration stands on (`ListingLine.Program`), so the snapshot carries no unit and no name is compared.
 - **What is finished, and when.** `EditionContext.RecordsSymbols` (the driver sets it through `ListingFacts.ReadsSymbols`: the
@@ -1026,7 +1042,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `Resolve`, which calls `Lookup` and words the diagnostic when nothing answers). It is the second recording point, the
     group tier's twin of `Identify`, and it holds the same contract: `written` is the word as the parser read it (one token),
     the answer (`OoNameResult`) is made only inside `SymbolTable` (rule (2)'s companion), and it already records the
-    word's §2023:8.3.2.2 use in the census of the element `site` lies in (`OoClassTable.RecordReferenceUse`). Step 7b records
+    word's §2023:8.3.2.2 use in the census of the element `site` lies in (`SourceElementScopes.RecordReferenceUse`). Step 7b records
     the occurrence there, at `written`, under the same condition it records that use (the word resolved, or named a formal
     parameter-name), into the same occurrence store `Identify` appends to; a site that asks the funnel twice for one written
     word (`RaisingPhrase.Partition` re-asks a formal under FACTORY OF with `OoNameWant.Class`) records one occurrence, keyed
@@ -1292,7 +1308,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *`report` is also the §2023:8.3.2.2 USE (correction, slice 4).* A reference to a configuration-section name is a use of the
       word in the element it is written in (kb/Work PB3153): `ConfigurationNames.TryUse` recorded it in that element's census and
       `TryPeek` did not. That is exactly the reference/probe split `report` already draws, so `Identify` records the census use when
-      `report` is true and the name identified a configuration-section symbol; `DataBinder.RecordConfigurationNameUse` has one caller,
+      `report` is true and the name identified a configuration-section symbol; `UserWordDeclarations.RecordConfigurationNameUse` has one caller,
       `Identify`. Step 7b records the occurrence under the same flag.
     - *A container's names reach the contained table (correction, slice 4).* A contained program, and a class's OBJECT and FACTORY
       halves, inherit the names (§2023:12.3.4 GR1), so `ConfigurationStep.Produce` takes the unit's binder and calls
@@ -1482,7 +1498,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       and `Lookup(site, written, want)`. A context of several tokens names nothing (the one-word rule of `Identify`), where a
       receiver's glued text was looked up before. `Lookup` is therefore the group tier's recording point, `Identify`'s twin
       (the invariant table and "The compilation group's tier" above, review round 1 R1-1), and the census it records into takes
-      the word as written, as the declaration funnel (`DataBinder.DeclareUserWord`) does, so a COBOL2692 names the word in the
+      the word as written, as the declaration funnel (`UserWordDeclarations.DeclareUserWord`) does, so a COBOL2692 names the word in the
       programmer's spelling at every site (review round 1 R1-2: the RAISING partition passed the upper-folded word before).
     - *A name a symbol carries resolves from the carrier (as slice 6's prototypes).* An object-reference description and a RAISING
       element hold the class's table key as text, resolved where it was written; their readers hand the tier the carrier
@@ -1758,7 +1774,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       its parent, over section 9's `None` budget, so the table keeps the place itself and the name is read once. "Is this name's
       description open" is the declaration question `Declarations.EntryDeclares(entry, word)`.
     - *The §2023:8.3.2.2 census is a table of the element's names, so it is a type of the table's namespace.* `UserWordCensus` (a top-level type of `Binding.NameTables` since DESIGN-architecture-review section 8.3 (10) step 5), keyed by
-      `CobolName`, made per element as before (`OoClassTable.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
+      `CobolName`, made per element as before (`SourceElementScopes.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
       word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `DeclarationRefusals.FirstRefusal`, one per binder as before; a specifier that
       names this unit is `PrototypeNames.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
     - *A declaration question of the data division's own entries is the table's.* The screen-names' distinct first spellings
@@ -1867,7 +1883,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *One store of entries per compilation group, `EntryStore`.* `Enter(element, NameClass, name, at, symbol)` returns a
       `SymbolId` (an opaque 1-based number, `default` none) and records the entry: the table that made it (null for the group tier),
       its class, its name as written, where it stands and the declaration's symbol. Every element's table and the group tier enter
-      into the one store the group's `OoClassTable.Entries` holds (the one object every binder of the group reaches, through
+      into the one store the group's `SourceElementScopes.Entries` holds (the one object every binder of the group reaches, through
       `DataBinder.OoClasses`), so an id is unique in the group; a binder outside every group (a unit test's, OoExpansion's
       parameter-name screen) is a group of its own.
     - *The id stands beside the symbol in ONE place for every class (correction: "the class's table keeps the id beside the symbol").*
@@ -2041,7 +2057,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   - *The store.* The occurrences are the group's `EntryStore`'s (`EntryStore.cs`), beside the entries they
     join by `SymbolId`: one list in the global append order, an index by written position, the place links. They exist only when
     the listing asks for the cross-reference (`EditionContext.RecordsReferences`, `ListingFacts.ReadsReferences`), turned on in
-    `OoClassTable.Build` before the group's first identification; `ReadsNames` and so `RecordsNames` follow it, since the
+    `OoClassTableBuilder.Build` before the group's first identification; `ReadsNames` and so `RecordsNames` follow it, since the
     cross-reference lists every entry. ONE OCCURRENCE PER WRITTEN POSITION: a second identification of one written word (a probe
     and its resolution both committing, a re-asked formal, a validation pass re-resolving a clause operand) answers the first's
     occurrence, so "a double record" cannot be made and "keyed by the written token" is the store's rule for every funnel, not the
@@ -2227,8 +2243,9 @@ failed bind. No timings: they make two listings of one source differ for no read
 finished lines and the diagnostics the compilation reported:
 - `ListingLineCounts(Lines, Kinds, Omitted, Copied, Unlisted)` for the whole listing and for each file (`ListingFileStatistics`,
   in the order of the files; a library text copied twice counts each copy). `Kinds` holds EVERY `ListingLineKind`, a zero
-  included, in enum order, so a kind added to the enum is counted with no change here; "suppressed" is `Unlisted`, a line
-  `ListingVisibility` did not list (a LISTING directive or COPY SUPPRESS).
+  included, in enum order, so a kind added to the enum is counted with no change here; "not listed" is `Unlisted`, a line
+  the source section does not print (`ListingLine.Printing` not `Printed`, section 4.5): one `ListingVisibility` did not list (a
+  LISTING directive or COPY SUPPRESS), or a further comment-entry line of a replaced DATE-COMPILED paragraph (kb/Work PB6404).
 - `Diagnostics`: every `ListingSeverity`, counted from every diagnostic reported, whether or not the diagnostics section is
   asked for.
 - `Parse` (`ListingParseStatistics(Programs, Statements, Verbs)`), null when the source was not parsed. It is read off the
@@ -2275,10 +2292,10 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   `standard` and on in `all`.
 - **Backend neutrality is a test.** `ListingBackendNeutralityDriftTests` (RepoDrift): the built `WiseOwl.Cobol.Listing`
   assembly references no `Microsoft.CodeAnalysis*` assembly, and the documents of the `WiseOwl.Cobol.Compiler.Listing`
-  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Compiler.CodeGen*` (a Roslyn
+  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Backend.CSharp*` (a Roslyn
   semantic check of every referenced symbol) and contain no `.g.cs` path. It holds because backend diagnostics reach the
   builder as the front end's `Diagnostic`, which (step 3) is the seam's own diagnostic type (section 6.3). The Roslyn backend's `#line` writing lives in
-  `WiseOwl.Cobol.Compiler.CodeGen`, behind the seam; the listing never sees it.
+  `WiseOwl.Cobol.Backend.CSharp`, behind the seam; the listing never sees it.
 
 **As built (step 8), with the corrections the code proved:**
 
@@ -2293,14 +2310,14 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   skeleton read from the repository have no span; both backends read the same span.
 - **One sequence point per statement, and no other (correction of the granularity).** A `#line` before each statement's C# maps
   every following line by line delta, so a statement compiled to several lines, two statements on one line and a lambda's body
-  gave points at columns no statement begins at, and a debugger stopped several times on one statement. `CodeWriter` therefore
+  gave points at columns no statement begins at, and a debugger stopped several times on one statement. `CSharpDirectiveWriter` therefore
   writes `#line hidden` once after the file's header (`HideUnmappedLines`, called by `ProgramEmitter.Emit`) and, while a statement
   is open (`MapStatement`, called by `StatementEmitter.EmitStatement`), writes the span form `#line (line, column) - (endLine,
   endColumn) offset "file"` only before the statement's first line whose code Roslyn gives a sequence point in an optimized build
-  (`CodeWriter.FirstSequencePoint`, read with Roslyn's own parser: an expression statement, a jump, an if, while, switch, lock or
+  (`CSharpDirectiveWriter.FirstSequencePoint`, answered as Roslyn's parser answers it: by `LexicalLine`, the keyword a line begins with, the close of its header, the first semicolon outside a string, a declaration's initializer, for the shapes the emitters write, and by Roslyn's own parser for any other line (kb/Work PB6822; `CSharpDirectiveWriterTests` holds the two equal on every shape and on real programs' generated source): an expression statement, a jump, an if, while, switch, lock or
   using header, a for statement's declaration, a declaration whose initializer is not a constant; a line that continues a
   statement an earlier line began, `else if (...)`, `else x = y;`, a catch clause, `} while (...);`, a switch section, parsed inside
-  the head that makes it a statement and read as that clause, `CodeWriter.Continuation`), with `offset` the column that code
+  the head that makes it a statement and read as that clause, `CSharpDirectiveWriter.Continuation`), with `offset` the column that code
   starts at; whatever follows that code on the line (a second statement, the body of a lambda, an arm of a switch
   expression) is moved onto a hidden line of its own; every other line is hidden. A statement nested in another maps its own
   first line; the enclosing statement's next code after it (an inline PERFORM's step and test after its body) takes ONE more
@@ -2309,16 +2326,16 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   after the first WHEN's body, which the first reading took for no statement, so its test fell into the first WHEN's range; and
   the brace that ends a try, catch, finally, lock or using block is a point of an optimized build (the leave, the release, the
   dispose) that no reading of the line `}` can tell from an if's. The continuation reading takes the first; the writer keeps the
-  blocks its lines opened (`CodeWriter.ClosingPoint`) for the second. Both are held to what Roslyn writes, read back from a PDB
-  of its own compilation (`CodeWriterTests`), and the EVALUATE on a real compilation (`ListingObjectCodeTests`). (Correction,
+  blocks its lines opened (`CSharpDirectiveWriter.ClosingPoint`) for the second. Both are held to what Roslyn writes, read back from a PDB
+  of its own compilation (`CSharpDirectiveWriterTests`), and the EVALUATE on a real compilation (`ListingObjectCodeTests`). (Correction,
   review round 2:) the first reading also hid a line whose code is not certain, a local declared with a constant (an ADD ON SIZE
   ERROR's `bool __sizeErr0 = false;`, a CALL ON EXCEPTION's `bool __callErr0 = false;`, a PERFORM n TIMES's count), because an
   optimized build drops that store when nothing reads the local, and its point with it; but when the build keeps it, the store is
   code before the statement's first point, and it fell into the range of the statement before (an EVALUATE's last WHEN, a STRING's
   ON OVERFLOW DISPLAY). Roslyn keeps one sequence point per IL offset, the last one written, so the writer now gives such a line
-  (`CodeWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
+  (`CSharpDirectiveWriter.PointOf`, `LinePoint.Droppable`) the statement's span too, and again the statement's next line that certainly carries
   a point: if the store was dropped, the second point stands alone at the same offset; if it was kept, both stand. At the statement's
-  end the writer settles the pair (`CodeWriter.Settle`): when it can show the store kept (`CodeWriter.Kept`: the local is read, and
+  end the writer settles the pair (`CSharpDirectiveWriter.Settle`): when it can show the store kept (`CSharpDirectiveWriter.Kept`, which settles a local no line reads without a parse, `LexicalLine.MayBeRead`: the local is read, and
   used where the evaluation stack cannot carry it, inside a try, catch or finally block, a lambda or local function, an if's body or
   a switch section, or a loop, or passed by reference; Roslyn drops a store only of a local nothing reads or one it keeps on the
   stack), the second directive becomes `#line hidden` and a debugger stops once. When it cannot show it, both points stay and a
@@ -2675,6 +2692,10 @@ the cross-reference section (`id="Y<n>"`, `HtmlListingRenderer.SymbolId`) lists 
 and the PERFORM and CALL graphs link both ends; a statement line's margin links each defining line. The words are the text
 listing's (`CrossReferenceText`).
 
+(PB6148:) the CALL graph's FROM column is the source unit the line stands in: the program's symbol (`ListingEdge.From`), else, for a
+unit that is no symbol of the cross-reference (a method, a function), the unit's own name (`ListingEdge.FromUnit`, the `ListingProgram.Name`
+the line's program id selects), so a method's CALL or CANCEL never prints `-`.
+
 ### 7.3 JSON (`JsonListingWriter`) and its schema
 
 - Serialized with a `System.Text.Json` source-generation context (`ListingJsonContext`): camelCase, enums as strings,
@@ -2731,7 +2752,8 @@ listing's (`CrossReferenceText`).
   is the moment kb/Work PB5925's lead `2026-11-18-schema-version-bump` names for the surface record. (PB5951:) its members
   (`ListingMethod.regions`, `ListingObjectRange.regions` and `depth`, and the three enums) join 1.0 by the same reasoning: `git tag
   --contains` of step 2's commit still lists no release, so no reader holds a 1.0 document a minor bump would protect, and a 1.1
-  would name a version no document of 1.0 was ever written at.
+  would name a version no document of 1.0 was ever written at. (PB6834:) the outcome
+  `BackendRefused` (a CIL back end refused the program by family) joins 1.0 by the same reasoning.
 
 **Versioning and compatibility policy.** The major version changes only when a property is removed, renamed, or changes
 meaning; the minor version changes when a property or an enum value is added. Within a major version every addition is

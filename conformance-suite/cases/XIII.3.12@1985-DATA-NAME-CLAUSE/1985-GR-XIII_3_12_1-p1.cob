@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.12.1-p1, 1985-GR-XIII.3.14.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.12.1 p1; §1985:XIII.3.14.1 p1 (THE DATA-NAME
       *> CLAUSE). An output test: the program must translate and run at
@@ -29,6 +28,8 @@
        01  WS-AMT PIC 99.
        01  WS-LC PIC 99.
        01  WS-TOT PIC 999.
+       01  WS-LC-E PIC Z9.
+       01  WS-TOT-E PIC ZZ9.
        REPORT SECTION.
        RD  RPT
            CONTROL IS FINAL.
@@ -49,13 +50,16 @@
            MOVE 12 TO WS-AMT.
            GENERATE DETAIL-LINE.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            MOVE 30 TO WS-AMT.
            GENERATE DETAIL-LINE.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            MOVE TOTAL-AMT TO WS-TOT.
-           DISPLAY "TOTAL-AMT " WS-TOT.
+           MOVE WS-TOT TO WS-TOT-E
+           DISPLAY "TOTAL-AMT " WS-TOT-E.
            TERMINATE RPT.
            CLOSE PRT-FILE.
            STOP RUN.

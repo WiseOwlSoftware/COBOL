@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.21.4-3, 1985-GR-XIII.3.21.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.21.4 GR3 - a report item with USAGE IS DISPLAY
       *> (columns 5-7) is in standard data format: its digits are

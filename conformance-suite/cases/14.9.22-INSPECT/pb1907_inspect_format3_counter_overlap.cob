@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS2. ISO 14.9.22.4 GR13
       *> with GR19 and Annex A.2 item 21 d): a FORMAT 3 INSPECT whose
@@ -56,13 +55,15 @@
        01 S2R REDEFINES S2.
           05 S2RT PIC 9.
           05 S2RD PIC X(4).
+       01  C-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            INSPECT G5 TALLYING G5T FOR ALL "A"
                       REPLACING ALL "A" BY "B"
            DISPLAY "F3A=[" G5 "]"
            INSPECT T TALLYING C FOR ALL "A" REPLACING ALL C BY "Z"
-           DISPLAY "F3B=[" T "|" C "]"
+           MOVE C TO C-E
+           DISPLAY "F3B=[" T "|" C-E "]"
            INSPECT S2D TALLYING S2RT FOR ALL "A"
                       REPLACING ALL "A" BY "Z"
            DISPLAY "F3C=[" S2 "]"

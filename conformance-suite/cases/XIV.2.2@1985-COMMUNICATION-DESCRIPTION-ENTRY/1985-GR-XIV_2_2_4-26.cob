@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-26]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR26 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -28,6 +27,7 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
+       01  IO-DATE-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIO FOR I-O
            MESSAGE DATE IS IO-DATE
@@ -54,17 +54,23 @@
            MOVE ZERO TO IO-DATE.
            MOVE SPACES TO BUF.
            RECEIVE CIO MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "RECEIVE " IO-STAT " " IO-DATE.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IO-DATE TO IO-DATE-E
+           DISPLAY "RECEIVE " IO-STAT " " IO-DATE-E.
            MOVE 111111 TO IO-DATE.
            MOVE 5 TO IO-LEN.
            SEND CIO FROM BUF WITH EMI.
-           DISPLAY "SEND    " IO-STAT " " IO-DATE.
+           MOVE IO-DATE TO IO-DATE-E
+           DISPLAY "SEND    " IO-STAT " " IO-DATE-E.
            SEND CIO FROM BUF.
            PURGE CIO.
-           DISPLAY "PURGE   " IO-STAT " " IO-DATE.
+           MOVE IO-DATE TO IO-DATE-E
+           DISPLAY "PURGE   " IO-STAT " " IO-DATE-E.
            DISABLE I-O TERMINAL CIO.
-           DISPLAY "DISABLE " IO-STAT " " IO-DATE.
+           MOVE IO-DATE TO IO-DATE-E
+           DISPLAY "DISABLE " IO-STAT " " IO-DATE-E.
            ENABLE I-O TERMINAL CIO.
-           DISPLAY "ENABLE  " IO-STAT " " IO-DATE.
+           MOVE IO-DATE TO IO-DATE-E
+           DISPLAY "ENABLE  " IO-STAT " " IO-DATE-E.
            STOP RUN.

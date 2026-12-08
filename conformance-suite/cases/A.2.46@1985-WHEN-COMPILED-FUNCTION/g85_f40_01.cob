@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.46.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.46.3 RV1 - the 21 character positions of
       *> WHEN-COMPILED: lines 1-3 pin the length, the digit fields
@@ -56,11 +55,13 @@
        01  ADVANCED     PIC X VALUE "N".
        01  SAME-STAMP   PIC X VALUE "N".
        01  NOT-AFTER    PIC X VALUE "N".
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION WHEN-COMPILED TO WC.
            COMPUTE LEN = FUNCTION LENGTH (FUNCTION WHEN-COMPILED).
-           DISPLAY "LENGTH " LEN.
+           MOVE LEN TO LEN-E
+           DISPLAY "LENGTH " LEN-E.
            IF WC-DATE NOT NUMERIC OR WC-HOUR NOT NUMERIC
               OR WC-MIN NOT NUMERIC OR WC-SEC NOT NUMERIC
               OR WC-HUN NOT NUMERIC OR WC-OFFH NOT NUMERIC

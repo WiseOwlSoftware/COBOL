@@ -17,7 +17,7 @@ public sealed class ProbeFaultClassificationTests
     [Fact]
     public void ANativeAotLoadRefusal_IsClassified_WithTheReasonToSetTheSwitch()
     {
-        string? why = ProgramTable.ProbeFaultReason("/app/X.dll", new PlatformNotSupportedException("no loader"));
+        string? why = SiblingModuleProbe.ProbeFaultReason("/app/X.dll", new PlatformNotSupportedException("no loader"));
         Assert.NotNull(why);
         Assert.Contains("/app/X.dll", why, StringComparison.Ordinal);
         Assert.Contains("WiseOwl.Cobol.Runtime.DynamicProbe", why, StringComparison.Ordinal);
@@ -28,15 +28,15 @@ public sealed class ProbeFaultClassificationTests
     public void ARegistrarFaultThatArrivesWrapped_IsClassified_WithTheRegistrarsOwnMessage()
     {
         var wrapped = new TargetInvocationException(new InvalidOperationException("registrar broke"));
-        Assert.Equal("'/app/X.dll': registrar broke", ProgramTable.ProbeFaultReason("/app/X.dll", wrapped));
-        Assert.NotNull(ProgramTable.ProbeFaultReason("/app/X.dll", new FileNotFoundException("gone")));
-        Assert.NotNull(ProgramTable.ProbeFaultReason("/app/X.dll", new BadImageFormatException("not an assembly")));
+        Assert.Equal("'/app/X.dll': registrar broke", SiblingModuleProbe.ProbeFaultReason("/app/X.dll", wrapped));
+        Assert.NotNull(SiblingModuleProbe.ProbeFaultReason("/app/X.dll", new FileNotFoundException("gone")));
+        Assert.NotNull(SiblingModuleProbe.ProbeFaultReason("/app/X.dll", new BadImageFormatException("not an assembly")));
     }
 
     [Fact]
     public void AFaultTheProbeDoesNotClassify_IsNotSwallowed()
     {
-        Assert.Null(ProgramTable.ProbeFaultReason("/app/X.dll", new InvalidOperationException("a bug")));
-        Assert.Null(ProgramTable.ProbeFaultReason("/app/X.dll", new OutOfMemoryException()));
+        Assert.Null(SiblingModuleProbe.ProbeFaultReason("/app/X.dll", new InvalidOperationException("a bug")));
+        Assert.Null(SiblingModuleProbe.ProbeFaultReason("/app/X.dll", new OutOfMemoryException()));
     }
 }

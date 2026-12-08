@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.5-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.5 p1 (CONCEPT OF COMPUTER INDEPENDENT DATA
       *> DESCRIPTION). An output test: the program must translate and
@@ -23,6 +22,7 @@
        01  ED-MINUS          PIC -ZZ9.
        01  ED-PLUS           PIC +ZZ9.
        01  ED-CR             PIC ZZ9CR.
+       01  U-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            ADD -5 TO S-NUM.
@@ -30,7 +30,8 @@
            DISPLAY "MINUS=[" ED-MINUS "] PLUS=[" ED-PLUS "] CR=[" ED-CR
                "]".
            MOVE S-NUM TO U-NUM.
-           DISPLAY "UNSIGNED=" U-NUM.
+           MOVE U-NUM TO U-NUM-E
+           DISPLAY "UNSIGNED=" U-NUM-E.
            IF S-NUM < 0 DISPLAY "NEGATIVE OK".
            MOVE 7 TO S-NUM.
            MOVE S-NUM TO ED-PLUS ED-CR.

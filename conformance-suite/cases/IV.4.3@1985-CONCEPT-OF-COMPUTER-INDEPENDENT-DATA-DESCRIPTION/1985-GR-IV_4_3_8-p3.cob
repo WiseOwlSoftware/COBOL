@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8-p3, 1985-GR-IV.4.3.8.3.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8 p3; §1985:IV.4.3.8.3.1 p1 (CONCEPT OF COMPUTER
       *> INDEPENDENT DATA DESCRIPTION). An output test: the program must
@@ -21,14 +20,18 @@
        WORKING-STORAGE SECTION.
        77  N           PIC 99.
        77  W           PIC X(5) VALUE "abcde".
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE N = FUNCTION MOD (11 3).
-           DISPLAY "MOD11=" N.
+           MOVE N TO N-E
+           DISPLAY "MOD11=" N-E.
            COMPUTE N = FUNCTION MOD (17 5).
-           DISPLAY "MOD17=" N.
+           MOVE N TO N-E
+           DISPLAY "MOD17=" N-E.
            COMPUTE N = FUNCTION MAX (4 9 2).
-           DISPLAY "MAX=" N.
+           MOVE N TO N-E
+           DISPLAY "MAX=" N-E.
            DISPLAY "UP=" FUNCTION UPPER-CASE (W).
            DISPLAY "UPR=" FUNCTION UPPER-CASE (W) (2:3).
            STOP RUN.

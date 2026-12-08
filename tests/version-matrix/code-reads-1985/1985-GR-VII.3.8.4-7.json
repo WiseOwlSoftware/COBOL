@@ -2,53 +2,57 @@
  "rule-id": "1985-GR-VII.3.8.4-7",
  "rule-digest": "da06fcefc76e",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-121",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-e",
   "sources": {
-   "reader": "14765693275ab25651d3d10898dbaa20ad5bbd180380d3200754a48836162545",
-   "refuter": "7dbecbf905be77bcbc1585f4fb85f8005f0070d30a0b0f7c5b0fbc5355f364ab"
+   "reader": "419e7f55f80f48c5c6b285da7d34ebe7c22dbdcc274af70af5b61b7e2eb5d0a7",
+   "refuter": "79cd7b1ceb3460c19e0674df406449f3d29d2b5fb3a87f1989721eeb5175672c"
   },
   "imported": {
-   "reader": "954b4ee4e29e17a54db7155d07edf2ef4cda589a8bc0ed5a17036d7733f45af9",
-   "refuter": "97d57b084b5e85afd2c8e14085c26efb01c9add83eadb664071539437f69b59a"
+   "reader": "84fc96e4307640e96f28d1062664a2eaac59fbff981baab71cf4695314b708c9",
+   "refuter": "4e4214b14a02e24725fa0082b2f654a69cf5421047f6f3894abe2b77aaba9209"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.3.8.4-7",
   "verdict": "CONFORMS",
-  "requirement": "For a Format 2 sequential file whose RECORD IS VARYING clause omits TO integer-3, the maximum record size the WRITE/REWRITE bound test applies is the greatest GR5 maximum size among the file's record descriptions (an ODO table at its maximum).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MinExtent; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumOccurrences; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OutsideVaryingBounds",
+  "requirement": "When a Format 2 clause omits integer-3, the file's maximum record size is the greatest GR5 maximum over its record descriptions, and a WRITE longer than it is unsuccessful (status 44).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#MaxRecordSize; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OutsideVaryingBounds",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
-    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize: whether a Format 3 RECORD CONTAINS integer-4 TO integer-5 binds WRITE/REWRITE sizes (off at 1985); a Format 2 RECORD IS VARYING clause sets BoundsEnforced true at every edition",
+    "switches": "DialectBehavior.RecordContainsRangeBindsRecordSize sets BoundsEnforced for Format 3 only; Format 2 (VARYING) is BoundsEnforced true at every edition",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Grepped FileModel.cs, DataItem.cs, FileControlBinder*.cs, SequentialIoEmitter.cs and the runtime IO directory for DialectLevel/Edition/DialectBehavior/IsActive; the size summations (MinExtent, MaxRecordSize, ByteWidth) and VaryMin/VaryMax read no edition; the runtime bound test (OutsideVaryingBounds) reads none; the registration passes the edition to the connector, where only CLOSE WITH LOCK, sharing and the indexed arms read it.",
+  "edition-search": "grepped FileModel.cs VaryMax/RecordMax and SequentialConnector OutsideVaryingBounds for edition switches: none on the Format 2 path",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf23_01 (three fixed records 8, 12, 10, maximum 12); not covered: a maximum supplied by an ODO table at its maximum, and FROM given with TO absent (rv1 G: FROM 2, maximum 16 from the ODO record)",
+  "witnesses-cover": "part: g85_bf23_01 exercises a variable-length file; the boundary at the greatest record (at it, one above) and an ODO record's maximum are exercised only by these probes",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-121/src/rv1.cob",
-    "printed": "F L=03 44 / F L=04 00 / F L=10 00 / F L=11 44 / F R3 L=08 00 / G M=01 44 / G M=02 00 / G M=16 00 / G M=17 44",
-    "expected": "F: no integers; records X(10), N+GRP(3) OCCURS 1 TO 3 (min 4, max 10), P X(6)+Q REDEFINES P+S X(2) SYNC (8): min 4 (GR5a, GR6), max 10 (GR5b, GR7): 3 and 11 are 44, 4, 10, 8 succeed. G: FROM 2, no TO; G1 X(5), G2 1+X(3) OCCURS 2 TO 5 (max 16): 1 is 44, 2 and 16 succeed, 17 is 44 (GR7 over an ODO maximum)"
+    "class": "e,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/gr67-001/gr67.cob",
+    "printed": "F (no integers; records 30 and 13 = A 10 + C 3, REDEFINES excluded): L=12 44, L=13 00, L=30 00, L=31 44, L=0 44; G (FROM 8 only; records 10, 30): L=7 44, L=8 00, L=30 00, L=31 44; H (TO 40 only; records 10, 30): L=9 44, L=10 00, L=40 00, L=41 44; READ back L=013, L=030",
+    "expected": "minimum = integer-2 or the least record described (GR6), maximum = integer-3 or the greatest (GR7), sums excluding redefinitions/renamings (GR5); outside them the WRITE is unsuccessful (GR10, status 44)"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-121/src/rv1.cob",
-    "printed": "at --std 2023: identical output",
-    "expected": "the Format 2 rule is unchanged in substance; the 1985 arm is the 2023 arm"
+    "class": "a,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-e/runs/gr5odo-001/gr5odo.cob",
+    "printed": "F (ODO 1 TO 5 of X(4) after 99, no integers, DEPENDING L): L=5 44, L=6 00, L=22 00, L=23 44; K (ODO 2 TO 5, no DEPENDING): N=2 00, N=5 00, read back 02BBBBBBBB and 05BBBBBBBBCCCCCCCCCCCC",
+    "expected": "GR5a minimum 2+1*4 = 6, GR5b maximum 2+5*4 = 22; without data-name-1 the ODO extent sizes the record (GR10c)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.3.8.4 GR7",
     "check": "OK  §1985:VII.3.8.4 GR7  (3.8.4 General Rules)  the text is in GR7"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR10",
+    "check": "OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10"
    }
   ],
-  "notes": "VaryMax returns the stated integer-3 when given and otherwise RecordMax, the greatest MaxRecordSize (ByteWidth with the ODO at its maximum). Probe rv1 G: 16 accepted, 17 refused 44.",
+  "notes": "VaryMax returns the stated integer-3 for a Format 2 clause, else max(1, RecordMax), RecordMax being the largest MaxRecordSize (or the area width). Probes: no integer-3 over records 30 and 13 gave L=30 00, L=31 44; over an ODO record max 22 gave L=22 00, L=23 44; FROM 8 alone gave L=30 00, L=31 44; TO 40 alone kept 40 as the bound (L=40 00, L=41 44).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,9 +65,16 @@
  "refuter": {
   "rule-id": "1985-GR-VII.3.8.4-7",
   "refutation": "UPHELD",
-  "classes": "a,d,f",
-  "evidence": "Probe refute-1985-121/src/rvr1.cob (rvr1-002) at --std 85. File H: RECORD IS VARYING IN SIZE with no integers and no DEPENDING ON (GR10 c path, not the reader's data-name-1 path); records H1 X(10), H2 = N PIC 9 + HG(X(2)+X) OCCURS 0 TO 3 (0 is legal, §1985:VI.5.8.3 SR5) with a 66 RENAMES, H3 = 9(4) COMP + X(4): WRITE H2 at N=0 (1 position) 00, N=3 (10) 00, H3 00, H1 00; read back through a second FD with DEPENDING ON: lengths 1,10,6,10 (status 04 there is that FD's own GR6 minimum of 10). File K: TO 12, no FROM, least record K2 (COMP+X(4)=6) under K1 X(8): L=1..5 are 44, 6..9 are 00. The minimum sums a zero-occurrence ODO group, a RENAMES adds nothing, a COMP item counts at its implementor size, and the least record is chosen across records. SYNCHRONIZED slack is the implementor's and documented (docs/conformance/7). cite.py: OK §1985:VII.3.8.4 GR5a; OK §1985:VII.3.8.4 GR6; OK §1985:VII.3.8.4 GR7; OK §1985:VI.5.8.3 SR5. (A first run, rvr1-001, had a PIC 9 loop counter that could not exceed 9; it was stopped before writing any K record and rerun with PIC 99.)",
+  "classes": "a,e,f",
+  "evidence": "Probe runs/gr67z-001 (--std 85): FD G with no integer-3 over an ODO 0 TO 5 record (max 22) and X(30): OUTPUT L=30 00, L=31 44; EXTEND L=31 44; FD H over a nested ODO group record (max 25) and X(12) wrote the 12-character record 00 and read it back. VaryMax = max(1, RecordMax) and RecordMax cannot exceed GR5's maximum at 1985 because §1985:VI.5.10.3 SR6 bars a wider redefinition below level 01 and SYNC adds no slack (DOC-A.1-197). Cites OK: §1985:VII.3.8.4 GR7, §1985:VII.3.8.4 GR10.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "371616307f3eb16750ca6c36eb16cd3aad6823eb704704628a48387fba778cb9"
+  }
+ ]
 }

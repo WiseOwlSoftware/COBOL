@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-40]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.51.4 GR40 — alternate key duplicates: order, '22'
       *> RULE 40): "When the ALTERNATE RECORD KEY clause is specified

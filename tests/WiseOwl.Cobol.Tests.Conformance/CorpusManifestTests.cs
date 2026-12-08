@@ -301,6 +301,58 @@ public sealed class CorpusManifestTests
         Assert.Contains("guard_termination_verdict", File.ReadAllText(TestRepo.Scripts("guard-run-group.sh")), StringComparison.Ordinal);
     }
 
+    /// <summary>⛔ ONE RULE FROM A DECLARED CONDITION TO ITS COBOL-85 STATUS CLASS (kb/Work PB6787). The C# rule
+    /// (<see cref="CorpusManifest.Cobol85StatusClass"/>) and the shell guard's table (<c>GUARD_TERMINATES_CLASS_85</c> in
+    /// <c>scripts/guard-population.sh</c>) are one rule: the table must be exactly the rule's tabulation. Before PB6787 the
+    /// two readers of an 85 abnormal-end report disagreed in opposite directions: the guard demanded the EC- name an 85
+    /// report no longer prints, and the C# arm accepted any fatal status. The guard reads the table because it compiles at
+    /// the NIST edition, COBOL-85, which this also holds: <c>scripts/guard-compile.sh</c> passes no <c>--std</c>.</summary>
+    [Fact]
+    public void Cobol85StatusClassTable_IsTheCSharpRule()
+    {
+        string helper = File.ReadAllText(TestRepo.Scripts("guard-population.sh"));
+        var shell = System.Text.RegularExpressions.Regex.Match(helper, @"^GUARD_TERMINATES_CLASS_85='([^']*)'$",
+            System.Text.RegularExpressions.RegexOptions.Multiline);
+        Assert.True(shell.Success, "scripts/guard-population.sh no longer states GUARD_TERMINATES_CLASS_85, the shell guard's COBOL-85 status classes");
+        string expected = CorpusManifest.Cobol85StatusClassTable();
+        Assert.True(expected == shell.Groups[1].Value,
+            $"scripts/guard-population.sh's table drifted from CorpusManifest.Cobol85StatusClass; regenerate it:\nGUARD_TERMINATES_CLASS_85='{expected}'");
+
+        // The rule on its spec-derived values (§2023:9.1.13.1's correspondence over §1985:VII.1.3.5's classes).
+        Assert.Equal('3', CorpusManifest.Cobol85StatusClass("EC-I-O-PERMANENT-ERROR"));
+        Assert.Equal('4', CorpusManifest.Cobol85StatusClass("EC-I-O-LOGIC-ERROR"));
+        Assert.Throws<InvalidOperationException>(() => CorpusManifest.Cobol85StatusClass("EC-I-O"));
+        Assert.Throws<InvalidOperationException>(() => CorpusManifest.Cobol85StatusClass("EC-I-O-RECORD-CONTENT"));   // 7x: no 1985 class
+
+        string compile = File.ReadAllText(TestRepo.Scripts("guard-compile.sh"));
+        Assert.Contains("--nist \"$TEST\"", compile, StringComparison.Ordinal);
+        Assert.False(System.Text.RegularExpressions.Regex.IsMatch(compile, @"^[^#]*--std", System.Text.RegularExpressions.RegexOptions.Multiline),
+            "scripts/guard-compile.sh passes --std: the guard's termination arm reads the COBOL-85 report (kb/Work PB6787) and must learn the edition first");
+    }
+
+    /// <summary>The C# reading of an abnormal-end report pins the declared condition at every edition (kb/Work PB6787): at
+    /// COBOL-85 the report's I-O status must be of the condition's class and name no EC-; from COBOL-2002 on it names the
+    /// condition. The 85 reports are NC401M's and ST146A's, as the runtime prints them; each is refused for the other's
+    /// condition, which before PB6787 the 85 arm accepted.</summary>
+    [Fact]
+    public void AbnormalEndReport_PinsTheDeclaredCondition_AtEachEdition()
+    {
+        const string nc401m = "abnormal run-unit termination: I-O status 35 on TFIL (OPEN); the file has no FILE STATUS clause and no USE procedure applies (§1985:VII.1.3.5 p3)";
+        const string st146a = "abnormal run-unit termination: I-O status 47 on SQ-FS1 (READ); the file has no FILE STATUS clause and no USE procedure applies (§1985:VII.1.3.5 p3)";
+        CorpusManifest.AssertAbnormalEndNames("EC-I-O-PERMANENT-ERROR", nc401m, 85);
+        CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR", st146a, 85);
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR", nc401m, 85));
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => CorpusManifest.AssertAbnormalEndNames("EC-I-O-PERMANENT-ERROR", st146a, 85));
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR",
+            "abnormal run-unit termination: I-O status 470 on F (READ)", 85));
+
+        // An 85 report naming an exception is another edition's report; the 2002-on report must name the condition.
+        const string st146a2023 = "abnormal run-unit termination: EC-I-O-LOGIC-ERROR (fatal): I-O status 47 on SQ-FS1 (READ)";
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR", st146a2023, 85));
+        CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR", st146a2023, 2023);
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => CorpusManifest.AssertAbnormalEndNames("EC-I-O-PERMANENT-ERROR", st146a2023, 2023));
+    }
+
     /// <summary>A note that MEANS the marker must SAY it in the one grammar both readers parse: a row whose note
     /// begins with the word <c>TERMINATES</c> and is not a <c>divergent</c> row with a well-formed marker naming a
     /// FATAL level-3 exception-name (ISO §2023:14.6.13.1.6 Table 13, <see cref="ExceptionCatalog"/>) would be read by
@@ -319,6 +371,13 @@ public sealed class CorpusManifestTests
             else if (!ExceptionCatalog.TryGet(ec, out EcInfo info) || info.Level != 3 || !info.IsFatal)
             {
                 malformed.Add($"{row.Name}: {ec} is not a fatal level-3 exception-name of Table 13");
+            }
+            else
+            {
+                // The NIST run is at COBOL-85 (the guard always; NistDifferentialTests by default): a condition with no
+                // COBOL-85 status class could not be pinned there (kb/Work PB6787).
+                try { CorpusManifest.Cobol85StatusClass(ec); }
+                catch (InvalidOperationException e) { malformed.Add($"{row.Name}: {e.Message}"); }
             }
         }
         Assert.True(malformed.Count == 0, "corpus.tsv TERMINATES rows that neither reader can act on:\n  " + string.Join("\n  ", malformed));

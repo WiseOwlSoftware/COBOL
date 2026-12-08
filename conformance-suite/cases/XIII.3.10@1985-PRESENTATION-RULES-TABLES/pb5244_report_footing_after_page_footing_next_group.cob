@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.10.9-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5244. §1985:XIII.3.10.10 GR1 a.: after a page
       *> footing on the same page, "the first line number on which the

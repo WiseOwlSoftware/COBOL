@@ -92,6 +92,8 @@ public enum ListingOutcome
     BackendError,
     /// <summary>The source compiled, but the host refused to write the assembly.</summary>
     OutputNotWritable,
+    /// <summary>The selected back end does not compile a construct the program uses, and refused it by name.</summary>
+    BackendRefused,
 }
 
 /// <summary>The listing's identification (DESIGN-listing.md section 6.1).</summary>
@@ -105,8 +107,10 @@ public enum ListingOutcome
 /// <param name="Parse">Whether the source was parsed, and whether the parse had to recover from a syntax error: the program
 /// map and the statistics' programs, statements and verbs are read off the parse, so after a recovery they hold only what the
 /// recovery kept.</param>
+/// <param name="Backend">The back end that produced the assembly when a composite back end (<c>auto</c>) chose one, by the name <c>--backend</c> spells; null when none chose (kb/Work PB6855).</param>
+/// <param name="BackendReason">Why <c>auto</c> did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not decline.</param>
 public sealed record ListingHeader(string CompilerVersion, int Edition, string EditionName, DateTimeOffset CompiledAt,
-    string MainSource, ListingOutcome Outcome, ListingParse Parse);
+    string MainSource, ListingOutcome Outcome, ListingParse Parse, string? Backend, string? BackendReason);
 
 /// <summary>What the parse made of the source (DESIGN-listing.md section 6.8).</summary>
 public enum ListingParse
@@ -216,7 +220,7 @@ public enum ListingReplacement
 
 /// <summary>⛔ WHETHER THE SOURCE SECTION PRINTS A LINE, the one answer (DESIGN-listing.md section 4.5; kb/Work PB6324):
 /// <see cref="ListingLine.Printing"/>. The text renderer prints a <see cref="Printed"/> line, the HTML renderer collapses every
-/// other one, and the statistics count the <see cref="NotListed"/> ones.</summary>
+/// other one, and the statistics count every other one as not listed.</summary>
 public enum ListingLinePrinting
 {
     /// <summary>The source section prints the line.</summary>

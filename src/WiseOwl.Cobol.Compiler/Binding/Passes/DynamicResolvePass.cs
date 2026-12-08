@@ -23,6 +23,9 @@ internal sealed class DynamicResolvePass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.OccursDynamic;
+
     /// <summary>
     /// Post-build OCCURS DYNAMIC pass (ISO §2023:13.18.38 Format 4 / §2023:8.5.1.9; data-model D9): for each dynamic-capacity
     /// table carrying a <c>CAPACITY IN data-name-3</c> phrase, synthesize the IMPLICITLY-defined CAPACITY register
@@ -56,7 +59,7 @@ internal sealed class DynamicResolvePass : IBindPass
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
-                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + DataBinder.ViaReference(item));
+                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + item.ViaReference);
             }
 
             // SR28 (:19987): integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be
@@ -185,8 +188,8 @@ internal sealed class DynamicResolvePass : IBindPass
             // declared before OR after it — the procedure-division binder declares those later and its declaration is
             // the one refused. This used to be a hand-written file-name scan beside the data-name test.
             // (A method's word lands in the method's own census — the funnel reads it off the declaration scope.)
-            if (method is null) binder.DeclareUserWord(capName, UserWordKind.DataName);
-            else using (binder.Oo.EnterMethodDeclarations(method)) binder.DeclareUserWord(capName, UserWordKind.DataName);
+            if (method is null) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
+            else using (binder.Oo.EnterMethodDeclarations(method)) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
             binder.Symbols.CapacityRegisters.DeclareCapacityRegister(methodScope, capName, item);
         }
     }

@@ -83,6 +83,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Callable, Mapping, NamedTuple, TypeVar
 
+import one_leg_families
+from one_leg_families import Family
 from standard_streams import ensure_utf8  # (scripts/, this file's own directory)
 from test_population import UnreadableTrx, trx_root  # THE one trx reader, which names a file it cannot read (kb/Work PB3661)
 
@@ -183,9 +185,12 @@ def os_of(shard: str) -> str:
 
 class Weights(NamedTuple):
     """What a weights file deals: the assemblies it names (the population a spread is measured over) and the (assembly,
-    class) pairs it weighs; the deal meets every other class blind, at `default_seconds`."""
+    class) pairs it weighs; the deal meets every other class blind, at `default_seconds`. `families` are the one-leg
+    families (tests/_shared/one-leg-families.json, kb/Work PB6592): a class of one runs on its leg only, so it is no work
+    of the other leg's shards and its weight is its own leg's observations."""
     assemblies: frozenset[str]
     classes: frozenset[tuple[str, str]]
+    families: tuple[Family, ...]
 
 
 class Unweighted(NamedTuple):
@@ -197,13 +202,17 @@ class Unweighted(NamedTuple):
     heaviest: tuple[str, float] | None
 
 
-def unweighted(shards: Mapping[str, Shard], weighed: frozenset[tuple[str, str]]) -> Unweighted:
+def unweighted(shards: Mapping[str, Shard], weighed: frozenset[tuple[str, str]],
+               off_leg: Callable[[tuple[str, str]], bool]) -> Unweighted:
     """The work `shards` (one OS of one run) spent in classes `weighed` does not name, over the mean shard's class
-    seconds (UNWEIGHTED_LIMIT, kb/Work PB5552). Shards with no class seconds have no work to weigh: share 0."""
+    seconds (UNWEIGHTED_LIMIT, kb/Work PB5552). Shards with no class seconds have no work to weigh: share 0. A class
+    `off_leg` names (a one-leg family of the other leg, kb/Work PB6592) is no work of this OS and counts nowhere."""
     blind: dict[tuple[str, str], float] = {}
     total = 0.0
     for shard in shards.values():
         for key, value in shard.seconds.items():
+            if off_leg(key):
+                continue
             total += value
             if key not in weighed:
                 blind[key] = blind.get(key, 0.0) + value
@@ -234,7 +243,8 @@ def spreads(walls: dict[str, Shard], weights: Weights) -> tuple[list[tuple[float
         mean = sum(s.wall for s in shards.values()) / len(shards)
         slowest = max(shards, key=lambda k: shards[k].wall)
         found.append((shards[slowest].wall / mean if mean > 0 else 1.0, os_name, slowest, mean, len(shards),
-                      unweighted(shards, weights.classes)))
+                      unweighted(shards, weights.classes,
+                                 lambda key, leg=os_name: one_leg_families.off_leg(list(weights.families), key[0], key[1], leg))))
     return found, partial
 
 
@@ -297,8 +307,9 @@ def read_weights(repo: Path = REPO_ROOT) -> Weights:
         raise ValueError(f"{path}: names no assembly to deal")
     if not all(isinstance(members, dict) for members in assemblies.values()):
         raise ValueError(f"{path}: an assembly's weights are not an object of class weights")
+    families = tuple(one_leg_families.read(repo))   # after the weights: each is refused, never defaulted
     return Weights(frozenset(assemblies),
-                   frozenset((assembly, cls) for assembly, members in assemblies.items() for cls in members))
+                   frozenset((assembly, cls) for assembly, members in assemblies.items() for cls in members), families)
 
 
 def _gh(args: list[str]) -> str:
@@ -412,12 +423,16 @@ def run_class_seconds(run_dir: Path) -> dict[str, dict[tuple[str, str], float]]:
     return by_os
 
 
-def weights(observations: list[dict[tuple[str, str], float]]) -> dict[tuple[str, str], float]:
-    """Each class's MEDIAN over the observations that ran it, rounded to a tenth of a second."""
+def weights(observations: list[tuple[str, dict[tuple[str, str], float]]],
+            families: list[Family]) -> dict[tuple[str, str], float]:
+    """Each class's MEDIAN over the observations that ran it, rounded to a tenth of a second. An observation is (the OS
+    that ran it, its class seconds); a one-leg family (kb/Work PB6592) is weighed on its own leg's observations only, so
+    the other leg's (a run before the family left it, or a stray) never moves its weight."""
     seen: dict[tuple[str, str], list[float]] = {}
-    for observation in observations:
+    for os_name, observation in observations:
         for key, value in observation.items():
-            seen.setdefault(key, []).append(value)
+            if not one_leg_families.off_leg(families, key[0], key[1], os_name):
+                seen.setdefault(key, []).append(value)
     return {key: round(statistics.median(values), 1) for key, values in seen.items()}
 
 
@@ -437,7 +452,7 @@ def render_weights(classes: dict[tuple[str, str], float], source: str) -> str:
             f'  "assemblies": {{\n' + ",\n".join(blocks) + "\n  }\n}\n")
 
 
-def generate(from_dir: Path | None, out: Path, runs: int = GENERATE_RUNS, gh: Gh = _gh) -> str:
+def generate(from_dir: Path | None, out: Path, families: list[Family], runs: int = GENERATE_RUNS, gh: Gh = _gh) -> str:
     """Write the weights file from `from_dir`'s runs (DIR/<run id>/<artifact>/*.trx) or the newest `runs` successful
     merge-group runs; return the line that says what it read. Raises GhError, ValueError, UnreadableTrx or OSError
     when it cannot read them, and writes nothing then."""
@@ -451,10 +466,11 @@ def generate(from_dir: Path | None, out: Path, runs: int = GENERATE_RUNS, gh: Gh
     read = {run_id: by_os for run_id, by_os in read.items() if by_os}
     if not read:
         raise ValueError("no merge-group run with test results was read")
-    observations = [seconds for by_os in read.values() for seconds in by_os.values()]
-    classes = weights(observations)
+    observations = [(os_name, seconds) for by_os in read.values() for os_name, seconds in by_os.items()]
+    classes = weights(observations, families)
     source = (f"scripts/shard_weights.py generate: the median over {len(observations)} observation(s) (a run on one OS) "
-              f"of merge-group run(s) {', '.join(sorted(read))}")
+              f"of merge-group run(s) {", ".join(sorted(read))}"
+              + ("; " + ", ".join(f"{f.stem}* on the {f.leg} leg only" for f in families) if families else ""))
     text = render_weights(classes, source)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8", newline="\n")
@@ -546,7 +562,7 @@ def self_test() -> int:
         _write_trx(root / "3" / "test-results-Linux-a" / "x.trx", 100)
         _write_trx(root / "3" / "test-results-Linux-b" / "x.trx", 110)
 
-        unit = Weights(frozenset({"Unit"}), frozenset())
+        unit = Weights(frozenset({"Unit"}), frozenset(), ())
         c0 = {("Unit", "N.C0"): 0.0}
         check("trx_times reads .NET's seven-digit fractions", trx_times(root / "1" / "test-results-Linux-a" / "x.trx"), 100.0)
         check("shard_walls", shard_walls(root / "1"),
@@ -577,7 +593,7 @@ def self_test() -> int:
         # THE POPULATION (kb/Work PB5468): the spread is measured over the assemblies the weights deal, never a subset.
         # Run 43430492045 of 2026-11-13 as it ran: Windows ran Unit alone (the store held Conformance's and
         # Characterization's passes, PB5235), its shards' walls the deal's Unit share; Linux ran every assembly.
-        three = Weights(frozenset({"Characterization", "Conformance", "Unit"}), frozenset())
+        three = Weights(frozenset({"Characterization", "Conformance", "Unit"}), frozenset(), ())
         everything = ("Characterization", "Conformance", "Unit")
         replay = Path(scratch) / "replay"
         for k, wall in enumerate((78, 81, 71, 162, 79, 101, 117), 1):
@@ -603,11 +619,11 @@ def self_test() -> int:
                "run 7 Windows ran Characterization+Conformance" in line), (2, True, True, True, True))
         split = {"test-results-Linux-a": Shard(100.0, frozenset({"Unit"})),
                  "test-results-Linux-b": Shard(100.0, frozenset({"Conformance"}))}
-        line, code = verdict({"5": split}, 24, Weights(frozenset({"Conformance", "Unit"}), frozenset()))
+        line, code = verdict({"5": split}, 24, Weights(frozenset({"Conformance", "Unit"}), frozenset(), ()))
         check("an OS's assemblies are the union of its shards' (each shard runs its classes of each assembly)",
               (code, "1.00x WITHIN" in line, "partial" in line), (0, True, False))
         try:
-            verdict(replayed, 24, Weights(three.assemblies | {"Retired"}, frozenset()))
+            verdict(replayed, 24, Weights(three.assemblies | {"Retired"}, frozenset(), ()))
             check("a dealt assembly no shard of the window ran is refused", "accepted", "ValueError")
         except ValueError as error:
             check("a dealt assembly no shard of the window ran is refused, naming it and the remedy",
@@ -629,7 +645,7 @@ def self_test() -> int:
         _write_trx(grown / "52" / "test-results-Windows-shard-1" / "Unit.trx", 100, tests=(("Unit", "N.Huge", 59),))
         _write_trx(grown / "52" / "test-results-Windows-shard-2" / "Unit.trx", 100, tests=())
         weighed = Weights(frozenset({"Unit"}), frozenset({("Unit", "N.Old"), ("Unit", "N.Old2"), ("Unit", "N.Old3"),
-                                                          ("Unit", "N.Older")}))
+                                                          ("Unit", "N.Older")}), ())
         grew = gather(grown)
         check("a class's seconds are read per shard as generate reads them", grew["51"]["test-results-Linux-shard-2"].seconds,
               {("Unit", "N.Old3"): 50.0, ("Unit", "N.New"): 20.0, ("Unit", "N.Older"): 20.0})
@@ -638,7 +654,7 @@ def self_test() -> int:
               (code, "1.00x WITHIN" in line, "unweighted work 0.22 of a mean shard (> 0.10; run 51, Linux: 1 class(es)" in line,
                "the heaviest N.New 20 s" in line, "STALE, regenerate it (shard_weights.py generate)" in line),
               (1, True, True, True, True))
-        line, code = verdict({"51": grew["51"]}, 24, Weights(weighed.assemblies, weighed.classes | {("Unit", "N.New")}))
+        line, code = verdict({"51": grew["51"]}, 24, Weights(weighed.assemblies, weighed.classes | {("Unit", "N.New")}, ()))
         check("the same shards over weights that name the class are WITHIN and not STALE",
               (code, "unweighted work 0.00 of a mean shard (<= 0.10" in line, "STALE" in line), (0, True, False))
         line, code = verdict({"51": grew["51"]}, 24, weighed, unweighted_limit=20 / 90)
@@ -653,8 +669,12 @@ def self_test() -> int:
         dealt_repo = Path(scratch) / "dealt-repo"
         (dealt_repo / WEIGHTS_FILE).parent.mkdir(parents=True)
         (dealt_repo / WEIGHTS_FILE).write_text('{"assemblies": {"Unit": {"N.A": 1.0}}}', encoding="utf-8", newline="\n")
-        check("read_weights reads the weights file's assemblies and the classes it weighs", read_weights(dealt_repo),
-              Weights(frozenset({"Unit"}), frozenset({("Unit", "N.A")})))
+        (dealt_repo / one_leg_families.DECLARATION).parent.mkdir(parents=True, exist_ok=True)
+        (dealt_repo / one_leg_families.DECLARATION).write_text(
+            '{"schema": 1, "families": [{"assembly": "Unit", "stem": "N.Fam_P", "leg": "Linux"}]}', encoding="utf-8", newline="\n")
+        check("read_weights reads the weights file's assemblies, the classes it weighs and the one-leg families",
+              read_weights(dealt_repo), Weights(frozenset({"Unit"}), frozenset({("Unit", "N.A")}),
+                                                (Family("Unit", "N.Fam_P", "Linux"),)))
         check("report --from-dir", report(root, 24, THRESHOLD, repo=dealt_repo)[1], 1)
         (root / "4" / "test-results-Linux-bad").mkdir(parents=True)
         bad = root / "4" / "test-results-Linux-bad" / "x.trx"
@@ -741,6 +761,11 @@ def self_test() -> int:
         check("a weights file that names no assembly is UNMEASURED", (code, "UNMEASURED" in line, "no assembly" in line),
               (2, True, True))
         (repo / WEIGHTS_FILE).write_text('{"assemblies": {"Unit": {"N.A": 1.0}}}', encoding="utf-8", newline="\n")
+        line, code = report(None, 24, THRESHOLD, 8, fake_gh, repo, now)
+        check("a missing one-leg declaration is UNMEASURED naming it, never read as no family",
+              (code, "UNMEASURED" in line, one_leg_families.DECLARATION in line), (2, True, True))
+        (repo / one_leg_families.DECLARATION).parent.mkdir(parents=True, exist_ok=True)
+        (repo / one_leg_families.DECLARATION).write_text('{"schema": 1, "families": []}', encoding="utf-8", newline="\n")
         line, code = report(None, 24, THRESHOLD, 8, broken_gh, repo, now)
         check("a gh failure is UNMEASURED and exits 2", (code, "UNMEASURED" in line and "HTTP 502" in line), (2, True))
         line, code = report(None, 24, THRESHOLD, 8, fake_gh, repo, now)
@@ -773,10 +798,30 @@ def self_test() -> int:
         check("run_class_seconds is one observation per OS, every trx of its artifacts summed (INV-1's re-run included)",
               by_os, {"Windows": {("Unit", "N.A"): 5.0, ("Unit", "N.B"): 10.0}, "Linux": {("Conformance", "C.N_P0"): 30.0}})
         check("weights is the median over the observations that ran the class",
-              weights([{("U", "A"): 5.0, ("U", "B"): 10.0}, {("U", "A"): 7.0, ("U", "B"): 1.0}, {("U", "A"): 6.04}]),
+              weights([("Windows", {("U", "A"): 5.0, ("U", "B"): 10.0}), ("Linux", {("U", "A"): 7.0, ("U", "B"): 1.0}),
+                       ("Linux", {("U", "A"): 6.04})], []),
               {("U", "A"): 6.0, ("U", "B"): 5.5})
+        # ONE-LEG FAMILIES (kb/Work PB6592): a family is weighed on its own leg's observations only; every other class
+        # on both legs'. A Windows observation of the Linux family (a run before it left Windows) moves nothing.
+        linux_family = [Family("U", "N.Fam_P", "Linux")]
+        check("weights weighs a one-leg family on its own leg's observations only, every other class on both",
+              weights([("Windows", {("U", "N.Fam_P0"): 900.0, ("U", "A"): 4.0}),
+                       ("Linux", {("U", "N.Fam_P0"): 300.0, ("U", "A"): 6.0}),
+                       ("Linux", {("U", "N.Fam_P0"): 340.0, ("U", "A"): 8.0}),
+                       ("Windows", {("V", "N.Fam_P0"): 50.0})], linux_family),
+              {("U", "N.Fam_P0"): 320.0, ("U", "A"): 6.0, ("V", "N.Fam_P0"): 50.0})
+        check("a family observed on no run of its own leg has no weight (the deal meets it at the default)",
+              weights([("Windows", {("U", "N.Fam_P0"): 900.0})], linux_family), {})
+        # the report's unweighted share leaves the other leg's family out of the mean shard's seconds too
+        stray = {"test-results-Windows-shard-1": Shard(10.0, frozenset({"U"}), {("U", "N.Fam_P0"): 900.0, ("U", "A"): 5.0}),
+                 "test-results-Windows-shard-2": Shard(10.0, frozenset({"U"}), {("U", "A"): 5.0})}
+        blind = unweighted(stray, frozenset({("U", "A")}), lambda k: one_leg_families.off_leg(linux_family, k[0], k[1], "Windows"))
+        check("unweighted work does not count a one-leg family on the other leg's shards",
+              (blind.share, blind.classes), (0.0, 0))
+        blind = unweighted(stray, frozenset({("U", "A")}), lambda k: False)
+        check("unweighted work counts it where no family is declared", blind.classes, 1)
         out = Path(scratch) / "weights.json"
-        line = generate(gen, out)
+        line = generate(gen, out, [])
         written = json.loads(out.read_text(encoding="utf-8"))
         check("generate writes schema 1, every assembly's classes and the median class as the default",
               (written["schema"], written["assemblies"], written["default_seconds"]),
@@ -787,7 +832,7 @@ def self_test() -> int:
         check("the weights file is sorted, one class a line, LF-ended (a regeneration diffs by class)",
               out.read_bytes().count(b"\n"), 14)
         before = out.read_bytes()
-        generate(gen, out)
+        generate(gen, out, [])
         check("generate is deterministic", out.read_bytes(), before)
         foreign = Path(scratch) / "foreign"
         _write_class_trx(foreign / "1" / "test-results-Linux-shard-1" / "x.trx", [("/tmp/Other.dll", "N.A", "00:00:01")])
@@ -795,7 +840,7 @@ def self_test() -> int:
         accepted = []
         for label, root in (("a codeBase that is no test assembly", foreign), ("a window of inert runs only", Path(scratch) / "inert-only")):
             try:
-                generate(root, out)
+                generate(root, out, [])
                 accepted.append(label)
             except ValueError:
                 pass
@@ -832,7 +877,7 @@ def main(argv: list[str] | None = None) -> int:
         return self_test()
     if args.command == "generate":
         try:
-            print(generate(args.from_dir, args.out, args.runs))
+            print(generate(args.from_dir, args.out, one_leg_families.read(), args.runs))
         except (GhError, ValueError, UnreadableTrx, OSError) as error:
             print(f"=== WEIGHTS: NOT WRITTEN -- {error} ===")
             return 2

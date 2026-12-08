@@ -75,5 +75,17 @@
   "evidence": "Probes refute-1985-238/raddc1.cob (runs/raddc1-002) and raddc2.cob (runs/raddc2-001) at --std 85. raddc1 printed 'N5 01 N6 02 XR 03 NB -00036 N7 35 N11 56': an item under SUBA in G1 against a same-name item directly in G2 and under SUBB are not corresponding (VI.6.4.3 rule 1, same qualifiers), a level-66 RENAMES of G1 is ignored (rule 4), COMP to COMP-3 and the same-named SUBC.N11 add; subscripted D1/D2 'E1 33 +06 E2 22 +09' and ADD CORR ENT (2) TO ENT (2) doubled 'E2 44 +18'. raddc2 (D1 subscripted by K OF CTL, which the ADD itself changes as a corresponding item of D2) printed 'K 2 N8 10': the subscript is evaluated once as the first operation, which ADD CORR at 85 requires (it states no per-pair exception, unlike MOVE CORR VI.6.19.4 GR2). Edition site re-read: CorrespondingBinder.cs#Bind perPair = MOVE and DialectLevel < 2002, ADD takes the identify-once arm; the reader listed it. cite.py: OK  §1985:VI.6.6.4 GR3 the text is in GR3; OK  §1985:VI.6.4.3 the text is in the clause; it lies in GR4.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CorrespondingEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+   "digest": "7ee73e72a5fe79c8f1522de1c20eba839944489f17caa40402ddc9bae7294006"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreInPlace",
+   "digest": "b7e537923bb49d807a63e90c11eea571f8a1db20ab81daa4f387f6bb728234d4"
+  }
+ ]
 }

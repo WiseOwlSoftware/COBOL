@@ -44,6 +44,14 @@ from standard_streams import ensure_utf8  # noqa: E402
 SPEC_NAME = re.compile(r"msg-w(?P<wave>\d+)-(?P<letter>[a-z0-9]+)\.txt", re.I)
 FIRST_LINE_MAX = 256 * 1024   # a prompt is at most a few tens of KB; a line longer than this is read no further
 ENDED = ("result", "failed")  # the journal events that end an agent (it returned, or it died)
+#: An agent that ended this long ago with no newer agent of its group has left the group: a rolling wave starts a group's
+#: next agent (its retry, its reviewer, its review finisher, the next review round) the moment the last one returns
+#: (kb/Work PB6495; the review lane's wave rule, PB6578 review R1-1).
+ENDED_GRACE_MIN = 10
+#: A running agent with no act this long holds its group no longer: every agent acts at least once per foreground wait
+#: (580 s, MANDATORY-PRACTICES step 13), so this is three missed waits, a wave whose Workflow died with its journal open
+#: (kb/Work PB6578 review R1-1).
+HOLD_IDLE_MIN = 30
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,6 +69,15 @@ class AgentRun:
         """Whether the agent's worktree is gone (the harness removes an isolated worktree with no change): an ended
         agent then left nothing to finish."""
         return bool(self.worktree) and not pathlib.Path(self.worktree).is_dir()
+
+
+def holds_group(run: AgentRun | None, now: float) -> bool:
+    """Does `run`, a group's NEWEST agent (group_agents), hold its group at `now`: it has not ended and acted within
+    HOLD_IDLE_MIN, or it ended within ENDED_GRACE_MIN, when its wave may yet start the group's next agent (kb/Work
+    PB6578 review R1-1: the review lane leaves a rolling wave's findings to the wave while the wave holds the group)."""
+    if run is None:
+        return False
+    return (now - run.last_act) / 60 <= (ENDED_GRACE_MIN if run.ended else HOLD_IDLE_MIN)
 
 
 def project_dirs(rules: dict | None = None) -> list[pathlib.Path]:

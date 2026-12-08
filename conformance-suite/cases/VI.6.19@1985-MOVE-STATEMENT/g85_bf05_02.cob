@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.19.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:VI.6.19.4 GR2 - one sender, several receivers:
       * R1 "MOVE a (b) TO b, c (b)" with A = 2 5 7, B = 1: temp = A (1)
@@ -35,6 +34,8 @@
        01  Y               PIC X.
        01  Y2              PIC X(4).
        01  W               PIC X(4).
+       01  B-E PIC X.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE 2 TO A (1).
@@ -43,15 +44,19 @@
            MOVE ZERO TO C-TBL.
            MOVE 1 TO B.
            MOVE A (B) TO B, C (B).
-           DISPLAY "R1=" B " " C-TBL.
+           MOVE B TO B-E
+           DISPLAY "R1=" B-E " " C-TBL.
            MOVE 1 TO N.
            MOVE X (N:1) TO N, Y.
-           DISPLAY "R2=" N " " Y.
+           MOVE N TO N-E
+           DISPLAY "R2=" N-E " " Y.
            MOVE 2 TO N.
            MOVE X (1:N) TO N, Y2.
-           DISPLAY "R3=" N " [" Y2 "]".
+           MOVE N TO N-E
+           DISPLAY "R3=" N-E " [" Y2 "]".
            MOVE 3 TO N.
            MOVE "abcd" TO W.
            MOVE "2" TO N, W (1:N).
-           DISPLAY "R4=" N " [" W "]".
+           MOVE N TO N-E
+           DISPLAY "R4=" N-E " [" W "]".
            STOP RUN.

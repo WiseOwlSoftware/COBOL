@@ -3,7 +3,6 @@
       *> rules: [SR-8.3.5-1, SR-8.3.3.3.2-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4278 - ISO 8.3.5 1): "The COBOL character space is
       *> a separator", and the hyphen is none, so the space alone
@@ -28,14 +27,18 @@
        01 WS-B PIC 9(3) VALUE 5.
        01 WS-C PIC 9(3).
        01 A-1-B PIC X(4) VALUE "WORD".
+       01  WS-C-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-C = WS-B - -2.
-           DISPLAY WS-C.
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E.
            COMPUTE WS-C = WS-B - 3.
-           DISPLAY WS-C.
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E.
            MOVE -12 TO WS-A.
            COMPUTE WS-C = - WS-A.
-           DISPLAY WS-C.
+           MOVE WS-C TO WS-C-E
+           DISPLAY WS-C-E.
            DISPLAY A-1-B.
            STOP RUN.

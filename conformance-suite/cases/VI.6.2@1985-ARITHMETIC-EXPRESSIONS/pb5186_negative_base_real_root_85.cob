@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.2.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5186. X3.23-1985 VI-6.2.3 GR5c: "If no real number
       *> exists as the result of the evaluation, the size error

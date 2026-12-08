@@ -212,14 +212,6 @@ public sealed partial class DataBinder
         return null;
     }
 
-    /// <summary>The clause that tells the user which entry to edit when a diagnostic's subject is a member the entry
-    /// copied in (kb/Work PB1629): empty for an entry the programmer wrote, else the TYPE or SAME AS subject the
-    /// diagnostic is positioned at (<see cref="DataItem.ReferenceSite"/>).</summary>
-    internal static string ViaReference(DataItem item) =>
-        item.ReferenceSite is var site && !ReferenceEquals(site, item)
-            ? $" — part of the description '{site.CobolName ?? "FILLER"}' copies in through its TYPE or SAME AS clause"
-            : "";
-
     /// <summary>Is <paramref name="item"/> described in the data division of a CONTAINING program rather than this unit's own
     /// (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21: data-name-1 "shall reference a data item that is described in the
     /// same data division")? A contained program's binder inherits its containers' GLOBAL names before the OCCURS DEPENDING
@@ -263,7 +255,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     {
         if (ReferenceEquals(dep.Root, table.Root))
         {
-            var leaves = DataBinder.LeavesOf(table.Root).ToList();
+            var leaves = DataItem.LeavesOf(table.Root).ToList();
             int tableStart = leaves.FindIndex(l => OdoModel.IsWithin(l, table));
             int depLast = leaves.FindLastIndex(l => OdoModel.IsWithin(l, dep));
             return tableStart >= 0 && depLast >= tableStart;

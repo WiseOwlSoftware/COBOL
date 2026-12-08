@@ -150,7 +150,7 @@ internal enum SymbolUse
 internal sealed record SymbolOccurrence(SymbolPosition At, int Length, SymbolUse Use, SymbolPosition Statement, string? Verb);
 
 /// <summary>The attributes of an entry: one record type per <see cref="NameClass"/>.</summary>
-internal abstract record SymbolAttributes;
+internal closed record SymbolAttributes;
 
 /// <summary>The attributes of an entry whose class no view of the listing reads attributes of (a procedure-name, a configuration-section
 /// name, a prototype-name, a DEBUG-ITEM register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
@@ -209,10 +209,12 @@ internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communi
 /// register (ISO §2023:13.18.38.3 SR30).</param>
 /// <param name="DynamicCapacity">The OCCURS DYNAMIC CAPACITY clause (a Format 4 table, ISO §2023:13.18.38) the item is the table of, or
 /// null for every other item.</param>
+/// <param name="CapacityOf">For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the entry id of the
+/// table whose capacity it is, else null.</param>
 internal sealed record DataAttributes(int Level, int? Parent, DataSection Section, string? Usage, string? Picture, string Category,
     int? OccursMin, int? OccursMax, int? DependingOn, IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru,
     bool Global, bool External, bool Based, int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType,
-    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity) : SymbolAttributes;
+    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf) : SymbolAttributes;
 
 /// <summary>The phrases of a Format 4 OCCURS clause (ISO §2023:13.18.38), each as the entry writes it.</summary>
 /// <param name="From">integer-4, the minimum capacity of the table (§2023:13.18.38.4 GR16: "If integer-4 is absent, a value of zero is
@@ -220,7 +222,9 @@ internal sealed record DataAttributes(int Level, int? Parent, DataSection Sectio
 /// <param name="To">integer-5, the expected capacity of the table (§2023:13.18.38.4 GR17), or null when the TO phrase is not
 /// written.</param>
 /// <param name="Initialized">The INITIALIZED phrase is written.</param>
-internal sealed record DynamicCapacityAttributes(int? From, int? To, bool Initialized);
+/// <param name="CapacityRegister">The entry id of the register the CAPACITY IN phrase names (data-name-3, ISO §2023:13.18.38.3 SR30),
+/// or null when the phrase is not written (or its register is refused as a duplicate and so has no entry).</param>
+internal sealed record DynamicCapacityAttributes(int? From, int? To, bool Initialized, int? CapacityRegister);
 
 /// <summary>A condition-name's attributes.</summary>
 /// <param name="ConditionalVariable">The entry of its conditional variable.</param>

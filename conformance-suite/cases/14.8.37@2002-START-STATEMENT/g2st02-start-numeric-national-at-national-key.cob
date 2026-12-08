@@ -9,7 +9,7 @@
       *>   usage as that record key". NUM2 PIC 9(2) USAGE NATIONAL begins
       *>   at the leftmost position of the alternate key NK PIC N(6) and
       *>   shares its usage, but it is category and class numeric
-      *>   (§2002:8.5.2.9 item 1; kb/Work PB5625 reading B) where NK is
+      *>   (§2002:8.5.2.9 GR1; kb/Work PB5625 reading B) where NK is
       *>   national, so the START at line 38 is refused. This refusal
       *>   stands beside the accepted case g2st01-indexed-key-operand-
       *>   length; it is not the closing witness.

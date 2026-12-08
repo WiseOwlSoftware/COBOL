@@ -59,6 +59,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// the count the READ / RETURN supplies (<see cref="Decompose"/>, <see cref="StatesCount"/>; determination D-FRA
 /// (viii), docs/CONFORMANCE.md §3).</item>
 /// </list></param>
+[GeneratedCodeCallable]
 public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] Unit, long[] MaxUnits,
     IReadOnlyList<int>? StructureCodes = null, OdoTail Odo = default)
 {
@@ -82,6 +83,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// elements stays in the fixed run at its maximum, its components already listed, and the layout cuts both to the
     /// count a record holds (kb/Work PB2497).</item>
     /// </list></summary>
+    [GeneratedCodeCallable]
     public static CobolContiguousLayout Of(int runWidth, ReadOnlySpan<int> fixedAt, ReadOnlySpan<int> maxSize,
                                            ReadOnlySpan<int> layoutCodes, ReadOnlySpan<int> tableWidth, OdoTail odo)
     {
@@ -197,6 +199,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// contiguous image. A carrier holding a table of variable-length elements holds the components of the occurrences
     /// it was composed with (<c>AsVarImage(__odo)</c>), so its table describes exactly those: the count a READ finds
     /// again (<see cref="OdoTail.CountFrom"/>; kb/Work PB2497).</summary>
+    [GeneratedCodeCallable]
     public RecordExtents ExtentsOf(CobolVarGroup current)
     {
         if (TableIsLastComponent) current = current.SplitTail(FixedAt[^1]);
@@ -263,6 +266,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// count the record states: its extent table's (<see cref="StatesCount"/>), or the MAXIMUM for the fixed form,
     /// where every occurrence sits at its fixed-form position. Otherwise it is decomposed at <paramref name="count"/>,
     /// the count the READ / RETURN supplies (clamped to the table's bounds; the maximum by default).</para></summary>
+    [GeneratedCodeCallable]
     public CobolVarGroup Decompose(string record, RecordExtents? extents = null, bool fixedForm = false,
                                    int count = int.MaxValue)
     {
@@ -278,6 +282,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// and describes the record) or the fixed form of a file of fixed-length records states the count. When it does
     /// not, the READ / RETURN decomposes the record again at the count data-name-1 gives (kb/Work PB2497;
     /// determination D-FRA (viii)).</summary>
+    [GeneratedCodeCallable]
     public bool StatesCount(string record, RecordExtents? extents, bool fixedForm) =>
         !ElementsHoldComponents || fixedForm || Stated(record, extents) is not null;
 

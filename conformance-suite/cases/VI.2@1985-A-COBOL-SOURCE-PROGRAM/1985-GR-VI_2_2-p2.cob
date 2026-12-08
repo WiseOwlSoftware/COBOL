@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [ORDCPY]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.2.2 p2; §1985:VI.2.2 p1 (A COBOL SOURCE PROGRAM). An
       *> output test: the program must translate and run at 85 and

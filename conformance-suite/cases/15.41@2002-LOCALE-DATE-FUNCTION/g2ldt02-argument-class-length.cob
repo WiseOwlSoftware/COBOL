@@ -28,7 +28,7 @@
       *>   any of these forms fails to compile the case; one that read the
       *>   argument as other than the 8 characters prints another date.
       *> The refusals beside it (not the closing witness): PIC 9(8) USAGE
-      *>   NATIONAL, class numeric in 2002 (§2002:8.5.2.9 item 1; kb/Work
+      *>   NATIONAL, class numeric in 2002 (§2002:8.5.2.9 GR1; kb/Work
       *>   PB5625 reading B), g2ldt03-argument-numeric-national; and a
       *>   national item of 7 positions, g2ldt04-argument-national-seven.
        IDENTIFICATION DIVISION.

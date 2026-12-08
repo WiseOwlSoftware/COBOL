@@ -9,9 +9,15 @@ namespace WiseOwl.Cobol.Runtime;
 /// never a byte substrate): EXTERNAL records, ADDRESS-OF-taken items, and ALLOCATEd areas all live in one of
 /// these; <see cref="Ref"/> is a FIELD so the generated <c>ref</c>-returning bridge property can alias it.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class StorageCell
 {
+    /// <summary>The parameterless constructor generated code calls (kb/Work PB6850).</summary>
+    [GeneratedCodeCallable]
+    public StorageCell() { }
+
     /// <summary>The storage's character image (its full width; every view windows it).</summary>
+    [GeneratedCodeCallable]
     public string Ref = "";
 
     /// <summary>True for a cell obtained by ALLOCATE (ISO §2023:14.9.3) — the only cells FREE releases (§2023:14.9.15.4 GR1a).</summary>
@@ -34,6 +40,7 @@ public sealed class StorageCell
     /// also releases the image and the managed slots, which are one storage area with it; the activation and CANCEL
     /// ends (§2023:8.6.4) leave the image to its owner, who re-seeds or drops it. Every pointer taken before this call
     /// now fails its dereference loud (<c>CobolPtr.Deref</c>).</summary>
+    [GeneratedCodeCallable]
     public void End(StorageEnd reason)
     {
         Generation++;
@@ -72,6 +79,7 @@ public sealed class StorageCell
     /// <paramref name="width"/> positions from <paramref name="at"/> as a receiving item (ISO §2023:8.5.1.9.3). The emitted
     /// store through every view of a pointer-located class (a LINKAGE formal, a BASED item) calls it; it records only while
     /// a boundary watches the cell (<see cref="WatchReceiving"/>).</summary>
+    [GeneratedCodeCallable]
     public void Received(long at, int width) => _received?.Mark([], at, width);
 
     /// <summary>⛔ A STORE THROUGH A VIEW OF AN OCCURRENCE OF ONE OF THIS CELL'S DYNAMIC-CAPACITY TABLES (kb/Work PB2690):
@@ -79,6 +87,7 @@ public sealed class StorageCell
     /// one-based occurrence number, outermost first, each ordinal in its own scope: an element cell numbers its components
     /// from zero), recorded on THIS cell, the watched area, by subscript (<see cref="ReceivingReferences.Element"/>), so an
     /// occurrence the activated element's own reference created is recorded like any other.</summary>
+    [GeneratedCodeCallable]
     public void Received(ReadOnlySpan<long> path, long at, int width) => _received?.Mark(path, at, width);
 
     /// <summary>Start recording the receiving references made through this cell's views (<see cref="Received(long, int)"/>)
@@ -200,16 +209,19 @@ public sealed class StorageCell
 
     /// <summary>The current content of the area's <paramref name="ordinal"/>-th component, a dynamic-length item —
     /// empty until one is stored — ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".</summary>
+    [GeneratedCodeCallable]
     public string DynAt(int ordinal) => SlotAt(DynKey(ordinal)) as string ?? "";
 
     /// <summary>Store the <paramref name="ordinal"/>-th dynamic-length item's new content. The caller has already
     /// applied §2023:8.5.1.10.4's receiving rule (<c>CobolDynString.Store</c>), exactly as it does for a declared
     /// field.</summary>
+    [GeneratedCodeCallable]
     public void SetDynAt(int ordinal, string content) => SetSlotAt(DynKey(ordinal), content);
 
     /// <summary>Seed a dynamic-length item's INITIAL content (its VALUE clause, §2023:8.6.4) and return this cell — the
     /// fluent form the generated cell initializers chain onto <c>new StorageCell { Ref = … }</c> and
     /// <see cref="Reinitialize"/>.</summary>
+    [GeneratedCodeCallable]
     public StorageCell SeedDyn(int ordinal, string content)
     {
         SetDynAt(ordinal, content);
@@ -230,6 +242,7 @@ public sealed class StorageCell
     /// not correctly formed when the area holds no table at this component at all; with checking enabled the fatal
     /// condition is raised, with it off the result is undefined (§2023:14.6.13.1.1) and the reference proceeds — on a table
     /// built from this description when the area had none.</para></summary>
+    [GeneratedCodeCallable]
     public CobolDynTable<StorageCell> DynTableAt(int ordinal, int min, int elementWidth)
     {
         if (SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table)
@@ -258,6 +271,7 @@ public sealed class StorageCell
     /// <summary>Seed the area's <paramref name="ordinal"/>-th component with its dynamic-capacity table and return
     /// this cell — the table's initial state (§2023:8.5.1.9.1: the FROM capacity, each occurrence its element's initial
     /// image), chained onto the cell initializer exactly as <see cref="SeedDyn"/> is.</summary>
+    [GeneratedCodeCallable]
     public StorageCell SeedDynTable(int ordinal, CobolDynTable<StorageCell> table)
     {
         SetSlotAt(TableKey(ordinal), table);
@@ -341,6 +355,7 @@ public sealed class StorageCell
     /// (kb/Work PB2496): that component is carried nested, as its occurrences' own carriers. <paramref name="byReference"/>
     /// marks the carrier of a BY REFERENCE crossing, which states each table's creation of an element
     /// (<see cref="CobolVarGroup.Created"/>, kb/Work PB2690) at every level; every other reader takes a value.</summary>
+    [GeneratedCodeCallable]
     public CobolVarGroup VarGroupAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                     ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null,
                                     bool byReference = false)
@@ -393,6 +408,7 @@ public sealed class StorageCell
     /// groups (kb/Work PB2496; the component is then nested, <see cref="CobolVarGroup.Elements"/>), and
     /// <paramref name="storage"/> marks a formal's copy-in, whose dynamic-length items keep their whole content at every
     /// level (kb/Work PB1937).</para></summary>
+    [GeneratedCodeCallable]
     public void StoreVarGroupAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                 ReadOnlySpan<int> dynMax, ReadOnlySpan<int> dynLayout, ReadOnlySpan<int> dynTable,
                                 OdoTail tail, int count,
@@ -413,6 +429,7 @@ public sealed class StorageCell
     /// §2023:8.5.1.11.2: "a variable-length data item behaves in all respects as though it were in fact contiguous with
     /// its neighbors whenever a procedural operation is applied to a group containing it". Each component sits at its
     /// fixed-run position — the declared group's <c>CurrentImage()</c>, composed from the cell.</summary>
+    [GeneratedCodeCallable]
     public string ContiguousAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                ReadOnlySpan<int> dynTable, OdoTail tail, int count,
                                CellGroupShape?[]? elems = null)
@@ -438,6 +455,7 @@ public sealed class StorageCell
     /// <summary>The EXTENT TABLE of that contiguous image (determination D-FRA (v); kb/Work PB1053): each
     /// component's fixed-run position and its current length — what a WRITE / REWRITE / RELEASE of the group sends
     /// beside <see cref="ContiguousAt"/>, the declared group's <c>CurrentExtents()</c> composed from the cell.</summary>
+    [GeneratedCodeCallable]
     public RecordExtents ContiguousExtentsAt(int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                              ReadOnlySpan<int> dynMax, ReadOnlySpan<int> dynStructure,
                                              ReadOnlySpan<int> dynTable, OdoTail tail, int count)
@@ -472,6 +490,7 @@ public sealed class StorageCell
     /// PB2497): the declared group's generated <c>FromContiguousImage</c>, arm for arm.</summary>
     /// <returns>Whether the image stated its own occurrence count (<see cref="CobolContiguousLayout.StatesCount"/>);
     /// when it did not, the READ / RETURN stores it again at the count data-name-1 gives.</returns>
+    [GeneratedCodeCallable]
     public bool StoreContiguousAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                   ReadOnlySpan<int> dynMax, ReadOnlySpan<int> dynStructure, ReadOnlySpan<int> dynTable,
                                   OdoTail tail, string image, RecordExtents? extents = null, bool fixedForm = false,
@@ -534,6 +553,7 @@ public sealed class StorageCell
     /// aliases: a RECURSIVE unit's WORKING-STORAGE is ONE static copy (§2023:13.5.4 GR1) and the window keeps naming it —
     /// but the window's generation (<see cref="Generation"/>) no longer matches, so a pointer taken BEFORE the CANCEL
     /// is an invalid address (§2023:8.6.5, §2023:13.18.5.4 GR4) and one taken after is live.</summary>
+    [GeneratedCodeCallable]
     public StorageCell Reinitialize(string image)
     {
         End(StorageEnd.Cancelled);   // §2023:8.6.4: the static item persisted "to … the execution of a CANCEL statement" — every pointer taken into the old life is dead (kb/Work PB1216)

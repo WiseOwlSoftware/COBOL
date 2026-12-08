@@ -2,6 +2,6 @@
  "rule-id": "2002-SR-13.14.2-18",
  "rule-digest": "6139619154f7",
  "verdict": "DIVERGES",
- "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause",
- "notes": "kb/Work PB5577: at --std 2002 (golden-2002-1 re-probe on main b15bb9088f) every PRESENT WHEN in a data description is refused COBOL1708 (the VALIDATE decline), the legal level-05 one included, so no refusal shows SR18."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#OnValidationClause",
+ "notes": "kb/Work PB5577: at --std 2002 (golden-2002-1 re-probe on main b15bb9088f) every PRESENT WHEN in a data description is refused COBOL1708 (the VALIDATE decline), the legal level-05 one included, so no refusal shows SR18. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause (kb/Work PB6816 folded the screen into the one fused parse-tree walk (Binding/FusedRuleWalk.cs): the VisitXxx override became the registered OnXxx handler and the Run entry point became For; the same rule text, re-sited)"
 }

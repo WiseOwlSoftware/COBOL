@@ -87,8 +87,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.CobolName}' is {excluded}, which "
                 + (temporal ? "the temporal format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5",
-                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : "")) + ")"
-                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1") + ")"));
+                                  "§2023:14.9.1.3 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2023:14.9.25.3 SR2 via §2023:14.9.1.4 GR6" : ""),
+                                  "§2002:14.8.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2002:14.8.24.2 SR2 via §2002:14.8.1.3 GR6" : ""),
+                                  "§2014:14.9.1.2 SR3" + (StrongTypeModel.IsStrongGroup(rItem) ? "; §2014:14.9.24.2 SR2 via §2014:14.9.1.3 GR6" : "")) + ")"
+                            : "the device format excludes (" + ctx.Edition.Edition.CiteRule("§1985:VI.5.14.3 SR5", "§2023:14.9.1.3 SR1",
+                                  "§2002:14.8.1.2 SR1", "§2014:14.9.1.2 SR1") + ")"));
         }
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12 —
@@ -138,7 +141,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         if (MoveTable16.Validity(sender, target, MoveTable16.CitationsOf(ctx.Edition.Edition)) is { } refusal)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.AcceptReceiverExcluded, $"ACCEPT receiver '{rItem.CobolName}': the temporal transfer "
-                + $"stores by the MOVE rules ({ctx.Edition.Edition.CiteRule("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3")}) and this move is invalid — {refusal.Reason}");
+                + $"stores by the MOVE rules ({ctx.Edition.Edition.CiteRule("§1985:VI.6.5.4 GR6", "§2023:14.9.1.4 GR6 / §2023:14.9.1.3 SR3", "§2002:14.8.1.3 GR6 / §2002:14.8.1.2 SR3", "§2014:14.9.1.3 GR6 / §2014:14.9.1.2 SR3")}) and this move is invalid — {refusal.Reason}");
         }
         return new BoundAccept(target, kind)
         {

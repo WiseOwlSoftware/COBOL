@@ -8,7 +8,7 @@
       *> program as specified in 8.4.5.2" or "a program that is directly
       *> contained in the calling program". G2CAL05B is neither for its
       *> sibling G2CAL05A: not common, and contained in G2CAL05, not in
-      *> G2CAL05A (§2002:8.4.5.2 rule 1). The first CALL (G2CAL05 calling its
+      *> G2CAL05A (§2002:8.4.5.2 SR1). The first CALL (G2CAL05 calling its
       *> directly contained G2CAL05A) is legal; the refusal is at the CALL
       *> inside G2CAL05A.
        IDENTIFICATION DIVISION.

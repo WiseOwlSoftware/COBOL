@@ -1526,7 +1526,7 @@ public sealed class CopyProcessor(
         }
 
         /// <summary>COBOL2572 — a text-word made of a character outside the COBOL character repertoire, below COBOL-2014: a
-        /// text-word is "any other sequence of contiguous COBOL characters bounded by separators" (§2002:7.1.1.4 item 3; §1985:III.2 GRL4.3),
+        /// text-word is "any other sequence of contiguous COBOL characters bounded by separators" (§2002:7.1.1.4 GR3; §1985:III.2 GRL4.3),
         /// so such characters form no text-word and no operand holds one (kb/Work PB5608). From 2014 a text-word is a sequence of
         /// characters "from the compile-time coded character set" (§2014:7.2.1.4 item 3), which the screen does not judge.</summary>
         private void TextWordCharacters(in TextWord word)
@@ -1536,7 +1536,7 @@ public sealed class CopyProcessor(
             {
                 int codePoint = rune.Value;
                 if (!CobolCharacterRepertoire.IsOutsideRepertoire(codePoint, edition.Year)) continue;
-                Content(word.Start, edition.Cite("§1985:III.2", "§2002:7.1.1.4"),
+                Content(word.Start, edition.Cite("§1985:III.2", "§2023:7.2.2.5", y2002: "§2002:7.1.1.4", y2014: "§2014:7.2.1.4"),
                     edition.Cite("Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY', bounded by separators",
                         "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'"),
                     $"the text-word '{word.Value}' holds U+{codePoint:X4}, which is no character of the COBOL character repertoire");

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-X.4.3.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.3.2 (THE DATA DESCRIPTION ENTRY IN THE INTER-PROGRAM
       *> COMMUNICATION MODULE). An output test: the program must
@@ -24,13 +23,15 @@
        01  L-REC PIC X(5) VALUE "LOCAL".
        01  L-RED REDEFINES L-REC IS GLOBAL PIC X(5).
        01  L-NUM PIC 9(3).
+       01  L-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "EXTRN" TO E-REC.
            CALL "DDSUB".
            DISPLAY E-REC.
            MOVE G-CNT TO L-NUM.
-           DISPLAY L-NUM.
+           MOVE L-NUM TO L-NUM-E
+           DISPLAY L-NUM-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DDSUB.

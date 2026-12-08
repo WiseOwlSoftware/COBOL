@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p82]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p82 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,6 +27,7 @@
        01  RREC            PIC X(3).
        WORKING-STORAGE SECTION.
        01  RK              PIC 9(4).
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT DFL.
@@ -43,13 +43,15 @@
            READ DFL INVALID KEY DISPLAY "BAD".
            DISPLAY "RND=" RREC.
            READ DFL NEXT RECORD AT END DISPLAY "END".
-           DISPLAY "SEQ=" RREC " RK=" RK.
+           MOVE RK TO RK-E
+           DISPLAY "SEQ=" RREC " RK=" RK-E.
            MOVE 1 TO RK. MOVE "ZZZ" TO RREC.
            REWRITE RREC INVALID KEY DISPLAY "BAD2".
            MOVE 1 TO RK.
            READ DFL INVALID KEY DISPLAY "BAD3".
            DISPLAY "RND2=" RREC.
            READ DFL NEXT RECORD AT END DISPLAY "END2".
-           DISPLAY "SEQ2=" RREC " RK=" RK.
+           MOVE RK TO RK-E
+           DISPLAY "SEQ2=" RREC " RK=" RK-E.
            CLOSE DFL.
            STOP RUN.

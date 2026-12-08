@@ -40,16 +40,21 @@ public static class ArchOracle
     /// configuration beside it, exactly as the backend wrote them, which is what a test runs (kb/Work PB4333). Roslyn
     /// emits deterministically and no output path enters the bytes, so one program is one digest in any directory; a
     /// program that read the compile clock (WHEN-COMPILED) bakes the time into its bytes and is named
-    /// <see cref="ClockProgram"/> instead.</summary>
+    /// <see cref="ClockProgram"/> instead. <c>TreeHash</c> is the SHA-256 of the emit tree's canonical dump (<c>EmitTreeDump</c>, the
+    /// <c>--emit-tree</c> file the cold compile asked for; kb/Work PB6856; null when no tree was lowered) and <c>IlHash</c> that of the
+    /// assembly's <see cref="IlDecodedView"/> without its PDB (null when no assembly was written): what a presentation-only change to the
+    /// C# text leaves unchanged, so <c>compare_oracle.py --presentation</c> can prove it neutral. Both are derived from the one compile. <c>Families</c> is the
+    /// comma-separated, ordinal-sorted set of <c>EmitFamily</c> names that built a node of the case's tree (the <c>.families.txt</c> beside it; null when none was
+    /// written): not an equality observation of the tree, the family a moved tree must belong to for <c>compare_oracle.py --conversion --families</c>.</summary>
     internal sealed record Observation(string? CSharp, string Diagnostics, string? Program = null,
-        IReadOnlyList<string>? Absent = null)
+        IReadOnlyList<string>? Absent = null, string? TreeHash = null, string? IlHash = null, string? Families = null)
     {
         /// <summary>Value equality over the absent probes too (a record compares a list by reference).</summary>
         public bool Equals(Observation? other) => other is not null && CSharp == other.CSharp
-            && Diagnostics == other.Diagnostics && Program == other.Program
+            && Diagnostics == other.Diagnostics && Program == other.Program && TreeHash == other.TreeHash && IlHash == other.IlHash && Families == other.Families
             && (Absent ?? []).SequenceEqual(other.Absent ?? [], StringComparer.Ordinal);
 
-        public override int GetHashCode() => HashCode.Combine(CSharp, Diagnostics, Program);
+        public override int GetHashCode() => HashCode.Combine(CSharp, Diagnostics, Program, TreeHash, IlHash, Families);
     }
 
     /// <summary>One compile configuration the suites perform, by its stable identity.</summary>
@@ -64,7 +69,7 @@ public static class ArchOracle
         /// another test host has warmed the store.</summary>
         public Observation Observe()
         {
-            using var cold = CompiledProgramCache.Cold();
+            using var cold = CompiledProgramCache.Cold(emitTree: true);
             return Compile();
         }
     }
@@ -217,31 +222,58 @@ public static class ArchOracle
         var diagnostics = new StringBuilder();
         var csharp = new StringBuilder();
         var program = new StringBuilder();
-        bool anyCSharp = false, anyProgram = false, anyClock = false, anyAmbient = false;
+        var trees = new StringBuilder();
+        var il = new StringBuilder();
+        bool anyCSharp = false, anyProgram = false, anyClock = false, anyAmbient = false, anyTree = false, anyIl = false;
         var absent = new SortedSet<string>(StringComparer.Ordinal);
+        SortedSet<string>? families = null;
         foreach (var (label, o) in parts)
         {
             anyClock |= o.Program == ClockProgram;
             anyAmbient |= o.Program == AmbientProgram;
             absent.UnionWith(o.Absent ?? []);
+            if (o.Families is not null) (families ??= new SortedSet<string>(StringComparer.Ordinal)).UnionWith(o.Families.Split(',', StringSplitOptions.RemoveEmptyEntries));
             diagnostics.Append("== ").Append(label).Append('\n').Append(o.Diagnostics);
             if (o.Program is not null)
             {
                 anyProgram = true;
                 program.Append("== ").Append(label).Append('\n').Append(o.Program).Append('\n');
             }
+            if (o.TreeHash is not null)
+            {
+                anyTree = true;
+                trees.Append("== ").Append(label).Append('\n').Append(o.TreeHash).Append('\n');
+            }
+
+            if (o.IlHash is not null)
+            {
+                anyIl = true;
+                il.Append("== ").Append(label).Append('\n').Append(o.IlHash).Append('\n');
+            }
+
             if (o.CSharp is null) continue;
             anyCSharp = true;
             csharp.Append("== ").Append(label).Append('\n').Append(o.CSharp);
         }
 
         return new(anyCSharp ? csharp.ToString() : null, diagnostics.ToString(),
-            anyClock ? ClockProgram : anyAmbient ? AmbientProgram : anyProgram ? Sha256(program.ToString()) : null, [.. absent]);
+            anyClock ? ClockProgram : anyAmbient ? AmbientProgram : anyProgram ? Sha256(program.ToString()) : null, [.. absent],
+            anyTree ? Sha256(trees.ToString()) : null, anyIl ? Sha256(il.ToString()) : null, families is null ? null : string.Join(',', families));
     }
+
+    /// <summary>Told the path of each assembly an observed compile wrote, before its scratch directory is removed (kb/Work PB6850:
+    /// the member-reference census of drift test D3 reads the population's assemblies through it). Unset, nothing is told.</summary>
+    internal static readonly AsyncLocal<Action<string>?> AssemblySink = new();
+
+    /// <summary>Told each observed compile's scratch directory and driver result, before the directory is removed (kb/Work PB6861: the CIL census reads the image, the PDB and runs the
+    /// program there). A case that compiles several times (a negative fixture's reject-at editions, a continuity cell's two axes) tells it once per compile, in order. Unset, nothing is told.</summary>
+    internal static readonly AsyncLocal<Action<string, CompilerDriver.Result>?> ResultSink = new();
 
     /// <summary>The canonical observation of one driver result whose outputs went to <paramref name="scratch"/>.</summary>
     internal static Observation Observe(string scratch, CompilerDriver.Result r)
     {
+        if (r.Success && !string.IsNullOrEmpty(r.OutputDll) && File.Exists(r.OutputDll)) AssemblySink.Value?.Invoke(r.OutputDll);
+        ResultSink.Value?.Invoke(scratch, r);
         var diagnostics = new StringBuilder();
         diagnostics.Append("outcome=").Append(r.Status).Append('\n');
         foreach (var line in r.CompileOutput)
@@ -263,7 +295,45 @@ public static class ArchOracle
         // named ClockProgram, repeatably, and the differential never carries it (kb/Work PB4333).
         return new(csharp is null ? null : Portable(csharp, scratch), Portable(diagnostics.ToString(), scratch),
             r.Inputs.ReadsCompilationTime && r.Success ? ClockProgram : Ambient(r, scratch) ? AmbientProgram : ProgramDigest(r),
-            AbsentOutside(r, scratch));
+            AbsentOutside(r, scratch), TreeHash(r, scratch), RoslynIlHash(r, scratch), FamiliesUsed(r));
+    }
+
+    /// <summary>The families that built a node of the tree (kb/Work PB6871): the lines of the <c>.families.txt</c> the cold compile wrote beside the tree, ordinal-sorted
+    /// and comma-joined; <c>(none)</c> when the tree holds no node, null when the compile wrote no such file.</summary>
+    private static string? FamiliesUsed(CompilerDriver.Result r)
+    {
+        string? file = r.OutputFiles.FirstOrDefault(f => f.EndsWith(".families.txt", StringComparison.Ordinal));
+        if (file is null) return null;
+        string[] names = [.. File.ReadAllLines(file).Where(l => l.Length > 0).Order(StringComparer.Ordinal)];
+        return names.Length == 0 ? "(none)" : string.Join(',', names);
+    }
+
+    /// <summary>THE EMIT TREE'S HASH (kb/Work PB6856): SHA-256 of the <c>.tree.txt</c> the cold compile wrote beside the assembly
+    /// (<c>RoslynBackend.TreeFile</c>: the checker's verdict, then <c>EmitTreeDump</c>), portable and with the WHEN-COMPILED stamp
+    /// masked as the C# text's is. Null when the compile wrote none (the back end never lowered, or a back end that does not lower through the
+    /// tree).</summary>
+    private static string? TreeHash(CompilerDriver.Result r, string scratch)
+    {
+        string? file = r.OutputFiles.FirstOrDefault(f => f.EndsWith(".tree.txt", StringComparison.Ordinal));
+        if (file is null) return null;
+        string text = File.ReadAllText(file);
+        if (r.Inputs.ReadsCompilationTime) text = WhenCompiledStamp.Replace(text, "<when-compiled>");
+        return Sha256(Portable(text, scratch));
+    }
+
+    /// <summary>THE ROSLYN-IL HASH (kb/Work PB6856; plan r2 section 2): SHA-256 of <see cref="IlDecodedView"/> of the assembly the compile wrote,
+    /// WITHOUT its PDB (the sequence points follow the C# text's layout, which a presentation change moves) and without the MVID (the view never
+    /// renders it), portable as the C# text is (a string constant may name the scratch directory). Two C# texts that compile to one hash differ in
+    /// presentation only. A compilation that read the compile clock has its WHEN-COMPILED stamp masked in the decoded view, as the C# text's
+    /// and the tree's are: the stamp is a string constant (the view quotes it as its <c>ldstr</c> operand), so the rest of the IL is still
+    /// compared, and <c>compare_oracle.py --presentation</c> never accepts a C# change on a placeholder (review R1-1). Null when no assembly
+    /// was written, which <c>--presentation</c> treats as no proof.</summary>
+    private static string? RoslynIlHash(CompilerDriver.Result r, string scratch)
+    {
+        if (!r.Success || string.IsNullOrEmpty(r.OutputDll) || !File.Exists(r.OutputDll)) return null;
+        string view = IlDecodedView.Decode(File.ReadAllBytes(r.OutputDll), pdb: null);
+        if (r.Inputs.ReadsCompilationTime) view = WhenCompiledStamp.Replace(view, "<when-compiled>");
+        return Sha256(Portable(view, scratch));
     }
 
     /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Pipeline.CompilationInputs"/> (kb/Work
@@ -357,7 +427,8 @@ public static class ArchOracle
     /// <summary>
     /// <c>capture --out DIR [--jobs N]</c> compiles every case and writes, under DIR, each case's emitted C#
     /// (<c>&lt;id&gt;.g.cs</c>) and diagnostic stream (<c>&lt;id&gt;.diag.txt</c>), <c>cases.tsv</c> — one line
-    /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics.
+    /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics, the TreeHash, the
+    /// RoslynIlHash (<c>-</c> when none; kb/Work PB6856) and the families of the tree (kb/Work PB6871).
     /// <c>digests --out FILE [--only IDS] [--jobs N]</c> compiles every case (or only those the file IDS names, one id a line) and writes FILE alone, one line per case: id, population,
     /// the C# digest, the diagnostics digest and the PROGRAM digest (<c>-</c> when none, <c>clock</c> for a compilation
     /// that read the compile clock, <c>ambient</c> for one that read another ambient input; <c>!</c> for each when the case
@@ -368,20 +439,33 @@ public static class ArchOracle
     /// token streams (<c>&lt;id&gt;.tokens.txt.gz</c>) and parse-tree shapes (<c>&lt;id&gt;.trees.txt.gz</c>), gzipped (the
     /// NIST programs' streams are large), and <c>cases.tsv</c>: id, population, SHA-256 of the tokens text, SHA-256 of the
     /// trees text (each of the uncompressed text).
+    /// <c>memberrefs --out FILE [--only IDS] [--jobs N]</c> is drift test D3's whole-population census
+    /// (<see cref="MemberReferenceCensus.Run"/>; the nightly's <c>member-census</c> job runs it).
+    /// <c>cil-census --out FILE [--only IDS] [--writers LIST] [--sample N] [--shard K/N] [--no-run] [--jobs N]</c> is the CIL census (kb/Work PB6861, <see cref="Census.CilCensus"/>): one JSON line
+    /// per case, for <c>scripts/arch/cil_census.py</c>; the nightly's <c>cil-census</c> job runs it.
     /// <c>list</c> prints the population (id TAB population) without compiling. Exit 0 on success; 2 on a usage
-    /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw.
+    /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw; 5 when
+    /// <c>memberrefs</c> finds a member reference the generated catalogue lacks.
     /// </summary>
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
         string? verb = args.Length > 0 ? args[0] : null;
-        string? outDir = null, only = null;
+        string? outDir = null, only = null, writers = null;
+        int sample = 1, shard = 0, shards = 1;
+        bool run = true;
+        // child-budget-exempt: the oracle compiles in-process on its own threads (a CLI, started by hand or by arch/*.py), no child process.
         int jobs = Environment.ProcessorCount;
         for (int i = 1; i < args.Length; i++)
         {
             switch (args[i])
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
-                case "--only" when i + 1 < args.Length && verb is "digests" or "parse": only = args[++i]; break;
+                case "--only" when i + 1 < args.Length && verb is "digests" or "parse" or "memberrefs" or "cil-census": only = args[++i]; break;
+                case "--writers" when i + 1 < args.Length && verb is "cil-census": writers = args[++i]; break;
+                case "--sample" when i + 1 < args.Length && verb is "cil-census" && int.TryParse(args[i + 1], out int n) && n > 0: sample = n; i++; break;
+                case "--no-run" when verb is "cil-census": run = false; break;
+                case "--shard" when i + 1 < args.Length && verb is "cil-census" && TryShard(args[i + 1], out shard, out shards): i++; break;
+                // child-budget-exempt: the oracle's own thread count, see `jobs` above.
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
             }
@@ -394,8 +478,8 @@ public static class ArchOracle
             return 0;
         }
 
-        if (verb is not ("capture" or "parse" or "digests") || outDir is null)
-            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR' or 'digests --out FILE'");
+        if (verb is not ("capture" or "parse" or "digests" or "memberrefs" or "cil-census") || outDir is null)
+            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR', 'digests --out FILE', 'memberrefs --out FILE' or 'cil-census --out FILE'");
         if (CompiledProgramCache.Enabled)
         {
             stderr.WriteLine($"error: the compiled-program cache is on; run with {CompiledProgramCache.SwitchVariable}=off");
@@ -409,6 +493,19 @@ public static class ArchOracle
             var wanted = File.ReadAllLines(only).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal);
             cases = [.. cases.Where(c => wanted.Contains(c.Id))];
         }
+
+        if (verb == "cil-census")
+        {
+            // THE CIL CENSUS (kb/Work PB6861; Census/CilCensus.cs): every kept case compiled by each writer. --sample N keeps every Nth case of the id order; --shard K/N keeps the
+            // cases whose position in it is K modulo N, so the N shards partition the population (the nightly's legs).
+            if (sample > 1) cases = [.. cases.Where((_, i) => i % sample == 0)];
+            if (shards > 1) cases = [.. cases.Where((_, i) => i % shards == shard)];
+            var options = new Census.CensusOptions { Run = run, Writers = writers is null ? ["csharp", "cecil", "srm"] : [.. writers.Split(',')] };
+            return Census.CilCensus.Run(cases, jobs, options, outDir, stdout);
+        }
+
+        if (verb == "memberrefs")
+            return MemberReferenceCensus.Run(cases, jobs, MemberReferenceCensus.Catalogued(), outDir, stdout);
 
         var lines = new string[cases.Count];
         var failures = new System.Collections.Concurrent.ConcurrentBag<string>();
@@ -453,7 +550,7 @@ public static class ArchOracle
             Directory.CreateDirectory(Path.GetDirectoryName(stem)!);
             File.WriteAllText(stem + ".diag.txt", o.Diagnostics);
             if (o.CSharp is not null) File.WriteAllText(stem + ".g.cs", o.CSharp);
-            lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}";
+            lines[i] = $"{c.Id}\t{c.Population}\t{(o.CSharp is null ? "-" : Sha256(o.CSharp))}\t{Sha256(o.Diagnostics)}\t{o.TreeHash ?? "-"}\t{o.IlHash ?? "-"}\t{o.Families ?? "-"}";
         });
 
         if (!failures.IsEmpty)
@@ -468,10 +565,19 @@ public static class ArchOracle
         return 0;
     }
 
+    /// <summary>Whether <paramref name="text"/> is <c>K/N</c> with 0 &lt;= K &lt; N.</summary>
+    private static bool TryShard(string text, out int shard, out int shards)
+    {
+        shard = 0;
+        shards = 1;
+        string[] parts = text.Split('/');
+        return parts.Length == 2 && int.TryParse(parts[0], out shard) && int.TryParse(parts[1], out shards) && shards > 0 && shard >= 0 && shard < shards;
+    }
+
     private static int Usage(TextWriter stderr, string message)
     {
         stderr.WriteLine($"error: {message}");
-        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N]");
+        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N] | cil-census --out FILE [--only IDS] [--writers csharp,cecil,srm] [--sample N] [--shard K/N] [--no-run] [--jobs N]");
         return 2;
     }
 

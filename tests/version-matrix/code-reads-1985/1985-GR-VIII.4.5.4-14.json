@@ -86,5 +86,12 @@
   "evidence": "Read KeyedIoEmitter.cs#EmitRead: the RRN store (arith.StoreArith of FileRelativeSlot) is in SuccessSteps, guarded by rd.Kind != Random, inside IoStatusClass.Successful (st[0]=='0', so a GR16 04 also stores). r4dyn.cob --std 85 (runs/r4dyn-002): sequential access, RELATIVE KEY PIC 99 COMP: C1 00 02, C4 00 99 (largest fitting), C5-END 14 with key kept 99, C6 46 key kept 99; dynamic READ NEXT after random READ: B2 00 0008; failed READ NEXT 46 leaves key 0003. A 04 could not be produced (two FDs of different sizes on one file give OPEN 39, runs/r14len-001), so the 04 arm is from the code only. Later-edition READ phrases refused at 85 (r4late-001: COBOL0900 x5, COBOL0864 for KEY on relative). cite: OK §1985:VIII.4.5.4 GR14 the text is in GR14.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

@@ -55,7 +55,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
     public void SuiteTest_IsNoWorseThanItsVerdictAllows(string edition, string id)
     {
         SuiteTest test = SuiteManifest.Manifest.Editions[edition][id];
-        SuiteResult result = ConformanceSuiteRunner.Judge(edition, test);
+        SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement (kb/Work PB6829)
         Assert.True(result.Verdict is ConformanceSuiteRunner.Pass or ConformanceSuiteRunner.NotApplicable,
             $"[{edition}/{test.Clause}/{id}] {result.Verdict}: {result.Reason}");
     }

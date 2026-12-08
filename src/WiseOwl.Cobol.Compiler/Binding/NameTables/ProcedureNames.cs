@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
@@ -75,8 +76,9 @@ internal sealed class ProcedureNames(ElementEntries entries)
     /// <summary>The procedure-name <paramref name="written"/> denotes from <paramref name="site"/>: a <see cref="ParagraphDefinition"/>
     /// or a <see cref="SectionInfo"/>, the <see cref="ProcedureCandidates"/> when it denotes several, or null when it denotes none.
     /// ⛔ THE ONE §2023:8.4.2.2 procedure-name resolution, one body for every scope (kb/Work PB390, PB466): an explicit
-    /// <c>IN/OF section-name</c> qualifier resolves against that section's own paragraphs (§2023:8.4.2.2.2 format 4), and the
-    /// qualifier must itself identify one section, since a section-name takes no qualifier of its own. Unqualified: first a
+    /// <c>IN/OF section-name</c> qualifier resolves against the paragraphs of EVERY section carrying that name (§2023:8.4.2.2.2 format 4;
+    /// §1985:IV.4.3.8.1 SRL2.1 tests the whole reference, "a sequence of qualifiers which precludes any ambiguity of reference", so a
+    /// duplicated section-name qualifies a paragraph that lies in one of them: kb/Work PB6498). Unqualified: first a
     /// paragraph of the CONTAINING section (§2023:8.4.2.2.1 SR6, valid while that section declares it once: §2023:8.4.2.2.3 SR7,
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", tested here at the reference because
     /// an unreferenced duplicate is legal), then the whole source element, where rule 1 decides over paragraphs and sections
@@ -89,13 +91,8 @@ internal sealed class ProcedureNames(ElementEntries entries)
         if (qualifier is not null)
         {
             CobolName q = NameKeys.Key(qualifier);
-            if (!scope.Sections.TryResolve(q, out var section)) return null;
-            if (scope.Sections.IsDuplicated(q))
-                return new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, qualifier, [], scope.Sections.Definitions(q), null));
-            if (ParagraphsIn(section) is not { } inSection || !inSection.TryResolve(name, out var qualified)) return null;
-            return inSection.IsDuplicated(name)
-                ? new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, inSection.Definitions(name), [], section))
-                : Paragraph(qualified);
+            if (!scope.Sections.TryResolve(q, out _)) return null;
+            return QualifiedParagraph(scope, q, name, head);
         }
 
         if (site.Section is { } containing && ParagraphsIn(containing) is { } local && local.TryResolve(name, out var inContaining))
@@ -110,6 +107,45 @@ internal sealed class ProcedureNames(ElementEntries entries)
                 scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
         if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Paragraph(paragraph);
         return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, entries.EntryOf(named)) : null;
+    }
+
+    /// <summary>The paragraph <c>name IN q</c> denotes (§2023:8.4.2.2.2 format 4): the paragraphs named <paramref name="name"/> in every
+    /// section named <paramref name="q"/>. Exactly one is that paragraph; none is null; several are ambiguous, which no qualifier
+    /// separates, since a paragraph-name takes only its section-name and every candidate carries it. Several in ONE section is
+    /// §2023:8.4.2.2.3 SR7's duplicate; several across sections is a nonunique paragraph reference (kb/Work PB6498).</summary>
+    private ProcedureIdentification? QualifiedParagraph(ProcedureScope scope, CobolName q, CobolName name, string head)
+    {
+        var sections = scope.Sections.Definitions(q);
+        var paragraphs = new List<ParagraphDefinition>();
+        SectionInfo? only = null;
+        bool oneSection = true;
+        foreach (var section in sections)
+        {
+            if (ParagraphsIn(section) is not { } inSection) continue;
+            var here = inSection.Definitions(name);
+            if (here.Count == 0) continue;
+            if (only is not null) oneSection = false;
+            only = section;
+            paragraphs.AddRange(here);
+        }
+        if (paragraphs.Count == 0) return null;
+        if (paragraphs.Count == 1) return Paragraph(paragraphs[0]);
+        return oneSection
+            ? new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, paragraphs, [], only))
+            : new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.QualifiedParagraph, head, paragraphs, [], sections[0]));
+    }
+
+    /// <summary>Whether <paramref name="name"/> is declared as a paragraph-name or a section-name in the scope of the method whose DATA scope is
+    /// <paramref name="active"/> (the program's when null), whatever its qualifiers reach: a declaration question that chooses between two
+    /// MESSAGES (a name of the wrong kind, a name no scope shows), never which declaration a reference names. A method's procedure-names are
+    /// its own (§2023:8.4.6.1), so a name only a sibling method declares is not declared here.</summary>
+    internal bool Declares(string name, OoMethodDataScope? active)
+    {
+        ProcedureScope? scope = active is null ? _procedures
+            : _methodProcedures.FirstOrDefault(m => ReferenceEquals(m.Key.Data, active)).Value;
+        if (scope is null) return false;
+        CobolName key = NameKeys.Key(name);
+        return scope.Paragraphs.CountOf(key) + scope.Sections.CountOf(key) > 0;
     }
 
     /// <summary>The one paragraph a procedure-name identifies, with the entry its definition made.</summary>

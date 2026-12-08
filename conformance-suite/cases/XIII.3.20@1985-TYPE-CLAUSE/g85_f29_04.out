@@ -5,17 +5,17 @@ U-CHK
 U-DE 1
 U-DE 2
 U-DE 4
-U-CFK 07
+U-CFK  7
 U-CHK
 U-DE 8
-U-CFK 08
+U-CFK  8
 U-RF
-LINE 01 [RH    ]
-LINE 02 [CHK   ]
-LINE 03 [DE 1  ]
-LINE 04 [CFK 07]
-LINE 05 [CHK   ]
-LINE 06 [DE 8  ]
-LINE 07 [CFK 08]
-LINE 08 [CFF   ]
-LINE 09 [RF    ]
+LINE  1 [RH    ]
+LINE  2 [CHK   ]
+LINE  3 [DE 1  ]
+LINE  4 [CFK 07]
+LINE  5 [CHK   ]
+LINE  6 [DE 8  ]
+LINE  7 [CFK 08]
+LINE  8 [CFF   ]
+LINE  9 [RF    ]

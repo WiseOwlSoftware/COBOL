@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.3 GR4 - ADD and SUBTRACT CORRESPONDING ignore
       *> REDEFINES, RENAMES, OCCURS and USAGE INDEX subordinates
@@ -48,18 +47,45 @@
            05 X1 PIC 9(3) VALUE 100.
            05 S PIC 9(3) VALUE 100.
            05 T PIC 9(3) VALUE 100.
+       01  A-E1 PIC ZZ9.
+       01  C-E1 PIC ZZ9.
+       01  D-E1 PIC ZZ9.
+       01  F-E1 PIC ZZ9.
+       01  K-E1 PIC ZZ9.
+       01  P-E1 PIC ZZ9.
+       01  X1-E1 PIC ZZ9.
+       01  S-E1 PIC ZZ9.
+       01  T-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE 5 TO D OF G1 (1) D OF G1 (2).
            MOVE 6 TO P OF G1 (1) P OF G1 (2).
            ADD CORRESPONDING G1 TO G2.
-           DISPLAY "ADD A=" A OF G2 " C=" C OF G2 " D=" D OF G2
-               " F=" F OF G2 " K=" K OF G2.
-           DISPLAY "ADD P=" P OF G2 " X1=" X1 OF G2 " S=" S OF G2
-               " T=" T OF G2.
+           MOVE A OF G2 TO A-E1
+           MOVE C OF G2 TO C-E1
+           MOVE D OF G2 TO D-E1
+           MOVE F OF G2 TO F-E1
+           MOVE K OF G2 TO K-E1
+           DISPLAY "ADD A=" A-E1 " C=" C-E1 " D=" D-E1
+               " F=" F-E1 " K=" K-E1.
+           MOVE P OF G2 TO P-E1
+           MOVE X1 OF G2 TO X1-E1
+           MOVE S OF G2 TO S-E1
+           MOVE T OF G2 TO T-E1
+           DISPLAY "ADD P=" P-E1 " X1=" X1-E1 " S=" S-E1
+               " T=" T-E1.
            SUBTRACT CORRESPONDING G1 FROM G2.
-           DISPLAY "SUB A=" A OF G2 " C=" C OF G2 " D=" D OF G2
-               " F=" F OF G2 " K=" K OF G2.
-           DISPLAY "SUB P=" P OF G2 " X1=" X1 OF G2 " S=" S OF G2
-               " T=" T OF G2.
+           MOVE A OF G2 TO A-E1
+           MOVE C OF G2 TO C-E1
+           MOVE D OF G2 TO D-E1
+           MOVE F OF G2 TO F-E1
+           MOVE K OF G2 TO K-E1
+           DISPLAY "SUB A=" A-E1 " C=" C-E1 " D=" D-E1
+               " F=" F-E1 " K=" K-E1.
+           MOVE P OF G2 TO P-E1
+           MOVE X1 OF G2 TO X1-E1
+           MOVE S OF G2 TO S-E1
+           MOVE T OF G2 TO T-E1
+           DISPLAY "SUB P=" P-E1 " X1=" X1-E1 " S=" S-E1
+               " T=" T-E1.
            STOP RUN.

@@ -205,7 +205,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// a duplicated spelling written without the qualifiers that settle it is §2023:8.4.2.2.3 SR1's error — reported
     /// there, and still answered with an (inert) cell so the caller keeps the index-name shape instead of
     /// re-resolving the word as a data-name (kb/Work PB919).</summary>
-    public string? IndexFieldOf(Core.DataReferenceContext dref)
+    public string? IndexFieldOf(Core.DataReferenceContext dref) => IndexRefOf(dref)?.Cell;
+
+    /// <summary>The resolved index-name reference behind <see cref="IndexFieldOf"/> (cell and declaring table), or
+    /// <see langword="null"/> when <paramref name="dref"/> is no index-name reference.</summary>
+    private IndexRef? IndexRefOf(Core.DataReferenceContext dref)
     {
         if (WrittenQualifiedName.Of(dref) is not { } written) return null;
         foreach (var suffix in dref.dataReferenceSuffix())
@@ -215,14 +219,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             if (suffix.qualification() is not { } q || q.ChildCount != 2) return null;
         }
         var ix = ctx.Refs.Names.ResolveIndexName(written, dref);
-        return ix.Outcome is IndexRefOutcome.NotAnIndexName ? null : ix.Cell;
+        return ix.Outcome is IndexRefOutcome.NotAnIndexName ? null : ix;
     }
 
     /// <summary>The receiver an INDEXED BY index-name written as <paramref name="dref"/> is (SET, PERFORM VARYING, SEARCH VARYING), linked to
     /// the index-name's occurrence so the cross-reference finds the store (<see cref="ReferenceResolver.Linked(Bound.SetIndexTarget, Antlr4.Runtime.IToken)"/>);
     /// <see langword="null"/> when it is no index-name (<see cref="IndexFieldOf"/>).</summary>
     public SetIndexTarget? IndexTargetOf(Core.DataReferenceContext dref) =>
-        IndexFieldOf(dref) is { } ix ? ctx.Refs.Linked(new SetIndexTarget(ix), dref.Start) : null;
+        IndexRefOf(dref) is { } ix ? ctx.Refs.Linked(new SetIndexTarget(ix.Cell, ix.Decl?.Table.Occurs), dref.Start) : null;
 
     // ── Operands & expressions ─────────────────────────────────────────────────────────────────────────────
 
@@ -404,13 +408,34 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
             return BoundOperandError.Refused(ctx.Edition, $"ALL {symWord.GetText()}");
         }
-        if (fig.zeroWord() is not null) return new BoundFigurative('Z');
-        if (fig.spaceWord() is not null) return new BoundFigurative('S');
-        if (fig.highValueWord() is not null) return new BoundFigurative('H');
-        if (fig.lowValueWord() is not null) return new BoundFigurative('L');
-        if (fig.quoteWord() is not null) return new BoundFigurative('Q');
+        if (fig.zeroWord() is not null) return FigurativeOperand('Z');
+        if (fig.spaceWord() is not null) return FigurativeOperand('S');
+        if (fig.highValueWord() is not null) return FigurativeOperand('H');
+        if (fig.lowValueWord() is not null) return FigurativeOperand('L');
+        if (fig.quoteWord() is not null) return FigurativeOperand('Q');
         return BoundOperandError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
     }
+
+    /// <summary>⛔ THE ONE PRODUCER OF A WRITTEN FIGURATIVE CONSTANT (kb/Work PB6322): the operand of <paramref name="kind"/>, with
+    /// the digit its character is in the program's alphanumeric and national collating sequences when it is one (§2023:8.3.3.6.4
+    /// GR2 repeats that character, GR6/GR7 read it from the receiver's class's sequence; kb/Work PB5677) — the bind-time facts
+    /// <see cref="MoveClassifier.SendsNumber"/> reads, so no later phase re-derives the fill character to decide what kind of
+    /// store it is.</summary>
+    internal BoundFigurative FigurativeOperand(char kind)
+    {
+        var literals = ctx.Data.LiteralEnv;
+        return new(kind)
+        {
+            AlphanumericDigit = FillDigit(kind, literals, PicCategory.Alphanumeric),
+            NationalDigit = FillDigit(kind, literals, PicCategory.National),
+            Fills = new FigurativeFills(literals.FigurativeCharacter(kind, PicCategory.Alphanumeric), literals.FigurativeCharacter(kind, PicCategory.National),
+                literals.FigurativeCharacter(kind, PicCategory.Boolean)),
+        };
+    }
+
+    /// <summary>The figurative's fill character in the <paramref name="context"/> sequence when it is a digit, else null.</summary>
+    private static char? FillDigit(char kind, LiteralEnvironment literals, PicCategory context) =>
+        kind is 'H' or 'L' or 'Q' && literals.FigurativeCharacter(kind, context) is var c and >= '0' and <= '9' ? c : null;
 
     /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1a test: "If the literal is restricted to a numeric literal, the only
     /// figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase." The grammar has a distinct
@@ -880,8 +905,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <see cref="ReceivingFormBar"/> (the reference's FORM, asked before resolution) and
     /// <see cref="ReceivingPlaceBar"/> (the resolved PLACE), which this chokepoint REPORTS and
     /// <see cref="PermitsReceiving"/> only ASKS — so the two can never disagree about which items are
-    /// receivable.</para></summary>
-    public Place? ResolveReceiving(Core.DataReferenceContext dref)
+    /// receivable.</para>
+    /// <para><paramref name="admitsWholeDynamicTable"/>: the position admits a whole dynamic-capacity table written with no
+    /// subscript (INITIALIZE's identifier-1, §2023:14.9.20.4 GR10), which resolves to the whole table
+    /// (<c>ReferenceResolver.ResolveAdmittingWholeDynamicTable</c>) and meets the same form and place bars as every other
+    /// receiver (kb/Work PB6229).</para></summary>
+    public Place? ResolveReceiving(Core.DataReferenceContext dref, bool admitsWholeDynamicTable = false)
     {
         // ⛔ EVERY REFUSAL BELOW STANDS AT THE RECEIVER (kb/Work PB4406, the post-resolution half of PB4383): the form
         // and place bars and the deferred-shape error are raised here, after ResolveImpl's own scope has closed, so a
@@ -897,7 +926,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // replaced (COBOL0899 "not yet implemented", the compiler conceding the construct was legal) could
         // not be repaired verb by verb. The report is resolved by the SAME method the sending side uses.
         if (dref.PAGE_COUNTER() is not null) return host.Rw.CounterPlace(dref);
-        var answer = ctx.Refs.Resolve(dref);
+        var answer = admitsWholeDynamicTable ? ctx.Refs.ResolveAdmittingWholeDynamicTable(dref) : ctx.Refs.Resolve(dref);
         var place = answer.Place;
         // ⛔ THE ONE RECEIVING CHOKEPOINT NEVER DROPS A RECEIVER SILENTLY (kb/Work PB70): `MOVE "Z" TO OK1 TB(2:1) OK2`
         // used to move into OK1 and OK2 and skip TB without a word — the resolver's unsupported-shape null fell
@@ -1096,9 +1125,28 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 $"'{WrittenSource.Of(dref)}' is a formal parameter of this function and shall not be used as a "
                 + "receiving operand (ISO §2023:13.7.3 SR5); store into the RETURNING item or a WORKING-STORAGE copy");
         // A CONSTANT RECORD's content cannot be modified — neither the record nor any subordinate may be a
-        // receiving operand (ISO §2023:13.18.15.3 SR2 → COBOL1548; DataBinder.ConstantStoreProhibition).
-        return ctx.Data.ConstantStoreProhibition(place, $"receiving operand '{WrittenSource.Of(dref)}'")
+        // receiving operand (ISO §2023:13.18.15.3 SR2 → COBOL1548; ConstantStoreProhibition).
+        return ConstantStoreProhibition(place, $"receiving operand '{WrittenSource.Of(dref)}'")
             is { } constant ? new(DiagnosticCatalog.ConstantAsReceiver.Code, constant) : null;
+    }
+
+    /// <summary>The §2023:13.18.15.3 SR2 receiving-operand prohibition for CONSTANT RECORD content — "Neither the data
+    /// item described by the subject of the entry nor any data item subordinate to the subject of the entry shall be
+    /// specified as a receiving data item". The <c>COBOL1548</c> message when the place is (or is subordinate to)
+    /// a structured constant (<see cref="DataItem.IsWithinConstantRecord"/>), else null. It REPORTS NOTHING: the receiving
+    /// chokepoint reports it, and §2023:8.4.3.2.4 GR5's argument-manner test only asks it (kb/Work PB1418).
+    /// <para>⛔ IT HAS EXACTLY ONE CALL SITE, AND THAT IS THE DESIGN: <see cref="ReceivingPlaceBar"/>, the place half of the
+    /// ONE receiving chokepoint's prohibition table. A verb reaches this rule by RESOLVING ITS RECEIVER through
+    /// <c>ResolveReceiving</c>, never by calling here. INITIALIZE silently destroyed a structured constant at run time for
+    /// as long as it resolved identifier-1 with the plain resolver (kb/Work PB416, which routed it through the chokepoint):
+    /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
+    /// the repair is always the routing.</para></summary>
+    private static string? ConstantStoreProhibition(Place place, string what)
+    {
+        if (!place.Item.IsWithinConstantRecord) return null;
+        DataItem root = place.Item.Root;
+        return $"{what} names a data item of the CONSTANT RECORD '{root.CobolName ?? root.ClrName}' — the content "
+            + "of a structured constant cannot be modified (ISO §2023:13.18.15.3 SR2)";
     }
 
     /// <summary>The arithmetic RESULTANT category screen (kb/Work PB128): every arithmetic statement's syntax
@@ -1145,7 +1193,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         string actual = p is RefModPlace ? $"a reference-modified slice (category {ItemCategory.CategoryName(p)}, "
                 + $"{ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6")})"
             : p.Item.IsGroup ? "a group item"
-            : pic is { Usage: Usage.Index } ? $"an index data item ({ctx.Edition.Edition.Cite("§1985:VI.5.14.3 SR5", "§2023:13.18.60.3 SR10")})"
+            : pic is { Usage: Usage.Index } ? $"an index data item ({ctx.Edition.Edition.CiteByChain("§2023:13.18.60.3 SR10")})"
             : edited ? "a numeric-edited item, which this receiver position does not admit"
             : $"of category {ItemCategory.CategoryName(p) ?? "unknown"}";
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticResultantCategory,
@@ -1162,7 +1210,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     private Receiver ReceiverOf(Place resolved, Core.RoundedPhraseContext? rounded)
     {
         ctx.Data.Procedure.ClaimInterleavedReceiver(resolved);
-        return new Receiver(resolved, RoundingOf(rounded));
+        return new Receiver(resolved, RoundingOf(rounded), Rounded: rounded is not null);
     }
 
     /// <summary>Resolve the GIVING resultants (<c>receivingArithmeticOperand</c>s) to <see cref="Receiver"/>s, each
@@ -1254,7 +1302,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// goes stale across a re-entrant descent.</summary>
     private BoundExpr BindExprCore(IParseTree node, OperandContext context) => node switch
     {
-        Core.ArithmeticExpressionContext a => BindExprCore(a.GetChild(0), context),
+        Core.ArithmeticExpressionContext a => ctx.OperationArithmetic(a) is { } native
+            ? BindOperation(a, context, native) : BindExprCore(a.GetChild(0), context),
         Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext => BindChain(node, context),
         Core.PowerExpressionContext p => BindPower(p, context),
         Core.UnaryExpressionContext u => u.primaryExpression() is { } pr ? BindExprCore(pr, context)
@@ -1265,6 +1314,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         Core.DataReferenceContext d => RefExpr(d, context),
         _ => BindOperandExprCore(node, context),   // operand wrappers (sendingOperand, arithmeticPhraseOperand, …)
     };
+
+    /// <summary>An arithmetic expression that is an operation of its own under ARITHMETIC IS STANDARD, bound under the arithmetic
+    /// its own operands put in force and stamped with it (§2002:8.8.1.3; <see cref="BinderContext.OperationArithmetic"/>).</summary>
+    private BoundExpr BindOperation(Core.ArithmeticExpressionContext a, OperandContext context, bool native)
+    {
+        using var arithmetic = ctx.InOperationArithmetic(native);
+        return BindExprCore(a.GetChild(0), context) with { NativeArithmeticOperation = native };
+    }
 
     /// <summary>A numeric literal expression from a <c>literal</c> node, mapping a figurative ZERO (incl. <c>ALL ZEROS</c>)
     /// to <c>0</c> (ISO §2023:8.3.3.6.3 SR1a / §2023:8.3.3.6.4 GR4 — ZERO is the one figurative a numeric literal admits, and it is the numeric value 0); a non-numeric figurative (SPACE / HIGH-VALUE / …)
@@ -1287,10 +1344,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A COMPUTE right side that parsed as a boolean-expression but is a sole figurative ZERO
     /// (<see cref="ComputeFormats.SoleFigurativeZero"/>), read as the Format 1 arithmetic expression §2023:8.8.1.1 makes it:
     /// through the ONE numeric-context reading every arithmetic operand takes, so <c>ALL ZERO</c> meets the same
-    /// §2023:8.3.3.6.3 SR1a edition gate as in <c>ADD ALL ZERO TO X</c> (kb/Work PB1415; PB3830 review R2-1).</summary>
-    internal BoundExpr ComputeZeroOperand(Core.NonNumericLiteralContext zero) =>
-        NonNumericInNumericContext(zero, zero.GetText(), positionRule: null)
-        ?? throw new InvalidOperationException("a sole figurative ZERO right side has no nonnumeric-literal node");
+    /// §2023:8.3.3.6.3 SR1a edition gate as in <c>ADD ALL ZERO TO X</c> (kb/Work PB1415; PB3830 review R2-1).
+    /// <para>Below COBOL-2002 the same reading takes EVERY sole nonnumeric-literal right side (<c>COMPUTE A = "5"</c>,
+    /// <c>= SPACE</c>, <c>= ALL "1"</c>): 1985 has no boolean COMPUTE, so the parse's boolean alternative is no Format 2
+    /// there and the operand is refused as the non-numeric arithmetic operand it is (§1985:VI.6.2.1; kb/Work PB6851).</para></summary>
+    internal BoundExpr ComputeSoleLiteralOperand(Core.NonNumericLiteralContext literal) =>
+        NonNumericInNumericContext(literal, literal.GetText(), positionRule: null)
+        ?? throw new InvalidOperationException("a sole COMPUTE literal right side has no nonnumeric-literal node");
 
     /// <summary>⛔ THE ONE NUMERIC READING OF THE FIGURATIVE ZERO AS AN ARITHMETIC OPERAND (ISO §2023:8.8.1.1: "the
     /// figurative constant ZERO (ZEROS, ZEROES)"), for both forms the parse gives it: the figurative-constant node of a
@@ -1440,7 +1500,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             if (!inRange)
                 ctx.Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': its value lies outside "
                     + "the implementor-defined exponent range for a floating-point literal — the decimal128 range, about "
-                    + "1E-6176 to 9.99E+6144 (ISO §2023:8.3.3.3.3 r3; §2023:8.8.1.5.2 r2; CONFORMANCE.md §7)");
+                    + "1E-6176 to 9.99E+6144 (ISO §2023:8.3.3.3.3 SR3; §2023:8.8.1.5.2 r2; CONFORMANCE.md §7)");
             return text;
         }
         return text;

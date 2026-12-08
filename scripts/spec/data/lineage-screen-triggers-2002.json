@@ -8,7 +8,7 @@
   "gives; `measured-only: true` flags nothing and is scored against the labels. `pending`: the judgment of a changed or",
   "removed 2002 pending clause (its counterpart where the title match is wrong, the 2002 clauses whose rules rest on it,",
   "the words that invoke it, why); a changed clause with no judgment flags every pair under it and every pair naming its",
-  "title. `behaviours`: the 2002 clauses of each compiler dialect behaviour that differs between 2002 and 2023; one with",
+  "title. Since the 2002 mint (kb/Work PB5456) no 2002 clause is pending, so it holds no judgment. `behaviours`: the 2002 clauses of each compiler dialect behaviour that differs between 2002 and 2023; one with",
   "no entry flags every pair. `holds`: pairs held by evidence no text shows (the S1 run's refusals of a construct the",
   "rule names)."
  ],
@@ -158,201 +158,7 @@
    "reason": "the rule defers to other rules, whose content it does not state"
   }
  ],
- "pending": {
-  "8.5.3": {
-   "governs": [],
-   "invokes": [
-    "zero-length|\\btype\\b|typedef|alignment|aligned"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for data representation: types, zero-length items, alignment (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.5.4": {
-   "governs": [],
-   "invokes": [
-    "zero-length|\\btype\\b|typedef|alignment|aligned"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for data representation: types, zero-length items, alignment (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.8.1.1": {
-   "governs": [
-    "15"
-   ],
-   "invokes": [
-    "arithmetic|standard intermediate|rounded|size error|truncat|significant digit|compile-time|constant entry|sum clause|\\bas\\b literal"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for standard arithmetic (2023 has no standard intermediate data item: §2002:8.8.1.3.2 truncates to 32 significant digits) (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.8.1.3.1": {
-   "governs": [
-    "15"
-   ],
-   "invokes": [
-    "arithmetic|standard intermediate|rounded|size error|truncat|significant digit|compile-time|constant entry|sum clause|\\bas\\b literal"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for standard arithmetic (2023 has no standard intermediate data item: §2002:8.8.1.3.2 truncates to 32 significant digits) (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.8.1.3.6": {
-   "governs": [
-    "15"
-   ],
-   "invokes": [
-    "arithmetic|standard intermediate|rounded|size error|truncat|significant digit|compile-time|constant entry|sum clause|\\bas\\b literal"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for standard arithmetic (2023 has no standard intermediate data item: §2002:8.8.1.3.2 truncates to 32 significant digits) (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.8.2": {
-   "governs": [],
-   "invokes": [
-    "relation condition|comparison|compared|boolean expression"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for comparison and boolean expressions (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.8.4.1.1": {
-   "governs": [],
-   "invokes": [
-    "relation condition|comparison|compared|boolean expression"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for comparison and boolean expressions (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "8.8.4.2.4": {
-   "governs": [],
-   "invokes": [
-    "relation condition|comparison|compared|boolean expression"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for comparison and boolean expressions (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "9.1.12": {
-   "governs": [],
-   "invokes": [
-    "i-o status|invalid key|at end condition|status key|file status|permanent error|logic error"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the I-O status values and the invalid key condition (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589).",
-   "counterpart": "9.1.13"
-  },
-  "9.1.12.1": {
-   "governs": [],
-   "invokes": [
-    "i-o status|invalid key|at end condition|status key|file status|permanent error|logic error"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the I-O status values and the invalid key condition (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "9.1.12.2": {
-   "governs": [],
-   "invokes": [
-    "i-o status|invalid key|at end condition|status key|file status|permanent error|logic error"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the I-O status values and the invalid key condition (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "9.1.12.5": {
-   "governs": [],
-   "invokes": [
-    "i-o status|invalid key|at end condition|status key|file status|permanent error|logic error"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the I-O status values and the invalid key condition (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "9.1.12.9": {
-   "governs": [],
-   "invokes": [
-    "i-o status|invalid key|at end condition|status key|file status|permanent error|logic error"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the I-O status values and the invalid key condition (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "9.1.13": {
-   "governs": [],
-   "invokes": [
-    "i-o status|invalid key|at end condition|status key|file status|permanent error|logic error"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the I-O status values and the invalid key condition (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "9.3.5": {
-   "governs": [],
-   "invokes": [
-    "method|invoke"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for method invocation (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.2.1.2.1": {
-   "governs": [],
-   "invokes": [
-    "run unit|initial state|terminat|transfer of control"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for transfers of control and run unit termination (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.3": {
-   "governs": [],
-   "invokes": [
-    "run unit|initial state|terminat|transfer of control"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for transfers of control and run unit termination (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.8": {
-   "governs": [],
-   "invokes": [
-    "zero-length|\\btype\\b|typedef|alignment|aligned"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for data representation: types, zero-length items, alignment (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.10": {
-   "governs": [],
-   "invokes": [
-    "run unit|initial state|terminat|transfer of control"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for transfers of control and run unit termination (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.12.1.2": {
-   "governs": [],
-   "invokes": [
-    "\\bec-|exception condition|exception object|declarative|fatal"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for exception handling (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.12.1.3": {
-   "governs": [],
-   "invokes": [
-    "\\bec-|exception condition|exception object|declarative|fatal"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for exception handling (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.5.12.2": {
-   "governs": [],
-   "invokes": [
-    "\\bec-|exception condition|exception object|declarative|fatal"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for exception handling (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.6.4": {
-   "governs": [],
-   "invokes": [
-    "size error|arithmetic statement|corresponding"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the size error condition and the arithmetic statements (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "14.6.6": {
-   "governs": [],
-   "invokes": [
-    "size error|arithmetic statement|corresponding"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for the size error condition and the arithmetic statements (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "15": {
-   "governs": [
-    "15"
-   ],
-   "invokes": [
-    "intrinsic function|function-identifier"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for intrinsic function evaluation (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  },
-  "15.1": {
-   "governs": [
-    "15"
-   ],
-   "invokes": [
-    "intrinsic function|function-identifier"
-   ],
-   "why": "Seeded from the P0 prototype's trigger for intrinsic function evaluation (measure8.py); the judgment of this clause alone is the adjudicator's (kb/Work PB5589)."
-  }
- },
+ "pending": {},
  "behaviours": {
   "sum-size-error-raised-at-addition": {
    "sections": [
@@ -376,6 +182,15 @@
     "14.8.47"
    ],
    "why": "the SELECT WHEN clause, §2002:13.16.49, evaluated for every WRITE and REWRITE (§2002:14.8.33, §2002:14.8.47) of a FORMAT or CODE-SET file"
+  },
+  "sort-merge-disposes-its-fatal-conditions": {
+   "sections": [
+    "7.2.17",
+    "14.5.12",
+    "14.8.23",
+    "14.8.36"
+   ],
+   "why": "the fatal exception procedure of §2002:14.5.12.1.2, which has no item for a MERGE or SORT statement (§2023:14.6.13.1.3 GR2 is new), as it reaches the MERGE and SORT statements (§2002:14.8.23, §2002:14.8.36) and automatic propagation (§2002:7.2.17)"
   },
   "compile-time-arithmetic-mode": {
    "sections": [
@@ -408,6 +223,13 @@
     "13.14"
    ],
    "why": "the data description entry's syntax rules, §2002:13.14.2, whose SR16 permits no VALUE clause with ANY LENGTH at 2002 (kb/Work PB5708, VCR row 7.118)"
+  },
+  "set-index-outside-table-stored": {
+   "sections": [
+    "14.8.35",
+    "8.4.1.2"
+   ],
+   "why": "the SET statement, §2002:14.8.35, whose index-name Format 1 and Format 2 (GR2a.1, GR3b) make a value outside the table the EC-BOUND-SUBSCRIPT condition (§2002:8.4.1.2.3 GR2) at 2002 (kb/Work PB5674, VCR row 7.136)"
   },
   "exception-statement-is-63-characters": {
    "sections": [
@@ -490,6 +312,21 @@
    ],
    "why": "the floating-point numeric literal, §2002:8.3.1.2.2.2, items 2 and 3, whose significand is 1 through 31 digits and whose exponent has at most three digits at 2002 where 2014 and 2023 allow 36 and four (kb/Work PB5613, PB6039, VCR row 7.132)"
   },
+  "method-resolution-by-signature-match": {
+   "sections": [
+    "9.3.5",
+    "14.7",
+    "14.8.22"
+   ],
+   "why": "method resolution and the INVOKE statement: §2002:9.3.5 binds a method by the method-name alone and §2002:14.8.22.3 GR7c asks §2002:14.7 conformance of the bound method, where §2014:9.3.6 and §2023:9.3.6 bind only an exact or matching method resolution signature (kb/Work PB5686, VCR row 7.134)"
+  },
+  "active-class-raising-agrees-on-factory": {
+   "sections": [
+    "14.8.13",
+    "14.8.17"
+   ],
+   "why": "the EXIT statement, §2002:14.8.13, whose SR5c asks no FACTORY agreement of an ACTIVE-CLASS identifier-1, and the GOBACK statement, §2002:14.8.17, which operates as it does (GR1, GR3, GR4): the agreement is 2014 and later (kb/Work PB5716, VCR row 7.135)"
+  },
   "indexed-read-previous-after-open-at-end": {
    "sections": [
     "14.8.29"
@@ -527,6 +364,21 @@
     "14.8.47"
    ],
    "why": "the RECORD DELIMITER clause, §2002:12.3.4.11, whose method frames a variable-length record; the READ statement, §2002:14.8.29, whose GR13 makes a record outside the minimum and maximum size a record length conflict; and the WRITE statement, §2002:14.8.47, which writes the record at its size: a file the line delimiter frames keeps those rules until 2023 (kb/Work PB5903, VCR row 7.88)"
+  },
+  "io-status-values-outside-2002-list": {
+   "sections": [
+    "9.1.12",
+    "14.8.33",
+    "14.8.47"
+   ],
+   "why": "the I-O status clause, §2002:9.1.12, whose list has no '06', '09', '62' or '71' and whose 9x (§2002:9.1.12.9 GR1) answers a condition the implementor adds; the REWRITE and WRITE statements, §2002:14.8.33 and §2002:14.8.47, whose refusal of a line-framed record holding a character outside the line set is told '99' until 2023 (kb/Work PB5900, VCR row 7.137)"
+  },
+  "numval-f-exponent-rules": {
+   "sections": [
+    "15.56",
+    "15.77"
+   ],
+   "why": "the NUMVAL-F argument format, §2002:15.56.2 AR1 (one to three exponent digits), and TEST-NUMVAL-F, §2002:15.77.3 RV1 (the 4th exponent digit in error, no magnitude leg) at 2002 (kb/Work PB5719, VCR row 7.141)"
   }
  },
  "holds": {

@@ -3,7 +3,6 @@
       *> rules: [FMT-14.9.14.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5272 - at COBOL-85 EXIT PROGRAM must be the last statement of a consecutive sequence of
       *>   IMPERATIVE statements (§1985:X.5.4.3 SR1: "it must appear as the last statement in that sequence").

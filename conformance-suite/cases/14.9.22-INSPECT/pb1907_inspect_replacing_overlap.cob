@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-18, 1985-GR-VI.6.18.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS3. ISO 14.9.22.4 GR18
       *> and Annex A.2 item 21 e): an INSPECT REPLACING whose pattern,

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8-p4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8 p4 (CONCEPT OF COMPUTER INDEPENDENT DATA
       *> DESCRIPTION). An output test: the program must translate and
@@ -29,6 +28,8 @@
        01  D           PIC X(200).
        01  CC.
            02  C       PIC 9(4) OCCURS 200 TIMES.
+       01  C-E1 PIC ZZZ9.
+       01  C-E2 PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE ZERO TO CC.
@@ -38,8 +39,10 @@
                ON OVERFLOW DISPLAY "OVERFLOW"
            END-STRING.
            DISPLAY "B=" B.
-           DISPLAY "C1=" C (1).
-           DISPLAY "C123=" C (123).
+           MOVE C (1) TO C-E1
+           DISPLAY "C1=" C-E1.
+           MOVE C (123) TO C-E2
+           DISPLAY "C123=" C-E2.
            MOVE ALL "2" TO D.
            MOVE "X" TO D (1:1).
            MOVE 1 TO PTR.

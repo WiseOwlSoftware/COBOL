@@ -115,5 +115,12 @@
   "evidence": "r4low-001: PCS by the optional-word form 'SEQUENCE IS AL', ALPHABET AL IS 66 ALSO 1 ALSO 67 \"Q\" (numeric literals, a three-way tie at position 1 with U+0000 not first): VALUE LOW-VALUE = A, MOVE LOW-VALUES = AA, 88 VALUE LOW-VALUE true for A, \"B\" = LOW-VALUE true (same position), contained program's VALUE LOW-VALUE = A. r3rev-001: 65536 THRU 1 gives LOW-VALUE U+FFFF. r5sn-002: LOW-VALUES THRU \"@\" first in the PCS gives procedure LOW-VALUE U+0000. cite.py: 'OK  §1985:VI.4.5.4 GR6  (4.5.4 General Rules)  the text is in GR6'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/FigurativeConstants.cs#FillChar",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+   "digest": "4d20713754845cae5e47bd32920aebcaf140a34511bfb2a289c12280813d42fa"
+  }
+ ]
 }

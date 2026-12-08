@@ -78,5 +78,12 @@
   "verdict": "CONFORMS",
   "reason": "The 1989 text asks for an approximation and leaves its precision to the implementor; the register documents the returned value.",
   "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-10.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "digest": "7a6ac7e0b0f2b0bd1339960f4f8f0315c533af324943e641444d2daf3d465bee"
+  }
+ ]
 }

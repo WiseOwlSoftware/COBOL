@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR4 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -27,6 +26,7 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -61,10 +61,12 @@
            MOVE SPACES TO IN-S1 IN-S2 IN-S3.
            MOVE "HOURLY" TO IN-S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "PAYQ HOURLY " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "PAYQ HOURLY " IN-STAT " " IN-CNT-E.
            MOVE "SALARY" TO IN-S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "PAYQ SALARY " IN-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "PAYQ SALARY " IN-STAT " " IN-CNT-E.
            MOVE "BONUS" TO IN-S1.
            ACCEPT CIN MESSAGE COUNT.
            DISPLAY "PAYQ BONUS  " IN-STAT.

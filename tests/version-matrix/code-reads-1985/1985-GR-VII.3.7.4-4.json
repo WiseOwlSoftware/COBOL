@@ -94,5 +94,12 @@
   "evidence": "Attacked GR4 through GR7b's timing, which the reader's lt01 left open for the END-OF-PAGE path: lteop.cob at --std 85 (LINAGE 2 LINES TOP TOPN OF CTL, TOPN 1 at OPEN; the EOP imperative MOVEs 4 to TOPN; later overflow without EOP): medium lines 1 blank, 2 A1, 3 A2, 4 blank, 5 A3, 6 A4, 7-10 blank, 11 A5 and 'EOP1 LC 1', i.e. page 2 took the value at the overflow (1), not the one the imperative set after repositioning (§1985:VII.4.7.4 GR18), and page 3 took 4; a qualified data-name-3 works. PB: TOPB 2 at OPEN then 0, first WRITE BEFORE ADVANCING PAGE: lines 1-2 margin, 3 B1, 4 blank, 5 B2 (page 2 margin 0). ltfs.cob data-name-3 in another file's FILE SECTION record (1985 SR1 does not restrict the section): accepted, 2 at OPEN gives lines 1-2 blank, A1 line 3, 0 at the overflow gives A2 on line 4. ltext.cob OPEN EXTEND of a LINAGE file refused COBOL2372 (§1985:VII.4.3.3 SR3), so no unspecified margin path exists. LINAGE-COUNTER reads 1 after the reposition. Note the compiler places the first WRITE AFTER ADVANCING 1 on body line 2 (LINAGE-COUNTER set to 1 at OPEN, then advanced), consistent with GR9c/d; that is a WRITE/LINAGE-COUNTER matter, not GR4's margin size. cite.py: 'OK  §1985:VII.3.7.4 GR4  (║3.7.4 General Rules║)  the text is in GR4'; 'OK  §1985:VII.3.7.4 GR7b  (║3.7.4 General Rules║)  the text is in GR7b'; 'OK  §1985:VII.4.7.4 GR18  (4.7.4 General Rules)  the text is in GR18'; 'OK  §1985:VII.4.3.3 SR3  (4.3.3 Syntax Rules)  the text is in SR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  }
+ ]
 }

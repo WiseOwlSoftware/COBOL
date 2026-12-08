@@ -58,7 +58,7 @@ public sealed class FixedFormRecordDriftTests
     [Fact]
     public void TheReadLanding_AsksTheOneFileModelPredicate()
     {
-        Assert.True(MemberAsks(Compiler("CodeGen", "Verbs", "SequentialIoEmitter.cs"), "public void EmitRecordAreaStore(",
+        Assert.True(MemberAsks(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs")), "public void EmitRecordAreaStore(",
                 "FixedFormRecords"),
             "SequentialIoEmitter.EmitRecordAreaStore (every READ organization and the sort RETURN route through it) must "
             + "ask FileModel.FixedFormRecords, or a record read from a fixed-length file is split by the take step with its padding.");

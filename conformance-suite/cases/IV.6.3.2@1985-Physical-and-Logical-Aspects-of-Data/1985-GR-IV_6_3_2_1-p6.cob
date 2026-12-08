@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.3.2.1-p6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.3.2.1 p6 (Physical and Logical Aspects of Data
       *> Description). An output test: the program must translate and

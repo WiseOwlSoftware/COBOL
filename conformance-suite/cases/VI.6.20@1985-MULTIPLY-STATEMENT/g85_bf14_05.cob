@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.20.4-1, 1985-GR-VI.6.20.4-2, 1985-GR-VI.6.20.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.20.4 GR1 - format 1: identifier-1 is stored in a
       *> temporary that multiplies each identifier-2 left to right. L1
@@ -33,23 +32,42 @@
        01 V2 PIC 9 VALUE 3.
        01 P PIC 99 VALUE 5.
        01 W PIC 99 VALUE 50.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  C-E PIC Z9.
+       01  X-E PIC Z9.
+       01  Y-E PIC Z9.
+       01  V-E PIC X.
+       01  V2-E PIC X.
+       01  P-E PIC Z9.
+       01  W-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MULTIPLY A BY A B C.
-           DISPLAY "L1 " A " " B " " C.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE C TO C-E
+           DISPLAY "L1 " A-E " " B-E " " C-E.
            MULTIPLY 6 BY 7 GIVING X Y.
-           DISPLAY "L2 " X " " Y.
+           MOVE X TO X-E
+           MOVE Y TO Y-E
+           DISPLAY "L2 " X-E " " Y-E.
            MULTIPLY 3 BY 4 GIVING ED.
            DISPLAY "L3 " ED.
            MULTIPLY V BY 3 GIVING V X.
-           DISPLAY "L4 " V " " X.
+           MOVE V TO V-E
+           MOVE X TO X-E
+           DISPLAY "L4 " V-E " " X-E.
            MULTIPLY 1.5 BY V2 ROUNDED.
-           DISPLAY "L5 " V2.
+           MOVE V2 TO V2-E
+           DISPLAY "L5 " V2-E.
            MULTIPLY 10 BY P W
                ON SIZE ERROR DISPLAY "L6 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L6 NO SIZE ERROR"
            END-MULTIPLY.
-           DISPLAY "L7 " P " " W.
+           MOVE P TO P-E
+           MOVE W TO W-E
+           DISPLAY "L7 " P-E " " W-E.
            MULTIPLY 2 BY 4 GIVING X
                ON SIZE ERROR DISPLAY "L8 SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "L8 NO SIZE ERROR"
@@ -58,6 +76,7 @@
                MULTIPLY 2 BY X
                    ON SIZE ERROR DISPLAY "L9 SIZE ERROR"
                END-MULTIPLY
-               DISPLAY "L9 " X
+               MOVE X TO X-E
+               DISPLAY "L9 " X-E
            END-IF.
            STOP RUN.

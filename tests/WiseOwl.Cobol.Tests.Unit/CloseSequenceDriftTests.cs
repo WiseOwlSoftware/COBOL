@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CloseSequenceDriftTests
 {
     private static IEnumerable<(string File, InvocationExpressionSyntax Call)> RuntimeApiCalls(string member) =>
-        Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler"), "*.cs", SearchOption.AllDirectories)
+        new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f)).GetCompilationUnitRoot()
@@ -74,7 +74,7 @@ public sealed class CloseSequenceDriftTests
     public void TheOneClose_StoresTheStatus_AndTheImplicitCloseUsesIt_WithNoUseHook()
     {
         var root = CSharpSyntaxTree.ParseText(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SequentialIoEmitter.cs"))).GetCompilationUnitRoot();
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SequentialIoEmitter.cs"))).GetCompilationUnitRoot();
         MethodDeclarationSyntax Method(string name) =>
             root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == name);
         static IEnumerable<string> Called(SyntaxNode body) =>
@@ -93,7 +93,7 @@ public sealed class CloseSequenceDriftTests
         Assert.Equal("null", reach.ArgumentList.Arguments.Last().Expression.ToString());
 
         var program = CSharpSyntaxTree.ParseText(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "ProgramClassEmitter.cs"))).GetCompilationUnitRoot();
+            TestRepo.Src("WiseOwl.Cobol.Lowering", "ProgramClassEmitter.cs"))).GetCompilationUnitRoot();
         var emitProgramClass = program.DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(m => m.Identifier.ValueText == "EmitProgramClass");
         Assert.Contains("EmitImplicitClose", Called(emitProgramClass));

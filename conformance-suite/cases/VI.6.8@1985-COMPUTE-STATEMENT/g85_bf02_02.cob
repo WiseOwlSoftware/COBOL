@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.8.4-1, 1985-GR-VI.6.8.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.8.4 GR1 - an arithmetic expression that is a single
       *> identifier (GR1-A, GR1-C) or a single literal (GR1-B, GR1-D) sets
@@ -27,23 +26,32 @@
        01  WS-CE  PIC 9.99.
        01  WS-S   PIC 99 VALUE 42.
        01  WS-N   PIC S9(3) SIGN IS LEADING SEPARATE VALUE 0.
+       01  WS-B-E PIC Z9.
+       01  WS-N-E PIC +999.
+       01  WS-A-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE WS-B = WS-S.
-           DISPLAY "GR1-A " WS-B.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "GR1-A " WS-B-E.
            COMPUTE WS-C = 1.25.
            MOVE WS-C TO WS-CE.
            DISPLAY "GR1-B " WS-CE.
            COMPUTE WS-D = WS-S.
            DISPLAY "GR1-C [" WS-D "]".
            COMPUTE WS-N = -17.
-           DISPLAY "GR1-D " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "GR1-D " WS-N-E.
            COMPUTE WS-A WS-B = WS-A + 1.
-           DISPLAY "GR2-A " WS-A " " WS-B.
+           MOVE WS-A TO WS-A-E
+           MOVE WS-B TO WS-B-E
+           DISPLAY "GR2-A " WS-A-E " " WS-B-E.
            COMPUTE WS-B WS-C WS-D = 10 / 4.
            MOVE WS-C TO WS-CE.
-           DISPLAY "GR2-B " WS-B " " WS-CE " [" WS-D "]".
+           MOVE WS-B TO WS-B-E
+           DISPLAY "GR2-B " WS-B-E " " WS-CE " [" WS-D "]".
            COMPUTE WS-B ROUNDED WS-C = 7 / 2.
            MOVE WS-C TO WS-CE.
-           DISPLAY "GR2-C " WS-B " " WS-CE.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "GR2-C " WS-B-E " " WS-CE.
            STOP RUN.

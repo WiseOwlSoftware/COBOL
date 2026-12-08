@@ -17,7 +17,7 @@ internal readonly record struct CopyWord(string Word, UserWordKind Kind, int Lin
 /// keep its origin, and in the program unit whose text contains it: the innermost unit whose first and last tokens bracket the statement,
 /// so a statement written after a contained program's END PROGRAM belongs to the container, and one outside every unit (between two
 /// separate programs) belongs to no source program and contributes no word. Each unit's list is what its binder declares through
-/// <c>DataBinder.DeclareUserWord</c> before any other word, so the refusal of a word in two sets lands at the other declaration.
+/// <c>UserWordDeclarations.DeclareUserWord</c> before any other word, so the refusal of a word in two sets lands at the other declaration.
 /// Empty from COBOL-2002, where the names are system-names (<see cref="Editions.EditionInfo.CopyNamesAreUserDefinedWords"/>).</summary>
 internal sealed class CopyNameCensus
 {

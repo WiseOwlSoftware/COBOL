@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XVI.2.2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XVI.2.2.2 (THE OBJECT-COMPUTER PARAGRAPH). An output
       *> test: the program must translate and run at 85 and DISPLAY

@@ -3,7 +3,6 @@
       *> rules: [AR-15.82.3-1, RV-15.82.4-1, FMT-15.82.2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:15.82.2 general format and §2023:15.82.4 RV1 — SIN's shape and
       *> its returned value, including the CODOMAIN half of the rule
@@ -71,6 +70,8 @@
        01 IDX  PIC S9(5) VALUE 0.
        01 ARG  PIC S9(3)V9(4) VALUE 0.
        01 OOB  PIC 9(6) VALUE 0.
+       01  S-6-E PIC +9.999999.
+       01  OOB-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE S-B = FUNCTION SIN(0)
@@ -98,11 +99,14 @@
                DISPLAY "NEST=NONZERO"
            END-IF
            COMPUTE S-6 ROUNDED = FUNCTION SIN(W-Q)
-           DISPLAY "QUARTER=" S-6
+           MOVE S-6 TO S-6-E
+           DISPLAY "QUARTER=" S-6-E
            COMPUTE S-6 ROUNDED = FUNCTION SIN(0 - W-Q)
-           DISPLAY "NQUARTER=" S-6
+           MOVE S-6 TO S-6-E
+           DISPLAY "NQUARTER=" S-6-E
            COMPUTE S-6 ROUNDED = FUNCTION SIN(W-X)
-           DISPLAY "SIXTH=" S-6
+           MOVE S-6 TO S-6-E
+           DISPLAY "SIXTH=" S-6-E
            COMPUTE S-B = FUNCTION SIN(W-Q)
            IF S-B > HIGH OR S-B < LOW
                DISPLAY "PEAK=OUT"
@@ -116,5 +120,6 @@
                    ADD 1 TO OOB
                END-IF
            END-PERFORM
-           DISPLAY "OOB=" OOB
+           MOVE OOB TO OOB-E
+           DISPLAY "OOB=" OOB-E
            STOP RUN.

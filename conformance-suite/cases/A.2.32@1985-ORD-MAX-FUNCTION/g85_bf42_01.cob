@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.32.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.32.2 - FUNCTION ORD-MAX ( { argument-1 } ... ): the
       *> repeated argument-1 in each permitted spelling. Expected values
@@ -29,6 +28,7 @@
        01  WS-TAB.
            05  WS-E                PIC S9(3) OCCURS 4 TIMES.
        01  WS-N                    PIC 9(3).
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 10 TO WS-E (1).
@@ -36,15 +36,21 @@
            MOVE 30 TO WS-E (3).
            MOVE 30 TO WS-E (4).
            COMPUTE WS-N = FUNCTION ORD-MAX (3 9 1).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            COMPUTE WS-N = FUNCTION ORD-MAX (4).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            COMPUTE WS-N = FUNCTION ORD-MAX (7, 7, 2).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            COMPUTE WS-N = FUNCTION ORD-MAX (WS-A WS-B 2.5 WS-A + 1).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            COMPUTE WS-N = FUNCTION ORD-MAX (WS-E (ALL)).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            COMPUTE WS-N = FUNCTION ORD-MAX (WS-X "AB").
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            STOP RUN.

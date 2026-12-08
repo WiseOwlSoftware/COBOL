@@ -45,13 +45,20 @@ ZERO = re.compile(r"^0+$")
 GIT_LIMIT_S = 300
 
 
+class GitDidNotAnswer(Exception):
+    """git did not finish within GIT_LIMIT_S, or could not be started: no answer at all, which the scan never reads as a
+    "no". As a None it was read as one (kb/Work PB6780): a timed-out `rev-parse --verify` dropped a source as naming no
+    commit, and a timed-out `cat-file -t` read a stamped tag as no tag, so the push passed unscanned."""
+
+
 def _git(repo: pathlib.Path, *args: str) -> str | None:
-    """git's stdout for `git -C repo args` (paths unquoted, as UTF-8); None when git fails or cannot be started."""
+    """git's stdout for `git -C repo args` (paths unquoted, as UTF-8); None when git answers with a failure. Raises
+    GitDidNotAnswer when git cannot be started or does not finish within GIT_LIMIT_S."""
     try:
         r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True,
                            timeout=GIT_LIMIT_S)
-    except (OSError, subprocess.SubprocessError):
-        return None
+    except (OSError, subprocess.SubprocessError) as e:
+        raise GitDidNotAnswer(f"git {' '.join(args[:2])}: {type(e).__name__}") from e
     return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None
 
 
@@ -101,8 +108,16 @@ def scan(repo: pathlib.Path, sources: list[str], remote: str | None = "origin") 
     in such a commit's message, and in the message of an annotated tag the push publishes (`_tag_objects`). A changed
     file is read WHOLE at that commit, as the gate reads it, so a shape that crosses a line break, or that an added line
     completes against an unchanged one, is found. One finding per shape, file and commit, naming them and never the
-    matched text. [] when none; None when git cannot be read. A merge commit is read against its first parent, so what
-    a merge adds is read too."""
+    matched text. [] when none; None when git cannot be read or does not answer (GitDidNotAnswer, kb/Work PB6780). A
+    merge commit is read against its first parent, so what a merge adds is read too."""
+    try:
+        return _scan(repo, sources, remote)
+    except GitDidNotAnswer:
+        return None
+
+
+def _scan(repo: pathlib.Path, sources: list[str], remote: str | None) -> list[str] | None:
+    """`scan`'s reading, which raises GitDidNotAnswer from any git read that did not answer."""
     if any(s.startswith("-") and s not in SELECTORS for s in sources):
         return None   # a source git would read as an option: nothing this scan can judge
     if _git(repo, "rev-parse", "--git-dir") is None:
@@ -168,7 +183,10 @@ def pre_push(repo: pathlib.Path, argv: list[str], stdin: str) -> tuple[int, str]
     lines. Every local sha but a deletion's is scanned against the remote's tracking refs (every remote's when the push
     names a URL, not a remote)."""
     remote = argv[0] if argv else ""
-    names = _git(repo, "remote")
+    try:
+        names = _git(repo, "remote")
+    except GitDidNotAnswer:
+        names = None
     if names is None:
         return 1, "pre-push (kb/Work PB6136): git cannot list this repository's remotes, so the push is refused unscanned."
     shas = [w[1] for w in (ln.split() for ln in stdin.splitlines()) if len(w) == 4 and not ZERO.match(w[1])]

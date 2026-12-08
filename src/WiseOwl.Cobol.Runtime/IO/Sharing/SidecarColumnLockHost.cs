@@ -35,73 +35,68 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// A user who may enter the lock directory but not LIST it cannot look either: every holder is unobservable to it, so
 /// its request is refused whenever its row refuses a column.</para>
 /// </summary>
-internal sealed class SidecarColumnLockHost : IColumnLockHost
+internal sealed class SidecarColumnLockHost : ColumnLockProtocol
 {
     internal static readonly SidecarColumnLockHost Instance = new();
 
-    /// <inheritdoc/>
-    /// <remarks><paramref name="owesWrites"/> is not published: the share mode of this host is one advisory <c>flock</c> that
-    /// no writable handle refuses a reader of (<see cref="HostFile.ShareModesAreMandatory"/>), so no share mode yields.</remarks>
-    public RunUnitFileLock.Outcome Establish(string hostPath, ExistingSharingColumn own, bool owesWrites,
-        IReadOnlyList<ExistingSharingColumn> refused, IDisposable? supersedes, out IDisposable? hold)
+    /// <summary>A request in the physical file's lock directory, beside <paramref name="supersedes"/>'s file when it is one
+    /// this host published: a superseded hold's file stays published until the replacement's test has passed (the contract
+    /// on <see cref="IColumnLockHost.Establish"/>), and the test skips both files, which are the asker's own.
+    /// <c>owesWrites</c> is not published: the share mode of this host is one advisory <c>flock</c> that no writable handle
+    /// refuses a reader of (<see cref="HostFile.ShareModesAreMandatory"/>), so no share mode yields.</summary>
+    private protected override ColumnRequest? Begin(string hostPath, ExistingSharingColumn own, IDisposable? supersedes,
+        out RunUnitFileLock.Outcome failure)
     {
-        hold = null;
-        // A superseded hold's file stays published until the replacement's test has passed (the contract on
-        // IColumnLockHost.Establish): the test skips both files, which are the asker's own.
-        var previous = supersedes as SidecarLockFiles.LockFileHolder;
-        try
-        {
-            string directory = SidecarLockFiles.LockDirectoryOf(hostPath);
-            SidecarLockFiles.LockFileHolder? published;
-            RegionLockResult publication;
-            try { publication = SidecarLockFiles.Publish(directory, id => $"{RunUnitFileLock.WireNumber(own)}-{id:N}", out published); }
-            catch (UnauthorizedAccessException)
-            {
-                // This user may not write the lock directory (PB2917): it cannot publish, but it can still refuse.
-                return Unpublishable(directory, previous, refused);
-            }
-            // A host that takes no lock here sees no holder either: Unavailable. Every try lost to a race is a failure to
-            // publish and no finding about the host, so the holders there are still seen (kb/Work PB3632).
-            if (publication == RegionLockResult.Unavailable) return RunUnitFileLock.Outcome.Unavailable;
-            if (publication == RegionLockResult.Held) return Unpublishable(directory, previous, refused);
-            var mine = published!;   // Ok: published
-            bool kept = false;
-            try
-            {
-                var outcome = TestOthers(directory, previous is null ? [mine.Name] : [mine.Name, previous.Name], refused);
-                if (outcome == RunUnitFileLock.Outcome.Held)
-                {
-                    hold = mine;
-                    kept = true;
-                    // The replacement stands; the column it replaced goes. A file the host will not remove is a dead holder's
-                    // litter the next tester reaps (its lock dies with the descriptor), never a reason to undo the replacement.
-                    try { previous?.Dispose(); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
-                }
-                return outcome;
-            }
-            finally { if (!kept) mine.Dispose(); }
-        }
-        // An OPEN has only I-O statuses as outcomes (SharedExtendOpenDriftTests): a host that refuses the directory,
-        // the file or the listing is a lock this host cannot hold here, never an escaping exception.
-        catch (IOException) { return RunUnitFileLock.Outcome.Unavailable; }
-        catch (UnauthorizedAccessException) { return RunUnitFileLock.Outcome.Unavailable; }
-        catch (ArgumentException) { return RunUnitFileLock.Outcome.Unavailable; }
-        catch (NotSupportedException) { return RunUnitFileLock.Outcome.Unavailable; }
+        failure = RunUnitFileLock.Outcome.Unavailable;
+        return new Request(SidecarLockFiles.LockDirectoryOf(hostPath), supersedes as SidecarLockFiles.LockFileHolder);
     }
 
-    /// <summary>⛔ A REQUEST THAT CANNOT PUBLISH CAN STILL BE REFUSED (kb/Work PB2917, PB3632): a holder another run unit has
-    /// published and Table 19 refuses this request is a conflict this host SEES, so the request is
-    /// <see cref="RunUnitFileLock.Outcome.Refused"/> (§2023:9.1.13.9 GR1 '61', §2023:14.9.27.4 Table 19 <i>Unsuccessful open</i>), and with none the
-    /// OPEN has the share mode alone, <see cref="RunUnitFileLock.Outcome.Unavailable"/>: no request is refused for failing
-    /// to publish. The asker's own superseded file (<paramref name="previous"/>) is no other holder, and stands. The twin of
-    /// <see cref="HandleColumnLockHost.Unpublishable"/>; reached for a lock directory this user may not write and for
-    /// a publication every try of which lost its race.</summary>
-    private static RunUnitFileLock.Outcome Unpublishable(string directory, SidecarLockFiles.LockFileHolder? previous,
-        IReadOnlyList<ExistingSharingColumn> refused) =>
-        TestOthers(directory, previous is null ? [] : [previous.Name], refused) == RunUnitFileLock.Outcome.Refused
-            ? RunUnitFileLock.Outcome.Refused : RunUnitFileLock.Outcome.Unavailable;
+    /// <summary>One request's file in <paramref name="directory"/>, beside <paramref name="previous"/>'s.</summary>
+    private sealed class Request(string directory, SidecarLockFiles.LockFileHolder? previous) : ColumnRequest
+    {
+        private SidecarLockFiles.LockFileHolder? _mine;
+
+        /// <summary>A user who may not write the lock directory (PB2917), and a publication every try of which lost its race
+        /// (PB3632), cannot publish but can still refuse: <see cref="ColumnPublication.Exhausted"/>. A host that takes no lock
+        /// here (<see cref="RegionLockResult.Unavailable"/>) sees no holder either.</summary>
+        public override ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites)
+        {
+            RegionLockResult publication;
+            try { publication = SidecarLockFiles.Publish(directory, id => $"{RunUnitFileLock.WireNumber(own)}-{id:N}", out _mine); }
+            catch (UnauthorizedAccessException) { return ColumnPublication.Exhausted; }
+            return publication switch
+            {
+                RegionLockResult.Unavailable => ColumnPublication.Unavailable,
+                RegionLockResult.Held => ColumnPublication.Exhausted,
+                _ => ColumnPublication.Published,
+            };
+        }
+
+        public override RegionLockResult OthersHold(IReadOnlyList<ExistingSharingColumn> refused)
+        {
+            string[] own = (_mine, previous) switch
+            {
+                ({ } mine, { } old) => [mine.Name, old.Name],
+                ({ } mine, null) => [mine.Name],
+                (null, { } old) => [old.Name],
+                _ => [],
+            };
+            return TestOthers(directory, own, refused) == RunUnitFileLock.Outcome.Refused ? RegionLockResult.Held : RegionLockResult.Ok;
+        }
+
+        /// <summary>The replacement stands; the column it replaced goes. A file the host will not remove is a dead holder's
+        /// litter the next tester reaps (its lock dies with the descriptor), never a reason to undo the replacement.</summary>
+        public override IDisposable Keep()
+        {
+            var mine = _mine!;
+            try { previous?.Dispose(); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return mine;
+        }
+
+        public override void Abandon() => _mine?.Dispose();
+    }
 
     /// <summary>Test every column in <paramref name="refused"/> for a holder other than the files in
     /// <paramref name="ownNames"/> (empty: this process published nothing):

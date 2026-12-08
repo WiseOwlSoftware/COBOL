@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.16.4-2, FMT-14.9.16.2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.16.2 / §2023:14.9.16.4 GR2 — GENERATE data-name-1 and
       *>   GENERATE report-name-1 (summary reporting)

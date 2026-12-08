@@ -17,6 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// are raised by every kernel, checked or not (a quotient or a power that cannot be formed has no value to store), so
 /// their not-enabled disposition is the run unit's termination and the statement simply does not catch them.</para>
 /// </summary>
+[GeneratedCodeCallable]
 [Flags]
 public enum SizeChecks
 {

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.3.2.1-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.3.2.1 p3 (Physical and Logical Aspects of Data
       *> Description). An output test: the program must translate and
@@ -23,11 +22,13 @@
        01  REC.
            02 A   PIC X(3).
            02 N   PIC 99.
+       01  K-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            MOVE "ABC" TO A.
            MOVE 12 TO N.
            DISPLAY "REC=" REC.
-           DISPLAY "K=" K.
+           MOVE K TO K-E
+           DISPLAY "K=" K-E.
            DISPLAY "WS OK".
            STOP RUN.

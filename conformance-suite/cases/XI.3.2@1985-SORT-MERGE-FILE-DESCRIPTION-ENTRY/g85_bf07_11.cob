@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.3.2.3-2, 1985-GR-XI.3.2.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.3.2.3 SR2 - "The clauses which follow file-name-1 are
       *> optional, and their order of appearance is immaterial."

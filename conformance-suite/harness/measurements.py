@@ -6,14 +6,15 @@
 
 `conformance-suite/measurements/<compiler>.json` holds, per edition, the verdict of every test that edition's catalog
 rows name and the test accepts there (the POPULATION, `population()`), recorded from `run.py --compiler <c>` results
-(`results.json`), and for every FAIL and NO VERDICT its BUCKET and CAUSE:
+(`results.json`: a whole run is the usual input, `select` takes the population's results out of it), and for every FAIL
+and NO VERDICT its BUCKET and CAUSE:
 
     verdicts   test id -> PASS | FAIL | NOT APPLICABLE | NO VERDICT   (run.py's vocabulary, config.VERDICTS)
     failures   test id -> {bucket, cause[, citation]}
 
 A bucket is the mechanical key of the failure: for a compile failure the first diagnostic, its quoted names and numbers
 normalised; for an output difference the test's clause folder; for a crash or a hang the kind. The CAUSE is the
-adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 citation that shows it), `non-portable-test`
+adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 or 1989 citation that shows it), `non-portable-test`
 or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is `unclassified`, and the status line counts it.
 
 This is not `baselines/<compiler>.json`: a baseline names only tests the edition's SUITE holds (a cleared test,
@@ -47,31 +48,40 @@ CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", "non-portable-test", "wiseowl
 FIELDS = frozenset({"$comment", "compiler", "version", "editions"})
 EDITION_FIELDS = frozenset({"verdicts", "failures"})
 FAILURE_FIELDS = frozenset({"bucket", "cause", "citation"})
-#: A citation of the held 1985 text, checked with `python scripts/spec/cite.py --edition 1985 --check` before it is recorded.
-CITATION = re.compile(r"^§1985:\S")
+#: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on
+#: its own text): at 85 the 1985 standard or its 1989 amendment (the intrinsic function module, whose rows are rows of the 85
+#: catalog), at 2002 `§2002:`; checked with `python scripts/spec/cite.py --edition <year> --check` before it is recorded.
+CITATIONS = {"85": re.compile(r"^§(?:1985|1989):\S"), "2002": re.compile(r"^§2002:\S")}
 
 
 def path_of(root: Path, compiler: str) -> Path:
     return root / DIRECTORY / f"{compiler}.json"
 
 
-def population(cases: Iterable[Any], edition: str, spelling: str) -> list[str]:
-    """The ids of the tests of `cases/` that accept `edition` and whose header names a row of that edition's own text
-    (a rule id opening `<spelling>-`, as `1985-GR-...`), sorted."""
+def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
+    """The ids of the tests of `cases/` that accept `edition` and whose header names a row of that edition's catalog
+    (`rows`, its rule ids: at 85 the 1985 text's `1985-...` rows and its 1989 amendment's `1989-...` rows), sorted."""
     return sorted(c.test_id for c in cases
-                  if c.tree == "cases" and edition in c.accept and any(r.startswith(f"{spelling}-") for r in c.rules))
+                  if c.tree == "cases" and edition in c.accept and any(r in rows for r in c.rules))
 
 
 def populations(cases: Iterable[Any], schema: Any) -> dict[str, set[str]]:
-    """edition spelling -> its population, for every held edition older than the newest (whose catalog is its own)."""
+    """edition spelling -> its population, for every held edition older than the newest (whose catalog is its own); an
+    edition's rows are its catalog's rules (`Edition.rules`), the rows its inventory holds."""
     cases = list(cases)
-    return {ed.spelling: set(population(cases, ed.spelling, str(ed.year)))
+    return {ed.spelling: set(population(cases, ed.spelling, {r["id"] for r in ed.rules()}))
             for ed in schema.all_editions if ed.held and not ed.newest}
 
 
 # ── the bucket ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-_DIAGNOSTIC = re.compile(r"^(?:\S+?:\d+: )?(?:(?:error|warning): )?")
+# A diagnostic is found by its structure, never by the characters of its file name: the message is what follows the first
+# `:<line>[:<column>]: error: ` or `...: warning: `, and whatever precedes that location is the name. cobc 3.2.0 prints a
+# garbled source name for an unclosed pseudo-text at end of file (bytes that vary run to run and may hold whitespace such as
+# U+001F or a colon), and a bucket must not hold them. A diagnostic with no such tag loses a leading `name:<line>: ` and
+# a bare tag (`_UNTAGGED`).
+_DIAGNOSTIC = re.compile(r":\d+(?::\d+)?: (?:error|warning): ")
+_UNTAGGED = re.compile(r"^(?:\S+?:\d+: )?(?:(?:error|warning): )?")
 _NOISE = re.compile(r"_FORTIFY_SOURCE|<command-line>|In file included|in paragraph|note: ")
 
 
@@ -83,6 +93,8 @@ def bucket_of(result: dict[str, Any]) -> str:
             return "hang: the program exceeded the hang guard"
         if "crashed" in reason:
             return "abend: the compiler crashed"
+        if "a runaway" in reason:
+            return "runaway: the program wrote past the harness's output limit"
         raise ValueError(f"{result['id']}: a NO VERDICT of no known kind: {reason!r}")
     if verdict != "FAIL":
         raise ValueError(f"{result['id']}: {verdict} has no bucket")
@@ -90,7 +102,8 @@ def bucket_of(result: dict[str, Any]) -> str:
         diagnostics = [d.strip() for d in reason.split("): ", 1)[1].split(" | ") if d.strip()]
         # The first diagnostic of the compile: a driver's own note (a redefined macro, a source file name line) is not it.
         first = next((d for d in diagnostics if re.search(r"\b(?:error|warning): ", d) and not _NOISE.search(d)), diagnostics[0])
-        message = _DIAGNOSTIC.sub("", first, count=1)
+        tagged = _DIAGNOSTIC.search(first)
+        message = first[tagged.end():] if tagged else _UNTAGGED.sub("", first, count=1)
         message = re.sub(r"'[^']*'|‘[^’]*’", "'N'", message)
         return "compile: " + re.sub(r"\d+", "#", message)
     if reason.startswith(("the output differs", "the output file")):
@@ -151,25 +164,40 @@ def load(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
                 problems.append(f"{path.name}: {edition} {t}: cause {f['cause']!r} is not one of {', '.join(CAUSES)}")
             elif (f["cause"] == "gnucobol-nonconformance") != ("citation" in f):
                 problems.append(f"{path.name}: {edition} {t}: a citation goes with the cause gnucobol-nonconformance, and only with it")
-            elif "citation" in f and not CITATION.match(f["citation"]):
-                problems.append(f"{path.name}: {edition} {t}: the citation names no clause of the held 1985 text (§1985:...)")
+            elif "citation" in f and not (edition in CITATIONS and CITATIONS[edition].match(f["citation"])):
+                problems.append(f"{path.name}: {edition} {t}: the citation names no clause of the {edition} text "
+                                f"({'§1985:... or §1989:...' if edition == '85' else f'§{edition}:...'})")
     return (None if problems else raw), problems
 
 
 def check_tree(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
-    """Every problem of every measurement under `root`, as `(relative path, message)`: its shape and a test no
-    population of its edition holds (`populations`: edition -> the ids of that edition's population)."""
+    """Every problem of every measurement under `root`, as `(relative path, message)`: its shape and an edition with no
+    population (`populations`: edition -> the ids of that edition's population). A test no population holds any more is
+    `stale_records`."""
     out: list[tuple[str, str]] = []
     for path in sorted((root / DIRECTORY).glob("*.json")):
         raw, problems = load(path)
         rel = f"{DIRECTORY}/{path.name}"
         out += [(rel, p.removeprefix(f"{path.name}: ")) for p in problems]
-        for edition, body in ((raw or {}).get("editions") or {}).items():
+        for edition in ((raw or {}).get("editions") or {}):
             if edition not in populations:
                 out.append((rel, f"edition {edition!r} has no population"))
-                continue
-            out += [(rel, f"{edition} {t}: no test of the {edition} population has this id")
-                    for t in sorted(set(body["verdicts"]) - populations[edition])]
+    return out
+
+
+def stale_records(root: Path, populations: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every measured test no population of its edition holds any more, as `(relative path, message)`: an out-of-date
+    record, which `record` drops at the next measurement, reported without stopping the generator from writing the suites a
+    run needs (`config.stale_records`, kb/Work PB6900)."""
+    out: list[tuple[str, str]] = []
+    for path in sorted((root / DIRECTORY).glob("*.json")):
+        raw, problems = load(path)
+        if problems:
+            continue
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            if edition in populations:
+                out += [(f"{DIRECTORY}/{path.name}", f"{edition} {t}: no test of the {edition} population has this id")
+                        for t in sorted(set(body["verdicts"]) - populations[edition])]
     return out
 
 
@@ -187,20 +215,28 @@ def unmet(root: Path, compiler: str, edition: str, population_ids: set[str]) -> 
 
 # ── recording ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
-           population_ids: set[str], in_suite: set[str]) -> tuple[dict[str, Any], int]:
-    """Write the measurement of `edition` from run.py's results files (a later file's result replaces an earlier one's
-    for a test; a test no file holds keeps its recorded verdict while it is in the population), and the verdicts of the
-    `in_suite` tests into the compiler's baseline; return the edition's record and the number of baseline verdicts
-    written. Refuses a result for a test outside the population."""
+def select(results_files: list[Path], edition: str,
+           population_ids: set[str]) -> tuple[dict[str, dict[str, Any]], int]:
+    """The results of `edition`'s POPULATION in run.py's results files (a later file's result replaces an earlier one's for
+    a test), and how many other results of that edition (a suite test no catalog row names) the files held. A run of the
+    whole suite is the usual input: the population is what `population()` says it is, the one reading `suite_status`
+    counts against, never a cut the caller makes first (kb/Work PB6903)."""
     merged: dict[str, dict[str, Any]] = {}
     for f in results_files:
         for r in json.loads(f.read_text(encoding="utf-8"))["tests"]:
             if r["edition"] == edition:
                 merged[r["id"]] = r
-    stray = sorted(set(merged) - population_ids)
-    if stray:
-        raise ValueError(f"results for tests outside the {edition} population: {', '.join(stray[:5])}")
+    chosen = {t: r for t, r in merged.items() if t in population_ids}
+    return chosen, len(merged) - len(chosen)
+
+
+def record(root: Path, compiler: str, edition: str, version: str, results_files: list[Path],
+           population_ids: set[str], in_suite: set[str]) -> tuple[dict[str, Any], int, int]:
+    """Write the measurement of `edition` from the population's results in run.py's results files (`select`; a test no
+    file holds keeps its recorded verdict while it is in the population), and the verdicts of the `in_suite` tests into the
+    compiler's baseline; return the edition's record, the number of baseline verdicts written and the number of results
+    outside the population that were set aside."""
+    merged, aside = select(results_files, edition, population_ids)
     path = path_of(root, compiler)
     previous, problems = load(path)
     if problems:
@@ -232,7 +268,7 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
     cleared = {t: v for t, v in body["verdicts"].items() if t in in_suite}
     verdicts.setdefault(edition, {}).update(cleared)
     config.write_baseline(base_path, compiler, verdicts)
-    return body, len(cleared)
+    return body, len(cleared), aside
 
 
 def _dump(content: dict[str, Any]) -> str:
@@ -263,15 +299,17 @@ def main(argv: list[str]) -> int:
     rec.add_argument("--compiler", required=True)
     rec.add_argument("--edition", required=True)
     rec.add_argument("--version", required=True, help="the compiler's version line, as `cobc --version` prints it")
-    rec.add_argument("results", nargs="+", type=Path, help="run.py's results.json, a later file replacing an earlier one")
+    rec.add_argument("results", nargs="+", type=Path,
+                     help="run.py's results.json, a later file replacing an earlier one; a whole run is fine, the "
+                          "edition's population is selected from it")
     args = ap.parse_args(argv)
     if args.command != "record":
         ap.error("a command (record)")
     sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
     import generate as g
     inputs, problems = g.repository_inputs()
-    rc, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
-    if rc != 0:
+    _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
+    if reader.refusals:   # a stale record (reader.stale) is what this recording brings up to date
         print(f"{VERDICT}ERROR — generate.py refuses the tree ===")
         return 2
     held = populations(reader.cases, inputs.schema)
@@ -280,11 +318,11 @@ def main(argv: list[str]) -> int:
         return 2
     ids = held[args.edition]
     cleared = {c.test_id for c in reader.cases if c.in_suite and args.edition in c.accept}
-    body, written = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
+    body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
     by = {v: sum(x == v for x in body["verdicts"].values()) for v in config.VERDICTS}
     print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
           f"({' · '.join(f'{v} {n}' for v, n in by.items())}), {len(body['failures'])} bucketed, "
-          f"{written} cleared verdict(s) in the baseline ===")
+          f"{written} cleared verdict(s) in the baseline; {aside} result(s) of tests outside the population set aside ===")
     return 0
 
 

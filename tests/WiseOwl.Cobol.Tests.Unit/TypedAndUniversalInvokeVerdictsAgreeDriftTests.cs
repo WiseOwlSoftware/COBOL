@@ -18,6 +18,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -25,9 +26,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A BY REFERENCE INVOKE ARGUMENT GETS ONE VERDICT ON THE TYPED AND THE UNIVERSAL LANE (kb/Work PB2077, decision
 /// PB3098; OO_DESIGN D6 item 6). ISO §2023:14.9.23.4 GR7b locates the method for EVERY INVOKE by §2023:9.3.6's match,
 /// and §2023:14.9.23.3 SR5c with §2023:14.8.1 asks a typed receiver's §2023:14.8.2 conformance at compile time: one relation, read
-/// at two times. The universal switch asks <see cref="ActivationRelations.Matches"/> and
-/// <see cref="ActivationRelations.ParameterViolation"/> at run time; the typed binder
-/// (<c>OoBinder.ByReferenceArgumentReason</c>) asks <see cref="ActivationRelations.MatchViolation"/> and the same
+/// at two times. The universal switch asks <see cref="ActivationMatch.Matches"/> and
+/// <see cref="ArgumentConformance.ParameterViolation"/> at run time; the typed binder
+/// (<c>OoBinder.ByReferenceArgumentReason</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
 /// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>). Before PB2077 the typed
 /// lane carried its own comparator — a hand-written reference-modification arm and <c>OoConformance.DescriptionMismatch</c>
 /// — and the two lanes gave opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> ran on one and raised
@@ -67,8 +68,8 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
         var verdict = Assert.Single(Methods("ByReferenceArgumentReason"));
         string body = verdict.Body!.ToString();
-        Assert.Contains("ActivationRelations.MatchViolation(", body);
-        Assert.Contains("ActivationRelations.ParameterViolation(", body);
+        Assert.Contains("ActivationMatch.MatchViolation(", body);
+        Assert.Contains("ArgumentConformance.ParameterViolation(", body);
         Assert.DoesNotContain("RefModPlace", body);
 
         var bind = Assert.Single(Methods("OoBindInvocationArg"));
@@ -118,9 +119,10 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
                 var oof = new OoFormal(formal, 0, "p");
                 var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
                 var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
-                bool relation = ActivationRelations.Matches(da, null, df, null!)
-                    && ActivationRelations.ParameterViolation(da, df) is null;
-                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal, ObjectReferenceSet.Rules2023) is null;
+                bool relation = ActivationMatch.Matches(da, null, df, null!)
+                    && ArgumentConformance.ParameterViolation(da, df) is null;
+                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
+                    ObjectReferenceSet.Rules2023, 2023, ConformanceClauses.Iso2023) is null;
                 pairs++;
                 if (binder) matched++;
                 Assert.True(binder == relation,
@@ -133,6 +135,36 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
             }
         Assert.True(pairs > 600, $"only {pairs} pairs — the population no longer exercises the invariant");
         Assert.True(matched > 15, $"only {matched} matching pairs — the population no longer reaches a match");
+    }
+
+    /// <summary>⛔ AT COBOL-2002 THE TWO LANES AGREE TOO, ON §2002:14.7 CONFORMANCE ALONE (kb/Work PB5686): §2002:9.3.5 binds a method
+    /// by its name, so neither lane asks a MATCH — the typed binder's verdict is <see cref="ArgumentConformance.NameBoundParameterViolation"/>,
+    /// the relation the universal switch's by-name arm asks at run time, over the pairs the 2023 fact above enumerates.</summary>
+    [Fact]
+    public void AtCobol2002_TheTypedVerdict_IsTheNameBoundRelation()
+    {
+        var items = new List<DataItem>
+        {
+            Item("X(5)"), Item("XXXXX"), Item("X(4)"), Item("X(8)"), Item("9(4)"), Item("S9(4)"), Item("9(4)", Usage.Binary),
+            Item("N(3)", Usage.National), Item("N(4)", Usage.National), Item("ZZ9.99"), Item("X", anyLength: true),
+        };
+        var arguments = items.Where(i => !i.IsAnyLength).Select(Whole).ToList();
+        int pairs = 0;
+        foreach (var formal in items)
+            foreach (var argument in arguments)
+            {
+                var oof = new OoFormal(formal, 0, "p");
+                var da = ActivationDescriptions.OfPlace(argument, classes: null)!;
+                var df = ActivationDescriptions.OfFormal(oof, classes: null)!;
+                bool relation = ArgumentConformance.NameBoundParameterViolation(da, df) is null;
+                bool binder = OoBinder.ByReferenceArgumentReason(argument, oof, null, ObjectRefDescriptor.Universal,
+                    "§2002:14.8.35.2", 2002, ConformanceClauses.Iso2002) is null;
+                pairs++;
+                Assert.True(binder == relation,
+                    $"formal PIC {formal.PictureText} vs argument PIC {argument.Item.PictureText} at 2002: the typed binder says "
+                    + $"{(binder ? "conforms" : "refused")}, the name-bound relation {(relation ? "conforms" : "refused")}");
+            }
+        Assert.True(pairs > 90, $"only {pairs} pairs");
     }
 
     private static bool TypedLaneAccepts(string formal, string argument) => TypedLaneErrors(formal, argument).Count == 0;
@@ -186,7 +218,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
         {
             string src = Path.Combine(dir, "pb2077.cob");
             File.WriteAllText(src, source);
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "pb2077.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "pb2077.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Errors.All(e => e.Contains("COBOL0828", StringComparison.Ordinal)),
                 "the probe program drew an error other than the verdict under test:\n" + string.Join("\n", r.Errors));
             return r.Errors;
@@ -252,7 +284,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     public void ARefusal_SpellsItsClauses_NeverAnIdentityKey(string negative, string argument, string difference)
     {
         var r = CompilerDriver.Compile(new CompilerDriver.Options(TestRepo.SuiteCase(Path.GetFileNameWithoutExtension(negative)), EditionInfo.Of(2023),
-            Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
+            Path.Combine(Path.GetTempPath(), "WiseOwlCobol_PB2077_" + Guid.NewGuid().ToString("N")[..8] + ".dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         var refusals = r.Errors.Where(e => e.Contains("COBOL0828", StringComparison.Ordinal)
             && e.Contains("BY REFERENCE", StringComparison.Ordinal)).ToArray();
         Assert.Contains(refusals, e => e.Contains(argument, StringComparison.Ordinal)

@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.2.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.2.4 GR3 and GR5 - ADD CORRESPONDING under native
       *> arithmetic, at COBOL-2002. GR3: "data items in identifier-4
@@ -46,9 +45,21 @@
              10 K PIC 99 VALUE 40.
           05 N PIC 9 VALUE 4.
           05 T PIC 9 VALUE 9.
+       01  A-E1 PIC ZZ9.
+       01  B-E1 PIC Z9.9.
+       01  C-E1 PIC +99.
+       01  K-E1 PIC Z9.
+       01  N-E1 PIC X.
+       01  T-E PIC X.
        PROCEDURE DIVISION.
        MAIN.
            ADD CORRESPONDING SRC TO DST
-           DISPLAY "A=" A OF DST " B=" B OF DST " C=" C OF DST
-           DISPLAY "K=" K OF DST " N=" N OF DST " T=" T
+           MOVE A OF DST TO A-E1
+           MOVE B OF DST TO B-E1
+           MOVE C OF DST TO C-E1
+           DISPLAY "A=" A-E1 " B=" B-E1 " C=" C-E1
+           MOVE K OF DST TO K-E1
+           MOVE N OF DST TO N-E1
+           MOVE T TO T-E
+           DISPLAY "K=" K-E1 " N=" N-E1 " T=" T-E
            STOP RUN.

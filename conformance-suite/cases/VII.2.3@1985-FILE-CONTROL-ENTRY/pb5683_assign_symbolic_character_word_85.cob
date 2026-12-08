@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5683, the rulings of read pass 17, mechanism 5
       *> (kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-17.md).

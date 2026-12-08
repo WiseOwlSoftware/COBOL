@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.2.5-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.7.2.5 (cite.py: OK):
       *> "the normal rules for continuation of lines apply"

@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6897: NOT PORTABLE. "The NO REWIND and REVERSED phrases will be ignored if they do not apply to
+      *> the storage medium on which the file resides" (§1985:VII.4.3.4 GR10), and which storage medium the ASSIGN
+      *> literal names is the implementor's (§1985:VII.2.3.4 GR3). The READ order REC03 REC02 REC01 below holds only
+      *> where REVERSED applies, so a conforming implementation that ignores it reads REC01 REC02 REC03 and no portable
+      *> program observes GR12. Withdrawn from the portable suite; row GR12 has no portable witness.
       *> §1985:VII.4.3.4 GR12 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

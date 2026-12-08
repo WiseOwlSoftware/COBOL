@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.4.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6008 - the accepting control of
       *> pb6008-return-in-unreached-section-after-85. The range of an

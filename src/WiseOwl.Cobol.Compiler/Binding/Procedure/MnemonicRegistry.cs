@@ -29,7 +29,7 @@ using WiseOwl.Cobol.Runtime;
 /// <para>⛔ A LOOKUP IS ONE OF TWO NAMED OPERATIONS (kb/Work PB3153), as for the data binder's other
 /// configuration-section names: <see cref="TryUse"/> resolves a reference the
 /// binder commits to and records it as a §2023:8.3.2.2 use of the word as a mnemonic-name in the referring source
-/// element's census (<see cref="DataBinder.RecordConfigurationNameUse"/>) — a contained program or a method uses
+/// element's census (<see cref="UserWordDeclarations.RecordConfigurationNameUse"/>) — a contained program or a method uses
 /// names its container declares, so no declaration of its own ever announced them; <see cref="TryPeek"/> reads
 /// without recording, for a diagnostic that names what the word is.</para></summary>
 internal sealed class MnemonicRegistry(DataBinder data)

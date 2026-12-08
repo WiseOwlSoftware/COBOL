@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * ISO/IEC 1989:2023 7.3.24.3 2) "The default reference format of
       * a compilation group is fixed form." (kb/Work PB1362) The

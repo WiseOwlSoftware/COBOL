@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-14, 1985-GR-XV.3.2.4-24]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5294. §1985:XV.3.2.4 GR14: "the occurrence number of
       *> each level" of the reference enters DEBUG-SUB-n, and GR24 makes
@@ -24,16 +23,20 @@
        01  T.
            02  TE PIC 9 OCCURS 5 TIMES.
        01  SUB PIC 9 VALUE 2.
+       01  DEBUG-SUB-1-E PIC +9999.
+       01  SUB-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D2 SECTION.
            USE FOR DEBUGGING ON ALL REFERENCES OF TE.
        D2P.
-           DISPLAY "D2 [" DEBUG-SUB-1 "] [" DEBUG-CONTENTS (1:1) "]".
+           MOVE DEBUG-SUB-1 TO DEBUG-SUB-1-E
+           DISPLAY "D2 [" DEBUG-SUB-1-E "] [" DEBUG-CONTENTS (1:1) "]".
        END DECLARATIVES.
        M SECTION.
        M1.
            MOVE 4 TO TE (2).
            MOVE TE (SUB) TO SUB.
-           DISPLAY "SUB=" SUB.
+           MOVE SUB TO SUB-E
+           DISPLAY "SUB=" SUB-E.
            STOP RUN.

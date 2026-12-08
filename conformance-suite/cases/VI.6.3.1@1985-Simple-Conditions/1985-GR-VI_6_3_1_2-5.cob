@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.1.2-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5122 - §1985:VI.6.3.1.2 GR5 (class-name-1) and GR2 (ALPHABETIC) over a numeric
       *> edited item. 1985 bars only an item described as numeric: "The ALPHABETIC test cannot be

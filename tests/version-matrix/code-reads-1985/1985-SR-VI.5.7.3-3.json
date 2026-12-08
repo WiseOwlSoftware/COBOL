@@ -2,44 +2,78 @@
  "rule-id": "1985-SR-VI.5.7.3-3",
  "rule-digest": "f1a91a31c713",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-054",
+  "pin": "303d5abefcad7784850e199b23991ff932ff1715",
+  "slice": "1985-pb6816-c",
   "sources": {
-   "reader": "0f0ae4c03aa58b621b5ba4321f4c1751bd86b6ba3c382a01f776663c6c243b74",
-   "refuter": "458332e030bfb7769667b22dd56a463858831b45feac7ce98112aee7bce55989"
+   "reader": "420529bb0230bbd07a8a75f512a49d774cfd9133941c79ebb8b8b833264c61d0",
+   "refuter": "80b209ba9cffabb1a1d7c9102903af3aaa4ebb26e293679fc5ea1631e78af7ca"
   },
   "imported": {
-   "reader": "0a225f9a416d320a9c798c1adb179c9093e9f765db35c0a5b3717641f2f7730e",
-   "refuter": "f0ff49301cc3a0e5a5b6b3d8fa3a9537dc51bee671352ff0a1cfa3fe7cd947ce"
+   "reader": "86084368f417690a9bfb595c8e511b435adc09e3449e1b5f3f8b0f3e8b860f9d",
+   "refuter": "77f66b4287110089dbfaf9183e02aaa07b42ee2ce644049d133f0ba35323e664"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.5.7.3-3",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, data description entries in the Working-Storage and Linkage Sections must carry level-number 01 through 49 (1-9 may be written 01-09), 66, 77 or 88, and any other level-number (00, 50-65, 67-76, 78-87, 89-99) must be refused in both sections.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#VisitLevelNumber; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Permits",
-  "edition-consulted": [],
-  "edition-search": "Read LevelNumberPass.cs whole: LevelNumberRules.Table, Classify (section ancestry: WorkingStorageSection/LocalStorageSection/LinkageSection -> NoncontiguousCapable, specials [66,77,88]) and VisitLevelNumber carry no EditionContext, CobolVersion, ConstructRegistry or DialectBehavior reference; the class remarks state the pass is deliberately not edition-gated because the sets are the same in every edition.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb485_level_number_legal_forms covers the legal forms; the probes add the refusal half in both sections (00, 50, 55, 65, 67, 76, 78, 89, 99)",
+  "requirement": "Every data description entry in the Working-Storage Section or the Linkage Section must carry level-number 01 through 49, 66, 77 or 88. Any other value (00, 50-65, 67-76, 78-87, 89-99, or a longer spelling) is refused there.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Permits; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#For",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
+    "switches": "only the citation and requirement sentence of the diagnostic (Arm.CitationIn / RequirementIn via EditionInfo.Cite: §1985:VI.5.7.3 SR2/SR3, §1985:XIII.3.14.3 SR2, §1985:III.2 at 85); the permitted sets (LevelNumberRules.Table Specials) and the two-digit length test are edition-blind",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#CheckEntryFormat",
+    "switches": "citation only (EditionInfo.CiteRule: §1985:VI.5.3.3 SR1 / §1985:VI.5.3.2 at 85); the (body form, level) arms are the same code at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#Cite",
+    "switches": "chooses the 1985 text or the later text of a message",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the NoncontiguousCapable arm admits 1-49 and {66, 77, 88} at every edition. From 2002 the same arm also covers LOCAL-STORAGE, which does not exist at 85 and is gated elsewhere. At 85 the message cites §1985:VI.5.7.3 SR3",
+  "witnesses-cover": "part: pb485_level_number_legal_forms exercises the legal forms; the Linkage refusal and the 00/78 values are not exercised by it",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/lvn1.cob",
-    "printed": "compiled and ran: IS-A / ABB7H (01, 02, 49, 66 RENAMES, 77, 88, single-digit 1, in WS and Linkage)",
-    "expected": "legal source compiles and runs"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/lvlok2.cob",
+    "printed": "EXIT 0; WS 77, 1, 9, 09, 49, 66, 88 accepted and run ('G1-XY XYZW 4 007')",
+    "expected": "accepted"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/ls_ok.cob",
+    "printed": "compile EXIT 0 (Linkage 77, 01, 05, 49, 66, 88)",
+    "expected": "accepted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/lvn2.cob",
-    "printed": "COBOL1746 level-number 50/00/65/67/76/78/89/99 in WS and 50/78/55 in Linkage: 'shall have level-numbers 66, 77, 88, or 1 through 49'",
-    "expected": "each refused by SR3"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/n_ws50.cob",
+    "printed": "COBOL1746 level-number 50 on 'G1-A': data description entries in the Working-Storage Section and Linkage Section must have level-numbers 01 through 49, 66, 77, or 88 (§1985:VI.5.7.3 SR3)",
+    "expected": "refused"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-054/lvn2.cob",
-    "printed": "78 V VALUE 5 (the non-ISO constant level) refused COBOL1746 in WS and Linkage",
-    "expected": "refused: 78 is not in the 1985 set"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/n_ls50.cob",
+    "printed": "COBOL1746 level-number 50 on 'L1-A' ... (§1985:VI.5.7.3 SR3)",
+    "expected": "refused in Linkage"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/n_ws00.cob",
+    "printed": "COBOL1746 level-number 00 ... (§1985:VI.5.7.3 SR3)",
+    "expected": "refused"
+   },
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6816/out/work-1985-pb6816-c/src/n_ws78.cob",
+    "printed": "COBOL1746 level-number 78 ... (§1985:VI.5.7.3 SR3)",
+    "expected": "refused"
    }
   ],
   "citations": [
@@ -48,7 +82,7 @@
     "check": "OK  §1985:VI.5.7.3 SR3  (5.7.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "One table row (NoncontiguousCapable) serves WS and Linkage at every edition and matches the 1985 set exactly. The out-of-range entries draw cascade diagnostics (COBOL2771, COBOL2191) after the COBOL1746 refusal, but the rule's refusal is present and first for each.",
+  "notes": "Classify maps a dataDescriptionEntry whose parent is WorkingStorageSection or LinkageSection (and LocalStorageSection at later editions) to the NoncontiguousCapable arm. That arm's Permits admits 1-49 and {66, 77, 88}. Probes in both sections accept the legal set and refuse 00, 50 and 78, quoting the 1985 sentence.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -62,8 +96,10 @@
   "rule-id": "1985-SR-VI.5.7.3-3",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "rn1.cob (--std 85): COBOL1746 on three- and four-digit level-numbers 001, 005, 0077, 0001 in WS and Linkage ('expressed as a one-digit or two-digit number'), and on 00 ('shall have level-numbers 66, 77, 88, or 1 through 49'). rn2.cob: single-digit 1 and 5, 88 under WS and Linkage items, 66 RENAMES in both sections, 77 in Linkage, 49 in Linkage compiled and ran, printing 'AY YQ'. The definition of level-number in this edition: cite.py OK  §1985:III.2  (2. DEFINITIONS)  'expressed as a one or two digit number'. cite.py: OK  §1985:VI.5.7.3 SR3  (5.7.3 Syntax Rules)  the text is in SR3. LevelNumberPass.cs carries no edition switch (grep of Edition|Version|Dialect finds only usings and remarks).",
-  "edition-sites-missed": [],
+  "evidence": "Classify maps WS and Linkage parents to NoncontiguousCapable (1-49, 66, 77, 88). Probes at --std 85: lv_grpval2.cob ran with levels 1, 2, 01, 03, 05, 77 (twice, interleaved with records), 88 and 66 in WS; lv_zero1.cob (level 0) refused COBOL1746, quoting the 1985 SR3 sentence; lv_local77.cob (the 2002 LOCAL-STORAGE section, which shares this arm at later editions) is refused at 85 with COBOL0900, so the arm's extra section does not leak into 1985. cite.py: OK §1985:VI.5.7.3 SR3 (the text is in SR3).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Validation/AreaPlacementPass.cs#OnLevelNumber: at 85 only, 01/77 in WS and Linkage must begin in area A"
+  ],
   "corrected": ""
  }
 }

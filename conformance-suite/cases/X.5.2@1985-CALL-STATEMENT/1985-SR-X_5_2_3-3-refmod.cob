@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.5.2.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.2.3 SR3 admits "an elementary data item" as a USING
       *> operand, and §1985:IV.4.3.8.4.4 GR5 makes the unique data item a

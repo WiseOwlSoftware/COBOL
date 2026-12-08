@@ -3,7 +3,6 @@
       *> rules: [SR-13.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.7.3 SR4 a)-e): every linkage item the procedure division MAY reference.
       *> SR4: "a data item defined in the linkage section of a source element may be

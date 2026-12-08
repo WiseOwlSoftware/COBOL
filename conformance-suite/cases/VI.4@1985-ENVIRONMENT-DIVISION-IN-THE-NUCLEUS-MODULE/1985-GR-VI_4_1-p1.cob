@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.1-p1, 1985-GR-VI.5.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.1 p1; §1985:VI.5.1 p1 (ENVIRONMENT DIVISION IN THE
       *> NUCLEUS MODULE). An output test: the program must translate and

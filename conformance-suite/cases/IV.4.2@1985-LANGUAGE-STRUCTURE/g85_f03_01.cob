@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-6, 1985-SR-IV.4.2.1-8, 1985-SR-IV.4.2.1-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.1 SR6 - pseudo-text delimiters as separators: each
       *> opening == is preceded by a space, each closing == is followed by
@@ -30,6 +29,7 @@
            05  T-ELT PIC X OCCURS 3 TIMES.
        01  ED-N PIC ZZ,ZZ9.99.
        01  SEMI-N PIC 9(3); VALUE 7.
+       01  SEMI-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
       * a comment line: "unpaired == , ;. ( are not separators here
@@ -47,6 +47,7 @@
            DISPLAY "[" "  CD" "]".
            MOVE 1234.5 TO ED-N.
            DISPLAY ED-N.
-           DISPLAY SEMI-N.
+           MOVE SEMI-N TO SEMI-N-E
+           DISPLAY SEMI-N-E.
            DISPLAY "A,B.C;D(E)F==G".
            STOP RUN.

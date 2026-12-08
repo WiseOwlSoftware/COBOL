@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.28.3-2, 1989-RV-A.2.28.4-1, 1989-RV-A.2.28.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.28.4 RV1 - MOD returns argument-1 - (argument-2 *
       *> FUNCTION INTEGER (argument-1 / argument-2)); INTEGER is the

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.2.2-T1.1, 1985-GR-VI.6.2.2-T1.2, 1985-GR-VI.6.2.2-T1.3, 1985-GR-VI.6.2.2-T1.4, 1985-GR-VI.6.2.2-T1.5, 1985-GR-VI.6.2.2-T2.1, 1985-GR-VI.6.2.2-T2.2, 1985-SR-VI.6.2.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.2.2 Table 1 row 1; §1985:VI.6.2.2 Table 1 row 2;
       *> §1985:VI.6.2.2 Table 1 row 3; §1985:VI.6.2.2 Table 1 row 4;

@@ -1,13 +1,13 @@
 1 IX A1yy
 1 IX B2zz
 1 IX C3xx
-2 RK2 03
-2 REL 01 C3xx
-2 REL 02 B2zz
-2 REL 03 A1yy
-3 RK3 05
-3 REL 01 A1yy
-3 REL 02 A2aa
-3 REL 03 B2zz
-3 REL 04 C3xx
-3 REL 05 D4dd
+2 RK2  3
+2 REL  1 C3xx
+2 REL  2 B2zz
+2 REL  3 A1yy
+3 RK3  5
+3 REL  1 A1yy
+3 REL  2 A2aa
+3 REL  3 B2zz
+3 REL  4 C3xx
+3 REL  5 D4dd

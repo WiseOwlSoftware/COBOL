@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR3c 1 — "If index-name-1 is specified in the
       *> INDEXED BY phrase in the OCCURS clause associated with
@@ -28,6 +27,8 @@
           05 WS-E PIC 9 OCCURS 5 TIMES INDEXED BY IX1 IX2.
        01 WS-A PIC 9 VALUE 0.
        01 WS-B PIC 9 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-B-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO WS-E (1).
@@ -44,6 +45,8 @@
                    DISPLAY "L41=FOUND"
            END-SEARCH.
            SET WS-B TO IX1.
-           DISPLAY "L41-IX2=" WS-A.
-           DISPLAY "L41-IX1=" WS-B.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "L41-IX2=" WS-A-E.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "L41-IX1=" WS-B-E.
            STOP RUN.

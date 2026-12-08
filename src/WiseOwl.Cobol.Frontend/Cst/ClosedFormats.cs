@@ -139,6 +139,25 @@ public static class ClosedFormats
     /// <summary>Whether <paramref name="ruleIndex"/> is one of the error production's two forms.</summary>
     public static bool IsErrorProduction(int ruleIndex) => ErrorProductionRules.Contains(ruleIndex);
 
+    /// <summary>⛔ THE REFUSAL OF ONE ERROR PRODUCTION NODE (either form) of a finished tree, for its two readers:
+    /// <c>ClosedFormatPass</c>, which walks a tree that parsed, and the missing-period report
+    /// (<see cref="Parsing.MissingPeriodStream.Violations"/>, kb/Work PB6811), which names the run a virtual period ends,
+    /// because a unit whose period is missing never reaches the pass (kb/Work PB4301). The code and the sentence: the run's
+    /// OPENING item as written (kb/Work PB3373), the computer-name refusal where the run fills that slot (kb/Work PB5920),
+    /// and the row's own refusal otherwise; a node whose list has no row is refused all the same, naming the gap
+    /// (<c>ClosedFormatDriftTests</c> makes it unreachable).</summary>
+    public static (DiagnosticDescriptor Diagnostic, string Message) RefusalOf(ParserRuleContext production, EditionInfo edition)
+    {
+        string word = production.GetChild(0) is ParserRuleContext opening ? Parsing.WrittenSource.Of(opening) : Parsing.WrittenSource.Of(production);
+        if (Of(production.Parent?.GetType()) is not { } format)
+            return (DiagnosticCatalog.ClosedFormatUnrecognizedClause,
+                $"'{word}' is not a clause of the general format it is written in — and that format has no row "
+                + "in ClosedFormats.ByContext, which ClosedFormatDriftTests exists to prevent");
+        if (production is Core.UnrecognizedClauseContext run && ComputerNameSlotOf(run) is { } paragraph)
+            return (DiagnosticCatalog.ComputerNameNotASystemName, ComputerNameRefusal(word, paragraph, edition));
+        return (format.Diagnostic, format.Refusal(word, OwnerName(production), edition));
+    }
+
     /// <summary>The name of the entry <paramref name="ctx"/> sits in, for a message that points at the user's own
     /// declaration rather than at a line number alone. Four of the formats have such a name (the data description
     /// entry's data-name, the FD's and SD's file-name, the file control entry's SELECT file-name; a report group
@@ -246,8 +265,11 @@ public static class ClosedFormats
         if (!reserved)
             return head + $"a computer-name is a system-name, which is a COBOL word, never a literal or a number ({EditionInfo.Designated(rule)})";
         const string Later = ": \"Reserved words shall not be used as user-defined words or system-names\"";
+        // LENGTH, RANDOM and SUM are the one family COBOL-85 closes by name, with a rule of its own for them.
         string reservedRule = edition.Cite(
-            "§1985:III.2: a reserved word \"must not appear in the program as user-defined words or system-names\"",
+            (CobolKeywords.Same(word, "LENGTH") || CobolKeywords.Same(word, "RANDOM") || CobolKeywords.Same(word, "SUM"))
+                ? "§1985:IV.4.2.2.1 SR2b: \"The COBOL words LENGTH, RANDOM, and SUM may not be used as a system-name or as a user-defined word regardless of context\""
+                : "§1985:III.2: a reserved word \"must not appear in the program as user-defined words or system-names\"",
             "§2023:8.3.2.1 1)" + Later, y2002: "§2002:8.3.1.1 1)" + Later, y2014: "§2014:8.3.1.1 1)" + Later);
         return head + $"a computer-name is a system-name, and a reserved word is never one ({EditionInfo.Designated(rule)}; {reservedRule})";
     }

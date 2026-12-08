@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1989:A.2.3 (cite.py: OK): "Data item functions are treated as elementary data items and can not be receiving operands"
       *> An alphanumeric function is an elementary sending item: moved, reference-modified, moved to a

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1051_universal_by_value_no_match
 *> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, GR-9.3.6-L3.5]
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.20.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.3 SR3 - PAGE HEADING and PAGE FOOTING report
       *> groups are permitted when the RD has a PAGE clause.
@@ -43,6 +42,8 @@
        01  WS-LINE PIC X(30) VALUE SPACES.
        01  WS-PC   PIC 9     VALUE 0.
        01  WS-LC   PIC 999   VALUE 0.
+       01  WS-PC-E PIC X.
+       01  WS-LC-E PIC ZZ9.
        REPORT SECTION.
        RD  R1
            PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
@@ -60,15 +61,21 @@
            GENERATE DTL.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "G1 PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "G1 PC " WS-PC-E " LC " WS-LC-E.
            GENERATE DTL.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "G2 PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "G2 PC " WS-PC-E " LC " WS-LC-E.
            TERMINATE R1.
            MOVE PAGE-COUNTER TO WS-PC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "T  PC " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "T  PC " WS-PC-E " LC " WS-LC-E.
            CLOSE PRT.
            PERFORM READ-BACK.
            STOP RUN.

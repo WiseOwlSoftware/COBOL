@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR7 - each WRITE releases a logical record
       *> to the operating system: the three records written (in that
@@ -24,6 +23,7 @@
        01  R PIC X(5).
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F.
@@ -38,9 +38,11 @@
        P2.
            READ F AT END GO TO P3.
            ADD 1 TO N.
-           DISPLAY N " " R.
+           MOVE N TO N-E
+           DISPLAY N-E " " R.
            GO TO P2.
        P3.
-           DISPLAY "COUNT " N.
+           MOVE N TO N-E
+           DISPLAY "COUNT " N-E.
            CLOSE F.
            STOP RUN.

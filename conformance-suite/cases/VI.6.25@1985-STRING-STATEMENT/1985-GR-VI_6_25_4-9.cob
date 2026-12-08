@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.25.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.25.4 GR9 (THE STRING STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -17,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01  WS-OUT  PIC X(5)  VALUE "*****".
        01  WS-PTR  PIC 99    VALUE 1.
+       01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STRING "ABCDEFG" DELIMITED BY SIZE
@@ -25,7 +25,8 @@
                NOT ON OVERFLOW DISPLAY "NO OVERFLOW1"
            END-STRING.
            DISPLAY WS-OUT.
-           DISPLAY WS-PTR.
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E.
            MOVE "*****" TO WS-OUT.
            MOVE 0 TO WS-PTR.
            STRING "XY" DELIMITED BY SIZE
@@ -34,5 +35,6 @@
                NOT ON OVERFLOW DISPLAY "NO OVERFLOW2"
            END-STRING.
            DISPLAY WS-OUT.
-           DISPLAY WS-PTR.
+           MOVE WS-PTR TO WS-PTR-E
+           DISPLAY WS-PTR-E.
            STOP RUN.

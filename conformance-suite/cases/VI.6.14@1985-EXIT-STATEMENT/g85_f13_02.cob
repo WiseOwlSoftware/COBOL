@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.14.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.14.2 - the general format of the EXIT statement is
       *> the bare word EXIT. The program uses it as the only sentence of
@@ -20,10 +19,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  CNT PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        P0.
            PERFORM P1 THRU P1-X.
-           DISPLAY "AFTER-PERFORM CNT=" CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "AFTER-PERFORM CNT=" CNT-E.
        P2-X.
            EXIT.
        P3.

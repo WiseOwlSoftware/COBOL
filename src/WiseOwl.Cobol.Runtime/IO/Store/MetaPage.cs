@@ -252,45 +252,34 @@ internal sealed record MetaPage(
         ({ } x, { } y) => y.Generation > x.Generation ? (y, SlotB) : (x, SlotA),
     };
 
-    /// <summary>The §2023:9.1.6 fixed file attributes the paged store at <paramref name="path"/> records — the read half of
-    /// §2023:14.9.27.4 GR10 (<i>"The implementor defines which of the fixed-file attributes are validated during the execution
-    /// of the OPEN statement"</i>). It reads the three meta pages through a short-lived auxiliary handle and takes the
-    /// valid committed slot with the higher generation; a file with no bytes is <see cref="StoreFormat.Empty"/>, one whose
-    /// meta pages carry this format's magic but whose committed slots both fail is <see cref="StoreFormat.Damaged"/> (the
-    /// adoption rule's '30'), a committed message store is <see cref="StoreFormat.Message"/>, and anything else is
-    /// <see cref="StoreFormat.Foreign"/> ('39') — a whole-store file of format 5 included.
-    /// <para>An I/O failure answers <see cref="StoreFormat.Empty"/>, never a conflict: this bounded read is bookkeeping,
-    /// and the authority questions (§2023:14.9.27.4 GR3's '37', §2023:9.1.13.6 GR1's '30') are answered in ONE place each — by
-    /// the connector's own handle, <c>HostFile.Probe</c> and <c>FileConnector.Open</c>'s catch — never by guessing
-    /// here.</para></summary>
-    public static StoreFormat Describes(string path, out FixedFileAttributes? attributes)
+    /// <summary>The §2023:9.1.6 fixed file attributes the paged store read through <paramref name="fs"/> records — the read half
+    /// of §2023:14.9.27.4 GR10 (<i>"The implementor defines which of the fixed-file attributes are validated during the execution
+    /// of the OPEN statement"</i>). It reads the three meta pages and takes the valid committed slot with the higher generation;
+    /// a file with no bytes is <see cref="StoreFormat.Empty"/>, one whose meta pages carry this format's magic but whose
+    /// committed slots both fail is <see cref="StoreFormat.Damaged"/> (the adoption rule's '30'), a committed message store is
+    /// <see cref="StoreFormat.Message"/>, and anything else is <see cref="StoreFormat.Foreign"/> ('39') — a whole-store file of
+    /// format 5 included. The caller opened the stream and answers its own I/O failures (<c>FileConnector.StoreFormatAt</c>):
+    /// the page layer names no host (kb/Work PB6543).</summary>
+    public static StoreFormat Describes(Stream fs, out FixedFileAttributes? attributes)
     {
         attributes = null;
-        try
+        if (fs.Length == 0) return StoreFormat.Empty;
+        var pages = new byte[MetaPages][];
+        for (uint p = 0; p < MetaPages; p++)
         {
-            using var fs = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
-            if (fs.Length == 0) return StoreFormat.Empty;
-            var pages = new byte[MetaPages][];
-            for (uint p = 0; p < MetaPages; p++)
-            {
-                pages[p] = new byte[PageHeader.PageSize];
-                fs.Position = (long)p * PageHeader.PageSize;
-                fs.ReadAtLeast(pages[p], PageHeader.PageSize, throwOnEndOfStream: false);
-            }
-            if (Committed(Decode(pages[SlotA], SlotA), Decode(pages[SlotB], SlotB)) is { } committed)
-            {
-                // The message store is no file of §2023:9.1.6's organizations: a keyed OPEN of it is GR10's conflict ('39') and
-                // a sequential I-O or EXTEND OPEN of it is the same conflict, never a misread (DESIGN-communication-facility.md §8).
-                if (committed.Meta.Kind.IsMessage) return StoreFormat.Message;
-                attributes = committed.Meta.Kind.RequireAttributes();
-                return StoreFormat.Described;
-            }
-            return pages.Any(p => CarriesMagic(p)) ? StoreFormat.Damaged : StoreFormat.Foreign;
+            pages[p] = new byte[PageHeader.PageSize];
+            fs.Position = (long)p * PageHeader.PageSize;
+            fs.ReadAtLeast(pages[p], PageHeader.PageSize, throwOnEndOfStream: false);
         }
-        catch (IOException) { return StoreFormat.Empty; }
-        catch (UnauthorizedAccessException) { return StoreFormat.Empty; }
-        catch (ArgumentException) { return StoreFormat.Empty; }
-        catch (NotSupportedException) { return StoreFormat.Empty; }
+        if (Committed(Decode(pages[SlotA], SlotA), Decode(pages[SlotB], SlotB)) is { } committed)
+        {
+            // The message store is no file of §2023:9.1.6's organizations: a keyed OPEN of it is GR10's conflict ('39') and
+            // a sequential I-O or EXTEND OPEN of it is the same conflict, never a misread (DESIGN-communication-facility.md §8).
+            if (committed.Meta.Kind.IsMessage) return StoreFormat.Message;
+            attributes = committed.Meta.Kind.RequireAttributes();
+            return StoreFormat.Described;
+        }
+        return pages.Any(p => CarriesMagic(p)) ? StoreFormat.Damaged : StoreFormat.Foreign;
     }
 
     /// <summary>The bytes the key descriptors (and the alternate roots) of <paramref name="attributes"/> occupy, measured

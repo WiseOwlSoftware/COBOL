@@ -39,12 +39,15 @@ public sealed class CallArgumentFormatDriftTests
     /// spelling and must be read by the classifier.</summary>
     private static readonly IReadOnlyDictionary<Type, string[]> Format1Prints = new Dictionary<Type, string[]>
     {
-        // callArgument: the bare identifier-2 is the arithmeticExpression the binder reduces to its sole reference.
-        [typeof(CobolParserCore.CallArgumentContext)] = ["addressIdentifier"],
+        // callArgument and callByContent hold their operand in the ONE expressionArgument brace (kb/Work PB6437), each a
+        // node the classifier must read (`BY CONTENT { identifier-2 }` and the bare identifier-2 live inside it).
+        [typeof(CobolParserCore.CallArgumentContext)] = [],
+        [typeof(CobolParserCore.CallByContentContext)] = [],
+        // expressionArgument: the address-identifier is identifier-2 (§2023:14.9.4.3 SR3); the bare identifier-2 is the
+        // arithmeticExpression the binder reduces to its sole reference; the other operands are Format 2's.
+        [typeof(CobolParserCore.ExpressionArgumentContext)] = ["addressIdentifier"],
         // callByReference: `[ BY REFERENCE ] { identifier-2 }`; NULL is read here only to be refused by §2023:14.9.4.3 SR3.
         [typeof(CobolParserCore.CallByReferenceContext)] = ["addressIdentifier", "predefinedNull", "receivingIdentifier"],
-        // callByContent: `BY CONTENT { identifier-2 }`; the expression operands are Format 2's.
-        [typeof(CobolParserCore.CallByContentContext)] = ["addressIdentifier"],
     };
 
     /// <summary>The words that introduce a BY phrase — they select an alternative, they are not one.</summary>
@@ -56,6 +59,19 @@ public sealed class CallArgumentFormatDriftTests
     private static string CallBinderSource() =>
         StripComments(File.ReadAllText(TestRepo.Src(
             "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "CallBinder.cs")));
+
+    /// <summary>The ONE reduction of the expressionArgument brace (ConditionBinder.ReduceArgument's overload over it,
+    /// kb/Work PB6437): the reader of the brace's operand alternatives the classifier reaches through it.</summary>
+    private static string ExpressionArgumentReduction()
+    {
+        string source = StripComments(File.ReadAllText(TestRepo.Src(
+            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ConditionBinder.cs")));
+        string reduction = Regex.Match(source,
+            @"internal static ArgumentOperand ReduceArgument\(Core\.ExpressionArgumentContext\?[^;]*;").Value;
+        Assert.True(reduction.Length > 0, "ConditionBinder no longer reduces the expressionArgument brace in one "
+            + "`ReduceArgument(Core.ExpressionArgumentContext? …) => …;` member — re-point this test rather than deleting it.");
+        return reduction;
+    }
 
     /// <summary>The parse-node accessors a rule context exposes: one per rule reference or token in its alternatives.
     /// A repeated sub-rule has an array-returning accessor, so both shapes count (kb/Work PB407).</summary>
@@ -75,18 +91,18 @@ public sealed class CallArgumentFormatDriftTests
     public void EveryAlternativeOfAnArgument_IsNamedByTheOneClassifier_OrPrintedByFormat1()
     {
         string source = CallBinderSource();
-        // callArgument's boolean and arithmetic alternatives reach the classifier through the ONE reduction
-        // (ConditionBinder.ReduceArgument, ISO §2023:14.9.4.4 GR8), whose call is the statement that names them.
+        // The expressionArgument brace's boolean, literal and arithmetic alternatives reach the classifier through the ONE
+        // reduction (ConditionBinder.ReduceArgument, ISO §2023:14.9.4.4 GR8): its call and its body are what name them.
         string reduction = Regex.Match(source, @"var bareArg = ConditionBinder\.ReduceArgument\([^;]*;").Value;
         Assert.True(reduction.Length > 0, "BindCall no longer reduces the keyword-less argument through "
             + "ConditionBinder.ReduceArgument as `var bareArg = …;` — re-point this test rather than deleting it.");
-        string read = MethodBody(source, Classifier) + reduction;
+        string read = MethodBody(source, Classifier) + reduction + ExpressionArgumentReduction();
 
         var unread = new List<string>();
         foreach (var (context, printed) in Format1Prints)
         {
             var accessors = Accessors(context).ToList();
-            Assert.True(accessors.Count >= 3, $"{context.Name} exposes fewer than three accessors "
+            Assert.True(accessors.Count >= 1, $"{context.Name} exposes no operand accessor "
                 + $"(found: {string.Join(", ", accessors)}) — the reflection in this test is stale.");
             foreach (string accessor in accessors.Where(a => !printed.Contains(a, StringComparer.Ordinal)))
                 if (!Regex.IsMatch(read, $@"\.\s*{Regex.Escape(accessor)}\s*\("))

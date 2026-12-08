@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.8.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.8.4 GR12 (THE RECORD CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  REC-LEN             PIC 99.
        01  WS-AREA             PIC X(10).
+       01  REC-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT VFILE.
@@ -41,5 +41,6 @@
                AT END DISPLAY "EOF".
            CLOSE VFILE.
            DISPLAY "[" WS-AREA "]".
-           DISPLAY "LEN=" REC-LEN.
+           MOVE REC-LEN TO REC-LEN-E
+           DISPLAY "LEN=" REC-LEN-E.
            STOP RUN.

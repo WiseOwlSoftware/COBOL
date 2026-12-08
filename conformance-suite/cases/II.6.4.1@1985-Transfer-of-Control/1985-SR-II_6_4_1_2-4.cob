@@ -3,7 +3,6 @@
       *> rules: [1985-SR-II.6.4.1.2-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:II.6.4.1.2 SR4 (Transfer of Control). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

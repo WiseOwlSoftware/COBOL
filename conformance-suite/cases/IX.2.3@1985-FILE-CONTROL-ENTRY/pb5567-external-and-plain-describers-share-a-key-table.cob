@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5567. The alternate keys of a physical indexed file are the file's, not the
       *> entry's: an entry that is EXTERNAL and one that is not describe one file when they

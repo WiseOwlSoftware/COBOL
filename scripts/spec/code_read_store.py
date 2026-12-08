@@ -45,7 +45,7 @@ READER_UNDECIDED = "UNDECIDED"
 #: The refuter's verdict that upholds a CONFORMS.
 UPHELD = "UPHELD"
 #: The keys a record carries, in the order it is written.
-RECORD_KEYS = ("rule-id", "rule-digest", "read", "reader", "refuter", "adjudication", "work")
+RECORD_KEYS = ("rule-id", "rule-digest", "read", "reader", "refuter", "adjudication", "work", "resited")
 
 
 def store_rel(year: int) -> str:

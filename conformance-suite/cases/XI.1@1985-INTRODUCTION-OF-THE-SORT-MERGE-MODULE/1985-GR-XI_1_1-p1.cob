@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.1.1-p1, 1985-GR-XI.1.2.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.1.1 p1; §1985:XI.1.2.2 p1 (INTRODUCTION OF THE
       *> SORT-MERGE MODULE). An output test: the program must translate

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.3.4 GR10 - G85F02FC is cancelled with its file open:
       *> the implicit CLOSE leaves both records readable by the caller

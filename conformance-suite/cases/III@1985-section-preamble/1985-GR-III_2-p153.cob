@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p153]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p153 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        01  LO PIC X(26) VALUE "abcdefghijklmnopqrstuvwxyz".
        01  MX PIC X(4) VALUE "aB1c".
        01  OKS PIC 9 VALUE 0.
+       01  OKS-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            IF UPS ALPHABETIC-UPPER ADD 1 TO OKS.
@@ -32,5 +32,6 @@
            IF OKS = 5
                DISPLAY "P153 OK"
            ELSE
-               DISPLAY "P153 FAIL " OKS.
+               MOVE OKS TO OKS-E
+               DISPLAY "P153 FAIL " OKS-E.
            STOP RUN.

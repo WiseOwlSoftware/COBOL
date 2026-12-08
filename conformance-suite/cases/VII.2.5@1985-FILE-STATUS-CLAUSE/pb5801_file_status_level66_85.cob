@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.5.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §1985:VII.2.5.3 SR2: "must be defined in the
       *>   Data Division as a two-character data item of the category

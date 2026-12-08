@@ -35,6 +35,11 @@ file (exit 1 on a miss), and only when that is GREEN RECORDS every rendered grou
 file set and member claims: a RED render records nothing, so it holds no note from a later plan (kb/Work PB3114). `--no-record` renders
 and checks only (the planner's first pass on peeked codes, before it reserves any).
 
+THE DISPATCHING ACCOUNT (kb/Work PB6759): the groups file's `account` (plan_wave.py writes the planning process's lane,
+`owner.mine`; a hand-built file is given this process's) must be the lane this process runs as (`mailbox.account_lane`),
+or nothing is rendered. Every spec's `{account}` tells the implementer to write `**account:** `<lane>`` into its report,
+and the ledger records the same lane for the wave: the two sources `owner.py` reads a branch's owner from.
+
 The ledger has exactly two structured writers, this renderer (every wave, the planner's and a hand-planned one alike)
 and `plan_wave.py --release` (an aborted dispatch); it is never written from a scrape of a prompt (kb/Work PB3186: the
 retired guard-hook recorder took every note id a brief mentioned and recorded six entries of 303-910 files, which bound
@@ -121,17 +126,26 @@ LINUX_GATE = {
 ORIENT = REPO / 'tools' / 'claude-skills' / 'skills' / 'agent-fleet' / 'references' / 'orient.py'
 #: The longest orientation a spec embeds, in lines: the rest is one `orient.py` call away, named in the block's last line.
 ORIENT_LINES = 260
+#: The most files one orientation runs `orient.py` over (kb/Work PB6558). orient.py prints at least three lines per file (its
+#: header, `-- OUTLINE` and a line of it), so a file past ORIENT_LINES // 3 can never reach the block, and the bound keeps
+#: the command line far below Windows' 32,767 characters: a campaign group claiming 650 files whole (wave 20262222's A, a
+#: namespace move's callers) put 39,962 characters on one line and the render died with WinError 206.
+ORIENT_FILES = ORIENT_LINES // 3
 NO_ORIENT = ('(no orientation computed for this render: run `python tools/claude-skills/skills/agent-fleet/references/orient.py '
              '<the group\'s files>` yourself, once, before reading any source file.)')
 
 
-def orient_text(files, run=None):
-    """The orientation block of a spec: `orient.py` over the repository files of `files` that exist, its output with every
+def orient_text(files, run=None, sites=()):
+    """The orientation block of a spec: `orient.py` over the repository files of `files` that exist (those in `sites`, the
+    files the group claims by member, first: its edits are there; then the rest in order), at most ORIENT_FILES of them,
+    with a closing line naming how many it left out (kb/Work PB6558); its output with every
     later copy of a sentence dropped (the once rule, check_practices PB3777: the learned lines of two notes repeat), read
     the way the check reads it, across line breaks (PB6405: two files' HISTORY lists share consecutive commits), capped
     at ORIENT_LINES. `run(argv)` -> (exit status, text) defaults to the real process. Raises RuntimeError when orient.py
     fails or is missing: a spec without its orientation sends the implementer to re-survey, so it is no silent default."""
-    present = [f for f in files if (REPO / f).is_file()]
+    named = set(sites)
+    present = [f for f in [*(f for f in files if f in named), *(f for f in files if f not in named)] if (REPO / f).is_file()]
+    present, left = present[:ORIENT_FILES], len(present) - ORIENT_FILES
     if not present:
         return '(the group names no existing file: its notes carry its sites.)'
     if run is None:
@@ -160,6 +174,8 @@ def orient_text(files, run=None):
         kept.append(line.rstrip())
     if len(kept) > ORIENT_LINES:
         kept = kept[:ORIENT_LINES] + [f'(... cut at {ORIENT_LINES} lines: `orient.py <the file>` prints the rest.)']
+    if left > 0:
+        kept.append(f'(... {left} more claimed files not oriented: `orient.py <the file>` orients one you edit.)')
     return '\n'.join(kept)
 
 
@@ -185,10 +201,13 @@ def render(cfg, g, files, tpl=None, orient=None):
     tpl = tpl if tpl is not None else TEMPLATE.read_text(encoding='utf-8')
     if not cfg.get('stop_file'):
         raise KeyError("stop_file (this fleet's own STOP-<scope>, kb/Work PB2483; plan_wave.py writes it)")
+    if not cfg.get('account'):
+        raise KeyError("account (the dispatching account's lane, which the implementer writes into its report: kb/Work "
+                       "PB6759; plan_wave.py writes it, main() fills it for a hand-built groups file)")
     pred = g.get('pred', '')
     return tpl.format(orient=NO_ORIENT if orient is None else orient, wave=cfg['wave'], base=cfg['base'], S=str(cfg['scratch']), pred=(pred + '\n') if pred else '',
                       global_stop=str(coord.global_stop()), stop_file=cfg['stop_file'], reports=str(coord.reports_dir()),
-                      turn_cap=coord.agent_turn_cap(IMPLEMENTER),
+                      turn_cap=coord.agent_turn_cap(IMPLEMENTER), account=cfg['account'],
                       linux_gate=LINUX_GATE[host_io(files)], **{k: v for k, v in g.items() if k != 'pred'})
 
 
@@ -207,8 +226,7 @@ def record(cfg, coord_dir, terminal=None, claim_of=None):
                # the chain's records (kb/Work PB4396): the branches the group continues and the notes a later link takes
                'continues': list(g.get('continues', [])), 'overflow': list(g.get('overflow', []))}
               for g in cfg['groups'] for c in [group_claim(g, claim_of)]]
-    return dispatch_ledger.record_dispatch(coord_dir, str(cfg['wave']), groups, terminal,
-                                           lane=mailbox.account_lane(coord_dir))
+    return dispatch_ledger.record_dispatch(coord_dir, str(cfg['wave']), groups, terminal, lane=cfg['account'])
 
 
 def computed_claims(coord_dir):
@@ -228,7 +246,7 @@ def refused_overlaps(cfg, coord_dir, claim_of):
                'files': sorted(c.files), 'members': c.member_lists()} for g, c in claims]
     return dispatch_ledger.in_flight_overlaps(
         coord_dir, str(cfg['wave']), groups, reports.load_reports(coord.reports_dir(coord_dir), coord_dir),
-        lambda n: status.get(n) in work.TERMINAL_STATUSES)
+        lambda n: status.get(n) in work.TERMINAL_STATUSES, cfg.get('account'))   # the renderer's own claims hold nothing
 
 
 def main(argv=None):
@@ -249,6 +267,14 @@ def main(argv=None):
     tpl = TEMPLATE.read_text(encoding='utf-8')
     scratch = pathlib.Path(cfg['scratch'])
     ledger = coord.coord_dir(a.coord)
+    # THE DISPATCHING ACCOUNT (kb/Work PB6759): the lane this process runs as, the one the ledger records and the spec
+    # tells the implementer to write into its report. A groups file planned under the other account is refused: its
+    # branches would be one account's by their reports and the other's by the ledger.
+    me = mailbox.account_lane(ledger)
+    if cfg.setdefault('account', me) != me:
+        print(f"{a.groups}: planned for account lane `{cfg['account']}`, but this process runs as `{me}`: each account "
+              f"dispatches its own work (kb/Work PB6759); plan it again under this account, or render it under that one")
+        return 2
     claim_of = computed_claims(ledger)
     # NEVER TWO IN-FLIGHT GROUPS ON ONE NOTE OR FILE (kb/Work PB6357 item 2): refused before anything is written, after
     # the stale entries (older than dispatch_ledger.STALE_DAYS) are pruned
@@ -259,9 +285,10 @@ def main(argv=None):
         return 2
     out = []
     for g in cfg['groups']:
-        files = sorted(group_claim(g, claim_of).files)
+        claim = group_claim(g, claim_of)
+        files = sorted(claim.files)
         try:
-            body = render(cfg, g, files, tpl, None if a.no_orient else orient_text(files))
+            body = render(cfg, g, files, tpl, None if a.no_orient else orient_text(files, sites=claim.members))
         except KeyError as e:
             print(f"{a.groups}: group {g.get('letter')}: no value for {e}")
             return 1

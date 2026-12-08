@@ -4,12 +4,12 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -58,7 +58,7 @@ public sealed class TableInitialStateRunsDriftTests
     public void NoDataDivisionEmitter_WritesAnArrayLiteralPerOccurrence()
     {
         var offenders = new List<string>();
-        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "DataDivision"), "*.cs"))
+        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Lowering", "DataDivision"), "*.cs"))
         {
             string code = Regex.Replace(Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline),
                 @"//[^\r\n]*", "");
@@ -107,9 +107,8 @@ public sealed class TableInitialStateRunsDriftTests
             var diags = new DiagnosticBag();
             var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2023));
-            return emitter.EmitBound(bound, "DRIFTPROBE");
+            return RoslynBackend.Render(bound, "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.4.4-2, 1985-GR-VI.4.4.4-5, 1985-GR-VI.4.4.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.4.4 GR5 - PROGRAM COLLATING SEQUENCE IS REV makes
       *>   the alphabet REV the program collating sequence. By

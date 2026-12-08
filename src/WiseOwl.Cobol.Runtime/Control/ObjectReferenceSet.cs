@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// written — implement, through IMPLEMENTS, inheritance of interfaces and inheritance of classes (SR10 b) / c); the
 /// §2023:11.8.4 GR2 closure). Both are null when the name was not resolved, and for a universal description, which names
 /// neither a class nor an interface.</para>
-/// <para>The compiler builds operands from its class table (<c>OoClassTable.SetOperand</c>) for every SET, BY CONTENT
+/// <para>The compiler builds operands from its class table (<c>ObjectReferenceFacts.SetOperand</c>) for every SET, BY CONTENT
 /// argument and RETURNING item it binds; the run time builds them from the <see cref="ActivationDescription"/>s that
 /// cross a universal invocation or a CALL located at run time, which carry the same facts
 /// (<see cref="ActivationDescription.ObjectClasses"/>, <see cref="ActivationDescription.ObjectInterfaces"/>; kb/Work
@@ -64,7 +64,7 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
 /// §2023:9.3.8.2.3 GR5); and the run time, for the pairs no single compilation sees — §2023:9.3.6 match rule 6, "there shall be
 /// a corresponding specification in the invoked method that may be a sending item in a SET statement with the returning
 /// item as the receiving item", between a method's returning item and a universal invocation's, and §2023:14.8.2.3.3 /
-/// §2023:14.8.3.3 at a CALL whose activated program is located by name (<see cref="ActivationRelations"/>).</para>
+/// §2023:14.8.3.3 at a CALL whose activated program is located by name (<see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>).</para>
 /// <para>The SELF and NULL senders of SR10 d)/e), SR12 c)/d) and SR14 b)/c) are not DESCRIPTIONS and are adjudicated at
 /// the SET site (<c>OoBinder.OoBindSetObjectRef</c>), which is also where SR11/SR13's class-NAME sender lives.</para>
 /// <para><paramref name="activeClassSenderAdmitted"/> is the ONE place two rule sets differ. §2023:14.9.39.3 SR10c and SR12
@@ -77,6 +77,12 @@ public static class ObjectReferenceSet
 {
     /// <summary>The SET statement's syntax-rules clause in COBOL-2023, the one the run time's reasons cite.</summary>
     public const string Rules2023 = "§2023:14.9.39.3";
+
+    /// <summary>The SET statement's syntax-rules clause in COBOL-2014, whose rules SR8 to SR14 are numbered as COBOL-2023's (kb/Work PB5659).</summary>
+    public const string Rules2014 = "§2014:14.9.35.2";
+
+    /// <summary>The SET statement's syntax-rules clause in COBOL-2002, whose rules SR8 to SR14 are numbered as COBOL-2023's (kb/Work PB5659).</summary>
+    public const string Rules2002 = "§2002:14.8.35.2";
 
     /// <summary>Null when a SET of <paramref name="send"/> into <paramref name="recv"/> is valid by §2023:14.9.39.3 SR8 / SR10
     /// / SR12 / SR14, else the clause it violates. An operand whose class or interface was not resolved

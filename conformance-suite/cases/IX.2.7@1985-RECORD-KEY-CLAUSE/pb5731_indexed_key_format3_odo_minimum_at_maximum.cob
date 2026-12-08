@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5731, review R1-1. §1985:IX.2.7.3 SR4 (cite.py OK: "where
       *> x equals the minimum record size specified for the file") reads the

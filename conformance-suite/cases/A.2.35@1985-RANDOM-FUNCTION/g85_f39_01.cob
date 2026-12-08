@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.35.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.35.4 RV3 - the seeds 0 through 32767 are inside the
       *> subset of argument-1 values "that will yield distinct
@@ -29,6 +28,8 @@
        01  J               PIC 9.
        01  K               PIC 9.
        01  DIFF-FLAG       PIC X.
+       01  SEED-VAL-E1 PIC ZZZZ9.
+       01  SEED-VAL-E2 PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 0 TO SEED-VAL (1).
@@ -53,10 +54,14 @@
                END-IF
            END-PERFORM.
            IF DIFF-FLAG = "Y"
-               DISPLAY "SEEDS " SEED-VAL (I) " " SEED-VAL (J)
+               MOVE SEED-VAL (I) TO SEED-VAL-E1
+               MOVE SEED-VAL (J) TO SEED-VAL-E2
+               DISPLAY "SEEDS " SEED-VAL-E1 " " SEED-VAL-E2
                    " DISTINCT"
            ELSE
-               DISPLAY "SEEDS " SEED-VAL (I) " " SEED-VAL (J)
+               MOVE SEED-VAL (I) TO SEED-VAL-E1
+               MOVE SEED-VAL (J) TO SEED-VAL-E2
+               DISPLAY "SEEDS " SEED-VAL-E1 " " SEED-VAL-E2
                    " SAME"
            END-IF.
            ADD 1 TO J.

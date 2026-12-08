@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (kb/Work PB5433, PB4328; docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.5): GREEN, RED, BUSY and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
+section 16.5): GREEN, RED, BUSY, HUNG (kb/Work PB6487) and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
 driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
 from __future__ import annotations
 
@@ -50,6 +50,15 @@ BUSY = "BUSY"
 EXIT_BUSY = 3
 
 
+#: A gate whose test host the hang watchdog found HUNG (kb/Work PB6487; scripts/gate_watchdog.py) and whose every other red
+#: is that host's own (its population unmeasured): `HUNG — <host> HUNG: <the tests its stacks name> …`, exit 1. It is no
+#: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
+#: touched (kb/Work PB6486). The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
+#: and their directories (`paths`), which the train lane reads to decide whether any member's diff can reach it
+#: (train_lane.py `on_hung`). A gate with a test red beside the hang is RED, and names the hang too.
+HUNG = "HUNG"
+
+
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
 #: NOT_RUN_CAUSES, which classifies it ONCE (kb/Work PB3526; review R2-1 of wave 1150). One cause, `host-exhausted`
 #: (kb/Work PB5697), is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
@@ -92,9 +101,11 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("settings", ENVIRONMENT, "the shared gate settings in the coordination directory are malformed (at the "
                                          "start, or while the gate queued)"),
     NotRunCause("interpreter", ENVIRONMENT, "no runnable Python (or one without PyYAML) on the host"),
-    NotRunCause("toolchain", ENVIRONMENT, "a tool the gate runs reports a version other than toolchain.env's, or is "
+    NotRunCause("toolchain", ENVIRONMENT, "a tool the gate runs reports a version other than the toolchain.env the "
+                                          "merged tree carries (origin/main's unless the change moves it), or is "
                                           "absent: not on PATH (scripts/toolchain.py check --scope gate, kb/Work "
-                                          "PB4007); installing the manifest's version clears it"),
+                                          "PB4007, PB5459); a toolchain bump clears it, the operator's unit "
+                                          "(toolchain.env's header), never a worker's install"),
     NotRunCause("toolchain-unread", ENVIRONMENT, "a tool the gate runs is on PATH but its version could not be read "
                                                  "just now: its version command did not answer within the probe's "
                                                  "limit, could not start, or answered no version (scripts/toolchain.py "
@@ -117,11 +128,12 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                               "MSB3021: a language server or an antivirus scan), a full disk or no .NET "
                                               "SDK to start, or git refused a write of the merge (kb/Work PB3673)"),
     NotRunCause("host-exhausted", ENVIRONMENT, "the host ran out of a resource while the test hosts ran (its commit "
-                                               "limit, or memory): every red case or host shows a host-resource "
-                                               "signature (scripts/host_resources.py SIGNATURES, kb/Work PB5697), so "
-                                               "those cases are UNJUDGED, never passed and never a test red; wait for "
-                                               "the host (`python scripts/gate_slot.py status` shows its free commit) "
-                                               "and gate again: the next gate runs only what this one did not pass"),
+                                               "limit, its memory, or its processor time: kb/Work PB6643): every red "
+                                               "case or host shows a host-resource signature (scripts/host_resources.py "
+                                               "SIGNATURES, kb/Work PB5697), so those cases are UNJUDGED, never passed "
+                                               "and never a test red; wait for the host (the verdict line says what "
+                                               "for: host_resources.wait_hint) and gate again: the next gate runs only "
+                                               "what this one did not pass"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "
@@ -158,7 +170,7 @@ class Reading:
         return self.cause is not None and self.cause.carried == BRANCH
 
 
-GREEN_READING, BUSY_READING, RED_READING = Reading("GREEN"), Reading(BUSY), Reading("RED")
+GREEN_READING, BUSY_READING, RED_READING, HUNG_READING = Reading("GREEN"), Reading(BUSY), Reading("RED"), Reading(HUNG)
 
 
 def not_run(cause: str) -> Reading:
@@ -170,12 +182,15 @@ def not_run(cause: str) -> Reading:
 def read_verdict(text: str) -> Reading:
     """THE ONE READER of a gate's verdict, `text` being its verdict line after the prefix (`=== BUILD-LOCAL GATE: ` or
     a hand-run linux-gate.sh's `=== LINUX GATE: `, the same vocabulary): GREEN (a pass), BUSY (another gate holds the
-    worktree's lock: wait, never red), NOT RUN with its cause from NOT_RUN_CAUSES (UNCLASSIFIED when it names none), else RED: every other verdict
-    (RED, RED/INCOMPLETE, LEG 1 ONLY: RED, BUILD FAILED) is the change's."""
+    worktree's lock: wait, never red), HUNG (a test host hung, HUNG above), NOT RUN with its cause from NOT_RUN_CAUSES
+    (UNCLASSIFIED when it names none), else RED: every other verdict (RED, RED/INCOMPLETE, LEG 1 ONLY: RED, BUILD FAILED)
+    is the change's."""
     if GREEN_VERDICT.match(text):
         return GREEN_READING
     if text == BUSY or text.startswith(BUSY + " "):
         return BUSY_READING
+    if text == HUNG or text.startswith(HUNG + " "):
+        return HUNG_READING
     if text == NOT_RUN or text.startswith(NOT_RUN + " "):
         tag = _NOT_RUN_TAG.match(text)
         return Reading(NOT_RUN, NOT_RUN_CAUSES.get(tag.group(1), UNCLASSIFIED) if tag else UNCLASSIFIED)
@@ -205,12 +220,14 @@ def audit_reasons(reasons: list[str]) -> tuple[list[str], list[str]]:
 
 @dataclass
 class HostRun:
-    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished."""
+    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished, and, when the
+    hang watchdog killed it, its `gate_watchdog.Hang` record (kb/Work PB6487)."""
     asm: str
     rc: int
     red: bool
     wall_s: float
     finished_s: float  # since the hosts started
+    hung: dict | None = None
 
 
 @dataclass
@@ -281,10 +298,16 @@ class Outcome:
     exhausted: list[str] = field(default_factory=list)
     unjudged: dict[str, list[str]] = field(default_factory=dict)
     peak_commit_bytes: int | None = None
+    #: THE HUNG HOSTS (kb/Work PB6487; `Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
+    hung: list[dict] = field(default_factory=list)
     #: THE PREFLIGHT (kb/Work PB5872; `Legs.preflight`): per assembly the declared classes it ran and how many cases, its
     #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).
     preflight: dict = field(default_factory=dict)
+    #: THE PRINTER LANES (kb/Work PB6855; scripts/printer_lanes.py, `Host.printer_lanes`): the verdict line's fragment naming
+    #: each lane the change triggered and what it selected (`cecil lane: 0 admitted …`), or that none is; None outside a
+    #: code-lane gate.
+    printer_lanes: str | None = None
 
 
 class Ending(NamedTuple):

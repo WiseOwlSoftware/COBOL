@@ -143,9 +143,9 @@ internal static class VariableLengthCompatibility
     {
         var runs = BitLayout.RunsOf(g.Children);
         int runRest = 0;   // the members of a collapsed run still to pass over (RunsOf keeps a run's members adjacent)
-        foreach (var c in g.Children)
+        foreach (var c in g.StorageChildren)
         {
-            if (c.RedefinesTargetName is not null || !(c.IsGroup || c.IsElementary)) continue;
+            if (!(c.IsGroup || c.IsElementary)) continue;
             if (runRest > 0) { runRest--; continue; }
             if (runs.RunLedBy(c) is { } run && !BitLayout.IsByteGranular(run))
             {

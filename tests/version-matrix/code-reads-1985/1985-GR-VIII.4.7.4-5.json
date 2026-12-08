@@ -69,5 +69,17 @@
   "evidence": "Probes at --std 85 aimed at statuses the reader did not try: q1ext.cob relative file (sequential access) OPEN EXTEND then START -> 47 (status preset 99); START after CLOSE -> 47; OPEN INPUT START GREATER 9 -> 23; GREATER 1 -> 00; q3big.cob 9(18) largest key -> 23; absent OPTIONAL dynamic file opened INPUT (05) START GREATER 0 -> 23. cite.py: 'OK  §1985:VIII.4.7.4 GR5 ... the text is in GR5'; 'OK  §1985:VIII.4.7.4 GR1 ... the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+   "digest": "7695d90425d47f896caf931e76f3b8f10d9e4434ec36b37d443c501743d37126"
+  }
+ ]
 }

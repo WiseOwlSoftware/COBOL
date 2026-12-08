@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.41.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.41.4 GR9a (RELATIVE FILES): "If the relational
       *> operator is EQUAL, GREATER, NOT LESS, or GREATER OR EQUAL, the
@@ -41,6 +40,7 @@
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4).
        01 ST PIC XX.
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT FR
@@ -57,24 +57,28 @@
                INVALID KEY DISPLAY "NL3 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "NL3 AT END" END-READ
-           DISPLAY "NL3 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "NL3 " ST " " RK-E " " R-REC
            MOVE 5 TO RK
            START FR KEY IS NOT < RK
                INVALID KEY DISPLAY "NS5 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "NS5 AT END" END-READ
-           DISPLAY "NS5 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "NS5 " ST " " RK-E " " R-REC
            MOVE 2 TO RK
            START FR KEY GREATER RK
                INVALID KEY DISPLAY "GT2 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "GT2 AT END" END-READ
-           DISPLAY "GT2 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "GT2 " ST " " RK-E " " R-REC
            MOVE 6 TO RK
            START FR KEY EQUAL RK
                INVALID KEY DISPLAY "EQ6 INVALID"
            END-START
            READ FR NEXT AT END DISPLAY "EQ6 AT END" END-READ
-           DISPLAY "EQ6 " ST " " RK " " R-REC
+           MOVE RK TO RK-E
+           DISPLAY "EQ6 " ST " " RK-E " " R-REC
            CLOSE FR
            STOP RUN.

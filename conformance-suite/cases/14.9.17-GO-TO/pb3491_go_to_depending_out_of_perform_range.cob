@@ -5,7 +5,6 @@
       *>    1985-GR-VI.6.21.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3491 - a GO TO ... DEPENDING ON whose selected target lies OUTSIDE the range of an active
       *> PERFORM must transfer there. WiseOwl dropped the transfer when the target was the paragraph that

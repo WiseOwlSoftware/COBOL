@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.16.1-p1, 1989-FMT-A.2.16.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Also the accepted witness of §1989:A.2.16.2, the general format
       *> FUNCTION INTEGER-OF-DATE ( argument-1 ): each reference below writes that

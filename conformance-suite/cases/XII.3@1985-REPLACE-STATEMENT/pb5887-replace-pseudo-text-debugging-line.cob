@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5887. Whether a line written as a debugging line in
       *> REPLACE pseudo-text-2 stays one the 1985 text leaves open:
@@ -32,6 +31,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            REPLACE ==STMTS== BY ==DISPLAY "S1"
       D    DISPLAY "D1"
@@ -44,5 +44,6 @@
        M-1.
            STMTS
            ONLYD
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            STOP RUN.

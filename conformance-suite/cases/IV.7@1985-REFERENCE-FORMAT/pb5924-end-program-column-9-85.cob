@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.7.6-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.7.6 (cite.py: OK):
       *> "The end program header must start in area A"

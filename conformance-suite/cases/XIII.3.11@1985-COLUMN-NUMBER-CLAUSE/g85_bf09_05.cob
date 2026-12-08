@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.11.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.11.4 GR1 - an entry with a COLUMN NUMBER clause is
       *> presented on the print line (the object of its SOURCE or VALUE

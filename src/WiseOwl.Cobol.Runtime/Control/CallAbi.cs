@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>How a CALL argument is passed (ISO §2023:14.9.4 / §2023:14.2.3 GR8–10).</summary>
+[GeneratedCodeCallable]
 public enum CobolPassMode
 {
     /// <summary>BY REFERENCE — the callee operates as if the formal occupies the caller's storage (§2023:14.2.3 GR8).</summary>
@@ -86,9 +87,11 @@ public enum CobolPassMode
 /// so the activation boundary can fill a non-numeric formal's record when the program reached is one the element has a
 /// program-specifier for (<see cref="MoveLanding"/>). Null everywhere else: the activating element that knows the formal
 /// performs the MOVE itself, and BY REFERENCE and BY VALUE have no MOVE leg.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrier, NumProfile? Num, GroupAtom[]? Atoms = null,
-    int Length = CobolArg.Unstated, ActivationDescription? Description = null, CellPointer? Area = null,
-    MoveSending? Sending = null)
+    [property: GeneratedCodeCallable] int Length = CobolArg.Unstated, [property: GeneratedCodeCallable] ActivationDescription? Description = null, CellPointer? Area = null,
+    [property: GeneratedCodeCallable] MoveSending? Sending = null)
 {
     /// <summary><see cref="Length"/> of an item with no fixed character length.</summary>
     public const int Unstated = -1;
@@ -112,7 +115,7 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
 /// its own RETURNING item and for each of its FORMALS (<see cref="ProgramTable.Register"/>), so §2023:14.9.4.4 GR3d has
 /// something to compare at call initiation when the callee is located by name at run time. ONE description, and TWO
 /// rules over it that live beside it and nowhere else: <see cref="ReturningViolation"/> for a RETURNING pair and
-/// <see cref="ArgumentViolation"/> for an argument and its formal. Each asks <see cref="ActivationRelations"/> — the
+/// <see cref="ArgumentViolation"/> for an argument and its formal. Each asks <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/> — the
 /// relations a universal INVOKE asks too — whenever both sides state a <see cref="Description"/>, and keeps for itself
 /// only what a description does not hold: §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's storage LENGTH.
 /// </summary>
@@ -127,6 +130,8 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
 /// "otherwise, a MOVE statement"). Stated by EVERY unit for each such formal, whatever its checking state, because the
 /// crossing's conversion is not a check; null for every other item (a group formal, whose GR4 move is its text adapter's
 /// character copy, and a formal of class index, object or pointer).</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolArg.Unstated, ActivationDescription? Description = null,
     CarrierLanding? Landing = null)
 {
@@ -162,14 +167,14 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
 
     /// <summary>Why a SENDING item <paramref name="sent"/> (the activated program's RETURNING item) and this RECEIVING item
     /// do not conform, or null when they do. Both described: ISO §2023:14.8.3 whole
-    /// (<see cref="ActivationRelations.CallReturningViolation"/>). Otherwise what both state is compared: an item with a
+    /// (<see cref="ReturningConformance.CallReturningViolation"/>). Otherwise what both state is compared: an item with a
     /// numeric profile never conforms to one without (category), two profiles conform when they state one PICTURE, SIGN and
     /// USAGE (<see cref="NumProfile.ConformsTo"/>), and two lengths conform when equal. An item that states nothing is not
     /// compared — its conformance is a compile-time fact.</summary>
     public string? ReturningViolation(in BoundaryItem sent)
     {
         if (Description is { } receiving && sent.Description is { } sending)
-            return ActivationRelations.CallReturningViolation(receiving, sending);
+            return ReturningConformance.CallReturningViolation(receiving, sending);
         return !IsStated || !sent.IsStated
                || ((Num is null) == (sent.Num is null)
                    && (Num is not { } mine || mine.ConformsTo(sent.Num!.Value))
@@ -182,16 +187,16 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// name at run time, or null when they do. <paramref name="specifiedProgram"/> is true when the activating element has
     /// a program-specifier for the program (§2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 2 — the clause identity, or the COMPUTE, SET
     /// or MOVE validity), false for the dynamic lane (rule 1 — "the formal parameter shall be of the same length as the
-    /// corresponding argument"). Both described: <see cref="ActivationRelations.CallArgumentViolation"/> answers every
+    /// corresponding argument"). Both described: <see cref="ArgumentConformance.CallArgumentViolation"/> answers every
     /// rule but rule 1's length, which this item's <see cref="Length"/> answers for a pair of elementary items. A side that
     /// states no description is compared by length alone.</summary>
     public string? ArgumentViolation(CobolPassMode mode, in BoundaryItem formal, bool specifiedProgram)
     {
         if (Description is { } argument && formal.Description is { } formalDescription)
         {
-            if (ActivationRelations.CallArgumentViolation(mode, argument, formalDescription, specifiedProgram) is { } why)
+            if (ArgumentConformance.CallArgumentViolation(mode, argument, formalDescription, specifiedProgram) is { } why)
                 return why;
-            if (!ActivationRelations.IsLengthRulePair(argument, formalDescription)) return null;
+            if (!ArgumentConformance.IsLengthRulePair(argument, formalDescription)) return null;
         }
         // Rule 2 asks the descriptions, so a pair that does not state both is not comparable there.
         return specifiedProgram || LengthsAgree(formal) ? null
@@ -215,6 +220,7 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
 /// knows the formal: <see cref="CarrierLanding{T}"/> for a numeric formal and <see cref="MoveLanding"/> for a non-numeric
 /// elementary one. Each is stateless or holds only compiled code, so registering it allocates nothing per activation.
 /// </summary>
+[GeneratedCodeCallable]
 public abstract class CarrierLanding
 {
     private protected CarrierLanding() { }
@@ -225,11 +231,13 @@ public abstract class CarrierLanding
 }
 
 /// <summary>The <see cref="CarrierLanding"/> of a numeric formal whose CLR carrier is <typeparamref name="T"/> (the
-/// compiler's <c>PicInfo.ClrType</c>, the same type argument the compile-time landing is emitted with). One stateless
+/// compiler's <c>PicInfo.Carrier</c>, the same type argument the compile-time landing is emitted with). One stateless
 /// instance per carrier type (<see cref="Instance"/>).</summary>
+[GeneratedCodeCallable]
 public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.Numerics.INumberBase<T>
 {
     /// <summary>The one instance per carrier type.</summary>
+    [GeneratedCodeCallable]
     public static readonly CarrierLanding<T> Instance = new();
 
     private CarrierLanding() { }
@@ -253,6 +261,8 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
 /// own (GR11). An argument that states no sending operand — a non-COBOL activator's — crosses unchanged.
 /// </summary>
 /// <param name="Record">The record's characters for one sending operand — the compiler's receiving half of the MOVE.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLanding
 {
     /// <inheritdoc/>
@@ -296,12 +306,15 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// there is nothing for §2023:14.2.3 GR9's first regime to move "without conversion", and a formal that read the cell's image would
 /// read a 38-digit container's leading zeros. The activation boundary lands it through the formal's own description
 /// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
-public readonly record struct MoveSending(string Characters, bool Group = false, bool Fill = false, bool Numeric = false,
-    Int128 Unscaled = default, int Scale = 0, double? Real = null, string? StorageImage = null, bool Approximate = false,
-    bool Computed = false)
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
+public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
+    [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,
+    [property: GeneratedCodeCallable] bool Computed = false)
 {
     /// <summary>The value aligned at <paramref name="scale"/> — §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
+    [GeneratedCodeCallable]
     public Int128 AtScale(int scale) => Real is { } r
         ? (Approximate ? CobolFloat.ToScaledApproximationUnchecked(r, scale, CobolRounding.Truncation)
                        : CobolFloat.ToScaledUnchecked(r, scale, CobolRounding.Truncation))
@@ -312,6 +325,7 @@ public readonly record struct MoveSending(string Characters, bool Group = false,
     /// <c>CobolEdit.FormatFloatStore(double, ...)</c>), and a FIXED-POINT sender's own decimal digits at its own scale
     /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed
     /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
+    [GeneratedCodeCallable]
     public CobolDec ExactValue => Real is not { } r ? CobolDec.From(Unscaled, Scale)
         : Approximate ? CobolDec.FromApproximation(r) : CobolDec.FromBinary64ToOdd(r);
 }
@@ -331,9 +345,11 @@ public readonly record struct MoveSending(string Characters, bool Group = false,
 /// carrier is the OMITTED argument (§2023:14.9.4.4 GR11), which is a different fact — a NULL argument makes the
 /// omitted-argument condition false and the formal's value the null address.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class PredefinedNullArgument : ManagedPointer
 {
     /// <summary>The one instance; the carrier is stateless and never written through.</summary>
+    [GeneratedCodeCallable]
     public static readonly PredefinedNullArgument Instance = new();
 
     private PredefinedNullArgument() { }
@@ -345,14 +361,17 @@ public sealed class PredefinedNullArgument : ManagedPointer
 /// (positional formal mapping, §2023:14.2.3 GR2); <see cref="Activate"/> runs it as the run-unit main program;
 /// <see cref="CloseFiles"/> closes this program's file connectors (CANCEL §2023:14.9.5.4 GR9 implicit CLOSE).
 /// </summary>
+[GeneratedCodeCallable]
 public interface ICobolProgram : INonfatalSelector
 {
     /// <summary>Activate as a CALLed program: map <paramref name="args"/> positionally onto the LINKAGE formals
     /// (ISO §2023:14.2.3 GR2 — correspondence is positional, never by name), run, and deliver the RETURNING value (if
     /// any) through <paramref name="returning"/> (§2023:14.2.3 GR7).</summary>
+    [GeneratedCodeCallable]
     void Call(CobolArg[] args, CobolArg? returning);
 
     /// <summary>Activate as the run-unit's main program (no arguments; LINKAGE unbound, ISO §2023:13.7.4 GR3).</summary>
+    [GeneratedCodeCallable]
     void Activate();
 
     /// <summary>Register this element's external descriptions and run the §2023:14.8.4 conformance check
@@ -374,6 +393,7 @@ public interface ICobolProgram : INonfatalSelector
     void EndStorage(StorageEnd reason) { }
 
     /// <summary>Close every file connector this program owns (CANCEL GR9 / run-unit termination §2023:14.6.11).</summary>
+    [GeneratedCodeCallable]
     void CloseFiles();
 
     /// <summary>True for an element compiled for COBOL-85, whose intrinsic argument that breaks its function's argument rules
@@ -381,6 +401,7 @@ public interface ICobolProgram : INonfatalSelector
     /// PB6019). The activation boundary installs it in <see cref="Exceptions.ExceptionEngine.IsCobol85"/> for
     /// the activation and restores the activator's on return. An element of a later edition emits no override and takes this
     /// default: there the breach is EC-ARGUMENT-FUNCTION (§2023:15.3 AR14).</summary>
+    [GeneratedCodeCallable]
     bool IsCobol85 => false;
 
     /// <summary>Select and execute this element's USE declarative for a NONFATAL exception condition raised at a
@@ -415,10 +436,12 @@ public interface ICobolProgram : INonfatalSelector
 /// (EC-PROGRAM-ARG-MISMATCH): <see cref="Unreadable{T}"/> fails the activation LOUD, never a silent zero
 /// indistinguishable from an omitted argument.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolArgAdapt
 {
     /// <summary>True when argument <paramref name="i"/> was supplied and is not OMITTED (ISO §2023:14.9.4.4 GR11 —
     /// the omitted-argument condition is the negation of this).</summary>
+    [GeneratedCodeCallable]
     public static bool Present(CobolArg[] args, int i) => i < args.Length && !args[i].Carrier.IsNull;
 
     /// <summary>⛔ THE STORAGE OF A FORMAL WHOSE DESCRIPTION IS AN AREA (kb/Work PB2087) — a group formal, a formal
@@ -442,6 +465,7 @@ public static class CobolArgAdapt
     /// <para>A VARIABLE-LENGTH group formal (kb/Work PB2094) states its §2023:8.5.1.12 atoms as <paramref name="formalShape"/>
     /// and the seeded fresh cell its description starts from as <paramref name="fresh"/> (its dynamic-capacity tables
     /// already present, §2023:8.5.1.9.1); every other formal passes null for both.</para></summary>
+    [GeneratedCodeCallable]
     public static CellPointer Area(CobolArg[] args, int i, int areaWidth, bool byValueFormal, GroupAtom[]? formalShape,
                                    Func<StorageCell>? fresh) =>
         Present(args, i)
@@ -459,6 +483,7 @@ public static class CobolArgAdapt
     /// <see cref="CellPointer.DynBase"/>, which the record holds from ordinal zero and states the area's
     /// <see cref="CellPointer.Shape"/> for, so the formal of the same type is laid over it. Null when there is no live
     /// area to copy (an omitted formal forwarded on), so the formal takes a fresh one.</summary>
+    [GeneratedCodeCallable]
     public static CellPointer? ContentRecord(CellPointer? area, int width, int components) =>
         area is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0 && a.Offset <= (long)a.Cell.Ref.Length - width
             ? new CellPointer(a.Cell.CopyArea(a.Offset, width, a.DynBase, components), 0) { Shape = a.Shape }
@@ -473,6 +498,7 @@ public static class CobolArgAdapt
     /// with EC-PROGRAM-ARG-MISMATCH — never a silent character image without them. A variable-length group's
     /// <paramref name="components"/> components travel with its positions (kb/Work PB3139), from the returning item's
     /// <see cref="CellPointer.DynBase"/> to the receiver area's.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturnArea(CobolArg? ret, CellPointer source, int width, int components)
     {
         if (ret is not { } r || r.Carrier.IsNull) return;
@@ -498,6 +524,7 @@ public static class CobolArgAdapt
     /// displaced by the area's <see cref="CellPointer.DynBase"/>. A compatible pair of another shape (§2023:8.5.1.12 — a
     /// fixed-capacity table opposite a dynamic-capacity one, a fixed-length group opposite a variable-length one) takes a
     /// fresh cell filled through the reshaping carrier and, BY REFERENCE, stored back at return.</para></summary>
+    [GeneratedCodeCallable]
     public static CellPointer Area(CellPointer? sharedArea, bool present, int areaWidth, GroupAtom[]? formalShape,
                                    Func<StorageCell>? fresh)
     {
@@ -518,6 +545,7 @@ public static class CobolArgAdapt
     /// formal's cell is declared with — and keeps it for the instance. A pointer an earlier
     /// <see cref="ICobolProgram.Call"/> set is returned unchanged, whether it lies over that call's argument or is an
     /// omitted argument's fresh area: the formal still refers to what that activation bound.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer Unbound(ManagedPointer carrier, int areaWidth, GroupAtom[]? formalShape,
                                         Func<StorageCell> fresh) =>
         ReferenceEquals(carrier, ManagedPointer.Null) ? Area(null, present: true, areaWidth, formalShape, fresh) : carrier;
@@ -532,17 +560,19 @@ public static class CobolArgAdapt
     /// formal occupy "the same storage area as the argument", so when the activated element passes the formal on BY
     /// REFERENCE this is the area the next argument states, and an area formal of the next activation is laid over
     /// the same positions instead of holding a copy.</summary>
+    [GeneratedCodeCallable]
     public static CellPointer? ArgumentArea(CobolArg[] args, int i) =>
         Present(args, i) && args[i] is { Mode: CobolPassMode.Reference, Area: { } a } ? a : null;
 
     /// <summary>True when <paramref name="area"/> — the formal's storage <see cref="Area"/> answered — IS argument
     /// <paramref name="i"/>'s own storage (§2023:14.2.3 GR8 realized by identity), so there is nothing to fill at entry and
     /// nothing to store back at return.</summary>
+    [GeneratedCodeCallable]
     public static bool Aliased(CobolArg[] args, int i, ManagedPointer area) =>
         i < args.Length && ReferenceEquals(args[i].Area, area);
 
     /// <summary>Read any NATIVE NUMERIC carrier cell as its Int128-lane unscaled value, or null when the cell is
-    /// not a native numeric (kb/Work R12 — the carrier set is the four <c>PicInfo.ClrType</c> integer carriers;
+    /// not a native numeric (kb/Work R12 — the carrier set is the four <c>PicInfo.Carrier</c> integer carriers;
     /// a <c>UInt128</c> value beyond <see cref="Int128.MaxValue"/> passes as its container BITS, the same
     /// contract the R10 store path uses, so the typed write below reinterprets it exactly).</summary>
     private static Int128? ReadNumericCell(ManagedPointer p) => p switch
@@ -600,7 +630,7 @@ public static class CobolArgAdapt
     /// and missing in <see cref="Num"/> — the two-arm shape this helper exists to make unrepeatable.</para></summary>
     /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
     /// <paramref name="receiver"/> is the profile emitted from the SAME <c>PicInfo</c>, whose
-    /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileInitializer</c>) — so
+    /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileValues</c>) — so
     /// <see cref="CobolNum.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
     /// unchecked widening behind this one. Keep them emitted from one <c>PicInfo</c>.</remarks>
     private static Int128 Land(Int128 unscaled, int fromScale, int toScale, in NumProfile receiver) =>
@@ -768,9 +798,10 @@ public static class CobolArgAdapt
     /// <para><paramref name="checking"/> is the CALL statement's own TURN state — decided at COMPILE time on the
     /// compile-time lane, the same kernel selection the arithmetic store makes, and stated by the site on the
     /// activation-boundary lane — so a unit with checking off lands as it always did.</para></summary>
-    /// <typeparam name="T">The formal's carrier (<c>PicInfo.ClrType</c>), so the callee's own adapter sees a
+    /// <typeparam name="T">The formal's carrier (<c>PicInfo.Carrier</c>), so the callee's own adapter sees a
     /// same-carrier same-scale argument and aliases it (§2023:14.2.3 GR9's "treated … as if it were passed by
     /// reference") rather than converting it a second time.</typeparam>
+    [GeneratedCodeCallable]
     public static CobolArg LandForFormal<T>(CobolArg arg, NumProfile formal, int formalScale, bool checking)
         where T : struct, System.Numerics.INumberBase<T>
     {
@@ -812,6 +843,7 @@ public static class CobolArgAdapt
     /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).
     /// <paramref name="approximate"/> states that a binary64 cell is an engine's approximation (a function's returned value),
     /// which only the activating element knows (<see cref="MoveSending.Approximate"/>, kb/Work PB1606).</summary>
+    [GeneratedCodeCallable]
     public static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null, bool approximate = false) => arg with
     {
         // A cell that stated its own sending operand (SdidiValue) keeps it: its characters are the value's, not the cell's.
@@ -855,6 +887,7 @@ public static class CobolArgAdapt
     /// (<see cref="CobolDec.ToFunctionText"/>, the text a MOVE of the function's value sends) so the cell's cap never shows in
     /// a character formal. A magnitude the carrier cannot hold at that scale is the §2023:14.7.5 case-5 size error of every
     /// intermediate landing (<see cref="CobolDec.ToUnscaledIntermediate"/>).</para></summary>
+    [GeneratedCodeCallable]
     public static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding)
     {
         int scale = Math.Clamp(-value.Exp, 0, SdidiCellScaleCap);
@@ -932,7 +965,7 @@ public static class CobolArgAdapt
 
     /// <summary>Adapt argument <paramref name="i"/> to a NUMERIC formal described by <paramref name="formal"/>
     /// (the callee's profile) at <paramref name="formalScale"/>. GENERIC over the formal's CARRIER
-    /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.ClrType</c>'s integer set;
+    /// (<c>long</c> / <c>ulong</c> / <c>Int128</c> / <c>UInt128</c> — <c>PicInfo.Carrier</c>'s integer set;
     /// kb/Work R12: the wide and unsigned tiers used to be routed onto a STRING crossing whose write half was
     /// never implemented — the generated C# did not compile — while the callee side hardcoded a
     /// <c>ManagedPointer&lt;long&gt;</c> cell its own carrier-typed reads could not use). A same-carrier
@@ -940,6 +973,7 @@ public static class CobolArgAdapt
     /// the SAME storage (§2023:14.2.3 GR8); a character carrier gets the zoned decode/encode view through the
     /// callee's profile — the D5 boundary. Conversions ride the Int128 lane with the R10 bits contract at the
     /// UInt128 ends, so a full-container value crosses losslessly between same-carrier cells.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> Num<T>(CobolArg[] args, int i, NumProfile formal, int formalScale)
         where T : struct, System.Numerics.INumberBase<T>
     {
@@ -1050,6 +1084,7 @@ public static class CobolArgAdapt
     /// docs/CONFORMANCE.md DOC-A.1-116 and DOC-A.1-141) — the category default its declared carrier starts with, which
     /// an unchecked reference to an OMITTED formal reads (the documented §2023:14.9.4.4 GR12 leniency): spaces for a
     /// character item, zeros for a boolean, the zero image for a numeric item. Read only by the omitted arm.</remarks>
+    [GeneratedCodeCallable]
     public static ManagedPointer<string> Text(CobolArg[] args, int i, int width, GroupAtom[]? groupAtoms,
                                               Func<string> unbound)
     {
@@ -1124,6 +1159,7 @@ public static class CobolArgAdapt
     /// boundary has (<see cref="BoundaryItem.Land"/>; kb/Work PB2549). This side stays because a non-COBOL activator
     /// supplies whatever it supplies; it shares <see cref="LandScalar"/> with both so no lane can answer
     /// differently.</remarks>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> NumValue<T>(CobolArg[] args, int i, NumProfile formal, int formalScale)
         where T : struct, System.Numerics.INumberBase<T> =>
         // Land's 16-byte-unsigned result is container BITS (R10); CreateTruncating reinterprets them exactly.
@@ -1147,6 +1183,7 @@ public static class CobolArgAdapt
     /// (<paramref name="formal"/>), never the argument's digit run under a hard-coded unsigned profile, which
     /// is what dropped the sign of <c>-12.34</c>. <paramref name="formal"/> is null only for a formal with no
     /// numeric description, which takes the argument's own image.</para></summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<string> TextValue(CobolArg[] args, int i, int width, NumProfile? formal, int formalScale,
         GroupAtom[]? groupAtoms, Func<string> unbound)
     {
@@ -1202,6 +1239,7 @@ public static class CobolArgAdapt
     /// ones are space filled, and the argument's material the formal does not describe survives.</para>
     /// <para>Any other carrier, or a layout pair that does not correspond, means the two sides do not conform
     /// (§2023:14.8.2.2 via §2023:14.9.4.4 GR3d) — loud, never a silent reinterpretation.</para></summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<CobolVarGroup> VarGroup(CobolArg[] args, int i, GroupAtom[] formalAtoms)
     {
         if (!Present(args, i)) return Omitted<CobolVarGroup>();
@@ -1239,6 +1277,7 @@ public static class CobolArgAdapt
     /// same category and described with the same dynamic-length-structure-name as the formal parameter" — with
     /// the argument moved into it, which is what the full-string view plus the dynamic store performs.</para>
     /// </summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<string> DynText(CobolArg[] args, int i, int limit)
     {
         if (!Present(args, i)) return Omitted<string>();
@@ -1258,6 +1297,7 @@ public static class CobolArgAdapt
     /// callee's stores never reach the caller's storage. A fixed-length group argument decomposes through the
     /// same pair conversion <see cref="VarGroup"/> uses (kb/Work PB965, PB2690), and a variable-length one of another shape is
     /// rebuilt in the formal's (<see cref="CobolVarGroup.Reshape"/>; kb/Work PB2280).</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<CobolVarGroup> VarGroupValue(CobolArg[] args, int i, GroupAtom[] formalAtoms)
     {
         if (!Present(args, i)) return Omitted<CobolVarGroup>();
@@ -1286,7 +1326,7 @@ public static class CobolArgAdapt
     /// pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding
     /// items shall be of the same category"</i>, and its object-reference rules 1–3 likewise force the same
     /// universal/interface-name/object-class-name on both sides. Same category plus same class means the same
-    /// <c>PicInfo.ClrType</c>, so a conforming pairing IS a same-<c>T</c> carrier (§2023:14.2.3 GR8's "same storage
+    /// <c>PicInfo.Carrier</c>, so a conforming pairing IS a same-<c>T</c> carrier (§2023:14.2.3 GR8's "same storage
     /// area", realized with zero indirection). A carrier of any other shape means the two sides disagreed about
     /// the crossing — it degrades to the loud omitted carrier rather than reinterpreting storage, the same way
     /// <see cref="VarGroup"/> does.</para>
@@ -1294,6 +1334,7 @@ public static class CobolArgAdapt
     /// written as the argument (kb/Work PB1630). It carries no storage of any type, because its category is the
     /// FORMAL's (§2023:8.4.3.10.3 SR1 names "the associated data item's class"), so the formal's adapter supplies the
     /// value: a fresh cell holding the null of the formal's own carrier (<see cref="PredefinedNull{T}"/>).</para></summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> Slot<T>(CobolArg[] args, int i)
     {
         if (!Present(args, i)) return Omitted<T>();
@@ -1313,6 +1354,7 @@ public static class CobolArgAdapt
     /// to apply, which is why the numeric lane's landing machinery has no counterpart here. A NULL argument
     /// (§2023:14.9.4.3 SR22 admits identifier-4 of class pointer or object BY VALUE, and NULL is one — §2023:8.4.3.1.2
     /// Format 8) takes the same arm <see cref="Slot{T}"/> does.</summary>
+    [GeneratedCodeCallable]
     public static ManagedPointer<T> SlotValue<T>(CobolArg[] args, int i)
     {
         if (!Present(args, i)) return Omitted<T>();
@@ -1349,6 +1391,7 @@ public static class CobolArgAdapt
     ///   PICTURE's length (<paramref name="declared"/>; docs/CONFORMANCE.md records the determination).</item>
     /// </list>
     /// <paramref name="fill"/> is the item's initial character — a space, or '0' (a clear bit) for a boolean item.</summary>
+    [GeneratedCodeCallable]
     public static string ReturningSeed(CobolArg? ret, char fill, int declared) =>
         new(fill, ret switch
         {
@@ -1365,18 +1408,22 @@ public static class CobolArgAdapt
     /// <para>These description-free numeric legs serve a returning item with no numeric profile (USAGE INDEX);
     /// every fixed-point returning item delivers through <see cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
     /// or <see cref="StoreReturn(CobolArg?, string, NumProfile)"/>, which carry the sending description.</para></summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, long value) => StoreReturnNum(ret, value, null);
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, ulong value) => StoreReturnNum(ret, (Int128)value, null);
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, Int128 value) => StoreReturnNum(ret, value, null);
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
     /// <remarks>The string leg renders the UNSIGNED value's own text BEFORE the bits reinterpretation — the
     /// Int128 lane carries a top-half UInt128 as negative bits, which is exactly right for a typed cell and
     /// exactly wrong for a character image.</remarks>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, UInt128 value)
     {
         if (ret is { Carrier: ManagedPointer<string> sp } r) { sp.Value = FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r); return; }
@@ -1392,9 +1439,11 @@ public static class CobolArgAdapt
     /// digit count — a <c>-12.5</c> in <c>PIC S9(3)V9</c> arrived in an image-carried receiver as <c>+12.5</c>).
     /// An image-carried receiver's string carrier speaks the item's STORAGE image (its write half stores it as
     /// it stands — kb/Work PB970), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent) => StoreReturnNum(ret, value, sent);
 
     /// <inheritdoc cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, UInt128 value, NumProfile sent)
     {
         // A 16-byte unsigned container beyond Int128's range only arises from a COMP-5 capacity value; its
@@ -1412,6 +1461,7 @@ public static class CobolArgAdapt
     /// overload and the generated C# did not compile, CS0315). §2023:14.8.3.3 gives a conforming receiver the same
     /// USAGE, so the value lands in the receiver's float cell as it stands; any other receiver is a pair
     /// §2023:14.8.3.3 does not admit (§2023:14.9.4.4 GR3d), loud rather than a guessed conversion.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, double value)
     {
         if (ret is not { Carrier: var c }) return;
@@ -1452,6 +1502,7 @@ public static class CobolArgAdapt
     /// usages (kb/Work PB970) a NATIVE cell holds a VALUE, not characters, so content that is not a valid numeric
     /// representation arrives as the value <c>ParseImage</c> reads from it — the same residue every character
     /// view of a native numeric cell has (a BY REFERENCE character formal's store, a group MOVE into it).</para></summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, string text, NumProfile sent)
     {
         if (ret is not { Carrier: var c } r) return;
@@ -1479,6 +1530,7 @@ public static class CobolArgAdapt
     /// delivery reads the result's DIGIT IMAGE — the characters the receiver would have seen had the pair
     /// conformed by length — and a result with no such reading is loud rather than lost. A NUMERIC sender never
     /// reaches this leg: it carries its description (<see cref="StoreReturn(CobolArg?, string, NumProfile)"/>).</para></summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, string value)
     {
         if (ret is not { Carrier: var c } r) return;               // a CALL without RETURNING discards (GR4 has no receiver)
@@ -1511,6 +1563,7 @@ public static class CobolArgAdapt
     /// a VARIABLE-length receiver is legal, and the image reshapes into its carrier over the two shapes
     /// (<see cref="CobolVarGroup.FromImage"/>), the fixed table crossing at its occurrence count (§2023:8.5.1.12.3
     /// sentence 3). A character receiver takes the image as it stands.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturnGroup(CobolArg? ret, string image, GroupAtom[] atoms)
     {
         if (ret is not { Carrier: var c } r) return;
@@ -1600,6 +1653,7 @@ public static class CobolArgAdapt
     /// receiver's layout corresponds at — a dynamic table's occurrences fitted to the fixed table as §2023:14.6.9.2
     /// fits a dynamic sender into a non-dynamic receiver (kb/Work PB965). A VARIABLE-length receiver of another shape
     /// takes the value rebuilt in its own (<see cref="CobolVarGroup.Reshape"/>; kb/Work PB2280).</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, CobolVarGroup value, GroupAtom[] atoms)
     {
         if (ret is not { Carrier: var c } r) return;
@@ -1624,6 +1678,7 @@ public static class CobolArgAdapt
 
     /// <summary>Data-pointer RETURNING delivery (kb/Work PB133 wave B — §2023:14.2.3 GR7 over a USAGE POINTER
     /// item; the PB111 shape: legal source drew CS1503 because no overload matched the carrier type).</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, ManagedPointer value)
     {
         if (ret is not { Carrier: var c }) return;
@@ -1633,6 +1688,7 @@ public static class CobolArgAdapt
 
     /// <summary>Program-pointer RETURNING delivery (kb/Work PB133 wave B — §2023:13.18.60.4 GR24's identity
     /// struct crosses by value; same CS1503 shape as the data pointer).</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, ProgramPointer value)
     {
         if (ret is not { Carrier: var c }) return;
@@ -1645,6 +1701,7 @@ public static class CobolArgAdapt
     /// generated <c>StoreReturn(__ret, L_RES)</c> that bound only to the object-reference generic and drew CS0315 — the
     /// PB111 / PB133 shape (legal source refused by the backend because no overload matched the carrier type), one
     /// pointer category after the two that were fixed.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, FunctionPointer value)
     {
         if (ret is not { Carrier: var c }) return;
@@ -1656,6 +1713,7 @@ public static class CobolArgAdapt
     /// any usage as the RETURNING item, §2023:14.2.3 GR7 delivers it). A <see cref="MessageTag"/> is a readonly identity struct that
     /// crosses by value like the program-pointer twin above; without this overload the generated <c>StoreReturn(__ret, L_RES)</c>
     /// bound only to the object-reference generic and drew CS0315.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, MessageTag value)
     {
         if (ret is not { Carrier: var c }) return;
@@ -1671,6 +1729,7 @@ public static class CobolArgAdapt
     /// item as the sender, so a subclass-typed sender into a superclass-typed or universal receiver — stores through
     /// the carrier's own type (<see cref="ManagedPointer.TryAssign"/>, kb/Work PB1164); the bind-time conformance
     /// (<c>ParameterConformance.ReturningConformanceReason</c>) has already refused the other direction.</summary>
+    [GeneratedCodeCallable]
     public static void StoreReturn<T>(CobolArg? ret, T? value) where T : CobolObject
     {
         if (ret is not { Carrier: var c }) return;

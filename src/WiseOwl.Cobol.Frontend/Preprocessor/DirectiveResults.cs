@@ -25,18 +25,18 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public sealed record DirectiveResults(
     DirectiveTimeline<TurnEvent> TurnEvents,
-    DirectiveTimeline<RefModZeroLengthEvent> RefModZeroLengthEvents,
+    DirectiveTimeline<OnOffDirectiveEvent> RefModZeroLengthEvents,
     DirectiveTimeline<FlagEvent> FlagEvents,
-    DirectiveTimeline<PropagateEvent> PropagateEvents,
+    DirectiveTimeline<OnOffDirectiveEvent> PropagateEvents,
     CobolWordsMap CobolWordsMap,
-    DirectiveTimeline<LeapSecondEvent> LeapSecondEvents,
+    DirectiveTimeline<OnOffDirectiveEvent> LeapSecondEvents,
     DirectiveTimeline<CompilationVariableEvent> CompilationVariables,
     IReadOnlyList<DirectiveSite> DirectiveSites)
 {
     /// <summary>No directives at all — the OFF/empty default for every member.</summary>
-    public static readonly DirectiveResults None = new(DirectiveTimeline<TurnEvent>.Empty, DirectiveTimeline<RefModZeroLengthEvent>.Empty,
-        DirectiveTimeline<FlagEvent>.Empty, DirectiveTimeline<PropagateEvent>.Empty, CobolWordsMap.Empty,
-        DirectiveTimeline<LeapSecondEvent>.Empty, DirectiveTimeline<CompilationVariableEvent>.Empty, []);
+    public static readonly DirectiveResults None = new(DirectiveTimeline<TurnEvent>.Empty, DirectiveTimeline<OnOffDirectiveEvent>.Empty,
+        DirectiveTimeline<FlagEvent>.Empty, DirectiveTimeline<OnOffDirectiveEvent>.Empty, CobolWordsMap.Empty,
+        DirectiveTimeline<OnOffDirectiveEvent>.Empty, DirectiveTimeline<CompilationVariableEvent>.Empty, []);
 
     /// <summary>These results with <paramref name="ops"/> — PUSH/POP ops only a LATER phase can place — replayed
     /// into EVERY event timeline together with the written ones (<see cref="DirectiveTimeline{T}.WithStackOps"/>).

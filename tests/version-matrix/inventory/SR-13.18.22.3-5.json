@@ -2,8 +2,8 @@
  "rule-id": "SR-13.18.22.3-5",
  "rule-digest": "42030ccc9839",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasExternalAttribute",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasExternalAttribute; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
  "test-ref": "conformance:cases/13.18.22-EXTERNAL/pb1212-external-file-record-strong-type; conformance:cases/13.18.5-BASED/pb1212_composed_entry_class_rules_legal",
  "editions": "2002,2014,2023",
- "notes": "(kb/Work PB1212) The predicate is 'the record is an external item': its own EXTERNAL clause, an external type, or the record of an EXTERNAL file (13.18.22.4 GR4 b)); asked of the item's record so a subordinate TYPE clause is reached too. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsInExternalRecord (kb/Work PB3212 deleted DataBinder.IsInExternalRecord; the external attribute is answered once by DataItem.HasExternalAttribute)"
+ "notes": "(kb/Work PB1212) The predicate is 'the record is an external item': its own EXTERNAL clause, an external type, or the record of an EXTERNAL file (13.18.22.4 GR4 b)); asked of the item's record so a subordinate TYPE clause is reached too. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsInExternalRecord (kb/Work PB3212 deleted DataBinder.IsInExternalRecord; the external attribute is answered once by DataItem.HasExternalAttribute) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ExpandType (kb/Work PB6468: the TYPE and SAME AS composition moved, text unchanged, from DataBinder.cs to its own type TypeExpansion.cs; the new witness names the same member there)"
 }

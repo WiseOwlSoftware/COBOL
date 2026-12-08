@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.8.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.4 GR4 (THE OCCURS CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -23,6 +22,7 @@
                    INDEXED BY IX.
                10  T-K1 PIC X.
                10  T-K2 PIC S9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "A" TO T-K1 (1) T-K1 (2) T-K1 (3).
@@ -36,28 +36,32 @@
                    DISPLAY "NOT FOUND"
                WHEN T-K1 (IX) = "A" AND T-K2 (IX) = 1
                    SET N TO IX
-                   DISPLAY "FOUND " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " N-E
            END-SEARCH.
            SEARCH ALL T-ENT
                AT END
                    DISPLAY "NOT FOUND"
                WHEN T-K1 (IX) = "A" AND T-K2 (IX) = -1
                    SET N TO IX
-                   DISPLAY "FOUND " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " N-E
            END-SEARCH.
            SEARCH ALL T-ENT
                AT END
                    DISPLAY "NOT FOUND"
                WHEN T-K1 (IX) = "B" AND T-K2 (IX) = -1
                    SET N TO IX
-                   DISPLAY "FOUND " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " N-E
            END-SEARCH.
            SEARCH ALL T-ENT
                AT END
                    DISPLAY "NOT FOUND"
                WHEN T-K1 (IX) = "C" AND T-K2 (IX) = 1
                    SET N TO IX
-                   DISPLAY "FOUND " N
+                   MOVE N TO N-E
+                   DISPLAY "FOUND " N-E
            END-SEARCH.
            SEARCH ALL T-ENT
                AT END

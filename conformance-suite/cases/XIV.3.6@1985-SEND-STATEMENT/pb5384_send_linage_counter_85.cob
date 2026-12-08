@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIV.3.6.3-2, 1985-SR-XIV.3.6.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * X3.23-1985 XIV 3.6.3 SR2: identifier-2 "must reference a
       * one-character integer without an operational sign"; SR3:
@@ -40,6 +39,7 @@
        01  BUF PIC X(10).
        01  T-A PIC X(2) VALUE "AA".
        01  T-B PIC X(2) VALUE "BB".
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -89,6 +89,9 @@
        RCV-SEG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN SEGMENT INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "SEGMENT " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "SEGMENT " IN-LEN-E " " IN-END
                    " [" BUF "]".

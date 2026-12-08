@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.20.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR9 (THE TYPE CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-COUNT PIC 9 VALUE 0.
+       01  WS-COUNT-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  RH-GRP TYPE IS REPORT HEADING.
@@ -47,5 +47,6 @@
            GENERATE DET-GRP.
            TERMINATE RPT.
            CLOSE RPT-FILE.
-           DISPLAY "COUNT " WS-COUNT.
+           MOVE WS-COUNT TO WS-COUNT-E
+           DISPLAY "COUNT " WS-COUNT-E.
            STOP RUN.

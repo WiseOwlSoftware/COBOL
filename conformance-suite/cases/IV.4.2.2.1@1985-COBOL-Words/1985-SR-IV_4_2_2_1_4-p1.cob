@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.1.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.4 p1 (COBOL Words). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,10 +21,12 @@
        01 MEAN PIC 99 VALUE 5.
        01 R PIC 99.
        01 S PIC X(3).
+       01  R-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MAX (MAX MEAN 4).
-           DISPLAY "R=" R.
+           MOVE R TO R-E
+           DISPLAY "R=" R-E.
            MOVE FUNCTION UPPER-CASE (UPPER-CASE) TO S.
            DISPLAY "S=" S.
            PERFORM ORD.

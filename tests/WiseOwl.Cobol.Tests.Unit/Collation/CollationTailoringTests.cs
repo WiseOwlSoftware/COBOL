@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Runtime.Collation;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -71,7 +72,7 @@ public sealed class CollationTailoringTests
     public void Spanish_EnyeIsALetterAfterN()
     {
         var root = CollationEngine.Root;
-        var es = CollationEngine.ForLocale("es-ES");
+        var es = LocaleCollationResolver.ForLocale("es-ES");
         Assert.NotSame(root.Table, es.Table);
         Assert.Equal("es-ES", es.Table.Name);
         // Root: ñ is n + tilde (secondary) — "ñu" sorts before "nz" because n < n·z at level 1.
@@ -91,8 +92,8 @@ public sealed class CollationTailoringTests
         Assert.True(t.Lookup('ñ').Primary < CollationTable.Root.Lookup(0x0274).Primary);   // LATIN LETTER SMALL CAPITAL N: the next root primary
         Assert.NotNull(t.Tailoring);
         // Locale variants share the language file, and the same collator instance is cached per (locale, strength, alternate).
-        Assert.Same(es, CollationEngine.ForLocale("es_ES"));
-        Assert.True(CollationEngine.ForLocale("es-MX").Compare("ñu", "nz") > 0);
+        Assert.Same(es, LocaleCollationResolver.ForLocale("es_ES"));
+        Assert.True(LocaleCollationResolver.ForLocale("es-MX").Compare("ñu", "nz") > 0);
     }
 
     /// <summary>A tailored precomposed code point covers its decomposed spelling too (canonical closure on apply):
@@ -100,7 +101,7 @@ public sealed class CollationTailoringTests
     [Fact]
     public void Spanish_CanonicalClosure_CoversTheDecomposedSpelling()
     {
-        var es = CollationEngine.ForLocale("es");
+        var es = LocaleCollationResolver.ForLocale("es");
         Assert.Equal(0, es.Compare("n\U00000303", "ñ"));
         Assert.True(es.Compare("n\U00000303u", "nz") > 0);
         Assert.True(es.Compare("N\U00000303", "nz") > 0);
@@ -198,8 +199,8 @@ public sealed class CollationTailoringTests
     {
         var rules = TailoringRules.Parse(new StringReader("@locale en-US\n"), "en-US.tailor");
         Assert.Same(CollationTable.Root, rules.Apply(CollationTable.Root));
-        Assert.Same(CollationTable.Root, CollationEngine.TableForLocale("en-US"));
-        Assert.Same(CollationEngine.Root, CollationEngine.ForLocale("fr-FR"));
+        Assert.Same(CollationTable.Root, LocaleCollationResolver.TableForLocale("en-US"));
+        Assert.Same(CollationEngine.Root, LocaleCollationResolver.ForLocale("fr-FR"));
     }
 
     /// <summary>A number's lead (<see cref="CollationTable.NumericLead"/>) stands at the digit zero's primary - 1, which no
@@ -282,18 +283,18 @@ public sealed class CollationTailoringTests
     [Fact]
     public void OrderingTableNames_ResolveTheStandardsDefault_AndLocales()
     {
-        Assert.True(CollationEngine.TryGetOrderingTable("ISO 14651_2020_TABLE1", out var t1));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("ISO 14651_2020_TABLE1", out var t1));
         Assert.Same(CollationTable.Root, t1);
-        Assert.True(CollationEngine.TryGetOrderingTable("iso_14651_2020_table1", out _));
-        Assert.True(CollationEngine.TryGetOrderingTable("ISO  14651 2020 TABLE1", out _));
-        Assert.True(CollationEngine.TryGetOrderingTable("es-ES", out var es));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("iso_14651_2020_table1", out _));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("ISO  14651 2020 TABLE1", out _));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("es-ES", out var es));
         Assert.Equal("es-ES", es.Name);
-        Assert.True(CollationEngine.TryGetOrderingTable("de-DE", out var de));   // a known locale, root order
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable("de-DE", out var de));   // a known locale, root order
         Assert.Same(CollationTable.Root, de);
-        Assert.False(CollationEngine.TryGetOrderingTable("NO SUCH TABLE", out _));
-        Assert.False(CollationEngine.TryGetOrderingTable("", out _));
-        Assert.True(CollationEngine.IsDefaultOrderingTableName("ISO 14651_2020_TABLE1"));
-        Assert.False(CollationEngine.IsDefaultOrderingTableName("ISO 14651_2016_TABLE1"));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("NO SUCH TABLE", out _));
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("", out _));
+        Assert.True(LocaleCollationResolver.IsDefaultOrderingTableName("ISO 14651_2020_TABLE1"));
+        Assert.False(LocaleCollationResolver.IsDefaultOrderingTableName("ISO 14651_2016_TABLE1"));
     }
 
     /// <summary>The default ordering table has a name in each edition's own text (kb/Work PB5720): §2002:15.69.2 AR4
@@ -308,8 +309,8 @@ public sealed class CollationTailoringTests
     [InlineData("ISO_14651_2020_TABLE1")]
     public void OrderingTableNames_EveryEditionsDefaultTableNameResolvesToTheRootTable(string name)
     {
-        Assert.True(CollationEngine.IsDefaultOrderingTableName(name));
-        Assert.True(CollationEngine.TryGetOrderingTable(name, out var table));
+        Assert.True(LocaleCollationResolver.IsDefaultOrderingTableName(name));
+        Assert.True(LocaleCollationResolver.TryGetOrderingTable(name, out var table));
         Assert.Same(CollationTable.Root, table);
     }
 }

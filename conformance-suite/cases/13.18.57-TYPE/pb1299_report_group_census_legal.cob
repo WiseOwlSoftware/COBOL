@@ -3,7 +3,6 @@
       *> rules: [SR-13.18.57.3-13, SR-13.18.57.3-14, SR-13.18.57.3-15]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1299 - the LEGAL side of ISO 13.18.57.3 SR13, SR14 and SR15: each of REPORT HEADING, PAGE HEADING, PAGE FOOTING
       *> and REPORT FOOTING written ONCE, one CONTROL HEADING and one CONTROL FOOTING for each of two controls (FINAL and WS-K),
@@ -35,6 +34,7 @@
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
        01  WS-K PIC 9 VALUE 1.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1 CONTROLS ARE FINAL WS-K PAGE LIMIT IS 20 LINES
            HEADING 1 FIRST DETAIL 3 FOOTING 18.
@@ -95,7 +95,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:4) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:4) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

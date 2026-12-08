@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.18.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.18.3 AR1 - argument-1 of class numeric: a signed
       *> DISPLAY item, a COMPUTATIONAL item, a numeric literal and an

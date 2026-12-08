@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.23.1-T1.3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.23.1 Table 1 row 3 (THE MAX FUNCTION). An output
       *> test: the program must translate and run at 85 and DISPLAY

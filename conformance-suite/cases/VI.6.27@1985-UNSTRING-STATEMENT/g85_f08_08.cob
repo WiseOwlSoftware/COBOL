@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.27.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.4 GR10 - "Literal-1 or the content of the data
       *> item referenced by identifier-2 can contain any character in
@@ -33,6 +32,8 @@
        01  DL2                PIC X(3).
        01  C3                 PIC 99 VALUE 0.
        01  TL                 PIC 99 VALUE 0.
+       01  C3-E PIC Z9.
+       01  TL-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            MOVE "AB?CDx""yEF; GH" TO SRC.
@@ -48,5 +49,7 @@
                DISPLAY "DL1=LOW-VALUE"
            ELSE
                DISPLAY "DL1 WRONG".
-           DISPLAY "DL2=[" DL2 "] C3=" C3 " TL=" TL.
+           MOVE C3 TO C3-E
+           MOVE TL TO TL-E
+           DISPLAY "DL2=[" DL2 "] C3=" C3-E " TL=" TL-E.
            STOP RUN.

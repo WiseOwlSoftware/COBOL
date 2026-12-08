@@ -193,7 +193,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>The citation of §2023:8.4.3.3.3 SR1 in the edition in force: COBOL-85 says "Data-name-1 must reference a data
     /// item whose usage is DISPLAY" (§1985:IV.4.3.8.4.3 SR1; kb/Work PB4950).</summary>
     internal static string RefModIdentifierRule(EditionInfo edition) =>
-        edition.Cite("§1985:IV.4.3.8.4.3 SR1", "§2023:8.4.3.3.3 SR1");
+        edition.CiteByChain("§2023:8.4.3.3.3 SR1");
 
     /// <summary>ISO §2023:8.4.3.3.3 SR1, read as an EXCLUSION test: the reason <paramref name="item"/> may NOT be
     /// identifier-1 of a reference modification, or null when it may. Admitted: a boolean, national, alphanumeric or

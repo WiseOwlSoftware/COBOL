@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.6.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.6.4 GR14 (THE SEND STATEMENT): "On a device where
       *> vertical positioning is applicable and the ADVANCING phrase
@@ -52,6 +51,7 @@
        01  SAME-FLAG PIC X.
        01  DEV-LINE PIC X(10).
        01  DEV-POS PIC 99.
+       01  DEV-POS-E PIC Z9.
        COMMUNICATION SECTION.
        CD  COUT FOR OUTPUT
            DESTINATION COUNT IS OUT-CNT
@@ -113,7 +113,8 @@
            READ DEV-1 AT END MOVE "Y" TO D1-EOF.
            IF D1-EOF = "N"
                IF D1-CH = LF-CH
-                   DISPLAY "D1 " DEV-POS " [" DEV-LINE "]"
+                   MOVE DEV-POS TO DEV-POS-E
+                   DISPLAY "D1 " DEV-POS-E " [" DEV-LINE "]"
                    MOVE SPACES TO DEV-LINE
                    MOVE 0 TO DEV-POS
                ELSE

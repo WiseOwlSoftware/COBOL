@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.3.5-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.1.3.5 GR1 - "Successful Completion. The input-output
       *> statement was successfully executed." Every OPEN, WRITE, CLOSE,
@@ -36,6 +35,7 @@
        WORKING-STORAGE SECTION.
        01  SQ-ST PIC XX.
        01  USE-COUNT PIC 9 VALUE 0.
+       01  USE-COUNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SQ-ERR SECTION.
@@ -80,10 +80,12 @@
            DISPLAY "READ-B " SQ-ST " " SQ-REC.
            READ SQ.
            DISPLAY "READ-C " SQ-ST " " SQ-REC.
-           DISPLAY "USE-COUNT " USE-COUNT.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE-COUNT " USE-COUNT-E.
            READ SQ.
            DISPLAY "AT-END " SQ-ST.
-           DISPLAY "USE-COUNT " USE-COUNT.
+           MOVE USE-COUNT TO USE-COUNT-E
+           DISPLAY "USE-COUNT " USE-COUNT-E.
            CLOSE SQ.
            DISPLAY "CLOSE-4 " SQ-ST.
            STOP RUN.

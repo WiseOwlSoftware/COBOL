@@ -120,28 +120,50 @@
        01 K2 REDEFINES K1.
           05 FILLER PIC X.
           05 KP PIC 9(5) PACKED-DECIMAL.
+       01  CN-E PIC ZZZ9.
+       01  DN-E PIC ZZZ9.
+       01  EN-E PIC ZZZ9.
+       01  FS-E PIC +9999.
+       01  IN-D-E PIC ZZZ9.
+       01  AP-E PIC ZZZZ9.
+       01  BP-E PIC ZZZZ9.
+       01  GP-E PIC ZZZZ9.
+       01  HP-E PIC ZZZZ9.
+       01  JP-E PIC .99999.
+       01  KP-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE AD TO AP
-           DISPLAY "PK-HEAD=" AP
+           MOVE AP TO AP-E
+           DISPLAY "PK-HEAD=" AP-E
            MOVE BD TO BP
-           DISPLAY "PK-TAIL=" BP
+           MOVE BP TO BP-E
+           DISPLAY "PK-TAIL=" BP-E
            MOVE CS6 TO CN
-           DISPLAY "SMEAR-N=" CN
+           MOVE CN TO CN-E
+           DISPLAY "SMEAR-N=" CN-E
            MOVE DX TO DN
-           DISPLAY "SMEAR-X=" DN
+           MOVE DN TO DN-E
+           DISPLAY "SMEAR-X=" DN-E
            MOVE EX TO EN
-           DISPLAY "SMEAR-X4=" EN
+           MOVE EN TO EN-E
+           DISPLAY "SMEAR-X4=" EN-E
            MOVE FP TO FS
-           DISPLAY "P-SIGN=" FS
+           MOVE FS TO FS-E
+           DISPLAY "P-SIGN=" FS-E
            MOVE GD TO GP
-           DISPLAY "PP-TAIL=" GP
+           MOVE GP TO GP-E
+           DISPLAY "PP-TAIL=" GP-E
            MOVE HD TO HP
-           DISPLAY "PP-SEND=" HP
+           MOVE HP TO HP-E
+           DISPLAY "PP-SEND=" HP-E
            MOVE IP TO IN-D
-           DISPLAY "PP-PACK=" IN-D
+           MOVE IN-D TO IN-D-E
+           DISPLAY "PP-PACK=" IN-D-E
            MOVE JD TO JP
-           DISPLAY "PP-OUT=" JP
+           MOVE JP TO JP-E
+           DISPLAY "PP-OUT=" JP-E
            MOVE KD TO KP
-           DISPLAY "PP-LOW=" KP
+           MOVE KP TO KP-E
+           DISPLAY "PP-LOW=" KP-E
            STOP RUN.

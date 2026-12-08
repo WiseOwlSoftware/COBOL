@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.2.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.2.2.2.1 (cite.py: OK): "nonnumeric literals of 1 through 160 characters in length"
       *> A 160-character nonnumeric literal, continued across lines,

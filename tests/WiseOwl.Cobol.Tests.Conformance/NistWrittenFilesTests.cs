@@ -266,7 +266,7 @@ public sealed class NistWrittenFilesTests
     {
         var run = NistRunner.Run("ST146A");
         Assert.False(run.Ok);
-        Assert.Contains("EC-I-O-LOGIC-ERROR", run.Detail);
+        CorpusManifest.AssertAbnormalEndNames("EC-I-O-LOGIC-ERROR", run.Detail);
         Assert.Contains("xxxxx014.txt", run.Written.Keys);                           // SQ-FS1, closed before the end
         Assert.Contains("xxxxx015.txt", run.Written.Keys);                           // SQ-FS2, opened by the output procedure
         string real = NistOutputs.GoldenDir("ST146A");

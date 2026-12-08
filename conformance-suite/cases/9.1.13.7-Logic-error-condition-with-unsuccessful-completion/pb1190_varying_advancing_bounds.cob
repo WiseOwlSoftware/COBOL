@@ -65,6 +65,8 @@
        01 NB PIC 99 VALUE 0.
        01 EOF-A PIC X VALUE "N".
        01 EOF-B PIC X VALUE "N".
+       01  NA-E PIC Z9.
+       01  NB-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT VF
@@ -98,8 +100,10 @@
                END-READ
            END-PERFORM
            CLOSE RB
-           DISPLAY "BYTES-VF=" NA
-           DISPLAY "BYTES-VG=" NB
+           MOVE NA TO NA-E
+           DISPLAY "BYTES-VF=" NA-E
+           MOVE NB TO NB-E
+           DISPLAY "BYTES-VG=" NB-E
            IF NA = NB AND NA > 0
                DISPLAY "SAME-BYTES"
            ELSE

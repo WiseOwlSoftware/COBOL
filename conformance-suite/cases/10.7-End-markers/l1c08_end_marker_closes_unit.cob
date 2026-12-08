@@ -3,7 +3,6 @@
       *> rules: [GR-10.7.4-1]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:10.7.4 GR1 — each END PROGRAM marker ends ITS source unit
       *> GR1: "An end marker indicates the end of the specified source

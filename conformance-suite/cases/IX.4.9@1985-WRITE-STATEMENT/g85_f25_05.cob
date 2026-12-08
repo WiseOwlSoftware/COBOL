@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.9.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.9.4 GR14 - in sequential access mode records are
       *> released in ascending prime key order: in OUTPUT, K001 and

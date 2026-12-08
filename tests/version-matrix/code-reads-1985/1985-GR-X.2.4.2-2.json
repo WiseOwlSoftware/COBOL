@@ -90,5 +90,12 @@
   "evidence": "Read X.2.4.1 (1)-(4) and X.5.3.4 GR10 at 1985: the initial state also covers Communication Section data and the implicit CLOSE without USE procedures, which the reader's probes did not reach. Probes at --std 85 (run_probe.py, refute-1985-140/runs): r7_commsect.cob, an output CD record with VALUE in a called program: 'SUB OC=0001 OT=INIT / SUB OC=0002 OT=USED / --- CANCEL R7SUB / SUB OC=0001 OT=INIT' (Communication data back to its VALUE after CANCEL). r1_cancelclose.cob: sub opens OUTPUT, writes, exits without CLOSE, has a USE AFTER ERROR on the file; after CANCEL main reads 'AFTER CANCEL MF 00 REC-0001' (implicit CLOSE flushed, no USE line), re-call reopens '00'. r9_performstate.cob: a PERFORM range left by GO TO an EXIT PROGRAM paragraph; after CANCEL the next entry falls through P2 ('P2 / FELL THROUGH P2', PERFORM control initial). r3_extfileinit.cob: a program contained in an INITIAL program is reset on every call (CNT=1 three times, X.2.4.2 GR4 neighbour). r11_later_forms.cob: RECURSIVE (COBOL0885), LOCAL-STORAGE and GOBACK (COBOL0900/0880) refused at 85. cite.py: 'OK  §1985:X.2.4.2 GR2 ... the text is in GR2'; 'OK  §1985:X.2.4.1 GR1 ... the text is in GR1'; 'OK  §1985:X.5.3.4 GR10 ... the text is in GR10'; 'OK  §1985:X.2.4.2 GR4 ... the text is in GR4'. Read ProgramTable.cs#CancelNode: cascade, CloseFiles, instance drop and StaticReset sit after the GR5 test and the CalledSinceCancel test, with no other edition switch.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#EmitStaticReset",
+   "digest": "8cbb781234482b091e797f567fada9d5a47e53a39a133e3afdb812305232ab39"
+  }
+ ]
 }

@@ -243,13 +243,13 @@ public sealed class CobolBigExactFormTests
     {
         CobolExact p2 = CobolExact.Pow(CobolExact.From(7, 0), 100);   // 7^100, 85 digits
         BigInteger n = BigInteger.Pow(7, 100);
-        CobolDec rem = CobolIntrinsics.RemExact(CobolRounding.Truncation, p2, CobolExact.From(1000, 0));
-        CobolDec mod = CobolIntrinsics.ModExact(CobolRounding.Truncation, p2, CobolExact.From(1000, 0));
+        CobolDec rem = CobolIntrinsics.RemWhole(p2, CobolExact.From(1000, 0)).Image;
+        CobolDec mod = CobolIntrinsics.ModWhole(p2, CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(n % 1000), rem.Sig);
         Assert.Equal((Int128)(n % 1000), mod.Sig);
-        CobolDec negMod = CobolIntrinsics.ModExact(CobolRounding.Truncation, CobolExact.Negate(p2), CobolExact.From(1000, 0));
+        CobolDec negMod = CobolIntrinsics.ModWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(1000 - n % 1000), negMod.Sig);
-        CobolDec negRem = CobolIntrinsics.RemExact(CobolRounding.Truncation, CobolExact.Negate(p2), CobolExact.From(1000, 0));
+        CobolDec negRem = CobolIntrinsics.RemWhole(CobolExact.Negate(p2), CobolExact.From(1000, 0)).Image;
         Assert.Equal((Int128)(-(n % 1000)), negRem.Sig);
     }
     /// <summary>The oracle of a COMPUTED value's one rounding to 34 significant digits in a §2023:14.7.4.3 mode: the digit dropped (the round

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.2.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.2.4.2 (END PROGRAM HEADER), the general format
       *> "END PROGRAM program-name.", ends each of two separately

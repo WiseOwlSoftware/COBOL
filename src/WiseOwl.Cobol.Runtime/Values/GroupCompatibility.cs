@@ -3,6 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The kind of one positional atom of a group's ISO §2023:8.5.1.12 layout.</summary>
+[GeneratedCodeCallable]
 public enum GroupAtomKind
 {
     /// <summary>An elementary item that is neither a table nor dynamic-length — plain material.</summary>
@@ -32,6 +33,8 @@ public enum GroupAtomKind
 /// <param name="ElementChars">A table's one-occurrence character length; zero otherwise.</param>
 /// <param name="Element">A table's element atoms when the element is a GROUP (§2023:8.5.1.12.3's "their elements are
 /// compatible" recurses into them); null for an elementary element and for every non-table atom.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int ElementBytes = 0, int ElementChars = 0,
     GroupAtom[]? Element = null)
 {
@@ -99,7 +102,7 @@ public sealed class GroupCharTally
 /// layouts. The compiler asks it with the atoms it builds from two data descriptions (every bind-time §2023:14.8.2.2 /
 /// §2023:14.8.3.2 / §2023:14.9.25.3 SR9 / relation-condition question, through <c>VariableLengthCompatibility</c>); the run
 /// time asks it with the atoms two independently compiled descriptions carry across a universal dispatch
-/// (<see cref="ActivationRelations"/>) and to reshape one group's carrier into the other's
+/// (<see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>, <see cref="ActivationSignature"/>) and to reshape one group's carrier into the other's
 /// (<see cref="CobolVarGroup.Reshape"/>). One walk, so the two phases cannot disagree about which pair is compatible.
 /// <para>THE THREE RULES are ONE positional walk because they are three statements about the SAME left-to-right byte
 /// accounting:</para>
