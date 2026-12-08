@@ -95,6 +95,41 @@ public sealed class HostEntryNodeSetTests
     [Fact]
     public void ALambdaMadeAfterItsCapturedVariableIsStored_IsClean() => Assert.Empty(EmitTreeChecker.Check(Closure(storeFirst: true, lambdaFirst: false)));
 
+    /// <summary>Review R1-1 (kb/Work PB6912): a lambda of an inner environment that reads a variable of the enclosing one, stored before the lambda is made, is clean, as Roslyn
+    /// compiles it (<c>int a; a = 1; int b; b = 2; Func&lt;int&gt; f = () =&gt; a + b;</c> across two environments); made before the outer store it is refused, as is the C#.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ALambdaReadingAnEnclosingEnvironment_IsHeldToThatEnvironmentsStores(bool outerStoredFirst)
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var a = b.NewLocal("a", Int);
+        var c = b.NewLocal("c", Int);
+        var f = b.NewLocal("f", FuncOfInt);
+        int outer = b.NewEnvironment(), inner = b.NewEnvironment();
+        var storeA = b.Do(b.Store(b.Captured(outer, a), b.Constant(Int, 1)));
+        var reader = b.LocalDecl(f, b.Lambda(inner, [], b.Block(b.Return(b.Binary(BinaryOp.Add, b.Load(b.Captured(outer, a)), b.Load(b.Captured(inner, c))))), FuncOfInt, isStatic: false));
+        ImmutableArray<EmitStmt> innerScope = outerStoredFirst
+            ? [b.Do(b.Store(b.Captured(inner, c), b.Constant(Int, 2))), reader, b.Return(b.Load(b.Captured(inner, c)))]
+            : [b.Do(b.Store(b.Captured(inner, c), b.Constant(Int, 2))), reader, storeA, b.Return(b.Load(b.Captured(inner, c)))];
+        ImmutableArray<EmitStmt> outerScope = outerStoredFirst ? [storeA, b.DisplayClass(inner, [c], false, b.Block(innerScope))] : [b.DisplayClass(inner, [c], false, b.Block(innerScope))];
+        var method = MethodOf(b, "Nested", Int, isStatic: true, body: b.Block(b.DisplayClass(outer, [a], false, b.Block(outerScope))));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [method])], [])));
+        var findings = EmitTreeChecker.Check(module);
+        var errors = CSharpErrors(PrintDeclared(module));
+        if (outerStoredFirst)
+        {
+            Assert.Empty(findings);
+            Assert.Empty(errors);
+        }
+        else
+        {
+            Assert.Contains(findings, x => x.Message.Contains("captured variable 'a' is read by a lambda made before it is definitely assigned", StringComparison.Ordinal));
+            Assert.Contains("CS0165", errors);
+        }
+    }
+
     /// <summary>A method of one environment holding <c>cell</c>: a reader lambda made before or after the store of <c>cell</c>, or no store at all before the return reads it.</summary>
     private static EmitModule Closure(bool storeFirst, bool lambdaFirst)
     {
