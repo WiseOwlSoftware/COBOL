@@ -256,6 +256,12 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(Conditional n) => $"{Operand(n.Condition)} ? {Arm(n.WhenTrue)} : {Arm(n.WhenFalse)}";
 
+    /// <summary><c>x is pattern d</c> (kb/Work PB6912): the designation, when there is one, after the pattern.</summary>
+    string IEmitExprVisitor<string>.Visit(IsPattern n) => $"{Operand(n.Operand)} is {Pattern(n.Pattern)}{(n.Designation is { } d ? " " + d.Name : "")}";
+
+    /// <summary><c>x?.P</c> (kb/Work PB6912). It is no atom: as an operand it is parenthesized, so a member access after it never joins its null-propagating chain.</summary>
+    string IEmitExprVisitor<string>.Visit(NullConditionalGet n) => $"{Operand(n.Receiver)}?.{PropertyName(n.Getter)}";
+
     /// <summary><c>a.Length</c> of an array (kb/Work PB6912).</summary>
     string IEmitExprVisitor<string>.Visit(ArrayLength n) => $"{Operand(n.Array)}.Length";
 
@@ -306,6 +312,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         public string Visit(ConstantPattern n) => printer.Print(n.Value);
         public string Visit(RelationalPattern n) => $"{BinarySymbol(n.Op)} {printer.Print(n.Bound)}";
         public string Visit(AndPattern n) => $"{n.Left.Accept(this)} and {n.Right.Accept(this)}";
+        public string Visit(PropertyPattern n) => n.Subpatterns.IsEmpty ? "{ }" : $"{{ {string.Join(", ", n.Subpatterns.Select(s => $"{s.Property.Name}: {s.Pattern.Accept(this)}"))} }}";
     }
 
     /// <summary>The hatch's expression: the text its recording holds (one line), its holes printed in place.</summary>

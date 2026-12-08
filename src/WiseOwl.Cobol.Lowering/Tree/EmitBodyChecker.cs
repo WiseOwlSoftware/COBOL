@@ -183,6 +183,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         Boolean(n, Value(n.Condition), "an if's condition");
         var entry = _flow.Copy();
+        WhenTrue(n.Condition);
         BlockBody(n.Then);
         var afterThen = _flow;
         _flow = entry;
@@ -814,6 +815,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         Boolean(n, Value(n.Condition), "a conditional's condition");
         var entry = _flow.Copy();
+        WhenTrue(n.Condition);
         var whenTrue = Operand(n.WhenTrue, throwAllowed: true);
         var afterTrue = _flow;
         _flow = entry;
@@ -840,6 +842,44 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         var array = Value(n.Array);
         if (array is not ArrayType) Report(n, $"the length of a value of type {T(array)}, which is no array");
+        return n.Type;
+    }
+
+    /// <summary>⛔ A PATTERN TEST (kb/Work PB6912): its subject is held to the pattern; a property pattern tests a reference (as B9 holds a null test's operand). Its designation is
+    /// a local declared in the enclosing scope, of the subject's type, assigned only where the test is true (<see cref="WhenTrue"/>; C# CS0165 elsewhere).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(IsPattern n)
+    {
+        var subject = Value(n.Operand);
+        if (n.Pattern is PropertyPattern && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
+            Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
+        Pattern(n.Pattern, subject);
+        if (n.Designation is { } designation)
+        {
+            if (n.Pattern is not PropertyPattern) Report(n, "a designation follows a pattern other than a property pattern");
+            if (!_declared.Add(designation.Id)) Report(n, $"local '{designation.Name}' is declared twice");
+            _localScopes[^1].Add(designation.Id);
+            Same(n, designation.Type, subject, $"the designation '{designation.Name}'");
+        }
+        return n.Type;
+    }
+
+    /// <summary>The flow where <paramref name="condition"/> is true: a pattern test's designation is assigned there.</summary>
+    private void WhenTrue(EmitExpr condition)
+    {
+        if (condition is IsPattern { Designation: { } designation } && !_flow.Dead) _flow.Assigned.Add(designation.Id);
+    }
+
+    /// <summary><c>x?.P</c> (kb/Work PB6912): the receiver is a reference and the getter an instance getter of no parameters of the receiver's type, returning a reference.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(NullConditionalGet n)
+    {
+        var receiver = Value(n.Receiver);
+        if (receiver is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, receiver)) Report(n, $"the receiver of ?. is a value of type {T(receiver)}, which is no reference");
+        var getter = n.Getter;
+        if (getter.IsStatic || !getter.ParameterTypes.IsEmpty || getter.Role != MethodRole.Getter) Report(n, $"'{getter.Name}' read through ?. is no instance getter of no parameters");
+        if (EmitDeclarationChecker.IsValueType(_types, getter.ReturnType) || getter.ReturnType is GenericParameter or ByRefType)
+            Report(n, $"the property '{getter.Name}' read through ?. is of a value type {T(getter.ReturnType)}, which C# lifts to Nullable");
+        ModuleMethod(n, getter);
+        Instance(n, receiver, getter.DeclaringType, $"the receiver of '{getter.Name}'");
         return n.Type;
     }
 
@@ -896,6 +936,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             case AndPattern a:
                 Pattern(a.Left, subject);
                 Pattern(a.Right, subject);
+                break;
+            case PropertyPattern p:
+                foreach (var sub in p.Subpatterns)
+                {
+                    var property = sub.Property;
+                    bool ofSubject = EmitTypeText.Same(property.DeclaringType, subject)
+                        || (subject is ArrayType && property.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } });
+                    if (!ofSubject) Report(sub, $"the property '{property.Name}' of {T(property.DeclaringType)} is no property of the subject's type {T(subject)}");
+                    if (property.Getter is not { } getter || getter.IsStatic || !getter.ParameterTypes.IsEmpty || !EmitTypeText.Same(getter.ReturnType, property.Type))
+                        Report(sub, $"the property '{property.Name}' of a property pattern has no instance getter of its type");
+                    else ModuleMethod(sub, getter);
+                    Pattern(sub.Pattern, property.Type);
+                }
                 break;
             default:
                 Report(pattern, $"a pattern of kind {pattern.GetType().Name} the checker has no rule for");

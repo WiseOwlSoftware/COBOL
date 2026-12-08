@@ -125,6 +125,64 @@ public sealed class PublishedRecordNodeSetTests
         Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
     }
 
+    private static readonly MethodRef GetMessage = new(ExceptionT, "get_Message", [], Str, false, 0, MethodRole.Getter, [], false);
+    private static readonly RuntimeType ArrayT = new(new TypeRef("System.Runtime", "System", "Array", 0));
+    private static readonly PropertyRef ArrayLength = new(ArrayT, "Length", Int, new MethodRef(ArrayT, "get_Length", [], Int, false, 0, MethodRole.Getter, [], false), null, false);
+    private static readonly PropertyRef StringLength = new(Str, "Length", Int, new MethodRef(Str, "get_Length", [], Int, false, 0, MethodRole.Getter, [], false), null, false);
+
+    /// <summary>The published record's pattern shapes (kb/Work PB6912 step 3): <c>if ((e?.Message) is { Length: 3 } m) return m;</c>, <c>return a is { Length: 1 } w ? w[0] : "";</c>
+    /// and <c>if (a is { } t) return t[0];</c>, clean and compiled, each designation read only where its test is true.</summary>
+    [Fact]
+    public void PatternTests_AndANullConditionalRead_AreClean_AndCompile()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var a = new ArrayType(Str);
+        var m = b.NewLocal("m", Str);
+        var w = b.NewLocal("w", a);
+        var t = b.NewLocal("t", a);
+        var message = MethodOf(b, "Message", Str, isStatic: true, parameters: [ParamOf(b, "e", ExceptionT)], body: b.Block(
+            b.If(b.IsPattern(b.NullConditionalGet(b.Load(b.ParamAt(0, "e", ExceptionT)), GetMessage), b.PropertyPattern(b.Subpattern(StringLength, b.Stamp(new ConstantPattern(b.Constant(Int, 3))))), m),
+                b.Block(b.Return(b.Load(b.LocalAt(m))))),
+            b.Return(b.Constant(Str, ""))));
+        var first = MethodOf(b, "First", Str, isStatic: true, parameters: [ParamOf(b, "a", a)], body: b.Block(
+            b.If(b.IsPattern(b.Load(b.ParamAt(0, "a", a)), b.PropertyPattern(), t), b.Block(b.Return(b.Load(b.ElementAt(b.Load(b.LocalAt(t)), b.Constant(Int, 0)))))),
+            b.Return(b.Conditional(b.IsPattern(b.Load(b.ParamAt(0, "a", a)), b.PropertyPattern(b.Subpattern(ArrayLength, b.Stamp(new ConstantPattern(b.Constant(Int, 1))))), w),
+                b.Load(b.ElementAt(b.Load(b.LocalAt(w)), b.Constant(Int, 0))), b.Constant(Str, "")))));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [message, first])], [])));
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Empty(CSharpErrors(text));
+        Assert.Contains("(e?.Message) is { Length: 3 } m", text, StringComparison.Ordinal);
+        Assert.Contains("(a is { Length: 1 } w) ? w[0] : \"\"", text, StringComparison.Ordinal);
+        Assert.Contains("a is { } t", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>A designation is assigned only where its test is true (C# CS0165 after the if); <c>?.</c> reads a reference-typed property (C# lifts an <c>int</c> to
+    /// <c>int?</c>: CS0266 where an <c>int</c> is returned); a property pattern names a property of its subject's type (CS0117).</summary>
+    [Theory]
+    [InlineData("designation", "local 'w' is read before it is definitely assigned", "CS0165")]
+    [InlineData("lifted", "is of a value type int, which C# lifts to Nullable", "CS0266")]
+    [InlineData("property", "the property 'Message' of System.Runtime:System.Exception is no property of the subject's type", "CS0117")]
+    public void ThePatternShapes_AreHeldToWhatCSharpAdmits(string defect, string finding, string error)
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var a = new ArrayType(Str);
+        var w = b.NewLocal("w", a);
+        var lengthGetter = new MethodRef(Str, "get_Length", [], Int, false, 0, MethodRole.Getter, [], false);
+        var (returns, body) = defect switch
+        {
+            "designation" => (Int, b.Block(b.If(b.IsPattern(b.Load(b.ParamAt(0, "a", a)), b.PropertyPattern(), w), b.Block()), b.Return(b.ArrayLength(b.Load(b.LocalAt(w)))))),
+            "lifted" => (Int, b.Block(b.Return(b.NullConditionalGet(b.Load(b.ElementAt(b.Load(b.ParamAt(0, "a", a)), b.Constant(Int, 0))), lengthGetter)))),
+            _ => (Bool, b.Block(b.Return(b.IsPattern(b.Load(b.ParamAt(0, "a", a)), b.PropertyPattern(b.Subpattern(new PropertyRef(ExceptionT, "Message", Str, GetMessage, null, false),
+                b.Stamp(new ConstantPattern(b.Constant(Str, "x"))))))))),
+        };
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [MethodOf(b, "Run", returns, isStatic: true, parameters: [ParamOf(b, "a", a)], body: body)])], [])));
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains(finding, StringComparison.Ordinal));
+        Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
+    }
+
     /// <summary>An <c>out</c> argument assigns the caller's variable: a method that passes its own <c>out</c> parameter on as <c>out</c> has assigned it.</summary>
     [Fact]
     public void AnOutParameterPassedOnAsOut_IsAssigned()
