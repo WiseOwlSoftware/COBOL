@@ -1,4 +1,4 @@
-## PB6804: a diamond's second arm may override BASE's New and a common superclass's method
+## Entry 4527 — 2026-12-08 11:13 PST — PB6804: a diamond's second arm may override BASE's New and a common superclass's method
 
 Wave 20262381 group D (PB5580, PB6712, PB6804; kb/Work PB6804 landed, PB5580 and PB6712 stay `half`).
 
@@ -49,3 +49,4 @@ that names it already sees the fact; and the corpus round trip decodes in the pu
 construction that resolves a class found one more site without the fact, the SELF/SUPER view in `OoBinder`, now given it.
 Unit `Repository|NameTable|Oo|MethodAbiPair|InheritanceClosure|MethodRoster|ReturnCovariance|HostEntry|ExternalRepository`: Passed
 3769, Failed 0; Conformance `pb6804|pb5580|ExternalRepository|StandardClassBase|OoSpine|Oo|oo_|pb1499`: Passed 547, Failed 0.
+
