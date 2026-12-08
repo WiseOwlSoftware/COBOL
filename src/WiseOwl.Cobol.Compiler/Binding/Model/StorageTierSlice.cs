@@ -57,7 +57,16 @@ public sealed class StorageTierSlice
     /// (kb/Work PB1133). A new static channel joins THIS predicate and nothing else.</summary>
     public bool IsStaticMember(string csMember) =>
         _staticRootFields.Contains(csMember) || _staticBasedBridgeAddrs.Contains(csMember)
-        || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember);
+        || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember)
+        || IsViewOfStaticCell(csMember);
+
+    /// <summary>The string backing of a static ADDRESS-OF cell, and the deref cell property and backing of a static BASED
+    /// bridge, are DERIVED members: <c>OoEmitter.EmitPointerBackings</c> declares each static exactly when the cell or the
+    /// address field it reads is on a static channel, so they are static members too (a GLOBAL bridge of one reached through
+    /// <c>__outer</c> was CS0176, kb/Work PB6905).</summary>
+    private bool IsViewOfStaticCell(string csMember) =>
+        _addressableBackings.Any(b => b.Backing == csMember && _staticAddressableCells.Contains(b.CellField))
+        || _basedBridges.Any(b => (b.Backing == csMember || b.CellProp == csMember) && _staticBasedBridgeAddrs.Contains(b.AddrField));
 
     /// <summary>⛔ THE ONE ANCHOR OF A CONTAINER MEMBER (kb/Work PB1133): how a program <paramref name="depth"/>
     /// containment levels INSIDE the unit this slice belongs to reaches that unit's class member <paramref name="csMember"/> —
