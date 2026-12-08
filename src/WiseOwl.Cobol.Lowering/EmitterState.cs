@@ -214,11 +214,23 @@ internal sealed class DispatchState
     /// <see cref="DispatchCall"/>'s callers must. If that invariant is ever relaxed, the selector arms — not this
     /// renderer — are what must learn to say "selected, ran nothing".</para></summary>
     public string RunUseCall(int id, PcRange range) =>
+        $"__RunUse({id}, {NonEmpty(id, range).Start}, {range.End})";
+
+    /// <summary>The same call as a node (kb/Work PB6908): <c>this.__RunUse(id, start, end)</c> of the program class <paramref name="self"/>, whose <c>__RunUse</c> returns the
+    /// declarative's resume action under the EC model (<paramref name="returnsAction"/>) and nothing otherwise (DispatchEmitter.EmitUseMachinery declares it).</summary>
+    public EmitExpr RunUseNode(EmitBuilder b, ModuleType self, int id, PcRange range, bool returnsAction)
+    {
+        var @int = new PrimitiveType(Primitive.Int32);
+        var method = new MethodRef(self, "__RunUse", [@int, @int, @int], returnsAction ? @int : new PrimitiveType(Primitive.Void), false, 0);
+        return b.Call(method, b.Load(b.ThisAt(self)), b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+    }
+
+    private static PcRange NonEmpty(int id, PcRange range) =>
         range.IsEmpty
             ? throw new InvalidOperationException(
                 $"internal: __RunUse({id}, …) requested for an EMPTY declarative range — a declarative section "
                 + "always carries at least one pc so its bounded dispatch can run (ISO §2023:14.9.49.3 SR1)")
-            : $"__RunUse({id}, {range.Start}, {range.End})";
+            : range;
 
     // ── Leaving the paragraph body: ONE idiom, one label (kb/Work PB405/PB414) ────────────────────────────────
     //  ⛔ A transfer of control OUT of the current paragraph is spelled `__pc = <target>; goto <TransferLabel>;`

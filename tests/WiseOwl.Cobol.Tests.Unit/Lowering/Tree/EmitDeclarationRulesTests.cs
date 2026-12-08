@@ -139,6 +139,20 @@ public sealed class EmitDeclarationRulesTests
         { "B6f", "a try with neither a catch nor a finally" },
         { "B7", "a switch section has no case value" },
         { "B7b", "case 1 appears in two sections of a switch" },
+        { "B7c", "a switch section has no case value" },
+        { "B7d", "case \"F\" appears in two sections of a string switch" },
+        { "B7e", "a case guard is int, not a bool" },
+        { "B7f", "a case guard is a constant" },
+        { "B7g", "a string switch's case is int, not a string" },
+        { "B7h", "a case guard is a constant" },
+        { "B7i", "a case guard is a constant" },
+        { "B7j", "a case guard is a constant" },
+        { "B7k", "a string switch's value is the null literal" },
+        { "B9", "a null test of a value of type int, which is no reference" },
+        { "B9b", "a null test of the null literal" },
+        { "B9c", "a null test of a lambda, which is no value" },
+        { "B9d", "a null test of a methodgroup, which is no value" },
+        { "B9e", "a null test of a value of type this:Prog.Rec, which is no reference" },
         { "B8", "two labels of this body are named 'next'" },
         { "B8b", "the label name 'a b' is no C# identifier" },
     };
@@ -240,12 +254,49 @@ public sealed class EmitDeclarationRulesTests
         // B7 (kb/Work PB6906): every switch section is reached by a case value of its own, and no value names two sections (CS0152)
         "B7" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([], b.Block())]))),
         "B7b" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([1], b.Block()), b.Section([2, 1], b.Block())]))),
+        // B7 over a string switch (kb/Work PB6908, the USE file-name tier): a section has a label (CS1513), a constant case is a string (CS0029) named once (CS0152), and a guard
+        // is a bool (CS0029) and no constant (`when true` takes every later case: CS8120)
+        "B7c" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(ImmutableArray<SwitchCase>.Empty, b.Block())]))),
+        "B7d" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(["F"], b.Block()), b.StringSection(["G", "F"], b.Block())]))),
+        "B7e" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.Constant(Int, 2)))], b.Block())]))),
+        "B7f" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Constant(Bool, true))], b.Block()), b.StringSection(["F"], b.Block())]))),
+        "B7g" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.Stamp(new ConstantCase(b.Constant(Int, 1)))], b.Block())]))),
+        // B7 over a guard C# folds to a constant (kb/Work PB6908 review R1-3): `true && true`, `1 == 1` and `"a" == "a"` are constant expressions (ECMA-334 clause 12.23), so a later
+        // case is unreachable (CS8120); and a switch on the null literal has no type (CS8119)
+        "B7h" => GuardedSwitch(b => b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Bool, true))),
+        "B7i" => GuardedSwitch(b => b.Binary(BinaryOp.Equal, K(b, 1), K(b, 1))),
+        "B7j" => GuardedSwitch(b => b.Call(RuntimeRefs.String.op_Equality, null, b.Constant(Str, "a"), b.Constant(Str, "a"))),
+        "B7k" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, null), [b.StringSection(["F"], b.Block())]))),
+        // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null, nor a record struct), and a value: not the null literal (CS8117), no
+        // lambda or method group (CS0837; review R1-4)
+        "B9" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Int, 1)))), ret: Bool),
+        "B9b" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Str, null)))), ret: Bool),
+        "B9c" => Wrap(b => b.Block(b.Return(b.IsNull(b.Lambda(null, [], b.Block(b.Return(K(b, 1))), FuncOfInt, isStatic: true)))), ret: Bool),
+        "B9d" => Wrap(b => b.Block(b.Return(b.IsNull(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), ActionT)))), ret: Bool),
+        "B9e" => Wrap(b => b.Block(b.Return(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))))), ret: Bool, parameters: [new ParameterDecl("r", M("Prog.Rec"), Nullability.Oblivious, null) { Origin = EmitFamily.Display }],
+            extraTypes: b => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Public)]),
         // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
+
+    /// <summary>A string switch whose first section's one label is the guard <paramref name="guard"/> builds and whose second is <c>case "F":</c>.</summary>
+    private static EmitModule GuardedSwitch(Func<EmitBuilder, EmitExpr> guard) =>
+        Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(guard(b))], b.Block()), b.StringSection(["F"], b.Block())])));
+
+    /// <summary>B9 in a FRAGMENT (kb/Work PB6908 review R1-4): a null test of a module type the module does not declare (the program class, until P2 declares it) cannot be
+    /// proven a reference, since the type may be a record struct, which C# refuses to test against null (CS0037, the declared form <c>B9e</c>). The fragment checker refuses it.</summary>
+    [Fact]
+    public void ANullTestOfAnUndeclaredModuleType_InAFragment_IsRefused()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.ProgramShell);
+        var findings = new List<EmitTreeFinding>();
+        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment").CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
+        Assert.Contains(findings, f => f.Message.Contains("B9: a null test of a value of type this:Prog.Rec, which no declaration of the module states a reference", StringComparison.Ordinal));
+    }
 
     /// <summary>A parameter array, <c>params</c> in C#.</summary>
     private static ParameterDecl ParamsOf(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null) =>
@@ -291,8 +342,22 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D12g", "CS1751")]
     [InlineData("B7", "CS1513")]
     [InlineData("B7b", "CS0152")]
+    [InlineData("B7c", "CS1513")]
+    [InlineData("B7d", "CS0152")]
+    [InlineData("B7e", "CS0029")]
+    [InlineData("B7f", "CS8120")]
+    [InlineData("B7g", "CS0029")]
     [InlineData("B8", "CS0158")]
     [InlineData("B8b", "CS1002")]
+    [InlineData("B7h", "CS8120")]
+    [InlineData("B7i", "CS8120")]
+    [InlineData("B7j", "CS8120")]
+    [InlineData("B7k", "CS8119")]
+    [InlineData("B9", "CS0037")]
+    [InlineData("B9b", "CS8117")]
+    [InlineData("B9c", "CS0837")]
+    [InlineData("B9d", "CS0837")]
+    [InlineData("B9e", "CS0037")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 
