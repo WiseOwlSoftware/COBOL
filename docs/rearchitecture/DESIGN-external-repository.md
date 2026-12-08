@@ -647,7 +647,7 @@ to share; what IS shared is the storage geometry and the door rules):
   `CellComponents.InLayout`, the same walk over `BitLayout` — a RETURNING item has no storage class to read offsets
   from), are each dynamic-length member's content landed by `HostLanding.LandVariable` (refused past the item's
   maximum size, §2023:8.5.1.10.1) and each dynamic-capacity table's occurrences — their images concatenated, or the
-  occurrences' own carriers for a table whose elements hold components (`CobolVarGroup.Elements`, kb/Work PB2496) —
+  occurrences' own carriers for a table whose elements hold components (`VarComponent.Elements`, kb/Work PB2496) —
   with the table's array required to be a capacity it can have (`HostLanding.RequireCapacity`). The write-back decodes
   the carrier the activated program left (`__TryGet(CobolVarGroup …)`: the fixed run back into the image by
   `VarGroupRunCodec.WindowOf`, then each component, a table one entry per occurrence it carries) by the same validity

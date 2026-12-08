@@ -1077,7 +1077,7 @@ public static class CobolArgAdapt
     /// carrier in the formal's shape (<see cref="VarGroupConversion.ToImage"/> — each table fitted to the formal's occurrence
     /// count, §2023:8.5.1.12.3 sentence 3), and a store overlays the argument's storage (<see cref="VarGroupConversion.OverlayImage"/>,
     /// §2023:14.2.3 GR8) — element by element where a table holds variable-length elements (kb/Work PB2690). A BY REFERENCE
-    /// argument's carrier is its STORAGE (<see cref="CobolVarGroup.Created"/>), so the formal sees and creates the
+    /// argument's carrier is its STORAGE (<see cref="VarComponent.Created"/>), so the formal sees and creates the
     /// occurrences past a dynamic-capacity table's capacity as that table creates them (§2023:8.5.1.9.5); a BY CONTENT copy is a
     /// value and shows the MOVE's space fill.</para></summary>
     /// <remarks><paramref name="unbound"/> is the factory of the formal's UNBOUND value (kb/Work PB992, PB2671;
