@@ -16,10 +16,12 @@ added to the runtime folds with no edit here. No second implementation exists in
 reads the run unit (`ExceptionState.ArgumentError`: the activation's edition and the statement's checking flag, which are run-time facts of §2023:15.3 AR14), and a size error
 throws; so a body that touches the run unit or throws is declined and its call stays. Measured at all four editions: SQRT(-1), LOG(0), ACOS(2), FACTORIAL(-1) and (34), MOD(5, 0),
 REM(5, 0), NUMVAL("abc"), CHAR(0) and (257), DATE-OF-INTEGER(0), INTEGER-OF-DATE(20230229) are not folded and terminate (COBOL-85) or answer the default (2002 on) exactly as before.
-CURRENT-DATE, RANDOM, EXCEPTION-*, YEAR-TO-YYYY without argument-3 reach the run unit and stay. `binary64` results and constants are never folded (the C library of the machine that
-runs the program decides them: SIN, native SQRT, LOG, PI and E under NATIVE), but the same functions are software decimal under a STANDARD arithmetic and fold there (`SqrtDec`
-under STANDARD-DECIMAL became a literal). LOCALE bodies are out of scope; a program with a non-identity collating sequence passes a `__COLLATE` field and keeps the call. Each fold
+CURRENT-DATE, RANDOM, EXCEPTION-*, YEAR-TO-YYYY without argument-3 reach the run unit and stay. A binary64 body folds only when it carries `[CorrectlyRounded]` (review round 1, R1-1): IEC 60559 fixes the bits of
+its basic operations, so SQRT, PI, E, ABS, INTEGER, INTEGER-PART, FRACTION-PART, REM, MAX and MIN fold under NATIVE as a `D` literal read back by bits, while SIN, COS, TAN, ASIN, ACOS,
+ATAN, LOG, LOG10, EXP, EXP10, ANNUITY and PRESENT-VALUE (platform math library) keep the call; the same functions are software decimal under a STANDARD arithmetic and fold there. LOCALE bodies are out of scope; a program with a non-identity collating sequence passes a `__COLLATE` field and keeps the call. Each fold
 also runs under three cultures and is declined if the value differs. `WISEOWL_COBOL_FOLD=off|trace` is the switch.
+
+**Round 1 (R1-2).** `AFoldedCall_StandsInEveryConsumerOfTheCall` runs a folded call in IF conditions, a reference modification, MOVEs to alphanumeric, national and truncating numeric items and a ROUNDED COMPUTE, both ways, byte for byte.
 
 **Proof.** `ConstantFoldDifferentialTests` (new; 40 cases): the corpus `TestData/intrinsic-fold-corpus.tsv` (every catalogued function with a constant call, boundaries and
 argument errors among them, 125 calls plus 3 added later) compiled with and without the fold (`ConstantFold.Disabled()`), run both ways, stdout and exit code compared byte for

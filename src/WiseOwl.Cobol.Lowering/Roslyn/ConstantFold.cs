@@ -149,7 +149,21 @@ internal static class ConstantFold
             var d = (CobolDec)value;
             return RuntimeApi.DecFrom(Wide(d.Sig), Int(-d.Exp));
         }
+        if (type == typeof(double)) return Binary64((double)value);
         return null;
+    }
+
+    /// <summary>The literal of a binary64 value: the shortest round-trip text ("R") with the <c>D</c> suffix, read back through the parser and compared by bits, so the literal is the value
+    /// exactly or no literal. A NaN, an infinity and a negative zero have no such literal and keep the call.</summary>
+    private static string Binary64(double v)
+    {
+        if (!double.IsFinite(v) || (v == 0 && double.IsNegative(v))) throw new FoldDeclined("a binary64 NaN, infinity or negative zero has no literal");
+        string digits = Math.Abs(v).ToString("R", CultureInfo.InvariantCulture);
+        string text = (v < 0 ? "(-" : "(") + digits + "D)";
+        var (back, _) = ConstantEvaluator.Evaluate(ConstantExpressionParser.Parse(text));
+        if (back is not double d || BitConverter.DoubleToInt64Bits(d) != BitConverter.DoubleToInt64Bits(v))
+            throw new FoldDeclined("a binary64 literal does not read back to the same bits");
+        return text;
     }
 
     private static string Long(long v) => v switch

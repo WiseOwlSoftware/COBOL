@@ -1306,9 +1306,11 @@ runtime folds with no edit to it.
 - **What it never folds.** `RunUnit.TryRunAmbientFree` runs the body with no ambient run unit: a body that reads the run unit (the clock, the random sequence, the locale
   state, the last exception, the activation's edition, or the checking flag `ExceptionState.ArgumentError` consults) is declined, and so is one that throws. So an
   argument breach (SQRT(-1), CHAR(0), MOD(5, 0), FACTORIAL(-1), an invalid date) keeps its run-time call and its EC-ARGUMENT-FUNCTION behaviour exactly (§2023:15.3 AR14);
-  CURRENT-DATE, RANDOM, EXCEPTION-*, MODULE-NAME and YEAR-TO-YYYY without argument-3 are run-unit state and keep theirs; the LOCALE family is never in scope. A `double`
-  or `float` function value or constant is never folded (the C library of the running machine decides it), so the float family folds under a STANDARD arithmetic, where it
-  is `CobolDec`, and not under NATIVE. A program with a non-identity collating sequence passes its `__COLLATE` table, which is a field and not a constant: ORD, CHAR and
+  CURRENT-DATE, RANDOM, EXCEPTION-*, MODULE-NAME and YEAR-TO-YYYY without argument-3 are run-unit state and keep theirs; the LOCALE family is never in scope. A binary64
+  body folds only when the runtime marks it `[CorrectlyRounded]` (`CorrectlyRoundedAttribute`): IEC 60559 fixes the bits of its basic operations, so SQRT, PI, E, the
+  binary64 ABS, INTEGER, INTEGER-PART, FRACTION-PART, REM, MAX, MIN and the scaled-to-binary64 conversions fold under NATIVE arithmetic, as a `D` literal read back by bits;
+  SIN, COS, TAN, ASIN, ACOS, ATAN, LOG, LOG10, EXP, EXP10, ANNUITY and PRESENT-VALUE call the platform math library, which IEC 60559 does not require to be correctly rounded,
+  and keep the call (a new body folds by carrying the mark). Under a STANDARD arithmetic the float family is `CobolDec` and folds. A program with a non-identity collating sequence passes its `__COLLATE` table, which is a field and not a constant: ORD, CHAR and
   the string MAX/MIN keep the call there. Each fold also runs under three cultures and is declined if the value differs.
 - **Switch.** `WISEOWL_COBOL_FOLD=off` (no fold) or `=trace` (each decision, with the reason, on stderr).
 - **Held by** `unit:ConstantFoldDifferentialTests` (every call of `tests/WiseOwl.Cobol.Tests.Unit/TestData/intrinsic-fold-corpus.tsv`, compiled with and without the fold
