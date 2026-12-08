@@ -92,8 +92,9 @@ WiseOwl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 12
 
 > **Backend note (G4 dual backend, `CodeGenBackend`):** codegen sits behind `CodeGenBackend` over ONE
 > backend-neutral bound tree (three back ends, each its own assembly (DESIGN-backend-abstraction §3)); the RoslynBackend (C# source) is primary/v1; a Cecil/CIL
-> backend is future-additive with its OWN private structure→branch lowering — NO shared lowered IR; ALL semantics
-> live in the binder/bound tree, emitters only RENDER (SSOT §18 #23). For this subsystem: the tier classification,
+> back end prints the same structured emit tree with its OWN private structure→branch lowering — NO shared
+> branch-level IR (kb/Work PB6838); ALL COBOL semantics live in the binder/bound tree, and the lowering makes every
+> code-generation decision once, in the emit tree (SSOT §18 #23). For this subsystem: the tier classification,
 > `RedefinesClass`, and the one-canonical + computed-accessor-view semantics live in the backend-neutral
 > binder/data model (`RedefinesModel.cs`) — "computed accessor" is the backend-neutral concept. This section shows
 > how the PRIMARY Roslyn backend renders it as C# properties; a future CIL backend  renders the
