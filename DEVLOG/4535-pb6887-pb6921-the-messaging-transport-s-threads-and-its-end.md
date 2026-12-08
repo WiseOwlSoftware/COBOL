@@ -1,4 +1,4 @@
-## PB6887, PB6921: the messaging transport's threads and its end name every fault and abort on none
+## Entry 4535 — 2026-12-08 13:21 PST — PB6887, PB6921: the messaging transport's threads and its end name every fault and abort on none
 
 **Mechanism.** PB6887 (half) was a messaging server that printed every line and then died at exit with 134, the CLR's abort for an unhandled exception. Its first half
 put the child's stderr in every exit assertion and made the transport's thread bodies catch everything; PB6921 (review of that half) found those catch-alls discard
@@ -18,3 +18,4 @@ never throws: each step runs under the same rule, a fault reported as `RunUnit.E
 **Tests.** New: `SocketTransportTests.AnExceptionInALinksPumpThatIsNoSocketsEndIsReportedAndTheLinkStillEnds`, `LiveProcessTests.ACleanExitFailsOnAnyStderrEvenWhenTheCodeIsZero`;
 extended: the any-type accept failure and the unallocatable-length link assert their report, and the malformed frame, the OS accept failure and the non-ringing bell
 assert none. Unit messaging and LiveProcess classes 133/133; Conformance `MessagingProcessTests` 25/25. No inventory rows (both notes `closes_rows: []` with reasons).
+
