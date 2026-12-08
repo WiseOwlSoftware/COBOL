@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
@@ -89,7 +90,7 @@ public static class CompilerDirectiveCatalog
         if (operand.Length > 0 && syntax.NoOperandWords.Contains(word, CobolKeywords.Comparer))
         {
             sink.Report(new EditionDiagnostic(
-                Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, EditionSeverity.Error, row.Id,
+                Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, DiagnosticSeverity.Error, row.Id,
                 $">>{CobolKeywords.Spelling(word)} is malformed: '{operand}' follows it, but the general format writes no operand "
                 + "and only space characters and an optional inline comment may follow a compiler directive "
                 + "(ISO §2023:7.3.3 SR3/SR4; text-1 and text-2 begin on a new line)",
@@ -106,7 +107,7 @@ public static class CompilerDirectiveCatalog
         if (complaint is null) return;
 
         sink.Report(new EditionDiagnostic(
-            Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, EditionSeverity.Error, row.Id,
+            Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, DiagnosticSeverity.Error, row.Id,
             $"{row.Display} is malformed: {complaint} — the general format admits "
             + $"{syntax.Admissible(syntax.DirectiveName ? OperandDirectiveNames(syntax, edition) : null)} ({syntax.Citation})",
             row.Display, syntax.Citation));

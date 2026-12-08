@@ -3228,7 +3228,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </list></para></summary>
     internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, bool activationArgument = false)
     {
-        var before = host.ArgOrder.Mark;
+        var before = host.Window.Mark;
         var operand = BindArgOperandCore(a, activationArgument);
         host.ArgOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (ArgumentOrder)
         return operand;
@@ -3459,7 +3459,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         if (SoleDataReference(a) is not { } dref || WrittenQualifiedName.Of(dref) is not { } named) return false;
         string name = named.Name;
-        var before = host.ArgOrder.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
+        var before = host.Window.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
 
         // Collect OF/IN qualifiers and the ONE trailing subscript group — which the grammar hangs off the LAST
         // qualification when qualifiers are present (qualification : (OF|IN) cobolWord (subscriptPart|refModPart)*).

@@ -63,7 +63,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     internal static bool HoldsComponents(DataItem item) => CellComponents.PerOccurrence(item) > 0;
 
     /// <summary>The components of one occurrence of the record of <paramref name="group"/>, in ordinal order: the
-    /// carrier's <c>Dynamic</c> list of a SCOPE (the published record, or one element of a dynamic-capacity table,
+    /// carrier's <c>Components</c> of a SCOPE (the published record, or one element of a dynamic-capacity table,
     /// whose element is a scope of its own), placed by the description's layout (<see cref="CellComponents.InLayout"/>:
     /// a RETURNING item has no storage class whose offsets <see cref="CellComponents.Of"/> could read).</summary>
     private static List<(DataItem Item, int At)> ComponentsOf(DataItem group) =>
@@ -153,15 +153,13 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         Char = new(Primitive.Char), VoidT = new(Primitive.Void), Int128T = new(Primitive.Int128), UInt128T = new(Primitive.UInt128);
     private static readonly ArrayType CharArray = new(Char), StrArray = new(Str);
     private static readonly EmitType Cell = RuntimeRefs.Types.StorageCell, VarGroup = RuntimeRefs.Types.CobolVarGroup, Profile = RuntimeRefs.Types.NumProfile;
-    /// <summary><c>CobolVarGroup[]?[]</c>: a carrier's element carriers, one array per component, null for a component that is no table of variable-length elements.</summary>
-    private static readonly ArrayType ElementCarriers = new(new NullableType(new ArrayType(RuntimeRefs.Types.CobolVarGroup)));
+    /// <summary><c>VarComponent[]</c>: a carrier's one list of components (kb/Work PB6534), each its content and, for a table of variable-length elements, its
+    /// occurrences' carriers.</summary>
+    private static readonly ArrayType Components = new(RuntimeRefs.Types.VarComponent);
     private static readonly EmitType FormatError = RuntimeRefs.Types.FormatException;
     private static readonly ByRefType FormatErrorRef = new(RuntimeRefs.Types.FormatException, EmitRefKind.Ref);
     private static readonly EmitType CellFactory = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]);
     private static readonly EmitType CellSpan = new GenericInstance(RuntimeRefs.Types.Span_1, [RuntimeRefs.Types.StorageCell]);
-    private static readonly RuntimeType ArrayClass = new(new TypeRef("System.Runtime", "System", "Array", 0));
-    /// <summary><c>Array.Length</c>, the property a pattern <c>{ Length: n }</c> over an array names.</summary>
-    private static readonly PropertyRef ArrayLengthProperty = new(ArrayClass, "Length", Int, new MethodRef(ArrayClass, "get_Length", [], Int, false, 0, MethodRole.Getter, [], false), null, false);
 
     /// <summary>⛔ THE MEMBERS ONE PUBLISHED RECORD DECLARES, BY IDENTITY: the record emitter declares them and the host entry's <c>Call</c> calls them, so the two name one
     /// signature (rule B1 holds a call to the declaration).</summary>
@@ -174,7 +172,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         public MethodRef TryGet => new(Self, "__TryGet", [Str, Cell, Int, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Out)], Bool, true, 0);
         public MethodRef TryGetCarrier => new(Self, "__TryGet", [VarGroup, Cell, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Out)], Bool, true, 0);
         public MethodRef TryGetDyn => new(Self, "__TryGetDyn", [VarGroup, Cell, Int, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Ref)], Bool, true, 0);
-        public MethodRef PutDyn => new(Self, "__PutDyn", [StrArray, ElementCarriers, Int, Str, Str], VoidT, false, 0);
+        public MethodRef PutDyn => new(Self, "__PutDyn", [Components, Int, Str, Str], VoidT, false, 0);
         public MethodRef Var => new(Self, "__Var", [Str, Str], VarGroup, false, 0, MethodRole.Ordinary, [new ParameterDefault(1, "__path", "")], false);
         public MethodRef Area(bool variable) => new(Self, "__Area", variable ? [Str, CellFactory] : [Str], Cell, false, 0);
         public MethodRef TryGetArea => new(Self, "__TryGetArea", [Cell, Str, FormatErrorRef, new ByRefType(Self, EmitRefKind.Out)], Bool, true, 0);
@@ -254,8 +252,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private TypeDecl Emit(DataItem root, DataItem group, string qualified, string name)
     {
         var scope = CsNameScope.RecordStruct();
-        // a member never spells its enclosing type (CS0542), nor the host entry class, which every nested record's qualified name starts with
-        scope.Reserve([name, hostClass]);
+        // a member never spells its enclosing type (CS0542); the host entry class needs no reservation: the printer roots a nested type's static access at the module namespace (PB6919)
+        scope.Reserve([name]);
         var members = new List<Member>();
         foreach (var m in MembersOf(group))
         {
@@ -488,17 +486,16 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// crosses as the CALL lane's carrier of its description (<c>CobolVarGroup</c>, kb/Work PB204), never as an image, because those components have none: "all
     /// dynamic-length elementary items are considered to be of zero length" in its byte accounting (§2023:8.5.1.12.3). The record composes the carrier in the description's
     /// own shape, so the activated program's formal takes it as a COBOL argument of the same description (<c>CobolArgAdapt.VarGroup</c>): its FIXED RUN is the landed image
-    /// with each table's reservation cut out (<c>CobolVarGroup.RunOf</c>, the one fixed-run rule a cell-backed group's carrier is built by too), and its components, in the
+    /// with each table's reservation cut out (<c>VarGroupRunCodec.RunOf</c>, the one fixed-run rule a cell-backed group's carrier is built by too), and its components, in the
     /// order <see cref="CellComponents"/> numbers them, are each dynamic-length item's landed content (<c>HostLanding.LandVariable</c>, up to its maximum size) and each
     /// dynamic-capacity table's occurrences — their images concatenated, or, for a table whose elements are themselves variable-length groups, the occurrences' own
-    /// carriers (<c>CobolVarGroup.Elements</c>, kb/Work PB2496). A table's array is its current capacity (<c>HostLanding.RequireCapacity</c>). A SCOPE root — the
+    /// carriers (<c>VarComponent.Elements</c>, kb/Work PB2496). A table's array is its current capacity (<c>HostLanding.RequireCapacity</c>). A SCOPE root — the
     /// published record, or one element of a dynamic-capacity table, whose element is a scope of its own — has <c>__Var</c> and the carrier's <c>__TryGet</c>; every
     /// record that holds components has <c>__PutDyn</c> and <c>__TryGetDyn</c> over its sub-range of its scope's components.</summary>
     private IEnumerable<MethodDecl> EmitVar(RecordMethods r, ModuleType self, DataItem group, List<Member> members, List<(DataItem Item, int At)> components,
         bool scopeRoot, int width)
     {
-        var put = new Parameters(b, [Param("__d", StrArray), Param("__e", ElementCarriers, Nullability.Nullable), Param("__dyn", Int), Param("__parameter", Str),
-            Param("__path", Str)]);
+        var put = new Parameters(b, [Param("__d", Components), Param("__dyn", Int), Param("__parameter", Str), Param("__path", Str)]);
         yield return b.Stamp(new MethodDecl("__PutDyn", put.Declared, VoidT, Nullability.Oblivious, false, Visibility.Internal,
             b.Block([.. members.Where(m => m.Holds).SelectMany(m => PutDyn(r, self, m, put))]), []) { IsReadOnly = true });
         var get = new Parameters(b, [Param("__v", VarGroup), Param("__c", Cell, Nullability.Nullable), Param("__dyn", Int), Param("__name", Str),
@@ -510,45 +507,35 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         int n = components.Count;
         var at = components.Select(c => c.At).ToList();
         var tables = components.Select(c => c.Item.IsDynamicTable ? c.Item.ByteWidth : 0).ToList();
-        bool nested = components.Any(c => c.Item.IsDynamicTable && ComponentsOf(c.Item).Count > 0);
         // The record as the CALL lane's variable-length carrier: every member landed exactly, or refused with an ArgumentException naming it.
         var v = new Parameters(b, [Param("__parameter", Str), Param("__path", Str, @default: S(""))]);
-        var d = b.NewLocal("__d", StrArray);
-        var wd = b.NewLocal("__wd", StrArray);
-        var e = b.NewLocal("__e", ElementCarriers);
-        var we = b.NewLocal("__we", ElementCarriers);
+        var d = b.NewLocal("__d", Components);
         var run = b.NewLocal("__run", Str);
-        var carrier = b.Load(b.FieldAt(This(self), r.Carrier));
-        EmitPattern Count() => b.PropertyPattern(b.Subpattern(ArrayLengthProperty, b.ConstantPattern(I(n))));
-        // the components no member presents (FILLER) keep what the write-back read, as the image's positions do
+        // the components no member presents (FILLER) keep what the write-back read, as the image's positions do (CobolVarGroup.ValueComponents)
         yield return b.Stamp(new MethodDecl("__Var", v.Declared, VarGroup, Nullability.Oblivious, false, Visibility.Internal, b.Block(
-            b.LocalDecl(d),
-            b.If(b.IsPattern(b.NullConditionalGet(carrier, RuntimeRefs.CobolVarGroup.get_Dynamic), Count(), wd),
-                b.Block(Assign(d, b.Convert(b.Call(RuntimeRefs.Array.Clone, ArrayValue(Ld(wd))), StrArray, ConversionKind.Reference))),
-                b.Block(Assign(d, b.NewArray(Str, I(n))), b.Do(b.Call(new MethodInstance(RuntimeRefs.Array.Fill, [Str]), null, Ld(d), S(""))))),
-            b.LocalDecl(e, b.Conditional(b.IsPattern(b.NullConditionalGet(b.Load(b.FieldAt(This(self), r.Carrier)), RuntimeRefs.CobolVarGroup.get_Elements), Count(), we),
-                b.Convert(b.Call(RuntimeRefs.Array.Clone, ArrayValue(Ld(we))), ElementCarriers, ConversionKind.Reference),
-                nested ? b.NewArray(ElementCarriers.Element, I(n)) : b.Constant(ElementCarriers, null))),
-            b.LocalDecl(run, b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Call(r.Land, This(self), v["__parameter"], v["__path"]), Span(at), Span(tables))),
-            b.Do(b.Call(r.PutDyn, This(self), Ld(d), Ld(e), I(0), v["__parameter"], v["__path"])),
-            b.Return(b.New(RuntimeRefs.CobolVarGroup.New, Ld(run), Ld(d), Ld(e), b.Constant(RuntimeRefs.CobolVarGroup.New.ParameterTypes[3], null)))), []) { IsReadOnly = true });
+            b.LocalDecl(d, b.Call(RuntimeRefs.CobolVarGroup.ValueComponents, null, b.Load(b.FieldAt(This(self), r.Carrier)), I(n))),
+            b.LocalDecl(run, b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Call(r.Land, This(self), v["__parameter"], v["__path"]), Span(at), Span(tables))),
+            b.Do(b.Call(r.PutDyn, This(self), Ld(d), I(0), v["__parameter"], v["__path"])),
+            b.Return(b.New(RuntimeRefs.CobolVarGroup.New, Ld(run), Ld(d)))), []) { IsReadOnly = true });
         // The record a carrier holds, every numeric member decoded by the class test NUMERIC; false, with the first refusal in __bad, when one fails it. __c is the cell the
         // carrier was read from when the record holds references (they are no part of a carrier), else null.
         var from = new Parameters(b, [Param("__v", VarGroup), Param("__c", Cell, Nullability.Nullable), Param("__name", Str),
             Param("__bad", FormatError, Nullability.Nullable, kind: EmitRefKind.Ref), Param("__r", self, kind: EmitRefKind.Out)]);
         var fromOk = b.NewLocal("__ok", Bool);
         yield return b.Stamp(new MethodDecl("__TryGet", from.Declared, Bool, Nullability.Oblivious, true, Visibility.Internal, b.Block(
-            b.LocalDecl(fromOk, b.Call(r.TryGet, null, b.Call(RuntimeRefs.CobolVarGroup.WindowOf, null, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, from["__v"]),
+            b.LocalDecl(fromOk, b.Call(r.TryGet, null, b.Call(RuntimeRefs.VarGroupRunCodec.WindowOf, null, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, from["__v"]),
                 BlankImage(group, width), Span(at), Span(tables)), from["__c"], I(0), from["__name"], b.AddressOf(from.At("__bad")), b.AddressOf(from.At("__r"), EmitRefKind.Out))),
             b.Do(b.Store(b.FieldAt(b.AddressOf(from.At("__r")), r.Carrier), from["__v"])),
             b.Return(b.Logical(LogicalOp.AndAlso, b.Call(r.TryGetDyn, null, from["__v"], from["__c"], I(0), from["__name"], b.AddressOf(from.At("__bad")),
                 b.AddressOf(from.At("__r"))), Ld(fromOk)))), []));
     }
 
-    /// <summary>An array as the receiver of a member <c>System.Array</c> declares (<c>Clone</c>): the reference conversion to it, which C# leaves implicit.</summary>
-    private EmitExpr ArrayValue(EmitExpr array) => b.Convert(array, ArrayClass, ConversionKind.Reference);
+    /// <summary>A plain component, a dynamic-length item's content or a table of fixed-length elements' occurrences, as the carrier's component: the content alone
+    /// (<c>VarComponent</c>'s implicit conversion).</summary>
+    private EmitExpr Component(EmitExpr content) =>
+        b.Convert(content, RuntimeRefs.Types.VarComponent, ConversionKind.UserDefined, true, RuntimeRefs.VarComponent.op_Implicit);
 
-    /// <summary>One member's components into the carrier's lists (<c>__d</c>, and <c>__e</c> for a table of variable-length elements) at its ordinals from <c>__dyn</c>.</summary>
+    /// <summary>One member's components into the carrier's one list (<c>__d</c>) at its ordinals from <c>__dyn</c>.</summary>
     private IEnumerable<EmitStmt> PutDyn(RecordMethods r, ModuleType self, Member m, Parameters p)
     {
         EmitExpr[] path = [p["__path"], S(m.Name)];
@@ -560,7 +547,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             // its cell's slot holds (kb/Work PB3441).
             EmitExpr landed = b.Call(RuntimeRefs.HostLanding.LandVariable, null, Get(r, m, me), I(m.Item.DynMaxSize), Flag(m.Item.Pic!.Category is PicCategory.Boolean),
                 p["__parameter"], Name(path));
-            yield return b.Do(b.Store(b.ElementAt(p["__d"], at), m.Item.ImageUnit > 1 ? b.Call(RuntimeRefs.NationalImage.Bytes, null, landed) : landed));
+            yield return b.Do(b.Store(b.ElementAt(p["__d"], at), Component(m.Item.ImageUnit > 1 ? b.Call(RuntimeRefs.NationalImage.Bytes, null, landed) : landed)));
             yield break;
         }
         if (m.Item.IsDynamicTable)
@@ -574,8 +561,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                 block.Add(b.LocalDecl(o, b.NewArray(VarGroup, b.ArrayLength(Ld(a)))));
                 block.Add(Loop(_ => b.ArrayLength(Ld(a)), i => [b.Do(b.Store(b.ElementAt(Ld(o), Ld(i)),
                     b.Call(new RecordMethods(record).Var, b.AddressOf(b.ElementAt(Ld(a), Ld(i))), p["__parameter"], Dot(Each(path, i)))))]));
-                block.Add(b.Do(b.Store(b.ElementAt(p["__e"], at), Ld(o))));
-                block.Add(b.Do(b.Store(b.ElementAt(p["__d"], Add(p["__dyn"], I(m.Ordinal))), S(""))));
+                block.Add(b.Do(b.Store(b.ElementAt(p["__d"], at), b.New(RuntimeRefs.VarComponent.New, S(""), Ld(o), b.Constant(RuntimeRefs.VarComponent.New.ParameterTypes[2], null)))));
                 yield return b.Block([.. block]);
                 yield break;
             }
@@ -596,7 +582,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
                         PutLeaf(m.Item, m.Type, b.Load(b.ElementAt(Ld(a), Ld(i))), I(0), Name(Each(path, i)), Ld(buffer), p["__parameter"]),
                         b.Do(b.Call(RuntimeRefs.StringBuilder.Append_CharArray, Ld(s), Ld(buffer)))];
                 }));
-            block.Add(b.Do(b.Store(b.ElementAt(p["__d"], Add(p["__dyn"], I(m.Ordinal))), b.Call(RuntimeRefs.StringBuilder.ToString_, Ld(s)))));
+            block.Add(b.Do(b.Store(b.ElementAt(p["__d"], Add(p["__dyn"], I(m.Ordinal))), Component(b.Call(RuntimeRefs.StringBuilder.ToString_, Ld(s))))));
             yield return b.Block([.. block]);
             yield break;
         }
@@ -604,8 +590,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         // the first).
         var nested = new RecordMethods(m.Record!);
         yield return m.Occurs == 0
-            ? b.Do(b.Call(nested.PutDyn, Get(r, m, me), p["__d"], p["__e"], at, p["__parameter"], Dot(path)))
-            : Loop(_ => b.ArrayLength(Get(r, m, me)), i => [b.Do(b.Call(nested.PutDyn, b.AddressOf(b.ElementAt(Get(r, m, me), Ld(i))), p["__d"], p["__e"],
+            ? b.Do(b.Call(nested.PutDyn, Get(r, m, me), p["__d"], at, p["__parameter"], Dot(path)))
+            : Loop(_ => b.ArrayLength(Get(r, m, me)), i => [b.Do(b.Call(nested.PutDyn, b.AddressOf(b.ElementAt(Get(r, m, me), Ld(i))), p["__d"],
                 Add(Add(p["__dyn"], I(m.Ordinal)), Times(Ld(i), I(CellComponents.PerOccurrence(m.Item)))), p["__parameter"], Dot(Each(path, i))))]);
     }
 

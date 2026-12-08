@@ -260,9 +260,9 @@ public sealed class RunUnitStateDriftTests
             "memo of checking profiles, keyed by the profile's immutable name",
         ["WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog::Table"] =
             "the standard's exception-condition table (Table 12), built once by the static initializer and never mutated",
-        ["WiseOwl.Cobol.Runtime.CobolVarGroup::s_geometries"] =
+        ["WiseOwl.Cobol.Runtime.VarGroupGeometry::s_geometries"] =
             "memo of a §2023:8.5.1.12 atom array's carrier geometry, keyed weakly by the (immutable) array: derived data (kb/Work PB2690)",
-        ["WiseOwl.Cobol.Runtime.CobolVarGroup::s_pairPlans"] =
+        ["WiseOwl.Cobol.Runtime.VarGroupGeometry::s_pairPlans"] =
             "memo of the §2023:8.5.1.12 correspondence of two atom arrays, keyed weakly by the two (immutable) arrays: derived data (kb/Work PB2690)",
         ["WiseOwl.Cobol.Runtime.GroupCompatibility::s_fixedRuns"] =
             "memo of the one-run atom array of each width, keyed by the width: derived data, the array is immutable (kb/Work PB2690)",

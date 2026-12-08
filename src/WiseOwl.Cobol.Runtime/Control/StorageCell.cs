@@ -337,7 +337,7 @@ public sealed class StorageCell
 
     /// <summary>Component <paramref name="ordinal"/> — a dynamic-capacity table whose elements are variable-length groups
     /// of <paramref name="shape"/> (kb/Work PB2496) — as its occurrences' own §2023:8.5.1.12 carriers, up to its current
-    /// capacity: the nested component of <see cref="CobolVarGroup.Elements"/>, each element cell read by the element's
+    /// capacity: the nested component of <see cref="VarComponent.Elements"/>, each element cell read by the element's
     /// shape (an element cell is a scope of its own, its slots numbered from zero). <paramref name="byReference"/> is
     /// <see cref="VarGroupAt"/>'s, one level down.</summary>
     private CobolVarGroup[] ElementCarriersAt(int ordinal, int tableWidth, CellGroupShape shape, bool byReference = false) =>
@@ -354,7 +354,7 @@ public sealed class StorageCell
     /// <paramref name="elems"/> is each table component's element shape when its elements are variable-length groups
     /// (kb/Work PB2496): that component is carried nested, as its occurrences' own carriers. <paramref name="byReference"/>
     /// marks the carrier of a BY REFERENCE crossing, which states each table's creation of an element
-    /// (<see cref="CobolVarGroup.Created"/>, kb/Work PB2690) at every level; every other reader takes a value.</summary>
+    /// (<see cref="VarComponent.Created"/>, kb/Work PB2690) at every level; every other reader takes a value.</summary>
     [GeneratedCodeCallable]
     public CobolVarGroup VarGroupAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                     ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null,
@@ -363,28 +363,23 @@ public sealed class StorageCell
         // The occurrences beyond the OCCURS DEPENDING count carry no components (kb/Work PB244): the table is the
         // group's trailing storage, so they are its last ones - the carrier a declared group builds
         // (CobolTable.ConcatVarImages) holds the first `count` occurrences' only.
-        var dyn = new string[dynFixedAt.Length - tail.CutComponents(count)];
-        CobolVarGroup[]?[]? nested = null;
-        Func<int, CobolVarGroup>?[]? created = null;
-        for (int k = 0; k < dyn.Length; k++)
+        var components = new VarComponent[dynFixedAt.Length - tail.CutComponents(count)];
+        for (int k = 0; k < components.Length; k++)
         {
             // A table of variable-length ELEMENTS is a nested component (kb/Work PB2496): its occurrences' carriers.
-            if (elems?[k] is { } shape)
-            {
-                (nested ??= new CobolVarGroup[]?[dyn.Length])[k] = ElementCarriersAt(dynBase + k, dynTable[k], shape, byReference);
-                dyn[k] = "";
-            }
-            else dyn[k] = ComponentAt(dynBase + k, dynTable[k]);
+            components[k] = elems?[k] is { } shape
+                ? new VarComponent("", ElementCarriersAt(dynBase + k, dynTable[k], shape, byReference))
+                : ComponentAt(dynBase + k, dynTable[k]);
             // Storage states the element each INITIALIZED table creates (kb/Work PB2690): what a BY REFERENCE view shows
-            // past the capacity, and what a store there creates (CobolVarGroup.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
+            // past the capacity, and what a store there creates (VarGroupConversion.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
             // without the phrase states none (CobolDynTable.CreatedAs), and then nothing is allocated for it.
             if (byReference && dynTable[k] > 0
                 && DynTableAt(dynBase + k, 0, dynTable[k])
                     .CreatedAs(elems?[k] is { } es ? ElementCarrier(es, byReference: true) : FixedElementCarrier) is { } creation)
-                (created ??= new Func<int, CobolVarGroup>?[dyn.Length])[k] = creation;
+                components[k] = components[k] with { Created = creation };
         }
         string run = RunOf(fixedAt, width, dynFixedAt, dynTable);
-        return new CobolVarGroup(tail.Present ? run[..^tail.CutAt(count)] : run, dyn, nested, created);
+        return new CobolVarGroup(tail.Present ? run[..^tail.CutAt(count)] : run, components);
     }
 
     /// <summary>An element cell of a table whose elements are variable-length groups of <paramref name="shape"/> as its
@@ -405,7 +400,7 @@ public sealed class StorageCell
     /// used"): the table's remaining occurrences keep their fixed run AND their components. The maximum count - GR8 b)
     /// for a depending item inside the group, a record read back, the activation boundary - stores them all.</para>
     /// <para><paramref name="elems"/> is each table component's element shape when its elements are variable-length
-    /// groups (kb/Work PB2496; the component is then nested, <see cref="CobolVarGroup.Elements"/>), and
+    /// groups (kb/Work PB2496; the component is then nested, <see cref="VarComponent.Elements"/>), and
     /// <paramref name="storage"/> marks a formal's copy-in, whose dynamic-length items keep their whole content at every
     /// level (kb/Work PB1937).</para></summary>
     [GeneratedCodeCallable]
@@ -526,16 +521,16 @@ public sealed class StorageCell
     }
 
     /// <summary>The group's FIXED RUN: its <paramref name="width"/>-position window with each table's reservation
-    /// cut out (<see cref="CobolVarGroup.RunOf"/>, the one fixed-run rule).</summary>
+    /// cut out (<see cref="VarGroupRunCodec.RunOf"/>, the one fixed-run rule).</summary>
     private string RunOf(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable) =>
-        CobolVarGroup.RunOf(FixedRun(fixedAt, width), dynFixedAt, dynTable);
+        VarGroupRunCodec.RunOf(FixedRun(fixedAt, width), dynFixedAt, dynTable);
 
     /// <summary>Store <paramref name="run"/> as the group's FIXED RUN — the receiving twin of <see cref="RunOf"/>
-    /// (<see cref="CobolVarGroup.WindowOf"/>): padded or truncated to the run's width and laid around the tables'
+    /// (<see cref="VarGroupRunCodec.WindowOf"/>): padded or truncated to the run's width and laid around the tables'
     /// reservations, which keep their placeholder positions.</summary>
     private void StoreRun(int fixedAt, int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable, string run) =>
         Ref = CobolString.WindowInto(Ref, fixedAt + 1, width,
-            CobolVarGroup.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
+            VarGroupRunCodec.WindowOf(run, FixedRun(fixedAt, width), dynFixedAt, dynTable));
 
     private string FixedRun(int fixedAt, int fixedWidth) =>
         CobolString.Store(fixedAt >= Ref.Length ? "" : Ref.Substring(fixedAt, Math.Min(fixedWidth, Ref.Length - fixedAt)),

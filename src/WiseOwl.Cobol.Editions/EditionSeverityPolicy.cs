@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
@@ -13,18 +14,18 @@ public static class EditionSeverityPolicy
 {
     /// <summary>The severity for a construct's availability verdict at the targeted edition:
     /// <list type="bullet">
-    /// <item><see cref="ConstructAvailability.NotYetIntroduced"/> ⇒ <see cref="EditionSeverity.Error"/> on BOTH
+    /// <item><see cref="ConstructAvailability.NotYetIntroduced"/> ⇒ <see cref="DiagnosticSeverity.Error"/> on BOTH
     /// axes — the edition has no semantics for a construct newer than itself.</item>
     /// <item><see cref="ConstructAvailability.Removed"/> ⇒ error when strict, warning when
     /// <see cref="EditionInfo.Permissive"/> (the migration mode preserves the pre-removal semantics).</item>
-    /// <item><see cref="ConstructAvailability.Obsolete"/> ⇒ <see cref="EditionSeverity.Warning"/> always — the
+    /// <item><see cref="ConstructAvailability.Obsolete"/> ⇒ <see cref="DiagnosticSeverity.Warning"/> always — the
     /// element is still conforming.</item>
     /// </list></summary>
-    public static EditionSeverity For(ConstructAvailability verdict, EditionInfo edition) => verdict switch
+    public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo edition) => verdict switch
     {
-        ConstructAvailability.NotYetIntroduced => EditionSeverity.Error,
-        ConstructAvailability.Removed => edition.Permissive ? EditionSeverity.Warning : EditionSeverity.Error,
-        ConstructAvailability.Obsolete => EditionSeverity.Warning,
-        _ => EditionSeverity.Warning,
+        ConstructAvailability.NotYetIntroduced => DiagnosticSeverity.Error,
+        ConstructAvailability.Removed => edition.Permissive ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+        ConstructAvailability.Obsolete => DiagnosticSeverity.Warning,
+        _ => DiagnosticSeverity.Warning,
     };
 }

@@ -142,10 +142,10 @@ public sealed class DeclinedFacilityAnnexDriftTests
     [Fact]
     public void TheGuards_CanFail_AndDoNotFireOnCorrectCitations()
     {
-        var a4CitingA3 = new DiagnosticDescriptor("COBOL9998", "fabricated-a4", EditionSeverity.Error,
+        var a4CitingA3 = new DiagnosticDescriptor("COBOL9998", "fabricated-a4", DiagnosticSeverity.Error,
             "an OPTIONAL element (§2023:4.2.6) that is not supported", "ISO §2023:4.2.6 / Annex A.4.14",
             Annex: DeclinedAnnex.A4);
-        var a3CitingA4 = new DiagnosticDescriptor("COBOL9997", "fabricated-a3", EditionSeverity.Warning,
+        var a3CitingA4 = new DiagnosticDescriptor("COBOL9997", "fabricated-a3", DiagnosticSeverity.Warning,
             "a processor-dependent element (§2023:4.2.7) that is not supported", "ISO §2023:4.2.7 / Annex A.3 item 4",
             Annex: DeclinedAnnex.A3);
         Assert.Matches(Cites("4.2.6"), a4CitingA3.Title + " " + a4CitingA3.IsoSection);
@@ -155,13 +155,13 @@ public sealed class DeclinedFacilityAnnexDriftTests
         Assert.DoesNotMatch(Cites("4.2.6"), a4CitingA3.PostureClause!);   // arm 2 would flag it too
         Assert.DoesNotMatch(Cites("4.2.7"), a3CitingA4.PostureClause!);
 
-        var correct = new DiagnosticDescriptor("COBOL9996", "fabricated-ok", EditionSeverity.Error,
+        var correct = new DiagnosticDescriptor("COBOL9996", "fabricated-ok", DiagnosticSeverity.Error,
             "an OPTIONAL element (§2023:4.2.7; Annex A.4.14), additionally obsolete (§2023:4.2.13) and outside the "
             + "§2023:4.2.16 claim", "ISO §2023:4.2.7 / Annex A.4.1", Annex: DeclinedAnnex.A4);
         Assert.DoesNotMatch(Cites("4.2.6"), correct.Title + " " + correct.IsoSection);
         Assert.Matches(Cites("4.2.7"), correct.IsoSection);
 
-        var both = new DiagnosticDescriptor("COBOL9995", "fabricated-both", EditionSeverity.Warning,
+        var both = new DiagnosticDescriptor("COBOL9995", "fabricated-both", DiagnosticSeverity.Warning,
             "listed in both annexes", "ISO §2023:4.2.6 ¶3 / §2023:4.2.7 / Annex A.3 items 6-7 / Annex A.4.3",
             Annex: DeclinedAnnex.A3 | DeclinedAnnex.A4);
         Assert.Equal("§2023:4.2.6 / §2023:4.2.7", both.PostureClause);
@@ -169,7 +169,7 @@ public sealed class DeclinedFacilityAnnexDriftTests
             Assert.Matches(Cites(clause["§2023:".Length..]), both.IsoSection);
 
         // A descriptor that is not a decline carries no clause at all — the None arm of the derivation.
-        Assert.Null(new DiagnosticDescriptor("COBOL9994", "fabricated-none", EditionSeverity.Error,
+        Assert.Null(new DiagnosticDescriptor("COBOL9994", "fabricated-none", DiagnosticSeverity.Error,
             "not a decline", "ISO §2023:8.1").PostureClause);
     }
 }
