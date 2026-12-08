@@ -1,0 +1,10 @@
+{
+  "$comment": [
+    "The rows a MEASURING slice added to the catalogs (DESIGN-conformance-suite.md section 4.1, decision 16, kb/Work PB4688):",
+    "S13 (removed facilities' rows), S14 (the coverage-point catalog), S19 (the text-to-rows check) and S20 (2027). A row",
+    "added to measure what was never counted is GAP the suite did not regress, so the completeness report counts the unmet",
+    "rows of each slice apart (`newly-measured`). An entry is {\"slice\": \"<note id>\", \"rows\": [\"<rule id>\", ...]},",
+    "written in the commit that lands the slice; the generator refuses a row that is no inventory row."
+  ],
+  "measured": []
+}

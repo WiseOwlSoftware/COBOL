@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs#DirectiveOperandSyntax",
  "test-ref": "unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_DiagnosesAMalformedOperand; unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_AcceptsAConformingOperand",
  "editions": "2002,2014,2023",
- "notes": "{ ON | OFF } with ON un-underlined in the printed format, so per 5.2.3 a bare >>LEAP-SECOND selects ON - the 'specified or implied' case 7.3.17.4 GR2/GR4 presuppose. Any other operand is COBOL1911. The 7.3.17.3 SR1 PLACEMENT rule is a different row and stays with the stage as COBOL1650."
+ "notes": "{ ON | OFF } with ON un-underlined in the printed format, so per 5.2.3 a bare >>LEAP-SECOND selects ON - the 'specified or implied' case 7.3.17.4 GR2/GR4 presuppose. Any other operand is COBOL1911. The 7.3.17.3 SR1 PLACEMENT rule is a different row and stays with the stage as COBOL1650.",
+ "restricts": "yes",
+ "restricts-by": "general format",
+ "identified-as": "general-format"
 }

@@ -167,7 +167,12 @@ class Edition:
 
     @property
     def statements(self) -> tuple[str, ...]:
-        return tuple(f for f in self.adjudicated if f not in WITNESS_FIELDS)
+        return tuple(f for f in self.adjudicated if f not in WITNESS_FIELDS and f not in ROW_FIELDS)
+
+    @property
+    def row_fields(self) -> tuple[str, ...]:
+        """The schema's `row-fields` this edition's store holds (kb/Work PB4688): decided once per row, never a statement."""
+        return tuple(f for f in self.adjudicated if f in ROW_FIELDS)
 
     def blank(self) -> dict[str, Any]:
         """The adjudicated fields of a rule nobody has adjudicated: each empty (the change record an empty object)."""
@@ -325,10 +330,13 @@ ADJUDICATED = NEWEST.adjudicated
 #: history walk found removed were exactly that shape. A `test-ref` is never re-sited: a test that exists and
 #: exercises the rule is an observation of it whatever the verdict says (`CODE_LOCATION_RESITES_ON_READJUDICATION`).
 WITNESS_FIELDS = ("code-location", "test-ref")
+#: The adjudicated fields that say what a row's rule OBLIGES (the schema's `row-fields`, kb/Work PB4688): neither a witness
+#: nor a statement, since a record that names only these keeps the row's verdict, notes and witnesses.
+ROW_FIELDS: tuple[str, ...] = tuple(k for k in _RAW_SCHEMA.get("row-fields", {}) if not k.startswith("$"))
 #: The adjudicated fields that are ONE STATEMENT each (verdict, derivation, editions, notes): a record that names one
 #: restates it, a record that does not leaves it as the row has it (kb/Work PB3795), and none may go from saying
 #: something to saying nothing (`statement_losses`).
-STATEMENT_FIELDS = tuple(f for f in ADJUDICATED if f not in WITNESS_FIELDS)
+STATEMENT_FIELDS = tuple(f for f in ADJUDICATED if f not in WITNESS_FIELDS and f not in ROW_FIELDS)
 CODE_LOCATION_RESITES_ON_READJUDICATION = True
 #: The mark `record_verdicts.merged` appends to a row's `notes` for each retired witness. It is DATA, the schema's
 #: `notes.retired-witness-mark`, because the C# battery gate reads the same spelling (kb/Work PB762): the gate must
@@ -1167,6 +1175,9 @@ class Schema:
         #: Per-KIND evidence rules (`kinds` in the schema) — the `$comment` key is documentation, never a kind.
         self.kinds: dict[str, dict[str, Any]] = {
             k: v for k, v in raw.get("kinds", {}).items() if not k.startswith("$")}
+        #: The row fields (`row-fields`, kb/Work PB4688): each field's rule, the `$comment` key documentation only.
+        self.row_fields: dict[str, dict[str, Any]] = {
+            k: v for k, v in raw.get("row-fields", {}).items() if not k.startswith("$")}
         self._impl: dict[str, re.Pattern[str]] = {
             k: re.compile(v["implementation-pattern"]) for k, v in self.kinds.items()
             if v.get("implementation-pattern")}
@@ -1506,6 +1517,36 @@ class Schema:
         """The directories the file-backed test-ref forms name: a git pathspec for their files (`ref_path`)."""
         return sorted({(form.get("path-template") or "").partition("{0}")[0].rpartition("/")[0]
                        for form in self.test_ref_forms.values() if form.get("path-template")} - {""})
+
+    def row_field_errors(self, kind: str, fields: Mapping[str, Any], held: Iterable[str]) -> list[str]:
+        """What is wrong with the row fields of a `kind` rule, among the `held` adjudicated fields of its edition (kb/Work
+        PB4688): each field the kind needs is present and legal, each other is absent, and `present-when` holds."""
+        errors: list[str] = []
+        held = set(held)
+        for name, rule in self.row_fields.items():
+            if name not in held:
+                continue
+            value = fields.get(name) or ""
+            if kind not in rule["kinds"]:
+                if value:
+                    errors.append(f"'{name}' is decided on {'/'.join(rule['kinds'])} rules, and this is a {kind}")
+                continue
+            when = rule.get("present-when")
+            if when is not None:
+                (key, want), = when.items()
+                needed = (fields.get(key) or "") == want
+                if needed and not value:
+                    errors.append(f"'{name}' is empty and '{key}' is {want!r}: cite the words that make it so")
+                elif value and not needed:
+                    errors.append(f"'{name}' says {value!r} where '{key}' is not {want!r}")
+                continue
+            if not value:
+                errors.append(f"'{name}' is not decided: every {kind} rule carries it (DESIGN-conformance-suite.md section 6.1)")
+            elif "values" in rule and value not in rule["values"]:
+                errors.append(f"'{name}' is {value!r}, not one of {rule['values']}")
+            elif "pattern" in rule and not re.fullmatch(rule["pattern"], value):
+                errors.append(f"'{name}' is {value!r}, which is not of the form {rule['pattern']}")
+        return errors
 
     def spell_editions(self, names: Iterable[str]) -> str:
         """The ONE spelling of an `editions` field that names `names` — THE writer of the spelling.
