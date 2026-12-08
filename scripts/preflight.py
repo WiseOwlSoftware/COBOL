@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -69,29 +70,56 @@ def diff_paths(base: str = "origin/main") -> list[str]:
     return [line for line in out.splitlines() if line]
 
 
-def governed(classes: set[str], weights: dict[str, dict[str, float]], default_s: float
-             ) -> tuple[dict[str, tuple[str, ...]], list[str]]:
-    """(assembly -> the governing classes to run, the ones left to the gate as 'Class (why)'): `classes` are the short class
-    names drift_rules.governed returns, each placed by the weights file's fully qualified names (every assembly that holds
-    one: two projects may each hold a class of one name). A class no weights row places has no measurement and runs, at
-    `default_s`, never skipped by default."""
-    by_name: dict[str, list[tuple[str, str, float]]] = {}
-    for asm, measured in weights.items():
-        for fq, seconds in measured.items():
-            by_name.setdefault(fq.rsplit(".", 1)[-1], []).append((asm, fq, seconds))
+def governed(classes: set[str], weights: dict[str, dict[str, float]],
+             source_of: Callable[[str], tuple[str, str] | None]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
+    """(assembly -> the governing classes to run, the ones left to the gate as 'Class (why)'). `classes` are the short class
+    names drift_rules.governed returns. Each is placed by the weights file: every row whose short name is the class's own,
+    in every assembly that holds one (two projects may each hold a class of one name), or one of its partitions
+    (`<name>_P<n>`, a class split into slots, each its own measured row). A class with no row has no measurement yet (a
+    new class, or one never timed): `source_of` places it from the drift index's own row, its project and the namespace
+    its file declares, and it runs. Only a class neither places is left, by name."""
+    partition = {name: re.compile(re.escape(name) + r"_P\d+$") for name in classes}
     run: dict[str, set[str]] = {}
     left: list[str] = []
     for name in sorted(classes):
-        for asm, fq, seconds in by_name.get(name, []):
+        rows = [(asm, fq, seconds) for asm, measured in weights.items() for fq, seconds in measured.items()
+                if (short := fq.rsplit(".", 1)[-1]) == name or partition[name].match(short)]
+        if not rows and (placed := source_of(name)) is not None:
+            asm, namespace = placed
+            rows = [(asm, f"{namespace}.{name}", 0.0)]
+        if not rows:
+            left.append(f"{name} (no weights row and no source file places it: run it by hand if its rule applies)")
+        for asm, fq, seconds in rows:
             if fq in GOVERNED_EXCLUDED:
                 left.append(f"{name} ({GOVERNED_EXCLUDED[fq]})")
             elif seconds > GOVERNED_CLASS_WEIGHT_S:
-                left.append(f"{name} ({seconds:.0f} s, over {GOVERNED_CLASS_WEIGHT_S:.0f})")
+                left.append(f"{fq.rsplit('.', 1)[-1]} ({seconds:.0f} s, over {GOVERNED_CLASS_WEIGHT_S:.0f})")
             else:
                 run.setdefault(asm, set()).add(fq)
-        if name not in by_name:
-            left.append(f"{name} (no weights row places it: run it by hand if its rule applies)")
     return {a: tuple(sorted(c)) for a, c in sorted(run.items())}, left
+
+
+#: A test project directory; its last dotted segment is the assembly key the gate's hosts use (WiseOwl.Cobol.Tests.Unit -> Unit).
+TEST_PROJECT = re.compile(r"^tests/WiseOwl\.Cobol\.Tests\.([A-Za-z]+)/")
+NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*[;{]", re.MULTILINE)
+
+
+def source_placer(rows: list[dict]) -> Callable[[str], tuple[str, str] | None]:
+    """name -> (assembly, namespace) from the drift index's row for the class: the test project its file sits in and the
+    namespace the file declares, when the file declares a class of exactly that name."""
+    files = {c: r["file"] for r in rows for c in r["classes"]}
+
+    def place(name: str) -> tuple[str, str] | None:
+        rel = files.get(name)
+        project = TEST_PROJECT.match(rel or "")
+        if rel is None or project is None:
+            return None
+        text = (REPO / rel).read_text(encoding="utf-8")
+        namespace = NAMESPACE.search(text)
+        if namespace is None or not re.search(r"\bclass\s+" + re.escape(name) + r"\b", text):
+            return None
+        return project.group(1), namespace.group(1)
+    return place
 
 
 def merged(declared: dict[str, tuple[str, ...]], extra: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
@@ -155,9 +183,11 @@ def main(argv: list[str]) -> int:
     import drift_rules  # noqa: PLC0415  (scripts/spec: the drift-rule index, the one per-file query)
     weights = json.loads((REPO / "tests" / "_shared" / "test-weights.json").read_text(encoding="utf-8"))
     paths = diff_paths()
-    extra, left = governed(drift_rules.governed(drift_rules.index(), paths), weights["assemblies"], float(weights["default_seconds"]))
+    rows = drift_rules.index()
+    extra, left = governed(drift_rules.governed(rows, paths), weights["assemblies"], source_placer(rows))
     count = sum(len(c) for c in extra.values())
-    print(f"preflight: {count} drift class(es) govern the {len(paths)} file(s) this branch changes; left to the gate: "
+    print(f"preflight: {count} drift class(es) govern the {len(paths)} file(s) this branch's COMMITTED head changes "
+          "(uncommitted edits are not read: commit first); left to the gate: "
           + ("; ".join(left) or "none"))
     rc, line = preflight(merged(declared, extra), results)
     print(line)
