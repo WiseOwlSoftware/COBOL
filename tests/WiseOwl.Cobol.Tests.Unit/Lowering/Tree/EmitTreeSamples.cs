@@ -56,12 +56,20 @@ internal static class EmitTreeSamples
         UnconvertedMembers door => Expanded(door.Recording),
         UnconvertedStatements run => Expanded(run.Recording),
         UnconvertedExpr => [],
+        // a sentence's statements are scopes of nodes (StatementRun.CloseAsNodes, kb/Work PB6939): the operations the recording they replaced held, which the printer replays alike
+        StatementScope scope => Scoped(scope),
         EmitNode n => n.GetType().GetConstructors().MaxBy(c => c.GetParameters().Length)!.GetParameters()   // its stored state: a record's positional properties
             .SelectMany(p => RunsIn(n.GetType().GetProperty(p.Name!)!.GetValue(n))),
         string => [],
         System.Collections.IEnumerable items => items.Cast<object?>().SelectMany(RunsIn),
         _ => [],
     };
+
+    /// <summary>The recording a <see cref="StatementScope"/> stands for: its mapping's begin, each statement (a nested scope as its own recording), its end.</summary>
+    private static IEnumerable<RecordedOperation> Scoped(StatementScope scope) =>
+        [new RecordedOperation(RecordedKind.BeginStatement, Span: scope.Span),
+            .. scope.Body.Statements.SelectMany(s => s is StatementScope inner ? Scoped(inner) : Expanded([new RecordedOperation(RecordedKind.Statement, Node: s)])),
+            new RecordedOperation(RecordedKind.EndStatement)];
 
     /// <summary>A type declaration, empty lists by default.</summary>
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,

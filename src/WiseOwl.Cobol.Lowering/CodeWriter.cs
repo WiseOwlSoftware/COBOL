@@ -23,7 +23,11 @@ public sealed class CodeWriter
 {
     private List<RecordedOperation> _operations = [];        // inside Record: the nested recording's own list
     private readonly List<(string Name, int Start, string Site, string? SelfType)> _units = [];
-    private readonly List<(int Unit, TypeDecl Type)> _declared = [];   // the module's top-level types, each with the unit that prints it
+    private readonly List<(int Unit, TypeDecl Type)> _declared = [];
+    private readonly SortedSet<string> _textRecords = new(StringComparer.Ordinal);   // the record structs written as text (EmitModule.TextRecords)
+
+    /// <summary>The record struct <paramref name="name"/> is declared as text, here (<see cref="EmitModule.TextRecords"/>).</summary>
+    public void DeclareTextRecord(string name) => _textRecords.Add(name);   // the module's top-level types, each with the unit that prints it
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
@@ -52,7 +56,7 @@ public sealed class CodeWriter
             units.Add(Unit(i, _units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
         }
         return new EmitModule(units, new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted },
-            ooTypes is null ? [] : [.. ooTypes.Distinct(StringComparer.Ordinal)]);
+            ooTypes is null ? [] : [.. ooTypes.Distinct(StringComparer.Ordinal)], [.. _textRecords]);
     }
 
     private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)
