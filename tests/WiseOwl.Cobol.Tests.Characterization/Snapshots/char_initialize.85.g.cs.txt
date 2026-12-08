@@ -109,7 +109,7 @@ public static class __CobolModule
     }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-INITIALIZE", "CHAR-INITIALIZE", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_INITIALIZE()), null, 0);
+        ProgramRegistry.Register("CHAR-INITIALIZE", "CHAR-INITIALIZE", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_INITIALIZE()), formalCount: 0);
     }
 }
 internal static class Program

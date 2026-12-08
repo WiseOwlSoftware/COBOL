@@ -147,7 +147,7 @@ public static class __CobolModule
     }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-ARITHMETIC", "CHAR-ARITHMETIC", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_ARITHMETIC()), null, 0);
+        ProgramRegistry.Register("CHAR-ARITHMETIC", "CHAR-ARITHMETIC", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_ARITHMETIC()), formalCount: 0);
     }
 }
 internal static class Program

@@ -109,7 +109,7 @@ public static class __CobolModule
     }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-MOVE-BASIC", "CHAR-MOVE-BASIC", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_MOVE_BASIC()), null, 0);
+        ProgramRegistry.Register("CHAR-MOVE-BASIC", "CHAR-MOVE-BASIC", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_MOVE_BASIC()), formalCount: 0);
     }
 }
 internal static class Program

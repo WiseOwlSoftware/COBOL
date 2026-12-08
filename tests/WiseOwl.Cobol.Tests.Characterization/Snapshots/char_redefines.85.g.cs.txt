@@ -101,7 +101,7 @@ public static class __CobolModule
     }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-REDEFINES", "CHAR-REDEFINES", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_REDEFINES()), null, 0);
+        ProgramRegistry.Register("CHAR-REDEFINES", "CHAR-REDEFINES", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_REDEFINES()), formalCount: 0);
     }
 }
 internal static class Program

@@ -234,13 +234,4 @@ public sealed class InterfaceImplementationRulesTests
         Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.StartsWith("D17:", StringComparison.Ordinal));
         Assert.Contains(EmitTreeChecker.Check(bare), f => f.Message.Contains("B1: ", StringComparison.Ordinal) && f.Message.Contains("__fromDoor", StringComparison.Ordinal));
     }
-
-    private static List<string> CSharpErrors(string text)
-    {
-        string source = "using WiseOwl.Cobol.Runtime;\nusing System;\nnamespace Cobol.T;\n" + text.Replace("[Expected]", "");
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => MetadataReference.CreateFromFile(p)).ToList();
-        var compilation = CSharpCompilation.Create("Shell", [CSharpSyntaxTree.ParseText(source)], references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable));
-        return [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id)];
-    }
 }

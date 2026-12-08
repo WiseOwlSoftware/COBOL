@@ -52,7 +52,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, DisplayClassDecl> _environments;   // the closure environments in scope (shared with the lambdas inside)
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
-    private int _catchDepth;
+    private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
     private StatementSpan? _span;
     private EmitFamily _family;
@@ -273,16 +273,34 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
+    /// <summary>B6 (kb/Work PB6902 review R1-2): <c>throw;</c> stands in a catch body (CS0156; a lambda's body is its own, so a catch around a lambda does not count), and no finally
+    /// stands between it and its nearest catch (CS0724). A fragment's surrounding text may hold the catch, but never undoes a finally the nodes state.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
-        if (_catchDepth == 0 && !_open) Report(n, "a rethrow outside a catch");
+        if (_handlers.Count > 0 && !_handlers.Peek()) Report(n, "B6: a rethrow stands in a finally (no catch body is nearer to it)");
+        else if (_handlers.Count == 0 && !_open) Report(n, "B6: a rethrow outside a catch");
         _flow = new Flow { Dead = true };
         return default;
     }
 
+    /// <summary>B6 (kb/Work PB6902 review R1-2): a try has a catch or a finally (CS1524); each catch type is <c>System.Exception</c> or a class derived from it, by the runtime's
+    /// metadata (CS0155); and no catch follows an earlier catch with no filter of its type or a base of it, which would catch everything it does first (CS0160). The catch
+    /// variable's type and the filter's are the type rules every value is held to.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Try n)
     {
-        if (n.Catches.IsDefaultOrEmpty && n.Finally is null) Report(n, "a try with neither a catch nor a finally");
+        if (n.Catches.IsDefaultOrEmpty && n.Finally is null) Report(n, "B6: a try with neither a catch nor a finally");
+        var classes = new List<(Type Class, bool Filtered)>();
+        foreach (var clause in n.Catches.IsDefault ? [] : n.Catches)
+        {
+            if (RuntimeInterfaceMembers.ExceptionClass(clause.ExceptionType) is not { } caught)
+            {
+                Report(clause, $"B6: the catch type {T(clause.ExceptionType)} is no class derived from Exception");
+                continue;
+            }
+            if (classes.FirstOrDefault(earlier => !earlier.Filtered && earlier.Class.IsAssignableFrom(caught)) is { Class: { } general })
+                Report(clause, $"B6: the catch of {T(clause.ExceptionType)} is unreachable: an earlier catch of {general.FullName} with no filter catches it first");
+            classes.Add((caught, clause.Filter is not null));
+        }
         var entry = _flow.Copy();
         BlockBody(n.Body);
         var result = _flow;
@@ -298,9 +316,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 _flow.Assigned.Add(variable.Id);
             }
             if (clause.Filter is { } filter) Boolean(clause, Value(filter), "a catch filter");
-            _catchDepth++;
+            _handlers.Push(true);
             BlockBody(clause.Body);
-            _catchDepth--;
+            _handlers.Pop();
             _localScopes.RemoveAt(_localScopes.Count - 1);
             result = Flow.Join(result, _flow);
         }
@@ -308,7 +326,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         {
             _flow = entry.Copy();
             _finallyDepthMarks.Push(_blockLabels.Count);
+            _handlers.Push(false);
             BlockBody(final);
+            _handlers.Pop();
             _finallyDepthMarks.Pop();
             if (_flow.Dead) result = new Flow { Dead = true };
             else if (!result.Dead) result.Assigned.UnionWith(_flow.Assigned);

@@ -23,6 +23,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
     private static readonly MethodRef SumParams = new(ConsoleT, "Sum", [new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Int])], VoidT, true, 0, MethodRole.Ordinary, [], true);
+    private static readonly EmitType InvalidOperation = new RuntimeType(new TypeRef("System.Runtime", "System", "InvalidOperationException", 0));
     private static readonly EmitType ActionT = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
     private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
@@ -125,6 +126,12 @@ public sealed class EmitDeclarationRulesTests
         { "B5", "does not fit its delegate's" },
         { "B5b", "is an instance method" },
         { "B5c", "is no runtime delegate" },
+        { "B6", "the catch type string is no class derived from Exception" },
+        { "B6b", "Prog is no class derived from Exception" },
+        { "B6c", "is unreachable: an earlier catch of System.Exception with no filter catches it first" },
+        { "B6d", "a rethrow outside a catch" },
+        { "B6e", "a rethrow stands in a finally" },
+        { "B6f", "a try with neither a catch nor a finally" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -207,6 +214,14 @@ public sealed class EmitDeclarationRulesTests
         "B5" => Wrap(b => b.Block(b.Do(b.MethodGroup(Parse, ActionT))), isStatic: true),
         "B5b" => Wrap(b => b.Block(b.Do(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
         "B5c" => Wrap(b => b.Block(b.Do(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), Int))), isStatic: true),
+        // B6 (kb/Work PB6902 review R1-2): an exception region C# compiles. A catch names an exception class (CS0155: a string, a module type, which has no base type); no catch
+        // follows an unfiltered catch of a base of its type (CS0160); a rethrow stands in a catch body (CS0156) with no finally nearer (CS0724); a try has a handler (CS1524)
+        "B6" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Str, null, null, b.Block())]))),
+        "B6b" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Self, null, null, b.Block())]))),
+        "B6c" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(ExceptionT, null, null, b.Block()), b.Catch(InvalidOperation, null, null, b.Block())]))),
+        "B6d" => Wrap(b => b.Block(b.Try(b.Block(b.Rethrow()), [b.Catch(ExceptionT, null, null, b.Block())]))),
+        "B6e" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(ExceptionT, null, null, b.Block(b.Try(b.Block(), [], b.Block(b.Rethrow()))))]))),
+        "B6f" => Wrap(b => b.Block(b.Try(b.Block(), [], null))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
@@ -231,6 +246,17 @@ public sealed class EmitDeclarationRulesTests
         Assert.True(findings.Any(f => f.Message.StartsWith(id, StringComparison.Ordinal) && f.Message.Contains(fragment, StringComparison.Ordinal)),
             $"{rule}: expected a finding '{id} …{fragment}…', got: {string.Join(" | ", findings)}");
     }
+
+    /// <summary>B6 is held to C# (kb/Work PB6902 review R1-2): each planted exception-region defect prints as C# that Roslyn refuses with an error the rule table names.</summary>
+    [Theory]
+    [InlineData("B6", "CS0155")]
+    [InlineData("B6b", "CS0155")]
+    [InlineData("B6c", "CS0160")]
+    [InlineData("B6d", "CS0156")]
+    [InlineData("B6e", "CS0724")]
+    [InlineData("B6f", "CS1524")]
+    public void EachExceptionRegionDefect_IsTheErrorCSharpReports(string rule, string error) =>
+        Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 
     /// <summary>Every rule of the checker's table has its planted defect here, and every planted id is a rule of the table.</summary>
     [Fact]
