@@ -40,20 +40,26 @@ public sealed class EmitTreeLoweringTests
     }
 
     [Fact]
-    public void TheLoweredModule_IsSound_AndEveryUnitIsTheHatch()
+    public void TheLoweredModule_IsSound_EveryUnitIsTheHatch_AndTheProgramClassIsDeclared()
     {
         var module = Lowered();
         Assert.Empty(EmitTreeChecker.Check(module));
         EmitTreeChecker.CheckOrThrow(module);
         Assert.Equal("TREEPROBE", module.Declaration.Name);
-        Assert.Empty(module.Declaration.Types);
-        Assert.Contains(module.Units, u => u.Name == "program TREEPROBE" || u.Name.StartsWith("program ", StringComparison.Ordinal));
         foreach (var unit in module.Units)
         {
             var hatch = Assert.IsType<UnconvertedStatements>(unit.Body);
             Assert.Equal(EmitFamily.Unconverted, hatch.Origin);
             Assert.Matches(@"^WiseOwl\.Cobol\.Lowering/ProgramEmitter\.cs#\w+$", hatch.Site);
         }
+        // the program class is a declaration (kb/Work PB6902): its unit prints it, its shell fields are nodes and its other members a door recorded by the class emitter
+        var program = Assert.Single(module.Units, u => u.Name.StartsWith("program ", StringComparison.Ordinal));
+        var type = Assert.Single(module.Declaration.Types);
+        Assert.Equal(type.Name, Assert.Single(program.Types));
+        Assert.Equal(EmitFamily.ProgramShell, type.Origin);
+        Assert.Contains(type.Fields, f => f.Name == "__asCalled");
+        var door = Assert.Single(type.Members.OfType<UnconvertedMembers>());
+        Assert.Equal("WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass", door.Site);
     }
 
     [Fact]
@@ -75,13 +81,27 @@ public sealed class EmitTreeLoweringTests
         string printed = CSharpPrinter.Print(module);
         // a converted statement prints as its one line (an exact match); a recorded line that holds a node (a field's initializer, kb/Work PB6882) prints the node
         // where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
-        var expected = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording.Select(o => (o, u.SelfType)))
-            .Where(r => r.o.Kind is RecordedKind.Line or RecordedKind.Statement)
-            .Select(r => r.o.Kind == RecordedKind.Statement
-                ? "^" + Regex.Escape(CSharpStmtPrinter.OneLine(r.o.Node!, new CSharpExprPrinter(r.SelfType)).Trim()) + "$"
-                : r.o.Text!.Trim() is { Length: > 0 } t
+        static IEnumerable<string?> Recorded(IEnumerable<RecordedOperation> recording, string? selfType) => recording
+            .Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement)
+            .Select(o => o.Kind == RecordedKind.Statement
+                ? "^" + Regex.Escape(CSharpStmtPrinter.OneLine(o.Node!, new CSharpExprPrinter(selfType)).Trim()) + "$"
+                : o.Text!.Trim() is { Length: > 0 } t
                     ? "^" + string.Concat(EmitHole.Split(t).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"
-                    : null)
+                    : null);
+        // a declared type (kb/Work PB6902) prints its header, its braces and its node fields around the doors it replays
+        static IEnumerable<string?> Declared(TypeDecl type, string selfType) =>
+            new[] { $"^internal sealed class {Regex.Escape(type.Name)} : ICobolProgram$", "^\\{$" }
+                .Concat(type.Members.SelectMany(m => m switch
+                {
+                    FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
+                    UnconvertedMembers door => Recorded(door.Recording, selfType),
+                    TypeDecl nested => Declared(nested, selfType),
+                    _ => throw new InvalidOperationException($"the probe's class declares no {m.GetType().Name}"),
+                }))
+                .Append("^\\}$");
+        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        var expected = module.Units.SelectMany(u => Recorded(((UnconvertedStatements)u.Body).Recording, u.SelfType)
+                .Concat(u.Types.IsDefaultOrEmpty ? [] : u.Types.SelectMany(name => Declared(types[name], name))))
             .OfType<string>().ToList();
         var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal)).ToList();
         Assert.Equal(expected.Count, printedLines.Count);

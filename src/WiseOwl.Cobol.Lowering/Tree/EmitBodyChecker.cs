@@ -794,7 +794,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── B1: a body names a module member as the module declares it ─────────────────────────────────────────────────────────────────────────────
 
-    private TypeDecl? ModuleDeclOf(EmitType declaring) => declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
+    /// <summary>The declaration B1 holds a reference into <paramref name="declaring"/> to, or null when there is none to hold it to: no module type, or one whose class-body
+    /// door (<see cref="UnconvertedMembers"/>, kb/Work PB6902) may declare the member as text the checker cannot see.</summary>
+    private TypeDecl? ModuleDeclOf(EmitType declaring) =>
+        declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) && !decl.HasUnconvertedMembers ? decl : null;
 
     /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
     /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field (the node set declares no constructor).</summary>
@@ -876,7 +879,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         PrimitiveType p => p.Kind == Primitive.Object,
         ArrayType => true,
-        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass && !decl.HasUnconvertedMembers
             && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"),
         _ => false,
     };

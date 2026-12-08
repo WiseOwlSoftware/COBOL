@@ -181,7 +181,7 @@ internal sealed class ProgramEmitter
             if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
             {
                 w.StartUnit($"program {unit.ClassName}", unit.ClassName);
-                _programClasses.EmitProgramClass(unit, w);
+                w.Declare(_programClasses.EmitProgramClass(unit, w));
             }
         // The .NET host surface (DESIGN-external-repository §4.3; kb/Work PB2099): one public class per outermost unit, named
         // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
