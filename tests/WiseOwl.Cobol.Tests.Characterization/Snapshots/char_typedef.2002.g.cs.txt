@@ -62,7 +62,7 @@ internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
 #line (12, 12) - (12, 30) 21 "char_typedef.cob"
                     P1.PY = (long)(CobolNum.Store((Int128)(20L), 0, _P_5));
 #line (13, 12) - (13, 36) 21 "char_typedef.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(P1.PX, _P_4, false) + CobolNum.DisplayDecimal(P1.PY, _P_5, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(P1.PX), _P_4, false) + CobolNum.DisplayDecimal((Int128)(P1.PY), _P_5, false));
 #line (14, 12) - (14, 19) 21 "char_typedef.cob"
                     throw new StopRun();
 #line hidden
