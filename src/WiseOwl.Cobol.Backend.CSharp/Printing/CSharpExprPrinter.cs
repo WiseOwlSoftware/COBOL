@@ -239,7 +239,9 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         public string Visit(FieldInit n) => $"{n.Field.Name} = {printer.Target(n.Value)}";
     }
 
-    string IEmitExprVisitor<string>.Visit(CloneWith n) => throw Unbuilt(n);
+    /// <summary><c>record with { P = value, … }</c> (kb/Work PB6912: the host entry's argument with its length and description, <c>CallEmitter.Described</c>).</summary>
+    string IEmitExprVisitor<string>.Visit(CloneWith n) =>
+        $"{Operand(n.Record)} with {{ {string.Join(", ", n.Inits.Select(i => i.Accept(_memberInits ??= new MemberInitPrinter(this))))} }}";
 
     string IEmitExprVisitor<string>.Visit(Conversion n) => n.Implicit
         ? throw new InvalidOperationException($"an implicit conversion to {CSharpTypeText.Of(n.To)} stands where C# would not apply it (B2): the lowering writes it explicit")
