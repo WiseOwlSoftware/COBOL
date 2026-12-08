@@ -67,7 +67,7 @@ internal sealed class DataEmitter
     public (string Shape, string Fresh) AreaFormalShape(DataItem formal) =>
         (VarGroupWindow.Applies(formal) && VariableLengthCompatibility.GroupAtoms(formal) is { } atoms
                 ? _ctx.Atoms.Ref(atoms) : "null",
-            FreshArea(formal, formal.Class!.Width));
+            EmitHole.Text(FreshArea(formal, formal.Class!.Width)));
 
     /// <summary>⛔ THE FACTORY OF A FORMAL'S FRESH CELL (<c>static () =&gt; new StorageCell …</c>): the description's
     /// category-default record image of <paramref name="width"/> positions (<see cref="UnboundFormalRecord"/>) with every
@@ -75,9 +75,18 @@ internal sealed class DataEmitter
     /// formal takes it whenever no argument's area is laid over (<see cref="AreaFormalShape"/>), and a .NET host entry
     /// builds the area it passes from it (kb/Work PB3273), so a table the host's area holds is created, grown and
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
-    /// <see cref="CellDynSeeds"/>'s.</summary>
-    public string FreshArea(DataItem formal, int width, int? firstOrdinal = null) =>
-        $"static () => {EmitHole.Text(_images.NewCell(formal, width, useValues: false, firstOrdinal))}";
+    /// <see cref="CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c> (kb/Work PB6912 step 3b), so the host entry
+    /// class takes it as one; a text caller takes its hole.</summary>
+    public EmitExpr FreshArea(DataItem formal, int width, int? firstOrdinal = null) => CellFactory(_images.NewCell(formal, width, useValues: false, firstOrdinal));
+
+    /// <summary><c>static () =&gt; cell</c>: the factory of a fresh cell, a <c>Func&lt;StorageCell&gt;</c> the runtime calls when it needs the cell
+    /// (<c>CallAbi</c>'s fresh area, <c>ExternalStore.Cell</c>'s first creation).</summary>
+    private static Lambda CellFactory(EmitExpr cell)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        return OccurrenceRunEmit.Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]), [], cell);
+    }
 
     /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (kb/Work PB2671; docs/CONFORMANCE.md DOC-A.1-116): what a formal
     /// refers to when no activation bound an argument to it — the main-program entry <c>ICobolProgram.Activate</c>, or
@@ -115,11 +124,11 @@ internal sealed class DataEmitter
     /// <para>The seed is the record's image (<see cref="ImageInitializer.AreaImage"/>), or, when the record has a dynamic-length
     /// half to seed (only a CONSTANT RECORD's VALUE does, §2023:13.18.63.4 GR4a; kb/Work PB1026), the factory of the fresh
     /// cell holding both (<see cref="ImageInitializer.NewCell"/>) — seeded ONCE, when the run unit creates the cell.</para></summary>
-    public string ExternalCellSeed(CallExternalBacking ext)
+    public EmitExpr ExternalCellSeed(CallExternalBacking ext)
     {
         bool values = ext.Record.IsConstantRecord;
         return _images.HasCellDynSeeds(ext.Record, values)
-            ? $"static () => {EmitHole.Text(_images.NewCell(ext.Record, ext.Width, values))}"
-            : EmitHole.Text(_images.AreaImage(ext.Record, ext.Width, values));
+            ? CellFactory(_images.NewCell(ext.Record, ext.Width, values))
+            : _images.AreaImage(ext.Record, ext.Width, values);
     }
 }

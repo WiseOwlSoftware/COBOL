@@ -56,7 +56,7 @@ public enum Visibility
     Public,
 }
 
-/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, a nested type, or a run of members still written as text
+/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, an auto-implemented property, a nested type, or a run of members still written as text
 /// (<see cref="UnconvertedMembers"/>).</summary>
 [EmitNode]
 public abstract record EmitMember : EmitDecl;
@@ -78,6 +78,8 @@ public sealed record TypeDecl(
     public ImmutableArray<MethodDecl> Methods => [.. Members.OfType<MethodDecl>()];
     /// <summary>The properties of <see cref="Members"/>, in order.</summary>
     public ImmutableArray<PropertyDecl> Properties => [.. Members.OfType<PropertyDecl>()];
+    /// <summary>The auto-implemented properties of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<AutoPropertyDecl> AutoProperties => [.. Members.OfType<AutoPropertyDecl>()];
     /// <summary>The nested types of <see cref="Members"/>, in order.</summary>
     public ImmutableArray<TypeDecl> Nested => [.. Members.OfType<TypeDecl>()];
     /// <summary>The constructors of <see cref="Members"/>, in order.</summary>
@@ -111,6 +113,11 @@ public sealed record MethodDecl(
     string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
     ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember
 {
+    /// <summary>⛔ A READONLY INSTANCE MEMBER of a record struct (C# <c>readonly</c> on the method; ECMA-335 II.23.2.1 a by-ref <c>this</c> the method does not write through;
+    /// kb/Work PB6912 step 3: the published record's <c>__Land</c>, <c>__Put</c> and <c>AsImage</c>): its body stores to no instance field and calls no setter of an
+    /// auto-implemented property through <c>this</c> (rule D20). Only an instance method of a record struct is one.</summary>
+    public bool IsReadOnly { get; init; }
+
     /// <summary>The custom attributes of the method's return value (C# <c>[return: …]</c>; ECMA-335 II.22.33 the Param row of sequence 0, which carries them; kb/Work PB6912:
     /// the host entry's <c>Call</c> carries its RETURNING item's repository record there, DESIGN-external-repository §6.2 "Anchoring").</summary>
     public ImmutableArray<AttributeUse> ReturnAttributes { get; init; } = [];
@@ -119,7 +126,10 @@ public sealed record MethodDecl(
 /// <summary>⛔ AN INSTANCE CONSTRUCTOR of a sealed class (kb/Work PB6902; C# <c>public C(Outer o) { … }</c>; ECMA-335 II.10.5.1 an <c>.ctor</c>, <c>specialname rtspecialname</c>): its
 /// parameters are by value and its body is an instance method's of no return, the one place a readonly instance field of its type is stored to (through <c>this</c>, rule
 /// B1). It calls no base constructor the tree states: the type's base is <c>object</c>, whose constructor each printer calls first. Declaring one removes the parameterless
-/// constructor C# would give the class, so a <c>new</c> of the type names one of its declared constructors (rule B1). A static class and a record struct declare none (rule D19).</summary>
+/// constructor C# would give the class, so a <c>new</c> of the type names one of its declared constructors (rule B1). A static class declares none. A record struct declares at
+/// most one, public and of no parameters (C# 10's explicit parameterless struct constructor, CS8958; kb/Work PB6912 step 3: the published record's <c>new R()</c> gives each
+/// member its initial value), which <c>new R()</c> runs and <c>default(R)</c> does not; a field its body leaves unassigned holds its type's default, so an IL printer zeroes the
+/// instance first, as C# 11 does (rule D19).</summary>
 public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, Visibility Visibility, Block Body) : EmitMember
 {
     /// <summary>The constructor's metadata name.</summary>
@@ -133,7 +143,10 @@ public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, V
 /// <see cref="ByRefType"/> (rule D10), so a <see cref="ParamPlace"/> of it is that variable, read and written through the reference.</param>
 /// <param name="RefKind">⛔ BY VALUE OR BY REFERENCE (kb/Work PB6912): <see cref="EmitRefKind.Ref"/> is a method's <c>ref</c> parameter (ECMA-335 II.23.2.10 a BYREF
 /// <c>Param</c>), the variable the caller passes by its address (<see cref="AddressOf"/>); its signature type is <see cref="SignatureType"/>. The node set declares no <c>in</c> or
-/// <c>out</c> parameter and no by-reference parameter of a lambda (rule D12): the host entry's <c>Call</c> takes each BY REFERENCE formal's variable by <c>ref</c>.</param>
+/// <c>in</c> parameter and no by-reference parameter of a lambda (rule D12): the host entry's <c>Call</c> takes each BY REFERENCE formal's variable by <c>ref</c>.
+/// <see cref="EmitRefKind.Out"/> is a method's <c>out</c> parameter (the same BYREF <c>Param</c> with the <c>Out</c> flag, ECMA-335 II.23.1.13): its variable is unassigned at
+/// entry, is read only after the body stores it, and is definitely assigned at every return (C# CS0269, CS0177; kb/Work PB6912 step 3: the published record's
+/// <c>__TryGet(…, out R __r)</c>).</param>
 public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue, bool IsParams = false, EmitRefKind RefKind = EmitRefKind.None) : EmitDecl
 {
     /// <summary>The custom attributes of the parameter (C# <c>[A] T p</c>; ECMA-335 II.22.33 its Param row; kb/Work PB6912: the host entry's <c>Call</c> carries each formal's
@@ -154,6 +167,19 @@ public sealed record PropertyDecl(
 {
     /// <summary>The getter's metadata name.</summary>
     public string GetterName => "get_" + Name;
+}
+
+/// <summary>⛔ AN AUTO-IMPLEMENTED PROPERTY with a getter and a setter (C# <c>public T Name { get; set; }</c>; kb/Work PB6912 step 3: the published record's members, the
+/// .NET face of each COBOL member a host reads and writes). Its storage is a private field the printer makes (C#: the compiler-generated backing field, ECMA-335 II.22.15),
+/// which no body names: a body reads it through <c>get_Name()</c> and writes it through <c>set_Name(T value)</c> (a <see cref="Call"/> of the accessor's
+/// <see cref="MethodRef"/>, roles <see cref="MethodRole.Getter"/> and <see cref="MethodRole.Setter"/>), and a member initializer through its <see cref="PropertyRef"/> (rule B1).
+/// In a record struct its getter is a readonly member (C# makes an auto getter of a struct readonly) and its backing field is an instance field of the layout (rule D9).</summary>
+public sealed record AutoPropertyDecl(string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility) : EmitMember
+{
+    /// <summary>The getter's metadata name.</summary>
+    public string GetterName => "get_" + Name;
+    /// <summary>The setter's metadata name.</summary>
+    public string SetterName => "set_" + Name;
 }
 
 /// <summary>A custom attribute: its constructor, its positional arguments and its named ones. The values come from the compiler's <c>RepositoryAttributes</c>

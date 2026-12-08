@@ -145,7 +145,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // (§2023:14.6.2.3.3 leaves it undefined), so this is a consistency fix, not a corrected answer — but two
             // seeders composing different bytes for one cell is exactly how the next one becomes wrong.
             // The seed, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half (kb/Work PB1026).
-            string init = new DataEmitter(Ctx).ExternalCellSeed(ext);
+            string init = EmitHole.Text(new DataEmitter(Ctx).ExternalCellSeed(ext));
             // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the area's MANAGED SLOTS
             // are two halves of ONE StorageCell, so naming the cell once and defining the backing as `ref
             // {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
