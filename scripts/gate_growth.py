@@ -2,8 +2,8 @@
 """gate_growth.py -- THE GROWTH TRIGGER OF PB4323 SECTION 3.4: IS THE WHOLE-POPULATION GATE OUTGROWING ITS BUDGET?
 (kb/Work PB4333, step 10 of PB4323; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.13).
 
-    python scripts/gate_growth.py status           # the one verdict line (session-probe prints it); exit 1 only when FIRED
-    python scripts/gate_growth.py show             # every recorded sample, oldest first
+    python scripts/gate_growth.py status           # the verdict line and the carried line (session-probe prints both); exit 1 only when FIRED
+    python scripts/gate_growth.py show             # every recorded sample, oldest first, then every differential sample
     python scripts/gate_growth.py --self-test
 
 WHY A TRIGGER. The gate runs the WHOLE population (owner decision 1 of PB4323), and Conformance grew 94 % in 27 days
@@ -37,6 +37,15 @@ THE READING (`evaluate`), over the samples of the trailing WINDOW_DAYS:
   NOT MEASURED  no sample in the window.
 FIRED names the next step: measure the fraction of programs whose emitted C# changes per non-runtime landing
 (`python scripts/arch/emit_fraction.py`), and build the differential only if its median is under 10 %.
+
+THE CARRIED FRACTION (kb/Work PB6938). The differential that the trigger built carries only from a pass recorded at the
+same HARNESS KEY, so a key that stops recurring makes it carry nothing while every gate still looks healthy (it carried 0
+cases in 29 of 35 gates before PB6938). Every gate whose differential made a selection therefore writes one more file,
+`<git common dir>/cobol-gate-growth/differential/<stamp>-<worktree>-<run>.json`: its harness key (12 characters),
+whether a pass set stood there, the cases it carried and the cases of the carried families that had a digest (what it
+could have carried). `status` prints a second line over the same window, a reading never judged:
+  === PROGRAM DIFFERENTIAL: carried C of D carriable cases (P %) over N gates; K carried none (J with no pass at
+      their harness key, over H distinct keys) ===
 """
 from __future__ import annotations
 
@@ -81,6 +90,9 @@ _RUN_STAMP = re.compile(r"(\d{8}T\d{6}Z)")
 #: The same stamp leading a sample file's name (`Sample.filename`).
 _NAME_STAMP = re.compile(r"^(\d{8}T\d{6}Z)-")
 VERDICT_PREFIX = "=== GATE GROWTH: "
+#: The differential samples (kb/Work PB6938), under the growth directory, and their line.
+DIFFERENTIAL_DIR = "differential"
+CARRIED_PREFIX = "=== PROGRAM DIFFERENTIAL: "
 
 
 class UnreadableSample(Exception):
@@ -95,6 +107,21 @@ class Sample:
     worktree: str            # the worktree directory's name
     tests_s: float
     conformance: int
+
+    def filename(self) -> str:
+        return f"{self.stamp:%Y%m%dT%H%M%SZ}-{self.worktree}-{self.run}.json"
+
+
+@dataclass(frozen=True)
+class Carried:
+    """One gate's program differential (kb/Work PB6938): what it could carry and what it did."""
+    stamp: dt.datetime
+    run: str
+    worktree: str
+    harness: str             # the harness key's first 12 characters
+    stands: bool             # a pass set stood at the harness key
+    carried: int             # the cases carried
+    digested: int            # the cases of the carried families with a digest: what it could carry
 
     def filename(self) -> str:
         return f"{self.stamp:%Y%m%dT%H%M%SZ}-{self.worktree}-{self.run}.json"
@@ -127,15 +154,67 @@ def record(directory: Path, run: Path, worktree: str, tests_s: float, conformanc
     body = {"schema": SCHEMA, "stamp": f"{sample.stamp:%Y-%m-%dT%H:%M:%SZ}", "run": sample.run, "worktree": worktree,
             "tests_s": sample.tests_s, "conformance": sample.conformance}
     sharedfile.replace_text(directory / sample.filename(), json.dumps(body, indent=1, sort_keys=True) + "\n")
-    # Prune by the stamp each file's NAME carries, never by reading the files: the store is shared by every worktree
-    # of the host, so a file this writer cannot parse (a later SCHEMA, a corrupt one) is the reader's to say
-    # (`samples`) and must never stop a gate from recording its own sample.
-    cutoff = sample.stamp - dt.timedelta(days=RETAIN_DAYS)
+    _prune(directory, sample.stamp)
+    return sample
+
+
+def _prune(directory: Path, newest: dt.datetime) -> None:
+    """Remove the samples older than RETAIN_DAYS before `newest`, by the stamp each file's NAME carries, never by reading
+    the files: the store is shared by every worktree of the host, so a file this writer cannot parse (a later SCHEMA, a
+    corrupt one) is the reader's to say and must never stop a gate from recording its own sample."""
+    cutoff = newest - dt.timedelta(days=RETAIN_DAYS)
     for path in directory.glob("*.json"):
         named = _NAME_STAMP.match(path.name)
         if named is not None and run_stamp(named.group(1)) < cutoff:
             sharedfile.remove(path, missing_ok=True)
+
+
+def record_differential(directory: Path, run: Path, worktree: str, harness: str, stands: bool, carried: int,
+                        digested: int) -> Carried:
+    """Write the differential sample of the gate whose run directory is `run` under `directory`/DIFFERENTIAL_DIR (one
+    file per run, atomically), then prune that directory as `record` prunes its own."""
+    sample = Carried(run_stamp(run.name), run.name, worktree, harness[:12], bool(stands), int(carried), int(digested))
+    d = directory / DIFFERENTIAL_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    body = {"schema": SCHEMA, "stamp": f"{sample.stamp:%Y-%m-%dT%H:%M:%SZ}", "run": sample.run, "worktree": worktree,
+            "harness": sample.harness, "stands": sample.stands, "carried": sample.carried, "digested": sample.digested}
+    sharedfile.replace_text(d / sample.filename(), json.dumps(body, indent=1, sort_keys=True) + "\n")
+    _prune(d, sample.stamp)
     return sample
+
+
+def differential_samples(directory: Path) -> list[Carried]:
+    """Every recorded differential sample, oldest first; UnreadableSample names a file that is not one."""
+    d = directory / DIFFERENTIAL_DIR
+    if not d.is_dir():
+        return []
+    found = []
+    for path in sorted(d.glob("*.json")):
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if doc["schema"] != SCHEMA:
+                raise ValueError(f"schema {doc['schema']}, expected {SCHEMA}")
+            found.append(Carried(run_stamp(doc["run"]), doc["run"], doc["worktree"], str(doc["harness"]),
+                                 bool(doc["stands"]), int(doc["carried"]), int(doc["digested"])))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise UnreadableSample(f"{path}: not a differential sample ({type(e).__name__}: {e}); delete it") from None
+    return sorted(found, key=lambda s: (s.stamp, s.worktree, s.run))
+
+
+def carried_line(history: list[Carried], now: dt.datetime) -> str:
+    """THE CARRIED FRACTION over the WINDOW_DAYS before `now` (module doc): a reading, never a verdict."""
+    window = [s for s in history if s.stamp >= now - dt.timedelta(days=WINDOW_DAYS)]
+    if not window:
+        return (f"{CARRIED_PREFIX}NOT MEASURED -- no gate's differential made a selection in the last {WINDOW_DAYS} days "
+                "===")
+    carried, digested = sum(s.carried for s in window), sum(s.digested for s in window)
+    none = [s for s in window if s.carried == 0]
+    fraction = f"{carried / digested:.0%}" if digested else "n/a"
+    return (f"{CARRIED_PREFIX}carried {carried:,} of {digested:,} carriable cases ({fraction}) over {len(window)} gates; "
+            f"{len(none)} carried none ({sum(1 for s in none if not s.stands)} with no pass at their harness key, over "
+            f"{len({s.harness for s in window})} distinct keys) ===")
 
 
 def samples(directory: Path) -> list[Sample]:
@@ -268,8 +347,35 @@ def self_test() -> int:
         (d / "notes.json").unlink()
         (d / "20261125T010000Z-wt1-000010-20261125T010000Z.json").unlink()
         said: list[str] = []
-        expect("show lists the sample then the verdict, exit 0", (report("show", d, now, said.append), len(said),
-               "000009-20261125T000000Z" in said[0]), (0, 2, True))
+        expect("show lists the sample, the verdict and the carried line, exit 0",
+               (report("show", d, now, said.append), len(said), "000009-20261125T000000Z" in said[0],
+                said[-1].startswith(CARRIED_PREFIX + "NOT MEASURED")), (0, 3, True, True))
+        # THE CARRIED FRACTION (kb/Work PB6938): one file per run, pruned like the growth samples, and the line counts
+        # the carried cases against the carriable ones, the gates that carried none and the distinct harness keys.
+        late = dt.datetime(2026, 11, 25, 12, 0, tzinfo=dt.timezone.utc)
+        record_differential(d, Path("000001-20261101T000000Z"), "wt1", "a" * 64, False, 0, 100)
+        record_differential(d, Path("000011-20261125T020000Z"), "wt1", "b" * 64, False, 0, 100)
+        record_differential(d, Path("000011-20261125T020000Z"), "wt1", "b" * 64, False, 0, 100)
+        record_differential(d, Path("000012-20261125T030000Z"), "wt2", "b" * 64, True, 90, 100)
+        record_differential(d, Path("000013-20261125T040000Z"), "wt3", "c" * 64, True, 0, 50)
+        got_c = differential_samples(d)
+        expect("a differential sample older than RETAIN_DAYS goes, a run recorded twice is one, and its key is kept short",
+               [(c.run, c.harness) for c in got_c], [("000011-20261125T020000Z", "b" * 12),
+                                                    ("000012-20261125T030000Z", "b" * 12), ("000013-20261125T040000Z", "c" * 12)])
+        expect("the carried line counts the carried of the carriable, the gates that carried none and the keys",
+               carried_line(got_c, late), f"{CARRIED_PREFIX}carried 90 of 250 carriable cases (36%) over 3 gates; 2 "
+               "carried none (1 with no pass at their harness key, over 2 distinct keys) ===")
+        expect("the growth samples never read a differential sample (its own directory)",
+               [s.run for s in samples(d)], ["000009-20261125T000000Z"])
+        said.clear()
+        expect("status says both lines, the carried one last", (report("status", d, late, said.append), len(said),
+               said[-1] == carried_line(got_c, late)), (0, 2, True))
+        (d / DIFFERENTIAL_DIR / "20261125T050000Z-wt-bad-20261125T050000Z.json").write_text("{", encoding="utf-8",
+                                                                                              newline="\n")
+        said.clear()
+        expect("a corrupt differential sample is UNMEASURED, exit 2, naming its file",
+               (report("status", d, late, said.append), "UNMEASURED" in said[-1], "wt-bad" in said[-1]), (2, True, True))
+        (d / DIFFERENTIAL_DIR / "20261125T050000Z-wt-bad-20261125T050000Z.json").unlink()
         (d / "bad.json").write_text("{not json", encoding="utf-8", newline="\n")
         try:
             samples(d)
@@ -313,6 +419,16 @@ def report(command: str, directory: Path, now: dt.datetime, say=print) -> int:
             say(f"{s.stamp:%Y-%m-%d %H:%M}Z  {s.tests_s:7.1f} s  Conformance {s.conformance}  {s.worktree}  {s.run}")
     reading = evaluate(history, now)
     say(reading.line)
+    try:
+        carried = differential_samples(directory)
+    except (UnreadableSample, OSError) as e:
+        say(f"{CARRIED_PREFIX}UNMEASURED -- {e} ===")
+        return 2
+    if command == "show":
+        for c in carried:
+            say(f"{c.stamp:%Y-%m-%d %H:%M}Z  carried {c.carried:>6} of {c.digested:>6}  key {c.harness}"
+                f"{'' if c.stands else ' (no pass stood)'}  {c.worktree}  {c.run}")
+    say(carried_line(carried, now))
     return reading.exit_code
 
 
