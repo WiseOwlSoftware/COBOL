@@ -18,8 +18,9 @@ This deep-dive fixes the SEMANTIC control-flow model — the flattened source-or
 EntryParagraphIndex layout, the exit-bounded recursive dispatch contract, and the two termination exceptions
 (StopRun/ProgramReturn). That model lives in the binder/bound tree and is BACKEND-NEUTRAL behind `CodeGenBackend`
 (three back ends, each its own assembly (DESIGN-backend-abstraction §3)). The C# realizations shown here (one `switch` method, `for`/`while`/`do-while` for inline
-PERFORM, `goto __sent_<n>` for NEXT SENTENCE) are the Roslyn backend's RENDERING of that model; the future Cecil/CIL
-backend implements the SAME bound contract with its OWN private structure-to-branch lowering (NO shared lowered IR).
+PERFORM, `goto __sent_<n>` for NEXT SENTENCE) are the C# printer's RENDERING of that model, lowered once into the
+structured emit tree (kb/Work PB6838, `DESIGN-emit-tree.md`); the CIL back ends print the SAME tree, lowering its
+structured control to branches privately (no shared branch-level IR).
 Bound control-flow nodes carry structured forms (paragraph symbols/PC indices, loop descriptors, sentence-boundary
 markers) — never pre-rendered C#-specific fragments (SSOT §18 #23).
 

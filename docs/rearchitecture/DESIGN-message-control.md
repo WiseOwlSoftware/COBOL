@@ -711,7 +711,13 @@ it and then taking, in this order, the answers owed to its own actions, the tran
 protocol completes it; events that arrived between statements are taken before the next begins. The pumps keep a server's
 reply from blocking on a busy requestor, at the price that unreceived replies stay in the requestor's memory. A bell's accept
 loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
-read and never the accept loop. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
+read and never the accept loop. **A transport thread lets no exception out, and names every one that is not a socket's end (kb/Work PB6887, PB6921):** the thread
+has no caller, so an exception leaving it is the CLR's abort of the whole process (134 on Linux). Each body (pump, accept loop, adoption, bell read, activation drain)
+catches every exception where it arises and recovers as from an end, and hands what it caught to `MessagingThreads.Sort`, the rule's one home: `IOException`, `SocketException`,
+`ObjectDisposedException`, `OperationCanceledException` and `InvalidDataException` are the ways a socket's life ends and stay quiet, and anything else is a fault of
+this implementation, reported as one stderr line with its stack (`SocketTransport.Fault`, and `MessagingPeer.Fault` for the steps of the run unit's end, by default `MessagingThreads.ReportFault`; a requestor-started server's
+stderr is its log). `MessagingThreads.Start` guards each body the same way. `MessagingProcessTests` asserts each process's end with `LiveProcess.ExpectCleanExit`
+(exit 0 and an empty stderr), so a reported fault fails the test carrying its text. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
 thread (the run unit's kill cancels the wait), and a failure that is not the command's own end answers `ActionFailed`, EC-MCS-IMP. The peer reads `mcs.json`'s `servers`
 once when it starts (`ServerDefinitions.Read`, through the one reader of the file, `McsDefinitionsFile.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
@@ -743,7 +749,9 @@ attempts to perform the operations of normal termination as specified in 14.6.11
 temporary data item that is the size of the receiving data item in the associated RECEIVE statement for that message-tag"
 (§2023:14.6.11 GR7) that no statement set. It then closes links and listeners, its pending bell among them, and deletes
 their socket files, in that order. A run unit killed without `End` reaches its partners as `LinkEnded`, and the
-refusal rule of §5.4.1 deletes the files it left.
+refusal rule of §5.4.1 deletes the files it left. `End` never throws (kb/Work PB6887): it runs after everything the program delivered, so each of its steps (the answers and closes,
+the deadlines, the transport's close) runs under the fault rule of §5.5, and a fault in one is reported on stderr, as `RunUnit.EndAtProcessExit` reports a failed close,
+and the next step still runs; the run unit's termination status is its own, never the CLR's abort.
 
 ### 5.7 The runtime's public surface
 
