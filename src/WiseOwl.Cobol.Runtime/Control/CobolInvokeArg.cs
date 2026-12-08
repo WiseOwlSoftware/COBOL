@@ -88,11 +88,11 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 /// positions and keeps the tail;</item>
 /// <item>§2023:8.5.1.12's fixed / variable-length pair: one side crosses as the variable-length carrier
 /// (<see cref="CobolVarGroup"/>), the other as a fixed record image, converted over the pair's two shapes
-/// (<see cref="CobolVarGroup.FromImage"/>, <see cref="CobolVarGroup.ToImage"/>, <see cref="CobolVarGroup.OverlayImage"/>,
-/// <see cref="CobolVarGroup.OverlaidImage"/>) exactly as the CALL boundary converts them;</item>
+/// (<see cref="VarGroupConversion.FromImage"/>, <see cref="VarGroupConversion.ToImage"/>, <see cref="VarGroupConversion.OverlayImage"/>,
+/// <see cref="VarGroupConversion.OverlaidImage"/>) exactly as the CALL boundary converts them;</item>
 /// <item>two variable-length groups of different shapes (§2023:8.5.1.12.1 constrains only where their variable-length items
-/// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="CobolVarGroup.Reshape"/>) and the formal's
-/// stores are overlaid back onto it (<see cref="CobolVarGroup.Overlay"/>).</item>
+/// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="VarGroupConversion.Reshape"/>) and the formal's
+/// stores are overlaid back onto it (<see cref="VarGroupConversion.Overlay"/>).</item>
 /// </list>
 /// The caller's box is always in the ARGUMENT's own form, so a caller needs nothing of the method it reaches.
 /// </summary>
@@ -104,20 +104,20 @@ public static class UniversalGroupCarrier
     [GeneratedCodeCallable]
     public static string FixedImage(object? box, ActivationDescription argument, ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.ToImage(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
+            ? VarGroupConversion.ToImage(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 formal.Positions)
             : CobolString.Store((string)box!, formal.Positions);
 
     /// <summary>The argument box after the FIXED-length group formal's image <paramref name="image"/> is stored back
     /// over it: the formal's positions replace the argument's leading ones and the rest survives. <paramref name="received"/>
-    /// is the receiving references the method made through the formal (<see cref="CobolVarGroup.Overlay"/>; kb/Work
+    /// is the receiving references the method made through the formal (<see cref="VarGroupConversion.Overlay"/>; kb/Work
     /// PB2690).</summary>
     [GeneratedCodeCallable]
     public static object WriteBackFixed(object? box, ActivationDescription argument, ActivationDescription formal,
         string image, ReceivingReferences? received)
     {
         if (box is CobolVarGroup v)
-            return CobolVarGroup.OverlayImage(v, ActivationClauses.AtomsOf(argument), image,
+            return VarGroupConversion.OverlayImage(v, ActivationClauses.AtomsOf(argument), image,
                 ActivationClauses.AtomsOf(formal), received);
         string current = (string)box!;
         return image.Length >= current.Length ? image[..current.Length] : image + current[image.Length..];
@@ -128,8 +128,8 @@ public static class UniversalGroupCarrier
     public static CobolVarGroup VariableCarrier(object? box, ActivationDescription argument,
         ActivationDescription formal) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.Reshape(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
-            : CobolVarGroup.FromImage((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
+            ? VarGroupConversion.Reshape(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal))
+            : VarGroupConversion.FromImage((string)box!, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal));
 
     /// <summary>The argument box after the VARIABLE-length group formal's carrier <paramref name="carrier"/> is stored
     /// back: a variable-length argument takes the carrier, a fixed one the record image it rebuilds.
@@ -138,9 +138,9 @@ public static class UniversalGroupCarrier
     public static object WriteBackVariable(object? box, ActivationDescription argument, ActivationDescription formal,
         CobolVarGroup carrier, ReceivingReferences? received) =>
         box is CobolVarGroup v
-            ? CobolVarGroup.Overlay(v, carrier, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
+            ? VarGroupConversion.Overlay(v, carrier, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 received)
-            : CobolVarGroup.OverlaidImage((string)box!, ActivationClauses.AtomsOf(argument), carrier,
+            : VarGroupConversion.OverlaidImage((string)box!, ActivationClauses.AtomsOf(argument), carrier,
                 ActivationClauses.AtomsOf(formal));
 
     /// <summary>A group RETURNING value <paramref name="value"/> (the method's item, described by
@@ -152,12 +152,12 @@ public static class UniversalGroupCarrier
         value switch
         {
             CobolVarGroup v when receiving.Shape is ActivationShape.AlphanumericGroup =>
-                CobolVarGroup.ToImage(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving),
+                VarGroupConversion.ToImage(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving),
                     receiving.Positions),
             string s when receiving.Shape is ActivationShape.VariableLengthGroup =>
-                CobolVarGroup.FromImage(s, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
+                VarGroupConversion.FromImage(s, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
             CobolVarGroup v when receiving.Shape is ActivationShape.VariableLengthGroup =>
-                CobolVarGroup.Reshape(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
+                VarGroupConversion.Reshape(v, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(receiving)),
             _ => value,
         };
 }

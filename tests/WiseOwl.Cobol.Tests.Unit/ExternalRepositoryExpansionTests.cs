@@ -1247,7 +1247,7 @@ public sealed class ExternalRepositoryExpansionTests
         string temp = Path.Combine(Path.GetTempPath(), "expansion-0123456789abcdef.cob");
         var entry = new WiseOwl.Cobol.Frontend.Common.SourceLocation("client.cob", 0, 7, 4);   // line 8, column 5 as a user reads it
         string At(string code, string message, WiseOwl.Cobol.Frontend.Common.SourceLocation? at,
-            WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity severity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Error) =>
+            WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity severity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error) =>
             ExpansionAssemblies.AtTheEntry(new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic(code, severity, message, at, default),
                 temp, "HOLD-BOX", entry).ToString();
         WiseOwl.Cobol.Frontend.Common.SourceLocation InTemp(int line, int column) => new(temp, 0, line - 1, column - 1);
@@ -1256,7 +1256,7 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Equal("client.cob(8,5): error COBOL2690: boom (ISO §2023:6.4.2) [in the expansion 'HOLD-BOX']",
             At("COBOL2690", "boom (ISO §2023:6.4.2)", InTemp(41, 9)));
         Assert.Equal("client.cob(8,5): warning COBOL0903: obsolete [in the expansion 'HOLD-BOX']",
-            At("COBOL0903", "obsolete", InTemp(3, 1), WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Warning));
+            At("COBOL0903", "obsolete", InTemp(3, 1), WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Warning));
         // A diagnostic that names no position takes the entry's.
         Assert.Equal("client.cob(8,5): error COBOL5962: nothing [in the expansion 'HOLD-BOX']", At("COBOL5962", "nothing", null));
         // A mention of the file inside a message is not left pointing at a file that is gone.
@@ -1267,7 +1267,7 @@ public sealed class ExternalRepositoryExpansionTests
         Assert.Equal("HOLD-BOX.g.cs(12,3): error CS0103: no", At("CS0103", "no", new("HOLD-BOX.g.cs", 0, 11, 2)));
         // A line of the compilation's report with no record (an output the host refused) names no source: it is kept, with a
         // mention of the throw-away file made the expansion's name; each line with a record is that record, moved.
-        var record = new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic("COBOL2690", WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Error,
+        var record = new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic("COBOL2690", WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error,
             "boom", InTemp(41, 9), default);
         var result = new CompilerDriver.Result(CompilerDriver.Outcome.OutputNotWritable, "", null,
             [record.ToString(), $"cannot write the output of '{temp}': denied"], []) { Diagnostics = [record] };

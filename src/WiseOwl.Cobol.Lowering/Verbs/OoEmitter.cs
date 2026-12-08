@@ -1186,7 +1186,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         Ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"({s.Target.Item.Pic!.EmitType()})(this)") + "   // SELF (ISO §2023:8.4.3.8.4 GR1)");
 
     /// <summary>The two §2023:8.5.1.12 shapes of a FIXED-length group argument and the variable-length group formal it meets
-    /// (kb/Work PB965, PB2690) — what <c>CobolVarGroup.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
+    /// (kb/Work PB965, PB2690) — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
     /// argument is itself variable-length (it composes its own carrier) or is not a group place a shape can be stated for.
     /// A redefinition or cell VIEW of a group is that group's storage and has its shape like any other (a group passed BY
     /// REFERENCE is claimed onto a cell, kb/Work PB2087/PB2089 — the INVOKE twin of <c>CallEmitter.BoundaryAtoms</c>); a
@@ -1215,8 +1215,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
 
     /// <summary>The §2023:8.5.1.12 atoms of the variable-length group place <paramref name="place"/> and of the
     /// variable-length group <paramref name="other"/> it crosses to or from, when the two are of DIFFERENT shapes —
-    /// compatible (bind proved it) but not carried alike, so the carrier is rebuilt (<c>CobolVarGroup.Reshape</c>) and a
-    /// store overlaid back (<c>CobolVarGroup.Overlay</c>; kb/Work PB480). Null when the shapes are the same (the carrier
+    /// compatible (bind proved it) but not carried alike, so the carrier is rebuilt (<c>VarGroupConversion.Reshape</c>) and a
+    /// store overlaid back (<c>VarGroupConversion.Overlay</c>; kb/Work PB480). Null when the shapes are the same (the carrier
     /// crosses as it is) or either side is not a variable-length group.</summary>
     private static (GroupAtom[] PlaceShape, GroupAtom[] OtherShape)? VarGroupShapes(Place place, DataItem other) =>
         ActivationCrossing.Of(place) is CallCrossing.VarGroup && place.DescribedItem is { } item

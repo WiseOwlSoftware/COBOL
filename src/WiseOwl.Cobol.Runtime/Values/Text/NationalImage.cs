@@ -109,4 +109,26 @@ public static class NationalImage
         }
         return new string(chars);
     }
+
+    /// <summary>⛔ THE SPACE OF A FIXED-FORM FIELD, in the unit of the item's data (kb/Work PB3441): <paramref name="chars"/>
+    /// image characters of padding for a component whose character positions occupy <paramref name="unit"/> image
+    /// characters each. A national position's space is the national space, the UTF-16BE pair (00, 20), never the byte 0x20
+    /// twice (that pair is U+2020), so a national member is padded and trimmed in WHOLE POSITIONS exactly as an
+    /// alphanumeric one is in characters.</summary>
+    internal static string SpacesFor(long chars, int unit) =>
+        unit == BytesPerNational
+            ? Bytes(new string(' ', (int)Math.Min(int.MaxValue / unit, chars / unit)))
+            : new string(' ', (int)Math.Min(int.MaxValue, chars));
+
+    /// <summary>The inverse of <see cref="SpacesFor"/>: <paramref name="data"/> without the trailing spaces of its own
+    /// unit, whole positions at a time (a national position is a space only as the whole pair).</summary>
+    internal static string TrimTrailingSpaces(string data, int unit)
+    {
+        if (unit != BytesPerNational) return data.TrimEnd(' ');
+        if (data.Length % unit != 0) return data;   // not whole positions: no position of it is padding
+        string space = Bytes(" ");
+        int end = data.Length;
+        while (end >= unit && string.CompareOrdinal(data, end - unit, space, 0, unit) == 0) end -= unit;
+        return data[..end];
+    }
 }
