@@ -72,6 +72,10 @@ public class Violations
         /// <c>decimal doc = 8;</c>                                                 QUIET
         int odd = 0; // it's "unbalanced decimal afterQuote = 9;                      QUIET
         // Emit(Severity.Error, "COBOL1996", "in a comment");                        QUIET
+        // System.Numerics.BigInteger inComment = 2;                                 QUIET
+        /// <c>record BoundDoc(int Id, string RenderedText)</c>                       QUIET
+        // var c = item.Pic?.Category;                                              QUIET
+        // int.Parse(lit.integerLiteral().GetText());                               QUIET
         _ = (url, verbatim, quoted, slash, quote, link, site, none, text, odd);
     }
 
