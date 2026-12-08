@@ -78,7 +78,8 @@ def case_04_a_recorded_measurement_loads_feeds_the_baseline_and_is_counted(expec
                  {"population": 2, "unrecorded": 2, "unclassified": 0})
     expect("a result outside the population is refused",
            _raises(lambda: T.record(root, "stub", "85", "stub 1", [results], {"a"}, set())))
-    expect.equal("a test outside the population is a refusal", T.check_tree(root, {"85": {"a"}}),
+    expect.equal("a test outside the population is no refusal of the tree", T.check_tree(root, {"85": {"a"}}), [])
+    expect.equal("but a stale record, which `record` drops (kb/Work PB6900)", T.stale_records(root, {"85": {"a"}}),
                  [("measurements/stub.json", "85 b: no test of the 85 population has this id")])
 
 
