@@ -29,12 +29,7 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
 
     // ── TYPEDEF / the TYPE clause (ISO §2023:13.18.58 / §2023:13.18.57; data-model D17) ──────────────────────────────────
 
-    /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
-    /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/> — AFTER
-    /// all <see cref="DataBinder.BindEntries"/> (so forward references resolve; every TYPEDEF is in <see cref="ForestSlice.TypeDeclarations"/>),
-    /// AFTER <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
-    /// the description it hands over — §2023:13.18.57.4 GR3; kb/Work PB1300) and BEFORE the resolution passes (so the
-    /// clone is a normal part of the forest they walk).</summary>
+    /// <summary>The pass's place in the description-completion order.</summary>
     public DescriptionStage Stage => DescriptionStage.Composition;
 
     /// <summary>The subtree's TYPE and SAME AS expansions in this pass's order: every TYPE clause, then every SAME AS clause (a
@@ -45,6 +40,12 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
         foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
     }
 
+    /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
+    /// gets the referenced type declaration's subtree cloned in. Runs at the top of <see cref="DataBinder.BindResolve"/> — AFTER
+    /// all <see cref="DataBinder.BindEntries"/> (so forward references resolve; every TYPEDEF is in <see cref="ForestSlice.TypeDeclarations"/>),
+    /// AFTER <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
+    /// the description it hands over — §2023:13.18.57.4 GR3; kb/Work PB1300) and BEFORE the resolution passes (so the
+    /// clone is a normal part of the forest they walk).</summary>
     public void Run(DataBinder binder)
     {
         // ⛔ THE TYPE DECLARATIONS FIRST, EACH COMPLETED AS A DECLARATION (kb/Work PB1302). Every TYPE and SAME AS

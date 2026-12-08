@@ -30,8 +30,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>§2023:13.16.3 SR9 — give every picture-less elementary item whose VALUE clause supplies an
-    /// alphanumeric, boolean or national literal the PICTURE the rule implies.</summary>
+    /// <summary>The pass's place in the description-completion order.</summary>
     public DescriptionStage Stage => DescriptionStage.Composition;
 
     /// <summary>The subtree's implied PICTUREs, after the type declarations it may copy own theirs: §2023:13.18.57.4 GR3 makes a type
@@ -44,6 +43,8 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         SynthesizeImpliedPicturesUnder(binder, subtree);
     }
 
+    /// <summary>§2023:13.16.3 SR9 — give every picture-less elementary item whose VALUE clause supplies an
+    /// alphanumeric, boolean or national literal the PICTURE the rule implies.</summary>
     public void Run(DataBinder binder)
     {
         // The WRITTEN entries — the pass runs before ExpandTypes, so there are no clones to exclude yet; the forest
