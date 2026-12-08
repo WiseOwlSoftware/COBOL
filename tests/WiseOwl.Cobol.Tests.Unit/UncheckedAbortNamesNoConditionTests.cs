@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -25,7 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="CobolFatalException"/>. And no runtime source throws a condition-naming exception except through
 /// <c>ExceptionEngine.FatalIfEnabled</c> or a site whose own gate is listed, with its reason, in <see cref="AllowedRaiseSites"/>.</para>
 /// </summary>
-public sealed class UncheckedAbortNamesNoConditionTests
+public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
 {
     private const string RefMod = "EC-BOUND-REF-MOD";
     private const string DataPtrNull = "EC-DATA-PTR-NULL";
@@ -112,7 +115,13 @@ public sealed class UncheckedAbortNamesNoConditionTests
         ["Verbs/OoEmitter.cs"] = (1, "OoUnivThrow, behind the GR7c both-elements gate (§2023:14.9.23.4 GR7c)"),
     };
 
-    private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
+    /// <summary>The generator's two spellings of a construction: the text an unconverted emitter writes, <c>new CobolFatalException(…)</c>, and the emit-tree node a
+    /// converted one builds, <c>b.New(RuntimeRefs.CobolFatalException.New, …)</c> (kb/Work PB6908 moved <c>__IoCheckEc</c> to nodes). A census of the text alone would
+    /// lose every site as it converts.</summary>
+    private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(|\bRuntimeRefs\.CobolFatalException\.New\b", RegexOptions.Compiled);
+
+    /// <summary>A named raise in the EMITTED C#: the text form only (the printer spells every node construction that way).</summary>
+    private static readonly Regex EmittedConstruction = new(@"\bnew\s+(global::)?([\w.]+\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
 
     /// <summary>The runtime census also counts a TARGET-TYPED construction with a condition name, <c>new("EC-…", …)</c>: a member
     /// typed <see cref="CobolFatalException"/> built one that way and escaped the census until kb/Work PB6353's sweep
@@ -133,6 +142,62 @@ public sealed class UncheckedAbortNamesNoConditionTests
             "The code generator emits a named CobolFatalException at an unlisted site (kb/Work PB6298):",
             "A condition whose checking is not enabled is not raised (ISO §2023:14.6.13.1.1): emit the runtime's unchecked abort "
             + "(ExceptionState.RaiseNotEnabled or a …Violation helper), or list the site with the gate that makes the condition exist.");
+
+    /// <summary>The census counts the I-O bridge's site; this checks its GATE on the program the generator emits (kb/Work PB6298, PB6908). The one named raise of
+    /// <c>__IoCheckEc</c> is the <c>Dispatched</c> throw, after the selection (the USE tiers' <c>__EcDispatch</c>), behind <c>__en</c>, the statement's checking of the
+    /// condition: a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), and a fatal one no procedure resumed terminates the run unit
+    /// (§2023:14.6.13.1.3 GR5/GR7).</summary>
+    [Fact]
+    public void TheIoBridgesNamedRaise_IsBehindItsCheckingGate_AfterTheSelection()
+    {
+        const string src = """
+            >>TURN EC-I-O CHECKING ON
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6908IO.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT F1 ASSIGN TO "pb6908io-absent.dat"
+                           ORGANIZATION IS SEQUENTIAL
+                           FILE STATUS IS FS1.
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  F1.
+                   01  F1-REC   PIC X(10).
+                   WORKING-STORAGE SECTION.
+                   01  FS1      PIC XX VALUE "00".
+                   PROCEDURE DIVISION.
+                   DECLARATIVES.
+                   D1 SECTION.
+                       USE AFTER EXCEPTION CONDITION EC-I-O-PERMANENT-ERROR.
+                   D1-P.
+                       DISPLAY "D1".
+                   END DECLARATIVES.
+                   MAIN SECTION.
+                   MAIN-P.
+                       OPEN INPUT F1.
+                       STOP RUN.
+
+            """;
+        string srcPath = Path.Combine(TempDir, "io.cob");
+        File.WriteAllText(srcPath, src);
+        var r = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2002), Path.Combine(TempDir, "io.dll"), SourceFormat: TestSourceFormat.Inline),
+            new RoslynBackend());
+        Assert.True(r.Success, string.Join("\n", r.Errors));
+        string cs = File.ReadAllText(r.GeneratedCsPath!).Replace("\r\n", "\n");
+        int head = cs.IndexOf(" int __IoCheckEc(", StringComparison.Ordinal);
+        Assert.True(head >= 0, "the program has an EC-I-O name enabled and a file, so the generator emits the I-O bridge __IoCheckEc");
+        int next = cs.IndexOf("\n    }\n", head, StringComparison.Ordinal);
+        string[] body = cs[head..(next < 0 ? cs.Length : next)].Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToArray();
+        int raise = Assert.Single(Enumerable.Range(0, body.Length), i => EmittedConstruction.IsMatch(body[i]));
+        Assert.Contains("Dispatched = true", body[raise], StringComparison.Ordinal);
+        int gate = Array.FindLastIndex(body, raise, l => l.StartsWith("if (", StringComparison.Ordinal));
+        Assert.True(gate >= 0 && Regex.IsMatch(body[gate], @"^if \(+__en && "),   // the conjunction's first operand, however the printer parenthesizes it
+            $"the named raise of __IoCheckEc is not behind __en (§2023:14.6.13.1.1):\n  {(gate >= 0 ? body[gate] : "(no if)")}\n  {body[raise]}");
+        int selection = Array.FindIndex(body, l => l.Contains("__EcDispatch(", StringComparison.Ordinal));
+        Assert.True(selection >= 0 && selection < gate, "the named raise of __IoCheckEc comes after the USE selection (__EcDispatch), so no guard selects it again:\n"
+            + string.Join("\n", body));
+    }
 
     private static void AssertConstructionCensus(string[] projects, Regex construction, Dictionary<string, (int Count, string Why)> allowedSites,
         string headline, string remedy)

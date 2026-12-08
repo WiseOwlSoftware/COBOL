@@ -207,9 +207,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(StringSwitch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.String), "a string switch's value");
-        // B7 (kb/Work PB6906, PB6908): every section has a case label (CS1513); a constant case is a non-null string (CS0029; the tree's switch is by ordinal equality) and
-        // names one section (CS0152); a guard is a bool (CS0029) and no constant, since `when true` takes every value and C# refuses each later case as unreachable (CS8120).
-        // Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
+        // B7 (kb/Work PB6906, PB6908): the value is no null literal (CS8119: a switch on null has no type); every section has a case label (CS1513); a constant case is a
+        // non-null string (CS0029; the tree's switch is by ordinal equality) and names one section (CS0152); a guard is a bool (CS0029) and no constant expression of C#
+        // (ECMA-334 clause 12.23: `true`, `true && true`, `1 == 1`, `"a" == "a"`), since a guard C# folds to true takes every value and it refuses each later case as
+        // unreachable (CS8120; review R1-3). Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
+        if (n.Value is Constant { Value: null }) Report(n, "B7: a string switch's value is the null literal");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var section in n.Sections)
         {
@@ -223,7 +225,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                         else if (!seen.Add(value)) Report(label, $"B7: case \"{value}\" appears in two sections of a string switch");
                         break;
                     case GuardCase { Guard: var guard }:
-                        if (guard is Constant) Report(label, "B7: a case guard is a constant (a true guard takes every later case, CS8120)");
+                        if (FoldsToConstant(guard)) Report(label, "B7: a case guard is a constant (a true guard takes every later case, CS8120)");
                         var test = Value(guard);
                         if (!EmitTypeText.Is(test, Primitive.Boolean)) Report(label, $"B7: a case guard is {T(test)}, not a bool");
                         break;
@@ -800,14 +802,36 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
-    /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call.</summary>
+    /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call. A module type no
+    /// declaration of this module states (a fragment's) is refused too: it may be a record struct (CS0037). The operand is a value: not the null literal (CS8117), and no
+    /// lambda or method group, which C# refuses as the operand of <c>is</c> (CS0837; review R1-4).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IsNull n)
     {
         var type = Value(n.Operand);
-        if (type is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, type) || EmitTypeText.Is(type, Primitive.Void))
+        if (n.Operand is Constant { Value: null }) Report(n, "B9: a null test of the null literal");
+        else if (n.Operand is Lambda or MethodGroup) Report(n, $"B9: a null test of a {n.Operand.GetType().Name.ToLowerInvariant()}, which is no value");
+        else if (type is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, type) || EmitTypeText.Is(type, Primitive.Void))
             Report(n, $"B9: a null test of a value of type {T(type)}, which is no reference");
+        else if (type is ModuleType m && !_types.ContainsKey(m.QualifiedName))
+            Report(n, $"B9: a null test of a value of type {T(type)}, which no declaration of the module states a reference");
         return n.Type;
     }
+
+    /// <summary>Whether C# evaluates <paramref name="e"/> at compile time (ECMA-334 clause 12.23, constant expressions), as far as the tree can state one: a constant; a
+    /// unary, binary, logical or conditional operator over constant operands; a conversion of one to a primitive type other than object; a concatenation of constant strings; and <c>string</c>'s <c>==</c> and
+    /// <c>!=</c> over constant strings, which the C# printer prints as the operators.</summary>
+    private static bool FoldsToConstant(EmitExpr e) => e switch
+    {
+        Constant => true,
+        Unary u => FoldsToConstant(u.Operand),
+        Binary bin => FoldsToConstant(bin.Left) && FoldsToConstant(bin.Right),
+        Logical l => FoldsToConstant(l.Left) && FoldsToConstant(l.Right),
+        Conditional c => FoldsToConstant(c.Condition) && FoldsToConstant(c.WhenTrue) && FoldsToConstant(c.WhenFalse),
+        Conversion { UserMethod: null, To: PrimitiveType { Kind: not Primitive.Object } } c => FoldsToConstant(c.Operand),   // a boxing is no constant
+        StringConcat sc => sc.Parts.All(FoldsToConstant),
+        Call { Target: MethodRef { Role: MethodRole.Operator, DeclaringType: PrimitiveType { Kind: Primitive.String } }, Receiver: null } call => call.Args.All(FoldsToConstant),
+        _ => false,
+    };
 
     EmitType IEmitExprVisitor<EmitType>.Visit(IsType n)
     {

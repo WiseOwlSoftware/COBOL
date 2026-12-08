@@ -46,19 +46,12 @@ internal static class UseTierEmitter
     /// <paramref name="modeTierWhen"/> is the caller's own precondition on the mode tier (null = unconditional; it is never an EDITION condition — see the type remarks).
     /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c> declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).
     /// <para>Every case invokes its procedure inside the I-O status trace's selection scope, naming the file whose status selected
-    /// it (<c>CobolFile.UseSelected</c>, kb/Work PB6883): written here, once, so no selection path can omit it.</para></summary>
+    /// it (<see cref="SelectionScope"/>, kb/Work PB6883), so no selection path can omit it.</para></summary>
     public static ImmutableArray<EmitStmt> EmitScopeTiers(EmitBuilder b, IReadOnlyList<BoundDeclarative> decls, Func<EmitExpr> file, ModuleType? self,
         Func<int, ImmutableArray<EmitStmt>> action, Func<EmitExpr>? modeTierWhen = null, bool globalOnly = false)
     {
         var tiers = ImmutableArray.CreateBuilder<EmitStmt>();
-        // { var __sel_u = CobolFile.UseSelected(__f); try { <action> } finally { __sel_u.End(); } }
-        Block Selected(int i)
-        {
-            var scope = b.NewLocal("__sel_u", RuntimeRefs.Types.UseSelection);
-            return b.Block(
-                b.LocalDecl(scope, b.Call(RuntimeRefs.CobolFile.UseSelected, null, file())),
-                b.Try(b.Block(action(i)), [], b.Block(b.Do(b.Call(RuntimeRefs.UseSelection.End, b.AddressOf(b.LocalAt(scope)))))));
-        }
+        Block Selected(int i) => SelectionScope(b, file(), action(i));
         bool Qualifies(BoundDeclarative d) => !globalOnly || d.Global;
         if (decls.Any(d => Qualifies(d) && d.Files.Count > 0))
         {
@@ -100,8 +93,20 @@ internal static class UseTierEmitter
         return tiers.ToImmutable();
     }
 
+    /// <summary><c>{ var __sel_u = CobolFile.UseSelected(__f); try { <paramref name="body"/> } finally { __sel_u.End(); } }</c>: the I-O status trace's selection scope
+    /// (kb/Work PB6883), naming the file <paramref name="file"/> whose status selected the procedure <paramref name="body"/> invokes, so the declarative's start names the file
+    /// and a declined invocation names nothing. The ONE builder of the scope: every file-name and open-mode case above and <c>__IoCheckEc</c>'s Format-3 tier
+    /// (<see cref="EcEmitter"/>) take it from here.</summary>
+    public static Block SelectionScope(EmitBuilder b, EmitExpr file, ImmutableArray<EmitStmt> body)
+    {
+        var scope = b.NewLocal("__sel_u", RuntimeRefs.Types.UseSelection);
+        return b.Block(
+            b.LocalDecl(scope, b.Call(RuntimeRefs.CobolFile.UseSelected, null, file)),
+            b.Try(b.Block(body), [], b.Block(b.Do(b.Call(RuntimeRefs.UseSelection.End, b.AddressOf(b.LocalAt(scope)))))));
+    }
+
     /// <summary>File <paramref name="f"/>'s connector key as a node, the twin of <c>EmitText.FileKeyExpr</c>: the qualified-name literal of a program, EXTERNAL or SD file,
-    /// or the minted-key field of an object's file (<c>this.__fkey_X</c>, ISO §2023:9.1.4), read through <paramref name="self"/>, the unit's own type.</summary>
+    /// or the minted-key field of an object's file (<c>this.__fkey_X</c>, ISO §2023:9.3.1), read through <paramref name="self"/>, the unit's own type.</summary>
     public static EmitExpr FileKey(EmitBuilder b, FileModel f, ModuleType? self) =>
         f.InstanceKeyField is not { } field ? b.Constant(Str, f.CobolName)
         : b.Load(b.FieldAt(b.Load(b.ThisAt(self ?? throw new InvalidOperationException($"the key of the object file '{f.CobolName}' is read where no unit type is open"))),

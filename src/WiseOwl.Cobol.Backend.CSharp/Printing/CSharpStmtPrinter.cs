@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// the writer's directives and sequence points are the writer's, unchanged. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
 /// citations of the emitted text do. A statement kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm.
 /// </summary>
-internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>
+internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>, ISwitchCaseVisitor<string>
 {
     /// <summary>Write <paramref name="statement"/> into <paramref name="writer"/>.</summary>
     public static void Print(EmitStmt statement, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) =>
@@ -144,12 +144,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         foreach (var section in n.Sections)
         {
             foreach (var label in section.Cases)
-                writer.Line(label switch
-                {
-                    ConstantCase c => $"case {expressions.Print(c.Value)}:",
-                    GuardCase g => $"case var _ when {expressions.Print(g.Guard)}:",
-                    _ => throw new NotSupportedException($"the C# printer has no arm for the case label {label.GetType().Name}"),
-                });
+                writer.Line(label.Accept(this));
             Section(section.Body);
         }
         if (n.Default is { } otherwise)
@@ -161,6 +156,12 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Line("}");
         return true;
     }
+
+    /// <summary><c>case "F":</c>, a constant case label (by the generated <see cref="ISwitchCaseVisitor{T}"/>, so a case kind added to the tree fails to compile here until it has an arm).</summary>
+    string ISwitchCaseVisitor<string>.Visit(ConstantCase n) => $"case {expressions.Print(n.Value)}:";
+
+    /// <summary><c>case var _ when guard:</c>, a guard case label.</summary>
+    string ISwitchCaseVisitor<string>.Visit(GuardCase n) => $"case var _ when {expressions.Print(n.Guard)}:";
 
     /// <summary><c>name: ;</c>, the label of an empty statement (kb/Work PB6906: the dispatcher's transfer label and a paragraph's sentence boundaries).</summary>
     bool IEmitStmtVisitor<bool>.Visit(Label n) { Simple(n); return true; }

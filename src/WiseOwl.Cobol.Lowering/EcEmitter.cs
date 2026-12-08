@@ -1061,18 +1061,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             if (f3Dispatch)
             {
                 // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)
-                var test = b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En());
-                if (self is null)
-                    tiers.Add(Text($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en) {RuntimeApi.FileUseSelected("__f", "__sel = __EcDispatch(__ec!, __f);")}   // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
-                else
-                {
-                    var scope = b.NewLocal("__sel_u", RuntimeRefs.Types.UseSelection);
-                    tiers.Add(b.Commented(b.If(test, b.Block(
-                        b.LocalDecl(scope, b.Call(RuntimeRefs.CobolFile.UseSelected, null, File())),
-                        b.Try(b.Block(b.Do(b.Store(b.LocalAt(selLocal), b.Call(Own("__EcDispatch", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())))), [],
-                            b.Block(b.Do(b.Call(RuntimeRefs.UseSelection.End, b.AddressOf(b.LocalAt(scope)))))))),
-                        "F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
-                }
+                // an OO class's __EcDispatch is a member of a class with no type declaration, so its call stays text (kb/Work PB6909)
+                EmitStmt select = self is null ? Text("__sel = __EcDispatch(__ec!, __f);")
+                    : b.Do(b.Store(b.LocalAt(selLocal), b.Call(Own("__EcDispatch", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())));
+                tiers.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), UseTierEmitter.SelectionScope(b, File(), [select])),
+                    "F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
             }
             if (dispatch.OuterGlobalUse)
             {
