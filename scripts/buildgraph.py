@@ -57,7 +57,8 @@ it; a pattern with `*` or `?` is a listing pattern (within one directory and cas
 listing matches, so a key changes for every file a test's listing reads); anything else is that path or, when it names a
 directory, every path below it. `@build` is the shared build inputs of the targets file;
 `@population-inputs` is every path a compiler test or the build may read (`lane_classification.Classification.is_population_input`).
-An EXCLUSION is a class, `@inert` (no test reads it, proven by the inert lane's watch) or `@tooling-lane` (no compiler
+An EXCLUSION is a class, `@inert` (no test reads it: the inert lane's watch for the compiler tests, self_tests.py's
+proof for the script self-tests, kb/Work PB6899) or `@tooling-lane` (no compiler
 test or build reads it, proven by the same watch and the INERT LANE audit), or a path pattern: a path a dependency reads
 for the target and the target does not read itself (the conformance suite's generator, for `conformance`).
 
