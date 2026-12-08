@@ -882,8 +882,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
             lambdaReturn: signature?.Return);
-        // what the lambda reads of its environment is what is definitely assigned where it is made (C#: CS0165 at the lambda)
-        if (n.EnvironmentId is { } environment && _environments.TryGetValue(environment, out var captures))
+        // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
+        // kb/Work PB6912 review R1-1: a lambda of an inner environment reads an outer one's variable)
+        foreach (var captures in _environments.Values)
             foreach (var field in captures.Fields.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
         return n.Type;
