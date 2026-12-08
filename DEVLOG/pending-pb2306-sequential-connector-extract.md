@@ -162,3 +162,19 @@ baseline-only commit, came out empty and was skipped). The only conflicts were `
 Targeted runs on the replayed tree: Unit `Passed: 43642 ... Total: 43642`, Conformance `Passed: 29763 ... Total: 29763`
 (`pb2306_linage_page_rollback` Passed), RepoDrift `Passed: 270 ... Total: 270`, semgrep verify PASS,
 `generate.py --check` GREEN. PB2248-PB2256 (the nine runtime folder = namespace moves) were not started and stay open.
+
+### Merge of main at 10ff719b92 (finisher, 2026-12-08)
+
+Main had gained 2570 commits since `ecfe312f6d`, several on the members this change moves: PB6528 (one sequential WRITE
+admission, `AdmitWrite`; one REWRITE in-place guard, `InPlaceStream`, with the lock request asked once in
+`OverwriteInPlace`), PB6530 (a READ allocates only its record string: a reused frame buffer, a reused line builder, a
+kept blank record area), PB6525 (`FileRemovedByRollback`), PB6518 (the commit and rollback code moved to
+`TransactionCoordinator`) and PB6883 (the I-O status trace). The merge keeps main's shape and speaks the extract's
+vocabulary: `AdmitWrite` asks `Linage.ClearEndOfPage`, `WriteOpenModeGuard` and `Linage.Broken`; the three REWRITE arms
+ask `InPlaceStream` of the record form's anchors (`LineRecordCodec.LastStart`, `BlockRecordCodec.LastBlockStart`); PB6530's
+buffers now live with the members that use them (`RecordCodec.FrameChars`, `LineRecordCodec`'s line builder,
+`RecordArea.BlankRecordArea`); `FileRegistry` and `TransactionCoordinator` take the extract's renames. The runtime major
+went 40 -> 41 (`abi_pin.py bump --runtime-major`), the citation baseline re-resolved to 1734 entries, the
+`OpenModeMachineBoundaryDriftTests` allowance follows PB6525's rename, and three stored 1985 code reads that are pure moves
+were re-sited (`code_reads.py resite`: 1985-GR-VII.3.8.4-11, 1985-GR-IX.4.8.4-4, 1985-GR-XIII.4.8.4-4). The other 31
+stored 1985 code reads the change moves are owed a reader's and a refuter's re-read on this branch (CODE READ LANDING).
