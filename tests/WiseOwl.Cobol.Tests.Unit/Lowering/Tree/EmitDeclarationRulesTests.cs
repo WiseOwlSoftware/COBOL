@@ -147,6 +147,9 @@ public sealed class EmitDeclarationRulesTests
         { "D20d", "the readonly method 'Show' calls the setter set_P through this" },
         { "D20e", "the readonly method 'Show' calls the instance method Bump through this, which is not readonly" },
         { "D20f", "the readonly method 'Show' takes the address of the instance field 'n' through this" },
+        { "D20g", "the readonly method 'Show' stores to the instance field 'n' through this" },
+        { "D20h", "the readonly method 'Show' stores to this itself through this" },
+        { "D20i", "the readonly method 'Show' takes the address of this itself through this" },
         { "B1l", "declares no method set_P(long):void" },
         { "D19c", "two constructors of the type take (int)" },
         { "B1", "declares no field 'nope'" },
@@ -274,6 +277,14 @@ public sealed class EmitDeclarationRulesTests
         "D20f" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", Int)]),
             MethodOf(b, "Show", body: b.Block(b.Do(b.Call(new MethodRef(M("R"), "Bump", [new ByRefType(Int, EmitRefKind.Ref)], VoidT, true, 0), null,
                 b.AddressOf(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false))))))) with { IsReadOnly = true })]),
+        // a field of a value-typed field is this's own storage (this.s.n), and so is this itself, stored or passed by ref (review round 1 of step 3, R1-1)
+        "D20g" => Module(b => [RecordOf(b, "S", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int)), RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "s", M("S")), MethodOf(b, "Show", body: b.Block(
+            b.Do(b.Store(b.FieldAt(b.Load(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "s", M("S"), false))), new FieldRef(M("S"), "n", Int, false)), K(b, 1))))) with { IsReadOnly = true })]),
+        "D20h" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Show", body: b.Block(
+            b.Do(b.Store(b.ThisAt(M("R")), b.Default(M("R")))))) with { IsReadOnly = true })]),
+        "D20i" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", M("R"))]),
+            MethodOf(b, "Show", body: b.Block(b.Do(b.Call(new MethodRef(M("R"), "Bump", [new ByRefType(M("R"), EmitRefKind.Ref)], VoidT, true, 0), null,
+                b.AddressOf(b.ThisAt(M("R"))))))) with { IsReadOnly = true })]),
         // an auto-implemented property's setter takes its type (kb/Work PB6912)
         "B1l" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, Auto(b, "P", Int), MethodOf(b, "Run", isStatic: true, parameters: [ParamOf(b, "r", M("R"))], body: b.Block(
             b.Do(b.Call(new MethodRef(M("R"), "set_P", [Long], VoidT, false, 0, MethodRole.Setter, [], false), b.Load(b.ParamAt(0, "r", M("R"))), b.Constant(Long, 1L))))))]),
@@ -451,6 +462,9 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D20c", "CS1604")]
     [InlineData("D20d", "CS1604")]
     [InlineData("D20f", "CS1605")]
+    [InlineData("D20g", "CS1604")]
+    [InlineData("D20h", "CS1604")]
+    [InlineData("D20i", "CS1605")]
     [InlineData("B1l", "CS0266")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));

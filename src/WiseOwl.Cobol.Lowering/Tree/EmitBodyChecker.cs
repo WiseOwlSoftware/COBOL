@@ -1119,14 +1119,24 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
     }
 
-    /// <summary>⛔ D20, the body half (kb/Work PB6912): a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) an instance field of
-    /// its type reached through <c>this</c> is CS1604 (its address, CS1605); C# reads the struct's <c>this</c> there as a readonly reference.</summary>
+    /// <summary>⛔ D20, the body half (kb/Work PB6912): a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) <c>this</c> itself,
+    /// or an instance field reached from <c>this</c> through instance fields of value type (<c>this.a.b</c> with <c>a</c> a struct), is CS1604 (its address, CS1605); C# reads the
+    /// struct's <c>this</c> there as a readonly reference, and a field of a value-typed field is part of that same storage. A field of a reference-typed field is another object's.</summary>
     private void ReadOnlyThisWrite(EmitNode at, EmitPlace place, string what)
     {
         if (_method is not { IsReadOnly: true } || _isLambda) return;
-        if (place is FieldPlace { Instance: Load { Place: ThisPlace }, Field: { IsStatic: false } field })
-            Report(at, $"D20: the readonly method '{_method.Name}' {what} the instance field '{field.Name}' through this");
+        if (ThroughThis(place) is { } reached) Report(at, $"D20: the readonly method '{_method.Name}' {what} {reached} through this");
     }
+
+    /// <summary>The storage of <c>this</c> a place names, as the message spells it, or null when the place is not <c>this</c>'s own storage (see <see cref="ReadOnlyThisWrite"/>).</summary>
+    private string? ThroughThis(EmitPlace place) => place switch
+    {
+        ThisPlace => "this itself",
+        FieldPlace { Field: { IsStatic: false } field, Instance: Load { Place: var inner } }
+            when inner is ThisPlace || (inner is FieldPlace outer && EmitDeclarationChecker.IsValueType(_types, outer.Field.Type) && ThroughThis(inner) is not null)
+            => $"the instance field '{field.Name}'",
+        _ => null,
+    };
 
     /// <summary>D20, the body half: a readonly method calls through <c>this</c> neither the setter of its type's auto-implemented property (CS1604) nor an instance method of its
     /// type that is not readonly (C# would call it on a defensive copy, CS8656, which no printer of the tree makes); an auto-implemented property's getter is readonly.</summary>
