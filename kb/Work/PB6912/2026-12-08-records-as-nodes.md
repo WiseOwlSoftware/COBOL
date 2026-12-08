@@ -8,7 +8,9 @@
 `src/WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs`, `docs/rearchitecture/DESIGN-emit-tree.md`,
 `tests/WiseOwl.Cobol.Tests.RepoDrift/Architecture/UnconvertedCSharpSites.json`,
 `tests/WiseOwl.Cobol.Tests.Unit/HostEntryShapeDriftTests.cs`, `tests/WiseOwl.Cobol.Tests.Unit/Lowering/Tree/EmitDeclarationRulesTests.cs`,
-`tests/WiseOwl.Cobol.Tests.Unit/Lowering/Tree/EmitTreeLoweringTests.cs`.
+`tests/WiseOwl.Cobol.Tests.Unit/Lowering/Tree/EmitTreeLoweringTests.cs`, the 14 re-recorded
+`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_*.g.cs.txt`, `scripts/spec/data/cite-resolve-baseline.json` (three
+entries the entry class's text doc comments held, gone with the text).
 
 **Decision: the order of the conversion.** The class first (62e3a99fee: a `TypeDecl` whose records and `Call` were
 `UnconvertedMembers`), then the records (5e15fbb1cd, 60f25ae565), then `Call`. `Call` cannot be a node before the records are:
