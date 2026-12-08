@@ -363,6 +363,12 @@ internal sealed class CecilModuleBuilder
             cecil.ExceptionHandlers.Add(handler);
         }
 
+        // A method whose DebugInformation is never touched is skipped by Cecil's portable PDB writer, and a module none of whose methods holds a
+        // point or scope then gets no MethodDebugInformation table, where the portable PDB format (Portable PDB 1.1, MethodDebugInformation table:
+        // "the table has exactly the same number of rows as the MethodDef table") and System.Reflection.Metadata's GetSequencePoints require one row
+        // per MethodDef (PB6875).
+        _ = method.DebugInformation;
+
         foreach (IlSequencePoint point in body.SequencePoints)
         {
             method.DebugInformation.SequencePoints.Add(new SequencePoint(instructions[point.Instruction], Document(point.Document))
