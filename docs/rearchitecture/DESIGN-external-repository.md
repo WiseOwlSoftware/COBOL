@@ -356,7 +356,7 @@ Current LTS (`net10.0` until .NET 12 LTS), moving within the next LTS's first su
 release, no multi-targeting (no user base; the compiler deploys its own runtime).
 
 ### 3.9 The emission axis
-Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided, and `RepositoryAttributeRenderer` the one C# spelling of it). A direct backend emits the same types and the same `RepositoryRecord`
+Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided; `RepositoryAttributeRenderer` spells it as C# text outside a lowering, and `RepositoryAttributeNodes` builds the same application as emit-tree nodes inside one, the two held equal token for token by `RepositoryAttributeNodesTests`, kb/Work PB6912). A direct backend emits the same types and the same `RepositoryRecord`
 through `MetadataBuilder` (§17.4 proves equal decoding). The repository requires no direct emission; adopting one for
 other reasons costs that backend's slices, not these.
 
@@ -1015,7 +1015,7 @@ prototype's formals and entries are joined by the prototype's index and the form
 
 **Encoding — what an attribute argument can hold.** ECMA-335 §II.23.3 custom-attribute arguments are primitives,
 strings, `System.Type`, enums and one-dimensional arrays of those; a named argument is present only when the renderer
-writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributes` (the ONE place an attribute is decided; `RepositoryAttributeRenderer` is its one C# spelling) and the reader (the ONE decoder) are their two halves:
+writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributes` (the ONE place an attribute is decided; `RepositoryAttributeRenderer` spells it as C# text and `RepositoryAttributeNodes` as emit-tree nodes, held equal by `RepositoryAttributeNodesTests`) and the reader (the ONE decoder) are their two halves:
 1. **Enums are the runtime's own persisted vocabulary.** The compiler's model enums (`PicCategory`, `Usage`,
    `GroupUsage` in `PicInfo.cs`; `ObjectRefKind`, `DynamicLengthPrefix`, `NumericDisplayForm` in the compiler;
    `LiteralClass` in the Frontend) cannot type a property of an attribute in the runtime, which references neither. The
