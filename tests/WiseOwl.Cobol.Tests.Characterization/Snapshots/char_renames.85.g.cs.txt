@@ -102,20 +102,26 @@ public static class CHAR_RENAMES
 }
 public static class __CobolModule
 {
-    public static void EnsureRegistered() => ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
-
+    public static void EnsureRegistered()
+    {
+        ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
+    }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-RENAMES", "CHAR-RENAMES", null, false, false, false, static __o => new _PRG_CHAR_RENAMES(), formalCount: 0, requiredCount: 0, argMismatchChecking: false);
+        ProgramRegistry.Register("CHAR-RENAMES", "CHAR-RENAMES", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_RENAMES()), null, 0);
     }
 }
-
 internal static class Program
 {
     private static void Main()
     {
         ProgramRegistry.Reset();
-        try { ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-RENAMES"); }
-        catch (StopRun) { }
+        try
+        {
+            ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-RENAMES");
+        }
+        catch (StopRun)
+        {
+        }
     }
 }
