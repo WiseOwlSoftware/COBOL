@@ -207,10 +207,31 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(StringSwitch n)
     {
         Same(n, Value(n.Value), new PrimitiveType(Primitive.String), "a string switch's value");
+        // B7 (kb/Work PB6906, PB6908): every section has a case label (CS1513); a constant case is a non-null string (CS0029; the tree's switch is by ordinal equality) and
+        // names one section (CS0152); a guard is a bool (CS0029) and no constant, since `when true` takes every value and C# refuses each later case as unreachable (CS8120).
+        // Each guard is evaluated in the flow before the switch: a value no earlier label took reaches it.
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var section in n.Sections)
-            foreach (string value in section.Values)
-                if (!seen.Add(value)) Report(section, $"case \"{value}\" appears in two sections of a string switch");
+        {
+            if (section.Cases.IsDefaultOrEmpty) Report(section, "B7: a switch section has no case value");
+            foreach (var label in section.Cases.IsDefault ? [] : section.Cases)
+                switch (label)
+                {
+                    case ConstantCase { Value: var c }:
+                        var type = Value(c);
+                        if (!EmitTypeText.Is(type, Primitive.String) || c.Value is not string value) Report(label, $"B7: a string switch's case is {(c.Value is null ? "null" : T(type))}, not a string");
+                        else if (!seen.Add(value)) Report(label, $"B7: case \"{value}\" appears in two sections of a string switch");
+                        break;
+                    case GuardCase { Guard: var guard }:
+                        if (guard is Constant) Report(label, "B7: a case guard is a constant (a true guard takes every later case, CS8120)");
+                        var test = Value(guard);
+                        if (!EmitTypeText.Is(test, Primitive.Boolean)) Report(label, $"B7: a case guard is {T(test)}, not a bool");
+                        break;
+                    default:
+                        Report(label, $"B7: a case of kind {label.GetType().Name} the checker has no rule for");
+                        break;
+                }
+        }
         Sections(n.Sections.Select(s => s.Body), n.Default);
         return default;
     }

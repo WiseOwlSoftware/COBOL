@@ -160,6 +160,9 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
                 return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
             case MethodRole.Initializer:
                 throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit (kb/Work PB6838, PB6870)");
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is { } symbol:
+                // string's == and != (kb/Work PB6908: the USE tiers' `__f == key`): C# binds the operator the tree names, so the call prints as it
+                return $"{Operand(n.Args[0])} {symbol} {Operand(n.Args[1])}";
             case MethodRole.Operator:
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
         }
@@ -168,6 +171,9 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
         var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
         return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
     }
+
+    /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
+    private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
 
     /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
     /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
