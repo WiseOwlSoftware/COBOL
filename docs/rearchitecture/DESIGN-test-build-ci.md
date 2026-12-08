@@ -2241,6 +2241,34 @@ On PB6912's step-4a diff that is 200 of 201 governing classes, about 600 s of cl
 the classes it leaves to the gate by name, and one verdict line over both sets. This is the implementer's helper only: the
 gate's own preflight stays the declared classes under their budget, because the gate runs the whole population anyway.
 
+**On a compiler change it also runs the compile-through classes (kb/Work PB6936).** Many Conformance classes compile a
+program held in their own source: ExternalRepositoryResolutionTests, the NIST differential, the version matrix, the
+differential classes. No drift index names them for the compiler code they reach, and the conversion oracle reads only the
+suite. PB6912 step 4b reported READY on the oracle, its targeted tests and the preflight, and its first whole gate was RED on
+REPO-11 (PB6927): a whole re-gate, a slot wait and a review round. So when the committed diff holds a path the Conformance
+target's program differential classes `program` (`compiler_paths`: build_targets.json's `differential`, src/ less the
+runtime, never a hand list), `preflight.py` lists the built Conformance assembly after the build (`Host.listing`, the gate's
+own, so a class the branch adds is in it) and runs every listed class (`compile_through`) except two kinds:
+- the suite's partition classes, whose every case is one of the two theories the program differential carries
+  (`gate_differential.CARRIED_THEORY`, the one statement of them);
+- `SUITE_JUDGEMENT`, BothRunnersVerdictDriftTests: it judges every suite test in process (`JudgedSuite`) to compare
+  run.py's replay with it.
+
+The oracle's digests cover both kinds. A class holding a carried theory's case and another case is an error naming it: the
+retry selects whole classes, and the other case must not be skipped silently. A failed listing is RED. The step's classes are
+handed to the Conformance preflight host with the declared ones, and each host's wall time is printed.
+**Measured 2026-12-08 on this 32-processor host** (the whole preflight at PB6912 step 4b's head 28d0c7f29f and at its fix
+ba1c96b731, each against its pre-landing base 0e2a861d0c, after an incremental build):
+- First shape, the suite judgement included, under full load (the self-tests beside it read the host 100 % busy): 377
+  classes, the Conformance host 729 s. BothRunnersVerdictDriftTests was 8,208 of the 21,102 s of class time, and its
+  partitions were the run's longest cases. That is over the note's 8-minute line, so the suite judgement left the run.
+- The shape above, on a lighter host (58 % busy just after): 345 classes, listed in 27 to 38 s. At 28d0c7f29f the
+  Conformance host took 149 s and the run was RED on `AnEntryNamingAClassNoEntryPublishes_IsRepo11` alone (3 min 27 s
+  whole). At ba1c96b731 it took 226 s and the run was GREEN (4 min 19 s whole).
+
+The note's other narrowing, by each class's declared inputs, has no source to read: build_targets.json declares inputs per
+target, not per class.
+
 #### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
 
 **Why.** Train 20261129T182540Z's gate printed `tests running, 2 of 3 test host(s) finished` for 110 minutes while its Unit host sat at
