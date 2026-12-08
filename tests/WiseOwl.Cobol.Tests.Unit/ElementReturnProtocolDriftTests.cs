@@ -132,7 +132,7 @@ public sealed class ElementReturnProtocolDriftTests
         Assert.True(returns >= 4, $"expected the GOBACKs, the EXIT PROGRAM and the implicit GOBACK in the one form, found {returns}");
         Assert.Equal(returns, Regex.Matches(cs, Regex.Escape("throw new ProgramReturn();")).Count);   // no bare throw left behind
         // The declarative's bounded run passes no __direct, so its GOBACK throws through the GR17 filter.
-        Assert.Matches(new Regex(@"try \{ __Dispatch\(__startPc, __endPc\); \}"), cs);
+        Assert.Matches(new Regex(@"try \{ this\.__Dispatch\(__startPc, __endPc\); \}"), cs);   // the dispatcher is nodes (kb/Work PB6906)
         Assert.Contains("catch (ProgramReturn) when (", cs, StringComparison.Ordinal);
     }
 

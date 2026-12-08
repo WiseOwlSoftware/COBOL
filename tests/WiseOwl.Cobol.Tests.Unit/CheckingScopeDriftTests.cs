@@ -81,9 +81,11 @@ public sealed class CheckingScopeDriftTests
         Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors (kb/Work PB6373)
         Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);", oo);
 
+        // a USE procedure's __RunUse, emit-tree nodes (kb/Work PB6906): the baseline local, its push, and its restore in the finally
         string dispatch = CodeGenFile("DispatchEmitter.cs");
-        Assert.Contains("var __ckU = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", dispatch);
-        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckU);", dispatch);
+        Assert.Contains("var baseline = b.NewLocal(\"__ckU\", RuntimeRefs.Types.CheckingFlags);", dispatch);
+        Assert.Contains("b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null))", dispatch);
+        Assert.Contains("b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline)))", dispatch);
     }
 
     /// <summary>The emitted shape, one program, every statement-level boundary: the guards save/restore, the nested

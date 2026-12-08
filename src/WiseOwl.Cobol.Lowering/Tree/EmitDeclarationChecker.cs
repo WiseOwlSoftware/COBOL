@@ -33,7 +33,7 @@ internal static class EmitDeclarationChecker
         new("D9", "a record struct contains itself through its instance fields, directly or as a generic argument", "CS0523", "II.10.7 (a value type's layout is finite)"),
         new("D10", "a declared type (field, parameter, property, method return) holds void (other than a method's return), a by-ref, a generic parameter, a static class, or a generic instance whose definition is no runtime type of its argument count", "CS0670, CS1547, CS0721, CS0722, CS0723, CS0305", "II.23.2.4, II.23.2.10, II.23.2.12 (no void field or parameter; a GENERICINST names its arity)"),
         new("D11", "a value type (a primitive other than string and object, a module record struct, or a runtime value type) carries a nullability annotation, as a declaration's annotation or as a type argument annotated possibly null (NullableType)", "(T? of a value type is Nullable<T>, another type)", "(NullableAttribute applies to references)"),
-        new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default", "CS0100, CS1750, CS1737", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's)"),
+        new("D12", "two parameters share a name; a default value's type is not the parameter's; a parameter with no default follows one with a default (a parameter array excepted); a parameter array is not the last parameter, is no one-dimensional array, has a default, or is a lambda's", "CS0100, CS1750, CS1737, CS0231, CS0225, CS1751", "II.22.33 (Param sequence), II.22.9 (the default's type is the parameter's), II.21 (ParamArrayAttribute marks the last parameter)"),
         new("D13", "a constant is not a non-null bool, char, integer up to 64 bits, float, double or string", "CS0283, CS0133", "II.22.9 (a Constant is a primitive, a string or a null class)"),
         new("D14", "a field, property, method return or parameter type names a module type less accessible than the member", "CS0050, CS0051, CS0052, CS0053", "(C# only)"),
         new("D15", "an attribute's constructor is no runtime type's, its positional arguments differ in count or type from the constructor's parameters, or an argument is no attribute argument type (bool, char, an integer up to 64 bits, float, double, string, a runtime enum)", "CS1729, CS1503, CS0182", "II.23.3 (the custom attribute blob's FixedArgs follow the constructor's signature)"),
@@ -47,6 +47,8 @@ internal static class EmitDeclarationChecker
         new("B4", "a lambda's delegate type is no runtime delegate, its parameters are not the delegate's Invoke parameters, or its returned value is not of the delegate's return type (a lambda of a void delegate returns a value, one of another returns none), by the runtime's metadata", "CS1593, CS1661, CS1662, CS8030, CS0029", "II.14.6 (a delegate's Invoke states the signature of the method it binds)"),
         new("B5", "a method group converted to a delegate names an instance or generic method, its delegate type is no runtime delegate, or the method's parameters and return are not the delegate's Invoke signature, by the runtime's metadata", "CS0123, CS0407, CS0120", "II.14.6 (a delegate binds a method of its Invoke signature), III.4.21 (newobj of a delegate over ldftn)"),
         new("B6", "a try has neither a catch nor a finally; a catch type is not the class Exception or one derived from it, by the runtime's metadata; a catch follows an earlier catch with no filter of its type or a base of it; or a rethrow (throw;) stands outside every catch body, or in a finally nearer to it than any catch", "CS1524, CS0155, CS0160, CS0156, CS0724", "II.19 (a catch handler names a class; rethrow), III.4.24 (rethrow is permitted only in the body of a catch handler)"),
+        new("B7", "a switch section names no case value, or a case value appears in two sections of one switch", "CS1513, CS0152", "III.3.66 (a switch's jump table names one target per value)"),
+        new("B8", "a label's name is no C# identifier, or two labels of one body share a name", "CS1002, CS0140, CS0158", "none: IL branches to offsets, not names"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -97,13 +99,14 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["ParameterDecl.Name"] = "D3 D12",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
         ["ParameterDecl.DefaultValue"] = "D12",
+        ["ParameterDecl.IsParams"] = "D12",
         ["PropertyDecl.Name"] = "D3 D6 B1",
         ["PropertyDecl.Type"] = "D10 D14 B1 B2",
         ["PropertyDecl.Nullability"] = "D11",
@@ -174,7 +177,14 @@ internal static class EmitDeclarationChecker
                 if (!EmitTypeText.Same(value.ConstantType, p.Type))
                     findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' of {EmitTypeText.Format(p.Type)} has a default of {EmitTypeText.Format(value.ConstantType)}"));
             }
-            else if (defaulted) findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' has no default but follows one that has"));
+            else if (defaulted && !p.IsParams) findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' has no default but follows one that has"));
+            // a parameter array (kb/Work PB6906): the last parameter (CS0231), a one-dimensional array (CS0225), with no default (CS1751)
+            if (p.IsParams)
+            {
+                if (!ReferenceEquals(p, parameters[^1])) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' is not the last parameter"));
+                if (p.Type is not ArrayType) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' {EmitTypeText.Format(p.Type)} is no one-dimensional array"));
+                if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' has a default"));
+            }
         }
     }
 
@@ -207,9 +217,12 @@ internal static class EmitDeclarationChecker
     /// <summary>D3: the name is a C# identifier and no keyword.</summary>
     private static void Name(EmitNode node, string name, List<EmitTreeFinding> findings, string where)
     {
-        bool identifier = name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);   // not a COBOL character: a C# identifier the emit tree declares
-        if (!identifier) findings.Add(new(node.Origin, null, where, $"D3: '{name}' is no C# identifier"));
+        if (!IsIdentifier(name)) findings.Add(new(node.Origin, null, where, $"D3: '{name}' is no C# identifier"));
     }
+
+    /// <summary>Whether <paramref name="name"/> is a C# identifier and no keyword: D3's test, which B8 asks of a label's name.</summary>
+    internal static bool IsIdentifier(string name) =>
+        name.Length > 0 && (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_') && !Keywords.Contains(name);   // not a COBOL character: a C# identifier the emit tree declares
 
     /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705; review r2 R2-2 and PB6882 review R1-6), apart from the runtime's metadata so it is testable: for each base
     /// member (<c>Base|Member(parameters)</c>) that two or more interfaces of the set give a default body, the pairs of givers neither of which inherits the other, unless

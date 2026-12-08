@@ -28,6 +28,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
+    private static readonly EmitType ActionOfLongs = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Action`1", 1)), [new ArrayType(Long)]);
     private static readonly EmitType FuncOfIntToNullableLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, new NullableType(Long)]);
 
     /// <summary>B2's sound counterpart: at a typed target (a local's initializer, a store, a return, an array element) C# applies the conversion the tree states, so there an
@@ -91,6 +92,10 @@ public sealed class EmitDeclarationRulesTests
         { "D12", "two parameters are named 'a'" },
         { "D12b", "has a default of long" },
         { "D12c", "has no default but follows one that has" },
+        { "D12e", "the parameter array 'rest' is not the last parameter" },
+        { "D12f", "the parameter array 'rest' long is no one-dimensional array" },
+        { "D12g", "the parameter array 'rest' has a default" },
+        { "D12h", "the lambda's parameter 'rest' is a parameter array" },
         { "D12d", "two parameters are named 'x'" },
         { "D13", "constant 'K' of decimal is no non-null" },
         { "D13b", "constant 'K' of object is no non-null" },
@@ -132,6 +137,10 @@ public sealed class EmitDeclarationRulesTests
         { "B6d", "a rethrow outside a catch" },
         { "B6e", "a rethrow stands in a finally" },
         { "B6f", "a try with neither a catch nor a finally" },
+        { "B7", "a switch section has no case value" },
+        { "B7b", "case 1 appears in two sections of a switch" },
+        { "B8", "two labels of this body are named 'next'" },
+        { "B8b", "the label name 'a b' is no C# identifier" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -222,9 +231,25 @@ public sealed class EmitDeclarationRulesTests
         "B6d" => Wrap(b => b.Block(b.Try(b.Block(b.Rethrow()), [b.Catch(ExceptionT, null, null, b.Block())]))),
         "B6e" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(ExceptionT, null, null, b.Block(b.Try(b.Block(), [], b.Block(b.Rethrow()))))]))),
         "B6f" => Wrap(b => b.Block(b.Try(b.Block(), [], null))),
+        // D12's parameter array (kb/Work PB6906): the last parameter (CS0231), a one-dimensional array (CS0225), with no default (CS1751), never a lambda's (the tree's lambda is
+        // a delegate's, whose Invoke signature has no parameter array)
+        "D12e" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamsOf(b, "rest", new ArrayType(Long)), ParamOf(b, "a", Int)])])]),
+        "D12f" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamsOf(b, "rest", Long)])])]),
+        "D12g" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamsOf(b, "rest", new ArrayType(Long), b.Constant(Int, 0))])])]),
+        "D12h" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamsOf(b, "rest", new ArrayType(Long))], b.Block(), ActionOfLongs, isStatic: true)))),
+        // B7 (kb/Work PB6906): every switch section is reached by a case value of its own, and no value names two sections (CS0152)
+        "B7" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([], b.Block())]))),
+        "B7b" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([1], b.Block()), b.Section([2, 1], b.Block())]))),
+        // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
+        "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
+        "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
+
+    /// <summary>A parameter array, <c>params</c> in C#.</summary>
+    private static ParameterDecl ParamsOf(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null) =>
+        b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, IsParams: true));
 
     /// <summary>A public constructor of <paramref name="parameters"/> with an empty body.</summary>
     private static ConstructorDecl Ctor(EmitBuilder b, params ParameterDecl[] parameters) => Ctor(b, [.. parameters], b.Block());
@@ -256,6 +281,19 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B6e", "CS0724")]
     [InlineData("B6f", "CS1524")]
     public void EachExceptionRegionDefect_IsTheErrorCSharpReports(string rule, string error) =>
+        Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
+
+    /// <summary>The dispatcher's rules are held to C# (kb/Work PB6906): each planted parameter-array, switch-section and label defect prints as C# that Roslyn refuses with an
+    /// error the rule table names.</summary>
+    [Theory]
+    [InlineData("D12e", "CS0231")]
+    [InlineData("D12f", "CS0225")]
+    [InlineData("D12g", "CS1751")]
+    [InlineData("B7", "CS1513")]
+    [InlineData("B7b", "CS0152")]
+    [InlineData("B8", "CS0158")]
+    [InlineData("B8b", "CS1002")]
+    public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 
     /// <summary>Every rule of the checker's table has its planted defect here, and every planted id is a rule of the table.</summary>
