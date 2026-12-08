@@ -134,7 +134,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         public int Minimum => Depending is null ? Occurs : Item.OccursSpec!.Min;
         /// <summary>One value's type: the nested record's, or the host type's (<see cref="HostTreeType"/>).</summary>
         public EmitType Element => Record ?? HostTreeType(Type, Item).Type;
-        /// <summary>An object reference, held as possibly null (its initial state is NULL, §2023:13.18.63).</summary>
+        /// <summary>An object reference, held as possibly null (its initial state is NULL, §2023:13.18.63.4 GR4).</summary>
         public bool Nullable => Record is null && HostTreeType(Type, Item).NullableReference;
         public bool IsTable => Occurs > 0 || Item.IsDynamicTable;
         /// <summary>The property's type: an array of the element (annotated possibly null for object references) for a table.</summary>
@@ -185,7 +185,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     }
 
     /// <summary>The tree type a host value of <paramref name="type"/> has, and whether it is a reference annotated possibly null (an object reference, whose NULL is its
-    /// initial state, §2023:13.18.63): the host-type table of DESIGN-external-repository §4.3, by the binder's <see cref="HostSurface"/>. A group's is its published record's,
+    /// initial state, §2023:13.18.63.4 GR4): the host-type table of DESIGN-external-repository §4.3, by the binder's <see cref="HostSurface"/>. A group's is its published record's,
     /// which its caller names.</summary>
     internal static (EmitType Type, bool NullableReference) HostTreeType(HostType type, DataItem description) => type.Kind switch
     {
