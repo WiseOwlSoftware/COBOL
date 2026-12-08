@@ -56,8 +56,10 @@ public sealed class CobolSizeError : CobolFatalException
     internal static CobolSizeError Underflow(string detail) => new(detail, ExceptionCatalog.SizeUnderflow);
 
     /// <summary>EC-SIZE-TRUNCATION: a value the receiving item, or the rounding mode, cannot keep (§2023:14.7.5 case 3,
-    /// §2023:11.9.11.2 GR3d).</summary>
-    internal static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
+    /// §2023:11.9.11.2 GR3d). Generated code raises it too: an edited receiver's checked store that has no SIZE ERROR flag
+    /// to latch (<c>RuntimeApi.SizeRaisingImage</c>, kb/Work PB4031).</summary>
+    [GeneratedCodeCallable]
+    public static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
 
     /// <summary>EC-SIZE-EXPONENTIATION, §2023:14.7.5 case 1. Raised only by <c>CobolPower</c>, the one owner of the
     /// §2023:8.8.1.2 rule-6 screen (kb/Work PB2628).</summary>

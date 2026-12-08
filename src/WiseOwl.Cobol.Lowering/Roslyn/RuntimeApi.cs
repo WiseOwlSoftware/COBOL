@@ -1227,7 +1227,7 @@ internal static class RuntimeApi
     /// counterpart of <see cref="NumStoreOrRaise"/>, for a final transfer that has no SIZE ERROR flag to latch (a report
     /// printable item's implicit COMPUTE under the presenting statement's checking, kb/Work PB4031).</summary>
     public static string SizeRaisingImage(string tryCall, string imgVar, string detail) =>
-        $"({tryCall} ? {imgVar} : throw new {nameof(CobolSizeError)}({Emit.EmitText.CsLiteral(detail)}, \"EC-SIZE-TRUNCATION\"))";
+        $"({tryCall} ? {imgVar} : throw {nameof(CobolSizeError)}.{nameof(CobolSizeError.Truncation)}({Emit.EmitText.CsLiteral(detail)}))";
 
     /// <summary>The presenting statement's EC-SIZE enablement as the report compose reads it at run time —
     /// <c>ExceptionState.SizeChecksEnabled</c> (kb/Work PB4031, PB4092): the <see cref="SizeChecks"/> it passes to every
