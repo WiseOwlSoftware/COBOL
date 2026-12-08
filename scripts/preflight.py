@@ -23,8 +23,9 @@ qualified names, catalogued members) is not named for the code it counts, so a t
 it: PB6912's three checkpoints of 2026-12-08 each went RED at the gate on one (ThrowArmRatchet, CobolNameFold,
 EmitTreeShape, EmittedGlobalName, NameTableOwnership, RuntimeMemberNames), a whole gate and a fix round each. The heavy
 classes it leaves to the gate are printed by name.
-THE COMPILE-THROUGH CLASSES (kb/Work PB6936). When the diff changes the COMPILER (a path the Conformance target's program
-differential classes `program` in build_targets.json: src/ less the runtime), it also runs every Conformance class the
+THE COMPILE-THROUGH CLASSES (kb/Work PB6936). When the diff changes a path the Conformance target READS that is not a suite
+case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
+program differential's `case` class in build_targets.json), it also runs every Conformance class the
 built assembly LISTS, less the two suite theories (`gate_differential.CARRIED_THEORY`), whose cases the conversion
 oracle's digests cover. Those classes compile programs held in their own source (ExternalRepositoryResolutionTests, the
 NIST differential, the version matrix, ...), so no drift index names them for the code they reach: PB6912 step 4b went
@@ -132,18 +133,21 @@ def source_placer(rows: list[dict]) -> Callable[[str], tuple[str, str] | None]:
     return place
 
 
-#: The assembly whose compile-through classes a compiler change runs, and the program differential's class of a compiler
-#: path (build_targets.json `differential`: an input whose effect on a case is the program it compiles).
+#: The assembly whose compile-through classes a change it reads runs, and the program differential's class of an input
+#: whose effect is only the files a suite case names (build_targets.json `differential`), which no compile-through class
+#: reads: the one class that does not trigger them (review R1-1: the runtime, the harness and the build reach every
+#: program those classes run, and the oracle's digests leave the runtime out).
 COMPILE_ASSEMBLY = gate_differential.ASSEMBLY
-COMPILER_CLASS = "program"
+CASE_CLASS = "case"
 
 
-def compiler_paths(paths: list[str], target: buildgraph.TestTarget) -> list[str]:
-    """The `paths` `target`'s program differential classes `program`: the compiler, src/ less the runtime."""
+def reaching_paths(paths: list[str], target: buildgraph.TestTarget) -> list[str]:
+    """The `paths` `target` reads whose program differential class is not `case`: the compiler, the runtime, the harness,
+    the build, and every other input a compile-through class may read (kb/Work PB6936 review R1-1)."""
     diff = target.differential
     if diff is None:
         raise buildgraph.GraphError(f"{target.name} has no differential classification (scripts/build_targets.json)")
-    return [p for p in paths if target.matches(p) and diff.class_of(p) == COMPILER_CLASS]
+    return [p for p in paths if target.matches(p) and diff.class_of(p) != CASE_CLASS]
 
 
 def listed_class(name: str) -> str:
@@ -275,9 +279,9 @@ def main(argv: list[str]) -> int:
     print(f"preflight: {count} drift class(es) govern the {len(paths)} file(s) this branch's COMMITTED head changes "
           "(uncommitted edits are not read: commit first); left to the gate: "
           + ("; ".join(left) or "none"))
-    compiler = compiler_paths(paths, buildgraph.load_targets().by_assembly()[COMPILE_ASSEMBLY])
-    print(f"preflight: {len(compiler)} compiler file(s) changed"
-          + (f" ({compiler[0]}{' ...' if len(compiler) > 1 else ''}): the {COMPILE_ASSEMBLY} classes outside the two "
+    compiler = reaching_paths(paths, buildgraph.load_targets().by_assembly()[COMPILE_ASSEMBLY])
+    print(f"preflight: {len(compiler)} changed file(s) the {COMPILE_ASSEMBLY} target reads beyond a suite case's own"
+          + (f" ({compiler[0]}{' ...' if len(compiler) > 1 else ''}): its classes outside the two "
              "suite theories run (kb/Work PB6936)" if compiler else ": no compile-through class runs"))
     rc, line = preflight(merged(declared, extra), results, after_build=compile_lister(print) if compiler else None)
     print(line)
