@@ -1293,7 +1293,11 @@ below that revision 4 did not name are revision 3's, planned with the editions a
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it. The converter exists
   (§3.6, kb/Work PB5754: built for the free-form cases 1985 rows name, its cases under `harness/selftests/reformat/`);
-  S8's remainder is its run over the mixed folders for S5b.
+  S8 is complete as a tool: `--dry-run` over the 4,812 case files headed `source-format: free` converts 4,246 and refuses 566
+  (532 of them a `>>` directive, the rest undecided lines, past-margin-r, continuation, tab, comment-entry, library-text and
+  unreadable), each refusal naming its line (kb/Work PB4684, 2026-12-08). Its run over the mixed folders is `group.py`'s step
+  (§6 step 2, S5b), where a refused test stays free in its folder's free-form file; it is not run alone, so no case
+  is rewritten ahead of the grouping.
 - **S5b — the case file (§3-§5, §6 step 2; decision 17).** (PB4685) `casefile.py`: blocks, solo programs, per-profile grouped
   programs and their driver (`generate.py --profile`), sectioned outputs, `main` and what runs alone, the case-file
   refusals; the three-step run and INTERFERENCE in both runners, one xUnit result per test; the adapters' entry
