@@ -13,9 +13,9 @@ section names, and those had landed only in part (`docs/DESIGN.md` §1.1, with P
   printers, not the semantics.
 - `docs/DESIGN.md` §18 decision 23: one emit tree, back ends as printers, `auto` the default, the interim (the CIL back
   ends still lower the bound tree until P3), "the printers cross-check each other".
-- `DESIGN-binder-bound-tree.md` lines 16-20, §2's invariant list, §3.3: the owner-locked "no shared lowered IR" became
+- `DESIGN-binder-bound-tree.md` lines 16-20, its section 2 invariant list and its section 3.3: the owner-locked "no shared lowered IR" became
   "no shared branch-level IR", the 2026-06-08 reversal stated, and a third bullet for the emit tree below the bound tree.
-- `DESIGN-backend-abstraction.md` lines 16 and 20, §3.2: the "There is no emit tree" sentence deleted; the CIL lowering's
+- `DESIGN-backend-abstraction.md` lines 16 and 20 and its section 3.2: the "There is no emit tree" sentence deleted; the CIL lowering's
   reading of the bound tree is stated as the interim P3 retires, and `RoslynBackend` as `TreePrinterBackend` over
   `Lowerer.Lower` and `CSharpPrinter` (it is the only owner of Roslyn; C# text is also recorded by `CSharpRecorder` in
   the Lowering's unconverted families, so "the only owner of C# syntax knowledge" was no longer true).

@@ -12,8 +12,8 @@ amended (PB6848, PB6855). Landed here, docs only:
   `Backends.Default` has been `BackendId.Auto` since PB6855; now `auto|csharp|srm|cecil`, `WISEOWL_COBOL_BACKEND`, `auto` the
   default and what it does with no family `Lowered`. The closing "the back ends can cross-check each other" became the
   note's "What is lost": the C#-against-IL differential checks the printers, not the semantics.
-- `docs/DESIGN.md` §18 decision 23, `DESIGN-binder-bound-tree.md` (lines 16-20, §2, §3.3, where a third bullet now
-  states the emit tree below the bound tree), `DESIGN-backend-abstraction.md` (lines 16 and 20, §3.2: "There is no emit
+- `docs/DESIGN.md` §18 decision 23, `DESIGN-binder-bound-tree.md` (lines 16-20, its sections 2 and 3.3, where a third bullet now
+  states the emit tree below the bound tree), `DESIGN-backend-abstraction.md` (lines 16 and 20, its section 3.2: "There is no emit
   tree" deleted, the CIL lowering's reading of the bound tree stated as the interim P3 retires, `RoslynBackend` as
   Lower, Print, Roslyn).
 - The plan's section 8 sweep (`ARCHITECTURE.md`, `PIPELINE_DESIGN.md`, `CONTROL_FLOW_DESIGN.md`, `PROJECT_ORG_DESIGN.md`,
