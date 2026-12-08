@@ -73,7 +73,7 @@ public sealed class VariableLengthComponentStoreTests
         var table = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, null, 2);
         Func<CobolVarGroup, CobolVarGroup, CobolVarGroup> take = static (_, x) => x;
         var one = new CobolVarGroup("A", []);
-        new CobolVarGroup("", [""], [[one]]).StoreGroupTableComponent(0, table, take);
+        new CobolVarGroup("", [new VarComponent("", [one])]).StoreGroupTableComponent(0, table, take);
         Assert.Equal("A", table.CurrentImage(static e => e.Fixed));
 
         var keep = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, null, 3);
@@ -101,7 +101,7 @@ public sealed class VariableLengthComponentStoreTests
         var a = built.Decompose(record, built.ExtentsFrom([4, 4, 4]));
         var b = stated.Decompose(record, extents);
         Assert.Equal(b.Fixed, a.Fixed);
-        Assert.Equal(b.Dynamic, a.Dynamic);
+        Assert.Equal(b.Contents(), a.Contents());
         // the fixed form pads each component to its maximum in its own unit: the national item with the national space
         Assert.Equal(stated.ToFixedForm(record, extents), built.ToFixedForm(record, built.ExtentsFrom([4, 4, 4])));
         Assert.Equal("K" + NationalImage.Bytes("AB  ") + "1122      " + "xyxy  ", built.ToFixedForm(record, built.ExtentsFrom([4, 4, 4])));

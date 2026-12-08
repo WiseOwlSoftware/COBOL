@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -957,7 +958,7 @@ public sealed class CopyProcessor(
         Parsing.WordCharacterScreen.CheckWord(word, EditionInfo.Of(dialectLevel, permissive), sink);
         if (CobolWordRule.LengthViolation(word, dialectLevel) is { } length)
             sink.Report(new EditionDiagnostic(Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Code,
-                EditionSeverity.Error, Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Id, length, "",
+                DiagnosticSeverity.Error, Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Id, length, "",
                 EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
     }
 

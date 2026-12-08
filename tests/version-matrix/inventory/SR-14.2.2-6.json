@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#CheckReturning",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-function-returning-is-a-formal; conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1145: a RETURNING item that is also a formal is COBOL2648 on the program, function and method arms alike (the method arm mis-cited SR4)."
+ "notes": "kb/Work PB1145: a RETURNING item that is also a formal is COBOL2648 on the program, function and method arms alike (the method arm mis-cited SR4).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

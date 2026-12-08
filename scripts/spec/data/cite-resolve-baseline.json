@@ -8,7 +8,7 @@
   "longer fails. Repair a citation, then rewrite this file with",
   "`python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an entry)."
  ],
- "count": 1734,
+ "count": 1731,
  "entries": [
   {
    "file": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
@@ -1713,56 +1713,56 @@
   },
   {
    "file": "docs/CONTROL_FLOW_DESIGN.md",
-   "line": 225,
+   "line": 226,
    "citation": "§2023:14.9.28.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/DATA_MODEL_DESIGN.md",
-   "line": 2631,
+   "line": 2633,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/DATA_MODEL_DESIGN.md",
-   "line": 2641,
+   "line": 2643,
    "citation": "§2023:8.4.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/DESIGN.md",
-   "line": 169,
+   "line": 173,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/DESIGN.md",
-   "line": 824,
+   "line": 828,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/DESIGN.md",
-   "line": 1060,
+   "line": 1064,
    "citation": "§2023:14.9.40.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/DESIGN.md",
-   "line": 1060,
+   "line": 1064,
    "citation": "§2023:14.9.24.4 GR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/DESIGN.md",
-   "line": 1557,
+   "line": 1561,
    "citation": "§2023:14.9.24.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -1944,56 +1944,56 @@
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 996,
+   "line": 1001,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 996,
+   "line": 1001,
    "citation": "§2023:9.3.8.2.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 996,
+   "line": 1001,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 1019,
+   "line": 1024,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 1077,
+   "line": 1082,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 1080,
+   "line": 1085,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 1096,
+   "line": 1101,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/INTERPROGRAM_DESIGN.md",
-   "line": 1172,
+   "line": 1177,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -2161,77 +2161,77 @@
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 691,
+   "line": 692,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 692,
+   "line": 693,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 712,
+   "line": 713,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 716,
+   "line": 717,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 742,
+   "line": 743,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 792,
+   "line": 793,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 794,
+   "line": 795,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1197,
+   "line": 1204,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1197,
+   "line": 1204,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1197,
+   "line": 1204,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/OO_DESIGN.md",
-   "line": 1310,
+   "line": 1317,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -2308,28 +2308,28 @@
   },
   {
    "file": "docs/rearchitecture/DESIGN-external-repository.md",
-   "line": 1979,
+   "line": 1982,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/rearchitecture/DESIGN-external-repository.md",
-   "line": 2054,
+   "line": 2057,
    "citation": "§2023:8.4.3.2.4 GR6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/rearchitecture/DESIGN-external-repository.md",
-   "line": 2188,
+   "line": 2191,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "docs/rearchitecture/DESIGN-external-repository.md",
-   "line": 2664,
+   "line": 2667,
    "citation": "§2023:14.9.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -2692,39 +2692,11 @@
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 363,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs",
+   "line": 53,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 962,
-   "citation": "§2023:5.5",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 970,
-   "citation": "§2023:5.5",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 985,
-   "citation": "§2023:5.5",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 989,
-   "citation": "§2023:5.5",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs",
@@ -2795,6 +2767,34 @@
    "citation": "§2023:12.4.5.3 GR1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 112,
+   "citation": "§2023:5.5",
+   "kind": "designator-not-canonical",
+   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 120,
+   "citation": "§2023:5.5",
+   "kind": "designator-not-canonical",
+   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 135,
+   "citation": "§2023:5.5",
+   "kind": "designator-not-canonical",
+   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 139,
+   "citation": "§2023:5.5",
+   "kind": "designator-not-canonical",
+   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs",
@@ -3281,28 +3281,28 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs",
-   "line": 837,
+   "line": 849,
    "citation": "§2023:12.3.7.4 GR11",
    "kind": "designator-not-canonical",
    "reason": "the parentheses around the designator do not balance in its string"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs",
-   "line": 837,
+   "line": 849,
    "citation": "§2023:8.3.3.6.3 SR1",
    "kind": "designator-not-canonical",
    "reason": "the parentheses around the designator do not balance in its string"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs",
-   "line": 1061,
+   "line": 1070,
    "citation": "§2023:8.4.3.2.4 GR5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs",
-   "line": 1503,
+   "line": 1512,
    "citation": "§2023:8.8.1.5.2",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
@@ -3428,7 +3428,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs",
-   "line": 140,
+   "line": 137,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -3519,8 +3519,15 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 80,
+   "line": 78,
    "citation": "§2023:8.4.3.1.4 GR1",
+   "kind": "designator-not-canonical",
+   "reason": "a list of designators: no one designator says it"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
+   "line": 406,
+   "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
@@ -3529,116 +3536,109 @@
    "line": 410,
    "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
-   "reason": "a list of designators: no one designator says it"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 414,
-   "citation": "§2023:14.9.23.3 SR4",
-   "kind": "designator-not-canonical",
    "reason": "the same designator text stands in a message string this run does not rewrite"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 434,
+   "line": 430,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 765,
+   "line": 761,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 873,
+   "line": 869,
    "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 914,
+   "line": 910,
    "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 930,
+   "line": 926,
    "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 935,
+   "line": 931,
    "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "the same designator text stands in a message string this run does not rewrite"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 939,
+   "line": 935,
    "citation": "§2023:14.9.23.3 SR4",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 993,
+   "line": 989,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 1033,
+   "line": 1029,
    "citation": "§2023:8.4.3.4.4 GR1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 1046,
+   "line": 1042,
    "citation": "§2023:8.4.3.4.4 GR1",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 1389,
+   "line": 1385,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 1391,
+   "line": 1387,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 1537,
+   "line": 1533,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 1676,
+   "line": 1672,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs",
-   "line": 2192,
+   "line": 2188,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -5248,21 +5248,21 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs",
-   "line": 1163,
+   "line": 1164,
    "citation": "§2023:7.3.3 SR8",
    "kind": "designator-not-canonical",
    "reason": "the designator ends its string literal and the string is concatenated, so its text may continue"
   },
   {
    "file": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs",
-   "line": 1230,
+   "line": 1231,
    "citation": "§2023:8.3.5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs",
-   "line": 1570,
+   "line": 1571,
    "citation": "§2023:8.3.5",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
@@ -5514,63 +5514,42 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs",
-   "line": 1489,
+   "line": 1497,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs",
-   "line": 1508,
+   "line": 1516,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
-   "line": 150,
-   "citation": "§2023:14.2.3",
-   "kind": "designator-not-canonical",
-   "reason": "the parentheses around the designator do not balance in its string"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
-   "line": 151,
-   "citation": "§2023:14.9.4.4",
-   "kind": "designator-not-canonical",
-   "reason": "the parentheses around the designator do not balance in its string"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
-   "line": 273,
+   "line": 272,
    "citation": "§2023:14.2.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
-   "line": 375,
+   "line": 374,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
-   "line": 96,
+   "line": 100,
    "citation": "§2023:13.18.38.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
-   "line": 171,
-   "citation": "§2023:14.2.3",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
-   "line": 309,
+   "line": 440,
    "citation": "§2023:14.6.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -5654,7 +5633,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs",
-   "line": 3199,
+   "line": 3208,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -5850,126 +5829,126 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 764,
+   "line": 776,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 795,
+   "line": 807,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 801,
+   "line": 813,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 827,
+   "line": 839,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 927,
+   "line": 939,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 933,
+   "line": 945,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 1321,
+   "line": 1333,
    "citation": "§2023:14.9.23.4 GR7",
    "kind": "designator-not-canonical",
    "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 1326,
+   "line": 1338,
    "citation": "§2023:14.9.23.4 GR7",
    "kind": "designator-not-canonical",
    "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 1452,
+   "line": 1464,
    "citation": "§2023:13.18.2.4 GR1",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 1527,
+   "line": 1539,
    "citation": "§2023:14.6.13.1.5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 1596,
+   "line": 1608,
    "citation": "§2023:14.9.49.4 GR4",
    "kind": "designator-not-canonical",
    "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2033,
+   "line": 2052,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2149,
+   "line": 2168,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2267,
+   "line": 2286,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2273,
+   "line": 2292,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2349,
+   "line": 2368,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2417,
+   "line": 2434,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs",
-   "line": 2423,
+   "line": 2440,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
@@ -6018,7 +5997,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs",
-   "line": 1055,
+   "line": 1053,
    "citation": "§2023:13.18.54.4 GR7",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -6200,7 +6179,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs",
-   "line": 395,
+   "line": 391,
    "citation": "§2023:14.9.37.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -6662,7 +6641,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs",
-   "line": 87,
+   "line": 97,
    "citation": "§2023:14.9.51.4 GR27",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -7992,7 +7971,7 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs",
-   "line": 69,
+   "line": 66,
    "citation": "§2023:8.8.1.5.2",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
@@ -8062,28 +8041,28 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
-   "line": 1356,
+   "line": 1343,
    "citation": "§2023:11.9.11.2",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
-   "line": 1403,
+   "line": 1390,
    "citation": "§2023:8.8.1.5.2",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
-   "line": 1421,
+   "line": 1408,
    "citation": "§2023:8.8.1.5.2",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs",
-   "line": 1425,
+   "line": 1412,
    "citation": "§2023:8.8.1.5.2",
    "kind": "designator-not-canonical",
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
@@ -8174,14 +8153,14 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
-   "line": 1087,
+   "line": 1083,
    "citation": "§2023:15.2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
-   "line": 1212,
+   "line": 1208,
    "citation": "§2023:14.9.25.4 GR6",
    "kind": "designator-not-canonical",
    "reason": "the same designator text stands in a message string this run does not rewrite"

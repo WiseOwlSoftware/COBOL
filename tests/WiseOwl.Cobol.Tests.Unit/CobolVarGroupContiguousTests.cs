@@ -111,10 +111,10 @@ public sealed class CobolVarGroupContiguousTests
         var carrier = new CobolVarGroup("Hxy", ["abc"]);
         var split = carrier.SplitTail(1);
         Assert.Equal("H", split.Fixed);
-        Assert.Equal(["abc", "xy"], split.Dynamic);
+        Assert.Equal(["abc", "xy"], split.Contents());
         var rejoined = split.JoinTail(1);
         Assert.Equal(carrier.Fixed, rejoined.Fixed);
-        Assert.Equal(carrier.Dynamic, rejoined.Dynamic);
+        Assert.Equal(carrier.Contents(), rejoined.Contents());
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class CobolVarGroupContiguousTests
     {
         var split = new CobolVarGroup("", []).SplitTail(2);
         Assert.Equal("  ", split.Fixed);
-        Assert.Equal([""], split.Dynamic);
+        Assert.Equal([""], split.Contents());
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal([3, 2], extents.Lengths);                        // D "abc", T "xy"
         var back = layout.Decompose("Habcxy", extents);
         Assert.Equal("Hxy", back.Fixed);
-        Assert.Equal(["abc"], back.Dynamic);
+        Assert.Equal(["abc"], back.Contents());
         // the take step, with no table: D (the EARLIER component) takes the whole excess up to its maximum
         var taken = layout.Decompose("Habcde");
         Assert.Equal("abcde", taken.Dyn(0));
@@ -201,7 +201,7 @@ public sealed class CobolVarGroupContiguousTests
     {
         var carrier = Cell().VarGroupAt(0, 4, 0, [1], [0], Tail, 2);
         Assert.Equal("Hxy", carrier.Fixed);
-        Assert.Equal(["abc"], carrier.Dynamic);
+        Assert.Equal(["abc"], carrier.Contents());
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class CobolVarGroupContiguousTests
     {
         var carrier = ElementCell().VarGroupAt(0, 4, 0, [1, 2, 3], [0, 0, 0], ElementTail, 2);
         Assert.Equal("Hxy", carrier.Fixed);
-        Assert.Equal(["a", "bb"], carrier.Dynamic);
+        Assert.Equal(["a", "bb"], carrier.Contents());
         Assert.Equal(1, ElementTail.CutAt(2));
         Assert.Equal(1, ElementTail.CutComponents(2));
         Assert.Equal(0, ElementTail.CutComponents(3));
@@ -320,7 +320,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.Equal([1, 2], extents.FixedAt);
         var back = layout.Decompose("2abxcdey", extents, count: 1);   // the record states 2: the count passed is ignored
         Assert.Equal("2xy", back.Fixed);
-        Assert.Equal(["ab", "cde"], back.Dynamic);
+        Assert.Equal(["ab", "cde"], back.Contents());
         Assert.True(layout.StatesCount("2abxcdey", extents, fixedForm: false));
     }
 
@@ -332,12 +332,12 @@ public sealed class CobolVarGroupContiguousTests
         // at data-name-1's count (one occurrence) the take step is exact
         var one = layout.Decompose("1abx", null, count: 1);
         Assert.Equal("1x", one.Fixed);
-        Assert.Equal(["ab"], one.Dynamic);
+        Assert.Equal(["ab"], one.Contents());
         // at the maximum (the default, §2023:13.18.38.4 GR8b) the same record leaves every component empty, the fixed run
         // taking the characters in turn: the first pass, which places a data-name-1 the record holds before the table
         var max = layout.Decompose("1abx");
         Assert.Equal("1abx", max.Fixed);
-        Assert.Equal(["", "", ""], max.Dynamic);
+        Assert.Equal(["", "", ""], max.Contents());
         // a table describing other characters than the record's does not describe the record
         var stale = layout.ExtentsFrom([2, 3]);
         Assert.False(layout.StatesCount("1abx", stale, fixedForm: false));
@@ -355,7 +355,7 @@ public sealed class CobolVarGroupContiguousTests
         Assert.True(layout.StatesCount(record, null, fixedForm: true));
         var back = layout.Decompose(record, null, fixedForm: true);
         Assert.Equal("2xy ", back.Fixed);
-        Assert.Equal(["ab", "cde", ""], back.Dynamic);
+        Assert.Equal(["ab", "cde", ""], back.Contents());
     }
 
     [Theory]
@@ -401,9 +401,9 @@ public sealed class CobolVarGroupContiguousTests
         CobolVarGroup Carrier(string e) => new(e[1..], [e[..1]]);
         var two = CobolTable.ConcatVarImages(table, 2, Carrier);
         Assert.Equal("12", two.Fixed);
-        Assert.Equal(["a", "b"], two.Dynamic);
-        Assert.Equal(["a", "b", "c"], CobolTable.ConcatVarImages(table, 9, Carrier).Dynamic);
-        Assert.Empty(CobolTable.ConcatVarImages(table, 0, Carrier).Dynamic);
+        Assert.Equal(["a", "b"], two.Contents());
+        Assert.Equal(["a", "b", "c"], CobolTable.ConcatVarImages(table, 9, Carrier).Contents());
+        Assert.Empty(CobolTable.ConcatVarImages(table, 0, Carrier).Contents());
     }
 
     [Fact]
@@ -411,6 +411,6 @@ public sealed class CobolVarGroupContiguousTests
     {
         var joined = CobolVarGroup.Concat([new CobolVarGroup("a1", ["ab"]), new CobolVarGroup("c2", ["c"])]);
         Assert.Equal("a1c2", joined.Fixed);
-        Assert.Equal(["ab", "c"], joined.Dynamic);
+        Assert.Equal(["ab", "c"], joined.Contents());
     }
 }

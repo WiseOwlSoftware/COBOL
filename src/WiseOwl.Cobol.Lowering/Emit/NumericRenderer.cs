@@ -1465,6 +1465,14 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
             ? RuntimeApi.NumFormatImageFloat(value, item.ProfileName, item.Pic.IsSingle)
             : RuntimeApi.NumFormatImage(value, item.ProfileName);
 
+    /// <summary>A native carrier value in the storage form of <paramref name="item"/> itself: its image when the item is stored as
+    /// its image (<see cref="DataItem.StoreAsImage"/>), else the carrier, or <paramref name="native"/> when the native carrier
+    /// spells the value differently (a field initializer's baseline). The item-level half of
+    /// <c>PlaceRenderer.WriteCarrier</c>, for a conversion that answers a value for an ITEM rather than a store into a place
+    /// (<c>MoveEmitter.ConvertSource</c>: a record, a print item, a formal); a store into a place asks the place (kb/Work PB3236).</summary>
+    internal static string StorageFormOf(string carrier, DataItem item, string? native = null) =>
+        item.StoreAsImage ? ImageOfCarrier(carrier, item) : native ?? carrier;
+
     /// <summary>⛔ A FLOAT ITEM'S CONTENT ON ITS OWN CARRIER — <c>float</c> for binary32, <c>double</c> for
     /// binary64 — for a COPY of that content, never for arithmetic (kb/Work PB961). The arithmetic read
     /// (<see cref="FieldNumCore"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
@@ -1895,7 +1903,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// SATURATING one (the receiver's capacity check raises, PB13); a MOVE sender or a no-phrase store — the default —
     /// takes the low-order digits. ONE spelling for the float family's <c>FromDouble</c>, native <c>**</c>, and the
     /// NUMVAL family (<c>IntrinsicRenderer</c> reads it through <c>ReceiverContext.Checks</c>). The landing is EC-SIZE-TRUNCATION's
-    /// (<c>CobolFloat.BeyondCarrier</c>), so it is checked only where that condition is taken (kb/Work PB4092) — in the report
+    /// (<c>CobolSizeError.BeyondCarrier</c>), so it is checked only where that condition is taken (kb/Work PB4092) — in the report
     /// compose's CHECKED twin, where the presenting statement's own enablement decides at run time.</summary>
     internal string CheckedFlag =>
         _rcv.Receiverless && ecState.ComposeSizeChecking ? $", checkedLanding: {RuntimeApi.SizeTruncationChecking}"

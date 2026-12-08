@@ -260,7 +260,7 @@ while it evaluates is the reported cycle (`ReportConstantCycle`, SR4 when a leng
 length phrase whose operand is described later waits when reached in order; when its value is DEMANDED, the operand's
 whole record (its 01/77 entry up to the next 01/77/constant entry, 66 and 88 entries included) is bound then through
 the same `BindEntries` walk with `outOfOrder: true` and parked, and the section's own walk places the parked roots at
-their source position (`DataBinder.EntryOrder.cs`), so `Roots`, a file's record list and every post-build pass see
+their source position (`DescriptionDemand.cs`, kb/Work PB6447), so `Roots`, a file's record list and every post-build pass see
 source order. The SR4 cycle is an item whose own description, or an ancestor group's, is open where the constant is
 referenced (`IsBeingDescribed`, `IsDescriptionOpen`). An operand described later INSIDE the record that is still open
 binds ahead at the granularity of its own ENTRY (kb/Work PB1941, `BindLaterEntriesOfOpenRecord`): the entry with its
@@ -284,10 +284,12 @@ that clause's refusal plus COBOL1547.
 specified in" the BYTE-LENGTH / LENGTH intrinsic, which measures the item as described — and four clauses that decide
 an item's size apply only through the description-completion passes of `BindPipeline` (the §2023:13.16.3 SR9 implied
 PICTURE, TYPE / SAME AS composition, §2023:13.18.60.4 GR1 group USAGE, §2023:13.18.52.4 GR1 group SIGN), which run after the
-whole DATA DIVISION is bound, while a constant binds during it. So `DataBinder.DescriptionCompletion.cs#CompleteDescriptionAhead`
-completes the operand's subtree when the length phrase measures it, through those passes' OWN bodies
-(`SynthesizeImpliedPicturesUnder`, `ExpandType` / `ExpandSameAs`, `UsageInheritanceWalk` and `InheritSignWalk` started
-at the operand with what its ancestors hand down — `InheritedUsageAt` folds the walk's own `HandDown`), and records it;
+whole DATA DIVISION is bound, while a constant binds during it. So `DescriptionDemand.CompleteDescriptionAhead`
+completes the operand's subtree when the length phrase measures it, through those passes' OWN bodies: every pass of
+`BindPipeline.Build` that declares `IDescriptionCompletion` (kb/Work PB6447), read out of the pipeline in its order as
+`BindPipeline.DescriptionCompletion` (`SynthesizeImpliedPicturesUnder`, `ExpandType` / `ExpandSameAs`, then
+`UsageInheritanceWalk` and `InheritSignWalk` started at the operand with what its ancestors hand down — `InheritedUsageAt`
+folds the walk's own `HandDown`; composing before inheriting, held at startup by `ValidateDescriptionCompletion`), and records it;
 the pipeline's two walks pass over a recorded subtree, and the other two passes are idempotent. A TYPE or SAME AS
 source described later than the demand is bound on demand like a length operand (`BindLaterTypeDeclaration`,
 `ExpandSameAsEntry`), and §2023:8.4.2.2.1 SR4's "referenced in any TYPE clause" reads the clause as written
@@ -302,7 +304,7 @@ never the bare `integerLiteral`. `IntegerOperandRules.LiteralOnlySlots` is the s
 spell the bare one, each with the argument (an '85 element deleted at 2002, the edition constants first exist; a vendor
 extension; the declined SCREEN SECTION; a "data-name-1 or integer-1" format whose constant-name parses as the data-name
 arm), and `IntegerOperandSlotDriftTests` derives the rules that DO spell it from the generated parser and holds them to
-that list both ways, so the clause added next is either an `integerOperand` or argued. `ConstantEntryBinder.IntegerOperandValue`
+that list both ways, so the clause added next is either an `integerOperand` or argued. `IntegerOperandConstants.IntegerOperandValue`
 is the one reader (`IntegerOperandText` for the full-width DYNAMIC LENGTH LIMIT, which has no host limit): the literal as
 written, or the constant's integer asked what the written literal is asked — §2023:5.5 SR1's unsigned and nonzero default with
 the owning clause's zero permission (`IntegerOperandRules.Slots`, by OWNER, never by the carrier rule), the host limit
@@ -1410,9 +1412,9 @@ group is its record image with no components — with its §2023:8.5.1.12 atoms,
 by the walk that decided it compatible (`GroupCompatibility.Walk`, which compares two corresponding tables' elements
 at the byte lengths it MEASURES for the pair, so an element holding a dynamic-capacity table opposite one holding a
 fixed table counts that table at the fixed one's length, §2023:8.5.1.12.3 sentence 3 — kb/Work PB2689): the MOVE reshapes the sender's carrier into the
-receiver's (`CobolVarGroup.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
+receiver's (`VarGroupConversion.Reshape`, `PlaceRenderer.VarGroupInShape` — kb/Work PB2496: handing it over ordinally put
 a dynamic table's occurrences into the receiver's dynamic-length item when the shapes differed), and
-`CobolVarGroup.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
+`VarGroupComparison.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
 comparison with space extension (a dynamic-length item at its current length, a table element-wise with the larger
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
 A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not
@@ -1494,7 +1496,7 @@ table of variable-length ELEMENTS, in occurrence order, up to the current count 
 lane calls the element's own `CurrentImage`) and for a cell-backed one alike. The carrier takes an OCCURS DEPENDING
 table of such elements (`VarPartKind.OdoTable`, above) - a RUN-TIME multiplicity that is only a parameter, because the
 table is the group's trailing storage - and a DYNAMIC-CAPACITY table of them as ONE NESTED component
-(`VarPartKind.DynGroupTable`; `CobolVarGroup.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
+(`VarPartKind.DynGroupTable`; `VarComponent.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
 and each occurrence holds components of its own, so splicing them in would move the ordinal of every later component;
 instead the occurrences ride beside the component as their own carriers, which is exactly what §2023:14.6.9.2 ("Correspondingly
 numbered elements are moved according to the rules of the MOVE statement") and §2023:14.6.9.3 (element by element, the

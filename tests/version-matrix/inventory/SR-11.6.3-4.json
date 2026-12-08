@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton",
  "test-ref": "conformance:cases/11.6-INTERFACE-ID/pb759-parameter-not-in-repository",
  "editions": "2002,2014,2023",
- "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING parameter-name not declared by a specifier of the interface's own REPOSITORY -> COBOL2239."
+ "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING parameter-name not declared by a specifier of the interface's own REPOSITORY -> COBOL2239.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

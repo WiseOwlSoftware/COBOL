@@ -70,6 +70,38 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
         return taken.Count == 0 ? null : OperandSteps(taken);
     }
 
+    /// <summary>⛔ THE ONE DRAIN OF THE OBJECT-PROPERTY SUFFIX (<see cref="ProcedureBindState.PropertyOps"/>, kb/Work PB6312): the
+    /// references registered past <paramref name="propertyMark"/>, removed, for <see cref="OoBinder"/> to translate into their
+    /// accessor steps — the statement's own GET-before / SET-after wrap (<c>OoBinder.OoWrapPropertyOps</c>) or a
+    /// per-evaluation window's GETs (<c>OoBinder.OoDrainPropertyGets</c>). Null when nothing was registered.</summary>
+    internal List<OoPendingPropertyOp>? TakePropertyOps(int propertyMark)
+    {
+        var ops = ctx.Data.Procedure.PropertyOps;
+        return ops.AnyAfter(propertyMark) ? ops.DrainFrom(propertyMark) : null;
+    }
+
+    /// <summary>Take the pre-op suffix registered past <paramref name="mark"/> as OPERAND-EVALUATION steps the caller keeps
+    /// apart from the statement hoist (<see cref="DrainPending"/>; null when nothing was registered): a per-pair MOVE
+    /// CORRESPONDING's identification, re-run before each pair (kb/Work PB5767). The object-property list is not drained:
+    /// its suffix stays for the statement's own property wrap, which classifies each reference by polarity.</summary>
+    internal List<BoundStatement>? TakeOperandSteps(PendingMark mark) => DrainPending(mark.PreOps);
+
+    /// <summary>Bind with <paramref name="bind"/> and take what it registered on the pre-op list as its own OPERAND-EVALUATION
+    /// steps (<see cref="TakeOperandSteps"/>), the receiver's identification bracket that runs at its store
+    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>, kb/Work PB5386). A bind that answers null (reported) takes nothing,
+    /// and what it registered stays on the list as for any refused operand.</summary>
+    internal (T? Value, List<BoundStatement>? Steps) Capture<T>(Func<T?> bind) where T : class
+    {
+        var mark = Mark;
+        return bind() is { } value ? (value, TakeOperandSteps(mark)) : (null, null);
+    }
+
+    /// <summary>Move the GETs of the object properties a FUNCTION ARGUMENT named since <paramref name="before"/> onto the pre-op
+    /// list, at the argument's position (<see cref="ArgumentOrder.Record"/>, kb/Work PB1932): §2023:8.4.3.9.4 GR1's GET precedes
+    /// the activation that consumes the argument's temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).</summary>
+    internal void PlacePropertyGetsAtArgument(PendingMark before) =>
+        Pending.AddRange(host.Oo.OoDrainPropertyGets(before.PropertyOps));
+
     /// <summary>Stamp <paramref name="taken"/> as OPERAND-EVALUATION steps of the statement now binding (see
     /// <see cref="DrainPending"/>): each step is marked, an activation is given the statement's checking profile, and
     /// the statement's operand-evaluation count grows. The ONE place a step is stamped — also for steps a binder

@@ -83,6 +83,13 @@ internal sealed class SocketTransport : IPeerTransport
     /// transport has ended (kb/Work PB4920). The loop waits for the task's result, so the default is the synchronous accept, which needs no pool thread to complete (kb/Work PB6789).</summary>
     internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, _) => ValueTask.FromResult(socket.Accept());
 
+    /// <summary>Where this transport's threads report an exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6921): the process's
+    /// standard error by default; a test replaces it to see the report.</summary>
+    internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
+
+    /// <summary>Calls <see cref="Fault"/> as it stands when the fault happens, so a test that replaces it after a thread has started still sees that thread's report.</summary>
+    private void ReportFault(string where, Exception fault) => Fault(where, fault);
+
     public void Publish(PeerEndpoint endpoint)
     {
         ThrowIfDead();
@@ -109,8 +116,8 @@ internal sealed class SocketTransport : IPeerTransport
         }
         var listener = new Listener(socket, new CancellationTokenSource(), final);
         _listeners[endpoint] = listener;
-        if (endpoint.Kind == PeerEndpointKind.Server) MessagingThreads.Start($"messaging accept s/{endpoint.Spelling}", () => AcceptServer(listener));
-        else MessagingThreads.Start($"messaging accept p/{endpoint.Spelling}", () => AcceptBell(listener, endpoint.Spelling));
+        if (endpoint.Kind == PeerEndpointKind.Server) MessagingThreads.Start($"messaging accept s/{endpoint.Spelling}", () => AcceptServer(listener), ReportFault);
+        else MessagingThreads.Start($"messaging accept p/{endpoint.Spelling}", () => AcceptBell(listener, endpoint.Spelling), ReportFault);
     }
 
     public void Unpublish(PeerEndpoint endpoint)
@@ -336,7 +343,7 @@ internal sealed class SocketTransport : IPeerTransport
         {
             if (!_linksClosed)
             {
-                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post);
+                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post, ReportFault);
                 _links[link.Id.Value] = link;
                 return link;
             }
@@ -374,12 +381,13 @@ internal sealed class SocketTransport : IPeerTransport
     /// <summary>A bell's listener: each connection carries one <see cref="McsFrameKind.Ring"/> and is then closed; anything else is dropped, so a stalled or malformed
     /// connection costs a thread's pending read, never the accept loop.</summary>
     private void AcceptBell(Listener listener, string spelling) =>
-        AcceptLoop(listener, accepted => MessagingThreads.Start($"messaging bell p/{spelling}", () => ReadRing(accepted, spelling, listener.Stop.Token)));
+        AcceptLoop(listener, accepted => MessagingThreads.Start($"messaging bell p/{spelling}", () => ReadRing(accepted, spelling, listener.Stop.Token), ReportFault));
 
     /// <summary>The one accept loop, on its listener's own thread. It ends only when its listener is closed (<see cref="Listener.Stop"/> cancelled: Unpublish, Dispose or Abort, whatever exception the
     /// close surfaces as). Any other accept failure (resource exhaustion, a handshake the OS aborted) leaves a listener that is still published, so the loop waits
     /// <see cref="AcceptRetryDelay"/> and accepts again, rather than leave a requestor connecting to a socket nothing accepts from (kb/Work PB4920). A socket
-    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on (kb/Work PB6134).</summary>
+    /// accepted once the listener is closed is closed at once, and one the loop cannot adopt is closed and the loop goes on (kb/Work PB6134). Every exception is caught,
+    /// and one that is not a socket's end is reported as well (<see cref="MessagingThreads"/>' fault rule).</summary>
     private void AcceptLoop(Listener listener, Action<Socket> onAccepted)
     {
         var stop = listener.Stop.Token;
@@ -390,9 +398,12 @@ internal sealed class SocketTransport : IPeerTransport
             {
                 accepted = AcceptSocketAsync(listener.Socket, stop).AsTask().GetAwaiter().GetResult();
             }
-            catch (Exception e) when (e is SocketException or ObjectDisposedException or OperationCanceledException or IOException or InvalidOperationException)
+            catch (Exception e)
             {
+                // Every fault, not a named few: this loop runs on a thread of its own, and an exception it does not catch aborts the whole process (the CLR's unhandled-exception
+                // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named (kb/Work PB6921).
                 if (stop.IsCancellationRequested) return;
+                MessagingThreads.Sort(e, $"messaging accept {listener.Path}", Fault);
                 if (stop.WaitHandle.WaitOne(AcceptRetryDelay)) return;
                 continue;
             }
@@ -405,10 +416,11 @@ internal sealed class SocketTransport : IPeerTransport
             {
                 onAccepted(accepted);
             }
-            catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
+            catch (Exception e)
             {
                 // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
                 // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good (kb/Work PB6134).
+                MessagingThreads.Sort(e, $"messaging adoption {listener.Path}", Fault);
                 accepted.Dispose();
             }
         }
@@ -426,9 +438,11 @@ internal sealed class SocketTransport : IPeerTransport
             using var stream = new NetworkStream(accepted, ownsSocket: true);
             if (McsFrame.Read(stream) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
         }
-        catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or InvalidDataException or OperationCanceledException)
+        catch (Exception e)
         {
-            // a connection that does not ring is dropped (a read that outlives RingTimeout is an IOException)
+            // a connection that does not ring is dropped, whatever the fault: this thread has no caller to catch it (kb/Work PB6887) (a read that outlives RingTimeout is an IOException);
+            // a fault that is no socket's end is named as well (kb/Work PB6921)
+            MessagingThreads.Sort(e, $"messaging bell p/{spelling}", Fault);
         }
         finally
         {

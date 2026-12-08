@@ -175,8 +175,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // A NATIONAL element is its characters' UTF-16BE byte pairs (kb/Work PB3441), the ElementWidth bytes the table's
         // elements are divided by (FromCurrentImage); the national-form NUMERIC composes the two as AsImageOf does (D-N7).
         : !d.StoreAsImage && d.Pic is { HasImageByteForm: true }
-            ? $"__e => {NationalImage(d, d.Pic.IsFloat ? RuntimeApi.NumFormatImageFloat("__e", d.ProfileName, d.Pic.IsSingle)
-                                                       : RuntimeApi.NumFormatImage("__e", d.ProfileName))}"
+            ? $"__e => {NationalImage(d, NumericRenderer.ImageOfCarrier("__e", d))}"
         : d.ImageUnit > 1 ? $"static __e => {RuntimeApi.NatBytes("__e")}"
         : "static __e => __e";
 
@@ -198,7 +197,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         /// <summary>A dynamic-capacity table — ONE carried component, its occurrences concatenated (§2023:8.5.1.9).</summary>
         DynTable,
         /// <summary>A dynamic-capacity table whose ELEMENTS are variable-length groups (kb/Work PB2496) — ONE carried
-        /// component, NESTED: its occurrences ride as their own carriers (<c>CobolVarGroup.Elements</c>), because their
+        /// component, NESTED: its occurrences ride as their own carriers (<c>VarComponent.Elements</c>), because their
         /// count is a run-time quantity and each holds components of its own, so flattening them would move the ordinal
         /// of every later component. §2023:14.6.9.2 moves such a table element by element, a group MOVE per occurrence.</summary>
         DynGroupTable,
@@ -328,19 +327,6 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>How many variable-length components a group carries, nested groups flattened in.</summary>
     public int VarComponentCount(DataItem group) => VarParts(group).Sum(p => p.DynCount);
 
-    /// <summary>Does the group's carrier hold a NESTED component (<see cref="VarPartKind.DynGroupTable"/>) at any depth
-    /// of its flattening — whether its <c>AsVarImage</c> states the carrier's <c>Elements</c> (kb/Work PB2496).</summary>
-    private bool CarriesNested(DataItem group) =>
-        VarParts(group).Any(p => p.Kind is VarPartKind.DynGroupTable
-            || p.Kind is VarPartKind.Nested or VarPartKind.NestedTable or VarPartKind.OdoTable && CarriesNested(p.Item!));
-
-    /// <summary>Does the group's carrier hold a dynamic-capacity table (<see cref="VarPartKind.DynTable"/>,
-    /// <see cref="VarPartKind.DynGroupTable"/>) at any depth of its flattening — whether its <c>AsVarImage</c> states the
-    /// carrier's <c>Created</c>, each table's creation of an element (kb/Work PB2690).</summary>
-    private bool CarriesDynTable(DataItem group) =>
-        VarParts(group).Any(p => p.Kind is VarPartKind.DynTable or VarPartKind.DynGroupTable
-            || p.Kind is VarPartKind.Nested or VarPartKind.NestedTable or VarPartKind.OdoTable && CarriesDynTable(p.Item!));
-
     /// <summary>Emit a variable-length group's <c>AsVarImage()</c> / <c>FromVarImage()</c> — the boundary codec
     /// §2023:14.8.2.2 and §2023:14.8.3.2 need, the exact analogue of <c>AsImage</c>/<c>FromImage</c> for a group that has
     /// no fixed record window. Gated on <see cref="DataItem.CurrentExtentImageCapable"/>, THE ONE capability
@@ -353,22 +339,16 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     {
         var parts = VarParts(group);
         int totalFixed = parts.Sum(p => p.FixedWidth);
-        bool nested = CarriesNested(group);
-        bool creates = CarriesDynTable(group);
         using (w.Block($"public readonly CobolVarGroup AsVarImage({AsVarImageParameters(group)})"))
         {
             var fixedParts = new List<string>();
-            var dynParts = new List<string>();
-            // Parallel to dynParts when the carrier holds a nested component (kb/Work PB2496): each component's
-            // occurrence carriers, null for a plain one; a spliced nested group's own list, every entry, in place.
-            var elemParts = new List<string>();
-            // Parallel to dynParts when the carrier holds a dynamic-capacity table (kb/Work PB2690): the element each
-            // INITIALIZED table creates (ISO §2023:8.5.1.9.5, CobolDynTable.CreatedAs, null for a table without the phrase),
-            // which a BY REFERENCE formal's fixed table sees past the capacity and creates from; null for a dynamic-length
-            // item; a spliced nested group's own list in place.
-            // Stated only for STORAGE (__byReference: a BY REFERENCE crossing's carrier) - a MOVE's sender and a BY CONTENT
-            // copy are values, and allocate nothing for it.
-            var createdParts = new List<string>();
+            // The carrier's components, each whole (kb/Work PB6534): its content; for a table of variable-length group
+            // elements its occurrence carriers (kb/Work PB2496); for a dynamic-capacity table the element each INITIALIZED
+            // table creates (ISO §2023:8.5.1.9.5, CobolDynTable.CreatedAs, null for a table without the phrase), which a BY
+            // REFERENCE formal's fixed table sees past the capacity and creates from (kb/Work PB2690) — stated only for
+            // STORAGE (__byReference: a BY REFERENCE crossing's carrier), since a MOVE's sender and a BY CONTENT copy are
+            // values; a spliced nested group's own components in place.
+            var componentParts = new List<string>();
             int n = 0;
             foreach (var p in parts)
             {
@@ -383,20 +363,17 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                         fixedParts.Add(OdoPrefixImage(p));
                         break;
                     case VarPartKind.DynLeaf:
-                        dynParts.Add(CurrentMemberImage(p.Item!, agree: "__agree"));
-                        elemParts.Add("null");
-                        createdParts.Add("null");
+                        componentParts.Add(CurrentMemberImage(p.Item!, agree: "__agree"));
                         break;
                     case VarPartKind.DynTable:
-                        dynParts.Add(CurrentMemberImage(p.Item!, agree: "__agree"));
-                        elemParts.Add("null");
-                        createdParts.Add($"{p.Field.Name}.CreatedAs({DynElementImage(p.Item!)})");
+                        componentParts.Add(RuntimeApi.VarComponentOf(CurrentMemberImage(p.Item!, agree: "__agree"), "null",
+                            $"__byReference ? {p.Field.Name}.CreatedAs({DynElementImage(p.Item!)}) : null"));
                         break;
                     case VarPartKind.DynGroupTable:
-                        // ONE nested component: no characters of its own, its occurrences' carriers beside it.
-                        dynParts.Add("\"\"");
-                        elemParts.Add($"{p.Field.Name}.CurrentOccurrencesAs(__e => __e.AsVarImage(__agree, __byReference))");
-                        createdParts.Add($"{p.Field.Name}.CreatedAs(__e => __e.AsVarImage(__agree, true))");
+                        // ONE nested component: no characters of its own, its occurrences' carriers in it.
+                        componentParts.Add(RuntimeApi.VarComponentOf("\"\"",
+                            $"{p.Field.Name}.CurrentOccurrencesAs(__e => __e.AsVarImage(__agree, __byReference))",
+                            $"__byReference ? {p.Field.Name}.CreatedAs(__e => __e.AsVarImage(__agree, true)) : null"));
                         break;
                     case VarPartKind.Nested:
                     case VarPartKind.NestedTable:
@@ -414,9 +391,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                             _ => $"{RuntimeApi.TableConcatVarImages(p.Field.Name, "__odo", "__e => __e.AsVarImage(__agree, __byReference)")};",
                         });
                         fixedParts.Add($"__n{n}.Fixed");
-                        dynParts.Add($".. __n{n}.Dynamic");
-                        elemParts.Add($".. {RuntimeApi.VarGroupElementList($"__n{n}")}");
-                        createdParts.Add($".. {RuntimeApi.VarGroupCreatedList($"__n{n}")}");
+                        componentParts.Add($".. {RuntimeApi.VarGroupComponents($"__n{n}")}");
                         n++;
                         break;
                     default:
@@ -424,9 +399,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
                 }
             }
             w.Line($"return new CobolVarGroup({(fixedParts.Count > 0 ? string.Join(" + ", fixedParts) : "\"\"")}, "
-                + $"[{string.Join(", ", dynParts)}]"
-                + $"{(nested || creates ? $", {(nested ? $"[{string.Join(", ", elemParts)}]" : "null")}" : "")}"
-                + $"{(creates ? $", __byReference ? [{string.Join(", ", createdParts)}] : null" : "")});");
+                + $"[{string.Join(", ", componentParts)}]);");
         }
         // THE FILE-RECORD HALF (determination D-FRA; kb/Work PB981): a record read back as ONE contiguous image
         // (§2023:8.5.1.11.2 — what CurrentImage() wrote) is decomposed into this same carrier by the ONE split rule,
@@ -724,14 +697,10 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             ? (f.IsGroupStruct ? $"{f.Name}.AsImage()"
                // A FLOAT leaf encodes through the IEEE lane (kb/Work PB164 wave 2 — distinctly named so
                // integer call sites stay unambiguous).
-               : f.NumLeaf is { } leaf ? (leaf.Pic!.IsFloat
-                    ? RuntimeApi.NumFormatImageFloat(f.Name, leaf.ProfileName, leaf.Pic.IsSingle)
-                    : RuntimeApi.NumFormatImage(f.Name, leaf.ProfileName))
+               : f.NumLeaf is { } leaf ? NumericRenderer.ImageOfCarrier(f.Name, leaf)
                : f.Name)
         : f.IsGroupStruct ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => __e.AsImage()))"
-        : f.NumLeaf is { } l ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => {(l.Pic!.IsFloat
-                ? RuntimeApi.NumFormatImageFloat("__e", l.ProfileName, l.Pic.IsSingle)
-                : RuntimeApi.NumFormatImage("__e", l.ProfileName))}))"
+        : f.NumLeaf is { } l ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => {NumericRenderer.ImageOfCarrier("__e", l)}))"
         : $"string.Concat({f.Name})";
 
     /// <summary>Distribute the slice of the image at <paramref name="off"/> into one member: a scalar string field

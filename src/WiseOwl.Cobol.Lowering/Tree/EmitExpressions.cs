@@ -136,6 +136,16 @@ public sealed record ArrayInit(EmitType Element, ImmutableArray<EmitExpr> Elemen
     public override EmitType Type => new ArrayType(Element);
 }
 
+/// <summary>⛔ A READ-ONLY SPAN OF CONSTANTS (C# 12's collection expression <c>[1, 2, 3]</c> as a <c>ReadOnlySpan&lt;T&gt;</c>; kb/Work PB6912: the published record's layout arguments of
+/// <c>VarGroupRunCodec.RunOf</c>, <c>WindowOf</c> and the cell's variable-length group helpers): constant data, so no array is allocated where it is passed (the C# compiler keeps the
+/// elements in the assembly's static data and reads a span over them, <c>RuntimeHelpers.CreateSpan</c>; an empty one is the default span). Each element is a <see cref="Constant"/>
+/// of <see cref="Element"/>, a primitive integral type (rule B10).</summary>
+public sealed record SpanInit(EmitType Element, ImmutableArray<EmitExpr> Elements) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Element]);
+}
+
 /// <summary>One member assignment of an <see cref="ObjectInit"/> or a <see cref="CloneWith"/>.</summary>
 [EmitNode]
 public abstract record MemberInit : EmitNode;
@@ -367,7 +377,7 @@ public sealed record PropertyPattern(ImmutableArray<PropertySubpattern> Subpatte
 /// matches.</summary>
 public sealed record PropertySubpattern(PropertyRef Property, EmitPattern Pattern) : EmitNode;
 
-/// <summary><c>x is pattern d</c> (kb/Work PB6912 step 3: the published record's <c>__var?.Dynamic is { Length: n } __wd</c> and <c>__r.M is { } __t</c>): whether the subject
+/// <summary><c>x is pattern d</c> (kb/Work PB6912 step 3: the published record's <c>__r.M is { } __t</c>): whether the subject
 /// matches. <paramref name="Designation"/>, when present, is a local the test declares in the enclosing scope (C#'s scope of a pattern variable in a condition, an expression
 /// statement or a declaration) and assigns the subject when it matches: it is definitely assigned only where the test is true (an if's then branch, a conditional's true arm).</summary>
 public sealed record IsPattern(EmitExpr Operand, EmitPattern Pattern, Local? Designation) : EmitExpr
@@ -376,7 +386,7 @@ public sealed record IsPattern(EmitExpr Operand, EmitPattern Pattern, Local? Des
     public override EmitType Type => new PrimitiveType(Primitive.Boolean);
 }
 
-/// <summary><c>x?.P</c> (kb/Work PB6912 step 3: the published record's <c>__var?.Dynamic</c>): the property read through <paramref name="Getter"/> when the receiver, a reference,
+/// <summary><c>x?.P</c> (kb/Work PB6912 step 3; no lowering produces it since the carrier's one component list, kb/Work PB6534, read <c>CobolVarGroup.ValueComponents</c>): the property read through <paramref name="Getter"/> when the receiver, a reference,
 /// is not null, else null. The property is of a reference type: C# lifts a value type's into <c>Nullable&lt;T&gt;</c>, which the node does not state.</summary>
 public sealed record NullConditionalGet(EmitExpr Receiver, MethodRef Getter) : EmitExpr
 {

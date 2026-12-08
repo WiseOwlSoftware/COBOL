@@ -83,9 +83,7 @@ public static partial class CobolNum
     public static Int128 RescaleChecked(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (!WideningFits(value, toScale - fromScale))
-            throw new CobolSizeError($"radix point alignment to {toScale} fraction digits is further from zero "
-                + "than permitted for the receiving data item (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the "
-                + "receiver is left unchanged)", "EC-SIZE-TRUNCATION");
+            throw CobolSizeError.AlignmentTruncation(toScale);
         return Rescale(value, fromScale, toScale, mode);
     }
 
@@ -236,8 +234,8 @@ public static partial class CobolNum
     /// <summary>The one message for every <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
     /// lane (ISO §2023:14.7.5 case 3 + no-phrase rule 4).</summary>
     private static CobolSizeError SizeTruncation(in NumProfile receiver) =>
-        new($"the value is further from zero than the {receiver.Digits}-digit receiving item permits "
-            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)", "EC-SIZE-TRUNCATION");
+        CobolSizeError.Truncation($"the value is further from zero than the {receiver.Digits}-digit receiving item permits "
+            + "(ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION)");
 
     // ── ⛔ THE RECEIVER'S CAPACITY DISCIPLINE (kb/Work PB2644): ONE truncating commit and ONE checked commit over a value
     // already ALIGNED at the receiver's scale. The capacity of a receiver is a property of its NumProfile, never of the
@@ -372,8 +370,8 @@ public static partial class CobolNum
     public static Int128 Widen(UInt128 value) =>
         value <= (UInt128)Int128.MaxValue
             ? (Int128)value
-            : throw new CobolSizeError("operand " + value + " exceeds the native arithmetic intermediate range "
-                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3 / CONFORMANCE.md DOC-A.1-123)", "EC-SIZE-OVERFLOW");
+            : throw CobolSizeError.Overflow("operand " + value + " exceeds the native arithmetic intermediate range "
+                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3 / CONFORMANCE.md DOC-A.1-123)");
 
     /// <summary>Store an unsigned wide value (a 16-byte unsigned COMP-5 item's full-container value, or the
     /// HIGHEST-ALGEBRAIC fold of one — §2023:15.43.4 RV2) into the receiver: rescale to the receiver's scale, then the
@@ -450,8 +448,8 @@ public static partial class CobolNum
         // here (kb/Work PB288's sibling sweep). One rule, one place: this arm, RescaleChecked and TryStore all
         // ask the same question and differ only in what they do with the answer.
         if (!WideningFits(value, toScale - fromScale))
-            throw new CobolSizeError($"scale alignment to {toScale} fraction digits exceeds the Int128 "
-                + "intermediate (ISO §2023:8.8.1 alignment at the D1 escape boundary — EC-SIZE-OVERFLOW)", "EC-SIZE-OVERFLOW");
+            throw CobolSizeError.Overflow($"scale alignment to {toScale} fraction digits exceeds the Int128 "
+                + "intermediate (ISO §2023:8.8.1 alignment at the D1 escape boundary — EC-SIZE-OVERFLOW)");
         return Rescale(value, fromScale, toScale, mode);
     }
 
@@ -524,9 +522,7 @@ public static partial class CobolNum
             : up < 0 ? RoundDiv(value, Pow10U(-up), mode)
             : value;
         if (v > (UInt128)Int128.MaxValue)
-            throw new CobolSizeError($"radix point alignment to {toScale} fraction digits is further from zero "
-                + "than permitted for the receiving data item (ISO §2023:14.7.5 case 3 — EC-SIZE-TRUNCATION; the "
-                + "receiver is left unchanged)", "EC-SIZE-TRUNCATION");
+            throw CobolSizeError.AlignmentTruncation(toScale);
         return (Int128)v;
     }
 
@@ -844,7 +840,7 @@ public static partial class CobolNum
     {
         if ((taken & SizeChecks.Overflow) == 0) return unchecked(a + b);
         try { return checked(a + b); }
-        catch (OverflowException) { throw new CobolSizeError("intermediate sum exceeds the Int128 carrier", "EC-SIZE-OVERFLOW"); }
+        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate sum exceeds the Int128 carrier"); }
     }
 
     /// <inheritdoc cref="AddChecked"/>
@@ -853,7 +849,7 @@ public static partial class CobolNum
     {
         if ((taken & SizeChecks.Overflow) == 0) return unchecked(a - b);
         try { return checked(a - b); }
-        catch (OverflowException) { throw new CobolSizeError("intermediate difference exceeds the Int128 carrier", "EC-SIZE-OVERFLOW"); }
+        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate difference exceeds the Int128 carrier"); }
     }
 
     /// <summary>
@@ -1382,11 +1378,11 @@ public static partial class CobolNum
     {
         if (rem != 0 && RoundingRule.Bumps(mode, negative, !UInt128.IsEvenInteger(q), rem, divisor))
         {
-            if (q == UInt128.MaxValue) throw CobolDec.QuotientOverflow();
+            if (q == UInt128.MaxValue) throw CobolSizeError.QuotientOverflow();
             q++;
         }
         UInt128 limit = negative ? (UInt128)1 << 127 : (UInt128)Int128.MaxValue;
-        if (q > limit) throw CobolDec.QuotientOverflow();
+        if (q > limit) throw CobolSizeError.QuotientOverflow();
         return negative ? unchecked((Int128)(UInt128.Zero - q)) : (Int128)q;
     }
 

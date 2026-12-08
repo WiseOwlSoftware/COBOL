@@ -37,10 +37,10 @@ public static class CobolPower
     /// <summary>The refusal <paramref name="which"/>, naming the base and the exponent as the program holds them, so the diagnosis says
     /// which operand broke the rule (kb/Work PB6126). The texts are formed only here, on the refusal, never on the success path.</summary>
     private static CobolSizeError Rule6Error(Rule6Refusal which, string b, string e) => which == Rule6Refusal.ZeroBase
-        ? new CobolSizeError(
-            $"exponentiation: a zero base requires an exponent greater than zero, not {e} (ISO §2023:8.8.1.2 GR6a)", "EC-SIZE-EXPONENTIATION")
-        : new CobolSizeError(
-            $"exponentiation: a negative base ({b}) requires an integer exponent, not {e} (ISO §2023:8.8.1.2 GR6c)", "EC-SIZE-EXPONENTIATION");
+        ? CobolSizeError.Exponentiation(
+            $"exponentiation: a zero base requires an exponent greater than zero, not {e} (ISO §2023:8.8.1.2 GR6a)")
+        : CobolSizeError.Exponentiation(
+            $"exponentiation: a negative base ({b}) requires an integer exponent, not {e} (ISO §2023:8.8.1.2 GR6c)");
 
     /// <summary>The §2023:8.8.1.2 rule-6 screen over two binary64 operands.</summary>
     internal static void ScreenRule6(double b, double e)
@@ -93,9 +93,9 @@ public static class CobolPower
         double e = exponent.AsBinary64();
         if (!(b < 0)) return Binary64(b, e);
         if (!exponent.HasOddDenominator(out bool oddNumerator))
-            throw new CobolSizeError(
+            throw CobolSizeError.Exponentiation(
                 $"exponentiation: no real number is the result of the negative base ({b.ToString(CultureInfo.InvariantCulture)}) raised to "
-                + $"{e.ToString(CultureInfo.InvariantCulture)} (§1985:VI.6.2.3 GR5c)", "EC-SIZE-EXPONENTIATION");
+                + $"{e.ToString(CultureInfo.InvariantCulture)} (§1985:VI.6.2.3 GR5c)");
         double magnitude = Math.Pow(-b, e);
         return oddNumerator ? -magnitude : magnitude;
     }

@@ -642,15 +642,15 @@ to share; what IS shared is the storage geometry and the door rules):
   as the CALL lane's carrier of its description, `CobolVarGroup` (`__Var`; `ManagedPointer<CobolVarGroup>`, the
   `CallCrossing.VarGroup` arm), composed in the description's own shape so the activated program's formal takes it
   as a COBOL argument of the same description (`CobolArgAdapt.VarGroup`): its fixed run is the landed image with each
-  table's one-element reservation cut out (`CobolVarGroup.RunOf`, the rule a cell-backed group's carrier is built by,
+  table's one-element reservation cut out (`VarGroupRunCodec.RunOf`, the rule a cell-backed group's carrier is built by,
   `StorageCell.VarGroupAt`), and its components, in the order `CellComponents` numbers them (placed by
   `CellComponents.InLayout`, the same walk over `BitLayout` — a RETURNING item has no storage class to read offsets
   from), are each dynamic-length member's content landed by `HostLanding.LandVariable` (refused past the item's
   maximum size, §2023:8.5.1.10.1) and each dynamic-capacity table's occurrences — their images concatenated, or the
-  occurrences' own carriers for a table whose elements hold components (`CobolVarGroup.Elements`, kb/Work PB2496) —
+  occurrences' own carriers for a table whose elements hold components (`VarComponent.Elements`, kb/Work PB2496) —
   with the table's array required to be a capacity it can have (`HostLanding.RequireCapacity`). The write-back decodes
   the carrier the activated program left (`__TryGet(CobolVarGroup …)`: the fixed run back into the image by
-  `CobolVarGroup.WindowOf`, then each component, a table one entry per occurrence it carries) by the same validity
+  `VarGroupRunCodec.WindowOf`, then each component, a table one entry per occurrence it carries) by the same validity
   rule; components no member presents (FILLER) keep what the write-back read, as the image's positions do.
 
 ### 4.4 Why the host entry lives in the program's assembly, and why it is not a shim
@@ -1260,7 +1260,10 @@ needs no record and is unaffected (`RegisterModule` compares the runtime major a
 **Version 2 → 3 (kb/Work PB5580).** A class's unit records every superclass in INHERITS order (`Superclasses`, which
 replaced the one `BaseIdentity`) and whether a class of its compilation carries it as a copy (`Carried`), so an
 importer sees a multi-superclass class's whole lineage and types a reference to a carried class by its class
-interfaces. A version-2 module is any other version, as above.
+interfaces. That typing is a fact of the class, not of a description: the importer sets the imported class's `IsCarried`
+when it makes the symbol, and `RepositoryCodec.Names` hands it to the decoder with the class's name
+(`IdentityName.Carried`), so every decoded reference to the class, in any record, takes the interface type its binder
+gives it (kb/Work PB6804). A version-2 module is any other version, as above.
 **Version 3 → 4 (kb/Work PB5580, the SUPER contract).** A class's unit records the superclass its type derives from when
 that is not the first (`EmittedBase`, an externalized name the reader requires to be one of `Superclasses`), so an
 importer knows which classes of an imported class's lineage its module emitted as copies inside that class's type, and

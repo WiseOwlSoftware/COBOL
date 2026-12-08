@@ -13,11 +13,11 @@ are BUILT as well (kb/Work PB6834, §3.5 and §3.6): the seam is a data model, a
 elaboration of the dual-backend goal the plan already names but under-weights. It **extends**:
 - `DESIGN-codegen-backend.md` (§2.2 `CodeGenBackend`, §2.3 structural `Place`, §3 `RuntimeApi`, §6 R5 neutrality
   test) — every decision here is compatible with that doc; where it adds detail it says so explicitly.
-- `DESIGN-binder-bound-tree.md` (§3.3 "no lowered IR; semantic normalization on the bound tree") — this doc **adds
+- `DESIGN-binder-bound-tree.md` (§3.3 "no shared branch-level IR; semantic normalization on the bound tree") — this doc **adds
   the missing guarantee** that §3.3 states as intent but does not make enforceable: the bound tree carries **no C#**.
 - `DESIGN-module-topology.md` (§2.1 deferred `WiseOwl.Cobol.BoundTree` assembly; Open Q4 "is a second backend
   scheduled?") — this doc answers **yes** (PHASE-16) and fixes the back ends' assembly homes (§3.1).
-- `docs/DESIGN.md` §1.1 (the 5-phase pipeline; the back-end selection; "NO lowered IR shared with the C# back end"), §1.3
+- `docs/DESIGN.md` §1.1 (the 5-phase pipeline; the back-end selection; no shared branch-level IR, one shared emit tree, kb/Work PB6838), §1.3
   (`Place` is "the ROSLYN backend's RENDERING of a backend-neutral structural resolution"), §18 #23.
 
 **Upholds the four owner-locked invariants** (SSOT §1.2) and the dual-backend goal (`project_dual_backend_goal`,
@@ -346,16 +346,20 @@ and compiles every program; each CIL back end compiles the construct families §
 ### 3.2 `RoslynBackend` and the CIL back ends
 
 **`RoslynBackend`** is reconciled with `DESIGN-codegen-backend.md`: **string emit stays; SyntaxFactory rejected** (§2.1
-there) — readable `.g.cs` is owner-locked (SSOT §1.2 #4). `RoslynBackend : CodeGenBackend` drives `ProgramEmitter` per
-unit over an immutable `EmitContext`, renders via `PlaceRenderer`/`ExpressionRenderer`/`ConditionRenderer`/`RuntimeApi`
-to a `CodeWriter` text sink, compiles with `CSharpCompilation` (cached framework refs), and hands packaging to
-`AssemblyPackager`. It is the **only** owner of C# syntax knowledge.
+there) — readable `.g.cs` is owner-locked (SSOT §1.2 #4). `RoslynBackend : TreePrinterBackend` lowers the bound
+compilation once (`Lowerer.Lower`, `WiseOwl.Cobol.Lowering`: `ProgramEmitter` per unit over an immutable `EmitContext`,
+building emit-tree nodes through `EmitBuilder`, and, for a family not yet converted, the recorded text of
+`CSharpRecorder`), prints the `EmitModule` as C# (`CSharpPrinter`), compiles it with `CSharpCompilation` (cached
+framework refs), and hands packaging to `AssemblyPackager` (kb/Work PB6838, PB6839; `DESIGN-emit-tree.md`). It is the
+**only** owner of Roslyn.
 
 **The CIL back ends: two writers under one lowering.** Both are direct CIL writers that emit no C# and need no Roslyn.
-There is no emit tree between the bound tree and the lowering: the lowering reads the bound program, as §2.2
-specifies (a visitor implementation per back end), once, in `Backend.Cil`, and hands a writer one `IlModule`. No
-library's types cross that seam (§3.5). The lowering is shared by the two CIL writers and by no other back end, so the
-"no shared lowered IR" rule of DESIGN.md §1.1 holds: the C# back end preserves structure and has no lowered form.
+Today their lowering still reads the bound program itself, once, in `Backend.Cil` (`CilBackend.Emit`, `CilLowering`),
+and hands a writer one `IlModule`; this is the interim the emit tree retires (kb/Work PB6838): from the pilot's IL
+printer (plan r2 P3) on, `Backend.Cil` prints the same `EmitModule` the C# printer prints, lowering its structured
+control to branches privately, and admission is the tree's (§3.6). No library's types cross the writer seam (§3.5). The
+branch-level lowering is shared by the two CIL writers and by no other back end, so DESIGN.md §1.1's "no shared
+branch-level IR" holds: the C# printer preserves structure and has no lowered form.
 
 - **`Backend.Cil.Srm`** appends to SRM's builders and blobs (an append-only model: a row-order planning pass, then the
   body, attribute, reference and PDB encoders) and carries no third-party dependency, because
