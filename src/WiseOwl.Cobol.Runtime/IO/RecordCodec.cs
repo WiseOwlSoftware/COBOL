@@ -104,6 +104,19 @@ internal abstract class RecordCodec
         }
         return total;
     }
+
+    /// <summary>The codec's one reused frame buffer, at least <paramref name="length"/> characters (kb/Work PB6530): a
+    /// fixed-width block and a varying frame's payload are read into it and leave it as the one string the record image
+    /// needs, so a READ allocates no record-sized scratch array. Every use copies out before it returns, so no caller
+    /// holds it across another.</summary>
+    private protected char[] FrameChars(int length)
+    {
+        if (_frameChars is null || _frameChars.Length < length) _frameChars = new char[Math.Max(length, Connector.Area.Width)];
+        return _frameChars;
+    }
+
+    /// <summary>The storage <see cref="FrameChars"/> reuses.</summary>
+    private char[]? _frameChars;
 }
 
 /// <summary>A LINE SEQUENTIAL file's record form: a line, ended by its delimiter (§2023:12.4.5.10.3 GR2; DOC-A.1-114).
@@ -133,6 +146,10 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     /// <summary>The last READ transferred only PART of its record (an over-length '06' read, or a served remainder):
     /// §2023:14.9.35.4 GR17a then makes a REWRITE '44'.</summary>
     internal bool LastPartial { get; private set; }
+
+    /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses (kb/Work PB6530): each line leaves it as its own
+    /// string before the next is read.</summary>
+    private StringBuilder? _lineBuilder;
 
     internal override long ReadPosition => _byteOffset;
 
@@ -228,12 +245,13 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     /// rule, not this determination's.</para>
     /// <para>Char-by-char rather than ReadLine because ReadLine hides the delimiter width, which the byte anchor
     /// needs (under Latin1 one char == one byte).</para></summary>
-    private static string? ReadPhysicalLine(StreamReader reader, out int delimBytes)
+    private string? ReadPhysicalLine(StreamReader reader, out int delimBytes)
     {
         delimBytes = 0;
         int ci = reader.Read();
         if (ci < 0) return null;                                    // EOF, no data
-        var sb = new StringBuilder();
+        var sb = _lineBuilder ??= new StringBuilder();
+        sb.Clear();
         while (true)
         {
             char c = (char)ci;
@@ -283,8 +301,9 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     {
         extents = null;
         frameStart = ReadOffset;
-        var buf = new char[Connector.Area.Width];
-        int n = FillChars(reader, buf);
+        int width = Connector.Area.Width;
+        char[] buf = FrameChars(width);
+        int n = FillChars(reader, buf.AsSpan(0, width));
         if (n == 0) return null;
         LastBlockStart = reader.BaseStream.CanSeek ? ReadOffset : -1;
         ReadOffset += n;
@@ -344,7 +363,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     {
         frameStart = ReadOffset;
         _lastTableCount = -1;
-        var channel = new ChannelMedium(reader, ReadOffset);
+        var channel = new ChannelMedium(this, reader, ReadOffset);
         if (!RecordFraming.ReadStreamFrame(ref channel, out FrameHead frame))
         {
             extents = null;
@@ -379,7 +398,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
     /// <summary>The Latin-1 read channel as a frame medium for the ONE frame decoder
     /// (<see cref="RecordFraming.ReadStreamFrame"/>): one character per medium byte, so a head's characters are
     /// converted to its bytes once, here, and the decoder never sees a character (kb/Work PB2754).</summary>
-    private struct ChannelMedium(StreamReader reader, long readOffset) : IFrameMedium
+    private struct ChannelMedium(VaryingRecordCodec codec, StreamReader reader, long readOffset) : IFrameMedium
     {
         /// <summary>Up to this many bytes a count read from the medium is admitted without asking the file's length:
         /// a corrupt one then costs at most this allocation before the short read ends the data, and the common READ
@@ -394,7 +413,7 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
 
         public bool Fill(Span<byte> into)
         {
-            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : new char[into.Length];
+            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : codec.FrameChars(into.Length);
             chars = chars[..into.Length];
             if (FillChars(reader, chars) < chars.Length) return false;
             Encoding.Latin1.GetBytes(chars, into);
@@ -404,9 +423,9 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
 
         public bool TakePayload(int length)
         {
-            var buf = new char[length];
-            if (FillChars(reader, buf) < length) return false;
-            Payload = new string(buf);
+            char[] buf = codec.FrameChars(length);
+            if (FillChars(reader, buf.AsSpan(0, length)) < length) return false;
+            Payload = new string(buf, 0, length);
             _taken += length;
             return true;
         }

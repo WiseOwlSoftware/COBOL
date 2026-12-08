@@ -80,5 +80,17 @@
   "evidence": "r6a.cob at --std 85: SELECT OPTIONAL A1 RESERVE 007 AREAS ASSIGN ... (RESERVE before ASSIGN, leading zeros; §1985:IX.2.3.3 SR1 any order after SELECT) dynamic access: OPEN I-O of the absent optional file 05, 500 records of 64 bytes written in descending key order, START > '0000' and READ NEXT returns all 500 in ascending order then 10; SELECT A2 ... FILE STATUS, INDEXED, RECORD KEY, ALTERNATE RECORD KEY WITH DUPLICATES, then RESERVE 200 AREA (singular word, after the key clauses), ACCESS MODE RANDOM: WRITE then random READ 00 X. The compiler also enforces the 1985 operand rules on the way (numeric RECORD KEY refused COBOL0863 §1985:IX.2.7.3 SR2; unterminated WRITE in an inline PERFORM refused). Read FileControlBinder.cs#BindFileControl RESERVE arm: no edition switch; the COBOL2897 limit (524287 areas, one 4096-byte area each, not probed at host scale) is permitted at 85 by §1985:I.1.7 (limits 'may prevent the successful translation of some programs'), though its message cites §2023:4.2.15 at --std 85 (wording only, not this rule). cite.py: OK §1985:IX.2.3.4 GR6; OK §1985:VII.2.9.3 GR1; OK §1985:IX.2.3.3 SR1; OK §1985:I.1.7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
+   "digest": "b368fee1afbba6a930373f7707a5f51a12402d1cbc6ad1bd02799e2fa75a2fd7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",
+   "digest": "b27141b0f117e85a1708fb43043767d859e50852daba99553da45f2cc4a0d480"
+  }
+ ]
 }

@@ -64,5 +64,42 @@
   "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q3.cob (run q3-003): contained RWI re-OPENs report file PFL -> container's GLOBAL USE ON PFL runs (41); re-OPEN of QFL -> no declarative (container's OUTPUT USE is not GLOBAL), status 41; same failure in RWO itself -> RWO-NONGLOBAL-OUTPUT. Reader's u4 covers the separately compiled SEP3. cite: OK  §1985:XIII.4.8.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+   "digest": "0f3261114490417d6f15c4dfeda0d49b55c19a5ffbea9d1319c0602422a1cbd6"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse",
+   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ChainHasGlobalUse",
+   "digest": "63f86c1e10ce93fd78365b6e00a6ccf1fcaf5c46f651a2943c649a5b1d4c00a7"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse",
+   "to": "src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitRunGlobalUse",
+   "digest": "2771b03cbbbdbe2fbf440f1eea3c26ef0f34359f530d9c046b5929ec6c4aa8e9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+   "digest": "59c07b9ed88f7f4f7f3e040b42abbee2ce68a35bdb7694b15867b4f223eee33f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "5865e0ef51e699d409dbdb544f2e5b7cd6a6f55813c45c55d418f23ec5d81351"
+  }
+ ]
 }

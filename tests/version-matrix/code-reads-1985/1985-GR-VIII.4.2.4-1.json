@@ -78,5 +78,12 @@
   "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-027/cls2.cob (cls2-002): OPEN OUTPUT twice -> 41 with USE run, file stays open, CLOSE 00, CLOSE again 42 with USE run; a CLOSE executed INSIDE the USE procedure of the file (entered on a 41) closes it 00 and the following mainline CLOSE is 42; OPTIONAL relative file OPEN EXTEND 05, CLOSE 00, CLOSE 42. OPEN EXTEND on a DYNAMIC relative file refused COBOL2372, matching §1985:VIII.4.4.3 SR1 (OK, the text is in SR1). clsglob.cob: CLOSE WITH LOCK of a GLOBAL relative file from a nested program: first 00, second 42. cite.py: OK §1985:VIII.4.2.4 GR1 the text is in GR1; OK §1985:VIII.1.3.4 (GRL2.5b) 42. FileRegistry's edition sites are CloseWithLockLocksFileConnector (named) and FileSharingFacility (an OPEN sharing default, not the close path).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitClose",
+   "digest": "64f17c98b28427dac42f0372871be44c5e2845ed1f0593c0d62539496102f019"
+  }
+ ]
 }

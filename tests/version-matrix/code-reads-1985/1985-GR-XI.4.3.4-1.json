@@ -79,5 +79,22 @@
   "evidence": "q6a at --std 85 in a MERGE output procedure (the reader probed SORT): SD with three 01s, X(7), a group with S9(3) SIGN LEADING SEPARATE and an ODO 0 TO 2 table, and a group with 9(4); RETURN SM INTO W7: A[A-0122x] K=A NUM=-012 N=2 C=-012 W7=[A-0122x] / A[B+0451q] K=B NUM=+045 N=1 / A[C+3000 ] K=C NUM=+300 N=0, SUM +0333: every description views the returned characters. cite.py: OK §1985:XI.4.3.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn",
+   "digest": "32d25267b0e3e1a1e161b417db1fabb98207cfe919c6272aef78fc718e4b2d7a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRecordAreaStore",
+   "digest": "2f7640007d7902554f09e8f5937dad6c36ab79251b1b59e0321f9de8898a4cc5"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImageInto",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitImageInto",
+   "digest": "0b29ee57b94b75a7649d016b770c7062ff5c3575ed7d724b917e28b69b1cd037"
+  }
+ ]
 }

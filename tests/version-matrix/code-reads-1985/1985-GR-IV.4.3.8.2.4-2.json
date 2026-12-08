@@ -82,5 +82,17 @@
   "evidence": "Probe probes-refute/src/r1ix.cob at --std 85 (runs/r1ix-001, EXIT 0) aimed at forms the reader did not try: SET UX TO IX across tables of different element size (C1 U4U4U4X), index-name of table A = index-name of table B (C2 EQ), USAGE INDEX item = index-name (C3 EQ), SEARCH U VARYING IX where IX indexes ANOTHER table (C4 DD U3U3U3X: IX advanced by the same occurrence count as UX), two USAGE INDEX items carried through a group MOVE and SET back (C5 DD U5U5U5X), a GLOBAL table's index set and read in a contained program (C8 AA, C6 EE after INNER sets 5), SET IX TO UX then UP BY 1 with relative - (C7 CC DD). Every value is the occurrence number, consistent at every use. cite.py: 'OK  §1985:IV.4.3.8.2.4 GR2  (4.3.8.2.4 General Rules)  the text is in GR2 ... This correspondence is defined by the implementor.' Members in code-location exist at 9bfe9e1c44 (grep). SubscriptBinder.cs edition consultations are the ConstructRegistry subscript-arithmetic-expression gate (line 144), the 2014 rightmost-ALL check (line 243) and diagnostic CiteRule text; none touches the index value.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs#Render",
+   "to": "src/WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs#Render",
+   "digest": "128afc15e545d664fe380ecd59b36f3b70b0220e99f95a697ee848e2f0cdd624"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#Emit",
+   "to": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#Emit",
+   "digest": "47fb5f618f657c52cb1f70174bad251c5c2fc2dd61857278f3e66a218eb45a7e"
+  }
+ ]
 }

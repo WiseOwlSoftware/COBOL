@@ -9,12 +9,12 @@ using Core = CobolParserCore;
 
 /// <summary>⛔ THE ONE PRODUCER of the checking slices (§2023:8.3 (1)): <see cref="UnitChecking"/> for every program unit and
 /// every class half, <see cref="MethodChecking"/> for every method, each folded from the group's <see cref="TurnState"/>
-/// and <see cref="PropagateState"/> at the element's own lines. <c>BinderDriver</c>'s unit loop runs it for EVERY unit (an
+/// and its <c>&gt;&gt;PROPAGATE</c> <see cref="OnOffDirectiveState"/> at the element's own lines. <c>BinderDriver</c>'s unit loop runs it for EVERY unit (an
 /// outermost program included) and its class loop for both halves and every method.</summary>
 internal static class CheckingFold
 {
     /// <summary>The checking slice of the program or function unit <paramref name="unit"/>.</summary>
-    public static UnitChecking Unit(TurnState turn, PropagateState propagate, Core.ProgramUnitContext unit)
+    public static UnitChecking Unit(TurnState turn, OnOffDirectiveState propagate, Core.ProgramUnitContext unit)
     {
         // §2023:14.8.4.1: the ACTIVATED-element mask is the TurnState folded at the unit's first post-Identification division
         // header line ("which for activated runtime elements shall be before the Environment division").
@@ -50,7 +50,7 @@ internal static class CheckingFold
     /// context: its enclosing CLASS-ID line is the query point, since the accessor is part of that definition and has no
     /// source position of its own to disagree with. A written method with no procedure division answers at its METHOD-ID
     /// line (it has no header for a TURN to precede).</summary>
-    public static MethodChecking Method(TurnState turn, PropagateState propagate, OoMethodSymbol method, OoClassSymbol cls, SourceMap sources)
+    public static MethodChecking Method(TurnState turn, OnOffDirectiveState propagate, OoMethodSymbol method, OoClassSymbol cls, SourceMap sources)
     {
         var written = method.Origin is OoSymbolOrigin.Source ? sources.Of(method) : null;   // only a written method has a METHOD-ID to ask
         int classLine = sources.Of(cls).Start.Line;

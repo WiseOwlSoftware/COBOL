@@ -340,7 +340,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// BY CONTENT / BY VALUE argument lane, which §2023:14.8.2.3.3 makes "the same as if a SET statement were performed in
     /// the activating runtime element with the argument as the sending operand and the corresponding formal parameter
     /// as the receiving operand", asks the same relations of the run-time description
-    /// (<c>ActivationRelations.MaySet</c>; kb/Work PB1063), not this member. Null when the SET is valid.
+    /// (<c>ActivationClauses.MaySet</c>; kb/Work PB1063), not this member. Null when the SET is valid.
     /// <list type="bullet">
     /// <item>program-pointer — SR22: a RESTRICTED receiver needs a sender "restricted" to a program-prototype of the
     /// same signature (an unrestricted sender is associated with none); an unrestricted receiver takes any

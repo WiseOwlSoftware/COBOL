@@ -6,6 +6,7 @@
         rc = job.wait(timeout_s)        # subprocess.TimeoutExpired past it
         job.kill()                      # the root AND every process it started, orphaned or not
         job.alive()                     # the pids still in the tree once the root has exited
+        job.cpu_seconds()               # the CPU seconds the whole tree has used (the gate's hang watchdog, kb/Work PB6487)
     bind_current()                      # Windows: this process joins a kill-on-close job (gate_slot's tree)
     python scripts/process_job.py --self-test
 
@@ -65,6 +66,13 @@ if IS_WINDOWS:
         _fields_ = [("NumberOfAssignedProcesses", wintypes.DWORD), ("NumberOfProcessIdsInList", wintypes.DWORD),
                     ("ProcessIdList", ctypes.c_size_t * _PID_LIST_MAX)]
 
+    class _BASIC_ACCOUNTING(ctypes.Structure):
+        _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64),
+                    ("ThisPeriodTotalUserTime", ctypes.c_int64), ("ThisPeriodTotalKernelTime", ctypes.c_int64),
+                    ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
+                    ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
+
+    _JobObjectBasicAccountingInformation = 1
     _JobObjectBasicProcessIdList = 3
     _JobObjectExtendedLimitInformation = 9
     _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
@@ -216,6 +224,34 @@ class ProcessJob:
         _check(_k32.QueryInformationJobObject(self._job, _JobObjectBasicProcessIdList, ctypes.byref(ids),
                                               ctypes.sizeof(ids), None))
         return [int(ids.ProcessIdList[i]) for i in range(ids.NumberOfProcessIdsInList)]
+
+    def cpu_seconds(self) -> float | None:
+        """The CPU seconds (user and kernel) the WHOLE tree has used since it started, every member's, the exited ones'
+        included (kb/Work PB6487: what the gate's hang watchdog reads, `gate_watchdog`). Windows: the job's accounting
+        (JobObjectBasicAccountingInformation, which counts every process ever in the job). Linux: the live members'
+        utime and stime and their reaped children's (/proc/<pid>/stat fields 14 to 17), so a member that exited and was
+        reaped by another member still counts; one reaped by a process outside the group does not, so the reading can
+        fall, and a reader compares it only with its own earlier reading (a fall is no progress). None where it cannot be
+        read (no job, no /proc): the caller cannot judge the tree's idleness and must say so."""
+        if not IS_WINDOWS:
+            if not os.path.isdir("/proc/self"):
+                return None
+            ticks = os.sysconf("SC_CLK_TCK")
+            total = 0
+            for pid in self.alive():
+                try:
+                    with open(f"/proc/{pid}/stat", "rb") as fh:
+                        fields = fh.read().rsplit(b") ", 1)[1].split()
+                    total += sum(int(f) for f in fields[11:15])   # utime, stime, cutime, cstime (fields 14-17)
+                except (OSError, IndexError, ValueError):
+                    continue   # it exited between the listing and the read
+            return total / ticks
+        if self._job is None:
+            return None
+        info = _BASIC_ACCOUNTING()
+        _check(_k32.QueryInformationJobObject(self._job, _JobObjectBasicAccountingInformation, ctypes.byref(info),
+                                              ctypes.sizeof(info), None))
+        return (info.TotalUserTime + info.TotalKernelTime) / 1e7   # 100-nanosecond units
 
     def kill(self) -> None:
         """Kill the root and every process of its tree, orphaned or not, and return only once EVERY one of them is gone
@@ -441,6 +477,26 @@ def _self_test() -> int:
         check("the real kill then ends the survivor", pid_alive(grand), False)
         if sys.platform.startswith("linux") and proc_stat(grand):
             os.waitpid(grand, 0)
+
+    # THE TREE'S CPU (kb/Work PB6487): a root that starts a busy grandchild and waits counts the grandchild's CPU; a tree
+    # that only sleeps counts next to none. Each spins or sleeps until its marker file is removed, so no clock decides it.
+    with tempfile.TemporaryDirectory(prefix="process-job-cpu-") as d:
+        def tree(work: str) -> list[str]:
+            child = [sys.executable, "-c", f"import os, time\nwhile os.path.exists({os.path.join(d, 'go')!r}): {work}"]
+            return [sys.executable, "-c", f"import subprocess; subprocess.Popen({child!r}).wait()"]
+        open(os.path.join(d, "go"), "w", encoding="utf-8", newline="\n").close()
+        with open(os.path.join(d, "o.txt"), "w", encoding="utf-8", newline="\n") as out, ProcessJob.start(tree("sum(range(10000))"), stdout=out,
+                                                                              stderr=out) as busy, \
+                ProcessJob.start(tree("time.sleep(0.05)"), stdout=out, stderr=out) as idle:
+            first = busy.cpu_seconds() or 0.0
+            while (busy.cpu_seconds() or 0.0) - first < 0.5:   # the busy grandchild's CPU reaches the root's job
+                if busy.popen.poll() is not None:
+                    break
+                time.sleep(0.05)
+            spent, slept = (busy.cpu_seconds() or 0.0) - first, idle.cpu_seconds()
+            os.remove(os.path.join(d, "go"))
+            check("cpu_seconds counts a grandchild's CPU in its tree", spent >= 0.5, True)
+            check("cpu_seconds of a sleeping tree is far below a busy one's", slept is not None and slept < spent, True)
 
     check("no job bound yet: bound_peak_bytes is None", bound_peak_bytes(), None)
     if IS_WINDOWS:

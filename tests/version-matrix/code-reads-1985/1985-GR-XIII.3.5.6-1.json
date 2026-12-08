@@ -89,5 +89,12 @@
   "evidence": "Same probes as 3.5.5-1: r2unpaged-001 an unpaged RD has its LINE-COUNTER (0 after INITIATE, 2 then 4 after two LINE PLUS 2 details, SOURCE LINE-COUNTER prints 000002/000004/000006, IN qualifier accepted); r2nolocal/r2nolocalq the counter of a non-GLOBAL RD is invisible in a contained program (COBOL2729); r2shadow the inner program's own LINE-COUNTER (1) and LINE-COUNTER OF the outer GLOBAL RD (3) are distinct registers. cite.py: OK §1985:XIII.3.5.6 GR1; OK §1985:X.4.4.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
+  }
+ ]
 }

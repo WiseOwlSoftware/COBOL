@@ -89,5 +89,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating: native key order when no COLLATING SEQUENCE clause (the 1985 arm, since 1985 has no such clause)"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  }
+ ]
 }

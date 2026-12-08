@@ -27,7 +27,10 @@
   `conformance:wiseowl/cases/14.9.51-WRITE/pb1880_national_pad_record_sequential_and_relative`; the LINE SEQUENTIAL
   fill is the standard's own, §2023:14.9.30.4 GR15, `…/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill`).
   **Where the rule does not apply, because nothing is left undefined:** (1) a variable-length file WITHOUT a
-  DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)); (2) a LINE SEQUENTIAL file's transfer
+  DEPENDING ON item transfers record-name-1 itself (§2023:13.18.43.4 GR13 b)/c)), except at `--std 85` a format 3
+  record of an indexed or sort-merge file whose current size is below the key minimum x (`FileModel.ReleaseFloor`,
+  kb/Work PB6827): the WRITE, REWRITE and RELEASE transfer x, so the key contents the program set in the area are in
+  the record (§1985:IX.4.9.4 GR11), and the positions past record-name-1 are the area's by this determination; (2) a LINE SEQUENTIAL file's transfer
   is defined outright — a WRITE drops the spaces right of the rightmost non-space character (§2023:14.9.51.4 GR21,
   `--check 14.9.51.4 "any spaces to the right of the rightmost non-space character are not transferred to
   file-name-1"` → OK 21)) or, with DEPENDING ON, fills with spaces (GR22, `--check 14.9.51.4 "the record area is,

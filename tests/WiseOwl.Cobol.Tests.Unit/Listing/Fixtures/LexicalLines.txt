@@ -1,0 +1,319 @@
+s = "a;b";
+s = "a//b"; t = 1;
+s = "a{b}";
+s = "a/*b";
+s = "x\";y";
+s = "x\\"; y = 2;
+c = '"';
+c = '\''; d = ';';
+c = '\\'; d = 1;
+c = ';';
+c = '{';
+char c = ';';
+char c = '\'';
+string s = "{";
+string s = "a" + "b";
+string s = "\"";
+x = 1; /* c */
+x = 1; // c
+x = 1 /* c */;
+x = /* ; */ 1;
+x = 1; y = 2;
+x = 1;y = 2;
+F(a); G(b);
+F(a, "b;c");
+if (a) b = 1; else c = 2;
+if (s == ";") x = 1;
+if (s == ")") x = 1;
+if (c == ')') x = 1;
+if (c == '(') x = 1;
+if (F("(")) {
+if (a) {
+if (a) { x = 1; }
+while (a) {
+while (true ) {
+while ( true)
+while (!true)
+while ((true))
+switch (x) {
+lock (o) {
+using (var r = new R()) {
+using (r)
+using var r = new R();
+for (int i = 0; i < n; i++) {
+for (i = 0, j = 0; i < n; i++)
+for (var i = F(a, b); i < n; i++)
+for (int i = 0;; i++)
+for (int i; i < n; i++)
+for (; i < n; i++)
+for ( i = 0 ; i < n ; i++ )
+x = y ? "a;" : "b";
+x = F(() => 1);
+x = F(delegate { return 1; });
+x = F(a => a + 1);
+var f = (int a) => a;
+Func<int> f = () => 1;
+@x = 1;
+x = @y;
+@if = 1;
+int @x = 1;
+x = $"{a}";
+x = $@"{a}";
+x = """a""";
+x = 'a';
+int x = 'a';
+int x = 0x1F;
+int x = 1_000;
+long x = 1L;
+decimal x = 1.5m;
+double x = .5;
+double x = 1.5e3;
+double x = 1.5E3;
+double x = 1e-3;
+int x = 1 + 2;
+int x = 1+2;
+int x = (1);
+int x = -1;
+int x = +1;
+int x = ~1;
+long x = default(long);
+long x = default (long);
+long x = default( long );
+long x = default;
+object x = null;
+object x = null!;
+bool x = true;
+bool x = !true;
+bool x = true || y;
+bool x = true && false;
+string x = "a"u8;
+ReadOnlySpan x = "a"u8;
+var x = "a"U8;
+string x = "a" ;
+int x = 1 ;
+int x = 1;   // c
+int x = 1; // c
+int x;
+int x; x = 2;
+int x, y;
+int x = 1, y = 2;
+int x = 1; int y = 2;
+int x = F(1, 2);
+int x = F(1, 2), y = 3;
+var x = new T();
+var x = new T { A = 1 };
+var x = new[] { 1 };
+var x = y switch { _ => 1 };
+var x = y with { A = 1 };
+var (a, b) = t;
+(a, b) = t;
+var x = y is int;
+var x = y as T;
+var x = y ?? z;
+var x = y?.Z;
+var x = y!;
+var x = y!.Z;
+var x = typeof(T);
+var x = sizeof(int);
+var x = nameof(y);
+var x = await y;
+var x = checked(a + b);
+var x = (long)y;
+var x = y[0];
+var x = y[^1];
+var x = y[1..2];
+var x = 1..2;
+x++;
+++x;
+x--;
+--x;
+x += 1;
+x -= 1;
+x *= 2;
+x /= 2;
+x %= 2;
+x &= 1;
+x |= 1;
+x ^= 1;
+x <<= 1;
+x >>= 1;
+x ??= y;
+x == y;
+x.y = 1;
+x.y.z(1);
+x[1] = 2;
+x[1, 2] = 3;
+x[i](1);
+x(1)(2);
+x?.y();
+x!.y();
+global::A.B(1);
+global::A.B.C = 1;
+A::B.C();
+this.x = 1;
+base.F();
+new T();
+new T().F();
+await F();
+yield return 1;
+yield break;
+return;
+return 1;
+return F(x => x);
+return "a;b";
+return x switch { _ => 1 };
+throw;
+throw new E("a;b");
+throw new E() { };
+goto L;
+goto case 1;
+goto default;
+break;
+continue;
+break; // c
+L: x = 1;
+L:
+case 1:
+default:
+default: x = 1; break;
+checked { x = 1; }
+unchecked { x = 1; }
+unsafe { }
+fixed (int* p = a) { }
+T* p = null;
+T *p = null;
+int* p = null;
+int[] a = null;
+int[ ] a = null;
+int [] a = null;
+int[,] a = null;
+int? a = null;
+int ? a = null;
+List<int> a = null;
+List <int> a = null;
+x < y;
+x > y;
+a < b > (c);
+F<int>(x);
+x = y < z;
+x = F<int>(y);
+var x = F<int>(y);
+T x = F<int>(y);
+dynamic x = 1;
+nint x = 1;
+var var = 1;
+var when = 1;
+var x = when;
+scoped ref int x = ref y;
+ref int x = ref y;
+ref readonly int x = ref y;
+const int x = 1;
+static int F() => 1;
+void F() { }
+int F() => 1;
+int F(int a) { return a; }
+local:
+x = y; }
+x = y; {
+x = y
+F(a,
+    b);
+    && x;
+    ? a : b;
+    .F();
+}
+{
+{ }
+} }
+}}
+} else
+} else {
+}else{
+} while (x);
+} catch {
+} finally {
+} catch (E e) {
+else
+else if (x)
+else x = 1;
+else {
+try
+try {
+try { x = 1; }
+do
+do {
+do x++; while (x < 3);
+finally
+catch
+catch (E e)
+catch (E e) when (x)
+if(x)
+if(x)x=1;
+while(x)
+switch(x)
+lock(x)
+for(int i=0;i<n;i++)
+foreach (var x in y)
+if (x) // c
+if (x /* c */)
+if (x) /* c */
+if (x // c
+x = "a" // ; c
+x = 'a' // ; c
+x = "a // ;" + 1;
+x = '/' + 1;
+x = a / b;
+x = a /b;
+x = a/ /*c*/ b;
+x = a /= b;
+x = a * /* */ b;
+x	= 1;
+x = 1;
+	x = 1;
+ x = 1;
+x = 1 ;
+x = ( 1 );
+x = (1, 2);
+x = F((1, 2));
+x = [1, 2];
+x = [];
+x = y is { } z;
+x = y is [1, 2];
+if (y is [1, 2])
+if (y is { A: 1 })
+if (x is not null)
+if (x is int i && i > 0)
+x = y is not null;
+x = y and z;
+x = from c in s select c;
+var x = from c in s select c;
+from c in s select c;
+x = stackalloc int[3];
+Span<int> x = stackalloc int[3];
+x = default(T);
+x = default;
+x = __arglist(1);
+x = é;
+é = 1;
+xé = 1;
+var é = 1;
+int é = 1;
+x = "é";
+x = 'A';
+x = "A;";
+x = "\x41;";
+x = 1;
+xx = 1;
+#if X
+#line 1 "a"
+#line hidden
+#pragma warning disable
+#region x
+x = 1; #if
+/// <summary>
+// x = 1;
+/* x = 1; */
+x = 1; /*
+*/ x = 1;
+ */ x = 1;
+x = 1; */

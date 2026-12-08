@@ -575,6 +575,214 @@
           "upheld": 1,
           "measured": "2026-11-29",
           "source": "r2_cost.py --measure batch-3d over its one Workflow run wf_c463eee4-b51 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-3d/cost-record.json, 2026-11-29)"
+        },
+        {
+          "batch": "4c",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 8463272,
+            "opus": 491779
+          },
+          "upheld": 18,
+          "tokens_per_upheld_by_model": {
+            "opus": 27321,
+            "sonnet": 470182
+          },
+          "refuter_tokens": 491779,
+          "line_dimensions": 85355,
+          "findings": 94,
+          "verdicts": 302,
+          "nulls": 0,
+          "finder_tokens": 4940588,
+          "skeptic_tokens": 3522684,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 129,
+          "measured": "2026-11-30",
+          "source": "r2_cost.py --measure batch-4c over its one Workflow run wf_e5fb62ca-d88 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4c/cost-record.json, 2026-11-30)"
+        },
+        {
+          "batch": "4d",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 3570386,
+            "opus": 356859
+          },
+          "upheld": 11,
+          "tokens_per_upheld_by_model": {
+            "opus": 32442,
+            "sonnet": 324581
+          },
+          "refuter_tokens": 356859,
+          "line_dimensions": 29865,
+          "findings": 47,
+          "verdicts": 160,
+          "nulls": 0,
+          "finder_tokens": 1891820,
+          "skeptic_tokens": 1678566,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 58,
+          "measured": "2026-11-30",
+          "source": "r2_cost.py --measure batch-4d over its one Workflow run wf_221f5e05-959 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4d/cost-record.json, 2026-11-30)"
+        },
+        {
+          "batch": "4e",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 6433597,
+            "opus": 549517
+          },
+          "upheld": 5,
+          "tokens_per_upheld_by_model": {
+            "opus": 109903,
+            "sonnet": 1286719
+          },
+          "refuter_tokens": 549517,
+          "line_dimensions": 56355,
+          "findings": 88,
+          "verdicts": 294,
+          "nulls": 0,
+          "finder_tokens": 3514791,
+          "skeptic_tokens": 2918806,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 110,
+          "measured": "2026-11-30",
+          "source": "r2_cost.py --measure batch-4e over its one Workflow run wf_b2abe376-8d2 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4e/cost-record.json, 2026-11-30)"
+        },
+        {
+          "batch": "4f",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 3125227,
+            "opus": 166897
+          },
+          "upheld": 2,
+          "tokens_per_upheld_by_model": {
+            "opus": 83448,
+            "sonnet": 1562614
+          },
+          "refuter_tokens": 166897,
+          "line_dimensions": 29790,
+          "findings": 39,
+          "verdicts": 127,
+          "nulls": 0,
+          "finder_tokens": 1852194,
+          "skeptic_tokens": 1273033,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 50,
+          "measured": "2026-11-30",
+          "source": "r2_cost.py --measure batch-4f over its one Workflow run wf_b48ddbec-213 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4f/cost-record.json, 2026-11-30)"
+        },
+        {
+          "batch": "4ga",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 9197243,
+            "opus": 924200
+          },
+          "upheld": 8,
+          "tokens_per_upheld_by_model": {
+            "opus": 115525,
+            "sonnet": 1149655
+          },
+          "refuter_tokens": 924200,
+          "line_dimensions": 87630,
+          "findings": 114,
+          "verdicts": 393,
+          "nulls": 0,
+          "finder_tokens": 5116470,
+          "skeptic_tokens": 4080773,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 166,
+          "measured": "2026-12-01",
+          "source": "r2_cost.py --measure batch-4ga over its one Workflow run wf_2f97ce0e-882 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4ga/cost-record.json, 2026-12-01)"
+        },
+        {
+          "batch": "4gb",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 1049807,
+            "opus": 168802
+          },
+          "upheld": 0,
+          "tokens_per_upheld_by_model": {
+            "opus": null,
+            "sonnet": null
+          },
+          "refuter_tokens": 168802,
+          "line_dimensions": 54920,
+          "findings": 12,
+          "verdicts": 44,
+          "nulls": 0,
+          "finder_tokens": 547432,
+          "skeptic_tokens": 502375,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 29,
+          "measured": "2026-12-01",
+          "source": "r2_cost.py --measure batch-4gb over its one Workflow run wf_aa594122-0a7 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4gb/cost-record.json, 2026-12-01)"
+        },
+        {
+          "batch": "1a",
+          "pin": "be8b678b3a02",
+          "tokens_by_model": {
+            "sonnet": 8249208,
+            "opus": 707093
+          },
+          "upheld": 10,
+          "tokens_per_upheld_by_model": {
+            "opus": 70709,
+            "sonnet": 824921
+          },
+          "refuter_tokens": 707093,
+          "line_dimensions": 85205,
+          "findings": 99,
+          "verdicts": 327,
+          "nulls": 0,
+          "finder_tokens": 4352554,
+          "skeptic_tokens": 3896654,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 141,
+          "measured": "2026-12-02",
+          "source": "r2_cost.py --measure batch-1a (E:/COBOL-coord/scratch/r2-be8b678b3/batch-1a/cost-record.json, 2026-12-02)"
+        },
+        {
+          "batch": "1b",
+          "pin": "be8b678b3a02",
+          "tokens_by_model": {
+            "sonnet": 15824762,
+            "opus": 1172110
+          },
+          "upheld": 14,
+          "tokens_per_upheld_by_model": {
+            "opus": 83722,
+            "sonnet": 1130340
+          },
+          "refuter_tokens": 1172110,
+          "line_dimensions": 138060,
+          "findings": 174,
+          "verdicts": 589,
+          "nulls": 1,
+          "finder_tokens": 9303879,
+          "skeptic_tokens": 6431426,
+          "null_tokens": 89457,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 2,
+          "agents": 256,
+          "measured": "2026-12-02",
+          "source": "r2_cost.py --measure batch-1b (E:/COBOL-coord/scratch/r2-be8b678b3/batch-1b/cost-record.json, 2026-12-02)"
         }
       ]
     },
@@ -600,7 +808,8 @@
       ".claude/skills",
       ".claude/agents",
       ".claude/workflows",
-      "docs"
+      "docs",
+      "conformance-suite"
     ],
     "ext": ".cs,.g4,.py,.ps1,.sh,.js,.yml,.md",
     "exclude_dir": [
@@ -610,7 +819,7 @@
       "conformance",
       "evidence"
     ],
-    "_why": "plan_wave.py --cluster (kb/Work PB2120): a campaign note's code sites are whatever it names, so its notes are clustered over the whole tree, not .agent-fleet.json's src/WiseOwl.Cobol.* (which the fix lane keeps). Project files (.csproj, .props, .targets) are not sites: their dotted names (WiseOwl.Cobol.Cli.csproj) make fix_clusters read every `WiseOwl.Cobol` in a note as a Type.Member reference to the first one indexed (measured on PB2108, 2026-10-07). exclude_dir names directories that hold corpora or generated output, never a fix site: the GnuCOBOL corpus (tests/external), the conformance programs and goldens, gate run output, and the frozen evidence records under docs/. The roots name the tracked process code under .claude (skills, agents, workflows) one by one, never .claude whole, because .claude/worktrees holds whole working copies of the repository (kb/Work PB3720)."
+    "_why": "plan_wave.py --cluster (kb/Work PB2120): a campaign note's code sites are whatever it names, so its notes are clustered over the whole tree, not .agent-fleet.json's src/WiseOwl.Cobol.* (which the fix lane keeps). Project files (.csproj, .props, .targets) are not sites: their dotted names (WiseOwl.Cobol.Cli.csproj) make fix_clusters read every `WiseOwl.Cobol` in a note as a Type.Member reference to the first one indexed (measured on PB2108, 2026-10-07). exclude_dir names directories that hold corpora or generated output, never a fix site: the GnuCOBOL corpus (tests/external), the conformance programs and goldens, gate run output, and the frozen evidence records under docs/. conformance-suite is a root for its harness (kb/Work PB6567: the PB6561 cluster's sites live there, and without the root every conformance-suite/ path a site block named declared nothing; its only code files are conformance-suite/harness/**, and its cases, baselines and points records are no code extension). The roots name the tracked process code under .claude (skills, agents, workflows) one by one, never .claude whole, because .claude/worktrees holds whole working copies of the repository (kb/Work PB3720)."
   },
   "wave": {
     "turns_per_group": 65,

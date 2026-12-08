@@ -44,6 +44,7 @@ public readonly record struct EcInfo(string Name, int Level, string? Level2Paren
 /// (TURN expansion, RAISE/USE-F3 validation, edition gating) and the runtime (last-exception state, the generated
 /// <c>__EcDispatch</c> selector's level-2 matching) share THIS table.
 /// </summary>
+[GeneratedCodeCallable]
 public static class ExceptionCatalog
 {
     /// <summary>The level-1 name (§2023:14.6.13.1.1).</summary>
@@ -84,6 +85,7 @@ public static class ExceptionCatalog
 
     /// <summary>Is <paramref name="ecName"/> one of GR27 a)'s end-of-page conditions — the conditions a WRITE's
     /// own END-OF-PAGE phrase takes precedence over (§2023:14.9.51.4 GR27 b)-d))?</summary>
+    [GeneratedCodeCallable]
     public static bool IsEndOfPage(string? ecName) =>
         CobolNames.Same(ecName, IoEop)
         || CobolNames.Same(ecName, IoEopOverflow);
@@ -306,11 +308,13 @@ public static class ExceptionCatalog
 
     /// <summary>True when <paramref name="level3Name"/> falls under <paramref name="level2Name"/>
     /// (§2023:14.9.49.4 GR3d/f selection; case-insensitive, longest-family-prefix discipline).</summary>
+    [GeneratedCodeCallable]
     public static bool UnderLevel2(string level3Name, string level2Name) =>
         CobolNames.Same(Level2OfName(level3Name), level2Name);
 
     /// <summary>True when <paramref name="name"/> begins with the COBOL characters <c>EC-I-O</c>
     /// (the §2023:14.9.49.3 SR13 / §2023:7.3.25.3 SR4 file-association test).</summary>
+    [GeneratedCodeCallable]
     public static bool IsIoName(string name) => CobolNames.StartsWith(name, "EC-I-O");
 
     /// <summary>Does a <c>&gt;&gt;TURN</c> directive naming <paramref name="directiveName"/> cover level-3
@@ -367,10 +371,12 @@ public static class ExceptionCatalog
 
     /// <summary>True when the I-O status value indicates a FATAL EC-I-O exception condition (ISO §2023:9.1.13.1:
     /// "any that begin with the digit 3, 4, or 7, and any that begin with the digit 9 that the implementor
-    /// defines as fatal"). Every 9x the runtime produces at COBOL-2002 and later ('90', '91') is fatal, the loud-failure
-    /// doctrine; the 9x values a COBOL-85 program is told for a condition 1985 does not list are fatal exactly when that
-    /// condition is (§1985:VII.1.3.5's "any that begin with the digit 9 that the implementor defines as critical";
-    /// <c>IO.IoStatus1985.IsCritical</c>, kb/Work PB5882), so a '5x' or '6x' reported as '93' to '98' stays continuable.</summary>
+    /// defines as fatal"). Every 9x the runtime produces itself ('90', '91') is fatal, the loud-failure doctrine; the 9x
+    /// values a COBOL-85 program is told for a condition 1985 does not list, and a COBOL-2002 or COBOL-2014 program for a
+    /// condition only 2023 lists (kb/Work PB5900), are fatal exactly when that condition is (§1985:VII.1.3.5's "any that
+    /// begin with the digit 9 that the implementor defines as critical"; <c>IO.IoStatus1985.IsCritical</c>, kb/Work PB5882),
+    /// so a '5x' or '6x' reported as '93' to '98' stays continuable.</summary>
+    [GeneratedCodeCallable]
     public static bool IsFatalIoStatus(string status) =>
         status.Length > 0 && (status[0] is '3' or '4' or '7' || status[0] == '9' && IO.IoStatus1985.IsCritical(status));
 
@@ -394,6 +400,7 @@ public static class ExceptionCatalog
     ];
 
     /// <summary>The mask bit of a connector-raisable EC-I-O name (0 for a name outside the mask set).</summary>
+    [GeneratedCodeCallable]
     public static int IoBit(string ecName)
     {
         for (int i = 0; i < IoMaskNames.Length; i++)

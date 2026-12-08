@@ -5,10 +5,12 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;              // IntrinsicCatalog
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / PicInfo / Usage / OdoModel
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;   // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // LiteralClass
 using WiseOwl.Cobol.Editions;             // CobolKeywords
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; QuotedLiteral
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
+using static WiseOwl.Cobol.Compiler.Binding.NativeArithmeticOperations;   // the one operation rule of §2002:8.8.1.3 (kb/Work PB5648)
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
@@ -16,8 +18,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// The <c>&gt;&gt;FLAG-85</c> (§2002:7.2.11) and <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> (§2002:7.2.12) detectors — the
 /// same warning mechanism, the same <see cref="FlagState"/> fold and the same parse-tree walk as the FLAG-02 / FLAG-14
 /// detectors of <c>FlagConformancePass.cs</c> (kb/Work PB5600; <c>docs/rearchitecture/DESIGN-flag-directives.md</c>).
-/// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a
-/// RESOLVED-item test through the unit's own name scope — never a spelling match, kb/Work PB3288), each guarded by the
+/// One detector per GR4 sub-rule, each a PARSE-NODE test (or, where §2002:7.2.11.3 names a property of a data item, a test
+/// of the item the binder RESOLVED the operand to — never a spelling match, kb/Work PB3288, PB6388), each guarded by the
 /// option's fold at the construct's line so that a source with no FLAG-85 directive pays nothing.
 /// </summary>
 internal sealed partial class FlagConformancePass
@@ -68,22 +70,12 @@ internal sealed partial class FlagConformancePass
     }
 
     /// <summary>§2002:7.2.11.3 GR4 e: "a function that allows multiple arithmetic expressions as arguments" — an
-    /// intrinsic function whose catalog row admits more than one argument and types its first two as numeric/integer
-    /// (§2023:15.3 kinds <c>n</c>, <c>i</c>, or the category-polymorphic <c>p</c> of the MAX/MIN family).</summary>
+    /// intrinsic function whose catalog row admits more than one argument and whose argument schema makes its first two
+    /// arithmetic operands (<see cref="IntrinsicArgumentRules.FlagsAsArithmetic"/>: numeric, integer, or the
+    /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(CobolParserCore.FunctionCallContext call) =>
-        IntrinsicOf(call) is { MaxArgs: >= 2 } sig && IsArithmeticKind(sig.ArgKind(0)) && IsArithmeticKind(sig.ArgKind(1));
-
-    /// <summary>The catalog row of the intrinsic function a call names (the <c>FUNCTION</c> form, the reserved-word
-    /// forms LENGTH / SIGN / SUM and RANDOM), or null for a user-defined function.</summary>
-    private static IntrinsicSig? IntrinsicOf(CobolParserCore.FunctionCallContext call)
-    {
-        string? name = call.functionName()?.GetText() ?? call.reservedIntrinsicArgFn()?.GetText() ?? call.RANDOM()?.GetText();
-        return name is not null && IntrinsicCatalog.TryGet(name, out var sig) ? sig : null;
-    }
-
-    /// <summary>§2023:15.3 argument kinds that are arithmetic expressions: numeric, integer, and the MAX/MIN family's
-    /// category-polymorphic kind.</summary>
-    private static bool IsArithmeticKind(char kind) => kind is 'n' or 'i' or 'p';
+        IntrinsicOf(call) is { MaxArgs: >= 2 } sig
+        && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 0) && IntrinsicArgumentRules.FlagsAsArithmetic(sig, 1);
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a
@@ -99,10 +91,15 @@ internal sealed partial class FlagConformancePass
     {
         foreach (var part in Descendants<CobolParserCore.SubscriptPartContext>(dref))
             foreach (var item in part.subscriptList()?.subscriptItem() ?? [])
-                if (!IsIntegerLiteralText(item.GetText()) && _currentData?.Symbols.Constants.NamesConstant(item) != true)
+                if (!IsIntegerLiteralText(item.GetText()) && !IsConstantName(item))
                     return true;   // ALL, a data-name, an index-name, an expression
         return false;
     }
+
+    /// <summary>Whether a subscript is a constant-name written alone, as the subscript renderer identified it.</summary>
+    private bool IsConstantName(CobolParserCore.SubscriptItemContext item)
+        => item.functionArgument()?.arithmeticExpression() is { } expression
+           && ConditionBinder.SoleDataRef(expression) is { } name && _resolved.IsConstant(name);
 
     private static bool IsIntegerLiteralText(string text)
     {
@@ -151,12 +148,12 @@ internal sealed partial class FlagConformancePass
         if (ctx.divideRemainderPhrase() is not null && _flag.IsOnAt(line, FlagOption.Flag85Divide)
             && ctx.arithmeticGivingPhrase()?.receivingArithmeticOperand() is [{ } quotient, ..]
             && quotient.receivingIdentifier()?.dataReference() is { } quotientRef
-            && ResolveItem(quotientRef)?.OperandPic is { } quotientPic && !quotientPic.HoldsSign)
+            && _resolved.ItemOf(quotientRef)?.OperandPic is { } quotientPic && !quotientPic.HoldsSign)
         {
             var operands = new List<CobolParserCore.DataReferenceContext?> { ctx.sendingOperand()?.dataReference() };
             var phrase = ctx.divideIntoPhrase()?.arithmeticPhraseOperand() ?? ctx.divideByPhrase()?.arithmeticPhraseOperand() ?? [];
             operands.AddRange(phrase.Select(p => p.receivingIdentifier()?.dataReference()));
-            if (operands.Any(o => o is not null && ResolveItem(o)?.OperandPic is { } pic && pic.HoldsSign))
+            if (operands.Any(o => o is not null && _resolved.ItemOf(o)?.OperandPic is { } pic && pic.HoldsSign))
                 Flag(FlagOption.Flag85Divide, line, "the DIVIDE … REMAINDER with an unsigned quotient and a signed divisor or dividend");
         }
         FlagNativeArithmetic(ctx, line);
@@ -174,13 +171,13 @@ internal sealed partial class FlagConformancePass
         }
         if (ctx.sendingOperand() is not { } send) return;
         var receivers = ctx.moveReceivingPhrase()?.receivingIdentifier()
-            .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().Select(ResolveItem)
+            .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().Select(_resolved.ItemOf)
             .OfType<DataItem>().Select(i => i.OperandPic).OfType<PicInfo>().ToList() ?? [];
 
         // c: §2002:14.8.24.3 GR3 — "De-editing takes place only when the sending operand is a numeric-edited data item and the
         // receiving item is a numeric or a numeric-edited data item."
         if (_flag.IsOnAt(line, FlagOption.Flag85DeEditing)
-            && send.dataReference() is { } sendRef && ResolveItem(sendRef)?.OperandPic is { Category: PicCategory.NumericEdited }
+            && send.dataReference() is { } sendRef && _resolved.ItemOf(sendRef)?.OperandPic is { Category: PicCategory.NumericEdited }
             && receivers.Any(p => p.Category is PicCategory.Numeric or PicCategory.NumericEdited))
             Flag(FlagOption.Flag85DeEditing, line, "the de-editing MOVE");
 
@@ -196,7 +193,7 @@ internal sealed partial class FlagConformancePass
     {
         if (send.literal()?.nonNumericLiteral() is { } literal)
             return QuotedLiteral.In(literal) is { Class: LiteralClass.Alphanumeric } quoted ? quoted.Value.Length : 0;
-        if (send.dataReference() is { } dref && ResolveItem(dref) is { } item
+        if (send.dataReference() is { } dref && _resolved.ItemOf(dref) is { } item
             && (item.IsPlainGroup || item.OperandPic is { Category: PicCategory.Alphanumeric }))
             return item.ImageWidth;
         return 0;
@@ -208,16 +205,14 @@ internal sealed partial class FlagConformancePass
     public override object? VisitSetBooleanStatement(CobolParserCore.SetBooleanStatementContext ctx)
     {
         int line = ctx.Start.Line;
-        if (_flag.IsOnAt(line, FlagOption.Flag85Set) && _currentData is { } data
+        if (_flag.IsOnAt(line, FlagOption.Flag85Set)
             && ctx.setConditionPhrase().SelectMany(p => p.dataReference()).Any(dref =>
-                WrittenQualifiedName.Of(dref) is { } written
-                && data.Symbols.IdentifyConditionName(written, report: false) is [{ } condition]
-                && IsVariableLengthGroup(condition.Parent)))
+                _resolved.ConditionOf(dref) is { } condition && IsVariableLengthGroup(condition.Parent)))
             Flag(FlagOption.Flag85Set, line, "the condition-setting SET of a variable-length group item");
         return base.VisitChildren(ctx);
     }
 
-    private static bool IsVariableLengthGroup(DataItem item) => item.IsGroup && OdoModel.TableUnder(item) is not null;
+    private static bool IsVariableLengthGroup(DataItem item) => item.IsGroup && DataItem.OdoTableBeneath(item) is not null;
 
     // ── FLAG-85 i STANDARD-1 and j STANDARD-2 (§2002:7.2.11.3 GR4 i, j): the ALPHABET clause that specifies it. ──
     public override object? VisitAlphabetClause(CobolParserCore.AlphabetClauseContext ctx)
@@ -240,7 +235,7 @@ internal sealed partial class FlagConformancePass
     {
         int line = ctx.Start.Line;
         if (_zeroLengthFlaggedInStatement || !_flag.IsOnAt(line, FlagOption.Flag85ZeroLength)) return;
-        if (ResolveItem(ctx) is { MinimumLengthIsZero: true })
+        if (_resolved.ItemOf(ctx) is { MinimumLengthIsZero: true })
         {
             _zeroLengthFlaggedInStatement = true;
             Flag(FlagOption.Flag85ZeroLength, line, "the statement that references a data item that could be zero-length");
@@ -273,45 +268,10 @@ internal sealed partial class FlagConformancePass
     /// <summary>Whether the unit — or the method — has standard arithmetic specified: its effective OPTIONS paragraph names
     /// ARITHMETIC IS STANDARD; absent or NATIVE is native arithmetic in effect (§2002:8.8.1.2), and the 2014 modes
     /// STANDARD-BINARY / STANDARD-DECIMAL use no native arithmetic (§2014:7.3.13.3 GR2).</summary>
-    private bool StandardArithmeticInEffect() =>
-        _currentData is { } data
-        && data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
-
-    private static bool IsNativeUsage(Usage usage) =>
-        UsageFamilies.IsFixedWidthBinary(usage)
-        || usage is Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
-            or Usage.Float or Usage.Double;   // COMP-1 / COMP-2: this implementation's float-short / float-long (§2023:13.16.3 comment)
+    private bool StandardArithmeticInEffect() => _procedure?.Options.Arithmetic == ArithmeticMode.Standard;
 
     private bool UsesNativeArithmetic(CobolParserCore.DataReferenceContext dref) =>
-        ResolveItem(dref)?.OperandPic is { } pic && IsNativeUsage(pic.Usage);
-
-    /// <summary>The data references an operation's own operands are — every reference under it, except the ones inside a
-    /// conditional phrase (ON SIZE ERROR …), which are the statements nested there and are flagged on their own, and the
-    /// ones in a function argument or selector that is no arithmetic operand (<see cref="IsArithmeticOperand"/>).</summary>
-    private static IEnumerable<CobolParserCore.DataReferenceContext> OperandsOf(IParseTree operation)
-    {
-        for (int i = 0; i < operation.ChildCount; i++)
-        {
-            var child = operation.GetChild(i);
-            if (child is CobolParserCore.ConditionalPhrasesContext) continue;
-            if (child is CobolParserCore.FunctionArgumentContext arg && !IsArithmeticOperand(arg)) continue;
-            if (child is CobolParserCore.DataReferenceContext dref) yield return dref;
-            foreach (var nested in OperandsOf(child)) yield return nested;
-        }
-    }
-
-    // The ONE query for "is this an arithmetic operation of its own" (kb/Work PB5744). §2002:8.8.1.3 makes an operation use
-    // native arithmetic when a native-usage item "is an operand in an arithmetic expression, an arithmetic statement, the SUM
-    // clause, or certain integer and numeric functions"; the operations asked are therefore
-    //   - the arithmetic statements and the report SUM clause (their own Visit methods);
-    //   - an arithmetic expression outside them (VisitArithmeticExpression): one with an operator, or a sole operand that
-    //     is compared (§2002:8.8.1.3.1, the NOTE of its first rule: "an arithmetic expression that contains only one operand and no
-    //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
-    //     an operand is a native item) or is an argument of a function;
-    //   - a numeric or integer function outside them (VisitFunctionCall → FlagNativeArithmeticFunction), asked over the
-    //     arguments the catalog types as arithmetic expressions (§2023:15.3 kinds n, i, p).
-    // A sole operand written as a subscript or reference-modification position selects an occurrence or a character and
-    // performs no arithmetic, so it is no operation. The outermost operation asks for all of its nested operands.
+        IsNativeOperand(_resolved.ItemOf(dref)?.OperandPic);
 
     /// <summary>An arithmetic expression that is not part of one of the flagged operations (a condition's, a subscript's, a
     /// function argument's …) is an arithmetic operation of its own when it is an <see cref="IsOperation"/>; only the
@@ -331,103 +291,6 @@ internal sealed partial class FlagConformancePass
         if (_flag.IsOnAt(call.Start.Line, FlagOption.FlagNativeArithmeticOperation)
             && IsArithmeticFunction(call) && !IsCoveredArithmetic(call))
             FlagNativeArithmetic(call, call.Start.Line);
-    }
-
-    private static bool IsArithmeticFunction(CobolParserCore.FunctionCallContext call) =>
-        IntrinsicOf(call) is { Type: IntrinsicType.Numeric or IntrinsicType.Integer };
-
-    /// <summary>Whether the expression is an arithmetic operation: it carries an operator, or it is a sole operand that a
-    /// relation or EVALUATE compares, or it is an arithmetic argument of a function.</summary>
-    private static bool IsOperation(CobolParserCore.ArithmeticExpressionContext expression) =>
-        HasOperator(expression)
-        || expression.Parent switch
-        {
-            CobolParserCore.FunctionArgumentContext arg => IsArithmeticOperand(arg),
-            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.ComparisonOperandContext compared } =>
-                IsComparedOperand(compared),
-            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.EvaluateSubjectContext
-                or CobolParserCore.EvaluateWhenItemContext or CobolParserCore.ValueRangeContext } => true,
-            _ => false,
-        };
-
-    /// <summary>Whether a comparison operand is compared: the operand of a relation, of an abbreviated relation or of a sign
-    /// condition (§2002:8.8.4.1.1.3 and §2002:8.8.4.1.6 compare it with a value). The class condition and the omitted-argument
-    /// condition compare nothing and perform no arithmetic (§2002:7.2.12.3 GR2).</summary>
-    private static bool IsComparedOperand(CobolParserCore.ComparisonOperandContext operand) =>
-        operand.Parent switch
-        {
-            CobolParserCore.AbbreviatedRelationContext => true,
-            // A comparisonExpression with no operator, class name or OMITTED is a bare operand: a condition-name (no native
-            // item, so nothing to flag) or the object of an abbreviated combined relation (IF N = 1 OR B), whose subject and
-            // operator §2002:8.8.4.2.4 item 1 insert, so it IS compared.
-            CobolParserCore.ComparisonExpressionContext expression =>
-                expression.OMITTED() is null && expression.refClassConditionName1 is null,
-            _ => false,
-        };
-
-    /// <summary>Whether a <c>functionArgument</c> (the grammar's one operand rule for function arguments, subscripts and
-    /// reference-modification positions) is an operand of arithmetic. An argument of an intrinsic function is one when the
-    /// catalog types its position as an arithmetic expression (a user-defined function's, never typed by the catalog, is
-    /// assumed one: "has the potential", §2002:7.2.12.3 GR2); a subscript or reference-modification position is one only
-    /// when it carries an operator.</summary>
-    private static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg)
-    {
-        (CobolParserCore.FunctionCallContext? call, int position) = ArgumentPosition(arg);
-        if (call is null) return HasOperator(arg);
-        return IntrinsicOf(call) is not { } sig || IsArithmeticKind(sig.ArgKind(position));
-    }
-
-    /// <summary>The function call a <c>functionArgument</c> is the Nth argument of — through its argument list, or through
-    /// the subscript list of the reserved-word forms LENGTH / SIGN / SUM and RANDOM — or a null call for a subscript or
-    /// reference-modification position of a data reference.</summary>
-    private static (CobolParserCore.FunctionCallContext? Call, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
-    {
-        switch (arg.Parent)
-        {
-            case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call, Array.IndexOf(list.functionArgument(), arg));
-            case CobolParserCore.SubscriptItemContext
-                { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext { Parent: CobolParserCore.FunctionCallContext call } } list } item:
-                return (call, Array.IndexOf(list.subscriptItem(), item));
-            default:
-                return (null, 0);
-        }
-    }
-
-    /// <summary>True when the node sits inside an enclosing arithmetic operation — an arithmetic expression, an arithmetic
-    /// function or one of the arithmetic statements the pass asks as a whole — whose operands include it.</summary>
-    private static bool IsCoveredArithmetic(ParserRuleContext node)
-    {
-        for (RuleContext? c = node.Parent; c is not null; c = c.Parent)
-            switch (c)
-            {
-                // An argument OperandsOf skips is asked by no enclosing operation, so nothing above it covers what it holds.
-                case CobolParserCore.FunctionArgumentContext arg when !IsArithmeticOperand(arg):
-                    return false;
-                case CobolParserCore.ArithmeticExpressionContext outer when IsOperation(outer):
-                case CobolParserCore.FunctionCallContext call when IsArithmeticFunction(call):
-                case CobolParserCore.AddStatementContext:
-                case CobolParserCore.SubtractStatementContext:
-                case CobolParserCore.MultiplyStatementContext:
-                case CobolParserCore.DivideStatementContext:
-                case CobolParserCore.ComputeStatementContext:
-                    return true;
-                case CobolParserCore.ConditionalPhrasesContext:
-                case CobolParserCore.StatementContext:
-                    return false;
-            }
-        return false;
-    }
-
-    private static bool HasOperator(IParseTree expression)
-    {
-        for (int i = 0; i < expression.ChildCount; i++)
-        {
-            var child = expression.GetChild(i);
-            if (child is CobolParserCore.AddOpContext or CobolParserCore.MulOpContext
-                || child is ITerminalNode { Symbol.Type: CobolParserCore.POWER } || HasOperator(child)) return true;
-        }
-        return false;
     }
 
     public override object? VisitReportSumClause(CobolParserCore.ReportSumClauseContext ctx)

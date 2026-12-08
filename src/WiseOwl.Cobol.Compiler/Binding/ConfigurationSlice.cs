@@ -66,7 +66,7 @@ public sealed class ConfigurationSlice
     /// characters (§2023:12.3.7.4 GR8/GR9). National SORT/MERGE keys (GR13 / §2023:14.9.40.4 GR5b) cannot yet EXIST — D-N2
     /// refuses national leaves in FD/SD records and the table-sort national key is staged loud — so no key
     /// consumer reads this yet.</summary>
-    public NationalAlphabetDef? NationalCollating { get; internal set; }
+    public AlphabetDef? NationalCollating { get; internal set; }
 
     /// <summary>DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14 — the decimal and grouping separator characters EXCHANGE
     /// functionality in numeric literals [GR14a] and PICTURE character-strings / edited insertion [GR14b]).
@@ -161,8 +161,8 @@ public sealed class ConfigurationSlice
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
     /// FUNCTION may be omitted for EVERY §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through
-    /// <c>DataBinder.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
-    /// — which the SR13 user-word prohibition (<c>DataBinder.DeclareUserWord</c>) asks too.</summary>
+    /// <c>UserWordDeclarations.IsRepositoryIntrinsic</c> — the membership that applies GR14's >>COBOL-WORDS clauses and the edition
+    /// — which the SR13 user-word prohibition (<c>UserWordDeclarations.DeclareUserWord</c>) asks too.</summary>
     internal bool RepositoryAllIntrinsic { get; set; }
 
     /// <summary>The configuration facts a backend reads (<see cref="ConfigurationFacts"/>), copied from this slice when the unit's

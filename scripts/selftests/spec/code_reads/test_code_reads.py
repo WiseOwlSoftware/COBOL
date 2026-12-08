@@ -7,6 +7,7 @@ import contextlib
 import inspect
 import io
 import json
+import os
 import sys
 
 import fixtures as F
@@ -751,6 +752,537 @@ def case_28_a_read_whose_member_left_its_file_is_owed_a_re_read(expect):
                  [(F.GR8, None, 1), (F.GR12, None, 1)])
     repo.commit("the member returns to its file", {F.CODE_FILE: F.CODE})
     expect.equal("a member declared in its file again is no move", C.moved_since(records[F.GR8], ctx), [])
+
+
+# -- the re-site of a pure move (kb/Work PB6614) -------------------------------------------------------------------------------
+
+#: The binder's code after a PURE MOVE of `BindEntry` to `Moved.cs`: the member is gone and its text, re-indented, is the other file's.
+GONE = "namespace WiseOwl.Cobol.Binding;\n// OnlyInAComment\npublic sealed partial class DataBinder\n{\n}\n"
+MOVED_NESTED = ("namespace WiseOwl.Cobol.Binding;\npublic sealed class Moved\n{\n    // the move re-indents the member\n"
+                "        internal void BindEntry()\r\n        { }\n}\n")
+MOVED_OTHER = MOVED_NESTED.replace("{ }", "{ return; }")
+MOVED_TWIN_FILE = "src/WiseOwl.Cobol.Compiler/Binding/Twin.cs"
+MOVED_TWIN = MOVED.replace("Moved", "Twin")
+
+
+def _resitable(files):
+    """Two confirmed reads made at `base`, stored on disk, and `head`, a commit with `files` (a pure move, a changed member...):
+    the repository, the context, the store's directory, `base`, `head`."""
+    repo, base = F.tree()
+    ctx = F.context(repo.path)
+    first = repo.path / "reads"
+    F.plant(first, "s-01", [F.read(F.GR8), F.read(F.GR12)], [F.refute(F.GR8), F.refute(F.GR12)])
+    store = repo.path / "store"
+    C.store.write(C.import_reads(ctx, first, store, base)[0], store)
+    repo.commit("the change", files)
+    return repo, ctx, store, base, repo.git("rev-parse", "HEAD").strip()
+
+
+def _landing(repo, ctx, records, head, base, base_records=None):
+    """The landing check of `base`..`head` with `records` the store at the head and `base_records` (none by default) at the base."""
+    lines = []
+    rc = L.check(repo.path, head, base, lines.append,
+                 lambda root, rev: [(ctx, records if rev == head else (base_records or {}))], lambda y, r, v: ctx)
+    return rc, "\n".join(lines)
+
+
+def case_29_a_pure_move_is_resited_without_a_re_read(expect):
+    """kb/Work PB6614: the member moved with its text unchanged (re-indented, a comment and CRLF added): `resite` finds the one
+    member with the text the read's pin saw, records the move beside the held parts, and the read stands, moves nothing, and
+    passes the landing; before it, the landing refuses and names these rows as the ones a re-site keeps."""
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED})
+    records = C.load(ctx, store)
+    rc, text = _landing(repo, ctx, records, head, base)
+    expect("before the re-site the landing refuses, and names both rows as pure moves with their new site",
+           rc == 1 and "RE-SITE" in text and "RE-READ" not in text and F.GR8 in text and F.GR12 in text
+           and f"{F.LOCATION} -> {MOVED_FILE}#BindEntry" in text and "code_reads.py resite --edition 1985" in text, text)
+    again, made, _ = C.resite(ctx, store, F.GR8, base)
+    C.store.write(again, store)
+    expect.equal("the re-site names the entry and its new site", [(m["from"], m["to"]) for m in made],
+                 [(F.LOCATION, f"{MOVED_FILE}#BindEntry")])
+    records = C.load(ctx, store)
+    got = records[F.GR8]
+    expect.equal("the held parts and their digests are as imported: the record stands in the audit", C.record_problems(got, ctx), [])
+    expect.equal("the list is appended beside the parts", sorted(got["resited"][0]), ["digest", "from", "to"])
+    expect.equal("the entry is sited at the new location, the reader's own is kept", (C.sited_entries(got, ctx), got["reader"]["code-location"]),
+                 ([f"{MOVED_FILE}#BindEntry"], F.LOCATION))
+    expect.equal("the re-sited read is no longer owed a re-read; the other still is", [r.rule_id for r in C.reread(ctx, records)], [F.GR12])
+    expect.equal("it is still confirmed (the one outcome function)", C.outcome(got, ctx), C.CONFIRMED)
+    rc, text = _landing(repo, ctx, records, head, base)
+    expect("the landing now refuses only the row not yet re-sited", rc == 1 and F.GR12 in text and f"    {F.GR8}:" not in text, text)
+    again, _, _ = C.resite(ctx, store, F.GR12, base)
+    C.store.write(again, store)
+    records = C.load(ctx, store)
+    rc, text = _landing(repo, ctx, records, head, base)
+    expect("with both re-sited the landing passes", rc == 0, text)
+    expect.equal("the audit is green on the stored records", [C.record_problems(r, ctx) for r in records.values()], [[], []])
+
+
+def case_30_a_changed_member_or_an_ambiguous_one_is_never_resited(expect):
+    """kb/Work PB6614: one changed token is a re-read; two members with the text is no guess; an explicit --to still must carry the
+    text; a member that never moved, or a copy, is no re-site."""
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_OTHER})
+    expect("a member with one changed token is refused by discovery, naming the entry and the reason",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION, "no member of the files the change touched"))
+    expect("... and by an explicit --to, naming the digests",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base, F.LOCATION, f"{MOVED_FILE}#BindEntry"),
+                     "is not the text the read saw", "a changed member is re-read"))
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, base)
+    expect("the landing offers the re-read for it, never the re-site",
+           rc == 1 and "RE-READ" in text and "RE-SITE" not in text and "import --replace" in text and F.GR8 in text, text)
+    expect.equal("nothing was written", C.load(ctx, store)[F.GR8].get("resited"), None)
+    repo.commit("a twin of the member appears beside the moved one",
+                {F.CODE_FILE: GONE, MOVED_FILE: MOVED, MOVED_TWIN_FILE: MOVED_TWIN})
+    expect("two members with the text are an ambiguity, never a guess: named, and --to must state the one",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base), "2 members have that text", f"{MOVED_FILE}#BindEntry",
+                     f"{MOVED_TWIN_FILE}#BindEntry", "--to"))
+    _, made, _ = C.resite(ctx, store, F.GR8, base, F.LOCATION, f"{MOVED_TWIN_FILE}#BindEntry")
+    expect.equal("stating the one is a checked claim: the text agrees", [m["to"] for m in made], [f"{MOVED_TWIN_FILE}#BindEntry"])
+    repo.commit("the member returns to where it was, and a copy stays behind", {F.CODE_FILE: F.CODE, MOVED_FILE: MOVED})
+    expect("a member still declared where the read named it has not moved",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base), "no entry of the read has moved"))
+    expect("--to names the one entry it re-sites", F.refused(lambda: C.resite(ctx, store, F.GR8, base, None, "a#B"), "--from"))
+
+
+def case_31_a_recorded_resite_is_checked_at_its_pin_and_its_move_only_when_recorded(expect):
+    """kb/Work PB6614: the audit and the landing verify every stored re-site at the read's PIN (its shape, its entries, the
+    member's digest there); the landing asks the MOVE (the text at the new site, the old site emptied) only of a re-site the change
+    records, one the base's record does not hold. Once landed, the new site is an ordinary location (branch review R1-1)."""
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED})
+    C.store.write(C.resite(ctx, store, F.GR8, base)[0], store)
+    records = C.load(ctx, store)
+    good = records[F.GR8]
+    expect.equal("the re-site holds", C.record_problems(good, ctx), [])
+    forged = {**good, "resited": [{**good["resited"][0], "digest": "0" * 64}]}
+    expect("a digest that is not the member's text digest at the pin is red, naming both",
+           any("the record's digest 000000000000 is not the member's text digest" in e for e in C.record_problems(forged, ctx)),
+           str(C.record_problems(forged, ctx)))
+    for label, bad in (("an entry the read never named", [{**good["resited"][0], "from": "src/A.cs#B"}]),
+                       ("an item of the wrong shape", [{"from": F.LOCATION}]), ("an empty list", []),
+                       ("a `to` of no location shape", [{**good["resited"][0], "to": "nowhere"}]),
+                       ("a `to` that is the entry itself", [{**good["resited"][0], "to": F.LOCATION}])):
+        expect(f"{label} is red", C.record_problems({**good, "resited": bad}, ctx), label)
+    for label, base_records in (("recorded by this change", {}), ("already on main", {**records, F.GR8: forged})):
+        rc, text = _landing(repo, ctx, {**records, F.GR8: forged}, head, base, base_records)
+        expect(f"the landing refuses a forged digest {label}", rc == 1 and "do not hold" in text and "record's digest" in text, text)
+    claimed = {**good, "resited": [{**good["resited"][0], "to": f"{MOVED_TWIN_FILE}#BindEntry"}]}
+    rc, text = _landing(repo, ctx, {**records, F.GR8: claimed}, head, base)
+    expect("a re-site this change records to a site that declares nothing is refused (the move conditions)",
+           rc == 1 and "holds no declaration" in text and F.GR8 in text, text)
+
+    # The re-site lands: main now holds it, and the moved member is an ordinary location from here on.
+    landed, landed_records = head, C.load(ctx, store)
+    repo.commit("a later fix edits the moved member", {MOVED_FILE: MOVED_OTHER})
+    edited = repo.git("rev-parse", "HEAD").strip()
+    expect.equal("a later edit of the moved member keeps the audit green, as for a member that never moved",
+                 C.record_problems(good, ctx), [])
+    expect.equal("... and the read is not owed a re-read for it",
+                 F.GR8 in [r.rule_id for r in C.reread(ctx, C.load(ctx, store))], False)
+    rc, text = _landing(repo, ctx, landed_records, edited, landed, landed_records)
+    expect("... and the landing of that later change passes", rc == 0, text)
+    repo.commit("a namesake is declared in the file the member left", {F.CODE_FILE: F.CODE, MOVED_FILE: MOVED_OTHER})
+    expect.equal("a new declaration of the name in the old file is no audit red", C.record_problems(good, ctx), [])
+    rc, text = _landing(repo, ctx, landed_records, repo.git("rev-parse", "HEAD").strip(), edited, landed_records)
+    expect("... nor a landing refusal", rc == 0, text)
+    repo.commit("the member is gone from the new site too", {F.CODE_FILE: GONE, MOVED_FILE: GONE.replace("DataBinder", "Moved")})
+    expect.equal("a site that declares nothing is no audit red (owed is counted, never red)", C.record_problems(good, ctx), [])
+    expect.equal("the read, sited at nothing, is owed a re-read again", [r.rule_id for r in C.reread(ctx, C.load(ctx, store))],
+                 [F.GR8, F.GR12])
+
+
+
+# -- the re-site of a grammar rule (kb/Work PB6683) ----------------------------------------------------------------------------
+
+G4_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4"
+G4_MOVED_FILE = "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4"
+G4_LOCATION = f"{G4_FILE}#dataReference"
+G4_HEADER = "parser grammar CobolParserCore;\noptions { tokenVocab = CobolLexer; }\n"
+G4_PIN = G4_HEADER + "dataReference\n    : NAME ( OF NAME )* ;  // a qualified name\n"
+G4_MOVED = ("parser grammar CobolExpressions;\n/* moved here by the regrouping */\n"
+            "dataReference :\r\n        NAME (OF NAME)*\r\n        ;\n")
+
+
+def _g4_resitable(moved_text):
+    """A confirmed read of F.GR8 naming the grammar rule `dataReference`, made at the commit that holds `G4_PIN`, then a
+    commit that moves the rule to `G4_MOVED_FILE` as `moved_text`: the repository, the context, the store, the pin, the head."""
+    repo, _ = F.tree()
+    repo.commit("the grammar", {G4_FILE: G4_PIN})
+    pin = repo.git("rev-parse", "HEAD").strip()
+    ctx = F.context(repo.path)
+    first = repo.path / "reads"
+    F.plant(first, "s-01", [F.read(F.GR8, **{"code-location": G4_LOCATION})], [F.refute(F.GR8)])
+    store = repo.path / "store"
+    C.store.write(C.import_reads(ctx, first, store, pin)[0], store)
+    repo.commit("the rule moves", {G4_FILE: G4_HEADER, G4_MOVED_FILE: moved_text})
+    return repo, ctx, store, pin, repo.git("rev-parse", "HEAD").strip()
+
+
+def case_32_a_grammar_rule_moved_with_its_text_is_resited(expect):
+    """kb/Work PB6683: a grammar rule is a member with a text of its own, its tokens from its name to its `;`. A rule moved to
+    another grammar file, re-wrapped, with a comment and CRLF added, keeps the read (`resite`); one changed token is a re-read;
+    the grammar's header, options block and comments are no rule."""
+    rules = C.code_location.grammar_declared(G4_PIN + "fragment DIGIT : [0-9] ;\n@members { int x; }\nmode M;\n")
+    expect.equal("the rules a grammar declares, and nothing else", sorted(r.name for r in rules), ["DIGIT", "dataReference"])
+    expect("a changed predicate is a changed text", C.code_location.grammar_rule_digest("r : {p()}? A ;\n", "r")
+           != C.code_location.grammar_rule_digest("r : {q()}? A ;\n", "r"))
+    expect.equal("re-wrapping is no change, a split word is", (
+        C.code_location.grammar_rule_digest("r : (A B) ;\n", "r") == C.code_location.grammar_rule_digest("r\n  : ( A\n B ) ;\n", "r"),
+        C.code_location.grammar_rule_digest("r : A B ;\n", "r") == C.code_location.grammar_rule_digest("r : AB ;\n", "r")),
+        (True, False))
+    expect.equal("white space, comments and line endings are no token",
+                 C.code_location.grammar_rule_digest(G4_PIN, "dataReference"),
+                 C.code_location.grammar_rule_digest(G4_MOVED, "dataReference"))
+    expect.equal("a rule declared twice has no one text", C.code_location.grammar_rule_digest(
+        G4_PIN + "dataReference : NAME ;\n", "dataReference"), None)
+
+    repo, ctx, store, pin, head = _g4_resitable(G4_MOVED)
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, pin)
+    expect("before the re-site the landing refuses and offers the re-site of the moved rule",
+           rc == 1 and "RE-SITE" in text and f"{G4_LOCATION} -> {G4_MOVED_FILE}#dataReference" in text, text)
+    again, made, _ = C.resite(ctx, store, F.GR8, pin)
+    C.store.write(again, store)
+    expect.equal("the re-site names the rule's new site", [(m["from"], m["to"]) for m in made],
+                 [(G4_LOCATION, f"{G4_MOVED_FILE}#dataReference")])
+    records = C.load(ctx, store)
+    expect.equal("the record stands in the audit", C.record_problems(records[F.GR8], ctx), [])
+    rc, text = _landing(repo, ctx, records, head, pin)
+    expect("with the rule re-sited the landing passes", rc == 0, text)
+
+    repo, ctx, store, pin, head = _g4_resitable(G4_MOVED.replace("OF NAME", "IN NAME"))
+    expect("a moved rule with one changed token is a re-read, never a re-site",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, pin), "not a pure move", G4_LOCATION,
+                     "no member of the files the change touched"))
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, pin)
+    expect("... and the landing offers the re-read for it", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
+
+
+def case_33_a_tree_parses_a_grammar_file_once(expect):
+    """kb/Work PB6683 review R1-1: a sweep of a grammar file's rules (`Tree.equal_members`, run by the landing's re-site
+    offer for every moving entry over every touched grammar file) parses the file ONCE, never once per rule: a structural
+    count of `grammar_source.parse` calls, the guard of a quadratic re-parse (one sweep of CobolParserCore.g4 took 1.9 s)."""
+    text = "".join(f"r{k} : A{k} B ;\n" for k in range(40)) + "dup : A ;\ndup : B ;\n"
+    tree = C.code_location.Tree(lambda path: text if path == "g.g4" else None, "the test tree")
+    parse, calls = C.code_location.grammar_source.parse, []
+    C.code_location.grammar_source.parse = lambda *a, **k: (calls.append(1), parse(*a, **k))[1]
+    try:
+        digest = tree.member_digest("g.g4", "r7")
+        found = [tree.equal_members("g.g4", tree.member_digest("g.g4", f"r{k}")) for k in range(40)]
+        rules = tree.grammar_rules("g.g4")
+    finally:
+        C.code_location.grammar_source.parse = parse
+    expect.equal("the file is parsed once for every digest and every sweep", len(calls), 1)
+    expect.equal("each rule's sweep finds the rule itself", found[7], ["g.g4#r7"])
+    expect.equal("the cached digest is the standalone one", digest, C.code_location.grammar_rule_digest(text, "r7"))
+    expect.equal("a rule declared twice has no text in the tree either", tree.member_digest("g.g4", "dup"), None)
+    expect.equal("the parse is the grammar's rules", len(rules), 42)
+
+
+def case_34_a_move_that_widens_access_is_resited_and_any_other_modifier_is_a_change(expect):
+    """kb/Work PB6669: a member moved out of the type it was private to must widen its access to be called from the type it
+    left, so an accessibility modifier (public, private, protected, internal) is no part of the member's text digest; any other
+    modifier (`static`) is a token like any other, and the read of a member whose modifier changed is a re-read."""
+    widened = MOVED_NESTED.replace("internal void", "private protected void")
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: widened})
+    expect.equal("the two texts differ only in their access, so they digest alike",
+                 C.code_location.csharp_symbols(widened).member_digest("BindEntry"),
+                 C.code_location.csharp_symbols(F.CODE).member_digest("BindEntry"))
+    again, made, _ = C.resite(ctx, store, F.GR8, base)
+    expect.equal("the move that widened the access is re-sited", [(m["from"], m["to"]) for m in made],
+                 [(F.LOCATION, f"{MOVED_FILE}#BindEntry")])
+    repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED.replace("internal void", "internal static void")})
+    expect("a moved member that became static is a re-read, never a re-site",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION, "no member of the files the change touched"))
+
+
+def case_35_a_partial_clone_reads_the_pins_in_one_fetch_and_a_dead_reader_raises(expect):
+    """kb/Work PB6776, the merge-queue bounce of pull request #2412 (run 47489961478): CI checks out a `filter: blob:none`
+    partial clone, and every read at a pin fetched its absent blob by itself (608 round trips in the ledger's re-read plan),
+    until one failed fetch ended the `git cat-file` mid-audit; the reader took the closed output for "no such file" and the
+    close raised BrokenPipeError over the cause. Now `reread` reads every pin ahead in ONE fetch, counted from git's own
+    trace, with the answers of a full clone; and a reader whose git has ended raises GitError, never None."""
+    repo, pin = F.tree()
+    ctx = F.context(repo.path)
+    reads, store = repo.path / "reads", repo.path / "store"
+    F.plant(reads, "s-01", [F.read(F.GR8), F.read(F.GR12, "PARTIAL")], [F.refute(F.GR8)])
+    C.store.write(C.import_reads(ctx, reads, store, pin)[0], store)
+    C.store.write(C.attach_work(ctx, store, F.GR12, "PB1"), store)
+    records = C.load(ctx, store)
+    repo.commit("a fix renames the member and lands its note", {
+        F.CODE_FILE: F.CODE.replace("BindEntry", "BindItem"), "kb/Work/PB1.md": F.note("PB1", "landed")})
+    full = [(r.rule_id, r.fixed, r.moved) for r in C.reread(ctx, records)]
+    repo.git("config", "uploadpack.allowFilter", "true")
+    repo.git("config", "uploadpack.allowAnySHA1InWant", "true")
+    partial = repo.path.parent / "partial"
+    repo.git("clone", "-q", "--filter=blob:none", repo.path.as_uri(), str(partial), cwd=repo.path.parent)
+    trace = repo.path.parent / "trace2.json"
+    os.environ["GIT_TRACE2_EVENT"] = str(trace)
+    try:
+        got = [(r.rule_id, r.fixed, r.moved) for r in C.reread(F.context(partial), records)]
+    finally:
+        del os.environ["GIT_TRACE2_EVENT"]
+    events = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()] if trace.exists() else []
+    fetches = [e for e in events if e.get("event") == "start" and "fetch" in (e.get("argv") or [])]
+    expect.equal("the partial clone owes the re-reads the full clone owes", [(r, f, len(m)) for r, f, m in got],
+                 [(F.GR8, None, 1), (F.GR12, "PB1", 1)])
+    expect("each with the same reasons, the pin's absent note and code file read", got == full, f"{got} != {full}")
+    expect.equal("the pin's absent blobs came in ONE fetch", len(fetches), 1)
+
+    # git ends by itself, as it did in CI: a lazy fetch from a promisor remote that is gone. Never a kill of the process the
+    # reader started: on Windows that is Git for Windows' `cmd\git.exe` or `bin\git.exe` launcher, whose child `git.exe`
+    # holds the pipes and goes on answering (the Windows script self-tests of merge-group runs 47522791777 and 47524435566).
+    dead = repo.path.parent / "dead"
+    repo.git("clone", "-q", "--no-checkout", "--filter=blob:none", repo.path.as_uri(), str(dead), cwd=repo.path.parent)
+    with C.code_location.PinnedTrees(dead) as pins:
+        at_pin = pins.at(pin)
+        expect.equal("a read before git ends is answered (its blob fetched lazily)", at_pin.text(F.CODE_FILE), F.CODE)
+        repo.git("remote", "set-url", "origin", (repo.path.parent / "gone").as_uri(), cwd=dead)
+        try:
+            answer, raised = at_pin.text("kb/Work/PB1.md"), ""
+        except C.code_location.git_batch.GitError as e:
+            answer, raised = None, str(e)
+        expect("a read after its git has ended raises GitError naming the read: an unanswered read is never 'no such file'",
+               "ended (exit 128) before answering" in raised and f"{pin}:kb/Work/PB1.md" in raised,
+               f"answer {answer!r}, raised {raised!r}")
+    expect("closing the trees after it raised nothing (the `with` ended)", True)
+
+
+# -- the second lawful move: a renamed file, an untouched member (kb/Work PB6832) -------------------------------------------------
+
+#: A file large enough for git's rename record to mean something: `BindEntry` among other members.
+def _big(namespace, bind_entry, cls="DataBinder"):
+    filler = "".join(f"    internal int Step{i}() {{ return {i}; }}\n" for i in range(12))
+    return f"namespace {namespace};\n// OnlyInAComment\npublic sealed partial class {cls}\n{{\n{filler}    {bind_entry}\n}}\n"
+
+
+PIN_ENTRY = "internal void BindEntry() { }"
+MAIN_ENTRY = "internal void BindEntry() { Step1(); }"          # edited on main after the read's pin, in place
+RENAMED_FILE = "src/WiseOwl.Cobol.Backend.CSharp/DataBinder.cs"
+UNRELATED_FILE = "src/WiseOwl.Cobol.Backend.CSharp/Unrelated.cs"
+UNRELATED = ("namespace Elsewhere;\npublic static class Unrelated\n{\n"
+             + "".join(f"    public static string Text{i} => \"other text {i}\";\n" for i in range(30))
+             + f"    {MAIN_ENTRY.replace('Step1();', 'Step1 ( ) ;')}\n    static void Step1() {{ }}\n}}\n")
+
+
+def _renamable():
+    """Two confirmed reads at the pin, then MAIN's edit of the member in place (the base: the reads stand there, an edit in place
+    owes no re-read): the repository, the context, the store, the base."""
+    repo = F.ScratchRepo.init(F.scratch_dir("code-reads-") / "repo")
+    repo.commit("the tree", {"kb/Work/PB1.md": F.note("PB1"), "kb/Work/PB1/adj.md": "the adjudication\n",
+                             F.CODE_FILE: _big("WiseOwl.Cobol.Binding", PIN_ENTRY)})
+    pin = repo.git("rev-parse", "HEAD").strip()
+    ctx = F.context(repo.path)
+    first = repo.path / "reads"
+    F.plant(first, "s-01", [F.read(F.GR8), F.read(F.GR12)], [F.refute(F.GR8), F.refute(F.GR12)])
+    store = repo.path / "store"
+    C.store.write(C.import_reads(ctx, first, store, pin)[0], store)
+    repo.commit("main edits the member in place after the read", {F.CODE_FILE: _big("WiseOwl.Cobol.Binding", MAIN_ENTRY)})
+    expect_none = C.reread(ctx, C.load(ctx, store))
+    assert not expect_none, expect_none   # main owes no re-read of a member edited in place
+    return repo, ctx, store, repo.git("rev-parse", "HEAD").strip()
+
+
+def _rename(repo, text, to=RENAMED_FILE):
+    repo.commit("the change renames the file", {F.CODE_FILE: None, to: text})
+    return repo.git("rev-parse", "HEAD").strip()
+
+
+def case_36_a_member_untouched_in_a_file_the_change_renamed_is_resited(expect):
+    """kb/Work PB6832: the change RENAMES the file (git's record) and edits only its namespace line; the member was edited on
+    main after the read's pin, so its text is no longer the pin's and the first move condition fails. The change did not touch
+    it (its text at the change's base, old path, is its text now, new path), so the read is re-sited: the row is what it was."""
+    repo, ctx, store, base = _renamable()
+    head = _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", MAIN_ENTRY))
+    expect.equal("git records the rename", C.renamed_paths(repo.path, base, head), {F.CODE_FILE: RENAMED_FILE})
+    records = C.load(ctx, store)
+    rc, text = _landing(repo, ctx, records, head, base)
+    expect("before the re-site the landing refuses and names both rows as re-sites, none as a re-read",
+           rc == 1 and "RE-SITE" in text and "RE-READ" not in text and f"{F.LOCATION} -> {RENAMED_FILE}#BindEntry" in text, text)
+    with C.pins_open(repo.path) as pins:
+        alone = C.resite_check(F.LOCATION, f"{RENAMED_FILE}#BindEntry", C.code_location.working_tree(repo.path),
+                               pins.at(records[F.GR8]["read"]["pin"]), ctx.schema.code_location_re)[1] or ""
+    expect("without the change, the first condition alone refuses it (the text is not the pin's)", "is not the text the read saw" in alone, alone)
+    for rid in (F.GR8, F.GR12):
+        again, made, _ = C.resite(ctx, store, rid, base)
+        C.store.write(again, store)
+        expect.equal(f"{rid} is re-sited at the same symbol of the renamed file", [(m["from"], m["to"]) for m in made],
+                     [(F.LOCATION, f"{RENAMED_FILE}#BindEntry")])
+    records = C.load(ctx, store)
+    got = records[F.GR8]
+    expect.equal("the record keeps the reader's own path, the one its pin has", got["reader"]["code-location"], F.LOCATION)
+    expect.equal("the record's digest is the member's text at the PIN, so the audit verifies it there", C.record_problems(got, ctx), [])
+    expect.equal("no read is owed a re-read", C.reread(ctx, records), [])
+    rc, text = _landing(repo, ctx, records, head, base)
+    expect("the landing passes: the recorded re-sites hold by the change's own rename", rc == 0, text)
+
+
+def case_36b_a_read_resited_once_and_moved_again_is_resited_from_where_it_is_sited(expect):
+    """kb/Work PB6839: the C# emitters moved twice (CodeGen to Backend.CSharp, then to Lowering). The first move re-sited the read;
+    the second renames the file its entry is SITED in now, not the file the reader named, so git's record of it names the
+    sited file. The member is untouched by the second rename and was edited on main after the pin, so the first move condition
+    fails; the rename is read from the site, the read is re-sited again from the member its pin saw, and the landing passes."""
+    repo, ctx, store, base = _renamable()
+    first = _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", MAIN_ENTRY))
+    for rid in (F.GR8, F.GR12):
+        again, _, _ = C.resite(ctx, store, rid, base)
+        C.store.write(again, store)
+    landed = C.load(ctx, store)
+    expect.equal("the first re-site holds", [r["to"] for r in landed[F.GR8]["resited"]], [f"{RENAMED_FILE}#BindEntry"])
+    second_file = "src/WiseOwl.Cobol.Lowering/DataBinder.cs"
+    repo.commit("the second change renames the sited file", {RENAMED_FILE: None, second_file: _big("WiseOwl.Cobol.Lowering", MAIN_ENTRY)})
+    head = repo.git("rev-parse", "HEAD").strip()
+    expect.equal("git records the second rename from the sited file", C.renamed_paths(repo.path, first, head), {RENAMED_FILE: second_file})
+    rc, text = _landing(repo, ctx, landed, head, first, landed)
+    expect("before the second re-site the landing offers it, never a re-read", rc == 1 and "RE-SITE" in text and "RE-READ" not in text
+           and f"-> {second_file}#BindEntry" in text, text)
+    for rid in (F.GR8, F.GR12):
+        again, made, _ = C.resite(ctx, store, rid, first)
+        C.store.write(again, store)
+        expect.equal(f"{rid} is re-sited from the reader's entry to the file the second rename made",
+                     [(m["from"], m["to"]) for m in made], [(F.LOCATION, f"{second_file}#BindEntry")])
+    records = C.load(ctx, store)
+    expect.equal("the record's digest is still the member's text at the PIN", C.record_problems(records[F.GR8], ctx), [])
+    expect.equal("no read is owed a re-read", C.reread(ctx, records), [])
+    rc, text = _landing(repo, ctx, records, head, first, landed)
+    expect("the landing passes: the chained re-site holds by the second change's own rename", rc == 0, text)
+
+
+def case_37_a_renamed_file_whose_member_changed_and_a_namesake_elsewhere_are_never_resited(expect):
+    """kb/Work PB6832, the two plants the rule must refuse: a renamed file whose member the change ALSO edited is a re-read; a
+    member of the same name and text in a new file git does not record as the renamed one is no site of it."""
+    repo, ctx, store, base = _renamable()
+    head = _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", MAIN_ENTRY.replace("Step1", "Step2")))
+    expect.equal("git records the rename", C.renamed_paths(repo.path, base, head), {F.CODE_FILE: RENAMED_FILE})
+    expect("a member the change edited in the file it renamed is refused by discovery",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION))
+    expect("... and by an explicit --to, which says the change edited it",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base, F.LOCATION, f"{RENAMED_FILE}#BindEntry"),
+                     "is not the text the read saw", "the change edited it"))
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, base)
+    expect("the landing offers the re-read for it, never the re-site", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
+    forged = C.load(ctx, store)
+    with C.pins_open(repo.path) as pins:
+        pin_digest = pins.at(forged[F.GR8]["read"]["pin"]).member_digest(F.CODE_FILE, "BindEntry")
+    forged[F.GR8] = {**forged[F.GR8], "resited": [{"from": F.LOCATION, "to": f"{RENAMED_FILE}#BindEntry", "digest": pin_digest}]}
+    rc, text = _landing(repo, ctx, forged, head, base)
+    expect("a re-site of it written by hand is refused by the landing", rc == 1 and "do not hold" in text and "the change edited it" in text, text)
+    expect.equal("nothing was written", C.load(ctx, store)[F.GR8].get("resited"), None)
+
+    repo2, ctx2, store2, base2 = _renamable()
+    repo2.commit("the file is deleted; an unrelated new file declares a member of the same name and text",
+                 {F.CODE_FILE: None, UNRELATED_FILE: UNRELATED})
+    head2 = repo2.git("rev-parse", "HEAD").strip()
+    expect.equal("git records no rename", C.renamed_paths(repo2.path, base2, head2), {})
+    tree2 = C.code_location.working_tree(repo2.path)
+    with C.pins_open(repo2.path) as pins:
+        at_base = pins.at(base2).member_digest(F.CODE_FILE, "BindEntry")
+    expect.equal("the namesake has the very text the member had at the base", tree2.member_digest(UNRELATED_FILE, "BindEntry"), at_base)
+    expect("a namesake with the base's text in a file git did not rename the old one to is refused by discovery",
+           F.refused(lambda: C.resite(ctx2, store2, F.GR8, base2), "not a pure move", F.LOCATION, "no member of the files the change touched"))
+    expect("... and by an explicit --to",
+           F.refused(lambda: C.resite(ctx2, store2, F.GR8, base2, F.LOCATION, f"{UNRELATED_FILE}#BindEntry"),
+                     "is not the text the read saw", "git records no"))
+    rc, text = _landing(repo2, ctx2, C.load(ctx2, store2), head2, base2)
+    expect("the landing offers the re-read for it", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
+
+
+WRITER_FILE = "src/WiseOwl.Cobol.Backend.CSharp/Writer.cs"
+_TYPE_BODY = "".join(f"    internal int Part{i}() {{ return {i}; }}\n" for i in range(8))
+WRITER = "namespace WiseOwl.Cobol.Binding;\npublic sealed class Writer\n{\n" + _TYPE_BODY + "}\n"
+RECORDER_FILE = "src/WiseOwl.Cobol.Lowering/Recorder.cs"
+RECORDER = WRITER.replace("Writer", "Recorder")   # git records Writer.cs renamed to Recorder.cs: the new name in its place
+ELSEWHERE_FILE = "src/WiseOwl.Cobol.Lowering/Elsewhere.cs"
+ELSEWHERE = "namespace Elsewhere;\npublic sealed class Recorder { }\n"   # a type added in no place of the old one
+WRITER_PIN = "internal void BindEntry(Writer w) { }"
+WRITER_MAIN = "internal void BindEntry(Writer w) { Step1(1); }"   # edited on main after the read's pin, in place
+RECORDER_MAIN = "internal void BindEntry(Recorder rec) { Step1(1); }"
+
+
+def _writer_reads(main_entry=WRITER_MAIN):
+    """Two confirmed reads of `BindEntry`, whose parameter is of the type `Writer` (declared in a file of its own), and then
+    main's edit of the member in place (none when `main_entry` is the pin's): the repository, the context, the store, the base."""
+    repo = F.ScratchRepo.init(F.scratch_dir("code-reads-") / "repo")
+    repo.commit("the tree", {"kb/Work/PB1.md": F.note("PB1"), "kb/Work/PB1/adj.md": "the adjudication\n",
+                             F.CODE_FILE: _big("WiseOwl.Cobol.Binding", WRITER_PIN), WRITER_FILE: WRITER})
+    pin = repo.git("rev-parse", "HEAD").strip()
+    ctx = F.context(repo.path)
+    first = repo.path / "reads"
+    F.plant(first, "s-01", [F.read(F.GR8), F.read(F.GR12)], [F.refute(F.GR8), F.refute(F.GR12)])
+    store = repo.path / "store"
+    C.store.write(C.import_reads(ctx, first, store, pin)[0], store)
+    if main_entry != WRITER_PIN:
+        repo.commit("main edits the member in place after the read", {F.CODE_FILE: _big("WiseOwl.Cobol.Binding", main_entry)})
+    return repo, ctx, store, repo.git("rev-parse", "HEAD").strip()
+
+
+def case_38_a_member_whose_text_differs_only_by_declarations_the_change_renamed_is_resited(expect):
+    """kb/Work PB6839, THE THIRD LAWFUL MOVE: the change renames the type `Writer` to `Recorder` (its file deleted, the new one
+    added: the old name declared at the base and nowhere at the head, the new one the reverse) and the member's parameter `w` to
+    `rec`, and moves the member's file. Token for token the member differs only by those two names, so the read is re-sited,
+    in a file git records as renamed (the base's text, main having edited the member since the pin) and in a new file git does
+    not (the pin's text, found among the files the change touched); the refusal and `resite` name the renames."""
+    repo, ctx, store, base = _writer_reads()
+    _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", RECORDER_MAIN))
+    repo.commit("the type is renamed", {WRITER_FILE: None, RECORDER_FILE: RECORDER})
+    head = repo.git("rev-parse", "HEAD").strip()
+    expect.equal("git records the rename of the member's file", C.renamed_paths(repo.path, base, head).get(F.CODE_FILE), RENAMED_FILE)
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, base)
+    expect("the landing offers the re-site, never a re-read, and names the declarations renamed",
+           rc == 1 and "RE-SITE" in text and "RE-READ" not in text
+           and f"-> {RENAMED_FILE}#BindEntry (renamed declarations: Writer -> Recorder, w -> rec)" in text, text)
+    for rid in (F.GR8, F.GR12):
+        again, made, renamed = C.resite(ctx, store, rid, base)
+        C.store.write(again, store)
+        expect.equal(f"{rid} is re-sited at the member of the renamed file", [(m["from"], m["to"]) for m in made],
+                     [(F.LOCATION, f"{RENAMED_FILE}#BindEntry")])
+        expect.equal(f"{rid}: resite names the renames", renamed, {F.LOCATION: (("Writer", "Recorder"), ("w", "rec"))})
+    records = C.load(ctx, store)
+    expect.equal("the record's digest is the member's text at the PIN", C.record_problems(records[F.GR8], ctx), [])
+    expect.equal("no read is owed a re-read", C.reread(ctx, records), [])
+    rc, text = _landing(repo, ctx, records, head, base)
+    expect("the landing passes: the recorded re-sites hold by the change's own renames", rc == 0, text)
+
+    repo2, ctx2, store2, base2 = _writer_reads(WRITER_PIN)
+    moved = "namespace WiseOwl.Cobol.Lowering;\npublic sealed class Moved\n{\n    internal void BindEntry(Recorder w) { }\n}\n"
+    repo2.commit("the member moves to a new file and its type is renamed",
+                 {F.CODE_FILE: _big("WiseOwl.Cobol.Binding", "// moved"), MOVED_FILE: moved, WRITER_FILE: None,
+                  RECORDER_FILE: RECORDER})
+    _, made, renamed = C.resite(ctx2, store2, F.GR8, base2)
+    expect.equal("a member moved to a file git records no rename to is found by its text, renames aside",
+                 ([(m["from"], m["to"]) for m in made], renamed),
+                 ([(F.LOCATION, f"{MOVED_FILE}#BindEntry")], {F.LOCATION: (("Writer", "Recorder"),)}))
+
+
+def case_39_a_rename_the_change_did_not_make_at_a_declaration_is_never_resited(expect):
+    """kb/Work PB6839: the member's `Writer` became `Recorder`, but the head still declares `Writer` (the change added a type,
+    it renamed none: a type split in two whose one half keeps the old name is this); in a second tree `Recorder` is declared
+    nowhere at the head; in a third `Writer` is deleted and a `Recorder` added in no place of it (a file git does not record as
+    Writer.cs renamed). None is a declared rename, so every read is re-read."""
+    for label, files in (("the old name still declared at the head", {RECORDER_FILE: RECORDER}),
+                         ("the new name declared nowhere", {WRITER_FILE: None}),
+                         ("the new name declared in no place of the old", {WRITER_FILE: None, ELSEWHERE_FILE: ELSEWHERE})):
+        repo, ctx, store, base = _writer_reads()
+        _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", RECORDER_MAIN))
+        repo.commit("the other half of the change", files)
+        head = repo.git("rev-parse", "HEAD").strip()
+        expect(f"{label}: refused by discovery",
+               F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION))
+        rc, text = _landing(repo, ctx, C.load(ctx, store), head, base)
+        expect(f"{label}: the landing offers the re-read", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
+
+
+def case_40_a_declared_rename_with_any_other_token_changed_is_never_resited(expect):
+    """kb/Work PB6839: the change renames `Writer` to `Recorder` at its declaration AND changes the member's argument `1` to
+    `2`: one token that is no renamed identifier makes the member an edit, re-read (by discovery, by `--to`, and at the landing)."""
+    repo, ctx, store, base = _writer_reads()
+    _rename(repo, _big("WiseOwl.Cobol.Backend.CSharp", RECORDER_MAIN.replace("Step1(1)", "Step1(2)")))
+    repo.commit("the type is renamed", {WRITER_FILE: None, RECORDER_FILE: RECORDER})
+    head = repo.git("rev-parse", "HEAD").strip()
+    expect("refused by discovery", F.refused(lambda: C.resite(ctx, store, F.GR8, base), "not a pure move", F.LOCATION))
+    expect("... and by an explicit --to",
+           F.refused(lambda: C.resite(ctx, store, F.GR8, base, F.LOCATION, f"{RENAMED_FILE}#BindEntry"),
+                     "is not the text the read saw", "declarations the change renamed"))
+    rc, text = _landing(repo, ctx, C.load(ctx, store), head, base)
+    expect("the landing offers the re-read", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
 
 
 if __name__ == "__main__":

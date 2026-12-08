@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-11.2.2-7",
+ "rule-digest": "a790ba31fbdf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidateMultipleInheritance",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580-inherited-prototypes-conflict",
+ "notes": "kb/Work PB5580. When a method-name is inherited from more than one class and no one of the inherited methods conforms to all the others (the MethodConformanceMismatches relation), the class shall declare the method: P58PC inherits M1 RETURNING PIC X(4) and M1 RETURNING PIC 9(4) and declares none, refused COBOL2791 citing §2002:11.2.2 SR7. A declared method is held to every inherited method of its name (11.6 SR9, the same check, COBOL0829)."
+}

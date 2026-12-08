@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// argument and RETURNING item (<c>OoBinder.OoBindUniversalInvoke</c>) and the method's formals and returning item
 /// (<c>OoEmitter.EmitCobolInvokeCase</c>) — so the two descriptions a run-time relation compares were derived by the
 /// same code. The relations themselves (§2023:9.3.6 MATCH, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
-/// <see cref="ActivationRelations"/>, in the runtime.
+/// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
 /// <para>It replaced <c>OoConformance.ConformanceDescriptor</c>, a string compared for equality that could not express
 /// either relation: a group keyed like a <c>PIC X(n)</c> of its width matched one (§2023:9.3.6 3 e) says it does not), a
 /// smaller formal group did not match a larger argument (§2023:14.8.2.2 SR1 admits it), a national, boolean or
@@ -27,7 +27,7 @@ public static class ActivationDescriptions
     /// <summary>The description of <paramref name="item"/>, or null when the item has no universal crossing form — a
     /// group with neither a character image, a variable-length carrier nor (strongly typed) a leaf vector, or a
     /// PICTURE-less elementary item. An object reference carries its class facts from <paramref name="classes"/>, the
-    /// group's class table (<see cref="OoClassTable.SetOperand"/>; kb/Work PB2463), which §2023:9.3.6 match rule 6 and the
+    /// group's class table (<see cref="ObjectReferenceFacts.SetOperand"/>; kb/Work PB2463), which §2023:9.3.6 match rule 6 and the
     /// SET conformance of §2023:14.8.2.3.3 / §2023:14.8.3.3 relate at run time; with no table it carries none.</summary>
     public static ActivationDescription? Of(DataItem item, OoClassTable? classes)
     {
@@ -101,7 +101,7 @@ public static class ActivationDescriptions
             var d = p.ObjectRef ?? ObjectRefDescriptor.Universal;
             // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
             // compared with one of another, separately compiled group, whose words are its own.
-            var facts = classes?.DescribedOperand(d);
+            var facts = classes is null ? (ObjectReferenceOperand?)null : ObjectReferenceFacts.DescribedOperand(classes, d);
             return new ActivationDescription
             {
                 Shape = ActivationShape.ObjectReference,
@@ -199,7 +199,7 @@ public static class ActivationDescriptions
 
     /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time (kb/Work
     /// PB165) — what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
-    /// (<c>ActivationRelations.CallArgumentViolation</c>). An identifier is described as the place it is
+    /// (<c>ArgumentConformance.CallArgumentViolation</c>). An identifier is described as the place it is
     /// (<see cref="OfPlace"/>), an address-identifier as the unique pointer item it creates (<see cref="OfAddress"/>;
     /// <paramref name="programRestriction"/> is a program-address-identifier's prototype's two restrictions), and a BY
     /// CONTENT / BY VALUE argument that has no storage as the sending VALUE §2023:14.8.2.3.3 rule 2 names
@@ -216,7 +216,7 @@ public static class ActivationDescriptions
     }
 
     /// <summary>The description of a BY CONTENT / BY VALUE argument that has NO STORAGE, as the sending operand ISO
-    /// §2023:14.8.2.3.3 rule 2 names — the one description the relation (<c>ActivationRelations.CallArgumentViolation</c>) is
+    /// §2023:14.8.2.3.3 rule 2 names — the one description the relation (<c>ArgumentConformance.CallArgumentViolation</c>) is
     /// asked of, at bind time (<c>ParameterConformance.ContentConformanceReason</c>) and at run time alike: a nonnumeric literal is its category's Table 16 row; a
     /// numeric literal the numeric row of its own digits (the binder binds every written one, BY VALUE included, as a
     /// <see cref="BoundNumericLiteral"/>, §2023:14.9.4.4 GR8, so a computed operand is never one: <c>(3)</c> is an expression, kb/Work PB3760);
@@ -438,11 +438,11 @@ public static class ActivationDescriptions
     /// <summary>The SIGN clause a signed item's <see cref="PicInfo.SignKind"/> was analyzed from
     /// (<see cref="PicInfo.SignKindFor"/>), or null for the default trailing embedded sign and a binary or
     /// packed sign, which no SIGN clause states.</summary>
-    private static string? SignPhrase(string signKind) => signKind switch
+    private static string? SignPhrase(NumericSign signKind) => signKind switch
     {
-        "LeadingSeparate" => "SIGN LEADING SEPARATE",
-        "TrailingSeparate" => "SIGN TRAILING SEPARATE",
-        "LeadingOverpunch" => "SIGN LEADING",
-        _ => null,
+        NumericSign.LeadingSeparate => "SIGN LEADING SEPARATE",
+        NumericSign.TrailingSeparate => "SIGN TRAILING SEPARATE",
+        NumericSign.LeadingOverpunch => "SIGN LEADING",
+        _ => null,   // TrailingOverpunch, BinaryMinus
     };
 }

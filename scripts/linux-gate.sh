@@ -302,9 +302,17 @@ on_signal() {
 # (a script's self-test that runs git over origin/main on the real tree) would measure a different main than the Windows
 # half and turn the gate RED for a branch cut from a newer origin/main. So each clone's origin/main is set to the tree's sha (the
 # clone reads the same object store), and DELETED when the tree has none: a tool then says "not checked", never reads local `main`.
-pin_origin_main() {   # <clone> <the tree's origin/main sha, or empty>
+# THE CLONE'S origin URL IS THE TREE'S TOO (kb/Work PB6796): a --shared clone's origin is the source's PATH, and a tool that
+# asks this checkout's origin (the guard hook, which judges a push against it, and its self-test) judged a push to the
+# GitHub URL a push ELSEWHERE in the clone and the same repository on the tree: 6 of the hook self-test's cases red on Linux
+# only. The push URL is one no push can reach, so a gate clone publishes nothing anywhere (a push to the path it had would
+# have written the real repository's refs).
+CLONE_PUSH_URL="file:///nonexistent/linux-gate-clones-never-push"
+pin_origin() {   # <clone> <the tree's origin/main sha, or empty> <the tree's origin URL, or empty>
   if [ -n "$2" ]; then git -C "$1" update-ref refs/remotes/origin/main "$2"
-  else git -C "$1" update-ref -d refs/remotes/origin/main; fi
+  else git -C "$1" update-ref -d refs/remotes/origin/main; fi || return 1
+  if [ -n "$3" ]; then git -C "$1" remote set-url origin "$3" || return 1; fi
+  git -C "$1" remote set-url --push origin "$CLONE_PUSH_URL"
 }
 
 # The hand-off, measured with stand-ins for uname, wsl.exe and cygpath (shell functions, so no fake program and no
@@ -469,7 +477,7 @@ busy.1 ended.2 "
   check "a filesystem df cannot measure is NOT RUN [disk], never assumed roomy" "$got" \
         "=== LINUX GATE: NOT RUN [disk] (cannot measure the free space of the filesystem holding /x: df -Pk gave no number) ==="
   # THE CLONE'S origin/main IS THE TREE'S (kb/Work PB3825 R1-1): the source's local `main` is one commit behind the tree's
-  # origin/main, as it is whenever nothing has advanced it; the clone inherits the stale one until pin_origin_main sets it.
+  # origin/main, as it is whenever nothing has advanced it; the clone inherits the stale one until pin_origin sets it.
   pin="$st_root/pin"; mkdir -p "$pin" && git init -q -b main "$pin/src" \
     && git -C "$pin/src" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one \
     && stale="$(git -C "$pin/src" rev-parse HEAD)" \
@@ -480,10 +488,16 @@ busy.1 ended.2 "
     && git clone -q --shared --no-checkout "$pin/src" "$pin/clone"
   check "a --shared clone's origin/main is the SOURCE's local main, not the tree's origin/main (the defect the pin answers)" \
         "$(git -C "$pin/clone" rev-parse refs/remotes/origin/main)" "$stale"
-  pin_origin_main "$pin/clone" "$ahead"
-  check "pin_origin_main sets the clone's origin/main to the tree's, so a tool reads the same main as the Windows half" \
+  check "a --shared clone's origin URL is the SOURCE's path, not the tree's origin (the defect PB6796's pin answers)" \
+        "$(git -C "$pin/clone" remote get-url origin | sed 's#.*/pin/#pin/#')" "pin/src"   # Git Bash records a drive path, Linux a POSIX one
+  pin_origin "$pin/clone" "$ahead" "https://example.invalid/tree-origin.git"
+  check "pin_origin sets the clone's origin/main to the tree's, so a tool reads the same main as the Windows half" \
         "$(git -C "$pin/clone" rev-parse refs/remotes/origin/main)" "$ahead"
-  pin_origin_main "$pin/clone" ""
+  check "pin_origin sets the clone's origin URL to the tree's, so the guard hook judges a push as it does on the tree" \
+        "$(git -C "$pin/clone" remote get-url origin)" "https://example.invalid/tree-origin.git"
+  check "and its push URL to one no push reaches, so a gate clone publishes nothing" \
+        "$(git -C "$pin/clone" remote get-url --push origin)" "$CLONE_PUSH_URL"
+  pin_origin "$pin/clone" "" ""
   check "a tree with no origin/main leaves the clone none, never the source's local main" \
         "$(git -C "$pin/clone" rev-parse --verify -q refs/remotes/origin/main || echo none)" "none"
   if [ "$fails" -eq 0 ]; then echo "=== LINUX-GATE SELF-TEST: GREEN ==="; exit 0; fi
@@ -516,7 +530,7 @@ fi
 if [ ! -f WiseOwl.Cobol.sln ]; then
   echo "=== LINUX GATE: NOT RUN [tree] (not at a repository root: $(pwd)) ==="; exit 2
 fi
-# ⛔ THE TOOLCHAIN (kb/Work PB4007): CI runs exactly toolchain.env's versions, so a Linux run under any other measures
+# ⛔ THE TOOLCHAIN (kb/Work PB4007, PB5459): CI runs exactly the versions of the toolchain.env the merged tree carries, so a Linux run under any other measures
 # what CI will not run; the Windows gate holds its own host to the manifest the same way (gate_host.Host.toolchain).
 # A tool whose version could not be read just now (check's exit 3, toolchain.EXIT_UNREAD: it did not answer, could not
 # start, or answered no version) is its own cause, never an install to make (kb/Work PB5616).
@@ -527,7 +541,7 @@ if [ "$toolchain_rc" -eq 3 ]; then
   echo "=== LINUX GATE: NOT RUN [toolchain-unread] (this host could not read a tool's version just now; it is not shown to be missing, so install nothing — the lines above say what happened) ==="; exit 2
 elif [ "$toolchain_rc" -ne 0 ]; then
   printf '%s\n' "$toolchain_report"
-  echo "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not toolchain.env's — run scripts/wsl/setup-wsl.sh) ==="; exit 2
+  echo "=== LINUX GATE: NOT RUN [toolchain] (this host's tools are not the merged tree's toolchain.env — the check's last line says why; a worker installs nothing and edits no toolchain.env: a host's tools move only in a toolchain bump, the operator's unit, toolchain.env's header, kb/Work PB5459) ==="; exit 2
 fi
 echo "linux-gate: toolchain (toolchain.env) $(printf '%s\n' "$toolchain_report" | tail -1 | sed 's/^=== TOOLCHAIN: GREEN — gate: //; s/ ===$//')"
 tree="$(pwd)"
@@ -588,9 +602,10 @@ check_disk "$GATES_ROOT"
 begin_gate "$GATES_ROOT" "$tree"
 rm -rf "$out"; mkdir -p "$out"
 main_sha="$(wgit rev-parse --verify --quiet origin/main 2>/dev/null | tr -d '\r')"
+origin_url="$(wgit remote get-url origin 2>/dev/null | tr -d '\r')"
 if ! git -c safe.directory='*' clone --quiet --shared --no-checkout "$common" "$snap" > "$out/clone.log" 2>&1 \
    || ! git -C "$snap" -c advice.detachedHead=false checkout --quiet "$head" >> "$out/clone.log" 2>&1 \
-   || ! pin_origin_main "$snap" "$main_sha" >> "$out/clone.log" 2>&1; then
+   || ! pin_origin "$snap" "$main_sha" "$origin_url" >> "$out/clone.log" 2>&1; then
   echo "=== LINUX GATE: NOT RUN [tree] (could not clone HEAD ${head:0:9} into $snap; see TestResults/linux-gate/clone.log) ==="; exit 2
 fi
 corpus_red=""
@@ -731,7 +746,7 @@ audit_built_legs() {  # the audit clone's build, then the legs that need it
 }
 if git -c safe.directory='*' clone --quiet --shared --no-checkout "$common" "$auditsnap" >> "$out/clone.log" 2>&1 \
    && git -C "$auditsnap" -c advice.detachedHead=false checkout --quiet "$head" >> "$out/clone.log" 2>&1 \
-   && pin_origin_main "$auditsnap" "$main_sha" >> "$out/clone.log" 2>&1; then
+   && pin_origin "$auditsnap" "$main_sha" "$origin_url" >> "$out/clone.log" 2>&1; then
   selftests_leg selftests "$auditsnap" > "$out/selftests.result" 2>&1 &
   audit_built_legs &
 else

@@ -1,0 +1,101 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Verbs;
+
+namespace WiseOwl.Cobol.Lowering;
+
+/// <summary>The PER-UNIT composition root (P7 Step 9n — the phase doc's AS-BUILT PLAN): one instance per
+/// emitted unit (program class, OO class half, interface unit), constructing the per-unit
+/// <see cref="EmitContext"/> and renderers and EVERY collaborator emitter over it.
+/// <para>⛔ ONE WIRING RULE (kb/Work PB6264; DESIGN-architecture-review §8.3): every collaborator is a constructor parameter, built
+/// before its consumer. The graph's one cycle, nested statement emission (statement lists nest inside verb phrases, condition
+/// pre-ops and EC-checked regions), crosses one seam: <see cref="StatementEmitter"/> is built FIRST over this root, reads its own
+/// collaborators from it when it emits, and is handed to every other collaborator as its <see cref="IStatementSink"/>. No
+/// collaborator has a settable back-reference (<c>EmitterWiringDriftTests</c>). KeyedIo takes SequentialIo at construction; the file
+/// registration sweep, which reaches the keyed registrations, takes KeyedIo as an argument of the call.</para>
+/// <para>The former god class survives only as the bind-host facade (the P6→P9 seam; the OO bind bodies live on <c>Oo/OoDriver</c>
+/// since P9 Step 4). <see cref="ProgramEmitter.BeginUnit"/> re-creates this root at each unit switch — consumers that must track the
+/// switch mid-run (OoEmitter) read through <see cref="ProgramEmitter.Current"/>, never a captured copy.</para></summary>
+internal sealed class UnitEmitters
+{
+    public EmitContext Ctx { get; }
+    public NumericRenderer Num { get; }
+    public ConditionRenderer Cond { get; }
+    public PlaceTable Places { get; }
+
+    public DebugTriggerEmitter Debug { get; }
+    public ReceiverBracketEmitter Brackets { get; }
+    public MoveEmitter Move { get; }
+    /// <summary>The §2023:14.2.3 GR9 record a MOVE fills at the activation boundary (kb/Work PB6321).</summary>
+    public MovedRecordBuilder Records { get; }
+    public EcEmitter Ec { get; }
+    public ArithmeticEmitter Arith { get; }
+    public AlterSwitchEmitter AlterSwitch { get; }
+    public AcceptDisplayEmitter AcceptDisplay { get; }
+    public EvaluateEmitter Evaluate { get; }
+    public InitializeEmitter Initialize { get; }
+    public ValidateEmitter Validate { get; }
+    public CorrespondingEmitter Corresponding { get; }
+    public InspectEmitter Inspect { get; }
+    public StringEmitter Strings { get; }
+    public PtrEmitter Ptr { get; }
+    public SetEmitter Set { get; }
+    public TableHoldEmitter TableHold { get; }
+    public KeyedIoEmitter KeyedIo { get; }
+    public SequentialIoEmitter SeqIo { get; }
+    public SortEmitter Sort { get; }
+    public TransactionEmitter Transactions { get; }
+    public CommunicationEmitter Communication { get; }
+    public MessagingEmitter Messaging { get; }
+    public ReportWriterEmitter ReportWriter { get; }
+    public ControlFlowEmitter ControlFlow { get; }
+    public CallEmitter Call { get; }
+    public StatementEmitter Statements { get; }
+    public DispatchEmitter Dispatch { get; }
+
+    public UnitEmitters(CodeWriter w, DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
+        DispatchState dispatchState, EcState ecState, CallUnitState callState, OoEmitter oo,
+        Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, string? selfType = null, string? unitType = null)
+    {
+        Places = places;
+        Ctx = new EmitContext(w, data, names, atoms, whenCompiledStamp, rangeCollations,
+            selfType is null ? null : new TreeEmission(selfType, data.StorageTier.StaticRootFields, data.StorageTier.StaticIndexCells,
+                RecordStructEmitter.ProfiledItems(data).Select(i => i.ProfileName).ToHashSet(StringComparer.Ordinal)), unitType);
+        Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
+        Num = new NumericRenderer(Ctx, ecState);
+        Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
+        Ptr = new PtrEmitter(Ctx, Num, ecState, Ec);
+        Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr (kb/Work PB1021)
+
+        Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
+        dispatchState.OwedBeforeTransfer = Debug.OwedBeforeTransferText;   // the RESUME landing runs the sections the abandoned statements owe (kb/Work PB4857)
+        Brackets = new ReceiverBracketEmitter(Ctx, Statements);
+        Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug);
+        Records = new MovedRecordBuilder(Ctx, Num, Move);
+        Arith = new ArithmeticEmitter(Ctx, Num, ecState, Ec, Brackets, Debug, Statements);
+        AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState);
+        AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
+        Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug);
+        Initialize = new InitializeEmitter(Ctx, Move, Debug);
+        Validate = new ValidateEmitter(Ctx, Cond, Ec, Move, Initialize);   // the VALIDATE statement (kb/Work PB5577)
+        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
+        Inspect = new InspectEmitter(Ctx, Num, Arith);
+        Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements);
+        Set = new SetEmitter(Ctx, Num, Arith, Ptr, Move, Brackets, Debug);
+        TableHold = new TableHoldEmitter(Ctx, Arith, Statements);   // the held form of a table(ALL) function argument (kb/Work PB4162)
+        SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, Arith, Ec, Move, Statements, Debug, Cond);
+        KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Arith, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
+        Transactions = new TransactionEmitter(Ctx, Places, SeqIo);   // APPLY COMMIT, COMMIT, ROLLBACK (kb/Work PB3338)
+        Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility (kb/Work PB4677)
+        Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, Arith, Statements);   // the asynchronous messaging facility (kb/Work PB4744)
+        Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, Arith, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel (kb/Work PB327)
+        ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Move, Cond, dispatchState, ecState, Ec);
+        ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);   // SEARCH with EC-RANGE checking and no AT END dispatches via EcEmitter.EcDispatchExpr (CA36)
+        Call = new CallEmitter(Ctx, Num, ecState, callState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+    }
+}

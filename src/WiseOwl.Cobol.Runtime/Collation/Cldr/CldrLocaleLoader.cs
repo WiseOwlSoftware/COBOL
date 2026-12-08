@@ -14,7 +14,7 @@ public sealed class CldrLocaleNotFoundException(string message) : Exception(mess
 
 /// <summary>
 /// The CLDR LOCALE LOADER: finds and parses the CLDR collation data of a locale — from a site directory
-/// (<c>COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
+/// (<c>WISEOWL_COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
 /// mirror), else from the pack of CLDR release files embedded in this assembly
 /// (<c>Collation/CLDR/Data/cldr-collation.zip</c>, built by <c>scripts/collation/pack-cldr-collation.py</c> from the
 /// pinned <c>data/unicode/cldr/</c>) — and resolves WHICH collation of which file a locale tag means
@@ -36,7 +36,7 @@ public static class CldrLocaleLoader
     public const string PackResourceName = "Collation/CLDR/Data/cldr-collation.zip";
 
     /// <summary>The environment variable naming a directory of site CLDR collation files (<c>&lt;tag&gt;.xml</c> or <c>.json</c>).</summary>
-    public const string EnvDirectory = "COBOL_CLDR_DIR";
+    public const string EnvDirectory = "WISEOWL_COBOL_CLDR_DIR";
 
     private static readonly Lazy<Pack> s_pack = new(Pack.Load, LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly ConcurrentDictionary<string, FileRead> s_cache = new(StringComparer.OrdinalIgnoreCase);
@@ -205,7 +205,7 @@ public static class CldrLocaleLoader
     }
 
     /// <summary>Forget every parsed file (a test that writes a site file at run time; a host that changed
-    /// <c>COBOL_CLDR_DIR</c>). The engine's table cache is separate (<see cref="CollationEngine.ClearLocaleCache"/>).</summary>
+    /// <c>WISEOWL_COBOL_CLDR_DIR</c>). The engine's table cache is separate (<see cref="Locale.LocaleCollationResolver.ClearLocaleCache"/>).</summary>
     public static void ClearCache() => s_cache.Clear();
 
     /// <summary>Find and parse one locale file — a site directory's first, else the pack's. ⛔ THE ONE BOUNDARY where a

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Mcs;
 using WiseOwl.Cobol.Runtime.Messaging;
 using WiseOwl.Cobol.Tests.Shared;
@@ -97,8 +98,8 @@ public sealed class MessagingProcessTests : IDisposable
     private LiveProcess Start(string module, string? serves = null, string? log = null)
     {
         var psi = new ProcessStartInfo("dotnet", $"\"{Path.Combine(_dir, module + ".dll")}\"") { WorkingDirectory = _dir };
-        psi.Environment["COBOL_USER_LOCALE"] = CutRunner.LocalePin;
-        psi.Environment["COBOL_SYSTEM_LOCALE"] = CutRunner.LocalePin;
+        psi.Environment["WISEOWL_COBOL_USER_LOCALE"] = CutRunner.LocalePin;
+        psi.Environment["WISEOWL_COBOL_SYSTEM_LOCALE"] = CutRunner.LocalePin;
         psi.Environment[CutRunner.McsDirectoryVariable] = _dir;
         if (serves is not null) psi.Environment["WISEOWL_COBOL_MCS_SERVER"] = serves;
         if (log is not null) psi.Environment[ServerActivation.LogVariable] = log;
@@ -906,10 +907,10 @@ public sealed class MessagingProcessTests : IDisposable
     [Fact]
     public void TwoWritersOfOneServerLog_KeepEachOthersLines()
     {
-        // .NET's FileMode.Append seeks to the end once and then writes at its own offset, so two streams on one log overwrite each other; ServerLog positions at the end per write.
+        // .NET's FileMode.Append seeks to the end once and then writes at its own offset, so two streams on one log overwrite each other; SharedAppendLog positions at the end per write.
         string path = Path.Combine(_dir, "two-writers.log");
-        using (var first = ServerLog.Open(path))
-        using (var second = ServerLog.Open(path))
+        using (var first = SharedAppendLog.Open(path))
+        using (var second = SharedAppendLog.Open(path))
         {
             first.Write("stdout line\n"u8);
             second.Write("stderr!\n"u8);

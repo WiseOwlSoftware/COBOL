@@ -142,8 +142,24 @@ internal sealed class RecordArea
     /// record (§2023:14.9.30.4 GR18: its content is then undefined, and the connector offers spaces). It is
     /// <see cref="FitRecord"/> of the empty image, so a NATIONAL record area holds national spaces and never
     /// U+2020 positions a byte-level <c>new string(' ', n)</c> manufactures (kb/Work PB679, the sibling of the key
-    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.</summary>
-    public string BlankRecordArea() => FitRecord("", Width, National);
+    /// pad fixed in <see cref="IndexedConnector"/>): ONE pad, ONE trim, keyed on the area's category.
+    /// <para>Built once per category and kept (kb/Work PB6530): a string is immutable and the width is fixed for the
+    /// area's life, so every READ that hands back the blank area (and every READ that starts from it) shares
+    /// one instance instead of allocating a record-sized string per statement.</para></summary>
+    public string BlankRecordArea()
+    {
+        bool national = National;
+        if (_blankRecordArea is null || _blankRecordAreaNational != national)
+        {
+            _blankRecordArea = FitRecord("", Width, national);
+            _blankRecordAreaNational = national;
+        }
+        return _blankRecordArea;
+    }
+
+    /// <summary>The kept <see cref="BlankRecordArea"/> and the area category it was built for.</summary>
+    private string? _blankRecordArea;
+    private bool _blankRecordAreaNational;
 
     /// <summary>⛔ THE ONE TRAILING-SPACE TRIM of a record image on the way OUT to a line-oriented stream — the
     /// inverse of <see cref="FitRecord"/>'s pad, and it has to shed the SAME space (kb/Work PB327). A national

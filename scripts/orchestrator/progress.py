@@ -35,7 +35,7 @@ its dispatch, so the notes it holds return to the planner (an unanswered dispatc
 START EVIDENCE, NOT THE LEDGER (kb/Work PB6495). A group's agent is read from its transcript (agent_evidence.group_agents:
 every account's subagent transcripts, bound to a group by the dispatch spec name the prompt carries; a Workflow journal
 says how the agent ended), and a transcript's mtime is an act of its group. A group whose newest agent ENDED more than
-`ENDED_GRACE_MIN` ago with no report is ENDED (wave 20262203's agents died at their first model call and their groups,
+`agent_evidence.ENDED_GRACE_MIN` ago with no report is ENDED (wave 20262203's agents died at their first model call and their groups,
 which had made a scratch directory, read `running` and STALLed for two hours); a queued group with no evidence
 `LAUNCH_WINDOW_MIN` after its dispatch, in a wave where nothing runs or moved for that long, is NOT STARTED. Neither is a
 stall: each is mailed ONCE to its dispatching lane with its release command (`post_unstarted`, with --post).
@@ -89,7 +89,6 @@ REVIEW_LIMIT_MIN = 15    # half the owner's 30-minute dispatch-to-queue bar (kb/
 STALL_IDLE_MIN = 20      # no act this long is a stall (kb/Work PB4944): at least two gate heartbeats (gate_slot.HEARTBEAT_S, PB5097)
 ORPHAN_IDLE_MIN = 120    # a begun wave with no running group and no act this long has lost its runner (above the reviewer's 90-minute ceiling)
 LAUNCH_WINDOW_MIN = 30  # a group with no start evidence this long after its dispatch, in a wave with nothing running, is NOT STARTED (PB6495)
-ENDED_GRACE_MIN = 10    # an agent ended this long with no report and no newer agent (the rolling wave retries at once) has left its group (PB6495)
 QUEUE_OPEN_MAX_MIN = 60  # an unmerged landing record counts as in the merge queue this long (queue_empty_minutes)
 ACTIVITY_SCAN_MAX = 5000  # files of one group's scratch directory read for the newest mtime
 REVIEW_ROUND = re.compile(r"-r(?P<n>[0-9]+)$")   # a reviewer id's round: `w7c-review-r2` is round 2
@@ -203,7 +202,9 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     the groups' agents are read from (default agent_evidence.project_dirs(), every account's)."""
     now = time.time() if now is None else now
     reps = reports.load_reports(coord.reports_dir(str(cdir)))
-    ledger = coord.ledger_groups(cdir)
+    # a CLAIM (owner.py --claim, kb/Work PB6792) is no dispatch: nothing runs for it, so it is never NOT STARTED, and
+    # the stall mail's "release it" would drop the claim and let the other account dispatch the note (its review R1-1)
+    ledger = [g for g in coord.ledger_groups(cdir) if not g.get("claim")]
     ats = [g["at"] for g in ledger if isinstance(g.get("at"), (int, float))]
     agents = agent_evidence.group_agents(min(ats), agent_dirs) if ats else {}
     groups: dict[str, int] = {"running": 0, "queued": 0, "not_started": 0, "ended": 0, "clean": 0, "findings": 0,
@@ -240,7 +241,7 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
         agent = agents.get((wave, str(g["letter"]).lower()))
         if agent is not None:
             acts = max(acts, agent.last_act)   # a model call appends to the transcript: it is an act of the group
-        if not mine and agent is not None and agent.ended and (now - agent.last_act) / 60 > ENDED_GRACE_MIN:
+        if not mine and agent is not None and agent.ended and not agent_evidence.holds_group(agent, now):
             # its agent returned or died and wrote no report, and no newer agent took the group: no report will come (PB6495)
             groups["ended"] += 1
             wave_act[wave] = max(wave_act.get(wave, 0.0), acts)
@@ -588,7 +589,7 @@ def self_test() -> int:
           and not any(w["slug"] in ("w11a", "w11e") for w in p["stalls"] + p["running"])
           and {w["slug"] for w in p["running"]} >= {"w11b", "w11c"},
           f"a group whose agent died with no report and no newer agent is ENDED, never a running STALL (the 2026-11-29 "
-          f"sighting: w11a made its scratch, then its agent died); one that died {ENDED_GRACE_MIN} minutes ago or less "
+          f"sighting: w11a made its scratch, then its agent died); one that died {agent_evidence.ENDED_GRACE_MIN} minutes ago or less "
           f"(w11b, a retry may follow) and one whose agent works with no scratch yet (w11c) run (PB6495): {p['ended']} "
           f"{[w['slug'] for w in p['running']]}")
     check(sorted(q["slug"] for q in p["queued"]) == ["w11d", "w7b", "w7q"]

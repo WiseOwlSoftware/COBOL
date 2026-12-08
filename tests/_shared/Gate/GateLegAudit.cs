@@ -47,6 +47,10 @@ internal static class GateLegAudit
         string key = TestWeights.AssemblyKey(assembly.GetName().Name!);
         Assert.True(TestWeights.Embedded().Tenths.Keys.Any(k => k.Assembly == key),
             $"the embedded weights name no class of {key}: regenerate them (python scripts/shard_weights.py generate)");
+        Assert.True(assembly.GetManifestResourceNames().Contains(OneLegFamilies.ResourceName, StringComparer.Ordinal),
+            $"{assembly.GetName().Name} does not embed {OneLegFamilies.ResourceName} (tests/Directory.Build.props embeds "
+            + "tests/_shared/one-leg-families.json in every test project)");
+        OneLegFamilies.Embedded();   // parses, or names the defect (kb/Work PB6592)
     }
 
     /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection
@@ -65,6 +69,19 @@ internal static class GateLegAudit
             + "<ServerGarbageCollection>true</ServerGarbageCollection> for every test project; a project that sets it "
             + "false, or a props change that drops it, puts every compiling thread of the gate's legs behind one "
             + "workstation-GC heap again (kb/Work PB2526).");
+    }
+
+    /// <summary>The AppContext switch under which the lowering checks every emit tree it builds (<c>EmitTreeChecker.TestHostSwitch</c>; the Unit assembly's
+    /// <c>EmitTreeCheckerTests</c> holds the two spellings equal).</summary>
+    public const string CheckEmitTreeSwitch = "WiseOwl.Cobol.Lowering.CheckEmitTree";
+
+    /// <summary>The test host that runs <paramref name="assembly"/> checks the emit tree of every compile in throwing mode (kb/Work PB6848; the Cecil parity plan's D7):
+    /// <c>tests/Directory.Build.props</c> writes <see cref="CheckEmitTreeSwitch"/> into the assembly's runtimeconfig.json, and <c>Lowerer.Lower</c> reads it.</summary>
+    public static void AssertTestHostChecksTheEmitTree(Assembly assembly)
+    {
+        Assert.True(AppContext.TryGetSwitch(CheckEmitTreeSwitch, out bool on) && on,
+            $"the test host running {assembly.GetName().Name} does not set {CheckEmitTreeSwitch} (tests/Directory.Build.props sets it for every test project): "
+            + "its compiles would print an emit tree no check has seen (kb/Work PB6848).");
     }
 
     /// <summary>This run's repository root AS TEXT, the form arm (5) matches a case name against: no file is read through

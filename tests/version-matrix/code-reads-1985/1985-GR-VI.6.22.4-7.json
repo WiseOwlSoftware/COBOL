@@ -65,5 +65,17 @@
   "evidence": "refute-1985-112/src/srch2d.cob at --std 85 (srch2d-002) and --std 2023 (identical): P1 SEARCH C3 (inner dimension of a 2-D table, INDEXED BY CX CY) found 'g' at CX=3 with RX=2 RY=1 CY=4 unchanged; P2 SEARCH R3 (outer dimension, INDEXED BY RX RY) RX=2, RY=2 and CX=3 unchanged; P3 ODO table (CNT=3, max 5) started at OX=4: immediate AT END (GR2a's highest permissible is the DEPENDING ON value), OX=4 OY=2 unchanged. cite.py: OK  §1985:VI.6.22.4 GR7  (║6.22.4 General Rules║)  the text is in GR7.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitSerialScan",
+   "digest": "76f2a87d328c488210ab315ec31c4910da7ec54fe3f07a663ea1ac33e838517f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitSearchScan",
+   "digest": "ac4f74a6847b28c85d6d408e2c13f03ee392d6a46a51dd8dbe915ec596913750"
+  }
+ ]
 }

@@ -25,10 +25,102 @@ internal sealed class LiveProcess : IDisposable
     private readonly string _command;
     private readonly BlockingCollection<string> _stdout = [];
 
+    /// <summary>The stderr pump (<see cref="StreamPump"/>). A wait for the program's end also waits for it, as
+    /// <c>Process.WaitForExit()</c> waited for the event reader it replaces, so <see cref="Stderr"/> after a wait holds
+    /// everything the program wrote (kb/Work PB6706).</summary>
+    private Task _stderrPump = Task.CompletedTask;
+
+    private readonly HostCpuTimes? _hostAtStart = HostLoad.Sample();
+
     private LiveProcess(Process process, string command)
     {
         _process = process;
         _command = command;
+    }
+
+    /// <summary>
+    /// Start <paramref name="psi"/> and take its FIRST stdout line, the line it prints before the test has sent it anything
+    /// (a holder's <c>HELD 00</c>). ⛔ THE OBSERVER'S RETRY RULE ON A LIVE PROCESS'S START (kb/Work PB6076; ProcessObserver's
+    /// <c>ObserveWithRetry</c>, DESIGN-test-build-ci.md's ProcessObserver row): a first line that does not come within one
+    /// harness unit is a start that was not observed, not a failed assertion; the process is killed and started once more,
+    /// serialized with every other retry (<see cref="ProcessObserver.RetryGate"/>), so the retry gets the quietest machine
+    /// the run can offer, and only a second miss is the non-observation, naming both attempts' processor time and the
+    /// host's load. A start that ends before its first line returns null, as <see cref="ReadLine"/> does.
+    /// <para>Only the first line: nothing was exchanged yet, so a second start measures what the first would have. A
+    /// process killed before its first line held its files only for the life of its process (the holder's lock dies with
+    /// it, <c>RunUnitProcessBoundaryTests.AKilledHoldersLockDiesWithItsProcess</c>).</para>
+    /// </summary>
+    public static LiveProcess StartExpecting(ProcessStartInfo psi, out string? firstLine)
+    {
+        var (live, line) = FirstLineWithRetry(ProcessObserver.CommandLine(psi), () =>
+        {
+            var p = Start(psi);
+            return (p, p.TryFirstLine(ObservationBudget.UnitMs));
+        });
+        firstLine = line;
+        return live;
+    }
+
+    /// <summary>One outcome of waiting for a first line: <c>Observed</c> with its <c>Line</c> (null: the process ended
+    /// first), or not, with what the process and the host did (<c>Detail</c>).</summary>
+    internal readonly record struct FirstLine(bool Observed, string? Line, string Detail);
+
+    /// <summary>The retry policy of <see cref="StartExpecting"/>, apart from the launch so it is testable without a child
+    /// process and without a clock (the shape of <c>ProcessObserver.ObserveWithRetry</c>): <paramref name="attempt"/> starts
+    /// one process and waits for its first line.</summary>
+    internal static (TProcess Process, string? Line) FirstLineWithRetry<TProcess>(string command,
+        Func<(TProcess Process, FirstLine First)> attempt) where TProcess : IDisposable
+    {
+        var (first, firstLine) = attempt();
+        if (firstLine.Observed) return (first, firstLine.Line);
+        first.Dispose();
+        HarnessLog.Record($"RETRY  {command} :: no first stdout line :: {firstLine.Detail}");
+        ProcessObserver.RetryGate.Wait();
+        try
+        {
+            var (second, secondLine) = attempt();
+            if (secondLine.Observed)
+            {
+                HarnessLog.Record($"RECOVERED  {command} :: its first stdout line came at the retry");
+                return (second, secondLine.Line);
+            }
+            second.Dispose();
+            HarnessLog.Record($"NON-OBSERVATION  {command} :: no first stdout line :: {secondLine.Detail}");
+            throw new HarnessNonObservationException(
+                "⛔ HARNESS NON-OBSERVATION — this is NOT a value mismatch and NOT a compiler verdict.\n" +
+                $"  command : {command}\n" +
+                $"  attempt1: no first stdout line — {firstLine.Detail}\n" +
+                $"  attempt2: no first stdout line — {secondLine.Detail}\n" +
+                $"  budget  : {ObservationBudget.UnitMs} ms per attempt (WISEOWL_COBOL_RUN_TIMEOUT_MS)\n" +
+                $"  The process never printed its first line, so NOTHING was learned about the program under test (plan §11 A12;\n" +
+                $"  the observation log at {HarnessLog.Path}).");
+        }
+        finally { ProcessObserver.RetryGate.Release(); }
+    }
+
+    /// <summary>Wait up to <paramref name="ms"/> for the first line (<see cref="StartExpecting"/>).</summary>
+    private FirstLine TryFirstLine(int ms)
+    {
+        if (_stdout.TryTake(out var line, ms)) return new(true, line, "");
+        if (_stdout.IsCompleted) return new(true, null, "");
+        return new(false, null, $"none within {ms} ms; {Load()}{Environment.NewLine}{Report()}");
+    }
+
+    /// <summary>What the process and the host did since its start, for a non-observation: its own processor time (near zero
+    /// is blocked or starved, near the wait is spinning) and the host's load (kb/Work PB3108's diagnosis, the observer's).</summary>
+    private string Load()
+    {
+        string own;
+        try
+        {
+            own = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"it had used {_process.TotalProcessorTime.TotalSeconds:0.0} s of processor time itself (its children not counted)");
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            own = $"its processor time is not readable ({e.GetType().Name})";
+        }
+        return $"{own}; {HostLoad.Describe(_hostAtStart, HostLoad.Sample())}";
     }
 
     /// <summary>Start <paramref name="psi"/> with all three standard streams redirected and its stderr drained.</summary>
@@ -48,14 +140,27 @@ internal sealed class LiveProcess : IDisposable
         var process = Process.Start(psi)
                       ?? throw new HarnessNonObservationException($"Process.Start returned null for '{psi.FileName} {psi.Arguments}'");
         var live = new LiveProcess(process, $"{psi.FileName} {psi.Arguments}");
-        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (live._stderr) live._stderr.AppendLine(e.Data); };
-        process.BeginErrorReadLine();
-        _ = Task.Run(live.PumpStdout);
+        // Both streams are read on threads of their own, never the thread pool (kb/Work PB6641: a pool read waits behind
+        // the tests that block the pool, and the child hangs in a full pipe).
+        live._stderrPump = StreamPump.Run(live.PumpStderr, "live stderr");
+        _ = StreamPump.Run(live.PumpStdout, "live stdout");
         return live;
     }
 
     /// <summary>Reads the program's stdout into a queue for as long as it runs, so a line the test never asked for is still there to report when another step
     /// of the test finds nothing to observe (kb/Work PB6134: the diagnosis of a hang between two processes needs both processes' output).</summary>
+    private void PumpStderr()
+    {
+        try
+        {
+            while (_process.StandardError.ReadLine() is { } line) lock (_stderr) _stderr.AppendLine(line);
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            // the process was killed or disposed under the read: stderr is over
+        }
+    }
+
     private void PumpStdout()
     {
         try
@@ -88,7 +193,7 @@ internal sealed class LiveProcess : IDisposable
         string everyone = string.Join(Environment.NewLine, (Companions ?? [this]).Select(p => p.Report()));
         throw new HarnessNonObservationException(
             $"⛔ HARNESS NON-OBSERVATION — no stdout line from '{_command}' within {ObservationBudget.UnitMs} ms "
-            + $"(WISEOWL_COBOL_RUN_TIMEOUT_MS); this is NOT a value mismatch and NOT a compiler verdict.{Environment.NewLine}{everyone}");
+            + $"(WISEOWL_COBOL_RUN_TIMEOUT_MS; {Load()}); this is NOT a value mismatch and NOT a compiler verdict.{Environment.NewLine}{everyone}");
     }
 
     /// <summary>The program's next stdout line; a program that exited without printing it fails the test with its stderr.</summary>
@@ -118,6 +223,7 @@ internal sealed class LiveProcess : IDisposable
     {
         try { _process.StandardInput.Close(); } catch (IOException) { /* it exited first */ }
         _process.WaitForExit();
+        _stderrPump.GetAwaiter().GetResult();
         return _process.ExitCode;
     }
 
@@ -131,6 +237,7 @@ internal sealed class LiveProcess : IDisposable
             try { _process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* already gone */ }
         }
         _process.WaitForExit();
+        _stderrPump.GetAwaiter().GetResult();
     }
 
     public void Dispose()

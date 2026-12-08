@@ -101,5 +101,12 @@
   "evidence": "Read ReportWriterBinder.BindSuppress: SR1 resolved by ctx.Enclosing.Declarative?.ReportGroup (lexical containment, no edition arm). Probes at --std 85: refute-1985-086/src/sp_err.cob (SUPPRESS PRINTING in a USE AFTER STANDARD ERROR declarative) -> error COBOL1581, refused as SR1 requires; src/sp_para2.cob (bare SUPPRESS in the SECOND paragraph of a USE BEFORE REPORTING section, reached by GO TO) -> exit 0, 'N 1 LC 00 / N 2 LC 01 / N 3 LC 02': the group is suppressed and LINE-COUNTER not advanced. LINE SEQUENTIAL refused at 85 (COBOL0900), an incidental edition gate. cite.py: OK §1985:XIII.4.6.3 SR1 'may only appear in a USE BEFORE REPORTING procedure'; OK §1985:XIII.4.6.4 GR1 'inhibits presentation only for the report group named in the USE procedure'. Optional-word convention: line 6563 of the 1985 text (uppercase not underlined = optional). The format is the same at 2023; no later phrase to refuse.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSuppress",
+   "digest": "21435a4f17e2932ec122e063fc9f0b23c515655f1dfa02264c1fca43d8986695"
+  }
+ ]
 }

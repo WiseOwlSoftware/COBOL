@@ -127,5 +127,17 @@
   "evidence": "Read CobolIntrinsics.Float.cs#Variance: the binary64 body is two-pass (mean, then sum of (x-mean)^2 / n), so no cancellation. VRF.cob/VRD.cob at 85 = 2023: 100000000.1/.2/.3 exact, via NUMVAL, via MEAN, via expressions -> 0.006666666; SQRT(1E16), SQRT((1E8+1)^2), SQRT((1E8+2)^2) (binary64 path) -> 0.666666666, four values -> 0.1875, STANDARD-DEVIATION -> 0.816496580; same values -> 0. VRB.cob: TE(ALL) with 0 -> 1.5, TE(ALL) TE(ALL) -> 2.25, ODO N=1 single and doubled -> 0 (RV3), 14/9 ROUNDED 1.555555556 / truncated 1.555555555. VARIANCE(0 999999997) into 9(18) = 249999998500000000 where the exact value is 249999998500000002.25: the result is narrowed to binary64 once; the 1985 rule asks only for 'the approximation of the variance' and leaves the precision to the implementor, so this is within the rule (noted, not overturning). cite.py: OK §1989:A.2.45.4 RV2; OK §1989:A.2.41.4 RV2 'This quantity is divided by the number of values'; OK §1989:A.2.45.4 RV3; OK §1989:A.2.3 (GR2).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#ExactListBodies",
+   "digest": "7a6ac7e0b0f2b0bd1339960f4f8f0315c533af324943e641444d2daf3d465bee"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderDec",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+   "digest": "7d946496174320dc67987b55f78ea161209b083999992bdb6a8388edc5924f16"
+  }
+ ]
 }

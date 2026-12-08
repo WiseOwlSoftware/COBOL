@@ -70,5 +70,12 @@
   "evidence": "Probe src/s1.cob (s1-001): DYNAMIC access (the reader probed sequential only) RECORD VARYING DEPENDING ON XL: area 'K001QQZZZZ', XL 7; successful START KEY GREATER THAN X-KEY -> 'D1=00 K001QQZZZZ 07' (area and XL unchanged), the following READ NEXT delivers K002 length 10; failed START on the alternate key value ZZ with no INVALID KEY phrase (USE ON I-O runs) -> 'D2=23 K002ZZBBBB 10' (area and XL as left). KeyedIoEmitter.cs has no edition read except the registration DialectLevel (lines 62/72). cite.py: 'OK  §1985:IX.4.7.4 GR3  (║4.7.4 General Rules║)  the text is in GR3'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+   "digest": "17de330b7deec6f222f4ae3502d04ed0c14246b7e2eb9b28f32b1901aba7cd4d"
+  }
+ ]
 }

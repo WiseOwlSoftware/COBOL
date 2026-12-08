@@ -106,7 +106,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 - **READ / RETURN** go through ONE store, `SequentialIoEmitter.EmitRecordAreaStore`: the character half takes the
   area image (a group record distributes it through `FromImage`; an ELEMENTARY record — a record description entry
   may be one elementary item of any usage — decodes its own representation from the bytes through
-  `ReceivingStore.StorageArea`, the receiving inverse of `OperandText.AsStorageImage` that GR4's group MOVE into an
+  `ReceivingStore.StorageArea`, the receiving inverse of `StorageImage.Of` that GR4's group MOVE into an
   elementary receiver also rides, kb/Work PB1556); each out-of-line record takes the CURRENT RECORD at its own length
   (`RecordArea.CurrentRecord`, written only through `NoteRecordRead` beside `LastReadLength`; a RETURN's
   returned image is already that). A variable-length group decomposes it through its generated
@@ -120,14 +120,14 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   exact inverse of the composer for one variable-length member, the earlier component taking the excess for
   several when the record carries no extent table); a dynamic-length record takes the record as its content
   (§2023:8.5.1.10.4); a pointer record is not reached.
-- **WRITE / REWRITE / RELEASE** send `OperandText.RecordSendImage`, which is `OperandText.RecordAreaImage` — whose
+- **WRITE / REWRITE / RELEASE** send `RecordAreaImage.SendImage`, which is `RecordAreaImage.Of` — whose
   out-of-line arms are the contiguous `CurrentImage()` of a variable-length group
   (`PlaceRenderer.VarGroupCurrentImage`), a dynamic-length record's content, and the zero-length image of a pointer
   record — except that a record holding a member that names a DYNAMIC LENGTH STRUCTURE is sent in its MEDIUM form
   (below).
 - **THE EXTENT TABLE** (kb/Work PB1053; CONFORMANCE.md §3 D-FRA (v)). With two or more variable-length components
   the contiguous image cannot be inverted, so a variable-length group record is sent beside
-  `OperandText.RecordAreaExtents` — the generated `CurrentExtents()` (`CobolContiguousLayout.ExtentsOf` over
+  `RecordAreaImage.Extents` — the generated `CurrentExtents()` (`CobolContiguousLayout.ExtentsOf` over
   `AsVarImage()`), or `StorageCell.ContiguousExtentsAt` for a cell-backed group, arm for arm the twin of the image
   (`PlaceRenderer.VarGroupCurrentExtents`). It is a `RecordExtents` (each component's fixed-run offset and current
   length) passed as the named `areaExtents` argument of `CobolFile.WriteShared` / `RewriteShared` /
@@ -153,13 +153,13 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   back — the frame's extent table keeps describing the STORED image, so `Describes`, `Position` (a key behind a
   structured member), the sort store, `ToFixedForm` (each member at its maximum EXTENT, length field and delimiter
   included) and the READ landing need no second rule. The layout of each member is a `CobolDynStructure`
-  (`FileModel.StructureOf` is the one reader that turns a declaration into it), carried by the record type's layout as
-  `Structure` codes. **The send channel** is `OperandText.RecordSendImage` / `RecordSendExtents` (WRITE, REWRITE, RELEASE,
+  (`RecordLayout.StructureOf` is the one reader that turns a declaration into it), carried by the record type's layout as
+  `Structure` codes. **The send channel** is `RecordAreaImage.SendImage` / `RecordAreaImage.SendExtents` (WRITE, REWRITE, RELEASE,
   and the keyed READ / START / DELETE whose key is read out of the same image) — `RecordAreaImage` stays the procedural
-  contiguous view and is what READ INTO sends; a record with no structured member (`FileModel.CarriesStructure`)
+  contiguous view and is what READ INTO sends; a record with no structured member (`RecordLayout.CarriesStructure`)
   answers the same strings as before, so nothing else renders differently. A dynamic-length ELEMENTARY record has no
   extent table (its image is its one component), so its structure alone says where the data ends on a READ
-  (`CobolDynStructure.UnframeWith`, in `EmitOutOfLineInto`). **Sizes include the structure:** `FileModel.MaxDynamicExtent`
+  (`CobolDynStructure.UnframeWith`, in `EmitOutOfLineInto`). **Sizes include the structure:** `RecordLayout.MaxDynamicExtent`
   and `MinExtent` add each structured member's length field and delimiter (the record on the medium physically
   contains them, §2023:13.18.43.4 GR8), so GR9 / GR10, `RecordMax`, `VaryMin` / `VaryMax`, the key windows
   (`RecordLayout.KeyWindowOf`) and the §2023:13.18.43.3 SR3 / SR4 comparisons all count them from that one place; the
@@ -221,7 +221,7 @@ PB1053).
 
 ### D7. The serialized record image of a MIXED-USAGE record (fixed-point BINARY/PACKED leaves beside string-stored leaves) is the generated `AsImage()`/`FromImage()` image — each such leaf contributes its TRUE BYTES (radix-2 two's complement or BCD, exactly `PicInfo.StorageWidth` of them), and a SORT/MERGE key over it is decoded from that byte window through the key leaf's own profile.
 
-**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `OperandText.AsStorageImage` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
+**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `StorageImage.Of` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
 
 **Rejected alternatives.** (1) A fixed-width ZONED DIGIT image per binary/packed leaf (`Pic.Digits` characters, trailing-overpunch sign — the form this decision carried before the V59 re-base): it contradicted the compiler's own pinned widths (`BYTE-LENGTH` and `LENGTH` of one group disagreed) and wrote a `PIC 9(4) COMP` to disk as the ASCII digits, a second representation beside the byte form every other boundary uses; full reasons in `DESIGN.md` §14.4's named losers. (2) A sign form of the key descriptor distinct from the leaf's profile (a retired `PicInfo` member carried it): with the image equal to the bytes there is nothing for it to differ from, and a second description of the same bytes is exactly how a key comes to sort by the wrong sign convention, silently. (3) Leading-separate-sign images (width = Digits+1 — would change `ImageWidth` and every offset computation).
 
@@ -1374,7 +1374,9 @@ CLAUSE it is stated about (`FileKeyRole`, whose `Entry` member is the rule state
 predicates (precondition · violation · message), an optional diagnostic code and the `EditionWindow` of the editions that print it
 (`FileControlKeyRule.Window`, every edition by default). Each row type is its own file beside the table (`FileControlKeyRule`, `FileKeyRole`,
 `FileKinds`, `FileKeyOperand`, `FileFormats`, `EntryClause`, `RequiredClause`), and `FileKeyOperands` materializes the operands a role
-contributes (kb/Work PB6474). `FileControlBinder.ResolveFiles` calls `Screen(file, Edition)` once per declared
+contributes (kb/Work PB6474). Two jobs sit beside the table in files of their own (kb/Work PB6502): `FileEntryFormats` answers which
+§2023:12.4.5.1 format an entry specifies (`EntryClauses`, the `…Marker` readers, `RequiredClauses`), and `FileControlKeyScreen` is the
+driver. `FileControlBinder.ResolveFiles` calls `FileControlKeyScreen.Screen(file, Edition)` once per declared
 file, after the keys resolve. The rows in force at an edition are ONE filter, `RulesFor`: the rows whose window holds the edition, less the 2023
 rows a held row restates; no arm names an edition year. A rule COBOL-85 states differently is a row of the companion `Rules1985` group, windowed
 below COBOL-2002 (§1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3, a key naming a group that holds an OCCURS DEPENDING ON table, kb/Work PB5445); A 1985 row that is the SAME obligation as a 2023 row under the 1985 numbering and wording (the SR2 category and location rows of both key clauses, §1985:IX.2.7.3 SR2 and §1985:IX.2.5.3 SR2) names it in `Supersedes`, and `RulesFor` drops the superseded 2023 row where the 1985 row is in force (`FileControlKeyRule.Replaces`), so a refusal at `--std 85` cites the rule its edition prints (kb/Work PB5361). The 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2): that rule is the 1985 row `1985-SR-XI.2.3.3-2` over each clause written past ASSIGN (`FileKeyRole.ClauseBeyondAssign`, screened first), and the 2023 rows of the sort-merge sentences are windowed from 2002 (kb/Work PB5071). COBOL-2002's wider "variable-length data item" (§2002:13.16.36.3 GR8) is the `Rules2002` catalog, screened at 2002 alone. The `Rules2014` catalog restates the three OCCURS bans at COBOL-2014, whose key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1 and its siblings), so a key naming a table element is §2014:8.4.1.2.2 SR5's unsubscripted table element reference. A restating row (`Of1985`, the 2014 rows) takes its file kinds, role, precondition and violated predicate from the 2023 row it `Supersedes` (`FileControlKeyRules.Restating`), and carries only its own id, citation, quoted rule and message; `FileControlKeyRuleDriftTests` re-derives each 2014 row from `specs/ISO_COBOL_2014.md` (kb/Work PB6072). One-report-per-file is then a consequence of *where* the screen runs, not a set it
@@ -1417,7 +1419,7 @@ around it when every entry of the format shall specify it: the figure notes say 
 every stacked group is a plain brace (exactly one) or a plain bracket (zero or one). Two clauses open a line
 unbracketed: ASSIGN, in all four formats (rendered, PDF p342-344), and the prime RECORD KEY, in Format 1.
 A requirement a general format states has no numbered rule and no operand, so it is neither a
-`FileControlKeyRule` row nor an `EntryClause`: `FileControlKeyRules.RequiredClauses` holds one
+`FileControlKeyRule` row nor an `EntryClause`: `FileEntryFormats.RequiredClauses` holds one
 `RequiredClause(Face, Printed, Applies, Written)` per such clause, `Printed` the SET of formats that print it
 unbracketed (the kinds of file it is required of follow from it), and `Screen` reports a missing one under
 COBOL5701 at the entry (`FileModel.EntryAt`) before any rule over the clauses that were written.
@@ -1434,7 +1436,7 @@ edition prints is a failing test until it is a row.
 format to a file (Format 1 to an indexed file, Format 2 to a relative one, Format 3 to a sequential or report file,
 Format 4 to a sort-merge file), and every one of them has to know which format an entry SPECIFIES. The only source
 is the four §2023:12.4.5.1 diagrams, and the compiler read them twice — as two hand-written marker lists, one per
-format — before the third and fourth rule arrived. `FileControlKeyRules.EntryClauses` is the one list: a row per
+format — before the third and fourth rule arrived. `FileEntryFormats.EntryClauses` is the one list: a row per
 clause that is not in all four formats (`EntryClause(Face, Carried, Written)`, `Carried` the SET of `FileFormats`
 that print it), and `FileControlKeyRuleDriftTests.EveryEntryClause_IsCarriedByExactlyTheFormatsThatPrintIt`
 re-reads the printed diagrams on every run and fails a row whose set disagrees. A clause printed in exactly one
@@ -1670,7 +1672,7 @@ implicit move of every INTO phrase to bind time, and an operand is a bind-time o
 it; the invariant is unchanged and only its address is. A FIXED-length
 file keeps the plain record-area operand, because §2023:13.18.43.4 GR6 makes its current record the whole area, the
 short-final-record '04' case of §2023:14.9.30.4 GR14 included (there the area right of the last valid character is
-*undefined*, not short). `OperandText.CurrentRecordImage` renders it once, as
+*undefined*, not short). `RecordAreaImage.CurrentRecord` renders it once, as
 `CobolString.RefMod(<the ONE record-area image channel>, 1, <the GR16 count>, allowZeroLength: true)`.
 
 ⛔ **Where the RECORD clause sizes the record larger than every record description** (kb/Work PB5785 —
@@ -1679,7 +1681,7 @@ description; §2023:13.18.43.3 SR3 and §1985:VII.3.8.3 SR1 allow the shorter de
 description-wide leading part of the record, yet §2023:13.18.43.4 GR6/GR7 give every record the clause's size and
 §2023:14.9.30.4 GR4b (§1985:VII.4.4.4 GR8b) moves THE CURRENT RECORD sized by the clause. The sender is then a
 `BoundCurrentRecord` even for a Format 1 file (designated an alphanumeric group move: it is no one data item the
-descriptions define), and `CurrentRecordImage` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
+descriptions define), and `RecordAreaImage.CurrentRecord` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
 RETURN, `CobolSort.LastReturnedImage`) instead of the area image. The record is within the file's fixed attributes, so
 the status stays 00 (§1985:VII.1.3.5 GRL2.1b) and GR14/GR15's truncation-and-04 has nothing to act on; an in-range
 record is never cut to the largest description. Format 3 and a file with a variable-length record are excluded (GR18;
@@ -1794,7 +1796,11 @@ answer -1 when a procedure ran and completed normally and -3 when none applied (
 bool), and the transfer passes `__verbRule` so a fatal status under EC-I-O checking is the verb's to dispose of
 (§2023:14.6.13.1.3 GR2 precedes 5)/7)). A terminated statement performs none of its remaining implicit functions, so a
 GIVING file whose WRITE terminated it is still open afterwards (determination in `docs/CONFORMANCE.md` §3).
-`SortTransferRuleDriftTests` pins every cell and that the hook is reached from ONE place in the emitter. Witness:
+The table has an edition axis: the two MERGE cells that terminate on a nonfatal status with no USE procedure completing
+normally (GR7 a), GR12 b)) are 2002 text with no 1985 counterpart, so at `--std 85` they continue and the GIVING file is
+closed as if by CLOSE (§1985:XI.4.1.4 GR11c; `DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer`, VCR row
+7.139, kb/Work PB6755; D-SORT-IMPLICIT-TRANSFERS (e)).
+`SortTransferRuleDriftTests` pins every cell at every edition and that the hook is reached from ONE place in the emitter. Witness:
 `2002/pb993_sort_merge_transfer_termination` (nine legs, one per cell family).
 
 **Before the table, the question every explicit I-O statement asks (kb/Work PB2700; DOC-A.1-103).** The table is what
@@ -1991,7 +1997,7 @@ not two. Diagnostics: COBOL1994 (admissibility), COBOL1995 (the strong-receiver 
   condition, so the specific one speaks and the general one is silent.
 - **The root cause was one rule written down twice, and the fix was to write it once.** §2023:13.18.29.4 GR3 — what an
   *alphanumeric group item* IS — lived in `ItemCategory.Admits` as `item.IsGroup` (the structural conjunct alone)
-  and, separately and completely, in a private `DataBinder.GroupValue.IsAlphanumericGroup`. The incomplete copy is
+  and, separately and completely, in a private `IsAlphanumericGroup` of the group-level VALUE screen. The incomplete copy is
   the one three existing rules read, so §2023:12.4.5.2 SR7 (`ASSIGN … USING`) and the record keys of §2023:12.4.5.12.3 SR2 /
   §2023:12.4.5.6.3 SR2 each admitted a strongly-typed or variable-length group. `ItemCategory.IsAlphanumericGroup` is
   now the one spelling, GR3's three conjuncts, and `ItemCategory.Face` names the two exclusions out loud — it used
@@ -2046,7 +2052,7 @@ literals — compiled clean at 85, 2002, 2014 and 2023, and the program learned 
 inverted range makes EVERY write unsuccessful, so the runtime report is also unusably late (kb/Work PB721).
 
 **Where it lives, and why not at the clause.** `src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs`, called from
-`FileControlBinder.ResolveFiles` immediately after `FileControlKeyRules.Screen`. D19's two-site criterion decides it:
+`FileControlBinder.ResolveFiles` immediately after `FileControlKeyScreen.Screen`. D19's two-site criterion decides it:
 SR3 and SR4 need a RESOLVED quantity — §2023:13.18.43.4 GR8's byte count of a record description, whose summation
 reads occurrence counts, redefinition targets, group usage and the §2023:8.5.1.6.3 bit layout — and none of that is
 settled while the file description entry is being read. SR5 and SR9 are decidable from the clause alone, but they
@@ -2104,6 +2110,31 @@ record is completely defined in the record description entry"*, so the standard 
 descriptions by integer-4 and integer-5. Inventing one would reject legal source, and
 `conformance:cases/13.18.43-RECORD/pb721-record-contains-inverted-range` asserts the record draws nothing while the clause is
 reported.
+
+**The minimum record size "specified for the file" is one member, `FileModel.SpecifiedMinRecordSize`** (kb/Work
+PB6682, PB6770): the x of the indexed key rules (§1985:IX.2.7.3 SR4, §1985:IX.2.5.3 SR5, §2023:12.4.5.12.3 SR4) and of
+the SORT/MERGE key rule (§1985:XI.4.4.3 SR4f), read by `FileControlKeyRules.BeyondMinimum` and `SortMergePhraseBinder`.
+It is the clause's own lower integer where that integer bounds a WRITE (format 2; format 3 from 2002, §2023:13.18.43.4
+GR19), else the descriptions' smallest (GR9). At `--std 85` a format 3 integer-4 bounds nothing (`BoundsEnforced`
+false, kb/Work PB5197) and *"the size of each data record is completely defined in the record description entry"*
+(§1985:VII.3.8.4 GR14), so a record described smaller than integer-4 is written at its own size, and the minimum is the
+smaller of integer-4 and the smallest record described, each record sized as GR15 sizes a format 3 record (its variable
+length items at their maximum, `RecordSizeRange`, kb/Work PB5731): a key such a record lacks is refused at compile time.
+GR15's next sentence, *"This sum may be different from the actual size of the record"*, refers to the representation
+rules (Selection of Character Representation, SYNCHRONIZED, USAGE), not to OCCURS DEPENDING ON.
+
+**At `--std 85` a format 3 record of a keyed file is released no shorter than x, `FileModel.ReleaseFloor`** (kb/Work
+PB6827). The connector carries format 3 records at variable length (§1985:VII.3.8.4 GR13 is the implementor's choice), so an
+OCCURS DEPENDING ON record goes out at its current occurrences (§1985:II.2.1.4.2), which can end before a key x admitted
+(RECORD CONTAINS 57 TO 60, a table OCCURS 1 TO 10 in a record of 12 characters at N = 1, the key at 20..24). The WRITE of
+an indexed file keys the record by *"the contents of the record keys"* (§1985:IX.4.9.4 GR11) as the program set them
+(GR13), and 1985 gives a format 3 record no boundary violation ('44' is the RECORD IS VARYING clause's,
+§1985:IX.1.3.4), so a WRITE or REWRITE of an indexed file and a RELEASE to a sort-merge file send a record shorter than
+x at x, with the record area's content past its occurrences (D-WRT1, `FileModel.TransfersPastRecord`;
+`SequentialIoEmitter.FloorLengthArg` renders the length). Sent cut short, the record was keyed by spaces: distinct prime
+keys answered 22 and a READ by the key 23, and a sort ordered on spaces. x never exceeds the record's GR15 size, and a
+record already as long as x is sent at its own size, so a sequential or relative file and every record that holds its
+keys keep the variable length records GR13 allows.
 
 **SR7 and SR8 need no row, and the absence is DERIVED.** §2023:5.5 SR1 — *"When the term 'integer-n' (n = 1, 2, …) is
 used in a general format and associated rules, it refers to a fixed-point integer literal that shall be unsigned
@@ -2533,7 +2564,7 @@ every edition (COBOL6847 at the first entry that differs from the first describe
 (`FileEntryIdentity.Of`, the segments joined into `FileModel.SelectFingerprint`). A segment added for a new clause is checked by both,
 and a clause an edition does not have leaves its segment empty in every entry, so no row carries an edition window. The externality
 conjunct reads `DataItem.ExternalItemIdentity` (a model member, so the emitter no longer calls the binder driver): RELATIVE KEY at
-every edition, PADDING CHARACTER's data-name-1 where the clause exists, FILE STATUS and LINAGE at 2023. The identity is the item's STORAGE as well as its name (kb/Work PB5857): the external record (its externalized name, `DataItem.ExternalizedRecordName`, §2023:13.18.22.4 GR5) and the item's own name, never the names of the groups between them, which each program may describe its own way (§1985:X.4.5.4 GR2; kb/Work PB5888), its character offset in the external record (`RecordLayout.OffsetOf`, the offset the RECORD KEY segment carries) and its width, because the items "shall refer to the same corresponding storage" (`§2023:14.8.4.2`; `§1985:VIII.2.4.4 GR8`'s "that same external data item"); a same-named item at other character positions is another item, refused at compile time and mismatched at run time alike. The PADDING CHARACTER clause
+every edition, PADDING CHARACTER's data-name-1 where the clause exists, FILE STATUS and LINAGE at 2023. The identity is the item's STORAGE as well as its name (kb/Work PB5857): the external record (its externalized name, `DataItem.ExternalizedRecordName`, §2023:13.18.22.4 GR5) and no name below it, neither the groups between nor the item's own (each program describes the subordinate entries its own way, §1985:X.4.5.4 GR2, and §1985:II.6.2.2.2 holds that "References to an external object from different programs using separate descriptions of the object are always to the same object"; kb/Work PB5888, PB6771), its character offset in the external record (`RecordLayout.OffsetOf`, the offset the RECORD KEY segment carries) and its width, because the items "shall refer to the same corresponding storage" (`§2023:14.8.4.2`; `§1985:VIII.2.4.4 GR8`'s "that same external data item"); a same-named item at other character positions is another item and a differently named one at the same positions is the same item, refused at compile time and mismatched at run time alike. The PADDING CHARACTER clause
 is captured (`FileModel.Padding`, `FileControlBinder.CapturePadding`) for its syntax rules and its segment; it changes no I-O. **The file DESCRIPTION
 entries** (kb/Work PB5300): `FileDescriptionIdentity.Rules` is the same table for the FD, one row per 1985 clause that states its own
 agreement (LABEL RECORDS §1985:VII.3.6.3 GR4, BLOCK CONTAINS §1985:VII.3.3.3 GR5, CODE-SET §1985:VII.3.4.4 GR3, LINAGE §1985:VII.3.7.4 GR11, RECORD §1985:VII.3.8.4 GR2 (kb/Work PB5387), VALUE OF
@@ -2586,15 +2617,27 @@ program-visible read already passes the registry; a projection at the producers 
 statement, and a status added later would leak until someone remembered it. `IoStatus1985Tests` enumerates every
 `FileStatusCode` constant by reflection and requires each, on each organization, to report a value of the 1985 lists or a
 documented 9x of the same class, so a new constant fails the build until it has its 1985 answer. The 9x values are the
-conformance statement's section 3.13. 2002 and later report the condition unprojected (2002 is the owner's frozen edition:
-its own lists are not judged here).
+conformance statement's section 3.13.
+**At COBOL-2002 and COBOL-2014 (kb/Work PB5900).** `§2002:9.1.12` lists every condition of the runtime but the four
+COBOL-2023 adds ('06' and '09', `§2023:9.1.13.2 GR5` and `GR7`; '62', `§2023:9.1.13.9 GR2`; '71', `§2023:9.1.13.10 GR1`),
+and `§2014:9.1.12` the same values; a condition the implementor adds is a 9x that "shall not duplicate any condition
+specified by the I-O status values 00 through 61" (`§2002:9.1.12.9 GR1`). So `FileConnector.ProgramStatus` reports
+those four through `IoStatus2002.Report`, by the value COBOL-85 reports each by (`IoStatus1985.OwnValues`, the one table:
+'71' → '99', '62' → '98', '06' → '04', '09' → '00'), and every other condition as it is, through
+`DialectBehavior.IoStatusValuesOutside2002List` (VCR row 7.137); from COBOL-2023 the condition is reported unprojected. The
+reachable one is '71', a WRITE or REWRITE of a record holding a character outside the line set on a file the
+implementor-name LINE-SEQUENTIAL frames; before 2023 the READ already gives '04' and '00' (`LineSequentialFileRules`,
+kb/Work PB5903) and DELETE FILE is 2023 syntax. '99' raises EC-I-O-IMP, a name the edition has, where '71' raised
+EC-I-O-RECORD-CONTENT, which neither 2002 nor 2014 defines. `IoStatus2002Tests` re-reads both editions' lists from their
+transcriptions and requires every `FileStatusCode` constant to be listed, a 9x, or projected to a listed value or a
+documented 9x of the same class and criticality.
 
 ## C# mapping
 
 > Backend neutrality (G4; SSOT §18 #23): everything semantic in this section — FILE STATUS capture, the AT END /
 > INVALID KEY branch, READ INTO / WRITE FROM expansion, the prologue registrations — is a structured BOUND-TREE form;
 > this section shows the primary RoslynBackend rendering. The future CilBackend renders the SAME bound nodes behind
-> `ICodeGenBackend` with its own private lowering; no bound node carries pre-rendered C# text.
+> `CodeGenBackend` with its own private lowering; no bound node carries pre-rendered C# text.
 
 An FD record CUST-REC with CUST-ID PIC 9(5), CUST-NAME PIC X(20), CUST-BAL PIC S9(7)V99 COMP-3 maps to a public record struct CUST_REC holding public long CUST_ID, public string CUST_NAME, public long CUST_BAL, where CUST_BAL is the UNSCALED long (scale 2 is compile-time metadata per the owner numeric lock; no decimal). The record area is a single field of that type in the program class. The connector is a public sealed generic FileConnector of TRec exposing Open, Close, Read, ReadPrevious, ReadByKey, Write, Rewrite, Delete, Start, SetKey, plus properties CurrentSlot, LastRecordLength, EndOfPage, and LastStatus. There is NO program-supplied key parameter; the key is the current value of the typed RECORD KEY or RELATIVE KEY field. The codec is a generated IRecordCodec exposing Serialize, Deserialize, PrimeKey, AlternateKey, FixedLength, MinLength, MaxLength, and CodeSet. Stores: the sequential connector uses a StreamReader or StreamWriter for line-sequential and a FileStream for record-sequential with a 4-byte little-endian length prefix for varying; the relative connector uses a sorted dictionary from int slot to byte image with 0xFF gaps; the indexed connector uses a sorted dictionary from CobolKey to byte image as the sole source of truth, with alternates derived on demand and a PER-KEY release ordinal for duplicate ordering. The run-unit prologue emits one registration per SELECT plus AddAlternateKey calls. After each I/O verb the compiler stores the connector LastStatus into the FILE STATUS item then branches AT END or INVALID KEY on the first char (1 at-end, 2 invalid-key, 3 4 7 9 fatal to a USE declarative). READ INTO lowers to Read plus a typed MOVE OF THE CURRENT RECORD (D21 - the record area sliced to the 13.18.43.4 GR16 byte count, and an alphanumeric group move when the FD carries a RECORD IS VARYING clause); WRITE FROM lowers to an ordinary typed MOVE plus Write; both moves are BOUND, not synthesized at emission (D23), so the emitter renders a BoundMove the MOVE binder already screened; a sequential RELATIVE WRITE or READ NEXT MOVEs CurrentSlot back into the RELATIVE KEY field.
 
@@ -2727,13 +2770,13 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   the key of reference"*), the KEY. data-name-1's whole role is to name that key and, through GR17 b) (*"the
   length specified in the LENGTH clause, if specified, or else the length of record-key-name-1, if specified, or
   else the length of data-name-1"*), to supply a default length; it is never itself the source. So
-  `KeyedIoEmitter.EmitStart` sends `OperandText.RecordSendImage` of `PlaceBuilder.RecordArea(file)` and
+  `KeyedIoEmitter.EmitStart` sends `RecordAreaImage.SendImage` of `PlaceBuilder.RecordArea(file)` and
   `IndexedConnector.Start` slices the key of reference out of it with `KeyOf(Fit(image), keyIndex)` truncated to
   the GR17 b) count — **the same extraction the random READ (14.9.30.4 GR32) and DELETE (14.9.10.4 GR3) already
   make from the same image**, which is what makes a SOURCE-phrase key's several *parts* (12.4.5.12.4 GR2) fall
   out with no second mechanism. Nothing is padded: the only fill the model admits is the record area's own
   (`FitRecord`, per 14.9.30.4 GR15).
-  **What the old shape cost.** The emitter sent `OperandText.AsStorageImage(sta.Operand)` and the connector
+  **What the old shape cost.** The emitter sent `StorageImage.Of(sta.Operand)` and the connector
   space-padded it to the count. The two readings agree for every temporary area no longer than data-name-1 —
   13.18.33.4 GR3 makes the FD's level-1 entries *"implicit redefinitions of the same area"*, so a generic key's
   own content IS the area's content at those positions — so only `WITH LENGTH` counting PAST the operand told
@@ -2955,7 +2998,7 @@ rule itself stated that the first record would be retrieved"*) and is the regist
 says only that the prior text was missing or unclear, which is a silence, and rows 25/26 are `ref-only`. That
 test is written on the `DialectBehavior` enum itself and in the `VERSION_CHANGE_REFERENCE` legend, because the
 cost of getting it wrong was measured: five NIST programs red on CI and a whole landing dropped.
-(2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `CodeGen/UseTierEmitter`, for all THREE
+(2) **The GR3 a)/GR5 + GR6 b)–e) tier pair is rendered ONCE**, by `Lowering/UseTierEmitter`, for all THREE
 selectors that need it — `DispatchEmitter.__IoCheck`, `EcEmitter.__IoCheckEc` and `ProgramEmitter`'s GR4 b)
 outward GLOBAL walk `__RunGlobalUse`. Both tiers are edition-invariant and the determination above is written
 on that one emitter, so a fourth selector cannot acquire a per-edition guard by copy. That last clause is a TEST, not a hope:
@@ -3067,7 +3110,7 @@ the image of the FROM operand itself**: `MoveBinder.BindFilePhraseRecord` return
 (`BoundWrite.Record`, `BoundRewrite.Record`, the keyed twins) and binds no MOVE. A function value and a reference-modified item are held
 in the intermediate result item `SendingValueTemp.Materialize` provides, and a literal in an item of its own description
 (`SendingValueTemp.MaterializeLiteral`); both stores are pre-ops ahead of the statement. Every emitter then sends
-`OperandText.RecordSendImage(record)` through the one record-area channel (`SequentialIoEmitter.SentRecordImage`); the operand is not one
+`RecordAreaImage.SendImage(record)` through the one record-area channel (`SequentialIoEmitter.SentRecordImage`); the operand is not one
 of the file's records, so `FileModel.TransfersPastRecord` is false and the image is sent as it stands. An operand that IS one of the file's
 records (§2023:14.9.51.4 GR7) takes the record's own path, the area image past a shorter record (D-WRT1), exactly as `WRITE record-name-1`.
 

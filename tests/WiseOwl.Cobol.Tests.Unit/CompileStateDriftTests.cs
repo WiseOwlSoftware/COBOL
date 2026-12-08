@@ -71,6 +71,8 @@ public sealed class CompileStateDriftTests
         ["DirectiveSites"] = "the positions the >>TURN / >>PUSH / >>POP bans read, recorded in the source itself",
         ["Retypes"] = "re-derived from the edition and the words map by the re-parse (FragmentParse.ParseUnit)",
         ["OoClasses"] = "the group's class table: bound, not an input",
+        ["Elements"] = "the group's per-source-element scopes, censuses and entry store (kb/Work PB6234): bound, not an input",
+        ["RepositoryAnswers"] = "the group's REPOSITORY specifier answers over the class table (kb/Work PB6234): bound, not an input",
         ["Repository"] = "the group's resolver: bound, not an input",
         ["SearchSpace"] = "where the build reads the repository, not what the source means",
         ["External"] = "the group's repository provider: bound, not an input",
@@ -117,8 +119,9 @@ public sealed class CompileStateDriftTests
         var words = new CobolWordsMap([new CobolWordsOp(CobolWordsAction.Equate, "DISPLAY", "SHOW", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
         var inputs = new CompileInputs(edition, words, TurnState.Empty,
-            PropagateState.Build([new PropagateEvent(3, true)]), RefModZeroLengthState.Build([new RefModZeroLengthEvent(4, false)]),
-            LeapSecondState.Build([new LeapSecondEvent(5, true)]), DirectiveTimeline<CompilationVariableEvent>.Empty);
+            Propagate: OnOffDirectiveState.Build([new OnOffDirectiveEvent(3, true)]),
+            RefModZeroLength: OnOffDirectiveState.Build([new OnOffDirectiveEvent(4, false)]),
+            LeapSecond: OnOffDirectiveState.Build([new OnOffDirectiveEvent(5, true)]), Variables: DirectiveTimeline<CompilationVariableEvent>.Empty);
 
         var before = inputs.At(3);   // a directive governs the text that FOLLOWS it (ISO §2023:7.3.4 GR5)
         var after = inputs.At(10);
@@ -136,13 +139,13 @@ public sealed class CompileStateDriftTests
             new CobolWordsOp(CobolWordsAction.Undefine, "GOBACK", null, default),
             new CobolWordsOp(CobolWordsAction.Substitute, "ADD", "PLUS", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
-        var again = CobolWordsMap.FromDirectiveText(words.DirectiveText);
+        var again = CobolWordsDirectiveProcessor.ReadRecorded(words.DirectiveText);
         Assert.NotNull(again);
         Assert.Equal(words.DirectiveText, again!.DirectiveText);
         Assert.Equal(words.Synonyms, again.Synonyms);
         Assert.Equal(words.DeReserved.Order().ToList(), again.DeReserved.Order().ToList());
         Assert.Equal(words.Reserved.Order().ToList(), again.Reserved.Order().ToList());
-        Assert.Same(CobolWordsMap.Empty, CobolWordsMap.FromDirectiveText(""));
-        Assert.Null(CobolWordsMap.FromDirectiveText("not a directive\n"));
+        Assert.Same(CobolWordsMap.Empty, CobolWordsDirectiveProcessor.ReadRecorded(""));
+        Assert.Null(CobolWordsDirectiveProcessor.ReadRecorded("not a directive\n"));
     }
 }

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>One registered program or function unit of a run unit (<see cref="ProgramCatalog"/>, which registers it; kb/Work
+/// PB6607): its identity and attributes, its instance factory and cached instance, its activation state and its registered
+/// boundary descriptions. <see cref="ProgramTable"/> activates and cancels it.</summary>
+internal sealed class ProgramNode
+{
+    public required string Path;        // containment path id (OutermostPath / ContainedPath), unique run-unit-wide
+    public required string Name;        // program-name-1 / user-function-name-1 AS WRITTEN — what FUNCTION
+                                        // MODULE-NAME reports (§2023:15.65.4 RV4 determination, CONFORMANCE DOC-A.1-135)
+                                        // and what a diagnostic names. NEVER the AS literal.
+    public required string CallName;    // the name externalized to the operating environment (§2023:8.3.2.2 GRL2.2: the
+                                        // PROGRAM-ID/FUNCTION-ID `AS literal-1` when one is written, else Name.
+                                        // §2023:14.9.4.4 GR3b routes CALL/CANCEL/ENTRY resolution through §2023:8.3.2.2, so
+                                        // THIS is the name they match (per-outermost unique, §2023:8.4.6.3). PB303.
+    public string? ParentPath;
+    public required string Module;      // the registrar of the module that registered it (Cobol.<S>.__CobolModule):
+                                        // what a refused duplicate names (§2023:8.3.2.2; ProgramCatalog.RegisterModule)
+    public bool Initial, Common, Recursive;
+    public required Func<ICobolProgram?, ICobolProgram> Factory;   // parent instance → new instance
+    public ICobolProgram? Instance;     // the cached (last-used) instance; null = initial state on next CALL
+    public Action? StaticReset;         // re-initializes a RECURSIVE unit's STATIC working-storage (§2023:13.5.4 GR1
+                                        // static data lives on the CLASS, not the per-activation instance, so
+                                        // dropping Instance alone cannot realize §2023:14.9.5.4 GR3 / §2023:14.6.2.3.2 for it)
+    /// <summary>A FUNCTION-ID unit — its name is a function-name, invisible to program-name lookups
+    /// (§2023:8.4.6.3 first paragraph; kb/Work PB154).</summary>
+    public bool IsFunction;
+    public int Active;                  // activation depth (GR3f recursion check; GR5 cancel-active check)
+    public bool MainActive;             // one of Active's activations is the run unit's MAIN activation
+                                        // (ActivateMain), which no CALL entered: §1985:X.5.3.4 GR5 forbids a CANCEL
+                                        // only of a program "that has been called" and not exited (kb/Work PB5241)
+    public bool CalledSinceCancel;      // §2023:14.9.5.4 GR7's own predicate — false = "has not been called in this
+                                        // run unit" or "is at present canceled". NOT derivable from Instance:
+                                        // a returned RECURSIVE activation restores a NULL slot while the unit
+                                        // still holds run-state to cancel (kb/Work PB154).
+    public int FormalCount = -1;        // §2023:14.8.2.1 (kb/Work PB133 wave C2b): declared formals; -1 = not registered
+    public int RequiredCount;           // formals minus the TRAILING OPTIONAL run (the omissible tail)
+    public bool ArgMismatchChecking;    // the ACTIVATED half of GR3d's enabled-in-both gate (TURN at PD entry)
+    public BoundaryItem? Returning;     // §2023:14.8.3.3 (kb/Work PB1040): the RETURNING item's registered description; null = none
+    public BoundaryItem[]? Formals;     // §2023:14.8.2 (kb/Work PB165): each formal's registered description, in order; null = none stated
+    public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in REVERSE)
+}

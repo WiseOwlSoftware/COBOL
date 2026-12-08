@@ -73,8 +73,9 @@ public sealed class NameTableOwnershipDriftTests
 
     private static readonly Lazy<(CSharpCompilation Compilation, IReadOnlyList<NameFinding> Findings, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<string> Unresolved)> Product = new(() =>
     {
-        // The whole compiler's sources: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler.
-        CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(),
+        // The whole compiler's sources, its lowering's and its C# back end's: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler,
+        // src/WiseOwl.Cobol.Lowering and src/WiseOwl.Cobol.Backend.CSharp (the compiler's CodeGen folder until kb/Work PB6832, PB6839).
+        CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(), GeneratorManifests(),
             TestRepo.Src("WiseOwl.Cobol.Compiler.SourceGen", "bin", TestRepo.Configuration, "netstandard2.0", "WiseOwl.Cobol.Compiler.SourceGen.dll"));
         Diagnostic[] errors = [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
         IReadOnlyList<NameFinding> findings = NameTableOwnership.Findings(compilation, NameTableShape.Product);
@@ -88,14 +89,32 @@ public sealed class NameTableOwnershipDriftTests
     /// (<see cref="IdentificationAnswerDriftTests"/> too), with the compiler's own source generator run.</summary>
     internal static CSharpCompilation ProductCompilation => Product.Value.Compilation;
 
-    /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler but its build output, in ordinal order, each by its path
-    /// relative to the project.</summary>
+    /// <summary>The additional files the compiler's source generator reads in the build: the Lowering project's base-library member manifests (<c>*.members.txt</c>,
+    /// kb/Work PB6872), each by its path relative to the project and its text.</summary>
+    private static IEnumerable<(string Path, string Text)> GeneratorManifests()
+    {
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
+        foreach (string f in Directory.EnumerateFiles(root, "*.members.txt", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
+            if (!rel.StartsWith("obj/", StringComparison.Ordinal) && !rel.StartsWith("bin/", StringComparison.Ordinal))
+                yield return (rel, File.ReadAllText(f));
+        }
+    }
+
+    /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler, src/WiseOwl.Cobol.Lowering and src/WiseOwl.Cobol.Backend.CSharp but their build output, in
+    /// ordinal order within each, each by its path relative to its project.</summary>
     private static IEnumerable<(string Path, string Text)> CompilerSources()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        // The lowering's and the back end's GlobalUsings.cs are one text (both share the compiler's usings and the Binding alias): one
+        // compilation holds it once, or the alias is declared twice.
+        bool lowersGlobalUsings = false;
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             string rel = Path.GetRelativePath(root, f).Replace('\\', '/');
+            if (rel == "GlobalUsings.cs" && root.EndsWith("Backend.CSharp", StringComparison.Ordinal) && lowersGlobalUsings) continue;
+            if (rel == "GlobalUsings.cs" && root.EndsWith("Lowering", StringComparison.Ordinal)) lowersGlobalUsings = true;
             if (!rel.StartsWith("obj/", StringComparison.Ordinal) && !rel.StartsWith("bin/", StringComparison.Ordinal))
                 yield return (rel, File.ReadAllText(f));
         }

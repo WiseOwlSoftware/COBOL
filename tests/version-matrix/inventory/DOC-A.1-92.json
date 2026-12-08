@@ -2,8 +2,8 @@
  "rule-id": "DOC-A.1-92",
  "rule-digest": "3141348e06db",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-92; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#Display; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs#SenderContext",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-92; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#Display; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#SenderContext",
  "test-ref": "conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text; conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family",
  "editions": "85,2002,2014,2023",
- "notes": "editions 85,2002,2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): a facility that exists at every edition (the COBOL-85 nucleus, I-O, inter-program and SPECIAL-NAMES implementor-names; its arithmetic, the only arithmetic of COBOL-85, is what later editions name native)."
+ "notes": "editions 85,2002,2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): a facility that exists at every edition (the COBOL-85 nucleus, I-O, inter-program and SPECIAL-NAMES implementor-names; its arithmetic, the only arithmetic of COBOL-85, is what later editions name native). retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/MoveEmitter.cs#SenderContext (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

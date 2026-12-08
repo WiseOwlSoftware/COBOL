@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// alphanumeric <c>__COLLATE</c> weights); it drives national relation/condition-name comparisons
 /// (§2023:12.3.6.4 GR11 / §2023:8.8.4.2.9), CHAR-NATIONAL (§2023:15.16.4), and ORD over a national argument (§2023:15.70.4 RV2).</para>
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class NationalCollation : LiteralPhraseCollation
 {
     /// <param name="codes">The specified code units, sorted ascending by code.</param>
@@ -21,6 +22,7 @@ public sealed class NationalCollation : LiteralPhraseCollation
     /// <param name="nextFree">The first position after the specified block (§2023:12.3.7.4 GR7 k3).</param>
     /// <param name="highValue">The sequence's national HIGH-VALUE character (§2023:12.3.7.4 GR8, binder-computed).</param>
     /// <param name="lowValue">The sequence's national LOW-VALUE character (§2023:12.3.7.4 GR9).</param>
+    [GeneratedCodeCallable]
     public NationalCollation(ushort[] codes, ushort[] positions, ushort[] repByPos, int nextFree,
         char highValue = NativeCollatingSequence.HighValue, char lowValue = NativeCollatingSequence.LowValue)
         : base(codes, positions, repByPos, nextFree, highValue, lowValue) { }

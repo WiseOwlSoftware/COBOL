@@ -3,6 +3,7 @@
 using System.Globalization;
 using BenchmarkDotNet.Attributes;
 using WiseOwl.Cobol.Runtime.Collation;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Benchmarks.Collation;
 
@@ -194,7 +195,7 @@ public class CollationBenchmarks
             throw new InvalidOperationException($"MixedPairs holds {MixedPairs.Length} pairs; OperationsPerInvoke says {MixedPairCount}.");
 
         _standard = CollationEngine.Standard;
-        _spanish = CollationEngine.ForLocale("es-ES");
+        _spanish = LocaleCollationResolver.ForLocale("es-ES");
 
         // 1.5 KB of ordinary ASCII words — no combining marks, so the comparison stays on the un-normalized path
         // and the measurement is of the element walk itself rather than of NFD.
@@ -368,7 +369,7 @@ public class CollationBenchmarks
     }
 
     /// <summary>
-    /// The same corpus through <see cref="CollationEngine.ForLocale"/>("es-ES") — the root table with the Spanish
+    /// The same corpus through <see cref="LocaleCollationResolver.ForLocale"/>("es-ES") — the root table with the Spanish
     /// tailoring layered on. A tailoring is a NEW table, not an indirection over the root one (README §5), so this
     /// should track <see cref="Compare_MixedLocaleStrings"/> closely: a persistent gap would mean tailored lookups
     /// are taking a slower path than root ones, which would tax every locale that has a tailoring at all.

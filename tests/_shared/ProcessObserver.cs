@@ -42,6 +42,16 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// (<see cref="HostLoad"/>), so a reader can tell a starved process from a hung one.
 /// </para>
 /// <para>
+/// ⛔ A CHILD'S CLOCK STARTS WHEN IT HOLDS ITS SLOT OF THE HOST-WIDE CHILD BUDGET (kb/Work PB6807). A leaf process
+/// (<see cref="ObservationBudget.IsLeaf"/>) takes one slot of <see cref="ChildSlotPool.Host"/>, sized to the processors and
+/// shared by every test host, partition, run.py and gate on the machine, BEFORE it starts and before its budget's clock does,
+/// and keeps it until it has exited, so the wait for a slot is never charged to it and the sum of children never exceeds the
+/// processors (32 partitions each running run.py at <c>--jobs 8</c> held 203 <c>cobol.exe</c> on 32). A supervisor
+/// (<see cref="ObservationBudget.ForSlotHolders"/>) holds none; its children draw theirs inside, and each wait they
+/// record in the ledger the observer names for it (<see cref="ChildSlotPool.LedgerVariable"/>) credits the supervisor's
+/// budget by the wait divided by its parallelism (<see cref="WaitForExitWithCredit"/>).
+/// </para>
+/// <para>
 /// ⛔ A RETRY OF A PROGRAM THAT WRITES STARTS FROM THE FIRST ATTEMPT'S STATE, NOT FROM ITS WRECKAGE (kb/Work PB3388).
 /// "Nothing was learned on the first attempt" holds only for a child that left nothing behind. A compiled COBOL
 /// program killed at the budget has already created, appended to and rewritten files in its run directory, and a retry
@@ -122,8 +132,9 @@ internal sealed class HarnessNonObservationException(string message) : Exception
 internal static class ProcessObserver
 {
     /// <summary>Serializes RETRIES only. The first attempt of every test still runs fully parallel, so the
-    /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer.</summary>
-    private static readonly SemaphoreSlim RetryGate = new(1, 1);
+    /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer. <see cref="LiveProcess.StartExpecting"/>
+    /// retries a live process's first line under the same gate (kb/Work PB6076).</summary>
+    internal static readonly SemaphoreSlim RetryGate = new(1, 1);
 
     private static long _attempts, _retries, _nonObservations;
 
@@ -149,6 +160,29 @@ internal static class ProcessObserver
         // code page. BOM-less, or the first record of every run would begin with U+FEFF.
         psi.StandardInputEncoding = new UTF8Encoding(false);
 
+        // ⛔ THE HOST-WIDE CHILD BUDGET (kb/Work PB6807): a leaf holds one slot until it has exited, taken BEFORE it starts and
+        // before its budget's clock does. A supervisor holds none; its children's waits arrive in a ledger it is given.
+        using ChildSlotHold? slot = budget.IsLeaf ? ChildSlotPool.Host.Acquire($"{CommandLine(psi)} (test host pid {Environment.ProcessId})") : null;
+        string? ledgerDirectory = null;
+        string? ledger = null;
+        if (!budget.IsLeaf)
+        {
+            ledgerDirectory = ScratchDirectory.Create("child-ledger-");
+            ledger = Path.Combine(ledgerDirectory, "waits");
+            psi.Environment[ChildSlotPool.LedgerVariable] = ledger;
+        }
+        try
+        {
+            return ObserveHolding(psi, stdinText, budget, ledger);
+        }
+        finally
+        {
+            if (ledgerDirectory is not null) ScratchDirectory.Remove(ledgerDirectory);
+        }
+    }
+
+    private static ProcessObservation ObserveHolding(ProcessStartInfo psi, string? stdinText, ObservationBudget budget, string? ledger)
+    {
         // The budget kill below runs in this host; a host that dies first must not leave the child running, so the child
         // is born in the host's kill-on-close job: binding it after the start loses a race to the child (kb/Work PB5057, PB6117).
         HostBoundChildren.BindHost();
@@ -169,10 +203,14 @@ internal static class ProcessObserver
 
         using (proc)
         {
-            // Read both streams asynchronously BEFORE waiting: a child that fills a redirected pipe blocks
-            // forever otherwise, which would present as a timeout that is really our own deadlock.
-            var outTask = proc.StandardOutput.ReadToEndAsync();
-            var errTask = proc.StandardError.ReadToEndAsync();
+            // Read both streams BEFORE waiting, each on a thread of its own (StreamPump): a child that fills a redirected
+            // pipe blocks until it is read, and a read that waits for the thread pool waits behind the tests that block the
+            // pool, so the child would hang in its write and be killed at its budget, a non-observation that is really our
+            // own deadlock (kb/Work PB6641). Each is drained into a buffer the timeout can read while the child still runs.
+            var outText = new StringBuilder();
+            var errText = new StringBuilder();
+            var outTask = StreamPump.Into(proc.StandardOutput, outText, "observe stdout");
+            var errTask = StreamPump.Into(proc.StandardError, errText, "observe stderr");
             try
             {
                 if (stdinText is not null) proc.StandardInput.Write(stdinText);
@@ -180,20 +218,78 @@ internal static class ProcessObserver
             catch (IOException) { /* the child closed stdin first — legitimate, and not our observation */ }
             try { proc.StandardInput.Close(); } catch (IOException) { /* same */ }
 
-            if (!proc.WaitForExit(budget.Ms))
+            long startedAt = Environment.TickCount64;
+            int allowedMs;
+            if (!WaitForExitWithCredit(proc.WaitForExit, () => Environment.TickCount64 - startedAt, budget,
+                    () => ledger is null ? 0 : ChildSlotPool.CreditMs(ledger, budget.Parallel), out allowedMs))
             {
                 // Read before the kill: what the process itself had used, and what the host was doing meanwhile.
                 string used = OwnProcessorTime(proc);
                 string host = HostLoad.Describe(hostAtStart, HostLoad.Sample());
                 string flush = HostLoad.DurableFlushLine(psi.WorkingDirectory);
+                // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
+                // build's last lines name the target or node it waited on (kb/Work PB6641).
+                HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}");
                 try { proc.Kill(entireProcessTree: true); } catch { /* already gone */ }
                 // ⛔ The partial stdout is DELIBERATELY NOT RETURNED as output. Handing a caller a truncated
                 // report is what turned a contention timeout into a golden mismatch in the first place.
-                return ReportKilled(proc.Id, budget.Ms, $"{used}; {host}; {flush}", proc.WaitForExit, SurvivingProcess.WaitForExitById);
+                return ReportKilled(proc.Id, allowedMs, $"{used}; {host}; {flush}", proc.WaitForExit, SurvivingProcess.WaitForExitById);
             }
+            Task.WaitAll(outTask, errTask);
             return new ProcessObservation(ProcessOutcome.Completed, proc.ExitCode,
-                outTask.Result, errTask.Result, "");
+                outText.ToString(), errText.ToString(), "");
         }
+    }
+
+    /// <summary>Wait for the process within its budget, extended by the waits its children recorded for a slot of the host-wide
+    /// child budget (kb/Work PB6807): when the budget runs out, <paramref name="creditMs"/> (the ledger's waits over the
+    /// supervisor's parallelism) is added to it, and the wait goes on while the allowance grows past the time spent. A leaf has
+    /// no credit and keeps its budget exactly. <paramref name="allowedMs"/> is the allowance at the end, for the report. The
+    /// clock and the credit are injected, so a test steps both and no wall clock decides.</summary>
+    /// <returns>True when the process exited.</returns>
+    internal static bool WaitForExitWithCredit(Func<int, bool> waitForExit, Func<long> elapsedMs, ObservationBudget budget,
+        Func<long> creditMs, out int allowedMs)
+    {
+        allowedMs = budget.Ms;
+        while (true)
+        {
+            long remaining = allowedMs - elapsedMs();
+            if (remaining > 0 && waitForExit((int)Math.Min(remaining, int.MaxValue))) return true;
+            long next = budget.Ms + creditMs();
+            if (next <= allowedMs && elapsedMs() >= allowedMs) return false;
+            allowedMs = (int)Math.Min(int.MaxValue, Math.Max(allowedMs, next));
+        }
+    }
+
+    private static string Snapshot(StringBuilder text)
+    {
+        lock (text) return text.ToString();
+    }
+
+    /// <summary>How many lines of a killed process's output <see cref="KilledTail"/> keeps from each stream, and how much
+    /// of one line.</summary>
+    internal const int TailLines = 40, TailLineChars = 400;
+
+    /// <summary>The last <see cref="TailLines"/> non-blank lines of each stream of a killed process, as one log line: lines
+    /// joined by " ⏎ ", each cut at <see cref="TailLineChars"/> characters, each stream's line count stated, so a reader
+    /// of the observation log sees where the process stood when it was killed (kb/Work PB6641).</summary>
+    internal static string KilledTail(string stdout, string stderr)
+    {
+        static string Tail(string name, string text)
+        {
+            string[] lines = text.Split(["\r\n", "\n"], StringSplitOptions.None)
+                .Where(l => l.Trim().Length > 0).ToArray();
+            if (lines.Length == 0) return $"{name}: (nothing written)";
+            // A long line keeps its END: what a process wrote last is what names where it stopped. `git ls-files -z` writes
+            // its whole list as one line, and only its last path and the count of characters say whether the list was
+            // complete when the process was killed (kb/Work PB6641, 2026-12-02).
+            var kept = lines.Skip(Math.Max(0, lines.Length - TailLines))
+                .Select(l => l.TrimEnd())
+                .Select(l => l.Length <= TailLineChars ? l : "…" + l[^TailLineChars..]);
+            return $"{name} ({text.Length} char(s); last {Math.Min(TailLines, lines.Length)} of {lines.Length} line(s)): "
+                + string.Join(" ⏎ ", kept);
+        }
+        return Tail("stdout", stdout) + " || " + Tail("stderr", stderr);
     }
 
     /// <summary>How long <see cref="Observe"/> waits for a process to exit after it kills it; it stops waiting then, and

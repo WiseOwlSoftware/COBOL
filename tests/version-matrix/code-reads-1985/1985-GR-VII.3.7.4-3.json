@@ -86,5 +86,12 @@
   "evidence": "Read SequentialConnector.cs#EvaluateLinage (footing tested only when the phrase is present: f<=0 || f>body) and #PositionOnLogicalPage (overflow at counter+lines > old body, strict; footing EOP at counter >= footing with no upper clamp), matching GR3's inclusive area and VII.4.7.4 GR18. Probe refute-1985-023/rl1.cob at --std 85 (body 6 footing 4 by data-name): A1 ADVANCING 2 '--' LC=3; A2 EOP LC=4; A3 ADVANCING 0 inside the area EOP LC=4; A4 ADVANCING 2 onto the last body line EOP LC=6 (not overflow); after MOVE body 2 footing 1, A5 ADVANCING 0 EOP LC=6 (old page kept); A6 overflow LC=1; A7 EOP LC=2 (new footing 1); file without FOOTING (LINAGE 3): EOP only at overflow (N3 LC=1), others '--'. rl3.cob: OPEN EXTEND of a LINAGE file refused COBOL2372 at 85. cite.py: OK §1985:VII.3.7.4 GR3 (the text is in GR3).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "digest": "9ee37efe8a7732ec85f62e0f0777693f76df9ab84e812ad54027460d92135ece"
+  }
+ ]
 }

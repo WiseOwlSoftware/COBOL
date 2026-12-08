@@ -1,0 +1,148 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE GROUP MOVE AND THE ANCHORS OF MOVE CORRESPONDING ARE EMIT-TREE NODES (kb/Work PB6873). A MOVE into a group, or from a group into an elementary item whose
+/// storage is its characters, is one recorded statement node of family <see cref="EmitFamily.Move"/> with no hole and no text of its own, and prints as §2023:14.9.25.4
+/// GR4's unconverted transfer: the sending storage image fitted to the receiver's width (<c>CobolString.Store</c>) and distributed by the receiving struct's
+/// <c>FromImage</c>, or stored as the elementary receiver's characters. A MOVE CORRESPONDING's group operands are <c>ref</c> locals declared as nodes (§2023:14.7.6 GR6), so
+/// its pairs build as the elementary MOVEs they are (§2023:14.9.25.4 GR11). The Roslyn IL of every program of the oracle is unchanged by the conversion (PB2116's
+/// <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// </summary>
+public sealed class GroupMoveTests
+{
+    private const string Source = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMOVE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G1.
+                  05 A PIC X(3).
+                  05 B PIC 9(3).
+               01 G2.
+                  05 C PIC X(4).
+                  05 D PIC 9(2).
+               01 G3.
+                  05 A PIC X(3).
+                  05 B PIC X(3).
+               01 GT.
+                  05 GE OCCURS 3.
+                     10 GA PIC X(2).
+                     10 GB PIC X(2).
+               01 X PIC X(5).
+               01 J PIC X(9) JUSTIFIED RIGHT.
+               01 N PIC 9(4) COMP.
+               01 M PIC 9(4) COMP.
+               01 I PIC 9 VALUE 2.
+               01 K PIC 9 VALUE 1.
+               01 NI PIC N(3).
+               01 BI PIC 1(8) USAGE BIT.
+               01 BD PIC 1(4).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE G1 TO G2.
+                   MOVE SPACES TO G1.
+                   MOVE ALL "AB" TO G2.
+                   MOVE "HELLO" TO G1.
+                   MOVE X TO G1.
+                   MOVE M TO G1.
+                   MOVE -123 TO G1.
+                   MOVE G1 TO X.
+                   MOVE G1 TO J.
+                   MOVE GE(I) TO GE(K).
+                   MOVE CORRESPONDING G1 TO G3.
+                   MOVE G1 TO N.
+                   MOVE NI TO G1.
+                   MOVE BI TO G1.
+                   MOVE N"AB" TO G1.
+                   MOVE G1 TO NI.
+                   MOVE G1 TO BI.
+                   MOVE G1 TO BD.
+                   STOP RUN.
+        """;
+
+    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    {
+        var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        return (recorded, CSharpPrinter.Print(module));
+    }
+
+    /// <summary>The sixteen group MOVEs of the class (national, usage-bit and boolean operands among them, kb/Work PB6873 review R1-1), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
+    /// a hole or text; the CORRESPONDING pair of a numeric sender (an alphanumeric receiver of a numeric item is PB6886's text) and the group MOVE into a numeric item
+    /// stay lines of text.</summary>
+    [Fact]
+    public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
+    {
+        var (recorded, _) = Lower();
+        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        Assert.Equal(19, nodes.Count);
+        Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
+        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+    }
+
+    /// <summary>The printed statements are GR4's transfer (§2023:14.9.25.4 GR4): the sending image (a group's <c>AsImage()</c>, an item's characters or its native bytes, a
+    /// numeric literal's digits, D-B4) fitted to the receiver and taken by its <c>FromImage</c>; a figurative or <c>ALL literal</c> fills the whole width (§2023:8.3.3.6.4 GR2);
+    /// a JUSTIFIED receiver is fitted on the right (§2023:13.18.32.4 GR2); two run-time identifications keep GR1's order through a local; the CORRESPONDING operands are
+    /// <c>ref</c> locals. A national sender is its UTF-16BE pairs and a usage-bit sender its packed bits (D-N1; §2023:8.5.1.6.3), and an elementary receiver decodes its
+    /// characters from the fitted area by its usage (a boolean one's made boolean positions, D-B5).</summary>
+    [Fact]
+    public void TheConvertedMoves_PrintAsTheTransfer()
+    {
+        var (_, printed) = Lower();
+        string[] expected =
+        [
+            "G2.FromImage(CobolString.Store(G1.AsImage(), 6));",
+            "G1.FromImage(new string(' ', 6));",
+            "G2.FromImage(\"ABABAB\");",
+            "G1.FromImage(CobolString.Store(\"HELLO\", 6));",
+            "G1.FromImage(CobolString.Store(X, 6));",
+            "G1.FromImage(CobolString.Store(CobolNum.FormatImage((Int128)(M), _P_",
+            "G1.FromImage(CobolString.Store(\"123\", 6));",
+            "X = CobolString.Store(G1.AsImage(), 5);",
+            "J = CobolString.Store(G1.AsImage(), 9, true);",
+            "string __sending = CobolString.Store(CobolTable.At(GT.GE, ",
+            "ref _T_0 __corr0s = ref G1;",
+            "__corr0t.A = CobolString.Store(__corr0s.A, 3);",
+            "G1.FromImage(CobolString.Store(NationalImage.Bytes(NI), 6));",
+            "G1.FromImage(CobolString.Store(CobolBits.Pack(BI, 8), 6));",
+            "G1.FromImage(CobolString.Store(NationalImage.Bytes(\"AB\"), 6));",
+            "NI = NationalImage.ReadWindow(CobolString.Store(G1.AsImage(), 6), 0, 3);",
+            "BI = CobolBits.Unpack(CobolString.Store(G1.AsImage(), 1), 8);",
+            "BD = CobolBool.FromCharacters(CobolString.Store(G1.AsImage(), 4));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        // GR1: the sender is identified before the receiver, so the receiver's subscript is read after the sending value
+        int local = printed.IndexOf("string __sending = ", StringComparison.Ordinal);
+        int store = printed.IndexOf(".FromImage(__sending);", StringComparison.Ordinal);
+        Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
+    }
+
+    /// <summary>A group MOVE into a numeric item keeps the text its emitter writes (kb/Work PB6873 states why): a native carrier decodes the area through its own byte
+    /// form (<c>NumericRenderer.CarrierOfImage</c>), and an item stored as its image (as this receiver of a group is) has an access path that states the numeric carrier.</summary>
+    [Fact]
+    public void TheOtherMoves_KeepTheirText()
+    {
+        var (recorded, _) = Lower();
+        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("N = ", StringComparison.Ordinal) && t.Contains("G1.AsImage()", StringComparison.Ordinal));
+    }
+
+    /// <summary>The members a converted node calls on a record struct (<c>RecordStructMembers</c>) are the ones the struct's text declares, by name, parameters and result.</summary>
+    [Fact]
+    public void TheRecordStructDeclaresTheMembersTheTreeNames()
+    {
+        var (_, printed) = Lower();
+        Assert.Contains("public readonly string AsImage() =>", printed, StringComparison.Ordinal);
+        Assert.Contains("public void FromImage(string __s)", printed, StringComparison.Ordinal);
+    }
+}

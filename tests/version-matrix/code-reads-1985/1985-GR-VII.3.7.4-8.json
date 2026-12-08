@@ -65,5 +65,17 @@
   "evidence": "rl1.cob at --std 85: footing data-name-2 changed from 4 to 1 mid-page; the current page keeps footing 4 (A5 at LC=6 EOP from the old area, nothing earlier changed), the page after the overflow uses footing 1 (A7 EOP at LC=2 where the old footing 4 would give '--'). Footing value adopted only in EvaluateLinage at BeginLinagePage (OPEN OUTPUT) and BeginNextLogicalPage (overflow and ADVANCING PAGE). cite.py: OK §1985:VII.3.7.4 GR8.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageArg",
+   "digest": "4d9fca1d6f92dd4ca2b90830163146b738ed4f4e3f93e404815492541d321678"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#LinageOpExpr",
+   "digest": "9ee37efe8a7732ec85f62e0f0777693f76df9ab84e812ad54027460d92135ece"
+  }
+ ]
 }

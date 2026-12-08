@@ -262,24 +262,66 @@ DRAWING_MARKS = frozenset("▼▲►◄")
 #: The tokens whose nesting `check_box_markup` reads: an underline's ends and a level-2 box side.
 UNDERLINE_OR_SIDE = re.compile(r"</?u>|║")
 CODE_SPAN = re.compile(r"`[^`\n]*`")
+#: The lines of text a figure's neighbour across a page break is read from: the other page's running head and its first
+#: line of body (the page's last line of body and the one above it, going back).
+BREAK_REACH = 2
+
+
+def box_marked(line: str) -> bool:
+    """A line of text inside a level-2 box: its box side opens the line (after a heading's hashes), as a boxed paragraph,
+    heading or caption is marked `║...║`. A box that opens inside a line (`... page VI-68, ║The CORRESPONDING Phrase.)║`,
+    page 367) boxes words of that line only and encloses no figure beside it."""
+    return re.sub(r"^\s*(?:#{1,6}\s+)?", "", line).startswith("║")
 
 
 def check_box_markup(lines: list[str], first: int, last: int) -> list[str]:
     """The level-2 box marking (kb/Work PB6051, fifth pass p419-1, p240-1) agrees with its neighbours:
     - an underline opens and closes on one side of a box side: a `<u>` opened outside a `║...║` span and closed inside it
       (or the reverse) is a box edge read as an underline, the claim p419-1 found;
-    - a `<pre>` figure that stands between two box-marked prose lines (the nearest non-blank line before it and after it,
-      on its page) carries box sides of its own (`║`, `╔`, `╚`), as page 237's boxed format does: the claim p240-1 found.
-      A drawn flowchart (`DRAWING_MARKS`) is exempt. A figure that ends its page is not reached (its after-neighbour is
-      the folio), so that case stays a reading pass's."""
+    - a `<pre>` figure that stands between two box-marked prose lines (`box_marked`: the nearest line of text before it
+      and after it) carries box sides of its own (`║`, `╔`, `╚`), as page 237's boxed format does: the claim p240-1 found.
+      A drawn flowchart (`DRAWING_MARKS`) is exempt. A figure that ends its page (its neighbour after is the folio) or
+      opens it (its neighbour before is the page's running head) has its neighbour across the page break
+      (`BREAK_REACH`): the box a page break interrupts goes on round the figure on the other page (kb/Work PB6135's
+      third class check, the boxed figure that ends its page)."""
     failures: list[str] = []
     page, figure_from = 0, None
     skip = change_pages(lines)
 
-    def prose(i: int, step: int) -> str:
-        while 0 <= i < len(lines) and not lines[i].strip():
+    def body_line(i: int, step: int) -> int:
+        """The index of the nearest line from i in direction step that is page text: not blank, not a correction note."""
+        while 0 <= i < len(lines) and (not lines[i].strip() or lines[i].lstrip().startswith("> ⚠")):
             i += step
-        return lines[i] if 0 <= i < len(lines) else ""
+        return i
+
+    def prose(i: int, step: int) -> str:
+        """The neighbour of a figure in direction step: the nearest line of page text; across a page break when the
+        nearest is page furniture (the folio after, or the page heading and running head before), the box-marked one
+        of the other page's first (or last) `BREAK_REACH` lines of text, if any."""
+        i = body_line(i, step)
+        if not 0 <= i < len(lines):
+            return ""
+        at_break = (step > 0 and (FOLIO.match(lines[i].strip()) or spec_pdf.PAGE_HEADING.match(lines[i]))) or \
+                   (step < 0 and (spec_pdf.PAGE_HEADING.match(lines[i]) or
+                                  (not box_marked(lines[i]) and  # the page's running head, which no box encloses
+                                   spec_pdf.PAGE_HEADING.match(lines[body_line(i - 1, -1)] if i > 0 else ""))))
+        if not at_break:
+            return lines[i]
+        while 0 <= i < len(lines) and not spec_pdf.PAGE_HEADING.match(lines[i]):
+            i += step
+        if step < 0:
+            i = body_line(i - 1, -1)
+            if 0 <= i < len(lines) and FOLIO.match(lines[i].strip()):
+                i -= 1
+        else:
+            i += 1
+        near = []
+        while 0 <= i < len(lines) and len(near) < BREAK_REACH and not spec_pdf.PAGE_HEADING.match(lines[i]):
+            i = body_line(i, step)
+            if 0 <= i < len(lines) and not spec_pdf.PAGE_HEADING.match(lines[i]):
+                near.append(lines[i])
+                i += step
+        return next((n for n in near if box_marked(n)), near[0] if near else "")
 
     for i in range(first, last):
         line = lines[i]
@@ -306,7 +348,7 @@ def check_box_markup(lines: list[str], first: int, last: int) -> list[str]:
         if line.startswith("</pre>") and figure_from is not None:
             body = lines[figure_from + 1:i]
             before, after = prose(figure_from - 1, -1), prose(i + 1, 1)
-            if ("║" in before and "║" in after and not spec_pdf.PAGE_HEADING.match(after)
+            if (box_marked(before) and box_marked(after) and not spec_pdf.PAGE_HEADING.match(after)
                     and not any(set(row) & (set("║╔╚") | DRAWING_MARKS) for row in body)):
                 failures.append(f"line {figure_from + 1} (page {page}): a figure between two box-marked lines carries no "
                                 f"box sides of its own: {(body or [''])[0].strip()[:60]!r}")

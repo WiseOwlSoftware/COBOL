@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="NameCandidates{T}"/> set and meets the one ambiguity verdict
 /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>) — never "the record-key-name first" (kb/Work PB1099 review
 /// R1-2, the PB978 first-candidate shape).</summary>
-public abstract record KeyNameReading
+public closed record KeyNameReading
 {
     private KeyNameReading() { }
 

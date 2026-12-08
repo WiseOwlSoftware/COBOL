@@ -42,7 +42,7 @@ public sealed partial class DataBinder
     /// clears the flag with it) and the deferred NATIONAL / BIT mark. A copy of a group completed ahead needs all three
     /// as they were: the header's profile without its provenance reads as a WRITTEN PICTURE on a group (COBOL2191), and
     /// without it its leaves have no profile to take (kb/Work PB3682).</summary>
-    private readonly record struct PictureAsWritten(PicInfo? Pic, bool UsageSynthesized, PicPending Pending)
+    internal readonly record struct PictureAsWritten(PicInfo? Pic, bool UsageSynthesized, PicPending Pending)
     {
         /// <summary>Hand this PICTURE side to <paramref name="receiver"/>: the profile, with its provenance, when the
         /// receiver holds none; the deferred mark when it holds none. THE ONE hand-over — the description copy
@@ -65,7 +65,7 @@ public sealed partial class DataBinder
     /// it stood before its ancestors' USAGE and SIGN reached it: `01 S SAME AS E.` with E under GROUP-USAGE NATIONAL
     /// stays PIC 9(3) DISPLAY (§2023:13.18.49.4 GR3 transfers a usage only from a group S itself is subordinate to),
     /// whether or not `CONSTANT AS BYTE-LENGTH OF E` measured E first (train 1047 review of kb/Work PB2465).</summary>
-    private void CopyClauseDescription(DataItem from, DataItem to, DescriptionCopyScope scope)
+    internal void CopyClauseDescription(DataItem from, DataItem to, DescriptionCopyScope scope)
     {
         CopyEntryDescription(from, to, scope, _picAsWrittenAhead.TryGetValue(from, out var written) ? written : null);
     }
@@ -73,7 +73,7 @@ public sealed partial class DataBinder
     /// <summary><paramref name="entry"/>'s PICTURE side as WRITTEN: what a constant's length phrase recorded before the walk
     /// rewrote it, else what the entry holds now (the walk has not reached it). Read where a copy takes a clause from an
     /// ANCESTOR of the entry it copies (§2023:13.18.49.4 GR3), whose profile the walk may already have shed.</summary>
-    private PictureAsWritten PictureAsWrittenOf(DataItem entry) =>
+    internal PictureAsWritten PictureAsWrittenOf(DataItem entry) =>
         _picAsWrittenAhead.TryGetValue(entry, out var written)
             ? written
             : new PictureAsWritten(entry.Pic, entry.PicIsUsageSynthesized, entry.Pending);
@@ -106,8 +106,8 @@ public sealed partial class DataBinder
             SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, declaration);
         SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, item);
         // ExpandTypes' order: every TYPE clause, then every SAME AS clause (a SAME AS source copies its expanded TYPE).
-        foreach (var typed in DataItem.SelfAndDescendantsOf(item).Where(i => i.TypeRefName is not null).ToList()) ExpandType(typed);
-        foreach (var sameAs in DataItem.SelfAndDescendantsOf(item).Where(i => i.SameAs is not null).ToList()) ExpandSameAs(sameAs, []);
+        foreach (var typed in DataItem.SelfAndDescendantsOf(item).Where(i => i.TypeRefName is not null).ToList()) Expansion.ExpandType(typed);
+        foreach (var sameAs in DataItem.SelfAndDescendantsOf(item).Where(i => i.SameAs is not null).ToList()) Expansion.ExpandSameAs(sameAs, []);
     }
 
     /// <summary>⛔ A LENGTH OPERAND MAY BE A SUBORDINATE THAT A TYPE OR SAME AS CLAUSE SUPPLIES (kb/Work PB2844).
@@ -116,7 +116,7 @@ public sealed partial class DataBinder
     /// AS), so `01 V TYPE T.` has the subordinate `M OF V` — but those subordinates exist only once the clause is
     /// expanded, and the pipeline expands after the DATA DIVISION is bound, while a constant's length phrase is
     /// evaluated during it. When a length operand's name finds no item, every bound subject whose composition is still
-    /// pending (outside a type declaration, which <see cref="ExpandTemplate"/> composes) is composed now
+    /// pending (outside a type declaration, which <see cref="TypeExpansion.ExpandTemplate"/> composes) is composed now
     /// (<see cref="ComposeAhead"/>); true when one was.
     /// <para>That includes the subject of the entry whose OCCURS bound demanded the constant (kb/Work PB2867): `05 V TYPE
     /// T OCCURS K.` with `01 K CONSTANT AS LENGTH OF M OF V (1).` §2023:13.18.57.4 GR1 makes the clause "as though the data
@@ -141,7 +141,7 @@ public sealed partial class DataBinder
     /// own before it is copied. False when nothing was bound; after the walk nothing is described later, so in the
     /// pipeline this is a no-op. <paramref name="typed"/> is the entry whose TYPE clause, <paramref name="typeName"/>, names it,
     /// resolved in the element that writes it (kb/Work PB3192).</summary>
-    private bool BindLaterTypeDeclaration(DataItem typed, string typeName)
+    internal bool BindLaterTypeDeclaration(DataItem typed, string typeName)
     {
         if (!IsDescribedLater(typeName) || !BindLaterRecords(typeName)) return false;
         if (Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.TypeClause) is { } declaration)

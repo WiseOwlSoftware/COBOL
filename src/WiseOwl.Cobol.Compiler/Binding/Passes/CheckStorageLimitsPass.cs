@@ -45,6 +45,9 @@ internal sealed class CheckStorageLimitsPass : IBindPass
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>Screen every record of the unit's forest (WORKING-STORAGE, LOCAL-STORAGE, FILE, LINKAGE, COMMUNICATION and an
     /// object's or method's data alike: <see cref="ForestSlice.Roots"/>) and every TYPEDEF template, then stop the compile when any
     /// item was refused.</summary>

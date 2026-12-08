@@ -21,7 +21,8 @@ import check_practices  # noqa: E402
 import coord  # noqa: E402
 import once_rule  # noqa: E402
 
-CFG = {"wave": "9", "base": "abc", "scratch": "E:\\scratch\\fleet9", "stop_file": "E:\\scratch\\fleet9\\STOP-w9"}
+CFG = {"wave": "9", "base": "abc", "scratch": "E:\\scratch\\fleet9", "stop_file": "E:\\scratch\\fleet9\\STOP-w9",
+       "account": "operator"}
 G = {"letter": "A", "slug": "w9a", "group": "G", "notes": "PB1, PB2", "lead": "PB1", "codes": "COBOL1", "root": "src/A.cs",
      "files": "`kb/Work/PB1.md`", "body": "NOTES: x"}
 
@@ -88,6 +89,15 @@ def case_030_the_orientation_is_embedded_deduplicated_capped_and_fails_loudly(ex
     expect.equal("a failed orient.py is an error naming its exit, never an empty block", ("exited 3" in failed, "boom" in failed), (True, True))
     expect.equal("a group naming no existing file says so, and runs nothing",
                  ("no existing file" in mds.orient_text(["src/NoSuchFile.cs"], run=run), len(calls)), (True, 1))
+    # PB6558: wave 20262222's group A claimed 650 files whole; one orient.py command line of them was 39,962 characters
+    # and Windows refused it (WinError 206). The run is bounded, the member-claimed sites go first, the rest is named.
+    many = sorted(str(p.relative_to(mds.REPO)).replace("\\", "/") for p in (mds.REPO / "scripts").rglob("*.py"))
+    assert len(many) > mds.ORIENT_FILES + 1, "the fixture needs more files than the bound"
+    site, seen = many[-1], []
+    bounded = mds.orient_text(many, run=lambda argv: (seen.append(argv), (0, "== x\n"))[1], sites={site: frozenset()})
+    expect.equal("orient.py runs over at most ORIENT_FILES files, the member-claimed site first, and the block names the rest",
+                 (len(seen[0]) - 2, seen[0][2], bounded.splitlines()[-1].startswith(f"(... {len(many) - mds.ORIENT_FILES} more")),
+                 (mds.ORIENT_FILES, site, True))
     spec = mds.render(CFG, G, ["src/A.cs"], orient="ORIENT-BLOCK-HERE")
     expect.equal("render puts the orientation in the spec, the placeholder when none was computed",
                  ("ORIENT-BLOCK-HERE" in spec, mds.NO_ORIENT in mds.render(CFG, G, ["src/A.cs"])), (True, True))
@@ -116,6 +126,41 @@ def case_040_a_group_whose_notes_or_members_are_in_flight_is_refused(expect):
     expect.equal("a disjoint group is not", mds.refused_overlaps(cfg2, d, lambda ids: None), [])
     cfg3 = {**CFG, "wave": "5", "groups": [{**G, "letter": "A", "notes": "PB9990007", "file_set": ["src/A.cs"]}]}
     expect.equal("a re-render of the same wave's group is not an overlap", mds.refused_overlaps(cfg3, d, lambda ids: None), [])
+
+
+def case_050_the_spec_names_the_dispatching_account_and_another_accounts_plan_is_refused(expect):
+    # kb/Work PB6759: the implementer writes the dispatching account into its report, so each account's lanes take only
+    # their own branches; a groups file planned under the other account renders nothing
+    spec = mds.render(CFG, G, ["src/A.cs"])
+    expect.equal("the spec tells the implementer to write its account lane into the report's Status line",
+                 "**account:** `operator`" in spec, True)
+    try:
+        mds.render({k: v for k, v in CFG.items() if k != "account"}, G, ["src/A.cs"])
+        missing = ""
+    except KeyError as e:
+        missing = str(e)
+    expect.equal("a groups file with no account renders no spec: the KeyError names it", "account" in missing, True)
+    d = scratch_dir("mds-account-")
+    (d / "operator-session.json").write_text(json.dumps({"config_dir": str(d / "acct2")}), encoding="utf-8", newline="\n")
+    groups = d / "groups.json"
+    groups.write_text(json.dumps({**CFG, "scratch": str(d / "fleet"), "stop_file": str(d / "fleet" / "STOP-w9"),
+                                  "account": "mythos", "groups": [G]}), encoding="utf-8", newline="\n")
+    import io  # noqa: PLC0415
+    import contextlib  # noqa: PLC0415
+    import os  # noqa: PLC0415
+    saved = os.environ.get("CLAUDE_CONFIG_DIR")
+    os.environ["CLAUDE_CONFIG_DIR"] = str(d / "acct2")   # this process runs as the operator's account (lane `operator`)
+    try:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = mds.main([str(groups), "--coord", str(d), "--no-orient", "--no-record"])
+    finally:
+        if saved is None:
+            os.environ.pop("CLAUDE_CONFIG_DIR", None)
+        else:
+            os.environ["CLAUDE_CONFIG_DIR"] = saved
+    expect.equal("a groups file planned for `mythos`, rendered by `operator`, is refused before anything is written",
+                 (rc, "planned for account lane `mythos`" in out.getvalue(), (d / "fleet").exists()), (2, True, False))
 
 
 if __name__ == "__main__":

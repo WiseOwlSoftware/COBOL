@@ -131,8 +131,8 @@ public sealed class ZonedSignTableDriftTests
         Assert.Equal(SignEncoding.Ibm, new WiseOwl.Cobol.Compiler.CompilerDriver.Options("x.cob", EditionInfo.Latest, SourceFormat: TestSourceFormat.Inline).SignEncoding);
 
         var pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 3, Digits: 3, Scale: 0, Signed: true);
-        Assert.DoesNotContain("SignEncoding", pic.ProfileInitializer(SignEncoding.Ibm));
-        Assert.Contains("SignEncoding = SignEncoding.Ascii", pic.ProfileInitializer(SignEncoding.Ascii));
+        Assert.DoesNotContain("SignEncoding", NumProfileText.Of(pic, SignEncoding.Ibm));
+        Assert.Contains("SignEncoding = SignEncoding.Ascii", NumProfileText.Of(pic, SignEncoding.Ascii));
     }
 
     /// <summary>The option's SPELLINGS are derived from the enum, case-insensitive, and refuse anything else —

@@ -184,7 +184,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 d.State = ConstantBindState.Finished;
                 return;
             }
-            owner.DeclareUserWord(name, UserWordKind.ConstantName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            owner.Words.DeclareUserWord(name, UserWordKind.ConstantName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         }
         if (name is null) { d.State = ConstantBindState.Finished; return; }
 

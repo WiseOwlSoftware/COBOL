@@ -60,11 +60,10 @@ public static class ActivationCrossing
     /// typed. The §2023:14.8.2 strict-conformance bind rules guarantee both sides agree on the crossing form's
     /// WIDTH/description — which is what keeps the marshaling free of cross-class numeric profiles.
     /// (THE one definition: the binder's storage-form harmonize and the emitter's signature and marshaling
-    /// renders both consult it; model data since kb/Work PB2403, so the backend reads it without the class table.)</summary>
-    public static bool StringCarried(DataItem item) =>
-        item.IsGroup || item.StoreAsImage
-        || item.Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-            or PicCategory.National or PicCategory.Boolean;   // string-stored (D-N1/D-B1) — char crossing
+    /// renders both consult it; model data since kb/Work PB2403, so the backend reads it without the class table.)
+    /// A leaf crosses as characters exactly when it is string-carried — the ONE carrier decision
+    /// (<see cref="DataItem.IsStringCarrier"/>, kb/Work PB3255) — and a group adds its image crossing.</summary>
+    public static bool StringCarried(DataItem item) => item.IsGroup || item.IsStringCarrier;
 
     /// <summary>⛔ THE LEAF-VECTOR CROSSING FORM (kb/Work PB1116): a strongly-typed group with NO boundary character
     /// image — §2023:13.18.60.3 confines a subordinate object reference to a strong type declaration, so this is every

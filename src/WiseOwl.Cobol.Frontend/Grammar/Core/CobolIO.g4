@@ -115,7 +115,7 @@ fileControlClauses
 // clauses that print the same pair (ForPhrasePairDriftTests).
 fileCollatingSequenceClause
     : COLLATING? SEQUENCE
-      ( OF refDataReference1=dataReference+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
+      ( OF ({!keywordContinuesHere()}? refDataReference1=dataReference)+ IS? refCobolWord1=cobolWord             // Format 2: OF {data-name-1 | record-key-name-1}… IS alphabet-name-3
       | collatingForPhrase+                         // Format 1: {FOR ALPHANUMERIC | FOR NATIONAL} IS alphabet-name …
       | IS? refCobolWord2=cobolWord refCobolWord3=cobolWord?                    // Format 1: IS alphabet-name-1 [alphabet-name-2]
       )
@@ -337,7 +337,7 @@ ioControlParagraph
 // tells them apart (SR1 vs SR3), so the binder classifies each operand. COMMIT stays the required anchor, so the
 // clause can never match on APPLY alone.
 applyCommitClause
-    : APPLY COMMIT ON? refDataReference1=dataReference*
+    : APPLY COMMIT ON? ({!keywordContinuesHere()}? refDataReference1=dataReference)*
     ;
 
 ioControlClause
@@ -366,7 +366,7 @@ ioControlClause
 // AREA and FOR are optional words (Format 1 `SAME AREA FOR file-1 …` underlines only SAME), so the
 // "SAME AREA" clause may be written `SAME file-1 file-2` (as SQ206A does). Files may be comma-separated.
 sameClause
-    : SAME (RECORD | SORT | SORT_MERGE)? AREA? FOR? refFileName1=fileName (COMMA? refFileName2=fileName)*
+    : SAME (RECORD | SORT | SORT_MERGE)? AREA? FOR? refFileName1=fileName ({!keywordContinuesHere()}? COMMA? refFileName2=fileName)*
     ;
 
 // MULTIPLE FILE TAPE clause (obsolete; removed from later standards). Describes several files sharing
@@ -375,7 +375,7 @@ sameClause
 // the I-O-CONTROL error production (COBOL1970 "not a clause", false) and lose the clause's COBOL0902 from 2002 on;
 // FileControlBinder.ScreenMultipleFileClause refuses the empty list by name (COBOL5944).
 multipleFileClause
-    : multipleKeyword FILE TAPE? (CONTAINS? refMultipleFileTapeEntry1=multipleFileTapeEntry (COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
+    : multipleKeyword FILE TAPE? (CONTAINS? refMultipleFileTapeEntry1=multipleFileTapeEntry ({!keywordContinuesHere()}? COMMA? refMultipleFileTapeEntry2=multipleFileTapeEntry)*)?
     ;
 
 multipleFileTapeEntry
@@ -1068,7 +1068,7 @@ inspectTallyingItem
 // operand declines both and the operand loop ends.
 inspectCountPhrase
     : CHARACTERS inspectDelimiters?
-    | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({IsBareInspectOperand()}? inspectCountOperand)*
+    | (ALL | LEADING | FIRST | TRAILING) inspectCountOperand ({IsBareInspectOperand() && !keywordContinuesHere()}? inspectCountOperand)*
     ;
 
 // ⛔ EVERY INSPECT OPERAND AFTER identifier-1 IS A SENDING OPERAND. §2023:14.9.22.2 writes each as `identifier-n |

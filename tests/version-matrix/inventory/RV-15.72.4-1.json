@@ -2,8 +2,8 @@
  "rule-id": "RV-15.72.4-1",
  "rule-digest": "2a8259d87c6c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#OrdMinReal; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#AnyRealArgument",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#OrdMinReal; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AnyRealArgument",
  "test-ref": "conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family",
  "editions": "85,2002,2014,2023",
- "notes": "PB2 LANDED. Same rule and same fix as AR/RV-15.71 - ORD-MIN's body is ORD-MAX's body with the comparison reversed, so fixing one without the other would have been the split the DA wave warned about (feedback_scan_all_similar)."
+ "notes": "PB2 LANDED. Same rule and same fix as AR/RV-15.71 - ORD-MIN's body is ORD-MAX's body with the comparison reversed, so fixing one without the other would have been the split the DA wave warned about (feedback_scan_all_similar). retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#AnyRealArgument (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

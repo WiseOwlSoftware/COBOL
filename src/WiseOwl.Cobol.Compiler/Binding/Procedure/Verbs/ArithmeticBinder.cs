@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Validation;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -276,7 +277,11 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // PB3565). This arm used to read an unparenthesized data reference only, so `COMPUTE B8 = FUNCTION
         // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` were refused.
         bool rhsBoolean = host.Cond.IsSoleBooleanOperand(expr);
-        if (receiverBoolean || rhsBoolean)
+        // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868): below COBOL-2002 there is no boolean COMPUTE to re-route to,
+        // and a boolean receiver or operand (boolean data, a boolean function, each refused where written as a 2002
+        // construct) stays in the one format the edition prints, whose own rules refuse it (§1985:VI.6.2.1 p2's numeric
+        // operand, §1985:VI.6.8.3 SR1's numeric receiver), never a §2023:14.9.8 Format 2 rule.
+        if ((receiverBoolean || rhsBoolean) && ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
         {
             // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site (kb/Work PB157) — this arm
             // built the error NODE without the DIAGNOSTIC, so the statement compiled clean and threw at run time.
@@ -308,7 +313,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // `valueOperand` leaf admits the figurative. `BindBoolExpr` then normalises it to `BoundBoolAll("0")`
         // (§2023:8.3.3.6.4 GR4's boolean reading), indistinguishable from `ALL B"0"` by the time SR3 runs.
         // ⚠ THE TEST IS ON THE PARSE TREE, NOT THE BOUND NODE, precisely because that normalisation is lossy:
-        // `ComputeFormats.SoleFigurativeZero` asks whether the SOURCE wrote a sole figurative ZERO, so `ALL B"0"`
+        // `ComputeFormats.SoleFormat1Literal` asks whether the SOURCE wrote a sole figurative ZERO, so `ALL B"0"`
         // keeps its Format-2 verdict. It is the ONE reading: §2023:14.5.3.3's phrase association asks it too, so the SIZE
         // ERROR pair a Format-1 reading admits was associated with this COMPUTE at parse (kb/Work PB3830 review
         // R2-1). The operand is then read by the ONE arithmetic-operand reading (ComputeZeroOperand), so `ALL ZERO`
@@ -321,21 +326,48 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // the GIVING forms, IF and MOVE all have their own operand rules that admit the figurative. COMPUTE is
         // the one verb whose RHS is a bare `arithmeticExpression`, which is why this is a targeted re-route and
         // not the grammar re-architecture the queue entry proposed.
-        if (ComputeFormats.SoleFigurativeZero(boolExpr) is { } zero
-            && compute.computeStore().Length > 0
+        if (ComputeFormats.SoleFormat1Literal(boolExpr, ctx.Edition.Edition) is { } sole
             // OperandPic (kb/Work PB157): a GROUP-USAGE BIT receiver is boolean (§2023:13.18.29.4 GR1b) — raw Pic
             // read it as non-boolean and misrouted `COMPUTE <bit-group> = ZERO` to the arithmetic channel.
-            && (compute.computeStore(0).receivingIdentifier().dataReference() is not { } r0
-                || ctx.Refs.Probe(r0) is not { Item.OperandPic.Category: PicCategory.Boolean }))
+            // ⛔ ONLY WHERE FORMAT 2 IS PRINTED (kb/Work PB6868 review R1-1): below COBOL-2002 a boolean receiver selects no
+            // boolean format (there is none), so the sole literal is a Format 1 operand whatever the receiver, and the
+            // receiver draws its own 1985 refusal (§1985:VI.6.8.3 SR1). Asking the receiver there left `COMPUTE <PIC 1> = "5"`
+            // with no format at all, and the compiler threw.
+            && (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition)
+                || (compute.computeStore().Length > 0
+                && (compute.computeStore(0).receivingIdentifier().dataReference() is not { } r0
+                    || ctx.Refs.Probe(r0) is not { Item.OperandPic.Category: PicCategory.Boolean }))))
         {
             // §2023:8.3.3.6.4 GR4 — "the numeric value '0' … depending on context"; a numeric receiver IS that context.
-            return new BoundCompute(host.Expr.ComputeZeroOperand(zero), host.Expr.Receivers(compute.computeStore()),
+            // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 (kb/Work PB6851, PB6868): SoleFormat1Literal then also returns a sole
+            // nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`, `= ALL "1"`), whose program breaks §1985:VI.6.2.1's operand
+            // rule, not a boolean one; the operand takes the numeric reading every arithmetic operand takes and is refused
+            // as a non-numeric arithmetic operand citing 1985.
+            return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Expr.Receivers(compute.computeStore()),
                 host.BindSizeError(compute.conditionalPhrases()));
         }
 
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
-        // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, HasBoolOp on the F2
+        // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, BooleanOperatorGate.Check on the F2
         // booleanExpression); Step 14h.4b.
+        // ⛔ BELOW COBOL-2002 THERE IS NO FORMAT 2 TO BIND (kb/Work PB6868). SoleFormat1Literal took every sole nonnumeric
+        // literal whatever the receiver; what is left is either a sole arithmetic expression in parentheses (a Format 1
+        // right side the parse put in the boolean alternative: bound as Format 1, its operands and receivers asked the
+        // 1985 rules) or a right side that writes a boolean operator, a construct the edition lacks. For that one the
+        // version pass's COBOL0900 is the whole answer, read here through the gate's quiet twin and never reported twice:
+        // no §2023:14.9.8 rule (a non-boolean operand, the size-error phrase, ROUNDED, the receiver) is asked of a format
+        // 1985 does not print. ComputeFormats.SoleValueOperand makes the three cases exhaustive by the grammar.
+        if (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
+        {
+            if (ComputeFormats.SoleValueOperand(boolExpr)?.arithmeticExpression() is { } arithmetic)
+                return new BoundCompute(host.Expr.BindExpr(arithmetic), host.Expr.Receivers(compute.computeStore()),
+                    host.BindSizeError(compute.conditionalPhrases()));
+            return BooleanOperatorGate.Refuses(ctx.Edition.Edition, boolExpr)
+                ? new BoundNop()
+                : throw new InvalidOperationException($"COMPUTE right side '{WrittenSource.Of(boolExpr)}' below COBOL-2002 is "
+                    + "neither a sole value operand nor a boolean operator the edition refuses: the grammar's booleanFactor "
+                    + "has an alternative ComputeFormats.SoleValueOperand does not know (kb/Work PB6868)");
+        }
         var rhs = host.Cond.BindBoolExpr(boolExpr);
         // SR3 (§2023:14.9.8 :26575): the expression shall not consist solely of THE FIGURATIVE CONSTANT ALL
         // LITERAL — Format 6, the only construction that sets BoundBoolAll.IsAllLiteral. Figurative ZERO —

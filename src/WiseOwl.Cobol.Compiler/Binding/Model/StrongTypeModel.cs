@@ -117,7 +117,7 @@ public static class StrongTypeModel
     }
 
     /// <summary>ISO §2023:8.5.3.1 — "Two type declarations are considered equivalent when …". Takes either form the
-    /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>DataBinder.ExpandType</c> cloned
+    /// model has of a declaration: a TYPE-clause SUBJECT (whose subtree <c>TypeExpansion.ExpandType</c> cloned
     /// from the template through the ONE <c>CopyEntryDescription</c>, so it IS the declaration, kb/Work PB522)
     /// or the TYPEDEF TEMPLATE itself (a <c>ForestSlice.TypeDeclarations</c> entry — also fully expanded, because
     /// <c>ExpandTypes</c> walks the templates too). <see cref="DeclaredTypeName"/> /
@@ -242,7 +242,7 @@ public static class StrongTypeModel
     /// a restricted data-pointer by its type-name under the fold <see cref="SameRestriction"/> compares with, and the
     /// declaration it resolves to).
     /// <para>⛔ THE KEY IS THE SAME TEXT ON EVERY HOST (kb/Work PB3257). It is compiled into the program and compared
-    /// ordinally at run time against a key another compilation built (<c>ActivationRelations</c>), so a number in it
+    /// ordinally at run time against a key another compilation built (<c>ArgumentConformance</c>, <c>ReturningConformance</c>), so a number in it
     /// is formatted with the invariant culture: a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212
     /// under sv-SE, and two compilations of one type on two hosts keyed apart. <see cref="AnalyzedProfileKey"/> renders
     /// under the invariant culture for that reason.</para></summary>
@@ -302,8 +302,8 @@ public static class StrongTypeModel
     /// <c>ToString</c> gave before this list existed, the computed properties included, so every type-identity key a
     /// program already carries is unchanged (§2023:14.8.2.2 compares keys across separately compiled programs). The
     /// computed properties are functions of the compared members, so keying them keeps equal keys ⇔ equal relations.
-    /// <see cref="PicInfo.WrittenDigitPositions"/> is the stored digit-position count the relation compares;
-    /// <see cref="PicInfo.DigitPositions"/>, the count it defaults to, is the one the key renders.</para></summary>
+    /// <see cref="PicInfo.DigitPositions"/>, the digit-position count (the stored one, else <see cref="PicInfo.Digits"/>), is
+    /// both compared and keyed; <see cref="PicInfo.WrittenDigitPositions"/>, its backing, is neither (kb/Work PB6415, PB6492).</para></summary>
     internal enum ProfileMember
     {
         Category, Usage, Length, Digits, Scale, Signed, SignKind, IsRecovery, BlankWhenZeroSigned, PictureIsSignedNumeric,
@@ -311,8 +311,9 @@ public static class StrongTypeModel
         IsFloatEdited, LocaleEdit, EditMask, CurrencyString, CurrencyClass, Clause, DecimalPointIsComma, EditingRules,
         IsCharacterEdited, IsAlphabetic, IsWide, IsIntegerDescription, IsUnscaledInteger, TrailingPScaling, LeadingPScaling,
         HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
-        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, ClrType, IsFloat, IsSingle, DefaultInitializer, ByteForm,
-        HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth,
+        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, IsStringCarrier, Carrier, IsFloat, IsSingle, DefaultInitializer, ByteForm,
+        HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth, HasSeparateSign, ZonedWidth,
+        IsBinaryFloat,
     }
 
     /// <summary>Every <see cref="ProfileMember"/>, in key-slot order.</summary>
@@ -364,11 +365,17 @@ public static class StrongTypeModel
         ProfileMember.IsUnsignedWideBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedWideBinary),
         ProfileMember.IsUnsignedLongBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedLongBinary),
         ProfileMember.UnscaledDigitBound => (ProfileCompare.Not, ProfileKeySlot.Value, p.UnscaledDigitBound),
-        ProfileMember.DigitPositions => (ProfileCompare.Not, ProfileKeySlot.Value, p.DigitPositions),
-        ProfileMember.WrittenDigitPositions => (ProfileCompare.Value, ProfileKeySlot.None, p.WrittenDigitPositions),
+        // the count the key renders is the count the relation compares (kb/Work PB6415, PB6492): the resolved count, so a profile whose
+        // analyzer wrote no count and one that wrote a count equal to Digits are one PICTURE (§2023:13.18.40.3 SR14) and key alike
+        ProfileMember.DigitPositions => (ProfileCompare.Value, ProfileKeySlot.Value, p.DigitPositions),
+        // the backing of DigitPositions, a representation detail the codec persists: neither compared nor keyed
+        ProfileMember.WrittenDigitPositions => (ProfileCompare.Not, ProfileKeySlot.None, p.WrittenDigitPositions),
         ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
         ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
-        ProfileMember.ClrType => (ProfileCompare.Not, ProfileKeySlot.Value, p.ClrType),
+        // a function of Category alone (the carrier decision Carrier reads, kb/Work PB3255), listed after the key text
+        // was fixed: neither compared nor keyed, so no emitted type-identity key changes
+        ProfileMember.IsStringCarrier => (ProfileCompare.Not, ProfileKeySlot.None, p.IsStringCarrier),
+        ProfileMember.Carrier => (ProfileCompare.Not, ProfileKeySlot.Value, p.Carrier),
         ProfileMember.IsFloat => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsFloat),
         ProfileMember.IsSingle => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsSingle),
         ProfileMember.DefaultInitializer => (ProfileCompare.Not, ProfileKeySlot.Value, p.DefaultInitializer),
@@ -378,6 +385,11 @@ public static class StrongTypeModel
         ProfileMember.Truncation => (ProfileCompare.Not, ProfileKeySlot.Value, p.Truncation),
         ProfileMember.BytesPerPosition => (ProfileCompare.Not, ProfileKeySlot.Value, p.BytesPerPosition),
         ProfileMember.StorageWidth => (ProfileCompare.Not, ProfileKeySlot.Value, p.StorageWidth),
+        // functions of SignKind, Signed, Digits and Usage, listed after the key text was fixed (kb/Work PB3252): neither compared
+        // nor keyed, so no emitted type-identity key changes
+        ProfileMember.HasSeparateSign => (ProfileCompare.Not, ProfileKeySlot.None, p.HasSeparateSign),
+        ProfileMember.ZonedWidth => (ProfileCompare.Not, ProfileKeySlot.None, p.ZonedWidth),
+        ProfileMember.IsBinaryFloat => (ProfileCompare.Not, ProfileKeySlot.None, p.IsBinaryFloat),
         _ => throw new ArgumentOutOfRangeException(nameof(m), m, "a profile member with no compare, key slot or value"),
     };
 
@@ -397,7 +409,9 @@ public static class StrongTypeModel
             if (slot is ProfileKeySlot.None) continue;
             if (!first) text.Append(", ");
             first = false;
-            text.Append(m.ToString()).Append(" = ");
+            // The carrier keeps the label ClrType it had when it was a C# type name, and its KeyText is the value: the key is compared
+            // across separately compiled programs (§2023:14.8.2.2) and every key already carried spells it (kb/Work PB6849).
+            text.Append(m is ProfileMember.Carrier ? "ClrType" : m.ToString()).Append(" = ");
             if (slot is ProfileKeySlot.Value) text.Append(value);
         }
         return text.Append(" }").ToString();
