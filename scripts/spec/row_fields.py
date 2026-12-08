@@ -139,7 +139,7 @@ def main(argv: list[str]) -> int:
                 print(f"{rec['rule-id']}\t{rec.get('restricts', '-')}\t{rec.get('identified-as', '-')}\t{' '.join(text[rec['rule-id']].split())[:240]}")
         return 0
     if args.batch:
-        args.batch.write_text(json.dumps({"batch": "pb4688-row-fields", "records": records}, indent=1) + "\n", encoding="utf-8")
+        args.batch.write_text(json.dumps({"batch": "pb4688-row-fields", "records": records}, indent=1) + "\n", encoding="utf-8", newline="\n")
         yes = sum(r.get("restricts") == "yes" for r in records)
         print(f"wrote {len(records)} record(s), {yes} restrict -> {args.batch}")
         return 0

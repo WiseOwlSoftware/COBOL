@@ -60,13 +60,13 @@ def case_02_polarity_counts_what_a_row_owes_against_what_witnesses_it(expect):
 def case_03_the_measured_scope_is_read_and_its_rows_checked(expect):
     d = scratch_dir("completeness-")
     path = d / "measured-scope.json"
-    path.write_text(json.dumps({"measured": [{"slice": "S13", "rows": ["A", "B"]}]}), encoding="utf-8")
+    path.write_text(json.dumps({"measured": [{"slice": "S13", "rows": ["A", "B"]}]}), encoding="utf-8", newline="\n")
     expect.equal("a slice's rows", T.load_measured(path, {"A", "B", "C"}), ({"S13": ("A", "B")}, []))
     got, problems = T.load_measured(path, {"A"})
     expect("a row that is no inventory row is refused", len(problems) == 1 and "'B'" in problems[0][1], str(problems))
-    path.write_text(json.dumps({"measured": [{"slice": "S13", "rows": []}, {"slice": "S13", "rows": []}]}), encoding="utf-8")
+    path.write_text(json.dumps({"measured": [{"slice": "S13", "rows": []}, {"slice": "S13", "rows": []}]}), encoding="utf-8", newline="\n")
     expect("a slice listed twice is refused", any("twice" in p[1] for p in T.load_measured(path, set())[1]))
-    path.write_text(json.dumps({"measured": [{"rows": []}]}), encoding="utf-8")
+    path.write_text(json.dumps({"measured": [{"rows": []}]}), encoding="utf-8", newline="\n")
     expect("an entry with no slice is refused", len(T.load_measured(path, set())[1]) == 1)
     expect.equal("no file, no scope", T.load_measured(d / "none.json", set()), ({}, []))
 
