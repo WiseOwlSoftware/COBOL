@@ -38,7 +38,8 @@ internal static class TraceabilityInventory
     internal sealed record Row(
         string RuleId, string Section, string Kind, int Ordinal, string Subject,
         string Verdict, string CodeLocation, string TestRef, string Derivation, string Editions, string Notes,
-        ChangeRecord? Next = null)
+        ChangeRecord? Next = null, string Restricts = "", string RestrictsBy = "", string IdentifiedAs = "",
+        string Enumerates = "")
     {
         /// <summary>The adjudicated field <paramref name="name"/> (a name of the schema's <c>adjudicated</c> list): the one
         /// map from a field's name to this row's member, which <see cref="RowOf"/> reads and the drift tests ask.</summary>
@@ -50,6 +51,10 @@ internal static class TraceabilityInventory
             "derivation" => Derivation,
             "editions" => Editions,
             "notes" => Notes,
+            "restricts" => Restricts,
+            "restricts-by" => RestrictsBy,
+            "identified-as" => IdentifiedAs,
+            "enumerates" => Enumerates,
             "next" => Next?.Kind ?? "",   // the scalar projection of the change record; the record itself is Next
             _ => throw new InvalidOperationException(
                 $"inventory-schema.json names an adjudicated field '{name}' that no inventory row has: add it to "
@@ -110,7 +115,8 @@ internal static class TraceabilityInventory
     internal static Row RowOf(JsonElement rule, JsonElement record, string locator) => new(
         Str(rule, "id"), Str(rule, locator), Str(rule, "kind"), Ordinal(rule), Str(rule, "subject"),
         Str(record, "verdict"), Str(record, "code-location"), Str(record, "test-ref"), Str(record, "derivation"),
-        Str(record, "editions"), Str(record, "notes"), NextOf(record));
+        Str(record, "editions"), Str(record, "notes"), NextOf(record), Str(record, "restricts"), Str(record, "restricts-by"),
+        Str(record, "identified-as"), Str(record, "enumerates"));
 
     /// <summary>The rule's ordinal in its section; 0 for a rule of a catalog that numbers none (the 1985 catalog's null).</summary>
     private static int Ordinal(JsonElement rule) =>
