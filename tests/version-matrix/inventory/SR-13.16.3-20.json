@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolDeclined.g4#validationClause; src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#OnValidationClause",
  "test-ref": "conformance:cases/13.16-Data-description/l1-present-when-level-01; conformance:cases/13.16-Data-description/l1-present-when-level-77",
  "editions": "2002,2014,2023",
- "notes": "SR20's antecedent is unsatisfiable (PRESENT WHEN is Annex A.4.14 item 5, unclaimed, refused by name with COBOL1708 at every level), so the witness writes the rule's OWN forbidden construct at level 1 and at 77 — PB371's shape; the level-05 fixture that was cleared could not. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause (kb/Work PB6816 folded the screen into the one fused parse-tree walk (Binding/FusedRuleWalk.cs): the VisitXxx override became the registered OnXxx handler and the Run entry point became For; the same rule text, re-sited)"
+ "notes": "SR20's antecedent is unsatisfiable (PRESENT WHEN is Annex A.4.14 item 5, unclaimed, refused by name with COBOL1708 at every level), so the witness writes the rule's OWN forbidden construct at level 1 and at 77 — PB371's shape; the level-05 fixture that was cleared could not. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/DeclinedFacilityPass.cs#VisitValidationClause (kb/Work PB6816 folded the screen into the one fused parse-tree walk (Binding/FusedRuleWalk.cs): the VisitXxx override became the registered OnXxx handler and the Run entry point became For; the same rule text, re-sited)",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }
