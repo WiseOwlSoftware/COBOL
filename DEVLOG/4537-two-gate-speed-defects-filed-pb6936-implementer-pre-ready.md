@@ -1,4 +1,4 @@
-## Two gate-speed defects filed: PB6936 (implementer pre-READY Conformance classes) and PB6938 (the differential's harness key)
+## Entry 4537 — 2026-12-08 14:00 PST — Two gate-speed defects filed: PB6936 (implementer pre-READY Conformance classes) and PB6938 (the differential's harness key)
 
 PB6912 step 4b spent 5,941 s in two local gates. The first went red on one Conformance case that compiles a program held
 in its own test source (PB6927). The implementer's oracle and preflight never compile such a program, so PB6936 adds the
@@ -14,3 +14,4 @@ PB6918, PB6867 and PB6877. Measured before P3, plan r2's stop rule fired: C = 11
 and P2, against 1.5 × E = 5,550. PB6940 records account 1's decision: P3 proceeds, because its forward cost is no dearer
 than a second emitter and it buys agreement by construction; no family wave is planned until the section 4.3 estimates
 are re-stated at the measured ratio of about 2×.
+
