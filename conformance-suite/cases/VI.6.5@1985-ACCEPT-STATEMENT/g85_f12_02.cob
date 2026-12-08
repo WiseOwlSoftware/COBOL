@@ -3,19 +3,20 @@
       *> rules: [1985-GR-VI.6.5.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB6904: NOT PORTABLE. The expected output reads a
-      *> signed item whose SIGN clause is absent or not SEPARATE: "the
-      *> implementor will define the position and representation of the
-      *> operational sign" (§1985:VI.5.12.4 GR4), so what a DISPLAY, a
-      *> REDEFINES view or a byte copy shows of it is the
-      *> implementor's. the test ACCEPTs from a hardware device: "Any
-      *> conversion of data required between the hardware device and
-      *> the data item referenced by identifier-1 is defined by the
-      *> implementor" (§1985:VI.6.5.4 GR1). No portable program
-      *> observes the expected lines, so the test stays out of the
-      *> portable suite and WiseOwl alone runs it.
+      *> kb/Work PB6904: portable (review round 2, R2-1). The test uses
+      *> only format 2, ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, so
+      *> no hardware device is read: "The ACCEPT statement causes the
+      *> information requested to be transferred to the data item
+      *> specified by identifier-2 according to the rules for the MOVE
+      *> statement" (§1985:VI.6.5.4 GR6). Each source behaves as an
+      *> unsigned integer item: DATE "year of century, month of year,
+      *> and day of month" (GR7), TIME "unsigned elementary numeric
+      *> integer data item eight digits in length" (GR9), DAY-OF-WEEK
+      *> "one digit in length" (GR10). R-SN, the signed receiver, is
+      *> SIGN LEADING SEPARATE ("this character position is not a digit
+      *> position", §1985:VI.5.12.4 GR6a), and it is only compared, never
+      *> shown; every line DISPLAYs a literal naming an outcome.
       *> §1985:VI.6.5.4 GR6 - format 2 ACCEPT stores DATE, DAY,
       *> DAY-OF-WEEK and TIME in identifier-2 by the MOVE rules, and the
       *> four are conceptual items the program does not describe (no
@@ -34,7 +35,8 @@
       *>  5 99/99/99 <- DATE: YY/MM/DD, edited;
       *>  6 X(8) JUSTIFIED RIGHT <- DATE: two spaces, then YYMMDD;
       *>  7 group <- DAY: YYDDD then three spaces, a group move;
-      *>  8 S9(3) <- DAY-OF-WEEK: same value, positive sign generated;
+      *>  8 S9(3) SIGN LEADING SEPARATE <- DAY-OF-WEEK: same value,
+      *>    positive sign generated;
       *>  9 9(3)V99 <- DAY-OF-WEEK: aligned by decimal point, .00;
       *> 10 X(3) <- DAY-OF-WEEK: the digit, then two spaces;
       *> 11 9(10) <- TIME: two zeros filled, the eight digits at most
@@ -81,7 +83,7 @@
        01  R-GRP.
            05  R-G-A      PIC X(5).
            05  R-G-B      PIC X(3).
-       01  R-SN           PIC S9(3).
+       01  R-SN           PIC S9(3) SIGN LEADING SEPARATE.
        01  R-ND           PIC 9(3)V99.
        01  R-ND-R REDEFINES R-ND.
            05  R-ND-INT   PIC 9(3).

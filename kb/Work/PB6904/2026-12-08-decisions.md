@@ -1,8 +1,8 @@
 # PB6904 addendum 2026-12-08: the decision for each of the 69 tests
 
-`suite_status --edition 85`: before `rows 791` (accepted-uncleared 99), after `rows 779` (accepted-uncleared 87); points 1006,
-NIST 6651, second compiler 0 and transcription 0 unchanged. Seven tests are cleared (twelve rows leave the owed list), 62 are kept
-out. The first round cleared five (rows 781); review round 1 cleared two more (below).
+`suite_status --edition 85`: before `rows 791` (accepted-uncleared 99), after `rows 777` (accepted-uncleared 85); points 1006,
+NIST 6651, second compiler 0 and transcription 0 unchanged. Nine tests are cleared (fourteen rows leave the owed list), 60 are kept
+out. The first round cleared five (rows 781); review rounds 1 and 2 cleared two more each (below).
 
 **How each was decided.** The `portable: unverified` mark was dropped from all 69 and `generate.py --check` run (the one portability
 lint, section 3.3 of DESIGN-conformance-suite.md): it refused 68 (63 on the lint itself, five more on the status reading, whose verdict `continues` means the run goes on
@@ -62,7 +62,7 @@ One line per test (decision, reason, citation):
 - `g85_f06_09` — KEPT OUT — reads the native collating sequence; FUNCTION ORD; FUNCTION CHAR — §1985:VI.4.4.4 GR6; §1989:A.2.31.4 RV1; §1989:A.2.9.4 RV2
 - `g85_f08_06` — CLEARED (review round 1, R1-2) — made portable: L and T carry SIGN LEADING and SIGN TRAILING, so GR5a, not GR4, governs them, and the two legs that showed pieces of G1 and G2 now compare them in the program (`L POSITIONS OK`, `T POSITIONS OK`); the sign-carrying character is never read — §1985:VI.5.12.4 GR5a; GR5b; GR5c; GR6c
 - `g85_f09_02` — KEPT OUT — SYNCHRONIZED slack and alignment — §1985:VI.5.13.4 GR2
-- `g85_f12_02` — KEPT OUT — an operational sign the implementor represents; ACCEPT from a hardware device — §1985:VI.5.12.4 GR4; §1985:VI.6.5.4 GR1
+- `g85_f12_02` — CLEARED (review round 2, R2-1) — made portable: R-SN, the one signed receiver, is SIGN LEADING SEPARATE; the test uses only format 2 ACCEPT (DATE, DAY, DAY-OF-WEEK, TIME), stored by the MOVE rules, and DISPLAYs only literals (the first round's reason, a hardware device and GR4, did not describe it) — §1985:VI.6.5.4 GR6; GR7; GR9; GR10; §1985:VI.5.12.4 GR6a
 - `g85_f13_01` — KEPT OUT — DISPLAY UPON a hardware device — §1985:VI.6.10.4 GR2
 - `g85_f33_04` — KEPT OUT — reads the native collating sequence; FUNCTION ORD-MAX — §1985:VI.4.4.4 GR6; §1989:A.2.32.4 RV2
 - `g85_f33_05` — KEPT OUT — reads the native collating sequence; FUNCTION ORD-MIN — §1985:VI.4.4.4 GR6; §1989:A.2.33.4 RV2
@@ -82,7 +82,7 @@ One line per test (decision, reason, citation):
 - `pb5162_ord_numeric_edited_85` — KEPT OUT — reads the native collating sequence; FUNCTION ORD — §1985:VI.4.4.4 GR6; §1989:A.2.31.4 RV1
 - `pb5209_all_subscript_reference_modified_85` — KEPT OUT — reads the native collating sequence; FUNCTION MAX; FUNCTION MIN — §1985:VI.4.4.4 GR6; §1989:A.2.23.4 RV1; §1989:A.2.27.4 RV1
 - `pb5677_figurative_digit_to_noninteger_85` — CLEARED — made portable: NP is PACKED-DECIMAL (was COMP-3, no usage of the 1985 format) — §1985:VI.5.14.2; §1985:VI.5.14.4 GR9
-- `pb5790-sign-separate-blank-when-zero-85` — KEPT OUT — WE is SIGN LEADING without SEPARATE, and the implementor defines its valid signs (corrected in review round 1 from GR4, which covers an item no SIGN clause applies to) — §1985:VI.5.12.4 GR5c
+- `pb5790-sign-separate-blank-when-zero-85` — CLEARED (review round 2, R2-2) — made portable: the DISPLAY of WE (SIGN LEADING, embedded, BLANK WHEN ZERO) is removed and WE is never read; every shown line is a SEPARATE sign or BLANK WHEN ZERO spaces — §1985:VI.5.12.4 GR5c; GR6c; §1985:VI.5.4.4 GR1; GR2
 - `pb5845_linage_open_refused_85` — KEPT OUT — the run goes on past a critical I-O status (status reading `continues`) — §1985:VII.1.3.5; §1985:C.2 item 43
 - `pb5882_io_status_1985_values` — KEPT OUT — the run goes on past a critical I-O status (status reading `continues`) — §1985:VII.1.3.5; §1985:C.2 item 43
 - `pb5924-reference-format-85` — KEPT OUT — DISPLAY of a numeric item; program text past column 72 — §1985:VI.6.10.4 GR1; §1985:C.2 item 7
@@ -100,7 +100,7 @@ One line per test (decision, reason, citation):
   text (lines above). It witnesses `1985-SR-VII.4.7.3-4`. GnuCOBOL 85: PASS (it failed to compile with COMP-3).
   **The sweep** of the other 63 kept-out tests for a reason a one-word rewrite removes (an implementor usage, a construct with an
   exact 1985 equivalent): `grep -v '^ *\*>' <file> | grep -o -i -E 'COMP(UTATIONAL)?-[0-9X]+|BINARY-[A-Z]+|POINTER|NATIONAL|SIGN IS|SIGN (LEADING|TRAILING)|SYNC[A-Z]*'`
-  over each kept-out file finds no implementor usage left; the SIGN hits (pb803, pb873, g85_bf04_03, pb5790) each also read a sign
+  over each kept-out file finds no implementor usage left (but see round 2: the sweep looked only for one-word rewrites); the SIGN hits (pb803, pb873, g85_bf04_03, pb5790) each also read a sign
   no SIGN clause places (pb803 GN-V, pb873 SM), the native order (g85_bf04_03's MAX of nonnumeric literals) or an embedded leading
   sign's character (pb5790 WE), and the SYNC hit (g85_f09_02) is SYNCHRONIZED slack itself. No further test clears by a one-word rewrite.
 - **R1-2** `g85_f08_06` cleared: GR5a governs L and T (each has a SIGN clause), not GR4; lines 52-53 became IF comparisons that
@@ -143,3 +143,29 @@ One line per test (decision, reason, citation):
   A nonnumeric relation condition, a SORT or MERGE key and a condition-name THRU range under the native order remain PB6853's sweep.
 - **R1-5** `measurements.bucket_of` finds a diagnostic by its structure: the message follows the first `:<line>[:<column>]: error: `
   or `warning: `, whatever precedes is the name; a self-test arm holds a garbled name with a colon (`2H:x_:26: error: ...`).
+
+## Review round 2 (acct2-r19b, at 5753e55f50)
+
+`suite_status --edition 85`: `rows 779` at 5753e55f50 (accepted-uncleared 87), `rows 777` after (85); points 1006, NIST 6651,
+second compiler 0, transcription 0 unchanged.
+
+- **R2-1** `g85_f12_02` cleared (the only witness of `1985-GR-VI.6.5.4-6`): R-SN is SIGN LEADING SEPARATE; the reason block now
+  derives the test from format 2 ACCEPT (§1985:VI.6.5.4 GR6, GR7, GR9, GR10). WiseOwl `EXPECT: MATCH`; GnuCOBOL 85 PASS.
+- **R2-2** `pb5790-sign-separate-blank-when-zero-85` cleared (the only witness of `1985-SR-VI.5.12.3-1`), but not by the proposed
+  `IF WE = -7`: with BLANK WHEN ZERO "the category of the item is considered to be numeric edited" (§1985:VI.5.4.4 GR2), so WE
+  compares as a nonnumeric operand and -7 is "treated as though it were moved to an elementary alphanumeric data item"
+  (§1985:VI.6.3.1.1.2 GR1): the outcome then rests on the implementor's sign character (GR5c), and WiseOwl printed nothing for that
+  leg. WE stays declared and is stored but never read; its entry still witnesses SR1. WiseOwl `EXPECT: MATCH`. GnuCOBOL 85 FAIL,
+  `compile: 'N' cannot have S in PICTURE string and BLANK WHEN ZERO`, cause `gnucobol-nonconformance` (§1985:VI.5.12.3 SR1), the
+  adjudication already recorded.
+- **The sweep, done as the reviewer did.** In a detached scratch checkout of 5753e55f50 `portable: unverified` was dropped from all 62
+  kept-out tests at once and `generate.py --check` run (247 refusals); each test's refusals were read (summary kept at
+  `E:\COBOL-coord\scratch\finish-wf_1731910d-60e-1\sweep2-sum.txt`). Besides g85_f12_02 and pb5790, no test's only refusal is a
+  leg a rewrite removes: the collating-function tests (CHAR, ORD, MAX, MIN, ORD-MAX, ORD-MIN; 40) are refused on the function the
+  test is about, so clearing one is a re-authoring under a fixed alphabet with every value re-derived; the six status-read-only
+  tests read `continues` (or, for 1985-GR-VII_4_3_4-12, REVERSED); 1985-GR-IV_4_2_2_1_1_2-p1, g85_f13_01 and 1985-GR-X_1_3_3-p1
+  test DISPLAY UPON a device, the leg the rule is about; 1985-SR-IV_7_2-p9, -p10, 1985-GR-III_2-L4_3 and pb5924 put text past
+  column 72; 1985-GR-XV_1_2-p2's one lint refusal (DISPLAY W) hides its real reason, the debugging object time switch
+  (§1985:XV.1.3.4), which the lint does not model; g85_bf03_04 and pb243 show symbolic characters and ALL figuratives; g85_f09_02
+  (SYNCHRONIZED), g85_redef_sign_views, pb803, pb873, pb1054, g85_bf12_05 and g85_bf12_06 are about storage the implementor
+  represents, in every refused leg.
