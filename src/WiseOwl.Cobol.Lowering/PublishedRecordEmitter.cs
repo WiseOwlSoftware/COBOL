@@ -196,7 +196,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         HostTypeKind.Dec => (RuntimeRefs.Types.CobolDec, false),
         HostTypeKind.Float or HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag =>
             (CarrierTypes.Of(description.Pic!.Carrier), description.Pic!.Carrier.Kind is CarrierKind.ObjectReference),
-        _ => throw new InvalidOperationException($"PublishedRecordEmitter: '{description.CobolName}' ({type.Kind}) has no host tree type here"),
+        _ => throw new InvalidOperationException($"PublishedRecordEmitter: '{description.CobolName}' ({type.Kind}) has no host tree type here"),   // partial function: the host type kinds a published record holds
     };
 
     /// <summary>One method's parameters, read by name: a body reads a parameter as the <see cref="ParamPlace"/> of its index and declared type.</summary>
