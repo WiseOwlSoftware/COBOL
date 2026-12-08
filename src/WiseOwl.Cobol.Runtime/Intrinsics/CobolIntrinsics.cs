@@ -139,7 +139,7 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>The check of an undecided binary64 integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double CheckedIntegerArgumentReal(double v, string function, int argument)
     {
         if (CobolNum.HasFraction(v))
@@ -317,7 +317,7 @@ public static partial class CobolIntrinsics
     /// a value whose reference is §2023:14.6.13.2 GR3's EC-DATA-NOT-FINITE and which transfers unchanged with that checking
     /// off (DOC-A.1-70). Screening it here named the wrong condition and replaced the value by 0.</para>
     /// </summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double RealResult(double d) => double.IsNaN(d)
         ? Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
         : d;

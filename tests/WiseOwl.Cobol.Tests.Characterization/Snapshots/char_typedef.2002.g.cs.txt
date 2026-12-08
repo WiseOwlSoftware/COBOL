@@ -12,7 +12,7 @@ using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrat
 
 internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
 {
-    private bool __asCalled;   // true during a CALL activation — EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
+    private bool __asCalled;
     private record struct _T_3
     {
         public long PX;   // PX
@@ -34,7 +34,10 @@ internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
         __asCalled = true;
         try { __Activate(); } finally { __asCalled = false; }
     }
-    void ICobolProgram.Activate() => __Activate();
+    void ICobolProgram.Activate()
+    {
+        this.__Activate();
+    }
     public void CloseFiles()
     {
     }
@@ -94,20 +97,26 @@ public static class CHAR_TYPEDEF
 }
 public static class __CobolModule
 {
-    public static void EnsureRegistered() => ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
-
+    public static void EnsureRegistered()
+    {
+        ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
+    }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-TYPEDEF", "CHAR-TYPEDEF", null, false, false, false, static __o => new _PRG_CHAR_TYPEDEF(), formalCount: 0, requiredCount: 0, argMismatchChecking: false);
+        ProgramRegistry.Register("CHAR-TYPEDEF", "CHAR-TYPEDEF", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_TYPEDEF()), formalCount: 0);
     }
 }
-
 internal static class Program
 {
     private static void Main()
     {
         ProgramRegistry.Reset();
-        try { ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-TYPEDEF"); }
-        catch (StopRun) { }
+        try
+        {
+            ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-TYPEDEF");
+        }
+        catch (StopRun)
+        {
+        }
     }
 }

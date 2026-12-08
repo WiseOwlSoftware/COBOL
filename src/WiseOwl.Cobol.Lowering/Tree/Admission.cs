@@ -88,7 +88,7 @@ public static class Admission
         {
             Frame frame = _stack.Pop();
             if (Done || !frame.IsNode) return;   // a type or a member reference states no origin: it is no node of a family
-            bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr);
+            bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers);
             string? text = null;
             if (raw)
                 text = frame.Family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions
@@ -111,7 +111,7 @@ public static class Admission
             switch (name, value)
             {
                 case ("Origin", EmitFamily origin): top.Family = origin; top.IsNode = true; break;
-                case ("Site", string site) when top.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr): top.Site = site; break;
+                case ("Site", string site) when top.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers): top.Site = site; break;
                 case ("Span", StatementSpan span): top.Span = span; break;
             }
         }

@@ -70,6 +70,9 @@ public static class EmitTreeChecker
                 DeclarationConstants(field.Attributes, types, findings, qualified + "." + field.Name);
                 if (field.Initializer is { } initializer) CheckInitializer(types, findings, qualified, field, initializer);
             }
+            foreach (var ctor in type.Constructors)
+                foreach (var parameter in ctor.Parameters)
+                    if (parameter.DefaultValue is { } constant) DeclaredConstant(constant, types, findings, qualified + "." + ConstructorDecl.MetadataName);
             foreach (var method in type.Methods)
             {
                 DeclarationConstants(method.Attributes, types, findings, qualified + "." + method.Name);
@@ -87,7 +90,7 @@ public static class EmitTreeChecker
             CheckFragments(shape, types, findings, "unit " + unit.Name);
         }
         foreach (var (qualified, type) in types)
-            foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)))
+            foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method).CheckBody(method.Body);
         CheckFragments(shape, types, findings, "module " + module.Declaration.Name);
         return [.. findings];

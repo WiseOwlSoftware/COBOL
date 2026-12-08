@@ -7,7 +7,7 @@
 >
 > **SPINE 1 — IMPLEMENTED (every ISO §15 function LIVE — PHASE-11 drove the `Deferred` backlog to ZERO).**
 > `IntrinsicCatalog` (the complete §15 2023 table with D8 windows; every row now binds `Runtime` [a runtime
-> body] or `Fold` [a compile-time fold — LENGTH/BYTE-LENGTH/the ALGEBRAIC family/WHEN-COMPILED] — the former
+> body] or `Fold` [a compile-time fold — LENGTH/BYTE-LENGTH/the ALGEBRAIC family/WHEN-COMPILED; every other constant call folds in the lowering, PB6898] — the former
 > `Unsupported` case (the A.4.9 non-support era) is DELETED with the module's claim at PB64 T6; the `Deferred` enum case remains
 > only as the renderer's never-hit backstop), `BoundIntrinsicCall`,
 > `Binding/Procedure/Verbs/IntrinsicBinder.cs` (P7 Step 12: FUNCTION arguments are REAL parse trees —
@@ -1287,6 +1287,36 @@ PRESENT-VALUE past the wide form, and the temporary DISPLAY shows of an arbitrar
 `unit:CobolExactIntrinsicsTests` (the `…Exact` bodies and `CobolExact.Compare` against a `BigInteger` and `fractions` oracle, and
 past the wide form), `unit:CobolWideIntrinsicsTests` (each body against a `BigInteger` oracle) and
 `unit:WideArgumentBodiesTests` (the wide binary64 bodies and MEAN against a 400-digit `decimal` oracle).
+
+### A call whose arguments are all constants is folded at compile time, by the runtime's own body (PB6898).
+
+Owner direction 2026-12-07: "for efficiency, the compiler should fold anything it can at compile time, rather than do it at runtime." The binder's `Fold` rows
+(LENGTH, BYTE-LENGTH, the ALGEBRAIC family) fold from PICTURE metadata and need no body; every other function folds through ONE mechanism in the lowering,
+`ConstantFold` (`src/WiseOwl.Cobol.Lowering/Roslyn/ConstantFold.cs`, with `ConstantExpression.cs` and `ConstantEvaluator.cs`), and a function added to the catalog and the
+runtime folds with no edit to it.
+
+- **What it folds.** The renderer has chosen the body, the carrier and the arguments of a call and writes it through `RuntimeApi.Intrinsic` / `DateFn`, and the DISPLAY
+  device text through `FunctionDeviceTextScaled/Dec`, `FunctionFieldText` and `FunctionFieldLength`. Each such text is parsed; when it is built only of literals, runtime
+  enum values and calls into `CobolIntrinsics`, `CobolDate`, `CobolNum`, `CobolDec`, `CobolExact`, `CobolWide`, `CobolString`, `DecArithmetic` and `FunctionValueField`, it is
+  EVALUATED BY CALLING THAT RUNTIME CODE (reflection; a `ReadOnlySpan<T>` parameter through a dynamic method) and replaced by the literal of the same declared C# type
+  (`long`, `int`, `bool`, `string`, `Int128`, `CobolDec`). Nested calls fold innermost first. There is no second implementation of any function in the compiler, and the
+  lowering needed no new project reference (`architecture-edges.json` is unchanged).
+- **Same result type, by construction.** The folded text has the type the call had, so a numeric MOVE, a COMPUTE operand, a condition and DISPLAY render from the same
+  carrier, scale and size as before; only the call is gone. A result type with no literal (`CobolExact`, `CobolWide`) keeps the call.
+- **What it never folds.** `RunUnit.TryRunAmbientFree` runs the body with no ambient run unit: a body that reads the run unit (the clock, the random sequence, the locale
+  state, the last exception, the activation's edition, or the checking flag `ExceptionState.ArgumentError` consults) is declined, and so is one that throws. So an
+  argument breach (SQRT(-1), CHAR(0), MOD(5, 0), FACTORIAL(-1), an invalid date) keeps its run-time call and its EC-ARGUMENT-FUNCTION behaviour exactly (§2023:15.3 AR14);
+  CURRENT-DATE, RANDOM, EXCEPTION-*, MODULE-NAME and YEAR-TO-YYYY without argument-3 are run-unit state and keep theirs; the LOCALE family is never in scope. A binary64
+  body folds only when the runtime marks it `[CorrectlyRounded]` (`CorrectlyRoundedAttribute`): IEC 60559 fixes the bits of its basic operations, so a body made of those, of the
+  exact software arithmetic and of the correctly rounded narrowing folds under NATIVE arithmetic (SQRT, PI, E, ABS, INTEGER, INTEGER-PART, FRACTION-PART, REM, MAX, MIN, SUM, MEAN,
+  MEDIAN, MIDRANGE, RANGE, ORD-MAX, ORD-MIN, VARIANCE, STANDARD-DEVIATION, NUMVAL-F), as a `D` literal read back by bits; SIN, COS, TAN, ASIN, ACOS, ATAN, LOG, LOG10, EXP, EXP10,
+  ANNUITY and PRESENT-VALUE call the platform math library, which IEC 60559 does not require to be correctly rounded, and keep the call. The mark is held to the IL by
+  `unit:CorrectlyRoundedDriftTests`, whose rule is structural: a marked body and everything it reaches may call only non-virtual runtime methods (walked) and BCL members that are a line of `TestData/correctly-rounded-bcl-members.tsv` and non-virtual; any delegate member, `ldftn`, `calli`, virtual, abstract or interface call, unlisted member or unresolved token is a finding, a constrained call is resolved from a closed value type or is a finding, a static field is read only when it is `initonly` and its type initializer is itself walked clean (a mutable static is a finding), and a listed member that takes an `IFormatProvider` passes only when the provider is loaded directly from `CultureInfo.InvariantCulture` or `NumberFormatInfo.InvariantInfo`. Static fields and providers are held tighter still. A load of a static field of a reference type is a finding unless the type is `string` or a sealed type of the runtime whose every instance field is `initonly` and itself passes (an array never does), because `initonly` fixes only the reference, not the elements or fields behind it; a store to a static is allowed only in its own type initializer. A provider load passes only when it is the instruction immediately before the call and neither it nor the call is a branch target or inside a handler or filter (`(c ? null : p) ?? InvariantCulture` is found). To pass, the tables became constant data (switch arms of constants for the exact powers of ten and for `Pow10.AsWide` and `FiveAsWide`, since a span over constant data allocates on every read in unoptimized code; a test recomputes every arm by `BigInteger.Pow`), `CobolBig.Pow10` calls `BigInteger.Pow` and `LowMask` became `UInt128.MaxValue`; no body stopped folding. Seven more fixtures (a branched provider, an array and an object filled elsewhere) must be found. A new body folds by passing that test. VARIANCE and STANDARD-DEVIATION fold in both their binary64 and exact-argument forms; RANDOM, PRESENT-VALUE and ANNUITY keep the call. Under a STANDARD arithmetic the float family is `CobolDec` and folds. A program with a non-identity collating sequence passes its `__COLLATE` table, which is a field and not a constant: ORD, CHAR and
+  the string MAX/MIN keep the call there. Each fold also runs under three cultures and is declined if the value differs.
+- **Switch.** `WISEOWL_COBOL_FOLD=off` (no fold) or `=trace` (each decision, with the reason, on stderr).
+- **Held by** `unit:ConstantFoldDifferentialTests` (every call of `tests/WiseOwl.Cobol.Tests.Unit/TestData/intrinsic-fold-corpus.tsv`, compiled with and without the fold
+  at 85, 2002, 2014 and 2023 and under each STANDARD arithmetic, run both ways and compared byte for byte; each raising call a program of its own; a call-by-call check that
+  no runtime body is left in the generated C#; the corpus held to the catalog). kb/Work PB6898 records the decisions.
 
 ## Edge cases
 

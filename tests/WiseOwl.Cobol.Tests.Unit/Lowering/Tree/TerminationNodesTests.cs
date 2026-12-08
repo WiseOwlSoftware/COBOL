@@ -56,7 +56,7 @@ public sealed class TerminationNodesTests
     private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower(string source, int dialect)
     {
         var module = EmitTreeLoweringTests.Lowered(source, dialect);
-        var recorded = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording).ToList();
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 

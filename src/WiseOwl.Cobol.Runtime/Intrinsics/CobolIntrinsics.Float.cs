@@ -51,7 +51,7 @@ public static partial class CobolIntrinsics
     /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="RealResult"/>,
     /// which the renderer wraps around every domain row's result and no other (kb/Work PB6042), hands back the §2023:15.3
     /// documented default exactly as for every other rejected argument.</returns>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double DomainScaled(Int128 unscaled, int scale, ArgumentDomain domain, string function, string rule) =>
         Admits(domain, CompareScaled(unscaled, scale, -1), (int)Int128.Sign(unscaled),
                CompareScaled(unscaled, scale, 1))
@@ -59,7 +59,7 @@ public static partial class CobolIntrinsics
             : DomainViolation(domain, function, rule);
 
     /// <inheritdoc cref="DomainScaled"/>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double DomainDec(CobolDec value, ArgumentDomain domain, string function, string rule) =>
         AdmitsDec(value, domain) ? value.ToDouble() : DomainViolation(domain, function, rule);
 
@@ -83,7 +83,7 @@ public static partial class CobolIntrinsics
                Math.Sign(CobolDec.Compare(value, OneDec)));
 
     /// <inheritdoc cref="DomainScaled"/>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double DomainReal(double value, ArgumentDomain domain, string function, string rule) =>
         !double.IsNaN(value) && Admits(domain, value.CompareTo(-1d), Math.Sign(value),
                value.CompareTo(1d))
@@ -160,7 +160,7 @@ public static partial class CobolIntrinsics
     /// IEEE-faithful and prints the sign. <c>Math.Abs</c> IS rule 4, and it is the only input on which it does
     /// any work.</para>
     /// <para>The APPROXIMATION half needs nothing: <c>Math.Sqrt</c> is IEC 60559 correctly-rounded.</para></remarks>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(double x) => Math.Abs(Math.Sqrt(x));   // §2023:15.84.4 RV4 — the ABSOLUTE value (|−0.0| = +0.0)
     [GeneratedCodeCallable]
     public static double Log(double x) => Math.Log(x);       // §2023:15.55 — domain: the screen (§2023:15.55.3 AR2)
@@ -234,7 +234,7 @@ public static partial class CobolIntrinsics
     /// <see cref="SqrtDec"/>). Off the normal binary64 range the root is taken on the exact carrier
     /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed — SQRT(10^−400) is the representable 10^−200, not the
     /// root of an underflowed +0.0. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
         x is not { } v ? double.NaN
         : v.ToDouble() is var d && (v.Sig == 0 || double.IsNormal(d)) ? Sqrt(d)
@@ -422,11 +422,11 @@ public static partial class CobolIntrinsics
         CobolDec.Sub(x, CobolDec.From((Int128)integer, 0), CobolRounding.NearestEven).ToDouble();
 
     /// <summary>E (§2023:15.27, COBOL-2002+): the value of e — 2.718281828459045235360287… approximated in double.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double E() => Math.E;
 
     /// <summary>PI (§2023:15.73, COBOL-2002+): the value of π — 3.141592653589793238462643… approximated in double.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Pi() => Math.PI;
 
     // ── Financial (ISO §2023:15.9 / §2023:15.74) ─────────────────────────────────────────────────────────────────────────
@@ -493,19 +493,19 @@ public static partial class CobolIntrinsics
     /// <summary>PRESENT-VALUE's discount base <c>1 + argument-1</c> formed on the rate's EXACT carrier (an SDIDI, or
     /// a scaled operand lifted exactly by <c>CobolDec.From</c>) and only then narrowed (kb/Work PB1000).
     /// <c>null</c> = rejected by the ONE screen (<see cref="DomainDecAdmitted"/>) — the carrier's NaN.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(CobolDec? rate) =>
         rate is not { } r ? double.NaN : CobolDec.Add(OneDec, r, CobolRounding.NearestEven).ToDouble();
 
     /// <summary>The discount base of a FLOATING rate: the operand IS its binary64, so <c>1 + rate</c> is its own
     /// value (exact by Sterbenz's lemma for every rate in [−1, −½], where the cancellation lives).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(double rate) => 1 + rate;
 
     // ── Statistics over doubles (ISO §2023:15.86 / §2023:15.98) ─────────────────────────────────────────────────────────
 
     /// <summary>VARIANCE (§2023:15.98.4): the mean of the squared deviations from the arguments' arithmetic mean.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -532,7 +532,7 @@ public static partial class CobolIntrinsics
     /// bodies composed — <see cref="Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
     /// §2023:15.84.4 RV4's absolute value are inherited from the ONE SQRT body rather than re-decided (kb/Work
     /// PB246/PB257).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
@@ -556,7 +556,7 @@ public static partial class CobolIntrinsics
     // whose EAE is evaluated in binary64 (CONFORMANCE.md DOC-A.1-92b, the exact family's determination for the same case).
 
     /// <summary>§2023:15.98 VARIANCE of an all-exact argument list: §2023:15.98.4's EAE on the exact values, then narrowed.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument (kb/Work PB257)
@@ -566,7 +566,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.86 STANDARD-DEVIATION of an all-exact argument list: §2023:15.86.4 RV1's
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c> on the exact values (<see cref="StdDevExact"/>), then
     /// narrowed.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         RequireArguments(xs.Length, "STANDARD-DEVIATION");
