@@ -132,6 +132,48 @@ public sealed class CodeWriter
 
         /// <summary>End the run: the statements written since it opened, as the hatch that stands where they were written.</summary>
         public UnconvertedStatements Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
+
+        /// <summary>⛔ End the run as NODES when it holds nothing but nodes (kb/Work PB6939, plan r2 P3): a recording that is only converted statements, each inside the
+        /// statement mappings (<see cref="MapStatement"/>) that enclose it, is those statements, each mapping a <see cref="Tree.StatementScope"/> stamped with
+        /// <paramref name="b"/>'s family, which the C# printer prints exactly as the recording replays (the mapping's begin, the statements, its end) and the IL printer
+        /// can print at all. A recording that holds any text stays the one hatch <see cref="Close"/> returns; an empty one is no statement.</summary>
+        public ImmutableArray<EmitStmt> CloseAsNodes(EmitBuilder b)
+        {
+            UnconvertedStatements run = Close();
+            if (run.Recording.IsEmpty) return [];
+            int at = 0;
+            ImmutableArray<EmitStmt>? nodes = Scoped(b, run.Recording, ref at);
+            return nodes is { } lifted && at == run.Recording.Length ? lifted : [run];
+        }
+
+        /// <summary>The statements from <paramref name="at"/> up to the end of the recording or the <see cref="RecordedKind.EndStatement"/> that closes the scope they stand
+        /// in; null when any operation is text.</summary>
+        private static ImmutableArray<EmitStmt>? Scoped(EmitBuilder b, ImmutableArray<RecordedOperation> recording, ref int at)
+        {
+            var statements = ImmutableArray.CreateBuilder<EmitStmt>();
+            while (at < recording.Length)
+            {
+                RecordedOperation operation = recording[at];
+                switch (operation.Kind)
+                {
+                    case RecordedKind.Statement:
+                        statements.Add(operation.Node!);
+                        at++;
+                        break;
+                    case RecordedKind.BeginStatement:
+                        at++;
+                        if (Scoped(b, recording, ref at) is not { } inner || at == recording.Length) return null;
+                        at++;   // its EndStatement
+                        statements.Add(b.Stamp(new Tree.StatementScope(operation.Span!, b.Block(inner))));
+                        break;
+                    case RecordedKind.EndStatement:
+                        return statements.ToImmutable();
+                    default:
+                        return null;
+                }
+            }
+            return statements.ToImmutable();
+        }
     }
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>

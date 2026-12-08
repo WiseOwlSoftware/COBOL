@@ -429,7 +429,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 if (terminated && !needLabels) break;
                 var sentence = w.OpenStatements();
                 terminated = statements.EmitStatementList(sentences[k]);
-                AddRun(body, sentence.Close());
+                body.AddRange(sentence.CloseAsNodes(b));
                 if (label is not null) body.Add(b.Label(b.NewLabel(label)));
             }
             dispatchState.SentenceEndLabel = null;
