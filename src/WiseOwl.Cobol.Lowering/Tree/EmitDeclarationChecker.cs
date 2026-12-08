@@ -49,6 +49,7 @@ internal static class EmitDeclarationChecker
         new("B6", "a try has neither a catch nor a finally; a catch type is not the class Exception or one derived from it, by the runtime's metadata; a catch follows an earlier catch with no filter of its type or a base of it; or a rethrow (throw;) stands outside every catch body, or in a finally nearer to it than any catch", "CS1524, CS0155, CS0160, CS0156, CS0724", "II.19 (a catch handler names a class; rethrow), III.4.24 (rethrow is permitted only in the body of a catch handler)"),
         new("B7", "a switch section names no case value, or a case value appears in two sections of one switch; a string switch's constant case is no non-null string, or its guard no bool or a constant", "CS1513, CS0152, CS0029, CS8120", "III.3.66 (a switch's jump table names one target per value)"),
         new("B8", "a label's name is no C# identifier, or two labels of one body share a name", "CS1002, CS0140, CS0158", "none: IL branches to offsets, not names"),
+        new("B9", "a null test's operand is of no reference type (a value type, a generic parameter or a by-ref)", "CS0037", "III.3.18 (brfalse tests an object reference)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -99,7 +100,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["ParameterDecl.Name"] = "D3 D12",

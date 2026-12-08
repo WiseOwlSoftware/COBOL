@@ -118,6 +118,8 @@ public sealed class EmitBuilder
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
     /// <summary>A type test.</summary>
     public IsType IsType(EmitExpr operand, EmitType tested) => new(operand, tested) { Origin = Current };
+    /// <summary><c>x is null</c>, or <c>x is not null</c> when <paramref name="negated"/>.</summary>
+    public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
     /// <summary>A safe cast.</summary>
     public AsType AsType(EmitExpr operand, EmitType target) => new(operand, target) { Origin = Current };
     /// <summary>A string concatenation.</summary>

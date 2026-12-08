@@ -149,7 +149,7 @@ public sealed class DispatcherPrinterTests
 
     /// <summary>The USE file-name tier's shape (kb/Work PB6908): a string switch whose sections are reached by a constant (<c>case "F":</c>) or a guard over a field
     /// (<c>case var _ when s == key:</c>, an object's file key), each body a selection scope <c>{ var u = …; try { … } finally { … } }</c>. A body whose try returns cannot
-    /// complete, so it prints no <c>break;</c>; one whose try stores completes, so it does; string's <c>==</c> and <c>!=</c> print as the operators. It checks clean and compiles.</summary>
+    /// complete, so it prints no <c>break;</c>; one whose try stores completes, so it does; string's <c>==</c> and <c>!=</c> print as the operators, and a null test as <c>is null</c> or <c>is not null</c>. It checks clean and compiles.</summary>
     [Fact]
     public void AStringSwitchOfConstantAndGuardCases_PrintsItsLabelsInOrder_AndCompiles()
     {
@@ -170,7 +170,8 @@ public sealed class DispatcherPrinterTests
                     b.StringSection(["F"], Scoped(b.Return(b.Constant(Int, 1)))),
                     b.StringSection([b.GuardCase(b.Call(RuntimeRefs.String.op_Equality, null, S(), Key()))], Scoped(b.Do(b.Store(b.LocalAt(sel), b.Constant(Int, 2))))),
                 ]),
-                b.If(b.Call(RuntimeRefs.String.op_Inequality, null, S(), Key()), b.Block(b.Return(b.Load(b.LocalAt(sel))))),
+                b.If(b.Logical(LogicalOp.AndAlso, b.IsNull(S(), negated: true), b.Call(RuntimeRefs.String.op_Inequality, null, S(), Key())), b.Block(b.Return(b.Load(b.LocalAt(sel))))),
+                b.If(b.IsNull(S()), b.Block(b.Return(b.Constant(Int, 3)))),
                 b.Return(b.Constant(Int, 0)));
         }, ret: Int, fields: b => [FieldOf(b, "key", Str)]);
         Assert.Empty(EmitTreeChecker.Check(module));
@@ -184,7 +185,7 @@ public sealed class DispatcherPrinterTests
                 "case \"F\":", "{", "try", "{", "return 1;", "}", "finally", "{", "global::System.Console.WriteLine(\"end\");", "}", "}",
                 "case var _ when s == key:", "{", "try", "{", "sel = 2;", "}", "finally", "{", "global::System.Console.WriteLine(\"end\");", "}", "break;", "}",
                 "}",
-                "if (s != key)",
+                "if ((s is not null) && s != key)",
             ],
             lines.Skip(at).Take(27));
         Assert.Empty(CSharpErrors(text));

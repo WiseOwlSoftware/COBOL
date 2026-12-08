@@ -144,6 +144,7 @@ public sealed class EmitDeclarationRulesTests
         { "B7e", "a case guard is int, not a bool" },
         { "B7f", "a case guard is a constant" },
         { "B7g", "a string switch's case is int, not a string" },
+        { "B9", "a null test of a value of type int, which is no reference" },
         { "B8", "two labels of this body are named 'next'" },
         { "B8b", "the label name 'a b' is no C# identifier" },
     };
@@ -252,6 +253,8 @@ public sealed class EmitDeclarationRulesTests
         "B7e" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.Constant(Int, 2)))], b.Block())]))),
         "B7f" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Constant(Bool, true))], b.Block()), b.StringSection(["F"], b.Block())]))),
         "B7g" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.Stamp(new ConstantCase(b.Constant(Int, 1)))], b.Block())]))),
+        // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null)
+        "B9" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Int, 1)))), ret: Bool),
         // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
@@ -310,6 +313,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B7g", "CS0029")]
     [InlineData("B8", "CS0158")]
     [InlineData("B8b", "CS1002")]
+    [InlineData("B9", "CS0037")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

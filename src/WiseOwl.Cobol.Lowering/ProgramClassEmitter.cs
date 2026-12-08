@@ -304,7 +304,11 @@ internal sealed class ProgramClassEmitter
             run = w.OpenMembers();
         }
         if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
-            EmitRunGlobalUse(unit, w);
+        {
+            members.Add(run.Close());
+            members.Add(EmitRunGlobalUse(unit, b));
+            run = w.OpenMembers();
+        }
         // The Format-2 half of §2023:14.9.49.4 GR4 (kb/Work PB369): per visible report, the selector its GENERATE
         // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
         _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit, w);
@@ -339,7 +343,7 @@ internal sealed class ProgramClassEmitter
         return false;
     }
 
-    /// <summary>Emit the cross-program GLOBAL USE dispatch member (ISO §2023:14.9.49.4 GR4b): a contained program's
+    /// <summary>The cross-program GLOBAL USE dispatch member, <c>public bool __RunGlobalUse(string __f)</c> (ISO §2023:14.9.49.4 GR4b): a contained program's
     /// <c>__IoCheck</c> fallthrough (no local match, GR4a) calls the container instance's
     /// <c>__RunGlobalUse</c>, which examines THIS program's <c>USE … GLOBAL</c> declaratives — file-name scope
     /// before open-mode scope (GR5) — and on a match runs the handler in THIS instance (the declaring program's
@@ -347,28 +351,34 @@ internal sealed class ProgramClassEmitter
     /// directly containing source element", GR4b) or stops false at the outermost. Emitted only on classes a
     /// contained program can actually reach (children exist + the chain has GLOBAL declaratives), so a
     /// declarative-free compilation group's generated source is unchanged.</summary>
-    private void EmitRunGlobalUse(BoundUnit unit, CodeWriter w)
+    private MethodDecl EmitRunGlobalUse(BoundUnit unit, EmitBuilder b)
     {
         var decls = unit.Bound.Declaratives ?? [];
+        var self = new ModuleType(QualifiedClassName(unit));
+        var str = new PrimitiveType(Primitive.String);
+        var flag = new PrimitiveType(Primitive.Boolean);
+        EmitExpr File() => b.Load(b.ParamAt(0, "__f", str));
         // Both GLOBAL tiers come from the ONE UseTierEmitter the two local selectors use, and both are
         // edition-invariant — the determination is written there (kb/Work PB344).
-        using (w.Block("public bool __RunGlobalUse(string __f)"))
+        // ⛔ __RunUse CAN NEVER HAND A RESUME ACTION BACK HERE, SO THERE IS NOTHING TO DISCARD (kb/Work PB1160).
+        // Every declarative this selector can run is a GLOBAL one (globalOnly). A RESUME written in it is
+        // refused (§2023:14.9.33.3 SR2), and a RESUME in a procedure it PERFORMs is executed "within the scope of
+        // execution of a global declarative", which ISO §2023:14.9.33.4 GR1 makes "the equivalent of the execution
+        // of a CONTINUE statement" — EcEmitter.EmitResume renders that as a no-op while this program's
+        // __useActive[global ids] is set, so the action is never produced. That is the rule's REALIZATION; it
+        // is not this call site's decision, and a declarative's action is not "discarded by GR1" (the raiser
+        // is not what GR1 is about — kb/Work PB368 answered that question, not this one). __IoCheck's LOCAL
+        // tier, which does hand the action back, is kb/Work PB141.
+        var body = new List<EmitStmt>(UseTierEmitter.EmitScopeTiers(b, decls, File, self,
+            i => [b.Do(_dispatchState.RunUseNode(b, self, i, decls[i].Range, _ecState.Active)), b.Return(b.Constant(flag, true))], globalOnly: true));
+        if (unit.Parent is { } p && ChainHasGlobalUse(p))
         {
-            // ⛔ __RunUse CAN NEVER HAND A RESUME ACTION BACK HERE, SO THERE IS NOTHING TO DISCARD (kb/Work PB1160).
-            // Every declarative this selector can run is a GLOBAL one (globalOnly). A RESUME written in it is
-            // refused (§2023:14.9.33.3 SR2), and a RESUME in a procedure it PERFORMs is executed "within the scope of
-            // execution of a global declarative", which ISO §2023:14.9.33.4 GR1 makes "the equivalent of the execution
-            // of a CONTINUE statement" — EcEmitter.EmitResume renders that as a no-op while this program's
-            // __useActive[global ids] is set, so the action is never produced. That is the rule's REALIZATION; it
-            // is not this call site's decision, and a declarative's action is not "discarded by GR1" (the raiser
-            // is not what GR1 is about — kb/Work PB368 answered that question, not this one). __IoCheck's LOCAL
-            // tier, which does hand the action back, is kb/Work PB141.
-            UseTierEmitter.EmitScopeTiers(w, decls,
-                i => $"{_dispatchState.RunUseCall(i, decls[i].Range)}; return true;", globalOnly: true);
-            w.Line(unit.Parent is { } p && ChainHasGlobalUse(p)
-                ? "return __outer.__RunGlobalUse(__f);   // continue outward (§2023:14.9.49.4 GR4b)"
-                : "return false;   // outermost source element reached — no qualifying GLOBAL declarative (GR4b)");
+            var outer = new ModuleType(QualifiedClassName(p));
+            var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false))), File());
+            body.Add(b.Commented(b.Return(walk), "continue outward (§2023:14.9.49.4 GR4b)"));
         }
-        w.Line();
+        else body.Add(b.Commented(b.Return(b.Constant(flag, false)), "outermost source element reached — no qualifying GLOBAL declarative (GR4b)"));
+        return b.Stamp(new MethodDecl("__RunGlobalUse", [b.Stamp(new ParameterDecl("__f", str, Nullability.Oblivious, null))], flag, Nullability.Oblivious, false,
+            Visibility.Public, b.Block([.. body]), []));
     }
 }
