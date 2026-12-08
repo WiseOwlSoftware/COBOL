@@ -65,13 +65,18 @@ internal sealed class PeerLink
         {
             // Every exception ends the link, and the LinkLost below is posted for every one. A stream's end (an abnormal end, this side's close, an unreadable frame) is quiet;
             // anything else, a legal length that cannot be allocated (OutOfMemoryException) among them, is reported too, so it names itself (MessagingThreads' fault rule, kb/Work PB6921).
-            if (!MessagingThreads.IsStreamEnd(e)) _fault(PumpName, e);
+            MessagingThreads.Sort(e, PumpName, _fault);
         }
         if (Interlocked.Exchange(ref _ended, 1) == 0)
         {
             // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread (kb/Work PB6887).
             try { Dispose(); }
-            catch (Exception e) { _fault(PumpName, e); }   // the link is over either way; the LinkLost below is the protocol's one report of it
+            catch (Exception e)
+            {
+                // The link is over either way; the LinkLost below is the protocol's one report of it. A stream that throws a socket's end as it is dropped is that
+                // end and stays quiet, anything else is reported (MessagingThreads' fault rule).
+                MessagingThreads.Sort(e, PumpName, _fault);
+            }
             _post(new LinkLost(Id));
         }
     }
