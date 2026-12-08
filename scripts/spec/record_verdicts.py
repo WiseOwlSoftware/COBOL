@@ -224,7 +224,7 @@ def merged(row: dict, rec: dict, schema, ed: Edition = NEWEST) -> dict:
     """
     blank = ed.blank()
     retire = set(schema.split(rec.get(RETIRE, ""), schema.test_ref_sep))
-    out = {f: (rec[f] if f in rec else row.get(f)) or blank[f] for f in ed.statements}
+    out = {f: (rec[f] if f in rec else row.get(f)) or blank[f] for f in ed.statements + ed.row_fields}
     for field in WITNESS_FIELDS:
         sep = _sep(field, schema)
         given = schema.split(rec.get(field, ""), sep)
@@ -347,7 +347,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
                     bad += _reference_errors(rec, where, schema)
                     continue
         if is_witness_only(rec, ed):
-            if not (rec.get("code-location") or rec.get("test-ref") or rec.get(RETIRE)):
+            if not (rec.get("code-location") or rec.get("test-ref") or rec.get(RETIRE) or any(f in rec for f in ed.row_fields)):
                 bad.append(f"{where}: no verdict and no witness — the record says nothing")
                 continue
             verdict = row.get("verdict") or ""
@@ -367,6 +367,9 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         # so requiring the record to restate them would be requiring the very re-typing that used to lose them.
         # The per-reference SYNTAX checks further down stay on the record's own values — those are its claims.
         after = merged(row, rec, schema, ed)
+        # A record that names a row field leaves the rule's row fields whole (kb/Work PB4688): decided for its kind, legal.
+        if any(f in rec for f in ed.row_fields):
+            bad += [f"{where}: {why}" for why in schema.row_field_errors(catalog.get(rid, ""), {**row, **after}, ed.row_fields)]
         # ⛔ A STATEMENT IS NEVER ERASED, AND A RE-ADJUDICATION RESTATES ITS PROSE (kb/Work PB3795, PB3375). An
         # omitted statement field keeps the row's value (`merged`), so the only way left to blank one is to WRITE it
         # empty — `inventory_schema.statement_losses` is the one definition of that, which the auditor asks of the
@@ -510,7 +513,9 @@ def main() -> int:
         for b in bad:
             print(f"   {b}")
         return 1
+    row_decided = {rec["rule-id"] for _, _, rec in records if any(f in rec for f in ed.row_fields)}   # validated above
     inventory_view.refuse(ed.year, [p for p in view.problems if not (p.drifted and p.rule_id in readjudicated)
+                                    and not (p.row_field and p.rule_id in row_decided)
                                     and p.rule_id not in withdrawn and p.rule_id not in rule_moves.answered(ops)])
     for rid in withdrawn.keys() & by_id.keys():
         by_id[rid].update(ed.blank())
