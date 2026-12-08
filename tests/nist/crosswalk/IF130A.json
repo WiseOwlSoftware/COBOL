@@ -9,17 +9,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-02",
@@ -28,17 +26,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-03",
@@ -47,17 +43,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-04",
@@ -66,17 +60,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-05",
@@ -85,17 +77,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-06",
@@ -104,17 +94,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-07",
@@ -123,17 +111,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-08",
@@ -142,17 +128,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-09",
@@ -161,17 +145,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-11",
@@ -180,17 +162,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-12",
@@ -199,17 +179,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-13",
@@ -218,17 +196,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-14",
@@ -237,17 +213,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-15",
@@ -256,17 +230,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-16",
@@ -275,17 +247,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-17",
@@ -294,17 +264,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-18",
@@ -313,17 +281,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-19",
@@ -332,17 +298,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-20",
@@ -351,17 +315,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-21",
@@ -370,17 +332,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-PRES-VAL-22",
@@ -389,17 +349,15 @@
    ],
    "feature": "PRESENT-VALUE Function",
    "ansi": "See ref. A-63 2.34",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-GR-A.2.34.1-p1",
     "1989-FMT-A.2.34.2",
     "1989-AR-A.2.34.3-1",
     "1989-AR-A.2.34.3-2",
     "1989-RV-A.2.34.4-1"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION PRESENT-VALUE, whose rules are the rows of A.2.34 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }
