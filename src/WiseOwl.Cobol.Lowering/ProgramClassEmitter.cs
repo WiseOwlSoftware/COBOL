@@ -9,6 +9,8 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -43,8 +45,11 @@ internal sealed class ProgramClassEmitter
 
     /// <summary>Emit one program's instantiable class (design D3 — a static class cannot recurse or hold the
     /// per-activation copies INITIAL/RECURSIVE need; the registry's cached singleton realizes last-used state,
-    /// §2023:14.6.2.3.3), its <see cref="ICobolProgram"/> ABI surface, and its contained programs as nested classes.</summary>
-    internal void EmitProgramClass(BoundUnit unit, CodeWriter w)
+    /// §2023:14.6.2.3.3), its <see cref="ICobolProgram"/> ABI surface, and its contained programs as nested classes.
+    /// <para>⛔ THE CLASS IS A DECLARATION (kb/Work PB6902, plan r2 section 4.2 P2 step 3): its header, its interface and the fields that open its field table are nodes,
+    /// its contained programs are its nested declarations, and each run of members whose emitters still write text stands in place among them as a class-body door
+    /// (<see cref="UnconvertedMembers"/>), so the members keep the order they always had.</para></summary>
+    internal TypeDecl EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
         _owner.BeginUnit(w, data, unit.Places, unit.Parent, unit.ClassName);
@@ -84,29 +89,37 @@ internal sealed class ProgramClassEmitter
             })
             .ToList();
 
-        using (w.Block($"internal sealed class {unit.ClassName} : ICobolProgram"))
+        var b = _owner.Current.Ctx.Tree!.Builder;
+        using var shell = b.Family(EmitFamily.ProgramShell);
+        // The members in declaration order (kb/Work PB6902): the shell's own fields are nodes, and each run of members an emitter still writes as text is recorded in place
+        // between them (a class-body door), so the class is written in the order it always was.
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        FieldDecl Field(string name, EmitType type, bool isStatic = false, bool isReadOnly = false) =>
+            b.Stamp(new FieldDecl(name, type, type is ModuleType ? Nullability.NotNull : Nullability.Oblivious, isStatic, isReadOnly, Visibility.Private, []));
+        var flag = new PrimitiveType(Primitive.Boolean);
+        // the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27)
+        if (unit.Parent is { } container)
         {
-            if (unit.Parent is { } parent)
+            members.Add(Field("__outer", new ModuleType(QualifiedClassName(container)), isReadOnly: true));
+            // its constructor, which stores the instance (the node set declares no constructor yet)
+            members.Add(w.Members(() =>
             {
-                w.Line($"private readonly {parent.ClassName} __outer;   // the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27)");
-                using (w.Block($"public {unit.ClassName}({parent.ClassName} __o)")) w.Line("__outer = __o;");
-            }
-            w.Line("private bool __asCalled;   // true during a CALL activation — EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)");
-            if (data.Files.Declared.Count > 0)
-                // The guard's storage duration IS the connector's scope (kb/Work PB168): §2023:14.6.2.3.2
-                // action 3 puts internal connectors in no open mode only when data enters the INITIAL
-                // state — for a non-INITIAL unit's static data that is cases 1–3 — and §2023:14.6.2.3.3 keeps
-                // them LAST-USED otherwise. A RECURSIVE unit's fresh per-activation instances therefore
-                // share ONE registration (static; __ResetStatics returns it to false on the initial-state
-                // cases), while an INITIAL/canceled unit re-registers per fresh instance as before.
-                w.Line(data.UnitStaticWs
-                    ? "private static bool __filesRegistered;   // connectors register once per RUN UNIT — last-used across recursive activations (ISO §2023:14.6.2.3.2 cases 1–3 / §2023:14.6.2.3.3; kb/Work PB168); reset by __ResetStatics"
-                    : "private bool __filesRegistered;   // connectors register once per INSTANCE — a canceled/INITIAL program gets fresh connectors (ISO §2023:14.6.2.3.2)");
-            // The report ENGINES are per-INSTANCE objects and get their own per-INSTANCE guard — the PB168
-            // review fleet caught them riding the (now sometimes static) registration guard: a RECURSIVE
-            // unit's second activation skipped the block and NRE'd on a null __RPT_n. One guard per scope.
-            if (data.Reports.Declared.Count > 0)
-                w.Line("private bool __reportsConstructed;   // report engines construct once per INSTANCE (kb/Work PB168 — never behind the run-unit registration guard)");
+                using (w.Block($"public {unit.ClassName}({container.ClassName} __o)")) w.Line("__outer = __o;");
+            }));
+        }
+        // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
+        members.Add(Field("__asCalled", flag));
+        // The guard's storage duration IS the connector's scope (kb/Work PB168): §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
+        // enters the INITIAL state (for a non-INITIAL unit's static data that is cases 1 to 3), and §2023:14.6.2.3.3 keeps them LAST-USED otherwise. A RECURSIVE unit's
+        // fresh per-activation instances therefore share ONE registration (static; __ResetStatics returns it to false on the initial-state cases), while an INITIAL
+        // or canceled unit re-registers per fresh instance.
+        if (data.Files.Declared.Count > 0) members.Add(Field("__filesRegistered", flag, isStatic: data.UnitStaticWs));
+        // The report ENGINES are per-INSTANCE objects with their own per-INSTANCE guard (the PB168 review fleet caught them riding the sometimes static registration
+        // guard: a RECURSIVE unit's second activation skipped the block and NRE'd on a null __RPT_n). One guard per scope.
+        if (data.Reports.Declared.Count > 0) members.Add(Field("__reportsConstructed", flag));
+
+        members.Add(w.Members(() =>
+        {
             // The OBJECT-COMPUTER members — __COLLATE / __COLLATE_NAT / the __CLASSIFY field — from the ONE helper the OO
             // emitter shares (kb/Work PB111: a CLASS-ID with either clause used to be a CS0103 on its emitted methods).
             ObjectComputerEmit.EmitMembers(data, w, classificationField: true);
@@ -271,11 +284,15 @@ internal sealed class ProgramClassEmitter
                 _owner.Current.Dispatch.EmitDispatcher(unit.Bound, w);
             else
                 using (w.Block("public void __Activate()")) { }
+        }));
 
-            foreach (var child in unit.Children)
-                EmitProgramClass(child, w);
-        }
+        // the contained programs, each beginning its own unit, so after this class's members are recorded
+        foreach (var child in unit.Children) members.Add(EmitProgramClass(child, w));
+        return b.Stamp(new TypeDecl(unit.ClassName, TypeDeclKind.SealedClass, Visibility.Internal, [(RuntimeType)RuntimeRefs.Types.ICobolProgram], members.ToImmutable(), []));
     }
+
+    /// <summary>The qualified name of <paramref name="u"/>'s program class in the module (<c>Outer.Inner</c>: a contained program's class is nested in its container's).</summary>
+    internal static string QualifiedClassName(BoundUnit u) => u.Parent is { } p ? $"{QualifiedClassName(p)}.{u.ClassName}" : u.ClassName;
 
     /// <summary>True when <paramref name="u"/> or any of its containers declares a FORMAT 1 <c>USE GLOBAL AFTER …</c>
     /// declarative (ISO §2023:14.9.49.4 GR4b — the containment chain a contained program's I-O check walks outward). A

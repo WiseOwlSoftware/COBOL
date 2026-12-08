@@ -27,13 +27,34 @@ internal static class EmitTreeSamples
 
     public static Constant K(EmitBuilder b, int value) => b.Constant(Int, value);
 
+    /// <summary>Every recorded operation of a lowered module, in the order the C# printer writes them: each unit's recording, then the class-body doors
+    /// (<see cref="UnconvertedMembers"/>) of the types the unit prints, member by member and into their nested types (kb/Work PB6902); with the type whose code each stands in.</summary>
+    public static IEnumerable<(RecordedOperation Op, string? SelfType)> RecordedInOrder(EmitModule module)
+    {
+        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        foreach (var unit in module.Units)
+        {
+            foreach (var op in ((UnconvertedStatements)unit.Body).Recording) yield return (op, unit.SelfType);
+            if (unit.Types.IsDefaultOrEmpty) continue;
+            foreach (string name in unit.Types)
+                foreach (var op in DoorsOf(types[name])) yield return (op, name);
+        }
+
+        static IEnumerable<RecordedOperation> DoorsOf(TypeDecl type) => type.Members.SelectMany(m => m switch
+        {
+            UnconvertedMembers door => door.Recording.AsEnumerable(),
+            TypeDecl nested => DoorsOf(nested),
+            _ => [],
+        });
+    }
+
     /// <summary>A type declaration, empty lists by default.</summary>
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,
         ImmutableArray<RuntimeType> interfaces = default, ImmutableArray<ConstDecl> constants = default, ImmutableArray<FieldDecl> fields = default,
         ImmutableArray<MethodDecl> methods = default, ImmutableArray<PropertyDecl> properties = default, ImmutableArray<TypeDecl> nested = default,
         ImmutableArray<AttributeUse> attributes = default) =>
-        b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces), OrEmpty(constants), OrEmpty(fields), OrEmpty(methods), OrEmpty(properties), OrEmpty(nested),
-            OrEmpty(attributes)));
+        b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces),
+            [.. OrEmpty(constants), .. OrEmpty(fields), .. OrEmpty(properties), .. OrEmpty(methods), .. OrEmpty(nested)], OrEmpty(attributes)));
 
     /// <summary>A method declaration whose body is <paramref name="body"/>, or a return of the default of its return type.</summary>
     public static MethodDecl MethodOf(EmitBuilder b, string name, EmitType? returns = null, bool isStatic = false, Visibility visibility = Visibility.Public,

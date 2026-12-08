@@ -93,6 +93,29 @@ public sealed class CodeWriterTests
         }
     }
 
+    /// <summary>kb/Work PB6902: a nested recording holds what its action wrote, apart from the unit, and a declared type is printed by the unit that declared it, after its
+    /// recording, in the order the units were written.</summary>
+    [Fact]
+    public void ANestedRecording_IsNotTheUnits_AndADeclaredTypePrintsAfterItsUnit()
+    {
+        var w = new CodeWriter();
+        w.StartUnit("first");
+        w.Line("// first;");
+        var door = w.Members(() => { using (w.Block("public void M()")) w.Line("return;"); });
+        Assert.Throws<InvalidOperationException>(() => w.Members(() => w.StartUnit("inside")));
+        var b = new EmitBuilder();
+        using (b.Family(EmitFamily.ProgramShell))
+            w.Declare(b.Stamp(new TypeDecl("C", TypeDeclKind.SealedClass, Visibility.Internal, [], [door], [])));
+        w.StartUnit("second");
+        w.Line("// second;");
+        var module = w.ToModule("M");
+        Assert.Equal("C", Assert.Single(module.Declaration.Types).Name);
+        Assert.Equal("C", Assert.Single(module.Units[0].Types));
+        Assert.True(module.Units[1].Types.IsDefault);
+        Assert.Equal(EmitFamily.Unconverted, door.Origin);
+        Assert.Equal("// first;\ninternal sealed class C\n{\n    public void M()\n    {\n        return;\n    }\n}\n// second;\n", Print(w));
+    }
+
     [Fact]
     public void ACapturedText_IsReturnedAtIndentZero_AndIsNotRecorded()
     {

@@ -21,11 +21,6 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// </summary>
 internal static class ModuleRegistrarEmitter
 {
-    /// <summary>The C# reference to <paramref name="u"/>'s program class from the module's top-level scope — a
-    /// contained program's class is nested in its container's (factory construction). The C# spelling of the nesting,
-    /// so the Roslyn backend forms it from the units' class names (kb/Work PB4320; it was a model property).</summary>
-    private static string ClassRef(BoundUnit u) => u.Parent is { } p ? $"{ClassRef(p)}.{u.ClassName}" : u.ClassName;
-
     /// <summary>Emit the module registrar + the run-unit entry wrapper (<see cref="EmitModuleRegistrar"/>, then
     /// <c>Main</c>). <c>Main</c> runs the first program as main and performs the §2023:14.6.11 implicit CLOSE at run-unit
     /// termination; STOP RUN unwinds to here (§2023:14.9.42.4 GR1); a main-program GOBACK already returned normally through its
@@ -59,14 +54,14 @@ internal static class ModuleRegistrarEmitter
                 if (u.IsPrototype) continue;   // a prototype has no body to register as a runtime module; the information §2023:10.6.3 GR1 requires of its compilation is its host entry (BoundCompilation.EntryUnits)
                 string parentPath = u.Parent is { } p ? CsLiteral(p.RegistryKey) : "null";
                 string factory = u.Parent is { } pp
-                    ? $"static __o => new {ClassRef(u)}(({ClassRef(pp)})__o!)"
-                    : $"static __o => new {ClassRef(u)}()";
+                    ? $"static __o => new {ProgramClassEmitter.QualifiedClassName(u)}(({ProgramClassEmitter.QualifiedClassName(pp)})__o!)"
+                    : $"static __o => new {ProgramClassEmitter.QualifiedClassName(u)}()";
                 // A RECURSIVE unit with static WS storage OR unit-scoped file connectors registers its
                 // __ResetStatics — the runtime's §2023:14.6.2.3.2 initial-state hook (run-unit start / CANCEL /
                 // INITIAL-container cascade). ⛔ THE ONE condition is DataBindResult.EmitsStaticReset, shared
                 // with RecordStructEmitter's emission so the pair cannot diverge (kb/Work PB168). The
                 // optional argument is OMITTED for every other unit, keeping their lines byte-identical.
-                string reset = u.Data.EmitsStaticReset ? $", {ClassRef(u)}.__ResetStatics" : "";
+                string reset = u.Data.EmitsStaticReset ? $", {ProgramClassEmitter.QualifiedClassName(u)}.__ResetStatics" : "";
                 // §2023:14.8.2.1 / §2023:14.9.4.4 GR3d (kb/Work PB133 wave C2b): EVERY unit registers its count facts and
                 // its ACTIVATED-half checking bit; the required count excludes the trailing OPTIONAL run
                 // (§2023:14.8.2.1's omissible tail). A unit with NO formals is the case of zero formals, not of no

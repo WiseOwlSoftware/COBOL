@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ THE MIGRATION HATCH ONLY SHRINKS (kb/Work PB6838 decision 7, PB6848; DESIGN-emit-tree.md §5; the plan's section 2.5). A Roslyn semantic walk over
 /// <c>src/WiseOwl.Cobol.Lowering</c> lists every member that writes raw C# text, that is, that calls a method of the emitters' writer (<c>CodeWriter</c>) or makes an
-/// <c>UnconvertedStatements</c> or <c>UnconvertedExpr</c> node (by <c>new</c> or through <c>EmitBuilder</c>), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
+/// <c>UnconvertedStatements</c>, <c>UnconvertedExpr</c> or <c>UnconvertedMembers</c> node (by <c>new</c> or through <c>EmitBuilder</c>), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
 /// signature, so a new overload of a listed member, or a member of a same-named nested type, is a new member. The committed file <c>Architecture/UnconvertedCSharpSites.json</c>
 /// lists the members allowed to, seeded with the members that wrote text when the lowering assembly was made (kb/Work PB6839).
 /// <list type="bullet">
@@ -32,7 +32,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
     private const string LoweringProject = "WiseOwl.Cobol.Lowering";
     private static readonly string[] Mechanism = ["CodeWriter.cs", "Tree/EmitBuilder.cs"];
     private static readonly string[] WriterMembers = ["Indent", "Outdent", "Line", "Block", "DeferBlock", "CloseBrace", "HideUnmappedLines", "MapStatement", "CaptureText", "StartUnit", "ToModule"];
-    private static readonly string[] HatchNodes = ["UnconvertedStatements", "UnconvertedExpr"];
+    private static readonly string[] HatchNodes = ["UnconvertedStatements", "UnconvertedExpr", "UnconvertedMembers"];
     private static readonly string[] HatchFactories = ["Unconverted", "UnconvertedExpr", "Text"];
 
     private static string SitesFile => TestRepo.Tests("WiseOwl.Cobol.Tests.RepoDrift", "Architecture", "UnconvertedCSharpSites.json");

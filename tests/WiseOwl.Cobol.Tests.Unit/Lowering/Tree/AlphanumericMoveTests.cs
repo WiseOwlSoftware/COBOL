@@ -53,7 +53,7 @@ public sealed class AlphanumericMoveTests
     private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
     {
         var module = EmitTreeLoweringTests.Lowered(Source);
-        var recorded = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording).ToList();
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         return (recorded, CSharpPrinter.Print(module));
     }
 

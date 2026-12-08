@@ -56,12 +56,10 @@ internal static class EmitDeclarationChecker
         ["TypeDecl.Kind"] = "D5 D8 D9 D10",
         ["TypeDecl.Visibility"] = "D2 D14",
         ["TypeDecl.Interfaces"] = "D4",
-        ["TypeDecl.Constants"] = "D6",
-        ["TypeDecl.Fields"] = "D5 D6 D9",
-        ["TypeDecl.Methods"] = "D5 D6 D7",
-        ["TypeDecl.Properties"] = "D5 D6",
-        ["TypeDecl.Nested"] = "D1 D6",
+        ["TypeDecl.Members"] = "D1 D5 D6 D7 D9 D17 B1",
         ["TypeDecl.Attributes"] = "D15",
+        ["UnconvertedMembers.Recording"] = "D17 B1",
+        ["UnconvertedMembers.Site"] = "none: the emitter that recorded the members, named in a refusal; no printer spells it",
         ["ConstDecl.Name"] = "D3 D6",
         ["ConstDecl.Visibility"] = "none: a constant's type is a primitive (D13), which no member is less accessible than",
         ["ConstDecl.Value"] = "D13 B1",
@@ -407,6 +405,7 @@ internal static class EmitDeclarationChecker
                     if (byDefault.ContainsKey(key + "|" + RuntimeInterfaceMembers.SignatureKey(member.Name, member.IsProperty ? [] : member.Parameters))) continue;
                     if (member.IsProperty && member.HasSetter) { Report(type, qualified, $"D17: {name} has a setter, which a get-only property cannot implement"); continue; }
                     if (Explicitly(key, member)) continue;
+                    if (type.HasUnconvertedMembers) continue;   // the door may implement it (kb/Work PB6902): text the checker cannot see, which Admission refuses
                     var implicitMethod = ImplicitMethod(member);
                     var implicitProperty = ImplicitProperty(member);
                     var visibility = implicitMethod?.Visibility ?? implicitProperty?.Visibility;

@@ -21,8 +21,9 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 public sealed class CodeWriter
 {
-    private readonly List<RecordedOperation> _operations = [];
+    private List<RecordedOperation> _operations = [];        // inside Record: the nested recording's own list
     private readonly List<(string Name, int Start, string Site, string? SelfType)> _units = [];
+    private readonly List<(int Unit, TypeDecl Type)> _declared = [];   // the module's top-level types, each with the unit that prints it
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
@@ -32,7 +33,7 @@ public sealed class CodeWriter
     /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
     public void StartUnit(string name, string? selfType = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
-        if (_capture is not null) throw new InvalidOperationException($"unit '{name}' started inside a captured text");
+        if (_capture is not null || _recording > 0) throw new InvalidOperationException($"unit '{name}' started inside a captured text or a nested recording");
         _units.Add((name, _operations.Count, SiteName.Of(file, member), selfType));
     }
 
@@ -43,17 +44,53 @@ public sealed class CodeWriter
     {
         var units = new List<EmitUnit>(_units.Count + 1);
         int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
-        if (first > 0 || _units.Count == 0) units.Add(Unit("module", 0, first, SiteName.Of(file, member), null));
+        if (first > 0 || _units.Count == 0) units.Add(Unit(-1, "module", 0, first, SiteName.Of(file, member), null));
         for (int i = 0; i < _units.Count; i++)
         {
             int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
-            units.Add(Unit(_units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
+            units.Add(Unit(i, _units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
         }
-        return new EmitModule(units, new ModuleDecl(moduleName, [], []) { Origin = EmitFamily.Unconverted });
+        return new EmitModule(units, new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted });
     }
 
-    private EmitUnit Unit(string name, int start, int end, string site, string? selfType) =>
-        new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted }, selfType);
+    private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)
+    {
+        var types = _declared.Where(d => d.Unit == index).Select(d => d.Type.Name).ToImmutableArray();
+        return new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted }, selfType,
+            types.IsEmpty ? default : types);
+    }
+
+    /// <summary>⛔ DECLARE A TOP-LEVEL TYPE OF THE MODULE (kb/Work PB6902, the program shell): <paramref name="type"/> joins <see cref="ModuleDecl.Types"/> and is printed by the
+    /// current unit after its recording (<see cref="EmitUnit.Types"/>), so it stands where the text around it always stood.</summary>
+    public void Declare(TypeDecl type)
+    {
+        if (_units.Count == 0 || _capture is not null || _recording > 0)
+            throw new InvalidOperationException($"the type '{type.Name}' is declared outside a unit, or inside a captured text or a nested recording");
+        _declared.Add((_units.Count - 1, type));
+    }
+
+    private int _recording;   // the depth of nested Record calls
+
+    /// <summary>⛔ RECORD THE MEMBERS <paramref name="emit"/> WRITES AS TEXT (kb/Work PB6902): a run of a type's members whose emitters are not converted yet, recorded apart
+    /// from the unit as the class-body door (<see cref="UnconvertedMembers"/>) that stands among the type's declared members, at the indentation it is printed at; the caller's
+    /// file and member are its <see cref="UnconvertedMembers.Site"/>. Nothing it records is the unit's.</summary>
+    public UnconvertedMembers Members(Action emit, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    {
+        if (_capture is not null) throw new InvalidOperationException("a nested recording cannot be made inside a captured text");
+        var outer = _operations;
+        var recorded = _operations = [];
+        _recording++;
+        try
+        {
+            emit();
+        }
+        finally
+        {
+            _operations = outer;
+            _recording--;
+        }
+        return new UnconvertedMembers([.. recorded], SiteName.Of(file, member)) { Origin = EmitFamily.Unconverted };
+    }
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent()

@@ -56,23 +56,50 @@ public enum Visibility
     Public,
 }
 
+/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a method, a property, a nested type, or a run of members still written as text
+/// (<see cref="UnconvertedMembers"/>).</summary>
+[EmitNode]
+public abstract record EmitMember : EmitDecl;
+
 /// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces
 /// (the module declares none), each a non-generic <see cref="RuntimeType"/>.</summary>
+/// <param name="Members">⛔ THE MEMBERS IN DECLARATION ORDER (kb/Work PB6902): the order is part of what the type states, since C# numbers the members it synthesizes
+/// (a lambda's method and cache field, <c>&lt;.ctor&gt;b__1_0</c>) by the declaring member's position among all the type's members, and runs field initializers in
+/// textual order, so a printer writes them in this order and never by kind.</param>
 public sealed record TypeDecl(
-    string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<RuntimeType> Interfaces, ImmutableArray<ConstDecl> Constants,
-    ImmutableArray<FieldDecl> Fields, ImmutableArray<MethodDecl> Methods, ImmutableArray<PropertyDecl> Properties, ImmutableArray<TypeDecl> Nested,
-    ImmutableArray<AttributeUse> Attributes) : EmitDecl;
+    string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<RuntimeType> Interfaces, ImmutableArray<EmitMember> Members,
+    ImmutableArray<AttributeUse> Attributes) : EmitMember
+{
+    /// <summary>The constants of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<ConstDecl> Constants => [.. Members.OfType<ConstDecl>()];
+    /// <summary>The fields of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<FieldDecl> Fields => [.. Members.OfType<FieldDecl>()];
+    /// <summary>The methods of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<MethodDecl> Methods => [.. Members.OfType<MethodDecl>()];
+    /// <summary>The properties of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<PropertyDecl> Properties => [.. Members.OfType<PropertyDecl>()];
+    /// <summary>The nested types of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<TypeDecl> Nested => [.. Members.OfType<TypeDecl>()];
+    /// <summary>Whether some of the type's members are still text (<see cref="UnconvertedMembers"/>), which the checker cannot see.</summary>
+    public bool HasUnconvertedMembers => Members.Any(m => m is UnconvertedMembers);
+}
+
+/// <summary>⛔ THE CLASS-BODY DOOR (kb/Work PB6882 decision 2, PB6902): a run of a type's members that emitters not converted yet still write as text, recorded where it
+/// stands among the type's members; only the C# printer prints it (it replays the recording), and <see cref="Admission"/> refuses the type, as it refuses every recording.
+/// The checker cannot see the members it holds, so it does not refute a reference into its type, or an interface member the type does not declare as a node (rules D17 and
+/// B1). <see cref="Site"/> names the emitter that recorded it.</summary>
+public sealed record UnconvertedMembers(ImmutableArray<RecordedOperation> Recording, string Site) : EmitMember;
 
 /// <summary>A constant (C# <c>const</c>; ECMA-335 II.22.15 a <c>static literal</c> field): its type is its value's. It has no storage, so no body names it
 /// through a <see cref="FieldRef"/>: a use of it is the <see cref="Constant"/> itself.</summary>
-public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitDecl;
+public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitMember;
 
 /// <summary>A field. A readonly field is never stored to (the node set declares no constructor). <paramref name="Initializer"/> is the value the field holds when its
 /// type's storage is created (C#: the field initializer; the IL printer runs it at the start of the type's static or instance constructor): an expression of the
 /// field's type that names no <c>this</c>, parameter or local (CS0236; kb/Work PB6879, rule D18), or null for the type's default.</summary>
 public sealed record FieldDecl(
     string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes,
-    EmitExpr? Initializer = null) : EmitDecl;
+    EmitExpr? Initializer = null) : EmitMember;
 
 /// <summary>A method with its body. Its parameters are by value; it is static or an instance method, never virtual (the node set declares no base and no
 /// overridable member). <paramref name="ExplicitInterface"/> is the interface whose member this method implements EXPLICITLY (C# <c>void ICobolProgram.Activate()</c>;
@@ -80,7 +107,7 @@ public sealed record FieldDecl(
 /// bases (rule D16), and the method has no access of its own (<see cref="Visibility.Private"/>). Null for an ordinary method (kb/Work PB6879).</summary>
 public sealed record MethodDecl(
     string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
-    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitDecl;
+    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember;
 
 /// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies.</summary>
 public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue) : EmitDecl;
@@ -90,7 +117,7 @@ public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nulla
 /// another method). <paramref name="ExplicitInterface"/> is the interface whose property this implements explicitly (C# <c>bool ICobolProgram.IsCobol85 =&gt; true;</c>), as
 /// for <see cref="MethodDecl"/>; the property then has no access of its own and its getter is no member a body can name (kb/Work PB6879, rules D16, D17).</summary>
 public sealed record PropertyDecl(
-    string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter, RuntimeType? ExplicitInterface = null) : EmitDecl
+    string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter, RuntimeType? ExplicitInterface = null) : EmitMember
 {
     /// <summary>The getter's metadata name.</summary>
     public string GetterName => "get_" + Name;
