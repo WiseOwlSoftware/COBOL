@@ -1,4 +1,4 @@
-## PB6912: the host entry class and its published records are emit-tree nodes
+## Entry 4521 — 2026-12-08 09:00 PST — PB6912: the host entry class and its published records are emit-tree nodes
 
 Wave 20262384 group A, plan r2 P2's last step (kb/Work PB6838, PB6912), on worktree-wf_99ceeec3-bcb-1 from 10ff719b92.
 
@@ -29,3 +29,4 @@ addendum 2026-12-08-records-as-nodes).
   - Cancel's single statement is read from its block body.
 
 **Re-recorded** (DESIGN-test-build-ci section 3.3, behaviour-neutral after the conversion oracle proved the IL identical): the 14 emitted C# snapshots `tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_{arithmetic,call,conditionals,group_move,initialize,intrinsics,move_basic,occurs,perform,redefines,renames,seq_file,string_ops}.85.g.cs.txt` and `char_typedef.2002.g.cs.txt`: the host entry class prints as its node (no doc comments, a block-bodied `Cancel`, the currency character as itself).
+
