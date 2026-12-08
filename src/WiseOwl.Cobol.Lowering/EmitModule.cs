@@ -15,7 +15,10 @@ namespace WiseOwl.Cobol.Lowering;
 /// <param name="Units">The units in the order the program is written: the module header, each interface, class and program class, the
 /// host entries and the module trailer.</param>
 /// <param name="Declaration">The module's declarations.</param>
-public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declaration);
+/// <param name="TextTypes">The types the module's text declares and a node may name as a <see cref="ModuleType"/> before they are declarations (kb/Work PB6912): the
+/// compilation's object classes, interfaces and published skeletons, which the OO emitter writes as text (an object reference's type, a host entry's formal). Each is a
+/// reference type the tree states nothing more of; the checker resolves the name and no other rule.</param>
+public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declaration, ImmutableArray<string> TextTypes = default);
 
 /// <summary>One emitted unit of an <see cref="EmitModule"/>.</summary>
 /// <param name="Name">What the unit is, for a reader of a recording or a refusal: <c>module</c>, <c>interface X</c>, <c>class X</c>,

@@ -93,7 +93,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Emit/OperandText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs"] = 2,
-        ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 4,   // partial functions: NumericDecode's node twin of its text arm (the text arm goes with Call), and Land over the host value's tree type (PB6912)
+        ["WiseOwl.Cobol.Lowering/HostEntryEmitter.cs"] = 3,   // partial functions: NumericDecode's node twin of its text arm (the text arm goes with Call), and Land over the host value's tree type (PB6912)
         ["WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs"] = 3,   // partial function: a host type kind the published record holds no member of (PB6912)
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeNodes.cs"] = 1,   // partial function: an attribute argument value is an object; a value the schema cannot hold is refused, as RepositoryAttributeRenderer's twin arm (PB6912)
         ["WiseOwl.Cobol.Lowering/RepositoryAttributeRenderer.cs"] = 1,
