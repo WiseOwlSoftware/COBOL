@@ -23,7 +23,6 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// </summary>
 internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<string>, IEmitPlaceVisitor<string>
 {
-    private readonly Stack<ImmutableArray<ParameterDecl>> _lambdaParameters = new();
     private PatternPrinter? _patterns;
     private MemberInitPrinter? _memberInits;
 
@@ -103,8 +102,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitPlaceVisitor<string>.Visit(LocalPlace n) => n.Local.Name;
 
-    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) =>
-        _lambdaParameters.TryPeek(out var parameters) && n.Index >= 0 && n.Index < parameters.Length ? parameters[n.Index].Name : throw Unbuilt(n);
+    string IEmitPlaceVisitor<string>.Visit(ParamPlace n) => n.Name;
 
     string IEmitPlaceVisitor<string>.Visit(ThisPlace n) => "this";
 
@@ -243,18 +241,13 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
 
     string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
 
-    /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; its parameters name what <see cref="ParamPlace"/>
-    /// reads inside it. A body of statements is not built yet.</summary>
+    /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; a <see cref="ParamPlace"/>
+    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements is not built yet.</summary>
     string IEmitExprVisitor<string>.Visit(Lambda n)
     {
         if (n.EnvironmentId is not null || n.Body.Statements is not [Return { Value: { } value }]) throw Unbuilt(n);
-        _lambdaParameters.Push(n.Parameters);
-        try
-        {
-            string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)} {p.Name}"));
-            return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
-        }
-        finally { _lambdaParameters.Pop(); }
+        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)} {p.Name}"));
+        return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
     }
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>

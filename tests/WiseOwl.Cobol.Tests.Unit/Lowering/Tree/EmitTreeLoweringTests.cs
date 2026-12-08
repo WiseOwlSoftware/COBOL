@@ -14,7 +14,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>A real program lowered (kb/Work PB6848): the module the lowering returns while every emitter still writes text is a sound tree, its units are the hatch, its dump
-/// and hash are stable, and the C# printed from it is the text the recording replays. No family converts in this package, so the text is the oracle's text.</summary>
+/// and hash are stable, and the C# printed from it is the text the recording replays, with each converted statement it holds printed where it stands.</summary>
 public sealed class EmitTreeLoweringTests
 {
     private const string Source =
@@ -75,42 +75,46 @@ public sealed class EmitTreeLoweringTests
     [Fact]
     public void ThePrintedText_IsTheReplayOfTheRecording()
     {
-        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds,
-        // a converted statement (the DISPLAY, kb/Work PB6892) standing as its one printed line.
+        // The printer replays the recording and adds and drops nothing: the lines it prints are the lines the dump lists, in order, minus the directives it adds; a converted
+        // statement the recording holds (a DISPLAY, kb/Work PB6892; a STOP RUN, kb/Work PB6893) prints where it stands as the lines the printer prints for it alone.
         var module = Lowered();
         string printed = CSharpPrinter.Print(module);
-        // a converted statement prints as its one line (an exact match); a recorded line that holds a node (a field's initializer, kb/Work PB6882) prints the node
-        // where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
-        static IEnumerable<string?> Recorded(IEnumerable<RecordedOperation> recording, string? selfType) => recording
-            .Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement)
-            .Select(o => o.Kind == RecordedKind.Statement
-                ? "^" + Regex.Escape(CSharpStmtPrinter.OneLine(o.Node!, new CSharpExprPrinter(selfType)).Trim()) + "$"
-                : o.Text!.Trim() is { Length: > 0 } t
-                    ? "^" + string.Concat(EmitHole.Split(t).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"
-                    : null);
-        static IEnumerable<string> Lines(Block body, string selfType) =>
+        var recording = EmitTreeSamples.RecordedInOrder(module).ToList();
+        Assert.Contains(recording, r => r.Op.Kind == RecordedKind.Statement);
+        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        var expected = module.Units.SelectMany(u => Recorded(((UnconvertedStatements)u.Body).Recording, u.SelfType, module)
+                .Concat(u.Types.IsDefaultOrEmpty ? [] : u.Types.SelectMany(name => Declared(types[name], name, module))))
+            .ToList();
+        var printedLines = Lines(printed).ToList();
+        Assert.Equal(expected.Count, printedLines.Count);
+        for (int i = 0; i < expected.Count; i++)
+            Assert.Matches(expected[i], printedLines[i]);
+
+        // a line that holds a node (a field's initializer, kb/Work PB6882) prints the node where its marker stood: the line's literal parts are the printed line's, the node's text is the gap
+        static IEnumerable<string> Expected(RecordedOperation o, string? selfType, EmitModule module) =>
+            o.Kind == RecordedKind.Line
+                ? o.Text!.Trim() is { Length: > 0 } line ? ["^" + string.Concat(EmitHole.Split(line).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"] : []
+                : Lines(Alone(o, selfType, module)).Select(l => "^" + Regex.Escape(l) + "$");
+        static string Alone(RecordedOperation statement, string? selfType, EmitModule module) =>
+            CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([statement], "test") { Origin = EmitFamily.Unconverted }, selfType)], module.Declaration));
+        static IEnumerable<string> Recorded(IEnumerable<RecordedOperation> recording, string? selfType, EmitModule module) =>
+            recording.Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(o => Expected(o, selfType, module));
+        static IEnumerable<string> Body(Block body, string selfType) =>
             body.Statements.Select(st => "^" + Regex.Escape(CSharpStmtPrinter.OneLine(st, new CSharpExprPrinter(selfType))) + "$");
         // a declared type (kb/Work PB6902) prints its header, its braces and its node members around the doors it replays
-        static IEnumerable<string?> Declared(TypeDecl type, string selfType) =>
+        static IEnumerable<string> Declared(TypeDecl type, string selfType, EmitModule module) =>
             new[] { $"^internal sealed class {Regex.Escape(type.Name)} : ICobolProgram$", "^\\{$" }
                 .Concat(type.Members.SelectMany(m => m switch
                 {
                     FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
-                    MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(\\)$", "^\\{$" }.Concat(Lines(method.Body, selfType)).Append("^\\}$"),
-                    PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Lines(property.Getter, selfType)).Concat(["^\\}$", "^\\}$"]),
-                    UnconvertedMembers door => Recorded(door.Recording, selfType),
-                    TypeDecl nested => Declared(nested, selfType),
+                    MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(\\)$", "^\\{$" }.Concat(Body(method.Body, selfType)).Append("^\\}$"),
+                    PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Body(property.Getter, selfType)).Concat(["^\\}$", "^\\}$"]),
+                    UnconvertedMembers door => Recorded(door.Recording, selfType, module),
+                    TypeDecl nested => Declared(nested, selfType, module),
                     _ => throw new InvalidOperationException($"the probe's class declares no {m.GetType().Name}"),
                 }))
                 .Append("^\\}$");
-        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
-        var expected = module.Units.SelectMany(u => Recorded(((UnconvertedStatements)u.Body).Recording, u.SelfType)
-                .Concat(u.Types.IsDefaultOrEmpty ? [] : u.Types.SelectMany(name => Declared(types[name], name))))
-            .OfType<string>().ToList();
-        var printedLines = printed.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal)).ToList();
-        Assert.Equal(expected.Count, printedLines.Count);
-        for (int i = 0; i < expected.Count; i++)
-            Assert.Matches(expected[i], printedLines[i]);
+        static IEnumerable<string> Lines(string text) => text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
     }
 
     [Fact]

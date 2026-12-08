@@ -28,7 +28,7 @@ public sealed class SwitchExprTests
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Tables);
         var parameter = b.Stamp(new ParameterDecl("__o0", Int, Nullability.Oblivious, null));
-        var at = b.Load(b.ParamAt(0, Int));
+        var at = b.Load(b.ParamAt(0, "__o0", Int));
         var body = b.SwitchExpr(at, [b.SwitchArm(b.RelationalPattern(BinaryOp.LessOrEqual, b.Constant(Int, 2)), b.Constant(Str, "A"))], b.Constant(Str, "B"));
         var lambda = b.Lambda(null, [parameter], b.Block(b.Return(body)), new GenericInstance(RuntimeRefs.Types.Func_2, [Int, Str]), isStatic: true);
         var fill = b.Call(new MethodInstance(RuntimeRefs.CobolTable.Fill, [Str]), null, b.Constant(Int, 5), lambda);
@@ -41,7 +41,7 @@ public sealed class SwitchExprTests
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Tables);
-        var switching = b.SwitchExpr(b.Binary(BinaryOp.Remainder, b.Load(b.ParamAt(0, Int)), b.Constant(Int, 2)),
+        var switching = b.SwitchExpr(b.Binary(BinaryOp.Remainder, b.Load(b.ParamAt(0, "p", Int)), b.Constant(Int, 2)),
             [b.SwitchArm(b.AndPattern(b.RelationalPattern(BinaryOp.GreaterOrEqual, b.Constant(Int, 1)), b.RelationalPattern(BinaryOp.Less, b.Constant(Int, 3))), b.Constant(Str, "a")),
              b.SwitchArm(b.ConstantPattern(b.Constant(Int, 0)), b.Constant(Str, "b"))], b.Constant(Str, "c"));
         var parameter = b.Stamp(new ParameterDecl("p", Int, Nullability.Oblivious, null));
@@ -78,18 +78,18 @@ public sealed class SwitchExprTests
     [Fact]
     public void ASwitchExpression_IsCheckedByItsRules()
     {
-        EmitExpr Sound(EmitBuilder b) => b.SwitchExpr(b.Load(b.ParamAt(0, Int)),
+        EmitExpr Sound(EmitBuilder b) => b.SwitchExpr(b.Load(b.ParamAt(0, "p", Int)),
             [b.SwitchArm(b.AndPattern(b.RelationalPattern(BinaryOp.GreaterOrEqual, b.Constant(Int, 1)), b.RelationalPattern(BinaryOp.Less, b.Constant(Int, 3))), b.Constant(Str, "a")),
              b.SwitchArm(b.ConstantPattern(b.Constant(Int, 5)), b.Constant(Str, "b"))], b.Constant(Str, "c"));
         Assert.Empty(EmitTreeChecker.Check(Switching(Sound, Int)));
 
-        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, Int)), [b.SwitchArm(b.RelationalPattern(BinaryOp.Equal, b.Constant(Int, 1)), b.Constant(Str, "a"))], b.Constant(Str, "c")), Int),
+        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, "p", Int)), [b.SwitchArm(b.RelationalPattern(BinaryOp.Equal, b.Constant(Int, 1)), b.Constant(Str, "a"))], b.Constant(Str, "c")), Int),
             "not an ordering operator");
-        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, Int)), [b.SwitchArm(b.ConstantPattern(b.Constant(new PrimitiveType(Primitive.Int64), 1L)), b.Constant(Str, "a"))], b.Constant(Str, "c")), Int),
+        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, "p", Int)), [b.SwitchArm(b.ConstantPattern(b.Constant(new PrimitiveType(Primitive.Int64), 1L)), b.Constant(Str, "a"))], b.Constant(Str, "c")), Int),
             "a constant pattern's value");
-        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, Str)), [b.SwitchArm(b.ConstantPattern(b.Constant(Int, 1)), b.Constant(Str, "a"))], b.Constant(Str, "c")), Str),
+        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, "p", Str)), [b.SwitchArm(b.ConstantPattern(b.Constant(Int, 1)), b.Constant(Str, "a"))], b.Constant(Str, "c")), Str),
             "a switch expression's subject");
-        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, Int)), [b.SwitchArm(b.ConstantPattern(b.Constant(Int, 1)), b.Constant(Int, 7))], b.Constant(Str, "c")), Int),
+        AssertFinding(Switching(b => b.SwitchExpr(b.Load(b.ParamAt(0, "p", Int)), [b.SwitchArm(b.ConstantPattern(b.Constant(Int, 1)), b.Constant(Int, 7))], b.Constant(Str, "c")), Int),
             "the value of a switch expression arm");
     }
 }

@@ -25,7 +25,9 @@
       *> remains in the open mode ... and no other action takes place").
       *> kb/Work PB6897: the CLOSE ... UNIT line shows only its status class, 0: the status is 07 "if the referenced
       *> file is on a non-reel/unit medium" and 00 on a reel/unit one, and which medium the ASSIGN literal names is
-      *> the implementor's (§1985:VII.2.3.4 GR3). The file stays open and the area unchanged in every category.
+      *> the implementor's (at 85 §1985:VII.2.3.4 GR3; on the 2002 leg §2002:12.3.4.2 SR5, "The meaning and rules for the
+      *> allowable specification of device-name-1 and the value of literal-1 are defined by the implementor"). The file
+      *> stays open and the area unchanged in every category.
       *>
       *> The LAST line is WiseOwl COBOL's documented DETERMINATION, not the
       *> standard's answer: once no member of the group is open the area
