@@ -1,4 +1,4 @@
-## PB6904: the 69 accepted-but-uncleared 1985 tests are decided: nine cleared, 60 kept out with their reasons
+## Entry 4503 — 2026-12-07 20:59 PST — PB6904: the 69 accepted-but-uncleared 1985 tests are decided: nine cleared, 60 kept out with their reasons
 
 **What it was.** `suite_status --edition 85` read rows 791, and 99 of those rows were `accepted-uncleared`: the only tests naming
 them were 69 `cases/` tests that accept at 85 and carried a bare `portable: unverified` with no reason. This change decides each
@@ -75,3 +75,4 @@ cleared by removing its DISPLAY of WE, an embedded sign under BLANK WHEN ZERO; t
 item is numeric edited (§1985:VI.5.4.4 GR2) and compares as a nonnumeric operand (§1985:VI.6.3.1.1.2 GR1). A whole-set sweep (every
 kept-out test unmarked at once on a scratch checkout, each refusal read) found no other test whose only refusal a rewrite removes.
 Rows 779 to 777; GnuCOBOL 85: g85_f12_02 PASS, pb5790 FAIL (S beside BLANK WHEN ZERO refused; adjudication already recorded).
+
