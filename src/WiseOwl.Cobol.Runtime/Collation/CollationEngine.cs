@@ -64,9 +64,6 @@ public static class CollationEngine
             : s_collators.GetOrAdd((table, options), static k => new Collator(k.Table, k.Options));
     }
 
-    /// <summary>True when the text is well-formed UTF-16 (no unpaired surrogate) — the derived table orders every
-    /// well-formed text; see <see cref="Collator.IsWellFormed"/>.</summary>
-    public static bool IsWellFormed(ReadOnlySpan<char> text) => Collator.IsWellFormed(text);
 
     private static Collator Cached(CollationTable table, CollationStrength strength, AlternateHandling alternate)
     {

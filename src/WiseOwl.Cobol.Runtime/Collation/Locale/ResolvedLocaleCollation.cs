@@ -40,10 +40,6 @@ public sealed record ResolvedLocaleCollation(string Tag, CollationTable Table, C
     /// <summary>True when the table differs from the root's (a CLDR tailoring or a <c>.tailor</c> changed something).</summary>
     public bool IsTailored => !ReferenceEquals(Table, CollationTable.Root);
 
-    /// <summary>True when .NET recognizes the tag's base as a culture (<see cref="LocaleTag.PredefinedCulture"/>); the root
-    /// counts as one.</summary>
-    public bool IsRecognizedCulture => Cldr.Tag.BaseTag.Length == 0 || LocaleTag.PredefinedCulture(Cldr.Tag.BaseTag) is not null;
-
     public override string ToString() =>
         $"{(Tag.Length == 0 ? "root" : Tag)} ({(IsTailored ? "tailored: " : "root order")}{(Cldr.HasRules ? $"CLDR {Cldr.Found!.Tag}/{Cldr.Type}" : "")}{(Tailoring is not null ? $"{(Cldr.HasRules ? " + " : "")}{Tailoring.Source}" : "")})";
 }
