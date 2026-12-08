@@ -195,8 +195,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (d.literal() is { } lit) return host.Expr.LiteralOperand(lit);
         if (IsNone(d)) return null;
         // A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2; kb/Work PB780), asked FIRST as every procedure
-        // operand asks it (ExpressionBinder.FieldOperand).
-        if (host.Expr.LiteralAliasOperand(d.dataReference()) is { } alias) return alias;
+        // operand asks it (ExpressionBinder.ClassifyBareReference).
+        if (host.Expr.LiteralAliasOf(d.dataReference()) is { } alias) return host.Expr.AliasOperand(alias);
         return host.Expr.ResolveSending(d.dataReference()).PlaceOrReported(ctx.Edition) is { } p ? new BoundFieldOperand(p) : null;
     }
 

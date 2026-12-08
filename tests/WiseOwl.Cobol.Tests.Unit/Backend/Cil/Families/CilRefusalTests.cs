@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.Cil.Families;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 
