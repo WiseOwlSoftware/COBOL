@@ -75,7 +75,13 @@ def populations(cases: Iterable[Any], schema: Any) -> dict[str, set[str]]:
 
 # ── the bucket ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-_DIAGNOSTIC = re.compile(r"^(?:\S+?:\d+: )?(?:(?:error|warning): )?")
+# A diagnostic is found by its structure, never by the characters of its file name: the message is what follows the first
+# `:<line>[:<column>]: error: ` or `...: warning: `, and whatever precedes that location is the name. cobc 3.2.0 prints a
+# garbled source name for an unclosed pseudo-text at end of file (bytes that vary run to run and may hold whitespace such as
+# U+001F or a colon), and a bucket must not hold them. A diagnostic with no such tag loses a leading `name:<line>: ` and
+# a bare tag (`_UNTAGGED`).
+_DIAGNOSTIC = re.compile(r":\d+(?::\d+)?: (?:error|warning): ")
+_UNTAGGED = re.compile(r"^(?:\S+?:\d+: )?(?:(?:error|warning): )?")
 _NOISE = re.compile(r"_FORTIFY_SOURCE|<command-line>|In file included|in paragraph|note: ")
 
 
@@ -96,7 +102,8 @@ def bucket_of(result: dict[str, Any]) -> str:
         diagnostics = [d.strip() for d in reason.split("): ", 1)[1].split(" | ") if d.strip()]
         # The first diagnostic of the compile: a driver's own note (a redefined macro, a source file name line) is not it.
         first = next((d for d in diagnostics if re.search(r"\b(?:error|warning): ", d) and not _NOISE.search(d)), diagnostics[0])
-        message = _DIAGNOSTIC.sub("", first, count=1)
+        tagged = _DIAGNOSTIC.search(first)
+        message = first[tagged.end():] if tagged else _UNTAGGED.sub("", first, count=1)
         message = re.sub(r"'[^']*'|‘[^’]*’", "'N'", message)
         return "compile: " + re.sub(r"\d+", "#", message)
     if reason.startswith(("the output differs", "the output file")):

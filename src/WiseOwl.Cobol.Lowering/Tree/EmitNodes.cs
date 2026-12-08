@@ -103,13 +103,18 @@ public sealed record FieldDecl(
     string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes,
     EmitExpr? Initializer = null) : EmitMember;
 
-/// <summary>A method with its body. Its parameters are by value; it is static or an instance method, never virtual (the node set declares no base and no
+/// <summary>A method with its body. A parameter is by value or by <c>ref</c> (<see cref="ParameterDecl.RefKind"/>); it is static or an instance method, never virtual (the node set declares no base and no
 /// overridable member). <paramref name="ExplicitInterface"/> is the interface whose member this method implements EXPLICITLY (C# <c>void ICobolProgram.Activate()</c>;
 /// ECMA-335 II.22.27 a MethodImpl, a private virtual final method): <paramref name="Name"/> is that member's name, the interface is one the type lists or one of its
 /// bases (rule D16), and the method has no access of its own (<see cref="Visibility.Private"/>). Null for an ordinary method (kb/Work PB6879).</summary>
 public sealed record MethodDecl(
     string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
-    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember;
+    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember
+{
+    /// <summary>The custom attributes of the method's return value (C# <c>[return: …]</c>; ECMA-335 II.22.33 the Param row of sequence 0, which carries them; kb/Work PB6912:
+    /// the host entry's <c>Call</c> carries its RETURNING item's repository record there, DESIGN-external-repository §6.2 "Anchoring").</summary>
+    public ImmutableArray<AttributeUse> ReturnAttributes { get; init; } = [];
+}
 
 /// <summary>⛔ AN INSTANCE CONSTRUCTOR of a sealed class (kb/Work PB6902; C# <c>public C(Outer o) { … }</c>; ECMA-335 II.10.5.1 an <c>.ctor</c>, <c>specialname rtspecialname</c>): its
 /// parameters are by value and its body is an instance method's of no return, the one place a readonly instance field of its type is stored to (through <c>this</c>, rule
@@ -121,10 +126,24 @@ public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, V
     public const string MetadataName = ".ctor";
 }
 
-/// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies. <paramref name="IsParams"/> marks a
+/// <summary>A parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies. <paramref name="IsParams"/> marks a
 /// method's last parameter, a one-dimensional array, as its parameter array (C# <c>params T[]</c>; ECMA-335 II.21 <c>ParamArrayAttribute</c>), which a caller may pass as its elements
 /// (rule D12; kb/Work PB6906: the debugging reference trigger <c>__RunDebugRef</c> takes its subscripts so).</summary>
-public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue, bool IsParams = false) : EmitDecl;
+/// <param name="Type">The type of the variable the parameter names: for a by-reference parameter the type it refers to (<c>long</c> for <c>ref long</c>), never a
+/// <see cref="ByRefType"/> (rule D10), so a <see cref="ParamPlace"/> of it is that variable, read and written through the reference.</param>
+/// <param name="RefKind">⛔ BY VALUE OR BY REFERENCE (kb/Work PB6912): <see cref="EmitRefKind.Ref"/> is a method's <c>ref</c> parameter (ECMA-335 II.23.2.10 a BYREF
+/// <c>Param</c>), the variable the caller passes by its address (<see cref="AddressOf"/>); its signature type is <see cref="SignatureType"/>. The node set declares no <c>in</c> or
+/// <c>out</c> parameter and no by-reference parameter of a lambda (rule D12): the host entry's <c>Call</c> takes each BY REFERENCE formal's variable by <c>ref</c>.</param>
+public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue, bool IsParams = false, EmitRefKind RefKind = EmitRefKind.None) : EmitDecl
+{
+    /// <summary>The custom attributes of the parameter (C# <c>[A] T p</c>; ECMA-335 II.22.33 its Param row; kb/Work PB6912: the host entry's <c>Call</c> carries each formal's
+    /// repository record on its parameter, DESIGN-external-repository §6.2 "Anchoring").</summary>
+    public ImmutableArray<AttributeUse> Attributes { get; init; } = [];
+
+    /// <summary>The parameter's type in its method's signature: <see cref="Type"/>, or the <see cref="ByRefType"/> of it for a by-reference parameter, as a call's
+    /// <see cref="MethodRef.ParameterTypes"/> names it.</summary>
+    public EmitType SignatureType => RefKind == EmitRefKind.None ? Type : new ByRefType(Type, RefKind);
+}
 
 /// <summary>A get-only property: its getter is the method <c>get_</c><see cref="Name"/> of no parameters returning <see cref="Type"/>, with the property's staticness
 /// and visibility and <see cref="Getter"/> as its body. A body calls it as that method (<see cref="Getter"/> is the accessor's whole definition, so no accessor names
@@ -137,11 +156,13 @@ public sealed record PropertyDecl(
     public string GetterName => "get_" + Name;
 }
 
-/// <summary>A custom attribute: its constructor, its positional arguments and its named ones. The values come from the compiler's <c>RepositoryAttributes</c>.</summary>
-public sealed record AttributeUse(CtorRef Ctor, ImmutableArray<Constant> PositionalArgs, ImmutableArray<NamedArg> NamedArgs) : EmitDecl;
+/// <summary>A custom attribute: its constructor, its positional arguments and its named ones. The values come from the compiler's <c>RepositoryAttributes</c>
+/// (<c>RepositoryAttributeNodes</c>). Each argument is a <see cref="Constant"/>, or a one-dimensional array of constants as an <see cref="ArrayInit"/> (ECMA-335 II.23.3: a
+/// FixedArg or a named argument is an elem, or an SZARRAY of them; kb/Work PB6912), held to the attribute argument types by rule D15.</summary>
+public sealed record AttributeUse(CtorRef Ctor, ImmutableArray<EmitExpr> PositionalArgs, ImmutableArray<NamedArg> NamedArgs) : EmitDecl;
 
-/// <summary>A named argument of an attribute: a field (<paramref name="IsField"/>) or a property.</summary>
-public sealed record NamedArg(string Name, bool IsField, Constant Value) : EmitDecl;
+/// <summary>A named argument of an attribute: a field (<paramref name="IsField"/>) or a property; its value is an argument as <see cref="AttributeUse"/> states one.</summary>
+public sealed record NamedArg(string Name, bool IsField, EmitExpr Value) : EmitDecl;
 
 // ── closures ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

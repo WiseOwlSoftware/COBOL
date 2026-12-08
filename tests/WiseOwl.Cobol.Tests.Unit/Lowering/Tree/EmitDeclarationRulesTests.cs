@@ -29,6 +29,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
     private static readonly EmitType ActionOfLongs = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Action`1", 1)), [new ArrayType(Long)]);
+    private static readonly EmitType FuncOfIntToLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Long]);
     private static readonly EmitType FuncOfIntToNullableLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, new NullableType(Long)]);
 
     /// <summary>B2's sound counterpart: at a typed target (a local's initializer, a store, a return, an array element) C# applies the conversion the tree states, so there an
@@ -59,8 +60,12 @@ public sealed class EmitDeclarationRulesTests
 
     private static ModuleType M(string name) => new(name);
 
-    private static AttributeUse Attribute(EmitBuilder b, EmitType type, ImmutableArray<EmitType> parameters, params Constant[] args) =>
+    private static AttributeUse Attribute(EmitBuilder b, EmitType type, ImmutableArray<EmitType> parameters, params EmitExpr[] args) =>
         b.Stamp(new AttributeUse(new CtorRef(type, parameters), [.. args], []));
+
+    /// <summary>A by-reference parameter (kb/Work PB6912), <c>ref</c> unless <paramref name="kind"/> says otherwise.</summary>
+    private static ParameterDecl RefOf(EmitBuilder b, string name, EmitType type, EmitRefKind kind = EmitRefKind.Ref, Constant? defaultValue = null, bool isParams = false) =>
+        b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, isParams, kind));
 
     /// <summary>Each rule's planted defect: the rule id (a letter suffix is a further form of the same rule) and a fragment of the finding.</summary>
     public static TheoryData<string, string> Rules() => new()
@@ -97,6 +102,10 @@ public sealed class EmitDeclarationRulesTests
         { "D12g", "the parameter array 'rest' has a default" },
         { "D12h", "the lambda's parameter 'rest' is a parameter array" },
         { "D12d", "two parameters are named 'x'" },
+        { "D12i", "the parameter 'r' is out, and the node set declares a by-reference parameter as ref only" },
+        { "D12j", "the by-reference parameter 'r' has a default" },
+        { "D12k", "the by-reference parameter 'rest' is a parameter array" },
+        { "D12l", "the lambda's parameter 'x' is by reference" },
         { "D13", "constant 'K' of decimal is no non-null" },
         { "D13b", "constant 'K' of object is no non-null" },
         { "D14", "names C.N, which is less accessible than the member" },
@@ -104,6 +113,14 @@ public sealed class EmitDeclarationRulesTests
         { "D15", "is no runtime type" },
         { "D15b", "takes 1 positional argument(s), 0 given" },
         { "D15c", "an argument of decimal is no attribute argument type" },
+        { "D15d", "an array argument of decimal elements is no attribute argument type" },
+        { "D15e", "an element of an array argument is no constant" },
+        { "D15f", "an argument is a Load, neither a constant nor a one-dimensional array of constants" },
+        { "D15g", "the lambda's parameter 'x' carries an attribute" },
+        { "D15h", "an element of an array argument of string elements is int" },
+        { "D15i", "positional argument 0 of System.Runtime:System.ObsoleteAttribute is string[], the parameter string" },
+        { "D15j", "an argument of decimal is no attribute argument type" },
+        { "D15k", "an argument of decimal is no attribute argument type" },
         { "D16", "implements System.IDisposable.Dispose explicitly but neither lists" },
         { "D17", "implements neither System.IDisposable.Dispose" },
         { "D18", "the initializer of field 'f' is string, expected int" },
@@ -119,6 +136,7 @@ public sealed class EmitDeclarationRulesTests
         { "B1g", "field 'count' is declared int, referenced as static int" },
         { "B1h", "has no constructor ()" },
         { "B1i", "has no constructor (long)" },
+        { "B1k", "declares no static method Bump(int):void" },
         { "B1j", "readonly field 'count' is written outside a constructor" },
         { "B2", "an implicit conversion to long stands where C# would not apply it" },
         { "B2b", "an implicit conversion to double stands where C# would not apply it" },
@@ -139,6 +157,20 @@ public sealed class EmitDeclarationRulesTests
         { "B6f", "a try with neither a catch nor a finally" },
         { "B7", "a switch section has no case value" },
         { "B7b", "case 1 appears in two sections of a switch" },
+        { "B7c", "a switch section has no case value" },
+        { "B7d", "case \"F\" appears in two sections of a string switch" },
+        { "B7e", "a case guard is int, not a bool" },
+        { "B7f", "a case guard is a constant" },
+        { "B7g", "a string switch's case is int, not a string" },
+        { "B7h", "a case guard is a constant" },
+        { "B7i", "a case guard is a constant" },
+        { "B7j", "a case guard is a constant" },
+        { "B7k", "a string switch's value is the null literal" },
+        { "B9", "a null test of a value of type int, which is no reference" },
+        { "B9b", "a null test of the null literal" },
+        { "B9c", "a null test of a lambda, which is no value" },
+        { "B9d", "a null test of a methodgroup, which is no value" },
+        { "B9e", "a null test of a value of type this:Prog.Rec, which is no reference" },
         { "B8", "two labels of this body are named 'next'" },
         { "B8b", "the label name 'a b' is no C# identifier" },
     };
@@ -172,6 +204,12 @@ public sealed class EmitDeclarationRulesTests
         "D12b" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int, b.Constant(Long, 1L))])])]),
         "D12c" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int, b.Constant(Int, 1)), ParamOf(b, "c", Int)])])]),
         "D12d" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int), ParamOf(b, "x", Int)], b.Block(), FuncOfInt, isStatic: true)))),
+        // D12's by-reference parameter (kb/Work PB6912): ref only (an out parameter's assignment on every return is not held), with no default (CS1741) and no parameter
+        // array (CS1611), never a lambda's (its delegate's Invoke states its parameters)
+        "D12i" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, EmitRefKind.Out)])])]),
+        "D12j" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, defaultValue: b.Constant(Int, 0))])])]),
+        "D12k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "rest", new ArrayType(Long), isParams: true)])])]),
+        "D12l" => Wrap(b => b.Block(b.Do(b.Lambda(null, [RefOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToLong, isStatic: true)))),
         "D13" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(DecimalT, 1m)))])]),
         "D13b" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(Obj, null)))])]),
         "D14" => Module(b => [TypeOf(b, "C", nested: [TypeOf(b, "N", visibility: Visibility.Private)], fields: [FieldOf(b, "f", M("C.N"))])]),
@@ -179,6 +217,17 @@ public sealed class EmitDeclarationRulesTests
         "D15" => Module(b => [TypeOf(b, "A"), TypeOf(b, "C", attributes: [Attribute(b, M("A"), [])])]),
         "D15b" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [Str])])]),
         "D15c" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))])]),
+        // D15's array arguments (kb/Work PB6912, ECMA-335 II.23.3: an SZARRAY of elems): of an attribute argument type, every element a constant of it; any other expression is refused;
+        // an attribute on a parameter or a return value is held as one on a type, and none stands on a lambda's parameter
+        "D15d" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(DecimalT)], b.ArrayInit(DecimalT, b.Constant(DecimalT, 1m)))])]),
+        "D15e" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(Str)], b.ArrayInit(Str, b.Concat(b.Constant(Str, "a"), b.Constant(Str, "b"))))])]),
+        "D15f" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "s", Str, isStatic: true)],
+            attributes: [Attribute(b, Obsolete, [Str], b.Load(b.FieldAt(null, new FieldRef(M("C"), "s", Str, true))))])]),
+        "D15g" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int) with { Attributes = [Attribute(b, Obsolete, [])] }], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToLong, isStatic: true)))),
+        "D15h" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(Str)], b.ArrayInit(Str, b.Constant(Int, 1)))])]),
+        "D15i" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [Str], b.ArrayInit(Str, b.Constant(Str, "a")))])]),
+        "D15j" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int) with { Attributes = [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))] }])])]),
+        "D15k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", Int) with { ReturnAttributes = [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))] }])]),
         "D16" => Module(b => [TypeOf(b, "C", methods: [b.Stamp(new MethodDecl("Dispose", [], VoidT, Nullability.Oblivious, false, Visibility.Private, b.Block(), [], Disposable))])]),
         "D17" => Module(b => [TypeOf(b, "C", interfaces: [Disposable])]),
         "D18" => Module(b => [TypeOf(b, "C", fields: [b.Stamp(new FieldDecl("f", Int, Nullability.Oblivious, false, false, Visibility.Public, [], b.Constant(Str, "x")))])]),
@@ -205,6 +254,9 @@ public sealed class EmitDeclarationRulesTests
         "B1j" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "count", Int, isReadOnly: true)],
             constructors: [Ctor(b, [ParamOf(b, "other", M("C"))], b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ParamAt(0, "other", M("C"))), new FieldRef(M("C"), "count", Int, false)), b.Constant(Int, 1)))))])]),
         "B1g" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, new FieldRef(Self, "count", Int, true))))), fields: b => [FieldOf(b, "count", Int)]),
+        // a call names a by-reference parameter by its by-ref type (kb/Work PB6912): Bump(ref int) is no Bump(int)
+        "B1k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", Int)]),
+            MethodOf(b, "Run", isStatic: true, body: b.Block(b.Do(b.Call(new MethodRef(M("C"), "Bump", [Int], VoidT, true, 0), null, b.Constant(Int, 1)))))])]),
         // B2 (review R3-2): (long)x * (long)y with both conversions implicit prints x * y, an int multiply; M((double)i) printed M(i) binds M(int); and a lambda's return, whose
         // target type is the delegate's, which the checker does not hold the value to, is no typed target.
         "B2" => Wrap(b => b.Block(b.Return(b.Binary(BinaryOp.Multiply, b.Convert(K(b, 3), Long, ConversionKind.NumericWiden, isImplicit: true),
@@ -240,12 +292,49 @@ public sealed class EmitDeclarationRulesTests
         // B7 (kb/Work PB6906): every switch section is reached by a case value of its own, and no value names two sections (CS0152)
         "B7" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([], b.Block())]))),
         "B7b" => Wrap(b => b.Block(b.Switch(b.Constant(Int, 1), [b.Section([1], b.Block()), b.Section([2, 1], b.Block())]))),
+        // B7 over a string switch (kb/Work PB6908, the USE file-name tier): a section has a label (CS1513), a constant case is a string (CS0029) named once (CS0152), and a guard
+        // is a bool (CS0029) and no constant (`when true` takes every later case: CS8120)
+        "B7c" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(ImmutableArray<SwitchCase>.Empty, b.Block())]))),
+        "B7d" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection(["F"], b.Block()), b.StringSection(["G", "F"], b.Block())]))),
+        "B7e" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.Constant(Int, 2)))], b.Block())]))),
+        "B7f" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Constant(Bool, true))], b.Block()), b.StringSection(["F"], b.Block())]))),
+        "B7g" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.Stamp(new ConstantCase(b.Constant(Int, 1)))], b.Block())]))),
+        // B7 over a guard C# folds to a constant (kb/Work PB6908 review R1-3): `true && true`, `1 == 1` and `"a" == "a"` are constant expressions (ECMA-334 clause 12.23), so a later
+        // case is unreachable (CS8120); and a switch on the null literal has no type (CS8119)
+        "B7h" => GuardedSwitch(b => b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Bool, true))),
+        "B7i" => GuardedSwitch(b => b.Binary(BinaryOp.Equal, K(b, 1), K(b, 1))),
+        "B7j" => GuardedSwitch(b => b.Call(RuntimeRefs.String.op_Equality, null, b.Constant(Str, "a"), b.Constant(Str, "a"))),
+        "B7k" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, null), [b.StringSection(["F"], b.Block())]))),
+        // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null, nor a record struct), and a value: not the null literal (CS8117), no
+        // lambda or method group (CS0837; review R1-4)
+        "B9" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Int, 1)))), ret: Bool),
+        "B9b" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Str, null)))), ret: Bool),
+        "B9c" => Wrap(b => b.Block(b.Return(b.IsNull(b.Lambda(null, [], b.Block(b.Return(K(b, 1))), FuncOfInt, isStatic: true)))), ret: Bool),
+        "B9d" => Wrap(b => b.Block(b.Return(b.IsNull(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), ActionT)))), ret: Bool),
+        "B9e" => Wrap(b => b.Block(b.Return(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))))), ret: Bool, parameters: [new ParameterDecl("r", M("Prog.Rec"), Nullability.Oblivious, null) { Origin = EmitFamily.Display }],
+            extraTypes: b => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Public)]),
         // B8 (kb/Work PB6906): the C# printer writes a label by its name: two labels of one body are two names (CS0140 in one block, CS0158 nested), each an identifier
         "B8" => Wrap(b => b.Block(b.Label(b.NewLabel("next")), b.Block(b.Label(b.NewLabel("next"))))),
         "B8b" => Wrap(b => b.Block(b.Label(b.NewLabel("a b")))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
+
+    /// <summary>A string switch whose first section's one label is the guard <paramref name="guard"/> builds and whose second is <c>case "F":</c>.</summary>
+    private static EmitModule GuardedSwitch(Func<EmitBuilder, EmitExpr> guard) =>
+        Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(guard(b))], b.Block()), b.StringSection(["F"], b.Block())])));
+
+    /// <summary>B9 in a FRAGMENT (kb/Work PB6908 review R1-4): a null test of a module type the module does not declare (the program class, until P2 declares it) cannot be
+    /// proven a reference, since the type may be a record struct, which C# refuses to test against null (CS0037, the declared form <c>B9e</c>). The fragment checker refuses it.</summary>
+    [Fact]
+    public void ANullTestOfAnUndeclaredModuleType_InAFragment_IsRefused()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.ProgramShell);
+        var findings = new List<EmitTreeFinding>();
+        EmitBodyChecker.ForFragment(new Dictionary<string, TypeDecl>(StringComparer.Ordinal), findings, "fragment").CheckFragment(b.IsNull(b.Load(b.ParamAt(0, "r", M("Prog.Rec")))));
+        Assert.Contains(findings, f => f.Message.Contains("B9: a null test of a value of type this:Prog.Rec, which no declaration of the module states a reference", StringComparison.Ordinal));
+    }
 
     /// <summary>A parameter array, <c>params</c> in C#.</summary>
     private static ParameterDecl ParamsOf(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null) =>
@@ -289,10 +378,26 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D12e", "CS0231")]
     [InlineData("D12f", "CS0225")]
     [InlineData("D12g", "CS1751")]
+    [InlineData("D12j", "CS1741")]
+    [InlineData("D12k", "CS1611")]
     [InlineData("B7", "CS1513")]
     [InlineData("B7b", "CS0152")]
+    [InlineData("B7c", "CS1513")]
+    [InlineData("B7d", "CS0152")]
+    [InlineData("B7e", "CS0029")]
+    [InlineData("B7f", "CS8120")]
+    [InlineData("B7g", "CS0029")]
     [InlineData("B8", "CS0158")]
     [InlineData("B8b", "CS1002")]
+    [InlineData("B7h", "CS8120")]
+    [InlineData("B7i", "CS8120")]
+    [InlineData("B7j", "CS8120")]
+    [InlineData("B7k", "CS8119")]
+    [InlineData("B9", "CS0037")]
+    [InlineData("B9b", "CS8117")]
+    [InlineData("B9c", "CS0837")]
+    [InlineData("B9d", "CS0837")]
+    [InlineData("B9e", "CS0037")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

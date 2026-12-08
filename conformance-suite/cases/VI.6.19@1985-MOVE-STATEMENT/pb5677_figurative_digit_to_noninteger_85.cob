@@ -3,8 +3,14 @@
       *> rules: [1985-GR-VI.6.19.4-3, 1985-GR-VI.6.19.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: portable. NP is declared PACKED-DECIMAL, the
+      *> packed usage the 1985 USAGE format lists (§1985:VI.5.14.2: BINARY,
+      *> COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL), where it was
+      *> declared COMP-3, which that format does not list; the value NP
+      *> holds is the same (§1985:VI.5.14.4 GR9: "Each implementor
+      *> specifies the precise effect of the USAGE IS PACKED-DECIMAL clause
+      *> upon the alignment and representation"), shown through NP-E.
       *> kb/Work PB5677 - MOVE LOW-VALUE to a noninteger numeric and a
       *> numeric-edited item, where the PROGRAM COLLATING SEQUENCE makes
       *> LOW-VALUE the digit 5 (ALPHABET ALF5 IS "5": "5" is the
@@ -53,7 +59,7 @@
        01 NS   PIC S9(3)V99 SIGN TRAILING SEPARATE.
        01 XS REDEFINES NS PIC X(6).
        01 NI   PIC 9(3).
-       01 NP   PIC 9(3)V99 COMP-3.
+       01 NP   PIC 9(3)V99 PACKED-DECIMAL.
        01 NB   PIC 9(3)V99 COMP.
        01  NI-E PIC ZZ9.
        01  NP-E PIC ZZ9.99.

@@ -5,6 +5,18 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs a
+      *> symbolic-character, which "represents the character whose
+      *> ordinal position in the native character set is specified by
+      *> integer-1" (§1985:VI.4.5.4 GR8), so the character shown is the
+      *> native set's, the implementor's. the test DISPLAYs the ALL
+      *> form of a figurative word or symbolic-character, whose device
+      *> form the implementor defines (§1985:VI.6.10.4 GR1: "Any
+      *> conversion of data required between literal-1 or the data item
+      *> referenced by identifier-1 and the hardware device is defined
+      *> by the implementor"). No portable program observes the
+      *> expected lines, so the test stays out of the portable suite
+      *> and WiseOwl alone runs it.
       *> ISO §2023:14.9.11.4 GR3, DISPLAY of a figurative constant: "only a
       *> single occurrence of the figurative constant is displayed".
       *>   cite.py --check 14.9.11.4 "only a single occurrence of the

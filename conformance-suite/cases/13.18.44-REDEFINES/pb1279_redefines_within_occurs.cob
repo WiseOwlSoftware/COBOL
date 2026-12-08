@@ -3,8 +3,14 @@
       *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2, 1985-GR-VI.5.10.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: L7 expected GA(1,1), a Working-Storage item with no
+      *> VALUE clause, to hold spaces before anything was stored in it, and
+      *> "The initial value of any index data item or any data item not
+      *> associated with a VALUE clause is undefined" (§1985:VI.5.2.4 p1):
+      *> GnuCOBOL 3.2.0 left it NUL. The program now stores spaces in U first
+      *> (MOVE SPACES TO U, the first statement), so the blank GA(1,1) of L7
+      *> is what the program put there; no other line of the test changes.
       *> kb/Work PB1279 - an item REDEFINED inside a table. ISO/IEC 1989:2023 section 13.18.44.3 SR5: "However,
       *> data-name-2 may be subordinate to an item whose data description entry contains an OCCURS clause."
       *>   cite.py: OK  13.18.44.3 5)  (Syntax rules)
@@ -57,6 +63,7 @@
        01  VB-E1 PIC Z9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
+           MOVE SPACES TO U.
            DISPLAY "L1=" A(1, 1) "|" A(2, 3).
            MOVE "ab12" TO A(2, 3).
            MOVE B2 (2, 3) TO B2-E1

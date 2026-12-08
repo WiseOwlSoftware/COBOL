@@ -3,8 +3,17 @@
       *> rules: [GR-13.18.45.4-2, GR-14.9.25.4-4, 1985-GR-VI.5.11.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904: portable. A numeric item's DISPLAY form is the
+      *> implementor's (§1985:VI.6.10.4 GR1), so leg 5 shows R-B through
+      *> the numeric-edited item ED PIC ZZ9, whose form its PICTURE fixes
+      *> ("The suppression of leading zeros in numeric character
+      *> positions is indicated by the use of the alphabetic character",
+      *> §1985:VI.5.9.5 GR8): 123 shows as 123. Leg 11 shows the three
+      *> characters the group move left in RE-B through RE-X, an
+      *> alphanumeric view of the same storage; the move copies them
+      *> "treated exactly as if it were an alphanumeric to alphanumeric
+      *> elementary move" (§1985:VI.6.19.4 GR5), so RE-X holds ABC.
       *> kb/Work PB3563 - a store through a RENAMES ... THROUGH alias deposits the
       *> sending CHARACTERS into the numeric DISPLAY leaf it spans; it never
       *> converts them. ISO 13.18.45.4 GR2: "When the THROUGH phrase is specified,
@@ -54,6 +63,8 @@
        01 RE.
           05 RE-B PIC 9(3).
           05 RE-B2 REDEFINES RE-B PIC 9V99.
+          05 RE-X REDEFINES RE-B PIC X(3).
+       01 ED PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            MOVE "XXXXXXX" TO R-AC
@@ -66,7 +77,8 @@
            MOVE "XXXXXXX" TO Q-AC
            DISPLAY "4 [" Q-AC "]"
            MOVE "AB123CD" TO R-AC
-           DISPLAY "5 " R-B
+           MOVE R-B TO ED
+           DISPLAY "5 " ED
            ADD 1 TO R-B
            DISPLAY "6 [" R-AC "]"
            MOVE SPACES TO R-AC
@@ -79,5 +91,5 @@
            MOVE "XXXXXXX" TO RV-AC
            DISPLAY "10 [" RV-AC "]"
            MOVE SG TO RE-B
-           DISPLAY "11 [" RE-B "]"
+           DISPLAY "11 [" RE-X "]"
            STOP RUN.

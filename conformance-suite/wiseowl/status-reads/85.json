@@ -318,7 +318,7 @@
    "verdict": "use-ends-run"
   },
   "1985-GR-IV_4_2_2_1_1-1": {
-   "inputs": "5ba2b84265fe",
+   "inputs": "208c545a3bc9",
    "verdict": "none"
   },
   "1985-GR-IV_4_2_2_1_1-14": {
@@ -3111,6 +3111,10 @@
   },
   "pb1003_report_footing_after_page_footing_85": {
    "inputs": "ec2efee467f3",
+   "verdict": "none"
+  },
+  "pb1023_write_advancing_count": {
+   "inputs": "54e7d8cf506d",
    "verdict": "none"
   },
   "pb1027_plain_write_is_after_advancing_85": {

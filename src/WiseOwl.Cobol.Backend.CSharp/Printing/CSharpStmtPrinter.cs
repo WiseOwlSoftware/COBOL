@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// the writer's directives and sequence points are the writer's, unchanged. A comment of <see cref="CommentPlacement.EndOfLine"/> follows its statement after three spaces, as the 500
 /// citations of the emitted text do. A statement kind no converted family builds yet throws <see cref="NotSupportedException"/> naming the package that adds its arm.
 /// </summary>
-internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>
+internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitStmtVisitor<bool>, ISwitchCaseVisitor<string>
 {
     /// <summary>Write <paramref name="statement"/> into <paramref name="writer"/>.</summary>
     public static void Print(EmitStmt statement, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) =>
@@ -121,18 +121,48 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary>Whether C# can reach the end of <paramref name="statement"/> (ECMA-334 clause 13.2, end points and reachability), as far as a switch section asks: a jump, a return, a
     /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); an if with an else ends where either branch does. A run of
     /// statements an unconverted emitter wrote (<see cref="UnconvertedStatements"/>) that ends a section writes its own exit, as that text always did (a paragraph body that ends by
-    /// GO TO, STOP RUN or GOBACK); an empty run is no statement. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
+    /// GO TO, STOP RUN or GOBACK); an empty run is no statement. A try ends where its body or a catch ends, and only if its finally does. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
     private static bool Completes(EmitStmt statement) => statement switch
     {
         Goto or Return or Throw or Rethrow => false,
         Block b => b.Statements.LastOrDefault(s => s is not UnconvertedStatements { Recording.IsEmpty: true }) is not { } last || Completes(last),
         StatementScope s => Completes(s.Body),
+        DisplayClassDecl d => Completes(d.Scope),
         If { Else: { } otherwise } i => Completes(i.Then) || Completes(otherwise),
+        // a try ends where its body or a catch does, and only if its finally does (ECMA-334 clause 13.11; kb/Work PB6908: a USE case's selection scope, `try { return …; } finally { … }`)
+        Try t => (Completes(t.Body) || t.Catches.Any(c => Completes(c.Body))) && (t.Finally is null || Completes(t.Finally)),
         UnconvertedStatements text => text.Recording.IsEmpty,
         _ => true,
     };
 
-    bool IEmitStmtVisitor<bool>.Visit(StringSwitch n) => throw Unbuilt(n);
+    /// <summary><c>switch (value) { case "F": { … } case var _ when guard: { … } … }</c> (kb/Work PB6908, the USE file-name tier): each section prints its labels in order, a constant
+    /// as <c>case "F":</c> and a guard as <c>case var _ when guard:</c>, then its body as an <c>int</c> switch's section does.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(StringSwitch n)
+    {
+        writer.Line($"switch ({expressions.Print(n.Value)})");
+        writer.Line("{");
+        writer.Indent();
+        foreach (var section in n.Sections)
+        {
+            foreach (var label in section.Cases)
+                writer.Line(label.Accept(this));
+            Section(section.Body);
+        }
+        if (n.Default is { } otherwise)
+        {
+            writer.Line("default:");
+            Section(otherwise);
+        }
+        writer.Outdent();
+        writer.Line("}");
+        return true;
+    }
+
+    /// <summary><c>case "F":</c>, a constant case label (by the generated <see cref="ISwitchCaseVisitor{T}"/>, so a case kind added to the tree fails to compile here until it has an arm).</summary>
+    string ISwitchCaseVisitor<string>.Visit(ConstantCase n) => $"case {expressions.Print(n.Value)}:";
+
+    /// <summary><c>case var _ when guard:</c>, a guard case label.</summary>
+    string ISwitchCaseVisitor<string>.Visit(GuardCase n) => $"case var _ when {expressions.Print(n.Guard)}:";
 
     /// <summary><c>name: ;</c>, the label of an empty statement (kb/Work PB6906: the dispatcher's transfer label and a paragraph's sentence boundaries).</summary>
     bool IEmitStmtVisitor<bool>.Visit(Label n) { Simple(n); return true; }
@@ -170,7 +200,16 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return true;
     }
 
-    bool IEmitStmtVisitor<bool>.Visit(DisplayClassDecl n) => throw Unbuilt(n);
+    /// <summary>⛔ A CLOSURE ENVIRONMENT (kb/Work PB6912): C# makes the display class itself from the locals its lambdas capture, so the environment prints as those locals, each
+    /// declared with no initializer (<c>T name;</c>, no IL: the tree stores each before it is read, which the checker holds, so Roslyn stores nothing the tree does not), then
+    /// its scope's statements at the environment's own indentation (the environment is no C# block: the locals' scope is the enclosing block, where the emitters declared
+    /// them). A <see cref="CapturedPlace"/> prints as the local's name.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(DisplayClassDecl n)
+    {
+        foreach (var field in n.Fields) writer.Line($"{CSharpTypeText.Of(field.Type)} {field.Name};");
+        foreach (var inner in n.Scope.Statements) Statement(inner);
+        return true;
+    }
 
     bool IEmitStmtVisitor<bool>.Visit(UnconvertedStatements n)
     {
