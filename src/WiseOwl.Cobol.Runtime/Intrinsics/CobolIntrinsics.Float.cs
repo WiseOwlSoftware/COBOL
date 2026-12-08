@@ -593,7 +593,7 @@ public static partial class CobolIntrinsics
     /// static here let a second run unit in one process continue the first's seeded sequence (kb/Work PB307).
     /// The spec form (one current sequence that seeded calls restart and argument-less calls
     /// continue) is implemented here per the scout brief §4.1; it also satisfies the 0 ≤ r &lt; 1 NIST range checks.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
+    [GeneratedCodeCallable]
     public static double Random() => RunUnit.Current.Random.Next();
 
     /// <summary>RANDOM (seed) (§2023:15.75.3 rules 2/3): starts a NEW sequence from the seed and returns its first
@@ -621,7 +621,7 @@ public static partial class CobolIntrinsics
     /// with a wide margin — and folds every wider seed onto that window, which r3 permits: the subset yielding
     /// DISTINCT sequences need only include the floor, not exhaust the domain.</para>
     /// </remarks>
-    [GeneratedCodeCallable, CorrectlyRounded]
+    [GeneratedCodeCallable]
     public static double Random(Int128 seed)
     {
         if (seed < 0)

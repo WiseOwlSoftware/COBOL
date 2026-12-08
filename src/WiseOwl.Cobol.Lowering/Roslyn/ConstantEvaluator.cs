@@ -236,7 +236,7 @@ internal static class ConstantEvaluator
             if (rt == typeof(void)) throw new FoldDeclined("a procedure has no value");
             // IEC 60559 fixes the bits of its basic operations on every platform; the platform math library (sin, log, exp, pow) does not (kb/Work PB6898 decision 5).
             if ((rt == typeof(double) || rt == typeof(float)) && method.GetCustomAttribute<CorrectlyRoundedAttribute>() is null)
-                throw new FoldDeclined($"{display} returns binary64 and is not marked correctly rounded: its bits depend on the platform math library");
+                throw new FoldDeclined($"{display} returns binary64 and is not marked correctly rounded: it reaches the platform math library or a path the drift test cannot show free of it (RANDOM is one)");
             return new Typed(Call(method, instance, bestArgs!), rt);
         }
         var ctor = (ConstructorInfo)best;
