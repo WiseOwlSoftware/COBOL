@@ -87,6 +87,8 @@ instance [System.Runtime]System.Text.StringBuilder::Append(char)[System.Runtime]
 instance [System.Runtime]System.Text.StringBuilder::Append(char[])[System.Runtime]System.Text.StringBuilder
 instance [System.Runtime]System.Text.StringBuilder::Append(object)[System.Runtime]System.Text.StringBuilder
 instance [System.Runtime]System.Text.StringBuilder::Append(string)[System.Runtime]System.Text.StringBuilder
+instance [System.Runtime]System.Text.StringBuilder::Append(char,i4)[System.Runtime]System.Text.StringBuilder
+instance [System.Runtime]System.Text.StringBuilder::ToString()string
 static [System.Collections]System.Collections.Generic.EqualityComparer`1::get_Default()[System.Collections]System.Collections.Generic.EqualityComparer`1<!0>
 static [System.Linq]System.Linq.Enumerable::Range(i4,i4)[System.Runtime]System.Collections.Generic.IEnumerable`1<i4>
 static [System.Linq]System.Linq.Enumerable::Select`2([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>,[System.Runtime]System.Func`2<!!0,!!1>)[System.Runtime]System.Collections.Generic.IEnumerable`1<!!1>

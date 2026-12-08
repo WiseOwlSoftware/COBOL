@@ -51,6 +51,7 @@ internal static class EmitDeclarationChecker
         new("B7", "a switch section names no case value, or a case value appears in two sections of one switch; a string switch's value is the null literal, its constant case no non-null string, or its guard no bool or a constant expression", "CS1513, CS0152, CS0029, CS8120, CS8119", "III.3.66 (a switch's jump table names one target per value)"),
         new("B8", "a label's name is no C# identifier, or two labels of one body share a name", "CS1002, CS0140, CS0158", "none: IL branches to offsets, not names"),
         new("B9", "a null test's operand is of no reference type (a value type, a generic parameter, a by-ref, or a module type the module does not declare), or no value (the null literal, a lambda, a method group)", "CS0037, CS8117, CS0837", "III.3.18 (brfalse tests an object reference)"),
+        new("B10", "a span of constants (a collection expression typed ReadOnlySpan<T>) holds an element that is no constant of its element type, or its element type is no primitive integral type", "CS0029", "II.16.3.2 (a field's initial data in the assembly's data section, which a span is read over: constant bytes)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -101,7 +102,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 D20",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 D20",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["MethodDecl.ReturnAttributes"] = "D15",
@@ -310,6 +311,8 @@ internal static class EmitDeclarationChecker
         GenericParameter => "holds a generic parameter, which nothing in the module declares",
         ModuleType m when types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.StaticClass => $"holds the static class {m.QualifiedName}",
         RuntimeType r when r.Type.Arity != 0 => "holds a generic runtime type named without its arguments",
+        // an array's element may be annotated possibly null over a reference type (CobolVarGroup[]?[], a published record's object-reference table, kb/Work PB6912)
+        ArrayType { Element: NullableType annotated } when !IsValueType(types, annotated.Inner) => ShapeProblem(types, annotated.Inner, false, false),
         ArrayType a => ShapeProblem(types, a.Element, false, false),
         NullableType => "holds a nullable annotation outside a type argument",
         GenericInstance { Definition: RuntimeType r } g when r.Type.Arity == g.Args.Length => g.Args.Select(x => ShapeProblem(types, x is NullableType annotated ? annotated.Inner : x, false, false)).FirstOrDefault(x => x is not null),
