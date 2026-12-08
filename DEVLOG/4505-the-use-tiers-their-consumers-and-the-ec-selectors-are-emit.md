@@ -1,4 +1,4 @@
-## The USE tiers, their consumers and the EC selectors are emit-tree nodes (PB6908, P2 step 5)
+## Entry 4505 — 2026-12-07 23:19 PST — The USE tiers, their consumers and the EC selectors are emit-tree nodes (PB6908, P2 step 5)
 
 `UseTierEmitter` now builds the two Format-1 USE tiers of §2023:14.9.49.4 GR3 as emit-tree nodes. The file-name tier is a `StringSwitch`, with a constant case for a program file and a guard case (`case var _ when __f == this.__fkey_X:`) for an object file, whose key is a field. The open-mode tier is a `Switch`. Its three consumers converted with it, as PB6882 decision 7 requires: `__IoCheck`, `__RunGlobalUse` (now a method declaration of the program class) and the EC-I-O hook `__IoCheckEc`. The Format-3 selector `__EcDispatch` converted with them. An OO unit builds the same nodes and writes them behind its text header. There, the calls of its local selection functions are runs of text (kb/Work PB6907).
 
@@ -13,3 +13,4 @@ Not finished: `HostEntryEmitter` is the rest of step 5. It needs by-ref paramete
 The gate found two reds, both fixed at the root. The throw-arm ratchet (kb/Work PB6169) counted two new hand throw arms. The C# printer now prints a case label through the generated `ISwitchCaseVisitor`, so a new label kind is a compile error, and `ExceptionSelectionEmitter`'s text and node forms render one tier switch. The census of named raises (kb/Work PB6298) could not see `__IoCheckEc`'s raise once it became a node. It now counts the node spelling as well, and a new test compiles a program and checks that the emitted raise sits behind `__en`, after the selection (§2023:14.6.13.1.1).
 
 Review round 1 changes: three dead `RuntimeApi` constants and `FileUseSelected` are deleted. B7 now refuses a guard that C# folds to a constant, and a switch on null. B9 refuses the null literal, a lambda or method group, and an undeclared module type. Each new planted defect is held to Roslyn's error. The selection scope has one builder, `UseTierEmitter.SelectionScope`. The object file key now cites §2023:9.3.1.
+
