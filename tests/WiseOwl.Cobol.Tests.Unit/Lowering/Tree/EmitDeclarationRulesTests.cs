@@ -23,6 +23,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
     private static readonly MethodRef SumParams = new(ConsoleT, "Sum", [new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Int])], VoidT, true, 0, MethodRole.Ordinary, [], true);
+    private static readonly EmitType ActionT = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
     private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
@@ -121,6 +122,9 @@ public sealed class EmitDeclarationRulesTests
         { "B3b", "which has no params element type" },
         { "B4", "the lambda's returned value is int, its delegate returns long" },
         { "B4b", "the lambda's parameters (int) are not its delegate's ()" },
+        { "B5", "does not fit its delegate's" },
+        { "B5b", "is an instance method" },
+        { "B5c", "is no runtime delegate" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -199,6 +203,10 @@ public sealed class EmitDeclarationRulesTests
         "D11b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "i", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToNullableLong, isStatic: true)))),
         "B4" => Wrap(b => b.Block(b.Do(b.Lambda(null, [], b.Block(b.Return(b.Constant(Int, 1))), FuncOfLong, isStatic: true)))),
         "B4b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfLong, isStatic: true)))),
+        // B5 (kb/Work PB6902): a method group binds a static method of its delegate's Invoke signature
+        "B5" => Wrap(b => b.Block(b.Do(b.MethodGroup(Parse, ActionT))), isStatic: true),
+        "B5b" => Wrap(b => b.Block(b.Do(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
+        "B5c" => Wrap(b => b.Block(b.Do(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), Int))), isStatic: true),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
@@ -292,6 +300,7 @@ public sealed class EmitDeclarationRulesTests
                         b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)), b.Constant(Int, 1))),
                         b.Do(b.Call(new MethodRef(prog, "get_Ready", [], Bool, true, 0), null)),
                         b.Do(b.Call(new MethodRef(prog, "Make", [], rec, true, 0), null)),
+                        b.Do(b.MethodGroup(new MethodRef(M("Program"), "Main", [], VoidT, true, 0), ActionT)),   // a static method as an Action (B5, kb/Work PB6902)
                         b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
                     MethodOf(b, "Dispose"),
                     MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),

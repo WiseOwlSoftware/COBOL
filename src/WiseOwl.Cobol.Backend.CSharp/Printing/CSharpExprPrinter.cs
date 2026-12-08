@@ -246,9 +246,13 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(Lambda n)
     {
         if (n.EnvironmentId is not null || n.Body.Statements is not [Return { Value: { } value }]) throw Unbuilt(n);
-        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)} {p.Name}"));
+        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
         return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
     }
+
+    /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>
+    string IEmitExprVisitor<string>.Visit(MethodGroup n) =>
+        n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{CSharpTypeText.Of(n.Method.DeclaringType)}.{n.Method.Name}";
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
     string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>

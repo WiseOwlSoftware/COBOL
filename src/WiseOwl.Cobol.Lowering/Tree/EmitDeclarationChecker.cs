@@ -19,7 +19,7 @@ internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSh
 /// </summary>
 internal static class EmitDeclarationChecker
 {
-    /// <summary>Every declaration rule, in id order. B1 to B4 are checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
+    /// <summary>Every declaration rule, in id order. B1 to B5 are checked on the bodies (<see cref="EmitBodyChecker"/>), the others here.</summary>
     public static readonly ImmutableArray<EmitDeclarationRule> Rules =
     [
         new("D1", "two types of the module have one qualified name", "CS0101, CS0102", "II.22.37 (no duplicate TypeDef by name and enclosing type)"),
@@ -45,6 +45,7 @@ internal static class EmitDeclarationChecker
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
         new("B4", "a lambda's delegate type is no runtime delegate, its parameters are not the delegate's Invoke parameters, or its returned value is not of the delegate's return type (a lambda of a void delegate returns a value, one of another returns none), by the runtime's metadata", "CS1593, CS1661, CS1662, CS8030, CS0029", "II.14.6 (a delegate's Invoke states the signature of the method it binds)"),
+        new("B5", "a method group converted to a delegate names an instance or generic method, its delegate type is no runtime delegate, or the method's parameters and return are not the delegate's Invoke signature, by the runtime's metadata", "CS0123, CS0407, CS0120", "II.14.6 (a delegate binds a method of its Invoke signature), III.4.21 (newobj of a delegate over ldftn)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -75,7 +76,7 @@ internal static class EmitDeclarationChecker
         ["MethodRef.Name"] = "B1 B2",
         ["MethodRef.ParameterTypes"] = "B1 B3",
         ["MethodRef.ReturnType"] = "B1",
-        ["MethodRef.IsStatic"] = "B1",
+        ["MethodRef.IsStatic"] = "B1 B5",
         ["MethodRef.GenericArity"] = "none: the call's own check (type arguments given as the arity states), not a declaration rule",
         ["MethodRef.Role"] = "none: presentation for the C# printer (accessor, init accessor, operator); no declaration states it",
         ["MethodRef.Defaults"] = "none: the runtime metadata's optional parameters; the call states every argument and the printer drops the defaults",
