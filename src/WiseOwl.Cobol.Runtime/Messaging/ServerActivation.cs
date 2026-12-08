@@ -189,7 +189,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
             {
                 done.SetResult();
             }
-        });
+        }, MessagingThreads.ReportFault);
         return done.Task;
     }
 
