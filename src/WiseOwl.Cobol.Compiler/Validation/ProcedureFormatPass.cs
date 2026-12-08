@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;                // ConditionalStatements, Table12StatementNames
 using WiseOwl.Cobol.Compiler.Binding.Procedure;      // ProcedureNameShape — the one reader of a procedure-name node
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; ConditionalPhrases, ConditionalPhraseAssociation
 
@@ -90,7 +90,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
             : "";
         using var _ = Sink.At(s);
         Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ConditionalStatementAsImperative.Code,
-            EditionSeverity.Error, DiagnosticCatalog.ConditionalStatementAsImperative.Id,
+            DiagnosticSeverity.Error, DiagnosticCatalog.ConditionalStatementAsImperative.Id,
             $"{owner} {phrase}: this {name} statement is written without its explicit scope terminator END-{name}, "
             + "so it is a conditional statement, and the operand of this phrase is an imperative-statement — "
             + edition.CiteRule(
@@ -244,7 +244,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
     private void ReportFormat(ParserRuleContext at, string detail)
     {
         using var _ = Sink.At(at);
-        Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ProcedureDivisionFormatMixed.Code, EditionSeverity.Error,
+        Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ProcedureDivisionFormatMixed.Code, DiagnosticSeverity.Error,
             DiagnosticCatalog.ProcedureDivisionFormatMixed.Id,
             $"PROCEDURE DIVISION: {detail}.", "PROCEDURE DIVISION",
             DiagnosticCatalog.ProcedureDivisionFormatMixed.IsoSection));

@@ -42,10 +42,10 @@ public sealed class ExponentiationOwnerDriftTests
             + "CobolPower.ScreenRule6; kb/Work PB2628):\n" + string.Join("\n", offenders));
     }
 
-    /// <summary>A <c>new CobolSizeError(…)</c> whose condition argument, on this line or the next two, is EC-SIZE-EXPONENTIATION.</summary>
+    /// <summary>A raise of EC-SIZE-EXPONENTIATION: its one factory, <c>CobolSizeError.Exponentiation</c> (kb/Work PB6557 made the
+    /// constructor private, so no other spelling of the raise compiles).</summary>
     private static bool ThrowsExponentiation(string[] lines, int i) =>
-        lines[i].Contains("new CobolSizeError(", StringComparison.Ordinal)
-        && lines.Skip(i).Take(3).Any(l => l.Contains("\"EC-SIZE-EXPONENTIATION\"", StringComparison.Ordinal));
+        lines[i].Contains("CobolSizeError.Exponentiation(", StringComparison.Ordinal);
 
     [Fact]
     public void NoPowerEntry_LivesOnTheIntrinsicClass()

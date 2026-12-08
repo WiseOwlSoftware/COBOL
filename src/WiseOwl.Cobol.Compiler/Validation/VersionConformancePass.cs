@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the 
 using WiseOwl.Cobol.Compiler.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
 using WiseOwl.Cobol.Compiler.Binding.Procedure;   // Segmentation, StatementPosition, ProcedureNameShape, ProcedureReach
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
+using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / DiagnosticSeverity(Policy) — the §2023:8.9 funnel
 using WiseOwl.Cobol.Frontend.Cst;            // SetToStatementCst — the one reading of SET Format 7's spelling (kb/Work PB4231)
 using WiseOwl.Cobol.Frontend.Expressions;    // BooleanOperatorGate — the ONE boolean-operator introduction gate (both lanes)
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm; CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
@@ -229,7 +229,7 @@ internal sealed class VersionConformancePass
             if (_calledFromRange.TryGetValue(prog, out var reached) && reached.Contains((file, release))) continue;   // a CALLed program's statements
             using var _ = _sink.At(node.At);
             string verb = release ? "RELEASE" : "RETURN";
-            _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, EditionSeverity.Error,
+            _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.ReleaseReturnPlacement.Id,
                 release
                     ? $"a RELEASE statement of the record of '{file.CobolName}' stands outside the range of every input procedure of a SORT "
@@ -411,7 +411,7 @@ internal sealed class VersionConformancePass
                     if (FirstReportStatement(prog.Paragraphs[pc].Statements) is not { } reported) continue;
                     using var _ = _sink.At(perform.At);
                     string verb = reported switch { BoundGenerate => "GENERATE", BoundInitiate => "INITIATE", _ => "TERMINATE" };
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.BeforeReportingPerformRange.Code, EditionSeverity.Error,
+                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.BeforeReportingPerformRange.Code, DiagnosticSeverity.Error,
                         DiagnosticCatalog.BeforeReportingPerformRange.Id,
                         $"a PERFORM in USE BEFORE REPORTING declarative section '{d.SectionName}' has a {verb} statement in its range "
                         + $"(paragraph '{prog.Paragraphs[pc].CobolName}'; §1985:XIII.4.9.3 SR3: \"A PERFORM statement in a USE BEFORE REPORTING "
@@ -481,7 +481,7 @@ internal sealed class VersionConformancePass
             {
                 if (s is BoundSort so && InProcedure(paraPc))
                 {
-                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.SortMergePlacement.Code, EditionSeverity.Error,
+                    _sink.Report(new EditionDiagnostic(DiagnosticCatalog.SortMergePlacement.Code, DiagnosticSeverity.Error,
                         "sort-merge-placement",
                         $"a file SORT of '{so.File.CobolName}' shall not appear in an input or output procedure of a SORT "
                         + "or MERGE statement (ISO §2023:14.9.40.3 SR3)",
@@ -504,7 +504,7 @@ internal sealed class VersionConformancePass
                 if (s is BoundCommitRollback cr && InProcedure(paraPc))
                 {
                     _sink.Report(new EditionDiagnostic(DiagnosticCatalog.CommitRollbackContext.Code,
-                        EditionSeverity.Error, "commit-rollback-context",
+                        DiagnosticSeverity.Error, "commit-rollback-context",
                         $"{(cr.IsCommit ? "COMMIT" : "ROLLBACK")} shall not be specified in the input or output "
                         + $"procedure of a MERGE or file SORT statement ({EditionInfo.Designated((cr.IsCommit ? "§2023:14.9.7.3" : "§2023:14.9.36.3"))} SR2)",
                         cr.IsCommit ? "COMMIT" : "ROLLBACK", "ISO §2023:14.9.7.3 SR2 / §2023:14.9.36.3 SR2"));
@@ -1118,7 +1118,7 @@ internal sealed class VersionConformancePass
             if (text.Length > MaxSegmentNumberDigits)
             {
                 using var _form = Sink.At(number);
-                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, EditionSeverity.Error,
+                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, DiagnosticSeverity.Error,
                     DiagnosticCatalog.SegmentNumberOutOfRange.Id,
                     $"{where}: the segment-number {text} is not a one or two digit number — §1985:III.2: \"A segment-number may be "
                     + "expressed either as a one or two digit number\"", where,
@@ -1128,7 +1128,7 @@ internal sealed class VersionConformancePass
             int value = Segmentation.ValueOf(number);
             if (value <= max && (value >= min || value == 0)) return;   // a zero below min is the SEGMENT-LIMIT slot's COBOL2386
             using var _ = Sink.At(number);
-            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, EditionSeverity.Error,
+            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.SegmentNumberOutOfRange.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.SegmentNumberOutOfRange.Id,
                 $"{where}: the segment-number {text} is not in the range {min} through {max} — {rule}", where,
                 DiagnosticCatalog.SegmentNumberOutOfRange.IsoSection));
@@ -1520,7 +1520,7 @@ internal sealed class VersionConformancePass
                         if (s.nextSentenceStatement() is { } next)
                         {
                             using var _ = Sink.At(next);
-                            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.NextSentenceWithEndIf.Code, EditionSeverity.Error,
+                            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.NextSentenceWithEndIf.Code, DiagnosticSeverity.Error,
                                 DiagnosticCatalog.NextSentenceWithEndIf.Id,
                                 "an IF statement with the END-IF phrase has the NEXT SENTENCE phrase — §1985:VI.6.16.3 SR3: \"If the "
                                 + "END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified.\"", "NEXT SENTENCE",
@@ -2553,7 +2553,7 @@ internal sealed class VersionConformancePass
             string word = name.GetText();
             if (ImplementorNameRegistry.Lookup(word) is not { } row) return;
             using var _ = Sink.At(name);
-            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.ComputerNameIsImplementorName.Code, EditionSeverity.Error,
+            _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.ComputerNameIsImplementorName.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.ComputerNameIsImplementorName.Id,
                 $"the {paragraph} computer-name {CobolNames.UpperFold(word)} is one of this implementation's implementor-names ({row.Description})"
                 + " — §1985:IV.4.2.2.1.2: \"Within a given implementation these three types of system-names form disjoint "
@@ -3021,7 +3021,7 @@ internal sealed class VersionConformancePass
             else if (endOfPage)
                 Check(Constructs.WriteLockPhrasesBeforeEndOfPage2014, written);
             else if (afterPhrases)
-                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.FormatElementOutOfOrder.Code, EditionSeverity.Error,
+                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.FormatElementOutOfOrder.Code, DiagnosticSeverity.Error,
                     DiagnosticCatalog.FormatElementOutOfOrder.Id,
                     $"WRITE: '{WrittenSource.Of(pair)}' is written after the INVALID KEY phrases, but every edition's Format 2 "
                     + "prints the retry phrase and the WITH LOCK phrase before them (§2002:14.8.47.1, §2023:14.9.51.2), and no "
@@ -3788,7 +3788,7 @@ internal sealed class VersionConformancePass
             // that does not parse (kb/Work PB3845).
             if (CobolCharacterRepertoire.LengthInCharacters(raw) > max && (_overlongWords ??= []).Add(CobolNames.Fold(raw)))
                 _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordLengthExceeded.Code,
-                    EditionSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
+                    DiagnosticSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
                     CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1")));
             if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
                 return base.VisitChildren(ctx);

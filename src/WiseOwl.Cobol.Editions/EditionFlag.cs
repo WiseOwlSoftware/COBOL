@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>What an edition flag says of the construct it names (DESIGN-listing.md section 6.11).</summary>
@@ -45,4 +46,4 @@ public sealed record EditionFlag(EditionFlagKind Kind, string Construct, string 
 /// <param name="Severity">Error or warning, from <see cref="EditionSeverityPolicy"/>.</param>
 /// <param name="Code">The code the report carries.</param>
 /// <param name="Flag">The edition flag, or null for a construct the edition has not introduced.</param>
-public readonly record struct EditionVerdict(ConstructAvailability Availability, EditionSeverity Severity, string Code, EditionFlag? Flag);
+public readonly record struct EditionVerdict(ConstructAvailability Availability, DiagnosticSeverity Severity, string Code, EditionFlag? Flag);

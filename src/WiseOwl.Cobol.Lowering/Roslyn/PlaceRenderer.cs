@@ -330,7 +330,7 @@ internal static class PlaceRenderer
     /// recording a receiving reference (<see cref="Received"/>). The image covers every position of the group whichever ones
     /// the activated element stored into, so recording it would make a store into one occurrence a reference to all of
     /// them (kb/Work PB2690); the activated element's own references were recorded on its own area, and a store that
-    /// reaches this storage only so is still recognised by its effect (<c>CobolVarGroup.OverlaidTable</c>).</summary>
+    /// reaches this storage only so is still recognised by its effect (<c>VarGroupConversion.OverlaidTable</c>).</summary>
     public static string WriteGroupCopy(RedefViewPlace v, string image) => WriteView(v, image);
 
     /// <summary>The store of <paramref name="rhs"/> through the Tier-B view <paramref name="v"/>, by its window's CODING: the
@@ -885,7 +885,7 @@ internal static class PlaceRenderer
     /// "the maximum length is used" — as the fixed-length group does through <c>AsImage</c>.
     /// <para>⛔ <paramref name="byReference"/> asks for the carrier a BY REFERENCE crossing reads and stores back over — the
     /// argument's STORAGE, which a formal "occupies" (§2023:14.2.3 GR8) — so it states the element each of its dynamic-capacity
-    /// tables creates (<c>CobolVarGroup.Created</c>, kb/Work PB2690): a formal's fixed table past the capacity sees and
+    /// tables creates (<c>VarComponent.Created</c>, kb/Work PB2690): a formal's fixed table past the capacity sees and
     /// creates those occurrences. Every other crossing (a BY CONTENT copy, a copy-out, a RETURNING item) takes a value.</para></summary>
     public static string VarGroupBoundaryImage(Place group, string context = "activation-boundary image of", bool byReference = false) =>
         VarGroupImageAt(group, context, maximum: true, byReference);
@@ -1057,7 +1057,7 @@ internal static class PlaceRenderer
     /// the two cannot decompose a group differently). A variable-length group is its own composer; a FIXED-length group
     /// is its record image with no components. <c>Shape</c> is the operand's own §2023:8.5.1.12 atoms
     /// (<c>VariableLengthCompatibility.GroupAtoms</c>, a USAGE BIT member laid by §2023:8.5.1.6.3's runs — kb/Work PB2691): the pair's
-    /// correspondence is decided over the TWO shapes (<c>CobolVarGroup.Reshape</c> for a MOVE, <c>CobolVarGroup.Compare</c>
+    /// correspondence is decided over the TWO shapes (<c>VarGroupConversion.Reshape</c> for a MOVE, <c>VarGroupComparison.Compare</c>
     /// for a relation), the same walk that decided the pair compatible, so a fixed table opposite a dynamic-capacity
     /// table (§2023:8.5.1.12.3 sentence 3) and a table of variable-length elements (§2023:14.6.9.2, kb/Work PB2496) are paired
     /// where the walk pairs them. Null when this implementation cannot compose the operand (the caller emits its named
@@ -1075,7 +1075,7 @@ internal static class PlaceRenderer
     }
 
     /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier
-    /// itself when the shapes are the same, else <c>CobolVarGroup.Reshape</c> (kb/Work PB480, PB2496, PB2691).</summary>
+    /// itself when the shapes are the same, else <c>VarGroupConversion.Reshape</c> (kb/Work PB480, PB2496, PB2691).</summary>
     public static string VarGroupInShape(string carrier, GroupAtom[] from, GroupAtom[] to, GroupAtomTable atoms) =>
         GroupCompatibility.SameShape(from, to) ? carrier : RuntimeApi.VarGroupReshape(carrier, atoms.Ref(from), atoms.Ref(to));
 
