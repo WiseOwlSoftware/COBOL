@@ -44,6 +44,9 @@
   typedef.2002), one line changed: `CallProgram(…, "EC-PROGRAM-NOT-FOUND", true)`, which is now positional.
 - `UnconvertedCSharpSites.json` lost `EmitCallBody`, `EmitEntry` and `GroupAtomTable.Emit`.
 - The `ThrowArmRatchet` pin for `HostEntryEmitter` is 3.
+- `src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin`'s `boundary-hash` is repinned with `abi_pin.py repin`. It hashes the tokens of the fixture's
+  `CallProgram` calls. Their text changed (the positional not-found name, the explicit `(ManagedPointer)` and `Nullable<NumProfile>`
+  conversions) and their IL did not, so the call ABI stays 6.
 
 **Tests.**
 - `HostEntryShapeDriftTests` reads the node text: folded whitespace, typed cells, positional `Area`, qualified record names.
