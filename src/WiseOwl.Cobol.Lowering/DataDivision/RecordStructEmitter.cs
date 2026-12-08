@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -27,7 +28,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // the CALL SITE, qualifying the profile by its owner class ({OWNER}._P_n) — same assembly, one
         // generated file (the OO slice-2 review's cross-class-profile rule).
         foreach (var item in ProfiledItems(ctx.Data))
-            w.Line($"internal static readonly NumProfile {item.ProfileName} = {item.Pic!.ProfileInitializer(ctx.SignEncoding)};");
+            w.Line($"internal static readonly NumProfile {item.ProfileName} = {EmitHole.Text(NumProfileTree.Of(item.Pic!, ctx.SignEncoding))};");
         // Programs are instantiable classes (interprogram design D3): root + index fields are INSTANCE fields —
         // a fresh instance IS the §2023:14.6.2.3.2 initial state; the registry's cached singleton IS last-used state.
         // EXCEPT the static channel (StaticRootFields/StaticIndexCells): a RECURSIVE unit's WS is STATIC data
@@ -49,7 +50,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             if (!ctx.Data.Linkage.SuppressedRootFields.Contains(f.Name))
                 // A static-channel root is a STATIC field: a RECURSIVE unit's WS (§2023:13.5.4 GR1 — see
                 // RouteStaticUnitStorage).
-                w.Line($"private {(ctx.Data.StorageTier.StaticRootFields.Contains(f.Name) ? "static " : "")}{f.Type} {f.Name} = {fields.InitOf(f)};   // {f.Comment}");
+                w.Line($"private {(ctx.Data.StorageTier.StaticRootFields.Contains(f.Name) ? "static " : "")}{f.Type} {f.Name} = {EmitHole.Text(fields.InitOf(f))};   // {f.Comment}");
         if (ctx.Data.EmitsStaticReset) EmitStaticReset(w);
     }
 
@@ -88,18 +89,18 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             {
                 // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
-                    stmts.Add($"{cls.BackingClrName} = {images.AreaImage(root, cls.Width)};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
+                    stmts.Add($"{cls.BackingClrName} = {EmitHole.Text(images.AreaImage(root, cls.Width))};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
                 // An ADDRESS-OF-taken record's static StorageCell (kb/Work PB234): re-seeded IN PLACE with the SAME
                 // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin — one composer, kb/Work
                 // PB6262), so a pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
                 else if (ReferenceEquals(cls.Canonical, root)
                          && ctx.Data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell)
                          && ctx.Data.StorageTier.StaticAddressableCells.Contains(cell))
-                    stmts.Add($"{images.ReseedCell(cell, root, cls.Width)};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
+                    stmts.Add($"{EmitHole.Text(images.ReseedCell(cell, root, cls.Width))};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
             }
             else if (!root.IsAliasView   // a Tier-A view has no field
                 && ctx.Data.StorageTier.StaticRootFields.Contains(root.ClrName))
-                stmts.Add($"{root.ClrName} = {fields.FieldInit(root)};   // {root.CobolName ?? "FILLER"}");
+                stmts.Add($"{root.ClrName} = {EmitHole.Text(fields.FieldInit(root))};   // {root.CobolName ?? "FILLER"}");
             foreach (var idx in IndexDeclaration.Under(root))
                 if (ctx.Data.StorageTier.StaticIndexCells.Contains(idx.Cell))
                     stmts.Add($"{idx.Cell} = 1;   // INDEX-NAME {idx.Name}");
@@ -118,7 +119,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
     /// LINKAGE/LOCAL-STORAGE mapping) — the same composed initializer a field declaration gets, so a group
     /// local's OCCURS arrays and VALUE seeds are identical to field semantics (§2023:8.6.4: LOCAL-STORAGE
     /// re-initializes on every activation — a C# local declaration does exactly that).</summary>
-    public (string Type, string Init) RootDecl(DataItem item) => (item.EmitFieldType(), fields.FieldInit(item));
+    public (string Type, string Init) RootDecl(DataItem item) => (item.EmitFieldType(), EmitHole.Text(fields.FieldInit(item)));
 
     /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's ONE string backing when
     /// <paramref name="root"/> is that class's canonical (M2-OO-1h step 3). The class-level field loop suppresses
@@ -129,7 +130,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // class-level `ref` bridge over the cell, and a local of the same name would SHADOW it, splitting the
         // one storage area in two.
         root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, root)
-            ? (cls.BackingClrName, images.AreaImage(root, cls.Width))
+            ? (cls.BackingClrName, EmitHole.Text(images.AreaImage(root, cls.Width)))
             : null;
 
     private void EmitStructTypeDecls(DataItem item, CodeWriter w)
@@ -246,8 +247,8 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                     (true, false) => $"__s.{f.Name} = __s.{f.Name}.WithLeaves((object?[]){v}!);",
                     (true, true) => FixedGroupTableIn(f, v),
                 };
-        w.Line($"public readonly object?[] AsLeaves() => [{string.Join(", ", fs.Select((f, i) => Out(f, members[i])).Concat(fillers.Select(f => f.ClrName)))}];   // kb/Work PB1116");
-        using (w.Block($"public readonly {item.StructName} WithLeaves(object?[] __l)"))
+        w.Line($"public readonly object?[] {RecordStructMembers.AsLeavesName}() => [{string.Join(", ", fs.Select((f, i) => Out(f, members[i])).Concat(fillers.Select(f => f.ClrName)))}];   // kb/Work PB1116");
+        using (w.Block($"public readonly {item.StructName} {RecordStructMembers.WithLeavesName}(object?[] __l)"))
         {
             w.Line("var __s = this;");
             for (int i = 0; i < fs.Count; i++) w.Line(In(fs[i], members[i], $"__l[{i}]"));

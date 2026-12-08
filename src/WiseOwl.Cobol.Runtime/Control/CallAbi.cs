@@ -630,7 +630,7 @@ public static class CobolArgAdapt
     /// and missing in <see cref="Num"/> — the two-arm shape this helper exists to make unrepeatable.</para></summary>
     /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
     /// <paramref name="receiver"/> is the profile emitted from the SAME <c>PicInfo</c>, whose
-    /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileInitializer</c>) — so
+    /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileValues</c>) — so
     /// <see cref="CobolNum.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
     /// unchecked widening behind this one. Keep them emitted from one <c>PicInfo</c>.</remarks>
     private static Int128 Land(Int128 unscaled, int fromScale, int toScale, in NumProfile receiver) =>

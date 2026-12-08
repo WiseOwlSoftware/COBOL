@@ -154,10 +154,7 @@ internal static class SetNodes
             foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));
         }
         else if (!toNull && kind != HandleKind.MessageTag && PlaceIdentification.SenderFirstApplies(new BoundFieldOperand(source!), receivers[0]))
-        {
-            var sending = b.NewLocal(PlaceIdentification.SendingValueLocal, sender.Type);
-            result.Add(b.Block(b.LocalDecl(sending, sender), tree.Places.Write(receivers[0], b.Load(b.LocalAt(sending)))));
-        }
+            result.Add(PlaceIdentification.SenderFirst(b, true, new BoundFieldOperand(source!), receivers[0], sender, sender.Type, v => tree.Places.Write(receivers[0], v))!);
         else
             foreach (var r in receivers) result.Add(tree.Places.Write(r, sender));
         statements = result.ToImmutable();

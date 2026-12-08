@@ -58,7 +58,7 @@ public sealed class ConditionValueRecipeDriftTests
         Assert.Contains("ValueImageOf(", set, StringComparison.Ordinal);
         Assert.Contains(CompilerSources(),
             s => s.Rel.EndsWith("DataEmitter.cs", StringComparison.Ordinal)
-              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => _values.InitializerFrom(item, raw)",
+              && s.Text.Contains("ValueImageOf(DataItem item, string raw) => EmitHole.Text(_values.InitializerFrom(item, raw))",
                                  StringComparison.Ordinal));
     }
 
@@ -79,7 +79,7 @@ public sealed class ConditionValueRecipeDriftTests
             // the index-augment and SET CONTENT arms encode a numeric item's byte window through it for
             // reasons that have nothing to do with a VALUE clause, so listing it would make this assertion
             // fire on code the rule does not govern.
-            "StrStore", "StrStoreBoolean", "UnscaledAtScale", "RepeatToWidth", "FigurativeConstants",
+            "StrStore", "StrStoreBoolean", "UnscaledDigitsAtScale", "RepeatToWidth", "FigurativeConstants",
             "FigurativeInitializer", "EditedImageOfNumericValue", "LocaleEditCompose", "RawValueAsFloat",
         ];
         var hits = primitives.Where(p => code.Contains(p, StringComparison.Ordinal)).ToList();

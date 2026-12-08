@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <paramref name="Head"/> (the literal's own positions) followed by <paramref name="Unit"/> repeated to
 /// <paramref name="Width"/> — the figurative's one character, the ALL literal, or the GR7 pad — so a group VALUE
 /// over a table of a hundred million positions is a few characters at compile time, its windows are compared by
-/// phase (<see cref="SameWindow"/>), and the image lane repeats the unit at run time (<see cref="CsExpression"/>).
+/// phase (<see cref="SameWindow"/>), and the image lane repeats the unit at run time (<see cref="Expression"/>).
 /// <paramref name="Unit"/> is reduced to its minimal period, so two windows of the repeated part are equal exactly
 /// when their phases are.</para></summary>
 internal readonly record struct GroupArea(string Head, string Unit, int Width, bool Bits)
@@ -82,14 +82,14 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
 
     /// <summary>The area as a C# string expression: the head, then the unit repeated at run time
     /// (<c>CobolString.Repeat</c>), then the unit's partial tail.</summary>
-    public string CsExpression()
+    public EmitExpr Expression(EmitBuilder b)
     {
         int rest = Width - Head.Length, reps = rest / Unit.Length, part = rest % Unit.Length;
-        var parts = new List<string>();
-        if (Head.Length > 0) parts.Add(EmitText.CsLiteral(Head));
-        if (reps > 0) parts.Add(reps == 1 ? EmitText.CsLiteral(Unit) : RuntimeApi.StrRepeat(EmitText.CsLiteral(Unit), $"{reps}"));
-        if (part > 0) parts.Add(EmitText.CsLiteral(Unit[..part]));
-        return parts.Count switch { 0 => "\"\"", 1 => parts[0], _ => "(" + string.Join(" + ", parts) + ")" };
+        var parts = new List<EmitExpr>();
+        if (Head.Length > 0) parts.Add(SeedNodes.Text(b, Head));
+        if (reps > 0) parts.Add(reps == 1 ? SeedNodes.Text(b, Unit) : SeedNodes.Repeat(b, SeedNodes.Text(b, Unit), reps));
+        if (part > 0) parts.Add(SeedNodes.Text(b, Unit[..part]));
+        return SeedNodes.Concat(b, parts);
     }
 
     private static string MinimalPeriod(string unit)
@@ -123,7 +123,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// member, at every edition. Now every physical field takes its slice: a typed member decodes it, a Tier-B backing
     /// rooted at a member is seeded from it (<see cref="ImageInitializer.BackingSeedOver"/>), and a member it cannot place
     /// is an internal error naming the item — never the member-wise default.</para></summary>
-    public string? AreaInit(DataItem group, Subscripts subs, SeedRecipe recipe) =>
+    public EmitExpr? AreaInit(DataItem group, Subscripts subs, SeedRecipe recipe) =>
         recipe is SeedRecipe.InitialState && AreaOf(group, ctx, subs) is { } area
             ? area.Bits ? SliceBitInit(group, area, subs.Count) : SliceInit(group, area, subs.Count)
             : null;
@@ -243,15 +243,15 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// <param name="slice">The positions of the area over <paramref name="c"/> (one occurrence of it).</param>
     /// <param name="sliceGroup">Composes a NESTED record-struct member from its slice (the caller's own walk:
     /// characters or bits).</param>
-    private (string Field, string Init) MemberFromSlice(DataItem c, GroupArea slice, Func<DataItem, GroupArea, string> sliceGroup)
+    private (string Field, EmitExpr Init) MemberFromSlice(EmitBuilder b, DataItem c, GroupArea slice, Func<DataItem, GroupArea, EmitExpr> sliceGroup)
     {
         if (c.Class is { Tier: RedefinesTier.StringCanonical } cls)
-            return (cls.BackingClrName, RuntimeApi.StrStore(images.BackingSeedOver(c, slice), $"{cls.Width}"));
+            return (cls.BackingClrName, SeedNodes.StrStore(b, images.BackingSeedOver(c, slice), cls.Width));
         if (c.IsGroup) return (c.ClrName, sliceGroup(c, slice));
         if (!c.StoreAsImage && c.Pic is { IsCharacterFormNumeric: true })
-            return (c.ClrName, $"({c.EmitElementType()}){RuntimeApi.NumParseDisplay(EmitText.CsLiteral(slice.Text), c.ProfileName)}");
+            return (c.ClrName, SeedNodes.FromInt128(b, b.Call(RuntimeRefs.CobolNum.ParseDisplay, null, SeedNodes.Text(b, slice.Text), SeedNodes.Profile(ctx, b, c)), c.ElementTreeType()));
         if (c.IsStringCarrier)
-            return (c.ClrName, EmitText.CsLiteral(slice.Text));
+            return (c.ClrName, SeedNodes.Text(b, slice.Text));
         throw new InvalidOperationException(
             $"the group VALUE area over '{c.CobolName ?? "FILLER"}' cannot be placed in its storage form "
             + "(§2023:13.18.63.4 GR5; §2023:13.18.63.3 SR14 should have refused the entry, COBOL1702) — kb/Work PB5851");
@@ -266,9 +266,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// <summary>Build the composed initializer of the group <paramref name="item"/> from its positional
     /// <paramref name="slice"/> of the group VALUE text — each physical member (and each OCCURS occurrence) takes its
     /// own window, through <see cref="MemberFromSlice"/>.</summary>
-    private string SliceInit(DataItem item, GroupArea slice, int depth)
+    private EmitExpr SliceInit(DataItem item, GroupArea slice, int depth)
     {
-        var parts = new List<string>();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        var parts = new List<(string Name, EmitExpr Init)>();
         int off = 0;
         foreach (var c in item.Children)
         {
@@ -282,18 +284,17 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
                 int at = off;
                 var runs = OccurrenceRunEmit.RunsOfRepeats(n, slice.PeriodFor(w),
                     (a, b) => slice.SameWindow(RecordLayout.OccurrenceAt(at, a - 1, w), RecordLayout.OccurrenceAt(at, b - 1, w), w));
-                parts.Add($"{c.ClrName} = " + OccurrenceRunEmit.Array(c.EmitElementType(), n, runs,
-                    o => MemberFromSlice(c, slice.Window(RecordLayout.OccurrenceAt(at, o - 1, w), w, ' '), (g, s) => SliceInit(g, s, depth + 1)).Init, depth));
+                parts.Add((c.ClrName, OccurrenceRunEmit.Array(b, c.ElementTreeType(), n, runs,
+                    o => MemberFromSlice(b, c, slice.Window(RecordLayout.OccurrenceAt(at, o - 1, w), w, ' '), (g, s) => SliceInit(g, s, depth + 1)).Init, depth)));
                 off = RecordLayout.OccurrenceAt(off, n, w);
             }
             else
             {
-                var (field, init) = MemberFromSlice(c, slice.Window(off, w, ' '), (g, s) => SliceInit(g, s, depth));
-                parts.Add($"{field} = {init}");
+                parts.Add(MemberFromSlice(b, c, slice.Window(off, w, ' '), (g, s) => SliceInit(g, s, depth)));
                 off = RecordLayout.Advance(off, w);
             }
         }
-        return $"new {item.StructName} {{ {string.Join(", ", parts)} }}";
+        return SeedNodes.RecordOf(b, item.StructName, parts);
     }
 
     /// <summary>Build the composed initializer of a BIT group from its §2023:13.18.63.4 GR5 area — the group's m
@@ -311,9 +312,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     /// <para>A redefining member overlays its target and occupies no positions of its own (§2023:13.18.44.4 GR1), so
     /// it takes no slice (<see cref="TakesNoSlice"/>); a member that is the canonical of a Tier-B class takes its
     /// slice into the class's backing (<see cref="MemberFromSlice"/>), as it does in <see cref="SliceInit"/>.</para></summary>
-    private string SliceBitInit(DataItem item, GroupArea area, int depth)
+    private EmitExpr SliceBitInit(DataItem item, GroupArea area, int depth)
     {
-        var parts = new List<string>();
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.GroupRecords);
+        var parts = new List<(string Name, EmitExpr Init)>();
         foreach (var c in item.Children)
         {
             if (TakesNoSlice(c)) continue;
@@ -335,13 +338,12 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
                 int stride = BitLayout.StrideBits(c);
                 var runs = OccurrenceRunEmit.RunsOfRepeats(n, area.PeriodFor(stride),   // kb/Work PB1722
                     (a, b) => area.SameWindow(RecordLayout.OccurrenceAt(at, a - 1, stride), RecordLayout.OccurrenceAt(at, b - 1, stride), per));
-                parts.Add($"{c.ClrName} = " + OccurrenceRunEmit.Array(c.EmitElementType(), n, runs,
-                    o => MemberFromSlice(c, BitWindow(area, RecordLayout.OccurrenceAt(at, o - 1, stride), per), (g, s) => SliceBitInit(g, s, depth + 1)).Init, depth));
+                parts.Add((c.ClrName, OccurrenceRunEmit.Array(b, c.ElementTreeType(), n, runs,
+                    o => MemberFromSlice(b, c, BitWindow(area, RecordLayout.OccurrenceAt(at, o - 1, stride), per), (g, s) => SliceBitInit(g, s, depth + 1)).Init, depth)));
             }
             else
             {
-                var (field, init) = MemberFromSlice(c, BitWindow(area, at, per), (g, s) => SliceBitInit(g, s, depth));
-                parts.Add($"{field} = {init}");
+                parts.Add(MemberFromSlice(b, c, BitWindow(area, at, per), (g, s) => SliceBitInit(g, s, depth)));
             }
         }
         // ⛔ THE IMPLICIT FILLER IS PART OF THE AREA THE VALUE INITIALIZES (§2023:13.18.63.4 GR5 — "the group area is initialized
@@ -352,7 +354,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         {
             if (filler.Kind is BitFillerKind.RunTail)
             {
-                parts.Add($"{filler.ClrName} = {EmitText.CsLiteral(BitWindow(area, filler.StartBit, filler.Bits).Text)}");
+                parts.Add((filler.ClrName, SeedNodes.Text(b, BitWindow(area, filler.StartBit, filler.Bits).Text)));
                 continue;
             }
             // The pads between the occurrences of a strided table: one gap after another, composed once per run of gaps
@@ -362,10 +364,10 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             int first = filler.StartBit;
             var gaps = OccurrenceRunEmit.RunsOfRepeats(n - 1, area.PeriodFor(stride),
                 (a, b) => area.SameWindow(RecordLayout.OccurrenceAt(first, a - 1, stride), RecordLayout.OccurrenceAt(first, b - 1, stride), pad));
-            parts.Add($"{filler.ClrName} = " + OccurrenceRunEmit.Image(gaps,
-                o => EmitText.CsLiteral(BitWindow(area, RecordLayout.OccurrenceAt(first, o - 1, stride), pad).Text)));
+            parts.Add((filler.ClrName, OccurrenceRunEmit.Image(b, gaps,
+                o => SeedNodes.Text(b, BitWindow(area, RecordLayout.OccurrenceAt(first, o - 1, stride), pad).Text))));
         }
-        return $"new {item.StructName} {{ {string.Join(", ", parts)} }}";
+        return SeedNodes.RecordOf(b, item.StructName, parts);
     }
 
     /// <summary>One member's window of the area's boolean positions, ZERO-filled past the area's end — the

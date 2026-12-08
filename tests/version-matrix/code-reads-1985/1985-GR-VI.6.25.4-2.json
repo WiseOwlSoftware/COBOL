@@ -2,81 +2,67 @@
  "rule-id": "1985-GR-VI.6.25.4-2",
  "rule-digest": "ef6625507f03",
  "read": {
-  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
-  "slice": "1985-pb6839-a",
+  "pin": "3154f4ef6caf8ea49b3b1948a6e51c4e423cb193",
+  "slice": "1985-pb6882-r1",
   "sources": {
-   "reader": "7f6f0395c1d3edb2a27e03e040b633ddec750703e8a9c5db06122b8ff90d4f16",
-   "refuter": "9b3fe2fecf4b01c358afac8ffe723fa1dfff45e17741de8575b60db3d13e34ab"
+   "reader": "eb38519ab69a9c97fdf17ea187f8df534889ce9f1ac071aac950428fb7003a71",
+   "refuter": "4827ca16c214e170172fa1ae2473f8c45847f317d7e0669d4e4ecbcb23e71a0c"
   },
   "imported": {
-   "reader": "5cc7c36f708577bacf3d0da5fc2be295424440d1ec09a53a6c772a7a190883cd",
-   "refuter": "79c92c0c3f9df33abc02dc8efa88f6b7c7cff99d097ba596f2a937cc30e2a7f3"
+   "reader": "32c5ceb84becb6da13dcaffe04e523982493070759928cfae0d76c5428f25f8d",
+   "refuter": "454a589c029bce1e4a5b99982b1a4fc4bbb1ac88c4ec1ec73f2d0ddd9078d1ef"
   }
  },
  "reader": {
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": "",
-  "seeded": true,
   "rule-id": "1985-GR-VI.6.25.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, in STRING the characters of literal-2 or the whole content of identifier-2 (all its positions, including trailing spaces, reference-modified or not) delimit the transfer of each sending item, DELIMITED BY SIZE transfers the complete sending item (the current length of a variable group), and a figurative delimiter is one character; the witness covers a 1- and 2-character delimiter, SPACE and ZERO delimiters and SIZE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#Fill; src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#ReadOperand; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement",
+  "requirement": "STRING must stop the transfer of each sending item at the first occurrence of literal-2 / identifier-2's content (not transferring it), move the complete sending item with SIZE, and treat a figurative-constant delimiter (SPACE, ZERO, QUOTE, HIGH-VALUE, LOW-VALUE, symbolic-character; ALL forms are refused by SR1) as a single-character nonnumeric literal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr1Offence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#FillFor; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ConstantFill; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#Literal; src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#ReadOperand; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStringStatement",
-    "switches": "registry row string-delimited-omitted-2002: a STRING whose last sending phrase has no DELIMITED phrase is refused COBOL0900 at 85; from 2002 DELIMITED BY SIZE is implied",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr1Offence",
+    "switches": "only the cited rule text and usage wording of the SR2 refusal",
+    "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
-    "switches": "citation text only (must not be / shall not be; §1985 vs §2023 rule numbers) for the SR1/SR2 refusals; delimiter and sender binding are edition-invariant",
+    "switches": "Cite/CiteRuleByChain choose the diagnostic's citation (§1985:VI.6.25.3 SR1 vs §2023:14.9.43.3 SR2); the refusal itself is the same",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep Edition/Version/ConstructRegistry over StringEmitter.cs and CobolStringOps.cs (none) and StringUnstringBinder#BindString (Cite/CiteRule wording only); VersionConformancePass#VisitStringStatement is the one behaviour gate.",
-  "behaviour-differs-by-edition": "yes: only the omission of the DELIMITED phrase (refused at 85, implied SIZE from 2002); the delimiting itself is the same.",
-  "witnesses-cover": "part: g85_bf02_03 covers literal and 2-character identifier delimiters, SPACE/ZERO delimiters and SIZE; not a delimiter whose first character recurs before the match (ABCCDE BY \"CD\"), a delimiter identifier with trailing spaces, a delimiter at position 1, a reference-modified delimiter or sender, a numeric integer sender, a group or ODO group sender, QUOTE/HIGH-VALUE/symbolic-character delimiters, or the refusals.",
+  "edition-search": "grep -n -i 'edition|CobolVersion|Construct' over StringEmitter.cs, OperandText.cs, CobolStringOps.cs, FigurativeConstants.cs, FigurativeLiterals.cs: none; VersionConformancePass has no VisitStringStatement member (that seed does not exist). The figurative operand is produced by ExpressionBinder.FigurativeOperand and rendered by OperandText.AsString as new string(fill, 1) at every edition",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf02_03 covers SIZE, a literal and a two-character identifier delimiter, and SPACE/ZERO delimiters; not exercised there: QUOTE, HIGH-VALUE, LOW-VALUE and symbolic-character delimiters, a numeric integer sender delimited by ZERO, ODO and ref-mod senders, the SR1 ALL refusals (probed here)",
   "probes": [
    {
-    "class": "a,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5str.cob",
-    "printed": "T1 [ABC.........]; T2 [X|ABCCDE....] (identifier-2 'C  ' matches all 3 characters); T3 [|...........] (delimiter at position 1); T4 [12/120......] (PIC 999 sender BY ZERO); T5 [ABCD|GH07...] (ODO group at current length, group sender); T6 [BCCX........] (refmod sender and refmod delimiter); T7 [ABCD*XY.....] (QUOTE and symbolic-character delimiters); T9 [ABEF........] (SPACES/SPACE one character); T11 [|...........]; T12 [P...........]",
-    "expected": "transfer stops at the delimiter's characters, which are not transferred; SIZE moves the whole item (§1985:VI.6.25.4 GR2, GR4b)"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st2-002",
+    "printed": "D1 [AB|AB*******] (DELIMITED BY SPACES on 'AB  CD  EF' stops at the first space); D2 [12|12*******] (ZEROES/ZERO on '12003004'); D3 [AB|12*******] (QUOTE delimiter; numeric integer PIC 9(6) sender DELIMITED BY ZERO); D4 [AB|CD*******] (HIGH-VALUES / LOW-VALUES delimiters, ref-mod sender); L1 [A B0C\"DHELF*] (SPACES ZEROES QUOTES HIGH-VALUES LOW-VALUES as literal-1: one character each); L2 [ X**********] (ZERO literal-1 DELIMITED BY ZERO transfers nothing); L3 [Y***********]",
+    "expected": "each figurative is one character as delimiter and as literal-1"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st4-001",
+    "printed": "D5 [AB|+********] (symbolic-character PLUSC IS 44 as delimiter and as literal-1)",
+    "expected": "a symbolic character is a one-character figurative"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st2-002",
+    "printed": "V1 [AB|AB C*****] (ODO group sender at ODN=2 DELIMITED BY SPACE then SIZE); V2 OVF, [*********** ] 13 (POINTER 12: SPACE fills the last position, ZERO overflows); V3 [FAB*********] 04 (ref-mod S1(10:1) and S1(1:10) DELIMITED BY SPACE/SPACES)",
+    "expected": "one-character transfer per figurative; the pointer advances by one"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5r1.cob",
-    "printed": "COBOL1757 DELIMITED BY ALL SPACES refused (§1985:VI.6.25.3 SR1)",
-    "expected": "refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5r6.cob",
-    "printed": "COBOL1626 DELIMITED BY 1 refused (§1985:VI.6.25.3 SR2)",
-    "expected": "refused"
+    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st3-001",
+    "printed": "COBOL1757 DELIMITED BY ALL SPACES / ALL \"A\", sending ALL SPACES / ALL ZERO (§1985:VI.6.25.3 SR1); COBOL1626 DELIMITED BY 0 (§1985:VI.6.25.3 SR2)",
+    "expected": "refused by SR1/SR2"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5r4.cob",
-    "printed": "COBOL0900 national literal N\" \" requires COBOL-2002 (plus COBOL2306 citing §2023:14.9.43.3 SR1)",
-    "expected": "refused at 85"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-a/src/c5r7.cob",
-    "printed": "COBOL0900 a STRING statement with the DELIMITED phrase omitted requires COBOL-2002",
-    "expected": "refused at 85: every sending group ends with DELIMITED BY"
-   },
-   {
-    "class": "witness",
-    "file": "conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03.cob",
-    "printed": "EXPECT: MATCH",
-    "expected": "the .out"
+    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st3-001; E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st2-001",
+    "printed": "COBOL0900 for DELIMITED BY \"A\" & \"B\" (concatenation is 2002+) and for an apostrophe-delimited literal (2002+)",
+    "expected": "later-edition literal forms refused at 85"
    }
   ],
   "citations": [
@@ -85,21 +71,25 @@
     "check": "OK  §1985:VI.6.25.4 GR2  (║6.25.4 General Rules║)  the text is in GR2"
    },
    {
-    "cite": "§1985:VI.6.25.4 GR4b",
-    "check": "OK  §1985:VI.6.25.4 GR4b  (║6.25.4 General Rules║)  the text is in GR4b"
-   },
-   {
     "cite": "§1985:VI.6.25.3 SR1",
     "check": "OK  §1985:VI.6.25.3 SR1  (║6.25.3 Syntax Rules║)  the text is in SR1"
    }
   ],
-  "notes": "Side observations outside this rule: the national-literal refusal at 85 (c5r4) also emits COBOL2306 citing §2023:14.9.43.3 SR1, a 2023 citation at --std 85; COBOL1651 on a non-integer sender (c5r5) says 'SR8 requires' while citing §1985:VI.6.25.3 SR6. Both are diagnostic-wording nits on other rules. Classes e and f do not reach the delimiter rule."
+  "notes": "The delimiter is bound by StringUnstringBinder.StrUnstrOperand -> ExpressionBinder.FigurativeOperand, rendered once by OperandText.AsString as a one-character string (fill from MoveClassifier.FillFor), and matched by CobolStringOps.StringTransfer. A run of spaces is not one delimiter: 'AB  CD' DELIMITED BY SPACES yields 'AB', as the single-character rule requires.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-GR-VI.6.25.4-2",
   "refutation": "UPHELD",
-  "classes": "a,b,c,d",
-  "evidence": "Attacked the operand classes 1985 SR6 admits as identifier-2 that the reader did not probe, plus partial-match edges. refute-1985-pb6839-a/src/g1.cob (runs/g1-001, --std 85): PIC 9(5) 12345 DELIMITED BY a PIC 9 identifier holding 3 -> [12]; BY a PIC 99 holding 45 -> [123]; signed zoned S9(3) -123 BY SIZE -> [12L], identical to its REDEFINES X(3) view [12L] (content, not value); SIGN LEADING SEPARATE BY SIZE -> [-123]; group delimiter (X 'C' + 9 '4') on ABC4EF -> [AB]; delimiter longer than the sender (AB by ABC) -> [AB]; delimiter partially present at the sender's end (ABCD by DE) -> [ABCD]; variable reference-modified delimiter DXY(1:L), L=2 and L=3, on XXYZXYXY -> [X] both times (multi-character match restarts correctly); signed S9 delimiter holding -2 (content 'K') on 1K2J3 -> [1]; QUOTE delimiter on a literal with an embedded quote and a 2-character literal delimiter -> [ABEF]. src/g2.cob (runs/g2-001): 9V9 and 9P delimiters refused COBOL1651 (§1985:VI.6.25.3 SR6), a COMP delimiter refused COBOL1626 (SR2). The COBOL1651 text says 'SR8 requires' while citing SR6 - a wording nit the reader already noted, not this rule. cite.py: OK  §1985:VI.6.25.4 GR2 (6.25.4 General Rules) the text is in GR2; OK  §1985:VI.6.25.4 GR4b (6.25.4 General Rules) the text is in GR4b; OK  §1985:VI.6.25.3 SR6 (6.25.3 Syntax Rules) the text is in SR6.",
+  "classes": "a,b,c,d,f",
+  "evidence": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/refute-1985-pb6882-r1/runs/rs1-001: an overlapping delimiter 'AAB' in 'AAAABC' stops at position 3 ('AA'); a two-space identifier delimiter on 'AB  CD' gives 'AB'; a literal delimiter 'AX' with no match moves the whole sender, and 'CA' in 'ABCA' gives 'AB'; a numeric integer sender 123456 DELIMITED BY a PIC 9 item holding 3 gives '12'; a group delimiter DG ('C') gives 'AB'; QUOTE DELIMITED BY QUOTE transfers nothing; symbolic-character STAR (ordinal 43, '*') and ZERO DELIMITED BY SIZE move one character each; POINTER 0 overflows with no transfer and P stays 0; POINTER 12 moves HIGH-VALUE into the last position and overflows on LOW-VALUE with P=13. E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/refute-1985-pb6882-r1/runs/rs2-001 (compile only): COBOL1626 for a numeric literal as sender and as delimiter (SR2); COBOL1651 for a noninteger sender (SR6); COBOL1757 for DELIMITED BY ALL ZERO and the sender ALL QUOTE (SR1); COBOL0900 for X\"2C\" and N\",\" delimiters (later-edition literals refused at 85). cite.py: 'OK  §1985:VI.6.25.4 GR2  (║6.25.4 General Rules║)  the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

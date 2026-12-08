@@ -34,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class DynamicCapacityAgreementDriftTests
 {
-    private static readonly Regex Construction = new(@"new\s+CobolDynTable\s*<", RegexOptions.Compiled);
+    private static readonly Regex Construction = new(@"new\s+CobolDynTable\s*<|RuntimeRefs\.CobolDynTable_1\.New_", RegexOptions.Compiled);
     private static readonly Regex Recreation = new(@"\.FromCurrentImage\s*\(|RuntimeApi\.VarGroupStoreTableComponent\s*\(", RegexOptions.Compiled);
 
     private static IEnumerable<(string Rel, string Code)> CompilerCode()

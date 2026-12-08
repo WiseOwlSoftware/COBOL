@@ -62,7 +62,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <summary>Is this literal a call the binder FOLDED that GnuCOBOL leaves a call (the ALGEBRAIC family), so that it is a function's
     /// returned value described by its value? A floating-point value keeps the image a floating-point literal has, and LENGTH and
     /// BYTE-LENGTH are the literals GnuCOBOL folds them to. One predicate for the top-level call and for an argument (kb/Work PB3514).</summary>
-    private static bool IsUnfoldedByGnuCobol(BoundNumericLiteral lit) =>
+    internal static bool IsUnfoldedByGnuCobol(BoundNumericLiteral lit) =>
         lit.FoldedFunction is { } folded && !FoldsToLiteral(folded) && !IsFloatingPoint(lit.Text);
 
     /// <summary>Does GnuCOBOL fold this function's call into a literal, so that DISPLAY shows the literal (LENGTH, BYTE-LENGTH)?</summary>

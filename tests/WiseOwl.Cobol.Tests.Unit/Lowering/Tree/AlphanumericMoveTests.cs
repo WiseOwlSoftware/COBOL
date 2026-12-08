@@ -57,13 +57,14 @@ public sealed class AlphanumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The seven MOVEs of the class are statement nodes of the MOVE family, none of them holding a hole or text; the six others stay lines of text.</summary>
+    /// <summary>The seven MOVEs of the class and the two group MOVEs (<c>MOVE A TO G</c>, <c>MOVE G TO B</c>: kb/Work PB6873's <c>GroupMove</c>) are statement nodes of the MOVE
+    /// family, none of them holding a hole or text; the four others stay lines of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
-        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement).ToList();
-        Assert.Equal(7, nodes.Count);
+        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
+        Assert.Equal(9, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -106,8 +107,9 @@ public sealed class AlphanumericMoveTests
         Assert.True(census.RawNodes > 0, "the text of the program is still raw");
     }
 
-    /// <summary>A numeric sender (§2023:14.9.25.4 GR6: its operational sign is not moved), a group sender or receiver (GR4), an edited receiver (GR6 editing) and a
-    /// reference-modified sender or receiver (§2023:8.4.3.3.4 GR6) are not the class: each stays the text its emitter writes.</summary>
+    /// <summary>A numeric sender (§2023:14.9.25.4 GR6: its operational sign is not moved), a group sender or receiver (GR4: <c>GroupMove</c>'s nodes, kb/Work PB6873, which
+    /// print the same text), an edited receiver (GR6 editing) and a reference-modified sender or receiver (§2023:8.4.3.3.4 GR6) are not the class: each prints the text its
+    /// emitter writes.</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
