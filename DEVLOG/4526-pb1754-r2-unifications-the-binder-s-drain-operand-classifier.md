@@ -1,4 +1,4 @@
-## PB1754 R2 unifications: the binder's drain, operand classifier and severity; the numeric kernels' landing, division, digit drop and size errors
+## Entry 4526 — 2026-12-08 10:50 PST — PB1754 R2 unifications: the binder's drain, operand classifier and severity; the numeric kernels' landing, division, digit drop and size errors
 
 Wave 20262246, group C (fix lane, PB1754 campaign). Nine R2 findings of the architecture review, each behavior-neutral,
 landed as one checkpoint each; two more of the group (PB6531, PB6534, the CobolVarGroup decomposition) are a separate
@@ -105,3 +105,4 @@ state each component in one expression. `ElementList`, `CreatedList` and the com
 **Tests (this session).** Unit, whole project after PB6534: `Failed: 1, Passed: 45902` (the run-unit drift test naming
 the moved caches), then the targeted filter `Passed: 113`; Conformance, variable-length groups, dynamic-capacity tables
 and DYNAMIC LENGTH: `Passed: 128` (e.g. `pb204_vlg_invoke` 2023 Passed).
+
