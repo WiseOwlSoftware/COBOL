@@ -238,7 +238,8 @@ The gaps are at the edges:
    `ICobolProgram` ABI + LINKAGE carriers + `__outer` GLOBAL `ref`-bridges + entry wrapper + file registration
    (`Call.cs:493-756`), and the Report-Writer engine members (`RwEmitReportMembers`). Under the plan these move into
    Roslyn-specific `ProgramEmitter`/`DispatchEmitter`/`DataEmitter` — so a CIL backend must **re-implement all of it
-   from scratch.** That may be acceptable under SSOT §1.1 ("no shared lowered IR; each backend lowers itself"), but
+   from scratch.** That may be acceptable under SSOT §1.1 as it then read ("no shared lowered IR; each backend lowers
+   itself"; since kb/Work PB6838 both back ends print one emit tree, so the skeleton is lowered once), but
    the plan never says so, never enumerates which skeleton inputs are already neutral (pc integers, `EntryPc`,
    `Declaratives`, each declarative's `PcRange`, the EC gate) versus which are C#-runtime-ABI choices, and never states
    that `ICobolProgram/CobolArg/ProgramRegistry/ManagedPointer` is the **shared runtime contract** both backends

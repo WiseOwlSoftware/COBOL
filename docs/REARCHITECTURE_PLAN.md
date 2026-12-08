@@ -4675,8 +4675,8 @@ Exit checks (all must pass):
 default (Roslyn) backend. The CIL backend's entire correctness criterion is *byte-equality with the Roslyn backend*
 over the enabled corpus subset; it introduces no new semantics, no new goldens (it re-uses the existing conformance
 goldens through the equivalence harness), and touches no `.g4` (no legacy-guard exposure). The four owner-locked
-invariants (SSOT §1.2) and "no shared lowered IR" (§1.1) are upheld: the CIL backend does its structure→branch
-lowering **privately**, and the bound tree it consumes is the SAME neutral tree the Roslyn backend consumes.
+invariants (SSOT §1.2) and "no shared branch-level IR" (§1.1) are upheld: the CIL backend does its structure→branch
+lowering **privately**, and the tree it prints is the SAME emit tree the C# printer prints (kb/Work PB6838).
 
 ---
 

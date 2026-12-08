@@ -217,11 +217,11 @@ public sealed record BackendArtifact(
   `Options` property, because every public property of `Options` is a key of the compiled-program cache. The host
   constructs it by name, `Backends.Create(BackendId)` (`src/WiseOwl.Cobol.Cli/Backends.cs`), with no reflection and no
   factory in the compiler.
-- `RoslynBackend` (assembly `WiseOwl.Cobol.Backend.CSharp`, `Id` `CSharp`) derives it: `PlaceRenderer`+renderers → `CodeWriter` text → `CSharpCompilation` → assembly, then
-  hands packaging to `AssemblyPackager`. It becomes the **only** owner of C# syntax knowledge.
+- `RoslynBackend` (assembly `WiseOwl.Cobol.Backend.CSharp`, `Id` `CSharp`) derives it: `Lowerer.Lower` (`WiseOwl.Cobol.Lowering`) → `EmitModule` →
+  `CSharpPrinter` text → `CSharpCompilation` → assembly, then hands packaging to `AssemblyPackager` (kb/Work PB6838, PB6839). It is the **only** owner of Roslyn.
 - The CIL back ends (`Backend.Cil.Srm`, `Backend.Cil.Cecil`) derive it, sharing one structure→branch lowering in
-  `Backend.Cil` (SSOT §1.1: no lowered IR shared with the C# back end). Not yet built; the seam and the neutral tree make
-  them *possible* and let the differential harness cross-check the back ends. What a module PUBLISHES is backend-independent: the
+  `Backend.Cil` (SSOT §1.1: no branch-level IR shared with the C# back end). Built; until the IL printer (PB6838 P3) they lower the bound
+  tree themselves, and from it on they print the same emit tree as the C# printer, so the differential harness cross-checks the printers. What a module PUBLISHES is backend-independent: the
   external repository's record of every unit (DESIGN-external-repository §6, kb/Work PB2100) is a value,
   `RepositoryRecord` (`Binding/Model`), built by the BINDER, not the backend: at the end of `BinderDriver.Bind`, under
   `--repository-update on` (`EditionContext.RepositoryUpdate`), `RepositoryPublication.Publish` runs `RepositoryCodec.Of`
