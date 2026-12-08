@@ -36,8 +36,7 @@ static [System.Runtime]System.String::op_Inequality(string,string)bool
 #
 # The host entry and its published records (HostEntryEmitter, PublishedRecordEmitter; kb/Work PB6912): a record's image is composed in a char buffer
 # (new string(' ', n), ToCharArray, a member's characters copied into a span of it, new string(buffer)) and read back by Substring; a table's text
-# occurrences are filled with "" (Array.Fill); a dynamic-capacity table's occurrences are concatenated in a StringBuilder; the carrier's kept
-# components are cloned (Array.Clone); a description's fresh cell is its factory's Invoke, a cell table's occurrences a Span read by index; an
+# occurrences are filled with "" (Array.Fill); a dynamic-capacity table's occurrences are concatenated in a StringBuilder; a description's fresh cell is its factory's Invoke, a cell table's occurrences a Span read by index; an
 # unsigned 16-byte item's bits cross as UInt128 (Int128's explicit operator); the entry's two-ref alias test is Unsafe.AreSame, an OPTIONAL value
 # formal's value GetValueOrDefault, and a formal list of none Array.Empty.
 instance [System.Runtime]System.String::.ctor(char,i4)void
@@ -54,7 +53,6 @@ instance [System.Runtime]System.Text.StringBuilder::ToString()string
 static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4)~[System.Runtime]System.Span`1<!!0>
 static [System.Runtime]System.Array::Fill`1(!!0[],!!0)void
 static [System.Runtime]System.Array::Empty`1()!!0[]
-instance [System.Runtime]System.Array::Clone()object
 instance [System.Runtime]System.Func`1::Invoke()!0
 instance [System.Runtime]System.Span`1::get_Item(i4)!0&
 instance [System.Runtime]System.Span`1::get_Length()i4

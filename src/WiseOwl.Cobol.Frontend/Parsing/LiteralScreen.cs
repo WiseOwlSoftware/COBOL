@@ -295,7 +295,7 @@ public static class LiteralScreen
     /// <summary>Report an ERROR under <paramref name="descriptor"/>'s code through the layer-neutral sink — the
     /// structured form of the compiler's <c>EditionContext.Error(descriptor, message)</c>, which renders it the same.</summary>
     private static void Error(IDiagnosticSink sink, DiagnosticDescriptor descriptor, string message) =>
-        sink.Report(new EditionDiagnostic(descriptor.Code, EditionSeverity.Error, descriptor.Id, message, "", ""));
+        sink.Report(new EditionDiagnostic(descriptor.Code, DiagnosticSeverity.Error, descriptor.Id, message, "", ""));
 
     /// <summary>⛔ THE LITERAL FORMATS A LATER EDITION INTRODUCED — asked of the token, position-blind, because a format is
     /// a property of the literal as WRITTEN whatever consumes it:

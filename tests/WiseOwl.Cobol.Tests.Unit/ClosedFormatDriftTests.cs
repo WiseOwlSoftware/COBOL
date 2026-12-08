@@ -412,7 +412,7 @@ public sealed class ClosedFormatDriftTests : WiseOwlCobolTestBase
                      DiagnosticCatalog.ClosedFormatUnrecognizedClause,
                      DiagnosticCatalog.ClosedFormatUnrecognizedParagraph,
                  })
-            Assert.Equal(Editions.EditionSeverity.Error, d.Severity);
+            Assert.Equal(Editions.Diagnostics.DiagnosticSeverity.Error, d.Severity);
 
         foreach (string code in new[] { "COBOL1941", "COBOL1970", "COBOL1971" })
             Assert.Single(DiagnosticCatalog.All, d => d.Code == code);

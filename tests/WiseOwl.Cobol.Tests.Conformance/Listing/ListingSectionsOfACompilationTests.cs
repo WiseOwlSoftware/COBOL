@@ -130,10 +130,10 @@ public sealed class ListingSectionsOfACompilationTests : IDisposable
         Assert.Contains($"{"ADD",-24}{2,7}  {ListingOf(10, 1)} {ListingOf(12, 1)}", page, StringComparison.Ordinal);
     }
 
-    private static ListingSeverity Severity(Frontend.Diagnostics.DiagnosticSeverity severity) => severity switch
+    private static ListingSeverity Severity(Editions.Diagnostics.DiagnosticSeverity severity) => severity switch
     {
-        Frontend.Diagnostics.DiagnosticSeverity.Error => ListingSeverity.Error,
-        Frontend.Diagnostics.DiagnosticSeverity.Warning => ListingSeverity.Warning,
+        Editions.Diagnostics.DiagnosticSeverity.Error => ListingSeverity.Error,
+        Editions.Diagnostics.DiagnosticSeverity.Warning => ListingSeverity.Warning,
         _ => ListingSeverity.Info,
     };
 

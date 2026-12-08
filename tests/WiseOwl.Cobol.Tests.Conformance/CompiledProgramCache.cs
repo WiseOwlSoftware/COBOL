@@ -419,7 +419,7 @@ internal static class CompiledProgramCache
     /// (<see cref="Frontend.Diagnostics.Diagnostic.Descriptor"/>), by its id: a cache hit that dropped it handed a test a record with
     /// no descriptor, so <c>WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption</c> passed on a fresh compile and
     /// failed on every later one (kb/Work PB2652's record identity; found by wave 20262150 group B's re-gate).</summary>
-    private sealed record StoredDiagnostic(string Code, Frontend.Diagnostics.DiagnosticSeverity Severity, string Message,
+    private sealed record StoredDiagnostic(string Code, Editions.Diagnostics.DiagnosticSeverity Severity, string Message,
         string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId)
     {
         /// <summary>The catalog descriptors by their stable id (<see cref="Editions.Diagnostics.DiagnosticDescriptor.Id"/>): several descriptors

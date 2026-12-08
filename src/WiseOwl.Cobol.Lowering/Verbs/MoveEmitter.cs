@@ -554,7 +554,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <para>That is exactly the carrier <c>CobolVarGroup</c> already models (kb/Work PB204): the collapsed fixed
     /// run plus each variable-length component's current content, in order. So GR9 IS
     /// <c>receiver.FromVarImage(sender.AsVarImage())</c> — the sender's carrier first seen in the RECEIVER's shape when
-    /// the two differ (<c>CobolVarGroup.Reshape</c>, kb/Work PB2496) — and each of GR9's sub-rules is discharged by a
+    /// the two differ (<c>VarGroupConversion.Reshape</c>, kb/Work PB2496) — and each of GR9's sub-rules is discharged by a
     /// part of that codec that was already written to the same clause:</para>
     /// <list type="bullet">
     ///   <item>GR9a's positional move of the non-table character positions — the fixed run, stored through the
@@ -576,7 +576,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     ///
     /// <para>A FIXED-length group on either side is admitted by §2023:8.5.1.12.1 ("only one of the operands may be a
     /// variable-length group"): it is its record image with no components, in its own shape, and
-    /// <c>CobolVarGroup.Reshape</c> pairs its tables with the other group's dynamic-capacity tables over the two shapes —
+    /// <c>VarGroupConversion.Reshape</c> pairs its tables with the other group's dynamic-capacity tables over the two shapes —
     /// §2023:8.5.1.12.3 sentence 3 and §2023:14.6.9.1 both say to treat its table as a dynamic-capacity table of its fixed or
     /// DEPENDING count, so this is the standard's own conversion rather than an adapter invented here.</para>
     ///

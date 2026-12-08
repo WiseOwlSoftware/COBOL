@@ -33,8 +33,8 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void LowOrderDigits_PastTheCarrier_AreTheExactExpansions()
     {
-        Assert.Equal(Int128.Parse("303786028427003666890752"), CobolFloat.LowOrderDigits(1.0e40, 0, CobolRounding.Truncation));
-        Assert.Equal(Int128.Parse("-155002161260194579873792"), CobolFloat.LowOrderDigits(-2.5e40, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("303786028427003666890752"), CobolBig.LowOrderDigitsOfBinary64(1.0e40, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("-155002161260194579873792"), CobolBig.LowOrderDigitsOfBinary64(-2.5e40, 0, CobolRounding.Truncation));
     }
 
     /// <summary>A landing scale multiplies the exact expansion (the fraction digits of an integer are zeros); an
@@ -42,8 +42,8 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void LowOrderDigits_AtScale_MultiplyTheExactExpansion()
     {
-        Assert.Equal(Int128.Parse("303786028427003666890752") * 1_000_000_000, CobolFloat.LowOrderDigits(1.0e40, 9, CobolRounding.Truncation) % Ten38);
-        Assert.Equal(Int128.Parse("5000000000000000000000000000000"), CobolFloat.LowOrderDigits(20000000.5, 31, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("303786028427003666890752") * 1_000_000_000, CobolBig.LowOrderDigitsOfBinary64(1.0e40, 9, CobolRounding.Truncation) % Ten38);
+        Assert.Equal(Int128.Parse("5000000000000000000000000000000"), CobolBig.LowOrderDigitsOfBinary64(20000000.5, 31, CobolRounding.Truncation));
     }
 
     /// <summary>The kernel is correct for EVERY finite double (so a future exact-everywhere determination is one
@@ -62,7 +62,7 @@ public sealed class CarrierLandingFormTests
     [InlineData(0.1, CobolRounding.Truncation, 0)]
     [InlineData(1.0e25, CobolRounding.Truncation, 10000000000000000905969664.0)]
     public void LowOrderDigits_InsideTheCarrier_RoundsExactlyPerMode(double v, CobolRounding mode, double expected) =>
-        Assert.Equal((Int128)expected, CobolFloat.LowOrderDigits(v, 0, mode));
+        Assert.Equal((Int128)expected, CobolBig.LowOrderDigitsOfBinary64(v, 0, mode));
 
     // ── the float family's two landings ───────────────────────────────────────────────────────────────────────
 

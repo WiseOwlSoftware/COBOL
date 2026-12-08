@@ -239,7 +239,7 @@ internal static class ActivationClauses
     /// in 8.5.1.12" — the ONE §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk"/>, the walk the compiler's bind-time
     /// screen asks) over the atoms both descriptions carry. A variable-length group is compatible only with a GROUP
     /// (§2023:8.5.1.12.1: "unless the other operand is a compatible group"). A fixed-length partner is converted over the two
-    /// shapes by the same walk (<see cref="CobolVarGroup.Reshape"/>, kb/Work PB2690), so the walk is the whole
+    /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>, kb/Work PB2690), so the walk is the whole
     /// compatibility question; <paramref name="widths"/>, when not null, receives the pair-relative character lengths
     /// (<paramref name="a"/>'s first) that §2023:14.8.2.2 SR1 compares opposite a fixed group; <paramref name="c"/> is the
     /// edition's table the reason cites (kb/Work PB6717). Null when compatible.</summary>
