@@ -60,6 +60,16 @@ public sealed class EmitDeclarationRulesTests
 
     private static ModuleType M(string name) => new(name);
 
+    /// <summary>A type of <paramref name="kind"/> whose members are <paramref name="members"/>, in that order (kb/Work PB6912: the published record's shapes).</summary>
+    private static TypeDecl RecordOf(EmitBuilder b, string name, TypeDeclKind kind, params EmitMember[] members) =>
+        b.Stamp(new TypeDecl(name, kind, Visibility.Public, [], [.. members], []));
+
+    /// <summary>A public instance auto-implemented property <c>{ get; set; }</c>.</summary>
+    private static AutoPropertyDecl Auto(EmitBuilder b, string name, EmitType type) => b.Stamp(new AutoPropertyDecl(name, type, Nullability.Oblivious, false, Visibility.Public));
+
+    /// <summary>The setter of <paramref name="type"/>'s <c>int P { get; set; }</c>.</summary>
+    private static MethodRef SetP(EmitType type) => new(type, "set_P", [Int], VoidT, false, 0, MethodRole.Setter, [], false);
+
     private static AttributeUse Attribute(EmitBuilder b, EmitType type, ImmutableArray<EmitType> parameters, params EmitExpr[] args) =>
         b.Stamp(new AttributeUse(new CtorRef(type, parameters), [.. args], []));
 
@@ -82,7 +92,7 @@ public sealed class EmitDeclarationRulesTests
         { "D5b", "instance property 'P' in a static class" },
         { "D6", "shares its name with a field of the type" },
         { "D6b", "has its type's own name" },
-        { "D6c", "has the name of a property's getter" },
+        { "D6c", "has the name of a property's accessor" },
         { "D7", "two methods of the type have the signature Run(int)" },
         { "D8", "a record struct declares 'ToString'" },
         { "D9", "the record struct contains itself" },
@@ -102,7 +112,7 @@ public sealed class EmitDeclarationRulesTests
         { "D12g", "the parameter array 'rest' has a default" },
         { "D12h", "the lambda's parameter 'rest' is a parameter array" },
         { "D12d", "two parameters are named 'x'" },
-        { "D12i", "the parameter 'r' is out, and the node set declares a by-reference parameter as ref only" },
+        { "D12i", "the parameter 'r' is in, and the node set declares a by-reference parameter as ref or out only" },
         { "D12j", "the by-reference parameter 'r' has a default" },
         { "D12k", "the by-reference parameter 'rest' is a parameter array" },
         { "D12l", "the lambda's parameter 'x' is by reference" },
@@ -125,7 +135,19 @@ public sealed class EmitDeclarationRulesTests
         { "D17", "implements neither System.IDisposable.Dispose" },
         { "D18", "the initializer of field 'f' is string, expected int" },
         { "D19", "a constructor stands in a static class" },
-        { "D19b", "a constructor stands in a record struct" },
+        { "D19b", "a record struct's constructor is public of 1 parameter(s): the node set gives a record struct only a public one of none" },
+        { "D19d", "a record struct's constructor is private of 0 parameter(s)" },
+        { "D5c", "instance property 'P' in a static class" },
+        { "D6d", "method 'set_P' has the name of a property's accessor" },
+        { "D8b", "a record struct declares 'ToString', a member its compiler synthesizes" },
+        { "D9c", "D9: the record struct contains itself through its instance fields" },
+        { "D20", "the static method 'Show' is readonly" },
+        { "D20b", "the readonly method 'Show' is a member of a type that is no record struct" },
+        { "D20c", "the readonly method 'Show' stores to the instance field 'n' through this" },
+        { "D20d", "the readonly method 'Show' calls the setter set_P through this" },
+        { "D20e", "the readonly method 'Show' calls the instance method Bump through this, which is not readonly" },
+        { "D20f", "the readonly method 'Show' takes the address of the instance field 'n' through this" },
+        { "B1l", "declares no method set_P(long):void" },
         { "D19c", "two constructors of the type take (int)" },
         { "B1", "declares no field 'nope'" },
         { "B1b", "readonly field 'count' is written" },
@@ -206,7 +228,7 @@ public sealed class EmitDeclarationRulesTests
         "D12d" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int), ParamOf(b, "x", Int)], b.Block(), FuncOfInt, isStatic: true)))),
         // D12's by-reference parameter (kb/Work PB6912): ref only (an out parameter's assignment on every return is not held), with no default (CS1741) and no parameter
         // array (CS1611), never a lambda's (its delegate's Invoke states its parameters)
-        "D12i" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, EmitRefKind.Out)])])]),
+        "D12i" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, EmitRefKind.In)])])]),
         "D12j" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, defaultValue: b.Constant(Int, 0))])])]),
         "D12k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "rest", new ArrayType(Long), isParams: true)])])]),
         "D12l" => Wrap(b => b.Block(b.Do(b.Lambda(null, [RefOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToLong, isStatic: true)))),
@@ -232,7 +254,29 @@ public sealed class EmitDeclarationRulesTests
         "D17" => Module(b => [TypeOf(b, "C", interfaces: [Disposable])]),
         "D18" => Module(b => [TypeOf(b, "C", fields: [b.Stamp(new FieldDecl("f", Int, Nullability.Oblivious, false, false, Visibility.Public, [], b.Constant(Str, "x")))])]),
         "D19" => Module(b => [TypeOf(b, "C", TypeDeclKind.StaticClass, constructors: [Ctor(b)])]),
-        "D19b" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, constructors: [Ctor(b)])]),
+        "D19b" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, constructors: [Ctor(b, ParamOf(b, "a", Int))])]),
+        // the published record's shapes (kb/Work PB6912 step 3): a record struct's one constructor is public and parameterless (CS8958), an auto-implemented property's
+        // accessors are names of the type (CS0082) and its backing field part of the layout (CS0523), a readonly method is a record struct's instance method that writes
+        // nothing through this (CS0106, CS1604)
+        "D19d" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, constructors: [b.Stamp(new ConstructorDecl([], Visibility.Private, b.Block()))])]),
+        "D5c" => Module(b => [RecordOf(b, "C", TypeDeclKind.StaticClass, Auto(b, "P", Int))]),
+        "D6d" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, Auto(b, "P", Int), MethodOf(b, "set_P", parameters: [ParamOf(b, "v", Int)]))]),
+        "D8b" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, Auto(b, "ToString", Str))]),
+        "D9c" => Module(b => [RecordOf(b, "S", TypeDeclKind.RecordStruct, Auto(b, "Next", M("S")))]),
+        "D20" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, MethodOf(b, "Show", isStatic: true) with { IsReadOnly = true })]),
+        "D20b" => Module(b => [RecordOf(b, "C", TypeDeclKind.SealedClass, MethodOf(b, "Show") with { IsReadOnly = true })]),
+        "D20c" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Show", body: b.Block(
+            b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false)), K(b, 1))))) with { IsReadOnly = true })]),
+        "D20d" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, Auto(b, "P", Int), MethodOf(b, "Show", body: b.Block(
+            b.Do(b.Call(SetP(M("R")), b.Load(b.ThisAt(M("R"))), K(b, 1))))) with { IsReadOnly = true })]),
+        "D20e" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, MethodOf(b, "Bump"), MethodOf(b, "Show", body: b.Block(
+            b.Do(b.Call(new MethodRef(M("R"), "Bump", [], VoidT, false, 0), b.Load(b.ThisAt(M("R"))))))) with { IsReadOnly = true })]),
+        "D20f" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", Int)]),
+            MethodOf(b, "Show", body: b.Block(b.Do(b.Call(new MethodRef(M("R"), "Bump", [new ByRefType(Int, EmitRefKind.Ref)], VoidT, true, 0), null,
+                b.AddressOf(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false))))))) with { IsReadOnly = true })]),
+        // an auto-implemented property's setter takes its type (kb/Work PB6912)
+        "B1l" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, Auto(b, "P", Int), MethodOf(b, "Run", isStatic: true, parameters: [ParamOf(b, "r", M("R"))], body: b.Block(
+            b.Do(b.Call(new MethodRef(M("R"), "set_P", [Long], VoidT, false, 0, MethodRole.Setter, [], false), b.Load(b.ParamAt(0, "r", M("R"))), b.Constant(Long, 1L))))))]),
         "D19c" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int)), Ctor(b, ParamOf(b, "b", Int))])]),
         "B1" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "nope", Int, false)))))),
         "B1b" => Wrap(b => b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)), b.Constant(Int, 1)))),
@@ -398,6 +442,16 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B9c", "CS0837")]
     [InlineData("B9d", "CS0837")]
     [InlineData("B9e", "CS0037")]
+    [InlineData("D19d", "CS8958")]
+    [InlineData("D5c", "CS0708")]
+    [InlineData("D6d", "CS0082")]
+    [InlineData("D9c", "CS0523")]
+    [InlineData("D20", "CS8657")]
+    [InlineData("D20b", "CS0106")]
+    [InlineData("D20c", "CS1604")]
+    [InlineData("D20d", "CS1604")]
+    [InlineData("D20f", "CS1605")]
+    [InlineData("B1l", "CS0266")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

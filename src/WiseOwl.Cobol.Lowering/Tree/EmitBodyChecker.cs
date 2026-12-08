@@ -100,6 +100,30 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         _localScopes.Add([]);                   // the body's own scope, for a body that is not a block
         Statement(body);
         _localScopes.RemoveAt(_localScopes.Count - 1);
+        if (!_isLambda) OutAssigned(body, "the end of the body");
+    }
+
+    /// <summary>The flow id of the variable an <c>out</c> parameter names (kb/Work PB6912): a local's id is never negative, so parameter <c>i</c> is <c>-1 - i</c>.</summary>
+    private static int OutParameterId(int index) => -1 - index;
+
+    /// <summary>The flow id of the variable <paramref name="place"/> names when the checker holds it to definite assignment: a local, a captured variable, or a method's
+    /// <c>out</c> parameter; null for every other place.</summary>
+    private int? AssignedId(EmitPlace place) => place switch
+    {
+        LocalPlace local => local.Local.Id,
+        CapturedPlace captured => captured.Variable.Id,
+        ParamPlace param when !_open && !_isLambda && param.Index >= 0 && param.Index < _parameters.Length && _parameters[param.Index].RefKind == EmitRefKind.Out => OutParameterId(param.Index),
+        _ => null,
+    };
+
+    /// <summary>⛔ AN OUT PARAMETER IS ASSIGNED WHEN THE METHOD RETURNS (C# CS0177; kb/Work PB6912): at a <c>return</c>, and where a body of no return value falls off its end,
+    /// every <c>out</c> parameter is definitely assigned, as the caller reads it next.</summary>
+    private void OutAssigned(EmitNode at, string where)
+    {
+        if (_flow.Dead) return;
+        for (int i = 0; i < _parameters.Length; i++)
+            if (_parameters[i].RefKind == EmitRefKind.Out && !_flow.Assigned.Contains(OutParameterId(i)))
+                Report(at, $"the out parameter '{_parameters[i].Name}' is not definitely assigned at {where}");
     }
 
     private void Report(EmitNode node, string message) => _findings.Add(new(node.Origin, _span, _where, message));
@@ -293,6 +317,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             }
         }
         else if (_isLambda && _lambdaReturn is { } expected && expected != "void") Report(n, $"B4: a lambda of a delegate returning {expected} returns no value");
+        if (!_isLambda) OutAssigned(n, "a return");
         _flow = new Flow { Dead = true };
         return default;
     }
@@ -402,6 +427,12 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (reading && !_flow.Dead && !_flow.Assigned.Contains(captured.Variable.Id))
                 Report(place, _isLambda ? $"captured variable '{captured.Variable.Name}' is read by a lambda made before it is definitely assigned"
                     : $"captured variable '{captured.Variable.Name}' is read before it is definitely assigned");
+            return type;
+        }
+        if (place is ParamPlace && AssignedId(place) is { } outId)
+        {
+            var type = place.Accept(this);
+            if (reading && !_flow.Dead && !_flow.Assigned.Contains(outId)) Report(place, $"the out parameter '{((ParamPlace)place).Name}' is read before it is definitely assigned");
             return type;
         }
         if (place is LocalPlace local)
@@ -561,8 +592,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(AddressOf n)
     {
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
-        if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);     // taking an address to pass as ref or out: the callee assigns, or the local was already assigned
-        if (n.Place is CapturedPlace captured) _flow.Assigned.Add(captured.Variable.Id);
+        if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);     // taking an address to pass as ref or out: the callee assigns, or the variable was already assigned
+        if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) ReadOnlyThisWrite(n, n.Place, "takes the address of");
         if (n.Kind == EmitRefKind.None) Report(n, "the address of a place is not a by-value reference");
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
         return new ByRefType(type, n.Kind);
@@ -573,8 +604,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var value = TargetValue(n.Value);
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
-        if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
-        if (n.Place is CapturedPlace captured) _flow.Assigned.Add(captured.Variable.Id);
+        if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);
+        ReadOnlyThisWrite(n, n.Place, "stores to");
         if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true, OwnConstructorStore(field));
         return place;
     }
@@ -586,6 +617,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Target is MethodInstance && n.Target.TypeArguments.Length != method.GenericArity) Report(n, $"'{method.Name}' has {method.GenericArity} type parameter(s), {n.Target.TypeArguments.Length} given");
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
         ModuleMethod(n, method);
+        ReadOnlyThisCall(n, method, n.Receiver);
         if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams);
         return n.Type;
@@ -948,7 +980,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (ModuleDeclOf(method.DeclaringType) is not { } decl) return;
         // an explicit implementation is no member a body can name: it is reached through its interface (kb/Work PB6879, rule D16)
-        bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name
+        bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter))
+            .Concat(decl.AutoProperties.SelectMany(EmitDeclarationChecker.Accessors)).Any(m => m.Name == method.Name
             && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
             && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second)));
         if (!declared)
@@ -960,12 +993,44 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private void ModuleProperty(EmitNode at, PropertyRef property)
     {
         if (ModuleDeclOf(property.DeclaringType) is not { } decl) return;
+        if (decl.AutoProperties.FirstOrDefault(p => p.Name == property.Name) is { } auto)
+        {
+            // an auto-implemented property (kb/Work PB6912): its getter and, when the reference states one, its setter, never an init accessor
+            bool Accessor(MethodRef? accessor, MethodDecl declared) => accessor is null || (accessor.Name == declared.Name && EmitTypeText.Same(accessor.DeclaringType, property.DeclaringType)
+                && accessor.ParameterTypes.Length == declared.Parameters.Length && accessor.ParameterTypes.Zip(declared.Parameters).All(x => EmitTypeText.Same(x.First, x.Second.Type))
+                && EmitTypeText.Same(accessor.ReturnType, declared.Return) && accessor.IsStatic == declared.IsStatic && accessor.GenericArity == 0);
+            var accessors = EmitDeclarationChecker.Accessors(auto).ToArray();
+            if (!EmitTypeText.Same(auto.Type, property.Type) || property.Getter is null || !Accessor(property.Getter, accessors[0]) || !Accessor(property.Setter, accessors[1]) || property.InitOnly)
+                Report(at, $"B1: property '{property.Name}' is declared auto-implemented {Static(auto.IsStatic)}{T(auto.Type)} with {auto.GetterName} and {auto.SetterName}, and referenced otherwise");
+            return;
+        }
         var declared = decl.Properties.FirstOrDefault(p => p.ExplicitInterface is null && p.Name == property.Name);
         if (declared is null) { Report(at, $"B1: {T(property.DeclaringType)} declares no property '{property.Name}'"); return; }
         bool getterMatches = property.Getter is { } g && g.Name == declared.GetterName && EmitTypeText.Same(g.DeclaringType, property.DeclaringType)
             && g.ParameterTypes.IsEmpty && EmitTypeText.Same(g.ReturnType, declared.Type) && g.IsStatic == declared.IsStatic && g.GenericArity == 0;
         if (!EmitTypeText.Same(declared.Type, property.Type) || !getterMatches || property.Setter is not null || property.InitOnly)
             Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
+    }
+
+    /// <summary>⛔ D20, the body half (kb/Work PB6912): a readonly method of a record struct writes nothing through <c>this</c>. A store to (or the address of) an instance field of
+    /// its type reached through <c>this</c> is CS1604 (its address, CS1605); C# reads the struct's <c>this</c> there as a readonly reference.</summary>
+    private void ReadOnlyThisWrite(EmitNode at, EmitPlace place, string what)
+    {
+        if (_method is not { IsReadOnly: true } || _isLambda) return;
+        if (place is FieldPlace { Instance: Load { Place: ThisPlace }, Field: { IsStatic: false } field })
+            Report(at, $"D20: the readonly method '{_method.Name}' {what} the instance field '{field.Name}' through this");
+    }
+
+    /// <summary>D20, the body half: a readonly method calls through <c>this</c> neither the setter of its type's auto-implemented property (CS1604) nor an instance method of its
+    /// type that is not readonly (C# would call it on a defensive copy, CS8656, which no printer of the tree makes); an auto-implemented property's getter is readonly.</summary>
+    private void ReadOnlyThisCall(EmitNode at, MethodRef method, EmitExpr? receiver)
+    {
+        if (_method is not { IsReadOnly: true } || _isLambda || receiver is not Load { Place: ThisPlace } || method.IsStatic || ModuleDeclOf(method.DeclaringType) is not { } decl) return;
+        if (decl.AutoProperties.Any(p => p.SetterName == method.Name)) Report(at, $"D20: the readonly method '{_method.Name}' calls the setter {method.Name} through this");
+        else if (decl.AutoProperties.Any(p => p.GetterName == method.Name)) return;
+        else if (decl.Methods.Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
+            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))))
+            Report(at, $"D20: the readonly method '{_method.Name}' calls the instance method {method.Name} through this, which is not readonly");
     }
 
     /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
