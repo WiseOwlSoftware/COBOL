@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -69,29 +70,38 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// the INITIALIZED phrase's composition when the phrase is written — keyed to ITS occurrence whatever the initial state did,
     /// because §2023:8.5.1.9.5's INITIALIZE … TO VALUE sends "the literal in the VALUE clause that corresponds to the
     /// occurrence being initialized" (§2023:14.9.20.4 GR6a.3).</summary>
+    /// <param name="elementType">The tree type of one element: the typed element of a record struct's table, or <c>StorageCell</c> for a cell-backed area's.</param>
     /// <param name="outer">The occurrence context above the table (one subscript per enclosing OCCURS level), from
     /// which <see cref="TableValueRuns.Of"/> reads the runs the per-occurrence seed switch is built over.</param>
-    internal static string DynTableNew(DataItem item, string elementType, Func<int, SeedRecipe, string> elementAt,
-                                       SeedRecipe recipe, bool valuesSeedInitialState, Subscripts outer)
+    internal static EmitExpr DynTableNew(DataItem item, EmitType elementType, Func<int, SeedRecipe, EmitExpr> elementAt,
+                                         SeedRecipe recipe, bool valuesSeedInitialState, Subscripts outer)
     {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.Tables);
         var s = item.OccursSpec!;
         int min = s.InitialCap ?? 0;
-        string expected = s.ExpectedMax is int e ? e.ToString() : "null";
+        var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [SeedNodes.IntType]);
+        EmitExpr expected = s.ExpectedMax is int e
+            ? b.New(new CtorRef(nullableInt, [SeedNodes.IntType]), SeedNodes.Int(b, e))
+            : b.Constant(nullableInt, null);
         bool openingKeyed = valuesSeedInitialState && item.ContainsTableValue;
         // The INITIALIZED seed is passed exactly when the phrase is written, even when it composes the opening element:
         // it also tells the table that §2023:8.5.1.9.5 DEFINES a created element, which a BY REFERENCE formal's view past the
         // capacity shows (CobolDynTable.CreatedAs, kb/Work PB2690); without the phrase that content is undefined.
         if (!openingKeyed && !(s.Initialized && item.ContainsTableValue))
         {
-            string opening = elementAt(1, recipe);
-            return $"new CobolDynTable<{elementType}>(() => {opening}, {min}, {expected}, "
-                 + (s.Initialized ? $"() => {elementAt(1, SeedRecipe.Initialize)}" : "null") + ")";
+            var factory = new GenericInstance(RuntimeRefs.Types.Func_1, [elementType]);
+            EmitExpr opening = OccurrenceRunEmit.Lambda(b, factory, [], elementAt(1, recipe));
+            EmitExpr created = s.Initialized ? OccurrenceRunEmit.Lambda(b, factory, [], elementAt(1, SeedRecipe.Initialize)) : b.Constant(factory, null);
+            return b.New(RuntimeRefs.CobolDynTable_1.New_Func_T_Int32_Nullable_Int32_Func_T.On(elementType), opening, SeedNodes.Int(b, min), expected, created);
         }
         int cap = Math.Max(min, item.TableValueInitialCapacity ?? min);
         var runs = TableValueRuns.Of(item, outer, cap);
-        string openingAt = openingKeyed ? OccurrenceSwitch(runs, o => elementAt(o, recipe)) : $"(int __i) => {elementAt(0, recipe)}";
-        string createdAt = s.Initialized ? OccurrenceSwitch(runs, o => elementAt(o, SeedRecipe.Initialize)) : "null";
-        return $"new CobolDynTable<{elementType}>({openingAt}, {min}, {expected}, {createdAt}, {(openingKeyed ? cap : min)})";
+        var perOccurrence = new GenericInstance(RuntimeRefs.Types.Func_2, [SeedNodes.IntType, elementType]);
+        EmitExpr openingAt = openingKeyed ? OccurrenceSwitch(b, elementType, runs, o => elementAt(o, recipe))
+            : OccurrenceRunEmit.Lambda(b, perOccurrence, [OccurrenceRunEmit.Parameter(b, "__i")], elementAt(0, recipe));
+        EmitExpr createdAt = s.Initialized ? OccurrenceSwitch(b, elementType, runs, o => elementAt(o, SeedRecipe.Initialize)) : b.Constant(perOccurrence, null);
+        return b.New(RuntimeRefs.CobolDynTable_1.New_Func_Int32_T_Int32_Nullable_Int32_Func_Int32_T_Int32.On(elementType), openingAt, SeedNodes.Int(b, min), expected, createdAt, SeedNodes.Int(b, openingKeyed ? cap : min));
     }
 
     /// <summary>⛔ THE ONE per-occurrence seed switch (kb/Work PB1042 made it shared): <paramref name="elementAt"/>
@@ -101,10 +111,11 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// Occurrence 0 identifies no table element (§2023:13.18.63.3 SR20 admits none below 1), so it is the tuple that
     /// deliberately matches no FROM..TO range: the element as it stands with no table VALUE keyed to it, which every
     /// occurrence outside the runs takes.</summary>
-    internal static string OccurrenceSwitch(IReadOnlyList<OccurrenceRun> runs, Func<int, string> elementAt) =>
-        OccurrenceRunEmit.Switch(runs, elementAt, elementAt(0));
-    /// <summary>The C# initializer expression for an elementary item, from its VALUE clause or the COBOL default.</summary>
-    public string InitializerFor(DataItem item, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
+    private static EmitExpr OccurrenceSwitch(EmitBuilder b, EmitType elementType, IReadOnlyList<OccurrenceRun> runs, Func<int, EmitExpr> elementAt) =>
+        OccurrenceRunEmit.Switch(b, elementType, runs, elementAt, elementAt(0));
+
+    /// <summary>The initializer node of an elementary item, from its VALUE clause or the COBOL default.</summary>
+    public EmitExpr InitializerFor(DataItem item, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
         // ⛔ THE ONE READER for "what initializes this item at this occurrence" — DataItem.ValueAt: the Format-1
         // VALUE (the same for every occurrence, §2023:13.18.63.4 GR9) or the Format-2 literal keyed to this subscript
         // tuple (GR12–GR15). The image lane asks the same property, so the two cannot disagree.
@@ -119,15 +130,14 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// by MOVE, i.e. the EDITED image of zero (BLANK WHEN ZERO included) — the compile-time compose
     /// <see cref="ValueClauseImage.EditedImageOfNumericValue"/> the VALUE clause uses, or the run-time locale compose for a
     /// format-2 (LOCALE) item.</summary>
-    public string? NoValueSeed(DataItem item, PicInfo pic, SeedRecipe recipe)
+    public EmitExpr? NoValueSeed(EmitBuilder b, DataItem item, PicInfo pic, SeedRecipe recipe)
     {
-        if (recipe is SeedRecipe.InitialState) return Background.Seed(item, pic);
+        if (recipe is SeedRecipe.InitialState) return Background.Seed(b, item, pic);
         if (pic.Category is not PicCategory.NumericEdited) return null;
-        if (pic.LocaleEdit is not null) return RuntimeApi.LocaleEditCompose(pic, Int128.Zero, 0, item.BlankWhenZero);
+        if (pic.LocaleEdit is not null) return SeedNodes.LocaleEdit(b, pic, Int128.Zero, 0, item.BlankWhenZero);
         // A figurative ZERO moved to a numeric-edited item is the numeric value zero (§2023:14.9.25.4), at every
         // edition — hence the literal "0" at the 2023 level, where the VALUE rule treats the two identically.
-        return ValueClauseImage.EditedImageOfNumericValue(2023, item, pic, "0") is { } z
-            ? EmitText.CsLiteral(z) : null;
+        return ValueClauseImage.EditedImageOfNumericValue(2023, item, pic, "0") is { } z ? SeedNodes.Text(b, z) : null;
     }
 
     /// <summary>⛔ THE ONE §2023:13.18.63 VALUE RECIPE, with the operand handed in rather than read off the item —
@@ -146,7 +156,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// `PIC XXBXX VALUE "AB CD"` printed `AB  C`, `PIC X(5) JUSTIFIED VALUE "AB"` printed `   AB`, and
     /// `PIC ZZZ9 BLANK WHEN ZERO VALUE "0000"` printed spaces — each while the IDENTICAL working-storage entry,
     /// through this method, was right.</para></summary>
-    public string InitializerFrom(DataItem item, string? effRaw, SeedRecipe recipe = SeedRecipe.InitialState)
+    public EmitExpr InitializerFrom(DataItem item, string? effRaw, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         // ⛔ THE ONE CATEGORY/WIDTH READER (DataItem.OperandPic, D20), never raw `Pic` — which is NULL for every
         // GROUP. An elementary item reads identically (OperandPic IS Pic there), and the two group shapes the
@@ -157,6 +167,8 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // group conditional variable explicitly, so the group arms are THIS recipe's business and not a second
         // copy of it in the SET emitter (kb/Work PB560).
         var pic = item.OperandPic ?? AsIfAlphanumericGroup(item);
+        var b = new EmitBuilder();
+        using var family = b.Family(SeedNodes.FamilyOf(pic));
 
         // A DYNAMIC LENGTH item (ISO §2023:8.5.1.10 / §2023:13.18.19): the field is a native string. §2023:8.6.4 — a VALUE clause
         // defines the initial length (MOVE-like, §2023:13.18.63.4 GR7; stored truncated on the right to the LIMIT, no
@@ -169,12 +181,12 @@ internal sealed class ValueInitializer(EmitContext ctx)
             // section is ignored except in the execution of the INITIALIZE statement", and "the initial length of a
             // dynamic-length elementary item is zero". §2023:8.6.4 is the general rule, and the file section overrides it —
             // an INITIALIZE ... TO VALUE reaches its own recipe, not this initial-state reader.
-            if (effRaw is not { } dv || item.IsInFileSectionRecord) return "\"\"";
-            if (FigurativeInitializer(dv, pic) is { } figFill) return figFill;
-            return RuntimeApi.DynStore(EmitText.CsLiteral(CobolLiteral.Decode(dv)), item.DynMaxSize.ToString());
+            if (effRaw is not { } dv || item.IsInFileSectionRecord) return SeedNodes.Text(b, "");
+            if (FigurativeInitializer(b, dv, pic) is { } figFill) return figFill;
+            return b.Call(RuntimeRefs.CobolDynString.Store, null, SeedNodes.Text(b, CobolLiteral.Decode(dv)), SeedNodes.Int(b, item.DynMaxSize));
         }
 
-        // ⛔ THE NO-VALUE BRANCH — §2023:14.6.2.3.2 action 1, the BACKGROUND. `pic.DefaultInitializer` is the
+        // ⛔ THE NO-VALUE BRANCH — §2023:14.6.2.3.2 action 1, the BACKGROUND. `SeedNodes.DefaultOf` is the
         // NO-CLAUSE baseline and stays exactly that; when the OPTIONS paragraph wrote an INITIALIZE clause whose
         // section list selects this item, the background is the specified-fill-character instead. Action 1
         // precedes action 2 (the VALUE seed) and this is the only place that ordering has to appear, because a
@@ -183,12 +195,12 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // the zero encoding of its own pinned byte form (a WINDOWED FLOAT member its IEEE zero; owner decision R53,
         // kb/Work PB1134).
         if (effRaw is not { } raw)
-            return NoValueSeed(item, pic, recipe)
-                ?? (!item.StoreAsImage ? pic.DefaultInitializer
-                    : pic.IsFloat ? RuntimeApi.NumFormatImageFloat("0d", item.ProfileName, pic.IsSingle)
-                    : RuntimeApi.NumFormatImage("0L", item.ProfileName));
+            return NoValueSeed(b, item, pic, recipe)
+                ?? (!item.StoreAsImage ? SeedNodes.DefaultOf(b, pic, item.Carrier)
+                    : pic.IsFloat ? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, "0", pic.IsSingle), item, pic.IsSingle)
+                    : SeedNodes.FormatImage(ctx, b, b.Constant(SeedNodes.LongType, 0L), item));
 
-        return ElementaryValueSeed(item, pic, raw, numericAsImage: item.StoreAsImage) ?? pic.DefaultInitializer;
+        return ElementaryValueSeed(b, item, pic, raw, numericAsImage: item.StoreAsImage) ?? SeedNodes.DefaultOf(b, pic, item.Carrier);
     }
 
     /// <summary>⛔ THE ONE §2023:13.18.63 VALUE RECIPE PER CATEGORY (kb/Work PB6255): the initial content an item with the VALUE
@@ -199,10 +211,10 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// fixes each made in one lane after the other was found right (kb/Work PB184, PB188, PB208, PB584, PB1910, PB6261).
     /// Null for a category with no VALUE rule of its own here (the caller's baseline).
     /// <para>The one storage fact the recipe needs is how a NUMERIC item holds a number (<paramref name="numericAsImage"/>):
-    /// a native carrier takes the C# literal (a figurative its category baseline), an image-stored one the BYTES of its
+    /// a native carrier takes the literal (a figurative its category baseline), an image-stored one the BYTES of its
     /// pinned byte form (zoned digits for DISPLAY, radix-2 / BCD for BINARY / PACKED, the IEEE window of a float — V59; a
     /// figurative the zero encoding), so the width is the item's StorageWidth BY CONSTRUCTION (kb/Work PB188).</para></summary>
-    internal string? ElementaryValueSeed(DataItem item, PicInfo pic, string raw, bool numericAsImage)
+    internal EmitExpr? ElementaryValueSeed(EmitBuilder b, DataItem item, PicInfo pic, string raw, bool numericAsImage)
     {
         if (pic.Category is PicCategory.Numeric)
         {
@@ -212,57 +224,48 @@ internal sealed class ValueInitializer(EmitContext ctx)
             // number, encoded as this item stores numbers (kb/Work PB188).
             if (raw.StartsWith('"') && !pic.IsFloat)
             {
-                string unscaledText = EmitText.UnscaledAtScale(CobolLiteral.Decode(raw), pic.Scale);
-                return numericAsImage ? RuntimeApi.NumFormatImage(unscaledText, item.ProfileName) : CarrierInit(unscaledText, pic);
+                var literal = SeedNodes.IntLiteral(b, EmitText.UnscaledDigitsAtScale(CobolLiteral.Decode(raw), pic.Scale));
+                return numericAsImage ? SeedNodes.FormatImage(ctx, b, literal, item) : SeedNodes.AsCarrier(b, literal, pic);
             }
-            string? figurative = FigurativeInitializer(raw, pic);
+            var figurative = FigurativeInitializer(b, raw, pic);
             if (numericAsImage)
                 return pic.IsFloat
                     // A quoted literal never reaches a float here (DataBinder refuses or rewrites it, COBOL1657); the image
                     // lane's zero for it is kept rather than a literal C# cannot compile.
-                    ? RuntimeApi.NumFormatImageFloat(figurative is null && !raw.StartsWith('"') ? RawValueAsFloat(raw, pic) : "0d",
-                        item.ProfileName, pic.IsSingle)
-                    : RuntimeApi.NumFormatImage(figurative is null ? EmitText.UnscaledAtScale(raw, pic.Scale) : "0L", item.ProfileName);
-            return figurative
-                ?? (pic.IsFloat ? RawValueAsFloat(raw, pic) : CarrierInit(EmitText.UnscaledAtScale(raw, pic.Scale), pic));
+                    ? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, figurative is null && !raw.StartsWith('"') ? raw : "0", pic.IsSingle), item, pic.IsSingle)
+                    : SeedNodes.FormatImage(ctx, b, figurative is null ? SeedNodes.IntLiteral(b, EmitText.UnscaledDigitsAtScale(raw, pic.Scale)) : b.Constant(SeedNodes.LongType, 0L), item);
+            if (figurative is not null) return figurative;
+            if (pic.IsFloat)
+                return raw.StartsWith('"')
+                    ? throw new InvalidOperationException($"a quoted VALUE on the floating-point item '{item.CobolName ?? "FILLER"}' reached the initializer (DataBinder refuses or rewrites it, COBOL1657)")
+                    : SeedNodes.FloatLiteral(b, raw, pic.IsSingle);
+            return SeedNodes.AsCarrier(b, SeedNodes.IntLiteral(b, EmitText.UnscaledDigitsAtScale(raw, pic.Scale)), pic);
         }
 
         // ⛔ A NUMERIC-EDITED ITEM'S NUMERIC VALUE IS ONE QUESTION WITH ONE ANSWER (kb/Work PB6261), asked BEFORE the
         // figurative arm, which would otherwise zero-fill a ZERO the 2023 edition treats as the literal zero (VCR 35).
-        if (NumericEditedValueSeed(item, pic, raw) is { } editedSeed) return editedSeed;
+        if (NumericEditedValueSeed(b, item, pic, raw) is { } editedSeed) return editedSeed;
 
         // ⛔ A BOOLEAN ITEM'S VALUE IS ONE QUESTION WITH ONE ANSWER (kb/Work PB584): its declared boolean POSITIONS, the
         // CARRIER; whether those positions are packed is the image lane's storage transform, never the recipe's.
-        if (pic.Category is PicCategory.Boolean) return BooleanCarrierOf(raw, pic);
+        if (pic.Category is PicCategory.Boolean) return BooleanCarrierOf(b, raw, pic);
 
         // Figurative constants (ZERO / SPACE / HIGH-VALUE / LOW-VALUE / QUOTE / NULL) fill the item to its width.
-        if (FigurativeInitializer(raw, pic) is { } fig) return fig;
+        if (FigurativeInitializer(b, raw, pic) is { } fig) return fig;
 
         // ALL "literal" (§2023:8.3.3.6.2 Format 6, where ALL is REQUIRED): the literal repeated to the item width
         // (ISO §2023:8.3.3.6.4 GR2; §2023:8.3.3.6.3 SR3 forbids a multi-character literal-1 on a numeric item). Read through
         // THE one operand classifier, so this arm and the SET store see the same spellings (kb/Work PB461).
-        if (AllLiteralInitializer(raw, pic) is { } allFill) return allFill;
+        if (AllLiteralValue(raw, pic) is { } allFill) return SeedNodes.Text(b, allFill);
 
-        return pic.Category switch
-        {
-            // A numeric-edited item's NUMERIC VALUE was composed above (NumericEditedValueSeed); an alphanumeric
-            // literal stores verbatim (§2023:13.18.63.3 SR7 / NOTE 3: the programmer supplies the edited form).
-            // National VALUE stores like alphanumeric on the char substrate (§2023:13.18.63.3 SR5 — the N"…" literal,
-            // already prefix-stripped by DecodeCobolString).
-            PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National =>
-                RuntimeApi.StrStore(EmitText.CsLiteral(CobolLiteral.Decode(raw)), $"{pic.Length}"),
-            _ => null,
-        };
+        // A numeric-edited item's NUMERIC VALUE was composed above (NumericEditedValueSeed); an alphanumeric
+        // literal stores verbatim (§2023:13.18.63.3 SR7 / NOTE 3: the programmer supplies the edited form).
+        // National VALUE stores like alphanumeric on the char substrate (§2023:13.18.63.3 SR5 — the N"…" literal,
+        // already prefix-stripped by DecodeCobolString).
+        return pic.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National
+            ? SeedNodes.StrStore(b, SeedNodes.Text(b, CobolLiteral.Decode(raw)), pic.Length)
+            : null;
     }
-
-    /// <summary>Cast a numeric VALUE literal to the item's CARRIER type where C# has no implicit conversion: an
-    /// unsigned BinaryCapacity item carries <c>ulong</c> / <c>UInt128</c> (kb/Work R10), and its VALUE literal —
-    /// a non-negative source literal of ≤31 digits (ISO §2023:8.3.3.3.2), rendered as <c>…L</c> or <c>Int128.Parse</c> —
-    /// converts exactly.</summary>
-    private static string CarrierInit(string literal, PicInfo pic) =>
-        pic.IsUnsignedWideBinary ? $"(UInt128)({literal})"
-        : pic.IsUnsignedLongBinary ? $"(ulong)({literal})"
-        : literal;
 
     /// <summary>The initial image of a numeric-edited item whose VALUE is NUMERIC — the ONE seed both storage lanes
     /// ask (the record-struct lane, <see cref="InitializerFrom"/>, and the Tier-B / EXTERNAL / BASED / OO-cell image
@@ -270,12 +273,12 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// for this item, so the caller falls to its own alphanumeric / figurative arms.
     /// <para>A FORMAT-2 (LOCALE) item's numeric VALUE has NO compile-time image — §2023:13.18.40.5 GR11 and
     /// §2023:14.6.6 GR6 make the locale the one current AT THE TIME of editing — so its seed is a RUNTIME
-    /// <c>CobolLocaleEdit</c> call (the ONE producer, <see cref="RuntimeApi.LocaleEditCompose"/>; PB64 T6); the
+    /// <c>CobolLocaleEdit</c> call (the ONE producer, <see cref="SeedNodes.LocaleEdit"/>; PB64 T6); the
     /// figurative ZERO counts as the literal zero from 2023 on. A quoted literal falls through to the verbatim store
     /// (§2023:13.18.63.3 SR7: the programmer supplies the edited form). Every other numeric-edited item takes the
     /// compile-time image of <see cref="ValueClauseImage.EditedImageOfNumericValue"/> (§2023:13.18.63.3 SR6; below 2023 a figurative
     /// ZERO is the zero-fill the caller keeps).</para></summary>
-    internal string? NumericEditedValueSeed(DataItem item, PicInfo pic, string raw)
+    internal EmitExpr? NumericEditedValueSeed(EmitBuilder b, DataItem item, PicInfo pic, string raw)
     {
         if (pic.LocaleEdit is not null)
         {
@@ -283,14 +286,15 @@ internal sealed class ValueInitializer(EmitContext ctx)
             return !raw.StartsWith('"') && !raw.StartsWith('\'')
                 && ValueClauseImage.TryParseNumeric(zero ? "0" : raw, out var luv, out int lsc)
                 && (!zero || ctx.Data.DialectLevel >= 2023)
-                ? RuntimeApi.LocaleEditCompose(pic, luv, lsc, item.BlankWhenZero)
+                ? SeedNodes.LocaleEdit(b, pic, luv, lsc, item.BlankWhenZero)
                 : null;
         }
-        return pic.Category is PicCategory.NumericEdited
-            && ValueClauseImage.EditedImageOfNumericValue(ctx.Data.DialectLevel, item, pic, raw) is { } editedImage
-            ? EmitText.CsLiteral(editedImage)
-            : null;
+        return NumericEditedImage(item, pic, raw) is { } editedImage ? SeedNodes.Text(b, editedImage) : null;
     }
+
+    /// <summary>The compile-time edited image of a non-locale numeric-edited item's NUMERIC VALUE (§2023:13.18.63.3 SR6), or null.</summary>
+    internal string? NumericEditedImage(DataItem item, PicInfo pic, string raw) =>
+        pic.Category is PicCategory.NumericEdited ? ValueClauseImage.EditedImageOfNumericValue(ctx.Data.DialectLevel, item, pic, raw) : null;
 
     /// <summary>An ORDINARY (alphanumeric) group's as-if elementary description, taken from the VALUE clause's
     /// OWN rule for that subject — ISO §2023:13.18.63.3 SR4: "If the item is of category alphabetic, alphanumeric,
@@ -323,34 +327,37 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// </list>
     /// The USAGE is NOT this method's business: whether those positions are then PACKED is
     /// <c>ImageInitializer.BooleanImageOf</c>'s single decision.</summary>
-    public string BooleanCarrierOf(string raw, PicInfo pic) =>
-        FigurativeInitializer(raw, pic)
-        ?? AllLiteralInitializer(raw, pic)
-        ?? RuntimeApi.StrStoreBoolean(EmitText.CsLiteral(CobolLiteral.Decode(raw)), $"{pic.Length}",
-                                      justifiedRight: false);
+    public EmitExpr BooleanCarrierOf(EmitBuilder b, string raw, PicInfo pic) =>
+        FigurativeInitializer(b, raw, pic)
+        ?? (AllLiteralValue(raw, pic) is { } all ? SeedNodes.Text(b, all) : null)
+        ?? SeedNodes.BoolStore(b, SeedNodes.Text(b, CobolLiteral.Decode(raw)), pic.Length);
 
-    /// <summary>⛔ THE ONE READER OF A FORMAT-6 <c>ALL literal-1</c> VALUE (ISO §2023:8.3.3.6.2 Format 6, where ALL is
-    /// REQUIRED; §2023:8.3.3.6.4 GR2: the literal repeated to the associated item's size) — the literal repeated to the
-    /// item's <see cref="PicInfo.Length"/> positions, or null when <paramref name="raw"/> is not an ALL-literal or
-    /// the item is numeric (§2023:8.3.3.6.3 SR3 forbids a multi-character literal-1 there; a digit-only ALL on a numeric
+    /// <summary>The characters of a non-numeric item's <c>ALL literal</c> VALUE repeated to its width, or null when <paramref name="raw"/> is none: ⛔ THE ONE READER OF A FORMAT-6
+    /// <c>ALL literal-1</c> VALUE (ISO §2023:8.3.3.6.2 Format 6, where ALL is REQUIRED; §2023:8.3.3.6.4 GR2: the literal repeated to the associated item's size), or null when the item is
+    /// numeric (§2023:8.3.3.6.3 SR3 forbids a multi-character literal-1 there; a digit-only ALL on a numeric
     /// item is the numeric recipe's). It is asked by this initializer, by the boolean carrier AND by
     /// <c>ImageInitializer</c>'s character-image seed — the third asker was missing, so a record that was the base of a
     /// REDEFINES (a Tier-B image-backed record) seeded `PIC X(6) VALUE ALL "."` with the parse text `ALL"."`
     /// instead of six periods (kb/Work PB1910 sibling sweep; the image seed is a second copy of this recipe).</summary>
-    public static string? AllLiteralInitializer(string raw, PicInfo pic) =>
+    internal static string? AllLiteralValue(string raw, PicInfo pic) =>
         pic.Category is not PicCategory.Numeric && FigurativeConstants.Classify(raw).AllLiteral is { } allLit
-            ? EmitText.CsLiteral(EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length))
+            ? EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length)
             : null;
 
-    /// <summary>If <paramref name="raw"/> is a figurative constant, its C# initializer given the receiver's category
-    /// and width; otherwise null (ISO §2023:8.3.3.6; native HIGH/LOW = U+FFFF/U+0000, owner R52).</summary>
-    public string? FigurativeInitializer(string raw, PicInfo pic)
+    /// <summary>If <paramref name="raw"/> is a figurative constant, its initializer given the receiver's category
+    /// and width; otherwise null (ISO §2023:8.3.3.6; native HIGH/LOW = U+FFFF/U+0000, owner R52): a number's zero, else the fill repeated to the width.</summary>
+    public EmitExpr? FigurativeInitializer(EmitBuilder b, string raw, PicInfo pic)
     {
-        if (FigurativeKind(raw) is not { } k) return null;
-        string fillChar = FigurativeLiterals.Fill(k, ctx.Data.Configuration.Collating,
-            IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating);   // the CLASS (kb/Work PB442)
-        return pic.Category is PicCategory.Numeric ? pic.DefaultInitializer : $"new string({fillChar}, {pic.Length})";
+        if (FigurativeFill(raw, pic) is not { } fill) return null;
+        return pic.Category is PicCategory.Numeric ? SeedNodes.NumericZero(b, pic) : SeedNodes.FillRun(b, fill, pic.Length);
     }
+
+    /// <summary>The fill character of a figurative VALUE (null when <paramref name="raw"/> is not one), by the CLASS of the item's picture (kb/Work PB442): the one fill rule.</summary>
+    internal char? FigurativeFill(string raw, PicInfo pic) =>
+        FigurativeKind(raw) is { } k
+            ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.Collating,
+                IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
+            : null;
 
     /// <summary>The figurative KIND of a VALUE text — Formats 1–5, where the word <c>ALL</c> is OPTIONAL
     /// (ISO §2023:8.3.3.6.2) — or null when it is not one of those (a Format-6 <c>ALL literal-1</c> is the literal
@@ -360,9 +367,4 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// operand through <see cref="FigurativeConstants.Classify"/>, THE one classifier the SET store and the
     /// condition test read it through as well (kb/Work PB461).</summary>
     internal static char? FigurativeKind(string raw) => FigurativeConstants.Classify(raw).Kind;
-
-    /// <summary>A numeric VALUE literal as a C# float/double literal for a COMP-1/COMP-2 item. Internal:
-    /// the ONE literal recipe — the group-image codec's float backing seed reuses it (Step D).</summary>
-    internal static string RawValueAsFloat(string raw, PicInfo pic) =>
-        pic.IsSingle ? $"{raw.Trim().TrimStart('+')}f" : $"{raw.Trim().TrimStart('+')}d";   // COMP-1/FLOAT-SHORT → float literal, else double
 }

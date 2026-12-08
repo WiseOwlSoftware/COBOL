@@ -230,8 +230,8 @@ def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any],
     import generate as g
     import inventory_view
     inputs, problems = g.repository_inputs()
-    rc, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
-    if rc != 0:
+    _, reader = g.generate(g.SUITE, inputs, problems, None, echo=False, report=False)
+    if reader.refusals:   # a stale record (reader.stale) leaves every count true
         raise RuntimeError("generate.py refuses the tree; run `generate.py --check` and fix it first")
     schema = inputs.schema
     year = int(edition) + 1900 if len(edition) == 2 else int(edition)

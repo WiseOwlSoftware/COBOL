@@ -71,7 +71,7 @@ internal sealed class _PRG_CHAR_INTRINSICS : ICobolProgram
                     WS_U = CobolString.Store(__sendval6_MOVE, 5);
                     }
 #line (15, 12) - (15, 28) 21 "char_intrinsics.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(WS_R, _P_2, false) + WS_U);
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(WS_R), _P_2, false) + WS_U);
 #line hidden
                     try
                     {
@@ -82,7 +82,7 @@ internal sealed class _PRG_CHAR_INTRINSICS : ICobolProgram
                     catch (CobolSizeError) { }
                     catch (global::System.OverflowException) { }
 #line (17, 12) - (17, 23) 21 "char_intrinsics.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(WS_L, _P_5, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(WS_L), _P_5, false));
 #line (18, 12) - (18, 19) 21 "char_intrinsics.cob"
                     throw new StopRun();
 #line hidden

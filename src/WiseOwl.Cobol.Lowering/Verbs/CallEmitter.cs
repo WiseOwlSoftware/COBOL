@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The CALL / CANCEL / GOBACK / EXIT PROGRAM verb emitter (P7 Step 9m, BATCH-3a — a real collaborator
 /// over the per-unit <see cref="EmitContext"/>; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.9.14 / §2023:14.9.18): the activation
@@ -596,7 +597,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         && a.Mode is CobolPassMode.Content or CobolPassMode.Value
         && a.Formal is { } f
         && NumericLandingPic(f) is { } fp
-            ? RuntimeApi.ArgLandForFormal(built, fp.ProfileInitializer(ctx.SignEncoding), $"{fp.Scale}",
+            ? RuntimeApi.ArgLandForFormal(built, EmitHole.Text(NumProfileTree.Of(fp, ctx.SignEncoding)), $"{fp.Scale}",
                                           fp.EmitType(), ecState.SizeTruncationChecking)
             : built;
 
@@ -625,7 +626,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// §2023:4.3).</summary>
     internal static string? BoundaryProfile(DataItem? item, SignEncoding signEncoding) =>
         item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index
-            ? pp.ProfileInitializer(signEncoding)
+            ? EmitHole.Text(NumProfileTree.Of(pp, signEncoding))
             : null;
 
     /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>, kb/Work PB1040): the same
@@ -675,7 +676,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         return profile is null && length == RuntimeApi.UnstatedBoundaryLength && description is null && landing is null ? null
             : $"new BoundaryItem({profile ?? "null"}"
               + $"{(length == RuntimeApi.UnstatedBoundaryLength ? "" : $", {length}")}"
-              + $"{(description is null ? "" : $", Description: {RuntimeApi.ActivationDescriptionNew(description)}")}"
+              + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
               + $"{(landing is null ? "" : $", Landing: {landing}")})";
     }
 
@@ -702,8 +703,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         int length = a.Place is { } p ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
         string? description = a.Description is not { } d ? null
             : a.Place is RefModPlace slice
-                ? $"({RuntimeApi.ActivationDescriptionNew(d)} with {{ Positions = {OperandText.FieldImage(slice)}.Length }})"
-                : RuntimeApi.ActivationDescriptionNew(d);
+                ? $"({EmitHole.Text(ActivationDescriptionTree.Of(d))} with {{ Positions = {OperandText.FieldImage(slice)}.Length }})"
+                : EmitHole.Text(ActivationDescriptionTree.Of(d));
         return Described(built, length, description);
     }
 
@@ -840,7 +841,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     private string ReturningArgText(Place rp, ActivationDescription? description) =>
         $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RefCarrier(rp)}, {PlaceDescription(rp)}"
         + $"{(BoundaryLength(rp) is var length && length != RuntimeApi.UnstatedBoundaryLength ? $", Length: {length}" : "")}"
-        + $"{(description is null ? "" : $", Description: {RuntimeApi.ActivationDescriptionNew(description)}")}"
+        + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
         // A receiver whose values ride managed slots states its AREA, the storage §2023:14.6.5's delivery places the result
         // in (§2023:14.2.3 GR6 NOTE 1 — "the storage for the returning item is allocated in the activating source unit";
         // kb/Work PB1940): its references cannot cross as characters.
@@ -1338,7 +1339,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// this replaced (digits, scale) spelled only the unsigned digit run and so could not carry a negative
     /// literal's sign to a formal that reads the argument as characters.</summary>
     private static string ValueMeta(SignEncoding signEncoding, int digits, int scale, bool signed) =>
-        new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed).ProfileInitializer(signEncoding);
+        EmitHole.Text(NumProfileTree.Of(new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed), signEncoding));
 
     /// <summary>An accessor carrier over a caller place — the BY REFERENCE / RETURNING aliasing form (design D1:
     /// <c>OverField</c> over the native field; a whole group crosses as its character image, distributed back
@@ -1595,6 +1596,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     public bool EmitGoback(BoundGoback g)
     {
         var w = ctx.Writer;
+        if (TerminationNodes.TryGoback(ctx, dispatch, ec, g, out var before, out var after))
+        {
+            foreach (var node in before) w.Node(node);
+            if (g.ReturningMove is { } returning) move.Emit(returning);
+            foreach (var node in after) w.Node(node);
+            return true;
+        }
         // §2023:14.9.18.4 GR6 — "If a GOBACK statement is executed within the range of a declarative procedure whose
         // USE statement contains the GLOBAL phrase and that USE statement is specified in the same program as
         // the GOBACK statement, the EC-FLOW-GLOBAL-GOBACK exception condition is set to exist." This is the
@@ -1608,13 +1616,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // keeps byte-identical generated source — which also keeps the raise out of an EC-FREE group, whose
         // generated file carries no ExceptionState using.
         if (dispatch.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
-            w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}(\"a GOBACK statement executed "
-                + "within the range of a USE ... GLOBAL declarative procedure of the same program "
-                + "(ISO 14.9.18.4 GR6)\");");
+            w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}({CsLiteral(TerminationNodes.GlobalGobackDetail)});");
         // §2002:14.8.17.3 GR1/GR3 (kb/Work PB5715): a GOBACK in a function, or in a program under a calling element, "operates as if
         // executing" the EXIT FUNCTION / EXIT PROGRAM statement, so it also sets EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2). A
         // GOBACK in a main program operates as STOP (GR2) and sets nothing; `__asCalled` is true in every function activation.
-        EmitFlowGlobalExit("a GOBACK statement operating as an EXIT PROGRAM or EXIT FUNCTION statement", calledOnly: true);
+        EmitFlowGlobalExit(TerminationNodes.GobackAsExit, calledOnly: true);
         // The move was BOUND by CallBinder.BindGoback (kb/Work PB880) into the header's RETURNING item. A RETURNING
         // source with no such item has no move: the binder folded it into Status (the main-program exit status,
         // kb/Work PB4335), emitted below with the written status phrase.
@@ -1648,8 +1654,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (dispatch.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
             return;
         string called = calledOnly ? "__asCalled && " : "";
-        ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}(\"{statement} executed within the range of a "
-            + "USE ... GLOBAL declarative procedure of the same element (ISO §2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2)\");");
+        ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}({CsLiteral(TerminationNodes.GlobalExitDetail(statement))});");
     }
 
     /// <summary>Emit EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2): GR2 — in a program NOT under the control
@@ -1662,7 +1667,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 (kb/Work PB5715): FIRST, like GOBACK's GR6 — the condition exists when the statement
         // is executed, before GR6's return. __asCalled-gated: in a program not under a calling runtime element GR5 treats the statement as
         // CONTINUE and "No exception condition is raised" (§2002:14.8.13.3 GR5, §2014:14.9.13.3 GR5), the more specific rule.
-        EmitFlowGlobalExit("an EXIT PROGRAM statement", calledOnly: true);
+        if (TerminationNodes.TryExitProgram(ctx, dispatch, ec, debug, ep, out var nodes))
+        {
+            foreach (var node in nodes) w.Node(node);
+            return;
+        }
+        EmitFlowGlobalExit(TerminationNodes.ExitProgram, calledOnly: true);
         if (ep.Raising is null)
         {
             using (w.Block("if (__asCalled)   // ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one"))

@@ -3,7 +3,15 @@
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-107]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB6900: NOT PORTABLE. "The implementor specifies the manner in which these boundaries are defined"
+      *> (§1985:VIII.1.3.4, I-O Status = 24), so which key lies beyond the boundaries is the implementor's, and 2 147 483 648
+      *> is beyond them only where the highest relative record number is WiseOwl's 2 147 483 647. A processor whose file
+      *> reaches that key accepts it: GnuCOBOL 3.2.0 answers ABOVE=00 VALID and READ2=00, writes a 25.8 GB file and takes
+      *> 592 to 633 s (the hang guard is 600 s), which is no departure from the text. No portable program names a key
+      *> every conforming implementation refuses. The key range is witnessed by this
+      *> test on WiseOwl and by its declarative sibling; withdrawn from the portable suite, so no second compiler runs it.
       *> kb/Work PB5125 - a random or dynamic WRITE of a relative file whose key is outside the file's boundaries, below 2014:
       *> I-O status 24, the invalid key condition, so the INVALID KEY phrase runs.
       *>

@@ -8,6 +8,8 @@ using WiseOwl.Cobol.Lowering.Verbs;
 namespace WiseOwl.Cobol.Lowering;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
+using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
 /// The PC dispatcher (DESIGN §5; a real collaborator since P7 Step 9n): each paragraph is a
@@ -68,7 +70,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // DEBUG-SUB-1..3 are numeric items (general rule 10: PICTURE S9999 SIGN IS LEADING SEPARATE), image-carried: a numeric use
             // decodes their image through the profile of their description.
             foreach (var sub in bound.DebugSubRegisters ?? [])
-                w.Line($"private static readonly NumProfile {sub.ProfileName} = {sub.Pic!.ProfileInitializer(ctx.SignEncoding)};   // {sub.CobolName}");
+                w.Line($"private static readonly NumProfile {sub.ProfileName} = {EmitHole.Text(NumProfileTree.Of(sub.Pic!, ctx.SignEncoding))};   // {sub.CobolName}");
             w.Line("private DebugCause __dbgCause;   // the transfer-of-control cause of the next debug trigger (default Transfer → SPACES)");
             w.Line("private int __dbgFrom = -1;   // the paragraph (pc) the transfer that set __dbgCause was made from, -1 for none: a section subject runs only for control reaching the section from outside it (§1985:XV.3.2.4 GR3a)");
             w.Line("private bool __dbgStarted;   // this program instance has begun its first execution: START PROGRAM is the first execution only (§1985:XV.3.2.4 GR16)");
@@ -352,7 +354,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // pc-range synthesis wave, so a non-F3-PERFORM unit's array is byte-identical.
         if (decls.Count > 0 || hasF3Perform)
         {
-            w.Line($"{(asLocal ? "" : "private readonly ")}bool[] __useActive = new bool[{decls.Count + f3Handlers}];   // §2023:14.9.49.4 GR2 re-entrancy guards");
+            w.Line($"{(asLocal ? "" : "private readonly ")}bool[] {DispatchState.UseActiveField} = new bool[{decls.Count + f3Handlers}];   // §2023:14.9.49.4 GR2 re-entrancy guards");
             if (ecState.Active)
                 // The EC-model form: __RunUse RETURNS the declarative's resume action (the dispatch result
                 // protocol — EcEmitter): a RESUME statement unwinds via ResumeSignal (§2023:14.9.33; the

@@ -16,7 +16,7 @@ internal sealed class _PRG_CHAR_REDEFINES : ICobolProgram
     internal static readonly NumProfile _P_0 = new NumProfile { Digits = 4, FractionDigits = 0, Signed = false, SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 0 };
     internal static readonly NumProfile _P_1 = new NumProfile { Digits = 4, FractionDigits = 0, Signed = false, SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned, StorageLength = 0 };
     private long WS_A = 0L;   // WS-A
-    private string _redef_WS_G = CobolString.Store((new string(' ', 2) + new string(' ', 2)), 4);   // REDEFINES backing for WS-G
+    private string _redef_WS_G = CobolString.Store(new string(' ', 2) + new string(' ', 2), 4);   // REDEFINES backing for WS-G
 
     public void Call(CobolArg[] __args, CobolArg? __ret)
     {
@@ -50,7 +50,7 @@ internal sealed class _PRG_CHAR_REDEFINES : ICobolProgram
 #line (13, 12) - (13, 28) 21 "char_redefines.cob"
                     WS_A = (long)(CobolNum.Store((Int128)(1234L), 0, _P_0));
 #line (14, 12) - (14, 25) 21 "char_redefines.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(WS_A, _P_1, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(WS_A), _P_1, false));
 #line (15, 12) - (15, 32) 21 "char_redefines.cob"
                     _redef_WS_G = CobolString.WindowInto(_redef_WS_G, (int)(0 + 1), 4, CobolString.Store("WXYZ", 4));
 #line (16, 12) - (16, 30) 21 "char_redefines.cob"

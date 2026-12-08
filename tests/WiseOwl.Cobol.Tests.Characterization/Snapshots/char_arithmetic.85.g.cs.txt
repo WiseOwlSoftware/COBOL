@@ -100,7 +100,7 @@ internal sealed class _PRG_CHAR_ARITHMETIC : ICobolProgram
 #line hidden
                     }
 #line (17, 12) - (17, 20) 21 "char_arithmetic.cob"
-                    global::System.Console.WriteLine(CobolNum.DisplayDecimal(C, _P_2, false));
+                    global::System.Console.WriteLine(CobolNum.DisplayDecimal((Int128)(C), _P_2, false));
 #line (18, 12) - (18, 19) 21 "char_arithmetic.cob"
                     throw new StopRun();
 #line hidden

@@ -38,8 +38,8 @@ pwsh scripts/build-local.ps1 -Priority BelowNormal *> <log>
 
 The driver, `scripts/gate.py` (DESIGN-test-build-ci.md §3.13, §3.14; kb/Work PB4328), holds the worktree's GATE LOCK (a
 second gate in the same worktree is refused), decides the change's LANE (`python scripts/inert_lane.py classify --base
-<rev>`: a change no test reads is the INERT LANE, which runs the audits alone, kb/Work PB2878 — `docs/`, `kb/`, `DEVLOG/` and EVERY `*.md` since kb/Work PB4453: what a document says is the DOC AUDITS audit, never a test; a change whose every other path
-is tooling in `scripts/`, `.github/`, `tools/` or `.claude/` that no compiler test or the build reads — not under
+<rev>`: a change no test reads is the INERT LANE, which runs the audits alone, kb/Work PB2878 — `docs/`, `kb/`, `DEVLOG/` and EVERY `*.md` since kb/Work PB4453, except a path a script self-test reads (kb/Work PB6899: a skill, an agent definition, a brief, the `docs/` data in `TOOLING_READS`): what a document says is the DOC AUDITS audit, never a test; a change whose every other path
+is tooling in `scripts/`, `.github/`, `tools/` or `.claude/` (or a self-test's data under an inert entry) that no compiler test or the build reads — not under
 `lane_classification.py`'s `CODE_READS` — is the TOOLING LANE, which runs the audits with the script self-tests and no slot, build or
 test host, its verdict `TOOLING LANE (kb/Work PB4395)`), starts the audits BESIDE
 everything after them (outside the slot; FAIL-FAST: a red audit known before the slot or the hosts ends the gate in

@@ -1,0 +1,97 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE DISPLAY STATEMENT IS EMIT-TREE NODES (kb/Work PB6892). A DISPLAY whose every operand is a literal, a figurative constant or an elementary item held in its own carrier is
+/// one recorded statement node of family <see cref="EmitFamily.Display"/>, with no hole and no text of its own: the display device's write (§2023:14.9.11.4 GR8, §2023:14.9.11.3 SR2; WITH NO ADVANCING,
+/// GR9) of the operands' characters concatenated (GR1, GR6), each operand in DISPLAY's GR1 device form. A DISPLAY with an operand of another shape (a numeric function's returned value,
+/// a group) keeps the text its emitter writes (kb/Work PB6895), so the same program shows both arms. The Roslyn IL of every program of the oracle is unchanged by the conversion
+/// (PB2116's <c>RoslynIlHash</c>), which is the proof of behaviour; these tests hold the shape.
+/// </summary>
+public sealed class DisplayNodesTests
+{
+    private const string Source = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. DNODES.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   SYSERR IS ERRDEV.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC 9(5)V99 VALUE 12.34.
+               01 S PIC S9(3) VALUE -5.
+               01 W PIC 9(20)V9(4).
+               01 X PIC X(3) VALUE "ABC".
+               01 E PIC ZZ9.99.
+               01 B PIC 1(4) VALUE B"1010".
+               01 F COMP-2 VALUE 1.5.
+               01 G.
+                  05 G1 PIC X(2).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   DISPLAY "A=" A.
+                   DISPLAY S W WITH NO ADVANCING.
+                   DISPLAY X E B F UPON ERRDEV.
+                   DISPLAY SPACE ALL "*" 42.
+                   DISPLAY FUNCTION HIGHEST-ALGEBRAIC(S).
+                   DISPLAY FUNCTION MAX(A S).
+                   DISPLAY G.
+                   STOP RUN.
+        """;
+
+    private static (IReadOnlyList<RecordedOperation> Recorded, string Printed) Lower()
+    {
+        var module = EmitTreeLoweringTests.Lowered(Source, dialect: 2023);
+        var recorded = module.Units.Select(u => u.Body).OfType<UnconvertedStatements>().SelectMany(u => u.Recording).ToList();
+        return (recorded, CSharpPrinter.Print(module));
+    }
+
+    /// <summary>The five DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
+    [Fact]
+    public void EveryDisplayOfTheClass_IsOneDisplayStatementNode_AndNoOtherDisplayIs()
+    {
+        var (recorded, _) = Lower();
+        var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display).ToList();
+        Assert.Equal(5, nodes.Count);
+        Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+    }
+
+    /// <summary>The printed statements: a fixed-point item in the decimal device form (its carrier widened to <c>Int128</c>, B2), an alphanumeric or edited item as its characters,
+    /// a boolean item checked (§2023:14.6.13.2 GR1), a float through its display image, a figurative as one character (§2023:14.9.11.4 GR3) and an <c>ALL literal</c> once, and a mnemonic bound to
+    /// SYSERR writing the standard-error stream; a call the binder folded to a literal shows the temporary its value describes (DOC-A.1-92).</summary>
+    [Fact]
+    public void TheConvertedDisplays_PrintAsTheDevicesWrite()
+    {
+        var (_, printed) = Lower();
+        string[] expected =
+        [
+            "global::System.Console.WriteLine(\"A=\" + CobolNum.DisplayDecimal((Int128)(A), _P_",
+            "global::System.Console.Write(CobolNum.DisplayDecimal((Int128)(S), _P_",
+            "global::System.Console.Error.WriteLine(X + E + CobolBool.Sending(B) + CobolFloat.Display(F));",
+            "global::System.Console.WriteLine(new string(' ', 1) + \"*\" + \"42\");",
+            "global::System.Console.WriteLine(CobolNum.DeviceFunctionText((Int128)(999L), 0, false));",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        Assert.Contains("CobolNum.DisplayDecimal(W, _P_", printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>A numeric function's returned value and a group are not the class: each DISPLAY stays the text its emitter writes (kb/Work PB6895 states why).</summary>
+    [Fact]
+    public void TheOtherDisplays_KeepTheirText()
+    {
+        var (recorded, printed) = Lower();
+        Assert.Contains("FunctionValueField.Max(", printed, StringComparison.Ordinal);
+        Assert.Equal(2, recorded.Count(o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("global::System.Console.WriteLine(", StringComparison.Ordinal)));
+    }
+}

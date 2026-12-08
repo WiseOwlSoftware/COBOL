@@ -66,7 +66,7 @@ def case_04_a_recorded_measurement_loads_feeds_the_baseline_and_is_counted(expec
     results = root / "results.json"
     results.write_text(json.dumps({"tests": [_res("a", "PASS"), _res("b", "FAIL", COMPILE_FAIL)]}), encoding="utf-8",
                        newline="\n")
-    _, written = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, {"a"})
+    _, written, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, {"a"})
     raw, problems = T.load(T.path_of(root, "stub"))
     expect("a recorded measurement loads clean", raw is not None and not problems, str(problems))
     baseline = T.config.load_baseline(root / "baselines" / "stub.json")[0]
@@ -76,10 +76,12 @@ def case_04_a_recorded_measurement_loads_feeds_the_baseline_and_is_counted(expec
                  T.unmet(root, "stub", "85", {"a", "b", "c"}), {"population": 3, "unrecorded": 1, "unclassified": 1})
     expect.equal("no measurement leaves every test unrecorded", T.unmet(root, "none", "85", {"a", "b"}),
                  {"population": 2, "unrecorded": 2, "unclassified": 0})
-    expect("a result outside the population is refused",
-           _raises(lambda: T.record(root, "stub", "85", "stub 1", [results], {"a"}, set())))
-    expect.equal("a test outside the population is a refusal", T.check_tree(root, {"85": {"a"}}),
+    expect.equal("a test outside the population is no refusal of the tree", T.check_tree(root, {"85": {"a"}}), [])
+    expect.equal("but a stale record, which `record` drops (kb/Work PB6900)", T.stale_records(root, {"85": {"a"}}),
                  [("measurements/stub.json", "85 b: no test of the 85 population has this id")])
+    narrow, _, aside = T.record(root, "stub", "85", "stub 1", [results], {"a"}, set())
+    expect.equal("a whole run's result outside the population is set aside, counted and not recorded (PB6903)",
+                 (sorted(narrow["verdicts"]), sorted(narrow["failures"]), aside), (["a"], [], 1))
 
 
 def case_05_a_run_of_some_tests_re_measures_those_and_keeps_the_others(expect):
@@ -91,7 +93,7 @@ def case_05_a_run_of_some_tests_re_measures_those_and_keeps_the_others(expect):
     T.record(root, "stub", "85", "stub 1", [first], {"a", "b", "c"}, set())
     rerun = root / "rerun.json"
     rerun.write_text(json.dumps({"tests": [_res("a", "FAIL", COMPILE_FAIL)]}), encoding="utf-8", newline="\n")
-    body, _ = T.record(root, "stub", "85", "stub 1", [rerun], {"a", "b"}, set())
+    body, _, _ = T.record(root, "stub", "85", "stub 1", [rerun], {"a", "b"}, set())
     expect.equal("the re-run test is re-measured, the other kept, and a test that left the population goes",
                  body["verdicts"], {"a": "FAIL", "b": "FAIL"})
     expect("the kept failure keeps its bucket and the re-run failure has one", set(body["failures"]) == {"a", "b"},
@@ -130,6 +132,18 @@ def case_06_a_malformed_measurement_is_refused(expect):
     ok["editions"]["85"]["failures"]["b"].update(citation="§1989:A.2.9.1")
     (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
     expect("so is one of the 1989 amendment, part of the 85 edition's text", not T.load(planted / "stub.json")[1])
+    # Each edition's failure cites that edition's own text (kb/Work PB6903: the 2002 measurement had no citation to give).
+    ok["editions"]["2002"] = json.loads(json.dumps(ok["editions"]["85"]))
+    ok["editions"]["2002"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("a 2002 failure cites the 2002 text", not T.load(planted / "stub.json")[1], str(T.load(planted / "stub.json")[1]))
+    ok["editions"]["2002"]["failures"]["b"].update(citation="§1985:II.1")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("a 2002 failure citing the 1985 text is refused", bool(T.load(planted / "stub.json")[1]))
+    ok["editions"]["2002"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
+    ok["editions"]["85"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
+    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
+    expect("and an 85 failure citing the 2002 text is refused", bool(T.load(planted / "stub.json")[1]))
 
 
 def case_07_the_population_is_the_tests_naming_a_row_of_the_editions_catalog(expect):

@@ -2128,7 +2128,7 @@
         "1985-GR-VII_2_12_4-2": {"bucket": "compile: syntax error, unexpected EVERY, expecting Literal or Identifier", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.2.12.4 GR2"},
         "1985-GR-VII_3_6_1-p1": {"bucket": "output: VII.3.6@1985-LABEL-RECORDS-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.1.3.5 GRL2.1"},
         "1985-GR-VII_3_8_4-12": {"bucket": "output: VII.3.8@1985-RECORD-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.8.4 GR12"},
-        "1985-GR-VII_4_3_4-12": {"bucket": "output: VII.4.3@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.4.3.4 GR12"},
+        "1985-GR-VII_4_3_4-12": {"bucket": "output: VII.4.3@1985-OPEN-STATEMENT", "cause": "non-portable-test"},
         "1985-GR-VII_4_7_4-16": {"bucket": "output: VII.4.7@1985-WRITE-STATEMENT", "cause": "non-portable-test"},
         "1985-GR-VII_4_7_4-16-external": {"bucket": "output: VII.4.7@1985-WRITE-STATEMENT", "cause": "non-portable-test"},
         "1985-GR-VII_4_7_4-16-plain-first": {"bucket": "output: VII.4.7@1985-WRITE-STATEMENT", "cause": "non-portable-test"},
@@ -2633,6 +2633,31 @@
         "pb957_next_group_control_85": {"bucket": "output: 13.18.37-NEXT-GROUP", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.10.6 GR4"},
         "pb994_sort_merge_keyed_using_giving": {"bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§1985:XI.4.4.4 GR12"},
         "pb995_sort_merge_record_size_ranges": {"bucket": "output: 14.9.24-MERGE", "cause": "non-portable-test"}
+      }
+    },
+    "2002": {
+      "verdicts": {
+        "g2002-default-currency-sign-national-edited": "PASS",
+        "g2002-pic-float-edited-bounds-accepted": "FAIL",
+        "g2sum07_sum_repository_intrinsic_unprefixed": "FAIL",
+        "pb5214-debugging-line-copy-nested-mode": "PASS",
+        "pb5214-debugging-line-copy-nested-no-mode": "PASS",
+        "pb5575-std-arith-argument-rules": "FAIL",
+        "pb5718_numval_family_31_digits_standard": "FAIL",
+        "pb5719_numval_f_three_exponent_digits": "FAIL",
+        "set-index-by-standard-sdidi-amount": "FAIL",
+        "set-index-outside-table-checked": "FAIL",
+        "set-pointer-by-standard-sdidi-amount": "FAIL"
+      },
+      "failures": {
+        "g2002-pic-float-edited-bounds-accepted": {"bucket": "output: 13.16.38@2002-PICTURE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.38.3 GR13"},
+        "g2sum07_sum_repository_intrinsic_unprefixed": {"bucket": "compile: syntax error, unexpected +, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.52.2 SR1"},
+        "pb5575-std-arith-argument-rules": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"},
+        "pb5718_numval_family_31_digits_standard": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"},
+        "pb5719_numval_f_three_exponent_digits": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45 Format 3"},
+        "set-index-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"},
+        "set-index-outside-table-checked": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45 Format 3"},
+        "set-pointer-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.4.2 GR2"}
       }
     }
   }

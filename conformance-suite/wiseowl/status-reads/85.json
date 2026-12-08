@@ -286,7 +286,7 @@
    "verdict": "none"
   },
   "1985-GR-III_2-p245": {
-   "inputs": "bff459b231e2",
+   "inputs": "4bf06de84af6",
    "verdict": "none"
   },
   "1985-GR-III_2-p253": {
@@ -967,10 +967,6 @@
   },
   "1985-GR-VII_4_3_4-11": {
    "inputs": "5af32d8f180e",
-   "verdict": "none"
-  },
-  "1985-GR-VII_4_3_4-12": {
-   "inputs": "bd77d57908a7",
    "verdict": "none"
   },
   "1985-GR-VII_4_3_4-16": {
@@ -3170,7 +3166,7 @@
    "verdict": "use-ends-run"
   },
   "pb1192_relative_write_boundary_85": {
-   "inputs": "ff9023fa95fd",
+   "inputs": "5625a6f57054",
    "verdict": "none"
   },
   "pb1193_global_record_under_local_fd": {
@@ -3234,7 +3230,7 @@
    "verdict": "use-ends-run"
   },
   "pb141_close_forms-use-85": {
-   "inputs": "3330d250150a",
+   "inputs": "222030dbcec5",
    "verdict": "none"
   },
   "pb1456_other_report_counters_85": {
@@ -3262,7 +3258,7 @@
    "verdict": "none"
   },
   "pb235_same_record_area_close": {
-   "inputs": "322200f946fc",
+   "inputs": "f0be90e8319a",
    "verdict": "none"
   },
   "pb2610_go_to_before_conditional": {
@@ -3278,7 +3274,7 @@
    "verdict": "none"
   },
   "pb317_open_no_rewind_85": {
-   "inputs": "94c55df6c900",
+   "inputs": "a887278395f2",
    "verdict": "none"
   },
   "pb3212-external-fd-item-relative-key": {
@@ -3523,10 +3519,6 @@
   },
   "pb5124_release_outside_record_range_85": {
    "inputs": "4d97e98b876c",
-   "verdict": "none"
-  },
-  "pb5125_relative_write_key_range_pre2014": {
-   "inputs": "3f1f5bed54b8",
    "verdict": "none"
   },
   "pb5127_use_before_reporting_sees_crossfoot": {
@@ -4230,7 +4222,7 @@
    "verdict": "use-ends-run"
   },
   "pb6888-report-close-forms-85": {
-   "inputs": "4e956fd7a6cd",
+   "inputs": "d0de75f4819a",
    "verdict": "use-ends-run"
   },
   "pb704_sort_duplicates_in_order_85": {

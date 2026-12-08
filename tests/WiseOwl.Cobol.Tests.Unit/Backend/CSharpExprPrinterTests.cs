@@ -15,6 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend;
 public sealed class CSharpExprPrinterTests
 {
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
+    private static readonly EmitType SingleT = new PrimitiveType(Primitive.Single);
 
     private static string Print(EmitExpr expression) => CSharpExprPrinter.OutsideAnyType.Print(expression);
 
@@ -112,5 +113,24 @@ public sealed class CSharpExprPrinterTests
         Assert.Equal("-5L", Print(b.Constant(Long, -5L)));                                       // a lone constant is not an operand
         Assert.Equal("x - (-5)", Print(b.Binary(BinaryOp.Subtract, b.Load(b.LocalAt(b.NewLocal("x", Int))), b.Constant(Int, -5))));
         Assert.Equal("-5", Print(b.Constant(Int, -5)));
+    }
+
+    /// <summary>Review R1-2 of PB6882: a float constant prints with the <c>f</c> suffix and its shortest round-trip digits, so C# types it as the tree's float, and its
+    /// special values by name; a negative one is no atom, so its negation is <c>-(-1.5f)</c>, never <c>--1.5f</c> (which C# reads as a decrement).</summary>
+    [Fact]
+    public void AFloatConstant_PrintsAsAFloatLiteral_AndANegativeOneIsParenthesizedAsAnOperand()
+    {
+        var b = Builder(out var family);
+        using var scope = family;
+        Assert.Equal("2f", Print(b.Constant(SingleT, 2f)));
+        Assert.Equal("0.1f", Print(b.Constant(SingleT, 0.1f)));
+        Assert.Equal("-1.5f", Print(b.Constant(SingleT, -1.5f)));
+        Assert.Equal("1E+20f", Print(b.Constant(SingleT, 1e20f)));
+        Assert.Equal("float.NaN", Print(b.Constant(SingleT, float.NaN)));
+        Assert.Equal("float.PositiveInfinity", Print(b.Constant(SingleT, float.PositiveInfinity)));
+        Assert.Equal("float.NegativeInfinity", Print(b.Constant(SingleT, float.NegativeInfinity)));
+        Assert.Equal("-(-1.5f)", Print(b.Unary(UnaryOp.Negate, b.Constant(SingleT, -1.5f))));
+        Assert.Equal("-(-0f)", Print(b.Unary(UnaryOp.Negate, b.Constant(SingleT, -0f))));
+        Assert.Equal("-1.5f", Print(b.Unary(UnaryOp.Negate, b.Constant(SingleT, 1.5f))));
     }
 }

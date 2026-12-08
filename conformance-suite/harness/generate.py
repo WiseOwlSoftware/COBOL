@@ -426,6 +426,7 @@ class Reader:
         self.root = root
         self.inputs = inputs
         self.refusals: list[Refusal] = []
+        self.stale: list[Refusal] = []   # a record naming a test no longer held: reported, never a reason to write nothing
         self.cases: list[Case] = []
         self.sources: dict[str, str] = {}
 
@@ -1531,20 +1532,26 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     for path, message in problems:
         reader.refuse(path, 1, message)
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
+    held_suites = suite_ids(reader.cases, inputs.editions)
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
-                                          suite_ids(reader.cases, inputs.editions)):
+                                          held_suites):
         reader.refuse(rel, 1, message)
+    for rel, message in config.stale_records(root, held_suites):
+        reader.stale.append(Refusal(rel, 1, message))
     # The run's own reading of every portable test that declares a file: none may go on past a critical I-O status, which the
     # implementor determines (§3.3, kb/Work PB6883).
     for rel, message in critical_status.check_tree(root, reader.cases, inputs.editions):
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
-    for rel, message in measurements.check_tree(root, measurements.populations(reader.cases, inputs.schema)):
+    held_populations = measurements.populations(reader.cases, inputs.schema)
+    for rel, message in measurements.check_tree(root, held_populations):
         reader.refuse(rel, 1, message)
+    for rel, message in measurements.stale_records(root, held_populations):
+        reader.stale.append(Refusal(rel, 1, message))
+    if echo:
+        for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
+            print(f"  REFUSED {r}")
     if reader.refusals:
-        if echo:
-            for r in sorted(reader.refusals, key=lambda r: (r.path, r.line, r.message)):
-                print(f"  REFUSED {r}")
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
     if out is not None:
@@ -1563,6 +1570,11 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             (out / COMPLETENESS_NAME).write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8", newline="\n")
             print_report(counts)
     suites = sum(1 for c in reader.cases if c.in_suite)
+    if reader.stale:
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) name a test no longer held, over {len(reader.cases)} test(s); "
+              f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
+              f"`measurements.py record` bring them up to date ===")
+        return 1, reader
     print(f"{VERDICT}GREEN — {len(reader.cases)} test(s), {suites} in the suites, none refused"
           f"{'' if out is not None else ' (--check: nothing written)'} ===")
     return 0, reader
@@ -1884,6 +1896,41 @@ def self_test() -> int:
               rc_first == 0 and rc_again == 0 and not (root / "suites" / "85" / "stale.json").exists()
               and json.loads((root / "suites" / "completeness.json").read_text(encoding="utf-8")) != {}
               and (root / "suites" / "wiseowl" / "manifest.json").is_file())
+        # A record naming a test no population holds (a test withdrawn since the record) is reported and the tree is RED,
+        # but the suites are still written: `run.py --record-baseline` needs them to bring the record up to date (kb/Work PB6900).
+        shutil.rmtree(root / "suites")
+        _plant(root, {"measurements/stub.json": json.dumps(
+            {"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}})})
+        rc_stale, stale_reader = generate(root, inputs, [], root / "suites", echo=False)
+        check("arm: a measurement of a test no population holds is a stale record: reported, the tree RED, no refusal",
+              rc_stale == 1 and not stale_reader.refusals
+              and any("85 nobody: no test of the 85 population has this id" in r.message for r in stale_reader.stale),
+              [str(r) for r in stale_reader.refusals + stale_reader.stale][:4])
+        check("arm: ... and the suites are written all the same",
+              (root / "suites" / "85" / "manifest.json").is_file())
+        (root / "measurements" / "stub.json").unlink()
+        # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
+        # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
+        # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).
+        shutil.rmtree(root / "suites")
+        _plant(root, {
+            "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
+            "adapters/stub.json": json.dumps({
+                "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
+                "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
+                "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
+            "baselines/stub.json": json.dumps({"compiler": "stub", "verdicts": {"85": {"nobody": "PASS"}}})})
+        rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
+        check("arm: a baseline entry of a test no suite holds is a stale record: reported against the baseline, the tree "
+              "RED, no refusal",
+              rc_base == 1 and not base_reader.refusals
+              and [r.path for r in base_reader.stale] == ["baselines/stub.json"]
+              and any("85 nobody: no test of the 85 suite has this id" in r.message for r in base_reader.stale),
+              [str(r) for r in base_reader.refusals + base_reader.stale][:4])
+        check("arm: ... and the suites are written all the same (`run.py --record-baseline` reads them)",
+              (root / "suites" / "85" / "manifest.json").is_file())
+        for stub in ("profiles", "adapters", "baselines"):
+            (root / stub / "stub.json").unlink()
         shutil.rmtree(root / "suites")
         (root / "suites").mkdir()
         rc_empty_dir, _ = generate(root, inputs, [], root / "suites", echo=False)
@@ -2077,10 +2124,6 @@ def self_test() -> int:
         "a baseline of no adapter": (
             "baselines/nobody.json", json.dumps({"compiler": "nobody", "verdicts": {"85": {"ok": "PASS"}}}),
             "a baseline of 'nobody', which has no adapter"),
-        "a measurement of a test no population holds": (
-            "measurements/stub.json",
-            json.dumps({"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}}),
-            "85 nobody: no test of the 85 population has this id"),
         "a measurement failure with no cause": (
             "measurements/silent.json",
             json.dumps({"compiler": "silent", "editions": {"85": {"verdicts": {"nobody": "FAIL"}, "failures": {}}}}),

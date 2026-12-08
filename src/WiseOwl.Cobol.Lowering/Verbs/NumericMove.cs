@@ -45,13 +45,9 @@ internal static class NumericMove
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
         if (Sent(ctx, b, tree.Places, sender, target.Item) is not { } value || !tree.Places.TryProfile(target.Item, out var profile)) return false;
-        var stored = Stored(b, value, profile, carrier);
-        if (!senderFirst || !(ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(target)))
-            return tree.Places.TryWrite(target, stored, out statement);
-        var sending = b.NewLocal("__sending", carrier);
-        if (!tree.Places.TryWrite(target, b.Load(b.LocalAt(sending)), out var store)) return false;
-        statement = b.Block(b.LocalDecl(sending, stored), store);
-        return true;
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Stored(b, value, profile, carrier), carrier,
+            v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+        return statement is not null;
     }
 
     /// <summary>The carrier of a receiver of the class, or null (<see cref="NativeCarrier"/>).</summary>
@@ -98,7 +94,7 @@ internal static class NumericMove
     /// <summary>A fixed-point literal's unscaled value and scale, <c>EmitText.UnscaledLit</c>'s pair, carried as <c>EmitText.IntLiteralCore</c> decides: a <c>long</c>
     /// constant, or <c>Int128.Parse</c> of its digits past 18; null for a floating-point literal (its exact value is the SDIDI's, <c>NumericRenderer.LiteralNum</c>) and
     /// for a magnitude past <c>Int128</c> (the unsigned-wide lane, which only a compiler-synthesized literal reaches).</summary>
-    private static NumValue? Literal(EmitBuilder b, string text)
+    internal static NumValue? Literal(EmitBuilder b, string text)
     {
         if (NumericLiteral.IsFloatingPointForm(text) && NumericLiteral.TryParseExact(text, out _, out _)) return null;
         if (!NumericLiteral.TryUnscaledParts(text, out string digits, out int scale)) return null;
