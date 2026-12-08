@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition",
  "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.6-INTERFACE-ID/pb303_as_interface_id_literal",
  "editions": "2002,2014,2023",
- "notes": "kb/Work/PB759.md landed w46i3. Every phrase of the printed format parses: AS literal-1 (PB303), INHERITS [FROM] {interface-name-2}..., and USING {parameter-name-1}... (PB759)."
+ "notes": "kb/Work/PB759.md landed w46i3. Every phrase of the printed format parses: AS literal-1 (PB303), INHERITS [FROM] {interface-name-2}..., and USING {parameter-name-1}... (PB759).",
+ "restricts": "yes",
+ "restricts-by": "general format",
+ "identified-as": "general-format"
 }

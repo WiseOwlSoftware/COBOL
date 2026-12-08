@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB88 (2026-08-18): a bind-time rejection (COBOL1651) through the ONE Reject helper — it was a BoundUnsupported run-time stage on illegal source. The DELIMITER IN and COUNT IN phrases may be specified only if the DELIMITED BY phrase is specified."
+ "notes": "kb/Work PB88 (2026-08-18): a bind-time rejection (COBOL1651) through the ONE Reject helper — it was a BoundUnsupported run-time stage on illegal source. The DELIMITER IN and COUNT IN phrases may be specified only if the DELIMITED BY phrase is specified.",
+ "restricts": "yes",
+ "restricts-by": "may be specified only",
+ "identified-as": "syntax-rule"
 }

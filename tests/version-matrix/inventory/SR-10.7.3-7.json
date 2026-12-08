@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram",
  "test-ref": "conformance:cases/10.7-End-markers/pb988-end-function-name-mismatch; conformance:cases/10.7-End-markers/pb988_end_markers",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB988 LANDED (wave 1015 Z2). cite.py --check 10.7.3 'User-function-name-1 shall be identical to the user-function-name declared in the corresponding FUNCTION-ID paragraph.' OK 7). FUNCTION-ID. PB988F. ... END FUNCTION PB988G. is COBOL2793 (SR7); pb988_end_markers' END FUNCTION pb988f closes PB988F, and FUNCTION PB988F(7) returns 14 (F=14). The END FUNCTION keyword on a PROGRAM-ID unit is §10.6.1's (SourceUnitShape, COBOL2274)."
+ "notes": "kb/Work PB988 LANDED (wave 1015 Z2). cite.py --check 10.7.3 'User-function-name-1 shall be identical to the user-function-name declared in the corresponding FUNCTION-ID paragraph.' OK 7). FUNCTION-ID. PB988F. ... END FUNCTION PB988G. is COBOL2793 (SR7); pb988_end_markers' END FUNCTION pb988f closes PB988F, and FUNCTION PB988F(7) returns 14 (F=14). The END FUNCTION keyword on a PROGRAM-ID unit is §10.6.1's (SourceUnitShape, COBOL2274).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }
