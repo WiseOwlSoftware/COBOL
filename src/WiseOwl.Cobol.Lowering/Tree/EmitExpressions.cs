@@ -298,6 +298,14 @@ public sealed record IsType(EmitExpr Operand, EmitType Tested) : EmitExpr
     public override EmitType Type => new PrimitiveType(Primitive.Boolean);
 }
 
+/// <summary><c>x is null</c>, or with <paramref name="Negated"/> <c>x is not null</c> (kb/Work PB6908): a test of a reference for null that binds no operator (a
+/// <c>string</c>'s <c>==</c> is its <c>op_Equality</c>), the <c>brfalse</c>/<c>brtrue</c> of the CLI. Rule B9: the operand is of a reference type.</summary>
+public sealed record IsNull(EmitExpr Operand, bool Negated) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new PrimitiveType(Primitive.Boolean);
+}
+
 /// <summary><c>x as T</c>: the value as <paramref name="Target"/>, or null.</summary>
 public sealed record AsType(EmitExpr Operand, EmitType Target) : EmitExpr
 {

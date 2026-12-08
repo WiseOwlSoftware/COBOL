@@ -2172,12 +2172,6 @@ internal static class RuntimeApi
     public static string FileStatus(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.Status)}({name})";
 
-    /// <summary>The I-O hook invokes a USE procedure its file's I-O status selected: <paramref name="invocation"/> (statements ending
-    /// in a <c>return</c> or a <c>break</c>) runs inside the selection's scope (<c>CobolFile.UseSelected</c>, the I-O status trace,
-    /// kb/Work PB6883), so the declarative's start names the file and a declined invocation names nothing. A block.</summary>
-    public static string FileUseSelected(string name, string invocation) =>
-        $"{{ var __sel_u = {nameof(CobolFile)}.{nameof(CobolFile.UseSelected)}({name}); try {{ {invocation} }} finally {{ __sel_u.{nameof(UseSelection.End)}(); }} }}";
-
     /// <summary>Terminate the run unit on a fatal I-O status that nothing covers (a file with no FILE STATUS clause
     /// and no applicable USE procedure; A.1 item 103) — <c>CobolFile.TerminateOnUncoveredFatalStatus</c>.
     /// <paramref name="verbLiteral"/> is the statement's name as a C# string literal.</summary>
@@ -3022,7 +3016,7 @@ internal static class RuntimeApi
         + $"{EmitText.CsLiteral(RuntimeAbi.Version.ToString())}, {RuntimeAbi.CallAbi}, {registerBody})";
 
 
-    /// <summary>Mint a per-object instance-file connector key (§2023:9.1.4) — <c>CobolFile.MintInstanceKey</c>.</summary>
+    /// <summary>Mint a per-object instance-file connector key (§2023:9.3.1) — <c>CobolFile.MintInstanceKey</c>.</summary>
     public static string FileMintInstanceKey(string baseKeyLiteral) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.MintInstanceKey)}({baseKeyLiteral})";
 
@@ -3769,7 +3763,6 @@ internal static class RuntimeApi
         public const string DebugCauseTransfer = $"{nameof(DebugCause)}.{nameof(DebugCause.Transfer)}";
         public const string DebugCauseUseProcedure = $"{nameof(DebugCause)}.{nameof(DebugCause.UseProcedure)}";
 
-        public const string DispatchResultForHandledWarning = $"{nameof(DispatchResult)}.{nameof(DispatchResult.ForHandledWarning)}";
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
         public const string DispatchResultIsTransfer = $"{nameof(DispatchResult)}.{nameof(DispatchResult.IsTransfer)}";
         public const string DispatchResultNoHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NoHandler)}";
@@ -3783,7 +3776,6 @@ internal static class RuntimeApi
         public const string ElementReturnReturned = $"{nameof(ElementReturn)}.{nameof(ElementReturn.Returned)}";
 
         public const string ExceptionCatalogIoBit = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IoBit)}";
-        public const string ExceptionCatalogIsEndOfPage = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsEndOfPage)}";
         public const string ExceptionCatalogIsFatalIoStatus = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsFatalIoStatus)}";
         public const string ExceptionCatalogIsIoName = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsIoName)}";
         public const string ExceptionCatalogUnderLevel2 = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.UnderLevel2)}";
@@ -3814,7 +3806,6 @@ internal static class RuntimeApi
         public const string ExceptionStateRunTopFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RunTopFrame)}";
         public const string ExceptionStateSaveChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SaveChecking)}";
         public const string ExceptionStateSet = $"{nameof(ExceptionState)}.{nameof(ExceptionState.Set)}";
-        public const string ExceptionStateSetIo = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetIo)}";
         public const string ExceptionStateSetObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetObject)}";
         public const string ExceptionStateSetPropagating = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagating)}";
         public const string ExceptionStateSetPropagatingLast = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagatingLast)}";
