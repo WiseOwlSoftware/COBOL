@@ -74,14 +74,18 @@ AMBIENT = "ambient"
 DIGESTS_FILE = "oracle-digests.tsv"
 
 _ARG = r'"([^"\\]+)"'
+#: The two theories whose cases the differential carries (the suite's), each in every partition class of the suite.
+_SUITE_CLASS = r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\."
+_SUITE_THEORY = "SuiteTest_IsNoWorseThanItsVerdictAllows"
+_REFUSAL_THEORY = "WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic"
+#: A listed display name of either carried theory, whatever its row (a truncated one too): the cases the conversion
+#: oracle's digests cover, which scripts/preflight.py's compile-through classes leave out (kb/Work PB6936).
+CARRIED_THEORY = re.compile(_SUITE_CLASS + rf"(?:{_SUITE_THEORY}|{_REFUSAL_THEORY})\(")
 #: THE CARRIED FAMILIES: a listed display name -> (family, edition, id). A name no pattern matches exactly (another
 #: theory, a truncated argument `"..."...`) is never carried.
 FAMILIES = (
-    ("suite", re.compile(r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\."
-                         rf"SuiteTest_IsNoWorseThanItsVerdictAllows\(edition: {_ARG}, id: {_ARG}\)"), ("edition", "id")),
-    ("refusal", re.compile(r"WiseOwl\.Cobol\.Tests\.Conformance\.ConformanceSuiteTests_P\d+\."
-                           rf"WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic\(id: {_ARG}, edition: {_ARG}\)"),
-     ("id", "edition")),
+    ("suite", re.compile(_SUITE_CLASS + rf"{_SUITE_THEORY}\(edition: {_ARG}, id: {_ARG}\)"), ("edition", "id")),
+    ("refusal", re.compile(_SUITE_CLASS + rf"{_REFUSAL_THEORY}\(id: {_ARG}, edition: {_ARG}\)"), ("id", "edition")),
 )
 #: The fields of an entry the rule understands, by family: an entry holding any other (a multi-unit test's `build`, a
 #: server test's `servers`, a flagged test's `control` and `line`, a field a later generator adds) is not carried.
