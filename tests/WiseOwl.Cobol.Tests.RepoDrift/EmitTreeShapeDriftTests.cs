@@ -37,14 +37,14 @@ public sealed class EmitTreeShapeDriftTests
         "MethodRef.Name", "FieldRef.Name", "PropertyRef.Name", "Local.Name", "LabelRef.Name", "ParamPlace.Name",
         "ModuleDecl.Name", "TypeDecl.Name", "ConstDecl.Name", "FieldDecl.Name", "MethodDecl.Name", "ParameterDecl.Name", "PropertyDecl.Name",
         "NamedArg.Name", "ParameterDefault.Name", "StringSwitchSection.Values",
-        "UnconvertedStatements.Site", "UnconvertedExpr.Site", "EmitUnit.Name", "EmitUnit.SelfType", "EmitUnit.Types",
+        "UnconvertedStatements.Site", "UnconvertedExpr.Site", "UnconvertedMembers.Site", "EmitUnit.Name", "EmitUnit.SelfType", "EmitUnit.Types",
     };
 
     /// <summary>The members that hold a type outside the rule, as <c>Type.Member</c>: a constant's value (typed by the checker), an optional parameter's default (the metadata's own value, matched against a constant) and the hatch's recording, which is the
-    /// unconverted emitters' text by design and lives only on the two hatch nodes.</summary>
+    /// unconverted emitters' text by design and lives only on the three hatch nodes (a statement run, an expression, and a run of a class body's members, kb/Work PB6902).</summary>
     private static readonly HashSet<string> AllowedExceptions = new(StringComparer.Ordinal)
     {
-        "Constant.Value", "ParameterDefault.Value", "UnconvertedStatements.Recording", "UnconvertedExpr.Recording",
+        "Constant.Value", "ParameterDefault.Value", "UnconvertedStatements.Recording", "UnconvertedExpr.Recording", "UnconvertedMembers.Recording",
     };
 
     /// <summary>The types a member may hold anywhere although they are not of the tree: the COBOL statement a node lies in.</summary>

@@ -7,16 +7,33 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
 /// ⛔ THE C# PRINTER'S DECLARATIONS (kb/Work PB6838, PB6879; DESIGN-emit-tree.md sections 2 and 6): a <see cref="TypeDecl"/> as the C# type it states, member by member, each in the
-/// order the declaration holds them (constants, fields, properties, methods, nested types). The tree states what a declaration IS (kind, access, interfaces, explicit implementation,
+/// order the declaration holds them (<see cref="TypeDecl.Members"/>: declaration order, which C# reads; a run of members still written as text replays in place). The tree states what a declaration IS (kind, access, interfaces, explicit implementation,
 /// initializer); this class states how C# spells it: an access keyword, <c>static</c>, <c>readonly</c> and <c>sealed</c> by the member's own state, an explicit implementation as
-/// <c>Interface.Member</c> with no access, a nullable annotation as <c>?</c>, a get-only property as <c>{ get { … } }</c>. A record struct prints as <c>record struct</c>, whose
+/// <c>Interface.Member</c> with no access, a nullable annotation as <c>?</c>, a get-only property as <c>{ get { … } }</c>, a constructor by its type's simple name. A record struct prints as <c>record struct</c>, whose
 /// <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c> and equality operators the C# compiler synthesizes (rule D8). A body prints through
 /// <see cref="CSharpStmtPrinter"/>, a field's initializer and an attribute's constants through <see cref="CSharpExprPrinter"/>.
 /// </summary>
-internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions)
+internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExprPrinter expressions) : IEmitMemberVisitor<bool>
 {
+    bool IEmitMemberVisitor<bool>.Visit(ConstDecl n) { writer.Line($"{Access(n.Visibility)} const {CSharpTypeText.Of(n.Value.ConstantType)} {n.Name} = {expressions.Print(n.Value)};"); return true; }
+
+    bool IEmitMemberVisitor<bool>.Visit(FieldDecl n) { Field(n); return true; }
+
+    bool IEmitMemberVisitor<bool>.Visit(PropertyDecl n) { Property(n); return true; }
+
+    bool IEmitMemberVisitor<bool>.Visit(MethodDecl n) { Method(n); return true; }
+
+    bool IEmitMemberVisitor<bool>.Visit(ConstructorDecl n) { Constructor(n); return true; }
+
+    bool IEmitMemberVisitor<bool>.Visit(TypeDecl n) { Type(n); return true; }
+
+    /// <summary>The class-body door (kb/Work PB6902): members still written as text, replayed where they stand.</summary>
+    bool IEmitMemberVisitor<bool>.Visit(UnconvertedMembers n) { CSharpPrinter.Replay(n.Recording, writer, expressions); return true; }
+
     /// <summary>Write <paramref name="type"/> and the types nested in it into <paramref name="writer"/>.</summary>
     public static void Print(TypeDecl type, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) => new CSharpDeclPrinter(writer, expressions).Type(type);
+
+    private readonly Stack<string> _typeNames = new();   // the type being printed, innermost on top: a constructor is spelled by its type's simple name
 
     private void Type(TypeDecl type)
     {
@@ -32,11 +49,10 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Line($"{Access(type.Visibility)} {kind} {type.Name}{bases}");
         writer.Line("{");
         writer.Indent();
-        foreach (var c in type.Constants) writer.Line($"{Access(c.Visibility)} const {CSharpTypeText.Of(c.Value.ConstantType)} {c.Name} = {expressions.Print(c.Value)};");
-        foreach (var f in type.Fields) Field(f);
-        foreach (var p in type.Properties) Property(p);
-        foreach (var m in type.Methods) Method(m);
-        foreach (var n in type.Nested) Type(n);
+        // in declaration order, never by kind (kb/Work PB6902): C# numbers the members it synthesizes by their declaring member's position
+        _typeNames.Push(type.Name);
+        foreach (var member in type.Members) member.Accept(this);
+        _typeNames.Pop();
         writer.Outdent();
         writer.Line("}");
     }
@@ -71,6 +87,12 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
             ? $"{result} {CSharpTypeText.Of(via)}.{m.Name}({parameters})"
             : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{result} {m.Name}({parameters})");
         CSharpStmtPrinter.Print(m.Body, writer, expressions);
+    }
+
+    private void Constructor(ConstructorDecl c)
+    {
+        writer.Line($"{Access(c.Visibility)} {_typeNames.Peek()}({string.Join(", ", c.Parameters.Select(Parameter))})");
+        CSharpStmtPrinter.Print(c.Body, writer, expressions);
     }
 
     private string Parameter(ParameterDecl p) =>

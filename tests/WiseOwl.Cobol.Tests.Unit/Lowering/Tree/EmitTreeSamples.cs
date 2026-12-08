@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -27,13 +30,34 @@ internal static class EmitTreeSamples
 
     public static Constant K(EmitBuilder b, int value) => b.Constant(Int, value);
 
+    /// <summary>Every recorded operation of a lowered module, in the order the C# printer writes them: each unit's recording, then the class-body doors
+    /// (<see cref="UnconvertedMembers"/>) of the types the unit prints, member by member and into their nested types (kb/Work PB6902); with the type whose code each stands in.</summary>
+    public static IEnumerable<(RecordedOperation Op, string? SelfType)> RecordedInOrder(EmitModule module)
+    {
+        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        foreach (var unit in module.Units)
+        {
+            foreach (var op in ((UnconvertedStatements)unit.Body).Recording) yield return (op, unit.SelfType);
+            if (unit.Types.IsDefaultOrEmpty) continue;
+            foreach (string name in unit.Types)
+                foreach (var op in DoorsOf(types[name])) yield return (op, name);
+        }
+
+        static IEnumerable<RecordedOperation> DoorsOf(TypeDecl type) => type.Members.SelectMany(m => m switch
+        {
+            UnconvertedMembers door => door.Recording.AsEnumerable(),
+            TypeDecl nested => DoorsOf(nested),
+            _ => [],
+        });
+    }
+
     /// <summary>A type declaration, empty lists by default.</summary>
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,
         ImmutableArray<RuntimeType> interfaces = default, ImmutableArray<ConstDecl> constants = default, ImmutableArray<FieldDecl> fields = default,
         ImmutableArray<MethodDecl> methods = default, ImmutableArray<PropertyDecl> properties = default, ImmutableArray<TypeDecl> nested = default,
-        ImmutableArray<AttributeUse> attributes = default) =>
-        b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces), OrEmpty(constants), OrEmpty(fields), OrEmpty(methods), OrEmpty(properties), OrEmpty(nested),
-            OrEmpty(attributes)));
+        ImmutableArray<AttributeUse> attributes = default, ImmutableArray<ConstructorDecl> constructors = default) =>
+        b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces),
+            [.. OrEmpty(constants), .. OrEmpty(fields), .. OrEmpty(constructors), .. OrEmpty(properties), .. OrEmpty(methods), .. OrEmpty(nested)], OrEmpty(attributes)));
 
     /// <summary>A method declaration whose body is <paramref name="body"/>, or a return of the default of its return type.</summary>
     public static MethodDecl MethodOf(EmitBuilder b, string name, EmitType? returns = null, bool isStatic = false, Visibility visibility = Visibility.Public,
@@ -103,5 +127,22 @@ internal static class EmitTreeSamples
         var run = MethodOf(b, "Run", Int, body: body);
         var type = TypeOf(b, "Prog", methods: [run]);
         return new EmitModule([], b.Stamp(new ModuleDecl("M", [type], [])));
+    }
+
+    /// <summary>The C# of <paramref name="module"/>'s declared types (a module <see cref="Wrap"/> builds names no unit, and the printer prints a type where a unit declares it):
+    /// one unit with no recording declares them all.</summary>
+    public static string PrintDeclared(EmitModule module) =>
+        CSharpPrinter.Print(new EmitModule([new EmitUnit("types", new UnconvertedStatements([], "test") { Origin = EmitFamily.Unconverted }, null,
+            [.. module.Declaration.Types.Select(t => t.Name)])], module.Declaration));
+
+    /// <summary>The ids of the errors Roslyn reports for <paramref name="text"/>, printed C# of a module, compiled as a library against the runtime and the core library: how a
+    /// rule test holds the checker to C# (a module the checker passes compiles clean, and each planted defect is the error the rule table names).</summary>
+    public static List<string> CSharpErrors(string text)
+    {
+        string source = "using WiseOwl.Cobol.Runtime;\nusing System;\nnamespace Cobol.T;\n" + text.Replace("[Expected]", "");
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => MetadataReference.CreateFromFile(p)).ToList();
+        var compilation = CSharpCompilation.Create("Shell", [CSharpSyntaxTree.ParseText(source)], references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable));
+        return [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id)];
     }
 }

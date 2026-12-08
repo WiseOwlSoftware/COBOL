@@ -625,23 +625,28 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// host entry's detached storage of a formal's description (<c>HostEntryEmitter</c>; DESIGN-external-repository
     /// §2023:4.3).</summary>
     internal static string? BoundaryProfile(DataItem? item, SignEncoding signEncoding) =>
-        item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index
-            ? EmitHole.Text(NumProfileTree.Of(pp, signEncoding))
-            : null;
+        BoundaryProfileNode(item, signEncoding) is { } profile ? EmitHole.Text(profile) : null;
+
+    /// <summary>The node of <see cref="BoundaryProfile(DataItem, SignEncoding)"/>: the one rule of which storage states a profile.</summary>
+    internal static EmitExpr? BoundaryProfileNode(DataItem? item, SignEncoding signEncoding) =>
+        item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index ? NumProfileTree.Of(pp, signEncoding) : null;
 
     /// <summary>⛔ THE REGISTERED DESCRIPTION of a unit's RETURNING item (<c>BoundaryItem</c>, kb/Work PB1040): the same
-    /// facts the activating element's <c>CobolArg</c> states for its receiver — <see cref="BoundaryProfile"/> and
-    /// <see cref="BoundaryLength"/> always, and its §2023:14.8.3 <paramref name="description"/> when the unit checks
+    /// facts the activating element's <c>CobolArg</c> states for its receiver — <see cref="BoundaryProfile(Place, SignEncoding)"/> and
+    /// <see cref="BoundaryLength(Place)"/> always, and its §2023:14.8.3 <paramref name="description"/> when the unit checks
     /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>, kb/Work
     /// PB165, PB2403) — emitted at the unit's <c>ProgramRegistry.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
-    /// initiation. Null when it states nothing.</summary>
-    internal string? RegisteredReturning(Place p, ActivationDescription? description) =>
-        RegisteredBoundary(p, ctx.SignEncoding, BoundaryLength(p), description);
+    /// initiation. A node (kb/Work PB6902): every fact is one. Null when it states nothing.</summary>
+    internal EmitExpr? RegisteredReturning(EmitBuilder b, Place p, ActivationDescription? description)
+    {
+        using var family = b.Family(EmitFamily.ParametersAndLinkage);
+        return RegisteredBoundary(b, p.DescribedItem, BoundaryLength(p), description, landing: null);
+    }
 
     /// <summary>⛔ THE REGISTERED DESCRIPTION of one FORMAL (<c>BoundaryItem</c>, kb/Work PB165): what the activated unit
     /// states for a formal so that §2023:14.8.2 has something to compare an argument with at a CALL whose activated program is
     /// located by name at run time — its storage length, measured by the function that measures the activating element's
-    /// argument (<see cref="ArgumentLength"/>), and its <paramref name="description"/>, which the binder built with the builder
+    /// argument (<see cref="ArgumentLength(Place)"/>), and its <paramref name="description"/>, which the binder built with the builder
     /// that describes that argument (<see cref="BoundUnit.FormalDescriptions"/>; kb/Work PB2403), so the two sides cannot
     /// disagree about what they compare — both stated only by a unit that checks EC-PROGRAM-ARG-MISMATCH
     /// (<paramref name="describe"/>; the description is null otherwise). A NUMERIC formal also states its
@@ -651,34 +656,65 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// <see cref="NumericLandingPic"/>. A non-numeric ELEMENTARY formal (<see cref="IsMovedFormal"/>) states its RECORD
     /// BUILDER instead (<c>MoveLanding</c>; kb/Work PB2587) — GR9's "otherwise, a MOVE statement", the receiving half
     /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
-    /// Never null: an element that states nothing is the unstated <c>new BoundaryItem(null)</c>, so the array stays
-    /// positional.</summary>
-    internal string RegisteredFormal(Place p, bool describe, ActivationDescription? description) =>
-        RegisteredBoundary(p, ctx.SignEncoding, describe ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength,
-            description, p.DescribedItem is { } formal ? FormalLanding(formal) : null)
-        ?? RuntimeApi.UnstatedBoundaryItem;
-
-    /// <summary>The registered landing of <paramref name="formal"/> (<c>BoundaryItem.Landing</c>), or null when the crossing
-    /// converts nothing into it: the numeric COMPUTE's carrier or the MOVE's record builder (see
-    /// <see cref="RegisteredFormal"/>).</summary>
-    private string? FormalLanding(DataItem formal)
+    /// <para>Every fact is a node (kb/Work PB6902) except the record builder: <see cref="MovedRecordBuilder.MovedRecord"/> returns C# text over a run-time
+    /// <c>MoveSending</c>, which a node cannot take (kb/Work PB6882 decision 7), so a moved formal's description is text (<see cref="RegisteredFormal.MovedText"/>)
+    /// until that producer is a node (kb/Work PB6882 decision 8). A formal that states nothing has neither, and its registration is the unstated
+    /// <see cref="UnstatedFormal"/>, so the array stays positional.</para></summary>
+    internal RegisteredFormal RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
     {
-        const string sending = "__s";
-        return NumericLandingPic(formal) is { } pic ? RuntimeApi.CarrierLanding(pic.EmitType())
-            : IsMovedFormal(formal) ? RuntimeApi.MoveLandingNew(sending, records.MovedRecord(formal, sending))
+        using var family = b.Family(EmitFamily.ParametersAndLinkage);
+        int length = describe ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
+        var formal = p.DescribedItem;
+        var landingPic = formal is null ? null : NumericLandingPic(formal);
+        if (formal is not null && landingPic is null && IsMovedFormal(formal))
+        {
+            const string sending = "__s";
+            string? profile = BoundaryProfile(formal, ctx.SignEncoding);
+            return new RegisteredFormal(null, $"new BoundaryItem({profile ?? "null"}"
+                + $"{(length == RuntimeApi.UnstatedBoundaryLength ? "" : $", {length}")}"
+                + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
+                + $", Landing: {RuntimeApi.MoveLandingNew(sending, records.MovedRecord(formal, sending))})");
+        }
+        // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
+        EmitExpr? landing = landingPic is { } pic
+            ? b.Convert(b.Load(b.FieldAt(null, RuntimeRefs.CarrierLanding_1.Instance.On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : null;
+        return new RegisteredFormal(RegisteredBoundary(b, formal, length, description, landing), null);
     }
 
-    private static string? RegisteredBoundary(Place p, SignEncoding signEncoding, int length, ActivationDescription? description,
-        string? landing = null)
+    /// <summary>The unstated registered formal, <c>new BoundaryItem(null)</c>: neither compared nor landed, present only so the registered array stays positional.</summary>
+    internal static EmitExpr UnstatedFormal(EmitBuilder b)
     {
-        string? profile = BoundaryProfile(p, signEncoding);
-        return profile is null && length == RuntimeApi.UnstatedBoundaryLength && description is null && landing is null ? null
-            : $"new BoundaryItem({profile ?? "null"}"
-              + $"{(length == RuntimeApi.UnstatedBoundaryLength ? "" : $", {length}")}"
-              + $"{(description is null ? "" : $", Description: {EmitHole.Text(ActivationDescriptionTree.Of(description))}")}"
-              + $"{(landing is null ? "" : $", Landing: {landing}")})";
+        using var family = b.Family(EmitFamily.ParametersAndLinkage);
+        return BoundaryItemNew(b, null, RuntimeApi.UnstatedBoundaryLength, null, null);
     }
+
+    /// <summary>One formal's registered description (<see cref="RegisterFormal"/>): <see cref="Node"/> when every fact is a node, <see cref="MovedText"/> when its landing is the
+    /// MOVE's record builder (text of <see cref="MovedRecordBuilder.MovedRecord"/>), neither when it states nothing.</summary>
+    internal sealed record RegisteredFormal(EmitExpr? Node, string? MovedText)
+    {
+        /// <summary>Whether the formal states anything.</summary>
+        public bool States => Node is not null || MovedText is not null;
+    }
+
+    /// <summary>The <c>BoundaryItem</c> of <paramref name="item"/>'s storage: its profile (<see cref="BoundaryProfileNode"/>), <paramref name="length"/>, <paramref name="description"/> and
+    /// <paramref name="landing"/>, or null when it states none of them.</summary>
+    private EmitExpr? RegisteredBoundary(EmitBuilder b, DataItem? item, int length, ActivationDescription? description, EmitExpr? landing)
+    {
+        var profile = BoundaryProfileNode(item, ctx.SignEncoding);
+        return profile is null && length == RuntimeApi.UnstatedBoundaryLength && description is null && landing is null ? null
+            : BoundaryItemNew(b, profile, length, description is null ? null : ActivationDescriptionTree.Of(description), landing);
+    }
+
+    private static readonly EmitType NullableProfile = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]);
+
+    /// <summary><c>new BoundaryItem(profile, length, description, landing)</c>, every argument positional (the C# printer drops the trailing ones at their defaults).</summary>
+    private static EmitExpr BoundaryItemNew(EmitBuilder b, EmitExpr? profile, int length, EmitExpr? description, EmitExpr? landing) =>
+        b.New(RuntimeRefs.BoundaryItem.New,
+            profile is null ? b.Constant(NullableProfile, null) : b.New(new CtorRef(NullableProfile, [RuntimeRefs.Types.NumProfile]), profile),
+            b.Constant(new PrimitiveType(Primitive.Int32), length),
+            description ?? b.Constant(RuntimeRefs.Types.ActivationDescription, null),
+            landing ?? b.Constant(RuntimeRefs.Types.CarrierLanding, null));
 
     /// <summary>⛔ THE ONE TEST OF WHICH FORMALS §2023:14.2.3 GR9's second regime and GR10 fill by "a COMPUTE statement without
     /// the ROUNDED phrase" — "if the formal parameter is numeric" — and the <c>PicInfo</c> whose profile, scale and CLR

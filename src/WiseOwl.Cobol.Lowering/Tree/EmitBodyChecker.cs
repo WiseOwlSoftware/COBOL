@@ -52,7 +52,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, DisplayClassDecl> _environments;   // the closure environments in scope (shared with the lambdas inside)
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
-    private int _catchDepth;
+    private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
     private StatementSpan? _span;
     private EmitFamily _family;
@@ -273,16 +273,34 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
+    /// <summary>B6 (kb/Work PB6902 review R1-2): <c>throw;</c> stands in a catch body (CS0156; a lambda's body is its own, so a catch around a lambda does not count), and no finally
+    /// stands between it and its nearest catch (CS0724). A fragment's surrounding text may hold the catch, but never undoes a finally the nodes state.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Rethrow n)
     {
-        if (_catchDepth == 0 && !_open) Report(n, "a rethrow outside a catch");
+        if (_handlers.Count > 0 && !_handlers.Peek()) Report(n, "B6: a rethrow stands in a finally (no catch body is nearer to it)");
+        else if (_handlers.Count == 0 && !_open) Report(n, "B6: a rethrow outside a catch");
         _flow = new Flow { Dead = true };
         return default;
     }
 
+    /// <summary>B6 (kb/Work PB6902 review R1-2): a try has a catch or a finally (CS1524); each catch type is <c>System.Exception</c> or a class derived from it, by the runtime's
+    /// metadata (CS0155); and no catch follows an earlier catch with no filter of its type or a base of it, which would catch everything it does first (CS0160). The catch
+    /// variable's type and the filter's are the type rules every value is held to.</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(Try n)
     {
-        if (n.Catches.IsDefaultOrEmpty && n.Finally is null) Report(n, "a try with neither a catch nor a finally");
+        if (n.Catches.IsDefaultOrEmpty && n.Finally is null) Report(n, "B6: a try with neither a catch nor a finally");
+        var classes = new List<(Type Class, bool Filtered)>();
+        foreach (var clause in n.Catches.IsDefault ? [] : n.Catches)
+        {
+            if (RuntimeInterfaceMembers.ExceptionClass(clause.ExceptionType) is not { } caught)
+            {
+                Report(clause, $"B6: the catch type {T(clause.ExceptionType)} is no class derived from Exception");
+                continue;
+            }
+            if (classes.FirstOrDefault(earlier => !earlier.Filtered && earlier.Class.IsAssignableFrom(caught)) is { Class: { } general })
+                Report(clause, $"B6: the catch of {T(clause.ExceptionType)} is unreachable: an earlier catch of {general.FullName} with no filter catches it first");
+            classes.Add((caught, clause.Filter is not null));
+        }
         var entry = _flow.Copy();
         BlockBody(n.Body);
         var result = _flow;
@@ -298,9 +316,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                 _flow.Assigned.Add(variable.Id);
             }
             if (clause.Filter is { } filter) Boolean(clause, Value(filter), "a catch filter");
-            _catchDepth++;
+            _handlers.Push(true);
             BlockBody(clause.Body);
-            _catchDepth--;
+            _handlers.Pop();
             _localScopes.RemoveAt(_localScopes.Count - 1);
             result = Flow.Join(result, _flow);
         }
@@ -308,7 +326,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         {
             _flow = entry.Copy();
             _finallyDepthMarks.Push(_blockLabels.Count);
+            _handlers.Push(false);
             BlockBody(final);
+            _handlers.Pop();
             _finallyDepthMarks.Pop();
             if (_flow.Dead) result = new Flow { Dead = true };
             else if (!result.Dead) result.Assigned.UnionWith(_flow.Assigned);
@@ -508,7 +528,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
-        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
+        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true, OwnConstructorStore(field));
         return place;
     }
 
@@ -785,6 +805,22 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary>B5 (kb/Work PB6902): a method group is a static method whose parameters and return are its delegate's Invoke signature, by the runtime's metadata; a module
+    /// method is held to its declaration (B1).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(MethodGroup n)
+    {
+        ModuleMethod(n, n.Method);
+        if (!n.Method.IsStatic) Report(n, $"B5: the method group {n.Method.Name} is an instance method (the node binds a static method)");
+        if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
+        var signature = RuntimeInterfaceMembers.DelegateSignature(n.DelegateType);
+        if (signature is null) Report(n, $"B5: the method group's delegate type {T(n.DelegateType)} is no runtime delegate");
+        else if (!n.Method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape).SequenceEqual(signature.Value.Parameters)
+            || RuntimeInterfaceMembers.Shape(n.Method.ReturnType) != signature.Value.Return)
+            Report(n, $"B5: the method {EmitDeclarationChecker.Signature(n.Method.Name, n.Method.ParameterTypes)}:{T(n.Method.ReturnType)} does not fit its delegate's "
+                + $"({string.Join(", ", signature.Value.Parameters)}):{signature.Value.Return}");
+        return n.Type;
+    }
+
     EmitType IEmitExprVisitor<EmitType>.Visit(UnconvertedExpr n) => n.Type;
 
     // ── rules ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -798,11 +834,20 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     // ── B1: a body names a module member as the module declares it ─────────────────────────────────────────────────────────────────────────────
 
-    private TypeDecl? ModuleDeclOf(EmitType declaring) => declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) ? decl : null;
+    /// <summary>The declaration B1 holds a reference into <paramref name="declaring"/> to, or null when there is none to hold it to: no module type, or one whose class-body
+    /// door (<see cref="UnconvertedMembers"/>, kb/Work PB6902) may declare the member as text the checker cannot see.</summary>
+    private TypeDecl? ModuleDeclOf(EmitType declaring) =>
+        declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) && !decl.HasUnconvertedMembers ? decl : null;
+
+    /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c> (kb/Work PB6902): the one store to a
+    /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
+    private bool OwnConstructorStore(FieldPlace field) =>
+        _method is { Name: ConstructorDecl.MetadataName } && !_isLambda && !field.Field.IsStatic && field.Instance is Load { Place: ThisPlace }
+        && field.Field.DeclaringType is ModuleType m && m.QualifiedName == _selfType;
 
     /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
-    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field (the node set declares no constructor).</summary>
-    private void ModuleField(EmitNode at, FieldRef field, bool writes)
+    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field outside a constructor of its type through <c>this</c>.</summary>
+    private void ModuleField(EmitNode at, FieldRef field, bool writes, bool inOwnConstructor = false)
     {
         if (ModuleDeclOf(field.DeclaringType) is not { } decl) return;
         if (decl.Constants.Any(c => c.Name == field.Name)) { Report(at, $"B1: constant '{field.Name}' is read through a field reference (a use of a constant is the Constant)"); return; }
@@ -810,7 +855,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (declared is null) Report(at, $"B1: {T(field.DeclaringType)} declares no field '{field.Name}'");
         else if (!EmitTypeText.Same(declared.Type, field.Type) || declared.IsStatic != field.IsStatic)
             Report(at, $"B1: field '{field.Name}' is declared {Static(declared.IsStatic)}{T(declared.Type)}, referenced as {Static(field.IsStatic)}{T(field.Type)}");
-        else if (writes && declared.IsReadOnly) Report(at, $"B1: readonly field '{field.Name}' is written (the module declares no constructor)");
+        else if (writes && declared.IsReadOnly && !inOwnConstructor) Report(at, $"B1: readonly field '{field.Name}' is written outside a constructor of its type through this");
     }
 
     /// <summary>A method reference into a module type names a declared method, or a property's getter, of its exact signature and staticness.</summary>
@@ -838,12 +883,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
     }
 
-    /// <summary>A constructor of a module type is the parameterless one C# gives a sealed class or a record struct; a static class has none.</summary>
+    /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
+    /// a sealed class or a record struct; a static class has none (kb/Work PB6902).</summary>
     private void ModuleCtor(EmitNode at, CtorRef ctor)
     {
         if (ModuleDeclOf(ctor.DeclaringType) is not { } decl) return;
-        if (decl.Kind == TypeDeclKind.StaticClass || !ctor.ParameterTypes.IsEmpty)
-            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a sealed class or record struct has only the parameterless one, a static class none");
+        var declared = decl.Constructors;
+        bool exists = decl.Kind != TypeDeclKind.StaticClass && (declared.IsEmpty
+            ? ctor.ParameterTypes.IsEmpty
+            : declared.Any(c => c.Parameters.Length == ctor.ParameterTypes.Length && c.Parameters.Zip(ctor.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second))));
+        if (!exists)
+            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a type has the constructors it declares, a sealed class or record struct that declares none the parameterless one, a static class none");
     }
 
     private static string Static(bool isStatic) => isStatic ? "static " : "";
@@ -880,7 +930,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         PrimitiveType p => p.Kind == Primitive.Object,
         ArrayType => true,
-        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass
+        ModuleType m => _types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.SealedClass && !decl.HasUnconvertedMembers
             && !decl.Methods.Any(x => x.Name is "op_Equality" or "op_Inequality"),
         _ => false,
     };

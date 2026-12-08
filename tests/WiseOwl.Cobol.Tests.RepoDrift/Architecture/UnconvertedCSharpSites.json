@@ -48,8 +48,6 @@
     "WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter.EmitCallBody(BoundUnit, List<HostEntryEmitter.Item>, HostEntryEmitter.Item, CodeWriter)",
     "WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter.EmitEntry(BoundUnit, string, CodeWriter)",
     "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitEntryWrapper(IReadOnlyList<BoundUnit>, BoundUnit, CodeWriter, bool, ModuleNamespace, CallEmitter)",
-    "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitMain(BoundUnit, CodeWriter, bool)",
-    "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitModuleRegistrar(IReadOnlyList<BoundUnit>, CodeWriter, ModuleNamespace, CallEmitter)",
     "WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter)",
     "WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitRunGlobalUse(BoundUnit, CodeWriter)",
     "WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter.Emit(BoundCompilation, string, string)",

@@ -260,6 +260,8 @@ WiseOwl.Cobol.Runtime.ConformanceClauses.UniversalInvoke.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGeneral.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthGroups.get -> string!
 WiseOwl.Cobol.Runtime.ConformanceClauses.VariableLengthMatching.get -> string!
+WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute
+WiseOwl.Cobol.Runtime.CorrectlyRoundedAttribute.CorrectlyRoundedAttribute() -> void
 WiseOwl.Cobol.Runtime.DebugCause.MergeOutput = 6 -> WiseOwl.Cobol.Runtime.DebugCause
 WiseOwl.Cobol.Runtime.DebugCause.SortInput = 4 -> WiseOwl.Cobol.Runtime.DebugCause
 WiseOwl.Cobol.Runtime.DebugCause.SortOutput = 5 -> WiseOwl.Cobol.Runtime.DebugCause
@@ -1711,6 +1713,7 @@ static WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.operator ==(WiseOwl.Co
 static WiseOwl.Cobol.Runtime.ReturningConformance.ActiveClassReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
+static WiseOwl.Cobol.Runtime.RunUnit.TryRunAmbientFree(System.Action! body) -> bool
 static WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi.get -> int
 static WiseOwl.Cobol.Runtime.SetAmount.Land(WiseOwl.Cobol.Runtime.CobolDec amount, out System.Int128 whole) -> WiseOwl.Cobol.Runtime.SetAmountLanding
 static WiseOwl.Cobol.Runtime.SetIndexTableRange.AugmentWithinTable(long index, System.Int128 amount, bool down, long highest, string! detail) -> long

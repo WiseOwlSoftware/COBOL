@@ -31,6 +31,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             + (d.Init is { } init ? $" = {expressions.Target(init)};" : ";"),
         Return r => r.Value is { } value ? $"return {expressions.Target(value)};" : "return;",
         Throw t => $"throw {expressions.Print(t.Exception)};",
+        Rethrow => "throw;",
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 
@@ -93,9 +94,21 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitStmtVisitor<bool>.Visit(Throw n) { Simple(n); return true; }
 
-    bool IEmitStmtVisitor<bool>.Visit(Rethrow n) => throw Unbuilt(n);
+    bool IEmitStmtVisitor<bool>.Visit(Rethrow n) { Simple(n); return true; }
 
-    bool IEmitStmtVisitor<bool>.Visit(Try n) => throw Unbuilt(n);
+    /// <summary><c>try { … }</c>, each <c>catch (Type name) when (filter) { … }</c> in order, then <c>finally { … }</c> (kb/Work PB6902).</summary>
+    bool IEmitStmtVisitor<bool>.Visit(Try n)
+    {
+        Braced("try", n.Body);
+        foreach (var c in n.Catches)
+        {
+            string variable = c.Variable is { } v ? " " + v.Name : "";
+            string filter = c.Filter is { } f ? $" when ({expressions.Print(f)})" : "";
+            Braced($"catch ({CSharpTypeText.Of(c.ExceptionType)}{variable}){filter}", c.Body);
+        }
+        if (n.Finally is { } final) Braced("finally", final);
+        return true;
+    }
 
     /// <summary>A COBOL statement boundary: the writer maps the lines of the body to the statement's span. The body's statements are written at the scope's own
     /// indentation (the scope is no C# block).</summary>
