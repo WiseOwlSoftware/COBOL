@@ -191,6 +191,9 @@ public sealed class EmitDeclarationRulesTests
         { "B7i", "a case guard is a constant" },
         { "B7j", "a case guard is a constant" },
         { "B7k", "a string switch's value is the null literal" },
+        { "B10", "a span element" },
+        { "B10b", "which is no primitive integral type" },
+        { "B10c", "a span element is no constant" },
         { "B9", "a null test of a value of type int, which is no reference" },
         { "B9b", "a null test of the null literal" },
         { "B9c", "a null test of a lambda, which is no value" },
@@ -362,6 +365,12 @@ public sealed class EmitDeclarationRulesTests
         "B7k" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, null), [b.StringSection(["F"], b.Block())]))),
         // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null, nor a record struct), and a value: not the null literal (CS8117), no
         // lambda or method group (CS0837; review R1-4)
+        // B10 (kb/Work PB6912): a span of constants holds constants of its element type (CS0029: a string in a ReadOnlySpan<int>)
+        "B10" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Constant(Str, "a")), b.SpanInit(Int))))),
+        // B10's other two parts (review round 1 of step 4a, R1-2): C# admits both, so they are the node set's contract that a span is constant integral data, held by the checker alone
+        "B10b" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Constant(Str, ""), b.SpanInit(Str, b.Constant(Str, "a")), b.SpanInit(Int))))),
+        "B10c" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.CobolVarGroup.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)))), b.SpanInit(Int)))),
+            fields: b => [FieldOf(b, "count", Int)]),
         "B9" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Int, 1)))), ret: Bool),
         "B9b" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Str, null)))), ret: Bool),
         "B9c" => Wrap(b => b.Block(b.Return(b.IsNull(b.Lambda(null, [], b.Block(b.Return(K(b, 1))), FuncOfInt, isStatic: true)))), ret: Bool),
@@ -448,6 +457,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B7i", "CS8120")]
     [InlineData("B7j", "CS8120")]
     [InlineData("B7k", "CS8119")]
+    [InlineData("B10", "CS0029")]
     [InlineData("B9", "CS0037")]
     [InlineData("B9b", "CS8117")]
     [InlineData("B9c", "CS0837")]

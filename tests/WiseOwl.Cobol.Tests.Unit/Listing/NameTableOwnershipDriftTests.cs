@@ -70,7 +70,7 @@ public sealed class NameTableOwnershipDriftTests
     /// members the extract made internal so the binder can call them; their strings are the entry being defined and the
     /// diagnostic's words, and their operand is the parser context.)</summary>
     private const int StringMembersCeiling = 133;
-    private const int ComparisonsCeiling = 92;
+    private const int ComparisonsCeiling = 93;   // PB6912: CarrierTypes.Of maps the universal object reference to the runtime root, the twin of OoEmitter.OoReturnClrType's comparison
 
     /// <summary>Where every run writes its findings, one per line.</summary>
     private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, "name-table-ownership.measured.txt");

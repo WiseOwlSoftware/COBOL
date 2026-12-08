@@ -8,7 +8,7 @@
   "longer fails. Repair a citation, then rewrite this file with",
   "`python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an entry)."
  ],
- "count": 1738,
+ "count": 1735,
  "entries": [
   {
    "file": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
@@ -5528,20 +5528,6 @@
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
-   "line": 148,
-   "citation": "§2023:14.2.3",
-   "kind": "designator-not-canonical",
-   "reason": "the parentheses around the designator do not balance in its string"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
-   "line": 149,
-   "citation": "§2023:14.9.4.4",
-   "kind": "designator-not-canonical",
-   "reason": "the parentheses around the designator do not balance in its string"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs",
    "line": 271,
    "citation": "§2023:14.2.3",
    "kind": "designator-not-canonical",
@@ -5560,13 +5546,6 @@
    "citation": "§2023:13.18.38.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
-   "line": 170,
-   "citation": "§2023:14.2.3",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
    "file": "src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
