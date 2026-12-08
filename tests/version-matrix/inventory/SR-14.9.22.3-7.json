@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckInspectCharactersReplacement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
  "test-ref": "conformance:cases/14.9.22-INSPECT/pb1127-inspect-constant-name-characters-by",
  "editions": "85,2002,2014,2023",
- "notes": "LANDED kb/Work PB1127. CHARACTERS BY a two-character constant-name draws SR7's COBOL0846 (it drew COBOL1639 'not defined'); a spelled two-character literal was already refused."
+ "notes": "LANDED kb/Work PB1127. CHARACTERS BY a two-character constant-name draws SR7's COBOL0846 (it drew COBOL1639 'not defined'); a spelled two-character literal was already refused.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

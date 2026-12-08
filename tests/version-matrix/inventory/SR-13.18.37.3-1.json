@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindNextGroupClauses",
  "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-exceeds-page-limit",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB957. Integer-1/integer-2 beyond the page limit (or 9999 unpaged) draws COBOL2284; 'shall be unsigned' holds by the grammar (integerLiteral carries no sign, and SR2's + is the relative operator). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Reports.cs#BindNextGroupClauses (kb/Work PB2357 split DataBinder.Reports.cs: the same code, unchanged, now lives in ReportSectionBinder.cs (the binder), ReportModel.cs (the model types) and ReportScope.cs (the visible-report lookups))"
+ "notes": "kb/Work PB957. Integer-1/integer-2 beyond the page limit (or 9999 unpaged) draws COBOL2284; 'shall be unsigned' holds by the grammar (integerLiteral carries no sign, and SR2's + is the relative operator). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Reports.cs#BindNextGroupClauses (kb/Work PB2357 split DataBinder.Reports.cs: the same code, unchanged, now lives in ReportSectionBinder.cs (the binder), ReportModel.cs (the model types) and ReportScope.cs (the visible-report lookups))",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }

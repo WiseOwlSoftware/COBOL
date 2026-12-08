@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#AdmitFormal",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb1145-procedure-header-formal-repeated; conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1145: one header screen for the program / function and the method arm - a repeated formal, or a REDEFINES / BASED formal, is COBOL2648."
+ "notes": "kb/Work PB1145: one header screen for the program / function and the method arm - a repeated formal, or a REDEFINES / BASED formal, is COBOL2648.",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
 }
