@@ -77,7 +77,7 @@ public class CacheBenchmarks
     {
         int acc = 0;
         var c = _warm;
-        for (int i = 0; i < Short.Length; i++) acc += c.GetKey(Short[i]).LevelCount;
+        for (int i = 0; i < Short.Length; i++) acc += c.GetKey(Short[i]).Primary.Count;
         return acc;
     }
 
@@ -87,7 +87,7 @@ public class CacheBenchmarks
     {
         int acc = 0;
         var c = Collator.Root;
-        for (int i = 0; i < Short.Length; i++) acc += c.GetKey(Short[i]).LevelCount;
+        for (int i = 0; i < Short.Length; i++) acc += c.GetKey(Short[i]).Primary.Count;
         return acc;
     }
 
@@ -97,7 +97,7 @@ public class CacheBenchmarks
     {
         int acc = 0;
         var c = _warmLong;
-        for (int i = 0; i < _long.Length; i++) acc += c.GetKey(_long[i]).LevelCount;
+        for (int i = 0; i < _long.Length; i++) acc += c.GetKey(_long[i]).Primary.Count;
         return acc;
     }
 
@@ -110,7 +110,7 @@ public class CacheBenchmarks
         var c = _churn;
         int start = _uniqueCursor;
         _uniqueCursor = (start + Ops) & 0xFFFF;
-        for (int i = 0; i < Ops; i++) acc += c.GetKey(_uniqueShort[(start + i) & 0xFFFF]).LevelCount;
+        for (int i = 0; i < Ops; i++) acc += c.GetKey(_uniqueShort[(start + i) & 0xFFFF]).Primary.Count;
         return acc;
     }
 
@@ -121,7 +121,7 @@ public class CacheBenchmarks
         int acc = 0;
         var c = _disabled;
         int start = _uniqueCursor;
-        for (int i = 0; i < Ops; i++) acc += c.GetKey(_uniqueShort[(start + i) & 0xFFFF]).LevelCount;
+        for (int i = 0; i < Ops; i++) acc += c.GetKey(_uniqueShort[(start + i) & 0xFFFF]).Primary.Count;
         return acc;
     }
 
