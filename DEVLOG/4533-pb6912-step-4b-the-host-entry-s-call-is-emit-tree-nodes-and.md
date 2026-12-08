@@ -1,4 +1,4 @@
-## PB6912 step 4b: the host entry's Call is emit-tree nodes, and P2 is complete
+## Entry 4533 — 2026-12-08 13:18 PST — PB6912 step 4b: the host entry's Call is emit-tree nodes, and P2 is complete
 
 **The mechanism.** `HostEntryEmitter.CallBuilder` builds `Call` as a `MethodDecl`.
 - **Parameters.** By `ref` for BY REFERENCE. `Nullable<T>` or a nullable reference for OPTIONAL. Each carries its repository
@@ -57,3 +57,4 @@
 
 **Stop rule.** This step's `git diff -w` of `src` is 335 added and 202 deleted lines. PB6838 P2 is complete: the program shell,
 the registrar, the USE tiers and the host entry class are all nodes.
+
