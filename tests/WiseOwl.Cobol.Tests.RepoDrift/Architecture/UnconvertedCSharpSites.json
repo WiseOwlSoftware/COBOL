@@ -41,7 +41,6 @@
     "WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#EmitContext.SendOnce(string, int, string)",
     "WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchState.EmitDebugCause(CodeWriter, string, int, PcRange?)",
     "WiseOwl.Cobol.Lowering/GroupAtomTable.cs#GroupAtomTable.Emit(CodeWriter)",
-    "WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter.Emit(IReadOnlyList<BoundUnit>, IEnumerable<string>, CodeWriter)",
     "WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter.EmitCallBody(BoundUnit, List<HostEntryEmitter.Item>, HostEntryEmitter.Item, CodeWriter)",
     "WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter.EmitEntry(BoundUnit, string, CodeWriter)",
     "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitEntryWrapper(IReadOnlyList<BoundUnit>, BoundUnit, CodeWriter, bool, ModuleNamespace, CallEmitter)",
