@@ -2267,13 +2267,14 @@ On PB6912's step-4a diff that is 200 of 201 governing classes, about 600 s of cl
 the classes it leaves to the gate by name, and one verdict line over both sets. This is the implementer's helper only: the
 gate's own preflight stays the declared classes under their budget, because the gate runs the whole population anyway.
 
-**On a compiler change it also runs the compile-through classes (kb/Work PB6936).** Many Conformance classes compile a
+**On a change the Conformance target reads, it also runs the compile-through classes (kb/Work PB6936).** Many Conformance classes compile a
 program held in their own source: ExternalRepositoryResolutionTests, the NIST differential, the version matrix, the
 differential classes. No drift index names them for the compiler code they reach, and the conversion oracle reads only the
 suite. PB6912 step 4b reported READY on the oracle, its targeted tests and the preflight, and its first whole gate was RED on
 REPO-11 (PB6927): a whole re-gate, a slot wait and a review round. So when the committed diff holds a path the Conformance
-target's program differential classes `program` (`compiler_paths`: build_targets.json's `differential`, src/ less the
-runtime, never a hand list), `preflight.py` lists the built Conformance assembly after the build (`Host.listing`, the gate's
+target reads that its program differential does not class `case` (`reaching_paths`: build_targets.json's `differential`,
+never a hand list; the compiler, the runtime its programs run on, the harness and the build all trigger, because the
+oracle's digests leave the runtime out, review R1-1), `preflight.py` lists the built Conformance assembly after the build (`Host.listing`, the gate's
 own, so a class the branch adds is in it) and runs every listed class (`compile_through`) except two kinds:
 - the suite's partition classes, whose every case is one of the two theories the program differential carries
   (`gate_differential.CARRIED_THEORY`, the one statement of them);
