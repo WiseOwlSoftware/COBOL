@@ -63,7 +63,9 @@ internal sealed class PeerLink
         }
         if (Interlocked.Exchange(ref _ended, 1) == 0)
         {
-            Dispose();
+            // The pump's thread has no caller: a stream that throws as it is dropped must still post the end, and nothing here may leave the thread (kb/Work PB6887).
+            try { Dispose(); }
+            catch (Exception) { /* the link is over either way; the LinkLost below is the one report */ }
             _post(new LinkLost(Id));
         }
     }

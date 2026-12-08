@@ -227,6 +227,15 @@ internal sealed class LiveProcess : IDisposable
         return _process.ExitCode;
     }
 
+    /// <summary>Wait as <see cref="WaitForExit"/> does and assert the exit code. A different code fails with the program's stderr in the message (kb/Work PB6887): an exit
+    /// assertion over the bare code loses the <c>Unhandled exception</c> text the CLR wrote before it aborted the process (134 on Linux), and an intermittent abort at exit
+    /// would then never name its exception.</summary>
+    public void ExpectExit(int expected = 0)
+    {
+        int code = WaitForExit();
+        Xunit.Assert.True(code == expected, $"'{_command}' exited with {code}, expected {expected}; stderr:{Environment.NewLine}{Stderr}");
+    }
+
     /// <summary>End the program as a crash would: the process and its descendants are killed, with no CLOSE, no
     /// run-unit termination and no flush. Returns once the operating system has reaped it, so every handle and
     /// lock it held is released.</summary>

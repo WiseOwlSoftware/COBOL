@@ -345,6 +345,27 @@ public sealed class SocketTransportTests : IDisposable
         Assert.Equal("RINGS", Assert.IsType<BellRung>(Next(bell, bellWake)).Spelling);
     }
 
+    [Fact]
+    public void AnAcceptFailureOfAnyTypeLeavesTheServerAccepting()
+    {
+        // kb/Work PB6887: the accept loop caught a named few exception types; any other left its thread unhandled, and the CLR aborts the whole process for that (134 on Linux).
+        var (server, serverWake, serverRun) = Run();
+        var (requestor, _, _) = Run();
+        using var failed = new ManualResetEventSlim(false);
+        var accept = server.AcceptSocketAsync;
+        int calls = 0;
+        server.AcceptSocketAsync = (socket, token) =>
+        {
+            if (Interlocked.Increment(ref calls) != 1) return accept(socket, token);
+            failed.Set();
+            throw new NotSupportedException("an accept failure of a type the loop did not name");
+        };
+        server.Publish(Server("ANYFAIL", serverRun));
+        Assert.True(failed.Wait(Guard), "the accept never failed");
+        Assert.Equal(ConnectOutcome.Connected, requestor.Connect(Server("ANYFAIL", serverRun)).Outcome);
+        Assert.IsType<LinkAccepted>(Next(server, serverWake));
+    }
+
     /// <summary>An accept that delivers a socket nothing can adopt (it is not connected, so a stream over it is an <see cref="IOException"/>) once and then is
     /// <paramref name="accept"/>, the transport's own.</summary>
     private static Func<Socket, CancellationToken, ValueTask<Socket>> DeliversAnUnadoptableSocketOnce(Func<Socket, CancellationToken, ValueTask<Socket>> accept, Action delivered,

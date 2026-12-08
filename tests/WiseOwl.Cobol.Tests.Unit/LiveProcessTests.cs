@@ -39,6 +39,21 @@ public sealed class LiveProcessTests
         Assert.Equal(lines[0], unread.ExpectLine());                                  // and the line is still there for the step that asks
     }
 
+    [Fact]
+    public void AnExitCodeThatIsNotExpectedFailsWithTheProgramsStderr()
+    {
+        // kb/Work PB6887: a messaging server that aborted at exit (134) lost the exception text the CLR wrote, because the assertion saw only the code.
+        var psi = new ProcessStartInfo("git");
+        psi.ArgumentList.Add("no-such-pb6887");
+        using var failing = LiveProcess.Start(psi);
+        var failure = Assert.ThrowsAny<Exception>(() => failing.ExpectExit());
+        Assert.Contains("expected 0", failure.Message);
+        Assert.Contains("stderr:", failure.Message);
+        Assert.Contains("no-such-pb6887", failure.Message);                 // the program's own stderr text names what it refused
+        using var ok = StartRuntimeLister();
+        ok.ExpectExit();
+    }
+
     /// <summary>A planted start: what its attempt reports, and whether the policy disposed (killed) it.</summary>
     private sealed class PlantedStart(LiveProcess.FirstLine first) : IDisposable
     {
