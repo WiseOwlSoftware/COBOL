@@ -138,7 +138,7 @@ public static class __CobolModule
     }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-CONDITIONALS", "CHAR-CONDITIONALS", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_CONDITIONALS()), null, 0);
+        ProgramRegistry.Register("CHAR-CONDITIONALS", "CHAR-CONDITIONALS", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_CONDITIONALS()), formalCount: 0);
     }
 }
 internal static class Program

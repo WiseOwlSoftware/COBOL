@@ -125,7 +125,7 @@ public static class __CobolModule
     }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-GROUP-MOVE", "CHAR-GROUP-MOVE", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_GROUP_MOVE()), null, 0);
+        ProgramRegistry.Register("CHAR-GROUP-MOVE", "CHAR-GROUP-MOVE", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_GROUP_MOVE()), formalCount: 0);
     }
 }
 internal static class Program

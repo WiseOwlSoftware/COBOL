@@ -14,7 +14,9 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// ⛔ THE MIGRATION HATCH ONLY SHRINKS (kb/Work PB6838 decision 7, PB6848; DESIGN-emit-tree.md §5; the plan's section 2.5). A Roslyn semantic walk over
 /// <c>src/WiseOwl.Cobol.Lowering</c> lists every member that writes raw C# text, that is, that calls a method of the emitters' writer (<c>CodeWriter</c>) or makes an
-/// <c>UnconvertedStatements</c>, <c>UnconvertedExpr</c> or <c>UnconvertedMembers</c> node (by <c>new</c> or through <c>EmitBuilder</c>), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
+/// <c>UnconvertedStatements</c>, <c>UnconvertedExpr</c> or <c>UnconvertedMembers</c> node (by <c>new</c>, through <c>EmitBuilder</c>, or by opening or closing a run of text,
+/// <c>CodeWriter.OpenMembers</c>/<c>OpenStatements</c> and the run's <c>Close</c>, kb/Work PB6902 review R1-3: a member that opens a run and hands the writer to an unconverted
+/// producer makes a door though it writes no line itself, so it stays a site until it opens no run), keyed <c>file#Type.Member(ParameterTypes)</c> by its full
 /// signature, so a new overload of a listed member, or a member of a same-named nested type, is a new member. The committed file <c>Architecture/UnconvertedCSharpSites.json</c>
 /// lists the members allowed to, seeded with the members that wrote text when the lowering assembly was made (kb/Work PB6839).
 /// <list type="bullet">
@@ -31,7 +33,9 @@ public sealed class UnconvertedCSharpRatchetDriftTests
 {
     private const string LoweringProject = "WiseOwl.Cobol.Lowering";
     private static readonly string[] Mechanism = ["CodeWriter.cs", "Tree/EmitBuilder.cs"];
-    private static readonly string[] WriterMembers = ["Indent", "Outdent", "Line", "Block", "DeferBlock", "CloseBrace", "HideUnmappedLines", "MapStatement", "CaptureText", "StartUnit", "ToModule"];
+    private static readonly string[] WriterMembers = ["Indent", "Outdent", "Line", "Block", "DeferBlock", "CloseBrace", "HideUnmappedLines", "MapStatement", "CaptureText", "StartUnit", "ToModule",
+        "OpenMembers", "OpenStatements"];
+    private static readonly string[] RunTypes = ["RecordedRun", "MemberRun", "StatementRun"];   // CodeWriter's runs of text: Close() returns the door the run recorded
     private static readonly string[] HatchNodes = ["UnconvertedStatements", "UnconvertedExpr", "UnconvertedMembers"];
     private static readonly string[] HatchFactories = ["Unconverted", "UnconvertedExpr", "Text"];
 
@@ -89,6 +93,7 @@ public sealed class UnconvertedCSharpRatchetDriftTests
             case InvocationExpressionSyntax invocation when model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method:
                 var owner = method.ContainingType;
                 if (owner.Name == "CodeWriter" && WriterMembers.Contains(method.Name)) return true;
+                if (RunTypes.Contains(owner.Name) && owner.ContainingType?.Name == "CodeWriter" && method.Name == "Close") return true;
                 return owner.Name == "EmitBuilder" && HatchFactories.Contains(method.Name);
             case ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax:
                 return model.GetTypeInfo(node).Type is { } created && HatchNodes.Contains(created.Name);
@@ -222,13 +227,20 @@ public sealed class UnconvertedCSharpRatchetDriftTests
                     public object MakesStatements() => new UnconvertedStatements([], "site");
                     public object MakesThroughTheBuilder(EmitBuilder b) => b.Unconverted([], "site");
                     public object MakesAnExpression() => new UnconvertedExpr([], "site", new PrimitiveType(Primitive.Int32));
+                    public object OpensMembers(CodeWriter w) => Produce(w, w.OpenMembers());
+                    public object OpensStatements(CodeWriter w) { var run = w.OpenStatements(); Hand(w); return run.Close(); }
+                    public object ClosesARun(CodeWriter.MemberRun run) => run.Close();
+                    private static object Produce(CodeWriter w, CodeWriter.MemberRun run) { Hand(w); return run; }
+                    private static void Hand(CodeWriter w) { }
                     public int Converted(EmitBuilder b) { using (b.Family(EmitFamily.Move)) { return b.Constant(new PrimitiveType(Primitive.Int32), 1).Origin.GetHashCode(); } }
                     public int Unrelated(System.Text.StringBuilder sb) { sb.Append("x"); return sb.Length; }
                 }
                 """);
             var sites = Census([file], dir, withLoweringReference: true);
-            Assert.Equal(["Planted.cs#Planted.MakesAnExpression()", "Planted.cs#Planted.MakesStatements()", "Planted.cs#Planted.MakesThroughTheBuilder(EmitBuilder)",
-                "Planted.cs#Planted.Nested.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter, bool)"], sites);
+            // a member that opens a run of text, or closes one, is a site though it writes no line itself (review R1-3); a member it hands the writer to is not, unless it writes
+            Assert.Equal(["Planted.cs#Planted.ClosesARun(CodeWriter.MemberRun)", "Planted.cs#Planted.MakesAnExpression()", "Planted.cs#Planted.MakesStatements()",
+                "Planted.cs#Planted.MakesThroughTheBuilder(EmitBuilder)", "Planted.cs#Planted.Nested.Writes(CodeWriter)", "Planted.cs#Planted.OpensMembers(CodeWriter)",
+                "Planted.cs#Planted.OpensStatements(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter)", "Planted.cs#Planted.Writes(CodeWriter, bool)"], sites);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

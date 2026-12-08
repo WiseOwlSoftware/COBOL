@@ -46,6 +46,7 @@ internal static class EmitDeclarationChecker
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
         new("B4", "a lambda's delegate type is no runtime delegate, its parameters are not the delegate's Invoke parameters, or its returned value is not of the delegate's return type (a lambda of a void delegate returns a value, one of another returns none), by the runtime's metadata", "CS1593, CS1661, CS1662, CS8030, CS0029", "II.14.6 (a delegate's Invoke states the signature of the method it binds)"),
         new("B5", "a method group converted to a delegate names an instance or generic method, its delegate type is no runtime delegate, or the method's parameters and return are not the delegate's Invoke signature, by the runtime's metadata", "CS0123, CS0407, CS0120", "II.14.6 (a delegate binds a method of its Invoke signature), III.4.21 (newobj of a delegate over ldftn)"),
+        new("B6", "a try has neither a catch nor a finally; a catch type is not the class Exception or one derived from it, by the runtime's metadata; a catch follows an earlier catch with no filter of its type or a base of it; or a rethrow (throw;) stands outside every catch body, or in a finally nearer to it than any catch", "CS1524, CS0155, CS0160, CS0156, CS0724", "II.19 (a catch handler names a class; rethrow), III.4.24 (rethrow is permitted only in the body of a catch handler)"),
     ];
 
     /// <summary>For every property of every declaration node and of the member references a body's calls carry (<c>Node.Property</c>): the ids of the rules that check it, or <c>none: why</c>.</summary>
@@ -96,7 +97,7 @@ internal static class EmitDeclarationChecker
         ["MethodDecl.ReturnNullability"] = "D11",
         ["MethodDecl.IsStatic"] = "D5 B1",
         ["MethodDecl.Visibility"] = "D14",
-        ["MethodDecl.Body"] = "none: checked as a body (EmitBodyChecker) against the method's parameters and return type",
+        ["MethodDecl.Body"] = "B1 B2 B3 B4 B5 B6",
         ["MethodDecl.Attributes"] = "D15",
         ["MethodDecl.ExplicitInterface"] = "D4 D16 D17",
         ["ParameterDecl.Name"] = "D3 D12",

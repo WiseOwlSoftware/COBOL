@@ -164,7 +164,22 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
         }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams))})";
+        var named = CallStyle.NamedArguments(method);
+        var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
+        return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+    }
+
+    /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
+    /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
+    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names)
+    {
+        var options = names.Select(name => method.Defaults.SingleOrDefault(d => d.Name == name)
+            ?? throw new InvalidOperationException($"{method.Name} has no optional parameter '{name}' for its call to name (CallStyle.NamedArguments)")).ToList();
+        int first = options.Min(o => o.Position);
+        if (options.Count != args.Length - first || options.Any(o => o.Position >= args.Length))
+            throw new InvalidOperationException($"{method.Name}: CallStyle.NamedArguments names {options.Count} option(s), and they are not every parameter from position {first} of {args.Length}");
+        return args.Take(first).Select((a, i) => Argument(method.ParameterTypes[i], a))
+            .Concat(options.Where(o => !(args[o.Position] is Constant c && o.Matches(c.Value))).Select(o => $"{o.Name}: {Argument(method.ParameterTypes[o.Position], args[o.Position])}"));
     }
 
     /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
