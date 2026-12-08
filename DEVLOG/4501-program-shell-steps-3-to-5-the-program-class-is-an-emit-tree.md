@@ -1,4 +1,4 @@
-## Program shell steps 3 to 5: the program class is an emit-tree declaration
+## Entry 4501 — 2026-12-07 19:51 PST — Program shell steps 3 to 5: the program class is an emit-tree declaration
 
 PB6882 landed steps 1 and 2 (the declaration shapes and the data initializers as nodes); this is its successor, kb/Work PB6902 (plan r2 section 4.2 P2 steps 3 to 5, kb/Work PB6838).
 
@@ -37,3 +37,4 @@ Step 4 (the dispatcher: the printer's `Loop`, `Switch`, `Label`, `Goto` arms and
 **Snapshots re-recorded (DESIGN-test-build-ci section 3.3).** The characterization corpus is outside the oracle's population, so each of its moved programs was compiled by the 4e654c712c compiler and by this branch's, and the decoded IL (`ilspycmd -il`, MVID and version lines dropped) is identical for all fourteen; their emitted-C# snapshots were then re-recorded with `WISEOWL_COBOL_UPDATE_SNAPSHOTS=1`: `Snapshots/char_arithmetic.85.g.cs.txt`, `char_call.85`, `char_conditionals.85`, `char_group_move.85`, `char_initialize.85`, `char_intrinsics.85`, `char_move_basic.85`, `char_occurs.85`, `char_perform.85`, `char_redefines.85`, `char_renames.85`, `char_seq_file.85`, `char_string_ops.85` and `char_typedef.2002` (each `.g.cs.txt`). What moved: the shell fields' trailing comments, and `Activate` and `IsCobol85` printed with block bodies.
 
 **Snapshots re-recorded again at step 5a.** The same fourteen programs were compiled by a 0508b26ff8 build and by this branch's; the decoded IL (`ilspycmd -il`, MVID and version lines dropped) is identical for all fourteen (594 to 1202 lines each), and the same fourteen `.g.cs.txt` snapshots were re-recorded with `WISEOWL_COBOL_UPDATE_SNAPSHOTS=1`. What moved: the registrar's `Register` calls with positional arguments, `Main` and `EnsureRegistered` printed with block bodies, the constructor and `EndStorage`/`CloseFiles` printed from nodes.
+
