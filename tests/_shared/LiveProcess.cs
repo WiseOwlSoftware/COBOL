@@ -236,6 +236,16 @@ internal sealed class LiveProcess : IDisposable
         Xunit.Assert.True(code == expected, $"'{_command}' exited with {code}, expected {expected}; stderr:{Environment.NewLine}{Stderr}");
     }
 
+    /// <summary>Wait as <see cref="WaitForExit"/> does and assert a clean end: exit 0 with nothing on stderr, and the stderr in the message when either fails (kb/Work PB6921).
+    /// The runtime survives a fault it can name without aborting (a messaging thread's or the messaging end's report, <c>MessagingThreads</c>), so the exit code alone would
+    /// pass a run that reported one; a test whose program prints nothing to stderr asserts the end this way, and a recurrence of such a fault fails it with its stack.</summary>
+    public void ExpectCleanExit()
+    {
+        ExpectExit();
+        string stderr = Stderr;
+        Xunit.Assert.True(stderr.Length == 0, $"'{_command}' exited 0 but wrote to stderr:{Environment.NewLine}{stderr}");
+    }
+
     /// <summary>End the program as a crash would: the process and its descendants are killed, with no CLOSE, no
     /// run-unit termination and no flush. Returns once the operating system has reaped it, so every handle and
     /// lock it held is released.</summary>
