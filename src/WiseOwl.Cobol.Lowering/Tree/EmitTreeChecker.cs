@@ -29,7 +29,7 @@ public sealed class EmitTreeCheckException(ImmutableArray<EmitTreeFinding> findi
 /// ⛔ THE EMIT TREE'S OWN CHECK (kb/Work PB6838, PB6848; the plan's section 3, D7): what the IL printer would otherwise discover as a corrupt image, found in the tree, in the
 /// lowering's terms. It checks that
 /// <list type="bullet">
-/// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type;</item>
+/// <item>every node carries a family (<see cref="EmitNode.Origin"/> is not <see cref="EmitFamily.None"/>) and every <see cref="ModuleType"/> names a declared type or an object type the module does not declare (<see cref="EmitModule.OoTypes"/>);</item>
 /// <item>every type and member declaration obeys the declaration rules C# and ECMA-335 Partition II state that the narrowed declaration node set can break
 /// (<see cref="EmitDeclarationChecker"/>, its rule table D1-D18 and B1: names, interface lists, static classes, signatures, record structs, layout, declared types,
 /// parameters, constants, accessibility, attributes), and every body names a module member as it is declared (B1);</item>
@@ -80,17 +80,18 @@ public static class EmitTreeChecker
             }
         }
 
-        var shape = new ShapeWalker(types, findings);
+        HashSet<string> ooTypes = module.OoTypes.IsDefault ? [] : [.. module.OoTypes];
+        var shape = new ShapeWalker(types, ooTypes, findings);
         shape.Walk(module.Declaration, "module " + module.Declaration.Name);
         foreach (var unit in module.Units)
         {
             shape.Walk(unit.Body, "unit " + unit.Name);
-            new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null).CheckBody(unit.Body);
+            new EmitBodyChecker(types, findings, "unit " + unit.Name, selfType: null, method: null, ooTypes).CheckBody(unit.Body);
             CheckFragments(shape, types, findings, "unit " + unit.Name);
         }
         foreach (var (qualified, type) in types)
             foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod)))
-                new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method).CheckBody(method.Body);
+                new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method, ooTypes).CheckBody(method.Body);
         CheckFragments(shape, types, findings, "module " + module.Declaration.Name);
         return [.. findings];
     }
@@ -162,7 +163,7 @@ public static class EmitTreeChecker
     }
 
     /// <summary>The structural pass over everything the module holds: origins, and every type a node names. It reads each kind's state from <see cref="EmitShape"/>.</summary>
-    private sealed class ShapeWalker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings) : IEmitShapeSink
+    private sealed class ShapeWalker(Dictionary<string, TypeDecl> types, HashSet<string> ooTypes, List<EmitTreeFinding> findings) : IEmitShapeSink
     {
         private readonly record struct Frame(string Kind, EmitFamily Family, StatementSpan? Span, string Where);
 
@@ -209,7 +210,7 @@ public static class EmitTreeChecker
                     top = top with { Where = top.Where + "." + declared };
                     break;
                 case ("QualifiedName", string qualified) when top.Kind == nameof(ModuleType):
-                    if (!_inFragment && !types.ContainsKey(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
+                    if (!_inFragment && !types.ContainsKey(qualified) && !ooTypes.Contains(qualified)) findings.Add(new(top.Family, top.Span, top.Where, $"the module declares no type '{qualified}'"));
                     break;
                 case ("Span", StatementSpan span): top = top with { Span = span }; break;
             }

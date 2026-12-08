@@ -39,8 +39,9 @@ public sealed class CodeWriter
 
     /// <summary>The recorded program as an emit module: one <see cref="EmitUnit"/> per <see cref="StartUnit(string, string, string)"/>, each one
     /// <see cref="UnconvertedStatements"/> of <see cref="EmitFamily.Unconverted"/>. Operations written before the first unit form a unit named
-    /// <c>module</c>. <paramref name="moduleName"/> names the module's (empty) declaration: the emitted assembly's simple name.</summary>
-    public EmitModule ToModule(string moduleName, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    /// <c>module</c>. <paramref name="moduleName"/> names the module's (empty) declaration: the emitted assembly's simple name; <paramref name="ooTypes"/> are the
+    /// object types a node names that the module does not declare (<see cref="EmitModule.OoTypes"/>).</summary>
+    public EmitModule ToModule(string moduleName, IEnumerable<string>? ooTypes = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         var units = new List<EmitUnit>(_units.Count + 1);
         int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
@@ -50,7 +51,8 @@ public sealed class CodeWriter
             int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
             units.Add(Unit(i, _units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
         }
-        return new EmitModule(units, new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted });
+        return new EmitModule(units, new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted },
+            ooTypes is null ? [] : [.. ooTypes.Distinct(StringComparer.Ordinal)]);
     }
 
     private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)

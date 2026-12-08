@@ -153,7 +153,7 @@ public static class CHAR_STRING_OPS
     public static void Call()
     {
         __CobolModule.EnsureRegistered();   // this assembly's programs, once per run unit (DESIGN-external-repository §11.2)
-        ProgramRegistry.CallProgram("CHAR-STRING-OPS", null, global::System.Array.Empty<CobolArg>(), null, siteArgMismatchChecking: true);
+        ProgramRegistry.CallProgram("CHAR-STRING-OPS", null, global::System.Array.Empty<CobolArg>(), null, "EC-PROGRAM-NOT-FOUND", true);
     }
     public static void Cancel()
     {
