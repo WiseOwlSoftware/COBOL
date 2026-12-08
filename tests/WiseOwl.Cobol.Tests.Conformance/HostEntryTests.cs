@@ -1457,4 +1457,58 @@ public sealed class HostEntryTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>kb/Work PB6919: a group member named like the host entry class keeps its COBOL-derived member name in
+    /// the published record, at a record and in a nested group, rather than a renamed <c>CobolNum_2_2</c>. PROGRAM-ID CobolNum spells the runtime's <c>CobolNum</c> type,
+    /// so its host class is allocated <c>CobolNum_2</c>; the item CobolNum-2 is that name as a member (hyphen to underscore). A record's static calls through
+    /// <c>CobolNum_2.LK_G_Record</c> must not bind to the member, so the printer roots them at the module namespace.</summary>
+    private const string ShadowPrograms = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CobolNum.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 LK-G.
+           05 CobolNum-2 PIC X(3).
+        01 LK-H.
+           05 LK-S.
+              10 CobolNum-2 PIC 9(2).
+        PROCEDURE DIVISION USING LK-G LK-H.
+        P1.
+            DISPLAY "IN [" CobolNum-2 OF LK-G "] " CobolNum-2 OF LK-S
+            GOBACK.
+        END PROGRAM CobolNum.
+        """;
+
+    private const string ShadowHost = """
+        using System;
+        using Cobol.H12PROGS;
+
+        public static class H12HostProgram
+        {
+            public static int Main()
+            {
+                var g = new CobolNum_2.LK_G_Record { CobolNum_2 = "abc" };
+                var h = new CobolNum_2.LK_H_Record { LK_S = new CobolNum_2.LK_H_Record.LK_S_Record { CobolNum_2 = 42 } };
+                CobolNum_2.Call(ref g, ref h);
+                Console.WriteLine($"G {g.AsImage()} {g.CobolNum_2} {h.AsImage()} {h.LK_S.CobolNum_2}");
+                return 0;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AHost_KeepsAMemberNamedLikeTheEntryClass_UnrenamedInThePublishedRecord()
+    {
+        string dir = ScratchDirectory.Create("h12host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H12PROGS", ShadowPrograms);
+            NonCobolElement.CompileCSharp(dir, "H12HOST", ShadowHost, "H12PROGS", "H12PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H12HOST.dll"), dir);
+            Assert.Equal("IN [abc] 42\nG abc abc 42 42", stdout);
+            Assert.Equal(0, exit);
+            Assert.Equal("", stderr);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }
