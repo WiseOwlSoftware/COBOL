@@ -1,4 +1,4 @@
-## The implementer's preflight also runs the drift classes that govern its diff (kb/Work PB6922)
+## Entry 4522 — 2026-12-08 09:37 PST — The implementer's preflight also runs the drift classes that govern its diff (kb/Work PB6922)
 
 All three PB6912 checkpoints of 2026-12-08 went RED at the gate on drift tests that pin a count across the tree: throw-arm
 ratchets, name-comparison classifications, unrooted qualified names and pinned runtime members. Each red was bookkeeping
@@ -13,3 +13,4 @@ one declared exclusion (AnalyzerBuildsOnce, PB6641), and names what it leaves to
 that checkpoint's four reds. The fourth (RuntimeMemberNames) and step 3's EmitTreeShape read built assemblies by reflection,
 which the index cannot place yet (PB6923). The
 self-test gains two cases, and the design doc, the implementer's rule 8 and the dispatch spec say what the preflight runs.
+
