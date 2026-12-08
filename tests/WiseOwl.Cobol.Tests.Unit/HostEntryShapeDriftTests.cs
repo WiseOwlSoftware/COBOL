@@ -88,8 +88,9 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                """;
 
     /// <summary>A write-back decode, its whitespace folded: a block declaring the decode's out local (<c>Int128 __hu;</c> or the record's <c>R __hg;</c>), then the
-    /// validity test, <c>HostLanding.TryDecode</c> or the record's own <c>__TryGet</c> / <c>__TryGetArea</c>, the record named by its qualified name.</summary>
-    private const string Decode = @"\{ \S+ __h[ug]; if \((HostLanding\.TryDecode\(|[\w.]+_Record\.__TryGet(Area)?\()";
+    /// validity test, <c>HostLanding.TryDecode</c> or the record's own <c>__TryGet</c> / <c>__TryGetArea</c>, the record named by its qualified name, which the
+    /// printer roots at the module namespace (<c>global::Cobol.prog.H2GRP.L_R_Record</c>, kb/Work PB6919).</summary>
+    private const string Decode = @"\{ \S+ __h[ug]; if \((HostLanding\.TryDecode\(|(global::)?[\w.]+_Record\.__TryGet(Area)?\()";
 
     /// <summary>A statement's text with every run of whitespace one space.</summary>
     private static string Folded(SyntaxNode statement) => System.Text.RegularExpressions.Regex.Replace(statement.ToString(), @"\s+", " ");
