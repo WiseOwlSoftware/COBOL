@@ -843,27 +843,50 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// level-2, level-1 (EC-ALL) — and the FIRST match runs (GR3: "no other declaratives are executed"). Level-2
     /// matching uses the catalog's longest-family-prefix predicate (so the open EC-USER-* names select
     /// correctly). The GR3g outward-GLOBAL continuation is realized only on the I-O path (the existing F1
-    /// <c>__RunGlobalUse</c> walk) — recorded in the deep-dive.</summary>
-    public void EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
+    /// <c>__RunGlobalUse</c> walk) — recorded in the deep-dive. A program class's member is returned as a node; an OO method's local function is written as text
+    /// and null returned.</summary>
+    public MethodDecl? EmitDispatchSelector(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
-        using (w.Block($"{MemberMod(asLocal)}int __EcDispatch(string __ec, string __f)"))
+        // A program class's member is a node (kb/Work PB6908); an OO method's local function is the same nodes written behind its text header, each selected
+        // declarative's __RunUse call (a local function, kb/Work PB6907) a run of its text.
+        var self = asLocal ? null : ctx.Tree?.Self;
+        var b = self is null ? new EmitBuilder() : ctx.Tree!.Builder;
+        using var shell = b.Family(EmitFamily.ProgramShell);
+        var str = new PrimitiveType(Primitive.String);
+        var @int = new PrimitiveType(Primitive.Int32);
+        var keys = self ?? (ctx.UnitType is { } unitType ? new ModuleType(unitType) : null);
+        var body = new List<EmitStmt>();
+        // The tiers in GR3's order, source order within each; the tier is the bound entry's and the test is the one
+        // renderer's that the PERFORM Format-3 WHEN matcher shares (§2023:14.9.28.4 GR17; kb/Work PB2723).
+        foreach (var tier in Enum.GetValues<ExceptionSelectionTier>())
         {
-            // The tiers in GR3's order, source order within each; the tier is the bound entry's and the test is the one
-            // renderer's that the PERFORM Format-3 WHEN matcher shares (§2023:14.9.28.4 GR17; kb/Work PB2723).
-            foreach (var tier in Enum.GetValues<ExceptionSelectionTier>())
-            {
-                bool any = false;
-                for (int i = 0; i < decls.Count; i++)
-                    foreach (var entry in decls[i].EcEntries ?? [])
-                        if (entry.Tier == tier)
+            bool any = false;
+            for (int i = 0; i < decls.Count; i++)
+                foreach (var entry in decls[i].EcEntries ?? [])
+                    if (entry.Tier == tier)
+                    {
+                        EmitStmt run;
+                        if (self is null)
                         {
-                            if (!any) { w.Line(ExceptionSelectionEmitter.Banner(tier)); any = true; }
-                            w.Line($"if ({ExceptionSelectionEmitter.Test(entry)}) return {dispatch.RunUseCall(i, decls[i].Range)};");
+                            var text = w.OpenStatements();
+                            w.Line($"return {dispatch.RunUseCall(i, decls[i].Range)};");
+                            run = text.Close();
                         }
-            }
-            w.Line($"return {RuntimeApi.Access.DispatchResultNoHandler};   // no qualifying declarative (GR3g tail)");
+                        else run = b.Return(dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true));
+                        EmitStmt test = b.If(ExceptionSelectionEmitter.Test(b, entry, () => b.Load(b.ParamAt(0, "__ec", str)), () => b.Load(b.ParamAt(1, "__f", str)), keys), b.Block(run));
+                        body.Add(any ? test : b.Commented(test, ExceptionSelectionEmitter.Banner(tier)[3..], CommentPlacement.OwnLine));
+                        any = true;
+                    }
         }
+        body.Add(b.Commented(b.Return(b.Constant(@int, DispatchResult.NoHandler)), "no qualifying declarative (GR3g tail)"));
+        var block = b.Block([.. body]);
+        if (self is not null)
+            return b.Stamp(new MethodDecl("__EcDispatch", [b.Stamp(new ParameterDecl("__ec", str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", str, Nullability.Oblivious, null))],
+                @int, Nullability.Oblivious, false, Visibility.Private, block, []));
+        w.Line($"{MemberMod(asLocal)}int __EcDispatch(string __ec, string __f)");
+        w.Node(block);
         w.Line();
+        return null;
     }
 
     /// <summary>Generate <c>__EcObjDispatch</c> — the Format-4 exception-OBJECT selector (ISO §2023:14.9.49.4
