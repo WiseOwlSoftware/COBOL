@@ -1449,8 +1449,11 @@ inherited constant-names are the symbol table's (`SymbolTable.InheritConstants`,
 the seed half from the container's table and read by `SymbolTable.Identify`'s constant arm after the unit's own entries, a
 declared local entry hiding them structurally; listing step 6b slice 3, kb/Work PB5932), and `InheritStep.DropShadowed` (the merge half, and
 `OoDriver` for a class half) drops those a nearer name hides and hides the inherited symbolic-characters; the inherited
-subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`, PB2358) owns the unit's
-constant tables and every reader of a constant-name; the CONSTANT RECORD subtree walk is the data item's own
+subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`, PB2358) declares the unit's
+constant entries, binds each in order or on demand and reports a cycle; one job per type since PB6446: it constructs the
+operand evaluators `ConstantOperandEvaluator` (AS literal-1, AS arithmetic-expression-1, FROM) and `ConstantLengthOperand`
+(LENGTH OF, BYTE-LENGTH OF), and `IntegerOperandConstants` (`DataBinder.IntegerOperands`) reads an integer constant-name in an
+`integer-n` position and a PICTURE repetition. The CONSTANT RECORD subtree walk is the data item's own
 (`DataItem.IsWithinConstantRecord`, a parent-chain walk that reads no binder state) and its receiving prohibition is the
 receiving chokepoint's (`ExpressionBinder.ConstantStoreProhibition`; kb/Work PB6448), and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
 A pass declares its views on its `IBindPass` class, and `ValidateDag` checks
@@ -1595,9 +1598,10 @@ public or internal collection of its own and when a slice's mutator is called fr
 - `ImplicitRegisters` (`State.Implicit`): the X3.23-1985 DEBUG-ITEM family and `EXCEPTION-OBJECT` (§2023:8.4.3.6.3 SR2).
 And `DataBindState` now holds `Reports` (the `ReportScope` of step 7), `SumCounters` (the `FilesResolved`-gated view of it) and the
 pass-completion watermark (`Watermark`, `MarkProduced`, `Require`, the P6 Step-6 gate), which the gated reads of the slices
-consult. What stays private to `DataBinder` is the entry walk's WORKING MEMORY (the not-yet-bound and bound-ahead entry maps of
-`DataBinder.EntryOrder.cs`, the description-completion memos, the VALUE-operand and report-description caches, the
-once-reported sets): no other phase can read a private field, so none of it is a fact, and it stays the walk's (step 11,
+consult. What stays private to `DataBinder` is the entry walk's WORKING MEMORY (the VALUE-operand and report-description caches, the
+once-reported sets; the not-yet-bound and bound-ahead entry maps, the open descriptions and the description-completion memos
+are `DescriptionDemand`'s, the binder the walk reports each entry to and a constant's length phrase demands of, kb/Work PB6447):
+no other phase can read a private field, so none of it is a fact, and it stays the walk's (step 11,
 PB2361, froze the slices into `DataBindResult` and left the walk's working memory private; `BinderMemberReadersDriftTests`
 holds every member another binder reads to its listed readers).
 **The report section (step 7, PB2357).** The `Reports` partial (5,341 lines, of which the first thousand were the report
@@ -2900,6 +2904,11 @@ measured check (PB6168):
    and every public runtime type (the runtime ABI: emitted programs derive from `CobolObject`, and the connectors and
    collations are its surface). The oracle was IDENTICAL over 24,062 cases. The ratchet below is
    `ThrowArmRatchetDriftTests`.
+   A SILENT default over a `closed` root (`_ => place`, `_ => false`, `_ => null`) is the same defect with no throw to
+   show it: a dispatch whose answer is a question about the run-time ADDRESS (what to freeze, what evaluates, which guard
+   applies) names every kind, so `ItemIdentification.Freeze`, `ItemIdentification.EvaluatesBesidesItsAddress` and
+   `PlaceRenderer.RootGuard` name the decorators and the kinds with no run-time address (the special registers, the report
+   counters, a level-66 alias) by name (kb/Work PB6269), and a new `Place` kind fails to compile in all three at once.
 3. The `[BoundNode]` visitors stay. Their dispatch (a) is already exhaustive by generation, and converting the visitors
    to switches is a separate change that a measured need must justify.
 

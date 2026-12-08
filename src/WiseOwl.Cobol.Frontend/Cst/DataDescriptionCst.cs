@@ -101,7 +101,7 @@ public static class DataDescriptionCst
 
     // (The OCCURS fixed bounds are no longer a pure text read: each `integerOperand` is an integer literal OR an
     // integer constant-name (ISO §2023:13.10.3 SR2), and resolving the latter needs the binder's compile-time
-    // constant table — so the max-occurrence read lives in DataBinder.Constants.IntegerOperandValue, not here.)
+    // constant table — so the max-occurrence read lives in DataBinder.IntegerOperands.IntegerOperandValue, not here.)
 
     /// <summary>The OCCURS INDEXED BY index-names, in order (empty when absent) — §2023:13.18.38.2's
     /// <c>{ index-name-1 } …</c>, each a single word (<c>indexNameList</c>), so the text of one is exactly the name

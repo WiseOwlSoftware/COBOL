@@ -72,7 +72,7 @@ public sealed partial class DataBinder
                 // §2023:13.15.4 GR2 imports the PICTURE clause, and §2023:13.10.3 SR2 lets an integer constant-name specify
                 // repetition in a picture character-string: expanded before the analyzer reads it, exactly as BindEntry
                 // does for a data description entry (kb/Work PB1226's sibling sweep).
-                if (Symbols.Constants.UnitHasConstants) picText = Constants.ExpandPicConstants(pic.Symbol, where);
+                if (Symbols.Constants.UnitHasConstants) picText = IntegerOperands.ExpandPicConstants(pic.Symbol, where);
                 editing = BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
                 // PICTURE format 2 in a REPORT GROUP entry (§2023:13.15.4 GR2 imports the PICTURE clause's own rules, so
                 // format 2 is LEGAL here; kb/Work PB113 — this arm used to ignore the phrase and analyze the picture as
@@ -88,8 +88,8 @@ public sealed partial class DataBinder
                                 + " — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph")
                             is { } sym)
                         localeRef = new LocaleRef(sym);
-                    int size = Math.Max(1, Constants.IntegerOperandValue(rlp.integerOperand(), $"{where} PICTURE LOCALE SIZE")
-                        ?? ConstantEntryBinder.RecoveredIntegerOperand);
+                    int size = Math.Max(1, IntegerOperands.IntegerOperandValue(rlp.integerOperand(), $"{where} PICTURE LOCALE SIZE")
+                        ?? IntegerOperandConstants.RecoveredIntegerOperand);
                     locale = new LocaleEditSpec(localeRef, size, "");
                 }
             }
