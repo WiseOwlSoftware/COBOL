@@ -113,8 +113,7 @@ public static class VarGroupConversion
         var src = VarGroupGeometry.Of(from);
         var dst = VarGroupGeometry.Of(to);
         var fixedRun = new System.Text.StringBuilder(v.Fixed.Length);
-        var dyn = new List<string>();
-        var elements = new List<CobolVarGroup[]?>();
+        var components = new List<VarComponent>();
         int prevA = 0, prevB = 0;
         for (int k = 0; k <= pairs.Count; k++)
         {
@@ -138,8 +137,7 @@ public static class VarGroupConversion
                 }
                 else if (moved is not null)
                 {
-                    dyn.Add(VarGroupGeometry.IsNested(b) ? "" : FixedImages(moved));
-                    elements.Add(VarGroupGeometry.IsNested(b) ? moved : null);
+                    components.Add(VarGroupGeometry.IsNested(b) ? new VarComponent("", moved) : FixedImages(moved));
                 }
             }
             else if (b.IsComponent)
@@ -147,8 +145,7 @@ public static class VarGroupConversion
                 // An absent component (the sender carried fewer) stays absent — absent ones are a suffix.
                 if (src.Content(v, pa) is { } content)
                 {
-                    dyn.Add(content);
-                    elements.Add(null);
+                    components.Add(content);
                 }
             }
             else
@@ -161,7 +158,7 @@ public static class VarGroupConversion
             }
             (prevA, prevB) = (pa + 1, pb + 1);
         }
-        return new CobolVarGroup(fixedRun.ToString(), [.. dyn], AnyNested(elements));
+        return new CobolVarGroup(fixedRun.ToString(), [.. components]);
     }
 
     /// <summary>Each of <paramref name="occurrences"/> rebuilt from the element shape <paramref name="from"/> in
@@ -226,9 +223,8 @@ public static class VarGroupConversion
         var arg = VarGroupGeometry.Of(currentShape);
         var formal = VarGroupGeometry.Of(viewShape);
         var fixedRun = new System.Text.StringBuilder(current.Fixed.Length);
-        var dyn = (string[])current.Dynamic.Clone();
-        var elements = new CobolVarGroup[]?[dyn.Length];
-        for (int k = 0; k < dyn.Length; k++) elements[k] = current.ElementsAt(k);
+        var components = new VarComponent[current.Components.Length];
+        for (int k = 0; k < components.Length; k++) components[k] = current.Components[k] with { Created = null };
         int prevA = 0, prevB = 0;
         for (int k = 0; k <= pairs.Count; k++)
         {
@@ -244,14 +240,13 @@ public static class VarGroupConversion
                     fixedRun.Append(CobolString.Store(
                         seen is null ? arg.Content(current, pa) ?? "" : FixedImages(Reshaped(seen, VarGroupGeometry.ElementShape(b), VarGroupGeometry.ElementShape(a))),
                         a.Chars));
-                else if (ord < dyn.Length && seen is not null)
+                else if (ord < components.Length && seen is not null)
                 {
                     var now = OverlaidOccurrences(arg.Occurrences(current, pa) ?? [], seen, resize: b.IsComponent,
                         VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b), current.CreatedAt(ord),
                         b.IsComponent ? TableReferences.OfDynamic(received, formal.Ordinal[pb])
                                       : TableReferences.OfFixed(received?.From(formal.StorageAt(pb)), b.ElementChars));
-                    dyn[ord] = VarGroupGeometry.IsNested(a) ? "" : FixedImages(now);
-                    elements[ord] = VarGroupGeometry.IsNested(a) ? now : null;
+                    components[ord] = VarGroupGeometry.IsNested(a) ? new VarComponent("", now) : FixedImages(now);
                 }
             }
             else
@@ -259,13 +254,17 @@ public static class VarGroupConversion
                 string? now = formal.Content(view, pb);
                 if (!a.IsComponent)
                     fixedRun.Append(CobolString.Store(now ?? arg.Content(current, pa) ?? "", a.Chars));
-                else if (ord < dyn.Length && now is not null)
-                    dyn[ord] = b.IsComponent ? now
-                        : OverlaidTable(dyn[ord], now, a.ElementChars, current.CreatedAt(ord), received?.From(formal.StorageAt(pb)));
+                else if (ord < components.Length && now is not null)
+                    components[ord] = components[ord] with
+                    {
+                        Content = b.IsComponent ? now
+                            : OverlaidTable(components[ord].Content, now, a.ElementChars, current.CreatedAt(ord),
+                                received?.From(formal.StorageAt(pb))),
+                    };
             }
             (prevA, prevB) = (pa + 1, pb + 1);
         }
-        return new CobolVarGroup(fixedRun.ToString(), dyn, AnyNested(elements));
+        return new CobolVarGroup(fixedRun.ToString(), components);
     }
 
     /// <summary>The occurrences of a table the view <paramref name="seen"/> stores over (<paramref name="was"/>, in the
@@ -303,9 +302,9 @@ public static class VarGroupConversion
         int components = 0;
         foreach (var atom in shape)
             if (atom.IsComponent) components++;
-        var dyn = new string[components];
-        Array.Fill(dyn, "");
-        return new CobolVarGroup(new string(' ', geometry.FixedChars(0, shape.Length)), dyn);
+        var empty = new VarComponent[components];
+        Array.Fill(empty, VarComponent.EmptyContent);
+        return new CobolVarGroup(new string(' ', geometry.FixedChars(0, shape.Length)), empty);
     }
 
     /// <summary>⛔ ONE TABLE OF THE FORMAL'S RECEIVING REFERENCES, OCCURRENCE BY OCCURRENCE (kb/Work PB2690;
@@ -387,7 +386,7 @@ public static class VarGroupConversion
             if (table.Referenced(end - 1)) return end;
             var s = seen[end - 1];
             bool shown = create is null
-                ? s.Dynamic.Length == 0 && !s.Fixed.AsSpan().ContainsAnyExcept(' ')
+                ? s.Components.Length == 0 && !s.Fixed.AsSpan().ContainsAnyExcept(' ')
                 : SameContent(s, Reshape(create(end), wasShape, seenShape));
             if (!shown) return end;
         }
@@ -398,9 +397,10 @@ public static class VarGroupConversion
     /// the same occurrences of every nested one.</summary>
     private static bool SameContent(CobolVarGroup x, CobolVarGroup y)
     {
-        if (x.Fixed != y.Fixed || !x.Dynamic.AsSpan().SequenceEqual(y.Dynamic)) return false;
-        for (int k = 0; k < x.Dynamic.Length; k++)
+        if (x.Fixed != y.Fixed || x.Components.Length != y.Components.Length) return false;
+        for (int k = 0; k < x.Components.Length; k++)
         {
+            if (x.Components[k].Content != y.Components[k].Content) return false;
             CobolVarGroup[]? ex = x.ElementsAt(k), ey = y.ElementsAt(k);
             if (ex is null != ey is null) return false;
             if (ex is null) continue;

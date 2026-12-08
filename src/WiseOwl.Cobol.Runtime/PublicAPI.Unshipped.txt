@@ -166,12 +166,7 @@ WiseOwl.Cobol.Runtime.CobolPosition<TUse>
 WiseOwl.Cobol.Runtime.CobolPower
 WiseOwl.Cobol.Runtime.CobolSizeError.IsProhibitedInexact.get -> bool
 WiseOwl.Cobol.Runtime.CobolStandardData
-WiseOwl.Cobol.Runtime.CobolVarGroup.CobolVarGroup(string! Fixed, string![]! Dynamic, WiseOwl.Cobol.Runtime.CobolVarGroup![]?[]? Elements = null, System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?[]? Created = null) -> void
-WiseOwl.Cobol.Runtime.CobolVarGroup.Created.get -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?[]?
-WiseOwl.Cobol.Runtime.CobolVarGroup.Created.init -> void
 WiseOwl.Cobol.Runtime.CobolVarGroup.CreatedAt(int i) -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?
-WiseOwl.Cobol.Runtime.CobolVarGroup.CreatedList.get -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?[]!
-WiseOwl.Cobol.Runtime.CobolVarGroup.Deconstruct(out string! Fixed, out string![]! Dynamic, out WiseOwl.Cobol.Runtime.CobolVarGroup![]?[]? Elements, out System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?[]? Created) -> void
 WiseOwl.Cobol.Runtime.CobolVarGroup.ReceivedDyn(int i, int maxSize, bool storage, bool national = false) -> string!
 WiseOwl.Cobol.Runtime.CobolVarGroup.StoreGroupTableComponent<T>(int i, WiseOwl.Cobol.Runtime.CobolDynTable<T>! table, System.Func<T, WiseOwl.Cobol.Runtime.CobolVarGroup!, T>! store) -> void
 WiseOwl.Cobol.Runtime.CobolVarGroup.StoreTableComponent<T>(int i, WiseOwl.Cobol.Runtime.CobolDynTable<T>! table, int elementWidth, int unit, System.Func<T, string!, T>! store) -> void
@@ -1749,3 +1744,25 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
+WiseOwl.Cobol.Runtime.CobolVarGroup.CobolVarGroup(string! Fixed, WiseOwl.Cobol.Runtime.VarComponent[]! Components) -> void
+WiseOwl.Cobol.Runtime.CobolVarGroup.Components.get -> WiseOwl.Cobol.Runtime.VarComponent[]!
+WiseOwl.Cobol.Runtime.CobolVarGroup.Components.init -> void
+WiseOwl.Cobol.Runtime.CobolVarGroup.Deconstruct(out string! Fixed, out WiseOwl.Cobol.Runtime.VarComponent[]! Components) -> void
+WiseOwl.Cobol.Runtime.VarComponent
+WiseOwl.Cobol.Runtime.VarComponent.Content.get -> string!
+WiseOwl.Cobol.Runtime.VarComponent.Content.init -> void
+WiseOwl.Cobol.Runtime.VarComponent.Created.get -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?
+WiseOwl.Cobol.Runtime.VarComponent.Created.init -> void
+WiseOwl.Cobol.Runtime.VarComponent.Deconstruct(out string! Content, out WiseOwl.Cobol.Runtime.CobolVarGroup![]? Elements, out System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>? Created) -> void
+WiseOwl.Cobol.Runtime.VarComponent.Elements.get -> WiseOwl.Cobol.Runtime.CobolVarGroup![]?
+WiseOwl.Cobol.Runtime.VarComponent.Elements.init -> void
+WiseOwl.Cobol.Runtime.VarComponent.Equals(WiseOwl.Cobol.Runtime.VarComponent other) -> bool
+WiseOwl.Cobol.Runtime.VarComponent.VarComponent() -> void
+WiseOwl.Cobol.Runtime.VarComponent.VarComponent(string! Content, WiseOwl.Cobol.Runtime.CobolVarGroup![]? Elements = null, System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>? Created = null) -> void
+override WiseOwl.Cobol.Runtime.VarComponent.GetHashCode() -> int
+static WiseOwl.Cobol.Runtime.CobolVarGroup.ValueComponents(WiseOwl.Cobol.Runtime.CobolVarGroup? written, int count) -> WiseOwl.Cobol.Runtime.VarComponent[]!
+static WiseOwl.Cobol.Runtime.VarComponent.implicit operator WiseOwl.Cobol.Runtime.VarComponent(string! content) -> WiseOwl.Cobol.Runtime.VarComponent
+static WiseOwl.Cobol.Runtime.VarComponent.operator !=(WiseOwl.Cobol.Runtime.VarComponent left, WiseOwl.Cobol.Runtime.VarComponent right) -> bool
+static WiseOwl.Cobol.Runtime.VarComponent.operator ==(WiseOwl.Cobol.Runtime.VarComponent left, WiseOwl.Cobol.Runtime.VarComponent right) -> bool
+~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
