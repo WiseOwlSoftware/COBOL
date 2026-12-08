@@ -32,6 +32,8 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Return r => r.Value is { } value ? $"return {expressions.Target(value)};" : "return;",
         Throw t => $"throw {expressions.Print(t.Exception)};",
         Rethrow => "throw;",
+        Label l => l.Target.Name + ": ;",
+        Goto g => "goto " + g.Target.Name + ";",
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 
@@ -82,13 +84,61 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitStmtVisitor<bool>.Visit(Loop n) => throw Unbuilt(n);
 
-    bool IEmitStmtVisitor<bool>.Visit(Switch n) => throw Unbuilt(n);
+    /// <summary><c>switch (value) { case v: { … } … default: { … } }</c> (kb/Work PB6906, the dispatcher's <c>switch (__pc)</c>): each section prints its case labels, then its body in
+    /// braces (its own scope, so two sections may each declare a local of one name). A section leaves the switch when its body completes (the tree's rule, <see cref="SwitchSection"/>),
+    /// and C# requires the jump to be written: a body whose end C# can reach (<see cref="Completes"/>) ends with <c>break;</c>, and one whose end it cannot reach has none, which
+    /// C# would report as unreachable.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(Switch n)
+    {
+        writer.Line($"switch ({expressions.Print(n.Value)})");
+        writer.Line("{");
+        writer.Indent();
+        foreach (var section in n.Sections)
+        {
+            foreach (int value in section.Values) writer.Line($"case {value}:");
+            Section(section.Body);
+        }
+        if (n.Default is { } otherwise)
+        {
+            writer.Line("default:");
+            Section(otherwise);
+        }
+        writer.Outdent();
+        writer.Line("}");
+        return true;
+    }
+
+    private void Section(Block body)
+    {
+        writer.Line("{");
+        writer.Indent();
+        foreach (var inner in body.Statements) Statement(inner);
+        if (Completes(body)) writer.Line("break;");
+        writer.Outdent();
+        writer.Line("}");
+    }
+
+    /// <summary>Whether C# can reach the end of <paramref name="statement"/> (ECMA-334 clause 13.2, end points and reachability), as far as a switch section asks: a jump, a return, a
+    /// throw and a rethrow end nowhere; a block ends where its last statement does (a label is reachable by its gotos); an if with an else ends where either branch does. A run of
+    /// statements an unconverted emitter wrote (<see cref="UnconvertedStatements"/>) that ends a section writes its own exit, as that text always did (a paragraph body that ends by
+    /// GO TO, STOP RUN or GOBACK); an empty run is no statement. Any other statement is taken to complete, which only ever adds a <c>break;</c> C# reports as unreachable.</summary>
+    private static bool Completes(EmitStmt statement) => statement switch
+    {
+        Goto or Return or Throw or Rethrow => false,
+        Block b => b.Statements.LastOrDefault(s => s is not UnconvertedStatements { Recording.IsEmpty: true }) is not { } last || Completes(last),
+        StatementScope s => Completes(s.Body),
+        If { Else: { } otherwise } i => Completes(i.Then) || Completes(otherwise),
+        UnconvertedStatements text => text.Recording.IsEmpty,
+        _ => true,
+    };
 
     bool IEmitStmtVisitor<bool>.Visit(StringSwitch n) => throw Unbuilt(n);
 
-    bool IEmitStmtVisitor<bool>.Visit(Label n) => throw Unbuilt(n);
+    /// <summary><c>name: ;</c>, the label of an empty statement (kb/Work PB6906: the dispatcher's transfer label and a paragraph's sentence boundaries).</summary>
+    bool IEmitStmtVisitor<bool>.Visit(Label n) { Simple(n); return true; }
 
-    bool IEmitStmtVisitor<bool>.Visit(Goto n) => throw Unbuilt(n);
+    /// <summary><c>goto name;</c> (kb/Work PB6906): it does not complete, so a switch section it ends prints no <c>break;</c>.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(Goto n) { Simple(n); return true; }
 
     bool IEmitStmtVisitor<bool>.Visit(Return n) { Simple(n); return true; }
 

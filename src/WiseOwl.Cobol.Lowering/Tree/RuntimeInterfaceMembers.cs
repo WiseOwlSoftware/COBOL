@@ -43,6 +43,11 @@ internal static class RuntimeInterfaceMembers
         s_runtime.GetType(key, throwOnError: false)
         ?? Type.GetType(key, throwOnError: false);   // not a compilation input: the core library's own metadata, the same for every compilation of this compiler build
 
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library enum, by the same metadata (kb/Work PB6906: B-rule equality of an enum).</summary>
+    public static bool IsEnum(TypeRef type) => s_enums.GetOrAdd(Key(type), _ => Resolve(type) is { IsEnum: true });
+
+    private static readonly ConcurrentDictionary<string, bool> s_enums = new(StringComparer.Ordinal);
+
     /// <summary>Whether <paramref name="type"/> is a runtime or core-library VALUE type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
     /// False when neither declares the type.</summary>
     public static bool IsValueType(TypeRef type) => s_valueTypes.GetOrAdd(Key(type), _ => Resolve(type) is { IsValueType: true });
