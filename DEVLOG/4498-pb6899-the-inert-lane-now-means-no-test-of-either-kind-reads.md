@@ -1,0 +1,12 @@
+## Entry 4498 — 2026-12-07 16:09 PST — PB6899: the inert lane now means no test of either kind reads the change
+
+Branch pb6885-lean-default changed `.claude/skills/workstream/SKILL.md`, a brief and some notes. The local gate called all five paths inert and ran no self-test. Merge group 47944097130 was then RED on `plan_wave/test_planner.py`, which reads that SKILL.md and holds it under the 15,000-byte overlay cap.
+
+**Root cause.** The proof the inert lane cites, `inert_lane.py watch`, wraps CI's Linux `dotnet test` steps and nothing else. The script self-tests run outside it, and their own proof (`unclassified_reads`, PB4326) excused every path under an INERT entry. So "no test reads it" meant "no compiler test reads it", and the `**/*.md` entry swallowed every Markdown file in `.claude/` and `scripts/`.
+
+**Siblings, from the PASS store** (the newest pass of each current self-test that is not a population reader): besides 7,992 corpus notes, 38 tooling-tree Markdown files (agent definitions, skills, unit and triage briefs, the PR template), 1,102 `docs/` paths (the conformance pages, the 1985 figures, the 2002 dispositions, the reconciliation and lineage records, the CI design `ci_bounds.py` cites, the fleet evidence, the commit map) and `FUZZ-LEDGER.md` were read by a self-test yet classed inert. The 1985, 2002 and 2014 texts had no `TOOLING_READS` entry either, so a change to one did not set `reads_tooling`.
+
+**Fix.** `is_inert` is now "under an INERT entry, under no READ entry, and not tooling". A path under an INERT entry that a self-test reads is a tooling-lane path: still watched, built by nothing, and its self-tests run. Every file in a tooling tree gets this automatically. Outside those trees the proof decides: it no longer excuses INERT paths, only the declared `CORPORA` (`DEVLOG/`, `kb/`, the owner's PB4323 residue), so a new document a self-test starts reading is RED in its first run until it has an entry. The measured paths got `TOOLING_READS` entries. `inert_lane.py check` now flags a CODE_READS entry under an INERT entry. Docs: the module docstring, `DESIGN-test-build-ci.md` §3.18, the gate skill, and the gate.py, self_tests.py, buildgraph.py and doc_audits.py comments.
+
+**Result.** `inert_lane.py classify` over pb6885-lean-default now answers `lane=tooling reads_tooling=true`. Re-judging the store's 276 newest passes by the new proof gives 0 RED. `test_classification.py` gained cases 25 and 26.
+
