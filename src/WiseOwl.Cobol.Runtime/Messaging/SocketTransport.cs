@@ -390,8 +390,10 @@ internal sealed class SocketTransport : IPeerTransport
             {
                 accepted = AcceptSocketAsync(listener.Socket, stop).AsTask().GetAwaiter().GetResult();
             }
-            catch (Exception e) when (e is SocketException or ObjectDisposedException or OperationCanceledException or IOException or InvalidOperationException)
+            catch (Exception)
             {
+                // Every fault, not a named few: this loop runs on a thread of its own, and an exception it does not catch aborts the whole process (the CLR's unhandled-exception
+                // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it.
                 if (stop.IsCancellationRequested) return;
                 if (stop.WaitHandle.WaitOne(AcceptRetryDelay)) return;
                 continue;
@@ -405,7 +407,7 @@ internal sealed class SocketTransport : IPeerTransport
             {
                 onAccepted(accepted);
             }
-            catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
+            catch (Exception)
             {
                 // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
                 // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good (kb/Work PB6134).
@@ -426,9 +428,9 @@ internal sealed class SocketTransport : IPeerTransport
             using var stream = new NetworkStream(accepted, ownsSocket: true);
             if (McsFrame.Read(stream) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
         }
-        catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or InvalidDataException or OperationCanceledException)
+        catch (Exception)
         {
-            // a connection that does not ring is dropped (a read that outlives RingTimeout is an IOException)
+            // a connection that does not ring is dropped, whatever the fault: this thread has no caller to catch it (kb/Work PB6887) (a read that outlives RingTimeout is an IOException)
         }
         finally
         {
