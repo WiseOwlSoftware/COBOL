@@ -105,6 +105,29 @@ def case_06_the_declaration_is_the_targets_files_and_the_retry_file_names_whole_
     expect.equal("each class is a line of the gate's retry file", path.read_text(encoding="utf-8"), "N.A.···\nN.B.···\n")
 
 
+
+def case_07_the_diffs_governing_classes_are_placed_capped_and_excluded_by_name(expect):
+    """kb/Work PB6922: a governing class is placed in every assembly that holds its name, a class over the weight cap and a
+    declared exclusion are left to the gate by name with why, and a class no weights row places is named, never dropped."""
+    heavy = pf.GOVERNED_CLASS_WEIGHT_S + 1
+    excluded = next(iter(pf.GOVERNED_EXCLUDED))
+    weights = {"Unit": {"W.Unit.RatchetDriftTests": 8.5, "W.Unit.HeavyDriftTests": heavy, "W.Unit.TwinDriftTests": 0.1},
+               "RepoDrift": {"W.Repo.TwinDriftTests": 0.2, excluded: 1.0}}
+    run, left = pf.governed({"RatchetDriftTests", "HeavyDriftTests", "TwinDriftTests", excluded.rsplit(".", 1)[-1], "LostDriftTests"},
+                            weights, 0.2)
+    expect("the light classes run, a twin name in each assembly that holds it",
+           run == {"RepoDrift": ("W.Repo.TwinDriftTests",), "Unit": ("W.Unit.RatchetDriftTests", "W.Unit.TwinDriftTests")}, run)
+    expect("the heavy class is left by its weight", any(x.startswith("HeavyDriftTests (") and "over" in x for x in left), left)
+    expect("the declared exclusion is left with its reason", any(pf.GOVERNED_EXCLUDED[excluded] in x for x in left), left)
+    expect("an unplaced class is named, not dropped", any(x.startswith("LostDriftTests (no weights row") for x in left), left)
+
+
+def case_08_the_governing_classes_join_the_declared_ones_once(expect):
+    got = pf.merged(DECLARED, {"Unit": ("N.PinTests", "N.RatchetDriftTests"), "RepoDrift": ("R.ShapeDriftTests",)})
+    expect("a declared class is not doubled and a new assembly joins",
+           got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "RepoDrift": ("R.ShapeDriftTests",)}, got)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

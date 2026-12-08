@@ -2227,6 +2227,17 @@ targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a 
 carries nothing into a gate. The implementer runs it LAST, on the committed head, beside `gate.py --audits-only`
 (`cobol-implementer.md` rule 8, enforced by `check_practices.py`); the dispatch-spec and report templates name it.
 
+**It also runs the drift classes that govern the diff (kb/Work PB6922).** A census ratchet pins a count across the tree:
+throw arms, name comparisons outside the symbol table, unrooted qualified names, catalogued runtime members. It is not named
+for the code it counts, so a targeted filter chosen by topic never picks it, and it is too slow for the declared preflight's
+16 s budget. PB6912's three checkpoints of 2026-12-08 each went RED at the gate on one, six classes in all, a whole gate and a
+fix round each. So `preflight.py` adds every drift class that governs a file the branch changes against its merge base with
+origin/main (`drift_rules.governed`: the tests that name the file and the tree-wide sweeps that scan it), placed by the
+weights file, whose measured weight is at most `GOVERNED_CLASS_WEIGHT_S` (100 s), less `GOVERNED_EXCLUDED` (each with why).
+On PB6912's step-4a diff that is 200 of 201 governing classes, about 600 s of class time across four parallel hosts. It prints
+the classes it leaves to the gate by name, and one verdict line over both sets. This is the implementer's helper only: the
+gate's own preflight stays the declared classes under their budget, because the gate runs the whole population anyway.
+
 #### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
 
 **Why.** Train 20261129T182540Z's gate printed `tests running, 2 of 3 test host(s) finished` for 110 minutes while its Unit host sat at
