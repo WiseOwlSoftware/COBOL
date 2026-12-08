@@ -506,11 +506,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <paramref name="declared"/>, its body reaching <paramref name="reach"/>.</summary>
     private void EmitSuperEntry(OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, string modifier, CodeWriter w)
     {
-        // A method of the standard class BASE is the runtime's virtual member, typed the universal object reference (OoStandardClasses).
-        var (retType, sig) = declared.Standard is StandardMethod.None ? OoSignatureOf(declared, record: null) : ("CobolObject?", "");
-        string args = declared.Standard is not StandardMethod.None ? ""
-            : string.Join(", ", declared.Binding!.Formals.Select(f => OoArgPair(f.ParamName, f.AreaParam, f.OmittedFlag))
-                .Concat(OoReturnsAnyLength(declared) ? [RetLenParam] : []));
+        var (retType, sig) = OoSignatureOf(declared, record: null);   // a method of BASE: the runtime's member (OoReturnClrType)
+        string args = string.Join(", ", declared.Binding!.Formals.Select(f => OoArgPair(f.ParamName, f.AreaParam, f.OmittedFlag))
+            .Concat(OoReturnsAnyLength(declared) ? [RetLenParam] : []));
         var (target, method) = SuperCallTarget(reach, reach.ClrName);
         string conversion = retType == "void" || reach.Standard is not StandardMethod.None || OoReturnClrType(reach) == retType ? "" : $"({retType})";
         w.Line($"protected {modifier} {retType} {NamingConvention.SuperEntryName(containing, declared.ClrName)}({sig}) => "
@@ -603,7 +601,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
     /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
     /// order), the factory interface every method of its factory interface, each with the signature the method's own type
-    /// declares; each extends the interfaces of the carried classes it inherits from, hiding a method they declare.</summary>
+    /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
+    /// chain (<see cref="OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
+    /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
+    /// too (kb/Work PB6804). Each extends the interfaces of the carried classes it inherits from, hiding a method they declare.
+    /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
+    /// them (<see cref="OoReturnClrType"/>).</summary>
     private void EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
     {
         var carriedAncestors = sym.Lineage().Skip(1).Where(c => c.IsCarried).ToList();
@@ -619,13 +622,22 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 var seen = new HashSet<ExternalizedMethodName>();
                 foreach (var m in sym.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
                 {
-                    if (!seen.Add(m.RosterKey) || m.Origin is OoSymbolOrigin.Standard) continue;
-                    var (retType, sig) = OoSignatureOf(m, record: null);
+                    if (!seen.Add(m.RosterKey)) continue;
+                    var (_, sig) = OoSignatureOf(m, record: null);
+                    string retType = OoReturnClrType(OverriddenRoot(m));
                     w.Line($"{(hidden.Contains(m.RosterKey) ? "new " : "")}{retType} {m.ClrName}({sig});   // METHOD-ID {m.Name} of '{m.Owner.Name}' (§2023:9.3.8.2.1)");
                 }
             }
             w.Line();
         }
+    }
+
+    /// <summary>The method at the root of <paramref name="m"/>'s override chain: the one it overrides, through every
+    /// <see cref="OoMethodSymbol.OverrideOf"/>, that overrides nothing (<paramref name="m"/> itself when it overrides nothing).</summary>
+    private static OoMethodSymbol OverriddenRoot(OoMethodSymbol m)
+    {
+        while (m.OverrideOf is { } overridden) m = overridden;
+        return m;
     }
 
     /// <summary>The emit-into-a-type parameterization, realized (deep-dive Summary): ONE routine renders
@@ -1705,23 +1717,30 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         if (record.Returning is { } returning) w.Line(RepositoryAttributeRenderer.ReturningRecord(returning));
     }
 
-    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD (kb/Work PB1499) — <see cref="OoCrossingType"/> of its RETURNING item,
-    /// except for the one rule-5 pair C# cannot override covariantly. §2023:9.3.8.2.3 GR5a admits ANY object reference
-    /// in interface-1 where interface-2's returning item is universal, and an OVERRIDE is such an interface-1 (§2023:11.7.3
-    /// SR9): a method whose RETURNING item is described with an INTERFACE-name overriding a method that crosses as the
-    /// universal type has no C# spelling of its own — C# covariant returns need an implicit reference conversion to the
-    /// overridden type, and an interface type has none to a class (CS0508). So that override keeps the overridden
-    /// method's C# return type and converts at the <c>return</c> (<see cref="OoReturnConversion"/>); the question is
-    /// asked of the overridden method's PROJECTED type, so a chain of such overrides stays on one type. The covariant
+    /// <summary>⛔ THE C# RETURN TYPE OF A METHOD (kb/Work PB1499, PB6804) — <see cref="OoCrossingType"/> of its RETURNING item,
+    /// except for the rule-5 pairs C# cannot override covariantly. §2023:9.3.8.2.3 GR5 admits in interface-1 a returning item
+    /// that conforms to interface-2's (any object reference where that item is universal, a subclass's reference where it names
+    /// a class), and an OVERRIDE is such an interface-1 (§2023:11.7.3 SR9): a method whose RETURNING item crosses as a C#
+    /// INTERFACE (an interface-name, or a class carried by multiple inheritance, <see cref="ObjectRefDescriptor.IsClrInterface"/>)
+    /// overriding a method whose C# return type is a CLASS has no C# spelling of its own — C# covariant returns need an implicit
+    /// reference conversion to the overridden type, and an interface type has none to a class (CS0508). So that override keeps
+    /// the overridden method's C# return type and converts at the <c>return</c> (<see cref="OoReturnConversion"/>); the question
+    /// is asked of the overridden method's PROJECTED type, so a chain of such overrides stays on one type. A method of the
+    /// standard class BASE is the runtime's virtual member, typed the universal class (<c>WiseOwl.Cobol.Runtime.BASE</c>: New and
+    /// FactoryObject return <c>CobolObject?</c>), whatever §2023:16.2 writes as its ACTIVE-CLASS returning item. The covariant
     /// adapters (IMPLEMENTS) take the same conversion.</summary>
-    private static string OoReturnClrType(OoMethodSymbol m)
+    private static string OoReturnClrType(OoMethodSymbol m) => OoReturnProjection(m).ClrType;
+
+    /// <summary>The projected C# return type of <paramref name="m"/> (<see cref="OoReturnClrType"/>) and whether that type is a
+    /// C# interface.</summary>
+    private static (string ClrType, bool IsInterface) OoReturnProjection(OoMethodSymbol m)
     {
-        if (m.Binding!.Returning is not { } ret) return "void";
-        if (m.OverrideOf is { Binding.Returning: not null } baseM
-            && ret.Pic is { ObjectRef: { IsClrInterface: true } }
-            && OoReturnClrType(baseM) is var baseClr && baseClr.TrimEnd('?') == ObjectRefDescriptor.UniversalClrName)
-            return baseClr;   // the crossing type spells its nullability ("CobolObject?"); keep the overridden method's spelling
-        return OoCrossingType(ret);
+        if (m.Standard is not StandardMethod.None) return (ObjectRefDescriptor.UniversalClrName + "?", false);
+        if (m.Binding!.Returning is not { } ret) return ("void", false);
+        bool isInterface = ret.Pic is { ObjectRef: { IsClrInterface: true } };
+        if (isInterface && m.OverrideOf is { } baseM && OoReturnProjection(baseM) is { ClrType: not "void", IsInterface: false } kept)
+            return kept;   // the overridden method's spelling, nullability included ("CobolObject?")
+        return (OoCrossingType(ret), isInterface);
     }
 
     /// <summary>The C# conversion to the method's projected return type (<see cref="OoReturnClrType"/>) for a value of
