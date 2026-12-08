@@ -12,7 +12,7 @@ using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrat
 
 internal sealed class _PRG_CHAR_GROUP_MOVE : ICobolProgram
 {
-    private bool __asCalled;   // true during a CALL activation — EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
+    private bool __asCalled;
     private record struct _T_0
     {
         public string S_NAME;   // S-NAME
@@ -47,11 +47,20 @@ internal sealed class _PRG_CHAR_GROUP_MOVE : ICobolProgram
         __asCalled = true;
         try { __Activate(); } finally { __asCalled = false; }
     }
-    void ICobolProgram.Activate() => __Activate();
+    void ICobolProgram.Activate()
+    {
+        this.__Activate();
+    }
     public void CloseFiles()
     {
     }
-    bool ICobolProgram.IsCobol85 => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)
+    bool ICobolProgram.IsCobol85
+    {
+        get
+        {
+            return true;
+        }
+    }
 
 
     private const int __N = 1;   // paragraph count

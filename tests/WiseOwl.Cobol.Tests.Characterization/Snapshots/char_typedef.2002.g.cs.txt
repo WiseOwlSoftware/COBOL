@@ -12,7 +12,7 @@ using global::WiseOwl.Cobol.Runtime;          // CobolNum / CobolString substrat
 
 internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
 {
-    private bool __asCalled;   // true during a CALL activation — EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
+    private bool __asCalled;
     private record struct _T_3
     {
         public long PX;   // PX
@@ -34,7 +34,10 @@ internal sealed class _PRG_CHAR_TYPEDEF : ICobolProgram
         __asCalled = true;
         try { __Activate(); } finally { __asCalled = false; }
     }
-    void ICobolProgram.Activate() => __Activate();
+    void ICobolProgram.Activate()
+    {
+        this.__Activate();
+    }
     public void CloseFiles()
     {
     }
