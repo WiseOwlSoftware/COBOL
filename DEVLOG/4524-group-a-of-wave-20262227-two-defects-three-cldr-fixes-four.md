@@ -1,4 +1,4 @@
-## Group A of wave 20262227: two defects, three CLDR fixes, four PlaceRenderer unifications, the constant binder in four types and one description demand
+## Entry 4524 — 2026-12-08 10:36 PST — Group A of wave 20262227: two defects, three CLDR fixes, four PlaceRenderer unifications, the constant binder in four types and one description demand
 
 Wave 20262227, group A lands all eleven notes: PB6450, PB6374, PB6426, PB6427, PB6428, PB6269, PB6272 and PB6271 (wave 20262225
 group C's six commits, cherry-picked onto f78e916275 unchanged), then PB3236, PB6446 and PB6447.
@@ -75,3 +75,4 @@ PB6446 and PB6447 was measured the same way at its own checkpoint.
 
 **Self-review and tests.** The four lenses and their findings are in the report
 (`E:\COBOL-coord\scratch\reports\w20262227a-PB3236-report.md`), with the targeted test verdict lines and the gate audits.
+
