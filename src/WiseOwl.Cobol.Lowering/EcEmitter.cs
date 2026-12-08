@@ -12,6 +12,8 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Lowering.Tree;
+using System.Collections.Immutable;
 
 /// <summary>
 /// The EC exception-condition slice of the Roslyn backend (ISO/IEC 1989:2023 §2023:14.6.13;
@@ -932,97 +934,184 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// termination unless a RESUME redirected — §2023:9.1.13.1 / §2023:14.9.49.4 GR12c; checking off keeps today's
     /// continue-on-error behavior, scout hazard H6), which a SORT/MERGE implicit transfer suppresses with
     /// <c>__verbRule</c> (§2023:14.6.13.1.3 GR2 — kb/Work PB993). Returns the resume action, -1 when a procedure completed
-    /// normally, or -3 when none applied.</summary>
-    public void EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
+    /// normally, or -3 when none applied. A program class's member is returned as a node; an OO unit's is written as text and null returned.</summary>
+    public MethodDecl? EmitIoCheckEc(IReadOnlyList<BoundDeclarative> decls, CodeWriter w, bool asLocal)
     {
-        using (w.Block($"{MemberMod(asLocal)}int __IoCheckEc(string __f, bool __atEnd, bool __invKey, bool __onExc, int __mask, int __locMask, string? __stmt, string? __loc, bool __verbRule = false)"))
+        // A program class's member is a node (kb/Work PB6908). An OO method's local function and an OO class's member stand in no program class and are written as
+        // text behind their header (kb/Work PB6907), the same body built by a builder of their own; there the calls of the selection members (__RunUse, __EcDispatch,
+        // __EcPerform: local functions of the method, or members of an OO class no node declares) are runs of their text.
+        var self = asLocal ? null : ctx.Tree?.Self;
+        var b = self is null ? new EmitBuilder() : ctx.Tree!.Builder;
+        using var shell = b.Family(EmitFamily.ProgramShell);
+        var str = new PrimitiveType(Primitive.String);
+        var flag = new PrimitiveType(Primitive.Boolean);
+        var @int = new PrimitiveType(Primitive.Int32);
+        EmitExpr Param(int index, string name, EmitType type) => b.Load(b.ParamAt(index, name, type));
+        EmitExpr File() => Param(0, "__f", str);
+        EmitExpr K(int value) => b.Constant(@int, value);
+        EmitStmt Text(string line)
         {
-            w.Line($"string __st = {RuntimeApi.FileStatus("__f")};");
+            var run = w.OpenStatements();
+            w.Line(line);
+            return run.Close();
+        }
+        var stLocal = b.NewLocal("__st", str);
+        var ecLocal = b.NewLocal("__ec", str);
+        var enLocal = b.NewLocal("__en", flag);
+        var wlLocal = b.NewLocal("__wl", flag);
+        var selLocal = b.NewLocal("__sel", @int);
+        EmitExpr St() => b.Load(b.LocalAt(stLocal));
+        EmitExpr Ec() => b.Load(b.LocalAt(ecLocal));
+        EmitExpr En() => b.Load(b.LocalAt(enLocal));
+        EmitExpr Sel() => b.Load(b.LocalAt(selLocal));
+        EmitExpr Fatal() => IoStatusClass.Fatal(b, St());
+        EmitExpr NotVerbRule() => b.Unary(UnaryOp.Not, Param(8, "__verbRule", flag));
+        EmitStmt ReturnNormal() => b.Return(K(DispatchResult.Normal));
+        EmitExpr NoHandlerYet() => b.Binary(BinaryOp.Equal, Sel(), K(DispatchResult.NoHandler));
+        MethodRef Own(string name, ImmutableArray<EmitType> parameters) => new(self!, name, parameters, @int, false, 0);
+        // the condition's checking bit of a mask (__mask, __locMask) is set: __ec is not null && (mask & ExceptionCatalog.IoBit(__ec)) != 0
+        EmitExpr Enabled(int maskIndex, string mask) => b.Logical(LogicalOp.AndAlso, b.IsNull(Ec(), negated: true),
+            b.Binary(BinaryOp.NotEqual, b.Binary(BinaryOp.And, Param(maskIndex, mask, @int), b.Call(RuntimeRefs.ExceptionCatalog.IoBit, null, Ec())), K(0)));
+        EmitExpr Location(int index, string name) => b.Conditional(b.Load(b.LocalAt(wlLocal)), Param(index, name, str), b.Constant(str, null));
+        var body = new List<EmitStmt>
+        {
+            b.LocalDecl(stLocal, b.Call(RuntimeRefs.CobolFile.Status, null, File())),
             // ⛔ THE RAISED NAME COMES FROM THE RUNTIME, NOT FROM THE STATUS ALONE (kb/Work PB526). §2023:9.1.13.1's
             // status→EC correspondence is the DEFAULT and covers every EC-I-O condition reached through a status;
             // §2023:13.18.34.4 GR6b 2 NAMES EC-I-O-LINAGE, for which no status value exists, so the connector
             // carries the name and CobolFile.IoConditionName is the one place the two are combined.
-            w.Line($"string? __ec = {RuntimeApi.FileIoConditionName("__f")};   // §2023:9.1.13.1 correspondence, or the rule-named condition");
-            w.Line($"bool __en = __ec is not null && (__mask & {RuntimeApi.Access.ExceptionCatalogIoBit}(__ec)) != 0;");
+            b.Commented(b.LocalDecl(ecLocal, b.Call(RuntimeRefs.CobolFile.IoConditionName, null, File())), "§2023:9.1.13.1 correspondence, or the rule-named condition"),
+            b.LocalDecl(enLocal, Enabled(4, "__mask")),
             // §2023:15.32.3 RV1 / §2023:15.30.3 RV1 are PER-CONDITION: the location operands record only when the RAISED
             // name's own TURN carried WITH LOCATION (__locMask shares __mask's bit positions — kb/Work R06).
-            w.Line($"bool __wl = __ec is not null && (__locMask & {RuntimeApi.Access.ExceptionCatalogIoBit}(__ec)) != 0;");
-            w.Line($"if (__en) {RuntimeApi.Access.ExceptionStateSetIo}(__ec!, {IoStatusClass.Fatal("__st")}, __f, __st, __wl ? __stmt : null, __wl ? __loc : null);");
-            using (w.Block($"if (__st.Length == 0 || {IoStatusClass.Successful("__st")})"))
+            b.LocalDecl(wlLocal, Enabled(5, "__locMask")),
+            b.If(En(), b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.SetIo, null, Ec(), Fatal(), File(), St(), Location(6, "__stmt"), Location(7, "__loc"))))),
+        };
+        // A successful completion: '00' raises nothing; '0x' (x≠0) is EC-I-O-WARNING — F3 may select it
+        // (no F1: those fire on unsuccessful execution only, §2023:14.9.49.4 GR6). Nonfatal — never terminates.
+        // With an exception-checking PERFORM active, a matching WHEN preempts (and ignores) the USE (GR17).
+        // §2023:14.9.51.4 GR27 — an end-of-page condition rides a SUCCESSFUL WRITE, and the statement's own
+        // END-OF-PAGE phrase takes it: b) transfers to the phrase, and c)/d) (the exception-checking
+        // PERFORM's WHEN, the USE declarative) apply only "If the END-OF-PAGE phrase is not specified".
+        // The condition is still SET above (a)), so EXCEPTION-STATUS names it inside the phrase. __atEnd
+        // carries the statement's own condition phrase — AT END on a READ, END-OF-PAGE on a WRITE; no
+        // statement has both (kb/Work PB854).
+        var warning = b.NewLocal("__w", @int);
+        bool f3Dispatch = decls.Any(d => d.EcEntries is not null);
+        EmitStmt SelectWarning() =>
+            ecState.UnitHasF3Perform
+                ? self is null ? Text("int __w = __EcPerform(__ec!, __f);   // GR17 — a matching WHEN preempts USE; warning is nonfatal")
+                    : b.Commented(b.LocalDecl(warning, b.Call(Own("__EcPerform", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())), "GR17 — a matching WHEN preempts USE; warning is nonfatal")
+                : !f3Dispatch ? b.LocalDecl(warning, K(DispatchResult.NoHandler))
+                : self is null ? Text("int __w = __EcDispatch(__ec!, __f);")
+                : b.LocalDecl(warning, b.Call(Own("__EcDispatch", [str, str]), b.Load(b.ThisAt(self)), Ec(), File()));
+        body.Add(b.If(b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Length, St()), K(0)), IoStatusClass.Successful(b, St())), b.Block(
+            b.If(b.Unary(UnaryOp.Not, En()), b.Block(ReturnNormal())),
+            b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), b.Call(RuntimeRefs.ExceptionCatalog.IsEndOfPage, null, Ec())), b.Block(ReturnNormal())),
+                "GR27 b) — the END-OF-PAGE phrase takes it"),
+            SelectWarning(),
+            b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 2)/3): no NOT phrase"))));
+        // The statement's ON EXCEPTION phrase is its own handler for EVERY unsuccessful family (§2023:14.9.10.4
+        // GR20c — DELETE FILE): the level-3 EC is ALREADY set above (GR20b — the old emitter skipped this
+        // whole hook, leaving EXCEPTION-STATUS stale inside imperative-statement-3, kb/Work PB141), and
+        // only the declarative dispatch and the fatal default are suppressed, exactly like the AT END /
+        // INVALID KEY suppressions below.
+        body.Add(b.If(Param(3, "__onExc", flag), b.Block(ReturnNormal())));
+        body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), IoStatusClass.AtEnd(b, St())), b.Block(ReturnNormal())),
+            "the statement's AT END phrase covers the family (§2023:9.1.13.1)"));
+        body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(2, "__invKey", flag), IoStatusClass.InvalidKey(b, St())), b.Block(ReturnNormal())),
+            "the statement's INVALID KEY phrase covers its family (§2023:9.1.13.1)"));
+        body.Add(b.LocalDecl(selLocal, K(DispatchResult.NoHandler)));
+        // The F1 file/open-mode + F3 USE declarative tiers (§2023:14.9.49.4 GR3a–g/GR4b) — byte-identical to a pre-F3
+        // build. With an exception-checking PERFORM active they run ONLY when no WHEN matched (GR17: a matching
+        // WHEN ignores the USE); the frame is consulted FIRST, above these tiers.
+        // The F1 file-name and open-mode tiers come from the ONE UseTierEmitter that __IoCheck and
+        // __RunGlobalUse also use, so the EC-model arm cannot drift from the plain one. `__sel == -3` is
+        // this arm's OWN precondition (nothing selected yet), never an edition condition: both tiers are
+        // edition-invariant, and the determination is written on UseTierEmitter (kb/Work PB344).
+        List<EmitStmt> UseTiers()
+        {
+            var tiers = new List<EmitStmt>(UseTierEmitter.EmitScopeTiers(b, decls, File, self ?? (ctx.UnitType is { } t ? new ModuleType(t) : null),
+                i => self is null ? [Text($"__sel = {dispatch.RunUseCall(i, decls[i].Range)}; break;")]
+                    : [b.Do(b.Store(b.LocalAt(selLocal), dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true)))],
+                NoHandlerYet));
+            if (f3Dispatch)
             {
-                // A successful completion: '00' raises nothing; '0x' (x≠0) is EC-I-O-WARNING — F3 may select it
-                // (no F1: those fire on unsuccessful execution only, §2023:14.9.49.4 GR6). Nonfatal — never terminates.
-                // With an exception-checking PERFORM active, a matching WHEN preempts (and ignores) the USE (GR17).
-                w.Line($"if (!__en) return {RuntimeApi.Access.DispatchResultNormal};");
-                // §2023:14.9.51.4 GR27 — an end-of-page condition rides a SUCCESSFUL WRITE, and the statement's own
-                // END-OF-PAGE phrase takes it: b) transfers to the phrase, and c)/d) (the exception-checking
-                // PERFORM's WHEN, the USE declarative) apply only "If the END-OF-PAGE phrase is not specified".
-                // The condition is still SET above (a)), so EXCEPTION-STATUS names it inside the phrase. __atEnd
-                // carries the statement's own condition phrase — AT END on a READ, END-OF-PAGE on a WRITE; no
-                // statement has both (kb/Work PB854).
-                w.Line($"if (__atEnd && {RuntimeApi.Access.ExceptionCatalogIsEndOfPage}(__ec)) return {RuntimeApi.Access.DispatchResultNormal};   // GR27 b) — the END-OF-PAGE phrase takes it");
-                if (ecState.UnitHasF3Perform)
-                {
-                    w.Line("int __w = __EcPerform(__ec!, __f);   // GR17 — a matching WHEN preempts USE; warning is nonfatal");
-                    w.Line($"return {RuntimeApi.Access.DispatchResultForHandledWarning}(__w);   // handled → §2023:14.6.13.1.4 2)/3): no NOT phrase");
-                }
+                // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)
+                var test = b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En());
+                if (self is null)
+                    tiers.Add(Text($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en) {RuntimeApi.FileUseSelected("__f", "__sel = __EcDispatch(__ec!, __f);")}   // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
                 else
                 {
-                    w.Line($"int __w = {(decls.Any(d => d.EcEntries is not null) ? "__EcDispatch(__ec!, __f)" : $"{RuntimeApi.Access.DispatchResultNoHandler}")};");
-                    w.Line($"return {RuntimeApi.Access.DispatchResultForHandledWarning}(__w);   // handled → §2023:14.6.13.1.4 2)/3): no NOT phrase");
+                    var scope = b.NewLocal("__sel_u", RuntimeRefs.Types.UseSelection);
+                    tiers.Add(b.Commented(b.If(test, b.Block(
+                        b.LocalDecl(scope, b.Call(RuntimeRefs.CobolFile.UseSelected, null, File())),
+                        b.Try(b.Block(b.Do(b.Store(b.LocalAt(selLocal), b.Call(Own("__EcDispatch", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())))), [],
+                            b.Block(b.Do(b.Call(RuntimeRefs.UseSelection.End, b.AddressOf(b.LocalAt(scope)))))))),
+                        "F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)"));
                 }
             }
-            // The statement's ON EXCEPTION phrase is its own handler for EVERY unsuccessful family (§2023:14.9.10.4
-            // GR20c — DELETE FILE): the level-3 EC is ALREADY set above (GR20b — the old emitter skipped this
-            // whole hook, leaving EXCEPTION-STATUS stale inside imperative-statement-3, kb/Work PB141), and
-            // only the declarative dispatch and the fatal default are suppressed, exactly like the AT END /
-            // INVALID KEY suppressions below.
-            w.Line($"if (__onExc) return {RuntimeApi.Access.DispatchResultNormal};");
-            w.Line($"if (__atEnd && {IoStatusClass.AtEnd("__st")}) return {RuntimeApi.Access.DispatchResultNormal};    // the statement's AT END phrase covers the family (§2023:9.1.13.1)");
-            w.Line($"if (__invKey && {IoStatusClass.InvalidKey("__st")}) return {RuntimeApi.Access.DispatchResultNormal};   // the statement's INVALID KEY phrase covers its family (§2023:9.1.13.1)");
-            w.Line($"int __sel = {RuntimeApi.Access.DispatchResultNoHandler};");
-            // The F1 file/open-mode + F3 USE declarative tiers (§2023:14.9.49.4 GR3a–g/GR4b) — byte-identical to a pre-F3
-            // build. With an exception-checking PERFORM active they run ONLY when no WHEN matched (GR17: a matching
-            // WHEN ignores the USE); the frame is consulted FIRST, above these tiers.
-            // The F1 file-name and open-mode tiers come from the ONE UseTierEmitter that __IoCheck and
-            // __RunGlobalUse also use, so the EC-model arm cannot drift from the plain one. `__sel == -3` is
-            // this arm's OWN precondition (nothing selected yet), never an edition condition: both tiers are
-            // edition-invariant, and the determination is written on UseTierEmitter (kb/Work PB344).
-            void EmitUseTiers()
+            if (dispatch.OuterGlobalUse)
             {
-                UseTierEmitter.EmitScopeTiers(w, decls,
-                    i => $"__sel = {dispatch.RunUseCall(i, decls[i].Range)}; break;", $"__sel == {RuntimeApi.Access.DispatchResultNoHandler}");
-                if (decls.Any(d => d.EcEntries is not null))
-                    w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en) {RuntimeApi.FileUseSelected("__f", "__sel = __EcDispatch(__ec!, __f);")}   // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)");
-                if (dispatch.OuterGlobalUse)
-                    w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __outer.__RunGlobalUse(__f)) __sel = {RuntimeApi.Access.DispatchResultNormal};   // outward GLOBAL walk (GR4b)");
+                if (self is null || dispatch.OuterClass is not { } container)
+                    throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
+                var outer = new ModuleType(container);
+                var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false))), File());
+                tiers.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, NoHandlerYet(), walk), b.Block(b.Do(b.Store(b.LocalAt(selLocal), K(DispatchResult.Normal))))),
+                    "outward GLOBAL walk (GR4b)"));
             }
-            if (ecState.UnitHasF3Perform)
-            {
-                w.Line($"__sel = __en ? {RuntimeApi.Access.ExceptionStateRunTopFrame}(__ec!, __f) : {RuntimeApi.Access.DispatchResultNoHandler};   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
-                using (w.Block($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler})   // no WHEN matched → the USE tiers")) EmitUseTiers();
-            }
-            else EmitUseTiers();
-            w.Line($"if ({RuntimeApi.Access.DispatchResultSuppressesFatal}(__sel)) return __sel;   // RESUME redirected/suppressed (§2023:14.9.33)");
-            // §2023:14.6.13.1.3 GR3 sends a fatal EC-I-O condition on to "the following rules", so 6)'s automatic propagation
-            // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON (kb/Work PB1119).
-            if (PropagationReturn("__ec!") is { } propagate)
-                w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en && !__verbRule && {IoStatusClass.Fatal("__st")}) {propagate}"
-                    + "   // automatic propagation (§2023:14.6.13.1.3 GR6)");
-            // ⛔ §2023:14.6.13.1.3 GR2 PRECEDES 5) and 7): "If the executed statement is a MERGE or SORT statement, then
-            // the rules for those statements apply." A SORT/MERGE implicit transfer passes __verbRule, and the fatal
-            // disposition is then the verb's own (SortEmitter.EmitTransferDisposition — terminate the statement,
-            // bypass the file, or continue), never the run-unit termination below (kb/Work PB993).
-            w.Line($"if (__en && !__verbRule && {IoStatusClass.Fatal("__st")})");
-            w.Line("    throw new CobolFatalException(__ec!, \"I-O status \" + __st + \" on \" + __f"
-                + " + (__stmt is null ? \"\" : \" (\" + __stmt + \")\")) { Dispatched = true };   // §2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 #5/#7 (dispatched above)");
-            // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified (HookNoProcedure). The two
-            // are the same to every explicit I-O statement (both fall through) but not to the SORT/MERGE implicit
-            // transfers, whose rules turn on "an applicable USE procedure that completes normally" (§2023:14.9.24.4
-            // GR7 a), GR12 a)/b)) — kb/Work PB993.
-            w.Line("return __sel;");
+            return tiers;
         }
+        if (ecState.UnitHasF3Perform)
+        {
+            // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it
+            body.Add(b.Do(b.Store(b.LocalAt(selLocal), b.Conditional(En(), b.Call(RuntimeRefs.ExceptionState.RunTopFrame, null, Ec(), File()), K(DispatchResult.NoHandler)))));
+            body.Add(b.Commented(b.If(NoHandlerYet(), b.Block([.. UseTiers()])), "no WHEN matched → the USE tiers"));
+        }
+        else body.AddRange(UseTiers());
+        body.Add(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, Sel()), b.Block(b.Return(Sel()))), "RESUME redirected/suppressed (§2023:14.9.33)"));
+        // §2023:14.6.13.1.3 GR3 sends a fatal EC-I-O condition on to "the following rules", so 6)'s automatic propagation
+        // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON (kb/Work PB1119).
+        if (ecState.Propagation is { } propagation)
+        {
+            var unhandled = b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), NotVerbRule()), Fatal());
+            EmitExpr staged = b.Call(RuntimeRefs.ExceptionState.StageAutomaticPropagation, null, Ec());
+            EmitStmt propagate = propagation.InMethod
+                ? b.If(staged, b.Block(b.Throw(b.New(RuntimeRefs.MethodReturn.New))))
+                : self is null ? Text($"if (__asCalled && {RuntimeApi.Access.ExceptionStateStageAutomaticPropagation}(__ec!)) throw new ProgramReturn();")
+                : b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, DispatchState.AsCalledField, flag, false))), staged),
+                    b.Block(b.Throw(b.New(RuntimeRefs.ProgramReturn.New))));
+            body.Add(b.Commented(b.If(unhandled, b.Block(propagate)), "automatic propagation (§2023:14.6.13.1.3 GR6)"));
+        }
+        // ⛔ §2023:14.6.13.1.3 GR2 PRECEDES 5) and 7): "If the executed statement is a MERGE or SORT statement, then
+        // the rules for those statements apply." A SORT/MERGE implicit transfer passes __verbRule, and the fatal
+        // disposition is then the verb's own (SortEmitter.EmitTransferDisposition — terminate the statement,
+        // bypass the file, or continue), never the run-unit termination below (kb/Work PB993).
+        var stmt = Param(6, "__stmt", str);
+        var detail = b.Concat(b.Constant(str, "I-O status "), St(), b.Constant(str, " on "), File(),
+            b.Conditional(b.IsNull(stmt), b.Constant(str, ""), b.Concat(b.Constant(str, " ("), Param(6, "__stmt", str), b.Constant(str, ")"))));
+        var fatal = b.ObjectInit(b.New(RuntimeRefs.CobolFatalException.New, Ec(), detail), b.PropertyInit(RuntimeRefs.CobolFatalException.Dispatched, b.Constant(flag, true)));
+        body.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, En(), NotVerbRule()), Fatal()),
+            b.Block(b.Commented(b.Throw(fatal), "§2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 #5/#7 (dispatched above)"))));
+        // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified (HookNoProcedure). The two
+        // are the same to every explicit I-O statement (both fall through) but not to the SORT/MERGE implicit
+        // transfers, whose rules turn on "an applicable USE procedure that completes normally" (§2023:14.9.24.4
+        // GR7 a), GR12 a)/b)) — kb/Work PB993.
+        body.Add(b.Return(Sel()));
+        var block = b.Block([.. body]);
+        ImmutableArray<ParameterDecl> parameters =
+        [
+            Declared("__f", str), Declared("__atEnd", flag), Declared("__invKey", flag), Declared("__onExc", flag), Declared("__mask", @int), Declared("__locMask", @int),
+            Declared("__stmt", str, Nullability.Nullable), Declared("__loc", str, Nullability.Nullable), Declared("__verbRule", flag, defaultValue: b.Constant(flag, false)),
+        ];
+        ParameterDecl Declared(string name, EmitType type, Nullability nullability = Nullability.Oblivious, Constant? defaultValue = null) =>
+            b.Stamp(new ParameterDecl(name, type, nullability, defaultValue));
+        if (self is not null)
+            return b.Stamp(new MethodDecl("__IoCheckEc", parameters, @int, Nullability.Oblivious, false, Visibility.Private, block, []));
+        w.Line($"{MemberMod(asLocal)}int __IoCheckEc(string __f, bool __atEnd, bool __invKey, bool __onExc, int __mask, int __locMask, string? __stmt, string? __loc, bool __verbRule = false)");
+        w.Node(block);
         w.Line();
+        return null;
     }
 
     /// <summary>Generate the exception-checking (Format-3) PERFORM interceptor plumbing (ISO §2023:14.9.28.4 GR17-20) —

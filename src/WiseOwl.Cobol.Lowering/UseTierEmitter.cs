@@ -1,23 +1,22 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
-
 /// <summary>
-/// ⛔ THE ONE RENDERER OF THE FORMAT-1 USE SELECTION TIERS — ISO/IEC 1989:2023 §2023:14.9.49.4 GR3a)/GR5 (the
+/// ⛔ THE ONE BUILDER OF THE FORMAT-1 USE SELECTION TIERS — ISO/IEC 1989:2023 §2023:14.9.49.4 GR3a)/GR5 (the
 /// FILE-NAME scope) followed by GR3 b)/GR6 b)–e) (the OPEN-MODE scope, "for any file open in the input mode or
 /// in the process of being opened in the input mode" and its three siblings).
 /// <para><b>Why it exists.</b> That switch pair was written THREE times — <c>DispatchEmitter.__IoCheck</c>,
 /// <c>EcEmitter.__IoCheckEc</c> and <c>ProgramClassEmitter.__RunGlobalUse</c> — differing only in the per-case
-/// action text (<c>return X;</c> / <c>__sel = X; break;</c> / <c>X; return true;</c>) and in the precondition
+/// action (<c>return X;</c> / <c>__sel = X;</c> and leave the switch / <c>X; return true;</c>) and in the precondition
 /// carried into the mode tier. Three copies of one rule is this repo's most reproducible defect shape. The
-/// callers now hand in their action text; the RULE is written once.</para>
+/// callers now hand in their action; the RULE is written once, as emit-tree nodes (kb/Work PB6908).</para>
 /// <para>⛔ <b>BOTH TIERS ARE EDITION-INVARIANT, and that is a DETERMINATION, not an omission</b> (kb/Work
 /// PB344). Annex E.2 item 19 a)/b) records that an unphrased invalid key condition, and a READ exception that
 /// is neither an invalid key nor an at end condition, did not reach an open-mode declarative before this
@@ -38,61 +37,76 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// </summary>
 internal static class UseTierEmitter
 {
-    /// <summary>Emit the GR3 a)/GR5 file-name tier and then the GR3 b)/GR6 b)–e) open-mode tier.
-    /// <paramref name="action"/> renders the body of one <c>case</c> for declarative <c>i</c> — the ONE thing
-    /// the three call sites disagree about. <paramref name="modeTierWhen"/> is the caller's own precondition on
-    /// the mode tier (null = unconditional; it is never an EDITION condition — see the type remarks);
-    /// <paramref name="modeTierNote"/> is the trailing generated-source comment that explains it.
-    /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c>
-    /// declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+
+    /// <summary>The GR3 a)/GR5 file-name tier and then the GR3 b)/GR6 b)–e) open-mode tier, as statements. <paramref name="file"/> makes the hook's file-name operand
+    /// (<c>__f</c>) each time it is read; <paramref name="self"/> is the type whose object's file key a case reads (an OO unit's, kb/Work PB1010), null where no file has one.
+    /// <paramref name="action"/> builds the body of one <c>case</c> for declarative <c>i</c> — the ONE thing the three call sites disagree about.
+    /// <paramref name="modeTierWhen"/> is the caller's own precondition on the mode tier (null = unconditional; it is never an EDITION condition — see the type remarks).
+    /// <paramref name="globalOnly"/> selects only <c>USE … GLOBAL</c> declaratives (§2023:14.9.49.4 GR4b's outward walk examines the container's GLOBAL ones alone).
     /// <para>Every case invokes its procedure inside the I-O status trace's selection scope, naming the file whose status selected
-    /// it (<see cref="RuntimeApi.FileUseSelected"/>, kb/Work PB6883): written here, once, so no selection path can omit it.</para></summary>
-    public static void EmitScopeTiers(CodeWriter w, IReadOnlyList<BoundDeclarative> decls,
-        Func<int, string> action, string? modeTierWhen = null, string? modeTierNote = null,
-        bool globalOnly = false)
+    /// it (<c>CobolFile.UseSelected</c>, kb/Work PB6883): written here, once, so no selection path can omit it.</para></summary>
+    public static ImmutableArray<EmitStmt> EmitScopeTiers(EmitBuilder b, IReadOnlyList<BoundDeclarative> decls, Func<EmitExpr> file, ModuleType? self,
+        Func<int, ImmutableArray<EmitStmt>> action, Func<EmitExpr>? modeTierWhen = null, bool globalOnly = false)
     {
-        string Selected(int i) => RuntimeApi.FileUseSelected("__f", action(i));
+        var tiers = ImmutableArray.CreateBuilder<EmitStmt>();
+        // { var __sel_u = CobolFile.UseSelected(__f); try { <action> } finally { __sel_u.End(); } }
+        Block Selected(int i)
+        {
+            var scope = b.NewLocal("__sel_u", RuntimeRefs.Types.UseSelection);
+            return b.Block(
+                b.LocalDecl(scope, b.Call(RuntimeRefs.CobolFile.UseSelected, null, file())),
+                b.Try(b.Block(action(i)), [], b.Block(b.Do(b.Call(RuntimeRefs.UseSelection.End, b.AddressOf(b.LocalAt(scope)))))));
+        }
         bool Qualifies(BoundDeclarative d) => !globalOnly || d.Global;
         if (decls.Any(d => Qualifies(d) && d.Files.Count > 0))
-            using (w.Block("switch (__f)"))   // file-name scope first (§2023:14.9.49.4 GR3a/GR5)
-            {
-                for (int i = 0; i < decls.Count; i++)
-                    if (Qualifies(decls[i]))
-                        foreach (var f in decls[i].Files)
-                            // An OBJECT/FACTORY file's key is its per-instance field, not a constant, so its label is a
-                            // case guard (a METHOD's USE ON an object file — kb/Work PB1010; C# CS9135 otherwise). A
-                            // program file's literal key keeps its constant label.
-                            w.Line(f.InstanceKeyField is null
-                                ? $"case {FileKeyExpr(f)}: {Selected(i)}"
-                                : $"case var _ when __f == {FileKeyExpr(f)}: {Selected(i)}");
-            }
-        if (!decls.Any(d => Qualifies(d) && d.ModeIndex is not null)) return;
+        {
+            // file-name scope first (§2023:14.9.49.4 GR3a/GR5)
+            var sections = ImmutableArray.CreateBuilder<StringSwitchSection>();
+            for (int i = 0; i < decls.Count; i++)
+                if (Qualifies(decls[i]))
+                    foreach (var f in decls[i].Files)
+                        // An OBJECT/FACTORY file's key is its per-instance field, not a constant, so its label is a case guard (a METHOD's USE ON an object
+                        // file — kb/Work PB1010; C# CS9135 otherwise). A program file's literal key keeps its constant label.
+                        sections.Add(b.StringSection([f.InstanceKeyField is null ? b.Case(f.CobolName) : b.GuardCase(Equal(b, file(), FileKey(b, f, self)))], Selected(i)));
+            tiers.Add(b.StringSwitch(file(), sections.ToImmutable()));
+        }
+        if (!decls.Any(d => Qualifies(d) && d.ModeIndex is not null)) return tiers.ToImmutable();
         // A file the container names in a USE statement without GLOBAL is excepted from the container's open-mode procedures
         // for the same condition (§1985:VIII.4.8.4 GR5b, §2023:14.9.49.4 GR6b: "except those files referenced by file-name-1
         // in another USE statement specifying the same condition"), and that non-GLOBAL declarative is not selectable from a
         // contained program (§1985:X.5.5.4 GR1b), so the outward walk finds no declarative of this container for the file.
         // kb/Work PB5821.
-        string? excepted = globalOnly
-            ? string.Join(" && ", decls.Where(d => !d.Global).SelectMany(d => d.Files)
-                .Select(f => $"__f != {FileKeyExpr(f)}").Distinct())
-            : null;
-        string? when = modeTierWhen is not null && !string.IsNullOrEmpty(excepted) ? $"({modeTierWhen}) && {excepted}"
-            : modeTierWhen ?? (string.IsNullOrEmpty(excepted) ? null : excepted);
+        var excepted = globalOnly
+            ? decls.Where(d => !d.Global).SelectMany(d => d.Files).DistinctBy(f => f.InstanceKeyField is { } key ? "this." + key : "=" + f.CobolName)
+                .Select(f => (EmitExpr)b.Call(RuntimeRefs.String.op_Inequality, null, file(), FileKey(b, f, self))).ToList()
+            : [];
+        // the caller's precondition, then each exception, left to right as `(when) && __f != K1 && __f != K2` reads
+        EmitExpr? when = modeTierWhen?.Invoke();
+        foreach (var test in excepted) when = when is null ? test : b.Logical(LogicalOp.AndAlso, when, test);
         // Open-mode scope (GR3 b)/GR6 b)–e)): the mode the file IS open in when it has a declarative (an OPEN refused '41' leaves
         // the file open as it was: §1985:XIII.4.8.4 GR5b/GR5c, §2023:14.9.49.4 GR6c: "open in the output mode"; kb/Work PB5825),
         // else the mode the executing OPEN or CLOSE is scoped to ("in the process of being opened"). The runtime picks the one
         // mode from the set this unit declares (ExceptionSelectionEmitter.OpenModeSelected, the WHEN arms' too), so the switch stays single:
         // where both modes have a procedure the text names no order, and the open mode's runs, as GnuCOBOL's does (kb/Work PB5878).
-        int declared = ExceptionSelectionEmitter.DeclaredModes(
-            decls.Where(Qualifies).Select(d => d.ModeIndex).OfType<int>());
-        string switchHead = $"switch ({ExceptionSelectionEmitter.OpenModeSelected(declared)})";
-        if (when is not null)
-            switchHead = $"if ({when}) {switchHead}{(modeTierNote is null ? "" : $"   {modeTierNote}")}";
-        using (w.Block(switchHead))
-        {
-            for (int i = 0; i < decls.Count; i++)
-                if (Qualifies(decls[i]) && decls[i].ModeIndex is { } m)
-                    w.Line($"case {m}: {Selected(i)}");
-        }
+        int declared = ExceptionSelectionEmitter.DeclaredModes(decls.Where(Qualifies).Select(d => d.ModeIndex).OfType<int>());
+        var modes = ImmutableArray.CreateBuilder<SwitchSection>();
+        for (int i = 0; i < decls.Count; i++)
+            if (Qualifies(decls[i]) && decls[i].ModeIndex is { } m)
+                modes.Add(b.Section([m], Selected(i)));
+        EmitStmt modeTier = b.Switch(b.Call(RuntimeRefs.CobolFile.UseModeOf, null, file(), b.Constant(Int, declared)), modes.ToImmutable());
+        tiers.Add(when is null ? modeTier : b.If(when, b.Block(modeTier)));
+        return tiers.ToImmutable();
     }
+
+    /// <summary>File <paramref name="f"/>'s connector key as a node, the twin of <c>EmitText.FileKeyExpr</c>: the qualified-name literal of a program, EXTERNAL or SD file,
+    /// or the minted-key field of an object's file (<c>this.__fkey_X</c>, ISO §2023:9.1.4), read through <paramref name="self"/>, the unit's own type.</summary>
+    public static EmitExpr FileKey(EmitBuilder b, FileModel f, ModuleType? self) =>
+        f.InstanceKeyField is not { } field ? b.Constant(Str, f.CobolName)
+        : b.Load(b.FieldAt(b.Load(b.ThisAt(self ?? throw new InvalidOperationException($"the key of the object file '{f.CobolName}' is read where no unit type is open"))),
+            new FieldRef(self, field, Str, false)));
+
+    /// <summary><c>left == right</c> of two strings, the operator C# binds.</summary>
+    public static EmitExpr Equal(EmitBuilder b, EmitExpr left, EmitExpr right) => b.Call(RuntimeRefs.String.op_Equality, null, left, right);
 }

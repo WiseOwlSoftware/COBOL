@@ -799,6 +799,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         }
     }
 
+    /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
+    /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(IsNull n)
+    {
+        var type = Value(n.Operand);
+        if (type is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, type) || EmitTypeText.Is(type, Primitive.Void))
+            Report(n, $"B9: a null test of a value of type {T(type)}, which is no reference");
+        return n.Type;
+    }
+
     EmitType IEmitExprVisitor<EmitType>.Visit(IsType n)
     {
         Value(n.Operand);

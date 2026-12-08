@@ -231,6 +231,9 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     private static EmitExpr This(EmitBuilder b, ModuleType self) => b.Load(b.ThisAt(self));
 
+    /// <summary>The type of the unit being emitted where it stands in no program class (an OO class half, whose object files' keys are its fields), or null.</summary>
+    private ModuleType? UnitSelf() => ctx.UnitType is { } type ? new ModuleType(type) : null;
+
     /// <summary>A field of the program class <paramref name="self"/>: an instance field through <c>this</c>, a static one by its type.</summary>
     private static FieldPlace Field(EmitBuilder b, ModuleType self, string name, EmitType type, bool isStatic = false) =>
         b.FieldAt(isStatic ? null : This(b, self), new FieldRef(self, name, type, isStatic));
@@ -579,7 +582,12 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var selectors = members is null ? null : w.OpenMembers();
         if (decls.Any(d => d.EcEntries is not null)) ec.EmitDispatchSelector(decls, w, asLocal);
         if (decls.Any(d => d.Eo is not null)) ec.EmitObjDispatchSelector(decls, w, asLocal);   // F4 (EC-OO)
-        if (hasIoChecked) ec.EmitIoCheckEc(decls, w, asLocal);
+        if (hasIoChecked && ec.EmitIoCheckEc(decls, w, asLocal) is { } ioCheckEc)   // a node member of a program class (kb/Work PB6908), between the runs of text
+        {
+            AddRun(members!, selectors!.Close());
+            members!.Add(ioCheckEc);
+            selectors = w.OpenMembers();
+        }
         if (ecState.UnitHasF3Perform) ec.EmitPerformInterceptor(w, asLocal);   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
         if (selectors is not null) AddRun(members!, selectors.Close());
         if (!dispatchState.UseDecls) return members?.ToImmutable() ?? [];   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
@@ -628,12 +636,20 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // The GR3a/GR5 file-name tier and the GR3b/GR6b–e open-mode tier are rendered by the ONE
             // UseTierEmitter that __IoCheckEc and __RunGlobalUse also use. Both tiers are EDITION-INVARIANT —
             // the determination is written once, on UseTierEmitter itself (kb/Work PB344). Its cases are text (kb/Work PB6906).
-            string run(int i) => ecInt
-                ? $"return {dispatchState.RunUseCall(i, decls[i].Range)};"
-                : $"{dispatchState.RunUseCall(i, decls[i].Range)}; return true;";
-            var tiers = w.OpenStatements();
-            UseTierEmitter.EmitScopeTiers(w, decls, run);
-            AddRun(body, tiers.Close());
+            // A case runs its declarative through __RunUse: `return __RunUse(…);` under the EC model, else `__RunUse(…); return true;`. An OO method's __RunUse is a local
+            // function, which no node names (kb/Work PB6907), so there the case is a run of its text.
+            ImmutableArray<EmitStmt> Run(int i)
+            {
+                if (self is null)
+                {
+                    var text = w.OpenStatements();
+                    w.Line(ecInt ? $"return {dispatchState.RunUseCall(i, decls[i].Range)};" : $"{dispatchState.RunUseCall(i, decls[i].Range)}; return true;");
+                    return [text.Close()];
+                }
+                var call = dispatchState.RunUseNode(b, self, i, decls[i].Range, ecState.Active);
+                return ecInt ? [b.Return(call)] : [b.Do(call), b.Return(b.Constant(Bool, true))];
+            }
+            body.AddRange(UseTierEmitter.EmitScopeTiers(b, decls, () => b.Load(b.ParamAt(0, "__f", Str)), self ?? UnitSelf(), Run));
             // No local declarative qualified — walk OUTWARD to the nearest containing program with a USE GLOBAL
             // declarative (ISO §2023:14.9.49.4 GR4b: "a qualifying declarative with the GLOBAL attribute in the next
             // inclusive directly containing source element", repeated outward). The declarative executes in the
