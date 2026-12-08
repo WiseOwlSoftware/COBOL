@@ -60,7 +60,7 @@ and exponent `Div` and `DivTruncatedToOdd` both derived.
 
 **PB6554, no BigInteger in CobolFloat.** `CobolFloat.Decompose` was `CobolBig.SplitBinary64` again; it, `ExactRatio` and
 `ExactScaled` are deleted, and the cold arm of `TryExactScaled` and the low-order digits are `CobolBig.TryLandBinary64` and
-`LowOrderDigitsOfBinary64`. semgrep wiseowl-cobol-no-biginteger 43 → 27, the baseline locked.
+`LowOrderDigitsOfBinary64`. semgrep wiseowl-cobol-no-biginteger 43 → 27 on the old base, 29 after the replay (main's `Pow10.cs` names `BigInteger.Pow` twice in comments, the tests' reference), the baseline locked at 29.
 
 **Register and pins.** The nine notes are `landed` with `closes_rows: []` (their recorded reason: behavior-neutral R2
 restructuring), their Sites paragraphs extended to the diff. Two public members left the runtime surface
