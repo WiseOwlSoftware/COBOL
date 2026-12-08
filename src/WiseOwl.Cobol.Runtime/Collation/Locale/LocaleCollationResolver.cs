@@ -65,9 +65,6 @@ public static class LocaleCollationResolver
         return CollationEngine.For(r.Table, r.Options with { Strength = strength ?? r.Options.Strength, Alternate = alternate ?? r.Options.Alternate });
     }
 
-    /// <summary>The (cached) table of a locale — the root table when the locale has no tailoring.</summary>
-    public static CollationTable TableForLocale(string? localeTag) => ResolveLocale(localeTag).Table;
-
     /// <summary>Resolve (once per locale; cached) what a locale tag means to the engine: the CLDR collation of the tag
     /// (<see cref="CldrLocaleLoader.ResolveCollation"/> → <see cref="CldrTailoringBuilder"/>) over the root table,
     /// then the site's numeric tailoring for the tag or its language (<see cref="TailoringRules.ForLocale"/>) on top,
