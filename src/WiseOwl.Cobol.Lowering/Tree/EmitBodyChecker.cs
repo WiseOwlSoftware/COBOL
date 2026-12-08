@@ -1135,7 +1135,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (_method is not { IsReadOnly: true } || _isLambda || receiver is not Load { Place: ThisPlace } || method.IsStatic || ModuleDeclOf(method.DeclaringType) is not { } decl) return;
         if (decl.AutoProperties.Any(p => p.SetterName == method.Name)) Report(at, $"D20: the readonly method '{_method.Name}' calls the setter {method.Name} through this");
         else if (decl.AutoProperties.Any(p => p.GetterName == method.Name)) return;
-        else if (decl.Methods.Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
+        // a get-only property's getter is no readonly member either: the node set states none (PropertyDecl), so C# would copy for it too
+        else if (decl.Methods.Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name && !m.IsStatic && !m.IsReadOnly && m.Parameters.Length == method.ParameterTypes.Length
             && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))))
             Report(at, $"D20: the readonly method '{_method.Name}' calls the instance method {method.Name} through this, which is not readonly");
     }
