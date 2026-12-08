@@ -5,8 +5,9 @@ hand-picked targeted tests; and `preflight.py`, which runs the declared classes 
 None of them compiles a program held in a test's own source. Its first whole gate went RED on
 `ExternalRepositoryResolutionTests.AnEntryNamingAClassNoEntryPublishes_IsRepo11` (PB6927).
 
-**Fix.** The trigger is a committed path that the Conformance target's program differential (build_targets.json) classes
-`program`, which means src/ less the runtime (`compiler_paths`). On such a diff `preflight.py` lists the built Conformance
+**Fix.** The trigger is a committed path the Conformance target reads that its program differential (build_targets.json)
+does not class `case` (`reaching_paths`): the compiler, the runtime, the harness and the build. Review R1-1 widened it from
+the compiler alone, because those classes run their programs on the runtime and the oracle's digests leave it out. On such a diff `preflight.py` lists the built Conformance
 assembly after the build, using the gate's own `Host.listing`. It runs every listed class (`compile_through`) except two
 kinds:
 - the suite's partition classes, whose cases are the two theories the program differential carries;
