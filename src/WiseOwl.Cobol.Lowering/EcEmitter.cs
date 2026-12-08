@@ -1061,7 +1061,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             if (f3Dispatch)
             {
                 // F3 tiers behind F1 (GR3c–g), inside the trace's selection scope (PB6883)
-                // an OO class's __EcDispatch is a member of a class with no type declaration, so its call stays text (kb/Work PB6909)
+                // an OO class's __EcDispatch is a member of a class with no type declaration, so its call stays text (plan r2 package 6-1, which declares the OO class; kb/Work PB6908 decision 6)
                 EmitStmt select = self is null ? Text("__sel = __EcDispatch(__ec!, __f);")
                     : b.Do(b.Store(b.LocalAt(selLocal), b.Call(Own("__EcDispatch", [str, str]), b.Load(b.ThisAt(self)), Ec(), File())));
                 tiers.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), UseTierEmitter.SelectionScope(b, File(), [select])),

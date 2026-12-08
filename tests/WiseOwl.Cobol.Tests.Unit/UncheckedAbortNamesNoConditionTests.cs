@@ -194,8 +194,10 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         int gate = Array.FindLastIndex(body, raise, l => l.StartsWith("if (", StringComparison.Ordinal));
         Assert.True(gate >= 0 && Regex.IsMatch(body[gate], @"^if \(+__en && "),   // the conjunction's first operand, however the printer parenthesizes it
             $"the named raise of __IoCheckEc is not behind __en (§2023:14.6.13.1.1):\n  {(gate >= 0 ? body[gate] : "(no if)")}\n  {body[raise]}");
-        int selection = Array.FindIndex(body, l => l.Contains("__EcDispatch(", StringComparison.Ordinal));
-        Assert.True(selection >= 0 && selection < gate, "the named raise of __IoCheckEc comes after the USE selection (__EcDispatch), so no guard selects it again:\n"
+        // the USE tiers' selection stores into __sel; the successful-completion branch's own call (int __w = __EcDispatch(…)) always
+        // precedes both, so only the __sel store anchors the order (PB6908 review R2-1)
+        int selection = Array.FindIndex(body, l => Regex.IsMatch(l, @"^__sel = (this\.)?__EcDispatch\("));
+        Assert.True(selection >= 0 && selection < gate, "the named raise of __IoCheckEc comes after the USE selection (__sel = __EcDispatch), so no guard selects it again:\n"
             + string.Join("\n", body));
     }
 
