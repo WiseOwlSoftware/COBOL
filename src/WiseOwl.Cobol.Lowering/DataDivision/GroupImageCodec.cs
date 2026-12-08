@@ -198,7 +198,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         /// <summary>A dynamic-capacity table — ONE carried component, its occurrences concatenated (§2023:8.5.1.9).</summary>
         DynTable,
         /// <summary>A dynamic-capacity table whose ELEMENTS are variable-length groups (kb/Work PB2496) — ONE carried
-        /// component, NESTED: its occurrences ride as their own carriers (<c>CobolVarGroup.Elements</c>), because their
+        /// component, NESTED: its occurrences ride as their own carriers (<c>VarComponent.Elements</c>), because their
         /// count is a run-time quantity and each holds components of its own, so flattening them would move the ordinal
         /// of every later component. §2023:14.6.9.2 moves such a table element by element, a group MOVE per occurrence.</summary>
         DynGroupTable,

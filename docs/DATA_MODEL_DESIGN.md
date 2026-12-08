@@ -1494,7 +1494,7 @@ table of variable-length ELEMENTS, in occurrence order, up to the current count 
 lane calls the element's own `CurrentImage`) and for a cell-backed one alike. The carrier takes an OCCURS DEPENDING
 table of such elements (`VarPartKind.OdoTable`, above) - a RUN-TIME multiplicity that is only a parameter, because the
 table is the group's trailing storage - and a DYNAMIC-CAPACITY table of them as ONE NESTED component
-(`VarPartKind.DynGroupTable`; `CobolVarGroup.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
+(`VarPartKind.DynGroupTable`; `VarComponent.Elements`, kb/Work PB2496): its occurrence count is a run-time quantity
 and each occurrence holds components of its own, so splicing them in would move the ordinal of every later component;
 instead the occurrences ride beside the component as their own carriers, which is exactly what §2023:14.6.9.2 ("Correspondingly
 numbered elements are moved according to the rules of the MOVE statement") and §2023:14.6.9.3 (element by element, the

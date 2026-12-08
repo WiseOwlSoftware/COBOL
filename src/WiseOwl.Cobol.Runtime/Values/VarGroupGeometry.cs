@@ -66,7 +66,7 @@ internal sealed class VarGroupGeometry
 
     /// <summary>⛔ THE ONE TEST FOR A NESTED COMPONENT (kb/Work PB2496): a dynamic-capacity table whose element is
     /// itself a variable-length group — its element atoms hold a component. The emitted composer carries exactly these
-    /// tables in <see cref="CobolVarGroup.Elements"/> (<c>GroupImageCodec</c>'s nested arm, gated on the same declared shape).</summary>
+    /// tables in <see cref="VarComponent.Elements"/> (<c>GroupImageCodec</c>'s nested arm, gated on the same declared shape).</summary>
     public static bool IsNested(GroupAtom t) =>
         t.Kind is GroupAtomKind.DynamicTable && t.Element is { } e && GroupCompatibility.HasComponent(e);
 

@@ -76,3 +76,32 @@ phases are each one now.
 
 **Tests.** Unit, whole project: `Failed: 2, Passed: 43664` before the pin and reader-list updates (the two drift tests that
 named them), then those `Passed: 6`; numeric filter `Passed: 27788`; conformance targeted and the audits in the report.
+
+**Replay onto main 6df66cac2e (wave 20262381 group B).** The predecessor (wave 20262246 group C) returned SPLIT; its ten
+commits were cherry-picked onto main. Main's newer sites follow the unified shapes: `FlagDirective` and `CilRefusal` take
+`Editions.Diagnostics.DiagnosticSeverity`, `ValidateBinder` asks `LiteralAliasOf` / `AliasOperand`, and
+`RuntimeApi.SizeRaisingImage` throws `CobolSizeError.Truncation(detail)`, now a public generated-code factory since the
+constructor is private. `BareDataReference` is a `closed record` (its two hand `UnreachableException` arms gone; CS8509
+guards the switch), `EditionContext.Report`'s enum arm is pinned in the throw-arm ratchet, and the correctly-rounded BCL
+list names `Int128 -> UInt64` and the four-tuple constructor the 256-bit division reads. `RoslynBackend` now names the
+one `DiagnosticSeverity`, so `architecture-edges.json` allows backend.csharp -> editions (DESIGN-architecture-review layer 3).
+Runtime major 41.
+
+**PB6531, CobolVarGroup split.** The 952-line carrier is the record (accessors, component stores, `Slice`, `Concat`,
+`SplitTail`, `JoinTail`); `VarGroupConversion` (Reshape, Overlay, the four fixed-image crossings), `VarGroupComparison`
+(the §2023:8.8.4.2.17 compare), `VarGroupRunCodec` (RunOf, WindowOf) and the internal `VarGroupGeometry` (atom geometry,
+the two weak caches, `Correspondence`) are their own types; the layout kinds are the internal `GroupLayoutKind`, and
+`SpacesFor` / `TrimTrailingSpaces` are `NationalImage`'s. Callers and the emitted text name the new types; no forwarder.
+`RunUnitStateDriftTests`' documented process stores follow the two caches to `VarGroupGeometry`.
+
+**PB6534, one component list.** `CobolVarGroup(string Fixed, VarComponent[] Components)`;
+`VarComponent(Content, Elements, Created)` carries one component whole. Slice, Concat, SplitTail, JoinTail, Reshape and
+Overlay move components whole (Overlay still drops `Created`, as the three-array form did); the emitted composer
+(`GroupImageCodec`) and a host published record's `__Var` (`PublishedRecordEmitter`, `CobolVarGroup.ValueComponents`)
+state each component in one expression. `ElementList`, `CreatedList` and the composer's `CarriesNested` /
+`CarriesDynTable` are deleted. The emitted C# changes shape by intent; behaviour is unchanged (each component's
+`Created` is the same `__byReference ? … : null` the parallel list held).
+
+**Tests (this session).** Unit, whole project after PB6534: `Failed: 1, Passed: 45902` (the run-unit drift test naming
+the moved caches), then the targeted filter `Passed: 113`; Conformance, variable-length groups, dynamic-capacity tables
+and DYNAMIC LENGTH: `Passed: 128` (e.g. `pb204_vlg_invoke` 2023 Passed).

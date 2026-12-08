@@ -1536,7 +1536,7 @@ public sealed class DataItem
     /// carrier's component for a dynamic table was its occurrences' concatenated images, which cannot be split back into
     /// elements that each hold components of their own — and MOVE, comparison and CALL were a run-time loud on source
     /// §2023:14.6.9.2 and §2023:14.6.9.3 define. The carrier now holds such a table as ONE nested component whose occurrences ride
-    /// as their own carriers (<c>CobolVarGroup.Elements</c>), so the one-way image and the carrier admit exactly the same
+    /// as their own carriers (<c>VarComponent.Elements</c>), so the one-way image and the carrier admit exactly the same
     /// groups and are one capability. (Since the R40 INDEX pin no LEAF KIND excludes a group — only the shapes here
     /// do.)</para>
     /// <para>⛔ A RECORD IS THE SAME CAPABILITY (kb/Work PB2497). A file or sort record — WRITE, REWRITE, RELEASE, READ,

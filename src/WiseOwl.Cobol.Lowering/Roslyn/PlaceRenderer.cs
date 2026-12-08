@@ -333,7 +333,7 @@ internal static class PlaceRenderer
     /// recording a receiving reference (<see cref="Received"/>). The image covers every position of the group whichever ones
     /// the activated element stored into, so recording it would make a store into one occurrence a reference to all of
     /// them (kb/Work PB2690); the activated element's own references were recorded on its own area, and a store that
-    /// reaches this storage only so is still recognised by its effect (<c>CobolVarGroup.OverlaidTable</c>).</summary>
+    /// reaches this storage only so is still recognised by its effect (<c>VarGroupConversion.OverlaidTable</c>).</summary>
     public static string WriteGroupCopy(RedefViewPlace v, string image) => WriteView(v, image);
 
     /// <summary>The store of <paramref name="rhs"/> through the Tier-B view <paramref name="v"/>, by its window's CODING: the
@@ -867,7 +867,7 @@ internal static class PlaceRenderer
     /// "the maximum length is used" — as the fixed-length group does through <c>AsImage</c>.
     /// <para>⛔ <paramref name="byReference"/> asks for the carrier a BY REFERENCE crossing reads and stores back over — the
     /// argument's STORAGE, which a formal "occupies" (§2023:14.2.3 GR8) — so it states the element each of its dynamic-capacity
-    /// tables creates (<c>CobolVarGroup.Created</c>, kb/Work PB2690): a formal's fixed table past the capacity sees and
+    /// tables creates (<c>VarComponent.Created</c>, kb/Work PB2690): a formal's fixed table past the capacity sees and
     /// creates those occurrences. Every other crossing (a BY CONTENT copy, a copy-out, a RETURNING item) takes a value.</para></summary>
     public static string VarGroupBoundaryImage(Place group, string context = "activation-boundary image of", bool byReference = false) =>
         VarGroupImageAt(group, context, maximum: true, byReference);

@@ -337,7 +337,7 @@ public sealed class StorageCell
 
     /// <summary>Component <paramref name="ordinal"/> — a dynamic-capacity table whose elements are variable-length groups
     /// of <paramref name="shape"/> (kb/Work PB2496) — as its occurrences' own §2023:8.5.1.12 carriers, up to its current
-    /// capacity: the nested component of <see cref="CobolVarGroup.Elements"/>, each element cell read by the element's
+    /// capacity: the nested component of <see cref="VarComponent.Elements"/>, each element cell read by the element's
     /// shape (an element cell is a scope of its own, its slots numbered from zero). <paramref name="byReference"/> is
     /// <see cref="VarGroupAt"/>'s, one level down.</summary>
     private CobolVarGroup[] ElementCarriersAt(int ordinal, int tableWidth, CellGroupShape shape, bool byReference = false) =>
@@ -354,7 +354,7 @@ public sealed class StorageCell
     /// <paramref name="elems"/> is each table component's element shape when its elements are variable-length groups
     /// (kb/Work PB2496): that component is carried nested, as its occurrences' own carriers. <paramref name="byReference"/>
     /// marks the carrier of a BY REFERENCE crossing, which states each table's creation of an element
-    /// (<see cref="CobolVarGroup.Created"/>, kb/Work PB2690) at every level; every other reader takes a value.</summary>
+    /// (<see cref="VarComponent.Created"/>, kb/Work PB2690) at every level; every other reader takes a value.</summary>
     [GeneratedCodeCallable]
     public CobolVarGroup VarGroupAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                     ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null,
@@ -400,7 +400,7 @@ public sealed class StorageCell
     /// used"): the table's remaining occurrences keep their fixed run AND their components. The maximum count - GR8 b)
     /// for a depending item inside the group, a record read back, the activation boundary - stores them all.</para>
     /// <para><paramref name="elems"/> is each table component's element shape when its elements are variable-length
-    /// groups (kb/Work PB2496; the component is then nested, <see cref="CobolVarGroup.Elements"/>), and
+    /// groups (kb/Work PB2496; the component is then nested, <see cref="VarComponent.Elements"/>), and
     /// <paramref name="storage"/> marks a formal's copy-in, whose dynamic-length items keep their whole content at every
     /// level (kb/Work PB1937).</para></summary>
     [GeneratedCodeCallable]

@@ -29,7 +29,7 @@
   records none, whatever the group's shape and whether the further activation is a CALL, a typed INVOKE or a universal
   one: `CallEmitter.BoundaryCopyWrite`) is recognised by its effect, an occurrence whose image differs from the
   one the view showed. The creation travels on the argument's
-  carrier only for a BY REFERENCE crossing (`CobolVarGroup.Created`, stated by `AsVarImage(__byReference: true)` and
+  carrier only for a BY REFERENCE crossing (`VarComponent.Created`, stated by `AsVarImage(__byReference: true)` and
   `StorageCell.VarGroupAt(byReference: true)`): a BY CONTENT formal is a record "allocated by the activating runtime element"
   that does "not occupy the same storage area as the argument" (§2023:14.2.3 GR9), filled as by a MOVE, so past the sending
   capacity its fixed table holds the MOVE's space fill (§2023:14.6.9.2 GR2) and nothing returns. The same law holds one level

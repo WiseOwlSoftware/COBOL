@@ -92,7 +92,7 @@ public static class VarGroupConversion
     ///   each occurrence is reshaped from the one element's shape into the other's, §2023:14.6.9.2's "Correspondingly
     ///   numbered elements are moved according to the rules of the MOVE statement"; a fixed table's occurrences are
     ///   its characters cut at its element width, each a fixed-length element's carrier.</item>
-    /// <item>⛔ a carrier of STORAGE (one stating <see cref="CobolVarGroup.Created"/>: a BY REFERENCE argument, which only the activation
+    /// <item>⛔ a carrier of STORAGE (one stating <see cref="VarComponent.Created"/>: a BY REFERENCE argument, which only the activation
     ///   boundary builds so, kb/Work PB2690) is not a MOVE's sender but the storage a formal VIEWS (§2023:14.2.3 GR8: the formal
     ///   "occupies the same storage area as the argument"), so a fixed table opposite its INITIALIZED dynamic-capacity table
     ///   shows each occurrence past the capacity as the table would hold it once a store there created it (§2023:8.5.1.9.3) —
@@ -198,7 +198,7 @@ public static class VarGroupConversion
     ///     formal's length or capacity IS the argument's;</item>
     ///   <item>a FIXED table of the formal opposite the argument's dynamic-capacity table is written OVER the argument's
     ///     current occurrences and creates the ones past its capacity that the callee stored into
-    ///     (<see cref="OverlaidTable"/>, §2023:8.5.1.9.3), each the element the table creates (<see cref="CobolVarGroup.Created"/>,
+    ///     (<see cref="OverlaidTable"/>, §2023:8.5.1.9.3), each the element the table creates (<see cref="VarComponent.Created"/>,
     ///     §2023:8.5.1.9.5) with the callee's stores in it, and a component of the formal opposite the argument's fixed table is
     ///     fitted to it — it cannot grow;</item>
     ///   <item>a pair of tables at least one of which holds VARIABLE-LENGTH ELEMENTS (kb/Work PB2496) takes the same rules
@@ -411,17 +411,8 @@ public static class VarGroupConversion
         return true;
     }
 
-
     /// <summary>The fixed runs of occurrence carriers concatenated — a table of FIXED-length elements' characters
     /// (a carrier in a fixed element shape has no components).</summary>
     private static string FixedImages(CobolVarGroup[] occurrences) =>
         string.Concat(Array.ConvertAll(occurrences, static e => e.Fixed));
-
-    /// <summary>The <see cref="CobolVarGroup.Elements"/> of a rebuilt carrier: null when no component is nested.</summary>
-    private static CobolVarGroup[]?[]? AnyNested(IReadOnlyList<CobolVarGroup[]?> elements)
-    {
-        foreach (var e in elements)
-            if (e is not null) return [.. elements];
-        return null;
-    }
 }

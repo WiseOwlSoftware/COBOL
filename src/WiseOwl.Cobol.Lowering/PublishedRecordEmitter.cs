@@ -59,7 +59,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     internal static bool HoldsComponents(DataItem item) => CellComponents.PerOccurrence(item) > 0;
 
     /// <summary>The components of one occurrence of the record of <paramref name="group"/>, in ordinal order: the
-    /// carrier's <c>Dynamic</c> list of a SCOPE (the published record, or one element of a dynamic-capacity table,
+    /// carrier's <c>Components</c> of a SCOPE (the published record, or one element of a dynamic-capacity table,
     /// whose element is a scope of its own), placed by the description's layout (<see cref="CellComponents.InLayout"/>:
     /// a RETURNING item has no storage class whose offsets <see cref="CellComponents.Of"/> could read).</summary>
     private static List<(DataItem Item, int At)> ComponentsOf(DataItem group) =>
@@ -354,7 +354,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// its components, in the order <see cref="CellComponents"/> numbers them, are each dynamic-length item's landed
     /// content (<c>HostLanding.LandVariable</c>, up to its maximum size) and each dynamic-capacity table's occurrences —
     /// their images concatenated, or, for a table whose elements are themselves variable-length groups, the
-    /// occurrences' own carriers (<c>CobolVarGroup.Elements</c>, kb/Work PB2496). A table's array is its current
+    /// occurrences' own carriers (<c>VarComponent.Elements</c>, kb/Work PB2496). A table's array is its current
     /// capacity (<c>HostLanding.RequireCapacity</c>). A SCOPE root — the published record, or one element of a
     /// dynamic-capacity table, whose element is a scope of its own — has <c>__Var</c> and the carrier's
     /// <c>__TryGet</c>; every record that holds components has <c>__PutDyn</c> and <c>__TryGetDyn</c> over its
