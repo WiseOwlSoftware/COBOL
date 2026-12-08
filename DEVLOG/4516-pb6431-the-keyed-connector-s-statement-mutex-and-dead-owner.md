@@ -1,4 +1,4 @@
-## PB6431: the keyed connector's statement mutex and dead-owner settle become types; the DeadOwners partial is gone
+## Entry 4516 — 2026-12-08 06:05 PST — PB6431: the keyed connector's statement mutex and dead-owner settle become types; the DeadOwners partial is gone
 
 **The finish of a SPLIT branch, re-done rather than replayed.** Wave 20262213 group C left PB6431 on `worktree-wf_02caab65-271-3`
 (fc44c9a478). Its train gate was RED in RENDERED VIEWS: `KeyedConnectorBoundaryDriftTests carries [Trait("Sweep", "tree")] but is
@@ -29,3 +29,4 @@ new homes.
 the deleted partial; GAP 0 to 0. PB6431 landed with `closes_rows: []` (behavior-neutral).
 
 **Verdicts.** Build `0 Warning(s)`, `0 Error(s)`. Unit, 87 keyed and registry classes: `Passed! - Failed: 0, Passed: 3008`.
+
