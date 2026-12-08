@@ -2002,7 +2002,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   there are active APPLY COMMIT clauses"*, and *"In both cases all file and record locks are then released"* — the rollback
   first). A connector with no writable handle (an INPUT connector: its handle is read-only, and Linux refuses it an exclusive
   lock) cannot run the dead-owner step through its own handle, so it runs it through ANOTHER, opened for the purpose and closed
-  with the step (`KeyedConnector.SettleDeadOwnersBeside`): a scratch store of the organization is adopted through a new
+  with the step (`DeadOwnerSettle.Settle`, which `KeyedConnector.SettleDeadOwnersBeside` composes; kb/Work PB6431): a scratch store of the organization is adopted through a new
   read/write handle (R6 and its fence) under the exclusive store mutex taken through that handle, `RollBackDeadOwners` runs, and
   the store's CLOSE promotes. The run unit's own store is untouched: its next coherent entry reads page 2 and adopts what the
   step wrote. Two places, nothing between them: (1) **the OPEN** (`KeyedConnector.SettleDeadOwnersOfTheOpen`, after the attach
