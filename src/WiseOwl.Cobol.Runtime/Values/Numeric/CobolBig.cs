@@ -31,8 +31,6 @@ internal readonly struct CobolBig
     /// <summary>The largest integer a value may hold, in bits (about 1.26 million digits): the working-size cap on a power or a product.</summary>
     internal const long MaxBits = 1L << 22;
 
-    private static readonly BigInteger LowMask = (BigInteger.One << 128) - 1;
-
     /// <summary>10^38: the low-order digits a store can use of a value past the carrier.</summary>
     private static readonly UInt128 TenTo38 = (UInt128)BigInteger.Pow(10, 38);
 
@@ -132,17 +130,13 @@ internal readonly struct CobolBig
             wide = default;
             return false;
         }
-        wide = CobolWide.FromParts(Value.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & LowMask));
+        wide = CobolWide.FromParts(Value.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue));
         return true;
     }
 
     // ── powers of ten and digit counts ──────────────────────────────────────────────────────────────────────
 
-    /// <summary>10^<paramref name="n"/> for 0 ≤ n &lt; 128, from an immutable table: the scales that recur inside one expression.</summary>
-    private static readonly BigInteger[] SmallPowers = Enumerable.Range(0, 128).Select(i => BigInteger.Pow(10, i)).ToArray();
-
-    /// <summary>10^<paramref name="n"/>: the table for a small power, else formed.</summary>
-    internal static BigInteger Pow10(int n) => n < SmallPowers.Length ? SmallPowers[n] : BigInteger.Pow(10, n);
+    internal static BigInteger Pow10(int n) => BigInteger.Pow(10, n);
 
     /// <summary>The decimal digits of a positive integer: the logarithm's estimate, verified against the powers of ten around it.</summary>
     internal static int Digits(BigInteger magnitude)

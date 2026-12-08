@@ -231,7 +231,7 @@ public readonly struct CobolExact
     public CobolDecWithPrecision ImageWithPrecision => new(Image, _precision);
 
     /// <summary>The value as binary64, through <see cref="Image"/> (as every exact value reaches the float lane).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public double ToDouble() => Image.ToDouble();
 
     /// <summary>⛔ THE NATIVE SUM (kb/Work PB4575, PB4592): exact on the wide form at the operands' common scale (the larger of the scales
