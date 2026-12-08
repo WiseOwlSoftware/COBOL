@@ -293,8 +293,17 @@ public sealed class RuntimeRefsDriftTests
         if (type.IsByRef) return new ByRefType(Shape(type.GetElementType()!), byRef);
         if (type.IsArray) return new ArrayType(Shape(type.GetElementType()!));
         if (type.IsGenericParameter) return new GenericParameter(type.GenericParameterPosition, type.DeclaringMethod is null ? GenericOwner.Type : GenericOwner.Method);
-        if (type.IsConstructedGenericType) return new GenericInstance(Shape(type.GetGenericTypeDefinition()), [.. type.GetGenericArguments().Select(a => Shape(a))]);
+        // a generic type in a member's signature is an instance: reflection gives a definition's own self-instantiation (ManagedPointer<T> in ManagedPointer<T>) as the
+        // definition, which the generator writes as the instance over the definition's parameters (kb/Work PB6912)
+        if (type.IsConstructedGenericType || type.IsGenericTypeDefinition)
+            return new GenericInstance(Definition(type.IsConstructedGenericType ? type.GetGenericTypeDefinition() : type), [.. type.GetGenericArguments().Select(a => Shape(a))]);
         if (Primitives.TryGetValue(type, out Primitive primitive)) return new PrimitiveType(primitive);
+        return Definition(type);
+    }
+
+    /// <summary>A named type itself, a generic one as its definition.</summary>
+    private static RuntimeType Definition(Type type)
+    {
         string name = type.Name;
         for (Type? outer = type.DeclaringType; outer is not null; outer = outer.DeclaringType) name = outer.Name + "+" + name;
         string ns = (type.DeclaringType is null ? type : OutermostOf(type)).Namespace ?? "";

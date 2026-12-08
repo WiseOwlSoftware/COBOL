@@ -185,7 +185,10 @@ internal static class RuntimeRefsRenderer
                 string key = CatalogSignature.Definition(named);
                 registry.Types[key] = named.OriginalDefinition;
                 string definition = registry.NameOf(key);
-                return named.IsGenericType && !SymbolEqualityComparer.Default.Equals(named, named.OriginalDefinition)
+                // A generic type in a signature is always an instance, its own definition's included: inside ManagedPointer<T>, Cell's return type
+                // ManagedPointer<T> IS the definition symbol, whose arguments are its own parameters, so it is the instance over them, which a call's
+                // substitution applies (kb/Work PB6912: the open definition stood there, and ManagedPointer<string>.Cell(…) typed as ManagedPointer`1).
+                return named.IsGenericType
                     ? $"new {TreeAlias}.GenericInstance({definition}, [{string.Join(", ", named.TypeArguments.Select(a => TypeExpression(a, registry)))}])"
                     : definition;
             default:

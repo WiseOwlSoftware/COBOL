@@ -15,7 +15,11 @@ namespace WiseOwl.Cobol.Lowering;
 /// <param name="Units">The units in the order the program is written: the module header, each interface, class and program class, the
 /// host entries and the module trailer.</param>
 /// <param name="Declaration">The module's declarations.</param>
-public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declaration);
+/// <param name="OoTypes">The object classes and interfaces a node may name as a <see cref="ModuleType"/> that are no <see cref="TypeDecl"/> of this module (kb/Work PB6912,
+/// PB6927): the compilation's own classes, interfaces and published skeletons, which the OO emitter writes as text, and those it imported from another assembly
+/// (<c>BoundCompilation.Imported</c>), as an object reference's type or a host entry's formal names them. Each is a reference type the tree states nothing more of; the
+/// checker resolves the name and no other rule. Plan r2 P3 declares the module's own and names an imported one by its assembly, and deletes this.</param>
+public sealed record EmitModule(IReadOnlyList<EmitUnit> Units, ModuleDecl Declaration, ImmutableArray<string> OoTypes = default);
 
 /// <summary>One emitted unit of an <see cref="EmitModule"/>.</summary>
 /// <param name="Name">What the unit is, for a reader of a recording or a refusal: <c>module</c>, <c>interface X</c>, <c>class X</c>,
