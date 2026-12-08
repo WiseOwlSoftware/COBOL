@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// same answer for an item rather than a place is <c>NumericRenderer.StorageFormOf</c>, and the float-or-fixed encoder choice
 /// is <c>NumericRenderer.ImageOfCarrier</c>. Fourteen verb-emitter sites used to ask the question themselves with four different
 /// predicates (StoreAsImage alone, with a REDEFINES view, with the numeric-image place) and two encoder spellings, so a storage
-/// form added to one predicate silently missed the others. No CodeGen file but those two owners may decide an encode on the
+/// form added to one predicate silently missed the others. No file of the C# emitters (WiseOwl.Cobol.Lowering) but those two owners may decide an encode on the
 /// image-stored flag.</summary>
 public sealed class NumericCarrierStoreDriftTests
 {
@@ -35,8 +35,8 @@ public sealed class NumericCarrierStoreDriftTests
     [Fact]
     public void OnlyTheOwners_DecideACarriersStorageForm()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
-        Assert.True(Directory.Exists(codegen), $"CodeGen moved: {codegen} is not a directory.");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
+        Assert.True(Directory.Exists(codegen), $"the C# emitters moved: {codegen} is not a directory.");
         var offenders = new List<string>();
         int scanned = 0;
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
@@ -48,7 +48,7 @@ public sealed class NumericCarrierStoreDriftTests
                 foreach (Match m in rule.Matches(code))
                     offenders.Add($"{Path.GetRelativePath(codegen, file)}:{LineOf(code, m.Index)}: {m.Value.Split('\n')[0].Trim()}");
         }
-        Assert.True(scanned > 50, $"only {scanned} CodeGen files scanned: the scan lost its population.");
+        Assert.True(scanned > 50, $"only {scanned} emitter files scanned: the scan lost its population.");
         Assert.True(offenders.Count == 0,
             "A numeric carrier's storage form is decided outside its owners — store into a place through "
             + "PlaceRenderer.WriteCarrier, convert for an item through NumericRenderer.StorageFormOf, and encode through "
