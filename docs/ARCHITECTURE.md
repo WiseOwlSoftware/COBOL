@@ -47,8 +47,8 @@ source.cob
         WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver; internal namespaces are WiseOwl.Cobol.Frontend.*):
         Preprocess (reference-format, >>directives, COPY, NIST placeholders) → Lex → Parse → parse tree
   → Bind: typed semantic model — every data item gets a .NET type (no byte offsets)        [task G2]
-  → Render: the host-composed CodeGenBackend (composed by the host) renders the backend-NEUTRAL bound tree —
-        NO shared lowered IR                                                                  [tasks G3–G4]
+  → Render: the host-composed CodeGenBackend lowers the backend-NEUTRAL bound tree once into ONE emit tree
+        and prints it (kb/Work PB6838) — NO shared branch-level IR                            [tasks G3–G4]
   → Lower (WiseOwl.Cobol.Lowering.Lowerer → EmitModule) → Print C# (Backend.CSharp.CSharpPrinter → CSharpDirectiveWriter)   [all tasks]
   → Compile C# (WiseOwl.Cobol.Backend.CSharp.RoslynBackend → Roslyn CSharpCompilation) → assembly + .g.cs
 Runtime: WiseOwl.Cobol.Runtime — CobolNum (numeric), CobolString (character), ManagedPointer, format/file helpers
