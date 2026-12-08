@@ -96,5 +96,12 @@
   "evidence": "ann12-001: ANNUITY(0.1 3.0)=.4021148036 (literal 3.0 admitted as integer per A.2.2 AR4; 0.4021148036253776 exact); annint-001: ANNUITY(.1 FUNCTION INTEGER(3.5))=.4021148036; ANNUITY(1 1)=2; ANNUITY(1000 1)=1001; ANNUITY(.5 N * 2) N=3 = .5481203007 (.5/(1-1.5**-6)=0.548120300751...). annmean-001: numeric function as argument-2 refused (COBOL1627). cite.py: OK §1989:A.2.6.4 RV2 ('When the value of argument-1 is not zero'); OK §1989:A.2.6.3 AR3 ('Argument-2 must be a positive integer').",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "to": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+   "digest": "adf78c7f0ed4bec5cc29478031d28a0b94188196eca8a557aef697c1c2ed6e76"
+  }
+ ]
 }

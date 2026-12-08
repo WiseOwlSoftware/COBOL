@@ -38,7 +38,7 @@ internal interface IRepositoryProvider
 
 /// <summary>Where a repository answer's details come from (DESIGN-external-repository §8.0): a unit of the compilation
 /// group (<see cref="GroupUnitOrigin"/>), or an entry of the external repository (<see cref="RepositoryEntryOrigin"/>).</summary>
-internal abstract record RepositoryOrigin
+internal closed record RepositoryOrigin
 {
     /// <summary>True when the element the answer names is a DEFINITION this compilation group compiles, so the program
     /// or function a CALL through it activates is the one whose formals the bind checked (§2023:14.9.4.4 GR3d) can find no

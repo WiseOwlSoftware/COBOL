@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
+using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The mode a file connector is opened in (ISO/IEC 1989:2023 §2023:14.9.27 OPEN).</summary>
+[GeneratedCodeCallable]
 public enum FileOpenMode
 {
     /// <summary>OPEN INPUT — read-only sequential access from the start.</summary>
@@ -25,6 +27,7 @@ public enum FileOpenMode
 /// independent parameter each entry point has to remember to thread. That is not a style preference — the
 /// second phrase was DROPPED for exactly as long as the first one had a parameter of its own (kb/Work PB668
 /// after kb/Work PB317).</para></summary>
+[GeneratedCodeCallable]
 public enum OpenTapePhrase
 {
     /// <summary>No tape phrase was written for this file-name.</summary>
@@ -47,6 +50,7 @@ public enum OpenTapePhrase
 /// (INPUT is READ ONLY, every other mode NO OTHER; see <see cref="FileRegistry.ImplementorDefaultSharing"/>, kb/Work
 /// PB322). Every connector
 /// takes part in the Table-19 arbitration whatever it declared (kb/Work PB321).</summary>
+[GeneratedCodeCallable]
 public enum FileSharing
 {
     /// <summary>SHARING WITH NO OTHER — exclusive; no other connector may open the file (record locks ignored, GR3).</summary>
@@ -58,6 +62,7 @@ public enum FileSharing
 }
 
 /// <summary>The record-locking mode of a connector (ISO §2023:12.4.5.9 LOCK MODE).</summary>
+[GeneratedCodeCallable]
 public enum FileLockMode
 {
     /// <summary>No LOCK MODE clause — no record locking (the implementor default, GR1).</summary>
@@ -75,6 +80,7 @@ public enum FileLockMode
 /// legal statement that has to say BOTH things at once — a single enum member cannot. It travels beside this
 /// one as the <c>ignoringLock</c> argument of <see cref="CobolFile.ReadShared"/> /
 /// <see cref="CobolFile.ReadKeyedShared"/>.</para></summary>
+[GeneratedCodeCallable]
 public enum FileRecordLock
 {
     /// <summary>No phrase — the connector's LOCK MODE governs (AUTOMATIC auto-locks; MANUAL/None do not).</summary>
@@ -119,13 +125,17 @@ public enum WriteAdvanceKind : byte
 /// statement's BEFORE/AFTER words.</param>
 /// <param name="Lines">The phrase's single line count (§2023:14.9.51.4 GR25 a)–d)); <c>-1</c> is ADVANCING PAGE,
 /// which §2023:14.9.51.3 SR17 forbids when both words are written.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public readonly record struct WriteAdvance(WriteAdvanceKind Kind, int Lines)
 {
     /// <summary>A WRITE with no ADVANCING phrase.</summary>
+    [GeneratedCodeCallable]
     public static WriteAdvance None => default;
 }
 
 /// <summary>The RETRY phrase kind (ISO §2023:14.7.9).</summary>
+[GeneratedCodeCallable]
 public enum FileRetryKind
 {
     /// <summary>No RETRY phrase — a single lock attempt (GR4a).</summary>
@@ -754,28 +764,16 @@ public static class HostFile
     internal static void SyncDirectory(string directory)
     {
         if (OperatingSystem.IsWindows()) return;
-        int fd = NativeOpenDirectory(directory, UnixReadOnly);
+        int fd = LibC.Open(directory, LibC.O_RDONLY);
         if (fd < 0)
             throw new IOException($"the directory '{directory}' could not be opened to be synced (errno {Marshal.GetLastPInvokeError()})");
         try
         {
-            if (NativeFsync(fd) != 0)
+            if (LibC.Fsync(fd) != 0)
                 throw new IOException($"the sync of the directory '{directory}' was refused (errno {Marshal.GetLastPInvokeError()})");
         }
-        finally { _ = NativeClose(fd); }
+        finally { _ = LibC.Close(fd); }
     }
-
-    /// <summary><c>O_RDONLY</c>, 0 on every Unix this runtime runs on.</summary>
-    private const int UnixReadOnly = 0;
-
-    [DllImport("libc", EntryPoint = "open", SetLastError = true)]
-    private static extern int NativeOpenDirectory([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
-
-    [DllImport("libc", EntryPoint = "fsync", SetLastError = true)]
-    private static extern int NativeFsync(int fd);
-
-    [DllImport("libc", EntryPoint = "close", SetLastError = true)]
-    private static extern int NativeClose(int fd);
 
     /// <summary>⛔ THE FIFTH ROLE: a SORT/MERGE statement's temporary RUN file (kb/Work PB3339; docs/CONFORMANCE.md §3
     /// D-SWK) — a NEW file in <paramref name="directory"/> that no COBOL file connector names and no other handle may

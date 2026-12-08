@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// resource" (cite.py --check 8.4.2.1) — and an alphabet-name, class-name, locale-name, ordering-name,
 /// dynamic-length-structure-name, mnemonic-name or switch condition-name has no qualifier. The ALPHABET, CLASS and
 /// switch condition-name registries dropped the second declaration silently (<c>TryAdd</c>, first wins) while LOCALE and
-/// DYNAMIC LENGTH STRUCTURE each carried a private refusal. <c>DataBinder.DeclareUserWord</c> now asks
+/// DYNAMIC LENGTH STRUCTURE each carried a private refusal. <c>UserWordDeclarations.DeclareUserWord</c> now asks
 /// <c>UserWordKinds.DeclaredUnqualifiable</c> (COBOL4250), so a NEW SPECIAL-NAMES declaration kind is covered the
 /// moment it declares its word through the funnel and joins that set — this test fails when it declares without joining.
 /// The set also holds the cd-name and the report-name (kb/Work PB5307), declared outside SPECIAL-NAMES.

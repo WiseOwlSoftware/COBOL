@@ -76,7 +76,7 @@ internal sealed class OoDriver(BindSession session)
             definition.environmentDivision(), session.Edition);
         var synthetic = OoReparent(definition.environmentDivision(), dataDivision: null);
         data.BindDeclarations(synthetic);
-        using (session.Edition.At(definition)) data.DeclareUserWord(iface.Name, UserWordKind.InterfaceName);
+        using (session.Edition.At(definition)) data.Words.DeclareUserWord(iface.Name, UserWordKind.InterfaceName);
         foreach (var proto in iface.Prototypes)
             data.Oo.BindMethodData(proto, session.Sources.Of(proto));
         data.BindResolve(synthetic);
@@ -126,7 +126,7 @@ internal sealed class OoDriver(BindSession session)
         ConfigurationStep.Produce(new ConfigurationSource.Own(classCtx.optionsParagraph()), classData);
         var classSynthetic = OoReparent(classCtx.environmentDivision(), dataDivision: null);
         classData.BindDeclarations(classSynthetic);
-        using (edition.At(classCtx)) classData.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
+        using (edition.At(classCtx)) classData.Words.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
         classData.BindResolve(classSynthetic);
         var classConfiguration = ConfigurationStep.ForClass(classData);   // what both halves inherit
 
@@ -211,6 +211,22 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
         fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
         cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
+        RecordMethodElements(data, cls.Symbol.Methods, cls.Bound);
+        RecordMethodElements(fdata, cls.Symbol.FactoryMethods, cls.FactoryBound);
+    }
+
+    /// <summary>Record each source method of one class half as a source element (kb/Work PB6388): its statements reach the
+    /// half's files and configuration, its own OPTIONS paragraph governs its body (§2023:11.9.4 GR1) and its own USE
+    /// declaratives are its body's. <paramref name="bound"/>'s methods bind <paramref name="roster"/>'s in order
+    /// (<see cref="StatementBinder.BindMethodRoster"/>).</summary>
+    private void RecordMethodElements(DataBinder data, IReadOnlyList<OoMethodSymbol> roster, BoundProgram bound)
+    {
+        var declaratives = new Dictionary<OoMethodSymbol, IReadOnlyList<BoundDeclarative>>(ReferenceEqualityComparer.Instance);
+        foreach (var (m, b) in roster.Zip(bound.Methods ?? [])) declaratives[m] = b.Declaratives;
+        foreach (var m in data.Oo.BoundMethods)
+            if (m.Origin is OoSymbolOrigin.Source)
+                data.State.ResolvedOperands.RecordElement(session.Sources.Of(m), new ProcedureElement(data.Symbols.Files,
+                    data.State.Configuration, m.MethodOptions ?? data.State.Configuration.Options, declaratives.GetValueOrDefault(m, [])));
     }
 
     /// <summary>Re-shape one OO source element's own divisions into a synthetic <c>programUnit</c> context for the
@@ -228,7 +244,7 @@ internal sealed class OoDriver(BindSession session)
     }
 
     /// <summary>A DataBinder for one OO source element (§2023:10.5): <paramref name="element"/> is the parse node whose
-    /// §2023:8.3.2.2 census the binder declares into (<see cref="OoClassTable.CensusOf"/>, the census the element's
+    /// §2023:8.3.2.2 census the binder declares into (<see cref="Binding.SourceElementScopes.CensusOf"/>, the census the element's
     /// class-name references record into too; a null node, an absent FACTORY or OBJECT paragraph, gets a census of
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
     /// >>LEAP-SECOND state, and <paramref name="ownerClassName"/> what USAGE OBJECT REFERENCE [FACTORY OF]

@@ -219,7 +219,7 @@ public static class WordCharacterScreen
     /// <summary>Whether <paramref name="token"/>'s text is all word characters (<see cref="CobolCharacterRepertoire.IsWordCharacter"/>),
     /// so that it can be part of a word a hyphen touches: a word token, a reserved word, an integer, a hyphen — never a
     /// literal with its delimiters, a parenthesis or a period.</summary>
-    private static bool IsWordCharacters(IToken token)
+    internal static bool IsWordCharacters(IToken token)
     {
         if (token.Type is CobolLexer.IDENTIFIER or CobolLexer.MINUS or CobolLexer.INTEGERLIT) return true;
         string? text = token.Text;

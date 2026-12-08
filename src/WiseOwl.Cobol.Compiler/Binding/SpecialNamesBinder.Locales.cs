@@ -31,7 +31,7 @@ public sealed partial class SpecialNamesBinder
         LocalePhrase? alphanumeric = null, national = null;
         // The FOR pair — each class at most once (§2023:5.2.6.4) — through the one reader (kb/Work PB1075).
         var (alnumFor, natFor) = ChoiceIndicators.ForPhrasePair(Edition, cc.classificationForPhrase(),
-            f => f.NATIONAL() is not null, "CHARACTER CLASSIFICATION", "12.3.6.2");
+            f => f.NATIONAL() is not null, "CHARACTER CLASSIFICATION", "12.3.6.2", ConstructRegistry.Row(Constructs.CharacterClassification2002));
         if (alnumFor is not null || natFor is not null)
         {
             if (alnumFor is not null
@@ -78,7 +78,7 @@ public sealed partial class SpecialNamesBinder
     {
         var words = loc.cobolWord();                  // [0] = locale-name-1, [1] = external-locale-name-1 (word branch); LOCALE is the formatWord
         string name = words[0].GetText();
-        _host.DeclareUserWord(name, UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+        _host.Words.DeclareUserWord(name, UserWordKind.LocaleName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         string external;
         // literal-4 is written as a literal, or as a constant-name standing for one (§2023:13.10.3 SR2; kb/Work PB1942). The
         // word branch is ALSO external-locale-name-1, a system-name: ⚠ DETERMINATION — a word this unit declares as a

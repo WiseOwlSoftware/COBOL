@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
-using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using static WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter;
+using static WiseOwl.Cobol.Lowering.Verbs.SortEmitter;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -16,12 +15,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// file ran the declarative again for every record's WRITE against the unopened file and the SORT "completed". These
 /// tests pin (1) every cell of the table to the rule that decides it and (2) that no as-if statement in the emitter
 /// reaches the USE hook except through the disposition, so a new as-if statement cannot skip it.</summary>
+[Trait("Sweep", "tree")]
 public sealed class SortTransferRuleDriftTests
 {
     /// <summary>Each cell, as four letters (C continue · T terminate · B bypass): (fatal, USE completed) · (fatal,
     /// otherwise) · (nonfatal, USE completed) · (nonfatal, otherwise). The default is §2023:9.1.13.1's — a fatal status
     /// transfers control "to the end of the statement that produced the fatal exception condition", the SORT/MERGE
     /// — and §2023:14.6.13.1.4's nonfatal "execution continues".</summary>
+    /// <para>The cells are COBOL-2002's and later; <see cref="Cells85"/> lists the two COBOL-85 differs on.</para>
     public static TheoryData<bool, string, string> Cells => new()
     {
         // SORT — §2023:14.9.40.4 GR12 a)/b) (USING), GR15 (GIVING): fatal terminates, nonfatal continues, USE or not.
@@ -43,6 +44,16 @@ public sealed class SortTransferRuleDriftTests
         { true, "GivingClose", "TTCC" },
     };
 
+    /// <summary>The COBOL-85 cells that differ (kb/Work PB6755; DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer):
+    /// §1985:XI.4.1.4 GR7 and GR11 perform the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR
+    /// procedures are executed" and print neither GR7 a)'s nor GR12 b)'s termination (both begin at §2002:14.8.23.3), so
+    /// a nonfatal status continues whether or not a USE procedure ran. Every other cell is the same at 85.</summary>
+    public static TheoryData<bool, string, string> Cells85 => new()
+    {
+        { true, "UsingOpen", "TTCC" },
+        { true, "GivingWrite", "CTCC" },
+    };
+
     private static string Letters(TransferRule r)
     {
         static char L(Disposition d) => d switch { Disposition.Continue => 'C', Disposition.Terminate => 'T', _ => 'B' };
@@ -52,7 +63,19 @@ public sealed class SortTransferRuleDriftTests
     [Theory]
     [MemberData(nameof(Cells))]
     public void EveryCell_IsTheRuleThatDecidesIt(bool merge, string io, string cells)
-        => Assert.Equal(cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io))));
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            Assert.Equal(cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io), edition)));
+    }
+
+    /// <summary>At COBOL-85 each cell is <see cref="Cells85"/>'s where it lists one, and the later editions' otherwise.</summary>
+    [Theory]
+    [MemberData(nameof(Cells))]
+    public void EveryCell_At85_IsThe1985Rule(bool merge, string io, string cells)
+    {
+        var differs = Cells85.Where(row => (bool)row[0] == merge && (string)row[1] == io).Select(row => (string)row[2]).ToArray();
+        Assert.Equal(differs.Length == 1 ? differs[0] : cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io), 85)));
+    }
 
     [Fact]
     public void TheCellTable_CoversEveryVerbAndEveryAsIfStatement()
@@ -70,9 +93,11 @@ public sealed class SortTransferRuleDriftTests
         foreach (bool merge in new[] { false, true })
             foreach (var io in Enum.GetValues<TransferIo>())
             {
-                var r = RuleFor(merge, io);
-                bool any = Letters(r).Contains('B');
-                if (any) Assert.Equal(TransferIo.GivingOpen, io);
+                foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+                {
+                    bool any = Letters(RuleFor(merge, io, edition)).Contains('B');
+                    if (any) Assert.Equal(TransferIo.GivingOpen, io);
+                }
             }
     }
 
@@ -82,7 +107,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void SortEmitter_ReachesTheUseHookOnlyThroughTheDisposition()
     {
-        string path = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SortEmitter.cs");
+        string path = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
         Assert.True(File.Exists(path), $"SortEmitter moved: {path}");
         var code = File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
             && !l.TrimStart().StartsWith("///", StringComparison.Ordinal));
@@ -99,7 +124,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void UncoveredFatalTermination_HasOneRenderer_AndTheDispositionAsksIt()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var renderers = new List<string>();
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
         {
@@ -111,7 +136,7 @@ public sealed class SortTransferRuleDriftTests
         Assert.True(renderers.Count == 1 && renderers[0].StartsWith(Path.Combine("Verbs", "SequentialIoEmitter.cs"), StringComparison.Ordinal),
             "TerminateOnUncoveredFatalStatus must be rendered only by SequentialIoEmitter.EmitUncoveredFatalTermination:\n" + string.Join("\n", renderers));
 
-        string sort = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "SortEmitter.cs");
+        string sort = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
         var code = File.ReadAllLines(sort).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)).ToArray();
         Assert.Equal(1, code.Count(l => l.Contains("seqIo.EmitUncoveredFatalTermination(", StringComparison.Ordinal)));
     }
@@ -121,7 +146,7 @@ public sealed class SortTransferRuleDriftTests
     [Fact]
     public void FatalIoStatus_IsRenderedOnlyByIoStatusClass()
     {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen");
+        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var offenders = new List<string>();
         var direct = new Regex(@"IsFatalIoStatus\(", RegexOptions.Compiled);
         foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))

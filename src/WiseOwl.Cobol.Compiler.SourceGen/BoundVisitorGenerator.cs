@@ -59,17 +59,28 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private const string ModelAttrNamespace = "WiseOwl.Cobol.Compiler.Binding.Model";
     private const string ModelAttrFullName = ModelAttrNamespace + "." + ModelAttrSimpleName;
 
+    /// <summary>The one assembly this generator serves. The analyzer assembly is also loaded by <c>WiseOwl.Cobol.Lowering</c> (for
+    /// <see cref="EmitNodeGenerator"/>, kb/Work PB6848), and a compilation that is not the compiler's gets nothing from this generator: its
+    /// marker attributes would otherwise be declared a second time, in an assembly that sees the compiler's internals.</summary>
+    private const string CompilerAssemblyName = "WiseOwl.Cobol.Compiler";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // The marker attribute lives in the compilation via post-init so the compiler can annotate its roots.
-        context.RegisterPostInitializationOutput(static ctx =>
-            ctx.AddSource("BoundNodeAttribute.g.cs", SourceText.From(AttributeSource, Encoding.UTF8)));
+        // The marker attributes are source of the compilation, like the visitors: an attribute the compiler's own types carry is bound against the generated
+        // declaration in the final compilation, and the roots are found below by the attribute's NAME, since the generator's own input compilation does not yet hold it.
+        var attributes = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == CompilerAssemblyName);
+        context.RegisterSourceOutput(attributes, static (spc, serves) =>
+        {
+            if (serves) spc.AddSource("BoundNodeAttribute.g.cs", SourceText.From(AttributeSource, Encoding.UTF8));
+        });
 
         // Regenerate from the whole compilation: the bound hierarchy is ~120 types, so a full-model pass every build
         // is negligible and keeps the discovery semantic (correctness over micro-incrementality).
-        var source = context.CompilationProvider.Select(static (compilation, _) => BuildSource(compilation));
+        var source = context.CompilationProvider.Select(static (compilation, _) => compilation.AssemblyName == CompilerAssemblyName ? BuildSource(compilation) : "");
         context.RegisterSourceOutput(source, static (spc, text) =>
-            spc.AddSource("BoundVisitors.g.cs", SourceText.From(text, Encoding.UTF8)));
+        {
+            if (text.Length > 0) spc.AddSource("BoundVisitors.g.cs", SourceText.From(text, Encoding.UTF8));
+        });
     }
 
     /// <summary>Walk the compiler assembly's own types, group the non-abstract leaves under each [BoundNode] root
@@ -541,10 +552,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     private static bool CarriesModelAttribute(INamedTypeSymbol t, INamedTypeSymbol? modelAttr)
     {
         for (var c = t; c is not null; c = c.BaseType)
-            foreach (var a in c.GetAttributes())
-                if (modelAttr is not null ? SymbolEqualityComparer.Default.Equals(a.AttributeClass, modelAttr)
-                    : a.AttributeClass?.ToDisplayString() == ModelAttrFullName)
-                    return true;
+            if (WrittenWith(c, ModelAttrSimpleName)) return true;
         return false;
     }
 
@@ -743,16 +751,22 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             CollectNested(nested, into);
     }
 
-    private static bool HasBoundNodeAttribute(INamedTypeSymbol type, INamedTypeSymbol? attr)
+    private static bool HasBoundNodeAttribute(INamedTypeSymbol type, INamedTypeSymbol? attr) => WrittenWith(type, AttrSimpleName);
+
+    /// <summary>Whether <paramref name="type"/> is written with the attribute named <paramref name="attributeName"/> (with or without the <c>Attribute</c> suffix, any
+    /// qualification): read from the declaration's syntax, because the attribute's own declaration is generated into the final compilation only and is an unbound name here.</summary>
+    private static bool WrittenWith(INamedTypeSymbol type, string attributeName)
     {
-        foreach (var a in type.GetAttributes())
-        {
-            if (attr is not null && SymbolEqualityComparer.Default.Equals(a.AttributeClass, attr))
-                return true;
-            // Fallback (attr symbol not yet resolvable): match by full name.
-            if (attr is null && a.AttributeClass?.ToDisplayString() == AttrFullName)
-                return true;
-        }
+        string bare = attributeName.EndsWith("Attribute", System.StringComparison.Ordinal) ? attributeName.Substring(0, attributeName.Length - "Attribute".Length) : attributeName;
+        foreach (var reference in type.DeclaringSyntaxReferences)
+            if (reference.GetSyntax() is Microsoft.CodeAnalysis.CSharp.Syntax.BaseTypeDeclarationSyntax declaration)
+                foreach (var list in declaration.AttributeLists)
+                    foreach (var written in list.Attributes)
+                    {
+                        string name = written.Name.ToString();
+                        name = name.Substring(name.LastIndexOf('.') + 1);
+                        if (name == bare || name == attributeName) return true;
+                    }
         return false;
     }
 

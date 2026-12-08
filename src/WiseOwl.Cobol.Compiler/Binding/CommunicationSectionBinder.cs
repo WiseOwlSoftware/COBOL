@@ -157,7 +157,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
     private void BindEntry(Core.CommunicationDescriptionEntryContext entry, CsNameScope rootNames)
     {
         string name = entry.cdName().GetText();
-        host.DeclareUserWord(name, UserWordKind.CdName);
+        host.Words.DeclareUserWord(name, UserWordKind.CdName);
         var mode = entry.cdMode();
         var format = mode.INPUT() is not null ? CommunicationFormat.Input
             : mode.OUTPUT() is not null ? CommunicationFormat.Output
@@ -233,7 +233,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                     foreach (var word in list.cobolWord())
                     {
                         indexNames.Add(word.GetText());
-                        host.DeclareUserWord(word.GetText(), UserWordKind.IndexName);
+                        host.Words.DeclareUserWord(word.GetText(), UserWordKind.IndexName);
                     }
             }
         }
@@ -342,7 +342,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         item.Uid = host.TakeUid();
         parent.AddMember(item);
         host.RegisterImpliedName(item);
-        if (name is not null) host.DeclareUserWord(name, UserWordKind.DataName);
+        if (name is not null) host.Words.DeclareUserWord(name, UserWordKind.DataName);
     }
 
     /// <summary>A.1.2.2 SR2: "Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause shall not be used in a program

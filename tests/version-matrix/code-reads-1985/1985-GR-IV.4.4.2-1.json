@@ -2,59 +2,75 @@
  "rule-id": "1985-GR-IV.4.4.2-1",
  "rule-digest": "2968502123b9",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-006",
+  "pin": "5d214144aba89e7835da1167b67106c6ab21b345",
+  "slice": "1985-pb6839-b",
   "sources": {
-   "reader": "c57a74a79da0c970db70b554914ff1ef6745cfd09743215e5e8ed2d6bd789656",
-   "refuter": "2736100c82b3bb50b0d7353a1e35a29ad639d5471a8043d50d0460a9dda1de2e"
+   "reader": "e68f6fb3e83ca1b156d2189cf372e916bec83d226492e232c1267721af69a6f4",
+   "refuter": "007751fa2b4f4fa0db204f656d785a8feeaa629dd2f2e37971ccd29705410091"
   },
   "imported": {
-   "reader": "98817257bd3594a4f8aab4218c852e5b744c8ea0ede36c133fdd03fc85fd9812",
-   "refuter": "92cbd3f08f25c1a35ae9ca765b286f49221f7219ca4541ad762909184ed99bbb"
+   "reader": "7c1ee4bb807032e44c76117d6984637ba5897712c3319638c73e8e4c5c57cd1d",
+   "refuter": "82833cd4a2417a4815abde789af2ad54a474109c984a204a0fcf93a75a59b1b5"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.4.2-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 a paragraph executed under control of PERFORM (THRU, TIMES, UNTIL, VARYING, section operand), a USE declarative, or a SORT/MERGE input or output procedure must return control from the end of the last paragraph of the range to the control mechanism of the last executed controlling statement, and an iterative PERFORM must re-enter the first paragraph of its range for each iteration; a paragraph reached by fall-through (no controlling statement) continues to the next paragraph.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Compiler/CodeGen/EmitterState.cs#ExplicitTransferOut; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+  "requirement": "At 85, when a paragraph executed under control of PERFORM, USE, SORT or MERGE is the last paragraph of that statement's range, control passes from its last statement back to that statement's control mechanism, and an iterative PERFORM transfers again to the first statement of the range's first paragraph for each iteration.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchCall; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitProcedureRange; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOut",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitDispatchMethod",
-    "switches": "dispatchState.SegmentEntry (set by AlterSwitchEmitter.EmitSegmentState when the program has independent segments, §1985:XVI) wraps the same dispatch loop with segment state save/restore; it is construct-driven, not an edition comparison, and the range-exit test (__atExit && __pc == __exitPc + 1) is the same code",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "ctx.Data.DialectLevel >= 2002: at 85 an EC-free USE invoker is a plain try/finally; from 2002 it adds the SORT GR17 ProgramReturn exception filter (which declines and rethrows). The return from the USE range's last paragraph is the same bounded __Dispatch either way",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs#EmitSegmentState",
+    "switches": "source-driven, reachable only where segment-numbers are accepted (85 and permissive): emits __SegOf/__seg and makes DispatchEmitter#EmitDispatchMethod wrap the loop with segment entry and DispatchCall pass a last-used flag on an iterative PERFORM; the bounded return itself is unchanged",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+    "switches": "dispatchState.DebugActive (USE FOR DEBUGGING, an 85-only declarative): debug triggers and DEBUG-ITEM causes around fall-through and PERFORM entry; no effect on the transfer target",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep 'Edition|CobolVersion|DialectBehavior|ConstructRegistry' in CodeGen/DispatchEmitter.cs, EmitterState.cs, DispatchState.cs, Verbs/SortEmitter.cs, Verbs/Perform*.cs: no hit; the only 1985-specific branch is the segmentation wrapper",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers the SORT/MERGE procedure ending at its last paragraph; PERFORM THRU/TIMES/VARYING ranges, nested PERFORMs sharing an exit, USE declaratives and independent segments are not exercised",
+  "edition-search": "grep for DialectLevel, CobolVersion, Edition, DialectBehavior, ConstructRegistry over the named members of DispatchEmitter.cs, EmitterState.cs, StatementEmitter.cs, ControlFlowEmitter.cs, CallEmitter.cs, SortEmitter.cs; the only edition comparison on the path is DispatchEmitter#EmitRunUseBody's DialectLevel >= 2002; segment and debug arms are source-driven 85-only constructs",
+  "behaviour-differs-by-edition": "no: the bounded-dispatch return (__atExit && __pc == __exitPc + 1) is edition-free; 85 adds only segment last-used entry and debug triggers, which do not move the return",
+  "witnesses-cover": "part: the witness covers SORT/MERGE procedures ending at their last paragraph; PERFORM TIMES/VARYING/THRU/section ranges, a USE section returning after the failed OPEN, ALTERed GO TO and independent-segment ranges are not exercised by it",
   "probes": [
    {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-006/c3a.cob",
-    "printed": "A1 A2 0 A3 BACK1 / A1 A2 0 A1 A2 0 BACK2 / A2 1 A3 A2 2 A3 BACK3 / S21 S22 BACK4 / A4 A5 A4-AFTER A5 BACK5 / D1 35 D2 BACK6 / FALL-M9 S21 S22 S31",
-    "expected": "each range returns after its last paragraph; iterative PERFORMs re-enter the first paragraph; PERFORM A-5 inside PERFORM A-4 THRU A-5 returns to the inner (last executed) PERFORM first; the USE section returns after D-2 to the statement after the failed OPEN (status 35); M-9 reached by GO TO falls through S-2, S-3"
+    "class": "a,b,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p1ctrl.cob",
+    "printed": "A A A / M1 N=3 / A B / M2 N=4 / X1 X2 / M3 / A A / M4 N=6 / USE-1 35 / USE-2 / M5 AFTER OPEN / G H / M6 / A B A B / M7 N=8",
+    "expected": "each PERFORM (TIMES, THRU, section, VARYING, THRU+TIMES) returns after its range's last paragraph and re-enters the first paragraph per iteration; USE section ERR-1..ERR-2 returns after the OPEN; GO TO P-H inside range still returns at P-H's end"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-006/c3b.cob",
-    "printed": "IN2 IN-SEC2-LAST OUT1 R 1EY1 R 2EY2 R 3EY3 OUT2 AFTER-SORT OUT1 R CCC1 R BCC2 R BBB3 R ABB1 R AAA2 OUT2 AFTER-MERGE; --std 2023 output identical (md5)",
-    "expected": "input procedure IN-SEC THRU IN-SEC2 returns to SORT after its last section's last paragraph (TAIL never runs); output procedure OUT-P1 THRU OUT-P2 returns after OUT-P2 for SORT and MERGE"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p2sort.cob",
+    "printed": "BEFORE SORT / IN-1 IN-2 / OUT MMM OUT ZZZ OUT-2 / AFTER SORT / MOUT CCC MOUT BBB MOUT AAA MOUT-2 / AFTER MERGE",
+    "expected": "SORT input/output procedure sections and MERGE OUTPUT PROCEDURE MOUT-1 THRU MOUT-2 return to the statement after the last paragraph of each range; MOUT-3 never runs"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-006/c3c.cob",
-    "printed": "I1 1 I2 I1 2 I2 BACK-IND I1 3 I2 BACK-IND2",
-    "expected": "PERFORM of an independent segment (section 60, a 1985 segmentation form) returns after its last paragraph and re-enters its first paragraph per iteration"
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p6alt.cob",
+    "printed": "X END M1 Y END M2 HALT-LITERAL(stderr) M3 AFTER STOP LITERAL Y END LAST",
+    "expected": "ALTERed GO TO inside a PERFORM THRU range still returns at P-END's end (85-only ALTER)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6839/out/work-1985-pb6839-b/src/p7seg.cob",
+    "printed": "I1 I2 I1 I2 / M1 N=0 / I1 I2 I1 I2 / M2 N=3 / I1 I2 T1",
+    "expected": "iterative PERFORM of an independent segment (SECTION 60, 85-only) re-enters I-1 each iteration and returns after I-2"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:IV.4.4.2 GR1",
-    "check": "OK  §1985:IV.4.4.2 GR1  (4.4.2 Explicit and Implicit Transfers of Control)  the text is in GR1"
+    "cite": "§1985:IV.4.4.2",
+    "check": "python scripts/spec/cite.py --check \"§1985:IV.4.4.2\" \"the control mechanism of the last executed controlling statement\" -> OK, lies in GR1"
    }
   ],
-  "notes": "Every controlled range is a call of the one __Dispatch(start, exit) loop, which returns when the exit paragraph completes (__atExit && __pc == __exitPc + 1), so the return goes to the innermost caller; iteration is a repeated call that starts at the first paragraph. No edition is consulted; the 1985 segmentation wrapper keeps the same loop.",
+  "notes": "Every bounded range (out-of-line PERFORM, SORT/MERGE procedure, __RunUse) is a recursive __Dispatch(start, end) whose at-exit test returns control to the caller's control mechanism only when the exit paragraph completes; GO TO clears __atExit. Probed across PERFORM formats, USE, SORT, MERGE, ALTER and segmentation at --std 85, all as the 1985 text requires.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -67,8 +83,8 @@
  "refuter": {
   "rule-id": "1985-GR-IV.4.4.2-1",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "r3a.cob at --std 85: PERFORM of an empty paragraph returns (BACK-EMPTY); PERFORM X-1 THRU X-EXIT ending in EXIT; out-of-line PERFORM ... THRU ... VARYING I ... AFTER J re-enters X-1 for each of the four iterations (X1 112/123/214/225); THRU ... 2 TIMES; GO TO inside the range to the exit paragraph G-3 returns (G1 G3 BACK-GO); a USE section D-SEC that PERFORMs its own D-2, falls through D-2 and an empty D-3, then returns to the statement after the failed OPEN (D1 35 D2 D2 AFTER-OPEN BACK-IO 35); PERFORM Q-1 OF S2 (qualified, same name in S3) and PERFORM S3 (section ending in Q-2); SORT INPUT PROCEDURE IN-1 THRU IN-2 where IN-1 PERFORMs IN-2 (shared exit: IN2 IN1-AFTER-PERFORM IN2 then OUTPUT, BACK-SORT). r3b.cob: GO TO out of the active PERFORM B-2's range to H-0, falling back through B-1 into B-2 returns at B-2's end (B2 N H0 B1 B2 Y BACK1); a performed paragraph looping on itself by GO TO (BACK2 3); ALTER A-GO TO PROCEED TO A-3 inside a PERFORM THRU range (A1 A3 BACK3) (class c: ALTER is a 1985 form); PERFORM of a fixed overlayable segment section 55, 2 TIMES (OV1 OV2 OV1 OV2 BACK4); a PERFORM in segment 70 of segment 55 is refused COBOL6877 (§1985:XVI segmentation, not this rule). cite.py: OK §1985:IV.4.4.2 GR1.",
+  "classes": "b,c,d,e,f",
+  "evidence": "Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q1ns.cob printed NS-1/M1 (NEXT SENTENCE as the exit paragraph's last sentence returns), D-1/D-2/M2 (explicit PERFORM of a declarative section returns after its last paragraph), D-1/M3 (PERFORM of a declarative paragraph), A/OUT/C/M4 (GO TO out of the THRU range and back to its exit returns), M5 (an empty paragraph returns at once), D1/M6, IF-1/M7, D-1 35/D-2/M8 (USE section returns after the failed OPEN). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q5dbg.cob: PERFORM THRU 2 TIMES, VARYING..AFTER (11 12 21 22) and WITH TEST AFTER each re-enter P-A per iteration through the 85 USE FOR DEBUGGING section ('PERFORM LOOP', §1985:XV.3.2.4 GR20) and return after P-B. E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q9dep.cob: an untaken GO TO DEPENDING (K=5, 0, -1) as the last statement of an exit paragraph or USE paragraph still returns (M1 M2 M3, M4 AFTER OPEN). E:/COBOL-coord/scratch/reread-1985-pb6839/out/refute-1985-pb6839-b/src/q10rev.cob: PERFORM P-3 THRU P-1 with P-1 before P-3, reached by GO TO, returns (P3 P1 M1); a nested NEXT SENTENCE returns (M2). Every output matches the text. Counter-reading searched: the frame-bounded __Dispatch would mis-return only where control reaches an active PERFORM's exit inside another nested range, which GR14 makes non-conforming source. cite.py --check \"§1985:IV.4.4.2\" \"an implied transfer of control occurs from the last statement in the paragraph to the control mechanism of the last executed controlling statement\" -> OK, lies in GR1; cite.py --check \"§1985:VI.6.21.4 GR14\" \"must not allow control to pass to the exit of the other active PERFORM statement\" -> OK, the text is in GR14",
   "edition-sites-missed": [],
   "corrected": ""
  }

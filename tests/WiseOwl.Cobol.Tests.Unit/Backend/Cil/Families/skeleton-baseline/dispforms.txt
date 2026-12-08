@@ -1,0 +1,12 @@
+Cobol.dispforms._PRG_DISPFORMS::__Dispatch instance default int32(int32, int32, boolean) @ dispforms.cob (13,12)-(13,35) Member
+  roslyn: [System.Console]System.Console::WriteLine default void(string)
+  cil:    [System.Runtime]System.String::Concat default string(string, string, string, string) ; [System.Console]System.Console::WriteLine default void(string)
+Cobol.dispforms._PRG_DISPFORMS::__Dispatch instance default int32(int32, int32, boolean) @ dispforms.cob (13,12)-(13,35) String
+  roslyn: "abcd"
+  cil:    "a" ; "b" ; "c" ; "d"
+Cobol.dispforms._PRG_DISPFORMS::__Dispatch instance default int32(int32, int32, boolean) @ dispforms.cob (14,12)-(14,43) Member
+  roslyn: [System.Console]System.Console::WriteLine default void(string)
+  cil:    [System.Runtime]System.String::Concat default string(string[]) ; [System.Console]System.Console::WriteLine default void(string)
+Cobol.dispforms._PRG_DISPFORMS::__Dispatch instance default int32(int32, int32, boolean) @ dispforms.cob (14,12)-(14,43) String
+  roslyn: "123456"
+  cil:    "1" ; "2" ; "3" ; "4" ; "5" ; "6"

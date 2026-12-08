@@ -86,5 +86,17 @@
   "evidence": "fd_ext.cob: two separately described programs with FD XR IS EXTERNAL share one connector: PXA opens I-O, PXB READs record 2 (B 00 EXT2 2) and WRITEs record 3 without opening, PXA then READs 3 (A 00 EXT3). keyglob_a.cob: a GLOBAL FD used by a contained program reaches the container's open connector. Together with the reader's pconn (non-external same-named files are separate connectors). cite.py: OK §1985:VIII.3.2.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  }
+ ]
 }

@@ -69,7 +69,7 @@ public sealed class Condition88
     /// (ISO §2023:13.18.58.4 GR1: "<i>the condition-names are part of the type</i>") and a SAME AS copy
     /// (§2023:13.18.49.4 GR2a) — and it lives HERE, next to the state, because a copier written at the call site is
     /// a list of fields that silently stops being exhaustive.
-    /// <para>⛔ IT WAS EXACTLY THAT (kb/Work PB555 sibling sweep). <c>DataBinder.CloneConditionOnto</c> copied
+    /// <para>⛔ IT WAS EXACTLY THAT (kb/Work PB555 sibling sweep). <c>TypeExpansion.CloneConditionOnto</c> copied
     /// <see cref="Values"/> and nothing else, so a clone lost the IN phrase's alphabet (<see cref="Collation"/>) — a SILENT WRONG ANSWER,
     /// since §2023:14.7.8 GR2's sequence reverting to the program default re-answers every THRU range the clone
     /// tests — and would have lost <see cref="FalseValue"/> the moment it existed. Every constituent

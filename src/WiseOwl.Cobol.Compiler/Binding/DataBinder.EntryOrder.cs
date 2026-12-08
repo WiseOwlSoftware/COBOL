@@ -127,7 +127,7 @@ public sealed partial class DataBinder
     /// it stood before its ancestors' USAGE and SIGN reached it: `01 S SAME AS E.` with E under GROUP-USAGE NATIONAL
     /// stays PIC 9(3) DISPLAY (§2023:13.18.49.4 GR3 transfers a usage only from a group S itself is subordinate to),
     /// whether or not `CONSTANT AS BYTE-LENGTH OF E` measured E first (train 1047 review of kb/Work PB2465).</summary>
-    private void CopyClauseDescription(DataItem from, DataItem to, DescriptionCopyScope scope)
+    internal void CopyClauseDescription(DataItem from, DataItem to, DescriptionCopyScope scope)
     {
         CopyEntryDescription(from, to, scope, Demand.WrittenAhead(from));
     }

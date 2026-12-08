@@ -120,5 +120,17 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.PerformVarying.cs#BindVarying: DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter (1985 augments the outer variable before setting the inner one). It is reached only through AFTER levels, which an in-line PERFORM cannot carry at 85, so the in-line/out-of-line split is unaffected"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitInlinePerform",
+   "digest": "8c3ce2666efc091bcf04e3b1c06b3a6a51b49098ef3a02667b039f29b007ff31"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitOutOfLinePerform",
+   "digest": "1e60b06a2c6f8dfdfd7e61f8c0edc3a3b5a7faad1136946edb83c8e01e5e7e16"
+  }
+ ]
 }

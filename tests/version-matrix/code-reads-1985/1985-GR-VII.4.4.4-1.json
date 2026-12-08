@@ -95,5 +95,12 @@
   "evidence": "r1gr1.cob at --std 85 (refute-1985-124/r1gr1-001): OPEN INPUT on a file open OUTPUT gives 41 and the file stays OUTPUT, READ then 47 with USE run; OPEN OUTPUT on a file open INPUT gives 41, READ 00 REC1; 1985-only OPEN INPUT REVERSED 00, READ 00 REC2 (last record first); OPEN INPUT WITH NO REWIND 07, READ 00; OPEN I-O on a file open EXTEND 41, READ 47; OPEN I-O of an absent OPTIONAL file 05 then READ 10 with AT END. r1ext.cob (r1ext-001): an EXTERNAL file connector opened INPUT in the caller is read 00 by a separately described program, a GLOBAL FD 00 from a contained program; after CLOSE both READs give 47. Every READ executes only on a connector open INPUT or I-O. cite.py: OK  §1985:VII.4.4.4 GR1 (4.4.4 General Rules) the text is in GR1; OK  §1985:VII.1.3.5 (1.3.5 I-O Status) the text is in the clause; it lies in GRL2.4f; OK  §1985:VII.1.3.5 ... it lies in GRL2.4a (41).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  }
+ ]
 }

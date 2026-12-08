@@ -38,7 +38,8 @@ internal sealed record ArchitectureEdges(
     IReadOnlyList<string> CompositionRoots,
     IReadOnlyList<EdgesExclusion> Excluded,
     IReadOnlyList<IReadOnlyList<string>> Allowed,
-    IReadOnlyList<EdgesRow> Tolerated)
+    IReadOnlyList<EdgesRow> Tolerated,
+    EdgesAssemblies? Assemblies = null)
 {
     internal static readonly JsonSerializerOptions Json = new()
     {
@@ -357,7 +358,9 @@ internal sealed record ArchitectureEdges(
 
     private static string Short(string sha) => sha[..Math.Min(12, sha.Length)];
 
-    private static bool Matches(string pattern, string ns) =>
+    /// <summary>Whether <paramref name="ns"/> is <paramref name="pattern"/>, or lies below it when the pattern ends <c>.*</c>
+    /// (the one reading of a pattern, for namespaces and for <see cref="EdgesAssemblies"/>'s assembly names).</summary>
+    internal static bool Matches(string pattern, string ns) =>
         pattern.EndsWith(".*", StringComparison.Ordinal)
             ? ns.StartsWith(pattern[..^1], StringComparison.Ordinal)
             : pattern == ns;

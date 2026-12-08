@@ -80,10 +80,7 @@ internal static class RepositoryCheck
         if (opened.Index is not { } index) return [];
         using (index)
         {
-            string? skew = index.SchemaVersion != CobolRepositoryAttribute.CurrentSchemaVersion
-                ? $"it carries repository schema {index.SchemaVersion} and this compiler reads {CobolRepositoryAttribute.CurrentSchemaVersion}"
-                : RuntimeAbi.Skew(index.RuntimeVersion, index.CallAbi);
-            if (skew is not null)
+            if (RepositoryCompatibility.Skew(index.SchemaVersion, index.RuntimeVersion, index.CallAbi) is { } skew)
             {
                 session.SearchSpace.Inputs.RecordRepositoryRead();
                 session.Edition.Warning(DiagnosticCatalog.RepositoryPreviousBuildSkew,

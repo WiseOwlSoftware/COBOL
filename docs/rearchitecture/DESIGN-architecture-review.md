@@ -111,7 +111,7 @@ until approved (the PB1708 workflow). kb/Work PB2118: the author is Mythos 5.1 u
 for that dispatch (R69 §4), the refuter is Opus, and the section lands as §8 of this document. It states:
 - **The layers and their allowed dependencies.** Editions → Frontend (preprocessor, lexer, parser) → syntax tree →
   Binding (data, procedure) → bound tree → Validation → Lowering → CodeGen (the Roslyn backend behind
-  `ICodeGenBackend`, keeping the CIL backend's seam) → Runtime.
+  `CodeGenBackend`, keeping the CIL backend's seam) → Runtime.
   - Each allowed edge is written down, and an **architecture drift test** fails on any other edge: a Roslyn- or
     reflection-over-metadata test, one rule in one place.
 - **Layout rules.** The namespace equals the folder path; one public type per file; a file name equals its type; and
@@ -148,16 +148,17 @@ is tracked tooling with a self-test, so the next batch is a command, never a bri
 | preprocessor (`preprocessor`) | `src/WiseOwl.Cobol.Frontend/Preprocessor/**` | — |
 | lexer and grammar (`lexer-grammar`) | `src/WiseOwl.Cobol.Frontend/Grammar/**` `src/WiseOwl.Cobol.Frontend/*.ps1` | — |
 | parser drivers and the syntax tree (`parser-tree`) | `src/WiseOwl.Cobol.Frontend/{Parsing,Cst,Expressions,Pipeline,Common}/**` `src/WiseOwl.Cobol.Frontend/*.csproj` | — |
-| data binding (`data-binding`) | `src/WiseOwl.Cobol.Compiler/Binding/*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Model/**` `src/WiseOwl.Cobol.Compiler/Binding/Passes/**` `src/WiseOwl.Cobol.Compiler/Binding/Repository/**` | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` |
+| data binding (`data-binding`) | `src/WiseOwl.Cobol.Compiler/Binding/*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Model/**` `src/WiseOwl.Cobol.Compiler/Binding/Passes/**` `src/WiseOwl.Cobol.Compiler/Binding/Repository/**` `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/**` | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` |
 | procedure binding (`procedure-binding`) | `src/WiseOwl.Cobol.Compiler/Binding/Procedure/**` | — |
 | reference resolution (`reference-resolution`) | `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver*.cs` `src/WiseOwl.Cobol.Compiler/Binding/{CounterResolver,NameResolution,RefModBinder,SubscriptBinder,ObjectPropertyResolver}.cs` `src/WiseOwl.Cobol.Compiler/Binding/RefResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs` `src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs` `src/WiseOwl.Cobol.Compiler/Binding/NameTables/**` | — |
 | validation and edition gating (`validation`) | `src/WiseOwl.Cobol.Compiler/Validation/**` `src/WiseOwl.Cobol.Compiler/Binding/Validation/**` | — |
-| lowering and the bound tree (`bound-tree`) | `src/WiseOwl.Cobol.Compiler/Binding/Bound/**` `src/WiseOwl.Cobol.Compiler.SourceGen/**` | — |
-| Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Compiler/CodeGen/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
+| lowering and the bound tree (`bound-tree`) | `src/WiseOwl.Cobol.Compiler/Binding/Bound/**` `src/WiseOwl.Cobol.Compiler.SourceGen/BoundVisitorGenerator.cs` `src/WiseOwl.Cobol.Compiler.SourceGen/EmitNodeGenerator.cs` `src/WiseOwl.Cobol.Compiler.SourceGen/*.csproj` | — |
+| Roslyn code generation (`codegen`) | `src/WiseOwl.Cobol.Lowering/**` `src/WiseOwl.Cobol.Backend.CSharp/**` `src/WiseOwl.Cobol.Compiler/Backend/**` `src/WiseOwl.Cobol.Compiler/*.{cs,csproj}` | — |
+| CIL code generation (the lowering, the SRM and Cecil writers) (`cil-codegen`) | `src/WiseOwl.Cobol.Backend.Cil/**` `src/WiseOwl.Cobol.Backend.Cil.Srm/**` `src/WiseOwl.Cobol.Backend.Cil.Cecil/**` `src/WiseOwl.Cobol.Compiler.SourceGen/RuntimeMembersGenerator.cs` `src/WiseOwl.Cobol.Compiler.SourceGen/RuntimeRefsRenderer.cs` `src/WiseOwl.Cobol.Compiler.SourceGen/CatalogSignature.cs` | — |
 | OO (`oo`) | `src/WiseOwl.Cobol.Compiler/Oo/**` `src/WiseOwl.Cobol.Compiler/Binding/Oo*.cs` `src/WiseOwl.Cobol.Compiler/Binding/Prototype*.cs` | — |
 | runtime values and numerics (`runtime-values`) | `src/WiseOwl.Cobol.Runtime/{Values,Intrinsics,Verbs}/**` `src/WiseOwl.Cobol.Runtime/*.{cs,csproj}` | — |
 | runtime collation, Unicode and globalization (`runtime-text`) | `src/WiseOwl.Cobol.Runtime/{Collation,Unicode,Globalization}/**` | — |
-| runtime I/O (`runtime-io`) | `src/WiseOwl.Cobol.Runtime/IO/**` `src/WiseOwl.Cobol.Runtime/Communication/**` `src/WiseOwl.Cobol.Runtime/Messaging/**` `src/WiseOwl.Cobol.Runtime/Mcs/**` | — |
+| runtime I/O (`runtime-io`) | `src/WiseOwl.Cobol.Runtime/IO/**` `src/WiseOwl.Cobol.Runtime/Communication/**` `src/WiseOwl.Cobol.Runtime/Messaging/**` `src/WiseOwl.Cobol.Runtime/Mcs/**` `src/WiseOwl.Cobol.Runtime/Interop/**` | — |
 | runtime control and exceptions (`runtime-control`) | `src/WiseOwl.Cobol.Runtime/{Control,Exceptions,Repository}/**` | — |
 | editions and diagnostics (`editions-diagnostics`) | `src/WiseOwl.Cobol.Editions/**` `src/WiseOwl.Cobol.Frontend/Diagnostics/**` `src/WiseOwl.Cobol.Analyzers/**` | — |
 | the source listing (`listing`) | `src/WiseOwl.Cobol.Listing/**` `src/WiseOwl.Cobol.Compiler/Listing/**` `src/WiseOwl.Cobol.Compiler/Symbols/**` | — |
@@ -363,7 +364,12 @@ A refactor is proven neutral by ALL of these, compared case by case, never by to
 **What is captured is a manifest of hashes, and NOTHING IS COMMITTED (kb/Work PB3107).** A capture writes
 `TestResults/arch-oracle/<commit12>/` (gitignored): `manifest.json`, one line per case with the SHA-256 of its
 emitted C# (null when the backend never ran) and of its diagnostic stream, beside the blobs themselves (`<id>.g.cs`,
-`<id>.diag.txt`), so a difference is diffed locally. Two captures of one commit are identical (below), so a capture
+`<id>.diag.txt`), so a difference is diffed locally. Each line also holds two hashes of the SAME compile (kb/Work PB6856, plan r2
+W1-10; null when the compile made none, hash only, no blob): the `TreeHash`, the SHA-256 of the emit tree's canonical dump
+(`EmitTreeDump`, read from the `<out>.tree.txt` the oracle's cold compile asks the C# back end for), and the `RoslynIlHash`, the
+SHA-256 of `IlDecodedView` (`tests/_shared/IlDecodedView.cs`) of the assembly it wrote, without the PDB and without the MVID the view
+never renders. The compiled-program store is not involved: the oracle never reads it (PB5862), so it carries neither hash and its
+entry layout is unchanged. Two captures of one commit are identical (below), so a capture
 is a pure function of its commit and the baseline of a comparison is the capture of the change's own BASE commit,
 made on demand. Until PB3107 one manifest was committed under `docs/rearchitecture/evidence/arch-oracle/` and every
 landing that changed an input re-recorded it; GitHub's merge queue builds each pull request into a tree no branch
@@ -408,11 +414,35 @@ change's base commit (default: the merge base of HEAD and origin/main), by runni
 `capture_oracle.py` in a detached worktree of it (its host, its population), and keeps the capture under
 `TestResults/arch-oracle/<commit12>/`, where a later comparison against the same base finds it; then it captures the
 current tree and compares the two case by case, printing `CSHARP`, `DIAGNOSTICS`, `ADDED` or `REMOVED` per case and
-the verdict line `=== ARCH-ORACLE: IDENTICAL|DIFFERENT …`. `--diff` adds a unified diff of each differing case from
+the verdict line `=== ARCH-ORACLE: IDENTICAL|DIFFERENT …`. A capture made before the two hashes existed holds only the first two
+columns, and only the columns both captures hold are compared. `--diff` adds a unified diff of each differing case from
 the two captures' blobs (kb/Work PB2152 first needed the baseline's blobs by hand). Two existing captures compare as
 `compare_oracle.py <baseline manifest.json> <new manifest.json>`. The wave's DEVLOG entry shows the IDENTICAL line or
-explains every listed case; a fix-lane landing, which legitimately changes emitted C#, records nothing. The host process is
+explains every listed case; a fix-lane landing, which legitimately changes emitted C#, records nothing.
+
+**`--presentation`: the presentation re-base package's proof (kb/Work PB6856).** A reviewed change to the C# text with nothing else in
+it re-bases the `.g.cs` hashes, and is neutral exactly when Roslyn compiles the old and the new text to one IL. With
+`compare_oracle.py --presentation` a case whose C# differs and whose `TreeHash` and `RoslynIlHash` are unchanged is printed
+`PRESENTATION <id>` and accepted (verdict `=== ARCH-ORACLE: PRESENTATION-ONLY …`, exit 0); a changed diagnostic, tree or IL is still a
+difference (`DIAGNOSTICS`, `TREE`, `IL`), and a baseline with no hashes is exit 2. The IL is the proof, so a case whose `RoslynIlHash`
+is not a SHA-256 on both sides (null: no assembly was written) is reported `CSHARP`, never accepted; a compilation that read the
+compile clock has a real IL hash, its WHEN-COMPILED stamp masked in the decoded view as in the C# text and the tree. The sequence points are not hashed: they follow the
+text's layout, which a presentation change moves. The host process is
 `tests/WiseOwl.Cobol.ArchOracle`, a member of the solution that holds no logic of its own.
+
+**`--conversion`: a family conversion package's proof (kb/Work PB6871).** A package that turns a family's statements into emit-tree nodes moves
+the tree by definition and may move the C# text (rule B2 prints an explicit cast where the text converted implicitly); it is neutral exactly
+when the IL and the diagnostics are unchanged. With `compare_oracle.py --conversion` a case whose `CSHARP` and/or `TREE` differ, whose
+diagnostics are equal and whose `RoslynIlHash` is a SHA-256 on both sides and equal is printed `CONVERTED <id>` and accepted (verdict
+`=== ARCH-ORACLE: CONVERSION …`, exit 0); a case that differs in nothing is identical and unlisted. A changed diagnostic stream or IL is still
+`DIAGNOSTICS`/`IL`, and a moved case with no real IL hash on both sides (null, a placeholder) is printed `NOIL <id>` and is a difference: with no
+IL there is nothing to prove the move neutral. The package names what it converted (`--conversion --families Move`, comma-separated `EmitFamily`
+names, required): the capture host writes the families that built a node of each case's tree (`<out>.families.txt` beside the `.tree.txt`, the
+seventh column of `cases.tsv`, from `EmitCensus`), and a case whose tree moved with no node of the named families is printed `NOFAMILY <id>` and is
+a difference, so a tree that moved for another reason cannot hide in the count. The families column is metadata, never an observation: only the four observed columns decide IDENTICAL or DIFFERENT, in every mode. A baseline
+without the hashes, or a new capture without the families column, is exit 2. What the column does not prove is that every moved statement is
+of the named family: the base tree holds an unconverted family's statements as recorded text with no origin, so a masked-tree comparison cannot
+name which text became a node (the IL equality is the neutrality proof; kb/Work PB6884, owned by PB6838's P3/P4, closes it once the recording is gone and every statement is a node with an origin). The option excludes `--presentation` and `--parse`.
 
 **Drift.** `ArchOracleDriftTests` holds every `[PartitionedRowSource]` of the Conformance assembly enrolled, every
 non-sentinel row a case, no two rows one case, and an observation free of machine paths and the clock. It pins the
@@ -619,11 +649,11 @@ parse directive fragments (`Expressions → Parsing` 1, `Preprocessor → Expres
 **What the backend reads today, and what it may read.** `DESIGN-backend-abstraction.md` §1.1 (given, §8.6) lists what
 a bound node MAY contain — resolved symbols ("References, not names"), a structural `Place`, categories and numeric
 facts, literal values, neutral runtime-data strings and the control-flow shape — and neither a binder nor a parse
-context is on that list. The input that crosses `ICodeGenBackend` carries both today: `BoundCompilation` holds
+context is on that list. The input that crosses `CodeGenBackend` carries both today: `BoundCompilation` holds
 `Core.CompilationUnitContext Tree` and `IReadOnlyDictionary<OoInterfaceSymbol, DataBinder> InterfaceData`
 (`Binding/Model/BoundCompilation.cs:34,38`); each `BoundUnit` holds `Core.ProgramUnitContext Ctx`, `DataBinder Data`
 and `ReferenceResolver Refs` (`Binding/Model/BoundUnit.cs:34,48-49`); `EmitContext` exposes `DataBinder Data`
-(`CodeGen/Emit/EmitCore.cs:19,34`), and `OoEmitter`, `ProgramEmitter` and `CSharpEmitter` call `BinderDriver`. (The emit-time
+(`Lowering/Emit/EmitCore.cs:19,34`), and `OoEmitter`, `ProgramEmitter` and `CSharpEmitter` call `BinderDriver`. (The emit-time
 `Place` calls this paragraph used to count are gone: `UnitEmitters.Refs` and the 24 `ResolveItem` calls ended with kb/Work PB2375,
 which builds every item's `Place` at bind time into `BoundUnit.Places` and `OoClassUnit.Places`.) Those are the facts §8.1's refusals rest on (kb/Work PB2293 records the leak
 against backend-abstraction §1.3, whose table does not list it), and the wave kind that removes them is an Extract
@@ -648,8 +678,12 @@ names as they are at the time the test runs):
 | 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound` | the bound tree (the seven `[BoundNode]` roots and their leaves) |
 | 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.Passes`, `.Binding.Repository`, `.Binding.Validation`, `.Binding.NameTables`, `WiseOwl.Cobol.Compiler.Oo` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table and its name tables (`Binding/NameTables/`, namespace `.Binding.NameTables` since §8.3 (10) step 1, kb/Work PB6258; the ownership unit of the name rules) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation` | the post-bind passes and the one edition gate |
-| 11 | `compiler.codegen` | `WiseOwl.Cobol.Compiler.CodeGen`, `.CodeGen.DataDivision`, `.CodeGen.Emit`, `.CodeGen.Roslyn`, `.CodeGen.Verbs` | the backends behind `ICodeGenBackend` (§2023:14.1's statements rendered) |
-| 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and `BackendFactory` after §8.3) | the driver, a composition root |
+| 11 | `backend.csharp` | `WiseOwl.Cobol.Backend.CSharp`, `.DataDivision`, `.Emit`, `.Roslyn`, `.Verbs` (the assembly `WiseOwl.Cobol.Backend.CSharp`, kb/Work PB6832) | the C# back end behind `CodeGenBackend` (§2023:14.1's statements rendered) |
+| 11a | `compiler.backend` | `WiseOwl.Cobol.Compiler.Backend` | the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`) and the deployment every back end shares; in the compiler, which references no back end |
+| 11b | `backend.cil` | `WiseOwl.Cobol.Backend.Cil`, `.Catalog`, `.Families`, `.Lowering`, `.Model` (the assembly `WiseOwl.Cobol.Backend.Cil`, kb/Work PB6834) | the CIL half the two writers share: the bound tree lowered to the writer-neutral `IlModule`, the writer seam, the coverage table and the refusal; reads the bound tree, references no writer library |
+| 11c | `backend.cil.srm` | `WiseOwl.Cobol.Backend.Cil.Srm` | the System.Reflection.Metadata writer and its `CodeGenBackend`; reads only `backend.cil`'s seam and the contract |
+| 11d | `backend.cil.cecil` | `WiseOwl.Cobol.Backend.Cil.Cecil` | the Mono.Cecil writer and its `CodeGenBackend`, the same shape; no edge to `backend.cil.srm` |
+| 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and the host's `Backends.Create` after §8.3) | the driver, a composition root |
 | 13 | `cli` | `WiseOwl.Cobol.Cli` | the command line, a composition root |
 | — | (tool) | `WiseOwl.Cobol.Compiler.SourceGen` | a build-time generator with no product reference; outside the graph by rule, not by omission |
 
@@ -658,6 +692,17 @@ processing — the text manipulation stage and the compilation stage" (layers 5 
 layer 9 binds ("A source unit begins with an identification division and ends with an end marker or the end of the
 compilation group"); §2023:14.1's statements are what layer 11 renders ("The procedure division in a function, a method,
 or a program contains statements that are to be executed").
+
+**The assembly rules (kb/Work PB6832, PB6834).** The back ends are assemblies of their own, so the file also carries an `assemblies` object, and
+`ArchitectureEdgesDriftTests.EveryProductAssemblyReference_KeepsTheCompilerFreeOfEveryBackEnd` reads each built product assembly's
+AssemblyRef table and `InternalsVisibleTo` attributes against it (`Architecture/EdgesAssemblies.cs`): the compiler (`compiler`) references
+no assembly of `backends` or `backendLibraries`; no back end references another; a back-end library (`WiseOwl.Cobol.Backend.Cil`, the CIL
+lowering and writer seam the SRM and Cecil back ends share) references no back end and is referenced only by a back end or a host; each
+`toolchains` entry's assemblies (`Microsoft.CodeAnalysis*`, `Mono.Cecil*`) are referenced by its `owners` alone; an assembly of `forbidden`
+references none of the names listed for it (the CIL seam no `System.Reflection.Metadata`, which the compiler and the runtime also use);
+only an assembly of `hosts` (the command line, `cobol`) references both the compiler and a back end; and the compiler's friend grants are
+exactly `compilerFriends`. A new back end is a new entry of `backends` and, while the bound tree is internal, of `compilerFriends` when it
+reads the tree itself (the CIL back ends read it through their library, the one friend among them).
 
 **The allowed edges — the whole list, and the file that holds it.** The rule lives in ONE place,
 `docs/rearchitecture/architecture-edges.json`, which the drift test reads and this section only explains; an edge
@@ -709,7 +754,7 @@ the assemblies contain that the file does not place fails the test. The file's c
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Binding", "uses": 20, "removedBy": "PB2361 (DataBindResult: BoundUnit.Data and .Refs, BoundCompilation.InterfaceData, OoClassUnit's binder), PB2402 (OoMethodDataScope and OptionsModel.cs's types move with the OO symbols) and PB2399 (the rest: SymbolTable's binder, the binder statics the model calls, BoundCompilation.Turn, LinkageFormal, Table16Operand, the alphabet family); PB2399 moves NationalAlphabetDef with the alphabet family (Draft 6, G1); PB2375 (landed) built the PlaceBuilder in this layer, so OdoModel.SearchDepending, DataItem, FileModel and RecordLayout name no resolver" },
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Binding.Bound", "uses": 2, "removedBy": "PB2400 (move: BoundUnit, OoClassUnit and BoundCompilation to compiler.bound, once they hold no binder, C# chain, parse context or OO-layer answer)" },
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Compiler.Oo", "uses": 5, "removedBy": "PB2402 (move: the OO symbols with the closure they name, to compiler.model; 5 -> 2) and PB2403 (AdapterPair to compiler.model; the OoClassTable answers become BoundCompilation data; 2 -> 0)" },
-    { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Frontend.Generated", "uses": 4, "removedBy": "PB2398 (extract: BoundCompilation.Tree and BoundUnit.Ctx, BoundCompilation.cs:34, BoundUnit.cs:34, carry parse contexts across ICodeGenBackend; each reader's fact becomes a bound-node fact, DESIGN-backend-abstraction §1.1 lists no parse context)" },
+    { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Frontend.Generated", "uses": 4, "removedBy": "PB2398 (extract: BoundCompilation.Tree and BoundUnit.Ctx, BoundCompilation.cs:34, BoundUnit.cs:34, carry parse contexts across CodeGenBackend; each reader's fact becomes a bound-node fact, DESIGN-backend-abstraction §1.1 lists no parse context)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding", "uses": 33, "removedBy": "PB2347 (move: StatementBinder and its SubscriptSegments partial out of Bound/) and PB2405 (the rule families the bound nodes read move into compiler.bound); PB2420 (move: EditionContext, SortCollation, IeeeSpecial to compiler.model) and PB2419 (BoundAllLiteral.Of leaves for ConcatFolder) end the last nine pairs (Draft 6, G1)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Procedure", "uses": 39, "removedBy": "PB2347 (the same move; MoveClassifier and MoveOverlap stay in compiler.bound); the walk reads 39 at 669e32aa9, two pairs more than at 79a4b6c58 (StatementBinder -> PlacementRules, UntilExitPlacement, landed after the census; Draft 7, H1)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Validation", "uses": 1, "removedBy": "PB2347 (StatementBinder moves to Binding/Procedure, the same layer as StatementValidation; a row landed after 79a4b6c58 by the fix lane, measured by the walk at 669e32aa9, StatementBinder.cs:446; Draft 7, H1)" },
@@ -772,7 +817,7 @@ walk found too: LANDED, kb/Work PB2401, into the bind session's `SourceMap`); PB
 (`NamingConvention`, `StandardMethod`, `OoMethodBinding`, `OoFormal`, `OoMethodDataScope` and `OptionsModel.cs`'s
 types) to `Binding/Model` (LANDED: `Binding.Model → Compiler.Oo` 5 → 2, `Binding.Bound → Compiler.Oo` 6 → 1, no row grew),
 after an Extract gave `OoMethodDataScope`'s binder working state a binder-side home: its §2023:8.3.2.2 census is the class
-table's per method symbol (`OoClassTable.CensusOf(OoMethodSymbol)`), its constant tables the class half's
+table's per method symbol (`SourceElementScopes.CensusOf(OoMethodSymbol)`), its constant tables the class half's
 `ConstantEntryBinder` keeps per method, and "does the method declare this word" is `MethodTiers.Declares` over the
 method's tables in the symbol table (listing step 6b, kb/Work PB5932), since moved with the scope they would have added
 `Binding.Model → Binding` pairs (kb/Work PB2402's what-if). Five members the backend contract (DESIGN-backend-abstraction
@@ -823,7 +868,7 @@ dropped: a binder that needs one adds it to this file in a reviewed change. `com
 each diagnostic as the front end's `Diagnostic` record, and the listing's builder places those records). `compiler.codegen →
 frontend.diagnostics` was added that way too (kb/Work PB4272): the seam reports the front end's `Diagnostic` (the compiler's one severity, `DiagnosticSeverity`, and the one
 diagnostic line, `Diagnostic.Render`; its own `BackendDiagnostic` was folded into it by listing step 3), so no Roslyn type
-crosses `ICodeGenBackend` and no third severity or line format is written.
+crosses `CodeGenBackend` and no third severity or line format is written.
 
 Two measured cycles are dissolved by placement rather than by refusal: `WiseOwl.Cobol.Compiler.Oo ↔ WiseOwl.Cobol.Binding` (34
 and 40 uses) is one layer, and `WiseOwl.Cobol.Frontend.Generated ↔ WiseOwl.Cobol.Frontend.Parsing` (2 and 40) is one layer, for
@@ -843,7 +888,12 @@ runtime's layer table. One edge remains to place: `.Collation.Locale` reads the 
 (`LocaleManager` → `RunUnit.Current.Locale`), and the control layer's warm-up resolves
 the default locale through `LocaleManager`, so `Runtime ↔ Runtime.Collation.Locale` is one layer, control, by
 placement, as `Runtime ↔ Runtime.IO` is until the Move waves give `Control/` its namespace and the locale selector its
-place in it.
+place in it. The locale resolution sits above the table and collator core too (kb/Work PB6425):
+`Collation.Locale.LocaleCollationResolver` turns a tag or an `ORDER TABLE` name into a `ResolvedLocaleCollation` through
+the CLDR loader and builder and asks `CollationEngine.For` for its collator, and the key cache is reached from above
+(`CollationKeyCache.For(collator)`), so the collator core names neither `.Collation.Cache` nor the CLDR builder. One
+`Collation → Cldr` edge remains: the `.tailor` lookup chain (`TailoringRules.Candidates` reads `CldrLocaleLoader.Chain`,
+kb/Work PB6137), which moves with the locale half of `TailoringRules` in a later wave.
 
 **The drift test.** `ArchitectureEdgesDriftTests` (tests/WiseOwl.Cobol.Tests.Unit) is a metadata walk over the built
 product assemblies, not a source scan and not an MSBuild workspace, so it costs about a second per gate:
@@ -1006,7 +1056,7 @@ The rules (each a drift assertion, listed with the measure that shows today's di
    rule). Measured: 19 folder–namespace disagreements (R0-0216–R0-0234) covering 187 authored files (*text scan,
    provisional*), of which 83 are the runtime's `Control/`, `Control/Signals/`, `Values/`, `Values/Numeric/`,
    `Values/Tables/`, `Values/Text/`, `Intrinsics/` and `Verbs/` folders declaring the root namespace, 74 are the
-   compiler's `Binding/Procedure/Verbs/` (40), `CodeGen/Verbs/` (20) and `CodeGen/Roslyn/` and `CodeGen/DataDivision/`
+   compiler's `Binding/Procedure/Verbs/` (40), `Lowering/Verbs/` (20) and `Lowering/Roslyn/` and `Lowering/DataDivision/`
    (7 each) declaring their parent's namespace, 13 are `Oo/` declaring `WiseOwl.Cobol.Compiler.Oo` under a root of
    `WiseOwl.Cobol`, and the rest are the front end's `Common/` (2, in `WiseOwl.Cobol.Common`), `Parsing/` (3, in
    `WiseOwl.Cobol.Frontend.Generated`) and `Pipeline/` (2, in `WiseOwl.Cobol.Frontend`) and the runtime's `Collation/CLDR/`
@@ -1098,7 +1148,7 @@ The rules (each a drift assertion, listed with the measure that shows today's di
     after v1.0 the runtime is the one root spelled with dots, which PROJECT_ORG §1.1 then records as its exception.
 - *Cut 3 is more than a `using` line.* The emitted bodies name runtime types fully qualified inline — the oracle blobs
   carry `WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatalIoStatus` 6,249 times (from
-  `CodeGen/Verbs/IoStatusClass.cs`) and `WiseOwl.Cobol.Runtime.IO` 1,185 times — so Cut 3's oracle difference is every
+  `Lowering/Verbs/IoStatusClass.cs`) and `WiseOwl.Cobol.Runtime.IO` 1,185 times — so Cut 3's oracle difference is every
   case that emits an I-O status check or a qualified runtime name, not one line per case; the plan's Cut 3 already
   routes every runtime reference through the `RuntimeApi` façade and takes ONE reviewed re-baseline, which §8.3 (9)
   keeps true by making that façade the `RuntimeMembers` catalogue first.
@@ -1152,7 +1202,7 @@ concerns and the member-name subjects, its `measure` the sizes and fan), the res
 members and partials, the target types are named, and the seam each exposes is named. That is all this section holds.
 The order of extraction and what blocks each one are register content: each candidate is one Extract note
 (PB2296–PB2347, `census_ids:` naming its finding), and the note carries its sites, its measures, its order code and
-its `blocked_by`. Where this section designs an extraction ORDER (the ten entries below), the candidate's note is
+its `blocked_by`. Where this section designs an extraction ORDER (the entries below), the candidate's note is
 step 1 and every later step is its own note, blocked by the step before it, because `plan_wave.py` groups NOTES
 (`plan_wave.py:217-221`): one note is one wave, so a decomposition the planner must run as eleven waves is eleven
 notes. The steps, their sites and their blockers are records in the targets file and the notes it renders
@@ -1177,8 +1227,9 @@ concern binder lands). No row keeps its rule code on `DataBinder`: four rows sch
 `ResolveReports`, `CallBindExternalAndGlobal` and `OoRouteMethodRedefinesBackings` call `ReportSectionBinder`,
 `LinkageBinder` and `OoDataBinder`), and `BindPassBoundaryDriftTests` fails on any method of a row's name left on the binder. The rows run under the
 `PassPhase` watermark (`Passes/IBindPass.cs:23`: None, TypesExpanded, UsageResolved, SignResolved,
-RedefinesClassified, StrongTypeChecked, OccursResolved, FilesResolved, ProcedureBound, UsageCollected, StorageComputed,
-EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
+RedefinesClassified, StrongTypeChecked, OccursResolved, FilesResolved, FileRecordsScreened, ReportsResolved,
+ExternalAndGlobalBound, StorageCellsClaimed, StaticStorageRouted, FileRecordImageLeavesMarked, ProcedureBound, UsageCollected,
+StorageComputed, PlacesBuilt, EditionConformanceChecked); §2023:12.3's configuration facts ("The configuration section specifies aspects of the data
 processing system that are dependent on the specific system", §2023:12.3.1) in `Switches` (now `SpecialNamesBinder`) and the I-O-CONTROL
 paragraph's (§2023:12.4.6, the input-output section, not §2023:12.3) in `IoControl` (now `FileControlBinder`); §2023:13.18's clauses
 one partial each (`Aligned`, `SignClause`, `UsageDeclaration`, `ValuePlacement`, `TableValue`, `GroupValue`, `Odo`,
@@ -1187,17 +1238,22 @@ one partial each (`Aligned`, `SignClause`, `UsageDeclaration`, `ValuePlacement`,
 and its fields, the blackboard every pass reads and writes (`DESIGN-binder-bound-tree.md` §1.2).
 *Why a phase key cannot be the seam.* The watermark describes what a pass DECLARES, not what it writes:
 `BindPipeline.ValidateDag` reads only each row's `Requires` and `Produces`; rows whose `Requires` equals their
-`Produces` still write (`CheckClauseSubjects` and `CheckSignClauses` clear refused clauses); the rows that run at the
-ONE watermark FilesResolved → FilesResolved (`GateFileRecordByteSurface`, `ResolveReports`, `CallBindExternalAndGlobal`,
-`PtrBindBasedAndAddressables`, `RouteStaticUnitStorage`, `MarkFileRecordImageLeaves`; BindPipeline.cs:135–142)
-include storage-tier writers and image-fact recorders that run after them, so a reader keyed by FilesResolved cannot
-know which of them has run. And four facts ACCUMULATE across phases, which no single-producer slice holds:
-- `WholeGroupReferenced` has two producers: `MarkFileRecordImageLeaves` adds the FILE record areas at FilesResolved
+`Produces` still write (`CheckClauseSubjects` and `CheckSignClauses` clear refused clauses). A row that reads what
+another row of the prefix writes `Requires` the phase that row `Produces`, so the order between them is an edge the DAG check
+sees (kb/Work PB6666): the rows after `ResolveFiles` once all ran at the ONE watermark FilesResolved → FilesResolved, and
+`RouteStaticUnitStorage`, which reads the bridges and cells `PtrBindBasedAndAddressables` claims, could have been listed
+ahead of it with `ValidateDag` still passing. Each now produces its own milestone: FileRecordsScreened
+(`ResolveRecordFormat`, `GateFileRecordByteSurface`), ReportsResolved (`ResolveReports`), ExternalAndGlobalBound
+(`CallBindExternalAndGlobal`, the EXTERNAL backings and GLOBAL roots the storage claims ask), StorageCellsClaimed
+(`PtrBindBasedAndAddressables`, which `Requires` ExternalAndGlobalBound), StaticStorageRouted (`RouteStaticUnitStorage`,
+which `Requires` StorageCellsClaimed) and FileRecordImageLeavesMarked (`MarkFileRecordImageLeaves`, the prefix's last, which
+the group tail's `ProcedureBinding` `Requires`). And four facts ACCUMULATE across phases, which no single-producer slice holds:
+- `WholeGroupReferenced` has two producers: `MarkFileRecordImageLeaves` adds the FILE record areas at FileRecordImageLeavesMarked
   (`DataBinder.cs:718`), and `UsageCollectionPass.Collect` adds the boundary formals and the whole-group operands at
   UsageCollected (`Passes/UsageCollectionPass.cs:73-110`); `StorageFormPass` reads the union (`StorageFormPass.cs:65`).
 - `ImageForcedItems` is appended at resolve time (Tier-B REDEFINES leaves at RedefinesClassified, by
   `ClassifyRedefinesClassesPass`; CALL-cell REDEFINES leaves, FILE record leaves, report print faces and the pointer pass's
-  claimed cells at FilesResolved: `DataBinder.cs:742,7567,7581`, `DataBinder.Ptr.cs` (`ForceStringCanonical`), `ReportSectionBinder.cs`) and during
+  claimed cells at ReportsResolved, ExternalAndGlobalBound, StorageCellsClaimed and FileRecordImageLeavesMarked: `DataBinder.cs:742,7567,7581`, `DataBinder.Ptr.cs` (`ForceStringCanonical`), `ReportSectionBinder.cs`) and during
   procedure binding (`MoveBinder`'s figurative-fill and ref-mod-store receivers, `Procedure/Verbs/MoveBinder.cs:458,551`),
   and it is read MID-BIND in statement order (`IsImageBackedEarly`, `ReferenceResolver.cs:651,1057`: "a fact recorded
   by an earlier statement's bind is visible to a later statement's; one recorded later is not", `DataBinder.cs:278-284`),
@@ -1207,6 +1263,16 @@ know which of them has run. And four facts ACCUMULATE across phases, which no si
 - `ActivationSites` (`DataBinder.cs:458`) is appended during procedure binding (`IntrinsicBinder.cs:419`,
   `ReferenceResolver.cs:2569`, `ReferenceResolver.ObjectProperty.cs:256`) and read whole after it by
   `FlagConformancePass` (`FlagConformancePass.cs:173`).
+- `ResolvedOperands` (`DataBindState.ResolvedOperands`, kb/Work PB6388) is appended during procedure binding at the binder's
+  identification steps — the data item a written reference names (`ReferenceResolver.Identify`, the subscript renderer's name
+  position), the level-88 a reference uniquely names (`ConditionBinder.ConditionOf`), an index-name receiver
+  (`NameResolution.ResolveIndexName`), a constant-name subscript, the file a file-name or record-name operand names
+  (`StatementValidation.ResolveFileWord` / `ResolveRecordName`) and the report a report-name names
+  (`ReportWriterBinder.BindReportNameSeries`) — each keyed by the parse node, and by the procedure drivers with each source
+  element's procedure state (its files, configuration, effective OPTIONS and own USE declaratives; `BinderDriver.BindUnitProcedure`,
+  `OoDriver.RecordMethodElements`). It is read whole after it by `FlagConformancePass`, which therefore resolves no name and enters
+  no binder scope: it used to rebuild the unit and method scope maps, enter `ActiveMethodScope`, push the method's OPTIONS and
+  resolve every operand a second time, and each scope rule it missed was a defect of its own (PB1952, PB3288, PB4119, PB5932).
 And procedure binding itself keeps state on the binder that is no fact at all, in three shapes the data pipeline has
 no word for:
 - a **scoped override**: `Options` is swapped, per METHOD, to the method's own OPTIONS model for that method's
@@ -1273,8 +1339,9 @@ of that phase, frozen when the phase ends, read only after it. A **fact set** is
 `IAppends<TFacts>` admits only `Add`; `IReadsEarly<TFacts>` answers "recorded so far", the mid-bind read, whose
 statement-order visibility is today's exactly because the binder appends and reads in the order it binds;
 `IReads<TFacts>` answers the complete set and is legal only after the last phase that appends. The four accumulators
-are the four fact sets, each with its declared appending phases (`WholeGroupReferenced`: FilesResolved and
-UsageCollected; `ImageForcedItems`: RedefinesClassified, FilesResolved and ProcedureBound, read early by the resolver;
+are the four fact sets, each with its declared appending phases (`WholeGroupReferenced`: FileRecordImageLeavesMarked and
+UsageCollected; `ImageForcedItems`: RedefinesClassified, the four resolve milestones that force an image (ReportsResolved,
+ExternalAndGlobalBound, StorageCellsClaimed, FileRecordImageLeavesMarked) and ProcedureBound, read early by the resolver;
 `CharacterChannelItems`: UsageCollected; `ActivationSites`: ProcedureBound, read whole by the validation schedule). Two
 more joined them as code found them: `NumericStores` (UsageCollected, kb/Work PB5852) and `RangeCollations`, the THROUGH
 range carriers (kb/Work PB3214: appended in the entry walk by a level-88 `VALUE THROUGH … IN alphabet-name-1` and at
@@ -1307,8 +1374,9 @@ operand-evaluation count needs as the statement drains its steps; it holds `Oper
 statement, and `ActiveMethodScope`). It is held per unit binder (`DataBinder.Procedure`), not on `BindSession`: the
 statement walk, the reference resolver and the binder's own name lookup reach it through the unit's binder (a class's
 methods bind through their half's binder), and the method-scope cursor is also entered, for the one method whose
-names they resolve, by the storage-claim resolution (`PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead`, a data pass) and by the
-migration-flag pass (`FlagConformancePass`, after binding). The data phase has no scoped override: the method whose entries bind
+names it resolves, by the storage-claim resolution (`PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead`, a data pass); the
+migration-flag pass (`FlagConformancePass`, after binding) enters no binder scope, and reads the binder's `ResolvedOperands` instead
+(kb/Work PB6388). The data phase has no scoped override: the method whose entries bind
 is already the data binder's cursor (`OoDataBinder.BindingMethod`), and `OoDataBinder.EntryOptions` (that method's
 `MethodOptions`, else the unit's slice) is the one answer for every OPTIONS fact an entry's description reads (the FLOAT-BINARY
 endianness, `BindEntry`; §2023:11.9.4 GR1, kb/Work PB4464), pinned by `EntryOptionsReaderDriftTests`. Code generation has its own scoped override,
@@ -1343,7 +1411,7 @@ ancestor walk is gone. `OoRepositoryScope.Build`
 (`Oo/OoNameResolution.cs` then; since listing step 6b, `RepositoryScope.Build` in the symbol table's compilation-group
 tier, `ObjectClassNames`, DESIGN-listing.md section 6.7.1), the fourth reader with its own ancestor walk over the REPOSITORY paragraphs (the seventh
 refuter, J2), is NOT a reader of the binder-side slice, and the estimate above was wrong about it: the class table
-resolves names in pass 1 (`OoClassTable.RepositoryScopeFor`: base classes, INHERITS and IMPLEMENTS), before any binder
+resolves names in pass 1 (`SourceElementScopes.RepositoryScopeFor`: base classes, INHERITS and IMPLEMENTS), before any binder
 exists, so its REPOSITORY class- and interface-specifiers (each word and its AS phrase) are a pre-bind product of the
 source elements' parse trees, memoized per source element. They stay with `OoRepositoryScope` until the external-repository
 design widens it into the per-source-element `IdentityScope` (its §8.7, slice 8): the slice owns the specifiers the binders
@@ -1379,10 +1447,10 @@ declared local entry hiding them structurally; listing step 6b slice 3, kb/Work 
 subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`, PB2358) declares the unit's
 constant entries, binds each in order or on demand and reports a cycle; one job per type since PB6446: it constructs the
 operand evaluators `ConstantOperandEvaluator` (AS literal-1, AS arithmetic-expression-1, FROM) and `ConstantLengthOperand`
-(LENGTH OF, BYTE-LENGTH OF), `IntegerOperandConstants` (`DataBinder.IntegerOperands`) reads an integer constant-name in an
-`integer-n` position and a PICTURE repetition, and the VALUE operand's raw text is `DataBinder.ConstantValueRawText`, beside
-its symbolic-character twin; the CONSTANT RECORD predicates stay with the data binder
-(`DataBinder.ConstantRecord.cs`) and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
+(LENGTH OF, BYTE-LENGTH OF), and `IntegerOperandConstants` (`DataBinder.IntegerOperands`) reads an integer constant-name in an
+`integer-n` position and a PICTURE repetition. The CONSTANT RECORD subtree walk is the data item's own
+(`DataItem.IsWithinConstantRecord`, a parent-chain walk that reads no binder state) and its receiving prohibition is the
+receiving chokepoint's (`ExpressionBinder.ConstantStoreProhibition`; kb/Work PB6448), and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
 A pass declares its views on its `IBindPass` class, and `ValidateDag` checks
 the declarations against the phase order at startup: a value slice is written only in its phase and read only after
 it; a fact set is appended only in a phase that declares it, read early only by a pass that says so, and read whole
@@ -1474,7 +1542,8 @@ so the boundary is a drift test: `BinderMemberReadersDriftTests` walks the built
 the metadata walk §8.1's edges test uses, recording which outermost types name each member of an owner type) and holds it to
 `tests/WiseOwl.Cobol.Tests.Unit/Architecture/binder-member-readers.json`, which lists every non-private member of
 `DataBinder` and of the six binders carved from it (`ConstantEntryBinder`, `FileControlBinder`, `LinkageBinder`,
-`OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) with its readers. A member no other type reads is refused (make
+`OoDataBinder`, `ReportSectionBinder`, `SpecialNamesBinder`) and of the services carved from it since
+(`ValueLiteralScreen`, `TypeExpansion`, `UserWordDeclarations`) with its readers. A member no other type reads is refused (make
 it private), and so is a reader the file does not list, so a new reader of a binder's member is a decision written in the
 change that adds it; a stale entry is refused too. A nested type is one member, and a test is not a reader. The landing made
 the fifteen members no other type read private (among them the constant binder's `ConstantScope`, `DeclaredConstant` and `ConstantBindState`, the
@@ -1560,6 +1629,35 @@ neighbours are: the inherited-depth tier of the name tables (`DeclaringDepth`, `
 the cell-backing forcer (`ForceStringCanonical`, `CellCanCarry`, `AssignCellComponents`) is in `DataBinder.Ptr.cs`
 beside the BASED / ADDRESS OF claims that are its other callers. `LinkageBinderBoundaryDriftTests` pins that the views
 are read-only and that the data binder declares no member of a linkage fact type.
+*`ValueLiteralScreen` (kb/Work PB6464, as built).* `Binding/ValueLiteralScreen.cs`, reached as `DataBinder.ValueLiterals`,
+owns the VALUE-clause literal screen (§2023:13.18.63.3): the one funnel every VALUE format's literal passes
+(`ScreenValueLiteral`), its category and range halves (`ValidateValueCategory`, `ValidateNumericValue`,
+`ScreenNumericEditedNumericLiteral`), the THROUGH pair's one-finding merge (`ScreenRangeLiterals`), the format-2 per-occurrence
+screen (`ScreenTableValueLiterals`), the PICTURE digit-capacity screen (`ScreenPictureDigitCapacity`) and the fixed-point
+stored shape (`StoredShapeOf`, static, which the §2023:14.7.7 composite reads too). It reads only the `EditionContext`, so the
+entry walk, the condition-name binder, `ReportSectionBinder` and the two VALUE passes share one instance and none of them
+needs a `DataBinder` member for the rule. Reading a literal out of the parse tree (`RawValueOperandText`) and ordering a
+condition-name's values against the collating sequence (`ConditionValueOf`) stay with the entry walk. `ValueLiteralScreen` is
+an owner of `binder-member-readers.json`, so a new reader of the screen is a written decision.
+*`TypeExpansion` (kb/Work PB6468, as built).* `Binding/TypeExpansion.cs`, reached as `DataBinder.Expansion`, owns the
+composition of a data description from another: the TYPE clause (§2023:13.18.57.1) and the SAME AS clause (§2023:13.18.49.1).
+It completes each type declaration as a declaration (`ExpandTemplate`, with its in-progress map that detects the
+§2023:13.18.58.3 SR2 recursion), clones the source's subordinates, condition-names and RENAMES aliases onto a subject
+(`ExpandType`, `ExpandSameAs`, `CloneItem`, `CloneConditionOnto`, `CloneRenamesOnto`) and holds the composed subject to
+the restrictions the two clauses share through one screen each (`CompositionClause`, kb/Work PB6469;
+`ScreenComposedBased`, `ScreenExternalRecordTypes`). It composes over the forest its binder owns, so it takes the binder as
+`LinkageBinder` does; the description copy itself (`CopyEntryDescription`, which the compiler temporaries share), the
+clause-copy wrapper and the late-binding entry points of the description completion stay with the binder, and
+`InTypeDeclaration`, the model predicate a dozen readers ask, stays a static of `DataBinder`. `TypeExpansion` is an owner of
+`binder-member-readers.json`.
+*`UserWordDeclarations` (kb/Work PB6468, as built).* `Binding/UserWordDeclarations.cs`, reached as `DataBinder.Words`, is
+the one declaration funnel of a user-defined word (§2023:8.3.2.2): `DeclareUserWord` and the rules it asks of a word as
+declared (one type per word, at least one letter, a second unqualifiable declaration, a REPOSITORY intrinsic-function-name
+used as a user-defined word), the recorder of a configuration name's use, the unit's own name, the COPY words below 2002,
+and the REPOSITORY intrinsic membership (`IsRepositoryIntrinsic`, `TryIntrinsicOfThisCompilation`). Every binder, pass and
+driver that declares a word calls `Words.DeclareUserWord`. The census itself (`OwnWords`, `WordCensus`) and the COPY words
+the driver hands over (`CopyWords`) are init-time facts of the binder and stay there. `UserWordDeclarations` is an owner of
+`binder-member-readers.json`.
 *Seam:* `IBindPass` over its declared views (value slices and fact sets), `ProcedureBindState`'s three shapes, and
 `DataBindResult`; step 1 (PB2296) carries every field named above.
 *Step 10 (PB2360), `OoDataBinder`, as built.* `DataBinder.Oo.cs` is gone. `Binding/OoDataBinder.cs` holds a class unit's
@@ -1576,7 +1674,7 @@ the clone pairs `StorageFormPass` re-syncs), `Binding/OoPendingPropertyOp.cs` (t
 (the receiver claims, whose one asker is MOVE). The scope-aware resolver's four accessors (`Symbols`, `ActiveScope`,
 `ScopeOf`, `NameScopeOf`), the four static-storage channels (`StaticRootFields` and its three siblings, with
 `IsStaticMember`) and `IndexDeclarationsUnder` moved, text unchanged, into `DataBinder.cs`: the static channels are
-written by `RouteStaticUnitStorage`, a FilesResolved pass (PB2354), which takes them with it.
+written by `RouteStaticUnitStorage`, the StaticStorageRouted pass (PB2354, PB6666), which takes them with it.
 `OoDataBinderBoundaryDriftTests` pins the boundary (no `DataBinder.Oo*` partial or member beyond the door; one maker of
 the OO binder; one constructor of a compiler temporary). The tolerated edge row `Bound -> Binding` grew two pairs
 (`StatementBinder -> OoDataBinder`, `-> CompilerTemps`), removed by PB2347 with the rest of its pairs. *Steps:* PB2296,
@@ -1739,7 +1837,7 @@ check, `:2598`, and RESET at each program unit, `:627-630`); the flagged-word se
 diagnostic once per word (`_flaggedWords`, `:616`, read by both of the word gate's contexts, `:2600` and `:2639`); and
 the over-long-word set that reports COBOL1567 once per word (`_overlongWords`, `:618`, `:2524-2544`). The core
 skeleton keeps its own gate, `CompilationGroupConstructGate`, which owns the contexts the core still defines after the
-regroup (`programUnit` and the §10 shells, `CobolParserCore.g4:62`); its `ProgramUnitContext` check calls
+regroup (`programUnit` and the §10 shells, `CobolParserCore.g4#programUnit`); its `ProgramUnitContext` check calls
 `walk.BeginProgramUnit()`, the walk's one method that resets the per-unit posture, so the second program of a
 compilation group never inherits the first one's WITH DEBUGGING MODE. The walk's context-type → gate map is total, pinned by a drift
 test over the generated parser's context types (the chain's first step adds it), so a new grammar rule without a gate
@@ -1819,7 +1917,7 @@ stay, §8.1's bound-tree computations), PB2392 (the rule tables),
 PB2393 (the six small families) and PB2394 (`BoundStatement`'s leaves). PB2393 claims the file's §8.2 rule 2–3
 findings, so when the census computes those rules (PB2351) the generator does not file a second claim on it.
 
-**(9) `WiseOwl.Cobol.CodeGen.RuntimeApi`** — R0-0007 (`CodeGen/Roslyn/` under `WiseOwl.Cobol.CodeGen`, R0-0218);
+**(9) `WiseOwl.Cobol.CodeGen.RuntimeApi`** — R0-0007 (`Lowering/Roslyn/` under `WiseOwl.Cobol.CodeGen`, R0-0218);
 `RuntimeApiGuardTests` forbids every bare runtime name outside it (step 1, PB2302, routed the last three files,
 `NumericRenderer`, `ConditionRenderer` and `OperandText`, and emptied the ratchet's table). PB2302's guard saw only the
 `Cobol`-prefixed names; kb/Work PB6373 measured 236 spellings of 132 runtime members of other names (`ExceptionState`,
@@ -1948,8 +2046,8 @@ suffix is the house form the nested tables already use, and each name is the nam
   `SymbolTable.ClosesConstantCycle` answers the re-entered constant and `ConstantEntryBinder` reports it. After the step the
   namespace calls no diagnostic sink and hands no `EditionContext` to a callee, with no classified exception.
   *One thing is not a report and stays:* a recording point records the USE of a word in the §2023:8.3.2.2 census of the element
-  it is written in (`ObjectClassNames.Lookup` through `OoClassTable.RecordReferenceUse`, `SymbolTable.Identify` through
-  `DataBinder.RecordConfigurationNameUse`), and the census's owner, outside the namespace, reports a conflict. The table calls
+  it is written in (`ObjectClassNames.Lookup` through `SourceElementScopes.RecordReferenceUse`, `SymbolTable.Identify` through
+  `UserWordDeclarations.RecordConfigurationNameUse`), and the census's owner, outside the namespace, reports a conflict. The table calls
   no sink there.
 - *The element's handle on the group's entries.* `ElementEntries`: enter a declaration, the entry of a symbol, join a later answer,
   record an occurrence (the four `SymbolTable.Record` overloads, `SymbolTable.RecordData`, `SymbolTable.OccurrenceOf`,
@@ -2192,7 +2290,301 @@ Steps 5, 6 and 8 to 12 are pinned by the ratchet of step 2 and by the drift test
 PB6278 is not a step: it landed (wave 20262194) and step 13 keeps its one enumeration and its one tie rule.
 *Steps:* PB6258, PB6291, PB6274, PB6275, PB6477–PB6485.
 
-**The other 44**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
+**(11) `WiseOwl.Cobol.Frontend.Parsing.CobolErrorStrategy`** — no entry of the R0 record's nine (the R2 pin's census names it
+R0-0006, a different record's id from (6)'s); the R2 review found it (kb/Work PB6453, PB6455, PB6456, PB6457, PB6461), after
+PB6454 and PB6458 had lifted its grammar facts into `ParserGrammarFacts`. **Built (wave 20262246 group F).**
+*Responsibilities, from the members* (as it stood: one file of about 3,500 lines and 12 nested types, one private state bag):
+the ANTLR `DefaultErrorStrategy` overrides (the report entry points, `Recover`, `Sync`, `ConsumeUntil`, the single-token
+repairs); the left-statement bookkeeping of the recovery (`LeftStatement`, the `Note*`/`TakenBy*`/`Ends*` methods); the
+discard of a unit's tail (`UnitTailDiscard`); the speculative ATN re-simulation (`ResimulationWalk`, `ResidueProbe`,
+`Admitted`); the lazily computed facts about the fault (`OffendingPosition`); the hint catalogue (`GuessCobolIntent`, about 27
+numbered arms in one method ordered by line and by hand-typed priorities, and the GO TO, CORRESPONDING, SEARCH, mnemonic,
+figurative and sign-condition sentence builders); the report's text, flattened into a `[COBOLnnnn] text` string the listener
+parsed back.
+*Target types, built:* `CobolErrorStrategy` keeps the overrides, the one report path (`Report`) and the per-fault verdict
+the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statements the recovery left, what is due to each);
+`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (still in
+`CobolErrorStrategy.cs`: eight stored 1985 code reads name its members at that file, so its file move waits for their re-read; the
+`DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
+the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
+others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
+`SyntaxErrorCauseNotes` (the listener's three cause readers, one location mapping, one once-per-cause set).
+*Seams:* `ParseErrorDiagnoses.GuessCobolIntent(Parser, OffendingPosition)` and `BuildMessage`; `RecoveryLedger`'s
+`NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
+`IParseErrorSink.ParseError`. `ErrorStrategyDecompositionDriftTests` pins them: the strategy nests no concern but its
+verdict, every arm is one row of the table, no arm asks the structural rule itself, and every rank is a `HintRank`.
+*Steps:* PB6453, PB6455, PB6456, PB6457, PB6461 (one wave); the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
+with it), blocked by the 1985 re-read of its eight stored reads, is the wave report's lead (the PB6502/PB6510 case).
+
+**(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) (kb/Work PB2357) carved whole out of
+`DataBinder`'s `Reports` partial; the R2 review found it (kb/Work PB6669, with PB6670 and PB6671 folded in; PB6672, PB6673, PB6674;
+the R2 pin's census names it R0-0003, a third record's id of that number). **Designed 2026-12-02; step 1 built (wave 20262274 A).** Its notes are R2
+findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender` does not own them.
+*Responsibilities, from the members* (at main 53149179a4: one file of 5,071 lines, one class of about 120 members and two private
+nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
+- **The bind-phase driver**: `InheritContainerReports`, `BindReportSection` (one `ReportModel` per RD) and `BindReportGroups`
+  (the order of the flat screens, the walk and the NEXT GROUP binding).
+- **The RD clauses**: PAGE with its GR3 defaults (`BindReportDescriptionClauses`, `ScreenReportPageIntegers` with `MaxPageLimit`, the `PagePhrase`
+  enum and its readers), CODE (`BindCodeClause`, `CodeFigurativeCharacters`, `Screen85CodeLiteral`, `CodeLiteralRule`) and the
+  capture of the CONTROL operands.
+- **The CONTROL operand rules three clauses share**: `ControlOperandRef` (the operand capture of the CONTROL clause, of TYPE CH/CF
+  and of RESET ON) and `ControlOperandShapeViolation` (the resolved item's shape).
+- **The flat screens of the written entries**, asked once per written entry over one run between constant entries:
+  `ReportEntryRuns` (the one cut), `ScreenReportDescriptionHasGroup`, `ScreenReportLevelNumbers`, `ScreenReportLineNesting`,
+  `ScreenReportLineClauses`, `ScreenReportColumnClauses`, `ScreenReportEntryClausePresence` with `ScreenReportEntryClauseTable`
+  and `ScreenReportEntryFormats`, `ScreenReportVaryingClauses`, and the two screens the walk asks per item, `ScreenReportUsage`
+  (also asked by `DataBinder.ReportItemDescription`) and `ScreenReportEntryPicture` with its once-per-entry set
+  `_reportPicturesScreened`.
+- **The vertical and horizontal geometry**, static and pure over the model: `MinimumLastLine`, `RelativeGroupLowerLimit`,
+  `Cobol85FinalLineCounter`, `GroupLimits`, `RelativeFirstLineFloor`, `NominalPlacements` with `NominalPlacement`,
+  `PresentWhenClausesOf`, `DifferentPresentWhen`, `EachDifferentPresentWhen`.
+- **The NEXT GROUP binding and the layout screens over the bound groups**: `BindNextGroupClauses` (bind phase, after the walk),
+  `ScreenReportGroupCensus`, `ScreenReportGroupLines` and `ScreenReportColumnArrangement` with `ColumnOrderRule` and
+  `ColumnOverlapRule` (resolve phase).
+- **The entry walk**: `BindReportSectionEntries`, `BindReportEntries` (the one replay of a repeating entry), `BindReportEntry`
+  (495 lines), the repetition readers (`ReportRepetitionOf`, `ReportOccursOf`, `MultipleLineOperands`, `ReportEntryLineSpan`,
+  `ReportEntryPictureWidth`, `RepeatedLine` with `BareNextPageInterval`, `RepeatedPlacements`, and `ReportOccursDependingRule`, an
+  instance property only `ReportOccursOf` asks), `VaryingCountersOf`, `BindGroupType`, `UnprintableItem`,
+  `SealSumCounters`, and the walk's working memory `ReportGroupBuild` with `ReportRepetitionFrame`.
+- **The SOURCE, SUM and VALUE operands and their families**: `SumFamilyOf`, `SourceFamilyOf`, `RecordSourceOccurrences`,
+  `BindSourceOperand`, `BindSumClause`, `SumAddendRef`, `UponDetailRef`, `SumRoundedClause`, `SumCounterDigits`
+  with `Cobol85AlphanumericSumCounterDigits`, `CharacterDigits`, the operand-form readers (`BareReferenceOf`, `IsParenthesized`, `IdentifierOperandOf`, `SourceIdentifierOf`,
+  `ScreenSourceOperandParens`) and the operand-count screen (`ScreenRepeatingOperandCount`, `EntryRepetitions`, `RepetitionChain`).
+- **The presence chain**, written four times in the walk and the operand recorder (PB6674), with its two readers
+  `PresentCountersOf` and `VaryingUsesOf`.
+- **The resolve phase**: `ResolveReports` (248 lines; the per-report loop whose order is the diagnostic stream's), the FD REPORT
+  clause and CODE agreement screens, `ResolveReportCode`, `ScreenControlItemsDistinct`, `ScreenSourceControlData`,
+  `ResolveReportOccursDepending`, `CheckConditionOperands`, `ControlLevelOf`; the post-build reading of the names an operand
+  writes (`LookupQualified`, `IsReportSectionOnlyName`, `ReportSectionNameIn`, the subscript readers, `ScreenReportSubscripts`);
+  and the SUM resolution (`ResolveSumAddend`, `IsRolledAddendName`, `ResolveRolledAddend` with its memo `_rolledAddendEntries`, `ScreenRolledAddend`,
+  `RolledRepetitionFault`, `ScreenRolledChains`, `ResolveUponDetail`, `RecordUponTriggers`, `ScreenResetLevel`).
+- **The report-item refusal other phases ask** (§2023:13.8.6.2.3, "Report items shall not be accessed or referred to by any
+  clauses in any other section"): `ReportEntryReferenceRefused`, `ReportItemOperandRefused`, `SumCounterOperand85`,
+  `EntryDataNameRule1985`, and an answer that reports nothing, `ReportEntriesInTierOf`. Six types outside the class reach them
+  through `DataBinder.ReportSection` (`NameResolution`, `SymbolTable`, `ConditionBinder`, `OdoResolvePass`, `FileControlBinder`,
+  `DataBinder` itself), so the symbol table and a procedure-phase binder call up into the declaration binder (PB6672).
+- **Static rule facts and words other phases ask**: `HasWord`, `ReportGroupTypeWords`, `ControlDataReferenceOf`,
+  `ControlDataRuleWords` (with `SourceControlRelation`, `IsAncestorOf`), `IsReportGroupEntry`, `GroupKindOf`, `WrittenGroupKind`,
+  `WrittenGroupType`, `SubordinateToLineClause`, `AbsoluteLineClauseIn`, `AbsoluteColumnClauseIn`, `GroupCombinationPermitted`;
+  `ReportWriterBinder` (procedure phase) and `DataBinder.SignClause` call them as `ReportSectionBinder.X` (PB6672).
+- **The edition words every concern shares**: `Since2002`, `NotInCobol85`, `ExceedsThreeSignificantDigits85`.
+
+*The unit is the folder `Binding/ReportSection/`, namespace `WiseOwl.Cobol.Compiler.Binding.ReportSection`* (§8.2 rule 1), in
+`compiler.binding` (§8.1 row 9; the parts read the data binder and it reads them, which one layer permits). No type of the
+compiler is named `ReportSection` (only `DataBinder.ReportSection`, a property, which member lookup finds before a namespace), so
+the CS0118 trap of (10) does not arise. The model and the scope (`ReportModel.cs`, `ReportScope.cs`) do not move here: they are
+the facts the code generator reads, and PB2420 (after PB2416) moves them to compiler.model; `ReportGroupResolution` and
+`ReportValueWalk` stay where they are, read by the procedure phase. `ReportEntryClauseTable.cs`, read only by the flat screens,
+joins the folder with them (step 6).
+*Every instance part derives from one context, `ReportSectionPart`* (abstract, in the folder): the data binder `_d`, the report
+scope `_scope`, `Edition`, and the three edition words. This is a decision, and its reason is the stored 1985 code reads: 87 of
+them name this file in their `code-location`, every entry with its `#member` (the bare-file mentions are prose fields, which the
+landing check never reads). `code_read_landing.py` refuses a landing after which a location a read
+names no longer resolves (`code_reads.moved_by`: the member left its file, or its file only mentions it now), unless the read is
+redone or the move is pure (`code_reads.py resite`, kb/Work PB6614: the member's text unchanged); a member edited where it stands
+still resolves and owes nothing. So every step keeps one rule: **a member either moves with its text unchanged or is edited where
+it stands, never both in one step.** The context makes the first possible: a member moved into a part that has the same `_d`,
+`_scope`, `Edition`, `Since2002`, `NotInCobol85` and `ExceedsThreeSignificantDigits85` keeps its text, where a composed context
+object would turn each use into `_ctx.X` and owe every read of the moved member a reader and a refuter. The static parts are
+imported with `using static`, so a call of a static member keeps its text. A call of an instance member another part took is
+edited in its caller where the caller stands, in the step that moves the callee, through a field whose name is fixed once for the
+whole design (`_controls`, `_description`, `_screens`, `_nextGroup`, `_layout`, `_operands`, `_entries`, `_names`, `_sums`; each
+part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it. Kept,
+the rule leaves no re-read in the decomposition, so every step is a plain implementer's (kb/Work PB6510).
+*Three other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
+changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline.json`,
+matched on file, citation and kind: 16 entries in members of steps 1, 6, 7, 12 and 13), whose entry is re-keyed to the new file
+by hand, the count unchanged, because repairing the citation would change the moved member's text (that repair is a fix-lane
+change of its own) and `--write-baseline` refuses to add an entry; semgrep's list of files its parser cannot read
+(`scripts/semgrep/verify.py`, `WHOLE_FILE_UNREADABLE`, today naming this file at `MultipleLineOperands`), which
+`python scripts/semgrep/verify.py` holds exact, so a part that inherits the unreadable construct gains the entry and the driver's
+goes when it reads clean; and the classification files `name-comparisons.json` (keyed by file and member) and
+`string-parameter-members.json` (keyed by member). Each is named in the sites of the step that moves its subject.
+
+*Target types,* each a top-level type of `Binding.ReportSection` in a file of its own name (§8.2 rules 2 to 5):
+- *Static and pure.* `ReportPageGeometry` (the geometry above; `NominalPlacement` becomes its nested record); `ReportGroupRules`
+  (the static rule facts and words other phases ask, and `GroupCombinationPermitted`; PB6672 named it).
+- *The context.* `ReportSectionPart`, above.
+- *The cross-phase reporter and answer.* `ReportItemReferences` (the §2023:13.8.6.2.3 and §2023:13.15.3 SR7 refusal, "The
+  data-name shall not be referenced in any other way", with the COBOL-85 sum-counter arm and its entry-format rule words), held by
+  `DataBinder` as `ReportReferences`, so no other phase names the report section binder. `ReportEntriesInTierOf` is an answer, not
+  a report, and §2023:8.4.2.2.3 SR1 ("uniqueness shall be established through a sequence of qualifiers") counts the report
+  entries with the data items, so it moves to the element's table beside its asker `DataNameCandidates`, as
+  `SymbolTable.ReportEntriesInTier`: a sweep over two classes (data-names and report entries), the kind (10) step 12 left the
+  element's; the table then no longer calls `_data.ReportSection`.
+- *Bind phase.* `ReportControlOperands` (the CONTROL operand capture; the resolved item's shape rule,
+  `ControlOperandShapeViolation`, is a static fact the resolve phase asks, so it joins the neutral `ReportGroupRules` in the same
+  step); `ReportDescriptionBinder` (PAGE, CODE, the
+  CONTROL capture, GLOBAL); `ReportEntryScreens` (the flat screens, the run cut, `ScreenReportUsage`, `ScreenReportEntryPicture`);
+  `ReportNextGroupBinder` (the NEXT GROUP clause); `ReportGroupBuild` with `ReportRepetitionFrame` (top level: the walk's working
+  memory, and the one presence builder, PB6674); `ReportOperandBinder` (the SOURCE, SUM and VALUE operands and their families,
+  the operand-count screen); `ReportEntryBinder` (the walk).
+- *Resolve phase.* `ReportOperandNames` (the post-build reading of the names an operand writes: `LookupQualified`, the
+  report-section-only test, `ReportSectionNameIn`, the subscript readers and their screen); `ReportSumResolver` (addends, rolled
+  totals, UPON, RESET); `ReportLayoutScreens` (the census and the group-lines and column-arrangement screens); `ReportResolver`
+  (the phase's entry `ResolveReports` and the rest of its rules), held by `DataBinder` as `ReportResolution`, which
+  `ResolveReportsPass` calls.
+- *What `ReportSectionBinder` keeps.* The bind-phase driver: `InheritContainerReports`, `BindReportSection`, `BindReportGroups`
+  and the composition of the bind-phase parts (with `Screens`, the one part another binder asks: `DataBinder.ReportItemDescription`
+  calls `ScreenReportUsage`); no nested type and no rule. It stays `Binding/ReportSectionBinder.cs`, the owner beside the folder of
+  its parts, the shape of `DataBinder` beside `Binding/Passes/`; its path is the one the census names, and keeping it keeps the
+  stored reads of the members it keeps.
+
+*Seams:* `ReportReferences.ReportItemOperandRefused`, `ReportEntryReferenceRefused` and `SumCounterOperand85` (what another
+section's lookup asks); `SymbolTable.ReportEntriesInTier` (the SR1 count); `ReportGroupRules`' static facts (what
+`ReportWriterBinder` and `DataBinder.SignClause` ask); `ReportGroupBuild.Present` over the model's `IReportPresence` (what makes a
+line, a sum counter, a printable field and an item occurrence present); `ReportControlOperands.ControlOperandRef` (what three
+clauses capture a control through); `ReportSectionBinder.BindReportSection` and `ReportResolver.ResolveReports` (the two phase
+entries, one per pass). A bind-phase part never names a resolve-phase part, nor the other way round; what the two phases share is
+the model, `ReportScope`, the context `ReportSectionPart`, the static parts (`ReportGroupRules`, `ReportPageGeometry`) and the
+cross-phase reporter `ReportItemReferences`.
+
+*Invariants each step keeps whole* (the report-writer rules a move must not split or reorder):
+- **Repetition is expressed once.** A repeating entry replays its subtree in `BindReportEntries` and nowhere else
+  (§2023:13.18.38.4 GR10, "it causes the entry to define integer-2 distinct report items"; GR11, "have the same effect on each
+  repetition as they would on a single data item"), so every clause of a repeated entry gets the repetition for free; and the
+  flat screens are asked once per WRITTEN entry, before the walk, so a screen moved into a part the walk calls would report once
+  per repetition. The run cut at constant entries is made once (`ReportEntryRuns`) and read by both.
+- **One presence chain, in one order.** A line, a sum counter, a printable field and an item occurrence carry the ancestors'
+  PRESENT WHEN conditions outermost first, then the entry's own (§2023:13.18.41.4 GR2b, "all its subordinate data items are also
+  declared to" be absent), the counters those conditions name, and the DEPENDING guards of the enclosing repeating entries
+  (§2023:13.18.38.4 GR13, "the value of data-name-1 is evaluated just before the processing for the first LINE clause"); the
+  emitter ANDs the list in that order.
+- **The SUM counter ids are the list's indexes.** An entry's id block is reserved at its first replay and `SealSumCounters` runs
+  after the last run; an item occurrence a rolled total adds is recorded in the walk and resolved after the data division
+  (§2023:13.18.54.4 GR6, "the value added is that of the corresponding sum counter").
+- **The resolve phase's stream has one order.** `ResolveReports`' per-report loop (CONTROL operands, CONTROL distinctness, CODE,
+  group control levels, SOURCE screens, census, lines, sums, PRESENT WHEN operands, subscripts, VARYING names, columns, line
+  width) and the rolled-chain screen after it keep their order, and every rule keeps its `Edition.At` position; moving a rule
+  moves its body, never its place in the loop.
+- **One refusal of a report item, asked by every section.** §2023:13.8.6.2.3 and §2023:13.15.3 SR7 have one reporter; the COBOL-85
+  arm (no section rule; the entry format's own rule) stays inside it; the SR1 count is an answer and reports nothing.
+- **One classifier of a value-clause operand.** The SOURCE and SUM operand form (identifier-1 or arithmetic-expression-1) and the
+  parenthesized test of §2023:13.18.53.3 SR7 ("each operand shall be enclosed in parentheses") are one descent, `SoleOperand`'s,
+  from step 3.
+- **The VARYING name rule is asked in two places by design**: the arms within an entry and its subordinates by the flat screen,
+  the "elsewhere in the source element" arm (§2023:13.18.64.3 SR2, "Data-name-1 shall not be defined elsewhere in the source
+  element") by the resolver once the element is complete.
+- **Geometry is pure and reports nothing.** The page-limit and minimum-last-line arithmetic (§2023:13.18.37.3 SR1, "Integer-1 and
+  integer-2 shall not exceed the page limit") and the nominal placements the column screen judges (§2023:13.18.14.3 SR8, "they
+  shall each be subject to a different PRESENT WHEN clause") are static over the model; the screens that report read them.
+- **`ReportScope` has one writer family**, the binder's parts (`ReportScopeBoundaryDriftTests`, re-keyed to the folder in step 1).
+
+*Order,* leaves first: the unit and the pure static leaf, then the two things other phases ask, then the one unification that is a
+leaf, then the bind-phase parts from the clause rules inward to the walk (the presence unification before the two parts it
+spans), then the resolve-phase parts from the name readers outward to the phase entry, which closes the pins. Each step
+is one note and one wave, proven by `python scripts/arch/compare_oracle.py` IDENTICAL against its base (§4.1): emitted C#
+byte-identical, and the diagnostic stream identical in content and order. Steps 1, 2, 4 to 7 and 9 to 13 move code; steps 3 and 8
+change how an answer is found, and the oracle is the proof they did not change which. A difference is a `kind: defect` lead, never
+part of the wave. Each step re-sites the inventory rows that cite a member it moves (`record_verdicts`, as (10) did) and keeps the
+stored 1985 code reads that name one with `code_reads.py resite` (a pure move, by the rule above). The fix-lane branches that touch the file land first (open on 2026-12-02: PB5658, PB6031,
+PB6036, PB6118, PB6123, PB6678), so each step is cut from the main of its day and its sites are re-read there.
+1. **PB6669** — the unit, the context and the geometry: the folder and namespace (`architecture-edges.json`), `ReportSectionPart`
+   with the driver deriving from it (its fields and three edition words move there, with their text), and `ReportPageGeometry`;
+   every test that reads `ReportSectionBinder.cs` by path reads the report section's sources (the driver's file and every file of
+   the folder) through one `TestRepo` helper (with `ReportItemOperandDriftTests`, whose `RawCallers` key becomes that set), so a
+   later step edits a test only where it names a member or a type, never to follow a path. Pinned by the new
+   `ReportSectionDecompositionDriftTests`: every type of the namespace is in a file of its name; `ReportPageGeometry` is static and
+   names no `EditionContext`; and a ratchet over the members `ReportSectionBinder` declares (read by reflection) that every later
+   step lowers and none may raise (a count below its constant is red too, so the step that lowers it records the new count).
+   *As built (wave 20262274 A):* the context, the folder, the namespace, the helper (`TestRepo.ReportSectionSources` and
+   `ReportSectionText`) and the drift test as above, the ratchet at 123. `ReportPageGeometry` holds `RelativeFirstLineFloor`,
+   `NominalPlacement(s)`, `PresentWhenClausesOf`, `DifferentPresentWhen` and `EachDifferentPresentWhen`. The vertical-limit chain
+   (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) stays
+   in the driver, unchanged: nine stored 1985 reads (1985-GR-XIII.3.8.4-2, 3.8.4-4, 3.10.6-1, 3.10.6-4, 3.10.7-2, 3.10.9-1, 3.10.9-2,
+   3.10.9-4, 3.10.10-2) name those members at pin d615406082, whose text main has since changed, so the move is no pure move and
+   `code_read_landing.py` owes each a re-read. The chain moves into `ReportPageGeometry` in the change that redoes those reads (the
+   1985 lane's), before step 7, which reads it. A move must also widen a member's access (a private member of the driver is
+   `internal` in a static part, `private protected` in the context), so a member's text digest leaves out its accessibility
+   (`code_location.member_digest`, DESIGN-spec-conformance-review.md 10.6.1); without that no step of this design could re-site.
+2. **PB6672** — `ReportGroupRules`, `ReportItemReferences` and `SymbolTable.ReportEntriesInTier`, and the
+   `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Pinned by the decomposition test: outside the folder,
+   the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
+   an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
+   (until step 13), and each later step deletes its entry;  `BinderMemberReadersDriftTests` (its owners gain the new types), `ReportItemReferenceTests` (the one reporter is
+   `ReportItemReferences.cs`) and `NameTableOwnershipDriftTests` (the classification keys follow the members).
+3. **PB6673** — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
+   `SoleOperand.Primary(…)?.LPAREN()`, with the two tier-by-tier copies in `SetIndexBinder` and `SearchAllFormat2Rules`. Pinned by
+   `ReportValueOperandDriftTests`: the classifier is `SoleOperand`'s, and no file of the compiler but `SoleOperand.cs` walks
+   `additiveExpression` down to `unaryExpression` tier by tier.
+4. **PB6695** — `ReportControlOperands`, and `ControlOperandShapeViolation` to `ReportGroupRules`.
+5. **PB6696** — `ReportDescriptionBinder`.
+6. **PB6697** — `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
+7. **PB6698** — `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
+8. **PB6674** — the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
+   `ReportGroupBuild.Present` writes the chain, the counters and the guards of a target the four model types expose through
+   `IReportPresence` (public, `Binding/`, beside `ReportModel.cs`); `PresentCountersOf` and `VaryingUsesOf` move with it. Pinned by
+   the decomposition test: no file but `ReportGroupBuild.cs` adds to `PresentWhenCtxs` or `RepetitionGuards` or sets
+   `PresentCounters`.
+9. **PB6699** — `ReportOperandBinder`.
+10. **PB6700** — `ReportEntryBinder`.
+11. **PB6701** — `ReportOperandNames`.
+12. **PB6702** — `ReportSumResolver`; the `ScreenRolledAddend` row of `QualifiedNameClasses` follows it.
+13. **PB6703** — `ReportResolver`: `ResolveReports` leaves the driver, and `ResolveReportsPass` calls `DataBinder.ReportResolution`.
+    Pinned by the decomposition test at its end state: no bind-phase part names a resolve-phase part, nor the other way round;
+    outside the folder only `DataBinder` names `ReportSectionBinder`; the ratchet reaches its final constants (the driver's three
+    members, its composition and `Screens`); and `ReportScopeBoundaryDriftTests` names the scope's writers by type.
+Steps 4 to 7 and 9 to 12 are pinned by the ratchet of step 1 and by the drift tests that read the moved text, which step 1 made
+read the folder (`ControlClauseCitationDriftTests`, `OccursOperandCaptureDriftTests`, `ReportGroupResolutionDriftTests`,
+`ReportRepeatingEntryDriftTests`, `ReportSumOperandCaptureDriftTests`, `StrongGroupClassScreenDriftTests`,
+`ClauseOperandCaptureDriftTests`, `ReferenceIdentificationDriftTests` and `ReportItemReferenceTests`), and by
+`BinderMemberReadersDriftTests`, whose owners gain each new type in the step that makes it.
+*Steps:* PB6669, PB6672, PB6673, PB6695–PB6698, PB6674, PB6699–PB6703.
+
+**(13) `WiseOwl.Cobol.Compiler.Oo.OoClassTable`** — the pass-1 class symbol table of a compilation group; the R2 review found it
+(kb/Work PB6234: oo--architecture f2#2 and f1#2; R0-0050 of the 9e65164eb census, 1,149 lines, 59 members, 18 fields).
+**Designed 2026-12-02; `OverrideResolver` and `ObjectReferenceFacts` built (wave 20262278 A); `SourceElementScopes`,
+`RepositorySpecifierAnswers` and `OoClassTableBuilder` built (wave 20262280 A): every step done.**
+*Responsibilities, from the members* (at main b841e50e51, one file of 1,153 lines). Five concerns, each with state of its own:
+the pass-1 build and its §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 structural screens (`Build` and its local functions,
+`ScreenInheritsNames`); the override marking, the §2023:13.18.42.3 SR4 property-name screen and the C# member-slot naming
+(`ResolveOverrides`, `MarkRoster`, `ScreenInheritedPropertyNames`, `NameMethodSlots`); the binder's per-source-element working
+state for EVERY source element, programs included (the memoized REPOSITORY scopes, the §2023:8.3.2.2 user-word censuses, the
+reference-use recorder, the group `EntryStore`); the §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers
+(`UnansweredClassSpecifier`, `UnansweredInterfaceSpecifier`, `CheckPropertySpecifiers`); and the §2023:14.9.39 object-reference
+facts the SET table and the run-time descriptions read (`SetOperand`, `DescribedOperand`, `SetOperands`, `ImplementsClosure`).
+*Target types:* `OoClassTable` keeps the group lists (`Classes`, `Interfaces`, the parameterized, imported and skeleton lists,
+`StandardBase`, `Names`); `OoClassTableBuilder` owns `Build` and its screens; `OverrideResolver` owns the override marking, the SR4
+screen and the slot naming; the per-source-element scopes, censuses and the `EntryStore` move to the symbol table's group tier
+(`Binding/NameTables/`, beside `ClassNames` and `RepositoryScope`), so a program reaches them without the OO table;
+`RepositorySpecifierAnswers` owns the SR6 / SR9 / SR16 questions; `ObjectReferenceFacts` owns the operand derivations
+`OoConformance` and `ActivationDescriptions` read.
+*Seams:* each extracted type is static over the built table, or constructed over it, as `OoConformance` already is
+(`OoConformance.ValidateInterfaceInheritance(table, sources, edition)`); no member of `OoClassTable` forwards to one. The group
+tier is the one type made BEFORE the table: `BinderDriver.CollectUnits` makes `Binding/SourceElementScopes` (the
+`EntryStore`, the memoized `RepositoryScopeFor`, the §2023:8.3.2.2 censuses `CensusOf` and the reference recorder
+`RecordReferenceUse`) and hands it to `OoClassTableBuilder.Build`, whose name tier (`ObjectClassNames`) enters and resolves in it; the
+table answers it the one OO question it has, which method symbol a method definition declares (`OoClassTable.MethodDefinedBy`,
+registered once by the table's constructor through `SourceElementScopes.LocateMethodsBy`). The tier lives in `Binding/`, beside
+`BindSession`, not in `Binding/NameTables/` as first designed: it reports §2023:8.3.2.2's conflict at a reference (COBOL2692,
+`RecordReferenceUse`), and `NameTablesReportNothingDriftTests` keeps every reporting member out of that namespace. The bind session carries the tier
+(`BindSession.Elements`) and seeds it into every binder (`DataBinder.Elements`), so `SymbolTable`'s entries and
+`UserWordDeclarations.RecordConfigurationNameUse` reach it without the OO table. `RepositorySpecifierAnswers` is constructed over
+the table and the tier, one per bind session (`BindSession.RepositoryAnswers`, seeded as `DataBinder.RepositoryAnswers`); its state
+is the specifiers already asked and the PROPERTY specifiers deferred to SR16, which `BinderDriver.Bind` asks once every roster is
+complete.
+`OverrideResolver.ResolveOverrides(OoClassTable, SourceMap, EditionContext)` is called by `BinderDriver.Bind` once every class's
+data has bound and before any body binds.
+*Steps:* `OverrideResolver` (kb/Work PB6234, wave 20262278 A: built); `ObjectReferenceFacts` (`ImplementsClosure`, `SetOperand`,
+`DescribedOperand`, `SetOperands` and their one derivation `Facts`, static over the table; the same wave: built); the group-tier
+move, `SourceElementScopes` (wave 20262280 A: built); `RepositorySpecifierAnswers` (the same wave: built); `OoClassTableBuilder`
+(`Build`, its local functions and `ScreenInheritsNames`, static; the same wave: built). The table now holds the group lists, the
+name tier, the importer, the BASE symbol, `MethodDefinedBy` and the §2023:11.6.3 SR5 inherited-prototype choice
+(`ResolveInheritedPrototypes`, `InheritedPrototypeConflicts`), and the builder appends through `AddClass`, `AddInterface` and
+`AddParameterized`.
+
+**The codegen seam, as wired (kb/Work PB6264).** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
+`Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
+parameter that `UnitEmitters` builds before its consumer, and the graph's one cycle, nested statement emission, crosses one seam,
+`IStatementSink` (`EmitStatement`, `EmitStatementList`, `EmitProcedureRange`), which `StatementEmitter` implements. `StatementEmitter`
+is built first over the composition root and reads its own collaborators from it when it emits, so every other collaborator takes the
+sink at construction. `KeyedIoEmitter` takes `SequentialIoEmitter` at construction, and the file registration sweep
+(`SequentialIoEmitter.EmitFileRegistration`), which reaches the keyed registrations, takes `KeyedIoEmitter` as an argument of
+the call, so neither holds a back-reference to the other. An extraction below (PB2330's `MembershipRenderer` and `ClassConditionRenderer`, the
+verb emitters') takes its siblings the same way. `EmitterWiringDriftTests` refuses a settable `= null!` reference, or any settable
+collaborator, under `CodeGen`.
+
+**The other 45**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
 
 | Type (R0 id) | Responsibilities today | Target types | Seam each exposes |
@@ -2200,21 +2592,25 @@ carries its order and blockers):
 | `Binding.Procedure.OoBinder` (R0-0008) | inline invocation, object view, OO identifier, property object (the four partials) | `InlineInvocationBinder`; `ObjectViewBinder`; `OoIdentifierBinder`; `PropertyObjectBinder` | OoBinder keeps the dispatch over the OO operand forms; each extracted binder exposes its partial's entry Bind(context, BindSession) → Bound… node, unchanged |
 | `CodeGen.OoEmitter` (R0-0010) | class units, methods, universal object references (`Univ`), object cells, external classes | `ClassUnitEmitter`; `MethodEmitter`; `UniversalObjectEmitter`; `ObjectCellEmitter` | ClassUnitEmitter.Emit(OoClassUnit, EmitContext) and MethodEmitter.Emit(OoMethodSymbol, EmitContext); the universal object and object-cell renderers are called by both |
 | `Runtime.IO.SequentialConnector` (R0-0011) | record I-O (`Record`), LINAGE and page control (`Linage`), the §2023:9.1.13 status machine | `LinageControl`; RecordCodec (fixed, variable, line-sequential) | RecordCodec, one implementation per record form, chosen at open; LinageControl exposes the LINAGE counters and the page advance; the connector keeps position and the §2023:9.1.13 status |
+| `Runtime.IO.KeyedConnector` (R0-0039 of the 9e65164eb census) and the commit-control half of `Runtime.IO.SequentialConnector` (its `CommitControl` partial, R0-0011) | the keyed OPEN arms and statement entry; the host handle (`_store`, `_handle`, `_regions`, `_coherent`); what a CLOSE under commit control keeps and every question asked of it (kb/Work PB6433, PB6525) | `StoreHandle` (landed, kb/Work PB6433: the keyed connector's one host handle — stream, `SafeFileHandle`, region endpoint, access, share — taken by `StoreHandle.Take` and given up by `StoreHandle.Close`, the same object the open connector holds and `KeptFile.Handle` keeps); `KeptHandleGiveBack` (landed, kb/Work PB6525: the give-back and take-back of a kept handle for a host question, one protocol for both organizations); `StoreStatementMutex` (landed, kb/Work PB6431: the run unit's statement count and mutex hold on one `KeyedStore`, `KeyedStore.Statement`, shared by every connector of the run unit on the file; the connector's `Enter` decides what a coherent entry reads and settles once it holds it); `DeadOwnerSettle` (landed, kb/Work PB6431: the `KeyedConnector.DeadOwners` partial as a type, the scratch-handle settle of a connector with no writable handle through a `StoreHandle` of its own; WHEN to settle, at the OPEN and at a statement's entry, stays the connector's); `StoreStatement` in its own file. `KeyedConnectorBoundaryDriftTests` pins each primitive's one home, the partial's absence and the file's line ceiling | `FileConnector` asks each organization one fact and one object about what its CLOSE kept — `KeptHandleShare` and `KeptGiveBack()` — and answers from them, once, `HoldsKeptHandle`, `KeptHandleExcludesEveryOpen`, the OPEN OUTPUT's probe (`HeldByAnotherHandle`) and a DELETE FILE's give-back (`GiveBackForRemoval`); the state a ROLLBACK leaves on a removed file is `FileConnector.FileRemovedByRollback`, noted by `NoteFileRemovedByRollback`. The re-creation after the ROLLBACK (`CreateTheFileAgain`) and the kept state's own shape stay the organization's: the keyed one keeps the run unit's store, transaction and record-lock endpoint (`KeptFile`, which outlives its connector), the sequential one a handle alone (its transaction is the registry's journal), and their re-creations differ in substance — a store creation under its own entry mutex against a writer reopened under the lock test's — so one template would be a switch on the organization |
 | `CodeGen.Emit.IntrinsicRenderer` (R0-0012) | argument rendering per family (`Arg`, `Int`, `Dec`) | one renderer per intrinsic family of R0-0003 / R0-0005 | IIntrinsicFamilyRenderer.Render(BoundIntrinsicCall, EmitContext), mirroring the family binders |
-| `Runtime.IO.FileRegistry` (R0-0013) | the open-file table, keyed and relative access, sharing (`Shared`) | FileRegistry (the open-file table); SharingPolicy (the OPEN Table 19 rows as data); the keyed and relative access helpers move to their connector types | SharingPolicy.Admit(open mode, sharing mode, the file's current opens) → I-O status |
+| `Runtime.IO.FileRegistry` (R0-0013) | the open-file table, keyed and relative access, sharing (`Shared`), COMMIT/ROLLBACK coordination | FileRegistry (the open-file table); SharingPolicy (the OPEN Table 19 rows as data); the keyed and relative access helpers move to their connector types; TransactionCoordinator (the transactions, what a CLOSE under commit control kept, the owed rollbacks: extracted, kb/Work PB6518); SharingPolicy covers OPEN admission only, and the record-lock protocol of a governed statement is written once in the registry (GovernedRead for both READ formats, EnterGoverned the one preamble of the five governed entries: kb/Work PB6524) | SharingPolicy.Admit(open mode, sharing mode, the file's current opens) → I-O status; FileRegistry.Transactions (Commit, Rollback, EndTransactions), reading the table through FileRegistry.Connectors |
 | `Binding.Validation.StatementValidation` (R0-0015) | per-verb statement rules (`Inspect`, `Initialize`, `Write`, `Open`, `Search`) | `InspectRules`; `InitializeRules`; `WriteRules`; `OpenRules`; SearchRules (one per verb family) | each rule type a static Check(the statement's bound node, diagnostics) called by the verb binder that applies it |
 | `Runtime.CobolNum` (R0-0016) | the Int128 carrier arithmetic; the `Image` partial (display, binary, checked store) | CobolNum (the Int128 carrier arithmetic); NumericImage (display, binary, checked store) | NumericImage's static image entries over CobolNum's carrier, reached by emitted code through RuntimeMembers |
 | `Binding.Procedure.EcBinder` (R0-0017) | exception-name sets and checking state, EXCEPTION PERFORM, omitted arguments (the partials); its hand arms (PB2312 carries the count) | `EcNameSetBinder`; `ExceptionPerformBinder`; `OmittedArgumentBinder`; `RaisingBinder` | the bound exception-name set (EcNameSetBinder's result) that the other three consume; each Bind(ctx, BindSession) |
 | `Binding.Procedure.ConditionBinder` (R0-0018) | relation, class, boolean (`Bool`, `Boolean`) and abbreviated (`Partial`) conditions | `RelationConditionBinder`; `ClassConditionBinder`; `BooleanExpressionBinder`; `AbbreviatedConditionBinder` | each returns a BoundCondition leaf (the `closed` root, §8.5); ConditionBinder keeps the dispatch |
 | `Binding.Procedure.SetBinder` (R0-0019) | the SET format dispatch (landed, kb/Work PB2314: the formats moved to their family binders; the R0-0053 clone pair is one body, PB2155) | `SetContentBinder`; `SetLocaleBinder`; `SetPointerBinder`; `SetAddressBinder`; `SetIndexBinder`; `SetCapacityBinder`; `SetConditionBinder` | SetFormatSelection selects the SetFormat; SetBinder calls the family binder's entry for it (`SetBinderFamilyDriftTests` keeps the dispatch the only thing SetBinder declares) |
-| `Binding.IntrinsicArgumentRules` (R0-0020) | the §2023:15.3 argument screens | the argument schema rows join intrinsics.json (R0-0005); the predicates stay one type | the generated IntrinsicArgumentSchema row of IntrinsicCatalog.g.cs |
-| `Runtime.IO.CobolReport` (R0-0021, `ReportWriter.cs`) | control breaks (`Control`), page advance (`Page`), group presentation, SUM counters | `ReportControlBreaks`; `PageAdvance`; `ReportGroupPresentation`; `SumCounters` | CobolReport keeps the INITIATE / GENERATE / TERMINATE entries the emitted code calls; the four are its owned collaborators (no emitted name changes) |
-| `Compiler.Oo.OoConformance` (R0-0022) | §2023:9.3.8 conformance (`Mismatch`): prototypes, returning items, interfaces | `PrototypeConformance`; `ReturnConformance`; `InterfaceImplementationConformance` | one Conforms(left, right) → ConformanceResult per §2023:9.3.8 rule family |
+| `Binding.IntrinsicArgumentRules` (R0-0020) | the §2023:15.3 argument screens | the argument schema rows join intrinsics.json (R0-0005) as the row's ONE argument column, an `ArgClass` per written position (kb/Work PB6475 deleted the catalog's second, char-coded `ArgKinds` column); the predicates stay one type | the generated IntrinsicArgumentSchema row of IntrinsicCatalog.g.cs |
+| `Runtime.IO.CobolReport` (R0-0021, `ReportWriter.cs`) | control breaks (`Control`), page advance (`Page`), group presentation, SUM counters | `ReportControlBreaks`; `PageAdvance`; `ReportGroupPresentation`; `SumCounters` (landed, kb/Work PB2316: one file each in `Runtime/IO/`, pinned by `ReportEngineCollaboratorDriftTests`) | CobolReport keeps the INITIATE / GENERATE / TERMINATE entries the emitted code calls; the four are its owned collaborators (no emitted name changes) |
+| `Compiler.Oo.OoConformance` (R0-0022) | §2023:9.3.8 conformance (`Mismatch`): prototypes, returning items, interfaces | `PrototypeConformance`; `ReturnConformance`; `InterfaceImplementationConformance` | one Conforms(left, right) → ConformanceResult per §2023:9.3.8 rule family; every family is side-effect free: a resolution fact one of them decides, the §2023:11.6.3 SR5 presented prototype, is written by the class table's resolver (`OoClassTable.ResolveInheritedPrototypes`, kb/Work PB6252), which asks the pure comparison, and the validation only reports |
 | `Binding.PictureAnalyzer` (R0-0023) | the PICTURE string parse, editing phrases, the per-edition symbol rows | `PictureParser`; `EditingPhraseAnalyzer`; the per-edition PICTURE symbol rows as data | PicInfo (existing, the parse result) |
 | `CodeGen.CallEmitter` (R0-0024) | the one argument renderer (`ArgText`), call crossings, call sites | `CallArgumentRenderer`; `CallSiteEmitter` | CallArgumentRenderer.Render(argument, CallCrossing) (ArgText's successor; CallCrossing exists) |
 | `CodeGen.ProgramEmitter` (R0-0070) | the run-unit module (preamble, usings, unit order, host entries, atom table), the program class and its ICobolProgram surface, the ACTIVATED half of the §2023:14.2.3 argument boundary, the module registrar and Main | **LANDED (kb/Work PB6286):** ProgramEmitter keeps the orchestration (`Emit`, `BeginUnit`, `Current`); `ProgramClassEmitter` (EmitProgramClass, EmitRunGlobalUse, ChainHasGlobalUse); `ActivatedFormalEmitter` (FormalAdopt, FormalCarrierType, FormalTextCarrier, GroupFormalAtoms, UnboundFactory, EmitCallMethod, ReturningDelivery, FormalAtoms), the twin of CallArgumentRenderer, both halves reading ActivationCrossing; `ModuleRegistrarEmitter` (EmitEntryWrapper, EmitModuleRegistrar, EmitMain, MainUnit) | ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter); ActivatedFormalEmitter.EmitCallMethod(unit, formals, seeds, EmitContext, CodeWriter); ModuleRegistrarEmitter.EmitEntryWrapper(units, CodeWriter, anyFiles, ModuleNamespace, CallEmitter?) and MainUnit(units), the backend's output kind |
+| `Runtime.ActivationRelations` (R0-0075) | four relations over a pair of `ActivationDescription`s: the §2023:9.3.6 MATCH, the §2023:9.3.8.2.3 pair-mode identity, the §2023:14.8.2 argument conformance and the §2023:14.8.3 returning conformance with the SET-class relation, all reaching one set of private helpers | **LANDED (kb/Work PB6606):** `ActivationMatch` (Matches, MatchViolation, ReturningMatches); `ActivationSignature` (SignatureDifference, TurnsOnParameterName); `ArgumentConformance` (ParameterViolation, CallArgumentViolation, IsLengthRulePair, ActiveClassFormalViolation and the BY REFERENCE / BY CONTENT arms; named so beside the compiler's bind-time `ParameterConformance`, which asks it); `ReturningConformance` (CallReturningViolation, ReturningViolation, ActiveClassReturningViolation, PairViolation); the helpers more than one reads in the internal `ActivationClauses` (the clause and object-reference identities, SetClass / MaySet / MoveViolation, the §2023:8.5.1.12 walk) | ActivationMatch.Matches / MatchViolation / ReturningMatches; ActivationSignature.SignatureDifference; ArgumentConformance.ParameterViolation / CallArgumentViolation; ReturningConformance.ReturningViolation / CallReturningViolation — each one relation read at two times (PB2077) |
+| `Runtime.ProgramTable` (R0-0047 of the 9e65164eb census, kb/Work PB6607) | the program catalog and module registration; the sibling-module probe; the §2023:14.9.4.4 GR3 activation with GR3d's argument admission; the run-unit entries; CANCEL; the program and function pointer entries | **LANDED (kb/Work PB6607):** `ProgramCatalog` (the registered units by path, the outermost ones by externalized name, the module-registration set; `Register`, `RegisterModule`, `Stage`, `Commit`, `Outermost`, `Find`, `ParentOf`, `OutermostName`), `ProgramNode` (the unit, its own file), `SiblingModuleProbe` (the memo, the one reader of `RuntimeFeatures.DynamicProbe`, the one reflection, `ProbeFaultReason`, `NotLocatedReason`, `AddressNotLocated`), `ActivationConformance` (GR3d's count, argument and RETURNING checks and GR9/GR10's landing), `CodeLoadFaults`. ProgramTable keeps the activation boundary (`Activate`, `Create`, `EndInitialActivation`), CANCEL (`Cancel`, `CancelNode`, `CancelContained`, `InstanceForClose`), the run-unit entries (`RunMain`, `RunModule`, `RunOnThisThread`, `ActivateMain`, `CallFromHost`) and `ResolveVisible`: stored 1985 code reads name those members in `ProgramTable.cs`, and moving one is refused at the landing until the read is redone (`code_read_landing.py`), so their extraction into ProgramActivation, RunUnitEntry and ProgramCancel waits for that re-read | `Register` and `RegisterModule` stay ProgramTable's public entries (shipped surface; the catalog is internal); `ProbeSiblingModule` answers the unit the probe registered; `ActivationConformance.Admit(node, args, returning, …)` → the arguments the activation passes |
+| `Runtime.IO.Store.PagedFile` (R0-0074, kb/Work PB6609) | page I/O and the cache; creation and the OPEN's adoption rule; the coherent entry, promotion, retirement, COMMIT and the UNACKNOWLEDGED rollback; the mints; the reservation and the changing statement | **LANDED (kb/Work PB6609):** `PageIo` (the medium, the cache, the counters, every refusal), `StoreMints` (the generation last seen and the three mints), `StorePromotion` (the entry and R5's restart rule, `PromoteAt`, `Retire`, CHECKPOINT, CLOSE, `Commit`, `RollBackUnacknowledged`: the one part that knows the transaction trees), `StoreOpening` (`Create` with its undo, `Open` with the adoption rule and the fence); `StoreStatus`, `WorkSlotClass`, `Adoption`, `IoCounters`, `BoundaryAt`, `PageOrigin`, `Reservation`, `StatementBound`, `PageStatement` and `RejectedDescendant` one file each. PagedFile keeps the state (meta, ledger, active statement), the changing statement (`Begin`, `Complete`, `WriteBookkeeping`) and the reservation (`Reserve`, `TakeLowest`; a stored 1985 code read names `PagedFile.cs#Reserve`) | PagedFile's public operations are the entries its callers use, unchanged; the engines reach the store's state through its internal `Pages`, `Mints`, `Promotion`, `Meta` and `SetState` |
 | `Binding.BinderDriver` (R0-0025) | the unit forest and scopes, the ordered pass schedule (the `Validation.*Pass.Run` calls) | `CompilationGroupBinder`; ValidationSchedule (both in compiler.pipeline) | CompilationGroupBinder.Bind(tree, edition, directives) → BoundCompilation; ValidationSchedule.Run(BoundCompilation) |
-| `CodeGen.Emit.NumericRenderer` (R0-0026) | the numeric visitor; the Dec/Real/Int128 arm choice (`Power` → `CobolDec.Pow` vs `Math.Pow`, PB28) | NumericCarrierRules (the one place the numeric arm is chosen); the visitor stays | NumericCarrierRules.Choose(…) → the NumXCarrier case (an enum today; the NumX re-model of §8.5, PB2411, then makes it the closed carrier) |
+| `CodeGen.Emit.NumericRenderer` (R0-0026) | the numeric visitor; the Dec/Real/Int128 arm choice (`Power` → `CobolDec.Pow` vs `Math.Pow`, PB28) | the carrier law lives in `Binding.Bound.NumericLanes`, not a CodeGen type (amended by kb/Work PB6307): `Combine` and `Power` choose the lane and `Additive`, `Product`, `NestedQuotient` and `LiteralPower` the exact carrier with its scale, digit bound and precision, read by the bound lane walk and by the visitor, which only spells the answer; the visitor stays | NumericLanes.Combine / Power / Additive / Product / NestedQuotient / LiteralPower(…) → the NumericLane (the NumX re-model of §8.5, PB2411, then makes it the closed carrier). The windowed decode is already one: `WindowedNum(image, item, pic, sending, WindowedRead)`, whose intent picks a float window's carrier, serves the arithmetic read, the SORT key, the float content copy and the operand text (kb/Work PB6287) |
 | `Binding.Procedure.ExpressionBinder` (R0-0027) | operands (`Operand`), arithmetic expressions, index and literal operands | OperandContextRules to its own file; `ArithmeticExpressionBinder`; `OperandBinder` | OperandBinder.Bind(ctx, operand context) → BoundOperand (the one operand funnel of DESIGN-binder-bound-tree §3.6) |
 | `Binding.Model.DataItem` (R0-0028) | a record that grew methods; the most-depended-on type | DataItem (data only); DataItemQueries (category, usage, class); DataItemLayout (sizes, offsets) | DataItem's fields, immutable after binding; the queries and layout as types over it |
 | `Frontend.Preprocessor.CopyProcessor` (R0-0029) | text location and case probing, REPLACING matching (§2023:7.2.3; R36), nesting | `CopyTextLocator`; `ReplacingMatcher`; CopyProcessor keeps the nesting driver | CopyTextLocator.Locate(text-name, library-name) → source text; ReplacingMatcher.Apply(text, REPLACING operands) |
@@ -2237,10 +2633,12 @@ carries its order and blockers):
 | `Binding.Procedure.SortBinder` (R0-0046) | SORT and MERGE (`Sort`) | `SortBinder`; `MergeBinder` (kb/Work PB2341 landed the shared half: `SortMergePhraseBinder` binds the KEY, COLLATING, USING, GIVING and procedure phrases and the file screens both verbs state, once; `SortBinderBoundaryDriftTests`. `MergeBinder` waits on PB2347: the statement dispatch is `StatementBinder`'s, in `compiler.bound`, whose tolerated row into `compiler.binding` may not grow a pair, and a `SortBinder.BindMerge` that only forwarded would be a forwarder) | SortKeyAdmission (existing) |
 | `Runtime.IO.IndexedConnector` (R0-0047) | random and sequential access over an unindexed store (PB2129 carries the measure) | KeyIndex (what PB2129 adds); the connector keeps the access modes | KeyIndex: find, insert, remove and ordered scan by key |
 | `CodeGen.ReportWriterEmitter` (R0-0048) | groups, controls | `ReportGroupEmitter`; `ReportControlEmitter` | Emit(ReportGroupModel, EmitContext) |
+| `CodeGen.MoveEmitter` (R0-0048 of the 9e65164eb census, kb/Work PB6321) | the MOVE statement (receivers, overlap stores, zero-length routing, the GR9 group move, element moves); the one elementary MOVE conversion (`ConvertSource`) that INITIALIZE, Report Writer, INVOKE and CALL share; the §2023:14.2.3 GR9 record a MOVE fills at the activation boundary | `MoveEmitter` (the statement); `ElementaryMoveConverter` (ConvertSource, CharacterStore, AllLiteralNumber, SendersSign, RaisingImage, SenderContext, GroupSenderImage; owes the re-read of the five 1985 code reads that name ConvertSource or AllLiteralNumber, whose text changed since their pins); `MovedRecordBuilder` (landed, kb/Work PB6321: RecordValue, MovedRecord, EditedValue, GroupRecord) | ElementaryMoveConverter.ConvertSource(source, receiver description, width, transfer options); MovedRecordBuilder.RecordValue / MovedRecord(record, sending) |
 | `Binding.Procedure.InitializeBinder` (R0-0049) | categories (`InitializeCategories` in `Bound/` is a rule table), REPLACING | the INITIALIZE category rows as data; `ReplacingPhraseBinder` (landed, kb/Work PB2344: `InitializeCategories` holds the item and slice category rows, `ReplacingPhraseBinder` the REPLACING phrase and its SR3/SR4/SR6 screens; `InitializeBinderBoundaryDriftTests`) | InitializeCategories (existing rows) and ReplacingPhraseBinder.Bind(ctx) → the REPLACING phrase node |
 | `Binding.Procedure.ProcedureTableBuilder` (R0-0050) | pc indices and ranges; the procedure-name scope (`ProcedureNameUniquenessDriftTests`) | `ProcedureTableBuilder`; `ProcedureScopeRecorder` (landed, kb/Work PB2345, as two named by what they record: `UseStatementBinder`, a USE statement's trigger scope with the SR7/SR8/SR9/SR14 repeat screens, and `DebugDeclarativeResolver`, the USE FOR DEBUGGING subjects and targets; the table keeps the pc space, sections, declarative scopes and procedure-name resolution; `ProcedureTableBoundaryDriftTests`) | the procedure table it returns (pc index → range), unchanged |
 | `Runtime.CobolDate` (R0-0051) | calendar arithmetic (`Of`, `To`), FORMATTED-* rendering (`Datetime`), parsing | `CobolDate`; `DateTimeFormatter`; `DateTimeParser` | emitted entries unchanged; the formatter and parser are owned collaborators |
 | `Binding.Bound.StatementBinder` (R0-0052) | dispatch and composition root; its fields; the `SubscriptSegments` partial dies with PB2151 | StatementBinder moves to Binding/Procedure; StatementBindContext (its fields) | StatementBindContext, passed to the verb binders in place of StatementBinder's fields |
+| `CodeGen.Emit.OperandText` (R0-0065) | the operand character text (`AsString` and its two visitors, `AsTransferString`, the 1985 comparison temporaries); the record-area channel; the storage-representation codec; DISPLAY's device form | `OperandText` (the character text); `RecordAreaImage` (with `AreaUse`) beside the input-output, sort, messaging, communication and debug emitters; `StorageImage` (the storage bytes, the group-move sender, the representation-by-usage codec); `DisplayDeviceText` beside `FunctionDeviceText`, the one home of DISPLAY's §2023:14.9.11.4 GR1 device form | RecordAreaImage.Of / Extents / SendImage / SendExtents / CurrentRecord (a Place or the bound current record, an `AreaUse`); StorageImage.Of(Place, context, transfer) and StorageImage.GroupMoveSender(BoundOperand, NumericRenderer, context); DisplayDeviceText.Of(operand, renderer, form, context), which reaches the field text through the one entry `OperandText.FieldDeviceImage`. Landed (kb/Work PB6285); a non-zoned windowed leaf's text decodes through NumericRenderer.WindowedNum, the one windowed reader (kb/Work PB6287) |
 
 ### 8.4 Grammar structure
 
@@ -2255,6 +2653,17 @@ environment division and configuration section (429–635), the procedure divisi
 statement dispatcher (636–1026), the shared arithmetic rules and ADD, SUBTRACT, MULTIPLY, DIVIDE, COMPUTE
 (1027–1200), MOVE, CALL, ENTRY, ENTER, CANCEL, SET (1201–1843), ACCEPT, DISPLAY, GOBACK, RAISE/RESUME and the reusable
 exception phrases (1844–2001).
+
+**Landed (kb/Work PB2410, 2026-11-28).** The regroup the target below describes is the tree: `CobolParserCore.g4` is
+69 lines and five rules, the compilation-group skeleton (`compilationUnit`, `compilationGroup`, `programUnit`, `nestedProgram`,
+`endProgramHeader`) and the import list; `CobolIdentification` (34 rules), `CobolEnvironment` (51: the
+division, the configuration section and the SPECIAL-NAMES fragment folded in, so `CobolSpecialNames.g4` is gone) and
+`CobolProcedure` (92) are new; `CobolExpressions` gained the 24 identifier rules ("Additional forms of reference are identifiers and condition-names", §2023:8.4.1) that the core
+held among its statements (`dataReference` and its suffixes, the subscripts and reference modifier, the three
+address-identifiers, `receivingIdentifier` and its forms, `objectReference` with its view and `selfAndSuper`), beside
+the function-identifier (`functionCall`) it already held — the target's rule placing each in the fragment
+of the clause that defines it, which the list of `CobolProcedure`'s contents below did not name. The cut moved each
+rule whole with its comments and changed no body; the parse oracle compared 23,835 cases IDENTICAL.
 
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
 disambiguation (`{boolExprAhead()}?`, `{!numericLiteralIsLeftOperand()}?` …). **The rule:** EDITION STATE is the
@@ -2298,10 +2707,10 @@ a predicate); the `DialectLevel` setter shim is deleted (the front end sets `Edi
 `({is2002()}? validateValidPhrase)?` (`CobolData.g4:828`; these two construct gates were deleted by kb/Work PB5007, and
 the union grammar plus VersionConformancePass replaced them), `| {is2023()}? applyCommitClause` (`CobolIO.g4:334`;
 deleted by kb/Work PB5025 the same way) and
-OPEN's `{is2002() || retryPhraseAhead()}?` (`CobolIO.g4:393`); `{reservedHere("CRT")}?` and `{reservedHere("CURSOR")}?`
-(`CobolSpecialNames.g4:33-34`); the five `{facilityWord(…)}?` statement arms (`CobolParserCore.g4:929-933`);
-`{setLocaleAhead()}?` (`CobolParserCore.g4:1475`); DISPLAY's operand loop `{!screenPositionAhead()}?`
-(`CobolParserCore.g4:1898`: at `--std=85` `DISPLAY A COLS` takes COLS as a second operand, from 2002 it ends the loop,
+OPEN's `{is2002() || retryPhraseAhead()}?` (`CobolIO.g4#openClause`); `{reservedHere("CRT")}?` and `{reservedHere("CURSOR")}?`
+(`CobolEnvironment.g4#specialNameEntry`); the two `{facilityWord(…)}?` statement arms (`CobolProcedure.g4#statement`);
+`{setLocaleAhead()}?` (`CobolProcedure.g4#setLocaleStatement`); DISPLAY's operand loop `{!screenPositionAhead()}?`
+(`CobolProcedure.g4#displayStatement`: at `--std=85` `DISPLAY A COLS` takes COLS as a second operand, from 2002 it ends the loop,
 kb/Work PB260); the `reservedGatedWord` action `{ gatedDeclaration(…); }` (`CobolWords.g4:218`, which decides the
 words the re-parse retypes); the 71 `{!keywordContinuesHere()}?` alternatives of the generated `CobolWords.g4` — 86
 grammar sites — and the one listener. Applied to the lexer and the retype stage at `d4eb89eac` (the fourth refuter's
@@ -2331,7 +2740,7 @@ dispatcher, the shared arithmetic rules, and the nucleus verbs the core holds to
 `CobolControlFlow`, `CobolIO`, `CobolOO`, `CobolReportWriter`, `CobolScreen`, `CobolDeclined` and `CobolExpressions`
 keep their families. The core keeps the §10 compilation-group skeleton (`compilationUnit`, `compilationGroup`, the
 program, class and interface shells and end markers) and the import list, and nothing else. The parse arm of §8.3 (6)
-dispatches by the same fragments; the regroup is kb/Work PB2410. What ANTLR's import rules give and withhold, and the design's use of each: a parser
+dispatches by the same fragments; the regroup is kb/Work PB2410 (landed, above). What ANTLR's import rules give and withhold, and the design's use of each: a parser
 grammar may import parser grammars, their rules merge, the importing grammar's rule wins over an imported one of the
 same name, and imported fragments may reference each other's rules — that is how the ten fragments already work. When
 two IMPORTED grammars define the same rule, ANTLR keeps the first one it finds, depth-first in import order, so the
@@ -2391,7 +2800,7 @@ abstract decorators; `PlaceDenotedItemDriftTests` says every kind has an answer)
 `DeferredShape` (`RefResolutionDriftTests`), `AccessSegment` (fixed, dynamic, cell), `WindowCoding` and
 `CellWindowCoding`, `AllCount`, `BoundEoOperand` (2), `MoveKind` and `MoveStore`, `SetFormat` and `IntrinsicDomain`.
 **The numeric carrier is not a hierarchy today**: `NumXCarrier` is an enum
-(`internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }`, `CodeGen/Emit/EmitCore.cs:188`) computed from
+(`internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }`, `Lowering/Emit/EmitCore.cs:188`) computed from
 three mutually exclusive bools on the record struct `NumX(string Expr, int Scale, bool Dec, bool Real, bool U, bool
 Approximate, int Digits)` (`EmitCore.cs:178-183`), and the enum's totality is already pinned by
 `IntrinsicCarrierAgreementDriftTests`.
@@ -2471,33 +2880,53 @@ measured check (PB6168):
    `WindowCoding`, `CellWindowCoding`, `AllCount`, `AccessSegment`, `RootSegment`, `ContainerAnchor`,
    `InitializeAction`, `TableSortStorage`, `ValidateStep` and `ReceiverBracketKey`. The repository's C# modifier
    vocabularies learned the keyword in the same change.
-2. **PB6169:** remove each `_ => throw` and `default: throw` arm over a `closed` root whose switch then names every
-   case, so a forgotten case becomes a compile error. Arms that group cases on purpose become explicit `or` patterns.
+2. **Done (PB6169):** every `_ => throw` arm the compiler proves dead was removed: each discard arm whose expression is a
+   `throw` (single- and multi-line, 169 in the compiler and front end) was deleted, the tree built, and the arm went
+   back wherever the build then reported CS8509, CS8524, CS8655 or CS8846. Eight arms stayed out (`PlaceRenderer` 5,
+   `PositionRenderer`, `CallEmitter`'s `OmittedProbe` render, `SendingValueTemp.Model`), so a forgotten
+   case there is now a compile error. The rest are over a partial function, an enum (whose unnamed values a switch
+   cannot exclude) or a guarded arm, and a `default: throw` section of a switch statement, which C# never checks for
+   exhaustiveness, stays. Closed in the same change, each measured by the build: in the compiler `ConfigurationSource`,
+   `FormalCarrier`, `KeyNameReading`, `OmittedProbe`, `Position`, `StorageForm`, `PlaceCursor`,
+   `ReportFieldSource`, `ReportEntryFamily`, `RepositoryOrigin`, `SymbolAttributes` and `CursorFollowingVisitor`; in the
+   front end `CompileTimeArithmetic`, `CobolLexerBase` and `CobolParserCoreBase`; in the runtime the internal
+   `MessageEndpoint`, `PointerImage.ImagedEntry`, `KeptHandleGiveBack`, `KeyedStore`, `TransportEvent`, `PeerFrame`,
+   `ProtocolAction` and `ProtocolEvent`. Left open on purpose: `NameClassOf` (its case `NameClassOf<T>` is generic, and a
+   closed base must name the type parameter, CS9383), `MethodLocal` (a backend derives its own kind, `CSharpLocal` in
+   compiler.codegen, and a closed root in compiler.model would name it, an edge the layers forbid:
+   `ArchitectureEdgesDriftTests`, so `LocalNames` keeps its arm), `RegionLocks` (the unit tests derive host seams from it, CS9382),
+   and every public runtime type (the runtime ABI: emitted programs derive from `CobolObject`, and the connectors and
+   collations are its surface). The oracle was IDENTICAL over 24,062 cases. The ratchet below is
+   `ThrowArmRatchetDriftTests`.
    A SILENT default over a `closed` root (`_ => place`, `_ => false`, `_ => null`) is the same defect with no throw to
-   show it, and a dispatch whose answer is a question about the run-time ADDRESS (what to freeze, what evaluates, which
-   guard applies) names every kind too: `PlaceIdentification.Freeze`, `PlaceIdentification.EvaluatesBesidesItsAddress`
-   and `PlaceRenderer.RootGuard` do (kb/Work PB6269), the decorators by name and the kinds with no run-time address
-   (the special registers, the report counters, a level-66 alias) by name, so a new `Place` kind that carries a run-time
-   subscript fails to compile in all three at once, beside `PlaceRenderer.Read` and `Write`.
-   Then close the remaining abstract hierarchies of the compiler and front end, each one judged and measured. A runtime
-   type is closed only where no emitted program or user code is meant to derive from it.
+   show it: a dispatch whose answer is a question about the run-time ADDRESS (what to freeze, what evaluates, which guard
+   applies) names every kind, so `ItemIdentification.Freeze`, `ItemIdentification.EvaluatesBesidesItsAddress` and
+   `PlaceRenderer.RootGuard` name the decorators and the kinds with no run-time address (the special registers, the report
+   counters, a level-66 alias) by name (kb/Work PB6269), and a new `Place` kind fails to compile in all three at once.
 3. The `[BoundNode]` visitors stay. Their dispatch (a) is already exhaustive by generation, and converting the visitors
    to switches is a separate change that a measured need must justify.
 
 **The numeric carrier is a re-model, not a conversion, and it is not an R4 step.** The defect class (one rule
 corrected in one arm: PB2, PB13, PB14, PB28, PB32, PB33) lives in the flag record, so the target is `NumX` itself: a
-closed carrier of four cases (scaled, unsigned-wide, standard-decimal, binary64) replacing the exclusive `Dec`, `Real`
-and `U` flags, with `Approximate` legal only on the binary64 case, so an illegal flag combination stops being
-representable and a missing arm is a compile error. `NumX` carries C# text (`Expr`) through every renderer, so the
+closed carrier replacing the exclusive `Dec`, `Real`, `Wide`, `Exact` and `U` flags, so an illegal flag combination
+stops being representable and a missing arm is a compile error. ⛔ The closed carrier's cases ARE the bound layer's
+`NumericLane` (amended by kb/Work PB6308): `NumX` carries the lane the bound layer decided (Int128, wide, run-time exact,
+SDIDI, binary64, an engine's approximation, with the unsigned-wide form as the Int128 lane's unsigned container), never a
+third carrier vocabulary of its own. The bound layer has one: PB6308 deleted `FunctionValueLane`'s second walk and its
+`CarrierKind` enum, so the walk of `NumericLanes.LaneOf` states every node's lanes and the carrier the intrinsic intake reads
+it on (`NodeLane.Intake`, an `IntakeCarrier` over `NumericLane`). `NumX` carries C# text (`Expr`) through every renderer, so the
 change re-types every numeric path that builds or reads a `NumX` (`EmitCore.cs:178-188`, `NumericRenderer`,
 `IntrinsicRenderer`, `ConditionRenderer`, `OperandText`, `RuntimeApi`, `StatementEmitter` and thirteen verb emitters).
-It is its own note, PB2411, after the `NumericCarrierRules` extract of R0-0026 (PB2321, which keeps the visitor and
-only gathers the arm choice into one place): a code-generation wave between trains under the partition, done before the SDK with a
+It is its own note, PB2411, after R0-0026's carrier law moved into the bound layer (`NumericLanes`, kb/Work PB6307: PB2321's
+`NumericCarrierRules` is that type, which keeps the visitor and only gathers the arm choice into one place): a code-generation wave between trains under the partition, done before the SDK with a
 sealed record family under a `closed` base and a total switch.
 
 **The ratchet:** a drift test over the hand arms per file (the `RuntimeApiGuardTests`
 shape), failing on any increase, so a new consumer of a visitor-covered root is a visitor; it drives the hand arms
-toward zero as consumers convert.
+toward zero as consumers convert. *As built (PB6169):* `ThrowArmRatchetDriftTests` counts, per file of the compiler and
+the front end, the discard arms whose expression is a `throw` and the `default:` sections whose first statement is one
+(323 in 95 files when it landed), and fails when a file rises above its pin or falls below it (so the pin follows the
+count down).
 
 ### 8.6 What is given
 
@@ -2517,7 +2946,7 @@ SSOTs whose seams §8.1 formalizes (`PIPELINE_DESIGN` D1 and D7; `DESIGN-codegen
 `RuntimeAbi`; `DESIGN-binder-bound-tree` §3.1;
 `DESIGN-runtime-library` §2; `DESIGN-edition-framework` §2.1; `DESIGN-version-conformance-pipeline` §1.1); every
 landed owner decision R00–R69; the oracle and the baseline as the measures; the four-edition mission (D13) and
-typed-native data (no byte substrate). The `ICodeGenBackend` seam stays (`CodeGen/ICodeGenBackend.cs:54`), so a CIL
+typed-native data (no byte substrate). The `CodeGenBackend` seam stays (`Compiler/Backend/CodeGenBackend.cs:54`), so a CIL
 backend drops in behind it; §8.1's refusal of `codegen → binding` and §8.3 (1), (4) and (9) are what make that true for
 the backend's input and for the runtime surface.
 

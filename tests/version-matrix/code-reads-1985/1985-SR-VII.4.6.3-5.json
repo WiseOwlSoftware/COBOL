@@ -2,69 +2,53 @@
  "rule-id": "1985-SR-VII.4.6.3-5",
  "rule-digest": "7f33710f23a7",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-161",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-d",
   "sources": {
-   "reader": "0ee01c589d82fd02e2245a993fb1d16b7696c13c6946f91dece28459ef98e1f4",
-   "refuter": "f69f057f460de758eb8ca3bd1c121864f38cd29b6dde5c291401af369111f7ee"
+   "reader": "aa3972e4090dba41802a7802429e9ffaee5d4bb2e5e2f34b86ade1cfe9a29170",
+   "refuter": "a9aee612613702d251df7f6c0a97fc8bbe568d52c2969025f9e4a60d55a235f7"
   },
   "imported": {
-   "reader": "a7309ac34e8209a150f3da6853dae7bf53e593d28f2adfbbde29cc9288cf627a",
-   "refuter": "440f428f1cf26734e36c74ef63612907792113ad4420cfad30092b1532bcc5ad"
+   "reader": "1374a633cf9b36b7a3bd2b69b51cb81ecaf9a7e44bcc0022e8aaaebe12e15524",
+   "refuter": "6f9c9b635c4f76a5580901512e315b085d23a90d203dd6a3e8cdd2e14749efd7"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.4.6.3-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the files a USE statement names explicitly, or reaches through INPUT, OUTPUT, I-O or EXTEND, may be of any mix of organizations and access modes; the compiler must accept the list and dispatch the procedure for each such file, while still refusing a file-name in two USE statements and a mode phrase used twice.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery;src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitDispatchSelector",
+  "requirement": "At 85 the compiler must accept, and dispatch correctly, a USE statement whose explicitly named files (one file-name list) or implicitly referenced files (an open-mode phrase) differ in organization (sequential, relative, indexed) and access mode (sequential, random, dynamic), applying no same-organization or same-access check.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "1985 required words AFTER/PROCEDURE and the 2002 Format 3/4 gates; nothing about the files' organization",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "the diagnostic's citation only (EditionCite.At(year, organization): §1985:VII/VIII/IX.4.x.3 at 85, §2023:14.9.49.3 at 2023); the SR7/SR8 registers and the bound scope are the same code at every edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "",
+  "edition-search": "grep -n 'Edition|Version|Year|Dialect' over UseTierEmitter.cs, DispatchEmitter.cs, OpenModeOperand.cs and ProcedureTableBuilder.cs DeclCollectSection: the only hits are ctx.Edition diagnostic sinks (Error/At), never a branch on the edition; the run-time tier selection is edition-invariant",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf28_01 covers explicit sequential+relative and INPUT over sequential+indexed; dynamic access, a five-file mixed list and the duplicate refusals are not exercised",
+  "witnesses-cover": "part: g85_bf28_01 mixes organizations/access in USE; a failed OPEN, RECORD VARYING and the GR4 exclusion are not exercised",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/mix1.cob",
-    "printed": "USE ON SQ RL IX IR NX (sequential, relative dynamic, indexed dynamic, indexed random, indexed sequential) fires for SQ 38, IR 23 and NX 35; INPUT USE fires for OPTIONAL relative MS at end 10; the statement after each continues",
-    "expected": "GR5 a/b for each file; GR6 returns after a non-critical status"
+    "class": "a,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/p2mix.cob",
+    "printed": "FS-LEN=03 REC=ABC / NAMED-USE SS=10 / AFTER-FS-EOF SS=10 / NAMED-USE SR=23 / AFTER-FR-23 SR=23 / NAMED-USE SI=23 / AFTER-FI-23 SI=23 / INPUT-USE SG=23 / AFTER-GR-23 SG=23 / INPUT-USE SM=35 / AFTER-GM-OPEN SM=35 / NAMED-USE SFM=35 / AFTER-FM-OPEN SFM=35 / NAMED-USE SR=22 / AFTER-FR-22 SR=22 / IO-USE SG=22 / AFTER-GR-22 SG=22 / DONE (identical at --std 2023)",
+    "expected": "one USE ON FS FR FI FM over sequential/sequential (RECORD VARYING), relative/dynamic, indexed/random and relative/sequential compiles and fires for each; the files it names never reach the INPUT or I-O procedures, even on a failed OPEN (FM status 35) or under OPEN I-O (FR 22); unnamed GR/GM reach them"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_use_dup_file.cob",
-    "printed": "COBOL0897 file 'RL' already has a USE procedure",
-    "expected": "§1985:VII.4.6.3 SR3"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_use_dup_mode.cob",
-    "printed": "COBOL0897 this open mode already has a USE procedure",
-    "expected": "§1985:VII.4.6.3 SR6"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-161/n_use_ec.cob",
-    "printed": "COBOL0877 USE AFTER EXCEPTION CONDITION requires COBOL-2002 and COBOL0878 for EC-I-O",
-    "expected": "Format 3 is not in the 1985 text"
+    "class": "b,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-d/src/r8all4.cob",
+    "printed": "RAN (exit 0)",
+    "expected": "INPUT, OUTPUT, I-O, EXTEND once each plus a file-name USE over sequential, relative and indexed files: legal"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.4.6.3 SR5",
     "check": "OK  §1985:VII.4.6.3 SR5  (4.6.3 Syntax Rules)  the text is in SR5"
-   },
-   {
-    "cite": "§1985:VII.4.6.4 GR5",
-    "check": "OK  §1985:VII.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "DeclBindUse collects any visible non-sort file without an organization test, and the dispatch keys on the file or the open mode, so mixed lists bind and fire. The duplicate-file and duplicate-mode refusals cite §2023:14.9.49.3 SR8/SR7 at --std 85 (cosmetic).",
+  "notes": "DeclBindUse resolves each file-name independently into a FileModel list and imposes no organization/access agreement; the file-name tier keys a switch on the file and the mode tier on the open mode, neither on organization. p2mix names a sequential RECORD VARYING file, a dynamic relative file, a random indexed file and a sequential relative file in one USE and dispatches each condition (10, 23, 23, 35, 22) to it, while INPUT and I-O procedures cover relative random and sequential files; the organization reaches only SR3's diagnostic citation.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -78,8 +62,20 @@
   "rule-id": "1985-SR-VII.4.6.3-5",
   "refutation": "UPHELD",
   "classes": "b,e",
-  "evidence": "u3.cob (runs/u3-001): USE ERROR ON EXTEND over a sequential and a relative-sequential missing file fires for each (35, 35) in order; USE ERROR ON IX (indexed dynamic) and USE EXCEPTION ON INPUT: OPEN INPUT IX RR fires USE-IX for IX only (GR4 explicit file wins) and USE-INPUT for the relative random RR; USE ERROR ON OUTPUT fires for an indexed random WRITE duplicate key (22) with no INVALID KEY phrase; each statement after continues. cite.py: OK §1985:VII.4.6.3 SR5 'implicitly or explicitly referenced in the USE statement need not all have the same organization'; OK §1985:VII.4.6.4 GR4 'no other USE statement applies to file-name-1'.",
+  "evidence": "Read §1985:VII.4.6.3 SR5 / VIII.4.8.3 SR5 and the module OPEN formats (EXTEND reaches relative and indexed files). DeclBindUse resolves each file independently; UseTierEmitter.EmitScopeTiers keys the file switch on the file and the mode switch on the open mode, never organization or access. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x6ext-001 (one USE ON FR FI naming a relative sequential and an indexed sequential file, plus USE ON EXTEND and USE ON OUTPUT; OPEN EXTEND of a missing relative file, out-of-order WRITE on indexed) printed NAMED SR=35 / NAMED SI=21 / OUTPUT-USE SJ=21 / EXTEND-USE SJ=21 / DONE; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x1forms-002 (indexed dynamic, relative dynamic, sequential under GLOBAL and plain USE) compiled and dispatched each. cite.py: 'OK  §1985:VII.4.6.3 SR5  (4.6.3 Syntax Rules)  the text is in SR5'; 'OK  §1985:VIII.4.8.3 SR5  (4.8.3 Syntax Rules)  the text is in SR5'. No same-organization check exists to refuse legal source; no refutation found.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  }
+ ]
 }

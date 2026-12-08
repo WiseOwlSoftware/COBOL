@@ -29,11 +29,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CallExceptionCarrierDriftTests
 {
     /// <summary>The files that own the carrier: its declaration and every <c>throw new CobolCallException</c>.
-    /// A fifth file gaining a raise site is itself drift — <see cref="OnlyTheCarrierFiles_RaiseIt"/>.</summary>
+    /// Another file gaining a raise site is itself drift — <see cref="OnlyTheCarrierFiles_RaiseIt"/>.</summary>
     private static readonly string[] CarrierFiles =
     [
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramRegistry.cs"),
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramTable.cs"),
+        // PB6607: ProgramTable's catalog (a refused module) and its GR3d admission (a non-conforming argument) are their own
+        // types, each raising the conditions it decides.
+        Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ProgramCatalog.cs"),
+        Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ActivationConformance.cs"),
         Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ExternalTable.cs"),
         // PB165: StoreReturn is total — a result it cannot store raises EC-PROGRAM-ARG-MISMATCH (§2023:14.9.4.4 GR4)
         // instead of being silently discarded, so the RETURNING landing is a carrier file too.
@@ -69,7 +73,7 @@ public sealed class CallExceptionCarrierDriftTests
         Assert.Equal(new SortedSet<string>(CobolCallException.CarriedNames, StringComparer.Ordinal), found);
     }
 
-    /// <summary>A raise site outside the four carrier files would be invisible to the scan above, so the set
+    /// <summary>A raise site outside the carrier files would be invisible to the scan above, so the set
     /// equality it asserts would stop meaning anything. Fail here instead of passing hollowly.</summary>
     [Fact]
     public void OnlyTheCarrierFiles_RaiseIt()

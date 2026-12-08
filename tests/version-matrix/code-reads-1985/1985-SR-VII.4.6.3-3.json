@@ -2,53 +2,75 @@
  "rule-id": "1985-SR-VII.4.6.3-3",
  "rule-digest": "8e3ed3369b37",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-064",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-g",
   "sources": {
-   "reader": "48b002003a3c2ef3cb7a7d1862c2bfec9faf954dfb6195f7b3e599d8a9f95474",
-   "refuter": "9bc47292e6c90111ca481f4753bcfbb8d97487629c58dc018abb14f77a8ebd41"
+   "reader": "e82da476704c35b10329d90ed9189c01954493152ca88e7aa725c29de49fe662",
+   "refuter": "f1d1f215ab840195a0bf01788477ba2628afe8fe63883f098483972f9597d0f0"
   },
   "imported": {
-   "reader": "e48050329f09ad6a7e259e4a4b9d28d07ea92579f16323f707ab0339c3b87fc6",
-   "refuter": "1aeb66e622c1b3b6f6a8f7cea92c1bce5b26332bdde98d65adec554e1cea153c"
+   "reader": "f8dd85cc7a6bdafba2b797a95d84ace4f46637f9a585cef1c6a3b216543032c2",
+   "refuter": "1ae80b46303a4d308df6817ac73754d3cf4df69ae9477fba84c61726eaedcff1"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VII.4.6.3-3",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 (as amended by X3.23b-1993) a file-name may appear in at most one USE AFTER STANDARD EXCEPTION/ERROR statement of a given Procedure Division (ERROR and EXCEPTION being synonyms, SR4), for every file organization; a repeat inside one statement and the same file named in a contained program's own Procedure Division are not violations.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclEndUseStatement; src/WiseOwl.Cobol.Compiler/Binding/ConstructOperandRegister.cs#ConstructOperandRegister",
+  "requirement": "A file-name of a sequential file (any access mode) must be refused when it appears in more than one USE AFTER STANDARD EXCEPTION/ERROR statement (ERROR and EXCEPTION synonymous, with or without GLOBAL, in single or multi-file lists) of one Procedure Division; one statement writing it twice, a USE in another Procedure Division (a contained program) and an open-mode USE beside it stay legal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclEndUseStatement; src/WiseOwl.Cobol.Compiler/Binding/ConstructOperandRegister.cs#Register; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectMethodDeclaratives",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
-    "switches": "AFTER/PROCEDURE required at 85; Formats 3/4 refused at 85 (not the file-name duplicate test)",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "citation only: EditionCite.At(year, file.Organization) picks §1985:VII/VIII/IX SR3 by organization at 85 and §2023:14.9.49.3 SR8 later; the register and refusal are the same code at every edition",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "the _useFiles register in DeclBindUse is reset per procedure division and asked with no edition test; grep of ProcedureTableBuilder.cs for DialectLevel/CobolVersion/ConstructRegistry finds none on the Format-1 file arm",
+  "edition-search": "",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers the accepting half (one statement naming F1 twice); the refusing half across statements, the ERROR/EXCEPTION synonym, relative and indexed files and the contained-program case are not exercised",
+  "witnesses-cover": "part: the witness l1_use_sr8_file_named_twice is the accepting half only (one statement naming a file twice); the refusal across statements, ERROR/EXCEPTION synonyms, multi-file lists, USE GLOBAL, nested programs and each organization are this read's probes",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-064/src/u3a.cob",
-    "printed": "COBOL0897 x3: file 'F1' / 'F2' / 'F3' already has a USE procedure in this procedure division",
-    "expected": "F1 (sequential, ERROR then EXCEPTION), F2 (relative) and F3 (indexed) each named in two USE statements: refused (SR3, SR4)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/use1.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/use1-001)",
+    "printed": "error COBOL0897: declarative section 'D2': file 'FA' already has a USE procedure in this procedure division (§1985:VII.4.6.3 SR3)",
+    "expected": "refuse: sequential file in USE AFTER STANDARD EXCEPTION and USE AFTER ERROR (synonyms, SR4)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-064/src/u3b.cob",
-    "printed": "OUTER-D1 ST1=10 / OUTER AFTER F1 EOF / OUTER-INPUT ST2=10 / OUTER AFTER F2 EOF / INNER-D1 ST1=10 / INNER AFTER F1 EOF (EXPECT: MATCH)",
-    "expected": "USE ON F1 beside USE ON INPUT is legal; a contained program's own USE ON the GLOBAL F1 is in another Procedure Division and legal; each declarative runs (GR4, GR5)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/use2.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/use2-002)",
+    "printed": "error COBOL0897 ... (§1985:VIII.4.8.3 SR3)",
+    "expected": "refuse: relative file, random access"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/use3.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/use3-002)",
+    "printed": "error COBOL0897 ... (§1985:IX.4.8.3 SR3)",
+    "expected": "refuse: indexed file, dynamic access"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/use4.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/use4-001)",
+    "printed": "COBOL0897 for FB (§1985:VIII.4.8.3 SR3) in 'USE ON FC FB'; COBOL0897 for FC (§1985:IX.4.8.3 SR3) in USE GLOBAL",
+    "expected": "refuse: a file in two multi-file lists, and in a USE and a USE GLOBAL of one Procedure Division"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/src/use5.cob (run E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-g/runs/use5-001)",
+    "printed": "D1 35 / AFTER-FA 35 / D2-INPUT 35 / AFTER-FB 35 / D3-OUTER 35 / AFTER-FG 35 / E1-INNER 35 / IN-AFTER-FG 35",
+    "expected": "accept: one statement writing FA twice; INPUT-mode USE beside file USEs; container and contained program each with a USE on the GLOBAL indexed file (two Procedure Divisions); each failed OPEN runs its declarative and continues with the next statement"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VII.4.6.3 SR3",
     "check": "OK  §1985:VII.4.6.3 SR3  (4.6.3 Syntax Rules)  the text is in SR3"
+   },
+   {
+    "cite": "§1985:VII.4.6.4 GR4",
+    "check": "OK  §1985:VII.4.6.4 GR4  (4.6.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "DeclBindUse registers each file-name in _useFiles (a ConstructOperandRegister closed per statement by DeclEndUseStatement), so a repeat inside one statement binds once and a repeat across statements is COBOL0897; the same code runs at every edition. The amended 1985 text applies (C260).",
+  "notes": "UseStatementBinder registers each resolved FileModel in a per-Procedure-Division ConstructOperandRegister: a repeat inside one statement is Repeated (bound once, silent), a repeat in a later statement is Duplicate and refused with COBOL0897 citing the sequential module's SR3. Contained programs get their own register (use5 accepts outer and inner USE on the GLOBAL file).",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -62,7 +84,7 @@
   "rule-id": "1985-SR-VII.4.6.3-3",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "r3a.cob (r3a-001): USE FOR DEBUGGING ON F1 (WITH DEBUGGING MODE) beside USE AFTER ERROR ON F1 in one Procedure Division is accepted (a debugging USE is no USE AFTER EXCEPTION statement) and both run, the debug section after the error procedure and after the at-end READ as §1985 Debug USE GR2b says; a second separately compiled program PR3B in the same source with its own USE ON F1 is accepted. r3c.cob: USE GLOBAL AFTER ERROR ON F1 plus USE AFTER EXCEPTION ON F1 in one Procedure Division (1985 IPC form with GLOBAL) refused COBOL0897. r3d.cob (r3d-001): outer USE GLOBAL ON global F1, contained program's own USE ON F1 accepted and the inner one wins inside the contained program (INNER E1 ST1=10, then OUTER D1 in the outer). cite.py: OK §1985:VII.4.6.3 SR3 (\"same file-name must not appear in more than one USE AFTER EXCEPTION statement\").",
+  "evidence": "--std 85 probes, refute-1985-r75-g/runs, aimed at what the reader did not try: u2-001 the same sequential file named in USE AFTER STANDARD ERROR ON FA and USE AFTER STANDARD EXCEPTION ON fa (lowercase spelling, the same file-name per §1985:IV.4.2.2.1 'considered to be equivalent to its corresponding uppercase letter') is refused COBOL0897; u1-002 a USE FOR DEBUGGING ON FA section (1985 debug module, placed first per §1985:XV.3.2.3 SR1) beside USE AFTER ERROR ON FA is ACCEPTED, as it must be (it is no USE AFTER EXCEPTION statement), and runs (D1 35 / DBG-FA / AFTER 35). With the reader's probes (ERROR/EXCEPTION synonyms, multi-file lists, USE GLOBAL in one Procedure Division refused; one statement naming a file twice, open-mode USE, a contained program's own Procedure Division accepted, all three organizations) the refusal is the per-Procedure-Division ConstructOperandRegister in UseStatementBinder.cs#DeclBindUse, the same at every edition; the 1985 format (§1985:X.5.5.2 adds only [GLOBAL]) has no form it mishandles. cite.py: OK §1985:VII.4.6.3 SR3 'The same file-name must not appear in more than one USE AFTER EXCEPTION statement within the same Procedure Division.'; OK §1985:VII.4.6.3 SR4 'The words ERROR and EXCEPTION are synonymous'; §1985:IV.4.2.2.1 located with --find.",
   "edition-sites-missed": [],
   "corrected": ""
  }

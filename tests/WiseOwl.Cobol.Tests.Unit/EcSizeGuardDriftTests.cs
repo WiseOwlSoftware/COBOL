@@ -43,7 +43,7 @@ public sealed class EcSizeGuardDriftTests
     [Fact]
     public void GateTable_CarriesTheEcSizeFamily_AndSkipsArithmeticStatements()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "EcEmitter.cs"));
+        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"));
         foreach (string ec in new[] { "EC-SIZE-OVERFLOW", "EC-SIZE-ZERO-DIVIDE", "EC-SIZE-EXPONENTIATION", "EC-SIZE-TRUNCATION" })
             Assert.Contains($"(\"{ec}\", null)", src);
         Assert.Contains("ec.Inner is IArithmeticStatement", src);

@@ -3,7 +3,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// <para><b>1. Never wrap.</b> D1 evaluates the exact intrinsic family as unscaled <see cref="Int128"/> values, and
-/// §2023:14.7.5 rule 5 makes an arithmetic operation that takes the intermediate outside the implementor's checked range
+/// §2023:14.7.5 GR5 makes an arithmetic operation that takes the intermediate outside the implementor's checked range
 /// the SIZE ERROR condition — not a modular wrap. PB32 wrote that policy but implemented it only for MEDIAN and
 /// MIDRANGE, naming the helpers after MEDIAN's halving; SUM's <c>s += x</c> and RANGE's <c>max - min</c> then sat
 /// unguarded for eight months and returned a SIGN-FLIPPED value through an <c>ON SIZE ERROR</c> phrase that was not
@@ -72,32 +72,72 @@ public sealed class ExactCarrierBoundaryDriftTests
             .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Int128)
                                                 || p.ParameterType == typeof(ReadOnlySpan<Int128>)))];
 
+    /// <summary>The date intrinsics' <see cref="Int128"/> entries (kb/Work PB6560). Each takes a date, a scale, a
+    /// format or a flag beside its carrier value, so <see cref="ExactCarrierEntries"/>' filter does not match them; but
+    /// they return the SAME D1 carrier, and a product formed inside one is the same §2023:14.7.5 GR5 hazard:
+    /// COMBINED-DATETIME multiplied the integer date by 10^(scale + 5) raw and wrapped modulo 2^128 through an
+    /// ON SIZE ERROR phrase that was never taken. Every public <see cref="Int128"/> return of
+    /// <see cref="CobolDate"/> is in the set, whatever it takes.</summary>
+    private static List<MethodInfo> DateCarrierEntries() =>
+        [.. typeof(CobolDate).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(m => m.ReturnType == typeof(Int128))];
+
+    /// <summary>The date entries that CANNOT leave the carrier, each with the reason its result is bounded.</summary>
+    private static readonly Dictionary<string, string> DateEntriesBoundedByTheirForm = new()
+    {
+        ["SecondsOfReal"] = "saturates by sign at a magnitude of 10^19 before landing at scale 9, so a landed value "
+                          + "is below 10^28 (the time-form screen's own sentinel, kb/Work PB3019).",
+        ["SecondsOfDec"] = "saturates by sign at a magnitude of 10^19 before landing at scale 18, so a landed value "
+                         + "is below 10^37 (its SaturatingSeconds bound).",
+        ["SecondsFromFormattedTime"] = "returns a validated time below 86,401 seconds at the format's fraction "
+                                     + "width, at most 18 digits (CONFORMANCE.md item 202): below 8.7e22.",
+    };
+
     /// <summary>Every exact-carrier entry is either boundary-pinned by name below or exempted with a reason —
     /// the completeness half, so a NEW exact function cannot ship unguarded and unnoticed.</summary>
     [Fact]
     public void EveryExactCarrierEntry_IsEitherGuardedOrExplicitlyExempt()
     {
-        string[] guarded = ["SumScaled", "RangeScaled", "MedianScaled", "MidrangeScaled", "ModScaled", "AbsScaled"];
         var entries = ExactCarrierEntries().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
 
         // 7 since kb/Work PB2627 made MaxScaled and MinScaled private helpers of RANGE and MIDRANGE.
-        Assert.True(entries.Count >= 7,
-            $"the exact-carrier entry filter found only {entries.Count} methods — it has stopped matching the "
+        AssertClosed(nameof(CobolIntrinsics), entries, floor: 7,
+            ["SumScaled", "RangeScaled", "MedianScaled", "MidrangeScaled", "ModScaled", "AbsScaled"],
+            CannotLeaveTheCarrier);
+    }
+
+    /// <summary>The same completeness half over <see cref="CobolDate"/> (kb/Work PB6560): the exact-carrier filter
+    /// reflects over <see cref="CobolIntrinsics"/> alone, and COMBINED-DATETIME's unchecked product sat in that
+    /// blind spot.</summary>
+    [Fact]
+    public void EveryDateCarrierEntry_IsEitherGuardedOrExplicitlyExempt()
+    {
+        var entries = DateCarrierEntries().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+        AssertClosed(nameof(CobolDate), entries, floor: 4, ["CombinedDatetime"], DateEntriesBoundedByTheirForm);
+    }
+
+    /// <summary>The ONE completeness check both carrier-entry sets share: every entry guarded or exempt, no claim
+    /// stale, and a floor so a filter that stops matching cannot pass vacuously.</summary>
+    private static void AssertClosed(string owner, HashSet<string> entries, int floor, string[] guarded,
+                                     Dictionary<string, string> exempt)
+    {
+        Assert.True(entries.Count >= floor,
+            $"the {owner} carrier-entry filter found only {entries.Count} methods — it has stopped matching the "
             + "family it is meant to close over, and a silent wrap could return through the gap");
 
         foreach (string name in entries)
-            Assert.True(guarded.Contains(name) || CannotLeaveTheCarrier.ContainsKey(name),
-                $"CobolIntrinsics.{name} evaluates a §2023:15.4.1 EAE on the D1 Int128 intermediate but is neither "
-                + "boundary-pinned in this file nor listed in CannotLeaveTheCarrier with the reason it cannot "
-                + "overflow. §2023:14.7.5 rule 5 makes an operation past the checked range a SIZE ERROR — never a wrap "
-                + "(kb/Work PB252: SUM returned a sign-flipped value through an untaken ON SIZE ERROR phrase).");
+            Assert.True(guarded.Contains(name) || exempt.ContainsKey(name),
+                $"{owner}.{name} returns a value on the D1 Int128 intermediate but is neither boundary-pinned in "
+                + "this file nor listed with the reason it cannot overflow. §2023:14.7.5 GR5 makes an operation "
+                + "past the checked range a SIZE ERROR — never a wrap (kb/Work PB252: SUM returned a sign-flipped "
+                + "value through an untaken ON SIZE ERROR phrase).");
 
-        foreach (string stale in guarded.Concat(CannotLeaveTheCarrier.Keys))
+        foreach (string stale in guarded.Concat(exempt.Keys))
             Assert.True(entries.Contains(stale),
-                $"{stale} is claimed here but is no longer an exact-carrier entry — this guard is stale");
+                $"{owner}.{stale} is claimed here but is no longer a carrier entry — this guard is stale");
     }
 
-    /// <summary>At the boundary every guarded entry raises the §2023:14.7.5 r5 size error, carrying the Table 13
+    /// <summary>At the boundary every guarded entry raises the §2023:14.7.5 GR5 size error, carrying the Table 13
     /// level-3 name that <c>EcEmitter</c>'s ON SIZE ERROR arm filters on.</summary>
     [Theory]
     [InlineData("SUM")]
@@ -107,6 +147,8 @@ public sealed class ExactCarrierBoundaryDriftTests
     [InlineData("MIDRANGE")]
     [InlineData("MOD")]
     [InlineData("ABS")]
+    [InlineData("COMBINED-DATETIME")]
+    [InlineData("COMBINED-DATETIME-SCALE")]
     public void AtTheBoundary_TheExactCarrierRaisesEcSizeOverflow(string which)
     {
         var e = Assert.Throws<CobolSizeError>(() => AtBoundary(which));
@@ -130,6 +172,11 @@ public sealed class ExactCarrierBoundaryDriftTests
         "MOD" => CobolIntrinsics.ModScaled(Max, -(Max - 1)),
         // -Int128.MinValue wraps to itself: the magnitude 2^127 is the one value past the carrier (kb/Work PB2698).
         "ABS" => CobolIntrinsics.AbsScaled(Int128.MinValue),
+        // §2023:15.17.4 RV1 at seconds scale 27 is read at scale 32: the last integer date (3,067,671, §2023:15.5.2)
+        // × 10^32 is 3.07e38, past the carrier's 1.7e38 — the product the exact lane formed raw (kb/Work PB6560).
+        "COMBINED-DATETIME" => CobolDate.CombinedDatetime(3067671, 0, 27),
+        // Scale 34 + 5 is past the 10^38 power table; the date is at least 1, so the value is past the carrier too.
+        "COMBINED-DATETIME-SCALE" => CobolDate.CombinedDatetime(1, 5, 34),
         _ => throw new ArgumentOutOfRangeException(nameof(which)),
     };
 
@@ -149,12 +196,16 @@ public sealed class ExactCarrierBoundaryDriftTests
         Assert.Equal(-1, CobolIntrinsics.RemScaled(-11, 5));                         // §2023:15.77.4 truncates
         Assert.Equal(Max, CobolIntrinsics.AbsScaled(Int128.MinValue + 1));           // -(2^127 - 1): the largest magnitude that fits
         Assert.Equal(Max, CobolIntrinsics.AbsScaled(Max));
+        // One scale digit inside COMBINED-DATETIME's boundary: 3,067,671 × 10^31 fits, and the seconds add exactly.
+        Assert.Equal(3067671 * Int128.Parse("10000000000000000000000000000000") + 5,
+                     CobolDate.CombinedDatetime(3067671, 5, 26));
+        Assert.Equal(1000005, CobolDate.CombinedDatetime(1, 5, 1));                 // 1 + 0.5/100000 at scale 6
     }
 
     // ── 2. Cross-aligning arms route to the SDIDI under a standard mode ────────────────────────────────────
 
     private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
 
     /// <summary>The native switch's BODY — comments stripped, bounded at its own <c>default:</c> label.</summary>
     /// <remarks>Strip EVERY <c>//</c> comment, trailing ones included: the switch's arms carry long trailing
@@ -280,20 +331,12 @@ public sealed class ExactCarrierBoundaryDriftTests
     private static readonly Regex FractionBearingIntake =
         new(@"\b(?:Arg|RawArg)\(ic,\s*\d+\)|\bAlignedArgs\(|\bRawArgPairs\(", RegexOptions.Compiled);
 
-    /// <summary>The arm labels of <c>RenderDec</c>'s expression switch — <c>"Name" =&gt;</c> and
-    /// <c>"Name" when … =&gt;</c> — read from the switch itself, bounded by its own <c>_ =&gt; null,</c>.</summary>
-    private static HashSet<string> DecArmLabels()
-    {
-        string src = RendererSource();
-        int from = src.IndexOf("return m switch", StringComparison.Ordinal);
-        Assert.True(from > 0, "IntrinsicRenderer.RenderDec no longer switches on m — this guard is blind");
-        int end = src.IndexOf("_ => null,", from, StringComparison.Ordinal);
-        Assert.True(end > from, "RenderDec's switch has no `_ => null,` arm — the scan has no end anchor");
-        string body = Regex.Replace(src[from..end], @"//[^\n]*", "");
-        return new HashSet<string>(
-            Regex.Matches(body, @"""(?<n>[A-Z0-9-]+)""\s*(?:when\b[^\n]*?)?=>").Select(m => m.Groups["n"].Value),
+    /// <summary>The functions with an SDIDI body under some arithmetic mode — <c>RenderDec</c>'s bodies, read from the carrier-body
+    /// table itself (<c>IntrinsicCarrierBodies.Rows</c>, kb/Work PB6267).</summary>
+    private static HashSet<string> DecArmLabels() =>
+        new(IntrinsicCarrierBodies.Rows.Where(r => r.Value.SdidiFor(standard: false) is not null || r.Value.SdidiFor(standard: true) is not null)
+                                       .Select(r => r.Key),
             StringComparer.Ordinal);
-    }
 
     /// <summary>The detector, shared by the guard and its self-test — a self-test against a re-typed copy of the
     /// pattern would prove nothing about the pattern actually shipped.</summary>
@@ -343,7 +386,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             $"only {scanned.Count} fraction-bearing arms found ({string.Join(", ", scanned.Order())}) — the scan "
             + "has stopped seeing the exact switch and would pass with the Dec set empty");
         Assert.True(decArms.Count >= 20,
-            $"only {decArms.Count} RenderDec arms found — the Dec-switch scan has stopped seeing the switch");
+            $"only {decArms.Count} functions with an SDIDI body found in IntrinsicCarrierBodies.Rows — the table read is blind");
         Assert.Contains("COMBINED-DATETIME", scanned);            // the arm this invariant was bought with
 
         var offenders = ArmsWithNoDecBody(exact, decArms);
@@ -353,7 +396,7 @@ public sealed class ExactCarrierBoundaryDriftTests
             + "max(receiver scale, 6) — the returned value then depends on the shape of whatever consumes it, "
             + "and under a standard mode §2023:15.4.1 r1 requires it to EQUAL the function's equivalent arithmetic "
             + "expression (kb/Work PB620: COMBINED-DATETIME(1, WS-S + 0) lost two digits where "
-            + "COMBINED-DATETIME(1, WS-S) did not). Give the function a RenderDec arm over a `…Dec` body. "
+            + "COMBINED-DATETIME(1, WS-S) did not). Give the function an SDIDI body (a `…Dec` body) in its IntrinsicCarrierBodies row. "
             + "Offenders: " + string.Join(", ", offenders));
     }
 
@@ -391,16 +434,16 @@ public sealed class ExactCarrierBoundaryDriftTests
             $"only {unary.Count} unary arms found ({string.Join(", ", unary.Order())}) — the scan has stopped seeing the exact switch");
         foreach (string arm in unary)
         {
-            bool routed = IntrinsicRenderer.EquivalentExpressionUnaryArms.Contains(arm);
+            bool routed = IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(arm);
             bool exempt = UnaryArmsWithNoEquivalentExpression.Contains(arm);
             Assert.True(routed ^ exempt,
                 $"the unary arm {arm} is " + (routed ? "both routed and exempt" : "neither routed nor exempt")
                 + ": under ARITHMETIC IS STANDARD-DECIMAL a function whose returned value is an equivalent arithmetic "
                 + "expression (§2023:15.4.1 r1) reads its argument as an SDIDI operand, which ROUNDS past 34 digits "
-                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicRenderer.EquivalentExpressionUnaryArms with a RenderDec arm, or "
+                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicCarrierRules.EquivalentExpressionUnaryArms with an SDIDI body in its IntrinsicCarrierBodies row, or "
                 + "name it in UnaryArmsWithNoEquivalentExpression with the clause that gives it no expression (kb/Work PB2965).");
         }
-        foreach (string arm in IntrinsicRenderer.EquivalentExpressionUnaryArms)
+        foreach (string arm in IntrinsicCarrierRules.EquivalentExpressionUnaryArms)
         {
             Assert.Contains(arm, unary);                                // the set is not stale
             Assert.Contains(arm, DecArmLabels());                       // and the routed body exists
@@ -413,7 +456,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     public void ThePureSelectionArms_AreNotRoutedByTheirArgumentLift()
     {
         foreach (string sel in new[] { "MAX", "MIN", "ORD-MAX", "ORD-MIN", "INTEGER" })
-            Assert.False(IntrinsicRenderer.EquivalentExpressionUnaryArms.Contains(sel),
+            Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
                 $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
                 + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so its argument is not an SDIDI operand and is not rounded (kb/Work PB2965)");
     }

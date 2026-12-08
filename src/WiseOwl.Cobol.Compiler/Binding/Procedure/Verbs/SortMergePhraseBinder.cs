@@ -176,10 +176,10 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
             // n bytes, n the minimum record size — for ANY record, so a key that follows a variable-length member is
             // measured at its furthest reach (every preceding member at its maximum). ⛔ The minimum is the file's
-            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.RecordSizeRange, which sizes a format 3 record at its maximum at 85, §1985:VII.3.8.4 GR15), and the rule applies to
+            // (§2023:13.18.43.4 GR9 when the RECORD clause states none — FileModel.SpecifiedMinRecordSize; at 85 the smaller of a format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14, kb/Work PB6682, PB6770), and the rule applies to
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it used to fire only when a RECORD clause wrote integer-2.
-            if (file.RecordSizeVaries && file.RecordSizeRange.Min is var min && win.MaxEnd > min)
+            if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
                 ctx.Edition.Error(DiagnosticCatalog.SortKeyBeyondMinimumRecord, $"SORT/MERGE key '{WrittenSource.Of(dref)}' "
                     + (win.FollowsVariable
                         ? $"follows a variable-length member of record '{root.CobolName}' and can reach byte {win.MaxEnd}"
@@ -231,7 +231,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
 
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(ctx.Edition, c.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), c.cobolWord(),
-            "SORT/MERGE COLLATING SEQUENCE", clauses.Format);
+            "SORT/MERGE COLLATING SEQUENCE", clauses.Format, ConstructRegistry.Row(Constructs.SortCollatingNational2002));
         // The written names are the phrase's §2023:8.3.2.2 uses (kb/Work PB3153); the screens below read the definitions.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) ctx.Data.SpecialNames.UseAlphabetName(word);
 
@@ -241,7 +241,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         // BOTH slots ask the ONE class test the PROGRAM COLLATING SEQUENCE and the file COLLATING SEQUENCE clauses
         // ask (SpecialNamesBinder.CollatingAlphabetFault, kb/Work PB1082) — SORT states the rules as SR1/SR2, MERGE as SR5/SR6,
         // and each message cites the bound verb's own rule (SortCollatingClauses).
-        NationalAlphabetDef? nat = pcs.National;
+        AlphabetDef? nat = pcs.National;
         if (natWord is not null)
         {
             var natAlphabet = ctx.Data.SpecialNames.WrittenAlphabet(natWord);
@@ -249,7 +249,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 ctx.Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, SpecialNamesBinder.CollatingAlphabetViolation("SORT/MERGE COLLATING SEQUENCE",
                     natAlphabet.Name, national: true, natFault, clauses.National));
             else if (natAlphabet.National is { } def)
-                nat = def.IsIdentity ? null : def;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
+                nat = def.NonIdentity;   // GR5a — an identity national alphabet (NATIVE/UCS-4) ⇒ native
         }
 
         // Alphabet-name-1 (alphabetic/alphanumeric keys, GR5a); a FOR NATIONAL-only phrase leaves the
@@ -267,7 +267,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             return (SortCollation.Native, BoundRejected.Reported(ctx.Edition));
         }
         // GR5a — the statement's own sequences (an identity alphabet ⇒ native, no carrier emitted).
-        return (new SortCollation(alnumDef.IsIdentity ? null : alnumDef, nat), null);
+        return (new SortCollation(alnumDef.NonIdentity, nat), null);
     }
 
     /// <summary>The clauses the bound verb states its COLLATING SEQUENCE phrase under: the general format that prints

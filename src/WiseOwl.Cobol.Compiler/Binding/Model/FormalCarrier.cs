@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the method (DESIGN-backend-abstraction §1.2: a local is referenced by its identity, never its name). Each arm makes its
 /// own access-path root (<see cref="Root"/>), so <c>PlaceBuilder.AddRoot</c> asks the carrier and never the arm.
 /// </summary>
-public abstract record FormalCarrier
+public closed record FormalCarrier
 {
     private FormalCarrier() { }
 
     /// <summary>The root of every access path through the carrier, carrying the formal's *-ARG-OMITTED
     /// <paramref name="guard"/> (kb/Work PB971); the next step is the storage the carrier designates,
-    /// <see cref="CarrierValueSegment"/>.</summary>
-    public abstract RootSegment Root(OmittedFormalGuard? guard);
+    /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/> (kb/Work PB6869).</summary>
+    public abstract RootSegment Root(OmittedFormalGuard? guard, DataItem item);
 
     /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER (kb/Work PB3213): Uid-keyed, never positional (kb/Work
     /// PB1009), for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
@@ -37,7 +37,7 @@ public abstract record FormalCarrier
     public sealed record Member(string MemberClrName) : FormalCarrier
     {
         /// <inheritdoc/>
-        public override RootSegment Root(OmittedFormalGuard? guard) => new RootFieldSegment(MemberClrName, guard);
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => RootFieldSegment.CarrierPointerTo(this, item, guard);
     }
 
     /// <summary>The METHOD arm: the method's carrier local, <paramref name="Carrier"/> (<c>OoFormal.Carrier</c>, a
@@ -45,6 +45,6 @@ public abstract record FormalCarrier
     public sealed record Local(MethodLocal Carrier) : FormalCarrier
     {
         /// <inheritdoc/>
-        public override RootSegment Root(OmittedFormalGuard? guard) => new LocalRootSegment(Carrier, guard);
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => LocalRootSegment.CarrierPointerTo(Carrier, item, guard);
     }
 }

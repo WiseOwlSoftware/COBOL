@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
 /// <summary>
 /// The CLDR LOCALE LOADER: finds and parses the CLDR collation data of a locale — from a site directory
-/// (<c>COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
+/// (<c>WISEOWL_COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
 /// mirror), else from the pack of CLDR release files embedded in this assembly
 /// (<c>Collation/CLDR/Data/cldr-collation.zip</c>, built by <c>scripts/collation/pack-cldr-collation.py</c> from the
 /// pinned <c>data/unicode/cldr/</c>) — and resolves WHICH collation of which file a locale tag means
@@ -30,7 +30,7 @@ public static class CldrLocaleLoader
     public const string PackResourceName = "Collation/CLDR/Data/cldr-collation.zip";
 
     /// <summary>The environment variable naming a directory of site CLDR collation files (<c>&lt;tag&gt;.xml</c> or <c>.json</c>).</summary>
-    public const string EnvDirectory = "COBOL_CLDR_DIR";
+    public const string EnvDirectory = "WISEOWL_COBOL_CLDR_DIR";
 
     private static readonly Lazy<Pack> s_pack = new(Pack.Load, LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly ConcurrentDictionary<string, FileRead> s_cache = new(StringComparer.OrdinalIgnoreCase);
@@ -182,8 +182,8 @@ public static class CldrLocaleLoader
         return (dirs.Count == 0 ? "no site directory" : "site directories " + string.Join(", ", dirs)) + $"; embedded CLDR {PackRelease} pack ({PackLocales.Count} files)";
     }
 
-    /// <summary>Forget every parsed file. Reached only through <see cref="CollationEngine.ClearLocaleCache"/>, the one
-    /// public reset, which also forgets the tables built from them (kb/Work PB6428: a second public reset forgot the files
+    /// <summary>Forget every parsed file. Reached only through <see cref="Locale.LocaleCollationResolver.ClearLocaleCache"/>, the
+    /// one public reset, which also forgets the tables built from them (kb/Work PB6428: a second public reset forgot the files
     /// and kept the tables).</summary>
     internal static void ClearCache() => s_cache.Clear();
 

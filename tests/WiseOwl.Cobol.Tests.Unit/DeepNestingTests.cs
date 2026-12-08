@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Lowering.DataDivision;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -75,7 +75,7 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         GroupImageCodec.Observer.Value = codecs.Add;   // AsyncLocal: only this test's own compilation reports here
         try
         {
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"vdeep{depth}.dll"), SourceFormat: TestSourceFormat.Inline));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"vdeep{depth}.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Errors)}");
         }
         finally { GroupImageCodec.Observer.Value = null; }
@@ -110,7 +110,7 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         PhysicalModel.Observer.Value = models.Add;   // AsyncLocal: only this test's own compilation reports here
         try
         {
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"deep{depth}.dll"), SourceFormat: TestSourceFormat.Inline));
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"deep{depth}.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Errors)}");
         }
         finally { PhysicalModel.Observer.Value = null; }

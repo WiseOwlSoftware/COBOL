@@ -305,7 +305,7 @@ no parse alternative reads (kb/Work PB4090).
   identity, the party's role (server or requestor), the server's name or the requestor run unit's identity, and the
   message's serial number. NULL is the value with no party.
 - **`StorageForm.MessageTagRef`** (`Binding/Model/StorageForm.cs`): zero image width, not a character image;
-  `StorageFormPass.BaseElementary` maps the category to it and `StorageElementType` renders `MessageTag`.
+  `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.Carrier` renders `MessageTag`.
 - **`Place.SlotWindow.CarriedBySlot`** gains `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
   SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one (kb/Work PB4772) carries it as the record's leaf vector
@@ -387,14 +387,14 @@ binds through its existing arms (§2.3), and its "no elementary item can reach t
 
 ### 4.4 Code generation
 
-`MessagingEmitter` (`CodeGen/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
+`MessagingEmitter` (`Lowering/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
 outcome back through the ordinary channels:
 
-- The message is identifier-1 as a file record is sent: its image, `OperandText.RecordAreaImage(place)`, and beside it
-  its extent table, `OperandText.RecordAreaExtents(place)`, decided by the same predicate. A national item sends two
+- The message is identifier-1 as a file record is sent: its image, `RecordAreaImage.Of(place)`, and beside it
+  its extent table, `RecordAreaImage.Extents(place)`, decided by the same predicate. A national item sends two
   positions per character. A variable-length group (one with an OCCURS DYNAMIC table, which SEND SR3 and RECEIVE SR2
   leave legal) sends its contiguous image at its current extent, and that image "carries no marker of where a dynamic
-  member ends" (`OperandText.cs#RecordAreaExtents`), so its `RecordExtents` table travels with it through the API, the
+  member ends" (`RecordAreaImage.cs#Extents`), so its `RecordExtents` table travels with it through the API, the
   `GRANT` and `REPLY` frames and the receiver's store, as it travels through a file frame. Every other identifier-1
   sends no table. The message-tag slots of a strongly-typed identifier-1 travel beside the image
   (`SlotWindow.MembersOf`).
@@ -678,8 +678,8 @@ EC-MCS-IMP. The requestor releases the lock, closes and deletes `n/<r>`, and con
 
 `ServerActivation.Run` does the lock and the second enumeration; `ServerActivation.Launch` does the rest and is the one launch (the conformance suite's `servers` field uses it, Q9).
 `start` is a command line or an array of the program and its arguments; the process gets no standard input, and its standard output and error are drained into the log
-while the start is awaited and for as long as its pipes last. The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
-`WISEOWL_COBOL_MCS_LOG`, appended (`ServerLog`: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
+while the start is awaited and for as long as its pipes last. **The wait for the start uses no thread-pool thread (kb/Work PB6793) and has one order (kb/Work PB6828):** each pipe's drain runs on a dedicated thread (`MessagingThreads.Start`), and the calling thread itself waits for the notification (`ServerActivation.AwaitNotification`): it polls the listener in 20 ms slices and takes the connection itself, with no accept thread to race. The command's end is read before the listener's backlog, so a server that connects and ends at once (its connection is already queued when its end is seen) is a started server, and a command that ends with nothing queued is a failed start; the kill is looked at between slices (`ServerActivationTests` start servers while every pool thread is blocked, and kill a requestor whose server never notifies). The log is the started run unit's own: the process entry (`StandardStreams.EnsureUtf8`) sends the console to
+`WISEOWL_COBOL_MCS_LOG`, appended (`SharedAppendLog`, the runtime's one multi-writer diagnostic log: every writer positions at the end before each write, which .NET's `FileMode.Append` does not), so a server that outlives its requestor never writes to a closed pipe. A requestor killed during the wait ends the wait (`MessagingPeer.Abort`)
 and the launched process is killed; one whose server has published leaves it running.
 
 ### 5.5 The peer, its pumps and partner death
@@ -697,34 +697,41 @@ from outside the run unit and has no budget of its own, so `McsSocketDirectory.E
 fails at the start answers as §5.4 says (the first RECEIVE that needs a requestor is EC-MCS-IMP), and the server connects to no notify socket,
 because the connection says that the listener is published.
 
-The protocol stays single-threaded. Each `PeerLink` runs one thread-pool read pump, an awaited loop (`McsFrame.ReadAsync`)
-that holds no thread while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
-to the transport's event queue; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
+The protocol stays single-threaded. Each `PeerLink` runs one read pump on a dedicated thread (`MessagingThreads.Start`), a loop over `McsFrame.Read`
+that polls its socket in 250 ms slices while its peer is silent, and posts a `FrameReceived` per frame and one `LinkLost` when the stream ends,
+to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread; a retry after a writable answer that finds the socket unconnected, Linux's answer to a full AF_UNIX backlog, waits out its slice, so no attempt spins), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (kb/Work PB6798: a stopped or hung listener leaves its backlog full).
+**No transport call waits on the thread pool (kb/Work PB6789):** a run unit's own blocking work can hold every pool thread, the pool adds one
+only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
+SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;
+`MessagingPeerTests.ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere` blocks the pool and runs the exchange).
+A link or listener costs one thread, never a pool thread, and the threads are background threads; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
 touch no protocol state; only the run unit's thread runs the protocol and writes. `MessagingPeer` runs a statement by starting
 it and then taking, in this order, the answers owed to its own actions, the transport's events (decoded by
 `MessagingPeer.Decode`, which closes a link whose frame does not decode) and the deadlines that have passed, until the
 protocol completes it; events that arrived between statements are taken before the next begins. The pumps keep a server's
 reply from blocking on a busy requestor, at the price that unreceived replies stay in the requestor's memory. A bell's accept
-loop reads one `Ring` from each connection on its own task with a five-second limit, so a stalled connection costs a pending
+loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
 read and never the accept loop. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
 thread (the run unit's kill cancels the wait), and a failure that is not the command's own end answers `ActionFailed`, EC-MCS-IMP. The peer reads `mcs.json`'s `servers`
-once when it starts (`ServerDefinitions.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
+once when it starts (`ServerDefinitions.Read`, through the one reader of the file, `McsDefinitionsFile.Read`; `MessagingSettings.Definitions` replaces it for a host or a test), and an unusable file is a start failure, EC-MCS-IMP at the first statement.
 
 `LinkEnded` is a zero-byte read or any `SocketException`. `Socket.Receive` returns zero "only if zero bytes were requested
 or if no more bytes are available because the peer socket performed a graceful shutdown". That the OS closes a killed
 process's sockets so its peer reads end-of-stream or a reset is unverified from documentation, for Windows AF_UNIX above
 all, and S0 decides it first. Exactly once, as programs see it, follows from `ACK` preceding the server's return.
 
-**A read the OS leaves pending (kb/Work PB6486).** The end can reach the socket and not the read waiting on it. Under a full
-Unit host's load a requestor's receive on Windows AF_UNIX stayed `STATUS_PENDING` for good after its server was killed, while
-`Poll` reported the socket readable with nothing available (its peer gone), so no `LinkLost` was posted and a RECEIVE with no
-CONTINUE AFTER waited for ever. So a statement's wait is bounded by `MessagingPeer.RearmInterval` (one second, on the wake's own
-wait, since it is no COBOL deadline): each interval that passes with nothing taken calls `SocketTransport.RearmReads`, which
-cancels every link's pending read (`PeerLink.Rearm`), and the pump issues the same read again into the same buffer. A read
-that did not complete transferred nothing, so no byte of a frame is lost (`McsFrame.ReadAsync` takes the pump's read as a
-function and keeps what it has filled); a stream that has ended answers the read issued again with its end at once, and a live
-one waits as before. The cost is one cancelled and reissued read per link per second of a waiting statement.
+**No read is left pending (kb/Work PB6486, PB6800).** The end can reach the socket and not a receive waiting on it. Under load,
+an asynchronous receive on Windows AF_UNIX can stay `STATUS_PENDING` for good after its peer is killed, while `Poll` reports the
+socket readable with nothing available (its peer gone); a pump waiting on that receive would post no `LinkLost`, and a RECEIVE with
+no CONTINUE AFTER would wait for ever. So the pump issues no receive that can wait: its read (`PeerLink.ReadWhenReadable`) is a `Socket.Poll`
+of at most 250 ms, repeated while the socket is silent, and then a read of at most the bytes the socket holds (`Socket.Available`),
+which completes at once; readable with nothing held is the stream's end. Every poll asks the OS afresh, so a link's end is posted
+within one slice, on the pump's own thread, whatever the thread pool is doing, and a statement's wait (`MessagingPeer.Run`) needs no
+bound of its own: it waits on the wake, which every post signals. A frame that arrives in pieces is assembled across reads
+(`McsFrame.Read` takes the pump's read as a function and keeps what it has filled).
+`MessagingPeerTests.AServerKilledWhileEveryThreadPoolThreadIsBlockedElsewhereIsAbnormalTerminationAtTheRequestor` kills a server
+with every pool thread held.
 
 ### 5.6 Run-unit end
 
@@ -752,7 +759,7 @@ public readonly record struct MessageOutcome(bool Successful, MessageTag Tag, st
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds);
 ```
 
-`extents` is `OperandText.RecordAreaExtents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
+`extents` is `RecordAreaImage.Extents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
 with the received message, which the emitter hands to `PlaceRenderer.WriteVarGroupContiguous` for a variable-length
 identifier-1.
 
@@ -816,7 +823,9 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
 
 Nothing else is shared: no session, state, lock, thread or process. `RunUnit.MessageControl` stays the communication
 facility's and `RunUnit.Messaging` is this one's; under 2023 `--permissive` both run in one run unit independently. Each
-reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`.
+reads its own members of `mcs.json`; `MessageStoreState.FromDefinitions` reads its four by name and ignores `servers`. The file itself is read by one
+mechanism for both, `McsDefinitionsFile.Read` (kb/Work PB6553): its text is UTF-8 or what its byte order mark names, comments are skipped, an object
+that names a member twice is refused, and the top level is an object, so the two facilities never disagree about whether the file is usable.
 
 ## 7. Tests
 

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.51.3-2",
+ "rule-digest": "e0022846c128",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#StandardArgumentKeepsAllDigits",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.51.3 RV2: MIN (B * 100 + 9, B * 100) returns the leftmost of two equal 32-digit items: less B * 100 it is 0."
+}

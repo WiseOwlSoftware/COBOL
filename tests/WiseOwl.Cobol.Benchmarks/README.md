@@ -111,7 +111,7 @@ entry at all — UTS #10 Table 16 implicit weights), Hangul (decomposed to conjo
 | Benchmark | What it exercises |
 |---|---|
 | `Compare_MixedLocaleStrings` | The corpus under the root order. |
-| `Compare_MixedLocaleStrings_SpanishTailored` | The same corpus through `CollationEngine.ForLocale("es-ES")`. A tailoring is a **new table**, not an indirection over the root one (`Collation/README.md` §5), so this should track the root closely. `"año"`/`"ano"` is the pair that moves: level 2 under the root order, level 1 under the tailoring. |
+| `Compare_MixedLocaleStrings_SpanishTailored` | The same corpus through `LocaleCollationResolver.ForLocale("es-ES")`. A tailoring is a **new table**, not an indirection over the root one (`Collation/README.md` §5), so this should track the root closely. `"año"`/`"ano"` is the pair that moves: level 2 under the root order, level 1 under the tailoring. |
 | `Baseline_Ordinal_MixedStrings` | **Baseline.** UTF-16 code-unit order. |
 | `Baseline_IcuInvariant_MixedStrings` | The host's ICU — the fairest like-for-like in this file, since ICU also has real work to do here. |
 
@@ -572,7 +572,7 @@ parent's in parentheses. Allocated bytes per full compile:
 Reading them: two probe runs of the branch split the `None` cost (temporary switches, reverted): with neither the directives nor
 the PDB the full compile is the parent's (IX113A 170.30, NC218A 97.05 MB); the directives alone are most of it (IX113A 185.06,
 NC218A 112.60 MB: Roslyn's handling of a directive pair per statement), and the PDB the rest. Reading each line's first sequence
-point without a parse (`CodeWriter.SimpleStatement`) did not move the `None` row, so the cost is Roslyn's, not the classifier's.
+point without a parse (`CodeWriter.SimpleStatement`, now `LexicalLine`) did not move the `None` row, so the cost is Roslyn's, not the classifier's.
 Both are the design's decided mechanism (section 6.9: every compilation carries COBOL sequence points and a PDB, which a debugger
 needs whether or not a listing is asked), so section 9's `None` budget now names them with this measurement. The `All` row is over
 its 25 % budget: kb/Work PB5941 (the IL instructions of the object-code section); the first build of the section decoded each

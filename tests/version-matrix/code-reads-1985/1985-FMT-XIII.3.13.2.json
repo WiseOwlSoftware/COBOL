@@ -112,5 +112,12 @@
   "evidence": "Probe gi1.cob at --std 85 (run gi1-001). Clause-order and entry-shape forms the reader did not try: 'GROUP INDICATE COLUMN 1 ...' on an entry with no data-name (GROUP right after the level-number), 'COLUMN 5 GROUP PIC X(2) VALUE' (bare GROUP after COLUMN), and 'NAMED-GI PIC X SOURCE K COLUMN 8 GROUP INDICATE' (the clause last). All compile and run. The report bytes are 'AAA GI 1 AAA' / '         BBB' / 'BBB GI 2 BBB': each indicated item prints on the first detail and again after the control break on K, and is blank otherwise (§1985:XIII.3.13.4 GR1 a., c.). The reader already probed the malformed arrangements as refused. cite.py: 'OK  §1985:XIII.3.13.4 GR1  (3.13.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+   "digest": "48cf95d037e0bab4cca8be2d8b59ec9431997301a76e9640424d3e0ea44a52b1"
+  }
+ ]
 }

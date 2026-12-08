@@ -80,7 +80,7 @@ public abstract class SequentialCommitControlHarness
         internal bool Commit()
         {
             int before = _medium?.Operations ?? 0;
-            bool ok = Reg.Commit() is null;
+            bool ok = Reg.Transactions.Commit() is null;
             if (ok && !Told)
             {
                 Told = true;
@@ -94,7 +94,7 @@ public abstract class SequentialCommitControlHarness
         }
 
         /// <summary>ROLLBACK: true when it completed.</summary>
-        internal bool Rollback() => Reg.Rollback() is null;
+        internal bool Rollback() => Reg.Transactions.Rollback() is null;
     }
 
     /// <summary>A status the row requires: '30' is the fatal condition (<see cref="Fatal"/>); anything else must be
@@ -182,7 +182,7 @@ public abstract class SequentialCommitControlHarness
                         try { program(u); }
                         catch (Fatal) { fatal = true; _ = u.Rollback(); }   // item 8's unconditional ROLLBACK; the program ends
                         told = u.Told;
-                        u.Reg.EndTransactions(abnormal: fatal);
+                        u.Reg.Transactions.EndTransactions(abnormal: fatal);
                         u.Reg.CloseAll();
                     }
                     catch (Exception) when (medium.Fired && fault != FaultHostMedium.Fault.Refuse) { told = u.Told; }   // the run unit died
@@ -786,7 +786,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Assert.Equal("51", reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null));
             Assert.Equal("52", reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.Forever, 0, page: null));
             Assert.Equal(0, pauses);
-            Assert.Null(reg.Commit());
+            Assert.Null(reg.Transactions.Commit());
             Ok(reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.CloseAll();
             Assert.Equal("C1C2X3G3", File.ReadAllText(f, Encoding.Latin1));
@@ -840,7 +840,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Assert.Equal("61", reg.Status("H"));
             Assert.Equal("62", reg.DeleteFile("H", FileRetryKind.Forever, 0));
             Assert.Equal(0, pauses);
-            Assert.Null(reg.Commit());
+            Assert.Null(reg.Transactions.Commit());
             reg.OpenShared("H", FileOpenMode.Extend, hasSharingOverride: false, FileSharing.AllOther, FileRetryKind.Forever, 0,
                 OpenTapePhrase.None, f, assignDynamic: false, page: null);
             Ok(reg.Status("H"));
@@ -1081,7 +1081,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             var b = new Unit(f, covered: true);
             Ok(b.Open(FileOpenMode.Extend));
             Ok(b.Write("X2"));
-            b.Reg.EndTransactions(abnormal: true);
+            b.Reg.Transactions.EndTransactions(abnormal: true);
             b.Reg.CloseAll();
             Assert.Equal("C1X1", File.ReadAllText(f, Encoding.Latin1));
             AssertNoLitter(f);
@@ -1102,7 +1102,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
 
     /// <summary>⛔ A TRANSACTION WHOSE ROLLBACK THE MEDIUM REFUSED IS NEVER COMMITTED (review finding R1-3 of kb/Work PB3340;
     /// §2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement"</i>; design 2.2.2.7,
-    /// the keyed rule of 2.2.1.10 (5) in its one place, <c>FileRegistry.CommitHolder</c>): C1C2 replaced by an OPEN OUTPUT (the
+    /// the keyed rule of 2.2.1.10 (5) in its one place, <c>TransactionCoordinator.CommitHolder</c>): C1C2 replaced by an OPEN OUTPUT (the
     /// capture), X1 written, CLOSE, and a ROLLBACK whose restore the medium refuses at the copy of the before file into F, which
     /// its truncation has already emptied ('30'; the program does not test it). The run unit's normal termination (its implicit
     /// COMMIT, §2023:14.6.11 GR1) or a program COMMIT is refused while the rollback is owed — the COMMIT '30', the file's name returned —
@@ -1124,16 +1124,16 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(u.Write("X1"));
             Ok(u.Close());
             refuse = true;
-            Assert.Equal(Unit.N, u.Reg.Rollback());
+            Assert.Equal(Unit.N, u.Reg.Transactions.Rollback());
             Assert.Equal("30", u.Reg.Status(Unit.N));
             refuse = false;
             Assert.Equal("", File.ReadAllText(f, Encoding.Latin1));   // the restore stopped after its truncation: the rollback is owed
             if (next == "commit")
             {
-                Assert.Equal(Unit.N, u.Reg.Commit());   // refused before it touches the medium
+                Assert.Equal(Unit.N, u.Reg.Transactions.Commit());   // refused before it touches the medium
                 Assert.Equal("30", u.Reg.Status(Unit.N));
                 Assert.Equal("", File.ReadAllText(f, Encoding.Latin1));
-                Assert.Null(u.Reg.Rollback());          // the owed rollback, run again, restores
+                Assert.Null(u.Reg.Transactions.Rollback());          // the owed rollback, run again, restores
                 Assert.Equal("C1C2", File.ReadAllText(f, Encoding.Latin1));
             }
             u.Reg.CloseAll();   // the implicit COMMIT of a normal termination: refused while owed, and the ROLLBACK it falls back on restores
@@ -1164,13 +1164,13 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(u.Write("X1"));
             Ok(u.Close());
             refuse = true;
-            Assert.NotNull(u.Reg.Rollback());
+            Assert.NotNull(u.Reg.Transactions.Rollback());
             u.Reg.ReleaseCommitControl(Unit.N);
-            Assert.NotNull(u.Reg.Rollback());
+            Assert.NotNull(u.Reg.Transactions.Rollback());
             Assert.Contains("aux f.dat", medium.Log);   // the second rollback reached F through a handle opened for it
             Assert.Equal(0, medium.LiveAuxiliaryHandles);
             refuse = false;
-            Assert.Null(u.Reg.Rollback());
+            Assert.Null(u.Reg.Transactions.Rollback());
             Assert.Equal(0, medium.LiveAuxiliaryHandles);
             Assert.Equal("C1C2", File.ReadAllText(f, Encoding.Latin1));
             u.Reg.CloseAll();

@@ -153,6 +153,37 @@ public sealed class ListingDataMapTests : IDisposable
 
     private static (int?, int?, int?) Sizes(ListingDataItem item) => (item.Offset, item.Length, item.Bytes);
 
+    /// <summary>Drift (kb/Work PB6325): the data map is numbered once. Its items are numbered 1 to n in the order listed, and each
+    /// name the cross-reference links to the data map (<see cref="ListingSymbol.DataItem"/>) links to the item of its own name
+    /// declared on its own definition line, every named item linked exactly once: the data map's ids and the numbering the
+    /// cross-reference reads are one numbering, over every kind the data map lists (a file record, a constant, a group, a table,
+    /// an index-name, a condition-name, a REDEFINES and a RENAMES entry, a nested program's item, a CAPACITY register).</summary>
+    [Fact]
+    public void TheDataMapsIds_AreTheNumberingTheCrossReferenceLinks()
+    {
+        string[] source =
+        [
+            .. Source.Take(21),
+            "       01 TD-G.",
+            "          05 TD OCCURS DYNAMIC CAPACITY IN TD-CAP PIC X.",
+            .. Source.Skip(21),
+        ];
+        var listing = Compile(ListingSectionSet.Of(ListingSection.Source, ListingSection.Programs, ListingSection.DataMap,
+            ListingSection.CrossReference), source).Listing!;
+        var map = Assert.IsType<ListingDataMap>(listing.DataMap);
+        var symbols = Assert.IsType<ListingCrossReference>(listing.CrossReference).Symbols;
+        Assert.Equal(Enumerable.Range(1, map.Items.Count), map.Items.Select(i => i.Id));
+        Assert.Contains(map.Items, i => i.Name == "TD-CAP" && i.Implicit);
+        var linked = symbols.Where(s => s.DataItem is not null).ToList();
+        Assert.All(linked, s =>
+        {
+            var item = map.Items[s.DataItem!.Value - 1];
+            var defined = s.References.Where(r => r.Use == ListingUse.Defined).Select(r => r.Line).SingleOrDefault();
+            Assert.Equal((s.Name, defined), (item.Name, defined is null ? null : item.Line));
+        });
+        Assert.Equal(map.Items.Where(i => i.Name != "FILLER").Select(i => i.Id).Order(), linked.Select(s => s.DataItem!.Value).Order());
+    }
+
     /// <summary>Section 6.5: a bound program's attributes join the program map: DMAP is INITIAL (its PROGRAM-ID says so), INNER
     /// is not; each is externalized under its own name (no AS phrase) and names the .NET type it became.</summary>
     [Fact]

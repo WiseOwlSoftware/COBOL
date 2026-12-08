@@ -65,5 +65,22 @@
   "evidence": "Probes under refute-1985-088/src at --std 85 test the refusal half the reader did not try: a statement's scope ended by the period, followed by its explicit terminator. p3a (IF A = 1 DISPLAY 'IN-IF'. END-IF.) was refused with COBOL0306 'END-IF appears without a matching IF statement'. p3c (EVALUATE ... WHEN 1 DISPLAY 'W1'. END-EVALUATE.) was refused with COBOL0306. p3b (an inline PERFORM whose body ends with a period before END-PERFORM) was refused with COBOL2269. p3d ran a period that ends three nested IFs, and a nested IF/ADD ON SIZE ERROR inside an inline PERFORM inside an IF ... ELSE; it printed P-SIZE, P-AFTER-PERF, P-NEXT, NEST3, P-END (no -WRONG line). cite.py: OK §1985:IV.4.4.4 GR1 the text is in GR1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#sentence",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sentence",
+   "digest": "4d9d335e779232331062ee70b3e8dbf4c0e3f21d22ab16ca4e62a2eda28d8aa3"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#statementBlock",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+   "digest": "0971b62d5800ad323cf3562ed8bf5e1399b0ed0fc05613e1944ccd50a1dcafd9"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#conditionalPhrases",
+   "to": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+   "digest": "f79c3aef9f2b58822526edae19a5d4aa9d08358fc81c51d7ca1f1b61783472fe"
+  }
+ ]
 }

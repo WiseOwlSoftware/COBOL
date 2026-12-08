@@ -146,7 +146,7 @@ wherever `functionCall` is one (kb/Work PB428). Its parenthesis pair, when writt
 The set of tokens that are keywords in context but legal user-defined words elsewhere is maintained in
 **three** physically separate places that must agree by hand:
 - lexer `_dataNameTokens` HashSet — `Core/CobolLexer.g4:30-72` (drives SUBSCRIPT-mode entry);
-- parser `cobolWord` rule — `CobolParserCore.g4:26-73` (admits the word in a name slot);
+- parser `cobolWord` rule — `Core/CobolWords.g4#cobolWord`, generated (admits the word in a name slot);
 - compiler `ReservedWords` table — `src/WiseOwl.Cobol.Compiler/Validation/ReservedWords.Table.cs` (the §2023:8.9
   reserved-word funnel).
 The comment at `CobolLexer.g4:20-21` literally instructs the maintainer to hand-mirror the two grammar
@@ -291,23 +291,29 @@ Key decisions, each expanded below:
 ### 3.1 Grammar fragment factoring (unchanged shape, corrected membership)
 
 The two generated units stay: `Grammar/Core/CobolLexer.g4` (lexer) and `Grammar/CobolParserCore.g4`
-(parser). The parser keeps importing Core fragments, but the import list is corrected:
+(parser). The parser grammar is the compilation-group skeleton ("A structured compilation group consists of zero, one, or
+more compilation units", §2023:10.1: `compilationUnit`, `compilationGroup`, `programUnit`, `nestedProgram`,
+`endProgramHeader`) and the import list, and nothing else; every other rule lives
+in the fragment of the clause or statement whose general format defines it (DESIGN-architecture-review §8.4, the
+regroup of kb/Work PB2410), and no rule name is defined in two files (`GrammarRuleUniquenessDriftTests`):
 
 ```
-import CobolExpressions, CobolData, CobolSpecialNames, CobolReportWriter,
-       CobolIO, CobolControlFlow, CobolOO, CobolScreen;
+import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
+       CobolControlFlow, CobolOO, CobolScreen, CobolDeclined, CobolCommunication, CobolWords;
 ```
 
-`CobolExtensionsJsonXml` is **removed from the import list** (D5). Fragment responsibilities are re-stated as
-a one-line banner at the top of each fragment (there is currently no per-fragment ownership note):
+`CobolExtensionsJsonXml` is **removed from the import list** (D5). Each fragment states what it owns in a banner
+at its top:
 
 | Fragment | Owns | Version-gated content (construct-id annotated; gated by the pass) |
 |---|---|---|
-| `CobolExpressions.g4` | arithmetic/condition/boolean tiers, FUNCTION calls, literals | boolean operator tiers (2002), XOR (2023) |
+| `CobolIdentification.g4` | the identification division ("The identification division identifies the program", §2023:11.1): its header, PROGRAM-ID/FUNCTION-ID, the OPTIONS paragraph, the obsolete comment-entry paragraphs | the header-optional unit (2002), OPTIONS (2002) |
+| `CobolEnvironment.g4` | the environment division: its header, the configuration section (SOURCE-COMPUTER, OBJECT-COMPUTER, REPOSITORY) and SPECIAL-NAMES with ALPHABET/CLASS/CURRENCY ("the SPECIAL-NAMES paragraph, which provides a means for specifying the currency sign", §2023:12.3.1) | REPOSITORY (2002), FOR NATIONAL (2002) |
+| `CobolProcedure.g4` | the procedure division ("contains statements that are to be executed", §2023:14.1): its header, declaratives, sections, paragraphs, sentences, the statement dispatcher, the shared arithmetic rules, the nucleus statements (ADD … COMPUTE, MOVE, CALL, ENTRY, ENTER, CANCEL, SET, ALLOCATE, FREE, ACCEPT, DISPLAY, GOBACK, RAISE, RESUME) | RAISE/RESUME/RAISING (2002) |
+| `CobolExpressions.g4` | arithmetic/condition/boolean tiers, FUNCTION calls, literals, the identifiers ("Additional forms of reference are identifiers and condition-names", §2023:8.4.1: data reference, qualification, subscripts, reference modification, address-identifiers, receiving forms, object references) | boolean operator tiers (2002), XOR (2023) |
 | `CobolData.g4` | level entries, PIC, USAGE (incl. the shared `encodingPhrase`/`endiannessPhrase` the OPTIONS clauses also cite), OCCURS(+DYNAMIC), REDEFINES, VALUE, TYPEDEF/TYPE | OCCURS DYNAMIC (2014), TYPEDEF/TYPE/BASED/PROPERTY (2002), the USAGE float format phrases (2014) |
-| `CobolSpecialNames.g4` | SPECIAL-NAMES, ALPHABET/CLASS/CURRENCY | FOR NATIONAL (2002) |
 | `CobolIO.g4` | FILE-CONTROL/SELECT, OPEN/READ/…, SORT/MERGE, sharing/lock | SHARING/LOCK/RETRY/UNLOCK (2002) |
-| `CobolControlFlow.g4` | IF/EVALUATE/PERFORM/GO/CALL/RAISE/RESUME | RAISE/RESUME/RAISING (2002) |
+| `CobolControlFlow.g4` | IF/EVALUATE/PERFORM/GO TO/SEARCH/ALTER/USE/EXIT/STOP/CONTINUE | PERFORM LOCATION (2023) |
 | `CobolOO.g4` | CLASS/INTERFACE/METHOD, INVOKE, **inline method invocation** (`::`, §2023:8.4.3.4) | all (2002) |
 | `CobolReportWriter.g4` | RD, report groups | — |
 | `CobolScreen.g4` | SCREEN SECTION (parse-only today) | — |
@@ -891,19 +897,29 @@ PB805).** A greedy operand list whose items bottom out at `cobolWord` absorbs an
 admits, and the construct that keyword begins vanishes. The answer used to be per word and per list — PROPERTY
 in two VALUE loops, DEFAULT in INITIALIZE, five phrase words in DELETE FILE — and ALL(*) lookahead luck
 everywhere else, so under `--permissive` (which restores GROUP-USAGE as a user word) `01 G VALUE N"AB"
-GROUP-USAGE NATIONAL.` lost its §2023:13.18.29 clause. Now every keyword-token `cobolWord` alternative carries the
-generated `{!keywordContinuesHere()}?` (`CobolParserCoreBase`). ANTLR hoists it into the loop decision of every
-list whose body opens with a name; there it walks the ATN from the loop's EXIT through the live rule-invocation
-stack and ends the list when the lookahead can be matched as a KEYWORD of what follows (`cobolWord` and
-`reservedGatedWord` count as name positions, not keyword positions). The rule it implements: §2023:8.3.2.1 SR1
+GROUP-USAGE NATIONAL.` lost its §2023:13.18.29 clause. Now the ONE predicate `{!keywordContinuesHere()}?`
+(`CobolParserCoreBase`) stands at the left edge of the body of each loop that can take a name and end at a keyword
+(21 loops of 17 rules; kb/Work PB6811 moved it there from the 67 keyword alternatives of `cobolWord`, because ANTLR's
+LL(1) analysis gives up on any decision whose alternative reaches a predicate at its left edge, and every decision whose
+alternatives can begin with a name reaches `cobolWord`). ANTLR hoists it into the loop's decision; there it walks the
+ATN from the loop's EXIT through the live rule-invocation stack and ends the list when the lookahead is one of the
+keyword words `cobolWord` offers (`ParserGrammarFacts.IsKeywordNameToken`) and can be matched as a KEYWORD of what
+follows (`cobolWord` and `reservedGatedWord` count as name positions, not keyword positions). The rule it implements: §2023:8.3.2.1 SR1
 (a reserved word is never a user-defined word) and 3) (a context-sensitive word is a keyword inside its
 construct). A §2023:8.9-straddling word reaches such a list only as the IDENTIFIER the token-level gate made of a
 DECLARED free word, so it is simply one more operand (`DISPLAY "A=" ALTER` at 2002); undeclared, it is still its
 keyword token, `cobolWord` does not offer it, and the union grammar's named edition gate answers
 (`DISPLAY X END-DISPLAY` at 85). `declareName` (a grammar action on `dataName` and the SELECT file-name) remains
 only for the §15 function-name words BIT/LENGTH/NATIONAL, which are `cobolWord` alternatives by the gate's one
-exclusion. `OperandListKeywordDriftTests` bans hand-written `TokenStream.LA(`
-guards in the parser grammar and proves the GROUP-USAGE family over its derived population.
+exclusion. A predicate-free `cobolWord` is one set of tokens, which ANTLR's deserializer inlines into every call site (`ATNDeserializer.InlineSetRules`):
+the ATN has no call of it, and a set that holds `IDENTIFIER` is a NAME SLOT (`ParserGrammarFacts.IsNameSlot`), never a keyword the rule spells,
+so facts that ask what a rule spells (`ScopeTerminators`, `ReservationGateRewriter.RuleSpells`) skip it, and `UnguardedFirst` does not enter the
+name rules. Its generated method matches that set inline, and a mismatch there is refused unrepaired
+(`CobolErrorStrategy.RecoverInline`: an `InputMismatchException`, never ANTLR's single-token insertion, which would conjure a
+name wherever what follows may follow one and report "missing token before"), as it was while the alternatives were predicted.
+`PredicatedDecisionDriftTests` caps the decisions whose lookahead reaches a predicate. `OperandListKeywordDriftTests` derives from the ATN the loops that need the predicate and holds that each carries it
+(the four whose body begins with those words as keyword tokens of its own are exempt by rule), bans hand-written
+`TokenStream.LA(` guards in the parser grammar and proves the GROUP-USAGE family over its derived population.
 
 `CobolWordsDriftTests` asserts the generated grammar fragments match the JSON (parallel to the existing
 `ReservedWordsDriftTests`), and `CobolWordsG4_ReservationGate_Is_Derived_From_Section89` RECOMPUTES the step-4b
@@ -1157,8 +1173,9 @@ PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers — kb
 ```
 
 Every stage after the COPY/conditional-compilation merge is line-count preserving (asserted). The three `{ ON | OFF }`
-toggle stages (PROPAGATE, REF-MOD-ZERO-LENGTH, LEAP-SECOND) share ONE collection loop, `OnOffDirectiveStage.Collect`;
-each stage keeps its keyword, its registry row and its event type (kb/Work PB2156). Status of the target
+toggle stages (PROPAGATE, REF-MOD-ZERO-LENGTH, LEAP-SECOND) share ONE collection loop, `OnOffDirectiveStage.Collect`,
+and ONE event type, `OnOffDirectiveEvent`, which the binder folds through ONE state, `OnOffDirectiveState`
+(`IsOnAt`, `IsUnspecifiedAt`); each stage keeps only its keyword and its registry row (kb/Work PB2156, PB6668). Status of the target
 changes:
 1. **Namespace** `WiseOwl.Cobol.Frontend.Preprocessor` (D8) — done.
 2. **One severity policy** (D4) — done: `ReferenceFormatDiagnostics` asks
@@ -1432,34 +1449,39 @@ reference formats, and the only place source comments are recognized. Its model:
   `LastLineOf`, shared with the pass) lists the tokens of the stream that begin their line in area A, at an edition without
   the `fixed-form-text-in-area-a-2002` row only; `Frontend.NewParser`, the one place a whole-group parser is made, hands it
   to `CobolParserCoreBase.AreaAOpenings` for every parse of every stream (a debugging line read as source has its own). The
-  grammar asks `{!nextEntryOpensHere()}?` at the left edge of every alternative that BEGINS with an INTEGERLIT operand
-  (`integerLiteral`, `signedIntegerLiteral`, `numericLiteralCore`, `residueInteger`; `AreaAOpeningDriftTests` holds the
-  inventory, `levelNumber` and the procedure-division `procedureName` exempt), so the entry ends at the level-number and the
-  recovery's one report stands where the period is missing (COBOL0307: the predicate-blind expected set still holds the
-  integer, so hint 14 asks `OffendingPosition.PeriodIsMissingBeforeAnAreaAOpening`, and `ClosedFormatResidue` counts an
-  area-A opening as what follows the period). The predicate does not decide legality (every source it changes is refused
-  by COBOL3735 or the missing period either way); it decides which refusal is reported. From COBOL-2002 on there are no
-  areas (§2023:6.3.1) and free form never had them (§2023:6.4.1): the set is empty, the parse is the earlier one, and the
-  same source keeps the operand reading and its cascades, which no layout fact can settle there.
+  token stream carries the period instead (kb/Work PB6811): `MissingPeriodStream.InsertInto`, run by `NewParser` over the
+  filled stream before any parse, puts ONE virtual separator period (a `DOT` of the opening's line and column with an empty
+  span, `MissingPeriodStream.IsVirtual`) before every area-A opening whose previous program-text token is no period, so the
+  entry or sentence ends there by the grammar's own rule, and `CobolParserCoreBase.MissingPeriods` counts them into
+  `NumberOfSyntaxErrors`. The report is the one COBOL0307 sentence (`MissingPeriodStream.Violations`, built by the one
+  `ParseErrorDiagnoses.BuildMessage`, "missing token before" the opening, since the period is the missing token) at the
+  opening, placed among the parse's reports by position. A foreign run the virtual period ends (the error production's
+  node whose last token precedes it: `01 W-X PIC X FOO` then `05 W-Y`) is refused by name before it, in a report of its
+  own (`ClosedFormats.RefusalOf`, the refusal `ClosedFormatPass` makes, which a unit with the missing period never reaches;
+  kb/Work PB4301), as the parse layer does at an edition without areas. A fault AT a virtual
+  period is the missing period itself, so `CobolErrorListener` hears none (a construct that wanted an operand there meets
+  the period instead). Two arms, one per division, each told from the tokens (the division is read off its header words:
+  `PROCEDURE DIVISION` opens the procedure division's body at the separator period that ends the header, `DATA DIVISION`
+  opens the data division, any other division header or `END PROGRAM` closes both): in the DATA division an INTEGERLIT
+  (the next entry's level-number); in a procedure-division SENTENCE (every token whose previous program-text token is no
+  period, a sentence ending only at a period) a token of `procedureName`'s first set (`ParserGrammarFacts.IsProcedureNameToken`:
+  an integer, a user-defined word, a context-sensitive word, a reservation-gated word) that a period or SECTION follows. This
+  replaces the left-edge predicate `{!nextEntryOpensHere()}?` the grammar asked at every operand position (PB6011/PB6018),
+  whose cost was the third of the cold parse CPU measured by PB6811; `AreaAOpeningDriftTests` pins that no grammar rule asks
+  the area again and that the stream pass reaches every operand token. The rule does not decide legality (every source it
+  changes is refused by COBOL3735 or the missing period either way); it decides which refusal is reported. From COBOL-2002 on
+  there are no areas (§2023:6.3.1) and free form never had them (§2023:6.4.1): the set is empty, nothing is inserted, the
+  parse is the earlier one, and the same source keeps the operand reading and its cascades, which no layout fact can settle there.
   **The procedure division's twin** (kb/Work PB6018): "The paragraph header or paragraph-name starts in area A"
   (§1985:IV.7.3.3), "the section header must start in area A" (§1985:IV.7.3.2), and a sentence is continued "by starting
   subsequent line(s) in area B" (§1985:IV.7.2.2), so inside a SENTENCE a token that begins its line in area A and writes a
-  header (the separator period or SECTION follows it) is the next paragraph's or section's name. `nextEntryOpensHere` is
-  the ONE predicate of both divisions: its arm is chosen by the enclosing rule (`sentence`: the header test; `dataDivision`:
-  an integer), so a header's own name (`paragraphName`, `sectionName`, outside every sentence) is never refused, in
-  prediction or in the parse. Every word operand reaches the generated `cobolWord`, and `scripts/gen-cobol-words.ps1` puts
-  the guard on every alternative of it; `procedureName` (its integer and gated arms), `enterOperand` and `routineName`'s
-  gated arm carry it by hand; `AreaAOpeningDriftTests` scrapes every alternative that begins with an operand token
-  (INTEGERLIT, an IDENTIFIER no text predicate leads, `reservedGatedWord`) and holds the reviewed set, the definition slots
-  and the text-recognized keyword rules exempt with their reasons. So `MOVE "B" TO A` then `P1.` ends the MOVE at P1, and
-  the recovery reads the same fact (`OffendingPosition.OpensTheNextEntry`): hint 14 reports the period missing at the
-  header whatever state the statement was left in (`GO TO P2` then `P1.` fails inside GO TO's Format 2, whose walk takes
-  no period), and the kind-refusal (0i) and the ended-statement diagnosis yield to it. Where the guard stands alone in a
-  rule entered for a required operand (`PERFORM` then `P1.`), ANTLR asserts it on entry and throws a
-  FailedPredicateException; `CobolErrorStrategy.ReportFailedPredicate` reports that guard's refusal as the token's
-  mismatch, never the raw COBOL0001. The decision for an operand the source wrote in area A followed by a period (`MOVE "B"
-  TO` then `A.`): the reference format's reading wins, the word is a header and the report is the missing period at it
-  (COBOL3735 "begins in area A" stays the report for every area-A operand that writes no header). From COBOL-2002 on the
+  header (the separator period or SECTION follows it) is the next paragraph's or section's name: the second arm above. So
+  `MOVE "B" TO A` then `P1.` ends the MOVE at the virtual period before P1, and the recovery reads the same fact where a
+  fault stands at an area-A token the stream did not name (`OffendingPosition.OpensTheNextEntry`, `CobolParserCoreBase.OpensTheNextEntry`):
+  hint 14 reports the period missing at the header whatever state the statement was left in, and the kind-refusal (0i) and
+  the ended-statement diagnosis yield to it. The decision for an operand the source wrote in area A followed by a period
+  (`MOVE "B" TO` then `A.`): the reference format's reading wins, the word is a header and the report is the missing period
+  at it (COBOL3735 "begins in area A" stays the report for every area-A operand that writes no header). From COBOL-2002 on the
   set is empty and the parse and its diagnostics are unchanged.
   **The one half the pass cannot ask is the CONTINUATION line** (kb/Work PB3168): X3.23-1985 also requires "Area A of a
   continuation line must be blank" (§1985:IV.7.2.2; VCR row 7.35), the same
@@ -1752,8 +1774,11 @@ target:
   END-…) is no terminator. It carries no edition logic: edition diagnosis lives in the
   `VersionConformancePass` (§3.2), and the recogniser call (`CobolErrorStrategy.cs:113`) is gone with the
   recogniser. It hosts the token-keyed vendor JSON/XML→COBOL0313 hint (§3.4), and the two §3.11 arms.
-- The `[code] message` construction (`CobolErrorStrategy.cs:93-95`) is retargeted to build a structured
-  `Diagnostic` (descriptor + span) rather than a pre-formatted string, so downstream layers keep structure.
+- ⛔ **The report travels typed** (kb/Work PB6461): `ParseErrorDiagnoses.BuildMessage` returns a `ParseError` (code,
+  message), and `CobolParserCoreBase.NotifyParseError` counts it and hands it to an `IParseErrorSink` (`CobolErrorListener`)
+  as it is; no `[code] message` string is written or parsed back. The hints and their arms live in `ParseErrorDiagnoses`
+  (an ordered `Arms` table, `HintRank`; declared in `CobolErrorStrategy.cs` for now), the recovery's left-statement records in `RecoveryLedger`, the re-simulation in
+  `ResimulationWalk` and the fault's facts in `OffendingPosition` (DESIGN-architecture-review §8.3 (11)).
 - ⛔ **A parenthesized group is atomic to recovery** (kb/Work PB2152; ISO §2023:8.3.5 SR4, parentheses only in balanced
   pairs). `CobolErrorStrategy.ConsumeUntil` consumes a group it meets while resynchronizing WHOLE, through its
   balancing ')' of any of the three paren twins (stopping early at the separator period or end of file), and
@@ -2226,7 +2251,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
   IDENTIFIER`, so the set holds the IDENTIFIER the predicate guards and FOO looks taken), an omitted operand leaves
   only the operand's tokens (`SEGMENT-LIMIT IS .`), and a literal of the wrong category stands where other literals
   are taken (`SET IX TO "A"`); each drew the bare COBOL0001. Two pieces close it, neither a table. (1) **A walk whose
-  every closure evaluates its predicates** (`CobolErrorStrategy.ResimulationWalk.AdmittedAt`): the same simulation as
+  every closure evaluates its predicates** (`ResimulationWalk.AdmittedAt`): the same simulation as
   the 0g walk, re-run from the parser's state (or, carried forward, from the start of the construct closed early)
   with `collectPredicates` on, each closure's predicates evaluated at the token it precedes, as ANTLR's full-context
   prediction evaluates a decision's (`PredTransition` seeks the input to `startIndex`). The blind walk kept paths a
@@ -2285,7 +2310,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
   that DOES repeat (`ClauseFigure.Repeatable`: the file control entry's ALTERNATE RECORD KEY and collating-sequence
   clauses, the declined validation clauses, the SPECIAL-NAMES clauses with an ellipsis) or as no element of the figure
   at all (`ClauseFigure.NotInFigure`: an error production, another edition's clause or paragraph, which that edition's
-  gate refuses; kb/Work PB5171); `ClosedFormatPass.VisitChildren` counts every clause list's
+  gate refuses; kb/Work PB5171); `ClosedFormatPass.OnRule` counts every clause list's
   elements against it and reports COBOL2423 through the one `UnrepeatedElements` reader the RD entry already uses (a row whose figure sits in choice indicators, `ClauseFigure.ChoiceIndicators`, reports COBOL2104 through `ChoiceIndicators.AtMostOnce` instead: one rule, one code).
   `ClauseCardinalityDriftTests` makes the table total: every closed format is a row or a reviewed exemption
   (I-O-CONTROL repeats its elements, SOURCE-COMPUTER holds one), so a new
@@ -2339,7 +2364,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
 - **Its second error production — a KNOWN phrase in the WRONG position.** `misplacedSpecialNamesForPhrase`
   (kb/Work PB977) parses a SPECIAL-NAMES `FOR {ALPHANUMERIC | NATIONAL}` phrase written AFTER the definition of an
   ALPHABET, CLASS or SYMBOLIC CHARACTERS clause — a position §2023:12.3.7.2 never prints and no dialect owns — so
-  `ClosedFormatPass.VisitMisplacedSpecialNamesForPhrase` refuses it by name (COBOL2315) at every edition, one
+  `ClosedFormatPass.OnMisplacedSpecialNamesForPhrase` refuses it by name (COBOL2315) at every edition, one
   visitor for the three clauses. It replaced two opposite answers to one spelling: the ALPHABET postfix was an
   accepted "historical superset", the CLASS postfix a bare `COBOL0001: unexpected 'FOR'`. The binders read it only
   to recover the intended class (`SpecialNamesBinder.ForPhraseIsNational`).
@@ -2498,7 +2523,7 @@ closes before ON, and the report stood at ON after a complete statement, where a
 period may be missing"), while inside an open IF the same block drew COBOL2072 naming ADD. So where the parser
 stands at the reported token, and the construct it completed just before it can, re-simulated in full context from
 its own start, take that token, the report moves to the token where that re-simulation dies and is read with the walk
-there (`CobolErrorStrategy.OffendingPosition.CarryForward`): every Table 12 phrase family now draws the same one diagnostic at
+there (`OffendingPosition.CarryForward`): every Table 12 phrase family now draws the same one diagnostic at
 depth 0 and nested, the empty block COBOL2072 naming its statement and a failing statement the lone statement's
 COBOL0001. A re-simulation that reaches the separator period without dying, or a token the closed construct cannot
 take (`STOP RUN` then a paragraph name), leaves the report where it stands; so does a prediction refused by a semantic
@@ -2601,7 +2626,7 @@ has always compiled; recorded here and in the `.g4` rather than inherited silent
 `NOT AT END` arm a shared SEARCH rule once carried leaked into BOTH formats — and
 `searchAllStatement` carries exactly ONE `searchAllWhenClause` (Format 2's ellipsis is on the `[ AND … ]`
 bracket) and no KEY phrase (the home-grown `searchAllKeyPhrase` was read by no binder). The complement is a syntax
-error that `CobolErrorStrategy.SearchFormatShapeMessage` re-codes as COBOL2269 from the parser state
+error that `ParseErrorDiagnoses.SearchFormatShapeMessage` re-codes as COBOL2269 from the parser state
 (CONTROL_FLOW_DESIGN D18). **NEXT SENTENCE stays a `statement` alternative** so that `statementBlock`
 spells the printed `{ statement | NEXT SENTENCE }` braces; its POSITION is decided in the binder funnel
 (`StatementBinder.IsNextSentenceArm`), because narrowing it in the grammar would re-parse the illegal
@@ -2612,7 +2637,7 @@ spells the printed `{ statement | NEXT SENTENCE }` braces; its POSITION is decid
 §2023:14.9.39.2) and WRITE Format 1 (`ADVANCING`, §2023:14.9.51.2). A mnemonic-name is a WORD (§2023:8.3.2.2.16): it has no data
 description to subscript or reference-modify, and no §2023:8.4.2.2.2 format qualifies one. So wherever the grammar CAN
 tell the slot from an identifier it spells it `cobolWord` — `acceptSource`'s mnemonic arm, `displayUpon`,
-`setSwitchPhrase` — and the suffix is a syntax error that `CobolErrorStrategy.MnemonicSuffixMessage` re-codes as
+`setSwitchPhrase` — and the suffix is a syntax error that `ParseErrorDiagnoses.MnemonicSuffixMessage` re-codes as
 COBOL2269 from the parser state (the just-completed slot context for ACCEPT/DISPLAY; the SET statement whose
 suffixed list ends at `TO ON|OFF` for Format 3). WRITE's slot shares identifier-2's `dataReference`, so only the
 SPECIAL-NAMES registry tells them apart: `SequentialIoBinder.MnemonicOperand` asks the registry about the
@@ -3063,7 +3088,7 @@ unpositioned `ACCEPT screen-name-1 ON EXCEPTION …` a parse error where COBOL17
 be claimed, the presumed reading must become a parse-time screen-name test, scoped per program.
 One consequence for error recovery: an owner's `conditionalPhrases` is entered, and so added to the tree, even when no
 phrase is written, so a hint that asks which construct ENDED just before the offending token descends through
-`CobolErrorStrategy.LastWrittenRuleChild` (ACCEPT … FROM / DISPLAY … UPON's mnemonic suffix, SEARCH ALL's second WHEN),
+`ParseTreeTail.LastWrittenRuleChild` (ACCEPT … FROM / DISPLAY … UPON's mnemonic suffix, SEARCH ALL's second WHEN),
 while `UnownedPhraseMessage` keeps `LastRuleChild`, because the empty loop is the ended statement it looks for.
 
 **Why a context-dependent predicate, and why the loop lives in the shared rule.** The predicate reads `$ctx`, so ANTLR

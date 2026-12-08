@@ -302,7 +302,17 @@ public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyLis
 
 /// <summary>A bound numeric expression — a tree of resolved operands and operators (no parse context).</summary>
 [BoundNode]
-public closed record BoundExpr;
+public closed record BoundExpr
+{
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE OPERATION THIS EXPRESSION IS (kb/Work PB5648 review R1-1): under ARITHMETIC IS
+    /// STANDARD, set on the root of an arithmetic expression or numeric or integer function that is an operation of its own
+    /// (<c>NativeArithmeticOperations.IsOwnOperation</c>): true when one of its own operands has a usage of binary-char …
+    /// float-extended (§2002:8.8.1.3), false when none has. Null otherwise: a nested expression is evaluated by the operation
+    /// that covers it, and an expression of another arithmetic by what is in force. The binder bound it under the same
+    /// decision (<c>BinderContext.OperationArithmetic</c>); the numeric and intrinsic renderers push it, so a statement whose
+    /// operations disagree evaluates each by its own arithmetic.</summary>
+    public bool? NativeArithmeticOperation { get; init; }
+}
 
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
 /// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text
@@ -772,7 +782,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <para>This node is STRUCTURAL (the G4 invariant): the record-area <paramref name="Area"/>, the file whose
 /// connector or sort store holds the length, the resolved DEPENDING place when GR16 a) applies, and the GR4 b)
 /// group-move designation. The backend renders the slice and the length expression
-/// (<c>CodeGen.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
+/// (<c>Lowering.Emit.OperandText</c>); nothing here is C# text. A fixed-length (FORMAT 1) file needs no such node —
 /// its current record IS the record area (§2023:13.18.43.4 GR6) — so those sites keep a plain
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>
@@ -810,7 +820,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 
     /// <summary>True when the operand is the value of a NUMERIC function-identifier: <see cref="FunctionValue"/> (the binder's
     /// statement that the source wrote the function-identifier, however it lowered to a tree) whose value is numeric. The one
-    /// question every channel that sends a value into a plain group asks (<c>OperandText.NonElementaryMoveSender</c>, the CALL
+    /// question every channel that sends a value into a plain group asks (<c>StorageImage.GroupMoveSender</c>, the CALL
     /// and INVOKE arms, the activation description).
     /// <para>⛔ THE ANSWER IS THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE (kb/Work PB3678). A parenthesized function,
     /// <c>(FUNCTION MIN(N 3))</c>, is an arithmetic expression: §2023:14.9.4.4 GR8 regards as an identifier only "an argument that
@@ -842,7 +852,30 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
 /// L=LOW-VALUE, Q=QUOTE}; its value is materialized against the receiving / other operand's category and width (a
 /// single occurrence in DISPLAY, the receiver width in MOVE, the other operand's width in a comparison). NULL is
 /// NOT one — it is <see cref="BoundPredefinedNull"/>.</summary>
-public sealed record BoundFigurative(char Kind) : BoundOperand;
+public sealed record BoundFigurative(char Kind) : BoundOperand
+{
+    /// <summary>The DIGIT this figurative's character is in the program's ALPHANUMERIC collating sequence, or null when
+    /// it is no digit — a bind-time fact of the program (kb/Work PB6322), set by the binder's one producer of a written
+    /// figurative (<c>ExpressionBinder.FigurativeOperand</c>). A PROGRAM COLLATING SEQUENCE can make HIGH-VALUE or
+    /// LOW-VALUE a digit (kb/Work PB5677), and such a fill sends a NUMBER to a numeric or numeric-edited receiver of
+    /// alphanumeric class (<see cref="MoveClassifier.SendsNumber"/>). SPACE and QUOTE are never one (their characters are
+    /// fixed), nor ZERO, a category of its own.</summary>
+    public char? AlphanumericDigit { get; init; }
+
+    /// <summary>The same digit in the program's NATIONAL collating sequence (§2023:8.3.3.6.4 GR6/GR7: a receiver of national
+    /// class reads its HIGH-VALUE and LOW-VALUE there), or null — what a USAGE NATIONAL numeric-edited receiver is sent
+    /// (kb/Work PB5677's 2002 case: <c>ALPHABET NAT7 FOR NATIONAL IS N"7"</c> makes LOW-VALUE 777 there).</summary>
+    public char? NationalDigit { get; init; }
+
+    /// <summary>The fill CHARACTER of this figurative in each receiving character context, a bind-time fact of the program's collating sequences
+    /// (kb/Work PB6871; as <see cref="AlphanumericDigit"/> is), set by the binder's one producer of a written figurative
+    /// (<c>ExpressionBinder.FigurativeOperand</c>) through the one fill rule; null on a figurative the compiler synthesizes (SPACE or ZERO, whose
+    /// character no sequence changes). A consumer asks <see cref="MoveClassifier.FillFor(BoundFigurative, DataItem)"/> and never re-derives the rule.</summary>
+    public FigurativeFills? Fills { get; init; }
+}
+
+/// <summary>A figurative's fill character per receiving character context (<see cref="BoundFigurative.Fills"/>).</summary>
+public readonly record struct FigurativeFills(char Alphanumeric, char National, char Boolean);
 
 /// <summary>The predefined NULL — an IDENTIFIER (ISO §2023:8.4.3.1.2 Format 8 predefined-address, and the NULL arm of
 /// Format 6 predefined-object), never a figurative constant or a literal: "a predefined address of class pointer or
@@ -1013,7 +1046,7 @@ public sealed record BoundBoolError : BoundBoolExpr
 /// <para><paramref name="AtItemWidth"/> is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2
 /// argument of a CALL or INVOKE (kb/Work PB1014): §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
 /// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
-/// boolean ITEM referenced (<see cref="WiseOwl.Cobol.Compiler.CodeGen.Emit.BooleanRenderer.RenderAtItemWidth"/>), not the relation
+/// boolean ITEM referenced (<c>Emit.BooleanRenderer.RenderAtItemWidth</c> (the C# back end)), not the relation
 /// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>MoveEmitter.ConvertSource</c>)
 /// like every other sender, instead of a second store written beside it.</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
@@ -1168,6 +1201,15 @@ public closed record BoundStatement
     /// <c>StatementBinder.BindStatement</c> only in a program with a debug subject in the declaratives portion (a USE procedure);
     /// 0 otherwise, and for a node the binder synthesised.</summary>
     public int DebugLine { get; internal set; }
+
+    /// <summary>⛔ WHETHER THE STATEMENT IS EVALUATED BY NATIVE ARITHMETIC UNDER ARITHMETIC IS STANDARD (kb/Work PB5648): true when
+    /// it performs an operation of its own and every one has an operand of usage binary-char … float-extended (§2002:8.8.1.3,
+    /// §2014:8.8.1.3; <c>NativeArithmeticOperations.StatementUsesNativeArithmetic</c>), false otherwise, each operation then
+    /// carrying its own decision (<see cref="BoundExpr.NativeArithmeticOperation"/>); null when
+    /// the source element's arithmetic is not STANDARD, and for a node the binder synthesised, which inherits the statement
+    /// that encloses it. Stamped by <c>StatementBinder.BindStatement</c> on the outermost node, which bound the statement under
+    /// the same decision; <c>StatementEmitter.EmitStatement</c> pushes it so the renderers read the arithmetic in force.</summary>
+    public bool? NativeArithmeticOperation { get; internal set; }
 }
 
 /// <summary>⛔ A DEFERRAL, AND NOTHING ELSE: a statement whose construct WiseOwl COBOL HAS NOT BUILT. The backend
@@ -1360,6 +1402,20 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// result of the program activation", and the extension fills it by the MOVE rules.</summary>
     public static readonly ImplicitMovePhrase GobackReturning =
         new("GOBACK RETURNING", "ISO §2023:14.9.18.4 GR2 (implementor extension)");
+
+    /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one (kb/Work PB5577): §2002:13.16.16.2 SR2,
+    /// "Literal-1 or the data item referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of
+    /// the entry as the receiving operand". The validity is asked once per entry (<c>ValidateBinder.ScreenClauses</c>), so the move each VALIDATE
+    /// binds takes <see cref="ValidityAskedByStatement"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateDefault =
+        new("a DEFAULT clause", "§2002:13.16.16.2 SR2");
+
+    /// <summary>The DESTINATION clause's implicit MOVE at the VALIDATE statement's stage two (kb/Work PB5577): §2002:13.16.17.2 SR1, "a
+    /// syntactically correct MOVE statement results when that data item is the receiving operand and the subject of the entry … is the sending
+    /// operand", and §2002:13.16.17.3 GR6, the move "according to the rules for the MOVE statement". Screened once per entry, as
+    /// <see cref="ValidateDefault"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateDestination =
+        new("a DESTINATION clause", "§2002:13.16.17.2 SR1");
 
     /// <summary>ACCEPT format 2's transfer — ISO §2023:14.9.1.4 GR6, "The ACCEPT statement causes the information
     /// requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE
@@ -1589,8 +1645,12 @@ public sealed record TableElementMove(
 
 /// <summary>An arithmetic resultant identifier: the receiving <see cref="Place"/> and the rounding mode its ROUNDED
 /// phrase selects (ISO §2023:14.7.4 — no phrase → <see cref="CobolRounding.Truncation"/>; bare <c>ROUNDED</c> →
-/// <see cref="CobolRounding.NearestAwayFromZero"/>; <c>ROUNDED MODE IS x</c> → the named mode).</summary>
-public sealed record Receiver(Place Place, CobolRounding Rounding);
+/// <see cref="CobolRounding.NearestAwayFromZero"/>; <c>ROUNDED MODE IS x</c> → the named mode). <paramref name="Rounded"/> says
+/// whether the ROUNDED phrase is WRITTEN, which the mode alone cannot say: <c>ROUNDED MODE IS TRUNCATION</c> (and a bare ROUNDED
+/// under <c>DEFAULT ROUNDED MODE IS TRUNCATION</c>) has the mode of no phrase, and under ARITHMETIC IS STANDARD only a resultant
+/// "for which the ROUNDED phrase has not been specified" takes the 31-digit rounding first (§2014:8.8.1.3.1.3.1 situation 3;
+/// kb/Work PB5575).</summary>
+public sealed record Receiver(Place Place, CobolRounding Rounding, bool Rounded);
 
 /// <summary>An ON SIZE ERROR phrase on an arithmetic statement (ISO §2023:14.7.5): the imperative run when a size error
 /// occurs (<paramref name="OnError"/>) and/or the imperative run when none does (<paramref name="NotOnError"/>);
@@ -2034,14 +2094,24 @@ public sealed record BoundFree(IReadOnlyList<Place> Operands) : BoundStatement;
 [BoundNode]
 public closed record BoundSetTarget;
 /// <summary>An INDEXED BY index-name receiver — its C# <c>long</c> occurrence-number field.</summary>
-public sealed record SetIndexTarget(string IndexField) : BoundSetTarget;
+/// <param name="IndexField">The C# <c>long</c> cell holding the occurrence number.</param>
+/// <param name="Highest">The highest permissible occurrence number of the table the index-name is declared for — the OCCURS
+/// count, or the maximum of an OCCURS DEPENDING ON (§2002:8.4.1.2.3 GR2) — null for an inert reference whose
+/// resolution already failed. The 2002 SET rules test an occurrence number against it
+/// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored"/>).</param>
+public sealed record SetIndexTarget(string IndexField, int? Highest = null) : BoundSetTarget;
 /// <summary>A data-item receiver: an index data item (USAGE INDEX — receives the value unchanged, §2023:14.9.39.4 GR2b)
 /// or an integer data item (receives the occurrence number via its own PICTURE store, GR2c).</summary>
 public sealed record SetPlaceTarget(Place Place) : BoundSetTarget;
 
 /// <summary><c>SET receivers… TO value</c> (ISO §2023:14.9.39 Format 1): the sender (an occurrence number — in the
 /// §2023:3.5 model an index IS its 1-based occurrence number) is determined ONCE (GR2), then stored per receiver kind.</summary>
-public sealed record BoundSetTo(IReadOnlyList<BoundSetTarget> Targets, BoundExpr Value) : BoundStatement;
+/// <param name="Targets">The receiving operands, in the order written.</param>
+/// <param name="Value">The sending operand.</param>
+/// <param name="ValueIsArithmeticExpression">Whether the sender is arithmetic-expression-1 (§2002:14.8.35.3 GR2a.1), as opposed to
+/// index-name-2 or identifier-2 whose content §2002:14.8.35.3 GR2a.2/GR2a.3 places in the index unchanged: only the first is
+/// "a subscript" tested against the table (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored"/>).</param>
+public sealed record BoundSetTo(IReadOnlyList<BoundSetTarget> Targets, BoundExpr Value, bool ValueIsArithmeticExpression) : BoundStatement;
 
 /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2): the amount is determined ONCE
 /// (GR3), then each index is incremented/decremented by it (GR4).</summary>
@@ -2088,20 +2158,16 @@ public sealed record BoundSetSize(Place Target, BoundExpr Amount, int MaxSize) :
 /// own description (already carrying its sign, GR32 c / GR36 c) into it — the ONE store path, so conversion,
 /// truncation and an unsigned receiver's sign drop are the ordinary store rules and not a second copy of them.
 /// ⛔ BUILT AT BIND TIME like every other <see cref="BoundMove"/> (kb/Work PB348): a move constructed in the
-/// emitter is downstream of the storage facts codegen itself consumes. Null exactly when <paramref name="Ieee"/>
+/// emitter is downstream of the storage facts codegen itself consumes. Null exactly when <paramref name="IeeeBits"/>
 /// is set.</param>
-/// <param name="Ieee">WHICH canonical value GR33/GR34/GR35 names — an infinity, a quiet NaN or a signaling NaN.
-/// None of the three can be spelled by any COBOL numeric literal, so this arm writes the receiver's carrier
-/// directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
-/// standard floating-point usage, i.e. to the ISO/IEC 60559:2020 basic interchange format the rules name.
-/// ⛔ The ENUM rides here, not the backend expression: a bound node states what the standard requires, and how
-/// to spell an infinity is the code generator's question (a second backend behind <c>ICodeGenBackend</c> spells
-/// it differently). <c>RuntimeApi.FloatFromBits</c> does the spelling, over <c>IeeeSpecials.Bits</c>. Null exactly when <paramref name="Store"/> is
-/// set.</param>
-/// <param name="NegativeSign">GR33/GR34/GR35's own last sentence — the SIGN phrase's sign, false when the phrase
-/// is absent ("otherwise the sign is positive"). Meaningless, and always false, on a <paramref name="Store"/>
-/// arm, whose sign is already inside the literal the binder computed.</param>
-public sealed record SetContentStore(Place Target, BoundMove? Store, IeeeSpecial? Ieee, bool NegativeSign = false);
+/// <param name="IeeeBits">The canonical encoding GR33/GR34/GR35 name, in the receiver's own ISO/IEC 60559:2020 basic interchange
+/// format (binary32 or binary64, by the receiver's description): an infinity, a quiet NaN or a signaling NaN, with the SIGN phrase's
+/// sign applied ("otherwise the sign is positive"). None of the three can be spelled by any COBOL numeric literal, so this arm writes
+/// the receiver's carrier directly instead of routing through a numeric store; §2023:14.9.39.3 SR32 has already confined that carrier to a
+/// standard floating-point usage. ⛔ The bound node states the FACT the standard requires, and the binder computes it from the
+/// receiver's description (<c>IeeeSpecials.Bits</c>, DOC-A.1-176), so a code generator reads the bits and never the binding rule.
+/// How to spell them is the code generator's question (<c>RuntimeApi.FloatFromBits</c>). Null exactly when <paramref name="Store"/> is set.</param>
+public sealed record SetContentStore(Place Target, BoundMove? Store, ulong? IeeeBits = null);
 
 /// <summary><c>SET CONTENT OF identifier-14 … TO { FARTHEST-FROM-ZERO | NEAREST-TO-ZERO } [IN-ARITHMETIC-RANGE]
 /// [SIGN …]</c> / <c>… TO { FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING } [SIGN …]</c>

@@ -6,6 +6,7 @@
         [--pre-queue-reds N] [--ci-wall-s S] [--local-gate-s S] [--local-gate-runs N] [--note TEXT]
     python scripts/orchestrator/landing_measure.py complete [--pr N]
     python scripts/orchestrator/landing_measure.py summary [--since ISO] [--before PATH]
+    python scripts/orchestrator/landing_measure.py gaps [--since ISO]   # the landing driver's waits between steps
     python scripts/orchestrator/landing_measure.py freeze
     python scripts/orchestrator/landing_measure.py --self-test
 
@@ -369,6 +370,68 @@ def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
 
 
 # ── the figures ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+# ── the landing driver's steps (kb/Work PB6580) ──────────────────────────────────────────────────────────────────
+#: The landing driver (landing_driver.py) records the start and the end of every step it runs, one JSON line each
+#: ({at, step, event: start|end, rc}), in `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
+#: step of a path to main starts when the previous one ends (kb/Work PB6579). Its writer and its reader live HERE, beside
+#: the landing records, so `summary` prints the waits with the landings (landing_driver imports this; never the reverse).
+DRIVER_DIR = "landing-driver"
+DRIVER_STEPS = "steps.jsonl"
+#: The driver's cycle, in order (landing_driver.cycle_steps names exactly these): a wait is measured only from one step
+#: to the next of ONE cycle; between cycles the driver waits by design (FAST_S, IDLE_S).
+DRIVER_STEP_NAMES = ("land", "review")
+#: A wait between one step's end and the next step's start above this many minutes is a defect.
+GAP_MIN = 1.0
+
+
+def record_step(cdir: pathlib.Path, name: str, event: str, **fields: object) -> None:
+    """Append one driver step record (`event` start or end) to `<coord>/landing-driver/steps.jsonl`."""
+    d = cdir / DRIVER_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    with (d / DRIVER_STEPS).open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps({"at": now_iso(), "step": name, "event": event, **fields}) + "\n")
+
+
+def read_steps(cdir: pathlib.Path) -> list[dict]:
+    """The driver's step records, oldest first; an unreadable line is skipped (a record caught mid-append)."""
+    path = cdir / DRIVER_DIR / DRIVER_STEPS
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def step_gaps(recs: list[dict], since: dt.datetime | None = None, limit_min: float = GAP_MIN) -> list[str]:
+    """Each wait between a step's end and the NEXT step of its cycle's start above `limit_min`: a DEFECT line each."""
+    lines = []
+    for a, b in zip(recs, recs[1:]):
+        if a.get("event") != "end" or b.get("event") != "start" or a.get("step") not in DRIVER_STEP_NAMES \
+                or b.get("step") not in DRIVER_STEP_NAMES \
+                or DRIVER_STEP_NAMES.index(b["step"]) != DRIVER_STEP_NAMES.index(a["step"]) + 1 \
+                or (since and iso_time(a["at"]) < since):
+            continue
+        minutes = _minutes(a["at"], b["at"])
+        if minutes > limit_min:
+            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}")
+    return lines
+
+
+def driver_summary(cdir: pathlib.Path, since: dt.datetime | None = None) -> list[str]:
+    """The lines `summary` prints for the landing driver: its steps measured, and each wait above GAP_MIN as a DEFECT."""
+    recs = [r for r in read_steps(cdir) if not since or iso_time(str(r.get("at"))) >= since]
+    starts = sum(1 for r in recs if r.get("event") == "start")
+    if not starts:
+        return ["landing driver: no step recorded (UNMEASURED)"]
+    gaps = step_gaps(recs)
+    return [f"landing driver: {starts} step(s) recorded; {len(gaps)} wait(s) between two steps of a cycle above "
+            f"{GAP_MIN:g} min", *gaps]
+
 
 def percentile(values: list[float], p: float) -> float:
     """Nearest-rank percentile (p in 0..100) of a non-empty list."""
@@ -959,6 +1022,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--since", help="only landings enqueued at or after this ISO time")
     s.add_argument("--before", help="the train records to compare against (default: the frozen copy, else the "
                                     "coordination directory's)")
+    gp = sub.add_parser("gaps", help="the landing driver's waits between two steps of one cycle above a minute (kb/Work PB6580)")
+    gp.add_argument("--since", help="only steps at or after this ISO time")
     t = sub.add_parser("train", help="record one train (kb/Work PB6357): build writes it, the gate's outcome patches it")
     t.add_argument("train")
     t.add_argument("--n-cap", type=int)
@@ -1019,13 +1084,15 @@ ARMS = ("a record is a patch: later calls fill fields, the first enqueue time st
         "unfixed (the lane holds its next red) until a merged fix-first landing names one of its runs, and each "
         "fix-first attempt is "
         "recorded once with its cause, a jump counted, and the landings its named runs hit first (kb/Work PB5483); an "
-        "attempt that names no red, and a hold with no cause, are refused")
+        "attempt that names no red, and a hold with no cause, are refused",
+        "the landing driver's steps are recorded start and end, a wait between two steps of one cycle above a minute is "
+        "a DEFECT line and a wait between cycles is none, and summary prints them or says UNMEASURED (kb/Work PB6580)")
 
 
 def _self_test(tmp: pathlib.Path) -> list[str]:
     fails: list[str] = []
     (patch_arm, refuse_arm, done_arm, gate_arm, complete_arm, summary_arm, freeze_arm, prequeue_arm,
-     stall_arm, stage_arm, red_arm, fix_arm) = ARMS
+     stall_arm, stage_arm, red_arm, fix_arm, driver_arm) = ARMS
     path = tmp / FILE
     z = "2026-10-12T"
 
@@ -1427,6 +1494,31 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     if not (waits == 2 and first == 0 and again == 2 and differs == 2 and not fa.exists() and not quotes_missing
             and bytes([13]) not in fz.read_bytes() and "AFTER (merge queue" in written):
         fails.append(f"{freeze_arm}: waited={waits} first={first} again={again} differs={differs} missing={quotes_missing} {lines}")
+
+    # the landing driver's steps (kb/Work PB6580)
+    dd = tmp / "driver-coord"
+    dd.mkdir()
+    unmeasured = driver_summary(dd)
+    record_step(dd, "land", "start")
+    record_step(dd, "land", "end", rc=0)
+    if [(r["step"], r["event"]) for r in read_steps(dd)] != [("land", "start"), ("land", "end")] \
+            or read_steps(dd)[1].get("rc") != 0:
+        fails.append(f"{driver_arm}: the records written: {read_steps(dd)}")
+    steps = [{"at": f"{z}10:00:00+00:00", "step": "land", "event": "end"},
+             {"at": f"{z}10:00:20+00:00", "step": "review", "event": "start"},     # 20 s: fine
+             {"at": f"{z}10:01:00+00:00", "step": "review", "event": "end"},
+             {"at": f"{z}10:06:00+00:00", "step": "land", "event": "start"},       # 5 min between cycles: by design
+             {"at": f"{z}10:06:30+00:00", "step": "land", "event": "end"},
+             {"at": f"{z}10:09:00+00:00", "step": "review", "event": "start"}]     # 2.5 min inside a cycle: a defect
+    got = step_gaps(steps)
+    late = step_gaps(steps, since=iso_time(f"{z}10:07:00+00:00"))
+    (dd / DRIVER_DIR / DRIVER_STEPS).write_text("".join(json.dumps(r) + "\n" for r in steps) + "{torn", encoding="utf-8",
+                                                newline="\n")
+    summ = driver_summary(dd)
+    if not (len(got) == 1 and "2.5 min between the end of land" in got[0] and "start of review" in got[0] and late == []
+            and unmeasured == ["landing driver: no step recorded (UNMEASURED)"]
+            and summ[0].startswith("landing driver: 3 step(s) recorded; 1 wait(s)") and summ[1:] == got):
+        fails.append(f"{driver_arm}: gaps={got} since={late} unmeasured={unmeasured} summary={summ}")
     return fails
 
 
@@ -1465,7 +1557,13 @@ def main(argv: list[str]) -> int:
             from clusters import notes_cap  # noqa: PLC0415  (the planner's group size, the pack cap's ceiling)
             for line in train_summary(d, rules, notes_cap(rules)):
                 print(line)
+            for line in driver_summary(d, iso_time(a.since) if a.since else None):
+                print(line)
             return 0
+        if a.action == "gaps":
+            lines = step_gaps(read_steps(coord.coord_path(a.coord)), iso_time(a.since) if a.since else None)
+            print("\n".join(lines) or "landing driver: no step waited more than a minute for the next")
+            return 1 if lines else 0
         if a.action == "freeze":
             return freeze(coord.coord_dir(a.coord))
         if a.action == "train":

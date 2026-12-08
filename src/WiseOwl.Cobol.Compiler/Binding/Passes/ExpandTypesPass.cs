@@ -24,6 +24,9 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     // ── TYPEDEF / the TYPE clause (ISO §2023:13.18.58 / §2023:13.18.57; data-model D17) ──────────────────────────────────
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
@@ -38,8 +41,8 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
     /// SAME AS source copies its expanded TYPE). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
-        foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.ExpandType(typed);
-        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.ExpandSameAs(sameAs, []);
+        foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
+        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
     }
 
     public void Run(DataBinder binder)
@@ -62,15 +65,15 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
                 decl.ReferencedByTypeClause = true;
         foreach (var template in binder.AllTypeDecls().ToList())
-            binder.ExpandTemplate(template);
+            binder.Expansion.ExpandTemplate(template);
         foreach (var item in binder.AllItems().Where(i => i.TypeRefName is not null).ToList())
-            binder.ExpandType(item);
+            binder.Expansion.ExpandType(item);
         // SAME AS (ISO §2023:13.18.49; P10 Step 16) — expanded AFTER every TYPE reference, so a data-name-1 that
         // was itself declared with a TYPE clause copies its fully-EXPANDED description (GR1 — "as though the
         // data description identified by data-name-1 had been coded in place"). Chains (a target with its own
         // pending SAME AS) recurse inside ExpandSameAs; cycles are the §2023:13.18.49.3 SR3 rejection.
         foreach (var item in binder.AllItems().Where(i => i.SameAs is not null).ToList())
-            binder.ExpandSameAs(item, []);
+            binder.Expansion.ExpandSameAs(item, []);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
         foreach (var root in binder.State.Forest.Roots) binder.InheritSynchronized(root);

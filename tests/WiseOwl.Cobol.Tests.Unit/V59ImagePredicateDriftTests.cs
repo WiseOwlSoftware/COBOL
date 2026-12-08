@@ -72,7 +72,7 @@ public sealed class V59ImagePredicateDriftTests
     [Fact]
     public void CallEmitter_ReadAndWriteHalves_UseTheSamePredicate()
     {
-        string src = Read("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "CallEmitter.cs");
+        string src = Read("WiseOwl.Cobol.Lowering", "Verbs", "CallEmitter.cs");
         int capable = CodeOccurrences(src, "BoundaryImageCapable");
         int narrow = CodeOccurrences(src, "IsImageCapable");
         int character = CodeOccurrences(src, "IsCharacterImage");
@@ -126,11 +126,11 @@ public sealed class V59ImagePredicateDriftTests
             // COMP-containing group works in all three shapes (aligned memberwise, non-aligned image
             // redistribution, and from an alphanumeric source). Counted here so the inventory is complete, with
             // this note so nobody "fixes" a working fast path.
-            ["CodeGen/Verbs/MoveEmitter.cs"] = 1,
+            ["Verbs/MoveEmitter.cs"] = 1,
         };
 
         var actual = new Dictionary<string, int>();
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        foreach (string root in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") })
         foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             // The predicate's own definition and the StorageForm/pass plumbing that mirrors it are not emit guards.

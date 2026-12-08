@@ -48,7 +48,7 @@ public sealed class SymbolTable
         _data = data;
         // The group's entries (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"); a binder outside every compilation
         // group (a unit test's, the parameter-name screen of OoExpansion) is a group of its own.
-        Entries = new ElementEntries(data.OoClasses?.Entries ?? new EntryStore(), this);
+        Entries = new ElementEntries(data.Elements?.Entries ?? new EntryStore(), this);
         Configuration = new ConfigurationNames(Entries);
         Communication = new CommunicationNames(Entries, data.State.Communication);
         DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);
@@ -308,7 +308,7 @@ public sealed class SymbolTable
         if (answer.Symbol is null) return null;
         // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
         // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
-        if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);
+        if (wanted.Use is { } use && report) _data.Words.RecordConfigurationNameUse(written, key.Word, use);
         Entries.Record(ElementEntries.OneEntry(answer.Symbol, answer.Id), written, report);
         return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
     }
@@ -327,6 +327,11 @@ public sealed class SymbolTable
         Entries.Record(answer.Entry, written, report);
         return answer;
     }
+
+    /// <summary>Is <paramref name="name"/> a paragraph-name or section-name of the scope a reference is written in (the method's, else the
+    /// program's)? The procedure-names are a disjoint set of their own, so <see cref="Declarations.NearestDeclaration"/> never answers one
+    /// (kb/Work PB6762). A declaration question that chooses between two messages: no symbol answers.</summary>
+    internal bool DeclaresProcedureName(string name) => Procedures.Declares(name, _data.ActiveScope.Method);
 
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
     /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
@@ -647,8 +652,8 @@ public sealed class SymbolTable
     /// <summary>
     /// ⭐ THE LOOKUP OF A WRITTEN CONDITION-NAME (§2023:8.4.2.2.2 Format 2; docs/rearchitecture/DESIGN-listing.md section 6.7.1,
     /// "Step 6b, remainder slice 1"): its §2023:8.4.2.2 candidate set, whose count is the caller's uniqueness verdict
-    /// (<c>ConditionBinder.ConditionOf</c> reports it; a pass that only reads which condition a bare operand names,
-    /// <c>FlagConformancePass</c>, ignores it, kb/Work PB3288). Every level-88 of the spelling visible in the active scope (the
+    /// (<c>ConditionBinder.ConditionOf</c> reports it, and records the level-88 a unique reference names for the post-bind
+    /// reader, kb/Work PB6388). Every level-88 of the spelling visible in the active scope (the
     /// method's own first, §2023:11.7.4 GR5) whose conditional-variable chain carries each written qualifier (§2023:8.4.2.2.3 SR4
     /// and SR5), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3, kb/Work PB1047), and none when a declaration of
     /// the spelling in another class of the name set is declared nearer (<see cref="NearestInNameSet"/>, kb/Work PB4196, PB4219,

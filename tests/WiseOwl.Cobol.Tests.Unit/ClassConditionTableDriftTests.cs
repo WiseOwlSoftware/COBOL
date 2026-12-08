@@ -105,7 +105,7 @@ public sealed class ClassConditionTableDriftTests
             $"the model scan found only {rendered.Count} renderable kind constant(s) — the scan is broken");
 
         string renderer = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "ConditionRenderer.cs")));
+            "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs")));
         int switchAt = renderer.IndexOf("string test = c.ClassKind switch", StringComparison.Ordinal);
         Assert.True(switchAt >= 0, "RenderClass's ClassKind switch was not found — the scan is broken");
         string body = renderer[switchAt..renderer.IndexOf("};", switchAt, StringComparison.Ordinal)];

@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// An entry that WRITES the clause below either is still refused by that rule; only the as-if copy stops.</para>
 ///
 /// <para><b>Where it runs, and why there.</b> A TYPE DECLARATION takes it when it is completed as a declaration
-/// (<see cref="ExpandTemplate"/>), BEFORE any TYPE subject copies it: §2023:13.18.57.4 GR1 copies the declaration
+/// (<see cref="TypeExpansion.ExpandTemplate"/>), BEFORE any TYPE subject copies it: §2023:13.18.57.4 GR1 copies the declaration
 /// "excluding the level-number, name, alignment …", so a declaration's group-level clause never reaches the TYPE
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
@@ -55,7 +55,7 @@ public sealed partial class DataBinder
         GateSynchronizedGroup(item);
         // §2023:13.18.63.3 SR14 and §2023:13.16.3 SR13: below a group-level VALUE or a CONSTANT RECORD nothing is handed down,
         // not even a clause a subordinate group writes itself (that entry is refused by the rule it breaks).
-        permitted &= !HasGroupValue(item) && !item.IsConstantRecord;
+        permitted &= !item.HasGroupValue && !item.IsConstantRecord;
         var down = item.Synchronized ?? inherited;
         foreach (var c in item.Children) InheritSynchronized(c, down, permitted);
     }

@@ -157,7 +157,7 @@ internal sealed class StorageClaimScan
                     {
                         var operand = ia.REFERENCE() is not null ? ia.receivingIdentifier()?.dataReference()
                             : ia.CONTENT() is null && ia.VALUE() is null
-                                ? ConditionBinder.ReduceArgument(ia.literal(), null, ia.booleanExpression(), ia.arithmeticExpression()).Reference
+                                ? ConditionBinder.ReduceArgument(ia.expressionArgument()).Reference
                                 : null;
                         if (Head(operand) is { } ih)
                             Operands.Add(new Entry(new ByReferenceOperand(ih, Invoke: true, SlotsOnly: false)));
@@ -204,12 +204,12 @@ internal sealed class StorageClaimScan
                 }
                 if (arg.callByContent() is { } c)
                 {
-                    if (Head(ConditionBinder.ReduceArgument(c.literal(), null, c.booleanExpression(), c.arithmeticExpression()).Reference) is { } ch)
+                    if (Head(ConditionBinder.ReduceArgument(c.expressionArgument()).Reference) is { } ch)
                         Operands.Add(new Entry(Claim(ch, CobolPassMode.Content)));
                     continue;
                 }
                 if (arg.callByValue() is not null
-                    || Head(ConditionBinder.ReduceArgument(arg.literal(), null, arg.booleanExpression(), arg.arithmeticExpression()).Reference)
+                    || Head(ConditionBinder.ReduceArgument(arg.expressionArgument()).Reference)
                         is not { } h)
                     continue;
                 // Format 2's corresponding formal is not bound yet, so the formal asked is the one that claims most: BY REFERENCE.

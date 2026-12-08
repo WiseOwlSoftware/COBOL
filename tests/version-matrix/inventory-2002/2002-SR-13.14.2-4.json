@@ -1,6 +1,6 @@
 {
  "rule-id": "2002-SR-13.14.2-4",
- "rule-digest": "ef56ee7d569c",
+ "rule-digest": "2d891dac76cc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl",
  "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-cd-entry-order; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-cd-redefines-late; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-typedef-late; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-typedef-unnamed",

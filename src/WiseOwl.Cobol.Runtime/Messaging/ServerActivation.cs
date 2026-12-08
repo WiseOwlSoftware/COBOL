@@ -31,12 +31,12 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
 
     /// <summary>The log this process was started to write (<c>WISEOWL_COBOL_MCS_LOG</c>), opened; null when the process was not started by a requestor. Called by the process entry
     /// (<see cref="StandardStreams.EnsureUtf8"/>) alone, which sends the console to it. The requestor drains the started command's pipes into the same file, so each side appends
-    /// through <see cref="ServerLog"/>.</summary>
-    internal static ServerLog? OpenLogOfThisProcess() =>
-        Environment.GetEnvironmentVariable(LogVariable) is { Length: > 0 } path ? ServerLog.Open(path) : null;
+    /// through <see cref="SharedAppendLog"/>.</summary>
+    internal static SharedAppendLog? OpenLogOfThisProcess() =>
+        Environment.GetEnvironmentVariable(LogVariable) is { Length: > 0 } path ? SharedAppendLog.Open(path) : null;
 
-    /// <summary>How long a connection the listener already holds is awaited when the command has ended: the accept completes at once, so this bounds a defect and not a normal wait.</summary>
-    private static readonly TimeSpan NotifyGrace = TimeSpan.FromSeconds(5);
+    /// <summary>How long the wait for the server's notification sleeps before it looks again at whether the command has ended and the run unit was killed.</summary>
+    private static readonly TimeSpan PollSlice = TimeSpan.FromMilliseconds(20);
 
     /// <summary>Starts the server <paramref name="name"/> (normalized) with <paramref name="definition"/>'s command, unless its listener is already published; blocks until the
     /// server has published it, the command's process has ended, or <paramref name="stop"/> is cancelled (the run unit was killed).</summary>
@@ -57,7 +57,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
             if (transport.EnumerateServers(spelling).Count > 0) return new ActivationEnded(true, null);   // started by the requestor that held the lock before this one
             var ended = Launch(sockets, mcsDirectory, runId, name, command, stop, out var started, out var drained);
             // Nothing in a requestor uses the started process: its handle and pipes are released when the pipes end (the server is its own run unit and logs through its own console).
-            if (started is not null) _ = drained.ContinueWith(_ => started.Dispose(), TaskScheduler.Default);
+            if (started is not null) _ = drained.ContinueWith(_ => started.Dispose(), TaskContinuationOptions.ExecuteSynchronously);
             return ended;
         }
         finally
@@ -84,7 +84,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         string logDirectory = Path.Combine(mcsDirectory, "servers");
         Directory.CreateDirectory(logDirectory);
         string logPath = Path.Combine(logDirectory, $"{spelling}.{runId}.log");
-        var log = ServerLog.Open(logPath);
+        var log = SharedAppendLog.Open(logPath);
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         Process? process = null;
         try
@@ -121,26 +121,25 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
                 throw new IOException($"cannot start server '{name}' with '{command[0]}': {e.Message}", e);
             }
             process.StandardInput.Close();
-            Task pipes = Task.WhenAll(Drain(process.StandardOutput.BaseStream, log), Drain(process.StandardError.BaseStream, log));
-            var accepted = listener.AcceptAsync(stop).AsTask();
-            var ended = process.WaitForExitAsync(CancellationToken.None);
-            Task.WaitAny(accepted, ended);
-            stop.ThrowIfCancellationRequested();
-            // A server that publishes, connects and ends at once leaves its connection in the backlog: the notification counts, as the command's end is not what failed the start.
-            if (!accepted.IsCompleted && listener.Poll(0, SelectMode.SelectRead)) accepted.Wait(NotifyGrace);
-            if (accepted.IsFaulted) throw new IOException($"cannot accept the notification of server '{name}' at '{notifyPath}': {accepted.Exception!.GetBaseException().Message}", accepted.Exception);
-            if (accepted.IsCompletedSuccessfully)
+            Task pipes = Task.WhenAll(Drain(process.StandardOutput.BaseStream, log, $"{spelling} stdout"), Drain(process.StandardError.BaseStream, log, $"{spelling} stderr"));
+            Socket? notification;
+            try { notification = AwaitNotification(listener, () => process.HasExited, stop); }
+            catch (SocketException e)
             {
-                accepted.Result.Dispose();                           // the notification is the connection itself
+                throw new IOException($"cannot accept the notification of server '{name}' at '{notifyPath}': {e.Message}", e);
+            }
+            if (notification is not null)
+            {
+                notification.Dispose();                              // the notification is the connection itself
                 started = process;
                 drained = pipes;
                 return new ActivationEnded(true, null);
             }
-            ended.GetAwaiter().GetResult();
+            process.WaitForExit();
             pipes.Wait(TimeSpan.FromSeconds(2));
             return new ActivationEnded(false, $"the start command of server '{name}' ended with exit code {process.ExitCode} before its server was published; its log is '{logPath}'");
         }
-        catch (Exception e) when (e is OperationCanceledException or AggregateException { InnerException: OperationCanceledException })
+        catch (OperationCanceledException)
         {
             throw new IOException($"starting server '{name}' was interrupted before its server was published");
         }
@@ -149,23 +148,49 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
             if (started is null && process is { HasExited: false }) TryKill(process);
             if (started is null) process?.Dispose();                 // a started server keeps its pipes and the log: both go on being drained until the pipes end
             if (started is null) log.Dispose();
-            else _ = drained.ContinueWith(_ => log.Dispose(), TaskScheduler.Default);
-            listener.Close();
+            else _ = drained.ContinueWith(_ => log.Dispose(), TaskContinuationOptions.ExecuteSynchronously);
+            listener.Close();                                        // releases the notify socket, so its file can be deleted; a connection never taken is refused with it
             SocketTransport.DeleteQuietly(notifyPath);
         }
     }
 
-    /// <summary>Copies what the started command writes into the log until its pipe ends. Both pipes share the one <see cref="ServerLog"/>, which appends each write whole.</summary>
-    private static async Task Drain(Stream pipe, ServerLog log)
+    /// <summary>⛔ THE ONE WAIT FOR A STARTED SERVER'S NOTIFICATION (design 5.4.5 step 4): takes the one connection the server makes to <paramref name="listener"/>, or returns null when the command
+    /// has ended without one. A server connects before it ends and a Unix-socket connect is complete in the listener's backlog when it returns, so the order is structural: the command's end is
+    /// read FIRST and the backlog SECOND, and a connection that exists by the time the end is seen is in the backlog to be taken (a server that connects and ends at once is started, kb/Work PB6828).
+    /// The wait is this thread's own, a slice at a time, and takes no thread of the pool's nor a thread that races the end for the connection (kb/Work PB6793, PB6828). Throws
+    /// <see cref="OperationCanceledException"/> when <paramref name="stop"/> is cancelled (the run unit was killed) and <see cref="SocketException"/> when the accept fails.</summary>
+    internal static Socket? AwaitNotification(Socket listener, Func<bool> hasEnded, CancellationToken stop)
     {
-        try
+        while (true)
         {
-            await pipe.CopyToAsync(log).ConfigureAwait(false);
+            stop.ThrowIfCancellationRequested();
+            bool ended = hasEnded();                                 // read before the backlog: whatever the command did before it ended is already queued
+            if (listener.Poll(ended ? 0 : (int)PollSlice.TotalMicroseconds, SelectMode.SelectRead)) return listener.Accept();
+            if (ended) return null;
         }
-        catch (Exception e) when (e is IOException or ObjectDisposedException)
+    }
+
+    /// <summary>Copies what the started command writes into the log until its pipe ends, on a dedicated thread (kb/Work PB6793); the returned task completes when the pipe ends. Both pipes share the one
+    /// <see cref="SharedAppendLog"/>, which appends each write whole.</summary>
+    private static Task Drain(Stream pipe, SharedAppendLog log, string name)
+    {
+        var done = new TaskCompletionSource();
+        MessagingThreads.Start($"activation drain {name}", () =>
         {
-            // the pipe or the log went away: the start does not depend on what the command printed
-        }
+            try
+            {
+                pipe.CopyTo(log);
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // the pipe or the log went away: the start does not depend on what the command printed
+            }
+            finally
+            {
+                done.SetResult();
+            }
+        });
+        return done.Task;
     }
 
     private static void TryKill(Process process)

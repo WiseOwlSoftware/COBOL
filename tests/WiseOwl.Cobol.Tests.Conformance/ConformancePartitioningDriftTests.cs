@@ -7,8 +7,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ NO SERIAL COLLECTION OF THE CONFORMANCE LEG MAY GROW BACK INTO ITS WALL (kb/Work PB2527, PB4146): the conformance
-/// suite's runner (<see cref="ConformanceSuiteTestsBase{TSlot}"/>) keeps at least its measured 24 partitions and the
-/// optional-word subset sweep at least its measured 8, and the sweep's row is one spelling, never a whole format. No
+/// suite's runner (<see cref="ConformanceSuiteTestsBase{TSlot}"/>) keeps at least its measured 24 partitions, the
+/// runner-drift comparison (<see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/>) at least its measured 16 (kb/Work
+/// PB6581), and the optional-word subset sweep at least its measured 8, and the sweep's row is one spelling, never a whole format. No
 /// bound on a partition's SIZE exists: <see cref="TestPartitionAudit"/> proves each partition holds its even share of
 /// its family, so the suite and the sweep grow with no edit here and nothing turns red by count alone.
 /// </summary>
@@ -33,6 +34,19 @@ public sealed class ConformancePartitioningDriftTests
 
     /// <summary>The optional-word sweep's measured floor (kb/Work PB2527).</summary>
     private const int OptionalWordFloor = 8;
+
+    /// <summary>The runner-drift comparison's measured floor (kb/Work PB6581): merge-group run 46596561547 measured the
+    /// family at 33 % of a CI shard's work on both OSes (Linux 3,685 of 11,115 s, Windows 5,619 of 17,113 s) and 44 % of
+    /// the Conformance leg, so P ≥ T × share gives 32 × 0.44 = 15 on the gate host and 8 shards × 4 processors × 0.33
+    /// = 11 on CI; at 8 each partition was its shard's Conformance wall.</summary>
+    private const int RunnerDriftFloor = 16;
+
+    [Fact]
+    public void TheRunnerDriftComparison_KeepsItsMeasuredPartitionFloor()
+        => Assert.True(BothRunnersVerdictDriftTestsBase<Slot0>.Partitions >= RunnerDriftFloor,
+            $"BothRunnersVerdictDriftTestsBase.Partitions is {BothRunnersVerdictDriftTestsBase<Slot0>.Partitions}; the "
+            + $"measured floor is {RunnerDriftFloor} (kb/Work PB6581): fewer partitions make each the wall of its CI "
+            + "shard's Conformance step, the merge group's critical path.");
 
     [Fact]
     public void TheSuiteRunner_KeepsItsMeasuredPartitionFloor()

@@ -7,7 +7,8 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
-using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// returning item, the entry convention, DECIMAL-POINT IS COMMA, the currency symbols — and "The implementor shall provide a
 /// mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled".
 /// A module built with <c>--repository-update on</c> (the default) therefore carries, through
-/// <see cref="RepositoryAttributeRenderer"/>, a record that <see cref="RepositoryReader"/> reads back EQUAL to
+/// <c>RepositoryAttributes</c> (spelled by <see cref="RepositoryAttributeRenderer"/>), a record that <see cref="RepositoryReader"/> reads back EQUAL to
 /// <see cref="RepositoryCodec.Of"/> of every unit it publishes (a record is a value, so equality is every field); with
 /// <c>off</c> it carries none and the reader says so. §2023:6.2's encoding rules are pinned by fixtures that hold each structured
 /// value and lack it, and every refusal of §2023:15.3 is a typed outcome.
@@ -144,7 +145,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         false, false, false, false, false, 0, null, null, false, false, false, false, false, false, null, RepositoryGroupUsage.None, pic,
         RecordList<DescriptionRecord>.Empty);
 
-    private static readonly PicRecord Numeric = new(RepositoryCategory.Numeric, RepositoryUsage.Display, 5, 5, 2, true, "TrailingOverpunch",
+    private static readonly PicRecord Numeric = new(RepositoryCategory.Numeric, RepositoryUsage.Display, 5, 5, 2, true, NumericSign.TrailingOverpunch,
         false, null, null, null, null, false, false, false, null, null, null, false, null, null, null, null, ObjectReferenceKind.None, null,
         null, false, false, false);
 
@@ -237,13 +238,16 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     }
 
     /// <summary>§2023:15.3 for the OO records: a class whose unit names no factory type, a factory type the module does not hold, a
-    /// method on the factory type that does not say it is a factory method, and a formal on a CLR method that carries no
-    /// <see cref="CobolMethodAttribute"/> are each malformed.</summary>
+    /// method on the factory type that does not say it is a factory method, a formal on a CLR method that carries no
+    /// <see cref="CobolMethodAttribute"/>, and a class whose emitted base names none of its superclasses (schema 4, kb/Work PB5580
+    /// review R1-2: the importer would look for a copied method's body in a type the class does not derive from) are each
+    /// malformed.</summary>
     [Theory]
     [InlineData("", "public static class C { }", "names no factory type")]
     [InlineData(", FactoryType = \"F\"", "public static class C { }", "not in the module")]
     [InlineData(", FactoryType = \"F\"", "public static class C { } public static class F { [@M(\"N\", \"N\")] public static void N() { } }", "a factory method")]
     [InlineData(", FactoryType = \"F\"", "public static class C { public static void N([@F(0, \"E\")][@D(0, -1, Level = 1)] object e) { } } public static class F { }", "no [CobolMethod]")]
+    [InlineData(", FactoryType = \"F\", Superclasses = new[] { \"P\", \"Q\" }, EmittedBase = \"Z\"", "public static class C { } public static class F { }", "derives from 'Z', which is none of its superclasses")]
     public void AClassRecordTheRendererCannotHaveWritten_IsMalformed(string unitArguments, string types, string detail)
     {
         string source = RepositoryAttributeRenderer.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
@@ -253,6 +257,21 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         var outcome = Read(source);
         Assert.Equal(RepositoryReadFailure.Malformed, outcome.Failure);
         Assert.Contains(detail, outcome.Detail, StringComparison.Ordinal);
+    }
+
+    /// <summary>The converse of the emitted-base refusal above: a class record whose emitted base is one of its superclasses (here the
+    /// second, the class carrying the first as a copy; kb/Work PB5580) reads, and the record carries that base.</summary>
+    [Fact]
+    public void AClassRecordWhoseEmittedBaseIsOneOfItsSuperclasses_Reads()
+    {
+        string source = RepositoryAttributeRenderer.ModuleRecord("R", [new RepositoryUnitRow(RepositoryUnitKind.Class, "C", "C")], 2023, hasSignatures: true) + "\n"
+            + "[" + A("CobolUnit") + "(global::WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Class, \"C\", \"C\", EntryConvention = \"COBOL\", "
+            + "FactoryType = \"F\", Superclasses = new[] { \"P\", \"Q\" }, EmittedBase = \"Q\")] public static class C { } public static class F { }";
+        var outcome = Read(source);
+        Assert.True(outcome.Failure == RepositoryReadFailure.None, outcome.Detail);
+        var record = Assert.Single(outcome.Records).Class!;
+        Assert.Equal(["P", "Q"], record.Superclasses);
+        Assert.Equal("Q", record.EmittedBase);
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -281,7 +300,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         string path = Path.Combine(dir, "rtgroup.cob"), dll = Path.Combine(dir, "rtgroup.dll");
         File.WriteAllText(path, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
-            RepositoryUpdate: repositoryUpdate));
+            RepositoryUpdate: repositoryUpdate), new RoslynBackend());
         Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
         return (dll, RepositoryCodecTests.BindFile(path, 2023, TestSourceFormat.Inline), result.GeneratedCsPath!);
     }

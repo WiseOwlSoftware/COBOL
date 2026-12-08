@@ -821,7 +821,7 @@ public sealed partial class FileControlBinder
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
                     $"{site.Clause.Written}: the {where} of file '{f.CobolName}' includes the GLOBAL clause ("
-                    + Edition.Edition.CiteRule("§1985:X.4.6.3 SR3", "§2023:13.18.27.3 SR2")
+                    + Edition.Edition.CiteRuleByChain("§2023:13.18.27.3 SR2")
                     + ": \"If the SAME RECORD AREA clause is specified for several files, the record description "
                     + "entries or the file description entries for these files "
                     + Edition.Edition.Cite("must", "shall") + " not include the GLOBAL clause.\")");

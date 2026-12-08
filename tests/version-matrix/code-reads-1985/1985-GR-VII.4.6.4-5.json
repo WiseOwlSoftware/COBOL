@@ -70,5 +70,27 @@
   "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q1.cob (run q1-001): READ with AT END on a not-open file (47) runs the USE, not AT END; READ after AT END already reached (46) with an AT END phrase runs USE-INPUT, AT END not taken; OPEN INPUT of a missing OPTIONAL file (05, successful in 1985) runs no USE, then AT END 10 takes precedence; OPEN INPUT FA FB with FB missing runs USE-INPUT once for FB (35, FA 00); indexed WRITE/READ with duplicate alternate key (02, successful) runs no USE in OUTPUT or I-O mode. cite: OK  §1985:VII.4.6.4 GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2ee897b904e6b3adbf4de5fe4778164f59fe79cbdbe4f261e6a3400d47ab6798"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "c8cd9337ba75cfe370e47f6e47bd3cbb8b7066d988cf3cb65c0a4262aad06f9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
+   "to": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+   "digest": "59c07b9ed88f7f4f7f3e040b42abbee2ce68a35bdb7694b15867b4f223eee33f"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs#OpenModeSelected",
+   "to": "src/WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs#OpenModeSelected",
+   "digest": "f8b7f466a63c780eab7b182a298589b57a83c91b3f94f66f454d770fcd4cbac9"
+  }
+ ]
 }

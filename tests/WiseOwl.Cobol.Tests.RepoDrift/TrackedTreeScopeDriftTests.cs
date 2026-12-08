@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -64,9 +65,17 @@ public sealed class TrackedTreeScopeDriftTests
             .Select(s => s[1]).ToHashSet(StringComparer.Ordinal);
         foreach (string project in declaring.Order(StringComparer.Ordinal))
         {
-            Assembly assembly = project == self.GetName().Name ? self
-                : ScratchDirectory.LoadAssembly(TestRepo.Tests(project, "bin", TestRepo.Configuration, TestRepo.TargetFramework, project + ".dll"));
-            foreach (Type t in assembly.GetTypes())
+            string output = TestRepo.Tests(project, "bin", TestRepo.Configuration, TestRepo.TargetFramework);
+            Assembly assembly = project == self.GetName().Name ? self : ScratchDirectory.LoadAssembly(Path.Combine(output, project + ".dll"));
+            // A type of the loaded project may name an assembly only that project references (the Unit project's IlVerifier
+            // implements ILVerification's IResolver, kb/Work PB6846): it resolves from the project's own build output.
+            Func<AssemblyLoadContext, AssemblyName, Assembly?> fromOutput = (_, name) =>
+                Path.Combine(output, name.Name + ".dll") is var dll && File.Exists(dll) ? ScratchDirectory.LoadAssembly(dll) : null;
+            AssemblyLoadContext.Default.Resolving += fromOutput;
+            Type[] types;
+            try { types = assembly.GetTypes(); }
+            finally { AssemblyLoadContext.Default.Resolving -= fromOutput; }
+            foreach (Type t in types)
             {
                 Type top = t;
                 while (top.DeclaringType is { } outer) top = outer;
