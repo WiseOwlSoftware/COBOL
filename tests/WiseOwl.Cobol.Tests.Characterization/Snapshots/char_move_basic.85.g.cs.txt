@@ -62,7 +62,7 @@ internal sealed class _PRG_CHAR_MOVE_BASIC : ICobolProgram
 #line (16, 12) - (16, 31) 21 "char_move_basic.cob"
                     WS_NUM = (long)(CobolNum.Store((Int128)(0L), 0, _P_1));
 #line (17, 12) - (17, 44) 21 "char_move_basic.cob"
-                    global::System.Console.WriteLine(WS_ALPHA + CobolNum.DisplayDecimal(WS_NUM, _P_1, false) + WS_EDITED);
+                    global::System.Console.WriteLine(WS_ALPHA + CobolNum.DisplayDecimal((Int128)(WS_NUM), _P_1, false) + WS_EDITED);
 #line (18, 12) - (18, 19) 21 "char_move_basic.cob"
                     throw new StopRun();
 #line hidden

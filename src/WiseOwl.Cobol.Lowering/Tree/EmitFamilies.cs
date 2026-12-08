@@ -81,7 +81,7 @@ public static class EmitFamilies
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
-            S("Verbs/AcceptDisplayEmitter.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
+            S("Verbs/AcceptDisplayEmitter.cs"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")),
         Row(EmitFamily.Accept, "the ACCEPT statement", [typeof(BoundAccept)]),
         Row(EmitFamily.Move, "the MOVE statement", [typeof(BoundMove), typeof(BoundCorresponding)],
             S("Verbs/MoveEmitter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/MovedRecordBuilder.cs"), S("Verbs/CorrespondingEmitter.cs")),
