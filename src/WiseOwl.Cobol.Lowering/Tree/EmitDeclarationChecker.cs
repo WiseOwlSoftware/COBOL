@@ -196,7 +196,7 @@ internal static class EmitDeclarationChecker
             // hold, CS0177; an in parameter no family declares), with no default (CS1741) and no parameter array (CS1611), and never a lambda's (its delegate's Invoke states it)
             if (p.RefKind != EmitRefKind.None)
             {
-                if (p.RefKind != EmitRefKind.Ref) findings.Add(new(p.Origin, null, where, $"D12: the parameter '{p.Name}' is {p.RefKind.ToString().ToLowerInvariant()}, and the node set declares a by-reference parameter as ref only"));
+                if (p.RefKind != EmitRefKind.Ref) findings.Add(new(p.Origin, null, where, $"D12: the parameter '{p.Name}' is {p.RefKind.ToString().ToLowerInvariant()}, and the node set declares a by-reference parameter as ref only"));   // not a COBOL word: a C# parameter modifier (EmitRefKind) in a checker message
                 if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the by-reference parameter '{p.Name}' has a default"));
                 if (p.IsParams) findings.Add(new(p.Origin, null, where, $"D12: the by-reference parameter '{p.Name}' is a parameter array"));
                 if (ofLambda) findings.Add(new(p.Origin, null, where, $"D12: the lambda's parameter '{p.Name}' is by reference"));
