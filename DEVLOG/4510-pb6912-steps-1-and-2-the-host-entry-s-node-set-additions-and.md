@@ -1,4 +1,4 @@
-## PB6912 steps 1 and 2: the host entry's node-set additions and its attributes as nodes
+## Entry 4510 — 2026-12-08 02:33 PST — PB6912 steps 1 and 2: the host entry's node-set additions and its attributes as nodes
 
 kb/Work PB6912 (PB6838 P2's last step) converts the host entry class. This branch takes its first two steps and SPLITs
 before the producers (step 3), whose needs the addendum `kb/Work/PB6912/2026-12-08-node-set-landed.md` records.
@@ -26,3 +26,4 @@ tooling_check.py names the Stats tab of /plugin.
 diagnostics are identical. The targeted unit tests passed 513/513 (Lowering.Tree, Repository, HostEntryShapeDrift).
 
 **Stop rule.** `git diff -w` of src: 235 added and 46 deleted, 281 lines. Add this to C.
+
