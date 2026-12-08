@@ -1345,7 +1345,7 @@ parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL
 PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
 below that revision 4 did not name are revision 3's, planned with the editions after 85.
 
-**Landed:** S0a-S2 (PB3172-PB3177), S9 (PB4688). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
+**Landed:** S0a-S2 (PB3172-PB3177), S9 (PB4688, and its follow-on PB6925: the refuter, the 65 and the AR field). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
 (PB3159).
 
 **Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
