@@ -1,4 +1,4 @@
-## pb1192 leaves the portable suite at the implementor's boundary, a stale baseline has its self-test, the eight 2002 GnuCOBOL failures have causes, `measurements.py record` selects its population (PB6903)
+## Entry 4500 — 2026-12-07 18:10 PST — pb1192 leaves the portable suite at the implementor's boundary, a stale baseline has its self-test, the eight 2002 GnuCOBOL failures have causes, `measurements.py record` selects its population (PB6903)
 
 PB6903 (leads from the review of PR #2522). Four mechanisms of one root: what the portable suites hold and what the second
 compiler's records say about it.
@@ -34,3 +34,4 @@ sweep (every other boundary-sized literal listed in the addendum). Targeted test
 measurements self-test GREEN (mutation RED), `dotnet test --filter DisplayName~pb1192` 4 of 4 Passed (`Conformance.trx`).
 Re-recorded files (intended): `wiseowl/status-reads/85.json`, `2002.json`, `wiseowl/points-inputs.json`, `wiseowl/points/pb1192_*.json`,
 `measurements/gnucobol.json`.
+
