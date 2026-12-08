@@ -96,6 +96,9 @@ public sealed class CorrectlyRoundedDriftTests
     [InlineData(nameof(StaticPlants.ThroughAMutableStatic), "mutable static")]
     [InlineData(nameof(StaticPlants.ThroughAProviderArgument), "format provider")]
     [InlineData(nameof(StaticPlants.ThroughANullProvider), "format provider")]
+    [InlineData(nameof(StaticPlants.ThroughABranchedProvider), "format provider")]
+    [InlineData(nameof(StaticPlants.ThroughAStaticArrayFilledElsewhere), "reference type")]
+    [InlineData(nameof(StaticPlants.ThroughAStaticObjectFilledElsewhere), "reference type")]
     public void TheWalk_FailsClosed_OnEveryShapeAMarkedBodyCouldHideBehind(string plant, string expected)
     {
         var method = (typeof(Plants).GetMethod(plant, BindingFlags.Public | BindingFlags.Static) ?? typeof(StaticPlants).GetMethod(plant, BindingFlags.Public | BindingFlags.Static))!;
@@ -123,15 +126,16 @@ public sealed class CorrectlyRoundedDriftTests
         finally { path.RemoveAt(path.Count - 1); }
     }
 
-    private readonly record struct Op(OpCode Code, int Operand);
+    private readonly record struct Op(OpCode Code, int Operand, int Offset);
 
     /// <summary>The instructions of <paramref name="method"/>, or null when it has no IL (abstract, extern).</summary>
-    private static List<Op>? Decode(MethodBase method)
+    private static List<Op>? Decode(MethodBase method, HashSet<int>? targets = null)
     {
         if (method.GetMethodBody()?.GetILAsByteArray() is not { } il) return null;
         var ops = new List<Op>();
         for (int i = 0; i < il.Length;)
         {
+            int start = i;
             short value = il[i] == 0xFE ? (short)(0xFE00 | il[i + 1]) : il[i];
             i += il[i] == 0xFE ? 2 : 1;
             var code = OpCodesByValue[value];
@@ -144,7 +148,15 @@ public sealed class CorrectlyRoundedDriftTests
                 OperandType.InlineSwitch => 4 + 4 * BitConverter.ToInt32(il, i),
                 _ => 4,
             };
-            ops.Add(new Op(code, size >= 4 ? BitConverter.ToInt32(il, i) : 0));
+            ops.Add(new Op(code, size >= 4 ? BitConverter.ToInt32(il, i) : 0, start));
+            if (targets is not null)
+            {
+                int next = i + size;
+                if (code.OperandType == OperandType.ShortInlineBrTarget) targets.Add(next + (sbyte)il[i]);
+                else if (code.OperandType == OperandType.InlineBrTarget) targets.Add(next + BitConverter.ToInt32(il, i));
+                else if (code.OperandType == OperandType.InlineSwitch)
+                    for (int k = 0; k < BitConverter.ToInt32(il, i); k++) targets.Add(next + BitConverter.ToInt32(il, i + 4 + 4 * k));
+            }
             i += size;
         }
         return ops;
@@ -158,11 +170,13 @@ public sealed class CorrectlyRoundedDriftTests
     {
         try { method.GetMethodBody(); }
         catch (Exception e) { return $"has a body the walk cannot read ({e.GetType().Name}) in {Describe(method)}"; }
-        var ops = Decode(method);
+        var targets = new HashSet<int>();
+        var ops = Decode(method, targets);
         if (ops is null)
             return method.IsAbstract || method.DeclaringType!.IsInterface ? null : $"has no IL the walk can read in {Describe(method)}";
         Type? constrained = null;
         Op previous = default;
+        var handlers = method.GetMethodBody()!.ExceptionHandlingClauses;
         foreach (var op in ops)
         {
             var before = previous;
@@ -184,21 +198,21 @@ public sealed class CorrectlyRoundedDriftTests
                 FieldInfo field;
                 try { field = method.Module.ResolveField(op.Operand, TypeArgs(method), MethodArgs(method))!; }
                 catch (Exception e) { return $"has a field token the walk cannot resolve ({e.GetType().Name}) in {Describe(method)}"; }
-                if (StaticFieldFinding(method, field, seen, path) is { } fieldFinding) return fieldFinding;
+                if (StaticFieldFinding(method, field, op.Code == OpCodes.Stsfld, seen, path) is { } fieldFinding) return fieldFinding;
                 continue;
             }
             if (op.Code.OperandType != OperandType.InlineMethod) continue;
             MethodBase callee;
             try { callee = method.Module.ResolveMethod(op.Operand, TypeArgs(method), MethodArgs(method))!; }
             catch (Exception e) { return $"has a call token the walk cannot resolve ({e.GetType().Name}) in {Describe(method)}"; }
-            var finding = Judge(method, callee, op.Code, constrained, before, seen, path);
+            var finding = Judge(method, callee, op, constrained, before, targets, handlers, seen, path);
             constrained = null;
             if (finding is not null) return finding;
         }
         return null;
     }
 
-    private static string? Judge(MethodBase caller, MethodBase callee, OpCode op, Type? constrained, Op before, HashSet<MethodBase> seen, List<MethodBase> path)
+    private static string? Judge(MethodBase caller, MethodBase callee, Op call, Type? constrained, Op before, HashSet<int> targets, IList<ExceptionHandlingClause> handlers, HashSet<MethodBase> seen, List<MethodBase> path)
     {
         var type = callee.DeclaringType;
         if (type is null) return $"calls a method with no declaring type in {Describe(caller)}";
@@ -213,14 +227,14 @@ public sealed class CorrectlyRoundedDriftTests
             callee = map.TargetMethods[at];
             type = callee.DeclaringType!;
         }
-        else if (callee.IsAbstract || type.IsInterface || callee.IsVirtual && op != OpCodes.Call)
+        else if (callee.IsAbstract || type.IsInterface || callee.IsVirtual && call.Code != OpCodes.Call)
             return $"calls a virtual, abstract or interface method ({Describe(callee)}) whose override the IL does not fix, in {Describe(caller)}";
         if (type == typeof(RunUnit) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ExceptionState))
             return null;   // BOUNDARY: a read of the run unit or a raise decides WHETHER a body answers or answers a default, never the bits of a value it returns; ConstantFold runs a body with no run unit (RunUnit.TryRunAmbientFree) and declines one that touches it
         if (type.Assembly == Runtime || IsPlant(type)) return FirstFinding(callee, seen, path);
         string key = Key(callee);
         if (Members.ContainsKey(key))
-            return ProviderFinding(caller, callee, before);
+            return ProviderFinding(caller, callee, call, before, targets, handlers);
         if (AllowedPairs.ContainsKey(($"{caller.DeclaringType!.Name}.{caller.Name}", key))) return null;
         if (CollectTo is not null) { Collected.Add(key); return null; }
         return $"calls {key}, a BCL member that is not on TestData/correctly-rounded-bcl-members.tsv, from {Describe(caller)}";
@@ -228,7 +242,7 @@ public sealed class CorrectlyRoundedDriftTests
 
     /// <summary>A static field read or written by a marked body: only an <c>initonly</c> field of the runtime, whose type initializer the same rule then walks (a field set there by a call the
     /// walk did not visit is how a library value would arrive without a call in the body), and a listed BCL field. A mutable static is a finding.</summary>
-    private static string? StaticFieldFinding(MethodBase reader, FieldInfo field, HashSet<MethodBase> seen, List<MethodBase> path)
+    private static string? StaticFieldFinding(MethodBase reader, FieldInfo field, bool store, HashSet<MethodBase> seen, List<MethodBase> path)
     {
         var type = field.DeclaringType!;
         string name = $"{type.Name}.{field.Name}";
@@ -237,16 +251,21 @@ public sealed class CorrectlyRoundedDriftTests
             return Members.ContainsKey($"{type.FullName}::{field.Name}") ? null : $"reads the static field {name}, which is not on TestData/correctly-rounded-bcl-members.tsv, in {Describe(reader)}";
         if (type.Name.StartsWith("<>", StringComparison.Ordinal)) return null;   // the compiler's cache of a static lambda or method group: its delegate is itself a finding (ldftn, Invoke)
         if (!field.IsInitOnly) return $"reads or writes the mutable static field {name} in {Describe(reader)}";
+        if (store && reader != type.TypeInitializer) return $"writes the static field {name} outside its type initializer in {Describe(reader)}";
+        if (!store && !IsImmutable(field.FieldType, []))
+            return $"loads the static field {name} of type {field.FieldType.Name}, a reference type that is not string and not an immutable type of the runtime (an array or object can be mutated after its initializer ran), in {Describe(reader)}";
         return type.TypeInitializer is { } initializer ? FirstFinding(initializer, seen, path) : null;
     }
 
     /// <summary>A listed member that takes an <see cref="IFormatProvider"/> calls back into it: it passes only when the provider is the last argument and was loaded by the instruction
     /// just before the call from <c>CultureInfo.InvariantCulture</c> or <c>NumberFormatInfo.InvariantInfo</c>, whose behavior is fixed.</summary>
-    private static string? ProviderFinding(MethodBase caller, MethodBase callee, Op before)
+    private static string? ProviderFinding(MethodBase caller, MethodBase callee, Op call, Op before, HashSet<int> targets, IList<ExceptionHandlingClause> handlers)
     {
         var parameters = callee.GetParameters();
         if (!parameters.Any(q => q.ParameterType == typeof(IFormatProvider))) return null;
-        if (parameters[^1].ParameterType == typeof(IFormatProvider) && before.Code.OperandType == OperandType.InlineMethod)
+        if (parameters[^1].ParameterType == typeof(IFormatProvider) && before.Code.OperandType == OperandType.InlineMethod
+            && !targets.Contains(call.Offset) && !targets.Contains(before.Offset)
+            && !handlers.Any(h => InHandler(h, call.Offset) || InHandler(h, before.Offset)))
         {
             try
             {
@@ -258,6 +277,28 @@ public sealed class CorrectlyRoundedDriftTests
         }
         return $"passes a format provider to {Describe(callee)} that is not loaded directly from CultureInfo.InvariantCulture or NumberFormatInfo.InvariantInfo, in {Describe(caller)}";
     }
+
+    /// <summary>A value of this type cannot change after its initializer ran: a primitive, enum or string; a value type whose fields are such; or a sealed class of the runtime
+    /// whose every instance field is <c>initonly</c> and of such a type. An array never is, and neither is any other reference type.</summary>
+    private static bool IsImmutable(Type type, HashSet<Type> visiting)
+    {
+        if (type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal)) return true;
+        if (type.IsArray || type.IsPointer || type.IsByRef || type.IsGenericParameter || type.IsInterface) return false;
+        if (type.Assembly != Runtime && !type.IsValueType) return false;
+        if (!type.IsValueType && !type.IsSealed) return false;
+        if (!visiting.Add(type)) return true;
+        foreach (var f in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+        {
+            if (!type.IsValueType && !f.IsInitOnly) return false;
+            if (!IsImmutable(f.FieldType, visiting)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>True when <paramref name="offset"/> lies in the handler or the filter of <paramref name="clause"/>: control reaches such code by an exception, not by falling through.</summary>
+    private static bool InHandler(ExceptionHandlingClause clause, int offset) =>
+        (offset >= clause.HandlerOffset && offset < clause.HandlerOffset + clause.HandlerLength)
+        || (clause.Flags == ExceptionHandlingClauseOptions.Filter && offset >= clause.FilterOffset && offset < clause.HandlerOffset);
 
     /// <summary>The exact signature of a BCL member, over its generic type definition: <c>System.Math::Double Sqrt(Double)</c>.</summary>
     private static string Key(MethodBase m)
@@ -337,6 +378,20 @@ public sealed class CorrectlyRoundedDriftTests
         public static double ThroughAMutableStatic(double x) => Mutable + x;
         public static double ThroughAProviderArgument(double x, IFormatProvider provider) => int.Parse("1", provider) + x;
         public static double ThroughANullProvider(double x) => int.Parse("1", null) + x;
+
+        // `(c ? null : p) ?? InvariantCulture` compiles to dup; brtrue L; pop; call get_InvariantCulture; L: call Parse, so the call just before Parse is the Invariant load yet the
+        // provider can be p: the call is a branch target.
+        public static double ThroughABranchedProvider(double x, bool c, IFormatProvider p) => int.Parse("1", (c ? null : p) ?? System.Globalization.CultureInfo.InvariantCulture) + x;
+
+        private static readonly double[] Table = new double[1];
+        private sealed class Box { public double V; }
+        private static readonly Box Held = new();
+
+        /// <summary>Not called by any marked body; it is the writer that fills the tables after their initializers ran.</summary>
+        public static void Fill() { Table[0] = Math.Exp(1); Held.V = Math.Exp(1); }
+
+        public static double ThroughAStaticArrayFilledElsewhere(double x) => Table[0] + x;
+        public static double ThroughAStaticObjectFilledElsewhere(double x) => Held.V + x;
     }
 
     /// <summary>The clean counterpart: an initonly static whose initializer is itself clean, and the invariant provider.</summary>

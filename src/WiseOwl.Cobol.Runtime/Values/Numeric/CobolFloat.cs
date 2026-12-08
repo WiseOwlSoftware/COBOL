@@ -48,7 +48,7 @@ public static class CobolFloat
         if (CobolDec.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
         {
             double v = (double)(long)unscaled;                 // exact: |value| ≤ 2^53
-            return scale > 0 ? v / ExactPow10[scale] : v * ExactPow10[-scale];
+            return scale > 0 ? v / ExactPow10(scale) : v * ExactPow10(-scale);
         }
         // The slow path: one correctly-rounded decimal parse of "<unscaled>E<-scale>", formatted on the stack.
         Span<char> text = stackalloc char[ScientificTextCapacity];
@@ -71,7 +71,7 @@ public static class CobolFloat
         if (CobolDec.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe (PB2641)
         {
             float v = (float)(int)unscaled;                    // exact: |value| ≤ 2^24
-            return scale > 0 ? v / ExactPow10Single[scale] : v * ExactPow10Single[-scale];
+            return scale > 0 ? v / ExactPow10Single(scale) : v * ExactPow10Single(-scale);
         }
         Span<char> text = stackalloc char[ScientificTextCapacity];
         return float.Parse(ScientificText(unscaled, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -108,8 +108,13 @@ public static class CobolFloat
         return buffer[..(length + exponentLength)];
     }
 
-    private static readonly float[] ExactPow10Single =
-        [1f, 1e1f, 1e2f, 1e3f, 1e4f, 1e5f, 1e6f, 1e7f, 1e8f, 1e9f, 1e10f];
+    /// <summary>10^<paramref name="n"/> for 0 ≤ n ≤ 10 as a binary32, exact. Switch arms, not an array: an array can be written after its initializer ran, which the [CorrectlyRounded] walk
+    /// refuses (kb/Work PB6898 decision 5), and a span over constant data allocates on every read in unoptimized code.</summary>
+    private static float ExactPow10Single(int n) => n switch
+    {
+        0 => 1f, 1 => 1e1f, 2 => 1e2f, 3 => 1e3f, 4 => 1e4f, 5 => 1e5f, 6 => 1e6f, 7 => 1e7f, 8 => 1e8f, 9 => 1e9f, 10 => 1e10f,
+        _ => throw new ArgumentOutOfRangeException(nameof(n), n, "10^n is exact in binary32 only for 0..10"),
+    };
 
     /// <summary>⛔ THE ONE WAY GENERATED CODE MATERIALIZES A FLOAT FROM ITS INTERCHANGE BITS (ISO §2023:14.9.39.4 rules
     /// 33–35 — the SET Format-15 canonical values; kb/Work PB961). An OPAQUE call, deliberately: a
@@ -131,11 +136,11 @@ public static class CobolFloat
     public static double FromBinary64Bits(ulong bits) => BitConverter.UInt64BitsToDouble(bits);
 
     /// <summary>10^0 … 10^22 — every power of ten a double represents EXACTLY.</summary>
-    private static readonly double[] ExactPow10 =
-    [
-        1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11,
-        1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
-    ];
+    private static double ExactPow10(int n) => n switch
+    {
+        0 => 1e0, 1 => 1e1, 2 => 1e2, 3 => 1e3, 4 => 1e4, 5 => 1e5, 6 => 1e6, 7 => 1e7, 8 => 1e8, 9 => 1e9, 10 => 1e10, 11 => 1e11, 12 => 1e12, 13 => 1e13, 14 => 1e14, 15 => 1e15, 16 => 1e16, 17 => 1e17, 18 => 1e18, 19 => 1e19, 20 => 1e20, 21 => 1e21, 22 => 1e22,
+        _ => throw new ArgumentOutOfRangeException(nameof(n), n, "10^n is exact in binary64 only for 0..22"),
+    };
 
     /// <summary>The checked read of a standard-float SENDING operand (ISO §2023:14.6.13.2 GR3): return the value, but
     /// when EC-DATA-NOT-FINITE checking is enabled and the content is NaN or ±Infinity, raise the fatal
