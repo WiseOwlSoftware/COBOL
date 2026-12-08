@@ -57,7 +57,7 @@ public sealed class OpenModeMachineBoundaryDriftTests
         ("FileRegistry.cs", "string refusal = !c.SharingFacilityInEffect ? FileStatusCode.FileAlreadyOpen",
             "§1985:VII.1.3.5's '41' for a second connector's OPEN of a physical file the run unit holds open (kb/Work PB6161): a sharing "
             + "refusal of ANOTHER connector, which is not open"),
-        ("SequentialConnector.cs", "if (_writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;",
+        ("SequentialConnector.cs", "if (_writer is null && !FileRemovedByRollback) return Status = FileStatusCode.WriteNotOpenForOutput;",
             "the connector is open in the output or extend mode (the table answered first) but holds no writer"),
         ("SequentialConnector.cs", "if (_reader is null) return ReadUnsuccessful(FileStatusCode.ReadNotOpenForInput);",
             "the connector is open in the input or I-O mode (the guard answered first) but holds no reader"),
