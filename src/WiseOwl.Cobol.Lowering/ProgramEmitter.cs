@@ -186,19 +186,23 @@ internal sealed class ProgramEmitter
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
         w.StartUnit("host entries");
+        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912)
+        var textTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
+            .Concat(comp.Interfaces.Select(i => i.ClrName))
+            .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
+            .ToList();
         new HostEntryEmitter(comp.SignEncoding, _atoms,
             (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), unitType: entryClass)),
             comp.Edition).Emit(comp.EntryUnits,
-            units.Where(u => u.Parent is null).Select(u => u.ClassName)
-                .Concat(classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames))
-                .Concat(comp.Interfaces.Select(i => i.ClrName))
-                .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
-                .Concat(ModuleNamespace.ReservedTypeNames), w);
+            units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(textTypes).Concat(ModuleNamespace.ReservedTypeNames), w);
         w.StartUnit("module trailer");
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
-        return w.ToModule(assemblySimpleName);
+        // and the imported ones, which live in another assembly and reserve no name here (kb/Work PB6927)
+        return w.ToModule(assemblySimpleName, textTypes
+            .Concat(comp.Imported.Classes.SelectMany(c => c.FactoryOrInstanceClrNames))
+            .Concat(comp.Imported.Interfaces.Select(i => i.ClrName)));
     }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained

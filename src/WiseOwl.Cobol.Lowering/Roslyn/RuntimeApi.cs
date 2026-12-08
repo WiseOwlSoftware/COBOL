@@ -754,7 +754,6 @@ internal static class RuntimeApi
     /// <c>NumericRenderer.DeU</c> before it reaches the intake.</summary>
     public enum IntegerArgCarrier { Scaled, Dec, Real }
 
-
     /// <summary>⛔ THE argument-1 domain screen (ISO §2023:15.3 AR14; kb/Work PB952) — <c>CobolIntrinsics.DomainScaled</c>
     /// / <c>DomainDec</c> / <c>DomainReal</c> over the operand on its OWN carrier, returning the binary64 the body
     /// computes on. The carrier picks the overload by NAME (an integer expression converts to Int128 and to double
@@ -3024,7 +3023,6 @@ internal static class RuntimeApi
         $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.RegisterModule)}({EmitText.CsLiteral(registrarClrName)}, "
         + $"{EmitText.CsLiteral(RuntimeAbi.Version.ToString())}, {RuntimeAbi.CallAbi}, {registerBody})";
 
-
     /// <summary>Mint a per-object instance-file connector key (§2023:9.3.1) — <c>CobolFile.MintInstanceKey</c>.</summary>
     public static string FileMintInstanceKey(string baseKeyLiteral) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.MintInstanceKey)}({baseKeyLiteral})";
@@ -3620,7 +3618,6 @@ internal static class RuntimeApi
     public static string MethodActivationResources(string methodLiteral, string classLiteral) =>
         $"{nameof(ActivationStack)}.{nameof(ActivationStack.RequireForMethod)}({methodLiteral}, {classLiteral})";
 
-
     /// <summary>FUNCTION MODULE-NAME's runtime read (§2023:15.65) — <c>CobolModule.Name(ModuleNameKeyword.X)</c>, the member named
     /// (kb/Work PB2742).</summary>
     public static string ModuleNameFn(ModuleNameKeyword keyword) =>
@@ -3752,7 +3749,8 @@ internal static class RuntimeApi
     /// rename breaks THIS file at compile time instead of every compiled program at Roslyn time. An emitter writes
     /// <c>{RuntimeApi.Access.ExceptionStateSet}(…)</c> where it once wrote <c>ExceptionState.Set(…)</c>, and the text it
     /// emits is the same. <c>RuntimeApiGuardTests</c> counts every runtime type name (read from the runtime assembly, not
-    /// by a <c>Cobol</c> prefix) in a CodeGen file's string literals, so a new bare one fails there.</summary>
+    /// by a <c>Cobol</c> prefix) in a CodeGen file's string literals, so a new bare one fails there. A constant no source in
+    /// <c>src/</c> reads fails <c>RuntimeAccessReaderDriftTests</c>, so the change that converts its last emitter deletes it (kb/Work PB6928).</summary>
     public static class Access
     {
         public const string AcceptSourceDate = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Date)}";
@@ -3768,15 +3766,10 @@ internal static class RuntimeApi
         public const string CharacterClassificationNone = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.None)}";
         public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
 
-        public const string DebugCauseStartProgram = $"{nameof(DebugCause)}.{nameof(DebugCause.StartProgram)}";
-        public const string DebugCauseTransfer = $"{nameof(DebugCause)}.{nameof(DebugCause.Transfer)}";
-        public const string DebugCauseUseProcedure = $"{nameof(DebugCause)}.{nameof(DebugCause.UseProcedure)}";
-
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
         public const string DispatchResultIsTransfer = $"{nameof(DispatchResult)}.{nameof(DispatchResult.IsTransfer)}";
         public const string DispatchResultNoHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NoHandler)}";
         public const string DispatchResultNormal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.Normal)}";
-        public const string DispatchResultNotNormal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NotNormal)}";
         public const string DispatchResultRanAHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.RanAHandler)}";
         public const string DispatchResultResumeNext = $"{nameof(DispatchResult)}.{nameof(DispatchResult.ResumeNext)}";
         public const string DispatchResultSuppressesFatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.SuppressesFatal)}";
@@ -3794,16 +3787,12 @@ internal static class RuntimeApi
         public const string ExceptionStateDataIncompatibleDeferBegin = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleDeferBegin)}";
         public const string ExceptionStateDataIncompatibleDeferEnd = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleDeferEnd)}";
         public const string ExceptionStateDataIncompatibleError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleError)}";
-        public const string ExceptionStateDeclarativeNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DeclarativeNotNormal)}";
-        public const string ExceptionStateEnterDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.EnterDeclarative)}";
         public const string ExceptionStateEnterStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.EnterStatement)}";
         public const string ExceptionStateExceptionObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ExceptionObject)}";
         public const string ExceptionStateExitStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ExitStatement)}";
         public const string ExceptionStateFlowGlobalExitError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowGlobalExitError)}";
         public const string ExceptionStateFlowGlobalGobackError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowGlobalGobackError)}";
-        public const string ExceptionStateFlowUseError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowUseError)}";
         public const string ExceptionStateLastStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LastStatement)}";
-        public const string ExceptionStateLeaveDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LeaveDeclarative)}";
         public const string ExceptionStateMarkDeclarativesNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.MarkDeclarativesNotNormal)}";
         public const string ExceptionStateOoUniversalChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.OoUniversalChecking)}";
         public const string ExceptionStatePerformVaryingIndexError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PerformVaryingIndexError)}";
@@ -3850,24 +3839,6 @@ internal static class RuntimeApi
         public const string FunctionPointerNull = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.Null)}";
         public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
 
-        public const string HostLandingDec = $"{nameof(HostLanding)}.{nameof(HostLanding.Dec)}";
-        public const string HostLandingDecimal = $"{nameof(HostLanding)}.{nameof(HostLanding.Decimal)}";
-        public const string HostLandingInteger = $"{nameof(HostLanding)}.{nameof(HostLanding.Integer)}";
-        public const string HostLandingLand = $"{nameof(HostLanding)}.{nameof(HostLanding.Land)}";
-        public const string HostLandingLandText = $"{nameof(HostLanding)}.{nameof(HostLanding.LandText)}";
-        public const string HostLandingLandVariable = $"{nameof(HostLanding)}.{nameof(HostLanding.LandVariable)}";
-        public const string HostLandingLandedOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.LandedOccurrences)}";
-        public const string HostLandingRequireCapacity = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireCapacity)}";
-        public const string HostLandingRequireDistinct = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireDistinct)}";
-        public const string HostLandingRequireImage = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireImage)}";
-        public const string HostLandingRequireOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireOccurrences)}";
-        public const string HostLandingTryDec = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDec)}";
-        public const string HostLandingTryDecode = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDecode)}";
-        public const string HostLandingTryOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.TryOccurrences)}";
-
-        public const string ICobolProgramActivate = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.Activate)}";
-        public const string ICobolProgramIsCobol85 = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.IsCobol85)}";
-
         public const string INonfatalSelectorNonfatalDispatch = $"{nameof(INonfatalSelector)}.{nameof(INonfatalSelector.NonfatalDispatch)}";
 
         public const string LocaleCategorySetAll = $"{nameof(LocaleCategorySet)}.{nameof(LocaleCategorySet.All)}";
@@ -3901,7 +3872,6 @@ internal static class RuntimeApi
         public const string ProgramRegistryFunctionAddressOf = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.FunctionAddressOf)}";
         public const string ProgramRegistryFunctionSignatureMatches = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.FunctionSignatureMatches)}";
         public const string ProgramRegistryRegister = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Register)}";
-        public const string ProgramRegistryReset = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Reset)}";
 
         public const string RecordFormatKindsNone = $"{nameof(RecordFormatKinds)}.{nameof(RecordFormatKinds.None)}";
 

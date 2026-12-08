@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Lowering.Tree;
+using System.Collections.Immutable;
 
 /// <summary>The CALL / CANCEL / GOBACK / EXIT PROGRAM verb emitter (P7 Step 9m, BATCH-3a — a real collaborator
 /// over the per-unit <see cref="EmitContext"/>; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.9.14 / §2023:14.9.18): the activation
@@ -756,6 +757,16 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (length != RuntimeApi.UnstatedBoundaryLength) facts.Add($"Length = {length}");
         if (description is not null) facts.Add($"Description = {description}");
         return facts.Count == 0 ? built : $"({built} with {{ {string.Join(", ", facts)} }})";
+    }
+
+    /// <summary>The node of <see cref="Described(string, int, string?)"/>, the same rule: <paramref name="built"/> cloned with its storage <paramref name="length"/>
+    /// (unless unstated) and its <paramref name="description"/> (the <c>ActivationDescription</c> node, or null) — the .NET host entry's argument (kb/Work PB6912).</summary>
+    internal static EmitExpr Described(EmitBuilder b, EmitExpr built, int length, EmitExpr? description)
+    {
+        var facts = ImmutableArray.CreateBuilder<PropertyInit>(2);
+        if (length != RuntimeApi.UnstatedBoundaryLength) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Length, b.Constant(new PrimitiveType(Primitive.Int32), length)));
+        if (description is not null) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Description, description));
+        return facts.Count == 0 ? built : b.CloneWith(built, facts.ToImmutable());
     }
 
     /// <summary>⛔ THE STORAGE LENGTH an item states for §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's "same length" (kb/Work PB165):
