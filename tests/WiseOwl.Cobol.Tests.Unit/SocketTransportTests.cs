@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using WiseOwl.Cobol.Runtime.Mcs;
@@ -25,6 +26,9 @@ public sealed class SocketTransportTests : IDisposable
     private readonly McsSocketDirectory _sockets;
     private readonly List<(SocketTransport Transport, ManualResetEventSlim Wake)> _made = [];
 
+    /// <summary>Every fault the transports this test made reported (<see cref="SocketTransport.Fault"/>, kb/Work PB6921), in the order reported.</summary>
+    private readonly ConcurrentQueue<(string Where, Exception Fault)> _faults = new();
+
     public SocketTransportTests()
     {
         string identity = McsDirectory.Resolve(_work).Identity;
@@ -46,9 +50,16 @@ public sealed class SocketTransportTests : IDisposable
     {
         var wake = new ManualResetEventSlim(false);
         runId ??= McsSocketDirectory.NewRunId();
-        var transport = new SocketTransport(_sockets, runId, wake.Set);
-        _made.Add((transport, wake));
+        var transport = Made(new SocketTransport(_sockets, runId, wake.Set), wake);
         return (transport, wake, runId);
+    }
+
+    /// <summary><paramref name="transport"/>, its faults recorded in <see cref="_faults"/> and disposed with the test.</summary>
+    private SocketTransport Made(SocketTransport transport, ManualResetEventSlim wake)
+    {
+        transport.Fault = (where, fault) => _faults.Enqueue((where, fault));
+        _made.Add((transport, wake));
+        return transport;
     }
 
     /// <summary>The next event, waiting for a pump to post it; the failure of a hang, never a measurement.</summary>
@@ -269,6 +280,7 @@ public sealed class SocketTransportTests : IDisposable
         var accepted = Assert.IsType<LinkAccepted>(Next(server, serverWake));
         raw.Send([0, 0, 0, 0, 200]);                                                  // a kind byte no build knows
         Assert.Equal(accepted.Link, Assert.IsType<LinkLost>(Next(server, serverWake)).Link);
+        Assert.Empty(_faults);                                                        // a frame that does not decode is a link's end, not a fault (kb/Work PB6921)
     }
 
     [Fact]
@@ -281,6 +293,39 @@ public sealed class SocketTransportTests : IDisposable
         var accepted = Assert.IsType<LinkAccepted>(Next(server, serverWake));
         raw.Send([0xF0, 0xFF, 0xFF, 0x7F, (byte)McsFrameKind.Offer]);                 // below the 2^31 guard, above Array.MaxLength: new byte[length] throws OutOfMemoryException
         Assert.Equal(accepted.Link, Assert.IsType<LinkLost>(Next(server, serverWake)).Link);
+        // No socket's end: the pump names it before it posts the end (kb/Work PB6921).
+        var (where, fault) = Assert.Single(_faults);
+        Assert.Equal($"messaging link {accepted.Link.Value}", where);
+        Assert.IsType<OutOfMemoryException>(fault);
+    }
+
+    [Fact]
+    public void AnExceptionInALinksPumpThatIsNoSocketsEndIsReportedAndTheLinkStillEnds()
+    {
+        // kb/Work PB6921: the pump's catch-all discarded every exception, so a fault there (PB6887's exit 134 had three such candidate thread bodies) left no trace. The
+        // wake throwing from the second post on stands for any such fault: once in the pump's loop (its catch), once as the link's end is posted (the thread's own guard).
+        var serverWake = new ManualResetEventSlim(false);                              // disposed with the transport (Made)
+        int posts = 0;
+        string serverRun = McsSocketDirectory.NewRunId();
+        var server = Made(new SocketTransport(_sockets, serverRun, () =>
+        {
+            serverWake.Set();
+            if (Interlocked.Increment(ref posts) >= 2) throw new InvalidCastException("a fault that is no socket's end");
+        }), serverWake);
+        var (requestor, requestorWake, _) = Run();
+        server.Publish(Server("FAULT", serverRun));
+        var connected = requestor.Connect(Server("FAULT", serverRun));
+        var accepted = Assert.IsType<LinkAccepted>(Next(server, serverWake));
+        Assert.True(requestor.Write(connected.Link, McsFrameKind.Offer, [1]));
+        Assert.IsType<FrameReceived>(Next(server, serverWake));
+        Assert.Equal(accepted.Link, Assert.IsType<LinkLost>(Next(server, serverWake)).Link);
+        Assert.Equal(connected.Link, Assert.IsType<LinkLost>(Next(requestor, requestorWake)).Link);   // the faulted link is closed, so its peer sees the end
+        Assert.True(SpinWait.SpinUntil(() => _faults.Count == 2, Guard), $"{_faults.Count} faults reported, expected 2");
+        Assert.All(_faults, reported =>
+        {
+            Assert.Equal($"messaging link {accepted.Link.Value}", reported.Where);
+            Assert.IsType<InvalidCastException>(reported.Fault);
+        });
     }
 
     [Fact]
@@ -343,6 +388,7 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(bellFailed.Wait(Guard), "the accept never failed");
         requestor.RingBells("RINGS");
         Assert.Equal("RINGS", Assert.IsType<BellRung>(Next(bell, bellWake)).Spelling);
+        Assert.Empty(_faults);                                                        // an accept the OS fails is a socket's end, not a fault (kb/Work PB6921)
     }
 
     [Fact]
@@ -364,6 +410,10 @@ public sealed class SocketTransportTests : IDisposable
         Assert.True(failed.Wait(Guard), "the accept never failed");
         Assert.Equal(ConnectOutcome.Connected, requestor.Connect(Server("ANYFAIL", serverRun)).Outcome);
         Assert.IsType<LinkAccepted>(Next(server, serverWake));
+        // kb/Work PB6921: caught, and named, since it is no socket's end.
+        var (where, fault) = Assert.Single(_faults);
+        Assert.StartsWith("messaging accept ", where);
+        Assert.IsType<NotSupportedException>(fault);
     }
 
     /// <summary>An accept that delivers a socket nothing can adopt (it is not connected, so a stream over it is an <see cref="IOException"/>) once and then is
@@ -582,6 +632,7 @@ public sealed class SocketTransportTests : IDisposable
         ringer.RingBells("QUIET");                                                    // a real ring after it still arrives
         Assert.IsType<BellRung>(Next(bell, bellWake));
         Assert.False(bell.TryTake(out _));
+        Assert.Empty(_faults);
     }
 
     [Fact]
