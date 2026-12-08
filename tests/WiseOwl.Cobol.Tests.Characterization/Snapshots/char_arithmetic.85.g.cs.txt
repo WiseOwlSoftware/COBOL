@@ -141,20 +141,26 @@ public static class CHAR_ARITHMETIC
 }
 public static class __CobolModule
 {
-    public static void EnsureRegistered() => ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
-
+    public static void EnsureRegistered()
+    {
+        ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
+    }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-ARITHMETIC", "CHAR-ARITHMETIC", null, false, false, false, static __o => new _PRG_CHAR_ARITHMETIC(), formalCount: 0, requiredCount: 0, argMismatchChecking: false);
+        ProgramRegistry.Register("CHAR-ARITHMETIC", "CHAR-ARITHMETIC", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_ARITHMETIC()), null, 0);
     }
 }
-
 internal static class Program
 {
     private static void Main()
     {
         ProgramRegistry.Reset();
-        try { ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-ARITHMETIC"); }
-        catch (StopRun) { }
+        try
+        {
+            ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-ARITHMETIC");
+        }
+        catch (StopRun)
+        {
+        }
     }
 }

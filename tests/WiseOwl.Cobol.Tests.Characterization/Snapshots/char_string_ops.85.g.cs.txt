@@ -148,20 +148,26 @@ public static class CHAR_STRING_OPS
 }
 public static class __CobolModule
 {
-    public static void EnsureRegistered() => ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
-
+    public static void EnsureRegistered()
+    {
+        ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
+    }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-STRING-OPS", "CHAR-STRING-OPS", null, false, false, false, static __o => new _PRG_CHAR_STRING_OPS(), formalCount: 0, requiredCount: 0, argMismatchChecking: false);
+        ProgramRegistry.Register("CHAR-STRING-OPS", "CHAR-STRING-OPS", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_STRING_OPS()), null, 0);
     }
 }
-
 internal static class Program
 {
     private static void Main()
     {
         ProgramRegistry.Reset();
-        try { ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-STRING-OPS"); }
-        catch (StopRun) { }
+        try
+        {
+            ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-STRING-OPS");
+        }
+        catch (StopRun)
+        {
+        }
     }
 }

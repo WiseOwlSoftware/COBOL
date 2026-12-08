@@ -143,20 +143,26 @@ public static class CHAR_PERFORM
 }
 public static class __CobolModule
 {
-    public static void EnsureRegistered() => ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
-
+    public static void EnsureRegistered()
+    {
+        ProgramRegistry.RegisterModule("Cobol.p.__CobolModule", "{RUNTIME-VERSION}", {CALL-ABI}, Register);
+    }
     private static void Register()
     {
-        ProgramRegistry.Register("CHAR-PERFORM", "CHAR-PERFORM", null, false, false, false, static __o => new _PRG_CHAR_PERFORM(), formalCount: 0, requiredCount: 0, argMismatchChecking: false);
+        ProgramRegistry.Register("CHAR-PERFORM", "CHAR-PERFORM", null, false, false, false, static (ICobolProgram? __o) => (ICobolProgram)(new _PRG_CHAR_PERFORM()), null, 0);
     }
 }
-
 internal static class Program
 {
     private static void Main()
     {
         ProgramRegistry.Reset();
-        try { ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-PERFORM"); }
-        catch (StopRun) { }
+        try
+        {
+            ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, "CHAR-PERFORM");
+        }
+        catch (StopRun)
+        {
+        }
     }
 }
