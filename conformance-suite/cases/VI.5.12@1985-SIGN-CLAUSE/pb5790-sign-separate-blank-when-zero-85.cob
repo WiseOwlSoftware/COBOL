@@ -29,7 +29,7 @@
       *> (§1985:VI.5.12.4 GR6a), whether the entry writes the clause or
       *> its group does (GR1); zero is nothing but spaces, the sign
       *> position too (§1985:VI.5.4.4 GR1). WE, the embedded sign, is
-      *> compared, not shown (kb/Work PB5191 settled how WiseOwl edits
+      *> stored, never read (kb/Work PB5191 settled how WiseOwl edits
       *> it). COBOL-2002 refuses S beside BLANK WHEN ZERO.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5790W.
