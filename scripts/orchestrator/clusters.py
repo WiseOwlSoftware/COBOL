@@ -253,11 +253,16 @@ def _merged(parts: list[Mapping[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _split_by_member(union: list[dict[str, Any]], notes_limit: int) -> list[list[dict[str, Any]]]:
+def _split_by_member(union: list[dict[str, Any]], notes_limit: int,
+                     is_held: Callable[[list[dict[str, Any]]], bool]) -> list[list[dict[str, Any]]]:
     """Split an oversize file-union BY MEMBER (pack_by_cost step 1): its clusters are joined into MEMBER UNITS (clusters
     whose claims meet by inflight.collision, transitively: same member, or a whole-file claim, stay together), and the units
     fill groups first-fit, the largest first, so a group is as full as the cap allows. A unit over the cap is a group of its
-    own (a cluster is never split). Groups of one split share the file but, where the members are known, never a member."""
+    own (a cluster is never split). Groups of one split share the file but, where the members are known, never a member.
+    A HELD unit (`is_held`: running work holds one of its members) never shares a group with a free one, held or free
+    alike filling only groups of their own kind (kb/Work PB6915): the planner parks every note of a held group, and a
+    first-fit bin put 33 free notes of wave 20262384 beside one held on another account's member, so it planned nothing.
+    Step 2's packing keeps the same rule (branch review R1-3)."""
     n = len(union)
     parent = list(range(n))
 
@@ -277,7 +282,8 @@ def _split_by_member(union: list[dict[str, Any]], notes_limit: int) -> list[list
     bins: list[list[dict[str, Any]]] = []
     for unit in sorted(units.values(), key=lambda u: -sum(len(c["notes"]) for c in u)):
         size = sum(len(c["notes"]) for c in unit)
-        home = next((b for b in bins if sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
+        kind = is_held(unit)
+        home = next((b for b in bins if is_held(b) == kind and sum(len(c["notes"]) for c in b) + size <= notes_limit), None)
         if home is None:
             bins.append(list(unit))
         else:
@@ -312,6 +318,9 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
             i = parent[i]
         return i
 
+    def is_held(g: list[dict[str, Any]]) -> bool:
+        return held(cluster_claim(_merged(g)))
+
     owner: dict[str, int] = {}
     for i, c in enumerate(clusters):
         for f in cluster_claim(c).files:
@@ -325,10 +334,7 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
         if sum(len(c["notes"]) for c in union) <= notes_limit:
             groups.append(union)
             continue
-        groups += _split_by_member(union, notes_limit)
-
-    def is_held(g: list[dict[str, Any]]) -> bool:
-        return held(cluster_claim(_merged(g)))
+        groups += _split_by_member(union, notes_limit, is_held)
 
     packed: list[list[dict[str, Any]]] = []
     for g in groups:

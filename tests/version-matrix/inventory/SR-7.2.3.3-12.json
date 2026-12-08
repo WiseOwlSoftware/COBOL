@@ -5,5 +5,8 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair",
  "test-ref": "unit:TextManipulationStatementTests.CopyOperandContent_IsScreened",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1353 (w68x): 'Partial-word-2 shall consist of zero or one text-word' (cite.py OK 7.2.3.3 12)): two or more are COBOL2572 (probe r_l2multi: was spliced 'CC DD-X' then COBOL1941, now rejected at the COPY)."
+ "notes": "kb/Work PB1353 (w68x): 'Partial-word-2 shall consist of zero or one text-word' (cite.py OK 7.2.3.3 12)): two or more are COBOL2572 (probe r_l2multi: was spliced 'CC DD-X' then COBOL1941, now rejected at the COPY).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
 }

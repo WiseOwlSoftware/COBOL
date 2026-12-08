@@ -186,7 +186,7 @@ internal sealed class ProgramEmitter
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
         w.StartUnit("host entries");
-        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.TextTypes, kb/Work PB6912)
+        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912)
         var textTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
             .Concat(comp.Interfaces.Select(i => i.ClrName))
             .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
@@ -199,7 +199,10 @@ internal sealed class ProgramEmitter
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
         w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
-        return w.ToModule(assemblySimpleName, textTypes);
+        // and the imported ones, which live in another assembly and reserve no name here (kb/Work PB6927)
+        return w.ToModule(assemblySimpleName, textTypes
+            .Concat(comp.Imported.Classes.SelectMany(c => c.FactoryOrInstanceClrNames))
+            .Concat(comp.Imported.Interfaces.Select(i => i.ClrName)));
     }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
