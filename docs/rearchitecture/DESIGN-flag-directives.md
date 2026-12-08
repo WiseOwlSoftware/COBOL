@@ -171,7 +171,7 @@ item) — a documented limitation shared by every copybook-internal directive to
 behavior change), and `Citation` (the exact `§2023:7.3.1x.4 GR4 <letter>` + Annex-E item). This gives per-option
 citation precision and suppressibility while keeping the band to two codes (the reflected `All` auto-lists them;
 the `EveryEmittedCode_IsACatalogDescriptor` drift test is satisfied). Severity is hard-coded
-`EditionSeverity.Warning` (NOT `EditionSeverityPolicy`, which is edition-derived).
+`DiagnosticSeverity.Warning` (NOT `EditionSeverityPolicy`, which is edition-derived).
 
 **D6 — VCR anchoring.** The directive-WORD rows (11/64/91/96/115) anchor to the new `constructs/` rows
 `Flag14Directive2023` / `Flag02DirectiveObsolete2023` (`<!-- gate:… -->`, genuine edition gates). The per-OPTION

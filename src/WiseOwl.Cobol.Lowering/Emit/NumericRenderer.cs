@@ -1903,7 +1903,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// SATURATING one (the receiver's capacity check raises, PB13); a MOVE sender or a no-phrase store — the default —
     /// takes the low-order digits. ONE spelling for the float family's <c>FromDouble</c>, native <c>**</c>, and the
     /// NUMVAL family (<c>IntrinsicRenderer</c> reads it through <c>ReceiverContext.Checks</c>). The landing is EC-SIZE-TRUNCATION's
-    /// (<c>CobolFloat.BeyondCarrier</c>), so it is checked only where that condition is taken (kb/Work PB4092) — in the report
+    /// (<c>CobolSizeError.BeyondCarrier</c>), so it is checked only where that condition is taken (kb/Work PB4092) — in the report
     /// compose's CHECKED twin, where the presenting statement's own enablement decides at run time.</summary>
     internal string CheckedFlag =>
         _rcv.Receiverless && ecState.ComposeSizeChecking ? $", checkedLanding: {RuntimeApi.SizeTruncationChecking}"

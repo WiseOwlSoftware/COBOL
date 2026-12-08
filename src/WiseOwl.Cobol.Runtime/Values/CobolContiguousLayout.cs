@@ -203,7 +203,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     public RecordExtents ExtentsOf(CobolVarGroup current)
     {
         if (TableIsLastComponent) current = current.SplitTail(FixedAt[^1]);
-        var lengths = new int[ElementsHoldComponents ? Math.Min(FixedAt.Length, current.Dynamic.Length) : FixedAt.Length];
+        var lengths = new int[ElementsHoldComponents ? Math.Min(FixedAt.Length, current.Components.Length) : FixedAt.Length];
         for (int k = 0; k < lengths.Length; k++) lengths[k] = current.Dyn(k).Length;
         return ExtentsFrom(lengths);
     }
@@ -228,7 +228,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// shares — each member at the position it has when it holds its MAXIMUM size (§2023:8.5.1.10.1 — the number
     /// §2023:13.18.43.4 GR8b sums for the record), padded with spaces — and <see cref="Decompose"/> takes each member back at that width and
     /// drops the padding: a space in a fixed-size field is padding, never data.
-    /// <para>The padding is the space of the member's own unit (<see cref="CobolVarGroup.SpacesFor"/>, the unit its
+    /// <para>The padding is the space of the member's own unit (<see cref="NationalImage.SpacesFor"/>, the unit its
     /// layout code names): the space character for an alphanumeric member, the national space (the UTF-16BE pair) for a
     /// national one, whose image is its two bytes a position (DOC-A.1-63, kb/Work PB3441). Returns <paramref name="image"/> unchanged
     /// when <paramref name="extents"/> do not describe it (a record sent through another description, a table read
@@ -251,7 +251,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             sb.Append(image, at, lead + lengths[k]);
             at += lead + lengths[k];
             fixedDone = FixedAt[k];
-            sb.Append(CobolVarGroup.SpacesFor(Math.Max(0, MaxExtent(k) - lengths[k]), _spaceUnit?[k] ?? 1));
+            sb.Append(NationalImage.SpacesFor(Math.Max(0, MaxExtent(k) - lengths[k]), _spaceUnit?[k] ?? 1));
         }
         sb.Append(image, at, image.Length - at);
         return sb.ToString();
@@ -340,10 +340,10 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// the right as necessary").</para>
     /// <para><c>_spaceUnit</c>[k] is the image characters of one position of component k's SPACE - one for an
     /// alphanumeric item (and every component when null), two for a national item, whose space is the national space the
-    /// fixed form pads it with (<see cref="CobolVarGroup.SpacesFor"/>) and drops (<see cref="CobolVarGroup.TrimTrailingSpaces"/>; kb/Work PB3441).</para></summary>
+    /// fixed form pads it with (<see cref="NationalImage.SpacesFor"/>) and drops (<see cref="NationalImage.TrimTrailingSpaces"/>; kb/Work PB3441).</para></summary>
     private CobolVarGroup Split(string record, IReadOnlyList<int>? recorded, bool fixedForm)
     {
-        var dyn = new string[FixedAt.Length];
+        var dyn = new VarComponent[FixedAt.Length];
         var fixedRun = new System.Text.StringBuilder(FixedTotal);
         long excess = Math.Max(0, record.Length - FixedTotal);
         int pos = 0, fpos = 0;
@@ -354,7 +354,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             pos += lead;
             fpos = FixedAt[k];
             int take = ComponentTake(k, record, pos, ref excess, recorded, fixedForm, out string? data);
-            dyn[k] = data ?? Slice(record, pos, take);
+            string content = data ?? Slice(record, pos, take);
             pos += take;
             // THE FIXED FORM (D-FRA (vi); CobolContiguousLayout.ToFixedForm): the member filled its whole field, and
             // a space in a fixed-size field is padding, never data. ISO's own LINE SEQUENTIAL record does the same
@@ -364,7 +364,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             // blank elements are data; `fixedForm` is passed for a file record and nothing else. A STRUCTURED
             // component (§2023:12.3.7.4 GR18/GR19) is never trimmed: its length field or delimiter says where its data ends,
             // so a trailing space is data, not padding (`data` is non-null for it).
-            if (fixedForm && data is null) dyn[k] = CobolVarGroup.TrimTrailingSpaces(dyn[k], _spaceUnit?[k] ?? 1);
+            dyn[k] = fixedForm && data is null ? NationalImage.TrimTrailingSpaces(content, _spaceUnit?[k] ?? 1) : content;
         }
         fixedRun.Append(Slice(record, pos, FixedTotal - fpos));
         return new CobolVarGroup(fixedRun.ToString(), dyn);

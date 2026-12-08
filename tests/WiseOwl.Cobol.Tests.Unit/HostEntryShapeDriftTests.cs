@@ -197,7 +197,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                      && b.Parent is not ForStatementSyntax);
             var get = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__TryGet");
             Assert.All(get.Body!.DescendantNodes().OfType<IfStatementSyntax>(),
-                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|[\w.]+_Record\.__TryGet\()", i.Condition.ToString()));   // a nested record is named qualified (kb/Work PB6912)
+                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|(global::)?[\w.]+_Record\.__TryGet\()", i.Condition.ToString()));   // a nested record is named qualified, rooted at the module namespace (kb/Work PB6912, PB6919)
         }
 
         // A VARIABLE-LENGTH group (ISO §2023:8.5.1.12) crosses as the CALL lane's variable-length carrier of its description: its
