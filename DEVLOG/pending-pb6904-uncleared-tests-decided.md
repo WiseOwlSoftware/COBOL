@@ -1,4 +1,4 @@
-## PB6904: the 69 accepted-but-uncleared 1985 tests are decided: five cleared, 64 kept out with their reasons
+## PB6904: the 69 accepted-but-uncleared 1985 tests are decided: seven cleared, 62 kept out with their reasons
 
 **What it was.** `suite_status --edition 85` read rows 791, and 99 of those rows were `accepted-uncleared`: the only tests naming
 them were 69 `cases/` tests that accept at 85 and carried a bare `portable: unverified` with no reason. This change decides each
@@ -12,7 +12,7 @@ VI.5.14.4 GR3/GR4/GR9), the device form of DISPLAY and ACCEPT (§1985:VI.6.10.4 
 (§1985:IV.7.2), SYNCHRONIZED positioning (§1985:VI.5.13.4 GR2), the debugging object time switch (§1985:XV.1.3.4), and, by the
 status reading (`status_reads.py --edition 85 --record`, five verdicts `continues`), the run going on past a critical I-O status
 (§1985:VII.1.3.5, C.2 item 43). A test the lint refused went back to `portable: unverified` with a `kb/Work PB6904: NOT PORTABLE.`
-block in its header naming those rules (every quotation checked with `cite.py --check`); 64 are kept out this way.
+block in its header naming those rules (every quotation checked with `cite.py --check`); 62 are kept out this way.
 
 **The five cleared** (all five run at `--std 85` and match their `.out`; GnuCOBOL at `-std=cobol85` is recorded for each):
 - `pb1279_redefines_within_occurs`: L7 read GA(1,1), an item with no VALUE clause, as spaces; its initial value "is undefined"
@@ -28,7 +28,7 @@ block in its header naming those rules (every quotation checked with `cite.py --
 A rewrite of `l1c10_figurative_space_quote_zero_chars` (the ORD leg to an equality leg) was tried and withdrawn: the inventory names
 the test as a witness of DOC-A.1-74, whose values are the ORD positions, and `generate.py` refuses the test when `rules` drops it.
 
-**Result.** `suite_status --edition 85`: rows 791 to 781 (accepted-uncleared 99 to 89), points, NIST, second compiler and
+**Result.** `suite_status --edition 85`: rows 791 to 779 (accepted-uncleared 99 to 87), points, NIST, second compiler and
 transcription unchanged. The status-read record lost the five `continues` entries it briefly held; the GnuCOBOL baseline gained the
 five cleared tests and its 2002 half re-recorded with one improvement (pb1279).
 
@@ -48,10 +48,23 @@ sentence, as 9.1.12.4 GR4 does, is `kb/Work/PB6903/2026-12-08-gr29b.md` (the sta
 
 **Self-review.** Architecture: no compiler or runtime file changed; the one mechanism changed is a regular expression of the measurement
 writer, with a self-test. Full code: every quotation in a reason block and in the rewrites was `cite.py --check`ed (the first draft's
-SIGN citation named a nonexistent SR4, the MARGIN quotation crossed a page; both fixed before use). Duplication: the reason texts come from one
+SIGN citation named a nonexistent SR4, fixed before use; the Area B quotation, which crosses the IV-41 page break and so fails
+`cite.py` at §1985:IV.7.2, went out in four headers and was re-cited to §1985:C.2 item 7 in review round 1). Duplication: the reason texts come from one
 table, so sibling tests agree word for word. Findings left: the 64 kept-out tests are the next campaign, each needs a rewrite that fixes
 the collating sequence by an ALPHABET or removes the implementor's leg; none is a WiseOwl defect (no expected line was changed to match a run).
 
 **Verdicts.** `generate.py --check` GREEN (2378 tests in the suites); `test_measurements.py` GREEN; `status_reads.py --edition 85 --record`
 RECORDED (1070 tests, continues 0); `coverage.py --record --edition 85` recorded 2594; `run.py --compiler gnucobol --editions 85,2002 --record-baseline`
 BASELINE RECORDED; `measurements.py record` RECORDED at 85 and 2002.
+
+**Review round 1** (acct2-r19, FINDINGS 2; `kb/Work/PB6904/2026-12-08-decisions.md`, its last section). Two more cleared:
+`pb1023_write_advancing_count` (COMP-3 to PACKED-DECIMAL, its LINAGE-COUNTER lines re-derived from §1985:VII.3.7.4 GR9c.2 and GR9d;
+the only witness of `1985-SR-VII.4.7.3-4`) and `g85_f08_06` (its items carry SIGN clauses, so §1985:VI.5.12.4 GR5a governs, not GR4;
+two DISPLAYs of group pieces became comparisons; the only witness of `1985-GR-VI.5.12.4-5`); both PASS under GnuCOBOL at 85. A sweep
+of the other kept-out tests found no further one-word rewrite. pb5790 cites GR5c. The convention for the native order is decided and
+recorded in DESIGN-conformance-suite.md section 3.3: 1985 fixes no order and no contiguity in the native character set or collating
+sequence (§1985:III.2 p179, p180), so a CLASS THRU class of alphanumeric literals holds for certain only its two end characters
+(§1985:VI.4.5.4 GR10). Thirteen portable tests with a CLASS THRU phrase were read under it and rewritten to read only end
+characters or a listed class (five lost a leg that needed a character outside a run), and `pb3153_inherited_special_names_words`
+no longer shows the character at native ordinal 66. `measurements.bucket_of` now finds a diagnostic by its line and tag, so a
+garbled cobc source name holding a colon stays out of the bucket (self-test arm added).

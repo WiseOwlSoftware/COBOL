@@ -4,6 +4,13 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> §1985:VI.4.5.2 (THE SPECIAL-NAMES PARAGRAPH). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
@@ -23,8 +30,7 @@
            DECIMAL-POINT IS COMMA.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-A PIC X(4) VALUE "1F9C".
-       01  WS-B PIC X(4) VALUE "1G9C".
+       01  WS-A PIC X(4) VALUE "0F9A".
        01  WS-V PIC X(3) VALUE "AEI".
        01  WS-S PIC X(3) VALUE ALL STAR.
        01  WS-P PIC X VALUE CROSS.
@@ -35,10 +41,6 @@
                DISPLAY "A HEX"
            ELSE
                DISPLAY "A NOT HEX".
-           IF WS-B IS HEX-DIGIT
-               DISPLAY "B HEX"
-           ELSE
-               DISPLAY "B NOT HEX".
            IF WS-V IS VOWEL
                DISPLAY "V VOWEL"
            ELSE
