@@ -3841,21 +3841,6 @@ internal static class RuntimeApi
         public const string FunctionPointerNull = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.Null)}";
         public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
 
-        public const string HostLandingDec = $"{nameof(HostLanding)}.{nameof(HostLanding.Dec)}";
-        public const string HostLandingDecimal = $"{nameof(HostLanding)}.{nameof(HostLanding.Decimal)}";
-        public const string HostLandingInteger = $"{nameof(HostLanding)}.{nameof(HostLanding.Integer)}";
-        public const string HostLandingLand = $"{nameof(HostLanding)}.{nameof(HostLanding.Land)}";
-        public const string HostLandingLandText = $"{nameof(HostLanding)}.{nameof(HostLanding.LandText)}";
-        public const string HostLandingLandVariable = $"{nameof(HostLanding)}.{nameof(HostLanding.LandVariable)}";
-        public const string HostLandingLandedOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.LandedOccurrences)}";
-        public const string HostLandingRequireCapacity = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireCapacity)}";
-        public const string HostLandingRequireDistinct = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireDistinct)}";
-        public const string HostLandingRequireImage = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireImage)}";
-        public const string HostLandingRequireOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireOccurrences)}";
-        public const string HostLandingTryDec = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDec)}";
-        public const string HostLandingTryDecode = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDecode)}";
-        public const string HostLandingTryOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.TryOccurrences)}";
-
         public const string ICobolProgramActivate = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.Activate)}";
         public const string ICobolProgramIsCobol85 = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.IsCobol85)}";
 
