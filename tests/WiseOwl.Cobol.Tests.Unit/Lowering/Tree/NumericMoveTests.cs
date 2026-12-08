@@ -90,7 +90,7 @@ public sealed class NumericMoveTests
             "B = (long)(CobolNum.Store((Int128)(0L), 0, _P_",
             "C = (long)(CobolNum.Store((Int128)(5555L), 0, _P_",
             "long __sending = (long)(CobolNum.Store((Int128)(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
-            "W = CobolNum.Store(global::System.Int128.Parse(\"12345678901234567890\"), 0, _P_",
+            "W = CobolNum.Store(Int128.Parse(\"12345678901234567890\"), 0, _P_",   // a member of a primitive is declared by the primitive (kb/Work PB6906)
             "U = (ulong)(CobolNum.Store((Int128)(A), 2, _P_",
             "B = (long)(CobolNum.Store((Int128)(U), 0, _P_",
         ];

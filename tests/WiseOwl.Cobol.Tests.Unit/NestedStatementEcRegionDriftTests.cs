@@ -86,8 +86,8 @@ public sealed class NestedStatementEcRegionDriftTests
         Assert.DoesNotContain("__sizeErr", finallyBody);
         Assert.Contains("CobolNum.Store(", finallyBody);   // the bare store is there — the ADD was not dropped
 
-        // imp-2: the synthetic handler pc case.
-        var handler = Regex.Match(cs, @"case \d+:   // \(exception-checking PERFORM handler\)\s*\{(?<b>.*?)\n\s*\}",
+        // imp-2: the synthetic handler pc case, its section's first line the comment naming it (kb/Work PB6906), its end the fall-through's break.
+        var handler = Regex.Match(cs, @"case \d+:\s*\{\s*// \(exception-checking PERFORM handler\)(?<b>.*?)\n\s*break;",
             RegexOptions.Singleline);
         Assert.True(handler.Success, $"no generated F3 handler case in:\n{cs}");
         Assert.DoesNotContain("__sizeErr", handler.Groups["b"].Value);

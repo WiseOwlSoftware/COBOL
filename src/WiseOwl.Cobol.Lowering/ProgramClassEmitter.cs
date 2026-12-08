@@ -52,7 +52,7 @@ internal sealed class ProgramClassEmitter
     internal TypeDecl EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        _owner.BeginUnit(w, data, unit.Places, unit.Parent, unit.ClassName);
+        _owner.BeginUnit(w, data, unit.Places, unit.Parent, QualifiedClassName(unit));
         var places = _owner.Current.Places;
         _callState.SelfPath = unit.RegistryKey;
         _callState.ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null;
@@ -70,6 +70,7 @@ internal sealed class ProgramClassEmitter
         // A containing program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a
         // no-local-match (ISO §2023:14.9.49.4 GR4b) — consumed by EmitDispatcher/EmitUseMachinery.
         _dispatchState.OuterGlobalUse = ChainHasGlobalUse(unit.Parent);
+        _dispatchState.OuterClass = unit.Parent is { } parent ? QualifiedClassName(parent) : null;
 
         // Per-formal carrier shape, resolved once: a carrier-resident formal aliases per access; an AREA formal (a
         // group / redefined / addressed one) is laid over its argument's cell, and its crossing names the carrier it
@@ -308,13 +309,11 @@ internal sealed class ProgramClassEmitter
         // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
         _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit, w);
         w.Line();
-
-        if (unit.Bound.Paragraphs.Count > 0)
-            _owner.Current.Dispatch.EmitDispatcher(unit.Bound, w);
         members.Add(run.Close());
-        // a program with no paragraph has nothing to dispatch: its activation is an empty method
-        if (unit.Bound.Paragraphs.Count == 0)
-            members.Add(b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), [])));
+
+        // the dispatcher's declarations (kb/Work PB6906); a program with no paragraph has nothing to dispatch: its activation is an empty method
+        if (unit.Bound.Paragraphs.Count > 0) members.AddRange(_owner.Current.Dispatch.EmitDispatcher(unit.Bound, w));
+        else members.Add(b.Stamp(new MethodDecl("__Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(), [])));
 
         // the contained programs, each beginning its own unit, so after this class's members are recorded
         foreach (var child in unit.Children) members.Add(EmitProgramClass(child, w));

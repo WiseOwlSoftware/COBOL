@@ -121,8 +121,10 @@ public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, V
     public const string MetadataName = ".ctor";
 }
 
-/// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies.</summary>
-public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue) : EmitDecl;
+/// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies. <paramref name="IsParams"/> marks a
+/// method's last parameter, a one-dimensional array, as its parameter array (C# <c>params T[]</c>; ECMA-335 II.21 <c>ParamArrayAttribute</c>), which a caller may pass as its elements
+/// (rule D12; kb/Work PB6906: the debugging reference trigger <c>__RunDebugRef</c> takes its subscripts so).</summary>
+public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue, bool IsParams = false) : EmitDecl;
 
 /// <summary>A get-only property: its getter is the method <c>get_</c><see cref="Name"/> of no parameters returning <see cref="Type"/>, with the property's staticness
 /// and visibility and <see cref="Getter"/> as its body. A body calls it as that method (<see cref="Getter"/> is the accessor's whole definition, so no accessor names
