@@ -34,6 +34,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     private readonly Dictionary<string, TypeDecl> _types;
+    private readonly IReadOnlySet<string> _textTypes;                   // the types the module's text declares (EmitModule.TextTypes): references a null test may test (B9)
     private readonly List<EmitTreeFinding> _findings;
     private readonly string _where;
     private readonly string? _selfType;
@@ -60,15 +61,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private EmitExpr? _throwSite;                                       // the throw expression that stands where C# admits one (a conditional's arm, the right of ??)
     private EmitExpr? _target;                                          // the value now checked at a typed target, the one place an implicit conversion may stand (B2)
 
-    public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method)
-        : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, []) { }
+    public EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, IReadOnlySet<string>? textTypes = null)
+        : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, [], textTypes: textTypes) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false, string? lambdaReturn = null)
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false, string? lambdaReturn = null,
+        IReadOnlySet<string>? textTypes = null)
     {
         (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open, _lambdaReturn) =
             (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open, lambdaReturn);
+        _textTypes = textTypes ?? EmptyNames;
     }
+
+    private static readonly IReadOnlySet<string> EmptyNames = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>⛔ A checker for a CONVERTED FRAGMENT OF UNCONVERTED TEXT (kb/Work PB6863): a statement or an expression a recording holds. What it can check without the text around it
     /// it checks (every type, argument, operator, conversion and constant rule, and the members of declared module types); what only the text around it knows, it does not
@@ -971,7 +976,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     /// <summary>B9 (kb/Work PB6908): a null test's operand is of a reference type: a value type is never null (CS0037), and a generic parameter or a by-ref is none the tree
     /// can test. <c>Nullable&lt;T&gt;</c>, which C# would test by its <c>HasValue</c>, is refused with the value types: the tree states that call. A module type no
-    /// declaration of this module states (a fragment's) is refused too: it may be a record struct (CS0037). The operand is a value: not the null literal (CS8117), and no
+    /// declaration of this module states (a fragment's) is refused too: it may be a record struct (CS0037); one the module's text declares (<see cref="EmitModule.TextTypes"/>: an object
+    /// class or interface, kb/Work PB6912) is a reference. The operand is a value: not the null literal (CS8117), and no
     /// lambda or method group, which C# refuses as the operand of <c>is</c> (CS0837; review R1-4).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IsNull n)
     {
@@ -980,7 +986,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else if (n.Operand is Lambda or MethodGroup) Report(n, $"B9: a null test of a {n.Operand.GetType().Name.ToLowerInvariant()}, which is no value");
         else if (type is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, type) || EmitTypeText.Is(type, Primitive.Void))
             Report(n, $"B9: a null test of a value of type {T(type)}, which is no reference");
-        else if (type is ModuleType m && !_types.ContainsKey(m.QualifiedName))
+        else if (type is ModuleType m && !_types.ContainsKey(m.QualifiedName) && !_textTypes.Contains(m.QualifiedName))
             Report(n, $"B9: a null test of a value of type {T(type)}, which no declaration of the module states a reference");
         return n.Type;
     }
@@ -1033,7 +1039,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else if (!n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)).SequenceEqual(signature.Value.Parameters))
             Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
-            lambdaReturn: signature?.Return);
+            lambdaReturn: signature?.Return, textTypes: _textTypes);
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
         // kb/Work PB6912 review R1-1: a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)

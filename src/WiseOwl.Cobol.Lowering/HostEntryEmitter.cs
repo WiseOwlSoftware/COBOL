@@ -7,7 +7,6 @@ using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Backend;
 using System.Collections.Immutable;
@@ -22,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// activating or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the
 /// restrictions and mechanisms for all supported language products"; this is that mechanism for .NET, and its one
 /// restriction — the landing loses nothing — is <see cref="HostLanding"/>'s.
-/// <para>⛔ <b>IT IS A CALLER, NOT A SECOND BOUNDARY.</b> The body is exactly the parts §2023:4.3 lists, which the §17.3 drift
+/// <para>⛔ <b>IT IS A CALLER, NOT A SECOND BOUNDARY.</b> The body is exactly the parts DESIGN-external-repository §4.3 lists, which the §17.3 drift
 /// test asserts on the emitted corpus: <c>__CobolModule.EnsureRegistered()</c> (a definition's entry only); one
 /// <see cref="HostLanding"/> landing per formal into a detached storage of the formal's own description, with the alias
 /// grouping (one storage for one variable given to two formals of one description, <see cref="HostLanding.RequireDistinct"/>
@@ -85,7 +84,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     private void EmitEntry(BoundUnit unit, string className, CodeWriter w)
     {
         // ONE scope for the records and the Call parameters, claimed in source order: the Call body names each record
-        // type by its simple name, so a parameter spelled like one would shadow it (§2023:4.3 "Names"; review w1093b R1-1).
+        // type by its simple name, so a parameter spelled like one would shadow it (DESIGN-external-repository §4.3 "Names"; review w1093b R1-1).
         var members = CsNameScope.HostEntry(className);
         var classType = new ModuleType(className);
         int serial = 0;
@@ -138,7 +137,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             var (host, nullableReference) = PublishedRecordEmitter.HostTreeType(type, description);
             return new Item(description, activation, type, host, nullableReference, null, null, name, position, cell, profile, byValue, optional, seed);
         }
-        // A group formal's published record struct, named `<word>_Record` in the class's member scope (§2023:4.3 "Names").
+        // A group formal's published record struct, named `<word>_Record` in the class's member scope (DESIGN-external-repository §4.3 "Names").
         string Record(DataItem group)
         {
             if (!PublishedRecordEmitter.Renders(group))
@@ -226,7 +225,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         t.Kind is HostTypeKind.Group or HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec or HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.MessageTag
         || t is { Kind: HostTypeKind.Pointer, CsType: "ProgramPointer" or "FunctionPointer" };
 
-    /// <summary>⛔ <c>Call</c>, AS NODES (kb/Work PB6912 step 4): exactly the parts §2023:4.3 lists, in its order (the class comment above).</summary>
+    /// <summary>⛔ <c>Call</c>, AS NODES (kb/Work PB6912 step 4): exactly the parts DESIGN-external-repository §4.3 lists, in its order (the class comment above).</summary>
     private sealed class CallBuilder(GroupAtomTable atoms, int editionYear, EmitBuilder b, BoundUnit unit, ModuleType classType, List<Item> formals, Item? returning)
     {
         private readonly Local _bad = b.NewLocal("__hbad", RuntimeRefs.Types.FormatException);
@@ -261,7 +260,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         private EmitExpr Into(EmitType target, EmitExpr value) =>
             ReferenceEquals(target, value.Type) || EmitTypeText.Same(target, value.Type) ? value : b.New(new CtorRef(target, [value.Type]), value);
 
-        /// <summary>Whether an OPTIONAL formal's argument was omitted: its variable is null (of a value type, <c>!HasValue</c>; rule B9).</summary>
+        /// <summary>Whether an OPTIONAL formal's argument was omitted: its variable is null (of a value type, <c>!HasValue</c> on the parameter's own storage; rule B9).
+        /// The text's <c>x is null</c> made Roslyn copy the <c>ref</c> parameter's <c>Nullable&lt;T&gt;</c> to a temporary before reading <c>HasValue</c>; the call reads it
+        /// in place, which is the IL a CIL back end emits too (kb/Work PB6912: the one IL change of the conversion, proven the only one by the oracle).</summary>
         private EmitExpr Omitted(Item f) => f.Optional && IsValueType(f.Type)
             ? b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.Nullable_1.get_HasValue.On(f.Host), b.AddressOf(Param(f))))
             : b.IsNull(b.Load(Param(f)));
@@ -274,7 +275,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (!unit.IsPrototype)
                 body.Add(b.Commented(b.Do(b.Call(new MethodRef(new ModuleType(ModuleNamespace.RegistrarClass), "EnsureRegistered", [], Void, true, 0), null)),
                     "this assembly's programs, once per run unit (DESIGN-external-repository §11.2)"));
-            // 1. Landing, before anything is activated (§2023:4.3 "One storage for one variable passed twice"). Only two ref
+            // 1. Landing, before anything is activated (DESIGN-external-repository §4.3 "One storage for one variable passed twice"). Only two ref
             //    parameters of one CLR type can refer to one variable. One description: one storage, so the earlier
             //    formal's cell is the later one's when the variable is one (the landing's AreSame arm). Two descriptions:
             //    one storage cannot be both, so the variable is refused by its own statement, and every such statement
@@ -293,7 +294,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     var e = formals[j];
                     if (e.ByValue || !EmitTypeText.Same(e.Host, f.Host) || (e.Optional != f.Optional && IsValueType(e.Type))) continue;
                     EmitExpr SameVariable() => b.Call(new MethodInstance(RuntimeRefs.Unsafe.AreSame, [e.Variable]), null, b.AddressOf(Param(e)), b.AddressOf(Param(f)));
-                    // The arm shares only a storage that exists, so one null variable is landed as two would be (§2023:4.3):
+                    // The arm shares only a storage that exists, so one null variable is landed as two would be (DESIGN-external-repository §4.3):
                     // an OPTIONAL later formal is omitted before the arm is asked (below), and when only the earlier
                     // formal is OPTIONAL it was omitted, so the later one lands the null by its own row (a text refuses
                     // it, a data pointer's is NULL).
@@ -352,7 +353,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         /// <summary><c>ManagedPointer&lt;T&gt;.Cell(value)</c>.</summary>
         private EmitExpr NewCell(EmitType value, EmitExpr initial) => b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(value), null, initial);
 
-        /// <summary>The detached storage of a formal's description, landed from its host value (§2023:14.2.3 9)/10)).</summary>
+        /// <summary>The detached storage of a formal's description, landed from its host value: the record a BY CONTENT argument is given (§2023:14.2.3 GR9) and a BY VALUE one (§2023:14.2.3 GR10), which the entry allocates for every formal.</summary>
         internal EmitExpr Storage(Item f)
         {
             EmitExpr Value() => f.Optional && IsValueType(f.Type)
@@ -465,7 +466,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
         /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH
         /// states for storage of this description (<c>CallEmitter</c>'s carried description, kb/Work PB873/PB165): a numeric
-        /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 1)), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
+        /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 GRL2.1), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
         /// compares it with the activated program's formal when that program enables the check. The length and the description
         /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(EmitBuilder, EmitExpr, int, EmitExpr?)"/>
         /// (DESIGN-external-repository §17.3 "One renderer").</summary>
