@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the test declares USAGE COMP-3,
+      *> which the 1985 USAGE format does not list (BINARY,
+      *> COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL:
+      *> §1985:VI.5.14.2), so no 1985 program reads it. No portable
+      *> program observes the expected lines, so the test stays out of
+      *> the portable suite and WiseOwl alone runs it.
       *> kb/Work PB1023 - the WRITE ... ADVANCING count, both of its
       *> alternatives at their admitted shapes. ISO 14.9.51.3 SR14:
       *> "Identifier-2 shall reference an integer data item." SR15:

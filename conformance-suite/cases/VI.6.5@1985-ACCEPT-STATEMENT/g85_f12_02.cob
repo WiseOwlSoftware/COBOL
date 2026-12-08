@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the expected output reads a
+      *> signed item whose SIGN clause is absent or not SEPARATE: "the
+      *> implementor will define the position and representation of the
+      *> operational sign" (§1985:VI.5.12.4 GR4), so what a DISPLAY, a
+      *> REDEFINES view or a byte copy shows of it is the
+      *> implementor's. the test ACCEPTs from a hardware device: "Any
+      *> conversion of data required between the hardware device and
+      *> the data item referenced by identifier-1 is defined by the
+      *> implementor" (§1985:VI.6.5.4 GR1). No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
       *> §1985:VI.6.5.4 GR6 - format 2 ACCEPT stores DATE, DAY,
       *> DAY-OF-WEEK and TIME in identifier-2 by the MOVE rules, and the
       *> four are conceptual items the program does not describe (no

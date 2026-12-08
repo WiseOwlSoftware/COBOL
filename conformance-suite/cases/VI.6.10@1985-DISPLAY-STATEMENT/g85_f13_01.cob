@@ -5,6 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the test DISPLAYs UPON a
+      *> mnemonic-name, a hardware device the implementor defines ("The
+      *> implementor will define, for each hardware device, the size of
+      *> a data transfer", §1985:VI.6.10.4 GR2), not the standard
+      *> display device. No portable program observes the expected
+      *> lines, so the test stays out of the portable suite and WiseOwl
+      *> alone runs it.
       *> §1985:VI.6.10.4 GR7 - a DISPLAY with no UPON phrase uses the
       *> implementor's standard display device. WiseOwl COBOL's device
       *> is standard output (docs/conformance/7/DOC-A.1-59.md), the

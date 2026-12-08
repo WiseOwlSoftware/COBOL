@@ -5,6 +5,18 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the program reads a place in the
+      *> collating sequence (FUNCTION CHAR) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION CHAR: "If the
+      *> current program collating sequence was not specified by an
+      *> ALPHABET clause, the implementor determines the value"
+      *> (§1989:A.2.9.4 RV2). No portable program observes the expected
+      *> lines, so the test stays out of the portable suite and WiseOwl
+      *> alone runs it.
       *> kb/Work PB6019 - at COBOL-85 a function whose result is
       *> alphanumeric takes the same one path as a numeric one when
       *> its argument breaks the function's argument rules: the run

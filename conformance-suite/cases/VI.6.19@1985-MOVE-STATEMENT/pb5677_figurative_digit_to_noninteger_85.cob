@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the test declares USAGE COMP-3,
+      *> which the 1985 USAGE format does not list (BINARY,
+      *> COMPUTATIONAL, COMP, DISPLAY, INDEX, PACKED-DECIMAL:
+      *> §1985:VI.5.14.2), so no 1985 program reads it. No portable
+      *> program observes the expected lines, so the test stays out of
+      *> the portable suite and WiseOwl alone runs it.
       *> kb/Work PB5677 - MOVE LOW-VALUE to a noninteger numeric and a
       *> numeric-edited item, where the PROGRAM COLLATING SEQUENCE makes
       *> LOW-VALUE the digit 5 (ALPHABET ALF5 IS "5": "5" is the

@@ -5,6 +5,14 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the expected output reads a
+      *> signed item whose SIGN clause is absent or not SEPARATE: "the
+      *> implementor will define the position and representation of the
+      *> operational sign" (§1985:VI.5.12.4 GR4), so what a DISPLAY, a
+      *> REDEFINES view or a byte copy shows of it is the
+      *> implementor's. No portable program observes the expected
+      *> lines, so the test stays out of the portable suite and WiseOwl
+      *> alone runs it.
       *> §1985:VI.5.10.4 GR2 - "the data-name associated with any of
       *>   those data description entries can be used to reference
       *>   that character position". An unsigned view of the storage

@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. the test puts program text past
+      *> column 72, and "Area B occupies a finite number of character
+      *> positions specified by the implementor" (§1985:IV.7.2), so
+      *> where margin R lies is the implementor's. No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
       *> §1985:IV.7.2 p9 (REFERENCE FORMAT). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written
