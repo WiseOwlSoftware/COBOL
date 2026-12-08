@@ -21,8 +21,9 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 public sealed class CodeWriter
 {
-    private readonly List<RecordedOperation> _operations = [];
+    private List<RecordedOperation> _operations = [];        // inside Record: the nested recording's own list
     private readonly List<(string Name, int Start, string Site, string? SelfType)> _units = [];
+    private readonly List<(int Unit, TypeDecl Type)> _declared = [];   // the module's top-level types, each with the unit that prints it
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
@@ -32,7 +33,7 @@ public sealed class CodeWriter
     /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
     public void StartUnit(string name, string? selfType = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
-        if (_capture is not null) throw new InvalidOperationException($"unit '{name}' started inside a captured text");
+        if (_capture is not null || _runs.Count > 0) throw new InvalidOperationException($"unit '{name}' started inside a captured text or a nested recording");
         _units.Add((name, _operations.Count, SiteName.Of(file, member), selfType));
     }
 
@@ -43,17 +44,93 @@ public sealed class CodeWriter
     {
         var units = new List<EmitUnit>(_units.Count + 1);
         int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
-        if (first > 0 || _units.Count == 0) units.Add(Unit("module", 0, first, SiteName.Of(file, member), null));
+        if (first > 0 || _units.Count == 0) units.Add(Unit(-1, "module", 0, first, SiteName.Of(file, member), null));
         for (int i = 0; i < _units.Count; i++)
         {
             int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
-            units.Add(Unit(_units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
+            units.Add(Unit(i, _units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
         }
-        return new EmitModule(units, new ModuleDecl(moduleName, [], []) { Origin = EmitFamily.Unconverted });
+        return new EmitModule(units, new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted });
     }
 
-    private EmitUnit Unit(string name, int start, int end, string site, string? selfType) =>
-        new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted }, selfType);
+    private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)
+    {
+        var types = _declared.Where(d => d.Unit == index).Select(d => d.Type.Name).ToImmutableArray();
+        return new(name, new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted }, selfType,
+            types.IsEmpty ? default : types);
+    }
+
+    /// <summary>⛔ DECLARE A TOP-LEVEL TYPE OF THE MODULE (kb/Work PB6902, the program shell): <paramref name="type"/> joins <see cref="ModuleDecl.Types"/> and is printed by the
+    /// current unit after its recording (<see cref="EmitUnit.Types"/>), so it stands where the text around it always stood.</summary>
+    public void Declare(TypeDecl type)
+    {
+        if (_units.Count == 0 || _capture is not null || _runs.Count > 0)
+            throw new InvalidOperationException($"the type '{type.Name}' is declared outside a unit, or inside a captured text or a nested recording");
+        _declared.Add((_units.Count - 1, type));
+    }
+
+    private readonly Stack<(List<RecordedOperation> Outer, RecordedRun Run)> _runs = new();   // the open runs of text, innermost on top
+
+    /// <summary>⛔ OPEN A RUN OF MEMBERS WRITTEN AS TEXT (kb/Work PB6902): until <see cref="MemberRun.Close"/>, what the emitters write is a run of a type's members whose
+    /// emitters are not converted yet, recorded apart from the unit as a class-body door (<see cref="UnconvertedMembers"/>) that stands among the type's declared members, at
+    /// the indentation it is printed at. The caller's file and member are its <see cref="UnconvertedMembers.Site"/>. A caller writes a type's members in order: a run, a
+    /// member node, the next run, so each node stands where its text stood.</summary>
+    public MemberRun OpenMembers([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new MemberRun(this, SiteName.Of(file, member)));
+
+    /// <summary>⛔ OPEN A RUN OF STATEMENTS WRITTEN AS TEXT INSIDE A NODE BODY (kb/Work PB6902): until <see cref="StatementRun.Close"/>, what the emitters write is a run of
+    /// statements whose emitters are not converted yet, recorded apart as the <see cref="UnconvertedStatements"/> that stands among a node body's statements (a converted
+    /// method whose body calls an unconverted producer), at the indentation the body prints it at. The caller's file and member are its site.</summary>
+    public StatementRun OpenStatements([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new StatementRun(this, SiteName.Of(file, member)));
+
+    private T Open<T>(T run) where T : RecordedRun
+    {
+        if (_capture is not null) throw new InvalidOperationException("a run of text cannot be recorded inside a captured text");
+        _runs.Push((_operations, run));
+        _operations = [];
+        return run;
+    }
+
+    /// <summary>An open run of text recorded apart from the unit (<see cref="OpenMembers"/>, <see cref="OpenStatements"/>).</summary>
+    public abstract class RecordedRun
+    {
+        private readonly CodeWriter _writer;
+        private bool _closed;
+
+        private protected RecordedRun(CodeWriter writer, string site) => (_writer, Site) = (writer, site);
+
+        /// <summary>The emitter member that opened the run.</summary>
+        protected string Site { get; }
+
+        /// <summary>End the run and return what was written since it opened. Runs close innermost first.</summary>
+        private protected ImmutableArray<RecordedOperation> Take()
+        {
+            if (_closed || _writer._runs.Count == 0 || !ReferenceEquals(_writer._runs.Peek().Run, this))
+                throw new InvalidOperationException("a run of text is closed twice, or before a run opened inside it");
+            _closed = true;
+            var (outer, _) = _writer._runs.Pop();
+            var recorded = _writer._operations;
+            _writer._operations = outer;
+            return [.. recorded];
+        }
+    }
+
+    /// <summary>An open run of members written as text (<see cref="OpenMembers"/>).</summary>
+    public sealed class MemberRun : RecordedRun
+    {
+        internal MemberRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>End the run: the members written since it opened, as the door that stands where they were written.</summary>
+        public UnconvertedMembers Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
+    }
+
+    /// <summary>An open run of statements written as text inside a node body (<see cref="OpenStatements"/>).</summary>
+    public sealed class StatementRun : RecordedRun
+    {
+        internal StatementRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>End the run: the statements written since it opened, as the hatch that stands where they were written.</summary>
+        public UnconvertedStatements Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
+    }
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent()

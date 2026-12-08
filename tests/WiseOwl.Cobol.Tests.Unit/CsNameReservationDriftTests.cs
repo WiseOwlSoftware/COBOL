@@ -46,6 +46,11 @@ public sealed class CsNameReservationDriftTests
         "Main", "Register", "EnsureRegistered",
     };
 
+    /// <summary>A member an emitter declares as an emit-tree node (kb/Work PB6902): <c>new MethodDecl("CloseFiles", …</c>,
+    /// <c>new PropertyDecl("IsCobol85", …</c>, <c>new FieldDecl("…", …</c>; the captured group is the member's name.</summary>
+    private static readonly Regex DeclaredMember = new(
+        @"\bnew\s+(?:MethodDecl|PropertyDecl|FieldDecl)\(\s*""(?<name>[A-Za-z][A-Za-z0-9_]*)""", RegexOptions.Compiled);
+
     private static IEnumerable<(string Rel, string Name)> EmittedMemberNames()
     {
         string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
@@ -53,7 +58,7 @@ public sealed class CsNameReservationDriftTests
             foreach (string line in File.ReadLines(f))
             {
                 if (line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
-                foreach (Match m in EmittedMember.Matches(line))
+                foreach (Match m in EmittedMember.Matches(line).Concat(DeclaredMember.Matches(line)))
                     yield return (Path.GetRelativePath(root, f), m.Groups["name"].Value);
             }
     }
@@ -64,7 +69,8 @@ public sealed class CsNameReservationDriftTests
         var all = EmittedMemberNames().ToList();
         // The scan finds the members it guards — a regex that matched nothing would pass vacuously.
         Assert.Contains(all, e => e.Name == "AsImage");
-        Assert.Contains(all, e => e.Name == "CloseFiles");
+        Assert.Contains(all, e => e.Name == "CloseFiles");   // a declared node (DeclaredMember)
+        Assert.Contains(all, e => e.Name == "DescribeExternals");   // text
         var unreserved = all
             .Where(e => !CsNames.RecordStructMembers.Contains(e.Name) && !CsNames.ProgramClassMembers.Contains(e.Name)
                         && !CsNames.HostEntryMembers.Contains(e.Name)

@@ -169,10 +169,8 @@ internal sealed class ProgramEmitter
         if (units.Count == 0)
         {
             w.StartUnit("module trailer");
-            ModuleRegistrarEmitter.EmitModuleRegistrar(units, w, ns, call: null);
-            w.Line();
-            using (w.Block($"internal static class {ModuleNamespace.MainClass}"))
-            using (w.Block("private static void Main()")) { }
+            ModuleRegistrarEmitter.EmitEmptyEntry(w, ns);
+            w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
             _atoms.Emit(w);
             return w.ToModule(assemblySimpleName);
         }
@@ -181,7 +179,7 @@ internal sealed class ProgramEmitter
             if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
             {
                 w.StartUnit($"program {unit.ClassName}", unit.ClassName);
-                _programClasses.EmitProgramClass(unit, w);
+                w.Declare(_programClasses.EmitProgramClass(unit, w));
             }
         // The .NET host surface (DESIGN-external-repository §4.3; kb/Work PB2099): one public class per outermost unit, named
         // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
@@ -198,6 +196,7 @@ internal sealed class ProgramEmitter
                 .Concat(ModuleNamespace.ReservedTypeNames), w);
         w.StartUnit("module trailer");
         ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
+        w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
         _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once (kb/Work PB2690)
         return w.ToModule(assemblySimpleName);
     }

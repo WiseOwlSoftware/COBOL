@@ -40,20 +40,36 @@ public sealed class EmitTreeLoweringTests
     }
 
     [Fact]
-    public void TheLoweredModule_IsSound_AndEveryUnitIsTheHatch()
+    public void TheLoweredModule_IsSound_EveryUnitIsTheHatch_AndTheProgramClassIsDeclared()
     {
         var module = Lowered();
         Assert.Empty(EmitTreeChecker.Check(module));
         EmitTreeChecker.CheckOrThrow(module);
         Assert.Equal("TREEPROBE", module.Declaration.Name);
-        Assert.Empty(module.Declaration.Types);
-        Assert.Contains(module.Units, u => u.Name == "program TREEPROBE" || u.Name.StartsWith("program ", StringComparison.Ordinal));
         foreach (var unit in module.Units)
         {
             var hatch = Assert.IsType<UnconvertedStatements>(unit.Body);
             Assert.Equal(EmitFamily.Unconverted, hatch.Origin);
             Assert.Matches(@"^WiseOwl\.Cobol\.Lowering/ProgramEmitter\.cs#\w+$", hatch.Site);
         }
+        // the program class is a declaration (kb/Work PB6902): its unit prints it, its shell fields are nodes and its other members a door recorded by the class emitter
+        var program = Assert.Single(module.Units, u => u.Name.StartsWith("program ", StringComparison.Ordinal));
+        var type = Assert.Single(module.Declaration.Types, t => t.Name == Assert.Single(program.Types));
+        Assert.Equal(EmitFamily.ProgramShell, type.Origin);
+        Assert.Contains(type.Fields, f => f.Name == "__asCalled");
+        Assert.Contains(type.Methods, m => m.Name == "Activate" && m.ExplicitInterface is not null);
+        Assert.All(type.Members.OfType<UnconvertedMembers>(), door => Assert.Equal("WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass", door.Site));
+        // the module trailer declares the registrar and the entry (kb/Work PB6902): nodes with no door, the main program's run inside a try that catches StopRun
+        var trailer = Assert.Single(module.Units, u => u.Name == "module trailer");
+        Assert.Equal(["__CobolModule", "Program"], trailer.Types.ToArray());
+        var registrar = Assert.Single(module.Declaration.Types, t => t.Name == "__CobolModule");
+        Assert.False(registrar.HasUnconvertedMembers);
+        Assert.Equal(["EnsureRegistered", "Register"], registrar.Methods.Select(m => m.Name));
+        Assert.IsType<MethodGroup>(Assert.IsType<Call>(Assert.IsType<ExprStmt>(Assert.Single(registrar.Methods[0].Body.Statements)).Expr).Args[^1]);
+        var register = Assert.IsType<Call>(Assert.IsType<ExprStmt>(Assert.Single(registrar.Methods[1].Body.Statements)).Expr);
+        Assert.True(Assert.IsType<Lambda>(register.Args[6]).IsStatic);
+        var main = Assert.Single(Assert.Single(module.Declaration.Types, t => t.Name == "Program").Methods);
+        Assert.IsType<Try>(main.Body.Statements[^1]);
     }
 
     [Fact]
@@ -73,9 +89,12 @@ public sealed class EmitTreeLoweringTests
         // statement the recording holds (a DISPLAY, kb/Work PB6892; a STOP RUN, kb/Work PB6893) prints where it stands as the lines the printer prints for it alone.
         var module = Lowered();
         string printed = CSharpPrinter.Print(module);
-        var recording = module.Units.SelectMany(u => ((UnconvertedStatements)u.Body).Recording.Select(o => (o, u.SelfType))).ToList();
-        Assert.Contains(recording, r => r.o.Kind == RecordedKind.Statement);
-        var expected = recording.Where(r => r.o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(r => Expected(r.o, r.SelfType, module)).ToList();
+        var recording = EmitTreeSamples.RecordedInOrder(module).ToList();
+        Assert.Contains(recording, r => r.Op.Kind == RecordedKind.Statement);
+        var types = module.Declaration.Types.ToDictionary(t => t.Name, StringComparer.Ordinal);
+        var expected = module.Units.SelectMany(u => Recorded(((UnconvertedStatements)u.Body).Recording, u.SelfType, module)
+                .Concat(u.Types.IsDefaultOrEmpty ? [] : u.Types.SelectMany(name => Declared(types[name], name, module))))
+            .ToList();
         var printedLines = Lines(printed).ToList();
         Assert.Equal(expected.Count, printedLines.Count);
         for (int i = 0; i < expected.Count; i++)
@@ -88,6 +107,25 @@ public sealed class EmitTreeLoweringTests
                 : Lines(Alone(o, selfType, module)).Select(l => "^" + Regex.Escape(l) + "$");
         static string Alone(RecordedOperation statement, string? selfType, EmitModule module) =>
             CSharpPrinter.Print(new EmitModule([new EmitUnit("u", new UnconvertedStatements([statement], "test") { Origin = EmitFamily.Unconverted }, selfType)], module.Declaration));
+        static IEnumerable<string> Recorded(IEnumerable<RecordedOperation> recording, string? selfType, EmitModule module) =>
+            recording.Where(o => o.Kind is RecordedKind.Line or RecordedKind.Statement).SelectMany(o => Expected(o, selfType, module));
+        // a body's statements print as each prints alone (a try is several lines, a run of text its replay)
+        static IEnumerable<string> Body(Block body, string selfType, EmitModule module) =>
+            body.Statements.SelectMany(st => Lines(Alone(new RecordedOperation(RecordedKind.Statement, Node: st), selfType, module)).Select(l => "^" + Regex.Escape(l) + "$"));
+        // a declared type (kb/Work PB6902) prints its header, its braces and its node members around the doors it replays
+        static IEnumerable<string> Declared(TypeDecl type, string selfType, EmitModule module) =>
+            new[] { $"^(internal|public) (sealed|static) class {Regex.Escape(type.Name)}( : ICobolProgram)?$", "^\\{$" }
+                .Concat(type.Members.SelectMany(m => m switch
+                {
+                    FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
+                    MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(method.Body, selfType, module)).Append("^\\}$"),
+                    PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Body(property.Getter, selfType, module)).Concat(["^\\}$", "^\\}$"]),
+                    ConstructorDecl ctor => new[] { $"^public {Regex.Escape(type.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(ctor.Body, selfType, module)).Append("^\\}$"),
+                    UnconvertedMembers door => Recorded(door.Recording, selfType, module),
+                    TypeDecl nested => Declared(nested, selfType, module),
+                    _ => throw new InvalidOperationException($"the probe's class declares no {m.GetType().Name}"),
+                }))
+                .Append("^\\}$");
         static IEnumerable<string> Lines(string text) => text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#line", StringComparison.Ordinal));
     }
 

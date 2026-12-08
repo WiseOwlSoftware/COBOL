@@ -136,6 +136,13 @@ internal static class RuntimeInterfaceMembers
         return t.FullName ?? t.Name;
     }
 
+    /// <summary>⛔ THE EXCEPTION CLASS A CATCH NAMES (rule B6, kb/Work PB6902 review R1-2): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
+    /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type, which the node set gives no base type; a
+    /// primitive, an interface, a struct, an array, a generic parameter, or a class outside the hierarchy), which C# refuses as a catch type (CS0155).</summary>
+    public static Type? ExceptionClass(EmitType type) =>
+        (type switch { RuntimeType r => Resolve(r.Type), GenericInstance { Definition: RuntimeType d } => Resolve(d.Type), _ => null }) is { IsClass: true } t
+            && typeof(Exception).IsAssignableFrom(t) ? t : null;
+
     /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rule B4, PB6882 review R1-3), as canonical shapes: the parameters and the return type a lambda of <paramref name="delegateType"/>
     /// must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments (<c>Func&lt;int, T&gt;</c> returns
     /// the tree's <c>T</c>). Null when <paramref name="delegateType"/> names no runtime delegate of that arity.</summary>

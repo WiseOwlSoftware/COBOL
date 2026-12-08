@@ -23,6 +23,8 @@ public sealed class EmitDeclarationRulesTests
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
     private static readonly MethodRef SumParams = new(ConsoleT, "Sum", [new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Int])], VoidT, true, 0, MethodRole.Ordinary, [], true);
+    private static readonly EmitType InvalidOperation = new RuntimeType(new TypeRef("System.Runtime", "System", "InvalidOperationException", 0));
+    private static readonly EmitType ActionT = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
     private static readonly EmitType DecimalT = new PrimitiveType(Primitive.Decimal);
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
@@ -100,6 +102,9 @@ public sealed class EmitDeclarationRulesTests
         { "D16", "implements System.IDisposable.Dispose explicitly but neither lists" },
         { "D17", "implements neither System.IDisposable.Dispose" },
         { "D18", "the initializer of field 'f' is string, expected int" },
+        { "D19", "a constructor stands in a static class" },
+        { "D19b", "a constructor stands in a record struct" },
+        { "D19c", "two constructors of the type take (int)" },
         { "B1", "declares no field 'nope'" },
         { "B1b", "readonly field 'count' is written" },
         { "B1c", "constant 'K' is read through a field reference" },
@@ -107,6 +112,9 @@ public sealed class EmitDeclarationRulesTests
         { "B1e", "has no constructor ()" },
         { "B1f", "property 'P' is declared get-only" },
         { "B1g", "field 'count' is declared int, referenced as static int" },
+        { "B1h", "has no constructor ()" },
+        { "B1i", "has no constructor (long)" },
+        { "B1j", "readonly field 'count' is written outside a constructor" },
         { "B2", "an implicit conversion to long stands where C# would not apply it" },
         { "B2b", "an implicit conversion to double stands where C# would not apply it" },
         { "B2c", "an implicit conversion to long stands where C# would not apply it" },
@@ -115,6 +123,15 @@ public sealed class EmitDeclarationRulesTests
         { "B3b", "which has no params element type" },
         { "B4", "the lambda's returned value is int, its delegate returns long" },
         { "B4b", "the lambda's parameters (int) are not its delegate's ()" },
+        { "B5", "does not fit its delegate's" },
+        { "B5b", "is an instance method" },
+        { "B5c", "is no runtime delegate" },
+        { "B6", "the catch type string is no class derived from Exception" },
+        { "B6b", "Prog is no class derived from Exception" },
+        { "B6c", "is unreachable: an earlier catch of System.Exception with no filter catches it first" },
+        { "B6d", "a rethrow outside a catch" },
+        { "B6e", "a rethrow stands in a finally" },
+        { "B6f", "a try with neither a catch nor a finally" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -156,6 +173,9 @@ public sealed class EmitDeclarationRulesTests
         "D16" => Module(b => [TypeOf(b, "C", methods: [b.Stamp(new MethodDecl("Dispose", [], VoidT, Nullability.Oblivious, false, Visibility.Private, b.Block(), [], Disposable))])]),
         "D17" => Module(b => [TypeOf(b, "C", interfaces: [Disposable])]),
         "D18" => Module(b => [TypeOf(b, "C", fields: [b.Stamp(new FieldDecl("f", Int, Nullability.Oblivious, false, false, Visibility.Public, [], b.Constant(Str, "x")))])]),
+        "D19" => Module(b => [TypeOf(b, "C", TypeDeclKind.StaticClass, constructors: [Ctor(b)])]),
+        "D19b" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, constructors: [Ctor(b)])]),
+        "D19c" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int)), Ctor(b, ParamOf(b, "b", Int))])]),
         "B1" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "nope", Int, false)))))),
         "B1b" => Wrap(b => b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)), b.Constant(Int, 1)))),
             fields: b => [FieldOf(b, "count", Int, isReadOnly: true)]),
@@ -167,6 +187,14 @@ public sealed class EmitDeclarationRulesTests
         "B1f" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, properties: [Property(b, "P", Int)],
             methods: [MethodOf(b, "Run", M("R"), isStatic: true, body: b.Block(b.Return(b.ObjectInit(b.New(new CtorRef(M("R"), [])),
                 b.PropertyInit(new PropertyRef(M("R"), "P", Int, new MethodRef(M("R"), "get_P", [], Int, false, 0), new MethodRef(M("R"), "set_P", [Int], VoidT, false, 0), false), b.Constant(Int, 1))))))])]),
+        // a type that declares a constructor has no parameterless one (CS1729), and has only the constructors it declares
+        "B1h" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int))],
+            methods: [MethodOf(b, "Make", M("C"), isStatic: true, body: b.Block(b.Return(b.New(new CtorRef(M("C"), [])))))])]),
+        "B1i" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int))],
+            methods: [MethodOf(b, "Make", M("C"), isStatic: true, body: b.Block(b.Return(b.New(new CtorRef(M("C"), [Long]), b.Constant(Long, 1L)))))])]),
+        // a constructor stores its type's readonly field through this only: through another instance it may not (CS0191)
+        "B1j" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "count", Int, isReadOnly: true)],
+            constructors: [Ctor(b, [ParamOf(b, "other", M("C"))], b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ParamAt(0, "other", M("C"))), new FieldRef(M("C"), "count", Int, false)), b.Constant(Int, 1)))))])]),
         "B1g" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, new FieldRef(Self, "count", Int, true))))), fields: b => [FieldOf(b, "count", Int)]),
         // B2 (review R3-2): (long)x * (long)y with both conversions implicit prints x * y, an int multiply; M((double)i) printed M(i) binds M(int); and a lambda's return, whose
         // target type is the delegate's, which the checker does not hold the value to, is no typed target.
@@ -182,9 +210,26 @@ public sealed class EmitDeclarationRulesTests
         "D11b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "i", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToNullableLong, isStatic: true)))),
         "B4" => Wrap(b => b.Block(b.Do(b.Lambda(null, [], b.Block(b.Return(b.Constant(Int, 1))), FuncOfLong, isStatic: true)))),
         "B4b" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfLong, isStatic: true)))),
+        // B5 (kb/Work PB6902): a method group binds a static method of its delegate's Invoke signature
+        "B5" => Wrap(b => b.Block(b.Do(b.MethodGroup(Parse, ActionT))), isStatic: true),
+        "B5b" => Wrap(b => b.Block(b.Do(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
+        "B5c" => Wrap(b => b.Block(b.Do(b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), Int))), isStatic: true),
+        // B6 (kb/Work PB6902 review R1-2): an exception region C# compiles. A catch names an exception class (CS0155: a string, a module type, which has no base type); no catch
+        // follows an unfiltered catch of a base of its type (CS0160); a rethrow stands in a catch body (CS0156) with no finally nearer (CS0724); a try has a handler (CS1524)
+        "B6" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Str, null, null, b.Block())]))),
+        "B6b" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Self, null, null, b.Block())]))),
+        "B6c" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(ExceptionT, null, null, b.Block()), b.Catch(InvalidOperation, null, null, b.Block())]))),
+        "B6d" => Wrap(b => b.Block(b.Try(b.Block(b.Rethrow()), [b.Catch(ExceptionT, null, null, b.Block())]))),
+        "B6e" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(ExceptionT, null, null, b.Block(b.Try(b.Block(), [], b.Block(b.Rethrow()))))]))),
+        "B6f" => Wrap(b => b.Block(b.Try(b.Block(), [], null))),
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
+
+    /// <summary>A public constructor of <paramref name="parameters"/> with an empty body.</summary>
+    private static ConstructorDecl Ctor(EmitBuilder b, params ParameterDecl[] parameters) => Ctor(b, [.. parameters], b.Block());
+
+    private static ConstructorDecl Ctor(EmitBuilder b, ImmutableArray<ParameterDecl> parameters, Block body) => b.Stamp(new ConstructorDecl(parameters, Visibility.Public, body));
 
     /// <summary>A get-only property whose getter returns the default of its type.</summary>
     private static PropertyDecl Property(EmitBuilder b, string name, EmitType type, bool isStatic = false, Visibility visibility = Visibility.Public, Block? getter = null) =>
@@ -201,6 +246,17 @@ public sealed class EmitDeclarationRulesTests
         Assert.True(findings.Any(f => f.Message.StartsWith(id, StringComparison.Ordinal) && f.Message.Contains(fragment, StringComparison.Ordinal)),
             $"{rule}: expected a finding '{id} …{fragment}…', got: {string.Join(" | ", findings)}");
     }
+
+    /// <summary>B6 is held to C# (kb/Work PB6902 review R1-2): each planted exception-region defect prints as C# that Roslyn refuses with an error the rule table names.</summary>
+    [Theory]
+    [InlineData("B6", "CS0155")]
+    [InlineData("B6b", "CS0155")]
+    [InlineData("B6c", "CS0160")]
+    [InlineData("B6d", "CS0156")]
+    [InlineData("B6e", "CS0724")]
+    [InlineData("B6f", "CS1524")]
+    public void EachExceptionRegionDefect_IsTheErrorCSharpReports(string rule, string error) =>
+        Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 
     /// <summary>Every rule of the checker's table has its planted defect here, and every planted id is a rule of the table.</summary>
     [Fact]
@@ -270,11 +326,20 @@ public sealed class EmitDeclarationRulesTests
                         b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)), b.Constant(Int, 1))),
                         b.Do(b.Call(new MethodRef(prog, "get_Ready", [], Bool, true, 0), null)),
                         b.Do(b.Call(new MethodRef(prog, "Make", [], rec, true, 0), null)),
+                        b.Do(b.MethodGroup(new MethodRef(M("Program"), "Main", [], VoidT, true, 0), ActionT)),   // a static method as an Action (B5, kb/Work PB6902)
                         b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
                     MethodOf(b, "Dispose"),
                     MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),
+                    MethodOf(b, "Nest", M("Prog.Inner"), visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(M("Prog.Inner"), [prog]), b.Load(b.ThisAt(prog)))))),
                 ],
-                nested: [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Private, fields: [FieldOf(b, "x", Int), FieldOf(b, "items", new ArrayType(rec))])],
+                nested:
+                [
+                    TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Private, fields: [FieldOf(b, "x", Int), FieldOf(b, "items", new ArrayType(rec))]),
+                    // a contained class whose constructor stores its readonly field through this (kb/Work PB6902), made by new with its argument
+                    TypeOf(b, "Inner", visibility: Visibility.Private, fields: [FieldOf(b, "outer", prog, isReadOnly: true)],
+                        constructors: [Ctor(b, [ParamOf(b, "o", prog)], b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(M("Prog.Inner"))), new FieldRef(M("Prog.Inner"), "outer", prog, false)),
+                            b.Load(b.ParamAt(0, "o", prog))))))]),
+                ],
                 attributes: [Attribute(b, Obsolete, [Str], b.Constant(Str, "pilot"))]),
             TypeOf(b, "Program", TypeDeclKind.StaticClass, Visibility.Internal, methods: [MethodOf(b, "Main", isStatic: true, visibility: Visibility.Private)]),
         ]);

@@ -344,6 +344,15 @@ public sealed record Lambda(int? EnvironmentId, ImmutableArray<ParameterDecl> Pa
     public override EmitType Type => DelegateType;
 }
 
+/// <summary>⛔ A METHOD GROUP CONVERTED TO A DELEGATE (kb/Work PB6902): <paramref name="Method"/>, a static method, as a <paramref name="DelegateType"/> (C# <c>Register</c> passed to an
+/// <c>Action</c>; ECMA-335 III.4.21 <c>ldnull; ldftn method; newobj</c> the delegate's constructor). No lambda stands between: the delegate binds the method itself. The method's
+/// parameters and return are its delegate's Invoke signature, by the runtime's metadata (rule B5).</summary>
+public sealed record MethodGroup(MethodRef Method, EmitType DelegateType) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => DelegateType;
+}
+
 /// <summary>
 /// ⛔ THE MIGRATION HATCH, expression form (kb/Work PB6838 decision 7): the text an unconverted emitter wrote as an expression, recorded as the exact
 /// <see cref="CodeWriter"/> operations it made, with the type its caller declared for it. The C# printer replays it; the IL printer has no arm for it, and admission
