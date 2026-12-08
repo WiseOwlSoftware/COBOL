@@ -114,7 +114,8 @@ public sealed class EmitTreeLoweringTests
             body.Statements.SelectMany(st => Lines(Alone(new RecordedOperation(RecordedKind.Statement, Node: st), selfType, module)).Select(l => "^" + Regex.Escape(l) + "$"));
         // a declared type (kb/Work PB6902) prints its header, its braces and its node members around the doors it replays
         static IEnumerable<string> Declared(TypeDecl type, string selfType, EmitModule module) =>
-            new[] { $"^(internal|public) (sealed|static) class {Regex.Escape(type.Name)}( : ICobolProgram)?$", "^\\{$" }
+            type.Attributes.Select(_ => "^\\[.+\\]$")   // the host entry class's repository attributes (kb/Work PB6912)
+                .Concat([$"^(internal|public) (sealed|static) class {Regex.Escape(type.Name)}( : ICobolProgram)?$", "^\\{$"])
                 .Concat(type.Members.SelectMany(m => m switch
                 {
                     FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
