@@ -713,9 +713,9 @@ reply from blocking on a busy requestor, at the price that unreceived replies st
 loop reads one `Ring` from each connection on its own thread with a five-second limit, so a stalled connection costs a pending
 read and never the accept loop. **A transport thread lets no exception out, and names every one that is not a socket's end (kb/Work PB6887, PB6921):** the thread
 has no caller, so an exception leaving it is the CLR's abort of the whole process (134 on Linux). Each body (pump, accept loop, adoption, bell read, activation drain)
-catches every exception where it arises and recovers as from an end; `MessagingThreads.IsStreamEnd` sorts what it caught: `IOException`, `SocketException`,
+catches every exception where it arises and recovers as from an end, and hands what it caught to `MessagingThreads.Sort`, the rule's one home: `IOException`, `SocketException`,
 `ObjectDisposedException`, `OperationCanceledException` and `InvalidDataException` are the ways a socket's life ends and stay quiet, and anything else is a fault of
-this implementation, reported as one stderr line with its stack (`SocketTransport.Fault`, by default `MessagingThreads.ReportFault`; a requestor-started server's
+this implementation, reported as one stderr line with its stack (`SocketTransport.Fault`, and `MessagingPeer.Fault` for the steps of the run unit's end, by default `MessagingThreads.ReportFault`; a requestor-started server's
 stderr is its log). `MessagingThreads.Start` guards each body the same way. `MessagingProcessTests` asserts each process's end with `LiveProcess.ExpectCleanExit`
 (exit 0 and an empty stderr), so a reported fault fails the test carrying its text. A run unit started by a requestor connects to `WISEOWL_COBOL_MCS_NOTIFY` after it has
 published its listener (`SocketTransport.Notify`); the peer runs `Activate`, the requestor's side of §5.4.5, with `ServerActivation.Run` on the run unit's
