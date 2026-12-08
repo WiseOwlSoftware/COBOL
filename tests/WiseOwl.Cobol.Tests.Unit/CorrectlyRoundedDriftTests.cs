@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// EXACTLY when every path through its IL is shown to reach no floating-point library function IEC 60559 does not require to be correctly rounded (<c>Math.Sin</c>, <c>Log</c>,
 /// <c>Exp</c>, <c>Pow</c> and the rest). The compile-time fold calls only marked binary64 bodies, so a missing mark is a function that never folds and a wrong one is a value the
 /// compiling machine and the running machine may disagree about; a body added later is checked here without anyone listing it.
-/// <para>The walk is a CLOSED WORLD: it follows every call, <c>newobj</c> and <c>ldftn</c> into the runtime's own methods, and a call into the BCL passes only if its exact method
-/// signature is a line of <c>TestData/correctly-rounded-bcl-members.tsv</c>, each with the reason it computes no platform-library value. There is no list of types: a member not on the
-/// list is a finding, whatever its type, so a new BCL shape (a <c>Lazy&lt;T&gt;</c>, a sort with a comparison, <c>DynamicInvoke</c>, a generic-math call) is a finding until someone
-/// states why it is deterministic. A <c>calli</c>, an interface or overridable virtual call whose target the IL does not fix, a constrained call on a type parameter and a token the
-/// walk cannot resolve are findings. A delegate invocation passes only when its targets are fixed by an <c>ldftn</c> in a frame on the walked path (the method that invokes it
-/// receives the delegate as a parameter, or builds it) and no frame between loads a delegate from a field, an array or a call: the targets are then walked as well. The one allowance
-/// outside the list is <see cref="AllowedPairs"/>. The run unit and <c>ExceptionState</c> are a stated boundary.</para>
+/// <para>The rule is STRUCTURAL, not a trace of which delegate or override runs (every attempt to prove that from IL was beaten by a new shape, rounds 3 to 5). A marked body, and every
+/// method of the runtime it reaches, may contain only (a) calls to methods the walk then checks: a static method or a non-virtual instance method of the runtime, and (b) calls to a
+/// BCL member that is a line of <c>TestData/correctly-rounded-bcl-members.tsv</c> (its exact signature, with the reason it computes no platform-library value) AND is non-virtual (a
+/// non-virtual member of any type, a static, a constructor or a struct method, names exactly the code that runs). Each of these is a finding, with no tracing and no exception: a delegate member of any kind (<c>Invoke</c>, <c>DynamicInvoke</c>, <c>BeginInvoke</c>, a
+/// delegate constructor), an <c>ldftn</c> or <c>ldvirtftn</c>, a <c>calli</c>, a constrained call, a call to a virtual, abstract or interface method (an override the IL cannot fix),
+/// and a token the walk cannot resolve. A body that needs a delegate or an overridable member is simply not marked and keeps its run-time call. The one allowance outside the list is
+/// <see cref="AllowedPairs"/>. The run unit and <c>ExceptionState</c> are a stated boundary.</para>
 /// <para>Contraction: the .NET runtime gives no guarantee that the JIT will never fuse <c>a * b + c</c> into one fused multiply-add (ECMA-335 §I.12.1.3 lets an implementation keep
 /// extra precision in an intermediate); RyuJIT on x64 and arm64 does not do so today and uses a fused operation only where the source calls <c>Math.FusedMultiplyAdd</c>, which is
 /// itself correctly rounded. The decision recorded in PB6898 is to rely on that observed behavior.</para></summary>
@@ -78,6 +78,10 @@ public sealed class CorrectlyRoundedDriftTests
     [InlineData(nameof(Plants.ThroughAStaticDelegateTable), "Dictionary")]
     [InlineData(nameof(Plants.ThroughAFieldDelegate), "delegate")]
     [InlineData(nameof(Plants.ThroughADecoyedDelegateTable), "delegate")]
+    [InlineData(nameof(Plants.ThroughAnObjectFieldDelegate), "delegate")]
+    [InlineData(nameof(Plants.ThroughARefFieldDelegate), "delegate")]
+    [InlineData(nameof(Plants.ThroughAnOutParameterDelegate), "delegate")]
+    [InlineData(nameof(Plants.ThroughAParameterDelegate), "delegate")]
     [InlineData(nameof(Plants.ThroughGenericMathExp), "Double")]
     [InlineData(nameof(Plants.ThroughComplexExp), "Complex")]
     [InlineData(nameof(Plants.ThroughMathSin), "Math")]
@@ -85,6 +89,9 @@ public sealed class CorrectlyRoundedDriftTests
     [InlineData(nameof(Plants.ThroughDynamicInvoke), "DynamicInvoke")]
     [InlineData(nameof(Plants.ThroughLazy), "Lazy")]
     [InlineData(nameof(Plants.ThroughASortWithAComparison), "Sort")]
+    [InlineData(nameof(Plants.ThroughAnOverriddenToString), "virtual")]
+    [InlineData(nameof(Plants.ThroughAnOverriddenEquals), "virtual")]
+    [InlineData(nameof(Plants.ThroughAnOverriddenGetHashCode), "virtual")]
     public void TheWalk_FailsClosed_OnEveryShapeAMarkedBodyCouldHideBehind(string plant, string expected)
     {
         var method = typeof(Plants).GetMethod(plant, BindingFlags.Public | BindingFlags.Static)!;
@@ -99,7 +106,6 @@ public sealed class CorrectlyRoundedDriftTests
         Assert.Contains("Sin", FirstFinding(typeof(CobolIntrinsics).GetMethod(nameof(CobolIntrinsics.Sin), [typeof(double)])!, [], []));
         Assert.Contains("Pow", FirstFinding(typeof(CobolIntrinsics).GetMethod(nameof(CobolIntrinsics.PresentValue), [typeof(double), typeof(ReadOnlySpan<double>)])!, [], []));
         Assert.Null(FirstFinding(typeof(Plants).GetMethod(nameof(Plants.Clean))!, [], []));
-        Assert.Null(FirstFinding(typeof(Plants).GetMethod(nameof(Plants.ThroughATracedDelegate))!, [], []));
     }
 
     /// <summary>The first thing on any path from <paramref name="method"/> the walk cannot show to be free of the platform math library, or null.</summary>
@@ -144,8 +150,7 @@ public sealed class CorrectlyRoundedDriftTests
 
     private static string? Walk(MethodBase method, HashSet<MethodBase> seen, List<MethodBase> path)
     {
-        MethodBody? body;
-        try { body = method.GetMethodBody(); }
+        try { method.GetMethodBody(); }
         catch (Exception e) { return $"has a body the walk cannot read ({e.GetType().Name}) in {Describe(method)}"; }
         var ops = Decode(method);
         if (ops is null)
@@ -154,21 +159,23 @@ public sealed class CorrectlyRoundedDriftTests
         foreach (var op in ops)
         {
             if (op.Code == OpCodes.Calli) return $"makes an indirect call (calli) in {Describe(method)}";
+            if (op.Code == OpCodes.Ldftn || op.Code == OpCodes.Ldvirtftn) return $"takes a function pointer (ldftn) for a delegate in {Describe(method)}";
             if (op.Code == OpCodes.Constrained)
             {
+                // A constrained call on a VALUE type that the IL names (the instantiation of a generic struct parameter) reaches that struct's own method: a struct cannot be
+                // overridden, so the callee is resolved from the type, with no flow analysis. On a reference type or an unresolved type parameter it is a finding.
                 try { constrained = method.Module.ResolveType(op.Operand, TypeArgs(method), MethodArgs(method)); }
-                catch (Exception) { return $"has a constrained call on a type the walk cannot resolve in {Describe(method)}"; }
-                if (constrained.IsGenericParameter) return $"has a constrained call on a type parameter in {Describe(method)}";
+                catch (Exception) { return $"makes a constrained call on a type the walk cannot resolve in {Describe(method)}"; }
+                if (!constrained.IsValueType || constrained.IsGenericParameter) return $"makes a constrained call on {constrained.Name}, which is not a closed value type, in {Describe(method)}";
+                continue;
             }
-            else if (op.Code.OperandType == OperandType.InlineMethod)
-            {
-                MethodBase callee;
-                try { callee = method.Module.ResolveMethod(op.Operand, TypeArgs(method), MethodArgs(method))!; }
-                catch (Exception e) { return $"has a call token the walk cannot resolve ({e.GetType().Name}) in {Describe(method)}"; }
-                var finding = Judge(method, callee, op.Code, constrained, seen, path);
-                if (finding is not null) return finding;
-                constrained = null;
-            }
+            if (op.Code.OperandType != OperandType.InlineMethod) continue;
+            MethodBase callee;
+            try { callee = method.Module.ResolveMethod(op.Operand, TypeArgs(method), MethodArgs(method))!; }
+            catch (Exception e) { return $"has a call token the walk cannot resolve ({e.GetType().Name}) in {Describe(method)}"; }
+            var finding = Judge(method, callee, op.Code, constrained, seen, path);
+            constrained = null;
+            if (finding is not null) return finding;
         }
         return null;
     }
@@ -177,34 +184,21 @@ public sealed class CorrectlyRoundedDriftTests
     {
         var type = callee.DeclaringType;
         if (type is null) return $"calls a method with no declaring type in {Describe(caller)}";
-        if (op == OpCodes.Ldvirtftn) return $"takes a virtual function pointer ({Describe(callee)}) in {Describe(caller)}";
-        if (typeof(Delegate).IsAssignableFrom(type) && type != typeof(Delegate) && type != typeof(MulticastDelegate))
+        if (typeof(Delegate).IsAssignableFrom(type)) return $"uses a delegate ({type.Name}.{callee.Name}) in {Describe(caller)}";
+        if (constrained is not null)
         {
-            if (callee.Name == "Invoke") return DelegateFinding(type, caller, seen, path);
-            if (callee.IsConstructor) return null;   // creating a delegate does nothing until it is invoked; its targets are judged at the invocation
+            // the struct's own implementation of an interface method; a virtual slot of a class (ToString, Equals, GetHashCode) is not resolved here and stays a finding
+            if (!type.IsInterface) return $"makes a constrained call to a virtual slot ({Describe(callee)}) on {constrained.Name} in {Describe(caller)}";
+            var map = constrained.GetInterfaceMap(type);
+            int at = Array.IndexOf(map.InterfaceMethods, callee);
+            if (at < 0) return $"makes a constrained call the walk cannot resolve to {constrained.Name}'s own method ({Describe(callee)}) in {Describe(caller)}";
+            callee = map.TargetMethods[at];
+            type = callee.DeclaringType!;
         }
-        if (op == OpCodes.Callvirt || op == OpCodes.Call)
-        {
-            if (constrained is not null)
-            {
-                if (ResolveConstrained(callee, constrained) is not { } resolved) return $"has a constrained call on {constrained.Name} the walk cannot resolve in {Describe(caller)}";
-                callee = resolved;
-                type = callee.DeclaringType!;
-            }
-            else if (callee.IsVirtual && !callee.IsFinal && !type.IsSealed && !type.IsValueType && op == OpCodes.Callvirt && !Members.ContainsKey(Key(callee)))
-                return type.IsInterface
-                    ? $"calls an interface method ({Describe(callee)}) whose target the IL does not fix, in {Describe(caller)}"
-                    : $"calls an overridable virtual method ({Describe(callee)}) whose target the IL does not fix, in {Describe(caller)}";
-        }
+        else if (callee.IsAbstract || type.IsInterface || callee.IsVirtual && op != OpCodes.Call)
+            return $"calls a virtual, abstract or interface method ({Describe(callee)}) whose override the IL does not fix, in {Describe(caller)}";
         if (type == typeof(RunUnit) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ExceptionState))
             return null;   // BOUNDARY: a read of the run unit or a raise decides WHETHER a body answers or answers a default, never the bits of a value it returns; ConstantFold runs a body with no run unit (RunUnit.TryRunAmbientFree) and declines one that touches it
-        return Enter(caller, callee, seen, path);
-    }
-
-    /// <summary>A callee of the runtime (or of the fixtures) is walked; a BCL callee must be a line of the member list.</summary>
-    private static string? Enter(MethodBase caller, MethodBase callee, HashSet<MethodBase> seen, List<MethodBase> path)
-    {
-        var type = callee.DeclaringType!;
         if (type.Assembly == Runtime || IsPlant(type)) return FirstFinding(callee, seen, path);
         string key = Key(callee);
         if (Members.ContainsKey(key)) return null;
@@ -222,77 +216,6 @@ public sealed class CorrectlyRoundedDriftTests
         return $"{t.GetGenericTypeDefinition().FullName}::{def}";
     }
 
-    /// <summary>A delegate invocation is judged by the <c>ldftn</c> targets of the frame that builds the delegate: the invoking method must receive it as a parameter or build it,
-    /// and no frame up to the builder may load a delegate from a field, an array or a call. Every target of the builder with the delegate's signature is walked.</summary>
-    private static string? DelegateFinding(Type delegateType, MethodBase invoker, HashSet<MethodBase> seen, List<MethodBase> path)
-    {
-        var invoke = delegateType.GetMethod("Invoke")!;
-        for (int f = path.Count - 1; f >= 0; f--)
-        {
-            var frame = path[f];
-            if (LoadsAForeignDelegate(frame) is { } foreign) return $"invokes a delegate ({delegateType.Name}.Invoke) that {foreign}, in {Describe(invoker)}";
-            var targets = LdftnTargets(frame).Where(t => SameSignature(t, invoke)).ToList();
-            if (targets.Count > 0)
-            {
-                foreach (var target in targets)
-                    if (Enter(frame, target, seen, path) is { } hit) return hit;
-                return null;
-            }
-            if (!frame.GetParameters().Any(p => p.ParameterType == delegateType))
-                return $"invokes a delegate ({delegateType.Name}.Invoke) that neither the invoking method receives as a parameter nor any frame on the path builds, in {Describe(invoker)}";
-        }
-        return $"invokes a delegate ({delegateType.Name}.Invoke) whose builder is not on the walked path, in {Describe(invoker)}";
-    }
-
-    /// <summary>Whether <paramref name="frame"/> loads a delegate from a field (other than a compiler's static-lambda cache), an array element or the result of a call.</summary>
-    private static string? LoadsAForeignDelegate(MethodBase frame)
-    {
-        if (Decode(frame) is not { } ops) return null;
-        foreach (var op in ops)
-        {
-            try
-            {
-                if (op.Code == OpCodes.Ldfld || op.Code == OpCodes.Ldsfld)
-                {
-                    var field = frame.Module.ResolveField(op.Operand, TypeArgs(frame), MethodArgs(frame))!;
-                    bool cache = field.DeclaringType!.Name is "<>O" or "<>c" || field.DeclaringType.Name.StartsWith("<>c__", StringComparison.Ordinal);
-                    if (typeof(Delegate).IsAssignableFrom(field.FieldType) && !cache) return $"is loaded from the field {field.DeclaringType.Name}.{field.Name}";
-                }
-                else if (op.Code == OpCodes.Ldelem_Ref || op.Code == OpCodes.Ldelem)
-                    return "may be loaded from an array element";
-                else if (op.Code.OperandType == OperandType.InlineMethod && op.Code != OpCodes.Ldftn && op.Code != OpCodes.Newobj && op.Code != OpCodes.Ldvirtftn)
-                {
-                    var callee = frame.Module.ResolveMethod(op.Operand, TypeArgs(frame), MethodArgs(frame))!;
-                    if (callee is MethodInfo { } mi && typeof(Delegate).IsAssignableFrom(mi.ReturnType)) return $"is the result of a call to {Describe(callee)}";
-                }
-            }
-            catch (Exception e) { return $"cannot be traced ({e.GetType().Name})"; }
-        }
-        return null;
-    }
-
-    private static bool SameSignature(MethodBase target, MethodInfo invoke) =>
-        target is MethodInfo m && m.ReturnType == invoke.ReturnType && m.GetParameters().Select(p => p.ParameterType).SequenceEqual(invoke.GetParameters().Select(p => p.ParameterType));
-
-    /// <summary>The methods whose address <paramref name="m"/> takes (<c>ldftn</c>): where a delegate it builds can point.</summary>
-    private static IEnumerable<MethodBase> LdftnTargets(MethodBase m)
-    {
-        if (Decode(m) is not { } ops) yield break;
-        foreach (var op in ops)
-            if (op.Code == OpCodes.Ldftn) yield return m.Module.ResolveMethod(op.Operand, TypeArgs(m), MethodArgs(m))!;
-    }
-
-    /// <summary>The method a constrained call reaches on a concrete value or sealed type, or null when the walk cannot fix it.</summary>
-    private static MethodBase? ResolveConstrained(MethodBase callee, Type constrained)
-    {
-        if (constrained.IsGenericParameter) return null;
-        if (!callee.DeclaringType!.IsInterface) return callee;
-        if (!constrained.IsValueType && !constrained.IsSealed) return null;
-        var map = constrained.GetInterfaceMap(callee.DeclaringType);
-        int at = Array.IndexOf(map.InterfaceMethods, callee);
-        return at >= 0 ? map.TargetMethods[at] : null;
-    }
-
     private static bool IsPlant(Type t) => t.FullName!.StartsWith(typeof(Plants).FullName!, StringComparison.Ordinal);
 
     private static string Describe(MethodBase m) => $"{m.DeclaringType?.Name}.{m.Name}";
@@ -302,6 +225,9 @@ public sealed class CorrectlyRoundedDriftTests
     {
         private static readonly Dictionary<int, Func<double, double>> Table = new() { [0] = Math.Exp };
         private static readonly Func<double, double> Field = Math.Exp;
+        private static readonly object Boxed = Field;
+
+        private static void GetDelegate(out Func<double, double> f) => f = Field;
         private static readonly Lazy<double> Slow = new(() => Math.Exp(1));
         private static readonly IExpLike Expo = new Exper();
 
@@ -310,6 +236,13 @@ public sealed class CorrectlyRoundedDriftTests
         public static double ThroughAConstrainedGenericCall(double x) => Constrained<ExperStruct>(x);
         public static double ThroughAStaticDelegateTable(double x) => Table[0](x);
         public static double ThroughAFieldDelegate(double x) => Field(x);
+        public static double ThroughAnObjectFieldDelegate(double x) { Func<double, double> decoy = Math.Abs; return decoy(x) + ((Func<double, double>)Boxed)(x); }
+        public static double ThroughARefFieldDelegate(double x) { Func<double, double> decoy = Math.Abs; ref readonly var r = ref Field; return decoy(x) + r(x); }
+        public static double ThroughAnOutParameterDelegate(double x) { Func<double, double> decoy = Math.Abs; GetDelegate(out var f); return decoy(x) + f(x); }
+        public static double ThroughAParameterDelegate(double x) => Apply(Field, x);
+        public static double ThroughAnOverriddenToString(double x) => new Overrider().ToString()!.Length + x;
+        public static double ThroughAnOverriddenEquals(double x) => new Overrider().Equals(null) ? x : 0;
+        public static double ThroughAnOverriddenGetHashCode(double x) => new Overrider().GetHashCode() + x;
         public static double ThroughADecoyedDelegateTable(double x) { Func<double, double> decoy = Math.Abs; return decoy(x) + Table[0](x); }
         public static double ThroughGenericMathExp(double x) => GenericExp(x);
         public static double ThroughComplexExp(double x) => System.Numerics.Complex.Exp(new System.Numerics.Complex(x, 0)).Real;
@@ -319,12 +252,18 @@ public sealed class CorrectlyRoundedDriftTests
         public static double ThroughLazy(double x) => Slow.Value + x;
         public static double ThroughASortWithAComparison(double x) { var a = new[] { x, 1.0 }; Array.Sort(a, (p, q) => Math.Exp(p).CompareTo(Math.Exp(q))); return a[0]; }
         public static double Clean(double x) => Math.Sqrt(Math.Abs(x)) + Math.Floor(x);
-        public static double ThroughATracedDelegate(double x) => Apply(Math.Abs, x);
 
         private static double Apply(Func<double, double> f, double x) => f(x);
         private static double Constrained<T>(double x) where T : struct, IExpLike => default(T).Apply(x);
         private static double GenericExp<T>(T x) where T : System.Numerics.IExponentialFunctions<T> => double.CreateTruncating(T.Exp(x));
         private static double GenericExp(double x) => GenericExp<double>(x);
+
+        private sealed class Overrider
+        {
+            public override string ToString() => Math.Exp(1).ToString();
+            public override bool Equals(object? o) => Math.Exp(1) > 0;
+            public override int GetHashCode() => (int)Math.Exp(1);
+        }
 
         private interface IExpLike { double Apply(double x); }
         private struct ExperStruct : IExpLike { public double Apply(double x) => Math.Exp(x); }

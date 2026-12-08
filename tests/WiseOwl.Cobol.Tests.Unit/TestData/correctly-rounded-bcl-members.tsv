@@ -171,9 +171,6 @@ System.UInt64::System.String ToString(System.String, System.IFormatProvider)	the
 System.ValueTuple`2::Void .ctor(T1, T2)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.ValueTuple`3::Void .ctor(T1, T2, T3)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Array::Void Sort[Double](Double[])	a sort of doubles by their own total order (CompareTo): it reorders values and computes none, and takes no delegate
-System.Object::System.String ToString()	the text of a value, in a raise message or a digit count: it computes no binary64 result
-System.Object::Boolean Equals(System.Object)	equality of two values: it computes no binary64 result
-System.Object::Int32 GetHashCode()	a hash: it computes no binary64 result
 System.Double::System.String ToString(System.IFormatProvider)	the text of a value or of a raise (culture-fixed or a message): it computes no binary64 result
 System.Int128::System.Int128 Clamp(System.Int128, System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::Boolean get_IsEven()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -181,3 +178,7 @@ System.Numerics.BigInteger::Boolean get_IsOne()	integer, big-integer or bit arit
 System.Numerics.BigInteger::System.Numerics.BigInteger get_MinusOne()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::System.Numerics.BigInteger op_Modulus(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::System.UInt128 get_Zero()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Array::Double[] Empty[Double]()	an empty array: it computes no value
+System.MemoryExtensions::System.Span`1[System.Double] AsSpan[Double](Double[], Int32)	a span over an array: it moves values, computes none
+System.String::Void .ctor(System.ReadOnlySpan`1[System.Char])	the text of a value, in a digit count or a raise: it computes no binary64 result
+System.UInt64::Boolean TryFormat(System.Span`1[System.Char], Int32 ByRef, System.ReadOnlySpan`1[System.Char], System.IFormatProvider)	the text of a value, in a digit count or a raise: it computes no binary64 result

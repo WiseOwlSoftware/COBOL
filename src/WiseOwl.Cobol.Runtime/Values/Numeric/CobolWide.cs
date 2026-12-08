@@ -131,10 +131,15 @@ public readonly struct CobolWide
             }
             chunks[count++] = (ulong)remainder;
         }
-        var text = new System.Text.StringBuilder(count * 19);
-        text.Append(chunks[count - 1].ToString(System.Globalization.CultureInfo.InvariantCulture));
-        for (int i = count - 2; i >= 0; i--) text.Append(chunks[i].ToString("D19", System.Globalization.CultureInfo.InvariantCulture));
-        return text.ToString();
+        // Formatted into a stack buffer and made into the string by its constructor: no virtual member is called, so a [CorrectlyRounded] body that reaches here is readable from the IL (kb/Work PB6898).
+        Span<char> text = stackalloc char[count * 19];
+        chunks[count - 1].TryFormat(text, out int length, default, System.Globalization.CultureInfo.InvariantCulture);
+        for (int i = count - 2; i >= 0; i--)
+        {
+            chunks[i].TryFormat(text[length..], out int written, "D19", System.Globalization.CultureInfo.InvariantCulture);
+            length += written;
+        }
+        return new string(text[..length]);
     }
 
     /// <summary>The magnitude as base-10^18 limbs, least significant first, into <paramref name="limbs"/>
