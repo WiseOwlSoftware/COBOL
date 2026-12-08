@@ -2,7 +2,7 @@
 """The preflight command's verdict on planted hosts (kb/Work PB6889): a declared class that fails is RED and named, all
 passing is GREEN, an empty declaration and a declared class that ran no case fail loudly, a failed build is RED, and the host
 environment is the gate's own, so a WISEOWL_COBOL_UPDATE_* switch in the caller's environment can never make it GREEN. The
-hosts are planted runners that write a trx, so no dotnet runs. A compiler change also runs the Conformance classes outside the
+hosts are planted runners that write a trx, so no dotnet runs. A change the Conformance target reads also runs its classes outside the
 two suite theories, read from the listing after the build (kb/Work PB6936)."""
 import os
 import sys
@@ -136,15 +136,18 @@ def case_08_the_governing_classes_join_the_declared_ones_once(expect):
            got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "RepoDrift": ("R.ShapeDriftTests",)}, got)
 
 
-def case_09_a_compiler_path_is_the_program_differentials_class(expect):
-    """kb/Work PB6936: the trigger is the Conformance target's program differential, never a hand list: the compiler
-    triggers, the runtime, a test and a script do not."""
+def case_09_a_reaching_path_is_any_conformance_input_but_a_case_file(expect):
+    """kb/Work PB6936 (review R1-1): the trigger is the Conformance target's inputs less the program differential's `case`
+    class, never a hand list: the compiler, the runtime and the harness trigger; a suite case's own file, a script the
+    target does not read and a note do not."""
     import buildgraph
     target = buildgraph.load_targets().by_assembly()[pf.COMPILE_ASSEMBLY]
     paths = ["src/WiseOwl.Cobol.Lowering/Tree/X.cs", "src/WiseOwl.Cobol.Frontend/Y.cs", "src/WiseOwl.Cobol.Runtime/Z.cs",
-             "tests/WiseOwl.Cobol.Tests.Conformance/T.cs", "scripts/preflight.py", "kb/Work/PB6936.md"]
-    expect.equal("the compiler's paths, and only those", pf.compiler_paths(paths, target),
-                 ["src/WiseOwl.Cobol.Lowering/Tree/X.cs", "src/WiseOwl.Cobol.Frontend/Y.cs"])
+             "tests/WiseOwl.Cobol.Tests.Conformance/T.cs", "conformance-suite/cases/2023/pb1/prog.cob",
+             "scripts/preflight.py", "kb/Work/PB6936.md"]
+    expect.equal("the target's inputs less a suite case's own file", pf.reaching_paths(paths, target),
+                 ["src/WiseOwl.Cobol.Lowering/Tree/X.cs", "src/WiseOwl.Cobol.Frontend/Y.cs", "src/WiseOwl.Cobol.Runtime/Z.cs",
+                  "tests/WiseOwl.Cobol.Tests.Conformance/T.cs"])
 
 
 def case_10_the_compile_through_classes_are_the_listing_less_the_suite_theories(expect):
