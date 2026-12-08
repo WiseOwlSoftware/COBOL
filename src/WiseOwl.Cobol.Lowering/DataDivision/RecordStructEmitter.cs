@@ -147,6 +147,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // storage, and PlaceRenderer never calls them for a view (a RedefViewPlace's Read is its window).
         if (item.Class is { Tier: RedefinesTier.StringCanonical }) return;
         foreach (var child in item.Children) EmitStructTypeDecls(child, w);   // nested types first (any order is fine)
+        w.DeclareTextRecord(item.StructName);
         using (w.Block($"private record struct {item.StructName}"))
         {
             foreach (var f in phys.PhysicalChildrenOf(item))
