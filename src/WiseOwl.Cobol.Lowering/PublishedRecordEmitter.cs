@@ -771,9 +771,10 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             case HostTypeKind.Index:
                 return Copy(b.Call(RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile, null, SeedNodes.ToInt128(b, value), ProfileOf(leaf)));
             case HostTypeKind.Float:
+                // (float)(value): an explicit cast to float rounds to binary32 even from a float (C# emits conv.r4 for it, ECMA-335 III.3.27), as the image codec's store does
                 return Copy(pic.IsSingle
-                    ? b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, EmitTypeText.Is(value.Type, Primitive.Single) ? value
-                        : b.Convert(value, new PrimitiveType(Primitive.Single), ConversionKind.NumericNarrowUnchecked), ProfileOf(leaf))
+                    ? b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, b.Convert(value, new PrimitiveType(Primitive.Single),
+                        EmitTypeText.Is(value.Type, Primitive.Single) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked), ProfileOf(leaf))
                     : b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value, ProfileOf(leaf)));
             case HostTypeKind.Text when BitLayout.IsBitLeaf(leaf):
                 return b.Do(b.Call(RuntimeRefs.CobolBits.WriteWindowInto, null, buffer, at,
@@ -861,7 +862,9 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
             // statement reads, so NumericRenderer.WindowedNum is not the reader here. A floating-point member's host type is its own carrier (§2023:4.3's table), so the
             // decode is the codec's, exactly as an elementary floating-point formal's write-back takes its cell's value.
             case HostTypeKind.Float:
-                yield return assign(b.Call(pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, chars, ProfileOf(leaf)));
+                // the carrier's explicit cast, which rounds the decoded value to the carrier's precision (conv.r4 or conv.r8, as C# emits for an identity cast of a float)
+                yield return assign(b.Convert(b.Call(pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, chars, ProfileOf(leaf)),
+                    CarrierTypes.Of(pic.Carrier), ConversionKind.Identity));
                 break;
             case HostTypeKind.Text when BitLayout.IsBitLeaf(leaf):
                 yield return assign(b.Call(RuntimeRefs.CobolBits.ReadWindow, null, image, at, I(pic.Length)));
