@@ -1909,6 +1909,28 @@ def self_test() -> int:
         check("arm: ... and the suites are written all the same",
               (root / "suites" / "85" / "manifest.json").is_file())
         (root / "measurements" / "stub.json").unlink()
+        # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
+        # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
+        # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).
+        shutil.rmtree(root / "suites")
+        _plant(root, {
+            "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
+            "adapters/stub.json": json.dumps({
+                "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
+                "source-formats": {"fixed": "fixed", "free": "free"}, "compile": ["stub-compile", "{source}"],
+                "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
+            "baselines/stub.json": json.dumps({"compiler": "stub", "verdicts": {"85": {"nobody": "PASS"}}})})
+        rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
+        check("arm: a baseline entry of a test no suite holds is a stale record: reported against the baseline, the tree "
+              "RED, no refusal",
+              rc_base == 1 and not base_reader.refusals
+              and [r.path for r in base_reader.stale] == ["baselines/stub.json"]
+              and any("85 nobody: no test of the 85 suite has this id" in r.message for r in base_reader.stale),
+              [str(r) for r in base_reader.refusals + base_reader.stale][:4])
+        check("arm: ... and the suites are written all the same (`run.py --record-baseline` reads them)",
+              (root / "suites" / "85" / "manifest.json").is_file())
+        for stub in ("profiles", "adapters", "baselines"):
+            (root / stub / "stub.json").unlink()
         shutil.rmtree(root / "suites")
         (root / "suites").mkdir()
         rc_empty_dir, _ = generate(root, inputs, [], root / "suites", echo=False)
