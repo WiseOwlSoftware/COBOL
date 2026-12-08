@@ -101,15 +101,19 @@ internal sealed class MessagingPeer
         _stop.Dispose();
     }
 
-    /// <summary>One step of <see cref="End"/>, under <see cref="MessagingThreads"/>' fault rule: a socket's end is quiet, any other exception is reported, and neither leaves.</summary>
-    private static void Ending(string step, Action action)
+    /// <summary>One step of <see cref="End"/>, under <see cref="MessagingThreads"/>' fault rule: a socket's end is quiet, any other exception goes to <see cref="Fault"/>, and neither leaves.</summary>
+    private void Ending(string step, Action action)
     {
         try { action(); }
         catch (Exception e)
         {
-            if (!MessagingThreads.IsStreamEnd(e)) MessagingThreads.ReportFault($"the run unit's messaging end ({step})", e);
+            MessagingThreads.Sort(e, $"the run unit's messaging end ({step})", Fault);
         }
     }
+
+    /// <summary>Where <see cref="End"/> reports a step's exception that is not a socket's end (<see cref="MessagingThreads"/>' fault rule, kb/Work PB6887): the process's
+    /// standard error by default; a test replaces it to see the report, as it replaces <see cref="SocketTransport.Fault"/>.</summary>
+    internal Action<string, Exception> Fault { get; set; } = MessagingThreads.ReportFault;
 
     /// <summary>The kill, for a test (design 7.2): every socket is dropped as the OS drops a killed process's and the published files are left behind. The peer takes no further statement.</summary>
     internal void Abort()

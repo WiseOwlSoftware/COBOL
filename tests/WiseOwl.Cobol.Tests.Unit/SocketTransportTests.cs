@@ -79,6 +79,31 @@ public sealed class SocketTransportTests : IDisposable
 
     private string FileOf(string kind, string spelling, string runId) => Path.Combine(_sockets.Path, kind, spelling, runId);
 
+    /// <summary>Every exception the fault rule sorts: a socket's end (quiet) or not (reported).</summary>
+    public static TheoryData<Exception, bool> Caught => new()
+    {
+        { new IOException("reset"), false },
+        { new SocketException((int)SocketError.ConnectionReset), false },
+        { new ObjectDisposedException("stream"), false },
+        { new OperationCanceledException(), false },
+        { new InvalidDataException("frame"), false },
+        { new InvalidCastException("fault"), true },
+        { new OutOfMemoryException(), true },
+        { new NotSupportedException(), true },
+    };
+
+    [Theory]
+    [MemberData(nameof(Caught))]
+    public void TheFaultRuleIsQuietOnASocketsEndAndNamesEverythingElse(Exception caught, bool reported)
+    {
+        // kb/Work PB6887, PB6921: MessagingThreads.Sort is the one place every catch-all of the messaging runtime sorts what it caught (the pump's loop and its
+        // drop of the stream, the accept and adoption arms, the bell read, each step of the messaging end), so this one table is the rule at every site.
+        var faults = new List<(string Where, Exception Fault)>();
+        MessagingThreads.Sort(caught, "a step", (where, fault) => faults.Add((where, fault)));
+        if (reported) Assert.Equal(("a step", caught), Assert.Single(faults));
+        else Assert.Empty(faults);
+    }
+
     [Fact]
     public void APublishedListenerIsEnumeratedConnectedAndExchangesFramesBothWays()
     {

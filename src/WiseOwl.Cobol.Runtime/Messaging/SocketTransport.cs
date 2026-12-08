@@ -403,7 +403,7 @@ internal sealed class SocketTransport : IPeerTransport
                 // Every fault, not a named few: this loop runs on a thread of its own, and an exception it does not catch aborts the whole process (the CLR's unhandled-exception
                 // abort, 134 on Linux, kb/Work PB6887) however far the run unit has got. Only the listener's close ends it; a fault that is no socket's end is named (kb/Work PB6921).
                 if (stop.IsCancellationRequested) return;
-                if (!MessagingThreads.IsStreamEnd(e)) Fault($"messaging accept {listener.Path}", e);
+                MessagingThreads.Sort(e, $"messaging accept {listener.Path}", Fault);
                 if (stop.WaitHandle.WaitOne(AcceptRetryDelay)) return;
                 continue;
             }
@@ -420,7 +420,7 @@ internal sealed class SocketTransport : IPeerTransport
             {
                 // A connection that cannot be adopted (a stream over a socket that is no longer connected is an IOException) is dropped alone. Leaving the loop here would leave
                 // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good (kb/Work PB6134).
-                if (!MessagingThreads.IsStreamEnd(e)) Fault($"messaging adoption {listener.Path}", e);
+                MessagingThreads.Sort(e, $"messaging adoption {listener.Path}", Fault);
                 accepted.Dispose();
             }
         }
@@ -442,7 +442,7 @@ internal sealed class SocketTransport : IPeerTransport
         {
             // a connection that does not ring is dropped, whatever the fault: this thread has no caller to catch it (kb/Work PB6887) (a read that outlives RingTimeout is an IOException);
             // a fault that is no socket's end is named as well (kb/Work PB6921)
-            if (!MessagingThreads.IsStreamEnd(e)) Fault($"messaging bell p/{spelling}", e);
+            MessagingThreads.Sort(e, $"messaging bell p/{spelling}", Fault);
         }
         finally
         {
