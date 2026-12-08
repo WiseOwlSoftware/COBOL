@@ -114,19 +114,19 @@ public sealed class DispatcherPrinterTests
         Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
     }
 
-    /// <summary>A goto out of a lambda's body to a label of the method that holds it is refused (C# CS0159: a lambda's labels are its own). The C# printer prints a lambda only
-    /// as an expression body, so the jump has no C# form to compile: the printer refuses it rather than printing a body it cannot.</summary>
+    /// <summary>A goto out of a lambda's body to a label of the method that holds it is refused (C# CS0159: a lambda's labels are its own), and the block-bodied lambda the C#
+    /// printer writes for it (kb/Work PB6912) is the C# Roslyn refuses with that error.</summary>
     [Fact]
-    public void AGotoOutOfALambda_IsRefused_AndHasNoCSharpForm()
+    public void AGotoOutOfALambda_IsRefused_AndSoIsItsCSharp()
     {
         var action = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
         var module = Wrap(b =>
         {
             var target = b.NewLabel("target");
-            return b.Block(b.Do(b.Lambda(null, [], b.Block(b.Goto(target)), action, isStatic: true)), b.Label(target));
+            return b.Block(b.LocalDecl(b.NewLocal("f", action), b.Lambda(null, [], b.Block(b.Goto(target)), action, isStatic: true)), b.Label(target));
         });
         Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains("goto 'target' names no label of an enclosing block", StringComparison.Ordinal));
-        Assert.Throws<NotSupportedException>(() => PrintDeclared(module));
+        Assert.Contains("CS0159", CSharpErrors(PrintDeclared(module)));
     }
 
     /// <summary>The sound counterpart: a goto from a switch section to a label after the switch (the dispatcher's <c>goto __xfer;</c>), and one out of a try body, compile clean.</summary>

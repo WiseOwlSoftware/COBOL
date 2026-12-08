@@ -29,6 +29,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly EmitType DoubleT = new PrimitiveType(Primitive.Double);
     private static readonly EmitType FuncOfLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Long]);
     private static readonly EmitType ActionOfLongs = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Action`1", 1)), [new ArrayType(Long)]);
+    private static readonly EmitType FuncOfIntToLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Long]);
     private static readonly EmitType FuncOfIntToNullableLong = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, new NullableType(Long)]);
 
     /// <summary>B2's sound counterpart: at a typed target (a local's initializer, a store, a return, an array element) C# applies the conversion the tree states, so there an
@@ -59,8 +60,12 @@ public sealed class EmitDeclarationRulesTests
 
     private static ModuleType M(string name) => new(name);
 
-    private static AttributeUse Attribute(EmitBuilder b, EmitType type, ImmutableArray<EmitType> parameters, params Constant[] args) =>
+    private static AttributeUse Attribute(EmitBuilder b, EmitType type, ImmutableArray<EmitType> parameters, params EmitExpr[] args) =>
         b.Stamp(new AttributeUse(new CtorRef(type, parameters), [.. args], []));
+
+    /// <summary>A by-reference parameter (kb/Work PB6912), <c>ref</c> unless <paramref name="kind"/> says otherwise.</summary>
+    private static ParameterDecl RefOf(EmitBuilder b, string name, EmitType type, EmitRefKind kind = EmitRefKind.Ref, Constant? defaultValue = null, bool isParams = false) =>
+        b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, isParams, kind));
 
     /// <summary>Each rule's planted defect: the rule id (a letter suffix is a further form of the same rule) and a fragment of the finding.</summary>
     public static TheoryData<string, string> Rules() => new()
@@ -97,6 +102,10 @@ public sealed class EmitDeclarationRulesTests
         { "D12g", "the parameter array 'rest' has a default" },
         { "D12h", "the lambda's parameter 'rest' is a parameter array" },
         { "D12d", "two parameters are named 'x'" },
+        { "D12i", "the parameter 'r' is out, and the node set declares a by-reference parameter as ref only" },
+        { "D12j", "the by-reference parameter 'r' has a default" },
+        { "D12k", "the by-reference parameter 'rest' is a parameter array" },
+        { "D12l", "the lambda's parameter 'x' is by reference" },
         { "D13", "constant 'K' of decimal is no non-null" },
         { "D13b", "constant 'K' of object is no non-null" },
         { "D14", "names C.N, which is less accessible than the member" },
@@ -104,6 +113,14 @@ public sealed class EmitDeclarationRulesTests
         { "D15", "is no runtime type" },
         { "D15b", "takes 1 positional argument(s), 0 given" },
         { "D15c", "an argument of decimal is no attribute argument type" },
+        { "D15d", "an array argument of decimal elements is no attribute argument type" },
+        { "D15e", "an element of an array argument is no constant" },
+        { "D15f", "an argument is a Load, neither a constant nor a one-dimensional array of constants" },
+        { "D15g", "the lambda's parameter 'x' carries an attribute" },
+        { "D15h", "an element of an array argument of string elements is int" },
+        { "D15i", "positional argument 0 of System.Runtime:System.ObsoleteAttribute is string[], the parameter string" },
+        { "D15j", "an argument of decimal is no attribute argument type" },
+        { "D15k", "an argument of decimal is no attribute argument type" },
         { "D16", "implements System.IDisposable.Dispose explicitly but neither lists" },
         { "D17", "implements neither System.IDisposable.Dispose" },
         { "D18", "the initializer of field 'f' is string, expected int" },
@@ -119,6 +136,7 @@ public sealed class EmitDeclarationRulesTests
         { "B1g", "field 'count' is declared int, referenced as static int" },
         { "B1h", "has no constructor ()" },
         { "B1i", "has no constructor (long)" },
+        { "B1k", "declares no static method Bump(int):void" },
         { "B1j", "readonly field 'count' is written outside a constructor" },
         { "B2", "an implicit conversion to long stands where C# would not apply it" },
         { "B2b", "an implicit conversion to double stands where C# would not apply it" },
@@ -186,6 +204,12 @@ public sealed class EmitDeclarationRulesTests
         "D12b" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int, b.Constant(Long, 1L))])])]),
         "D12c" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int, b.Constant(Int, 1)), ParamOf(b, "c", Int)])])]),
         "D12d" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int), ParamOf(b, "x", Int)], b.Block(), FuncOfInt, isStatic: true)))),
+        // D12's by-reference parameter (kb/Work PB6912): ref only (an out parameter's assignment on every return is not held), with no default (CS1741) and no parameter
+        // array (CS1611), never a lambda's (its delegate's Invoke states its parameters)
+        "D12i" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, EmitRefKind.Out)])])]),
+        "D12j" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "r", Int, defaultValue: b.Constant(Int, 0))])])]),
+        "D12k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [RefOf(b, "rest", new ArrayType(Long), isParams: true)])])]),
+        "D12l" => Wrap(b => b.Block(b.Do(b.Lambda(null, [RefOf(b, "x", Int)], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToLong, isStatic: true)))),
         "D13" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(DecimalT, 1m)))])]),
         "D13b" => Module(b => [TypeOf(b, "C", constants: [b.Stamp(new ConstDecl("K", Visibility.Public, b.Constant(Obj, null)))])]),
         "D14" => Module(b => [TypeOf(b, "C", nested: [TypeOf(b, "N", visibility: Visibility.Private)], fields: [FieldOf(b, "f", M("C.N"))])]),
@@ -193,6 +217,17 @@ public sealed class EmitDeclarationRulesTests
         "D15" => Module(b => [TypeOf(b, "A"), TypeOf(b, "C", attributes: [Attribute(b, M("A"), [])])]),
         "D15b" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [Str])])]),
         "D15c" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))])]),
+        // D15's array arguments (kb/Work PB6912, ECMA-335 II.23.3: an SZARRAY of elems): of an attribute argument type, every element a constant of it; any other expression is refused;
+        // an attribute on a parameter or a return value is held as one on a type, and none stands on a lambda's parameter
+        "D15d" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(DecimalT)], b.ArrayInit(DecimalT, b.Constant(DecimalT, 1m)))])]),
+        "D15e" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(Str)], b.ArrayInit(Str, b.Concat(b.Constant(Str, "a"), b.Constant(Str, "b"))))])]),
+        "D15f" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "s", Str, isStatic: true)],
+            attributes: [Attribute(b, Obsolete, [Str], b.Load(b.FieldAt(null, new FieldRef(M("C"), "s", Str, true))))])]),
+        "D15g" => Wrap(b => b.Block(b.Do(b.Lambda(null, [ParamOf(b, "x", Int) with { Attributes = [Attribute(b, Obsolete, [])] }], b.Block(b.Return(b.Constant(Long, 1L))), FuncOfIntToLong, isStatic: true)))),
+        "D15h" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [new ArrayType(Str)], b.ArrayInit(Str, b.Constant(Int, 1)))])]),
+        "D15i" => Module(b => [TypeOf(b, "C", attributes: [Attribute(b, Obsolete, [Str], b.ArrayInit(Str, b.Constant(Str, "a")))])]),
+        "D15j" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "a", Int) with { Attributes = [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))] }])])]),
+        "D15k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Run", Int) with { ReturnAttributes = [Attribute(b, Obsolete, [DecimalT], b.Constant(DecimalT, 1m))] }])]),
         "D16" => Module(b => [TypeOf(b, "C", methods: [b.Stamp(new MethodDecl("Dispose", [], VoidT, Nullability.Oblivious, false, Visibility.Private, b.Block(), [], Disposable))])]),
         "D17" => Module(b => [TypeOf(b, "C", interfaces: [Disposable])]),
         "D18" => Module(b => [TypeOf(b, "C", fields: [b.Stamp(new FieldDecl("f", Int, Nullability.Oblivious, false, false, Visibility.Public, [], b.Constant(Str, "x")))])]),
@@ -219,6 +254,9 @@ public sealed class EmitDeclarationRulesTests
         "B1j" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "count", Int, isReadOnly: true)],
             constructors: [Ctor(b, [ParamOf(b, "other", M("C"))], b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ParamAt(0, "other", M("C"))), new FieldRef(M("C"), "count", Int, false)), b.Constant(Int, 1)))))])]),
         "B1g" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, new FieldRef(Self, "count", Int, true))))), fields: b => [FieldOf(b, "count", Int)]),
+        // a call names a by-reference parameter by its by-ref type (kb/Work PB6912): Bump(ref int) is no Bump(int)
+        "B1k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", Int)]),
+            MethodOf(b, "Run", isStatic: true, body: b.Block(b.Do(b.Call(new MethodRef(M("C"), "Bump", [Int], VoidT, true, 0), null, b.Constant(Int, 1)))))])]),
         // B2 (review R3-2): (long)x * (long)y with both conversions implicit prints x * y, an int multiply; M((double)i) printed M(i) binds M(int); and a lambda's return, whose
         // target type is the delegate's, which the checker does not hold the value to, is no typed target.
         "B2" => Wrap(b => b.Block(b.Return(b.Binary(BinaryOp.Multiply, b.Convert(K(b, 3), Long, ConversionKind.NumericWiden, isImplicit: true),
@@ -340,6 +378,8 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D12e", "CS0231")]
     [InlineData("D12f", "CS0225")]
     [InlineData("D12g", "CS1751")]
+    [InlineData("D12j", "CS1741")]
+    [InlineData("D12k", "CS1611")]
     [InlineData("B7", "CS1513")]
     [InlineData("B7b", "CS0152")]
     [InlineData("B7c", "CS1513")]

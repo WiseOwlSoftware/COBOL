@@ -9,17 +9,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-02",
@@ -28,17 +26,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-03",
@@ -47,17 +43,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-04",
@@ -66,17 +60,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-05",
@@ -85,17 +77,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-06",
@@ -104,17 +94,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-07",
@@ -123,17 +111,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-08",
@@ -142,17 +128,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-09",
@@ -161,17 +145,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-11",
@@ -180,17 +162,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-12",
@@ -199,17 +179,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-13",
@@ -218,17 +196,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-14",
@@ -237,17 +213,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-15",
@@ -256,17 +230,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-16",
@@ -275,17 +247,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-SUM-17",
@@ -294,17 +264,15 @@
    ],
    "feature": "SUM Function",
    "ansi": "See ref. A-69 2.40",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1989-RV-A.2.40.1-p1",
-    "1989-FMT-A.2.40.2",
-    "1989-AR-A.2.40.3-1",
-    "1989-AR-A.2.40.3-2",
-    "1989-RV-A.2.40.4-1"
+   "disposition": "rows",
+   "rows": [
+    "1989-FMT-A.2.42.2",
+    "1989-AR-A.2.42.3-1",
+    "1989-RV-A.2.42.4-1",
+    "1989-RV-A.2.42.4-2",
+    "1989-RV-A.2.42.4-3"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION SUM, whose rules are the rows of A.2.42 of the 1989 amendment (NIST's reference numbers it differently or names no function); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

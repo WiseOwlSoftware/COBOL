@@ -671,7 +671,7 @@ public sealed class FileModel
 
     /// <summary>For a per-object instance or factory file (M2-OO-1i; §2023:9.3.9): the name of the emitted object field holding this
     /// connector's per-object minted key (<c>__fkey_&lt;name&gt;</c>). One connector per object instance
-    /// (ISO §2023:9.1.4 — implicit CLOSE at object deletion), so the runtime key is minted per object rather than a
+    /// (ISO §2023:9.3.1; its implicit CLOSE when the object is deleted is §2023:9.1.4), so the runtime key is minted per object rather than a
     /// static literal. Null for every program / EXTERNAL / SD file, whose connector key IS the static
     /// qualified <see cref="CobolName"/>; <c>EmitText.FileKeyExpr</c> selects between the two.</summary>
     public string? InstanceKeyField { get; set; }

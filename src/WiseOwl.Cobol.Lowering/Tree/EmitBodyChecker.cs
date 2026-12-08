@@ -378,7 +378,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     Unit IEmitStmtVisitor<Unit>.Visit(DisplayClassDecl n)
     {
         if (!_environments.TryAdd(n.Id, n)) Report(n, $"closure environment {n.Id} is declared twice");
-        foreach (var field in n.Fields) _flow.Assigned.Add(field.Id);     // an environment's fields start at their default
+        // ⛔ a captured variable is a variable (kb/Work PB6912): definitely assigned by a store before it is read, as C# holds the local it prints as (CS0165), so the C# printer
+        // declares it with no initializer and Roslyn's IL stores nothing the tree does not
+        foreach (var field in n.Fields)
+        {
+            if (!_declared.Add(field.Id)) Report(n, $"captured variable '{field.Name}' is declared twice");
+            _flow.Assigned.Remove(field.Id);
+        }
         BlockBody(n.Scope);
         _environments.Remove(n.Id);
         return default;
@@ -390,6 +396,14 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     private EmitType Place(EmitPlace place, bool reading)
     {
+        if (place is CapturedPlace captured)
+        {
+            var type = place.Accept(this);
+            if (reading && !_flow.Dead && !_flow.Assigned.Contains(captured.Variable.Id))
+                Report(place, _isLambda ? $"captured variable '{captured.Variable.Name}' is read by a lambda made before it is definitely assigned"
+                    : $"captured variable '{captured.Variable.Name}' is read before it is definitely assigned");
+            return type;
+        }
         if (place is LocalPlace local)
         {
             if (_open && !InScope(local.Local)) return local.Type;      // declared by the text around the fragment
@@ -548,6 +562,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);     // taking an address to pass as ref or out: the callee assigns, or the local was already assigned
+        if (n.Place is CapturedPlace captured) _flow.Assigned.Add(captured.Variable.Id);
         if (n.Kind == EmitRefKind.None) Report(n, "the address of a place is not a by-value reference");
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out && n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
         return new ByRefType(type, n.Kind);
@@ -559,6 +574,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
+        if (n.Place is CapturedPlace captured) _flow.Assigned.Add(captured.Variable.Id);
         if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true, OwnConstructorStore(field));
         return place;
     }
@@ -856,7 +872,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         if (n.EnvironmentId is { } id && !_environments.ContainsKey(id)) Report(n, $"closure environment {id} is not in scope");
         if (n.IsStatic && n.EnvironmentId is not null) Report(n, "a static lambda captures an environment");
-        EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)");
+        EmitDeclarationChecker.Parameters(_types, n.Parameters, _findings, _where + " (lambda)", ofLambda: true);
         // D12 (kb/Work PB6906): a parameter array is a method's; a lambda's parameters are its delegate's Invoke parameters, which state none
         foreach (var p in n.Parameters.Where(p => p.IsParams)) Report(n, $"D12: the lambda's parameter '{p.Name}' is a parameter array");
         // B4 (PB6882 review R1-3): the lambda is the delegate's Invoke, so its parameters and its returned value are held to the signature the runtime's metadata states
@@ -866,6 +882,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(n, $"B4: the lambda's parameters ({string.Join(", ", n.Parameters.Select(p => RuntimeInterfaceMembers.Shape(p.Type)))}) are not its delegate's ({string.Join(", ", signature.Value.Parameters)})");
         var body = new EmitBodyChecker(_types, _findings, _where + " (lambda)", n.IsStatic ? null : _selfType, n.IsStatic ? null : _method, isLambda: true, n.Parameters, null, _environments,
             lambdaReturn: signature?.Return);
+        // what the lambda reads of its environment is what is definitely assigned where it is made (C#: CS0165 at the lambda)
+        if (n.EnvironmentId is { } environment && _environments.TryGetValue(environment, out var captures))
+            foreach (var field in captures.Fields.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
         return n.Type;
     }
@@ -930,7 +949,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         // an explicit implementation is no member a body can name: it is reached through its interface (kb/Work PB6879, rule D16)
         bool declared = method.GenericArity == 0 && decl.Methods.Where(m => m.ExplicitInterface is null).Concat(decl.Properties.Where(p => p.ExplicitInterface is null).Select(EmitDeclarationChecker.Getter)).Any(m => m.Name == method.Name
             && m.IsStatic == method.IsStatic && EmitTypeText.Same(m.Return, method.ReturnType) && m.Parameters.Length == method.ParameterTypes.Length
-            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second)));
+            && m.Parameters.Zip(method.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second)));
         if (!declared)
             Report(at, $"B1: {T(method.DeclaringType)} declares no {Static(method.IsStatic)}method {EmitDeclarationChecker.Signature(method.Name, method.ParameterTypes)}:{T(method.ReturnType)}"
                 + (method.GenericArity == 0 ? "" : $" of {method.GenericArity} type parameter(s)"));
@@ -956,7 +975,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var declared = decl.Constructors;
         bool exists = decl.Kind != TypeDeclKind.StaticClass && (declared.IsEmpty
             ? ctor.ParameterTypes.IsEmpty
-            : declared.Any(c => c.Parameters.Length == ctor.ParameterTypes.Length && c.Parameters.Zip(ctor.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second))));
+            : declared.Any(c => c.Parameters.Length == ctor.ParameterTypes.Length && c.Parameters.Zip(ctor.ParameterTypes).All(x => EmitTypeText.Same(x.First.SignatureType, x.Second))));
         if (!exists)
             Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a type has the constructors it declares, a sealed class or record struct that declares none the parameterless one, a static class none");
     }

@@ -294,8 +294,8 @@ def check(payload: dict | None = None):
             + ("" if review.by == acct.name else f" under {review.by}, whose skill set contains this account's"))
     else:
         add("ASK-OWNER", "/skill-doctor", f"owner-only interactive command, due (weekly; no review in "
-            f"{account.SKILL_REVIEW_DAYS} days covers this account's skill set): ask the owner to run `/skill-doctor`, "
-            f"prune what it flags, then touch {(acct.config_dir / account.SKILL_REVIEW_STAMP).as_posix()}")
+            f"{account.SKILL_REVIEW_DAYS} days covers this account's skill set): ask the owner to open the Stats tab of `/plugin` "
+            f"(where `/skill-doctor` moved), prune what it flags, then touch {(acct.config_dir / account.SKILL_REVIEW_STAMP).as_posix()}")
 
     asks = sum(1 for l in out if "ASK-OWNER" in l)
     unread = sum(1 for l in out if l.lstrip().startswith("UNREAD"))
