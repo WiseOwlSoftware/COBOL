@@ -1,0 +1,92 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// The declaration shapes the published record struct needs (kb/Work PB6912 step 3; DESIGN-emit-tree.md sections 2 and 6): a record struct's public parameterless constructor,
+/// an auto-implemented property read and written through its accessors, a readonly instance method, and an <c>out</c> parameter held to definite assignment. Each shape the
+/// checker passes is C# Roslyn compiles, printed as the emitters will write it; the declaration defects are the planted ones of <see cref="EmitDeclarationRulesTests"/>
+/// (D5c, D6d, D8b, D9c, D19b, D19d, D20 to D20f, B1l), and the <c>out</c> parameter's flow is held here.
+/// </summary>
+public sealed class PublishedRecordNodeSetTests
+{
+    private static readonly ModuleType R = new("R");
+    private static readonly MethodRef GetP = new(R, "get_P", [], Str, false, 0, MethodRole.Getter, [], false);
+    private static readonly MethodRef SetP = new(R, "set_P", [Str], VoidT, false, 0, MethodRole.Setter, [], false);
+
+    /// <summary><c>public record struct R { public R() { P = ""; } public string P { get; set; } public readonly string Show() =&gt; P;
+    /// public static bool TryGet(string s, out R r) { r = new R(); r.P = s; return true; } }</c>.</summary>
+    private static EmitModule Shapes()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var ctor = b.Stamp(new ConstructorDecl([], Visibility.Public, b.Block(b.Do(b.Call(SetP, b.Load(b.ThisAt(R)), b.Constant(Str, ""))))));
+        var p = b.Stamp(new AutoPropertyDecl("P", Str, Nullability.Oblivious, false, Visibility.Public));
+        var show = MethodOf(b, "Show", Str, body: b.Block(b.Return(b.Call(GetP, b.Load(b.ThisAt(R)))))) with { IsReadOnly = true };
+        var tryGet = MethodOf(b, "TryGet", Bool, isStatic: true, parameters: [ParamOf(b, "s", Str), OutOf(b, "r", R)], body: b.Block(
+            b.Do(b.Store(b.ParamAt(1, "r", R), b.New(new CtorRef(R, [])))),
+            b.Do(b.Call(SetP, b.Load(b.ParamAt(1, "r", R)), b.Load(b.ParamAt(0, "s", Str)))),
+            b.Return(b.Constant(Bool, true))));
+        var record = b.Stamp(new TypeDecl("R", TypeDeclKind.RecordStruct, Visibility.Public, [], [ctor, p, show, tryGet], []));
+        return new EmitModule([], b.Stamp(new ModuleDecl("M", [record], [])));
+    }
+
+    private static ParameterDecl OutOf(EmitBuilder b, string name, EmitType type) => b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, null, RefKind: EmitRefKind.Out));
+
+    [Fact]
+    public void ThePublishedRecordShapes_AreClean_AndCompile()
+    {
+        var module = Shapes();
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Empty(CSharpErrors(text));
+        Assert.Contains("public record struct R", text, StringComparison.Ordinal);
+        Assert.Contains("public R()", text, StringComparison.Ordinal);
+        Assert.Contains("public string P { get; set; }", text, StringComparison.Ordinal);
+        Assert.Contains("public readonly string Show()", text, StringComparison.Ordinal);
+        Assert.Contains("public static bool TryGet(string s, out R r)", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>An <c>out</c> parameter is unassigned at entry (C# CS0269 where it is read first) and assigned at every return (CS0177), so the checker holds the same.</summary>
+    [Theory]
+    [InlineData("read", "the out parameter 'r' is read before it is definitely assigned", "CS0269")]
+    [InlineData("return", "the out parameter 'r' is not definitely assigned at a return", "CS0177")]
+    [InlineData("end", "the out parameter 'r' is not definitely assigned at the end of the body", "CS0177")]
+    public void AnOutParameter_IsHeldToDefiniteAssignment_AsCSharpHoldsIt(string defect, string finding, string error)
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var store = b.Do(b.Store(b.ParamAt(0, "r", Int), b.Constant(Int, 1)));
+        var (returns, statements) = defect switch
+        {
+            "read" => (Int, ImmutableArray.Create<EmitStmt>(b.Do(b.Call(WriteLine, null, b.Call(new MethodRef(Int, "ToString", [], Str, false, 0), b.Load(b.ParamAt(0, "r", Int))))), store,
+                b.Return(b.Constant(Int, 0)))),
+            "return" => (Int, ImmutableArray.Create<EmitStmt>(b.If(b.Constant(Bool, true), b.Block(b.Return(b.Constant(Int, 0)))), store, b.Return(b.Constant(Int, 1)))),
+            _ => (VoidT, ImmutableArray.Create<EmitStmt>(b.If(b.Constant(Bool, false), b.Block(store)))),
+        };
+        var method = MethodOf(b, "Get", returns, isStatic: true, parameters: [OutOf(b, "r", Int)], body: b.Block([.. statements]));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [method])], [])));
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains(finding, StringComparison.Ordinal));
+        Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
+    }
+
+    /// <summary>An <c>out</c> argument assigns the caller's variable: a method that passes its own <c>out</c> parameter on as <c>out</c> has assigned it.</summary>
+    [Fact]
+    public void AnOutParameterPassedOnAsOut_IsAssigned()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var get = new MethodRef(new ModuleType("C"), "Get", [new ByRefType(Int, EmitRefKind.Out)], VoidT, true, 0);
+        var inner = MethodOf(b, "Get", isStatic: true, parameters: [OutOf(b, "r", Int)], body: b.Block(b.Do(b.Store(b.ParamAt(0, "r", Int), b.Constant(Int, 1)))));
+        var outer = MethodOf(b, "Pass", isStatic: true, parameters: [OutOf(b, "q", Int)], body: b.Block(b.Do(b.Call(get, null, b.AddressOf(b.ParamAt(0, "q", Int), EmitRefKind.Out)))));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [inner, outer])], [])));
+        Assert.Empty(EmitTreeChecker.Check(module));
+        Assert.Empty(CSharpErrors(PrintDeclared(module)));
+    }
+}
