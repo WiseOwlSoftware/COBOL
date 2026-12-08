@@ -69,41 +69,67 @@ public sealed class CodeWriter
         _declared.Add((_units.Count - 1, type));
     }
 
-    private readonly Stack<(List<RecordedOperation> Outer, MemberRun Run)> _runs = new();   // the open member runs, innermost on top
+    private readonly Stack<(List<RecordedOperation> Outer, RecordedRun Run)> _runs = new();   // the open runs of text, innermost on top
 
     /// <summary>⛔ OPEN A RUN OF MEMBERS WRITTEN AS TEXT (kb/Work PB6902): until <see cref="MemberRun.Close"/>, what the emitters write is a run of a type's members whose
     /// emitters are not converted yet, recorded apart from the unit as a class-body door (<see cref="UnconvertedMembers"/>) that stands among the type's declared members, at
     /// the indentation it is printed at. The caller's file and member are its <see cref="UnconvertedMembers.Site"/>. A caller writes a type's members in order: a run, a
     /// member node, the next run, so each node stands where its text stood.</summary>
-    public MemberRun OpenMembers([CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    public MemberRun OpenMembers([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new MemberRun(this, SiteName.Of(file, member)));
+
+    /// <summary>⛔ OPEN A RUN OF STATEMENTS WRITTEN AS TEXT INSIDE A NODE BODY (kb/Work PB6902): until <see cref="StatementRun.Close"/>, what the emitters write is a run of
+    /// statements whose emitters are not converted yet, recorded apart as the <see cref="UnconvertedStatements"/> that stands among a node body's statements (a converted
+    /// method whose body calls an unconverted producer), at the indentation the body prints it at. The caller's file and member are its site.</summary>
+    public StatementRun OpenStatements([CallerFilePath] string file = "", [CallerMemberName] string member = "") => Open(new StatementRun(this, SiteName.Of(file, member)));
+
+    private T Open<T>(T run) where T : RecordedRun
     {
-        if (_capture is not null) throw new InvalidOperationException("a run of members cannot be recorded inside a captured text");
-        var run = new MemberRun(this, SiteName.Of(file, member));
+        if (_capture is not null) throw new InvalidOperationException("a run of text cannot be recorded inside a captured text");
         _runs.Push((_operations, run));
         _operations = [];
         return run;
     }
 
-    /// <summary>An open run of members written as text (<see cref="OpenMembers"/>).</summary>
-    public sealed class MemberRun
+    /// <summary>An open run of text recorded apart from the unit (<see cref="OpenMembers"/>, <see cref="OpenStatements"/>).</summary>
+    public abstract class RecordedRun
     {
         private readonly CodeWriter _writer;
-        private readonly string _site;
         private bool _closed;
 
-        internal MemberRun(CodeWriter writer, string site) => (_writer, _site) = (writer, site);
+        private protected RecordedRun(CodeWriter writer, string site) => (_writer, Site) = (writer, site);
 
-        /// <summary>End the run: the members written since it opened, as the door that stands where they were written. Runs close innermost first.</summary>
-        public UnconvertedMembers Close()
+        /// <summary>The emitter member that opened the run.</summary>
+        protected string Site { get; }
+
+        /// <summary>End the run and return what was written since it opened. Runs close innermost first.</summary>
+        private protected ImmutableArray<RecordedOperation> Take()
         {
             if (_closed || _writer._runs.Count == 0 || !ReferenceEquals(_writer._runs.Peek().Run, this))
-                throw new InvalidOperationException("a run of members is closed twice, or before a run opened inside it");
+                throw new InvalidOperationException("a run of text is closed twice, or before a run opened inside it");
             _closed = true;
             var (outer, _) = _writer._runs.Pop();
             var recorded = _writer._operations;
             _writer._operations = outer;
-            return new UnconvertedMembers([.. recorded], _site) { Origin = EmitFamily.Unconverted };
+            return [.. recorded];
         }
+    }
+
+    /// <summary>An open run of members written as text (<see cref="OpenMembers"/>).</summary>
+    public sealed class MemberRun : RecordedRun
+    {
+        internal MemberRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>End the run: the members written since it opened, as the door that stands where they were written.</summary>
+        public UnconvertedMembers Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
+    }
+
+    /// <summary>An open run of statements written as text inside a node body (<see cref="OpenStatements"/>).</summary>
+    public sealed class StatementRun : RecordedRun
+    {
+        internal StatementRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>End the run: the statements written since it opened, as the hatch that stands where they were written.</summary>
+        public UnconvertedStatements Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
     }
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>

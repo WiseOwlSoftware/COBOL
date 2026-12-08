@@ -100,6 +100,9 @@ public sealed class EmitDeclarationRulesTests
         { "D16", "implements System.IDisposable.Dispose explicitly but neither lists" },
         { "D17", "implements neither System.IDisposable.Dispose" },
         { "D18", "the initializer of field 'f' is string, expected int" },
+        { "D19", "a constructor stands in a static class" },
+        { "D19b", "a constructor stands in a record struct" },
+        { "D19c", "two constructors of the type take (int)" },
         { "B1", "declares no field 'nope'" },
         { "B1b", "readonly field 'count' is written" },
         { "B1c", "constant 'K' is read through a field reference" },
@@ -107,6 +110,9 @@ public sealed class EmitDeclarationRulesTests
         { "B1e", "has no constructor ()" },
         { "B1f", "property 'P' is declared get-only" },
         { "B1g", "field 'count' is declared int, referenced as static int" },
+        { "B1h", "has no constructor ()" },
+        { "B1i", "has no constructor (long)" },
+        { "B1j", "readonly field 'count' is written outside a constructor" },
         { "B2", "an implicit conversion to long stands where C# would not apply it" },
         { "B2b", "an implicit conversion to double stands where C# would not apply it" },
         { "B2c", "an implicit conversion to long stands where C# would not apply it" },
@@ -156,6 +162,9 @@ public sealed class EmitDeclarationRulesTests
         "D16" => Module(b => [TypeOf(b, "C", methods: [b.Stamp(new MethodDecl("Dispose", [], VoidT, Nullability.Oblivious, false, Visibility.Private, b.Block(), [], Disposable))])]),
         "D17" => Module(b => [TypeOf(b, "C", interfaces: [Disposable])]),
         "D18" => Module(b => [TypeOf(b, "C", fields: [b.Stamp(new FieldDecl("f", Int, Nullability.Oblivious, false, false, Visibility.Public, [], b.Constant(Str, "x")))])]),
+        "D19" => Module(b => [TypeOf(b, "C", TypeDeclKind.StaticClass, constructors: [Ctor(b)])]),
+        "D19b" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, constructors: [Ctor(b)])]),
+        "D19c" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int)), Ctor(b, ParamOf(b, "b", Int))])]),
         "B1" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "nope", Int, false)))))),
         "B1b" => Wrap(b => b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)), b.Constant(Int, 1)))),
             fields: b => [FieldOf(b, "count", Int, isReadOnly: true)]),
@@ -167,6 +176,14 @@ public sealed class EmitDeclarationRulesTests
         "B1f" => Module(b => [TypeOf(b, "R", TypeDeclKind.RecordStruct, properties: [Property(b, "P", Int)],
             methods: [MethodOf(b, "Run", M("R"), isStatic: true, body: b.Block(b.Return(b.ObjectInit(b.New(new CtorRef(M("R"), [])),
                 b.PropertyInit(new PropertyRef(M("R"), "P", Int, new MethodRef(M("R"), "get_P", [], Int, false, 0), new MethodRef(M("R"), "set_P", [Int], VoidT, false, 0), false), b.Constant(Int, 1))))))])]),
+        // a type that declares a constructor has no parameterless one (CS1729), and has only the constructors it declares
+        "B1h" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int))],
+            methods: [MethodOf(b, "Make", M("C"), isStatic: true, body: b.Block(b.Return(b.New(new CtorRef(M("C"), [])))))])]),
+        "B1i" => Module(b => [TypeOf(b, "C", constructors: [Ctor(b, ParamOf(b, "a", Int))],
+            methods: [MethodOf(b, "Make", M("C"), isStatic: true, body: b.Block(b.Return(b.New(new CtorRef(M("C"), [Long]), b.Constant(Long, 1L)))))])]),
+        // a constructor stores its type's readonly field through this only: through another instance it may not (CS0191)
+        "B1j" => Module(b => [TypeOf(b, "C", fields: [FieldOf(b, "count", Int, isReadOnly: true)],
+            constructors: [Ctor(b, [ParamOf(b, "other", M("C"))], b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ParamAt(0, "other", M("C"))), new FieldRef(M("C"), "count", Int, false)), b.Constant(Int, 1)))))])]),
         "B1g" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(null, new FieldRef(Self, "count", Int, true))))), fields: b => [FieldOf(b, "count", Int)]),
         // B2 (review R3-2): (long)x * (long)y with both conversions implicit prints x * y, an int multiply; M((double)i) printed M(i) binds M(int); and a lambda's return, whose
         // target type is the delegate's, which the checker does not hold the value to, is no typed target.
@@ -185,6 +202,11 @@ public sealed class EmitDeclarationRulesTests
         "B3b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Sum", [Int], VoidT, true, 0, MethodRole.Ordinary, [], true), null, b.ArrayInit(Int, b.Constant(Int, 1)))))),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
+
+    /// <summary>A public constructor of <paramref name="parameters"/> with an empty body.</summary>
+    private static ConstructorDecl Ctor(EmitBuilder b, params ParameterDecl[] parameters) => Ctor(b, [.. parameters], b.Block());
+
+    private static ConstructorDecl Ctor(EmitBuilder b, ImmutableArray<ParameterDecl> parameters, Block body) => b.Stamp(new ConstructorDecl(parameters, Visibility.Public, body));
 
     /// <summary>A get-only property whose getter returns the default of its type.</summary>
     private static PropertyDecl Property(EmitBuilder b, string name, EmitType type, bool isStatic = false, Visibility visibility = Visibility.Public, Block? getter = null) =>
@@ -273,8 +295,16 @@ public sealed class EmitDeclarationRulesTests
                         b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
                     MethodOf(b, "Dispose"),
                     MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),
+                    MethodOf(b, "Nest", M("Prog.Inner"), visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(M("Prog.Inner"), [prog]), b.Load(b.ThisAt(prog)))))),
                 ],
-                nested: [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Private, fields: [FieldOf(b, "x", Int), FieldOf(b, "items", new ArrayType(rec))])],
+                nested:
+                [
+                    TypeOf(b, "Rec", TypeDeclKind.RecordStruct, Visibility.Private, fields: [FieldOf(b, "x", Int), FieldOf(b, "items", new ArrayType(rec))]),
+                    // a contained class whose constructor stores its readonly field through this (kb/Work PB6902), made by new with its argument
+                    TypeOf(b, "Inner", visibility: Visibility.Private, fields: [FieldOf(b, "outer", prog, isReadOnly: true)],
+                        constructors: [Ctor(b, [ParamOf(b, "o", prog)], b.Block(b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(M("Prog.Inner"))), new FieldRef(M("Prog.Inner"), "outer", prog, false)),
+                            b.Load(b.ParamAt(0, "o", prog))))))]),
+                ],
                 attributes: [Attribute(b, Obsolete, [Str], b.Constant(Str, "pilot"))]),
             TypeOf(b, "Program", TypeDeclKind.StaticClass, Visibility.Internal, methods: [MethodOf(b, "Main", isStatic: true, visibility: Visibility.Private)]),
         ]);

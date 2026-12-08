@@ -508,7 +508,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var place = Place(n.Place, reading: false);
         Same(n, value, place, "the value stored");
         if (n.Place is LocalPlace local) _flow.Assigned.Add(local.Local.Id);
-        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true);
+        if (n.Place is FieldPlace field) ModuleField(n, field.Field, writes: true, OwnConstructorStore(field));
         return place;
     }
 
@@ -803,9 +803,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private TypeDecl? ModuleDeclOf(EmitType declaring) =>
         declaring is ModuleType m && _types.TryGetValue(m.QualifiedName, out var decl) && !decl.HasUnconvertedMembers ? decl : null;
 
+    /// <summary>Whether <paramref name="field"/> is an instance field of the type whose constructor this body is, stored through <c>this</c> (kb/Work PB6902): the one store to a
+    /// readonly field C# and the CLI allow (CS0191; ECMA-335 II.16.1.2, <c>initonly</c>). A lambda inside the constructor is another method, and may not.</summary>
+    private bool OwnConstructorStore(FieldPlace field) =>
+        _method is { Name: ConstructorDecl.MetadataName } && !_isLambda && !field.Field.IsStatic && field.Instance is Load { Place: ThisPlace }
+        && field.Field.DeclaringType is ModuleType m && m.QualifiedName == _selfType;
+
     /// <summary>A field reference into a module type names a declared field of its type and staticness, never a constant (a use of a constant is the
-    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field (the node set declares no constructor).</summary>
-    private void ModuleField(EmitNode at, FieldRef field, bool writes)
+    /// <see cref="Constant"/>: a literal field has no storage, ECMA-335 II.16.1.2), and writes no readonly field outside a constructor of its type through <c>this</c>.</summary>
+    private void ModuleField(EmitNode at, FieldRef field, bool writes, bool inOwnConstructor = false)
     {
         if (ModuleDeclOf(field.DeclaringType) is not { } decl) return;
         if (decl.Constants.Any(c => c.Name == field.Name)) { Report(at, $"B1: constant '{field.Name}' is read through a field reference (a use of a constant is the Constant)"); return; }
@@ -813,7 +819,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (declared is null) Report(at, $"B1: {T(field.DeclaringType)} declares no field '{field.Name}'");
         else if (!EmitTypeText.Same(declared.Type, field.Type) || declared.IsStatic != field.IsStatic)
             Report(at, $"B1: field '{field.Name}' is declared {Static(declared.IsStatic)}{T(declared.Type)}, referenced as {Static(field.IsStatic)}{T(field.Type)}");
-        else if (writes && declared.IsReadOnly) Report(at, $"B1: readonly field '{field.Name}' is written (the module declares no constructor)");
+        else if (writes && declared.IsReadOnly && !inOwnConstructor) Report(at, $"B1: readonly field '{field.Name}' is written outside a constructor of its type through this");
     }
 
     /// <summary>A method reference into a module type names a declared method, or a property's getter, of its exact signature and staticness.</summary>
@@ -841,12 +847,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             Report(at, $"B1: property '{property.Name}' is declared get-only {Static(declared.IsStatic)}{T(declared.Type)} with getter {declared.GetterName}, and referenced otherwise");
     }
 
-    /// <summary>A constructor of a module type is the parameterless one C# gives a sealed class or a record struct; a static class has none.</summary>
+    /// <summary>A constructor of a module type is one it declares (<see cref="ConstructorDecl"/>, by its parameter types), or, when it declares none, the parameterless one C# gives
+    /// a sealed class or a record struct; a static class has none (kb/Work PB6902).</summary>
     private void ModuleCtor(EmitNode at, CtorRef ctor)
     {
         if (ModuleDeclOf(ctor.DeclaringType) is not { } decl) return;
-        if (decl.Kind == TypeDeclKind.StaticClass || !ctor.ParameterTypes.IsEmpty)
-            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a sealed class or record struct has only the parameterless one, a static class none");
+        var declared = decl.Constructors;
+        bool exists = decl.Kind != TypeDeclKind.StaticClass && (declared.IsEmpty
+            ? ctor.ParameterTypes.IsEmpty
+            : declared.Any(c => c.Parameters.Length == ctor.ParameterTypes.Length && c.Parameters.Zip(ctor.ParameterTypes).All(x => EmitTypeText.Same(x.First.Type, x.Second))));
+        if (!exists)
+            Report(at, $"B1: {T(ctor.DeclaringType)} has no constructor ({string.Join(", ", ctor.ParameterTypes.Select(T))}): a type has the constructors it declares, a sealed class or record struct that declares none the parameterless one, a static class none");
     }
 
     private static string Static(bool isStatic) => isStatic ? "static " : "";

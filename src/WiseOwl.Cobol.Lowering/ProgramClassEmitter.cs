@@ -102,11 +102,12 @@ internal sealed class ProgramClassEmitter
         // the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27)
         if (unit.Parent is { } container)
         {
-            members.Add(Field("__outer", new ModuleType(QualifiedClassName(container)), isReadOnly: true));
-            // its constructor, which stores the instance (the node set declares no constructor yet)
-            var ctor = w.OpenMembers();
-            using (w.Block($"public {unit.ClassName}({container.ClassName} __o)")) w.Line("__outer = __o;");
-            members.Add(ctor.Close());
+            var outer = new ModuleType(QualifiedClassName(container));
+            members.Add(Field("__outer", outer, isReadOnly: true));
+            // its constructor, which stores the instance (the registrar's factory passes it)
+            var instance = b.Stamp(new ParameterDecl("__o", outer, Nullability.NotNull, null));
+            members.Add(b.Stamp(new ConstructorDecl([instance], Visibility.Public, b.Block(
+                b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false)), b.Load(b.ParamAt(0, "__o", outer))))))));
         }
         // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
         members.Add(Field("__asCalled", flag));
@@ -197,9 +198,13 @@ internal sealed class ProgramClassEmitter
             };
             w.Line($"private ManagedPointer<{carrier}> {f.CarrierField} = {init};   "
                 + $"// LINKAGE formal #{f.Position + 1} — the caller-storage carrier (ISO §2023:13.7.1; design D1)");
+            // the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8; kb/Work PB2089)
             if (f.KeepsArgumentArea)
-                w.Line($"private {nameof(CellPointer)}? {f.ArgumentAreaField};   "
-                    + "// the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8; kb/Work PB2089)");
+            {
+                members.Add(run.Close());
+                members.Add(b.Stamp(new FieldDecl(f.ArgumentAreaField, RuntimeRefs.Types.CellPointer, Nullability.Nullable, false, false, Visibility.Private, [])));
+                run = w.OpenMembers();
+            }
             // The presence member every guarded reference to this formal reads (kb/Work PB971): Uid-keyed, so
             // a contained program's GLOBAL bridge of it (BinderDriver) cannot collide with its own formals.
             if (f.Item.OmittedGuard is { } og)
@@ -217,54 +222,68 @@ internal sealed class ProgramClassEmitter
         // EC-DATA-PTR-NULL. A pointer an earlier Call set is kept: the formal still refers to what it bound.
         var unboundAreas = formals.Where(x => x.Formal.IsArea).Select(x => x.Formal).ToList();
         bool describes = OoEmitter.WantsExternalDescribes(data);
-        if (unboundAreas.Count > 0 || describes)
+        members.Add(run.Close());
+        var activate = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (unboundAreas.Count > 0)
         {
-            using (w.Block($"void {RuntimeApi.Access.ICobolProgramActivate}()"))
+            // the adaptation is the formals' text (RuntimeApi.ArgAdaptUnboundArea over DataEmitter.AreaFormalShape), a run of statements inside the node
+            var adapt = w.OpenStatements();
+            foreach (var f in unboundAreas)
             {
-                foreach (var f in unboundAreas)
-                {
-                    var (shape, fresh) = dataEmitter.AreaFormalShape(f.Item);
-                    w.Line($"{f.CarrierField} = {RuntimeApi.ArgAdaptUnboundArea(f.CarrierField, f.Item.Class!.Width, shape, fresh)};");
-                }
-                // §2023:14.8.4: the main-program activation registers its external descriptions too (the ACTIVATOR
-                // mask is zero there — store-only). A CALLed activation gets it from the activation BOUNDARY,
-                // which calls DescribeExternals() before Call() (§2023:14.9.4.4 GR3e precedes GR3g — kb/Work PB233).
-                if (describes) w.Line("DescribeExternals();");
-                w.Line("__Activate();");
+                var (shape, fresh) = dataEmitter.AreaFormalShape(f.Item);
+                w.Line($"{f.CarrierField} = {RuntimeApi.ArgAdaptUnboundArea(f.CarrierField, f.Item.Class!.Width, shape, fresh)};");
             }
-            if (describes)
-                _oo.EmitExternalDescribes(data, unit.RegistryKey, "public void DescribeExternals()", $"{data.UnitChecking.ExternalCheckMask}", w);
+            activate.Add(adapt.Close());
         }
-        else
-        {
-            members.Add(run.Close());
-            members.Add(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private,
-                b.Block(b.Do(b.Call(ActivateBody(unit), b.Load(b.ThisAt(self))))), [], program)));
-            run = w.OpenMembers();
-        }
+        // §2023:14.8.4: the main-program activation registers its external descriptions too (the ACTIVATOR mask is zero there, store-only). A CALLed activation gets
+        // it from the activation BOUNDARY, which calls DescribeExternals() before Call() (§2023:14.9.4.4 GR3e precedes GR3g; kb/Work PB233).
+        if (describes) activate.Add(b.Do(b.Call(new MethodRef(self, "DescribeExternals", [], VoidType, false, 0), b.Load(b.ThisAt(self)))));
+        activate.Add(b.Do(b.Call(ActivateBody(unit), b.Load(b.ThisAt(self)))));
+        members.Add(b.Stamp(new MethodDecl("Activate", [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(activate.ToImmutable()), [], program)));
+        run = w.OpenMembers();
+        if (describes)
+            _oo.EmitExternalDescribes(data, unit.RegistryKey, "public void DescribeExternals()", $"{data.UnitChecking.ExternalCheckMask}", w);
         // The INSTANCE-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
         // discarded — an INITIAL program's activation exit, any other program's CANCEL (ISO §2023:8.6.4; ICobolProgram.
-        // EndStorage; kb/Work PB1216). Emitted only when the unit owns such a cell (zero scaffolding).
+        // EndStorage; kb/Work PB1216). Emitted only when the unit owns such a cell (zero scaffolding). §2023:8.6.4 / §2023:8.6.5: the instance's storage ends, and
+        // pointers into it are no longer valid (§2023:13.18.5.4 GR4). Each cell is an instance field (CellLifetime.Instance, OoEmitter.EmitPointerBackings).
         var instanceCells = data.CellFieldsOf(CellLifetime.Instance).ToList();
         if (instanceCells.Count > 0 || _owner.Current.Transactions.NeedsEndStorage)
-            using (w.Block("public void EndStorage(StorageEnd __why)   // §2023:8.6.4 / §2023:8.6.5: the instance's storage ends — pointers into it are no longer valid (§2023:13.18.5.4 GR4)"))
-            {
-                foreach (string cell in instanceCells) w.Line($"{cell}.End(__why);");
-                _owner.Current.Transactions.EmitRetire(w);   // a canceled or returned-INITIAL element's APPLY COMMIT clause (kb/Work PB3338)
-            }
+        {
+            members.Add(run.Close());
+            var storageEnd = RuntimeRefs.Types.StorageEnd;
+            var why = b.Load(b.ParamAt(0, "__why", storageEnd));
+            var end = ImmutableArray.CreateBuilder<EmitStmt>();
+            foreach (string cell in instanceCells)
+                end.Add(b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, cell, RuntimeRefs.Types.StorageCell, false))), why)));
+            // a canceled or returned-INITIAL element's APPLY COMMIT clause (kb/Work PB3338): the transactions' text
+            var retire = w.OpenStatements();
+            _owner.Current.Transactions.EmitRetire(w);
+            if (retire.Close() is { Recording.IsEmpty: false } retired) end.Add(retired);
+            members.Add(b.Stamp(new MethodDecl("EndStorage", [b.Stamp(new ParameterDecl("__why", storageEnd, Nullability.Oblivious, null))], VoidType, Nullability.Oblivious,
+                false, Visibility.Public, b.Block(end.ToImmutable()), [])));
+            run = w.OpenMembers();
+        }
         _owner.Current.Transactions.EmitMembers(w);
         _owner.Current.Communication.EmitMembers(w);
         // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
         // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
         // through SequentialIoEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
-        using (w.Block("public void CloseFiles()"))
-            foreach (var file in data.Files.Declared)
-                // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
-                // (GR8 / §2023:13.18.22.4 GR4a). An SD is not a file connector at all — it never registers
-                // (the same skip every registration/IO loop takes), so closing it would Require() a
-                // name the registry cannot hold.
-                if (!file.IsExternal && !file.IsSortMerge)
-                    _owner.Current.SeqIo.EmitImplicitClose(file);
+        members.Add(run.Close());
+        var closes = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var file in data.Files.Declared)
+            // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
+            // (GR8 / §2023:13.18.22.4 GR4a). An SD is not a file connector at all — it never registers
+            // (the same skip every registration/IO loop takes), so closing it would Require() a
+            // name the registry cannot hold. Each CLOSE is the sequential I-O emitter's text, a run inside the node.
+            if (!file.IsExternal && !file.IsSortMerge)
+            {
+                var close = w.OpenStatements();
+                _owner.Current.SeqIo.EmitImplicitClose(file);
+                closes.Add(close.Close());
+            }
+        members.Add(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));
+        run = w.OpenMembers();
         // §2023:14.6.13.1.4 #3 for a condition raised at a RUNTIME site: the ABI face of this unit's Format-3
         // selection, so the raise site — which has no statement-level node to hang a dispatch on — reaches
         // the declaratives of the ACTIVATION that is executing (kb/Work PB367b; the activation boundary in

@@ -52,9 +52,9 @@ internal static class EmitTreeSamples
     public static TypeDecl TypeOf(EmitBuilder b, string name, TypeDeclKind kind = TypeDeclKind.SealedClass, Visibility visibility = Visibility.Public,
         ImmutableArray<RuntimeType> interfaces = default, ImmutableArray<ConstDecl> constants = default, ImmutableArray<FieldDecl> fields = default,
         ImmutableArray<MethodDecl> methods = default, ImmutableArray<PropertyDecl> properties = default, ImmutableArray<TypeDecl> nested = default,
-        ImmutableArray<AttributeUse> attributes = default) =>
+        ImmutableArray<AttributeUse> attributes = default, ImmutableArray<ConstructorDecl> constructors = default) =>
         b.Stamp(new TypeDecl(name, kind, visibility, OrEmpty(interfaces),
-            [.. OrEmpty(constants), .. OrEmpty(fields), .. OrEmpty(properties), .. OrEmpty(methods), .. OrEmpty(nested)], OrEmpty(attributes)));
+            [.. OrEmpty(constants), .. OrEmpty(fields), .. OrEmpty(constructors), .. OrEmpty(properties), .. OrEmpty(methods), .. OrEmpty(nested)], OrEmpty(attributes)));
 
     /// <summary>A method declaration whose body is <paramref name="body"/>, or a return of the default of its return type.</summary>
     public static MethodDecl MethodOf(EmitBuilder b, string name, EmitType? returns = null, bool isStatic = false, Visibility visibility = Visibility.Public,

@@ -109,6 +109,7 @@ public sealed class EmitTreeLoweringTests
                     FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
                     MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(\\)$", "^\\{$" }.Concat(Body(method.Body, selfType)).Append("^\\}$"),
                     PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Body(property.Getter, selfType)).Concat(["^\\}$", "^\\}$"]),
+                    ConstructorDecl ctor => new[] { $"^public {Regex.Escape(type.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(ctor.Body, selfType)).Append("^\\}$"),
                     UnconvertedMembers door => Recorded(door.Recording, selfType, module),
                     TypeDecl nested => Declared(nested, selfType, module),
                     _ => throw new InvalidOperationException($"the probe's class declares no {m.GetType().Name}"),

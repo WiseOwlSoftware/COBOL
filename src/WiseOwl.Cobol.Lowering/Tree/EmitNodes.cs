@@ -56,7 +56,7 @@ public enum Visibility
     Public,
 }
 
-/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a method, a property, a nested type, or a run of members still written as text
+/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, a nested type, or a run of members still written as text
 /// (<see cref="UnconvertedMembers"/>).</summary>
 [EmitNode]
 public abstract record EmitMember : EmitDecl;
@@ -80,6 +80,8 @@ public sealed record TypeDecl(
     public ImmutableArray<PropertyDecl> Properties => [.. Members.OfType<PropertyDecl>()];
     /// <summary>The nested types of <see cref="Members"/>, in order.</summary>
     public ImmutableArray<TypeDecl> Nested => [.. Members.OfType<TypeDecl>()];
+    /// <summary>The constructors of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<ConstructorDecl> Constructors => [.. Members.OfType<ConstructorDecl>()];
     /// <summary>Whether some of the type's members are still text (<see cref="UnconvertedMembers"/>), which the checker cannot see.</summary>
     public bool HasUnconvertedMembers => Members.Any(m => m is UnconvertedMembers);
 }
@@ -94,7 +96,7 @@ public sealed record UnconvertedMembers(ImmutableArray<RecordedOperation> Record
 /// through a <see cref="FieldRef"/>: a use of it is the <see cref="Constant"/> itself.</summary>
 public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitMember;
 
-/// <summary>A field. A readonly field is never stored to (the node set declares no constructor). <paramref name="Initializer"/> is the value the field holds when its
+/// <summary>A field. A readonly instance field is stored to only by a constructor of its type, through <c>this</c> (rule B1). <paramref name="Initializer"/> is the value the field holds when its
 /// type's storage is created (C#: the field initializer; the IL printer runs it at the start of the type's static or instance constructor): an expression of the
 /// field's type that names no <c>this</c>, parameter or local (CS0236; kb/Work PB6879, rule D18), or null for the type's default.</summary>
 public sealed record FieldDecl(
@@ -108,6 +110,16 @@ public sealed record FieldDecl(
 public sealed record MethodDecl(
     string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
     ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember;
+
+/// <summary>⛔ AN INSTANCE CONSTRUCTOR of a sealed class (kb/Work PB6902; C# <c>public C(Outer o) { … }</c>; ECMA-335 II.10.5.1 an <c>.ctor</c>, <c>specialname rtspecialname</c>): its
+/// parameters are by value and its body is an instance method's of no return, the one place a readonly instance field of its type is stored to (through <c>this</c>, rule
+/// B1). It calls no base constructor the tree states: the type's base is <c>object</c>, whose constructor each printer calls first. Declaring one removes the parameterless
+/// constructor C# would give the class, so a <c>new</c> of the type names one of its declared constructors (rule B1). A static class and a record struct declare none (rule D19).</summary>
+public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, Visibility Visibility, Block Body) : EmitMember
+{
+    /// <summary>The constructor's metadata name.</summary>
+    public const string MetadataName = ".ctor";
+}
 
 /// <summary>A by-value parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies.</summary>
 public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue) : EmitDecl;
