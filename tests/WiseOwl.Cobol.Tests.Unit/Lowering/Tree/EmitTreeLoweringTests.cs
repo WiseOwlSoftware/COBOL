@@ -58,8 +58,8 @@ public sealed class EmitTreeLoweringTests
         Assert.Equal(type.Name, Assert.Single(program.Types));
         Assert.Equal(EmitFamily.ProgramShell, type.Origin);
         Assert.Contains(type.Fields, f => f.Name == "__asCalled");
-        var door = Assert.Single(type.Members.OfType<UnconvertedMembers>());
-        Assert.Equal("WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass", door.Site);
+        Assert.Contains(type.Methods, m => m.Name == "Activate" && m.ExplicitInterface is not null);
+        Assert.All(type.Members.OfType<UnconvertedMembers>(), door => Assert.Equal("WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#EmitProgramClass", door.Site));
     }
 
     [Fact]
@@ -88,12 +88,16 @@ public sealed class EmitTreeLoweringTests
                 : o.Text!.Trim() is { Length: > 0 } t
                     ? "^" + string.Concat(EmitHole.Split(t).Select(part => Regex.Escape(part.Literal) + (part.Hole is null ? "" : ".+"))) + "$"
                     : null);
-        // a declared type (kb/Work PB6902) prints its header, its braces and its node fields around the doors it replays
+        static IEnumerable<string> Lines(Block body, string selfType) =>
+            body.Statements.Select(st => "^" + Regex.Escape(CSharpStmtPrinter.OneLine(st, new CSharpExprPrinter(selfType))) + "$");
+        // a declared type (kb/Work PB6902) prints its header, its braces and its node members around the doors it replays
         static IEnumerable<string?> Declared(TypeDecl type, string selfType) =>
             new[] { $"^internal sealed class {Regex.Escape(type.Name)} : ICobolProgram$", "^\\{$" }
                 .Concat(type.Members.SelectMany(m => m switch
                 {
                     FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
+                    MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(\\)$", "^\\{$" }.Concat(Lines(method.Body, selfType)).Append("^\\}$"),
+                    PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Lines(property.Getter, selfType)).Concat(["^\\}$", "^\\}$"]),
                     UnconvertedMembers door => Recorded(door.Recording, selfType),
                     TypeDecl nested => Declared(nested, selfType),
                     _ => throw new InvalidOperationException($"the probe's class declares no {m.GetType().Name}"),
