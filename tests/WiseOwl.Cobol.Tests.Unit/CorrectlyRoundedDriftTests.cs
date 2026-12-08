@@ -92,9 +92,13 @@ public sealed class CorrectlyRoundedDriftTests
     [InlineData(nameof(Plants.ThroughAnOverriddenToString), "virtual")]
     [InlineData(nameof(Plants.ThroughAnOverriddenEquals), "virtual")]
     [InlineData(nameof(Plants.ThroughAnOverriddenGetHashCode), "virtual")]
+    [InlineData(nameof(StaticPlants.ThroughAStaticSetByAnInitializer), "Exp")]
+    [InlineData(nameof(StaticPlants.ThroughAMutableStatic), "mutable static")]
+    [InlineData(nameof(StaticPlants.ThroughAProviderArgument), "format provider")]
+    [InlineData(nameof(StaticPlants.ThroughANullProvider), "format provider")]
     public void TheWalk_FailsClosed_OnEveryShapeAMarkedBodyCouldHideBehind(string plant, string expected)
     {
-        var method = typeof(Plants).GetMethod(plant, BindingFlags.Public | BindingFlags.Static)!;
+        var method = (typeof(Plants).GetMethod(plant, BindingFlags.Public | BindingFlags.Static) ?? typeof(StaticPlants).GetMethod(plant, BindingFlags.Public | BindingFlags.Static))!;
         string? finding = FirstFinding(method, [], []);
         Assert.NotNull(finding);
         Assert.Contains(expected, finding, StringComparison.Ordinal);
@@ -106,6 +110,8 @@ public sealed class CorrectlyRoundedDriftTests
         Assert.Contains("Sin", FirstFinding(typeof(CobolIntrinsics).GetMethod(nameof(CobolIntrinsics.Sin), [typeof(double)])!, [], []));
         Assert.Contains("Pow", FirstFinding(typeof(CobolIntrinsics).GetMethod(nameof(CobolIntrinsics.PresentValue), [typeof(double), typeof(ReadOnlySpan<double>)])!, [], []));
         Assert.Null(FirstFinding(typeof(Plants).GetMethod(nameof(Plants.Clean))!, [], []));
+        Assert.Null(FirstFinding(typeof(CleanStaticPlants).GetMethod(nameof(CleanStaticPlants.ThroughACleanStatic))!, [], []));
+        Assert.Null(FirstFinding(typeof(CleanStaticPlants).GetMethod(nameof(CleanStaticPlants.ThroughTheInvariantProvider))!, [], []));
     }
 
     /// <summary>The first thing on any path from <paramref name="method"/> the walk cannot show to be free of the platform math library, or null.</summary>
@@ -156,8 +162,11 @@ public sealed class CorrectlyRoundedDriftTests
         if (ops is null)
             return method.IsAbstract || method.DeclaringType!.IsInterface ? null : $"has no IL the walk can read in {Describe(method)}";
         Type? constrained = null;
+        Op previous = default;
         foreach (var op in ops)
         {
+            var before = previous;
+            previous = op;
             if (op.Code == OpCodes.Calli) return $"makes an indirect call (calli) in {Describe(method)}";
             if (op.Code == OpCodes.Ldftn || op.Code == OpCodes.Ldvirtftn) return $"takes a function pointer (ldftn) for a delegate in {Describe(method)}";
             if (op.Code == OpCodes.Constrained)
@@ -167,20 +176,29 @@ public sealed class CorrectlyRoundedDriftTests
                 try { constrained = method.Module.ResolveType(op.Operand, TypeArgs(method), MethodArgs(method)); }
                 catch (Exception) { return $"makes a constrained call on a type the walk cannot resolve in {Describe(method)}"; }
                 if (!constrained.IsValueType || constrained.IsGenericParameter) return $"makes a constrained call on {constrained.Name}, which is not a closed value type, in {Describe(method)}";
+                previous = before;   // the prefix is not the instruction that loaded the arguments
+                continue;
+            }
+            if (op.Code == OpCodes.Ldsfld || op.Code == OpCodes.Ldsflda || op.Code == OpCodes.Stsfld)
+            {
+                FieldInfo field;
+                try { field = method.Module.ResolveField(op.Operand, TypeArgs(method), MethodArgs(method))!; }
+                catch (Exception e) { return $"has a field token the walk cannot resolve ({e.GetType().Name}) in {Describe(method)}"; }
+                if (StaticFieldFinding(method, field, seen, path) is { } fieldFinding) return fieldFinding;
                 continue;
             }
             if (op.Code.OperandType != OperandType.InlineMethod) continue;
             MethodBase callee;
             try { callee = method.Module.ResolveMethod(op.Operand, TypeArgs(method), MethodArgs(method))!; }
             catch (Exception e) { return $"has a call token the walk cannot resolve ({e.GetType().Name}) in {Describe(method)}"; }
-            var finding = Judge(method, callee, op.Code, constrained, seen, path);
+            var finding = Judge(method, callee, op.Code, constrained, before, seen, path);
             constrained = null;
             if (finding is not null) return finding;
         }
         return null;
     }
 
-    private static string? Judge(MethodBase caller, MethodBase callee, OpCode op, Type? constrained, HashSet<MethodBase> seen, List<MethodBase> path)
+    private static string? Judge(MethodBase caller, MethodBase callee, OpCode op, Type? constrained, Op before, HashSet<MethodBase> seen, List<MethodBase> path)
     {
         var type = callee.DeclaringType;
         if (type is null) return $"calls a method with no declaring type in {Describe(caller)}";
@@ -201,10 +219,44 @@ public sealed class CorrectlyRoundedDriftTests
             return null;   // BOUNDARY: a read of the run unit or a raise decides WHETHER a body answers or answers a default, never the bits of a value it returns; ConstantFold runs a body with no run unit (RunUnit.TryRunAmbientFree) and declines one that touches it
         if (type.Assembly == Runtime || IsPlant(type)) return FirstFinding(callee, seen, path);
         string key = Key(callee);
-        if (Members.ContainsKey(key)) return null;
+        if (Members.ContainsKey(key))
+            return ProviderFinding(caller, callee, before);
         if (AllowedPairs.ContainsKey(($"{caller.DeclaringType!.Name}.{caller.Name}", key))) return null;
         if (CollectTo is not null) { Collected.Add(key); return null; }
         return $"calls {key}, a BCL member that is not on TestData/correctly-rounded-bcl-members.tsv, from {Describe(caller)}";
+    }
+
+    /// <summary>A static field read or written by a marked body: only an <c>initonly</c> field of the runtime, whose type initializer the same rule then walks (a field set there by a call the
+    /// walk did not visit is how a library value would arrive without a call in the body), and a listed BCL field. A mutable static is a finding.</summary>
+    private static string? StaticFieldFinding(MethodBase reader, FieldInfo field, HashSet<MethodBase> seen, List<MethodBase> path)
+    {
+        var type = field.DeclaringType!;
+        string name = $"{type.Name}.{field.Name}";
+        if (type == typeof(Plants)) return null;   // the older fixtures keep the delegates and tables they plant in static fields; the static-field rule has its own fixtures (StaticPlants)
+        if (type.Assembly != Runtime && !IsPlant(type))
+            return Members.ContainsKey($"{type.FullName}::{field.Name}") ? null : $"reads the static field {name}, which is not on TestData/correctly-rounded-bcl-members.tsv, in {Describe(reader)}";
+        if (type.Name.StartsWith("<>", StringComparison.Ordinal)) return null;   // the compiler's cache of a static lambda or method group: its delegate is itself a finding (ldftn, Invoke)
+        if (!field.IsInitOnly) return $"reads or writes the mutable static field {name} in {Describe(reader)}";
+        return type.TypeInitializer is { } initializer ? FirstFinding(initializer, seen, path) : null;
+    }
+
+    /// <summary>A listed member that takes an <see cref="IFormatProvider"/> calls back into it: it passes only when the provider is the last argument and was loaded by the instruction
+    /// just before the call from <c>CultureInfo.InvariantCulture</c> or <c>NumberFormatInfo.InvariantInfo</c>, whose behavior is fixed.</summary>
+    private static string? ProviderFinding(MethodBase caller, MethodBase callee, Op before)
+    {
+        var parameters = callee.GetParameters();
+        if (!parameters.Any(q => q.ParameterType == typeof(IFormatProvider))) return null;
+        if (parameters[^1].ParameterType == typeof(IFormatProvider) && before.Code.OperandType == OperandType.InlineMethod)
+        {
+            try
+            {
+                var loaded = caller.Module.ResolveMethod(before.Operand, TypeArgs(caller), MethodArgs(caller))!;
+                if (loaded.DeclaringType == typeof(System.Globalization.CultureInfo) && loaded.Name == "get_InvariantCulture") return null;
+                if (loaded.DeclaringType == typeof(System.Globalization.NumberFormatInfo) && loaded.Name == "get_InvariantInfo") return null;
+            }
+            catch (Exception) { /* falls to the finding */ }
+        }
+        return $"passes a format provider to {Describe(callee)} that is not loaded directly from CultureInfo.InvariantCulture or NumberFormatInfo.InvariantInfo, in {Describe(caller)}";
     }
 
     /// <summary>The exact signature of a BCL member, over its generic type definition: <c>System.Math::Double Sqrt(Double)</c>.</summary>
@@ -216,7 +268,7 @@ public sealed class CorrectlyRoundedDriftTests
         return $"{t.GetGenericTypeDefinition().FullName}::{def}";
     }
 
-    private static bool IsPlant(Type t) => t.FullName!.StartsWith(typeof(Plants).FullName!, StringComparison.Ordinal);
+    private static bool IsPlant(Type t) => t.FullName!.StartsWith(typeof(CorrectlyRoundedDriftTests).FullName + "+", StringComparison.Ordinal);
 
     private static string Describe(MethodBase m) => $"{m.DeclaringType?.Name}.{m.Name}";
 
@@ -273,5 +325,26 @@ public sealed class CorrectlyRoundedDriftTests
             public double Apply(double x) => Math.Exp(x);
             public virtual double Overridable(double x) => x;
         }
+    }
+
+    /// <summary>Static-field and format-provider fixtures, kept apart from <see cref="Plants"/> so its own type initializer does not decide them.</summary>
+    public static class StaticPlants
+    {
+        private static readonly double Computed = Math.Exp(1);
+        private static double Mutable = 1;
+
+        public static double ThroughAStaticSetByAnInitializer(double x) => Computed + x;
+        public static double ThroughAMutableStatic(double x) => Mutable + x;
+        public static double ThroughAProviderArgument(double x, IFormatProvider provider) => int.Parse("1", provider) + x;
+        public static double ThroughANullProvider(double x) => int.Parse("1", null) + x;
+    }
+
+    /// <summary>The clean counterpart: an initonly static whose initializer is itself clean, and the invariant provider.</summary>
+    public static class CleanStaticPlants
+    {
+        private static readonly double Half = 0.5;
+
+        public static double ThroughACleanStatic(double x) => Half + x;
+        public static double ThroughTheInvariantProvider(double x) => int.Parse("1", System.Globalization.CultureInfo.InvariantCulture) + x;
     }
 }
