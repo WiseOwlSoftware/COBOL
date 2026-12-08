@@ -15,6 +15,15 @@ is red; an implementer who reports READY without running them pays a whole gate 
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
     comparison into a re-record that passes);
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`).
+THE DRIFT CLASSES THAT GOVERN THE DIFF (kb/Work PB6922). Beside the declared classes it runs every drift class that governs a
+file the branch changes against its merge base with origin/main (`drift_rules.governed`, the per-file query: the tests that
+name the file and the tree-wide sweeps that scan it), each by its measured weight (tests/_shared/test-weights.json) at most
+GOVERNED_CLASS_WEIGHT_S, less GOVERNED_EXCLUDED. A census ratchet (a pinned count of throw arms, name comparisons, unrooted
+qualified names, catalogued members) is not named for the code it counts, so a targeted filter chosen by topic never picks
+it: PB6912's three checkpoints of 2026-12-08 each went RED at the gate on one (ThrowArmRatchet, CobolNameFold,
+EmitTreeShape, EmittedGlobalName, NameTableOwnership, RuntimeMemberNames), a whole gate and a fix round each. The heavy
+classes it leaves to the gate are printed by name.
+
 It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED ... ===`, naming each red class. It is a targeted-test helper, not a
 gate mode (gate.py's ONE SHAPE audit allows one gate shape): it records nothing and carries nothing into a gate. An empty
 declaration is exit 2, never GREEN. To re-record what the change legitimately moved, follow the table in
@@ -23,6 +32,9 @@ DESIGN-test-build-ci.md section 3.3.
 from __future__ import annotations
 
 import concurrent.futures
+import json
+import re
+import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
@@ -40,6 +52,82 @@ from standard_streams import ensure_utf8  # noqa: E402
 Runner = Callable[[str, dict[str, str], Path], int]
 
 PREFIX = "preflight-"
+
+#: The heaviest drift class the diff's run takes, by its measured weight (2026-12-08: of the 201 classes governing PB6912's
+#: step-4a diff, 200 weigh at most this, summing to about 600 s of class time, run in parallel across the four hosts).
+GOVERNED_CLASS_WEIGHT_S = 100.0
+#: Governing classes the diff's run leaves to the gate, each with why.
+GOVERNED_EXCLUDED = {
+    "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests":
+        "a Release build of the runtime in a copy of the tree: minutes, and it hangs under host load (kb/Work PB6641)",
+}
+
+
+def diff_paths(base: str = "origin/main") -> list[str]:
+    """The repo-relative paths the committed head changes against its merge base with `base`."""
+    merge_base = subprocess.run(["git", "merge-base", "HEAD", base], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
+    out = subprocess.run(["git", "diff", "--name-only", merge_base, "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+    return [line for line in out.splitlines() if line]
+
+
+def governed(classes: set[str], weights: dict[str, dict[str, float]],
+             source_of: Callable[[str], tuple[str, str] | None]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
+    """(assembly -> the governing classes to run, the ones left to the gate as 'Class (why)'). `classes` are the short class
+    names drift_rules.governed returns. Each is placed by the weights file: every row whose short name is the class's own,
+    in every assembly that holds one (two projects may each hold a class of one name), or one of its partitions
+    (`<name>_P<n>`, a class split into slots, each its own measured row). A class with no row has no measurement yet (a
+    new class, or one never timed): `source_of` places it from the drift index's own row, its project and the namespace
+    its file declares, and it runs. Only a class neither places is left, by name."""
+    partition = {name: re.compile(re.escape(name) + r"_P\d+$") for name in classes}
+    run: dict[str, set[str]] = {}
+    left: list[str] = []
+    for name in sorted(classes):
+        rows = [(asm, fq, seconds) for asm, measured in weights.items() for fq, seconds in measured.items()
+                if (short := fq.rsplit(".", 1)[-1]) == name or partition[name].match(short)]
+        if not rows and (placed := source_of(name)) is not None:
+            asm, namespace = placed
+            rows = [(asm, f"{namespace}.{name}", 0.0)]
+        if not rows:
+            left.append(f"{name} (no weights row and no source file places it: run it by hand if its rule applies)")
+        for asm, fq, seconds in rows:
+            if fq in GOVERNED_EXCLUDED:
+                left.append(f"{name} ({GOVERNED_EXCLUDED[fq]})")
+            elif seconds > GOVERNED_CLASS_WEIGHT_S:
+                left.append(f"{fq.rsplit('.', 1)[-1]} ({seconds:.0f} s, over {GOVERNED_CLASS_WEIGHT_S:.0f})")
+            else:
+                run.setdefault(asm, set()).add(fq)
+    return {a: tuple(sorted(c)) for a, c in sorted(run.items())}, left
+
+
+#: A test project directory; its last dotted segment is the assembly key the gate's hosts use (WiseOwl.Cobol.Tests.Unit -> Unit).
+TEST_PROJECT = re.compile(r"^tests/WiseOwl\.Cobol\.Tests\.([A-Za-z]+)/")
+NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*[;{]", re.MULTILINE)
+
+
+def source_placer(rows: list[dict]) -> Callable[[str], tuple[str, str] | None]:
+    """name -> (assembly, namespace) from the drift index's row for the class: the test project its file sits in and the
+    namespace the file declares, when the file declares a class of exactly that name."""
+    files = {c: r["file"] for r in rows for c in r["classes"]}
+
+    def place(name: str) -> tuple[str, str] | None:
+        rel = files.get(name)
+        project = TEST_PROJECT.match(rel or "")
+        if rel is None or project is None:
+            return None
+        text = (REPO / rel).read_text(encoding="utf-8")
+        namespace = NAMESPACE.search(text)
+        if namespace is None or not re.search(r"\bclass\s+" + re.escape(name) + r"\b", text):
+            return None
+        return project.group(1), namespace.group(1)
+    return place
+
+
+def merged(declared: dict[str, tuple[str, ...]], extra: dict[str, tuple[str, ...]]) -> dict[str, tuple[str, ...]]:
+    """`declared` with `extra`'s classes added per assembly, each once."""
+    out = {a: tuple(c) for a, c in declared.items()}
+    for asm, classes in extra.items():
+        out[asm] = tuple(sorted(set(out.get(asm, ())) | set(classes)))
+    return out
 
 
 def retry_file(results: Path, asm: str, classes: tuple[str, ...]) -> Path:
@@ -80,9 +168,9 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
     reds = [r for a in declared for r in reads[a][0]]
     red_classes = [c for a in declared for c in reads[a][1]]
     if reds:
-        return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} declared class(es) red: "
+        return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} class(es) red: "
                    + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds) + f" (logs in {results}) ===")
-    return 0, f"=== PREFLIGHT: GREEN - {total} declared class(es) of {len(declared)} target(s) passed ==="
+    return 0, f"=== PREFLIGHT: GREEN - {total} class(es) of {len(declared)} target(s) passed (the declared ones and the drift classes governing the diff) ==="
 
 
 def main(argv: list[str]) -> int:
@@ -90,7 +178,18 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     results = Path(tempfile.mkdtemp(prefix="preflight-"))
-    rc, line = preflight(buildgraph.load_targets().preflight(), results)
+    declared = buildgraph.load_targets().preflight()
+    sys.path.insert(0, str(REPO / "scripts" / "spec"))
+    import drift_rules  # noqa: PLC0415  (scripts/spec: the drift-rule index, the one per-file query)
+    weights = json.loads((REPO / "tests" / "_shared" / "test-weights.json").read_text(encoding="utf-8"))
+    paths = diff_paths()
+    rows = drift_rules.index()
+    extra, left = governed(drift_rules.governed(rows, paths), weights["assemblies"], source_placer(rows))
+    count = sum(len(c) for c in extra.values())
+    print(f"preflight: {count} drift class(es) govern the {len(paths)} file(s) this branch's COMMITTED head changes "
+          "(uncommitted edits are not read: commit first); left to the gate: "
+          + ("; ".join(left) or "none"))
+    rc, line = preflight(merged(declared, extra), results)
     print(line)
     return rc
 
