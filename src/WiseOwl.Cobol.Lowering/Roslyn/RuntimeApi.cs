@@ -2709,17 +2709,6 @@ internal static class RuntimeApi
     /// <summary>The empty carrier value (an unbound formal's seed).</summary>
     public static string VarGroupEmpty => $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Empty)}";
 
-    /// <summary>A variable-length group's FIXED RUN from its window image — <c>VarGroupRunCodec.RunOf</c>, the one fixed-run
-    /// rule (ISO §2023:8.5.1.12.3); <paramref name="dynTable"/> is each component's table element width, 0 for a dynamic-length
-    /// item.</summary>
-    public static string VarGroupRunOf(string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(VarGroupRunCodec)}.{nameof(VarGroupRunCodec.RunOf)}({window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
-
-    /// <summary>The inverse of <see cref="VarGroupRunOf"/> — <c>VarGroupRunCodec.WindowOf</c>: a fixed run laid back around
-    /// the tables' reservations of <paramref name="window"/>.</summary>
-    public static string VarGroupWindowOf(string run, string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(VarGroupRunCodec)}.{nameof(VarGroupRunCodec.WindowOf)}({run}, {window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
-
     /// <summary>A carried dynamic-capacity table's occurrence images — <c>CobolVarGroup.Occurrences</c>.</summary>
     public static string VarGroupOccurrences(string content, int elementWidth) =>
         $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Occurrences)}({content}, {elementWidth})";
@@ -2730,9 +2719,6 @@ internal static class RuntimeApi
     /// <summary>Component <paramref name="ordinal"/>'s occurrence carriers — <c>CobolVarGroup.ElementCarriersAt</c>.</summary>
     public static string VarGroupElementCarriersAt(string carrier, string ordinal) =>
         $"{carrier}.{nameof(CobolVarGroup.ElementCarriersAt)}({ordinal})";
-
-    /// <summary>A carrier's fixed run — <c>CobolVarGroup.Fixed</c>.</summary>
-    public static string VarGroupFixed(string carrier) => $"{carrier}.{nameof(CobolVarGroup.Fixed)}";
 
     /// <summary>A FIXED-length group's record image as a §2023:8.5.1.12 carrier in its OWN shape — no components, the whole
     /// image its fixed run (kb/Work PB2496); a statement pairs it with a variable-length group by the two shapes
