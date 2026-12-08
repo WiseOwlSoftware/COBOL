@@ -2634,6 +2634,31 @@
         "pb994_sort_merge_keyed_using_giving": {"bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§1985:XI.4.4.4 GR12"},
         "pb995_sort_merge_record_size_ranges": {"bucket": "output: 14.9.24-MERGE", "cause": "non-portable-test"}
       }
+    },
+    "2002": {
+      "verdicts": {
+        "g2002-default-currency-sign-national-edited": "PASS",
+        "g2002-pic-float-edited-bounds-accepted": "FAIL",
+        "g2sum07_sum_repository_intrinsic_unprefixed": "FAIL",
+        "pb5214-debugging-line-copy-nested-mode": "PASS",
+        "pb5214-debugging-line-copy-nested-no-mode": "PASS",
+        "pb5575-std-arith-argument-rules": "FAIL",
+        "pb5718_numval_family_31_digits_standard": "FAIL",
+        "pb5719_numval_f_three_exponent_digits": "FAIL",
+        "set-index-by-standard-sdidi-amount": "FAIL",
+        "set-index-outside-table-checked": "FAIL",
+        "set-pointer-by-standard-sdidi-amount": "FAIL"
+      },
+      "failures": {
+        "g2002-pic-float-edited-bounds-accepted": {"bucket": "output: 13.16.38@2002-PICTURE-CLAUSE", "cause": "unclassified"},
+        "g2sum07_sum_repository_intrinsic_unprefixed": {"bucket": "compile: syntax error, unexpected +, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "unclassified"},
+        "pb5575-std-arith-argument-rules": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"},
+        "pb5718_numval_family_31_digits_standard": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"},
+        "pb5719_numval_f_three_exponent_digits": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "unclassified"},
+        "set-index-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"},
+        "set-index-outside-table-checked": {"bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "unclassified"},
+        "set-pointer-by-standard-sdidi-amount": {"bucket": "compile: STANDARD ARITHMETIC is not implemented [-Wpending]", "cause": "unclassified"}
+      }
     }
   }
 }

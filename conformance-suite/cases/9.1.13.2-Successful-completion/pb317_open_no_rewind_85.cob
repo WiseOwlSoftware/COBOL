@@ -21,12 +21,15 @@
       *> 9.1.13.2 item 6 on the category (a) Non-unit medium, '00' where
       *> no phrase is written (9.1.13.2 item 1), and AAAAAAAA because an
       *> IGNORED phrase leaves 14.9.27.4 GR14's file position indicator
-      *> of 1 exactly as a plain OPEN INPUT does.
+      *> of 1 exactly as a plain OPEN INPUT does. The '07' is WiseOwl's own
+      *> answer (every file it provides is on a non-reel/unit medium); the
+      *> expected output below shows its class, 0 (kb/Work PB6897).
       *>
       *> kb/Work PB6897: the three NO REWIND statements show only the status class, 0. '07' holds "if it does not
       *> apply to the storage medium" and 00 where it applies, and which medium the ASSIGN literal names is the
-      *> implementor's (§1985:VII.2.3.4 GR3; §2002:14.8.26.3 GR9 carries the same condition), so no portable
-      *> program pins 07.
+      *> implementor's: at 85 §1985:VII.2.3.4 GR3, and on the 2002 leg §2002:12.3.4.2 SR5 ("The meaning and rules for
+      *> the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor";
+      *> §2002:14.8.26.3 GR9 carries the NO REWIND condition), so no portable program pins 07.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.

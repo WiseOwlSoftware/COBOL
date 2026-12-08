@@ -423,12 +423,28 @@ def write_baseline(path: Path, compiler: str, verdicts: dict[str, dict[str, str]
     path.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def stale_records(root: Path, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every baseline entry naming a test its edition's suite no longer holds (a test withdrawn or renamed), as `(relative
+    path, message)`. Such an entry says nothing wrong about the tests: only the record is out of date, and `run.py
+    --record-baseline` is what brings it up to date, so the generator reports it without refusing to write the suites that
+    run needs (kb/Work PB6900)."""
+    out: list[tuple[str, str]] = []
+    for path in sorted((root / "baselines").glob("*.json")):
+        verdicts, _ = load_baseline(path)
+        for edition, tests in (verdicts or {}).items():
+            if edition in suites:
+                out += [(f"baselines/{path.name}", f"{edition} {t}: no test of the {edition} suite has this id")
+                        for t in sorted(set(tests) - suites[edition])]
+    return out
+
+
 def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
                implementor_defined: dict[int, tuple[str, ...]],
                suites: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every problem of every adapter, profile and baseline under `root`, as `(relative path, message)`: the shape
     of each, an adapter naming no profile or mapping an edition its profile supports to nothing, and a baseline of no
-    adapter or naming a test the edition's suite does not hold (`suites`: edition -> its test ids)."""
+    adapter (a baseline naming a test its edition's suite no longer holds is `stale_records`, not a problem of the tree:
+    the recorder removes it). `suites`: edition -> its test ids."""
     out: list[tuple[str, str]] = []
     profiles: dict[str, Profile] = {}
     for path in sorted((root / "profiles").glob("*.json")):
@@ -457,11 +473,8 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
         out += [(rel, p) for p in problems]
         if path.stem not in adapters:
             out.append((rel, f"a baseline of {path.stem!r}, which has no adapter"))
-        for edition, tests in (verdicts or {}).items():
+        for edition in (verdicts or {}):
             if edition not in suites:
                 out.append((rel, f"edition {edition!r} is no suite"))
-                continue
-            out += [(rel, f"{edition} {t}: no test of the {edition} suite has this id")
-                    for t in sorted(set(tests) - suites[edition])]
     # The loaders name the file in each problem (a run reports them alone); here the path already does.
     return [(rel, message.removeprefix(f"{Path(rel).name}: ")) for rel, message in out]

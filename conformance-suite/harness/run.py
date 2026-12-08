@@ -1421,9 +1421,12 @@ def self_test() -> int:
                        "profiles/lax.json: editions are listed in ascending order",
                        "profiles/lax.json: A.4.99 is not an Annex A.4 module", "profiles/lax.json: modules names A.4.",
                        "profiles/lax.json: item 9 is 'three'", "baselines/orphan.json: 85 ghost: 'MAYBE'",
-                       "baselines/orphan.json: a baseline of 'orphan', which has no adapter",
-                       "baselines/stub.json: 85 gone: no test of the 85 suite"):
+                       "baselines/orphan.json: a baseline of 'orphan', which has no adapter"):
             check(f"arm: the configuration audit reports {needle!r}", any(f.startswith(needle) for f in found), found)
+        stale = [f"{p}: {m}" for p, m in config.stale_records(root, {"85": set(expected) - {"gone"}, "2023": set(expected)})]
+        check("arm: a baseline naming a test its suite no longer holds is a stale record, not a problem of the tree",
+              any(s.startswith("baselines/stub.json: 85 gone: no test of the 85 suite") for s in stale)
+              and not any("no test of the" in f for f in found), stale + found)
         check("arm: the well-formed stub adapter and profile are not reported",
               not any(f.startswith(("adapters/stub.json", "profiles/stub.json", "adapters/hooked.json"))
                       for f in found), found)
