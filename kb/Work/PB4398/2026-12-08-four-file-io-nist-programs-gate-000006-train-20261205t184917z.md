@@ -7,5 +7,12 @@ retry. Every child wrote nothing to stdout or stderr before the kill. The four c
 (`dotnet test --filter` over them, 4/4).
 
 Repro path: `TestResults/build-local/000006-20261208T091234Z/Conformance.observations.log` in that worktree. The re-gate ran
-with a watcher that takes `dotnet-stack report` of any NIST child alive past 60 s; the finisher's report for the branch names
-any stack it captured.
+with a watcher that takes `dotnet-stack report` of any NIST child alive past 60 s. The re-gate (run `000007-20261208T101706Z`)
+re-ran only the four and they passed. The watcher caught one live stall from a concurrent gate's host (pid 55364), NIST OBSQ3A
+at 63 s: the run-unit thread was in `Kernel32.MoveFileEx`, called from `SidecarLockFiles.LockFileHolder.Rename`
+(`src/WiseOwl.Cobol.Runtime/IO/Sharing/SidecarLockFiles.cs:264`, the `File.Move` of a region-lock file, reached through
+`SidecarRegionLocks` at lines 120 and 129) inside `SequentialConnector.Write` through `CobolFile.WriteShared`; the main thread was
+joining the run-unit thread. One sample does not show how long the thread stayed in the rename, but it is the first stack of a
+stalled child in this defect, and it points at a rename of a sidecar lock file on every shared WRITE, a filesystem call that
+another process (an antivirus filter or the indexer on the scratch volume, or a concurrent opener of the same directory) can
+hold. Stack file: `E:\COBOL-coord\scratch\finish-train-20261205T184917Z\stacks\dotnet-49184-023003.txt`.
