@@ -384,7 +384,7 @@ the OO `SymbolTable` collapse last behind goldens) is exactly right for a behavi
    ordering the whole `StoreAsImage` fix depends on.
 
 5. **No finding-level gap on the *value* side.** The plan does not over-reach: it explicitly keeps the
-   owner-locked "no shared lowered IR" decision (DESIGN-binder-bound-tree §3.3) and keeps `Place` as the lvalue abstraction
+   "no shared branch-level IR" decision (DESIGN-binder-bound-tree §3.3; amended by kb/Work PB6838's emit tree) and keeps `Place` as the lvalue abstraction
    (structural, not deleted). That restraint is correct — `Place`, `NumX`, and the `Bound*` records are the
    healthy core and should not be re-architected beyond the string-leak fix.
 
