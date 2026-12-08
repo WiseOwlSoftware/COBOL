@@ -4,6 +4,13 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> §1985:VI.4.3.1 p1; §1985:VI.4.4.1 p1; §1985:VI.4.5.1 p1 (THE
       *> SOURCE-COMPUTER PARAGRAPH). An output test: the program must
       *> translate and run at 85 and DISPLAY exactly the lines its .out
@@ -38,7 +45,7 @@
            DISPLAY AMT.
            MOVE LETTER-A TO CHR.
            IF CHR = "A" DISPLAY "SYM-OK" ELSE DISPLAY "SYM-BAD".
-           MOVE "C" TO CHR.
+           MOVE "F" TO CHR.
            IF CHR IS HEX-DIGIT DISPLAY "CLS-OK" ELSE DISPLAY "CLS-BAD".
            MOVE "A" TO CHR.
            IF CHR < "B" DISPLAY "ALPHA-OK" ELSE DISPLAY "ALPHA-BAD".

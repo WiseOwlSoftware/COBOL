@@ -4,6 +4,13 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> §1985:IV.4.2.2.1.1 GR1; §1985:IV.4.2.2.1.1 GR10;
       *> §1985:IV.4.2.2.1.1 GR11; §1985:IV.4.2.2.1.1 GR12;
       *> §1985:IV.4.2.2.1.1 GR13; §1985:IV.4.2.2.1.1 GR16;
@@ -42,8 +49,8 @@
        01  REC-6                PIC X(4).
        WORKING-STORAGE SECTION.
        01  HOLD-1               PIC X.
-       01  DATA-7               PIC X(4) VALUE "ABCA".
-           88  COND-8           VALUE "ABCA".
+       01  DATA-7               PIC X(4) VALUE "ACCA".
+           88  COND-8           VALUE "ACCA".
        01  TAB-9.
            05  ELEM-10 PIC X OCCURS 3 TIMES INDEXED BY IDX-11.
        PROCEDURE DIVISION.
