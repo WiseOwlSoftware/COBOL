@@ -350,7 +350,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// elementary items are considered to be of zero length" in its byte accounting (§2023:8.5.1.12.3). The record composes
     /// the carrier in the description's own shape, so the activated program's formal takes it as a COBOL argument of the
     /// same description (<c>CobolArgAdapt.VarGroup</c>): its FIXED RUN is the landed image with each table's reservation
-    /// cut out (<c>CobolVarGroup.RunOf</c>, the one fixed-run rule a cell-backed group's carrier is built by too), and
+    /// cut out (<c>VarGroupRunCodec.RunOf</c>, the one fixed-run rule a cell-backed group's carrier is built by too), and
     /// its components, in the order <see cref="CellComponents"/> numbers them, are each dynamic-length item's landed
     /// content (<c>HostLanding.LandVariable</c>, up to its maximum size) and each dynamic-capacity table's occurrences —
     /// their images concatenated, or, for a table whose elements are themselves variable-length groups, the

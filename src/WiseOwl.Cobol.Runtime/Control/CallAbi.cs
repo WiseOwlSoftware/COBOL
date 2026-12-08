@@ -44,7 +44,7 @@ public enum CobolPassMode
 /// (<see cref="GroupAtom"/>, the model the ONE compatibility walk <see cref="GroupCompatibility.Walk"/> reads), stated
 /// for a group that has a table or a variable-length member — the one fact a boundary needs to put a FIXED-length group
 /// opposite a VARIABLE-length one, or two VARIABLE-length groups of different shapes opposite each other
-/// (<see cref="CobolVarGroup.Reshape"/> / <see cref="CobolVarGroup.Overlay"/>). §2023:8.5.1.12.2's correspondence is a
+/// (<see cref="VarGroupConversion.Reshape"/> / <see cref="VarGroupConversion.Overlay"/>). §2023:8.5.1.12.2's correspondence is a
 /// relation between the two groups' layouts and the two sides of a CALL are compiled apart, so the atoms travel with
 /// the storage exactly as <see cref="Num"/> does; null for every other carrier, and for a group with neither (whose
 /// one §2023:8.5.1.12 fact is its length, <see cref="GroupCompatibility.FixedRun"/>). It replaced an <c>int[]</c> character
@@ -1074,8 +1074,8 @@ public static class CobolArgAdapt
     /// group". The argument arrives on the §2023:8.5.1.12 carrier with its atoms (<see cref="CobolArg.Atoms"/>); the
     /// ONE correspondence walk (<see cref="GroupCompatibility.Walk"/>, the walk that decided the pair compatible, over the
     /// two shapes) pairs the formal's tables with the argument's dynamic-capacity tables, the view reads the argument's
-    /// carrier in the formal's shape (<see cref="CobolVarGroup.ToImage"/> — each table fitted to the formal's occurrence
-    /// count, §2023:8.5.1.12.3 sentence 3), and a store overlays the argument's storage (<see cref="CobolVarGroup.OverlayImage"/>,
+    /// carrier in the formal's shape (<see cref="VarGroupConversion.ToImage"/> — each table fitted to the formal's occurrence
+    /// count, §2023:8.5.1.12.3 sentence 3), and a store overlays the argument's storage (<see cref="VarGroupConversion.OverlayImage"/>,
     /// §2023:14.2.3 GR8) — element by element where a table holds variable-length elements (kb/Work PB2690). A BY REFERENCE
     /// argument's carrier is its STORAGE (<see cref="CobolVarGroup.Created"/>), so the formal sees and creates the
     /// occurrences past a dynamic-capacity table's capacity as that table creates them (§2023:8.5.1.9.5); a BY CONTENT copy is a
@@ -1101,8 +1101,8 @@ public static class CobolArgAdapt
         {
             case ManagedPointer<CobolVarGroup> vp when VariableToFixedPair(args[i], groupAtoms, width) is { } pair:
                 return ManagedPointer<string>.OverStorage(
-                    () => CobolVarGroup.ToImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument, pair.Formal, width),
-                    (v, received) => vp.Value = CobolVarGroup.OverlayImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument,
+                    () => VarGroupConversion.ToImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument, pair.Formal, width),
+                    (v, received) => vp.Value = VarGroupConversion.OverlayImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument,
                         CobolString.Store(v, width), pair.Formal, received));
             case ManagedPointer<string> sp when width < 0:   // ANY LENGTH (§2023:13.18.2.4 GR1) — the full-string view
                 return TextViews.AnyLength(sp);
@@ -1191,7 +1191,7 @@ public static class CobolArgAdapt
         // A variable-length group argument into a fixed-length GROUP formal BY CONTENT (kb/Work PB965): §2023:14.8.2.2
         // rule 2's MOVE, which §2023:14.9.25.4 GR9 performs through the same correspondence (§2023:8.5.1.12.3 sentence 3).
         if (args[i].Carrier is ManagedPointer<CobolVarGroup> vp && VariableToFixedPair(args[i], groupAtoms, width) is { } pair)
-            return ManagedPointer<string>.Cell(CobolVarGroup.ToImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument, pair.Formal, width));
+            return ManagedPointer<string>.Cell(VarGroupConversion.ToImage(vp.Value ?? CobolVarGroup.Empty, pair.Argument, pair.Formal, width));
         if (formal is { } f)
         {
             string? image = IsFloatFormal(f)
@@ -1216,9 +1216,9 @@ public static class CobolArgAdapt
     /// <para>⛔ ONE OF ANOTHER SHAPE IS SEEN IN THE FORMAL'S (kb/Work PB2280). §2023:14.8.2.2 SR2 requires the pair to be
     /// "compatible, as described in 8.5.1.12", and §2023:8.5.1.12.1 constrains only where their variable-length items lie,
     /// so the argument's fixed material, its tables and its tail may differ from the formal's. The formal sees the
-    /// argument's carrier rebuilt in its own shape (<see cref="CobolVarGroup.Reshape"/>, a fixed table opposite a
+    /// argument's carrier rebuilt in its own shape (<see cref="VarGroupConversion.Reshape"/>, a fixed table opposite a
     /// dynamic-capacity one as §2023:8.5.1.12.3 sentence 3 says) and, BY REFERENCE, each store overlays the argument's storage
-    /// (<see cref="CobolVarGroup.Overlay"/>; §2023:14.2.3 GR8), so the argument material the formal does not describe
+    /// (<see cref="VarGroupConversion.Overlay"/>; §2023:14.2.3 GR8), so the argument material the formal does not describe
     /// survives. Aliasing the carrier whole, as this arm did, cut the argument's tail at the formal's length on the
     /// write-back and read a dynamic-capacity table from the wrong positions. The two shapes are the argument's
     /// <see cref="CobolArg.Atoms"/> and <paramref name="formalAtoms"/>, and the INVOKE lanes convert by the same pair
@@ -1229,10 +1229,10 @@ public static class CobolArgAdapt
     /// the fixed group's own character carrier, carrying its atoms (<see cref="CobolArg.Atoms"/>, or none for a group
     /// with no table: one fixed run); the formal's are <paramref name="formalAtoms"/>, and the walk over the two shapes
     /// pairs their tables. The view is the argument's image reshaped into the §2023:8.5.1.12 carrier
-    /// (<see cref="CobolVarGroup.FromImage"/>) — its corresponding table crossing at its fixed occurrence count
+    /// (<see cref="VarGroupConversion.FromImage"/>) — its corresponding table crossing at its fixed occurrence count
     /// (§2023:8.5.1.12.3 sentence 3), element by element where the formal's table holds variable-length elements (§2023:14.6.9.2;
     /// kb/Work PB2690) — and, BY REFERENCE, the formal's changes are overlaid back into the SAME storage (§2023:14.2.3 GR8)
-    /// through the inverse (<see cref="CobolVarGroup.OverlaidImage"/>).</para>
+    /// through the inverse (<see cref="VarGroupConversion.OverlaidImage"/>).</para>
     /// <para>⚠ The callee cannot grow a fixed-length argument's table past its fixed extent — that storage has
     /// no more occurrences — so the write-back fits each component to its table exactly as §2023:14.6.9.2 fits a
     /// dynamic sending table into a non-dynamic receiving one: superfluous occurrences are not moved, missing
@@ -1248,15 +1248,15 @@ public static class CobolArgAdapt
             ManagedPointer<CobolVarGroup> vp when OtherShape(args[i], formalAtoms) is { } argAtoms =>
                 GroupCompatibility.Walk(argAtoms, formalAtoms) is null
                     ? ManagedPointer<CobolVarGroup>.OverStorage(
-                        () => CobolVarGroup.Reshape(vp.Value ?? CobolVarGroup.Empty, argAtoms, formalAtoms),
-                        (v, received) => vp.Value = CobolVarGroup.Overlay(vp.Value ?? CobolVarGroup.Empty, v, argAtoms,
+                        () => VarGroupConversion.Reshape(vp.Value ?? CobolVarGroup.Empty, argAtoms, formalAtoms),
+                        (v, received) => vp.Value = VarGroupConversion.Overlay(vp.Value ?? CobolVarGroup.Empty, v, argAtoms,
                             formalAtoms, received))
                     : Unreadable<CobolVarGroup>(args, i, "a variable-length group formal of an incompatible shape"),
             ManagedPointer<CobolVarGroup> vp => vp,
             ManagedPointer<string> sp when FixedToVariableShape(args[i], sp, formalAtoms) is { } fixedShape =>
                 ManagedPointer<CobolVarGroup>.OverField(
-                    () => CobolVarGroup.FromImage(sp.Value ?? "", fixedShape, formalAtoms),
-                    v => sp.Value = CobolVarGroup.OverlaidImage(sp.Value ?? "", fixedShape, v, formalAtoms)),
+                    () => VarGroupConversion.FromImage(sp.Value ?? "", fixedShape, formalAtoms),
+                    v => sp.Value = VarGroupConversion.OverlaidImage(sp.Value ?? "", fixedShape, v, formalAtoms)),
             _ => Unreadable<CobolVarGroup>(args, i, "a variable-length group formal"),
         };
     }
@@ -1296,7 +1296,7 @@ public static class CobolArgAdapt
     /// allocated by the activating element): a DETACHED cell holding the argument's carrier value, so the
     /// callee's stores never reach the caller's storage. A fixed-length group argument decomposes through the
     /// same pair conversion <see cref="VarGroup"/> uses (kb/Work PB965, PB2690), and a variable-length one of another shape is
-    /// rebuilt in the formal's (<see cref="CobolVarGroup.Reshape"/>; kb/Work PB2280).</summary>
+    /// rebuilt in the formal's (<see cref="VarGroupConversion.Reshape"/>; kb/Work PB2280).</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer<CobolVarGroup> VarGroupValue(CobolArg[] args, int i, GroupAtom[] formalAtoms)
     {
@@ -1305,11 +1305,11 @@ public static class CobolArgAdapt
         {
             ManagedPointer<CobolVarGroup> vp when OtherShape(args[i], formalAtoms) is { } argAtoms =>
                 GroupCompatibility.Walk(argAtoms, formalAtoms) is null
-                    ? ManagedPointer<CobolVarGroup>.Cell(CobolVarGroup.Reshape(vp.Value ?? CobolVarGroup.Empty, argAtoms, formalAtoms))
+                    ? ManagedPointer<CobolVarGroup>.Cell(VarGroupConversion.Reshape(vp.Value ?? CobolVarGroup.Empty, argAtoms, formalAtoms))
                     : Unreadable<CobolVarGroup>(args, i, "a BY VALUE variable-length group formal of an incompatible shape"),
             ManagedPointer<CobolVarGroup> vp => ManagedPointer<CobolVarGroup>.Cell(vp.Value ?? CobolVarGroup.Empty),
             ManagedPointer<string> sp when FixedToVariableShape(args[i], sp, formalAtoms) is { } fixedShape =>
-                ManagedPointer<CobolVarGroup>.Cell(CobolVarGroup.FromImage(sp.Value ?? "", fixedShape, formalAtoms)),
+                ManagedPointer<CobolVarGroup>.Cell(VarGroupConversion.FromImage(sp.Value ?? "", fixedShape, formalAtoms)),
             _ => Unreadable<CobolVarGroup>(args, i, "a BY VALUE variable-length group formal"),
         };
     }
@@ -1543,7 +1543,7 @@ public static class CobolArgAdapt
         if (c is ManagedPointer<CobolVarGroup> vp && r.Atoms is { } ra
             && GroupCompatibility.FixedRun(value.Length) is var runShape && GroupCompatibility.Walk(runShape, ra) is null)
         {
-            vp.Value = CobolVarGroup.FromImage(value, runShape, ra);
+            vp.Value = VarGroupConversion.FromImage(value, runShape, ra);
             return;
         }
         string t = value.Trim();
@@ -1561,7 +1561,7 @@ public static class CobolArgAdapt
     /// its §2023:8.5.1.12 atoms. §2023:14.8.3.2: "If either the sending or the receiving operand is a variable length
     /// group, the sending operand and the receiving operand shall be compatible, as described in 8.5.1.12" — so
     /// a VARIABLE-length receiver is legal, and the image reshapes into its carrier over the two shapes
-    /// (<see cref="CobolVarGroup.FromImage"/>), the fixed table crossing at its occurrence count (§2023:8.5.1.12.3
+    /// (<see cref="VarGroupConversion.FromImage"/>), the fixed table crossing at its occurrence count (§2023:8.5.1.12.3
     /// sentence 3). A character receiver takes the image as it stands.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturnGroup(CobolArg? ret, string image, GroupAtom[] atoms)
@@ -1570,7 +1570,7 @@ public static class CobolArgAdapt
         if (c is ManagedPointer<string> sp) { sp.Value = FitToReceiver(image, r); return; }
         if (c is ManagedPointer<CobolVarGroup> vp && r.Atoms is { } ra && GroupCompatibility.Walk(atoms, ra) is null)
         {
-            vp.Value = CobolVarGroup.FromImage(image, atoms, ra);
+            vp.Value = VarGroupConversion.FromImage(image, atoms, ra);
             return;
         }
         Undeliverable(c, "the group result");
@@ -1589,8 +1589,8 @@ public static class CobolArgAdapt
         FixedShapeOf(a, sp) is var shape && GroupCompatibility.Walk(shape, formalAtoms) is null ? shape : null;
 
     /// <summary>The ARGUMENT's atoms when <paramref name="a"/> is a variable-length group whose shape is not
-    /// <paramref name="formalAtoms"/>' (kb/Work PB2280) — the pair <see cref="CobolVarGroup.Reshape"/> and
-    /// <see cref="CobolVarGroup.Overlay"/> convert between; null when the shapes agree (the carrier is aliased whole) or
+    /// <paramref name="formalAtoms"/>' (kb/Work PB2280) — the pair <see cref="VarGroupConversion.Reshape"/> and
+    /// <see cref="VarGroupConversion.Overlay"/> convert between; null when the shapes agree (the carrier is aliased whole) or
     /// the activator stated none.</summary>
     private static GroupAtom[]? OtherShape(in CobolArg a, GroupAtom[] formalAtoms) =>
         a.Atoms is { } argAtoms && !GroupCompatibility.SameShape(argAtoms, formalAtoms) ? argAtoms : null;
@@ -1652,7 +1652,7 @@ public static class CobolArgAdapt
     /// the operands may be a variable-length group"), and the carrier is rebuilt into its image at the spans the
     /// receiver's layout corresponds at — a dynamic table's occurrences fitted to the fixed table as §2023:14.6.9.2
     /// fits a dynamic sender into a non-dynamic receiver (kb/Work PB965). A VARIABLE-length receiver of another shape
-    /// takes the value rebuilt in its own (<see cref="CobolVarGroup.Reshape"/>; kb/Work PB2280).</summary>
+    /// takes the value rebuilt in its own (<see cref="VarGroupConversion.Reshape"/>; kb/Work PB2280).</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, CobolVarGroup value, GroupAtom[] atoms)
     {
@@ -1662,7 +1662,7 @@ public static class CobolArgAdapt
             if (r.Atoms is { } ra && !GroupCompatibility.SameShape(atoms, ra))
             {
                 if (GroupCompatibility.Walk(atoms, ra) is not null) Undeliverable(c, "the variable-length-group result of an incompatible shape");
-                vp.Value = CobolVarGroup.Reshape(value, atoms, ra);
+                vp.Value = VarGroupConversion.Reshape(value, atoms, ra);
             }
             else vp.Value = value;
             return;
@@ -1670,7 +1670,7 @@ public static class CobolArgAdapt
         if (c is ManagedPointer<string> sp && FixedShapeOf(r, sp) is var imageShape
             && GroupCompatibility.Walk(atoms, imageShape) is null)
         {
-            sp.Value = CobolVarGroup.ToImage(value, atoms, imageShape, sp.Value?.Length ?? 0);
+            sp.Value = VarGroupConversion.ToImage(value, atoms, imageShape, sp.Value?.Length ?? 0);
             return;
         }
         Undeliverable(c, "the variable-length-group result");

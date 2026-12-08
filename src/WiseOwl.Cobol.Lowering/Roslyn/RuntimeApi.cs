@@ -2701,16 +2701,16 @@ internal static class RuntimeApi
     /// <summary>The empty carrier value (an unbound formal's seed).</summary>
     public static string VarGroupEmpty => $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Empty)}";
 
-    /// <summary>A variable-length group's FIXED RUN from its window image — <c>CobolVarGroup.RunOf</c>, the one fixed-run
+    /// <summary>A variable-length group's FIXED RUN from its window image — <c>VarGroupRunCodec.RunOf</c>, the one fixed-run
     /// rule (ISO §2023:8.5.1.12.3); <paramref name="dynTable"/> is each component's table element width, 0 for a dynamic-length
     /// item.</summary>
     public static string VarGroupRunOf(string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.RunOf)}({window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
+        $"{nameof(VarGroupRunCodec)}.{nameof(VarGroupRunCodec.RunOf)}({window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
 
-    /// <summary>The inverse of <see cref="VarGroupRunOf"/> — <c>CobolVarGroup.WindowOf</c>: a fixed run laid back around
+    /// <summary>The inverse of <see cref="VarGroupRunOf"/> — <c>VarGroupRunCodec.WindowOf</c>: a fixed run laid back around
     /// the tables' reservations of <paramref name="window"/>.</summary>
     public static string VarGroupWindowOf(string run, string window, IEnumerable<int> dynFixedAt, IEnumerable<int> dynTable) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.WindowOf)}({run}, {window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
+        $"{nameof(VarGroupRunCodec)}.{nameof(VarGroupRunCodec.WindowOf)}({run}, {window}, {IntSpan(dynFixedAt)}, {IntSpan(dynTable)})";
 
     /// <summary>A carried dynamic-capacity table's occurrence images — <c>CobolVarGroup.Occurrences</c>.</summary>
     public static string VarGroupOccurrences(string content, int elementWidth) =>
@@ -2733,45 +2733,45 @@ internal static class RuntimeApi
 
     /// <summary>A FIXED-length group's record image <paramref name="image"/> (of shape <paramref name="imageShape"/>) as the
     /// carrier of the variable-length group shape <paramref name="to"/> (ISO §2023:8.5.1.12.3 sentence 3 / §2023:14.6.9.1 — its
-    /// table is treated as a dynamic-capacity table of its fixed or DEPENDING count) — <c>CobolVarGroup.FromImage</c>
+    /// table is treated as a dynamic-capacity table of its fixed or DEPENDING count) — <c>VarGroupConversion.FromImage</c>
     /// (kb/Work PB393, PB2690).</summary>
     public static string VarGroupFromImage(string image, string imageShape, string to) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.FromImage)}({image}, {imageShape}, {to})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.FromImage)}({image}, {imageShape}, {to})";
 
     /// <summary>The ISO §2023:8.8.4.2.17 comparison of two compatible groups' carriers, each in its own shape —
-    /// <c>CobolVarGroup.Compare</c>, &lt;0 / 0 / &gt;0; <paramref name="collateArg"/> is the <c>, __COLLATE</c> suffix or
+    /// <c>VarGroupComparison.Compare</c>, &lt;0 / 0 / &gt;0; <paramref name="collateArg"/> is the <c>, __COLLATE</c> suffix or
     /// empty (kb/Work PB1467, PB2496).</summary>
     public static string VarGroupCompare(string left, string leftShape, string right, string rightShape,
                                          string collateArg) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Compare)}({left}, {leftShape}, {right}, {rightShape}{collateArg})";
+        $"{nameof(VarGroupComparison)}.{nameof(VarGroupComparison.Compare)}({left}, {leftShape}, {right}, {rightShape}{collateArg})";
 
     /// <summary>The inverse of <see cref="VarGroupFromImage"/> — a variable-length carrier (of shape <paramref name="from"/>)
     /// as the record image of <paramref name="totalWidth"/> characters of the fixed group of shape
-    /// <paramref name="imageShape"/>: <c>CobolVarGroup.ToImage</c>.</summary>
+    /// <paramref name="imageShape"/>: <c>VarGroupConversion.ToImage</c>.</summary>
     public static string VarGroupToImage(string carrier, string from, string imageShape, int totalWidth) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.ToImage)}({carrier}, {from}, {imageShape}, {totalWidth})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.ToImage)}({carrier}, {from}, {imageShape}, {totalWidth})";
 
     /// <summary>A fixed-length formal's store back over a variable-length argument's storage (§2023:14.2.3 GR8;
-    /// kb/Work PB965) — <c>CobolVarGroup.OverlayImage</c>; <paramref name="received"/> is the receiving references the
+    /// kb/Work PB965) — <c>VarGroupConversion.OverlayImage</c>; <paramref name="received"/> is the receiving references the
     /// activated element made through the formal (kb/Work PB2690).</summary>
     public static string VarGroupOverlayImage(string current, string currentShape, string image, string imageShape,
         string received) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.OverlayImage)}({current}, {currentShape}, {image}, {imageShape}, {received})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.OverlayImage)}({current}, {currentShape}, {image}, {imageShape}, {received})";
 
     /// <summary>A variable-length formal's carrier stored back over a fixed-length argument's record image (§2023:14.2.3 GR8;
-    /// kb/Work PB2690) — <c>CobolVarGroup.OverlaidImage</c>.</summary>
+    /// kb/Work PB2690) — <c>VarGroupConversion.OverlaidImage</c>.</summary>
     public static string VarGroupOverlaidImage(string currentImage, string imageShape, string view, string viewShape) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.OverlaidImage)}({currentImage}, {imageShape}, {view}, {viewShape})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.OverlaidImage)}({currentImage}, {imageShape}, {view}, {viewShape})";
 
     /// <summary>A variable-length group's carrier rebuilt in the shape of another, compatible one (ISO §2023:8.5.1.12;
-    /// kb/Work PB480) — <c>CobolVarGroup.Reshape</c>.</summary>
+    /// kb/Work PB480) — <c>VarGroupConversion.Reshape</c>.</summary>
     public static string VarGroupReshape(string carrier, string from, string to) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Reshape)}({carrier}, {from}, {to})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.Reshape)}({carrier}, {from}, {to})";
 
     /// <summary>A variable-length view's store back over the variable-length storage it views (ISO §2023:14.2.3 GR8;
-    /// kb/Work PB480) — <c>CobolVarGroup.Overlay</c>; <paramref name="received"/> is <see cref="VarGroupOverlayImage"/>'s.</summary>
+    /// kb/Work PB480) — <c>VarGroupConversion.Overlay</c>; <paramref name="received"/> is <see cref="VarGroupOverlayImage"/>'s.</summary>
     public static string VarGroupOverlay(string current, string view, string currentShape, string viewShape, string received) =>
-        $"{nameof(CobolVarGroup)}.{nameof(CobolVarGroup.Overlay)}({current}, {view}, {currentShape}, {viewShape}, {received})";
+        $"{nameof(VarGroupConversion)}.{nameof(VarGroupConversion.Overlay)}({current}, {view}, {currentShape}, {viewShape}, {received})";
 
     /// <summary>A DETACHED variable-length carrier cell (BY CONTENT / BY VALUE, §2023:14.2.3 GR9/GR10).</summary>
     public static string VarGroupCell(string value) => $"ManagedPointer<{VarGroupType}>.Cell({value})";

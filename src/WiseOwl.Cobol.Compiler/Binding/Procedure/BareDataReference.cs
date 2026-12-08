@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// each arm becomes and the context screens the expression path applies. Before it, each path spelled the seven-arm chain
 /// itself, and a special form added to one bound in a MOVE operand but fell to name resolution in a COMPUTE.
 /// </summary>
-internal abstract record BareDataReference
+internal closed record BareDataReference
 {
     private BareDataReference() { }
 

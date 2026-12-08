@@ -311,6 +311,9 @@ WiseOwl.Cobol.Runtime.CobolTable
 WiseOwl.Cobol.Runtime.CobolTiming
 WiseOwl.Cobol.Runtime.CobolValueClass
 WiseOwl.Cobol.Runtime.CobolVarGroup
+WiseOwl.Cobol.Runtime.VarGroupComparison
+WiseOwl.Cobol.Runtime.VarGroupConversion
+WiseOwl.Cobol.Runtime.VarGroupRunCodec
 WiseOwl.Cobol.Runtime.CobolVarGroup.<Clone>$() -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 WiseOwl.Cobol.Runtime.CobolVarGroup.Dyn(int i) -> string!
 WiseOwl.Cobol.Runtime.CobolVarGroup.Dynamic.get -> string![]!
@@ -2113,11 +2116,6 @@ const WiseOwl.Cobol.Runtime.CobolPtr.MaxAddress = 9223372036854775807 -> long
 const WiseOwl.Cobol.Runtime.CobolPtr.MinAddress = -9223372036854775808 -> long
 const WiseOwl.Cobol.Runtime.CobolString.OmittedRefModLength = -2147483648 -> int
 const WiseOwl.Cobol.Runtime.CobolTiming.MaxSeconds = 86400 -> long
-const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutDynamicLength = 4 -> int
-const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutDynamicTable = 3 -> int
-const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutFixed = 0 -> int
-const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutOdoTable = 2 -> int
-const WiseOwl.Cobol.Runtime.CobolVarGroup.LayoutTable = 1 -> int
 const WiseOwl.Cobol.Runtime.CobolWide.MaxDigits = 77 -> int
 const WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig.EvictionVariable = "WISEOWL_COBOL_COLLATION_CACHE_EVICTION" -> string!
 const WiseOwl.Cobol.Runtime.Collation.Cache.CacheConfig.SizeVariable = "WISEOWL_COBOL_COLLATION_CACHE" -> string!
@@ -2886,10 +2884,10 @@ static WiseOwl.Cobol.Runtime.CobolTiming.ContinueAfter(double seconds, bool chec
 static WiseOwl.Cobol.Runtime.CobolValueClass.IsExtreme(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.CobolDec positive, WiseOwl.Cobol.Runtime.CobolDec? negative) -> bool
 static WiseOwl.Cobol.Runtime.CobolValueClass.IsInArithmeticRange(WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.CobolDec farthest, WiseOwl.Cobol.Runtime.CobolDec nearest) -> bool
 static WiseOwl.Cobol.Runtime.CobolValueClass.IsNumeric(WiseOwl.Cobol.Runtime.CobolDec value) -> bool
-static WiseOwl.Cobol.Runtime.CobolVarGroup.Compare(WiseOwl.Cobol.Runtime.CobolVarGroup! a, WiseOwl.Cobol.Runtime.GroupAtom![]! aShape, WiseOwl.Cobol.Runtime.CobolVarGroup! b, WiseOwl.Cobol.Runtime.GroupAtom![]! bShape, WiseOwl.Cobol.Runtime.CobolCollation? collation = null) -> int
+static WiseOwl.Cobol.Runtime.VarGroupComparison.Compare(WiseOwl.Cobol.Runtime.CobolVarGroup! a, WiseOwl.Cobol.Runtime.GroupAtom![]! aShape, WiseOwl.Cobol.Runtime.CobolVarGroup! b, WiseOwl.Cobol.Runtime.GroupAtom![]! bShape, WiseOwl.Cobol.Runtime.CobolCollation? collation = null) -> int
 static WiseOwl.Cobol.Runtime.CobolVarGroup.Concat(WiseOwl.Cobol.Runtime.CobolVarGroup![]! occurrences) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.CobolVarGroup.Occurrences(string! content, int elementWidth) -> string![]!
-static WiseOwl.Cobol.Runtime.CobolVarGroup.Reshape(WiseOwl.Cobol.Runtime.CobolVarGroup! v, WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+static WiseOwl.Cobol.Runtime.VarGroupConversion.Reshape(WiseOwl.Cobol.Runtime.CobolVarGroup! v, WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.CobolVarGroup.operator !=(WiseOwl.Cobol.Runtime.CobolVarGroup? left, WiseOwl.Cobol.Runtime.CobolVarGroup? right) -> bool
 static WiseOwl.Cobol.Runtime.CobolVarGroup.operator ==(WiseOwl.Cobol.Runtime.CobolVarGroup? left, WiseOwl.Cobol.Runtime.CobolVarGroup? right) -> bool
 static WiseOwl.Cobol.Runtime.CobolWide.Add(WiseOwl.Cobol.Runtime.CobolWide a, WiseOwl.Cobol.Runtime.CobolWide b) -> WiseOwl.Cobol.Runtime.CobolWide

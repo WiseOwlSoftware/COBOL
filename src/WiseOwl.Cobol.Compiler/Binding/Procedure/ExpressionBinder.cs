@@ -474,7 +474,6 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
             BareDataReference.LiteralAlias a => AliasOperand(a.Alias),
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition),   // kb/Work PB1030
-            _ => throw new System.Diagnostics.UnreachableException($"FieldOperand: no operand for {nameof(BareDataReference)} arm"),
         };
     }
 
@@ -631,7 +630,6 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 ? NumericLiteralExpr(k.Text) : NonNumericAliasExpr(alias),
             // kb/Work PB1030 — the resolver's answer picks Refused or Unbuilt
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? OperandRef(p, context) : r.ExprError(ctx.Edition),
-            _ => throw new System.Diagnostics.UnreachableException($"RefExpr: no expression for {nameof(BareDataReference)} arm"),
         };
     }
 
