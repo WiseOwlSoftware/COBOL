@@ -7,7 +7,7 @@
       *>---
       *> kb/Work PB6904: NOT PORTABLE. The test puts program text past
       *> column 72, and "Area B occupies a finite number of character
-      *> positions specified by the implementor" (§1985:IV.7.2), so
+      *> positions specified by the implementor" (§1985:C.2 item 7), so
       *> where margin R lies is the implementor's. No portable program
       *> observes the expected lines, so the test stays out of the
       *> portable suite and WiseOwl alone runs it.
