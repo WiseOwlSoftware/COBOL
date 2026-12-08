@@ -21,6 +21,13 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitMemberVisitor<bool>.Visit(PropertyDecl n) { Property(n); return true; }
 
+    /// <summary>An auto-implemented property, <c>{ get; set; }</c> (kb/Work PB6912): C# makes its backing field and its two accessors.</summary>
+    bool IEmitMemberVisitor<bool>.Visit(AutoPropertyDecl n)
+    {
+        writer.Line($"{Access(n.Visibility)} {(n.IsStatic ? "static " : "")}{TypeText(n.Type, n.Nullability)} {n.Name} {{ get; set; }}");
+        return true;
+    }
+
     bool IEmitMemberVisitor<bool>.Visit(MethodDecl n) { Method(n); return true; }
 
     bool IEmitMemberVisitor<bool>.Visit(ConstructorDecl n) { Constructor(n); return true; }
@@ -86,7 +93,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         string result = TypeText(m.Return, m.ReturnNullability);
         writer.Line(m.ExplicitInterface is { } via
             ? $"{result} {CSharpTypeText.Of(via)}.{m.Name}({parameters})"
-            : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{result} {m.Name}({parameters})");
+            : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");
         CSharpStmtPrinter.Print(m.Body, writer, expressions);
     }
 
@@ -96,10 +103,10 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         CSharpStmtPrinter.Print(c.Body, writer, expressions);
     }
 
-    /// <summary>A parameter: its attributes (<c>[A]</c> before it, kb/Work PB6912), <c>params</c> or <c>ref</c>, its type and name, and its default.</summary>
+    /// <summary>A parameter: its attributes (<c>[A]</c> before it, kb/Work PB6912), <c>params</c>, <c>ref</c> or <c>out</c>, its type and name, and its default.</summary>
     private string Parameter(ParameterDecl p) =>
         string.Concat(p.Attributes.Select(a => Attribute(a))) + (p.Attributes.IsEmpty ? "" : " ")
-        + (p.IsParams ? "params " : "") + (p.RefKind == EmitRefKind.Ref ? "ref " : "") + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
+        + (p.IsParams ? "params " : "") + p.RefKind switch { EmitRefKind.Ref => "ref ", EmitRefKind.Out => "out ", _ => "" } + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
 
     /// <summary>Each attribute on its own line, with its target (<c>return: </c>) when it is no declaration's own.</summary>
     private void Attributes(ImmutableArray<AttributeUse> attributes, string target = "")

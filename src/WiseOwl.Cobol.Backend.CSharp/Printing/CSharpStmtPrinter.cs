@@ -80,6 +80,14 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitStmtVisitor<bool>.Visit(While n) { Braced($"while ({expressions.Print(n.Condition)})", n.Body); return true; }
 
+    /// <summary><c>for (T i = init; condition; step)</c> and its body (kb/Work PB6912).</summary>
+    bool IEmitStmtVisitor<bool>.Visit(For n)
+    {
+        string init = $"{CSharpTypeText.Of(n.Init.Local.Type)} {n.Init.Local.Name}" + (n.Init.Init is { } value ? " = " + expressions.Target(value) : "");
+        Braced($"for ({init}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
+        return true;
+    }
+
     bool IEmitStmtVisitor<bool>.Visit(DoWhile n) => throw Unbuilt(n);
 
     bool IEmitStmtVisitor<bool>.Visit(Loop n) => throw Unbuilt(n);
