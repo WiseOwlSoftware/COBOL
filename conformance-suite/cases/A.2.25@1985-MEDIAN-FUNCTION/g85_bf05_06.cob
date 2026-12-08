@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.25.2, 1989-RV-A.2.25.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1989:A.2.25.2 - FUNCTION MEDIAN ( { argument-1 } ... ) accepted
       *    with one to four arguments and an ALL subscript (every line

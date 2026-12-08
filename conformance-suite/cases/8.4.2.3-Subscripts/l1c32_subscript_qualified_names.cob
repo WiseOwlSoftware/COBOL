@@ -3,7 +3,6 @@
       *> rules: [SR-8.4.2.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.2.3.3 SR1 — the subscripted name is an ordinary qualified name (§2023:8.4.2.2)
       *>

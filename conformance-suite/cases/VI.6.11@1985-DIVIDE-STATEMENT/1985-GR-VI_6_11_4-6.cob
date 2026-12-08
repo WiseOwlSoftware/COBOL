@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.11.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.11.4 GR6 (THE DIVIDE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -18,10 +17,14 @@
        01  WS-DIVISOR  PIC 9  VALUE 3.
        01  WS-QUOT     PIC 9.
        01  WS-REM      PIC 9.
+       01  WS-QUOT-E PIC X.
+       01  WS-REM-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE WS-DIVISOR INTO WS-DIVIDEND
                GIVING WS-QUOT ROUNDED REMAINDER WS-REM.
-           DISPLAY WS-QUOT.
-           DISPLAY WS-REM.
+           MOVE WS-QUOT TO WS-QUOT-E
+           DISPLAY WS-QUOT-E.
+           MOVE WS-REM TO WS-REM-E
+           DISPLAY WS-REM-E.
            STOP RUN.

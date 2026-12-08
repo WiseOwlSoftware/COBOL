@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB3154 (sweep) - a contained program inherits its
       *>   container's SYMBOLIC CHARACTERS clause.

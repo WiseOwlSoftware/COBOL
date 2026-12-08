@@ -6,14 +6,17 @@ namespace WiseOwl.Cobol.Runtime;
 /// The static facade over the run unit's <see cref="ModuleStack"/> (the emitted surface for FUNCTION
 /// MODULE-NAME; kept name-stable pre-G8). Every member forwards to <c>RunUnit.Current.Modules</c>.
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolModule
 {
     /// <summary>The run unit's stack, resolved ONCE. <see cref="RunUnit.Current"/> is an
     /// <c>AsyncLocal</c> lookup, so a caller that pushes and pops (every method activation) pays the ambient
     /// resolution TWICE unless it holds the stack across the pair — measured at ~12 ns per activation, which is
     /// the ambient reads, not the list bookkeeping (fix-queue PB36).</summary>
+    [GeneratedCodeCallable]
     public static ModuleStack Stack => RunUnit.Current.Modules;
 
     /// <inheritdoc cref="ModuleStack.Name"/>
+    [GeneratedCodeCallable]
     public static string Name(ModuleNameKeyword keyword) => RunUnit.Current.Modules.Name(keyword);
 }

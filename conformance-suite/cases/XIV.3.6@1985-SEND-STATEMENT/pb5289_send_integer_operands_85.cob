@@ -4,7 +4,6 @@
       *>     1985-SR-XIV.3.6.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * X3.23-1985 XIV 3.6.3 SR2: identifier-2 "must reference a
       * one-character integer without an operational sign"; SR3:
@@ -34,6 +33,7 @@
        01  MSG PIC X(5) VALUE "HELLO".
        01  I-9P PIC 9P VALUE 20.
        01  ADVPP PIC 9PP VALUE 100.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -84,6 +84,9 @@
        RCV-MSG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "MESSAGE " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "MESSAGE " IN-LEN-E " " IN-END
                    " [" BUF "]".

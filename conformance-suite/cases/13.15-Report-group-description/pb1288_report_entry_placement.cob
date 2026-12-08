@@ -4,7 +4,6 @@
       *>    GR-13.15.4-2, SR-13.18.14.3-3]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1288 + PB1224 - the LEGAL side of ISO 13.15.3 SR5, SR9 and SR12 and of 13.15.4 GR2's BLANK WHEN ZERO and
       *> JUSTIFIED subject rules; conformance:negative/pb1288-* and pb1224-* are the refused side.
@@ -52,6 +51,7 @@
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE.
@@ -100,7 +100,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:10) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:10) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

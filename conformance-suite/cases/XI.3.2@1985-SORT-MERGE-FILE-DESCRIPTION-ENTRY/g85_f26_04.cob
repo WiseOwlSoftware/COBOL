@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.3.2.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.3.2.3 SR3 - "One or more record description entries
       *>   must follow the sort-merge file description entry; however,
@@ -42,13 +41,15 @@
        01  WS-R PIC X(4).
        01  WS-EOF PIC 9 VALUE 0.
        01  WS-CNT PIC 9 VALUE 0.
+       01  WS-CNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        M-1.
            SORT SRT ON ASCENDING KEY SR-K
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
-           DISPLAY "DONE " WS-CNT.
+           MOVE WS-CNT TO WS-CNT-E
+           DISPLAY "DONE " WS-CNT-E.
            STOP RUN.
        IN-P SECTION.
        I-1.

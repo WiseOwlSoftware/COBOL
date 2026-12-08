@@ -254,7 +254,7 @@ public sealed class TransactionFaultMatrixTests
             var a = m.Open("A", commit: true);
             if (continuation == "writer") m.Open("B", commit: false);
             Change(a);
-            writes = Measure(a, () => Assert.Null(a.Reg.Commit())).Where(op => op[0] == 'W').ToList();
+            writes = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit())).Where(op => op[0] == 'W').ToList();
         }
         int slot = SlotWrite(writes);
         Assert.True(slot > 0, $"a COMMIT writes its claim before its slot ({string.Join(' ', writes)})");
@@ -265,7 +265,7 @@ public sealed class TransactionFaultMatrixTests
             var b = continuation == "writer" ? w.Open("B", commit: false) : null;
             Change(a);
             a.Dying.DieAfter = a.Dying.Writes + k;
-            _ = a.Reg.Commit();   // its answer never reaches a program: the run unit dies inside it
+            _ = a.Reg.Transactions.Commit();   // its answer never reaches a program: the run unit dies inside it
             a.Kill();
             bool committed = continuation == "power-loss" ? k >= slot + 2 : k > slot;
             var expected = committed ? Committed() : Seed();
@@ -300,7 +300,7 @@ public sealed class TransactionFaultMatrixTests
             var a = m.Open("A", commit: true);
             m.Open("B", commit: false);
             Change(a);
-            ops = Measure(a, () => Assert.Null(a.Reg.Commit()));
+            ops = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit()));
         }
         int slot = SlotWrite(ops), sync2 = ops.FindIndex(slot, op => op == "S");
         Assert.True(slot > 0 && sync2 > slot, string.Join(' ', ops));
@@ -312,7 +312,7 @@ public sealed class TransactionFaultMatrixTests
             Change(a);
             int at = a.Log.Count + k;
             a.Refuse = (n, _) => n == at ? Refusal : null;
-            string? refused = a.Reg.Commit();
+            string? refused = a.Reg.Transactions.Commit();
             a.Refuse = null;
             string?[] expected;
             if (k > sync2)
@@ -331,7 +331,7 @@ public sealed class TransactionFaultMatrixTests
                 Assert.Equal(k == sync2 ? "22" : "51", b.Write(5, "B005"));
                 expected = Seed();
             }
-            Assert.Null(a.Reg.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
+            Assert.Null(a.Reg.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
             Assert.Equal(0ul, a.Transaction());
             Assert.Equal(expected, b.Contents());
             AssertNoTransactionLeft(b.Reg);
@@ -358,7 +358,7 @@ public sealed class TransactionFaultMatrixTests
             Change(a);
             int start = a.Log.Count, syncs = -1;
             a.Refuse = RefuseSync2(n => syncs = n);
-            ops = Measure(a, () => Assert.Equal("F", a.Reg.Commit()));
+            ops = Measure(a, () => Assert.Equal("F", a.Reg.Transactions.Commit()));
             sync2 = syncs - start;
             a.Refuse = null;
             Assert.Equal(0ul, a.Transaction());
@@ -371,13 +371,13 @@ public sealed class TransactionFaultMatrixTests
             Change(a);
             int start = a.Log.Count;
             a.Refuse = (n, _) => n == start + sync2 || n == start + j ? Refusal : null;
-            Assert.Equal("F", a.Reg.Commit());
+            Assert.Equal("F", a.Reg.Transactions.Commit());
             Assert.Equal("30", a.Reg.Status("F"));
             Assert.NotEqual(0ul, a.Transaction());   // UNACKNOWLEDGED: the transaction is not over until a sync lands
             a.Refuse = (_, op) => op[0] is 'W' or 'S' ? Refusal : null;
-            Assert.Equal("F", a.Reg.Rollback());
+            Assert.Equal("F", a.Reg.Transactions.Rollback());
             a.Refuse = null;
-            Assert.Null(a.Reg.Rollback());
+            Assert.Null(a.Reg.Transactions.Rollback());
             Assert.Equal(0ul, a.Transaction());
             AssertReopened(w, Seed());   // A's connector replays its '30' until its CLOSE (DOC-A.1-105), so another reads
             w.PowerLoss();
@@ -424,7 +424,7 @@ public sealed class TransactionFaultMatrixTests
             int sync2 = -1;
             a.Refuse = RefuseSync2(n => sync2 = n);
             int start = a.Log.Count;
-            var ops = Measure(a, () => Assert.Equal("F", a.Reg.Commit()));
+            var ops = Measure(a, () => Assert.Equal("F", a.Reg.Transactions.Commit()));
             a.Refuse = null;
             after = ops.Skip(sync2 - start + 1).Where(op => op[0] == 'W').ToList();
         }
@@ -437,7 +437,7 @@ public sealed class TransactionFaultMatrixTests
             var b = continuation == "writer" ? w.Open("B", commit: false) : null;
             Change(a);
             a.Refuse = RefuseSync2(_ => a.Dying.DieAfter = a.Dying.Writes + k);
-            _ = a.Reg.Commit();
+            _ = a.Reg.Transactions.Commit();
             a.Kill();
             bool committed = continuation switch
             {
@@ -486,12 +486,12 @@ public sealed class TransactionFaultMatrixTests
         var b = w.Open("B", commit: false);
         Change(a);
         a.Refuse = RefuseSync2();
-        Assert.Equal("F", a.Reg.Commit());
+        Assert.Equal("F", a.Reg.Transactions.Commit());
         a.Refuse = null;
         Assert.Equal("22", b.Write(5, "B005"));
         Assert.Equal(Seed(), b.Contents());
         AssertNoTransactionLeft(b.Reg);
-        Assert.Null(a.Reg.Rollback());
+        Assert.Null(a.Reg.Transactions.Rollback());
         w.PowerLoss();
         AssertReopened(w, Seed());
     }
@@ -515,13 +515,13 @@ public sealed class TransactionFaultMatrixTests
             if (slot >= 0 && op == "S" && sync2 < 0) sync2 = n;
             return n == sync2 || sync2 >= 0 && op[0] == 'W' ? Refusal : null;
         };
-        Assert.Equal("F", a.Reg.Commit());
+        Assert.Equal("F", a.Reg.Transactions.Commit());
         a.Refuse = null;
         Assert.NotEqual(0ul, a.Transaction());
         Assert.Equal("00", b.Write(9, "B009"));     // B's entry completes A's COMMIT
         Assert.Equal(With(Committed(), 9, "B009"), b.Contents());
         AssertNoTransactionLeft(b.Reg);
-        Assert.Equal("F", a.Reg.Rollback());
+        Assert.Equal("F", a.Reg.Transactions.Rollback());
         Assert.Equal("30", a.Reg.Status("F"));
         b.End();                                    // B's CLOSE syncs: the medium is settled on the COMMIT
         w.PowerLoss();
@@ -547,12 +547,12 @@ public sealed class TransactionFaultMatrixTests
             else if (sync2 >= 0 && op == "S") syncsAfter++;
             return n == sync2 || syncsAfter > 0 && op == "S" ? Refusal : null;
         };
-        Assert.Equal("F", a.Reg.Commit());
+        Assert.Equal("F", a.Reg.Transactions.Commit());
         a.Refuse = null;
         Assert.NotEqual(0ul, a.Transaction());
         Assert.Equal("22", b.Write(5, "B005"));     // B adopts the reversed state
         b.End();
-        Assert.Null(a.Reg.Rollback());
+        Assert.Null(a.Reg.Transactions.Rollback());
         Assert.Equal(0ul, a.Transaction());
         w.PowerLoss();
         AssertReopened(w, Seed());
@@ -573,7 +573,7 @@ public sealed class TransactionFaultMatrixTests
             var a = m.Open("A", commit: true);
             if (continuation == "writer") m.Open("B", commit: false);
             Change(a);
-            writes = Measure(a, () => Assert.Null(a.Reg.Rollback())).Count(op => op[0] == 'W');
+            writes = Measure(a, () => Assert.Null(a.Reg.Transactions.Rollback())).Count(op => op[0] == 'W');
         }
         Assert.True(writes > 0);
         for (int k = 0; k <= writes; k++)
@@ -583,7 +583,7 @@ public sealed class TransactionFaultMatrixTests
             var b = continuation == "writer" ? w.Open("B", commit: false) : null;
             Change(a);
             a.Dying.DieAfter = a.Dying.Writes + k;
-            _ = a.Reg.Rollback();
+            _ = a.Reg.Transactions.Rollback();
             a.Kill();
             if (b is not null)
             {
@@ -610,7 +610,7 @@ public sealed class TransactionFaultMatrixTests
             var a = m.Open("A", commit: true);
             m.Open("B", commit: false);
             Change(a);
-            ops = Measure(a, () => Assert.Null(a.Reg.Rollback())).Count;
+            ops = Measure(a, () => Assert.Null(a.Reg.Transactions.Rollback())).Count;
         }
         for (int k = 0; k < ops; k++)
         {
@@ -620,13 +620,13 @@ public sealed class TransactionFaultMatrixTests
             Change(a);
             int at = a.Log.Count + k;
             a.Refuse = (n, _) => n == at ? Refusal : null;
-            Assert.Equal("F", a.Reg.Rollback());
+            Assert.Equal("F", a.Reg.Transactions.Rollback());
             a.Refuse = null;
             Assert.Equal("30", a.Reg.Status("F"));
             Assert.NotEqual(0ul, a.Transaction());
             Assert.Equal("51", b.Write(5, "B005"));
             AssertHoldingsAreTheUndoKeys(b.Reg);
-            Assert.Null(a.Reg.Rollback());
+            Assert.Null(a.Reg.Transactions.Rollback());
             Assert.Equal(0ul, a.Transaction());
             Assert.Equal("22", b.Write(5, "B005"));
             Assert.Equal(Seed(), b.Contents());
@@ -719,7 +719,7 @@ public sealed class TransactionFaultMatrixTests
             a.Kill();
             Assert.Equal("00", b.Write(8, "B008"));
             Assert.NotEqual(0ul, b.Transaction());
-            Assert.Null(b.Reg.Commit());
+            Assert.Null(b.Reg.Transactions.Commit());
             Assert.Equal(With(Seed(), 8, "B008"), b.Contents());
             AssertNoTransactionLeft(b.Reg);
         }
@@ -735,7 +735,7 @@ public sealed class TransactionFaultMatrixTests
             Assert.Equal(0ul, a.Transaction());
             Assert.Equal("00", b.Write(8, "B008"));
             Assert.NotEqual(0ul, b.Transaction());
-            Assert.Null(b.Reg.Commit());
+            Assert.Null(b.Reg.Transactions.Commit());
             Assert.Equal(With(Seed(), 8, "B008"), b.Contents());
             AssertNoTransactionLeft(b.Reg);
         }
@@ -829,7 +829,7 @@ public sealed class TransactionFaultMatrixTests
                 Assert.NotEqual(0ul, a.Transaction());
                 Assert.NotEqual(held, a.Transaction());
                 AssertHoldingsAreTheUndoKeys(a.Reg);
-                Assert.Null(a.Reg.Commit());
+                Assert.Null(a.Reg.Transactions.Commit());
                 Assert.Equal(0ul, a.Transaction());
             }
             Assert.Equal(expected, a.Contents());
@@ -905,7 +905,7 @@ public sealed class TransactionFaultMatrixTests
             Assert.NotEqual(0ul, b.Transaction());
             Assert.Equal("51", c.Rewrite(2, "C002"));
             Assert.Equal("22", c.Write(5, "C005"));     // A's DELETE rolled back
-            Assert.Null(b.Reg.Commit());
+            Assert.Null(b.Reg.Transactions.Commit());
             var expected = With(Seed(), 2, "B002");
             if (bFirst) expected = With(expected, 9, "B009");
             Assert.Equal(expected, c.Contents());
@@ -932,9 +932,9 @@ public sealed class TransactionFaultMatrixTests
             Assert.Equal("00", plain.Write(9, "P009"));   // B alive: P's entry leaves B's transaction as it stands
             Assert.NotEqual(0ul, b.Transaction());
             Assert.Equal("51", plain.Rewrite(2, "P002"));
-            if (commitFirst) Assert.Null(a.Reg.Commit());
-            Assert.Null(b.Reg.Rollback());
-            if (!commitFirst) Assert.Null(a.Reg.Commit());
+            if (commitFirst) Assert.Null(a.Reg.Transactions.Commit());
+            Assert.Null(b.Reg.Transactions.Rollback());
+            if (!commitFirst) Assert.Null(a.Reg.Transactions.Commit());
             var expected = With(Committed(), 9, "P009");
             Assert.Equal(expected, plain.Contents());
             AssertNoTransactionLeft(plain.Reg);
@@ -957,7 +957,7 @@ public sealed class TransactionFaultMatrixTests
             using var w = new World($"power-{commit}", org).Seeded();
             var a = w.Open("A", commit: true);
             Change(a);
-            if (commit) Assert.Null(a.Reg.Commit());
+            if (commit) Assert.Null(a.Reg.Transactions.Commit());
             Assert.Equal("00", a.Write(8, "A008"));
             w.PowerLoss();
             AssertReopened(w, commit ? Committed() : Seed());
@@ -980,12 +980,12 @@ public sealed class TransactionFaultMatrixTests
         // F is committed first (the order of the run unit's open stores), so the COMMIT's second slot write is G's.
         int slots = 0;
         a.Refuse = (_, op) => op is "W0" or "W1" && ++slots == 2 ? Refusal : null;
-        Assert.Equal("G", a.Reg.Commit());
+        Assert.Equal("G", a.Reg.Transactions.Commit());
         a.Refuse = null;
         Assert.Equal("30", a.Reg.Status("G"));
         Assert.Equal(0ul, a.Transaction("F"));
         Assert.NotEqual(0ul, a.Transaction("G"));
-        Assert.Null(a.Reg.Rollback());
+        Assert.Null(a.Reg.Transactions.Rollback());
         AssertReopened(g, Seed());   // G's connector replays its '30' until its CLOSE (DOC-A.1-105)
         f.PowerLoss();
         g.PowerLoss();

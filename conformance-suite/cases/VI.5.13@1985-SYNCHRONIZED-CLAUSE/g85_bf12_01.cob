@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.13.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.13.4 GR6 - with any form of the SYNCHRONIZED clause
       *> the operational sign appears in the sign position the SIGN

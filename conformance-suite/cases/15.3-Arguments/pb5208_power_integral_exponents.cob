@@ -3,7 +3,6 @@
       *> rules: [AR-15.3-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5208 - the complement of the power arm of the
       *> §2023:15.3 type 6 screen: powers that ALWAYS result in an
@@ -25,14 +24,19 @@
        01  N PIC 9 VALUE 3.
        01  U PIC 9 VALUE 2.
        01  R PIC 9(4).
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (N ** 2, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (N ** U, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (N ** - (- U), 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            COMPUTE R = FUNCTION MOD (N ** 0, 7).
-           DISPLAY R.
+           MOVE R TO R-E
+           DISPLAY R-E.
            STOP RUN.

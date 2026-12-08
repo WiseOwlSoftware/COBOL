@@ -3,7 +3,6 @@
       *> rules: [GR-12.4.5.6.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:12.4.5.6.4 GR4 — alternate key without/with DUPLICATES
       *> THE RULE: "If the DUPLICATES phrase is not specified, the value

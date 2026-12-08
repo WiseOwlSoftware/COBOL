@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.16.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5824. §1985:XIII.3.16.4 GR3: NEXT GROUP is ignored on
       *> a control footing "at a level other than the highest level at
@@ -30,6 +29,7 @@
        WORKING-STORAGE SECTION.
        01  WS-M    PIC 9 VALUE 1.
        01  WS-LC   PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RA CONTROLS ARE FINAL WS-M.
        01  DA TYPE DE LINE PLUS 1.
@@ -53,10 +53,12 @@
            INITIATE RA.
            GENERATE DA. TERMINATE RA.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "FINAL-WRITTEN LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "FINAL-WRITTEN LC " WS-LC-E.
            INITIATE RB.
            GENERATE DB. TERMINATE RB.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "NO-FINAL LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "NO-FINAL LC " WS-LC-E.
            CLOSE PRT.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.18.4-3, 1985-GR-VI.5.9.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5375. §1985:VI.6.18.4 GR3b: an unsigned numeric data
       *> item "is inspected as though it had been redefined as
@@ -33,6 +32,13 @@
        01  T4 PIC 99 VALUE 0.
        01  T5 PIC 99 VALUE 0.
        01  TZ PIC 99 VALUE 0.
+       01  T1-E PIC Z9.
+       01  T2-E PIC Z9.
+       01  T3-E PIC Z9.
+       01  T4-E PIC Z9.
+       01  T5-E PIC Z9.
+       01  TZ-E PIC Z9.
+       01  V9-E PIC .999.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT A9 TALLYING T1 FOR ALL "0".
@@ -41,11 +47,20 @@
            INSPECT V9 TALLYING T4 FOR CHARACTERS.
            INSPECT S9 TALLYING T5 FOR CHARACTERS.
            INSPECT AX TALLYING TZ FOR ALL "5".
-           DISPLAY "TALLY " T1 " " T2 " " T3 " " T4 " " T5 " " TZ.
+           MOVE T1 TO T1-E
+           MOVE T2 TO T2-E
+           MOVE T3 TO T3-E
+           MOVE T4 TO T4-E
+           MOVE T5 TO T5-E
+           MOVE TZ TO TZ-E
+           DISPLAY "TALLY " T1-E " " T2-E " " T3-E " " T4-E " " T5-E " "
+               TZ-E.
            DISPLAY "BEFORE [" G "]".
            INSPECT G TALLYING TZ FOR ALL "0".
            INSPECT A9 REPLACING ALL "5" BY "7".
-           DISPLAY "AFTER [" G "] " TZ.
+           MOVE TZ TO TZ-E
+           DISPLAY "AFTER [" G "] " TZ-E.
            INSPECT V9 REPLACING ALL "7" BY "8".
-           DISPLAY "V9 " V9.
+           MOVE V9 TO V9-E
+           DISPLAY "V9 " V9-E.
            STOP RUN.

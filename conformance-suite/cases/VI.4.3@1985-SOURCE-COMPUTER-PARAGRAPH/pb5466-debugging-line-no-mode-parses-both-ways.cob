@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.3.4-4, 1985-SR-VI.7.3-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.7.3: "The content of a debugging line must be such
       *> that a syntactically correct program is formed with or without

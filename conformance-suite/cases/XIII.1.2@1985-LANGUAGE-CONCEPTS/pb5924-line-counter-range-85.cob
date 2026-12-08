@@ -4,7 +4,6 @@
       *>    1985-GR-XIII.3.10.2-p7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:XIII.1.2.3 (cite.py: OK): "representing a range of values from 0 through 999999"
       *> LINE-COUNTER is 0 after INITIATE and, with no PAGE clause, 1001
@@ -21,6 +20,7 @@
        WORKING-STORAGE SECTION.
        01  W6      PIC 9(6) VALUE 0.
        01  N       PIC 9(4) VALUE 0.
+       01  W6-E PIC ZZZZZ9.
        REPORT SECTION.
        RD  R-1.
        01  DE-1 TYPE DETAIL LINE PLUS 999.
@@ -30,13 +30,16 @@
            OPEN OUTPUT PRT.
            INITIATE R-1.
            MOVE LINE-COUNTER TO W6.
-           DISPLAY "A " W6.
+           MOVE W6 TO W6-E
+           DISPLAY "A " W6-E.
            GENERATE DE-1.
            MOVE LINE-COUNTER TO W6.
-           DISPLAY "B " W6.
+           MOVE W6 TO W6-E
+           DISPLAY "B " W6-E.
            PERFORM GEN-P 1000 TIMES.
            MOVE LINE-COUNTER TO W6.
-           DISPLAY "C " W6.
+           MOVE W6 TO W6-E
+           DISPLAY "C " W6-E.
            TERMINATE R-1.
            CLOSE PRT.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR12 (THE USE FOR DEBUGGING STATEMENT). An
       *> output test: the program must translate and run at 85 and
@@ -23,6 +22,7 @@
        01  LINE-2 PIC X(6) VALUE SPACES.
        01  LINE-3 PIC X(6) VALUE SPACES.
        01  CNT    PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SEC SECTION.
@@ -37,7 +37,8 @@
        M-PARA.
            PERFORM P-PARA 2 TIMES.
            MOVE "B" TO WATCHED.
-           DISPLAY "EXECUTIONS " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "EXECUTIONS " CNT-E.
            IF LINE-1 = SPACES
                DISPLAY "DEBUG-LINE IS SPACES".
            IF LINE-1 = LINE-2

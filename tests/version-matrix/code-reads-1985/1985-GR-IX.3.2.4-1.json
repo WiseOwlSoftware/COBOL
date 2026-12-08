@@ -65,5 +65,17 @@
   "evidence": "Attacked the file connector through the 1985 EXTERNAL and GLOBAL file forms (Inter-Program Communication), not tried by the reader. Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-092/fdx-001 (src/fdx.cob): outer FD XF IS EXTERNAL and FD XG IS GLOBAL (indexed), nested INNER declares its own FD XF IS EXTERNAL and uses XG unqualified. Printed: INNER SEES K001OUT1 (shared record area), W2 00 (inner WRITE without OPEN: one open connector), G2 00 (GLOBAL), BACK 00 00, W3 IK 22 (outer sees inner's K002), read-back F K001OUT1, K002INN2, G G001GOU1, G002GIN2. Each file-name is associated with exactly one connector, shared where EXTERNAL says so. cite.py: 'OK  §1985:IX.3.2.4 GR1  (3.2.4 General Rules)  the text is in GR1'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+   "digest": "692f0bf1b892ffb4b9e6bda3b2ea65c08f518295ddb4dce34fb6d0af3cfd8391"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

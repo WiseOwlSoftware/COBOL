@@ -78,6 +78,7 @@
        01 XL PIC 9.
        01 ST PIC XX.
        01 ST-M PIC XX.
+       01  XL-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "K001" TO X-KEY
@@ -106,9 +107,11 @@
                INVALID KEY DISPLAY "S1-INVALID"
                NOT INVALID KEY DISPLAY "S1-NOT-INVALID"
            END-START
-           DISPLAY "S1=" ST " " X-REC " " XL
+           MOVE XL TO XL-E
+           DISPLAY "S1=" ST " " X-REC " " XL-E
            READ X NEXT RECORD AT END DISPLAY "X-AT-END" END-READ
-           DISPLAY "R1=" ST " " X-REC " " XL
+           MOVE XL TO XL-E
+           DISPLAY "R1=" ST " " X-REC " " XL-E
            MOVE "K009YYYY" TO X-REC
            MOVE 7 TO XL
            MOVE "99" TO ST
@@ -116,7 +119,8 @@
                INVALID KEY DISPLAY "S2-INVALID"
                NOT INVALID KEY DISPLAY "S2-NOT-INVALID"
            END-START
-           DISPLAY "S2=" ST " " X-REC " " XL
+           MOVE XL TO XL-E
+           DISPLAY "S2=" ST " " X-REC " " XL-E
            CLOSE X
            OPEN I-O X
            MOVE "K000" TO X-KEY

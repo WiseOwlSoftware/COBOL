@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.3.4 GR4 - CANCEL "G85F02SL" also cancels its
       *> contained G85F02KL, as if a CANCEL named KL, so the implicit

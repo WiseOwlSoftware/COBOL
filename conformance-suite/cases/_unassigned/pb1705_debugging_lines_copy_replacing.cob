@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [PB1705CP.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1705 (owner decision R56) - the COBOL-85 rule that
       *> a debugging line takes part in COPY REPLACING as if its D

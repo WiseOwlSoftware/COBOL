@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-1, 1985-SR-XV.3.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR1 (THE USE FOR DEBUGGING STATEMENT). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -34,13 +33,15 @@
        WORKING-STORAGE SECTION.
        01  WATCHED PIC X VALUE SPACE.
        01  CNT     PIC 9 VALUE 0.
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DBG-SECT SECTION.
            USE FOR DEBUGGING ON ERR-PARA MAIN-PARA WATCHED.
        DBG-PARA.
            ADD 1 TO CNT.
-           DISPLAY "DEBUG " CNT " [" DEBUG-NAME "]".
+           MOVE CNT TO CNT-E
+           DISPLAY "DEBUG " CNT-E " [" DEBUG-NAME "]".
            IF CNT = 1
                MOVE "X" TO WATCHED
                PERFORM ERR-PARA.

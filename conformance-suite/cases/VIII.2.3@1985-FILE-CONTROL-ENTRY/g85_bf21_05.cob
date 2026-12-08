@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.3.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.3.4 GR7 - the ACCESS MODE clause and the
       *> ORGANIZATION IS RELATIVE clause of the relative file control
@@ -51,6 +50,8 @@
        01  K-DYN                PIC 99.
        01  K-SQK                PIC 99.
        01  WS-EOF               PIC X VALUE "N".
+       01  K-DYN-E PIC Z9.
+       01  K-SQK-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F-RND.
@@ -71,9 +72,11 @@
            OPEN INPUT F-DYN.
            MOVE 5 TO K-DYN.
            READ F-DYN INVALID KEY DISPLAY "DYN KEY 05 INVALID".
-           DISPLAY "DYN KEY " K-DYN " [" DYN-REC "]".
+           MOVE K-DYN TO K-DYN-E
+           DISPLAY "DYN KEY " K-DYN-E " [" DYN-REC "]".
            READ F-DYN NEXT AT END DISPLAY "DYN NEXT END".
-           DISPLAY "DYN NEXT " K-DYN " [" DYN-REC "]".
+           MOVE K-DYN TO K-DYN-E
+           DISPLAY "DYN NEXT " K-DYN-E " [" DYN-REC "]".
            READ F-DYN NEXT AT END DISPLAY "DYN NEXT END".
            CLOSE F-DYN.
            OPEN INPUT F-SQK.
@@ -95,5 +98,6 @@
                    MOVE "Y" TO WS-EOF
                    DISPLAY "SQK END"
                NOT AT END
-                   DISPLAY "SQK " K-SQK " [" SQK-REC "]"
+                   MOVE K-SQK TO K-SQK-E
+                   DISPLAY "SQK " K-SQK-E " [" SQK-REC "]"
            END-READ.

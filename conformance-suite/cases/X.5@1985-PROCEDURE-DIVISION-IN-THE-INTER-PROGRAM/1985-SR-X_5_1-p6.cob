@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.5.1-p6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.1 p6 (PROCEDURE DIVISION IN THE INTER-PROGRAM
       *> COMMUNICATION MODULE). An output test: the program must

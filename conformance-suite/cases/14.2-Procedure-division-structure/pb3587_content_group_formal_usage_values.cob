@@ -3,6 +3,7 @@
 *> rules: [GR-14.2.3-9, GR-14.9.25.4-4, RV-15.13.4-1]
 *> accept: [2002, 2014, 2023]
 *> source-format: free
+*> portable: unverified
 *>---
 *> kb/Work PB3587, the channels pb3562_content_group_formal_usage_values leaves: the argument
 *> channels into a PLAIN-GROUP formal that cannot see the formal at compile time, and the

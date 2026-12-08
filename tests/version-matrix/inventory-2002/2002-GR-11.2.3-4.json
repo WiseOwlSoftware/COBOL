@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-GR-11.2.3-4",
+ "rule-digest": "2c5eb0e8a7cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#Lineage; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#CopiedSuperclasses",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond",
+ "notes": "kb/Work PB5580. The lineage holds each class once, so a class inherited through two superclasses is carried once: P58A reached through P58B and P58C has one V (SETA through P58D, GETA through the P58C reference reads AAAA); oo-inherits-diamond reads DIAMA's V through both paths (B SEES X1, C SEES X1)."
+}

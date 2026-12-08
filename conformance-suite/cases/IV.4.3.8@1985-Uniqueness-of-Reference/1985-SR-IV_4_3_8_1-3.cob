@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.1 SR3 (Uniqueness of Reference). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

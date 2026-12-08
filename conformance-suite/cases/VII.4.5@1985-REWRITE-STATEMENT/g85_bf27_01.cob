@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.5.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.5.4 GR8 - "The execution of the REWRITE statement
       *> releases a logical record to the operating system." A

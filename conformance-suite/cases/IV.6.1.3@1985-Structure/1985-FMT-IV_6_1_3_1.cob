@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-IV.6.1.3.1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.1.3.1 (Structure). An output test: the program must
       *> translate and run at 85 and DISPLAY exactly the lines its .out

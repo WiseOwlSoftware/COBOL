@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.2.1.3-2, 1985-GR-VI.4.3.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5588. §1985:XV.2.1.3 GR2: without WITH DEBUGGING
       *>   MODE "any USE FOR DEBUGGING statements and all associated

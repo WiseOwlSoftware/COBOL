@@ -3,7 +3,6 @@
       *> rules: [1985-SR-B.2.1-97]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:B.2.1 SR97 (SUBSTANTIVE CHANGES). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -30,6 +29,7 @@
        01  OUT-STR           PIC X(3) VALUE SPACES.
        01  OUT-PTR           PIC 9 VALUE 1.
        01  EOF-SW            PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SORT SF ON ASCENDING KEY SR
@@ -38,7 +38,8 @@
            IF OUT-STR = "123" AND N = 3
                DISPLAY "SRTXFR OK"
            ELSE
-               DISPLAY "SRTXFR BAD " OUT-STR " " N.
+               MOVE N TO N-E
+               DISPLAY "SRTXFR BAD " OUT-STR " " N-E.
            STOP RUN.
        IN-PARA.
            IF N = 0

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-28]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR28 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -17,6 +16,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDGR28.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  IO-DATE-E PIC ZZZZZ9.
+       01  IO-TIME-E PIC ZZZZZZZ9.
        COMMUNICATION SECTION.
        CD  IOCD FOR INITIAL I-O.
        01  IOCD-REC.
@@ -30,5 +32,7 @@
                DISPLAY "TERMINAL SPACES"
            ELSE
                DISPLAY "TERMINAL NOT SPACES".
-           DISPLAY "DATE " IO-DATE " TIME " IO-TIME.
+           MOVE IO-DATE TO IO-DATE-E
+           MOVE IO-TIME TO IO-TIME-E
+           DISPLAY "DATE " IO-DATE-E " TIME " IO-TIME-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-II.4.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:II.4.2 SR3 (TABLE HANDLING). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -27,14 +26,22 @@
            02  G4 OCCURS 3 TIMES VALUE "XYW".
                03  F4 PIC X.
                03  H4 PIC X(2).
+       01  N2-E1 PIC Z9.
+       01  N2-E2 PIC Z9.
+       01  E3-E1 PIC X.
+       01  E3-E2 PIC X.
        PROCEDURE DIVISION.
        MAIN-1.
            DISPLAY T1.
            DISPLAY E1 (1) "-" E1 (4).
            DISPLAY T2.
-           DISPLAY N2 (1) "-" N2 (3) "-" A2 (1) "-" A2 (3).
+           MOVE N2 (1) TO N2-E1
+           MOVE N2 (3) TO N2-E2
+           DISPLAY N2-E1 "-" N2-E2 "-" A2 (1) "-" A2 (3).
            DISPLAY T3.
-           DISPLAY E3 (1, 1) "-" E3 (2, 3).
+           MOVE E3 (1, 1) TO E3-E1
+           MOVE E3 (2, 3) TO E3-E2
+           DISPLAY E3-E1 "-" E3-E2.
            DISPLAY T4.
            DISPLAY G4 (1) "-" G4 (3) "-" H4 (3).
            STOP RUN.

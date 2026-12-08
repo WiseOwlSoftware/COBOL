@@ -2,8 +2,8 @@
  "rule-id": "GR-14.6.4-4",
  "rule-digest": "4e598b8c3d07",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs",
  "test-ref": "conformance:cases/14.6.4-Item-identification/l1c09_item_ident_func_subscript",
  "editions": "85,2002,2014,2023",
- "notes": "Rule: step 4 'subscript evaluation' precedes step 7 'reference modification' (cite.py --check 14.6.4 -> OK). Probe E:\\Temp\\claude\\E--COBOL\\a700c052-f9e4-4942-84ff-a13c7505d6ec\\scratchpad\\adj-d1\\out\\probe\\iid\\iid3.cob: MOVE E(FUNCTION CTR)(FUNCTION CTR:1) TO X with E = abcd/efgh/ijkl and CTR incrementing an EXTERNAL K from 0 -> X='b', K=2 (subscript 1 evaluated first, refmod start 2 second). Correct order. No named covering test."
+ "notes": "Rule: step 4 'subscript evaluation' precedes step 7 'reference modification' (cite.py --check 14.6.4 -> OK). Probe E:\\Temp\\claude\\E--COBOL\\a700c052-f9e4-4942-84ff-a13c7505d6ec\\scratchpad\\adj-d1\\out\\probe\\iid\\iid3.cob: MOVE E(FUNCTION CTR)(FUNCTION CTR:1) TO X with E = abcd/efgh/ijkl and CTR incrementing an EXTERNAL K from 0 -> X='b', K=2 (subscript 1 evaluated first, refmod start 2 second). Correct order. No named covering test. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/OperandText.cs (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name) retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Roslyn/PlaceRenderer.cs (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }

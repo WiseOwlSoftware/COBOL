@@ -3,8 +3,14 @@
       *> rules: [1985-GR-VI.4.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
+      *> kb/Work PB6904 (review R1-4): the native character set is
+      *> "The implementor-defined character set" (§1985:III.2 p179),
+      *> and a CLASS THRU phrase names "the contiguous characters in
+      *> the native character set" between its two literals
+      *> (§1985:VI.4.5.4 GR10), so only those two end characters are
+      *> in the class for certain and no character is outside it for
+      *> certain. The class tests here read only end characters.
       *> §1985:VI.4.5.4 GR1 - every clause of the container's
       *>   SPECIAL-NAMES paragraph applies to the contained program
       *>   G85F0604I (which has no SPECIAL-NAMES of its own), and the
@@ -46,8 +52,7 @@
        WORKING-STORAGE SECTION.
        01  WS-E   PIC Z9,99.
        01  WS-ED  PIC ##.##9,99.
-       01  WS-X   PIC X(4) VALUE "1A9F".
-       01  WS-Y   PIC X(4) VALUE "1G9F".
+       01  WS-X   PIC X(4) VALUE "0A9F".
        01  WS-S   PIC X(3).
        PROCEDURE DIVISION.
        P-INNER.
@@ -56,13 +61,9 @@
            MOVE 1234,5 TO WS-ED.
            DISPLAY "CUR=" WS-ED.
            IF WS-X IS HEXDIG
-               DISPLAY "CLASS 1A9F=YES"
+               DISPLAY "CLASS 0A9F=YES"
            ELSE
-               DISPLAY "CLASS 1A9F=NO".
-           IF WS-Y IS HEXDIG
-               DISPLAY "CLASS 1G9F=YES"
-           ELSE
-               DISPLAY "CLASS 1G9F=NO".
+               DISPLAY "CLASS 0A9F=NO".
            MOVE ALL STAR TO WS-S.
            DISPLAY "SYM=" WS-S.
            SET SW1 TO ON.

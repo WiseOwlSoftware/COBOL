@@ -1,30 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-/// <summary>One <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive toggle (ISO/IEC 1989:2023 §2023:7.3.23), anchored to its
-/// 1-based line in the FINAL preprocessed text — directly comparable to an ANTLR token's <c>Start.Line</c>. The
-/// compile-time <see cref="Binding.RefModZeroLengthState"/> folds these to decide whether a reference modification
-/// on a given line ALLOWS a zero-length result (§2023:8.4.3.3.4 GR5c).</summary>
-/// <param name="Line">The directive's 1-based line in the final preprocessed text. A directive applies to the
-/// text that FOLLOWS it (the <c>&gt;&gt;TURN</c> GR5 discipline); a directive occupies its own whole line after
-/// free-form normalization, so the fold is strict <c>Line &lt; siteLine</c>.</param>
-/// <param name="On">ON (zero-length allowed) vs OFF (the §2023:7.3.23.3 GR1 default — a zero-length ref-mod raises
-/// EC-BOUND-REF-MOD).</param>
-public sealed record RefModZeroLengthEvent(int Line, bool On);
-
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive stage (ISO §2023:7.3.23; greenfield-only — the legacy
-/// pipeline keeps consuming the directive via <see cref="ConditionalCompilationProcessor"/>'s
-/// <c>KnownIgnoredDirectives</c>): parses each surviving <c>&gt;&gt;REF-MOD-ZERO-LENGTH {ON | OFF}</c> line of the
-/// FINAL preprocessed text into a <see cref="RefModZeroLengthEvent"/>, edition-gates the directive (the
-/// introduction gate — §2023:7.3.23 is a COBOL-2023 addition, Annex E.3.3 item 23 — routed through the ONE
-/// <see cref="ConstructRegistry"/> so the message is single-sourced and the construct enters the version matrix),
-/// and blanks the line (line-count preserving, so every later token line number is stable — the <c>&gt;&gt;TURN</c>
-/// H3 discipline).
+/// The WiseOwl COBOL <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive stage (ISO §2023:7.3.23): parses each surviving
+/// <c>&gt;&gt;REF-MOD-ZERO-LENGTH {ON | OFF}</c> line of the FINAL preprocessed text into an
+/// <see cref="OnOffDirectiveEvent"/> and blanks the line (line-count preserving, so every later token line number is
+/// stable — the <c>&gt;&gt;TURN</c> H3 discipline). The binder's <c>OnOffDirectiveState</c> folds the timeline per
+/// reference-modification site to decide whether a zero-length result is ALLOWED there (§2023:8.4.3.3.4 GR5c); OFF,
+/// the §2023:7.3.23.3 GR1 default, raises EC-BOUND-REF-MOD. The introduction gate (§2023:7.3.23 is a COBOL-2023
+/// addition, Annex E.3.3 item 23) is the <see cref="ConstructRegistry"/> row's, asked at the directive-recognition
+/// point, so the message is single-sourced and the construct enters the version matrix.
 /// </summary>
 public static class RefModZeroLengthDirectiveProcessor
 {
@@ -34,9 +22,8 @@ public static class RefModZeroLengthDirectiveProcessor
     /// ⛔ It takes NO diagnostic channel. The introduction gate (COBOL0900, kb/Work PB725) and the OPERAND
     /// check (COBOL1911, kb/Work PB794) both fire at the ONE directive-recognition point, from the same
     /// registry row, so this stage has nothing left to report — the same removal PB725 made to four stages'
-    /// dialect parameters. Line-count preserving.</summary>
-    /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
-    /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941).</para>
-    public static DirectiveTimeline<RefModZeroLengthEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
-        OnOffDirectiveStage.Collect(lines, Keyword, Constructs.RefModZeroLength2023, (line, on) => new RefModZeroLengthEvent(line, on), stackOps);
+    /// dialect parameters. <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over
+    /// the toggles (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
+    public static DirectiveTimeline<OnOffDirectiveEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
+        OnOffDirectiveStage.Collect(lines, Keyword, Constructs.RefModZeroLength2023, stackOps);
 }

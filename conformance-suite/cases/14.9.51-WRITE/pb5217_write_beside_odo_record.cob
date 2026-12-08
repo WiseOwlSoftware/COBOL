@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.51.4-13, GR-14.9.35.4-15, GR-14.9.51.4-42]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5217 - a WRITE or REWRITE in a file one of whose record
       *> descriptions holds an OCCURS DEPENDING ON table. Every level-1
@@ -103,6 +102,7 @@
        01  L PIC 99 VALUE 10.
        01  WS-SRC PIC X(7) VALUE "0123456".
        01  WS-X8 PIC X(8) VALUE "wxyzKEY2".
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SF1.
@@ -225,6 +225,7 @@
            OPEN INPUT VF1.
            MOVE 0 TO L.
            READ VF1 AT END DISPLAY "VF EOF".
-           DISPLAY "VF " FS " " L " [" V-R9 "]".
+           MOVE L TO L-E
+           DISPLAY "VF " FS " " L-E " [" V-R9 "]".
            CLOSE VF1.
            STOP RUN.

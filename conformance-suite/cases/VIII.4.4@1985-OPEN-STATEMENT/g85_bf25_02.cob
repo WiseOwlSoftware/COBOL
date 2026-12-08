@@ -55,6 +55,7 @@
        01  MK-ST PIC XX.
        01  BG-ST PIC XX.
        01  N     PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F-MAKE.
@@ -94,4 +95,5 @@
            MOVE ALL "*" TO MK-REC.
            READ F-MAKE AT END DISPLAY "S3-END=" MK-ST.
            IF MK-ST = "00"
-               DISPLAY "S3-READ" N "=" MK-ST " [" MK-REC "]".
+               MOVE N TO N-E
+               DISPLAY "S3-READ" N-E "=" MK-ST " [" MK-REC "]".

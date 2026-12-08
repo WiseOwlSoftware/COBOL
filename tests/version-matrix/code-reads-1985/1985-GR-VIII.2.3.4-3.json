@@ -80,5 +80,12 @@
   "evidence": "Probe refute-1985-129/runs/r3a-002 (--std 85), aimed at what the reader did not try: absent OPTIONAL dynamic file OPEN INPUT 05 with a USE procedure declared on it and the USE did NOT run (05 is successful completion, §1985:VIII.1.3.4 (1)c); first READ NEXT 10 (AT END ran), second READ NEXT 46 (USE ran, a logic error not at end); CLOSE 00; re-OPEN INPUT still 05 (INPUT does not create the file); OPEN I-O of an absent OPTIONAL random file with nothing written then CLOSE: a non-OPTIONAL SELECT of the same ASSIGN opens INPUT 00 and reads 10 (the file was created, Table 1 of §1985:VIII.4.4.4 GR1); same for OPEN EXTEND then CLOSE (NE 00); OPEN EXTEND of an absent OPTIONAL sequential file with RELATIVE KEY: 05, WRITEs number 1, 2 (key set), re-EXTEND of the present file 00 and WRITE numbers 3; the file reads S1S1 S2S2 S3S3. cite.py: 'OK  §1985:VIII.2.3.4 GR3  (2.3.4 General Rules)  the text is in GR3'; 'OK  §1985:VIII.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.1c' (status 05: 'If the open mode is I-O or extend, the file has been created'); 'OK  §1985:VIII.4.4.4 GR1'. Grep of Runtime/IO for DialectBehavior/Edition: on the OPEN path only FileSharingFacility (the reader's two sites); no OPTIONAL arm by edition.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+   "digest": "9e392b35e9705ad3db1be3afca35fd619645ab4dca148213938c11e06b1b0c9a"
+  }
+ ]
 }

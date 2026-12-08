@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.4.4-14]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:XVI.3.3.4 (cite.py: OK): "If a SORT statement appears in a section that is not an independent segment"
       *> A SORT in the fixed portion whose input and output procedures lie wholly in one independent
@@ -19,6 +18,8 @@
        SD SW.
        01 SR.
           05 K PIC 9.
+       WORKING-STORAGE SECTION.
+       01  K-E PIC X.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -38,7 +39,8 @@
        OUTP SECTION 50.
        OU1.
            RETURN SW AT END GO TO OU9.
-           DISPLAY "K " K.
+           MOVE K TO K-E
+           DISPLAY "K " K-E.
            GO TO OU1.
        OU9.
            EXIT.

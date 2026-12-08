@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.16.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.16.2 (THE IF STATEMENT). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its

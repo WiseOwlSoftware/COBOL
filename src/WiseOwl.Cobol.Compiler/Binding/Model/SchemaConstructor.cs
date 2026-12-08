@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// ⛔ THE POSITIONAL HALF OF THE REPOSITORY SCHEMA, READ FROM ITS ONE STATEMENT (kb/Work PB6295; DESIGN-external-repository §6,
 /// §6.2): a schema attribute's single constructor. Each constructor parameter initializes the get-only property of the same name
 /// (its first letter upper-cased: <c>externalizedName</c> is <see cref="CobolUnitAttribute.ExternalizedName"/>), so the writer
-/// (<c>RepositoryAttributeRenderer</c>) and the reader (<c>RepositoryReader</c>) name a positional argument by that
+/// (<c>RepositoryAttributes</c>) and the reader (<c>RepositoryReader</c>) name a positional argument by that
 /// PROPERTY (<c>nameof</c>), and its position comes from here, never from an index literal on either side. A constructor whose
 /// parameters are reordered, renamed or retyped therefore moves both halves with it, or fails the compilation that writes the
 /// attribute. <c>RepositorySchemaDriftTests</c> holds the name correspondence and that both halves name every parameter; the

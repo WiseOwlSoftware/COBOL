@@ -5,6 +5,17 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD returns "the
+      *> ordinal position of argument-1 in the collating sequence for
+      *> the program" (§1989:A.2.31.4 RV1). No portable program
+      *> observes the expected lines, so the test stays out of the
+      *> portable suite and WiseOwl alone runs it.
       *> kb/Work PB5162 - the 1989 ORD function asks for CLASS
       *> alphanumeric, which holds the numeric edited category.
       *>
@@ -30,15 +41,19 @@
        01 Z1 PIC Z.
        01 Z2 PIC *.
        01 Z3 PIC Z.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 7 TO Z1.
            MOVE 0 TO Z2.
            MOVE 0 TO Z3.
            COMPUTE N = FUNCTION ORD (Z1).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            COMPUTE N = FUNCTION ORD (Z2).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            COMPUTE N = FUNCTION ORD (Z3).
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.

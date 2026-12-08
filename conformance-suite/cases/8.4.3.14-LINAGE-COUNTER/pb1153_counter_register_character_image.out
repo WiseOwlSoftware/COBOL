@@ -1,5 +1,5 @@
-LNC=02
-LNC-OF=02
+LNC= 2
+LNC-OF= 2
 LNC-MOVE=[02  ]
 LNC-STRING=[L02                 ]
 LNC-REL=EQ

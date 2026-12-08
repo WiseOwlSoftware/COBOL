@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.9.4-9, 1985-GR-VIII.4.9.4-15]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.9.4 GR9 - control after a relative WRITE follows
       *> the INVALID KEY / NOT INVALID KEY phrases (§1985:VIII.1.3.5):

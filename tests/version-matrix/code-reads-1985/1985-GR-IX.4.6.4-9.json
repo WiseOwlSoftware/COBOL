@@ -85,5 +85,12 @@
   "evidence": "Probe refute-1985-099/src/r1.cob (run r1-001, --std 85): dynamic-access indexed file, RECORD VARYING 6 TO 13 with NO DEPENDING ON, two 01s (an ODO record R-A and a 6-char R-B), unique alternate key. REWRITE R-B FROM WS6 (shorter second record description + FROM) -> 00; REWRITE R-A with ODO count changed 7->3 -> 00; REWRITE R-A FROM WS13 with the area's key different from the last READ (dynamic: replaced by the FROM image's prime key K003) -> 00; duplicate unique alternate -> RW4-INVALID 22. A second SELECT on the same physical file (sequential, DEPENDING ON RL2) after CLOSE read 'CHK=00 06 [K001Q0] / 09 [K002B3XYZ] / 13 [K003R7MNOPQRS]': each released record at the length of the record-name/FROM image, the 22 released nothing. c2.cob (c2-001): REWRITE FILE X FROM W-REC refused COBOL0900 at 85 (the 2002 FILE phrase); reader's edarm_c5 already shows WITH LOCK refused. c1.cob (c1-001): REWRITE with both INVALID/NOT INVALID KEY and END-REWRITE in the 1985 format -> RW-OK 00. IndexedConnector.cs#Rewrite reads no edition (grep IsActive(DialectBehavior over Runtime/IO: only 445/580 in IndexedConnector, both READ). cite.py: 'OK  §1985:IX.4.6.4 GR9  (4.6.4 General Rules)  the text is in GR9'; 'OK  §1985:IX.4.6.4 GR3  (4.6.4 General Rules)  the text is in GR3' (level 2: size may differ).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite",
+   "digest": "41255a025d37495cd89d4fee71a51d284d55eea36247e30f35b55336a00117fc"
+  }
+ ]
 }

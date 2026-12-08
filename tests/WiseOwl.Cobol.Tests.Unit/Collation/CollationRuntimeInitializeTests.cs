@@ -13,9 +13,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// <c>Initialize</c> because another caller is mid-way — reads the cache configuration the environment named, never
 /// the compiled-in default. Before the fix the latch was a <c>CompareExchange</c> taken BEFORE the work, so the losers
 /// of a race returned at once and read <see cref="CacheConfig.Default"/> (8,192 keys) instead of
-/// <c>COBOL_COLLATION_CACHE</c> (stale in ~69 % of trials of 32 concurrent run-unit constructions).
+/// <c>WISEOWL_COBOL_COLLATION_CACHE</c> (stale in ~69 % of trials of 32 concurrent run-unit constructions).
 /// </summary>
-[Collection("process-globals")]   // mutates COBOL_COLLATION_CACHE, CollationKeyCache.DefaultConfig and the one-shot latch (restored in a finally)
+[Collection("process-globals")]   // mutates WISEOWL_COBOL_COLLATION_CACHE, CollationKeyCache.DefaultConfig and the one-shot latch (restored in a finally)
 public sealed class CollationRuntimeInitializeTests
 {
     private const int ConfiguredSize = 777;      // distinguishable from CacheConfig.Default.MaxEntries (8192)

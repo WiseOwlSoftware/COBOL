@@ -24,6 +24,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (EC-LOCALE-MISSING / EC-LOCALE-INVALID). The ONE EC-LOCALE-SIZE raise site in the compiler is
 /// <see cref="Format"/>'s r14 b) branch.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public static class CobolLocaleEdit
 {
     /// <summary>The compile-time shape of a format-2 picture (parsed from the canonical character-string —
@@ -83,6 +84,7 @@ public static class CobolLocaleEdit
     /// <param name="localeTag">locale-name-1's L1-normalized tag, or null for the current LC_MONETARY locale.</param>
     /// <param name="size">integer-1 — the item's character positions (§2023:13.18.40.4 GR17).</param>
     /// <param name="blankWhenZero">The BLANK WHEN ZERO clause (r10).</param>
+    [GeneratedCodeCallable]
     public static string Format(Int128 unscaled, int valueScale, string picture, string? localeTag, int size,
         bool blankWhenZero = false)
     {
@@ -192,6 +194,7 @@ public static class CobolLocaleEdit
     /// CAPACITY — EC-SIZE-TRUNCATION under EC checking) is DISTINCT from EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b's
     /// CHARACTER truncation in the layout's move into the SIZE-declared item): both can arise on one store, and a
     /// capacity-clean value can still lose a currency character to a small SIZE — Format raises that one.</summary>
+    [GeneratedCodeCallable]
     public static bool TryFormat(Int128 unscaled, int valueScale, string picture, string? localeTag, int size,
         out string edited, bool blankWhenZero = false)
     {
@@ -235,6 +238,7 @@ public static class CobolLocaleEdit
     /// would silently swallow the r4 condition. The returned value is unscaled at the PICTURE's scale
     /// (digits right of '.'), which the caller knows statically; "which may be signed" (GR6 d 1) — negative only
     /// when the picture has a '+', since <see cref="Format"/> can never have written a negative layout otherwise.</summary>
+    [GeneratedCodeCallable]
     public static Int128 DeEdit(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {
         var p = Parse(picture);

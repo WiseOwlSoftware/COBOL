@@ -39,50 +39,57 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// where a single traversal belongs. Riding <see cref="CursorFollowingVisitor"/> means the diagnostic cursor
 /// follows the walk, so the position comes from the same mechanism every other pass uses.</para>
 /// </summary>
-internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo edition) : CursorFollowingVisitor(sink)
+internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo edition) : IRuleWalkParticipant
 {
-    /// <summary>Screen every text of the group (<see cref="GroupBindContext.Texts"/>: the written tree and the text of each expansion of a
-    /// skeleton read from the repository, kb/Work PB4483) for §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4 invalid symbol pairs.</summary>
-    internal static void Run(GroupBindContext group, IDiagnosticSink sink, EditionInfo edition)
+    private IDiagnosticSink Sink { get; } = sink;
+
+    /// <summary>The screen of §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4 invalid symbol pairs, for the fused post-bind walk of every text of the
+    /// group (<see cref="GroupBindContext.Texts"/>: the written tree and the text of each expansion of a skeleton read from the repository,
+    /// kb/Work PB4483, PB6816).</summary>
+    internal static ExpressionFormationPass For(EditionContext edition) => new(edition, edition.Edition);
+
+    public void Register(FusedRuleWalk.RuleSetBuilder rules)
     {
-        var pass = new ExpressionFormationPass(sink, edition);
-        foreach (var text in group.Texts) pass.VisitPositioned(text);
+        rules.On<CobolParserCore.UnaryExpressionContext>(OnUnaryExpression);
+        rules.On<CobolParserCore.BooleanFactorContext>(OnBooleanFactor);
+        rules.On<CobolParserCore.BooleanShiftSuffixContext>(OnBooleanShiftSuffix);
+        rules.On<CobolParserCore.DataReferenceContext>(OnDataReference);
     }
 
     /// <summary>§2023:8.8.1.2 Table 3, row "Unary + or −" × column "Unary + or −" = '—'.</summary>
-    public override object? VisitUnaryExpression(CobolParserCore.UnaryExpressionContext ctx)
+    private bool OnUnaryExpression(CobolParserCore.UnaryExpressionContext ctx)
     {
         if (ArithmeticFormationRules.StackedUnarySign(ctx) is { } sign)
         {
             using var _ = Sink.At(sign);
             Report(ArithmeticFormationRules.StackedUnaryMessage(edition));
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     /// <summary>§2023:8.8.2 Table 4, row "B-NOT" × column "B-NOT" = '—'. The grammar comment above
     /// <c>booleanExpression</c> used to assert that "the tiers enforce the formation rules 1–3 + Table 4 adjacency
     /// STRUCTURALLY"; that was true of every cell but this one, and a green-looking claim held the gap open.</summary>
-    public override object? VisitBooleanFactor(CobolParserCore.BooleanFactorContext ctx)
+    private bool OnBooleanFactor(CobolParserCore.BooleanFactorContext ctx)
     {
         if (ArithmeticFormationRules.StackedNot(ctx) is { } not)
         {
             using var _ = Sink.At(not);
             Report(ArithmeticFormationRules.StackedNotMessage);
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     /// <summary>§2023:8.8.2 Table 4, row "B-SHIFT-L … B-SHIFT-RC": only "Identifier or literal" is permissible next —
     /// rule 5's integer operand (kb/Work PB1370 / PB1413).</summary>
-    public override object? VisitBooleanShiftSuffix(CobolParserCore.BooleanShiftSuffixContext ctx)
+    private bool OnBooleanShiftSuffix(CobolParserCore.BooleanShiftSuffixContext ctx)
     {
         if (ArithmeticFormationRules.ShiftCountNotSoleOperand(ctx) is { } count)
         {
             using var _ = Sink.At(count);
             Report(ArithmeticFormationRules.ShiftCountMessage(ctx));
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     /// <summary>The IDENTIFIER's formation order (kb/Work PB1455, PB1426): every qualifier precedes the subscripts —
@@ -94,7 +101,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     /// parse tree, for the reason this pass exists: a check at each consumer of <c>dataReference</c> would be a
     /// hand-maintained list of some thirty sites. No edition prints the interleaving, so there is no permissive arm.
     /// Nested references (a subscript's own identifier, a reference modifier's expression) are reached by the walk.</summary>
-    public override object? VisitDataReference(CobolParserCore.DataReferenceContext ctx)
+    private bool OnDataReference(CobolParserCore.DataReferenceContext ctx)
     {
         if (QualifierAfterSuffix(ctx) is { } q)
         {
@@ -102,7 +109,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
             ReportSuffixBeforeQualifier($"{q.GetChild(0).GetText()} {q.GetChild(1).GetText()}",
                 ctx.cobolWord()?.GetText());
         }
-        return base.VisitChildren(ctx);
+        return true;
     }
 
     private void ReportSuffixBeforeQualifier(string qualifier, string? head) => Sink.Report(new EditionDiagnostic(

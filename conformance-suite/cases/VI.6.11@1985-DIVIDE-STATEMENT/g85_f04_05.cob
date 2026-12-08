@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.11.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.11.4 GR9 - "Additional rules and explanations relative
       *> to this statement are given under the appropriate paragraphs"
@@ -16,7 +15,7 @@
       *> 6.7 ("increased by one in the low-order position whenever the most
       *> significant digit of the excess is greater than or equal to
       *> five"); the results for A and C are stored as if no size error
-      *> occurred (§1985:VI.6.4.2 GR3, §1985:VI.6.4.6 GR2 left to right)
+      *> occurred (§1985:VI.6.4.2 p2, §1985:VI.6.4.6 GR2 left to right)
       *> and the ON SIZE ERROR branch runs once after all are done. S1/S2:
       *> END-DIVIDE ends the statement inside an IF (Scope of Statements),
       *> so the DISPLAY after it belongs to the IF: S1 takes NOT ON SIZE
@@ -33,25 +32,31 @@
        01  B   PIC 99 VALUE 50.
        01  G-C.
            05  C   PIC 999V9 VALUE 2.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE D INTO A B C ROUNDED
                ON SIZE ERROR DISPLAY "M SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "M NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "M " A " " B " " G-C.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "M " A-E " " B-E " " G-C.
            IF A > 0
                DIVIDE 2 INTO A
                    ON SIZE ERROR DISPLAY "S1 SIZE ERROR"
                    NOT ON SIZE ERROR DISPLAY "S1 NO SIZE ERROR"
                END-DIVIDE
-               DISPLAY "S1 AFTER " A
+               MOVE A TO A-E
+               DISPLAY "S1 AFTER " A-E
            END-IF.
            IF A > 0
                DIVIDE ZR INTO A
                    ON SIZE ERROR DISPLAY "S2 SIZE ERROR"
                    NOT ON SIZE ERROR DISPLAY "S2 NO SIZE ERROR"
                END-DIVIDE
-               DISPLAY "S2 AFTER " A
+               MOVE A TO A-E
+               DISPLAY "S2 AFTER " A-E
            END-IF.
            STOP RUN.

@@ -4,7 +4,6 @@
       *>    GR-14.9.48.4-12, GR-14.9.48.4-13]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB979 - UNSTRING's receiving areas, stored "according to the rules for the MOVE
       *> statement" (ISO 14.9.48.4 GR11 c) and examined over "the size of the current receiving area"
@@ -15,13 +14,13 @@
       *>      3 then 2 ("ABC", "DE"); "FGHIJ" is unexamined with every area acted upon: GR15 b) overflow.
       *>      -> R = "*ABC*DE*", OVF.
       *> RM2  WITH POINTER P = 4 INTO R(1:4) - four characters from position 4 ("DEFG"); GR13 leaves
-      *>      P = 4 + 4 = 8; "HIJ" remains: overflow. -> R = "DEFG*DE*", P = 08, OVF.
+      *>      P = 4 + 4 = 8; "HIJ" remains: overflow. -> R = "DEFG*DE*", P = 8, OVF.
       *> RM3  DELIMITED BY "," INTO R(2:3) over "HELLO,X" - "HELLO" moved into a 3-position unique item
       *>      (8.4.3.3.4 GR6) by the alphanumeric MOVE: truncated on the right -> R = "DHEL*DE*".
       *> SEP  N2 PIC S9(3) SIGN LEADING SEPARATE over "1234567": GR11 b) "one less than the size" -> 3
       *>      characters, "123" -> +123; X3 takes the next 3, "456"; "7" remains: overflow.
       *> GR8  "12,,34" DELIMITED BY "," INTO N1 N3 N4 A1 (N3 = 999, A1 = "XXX" before): two contiguous
-      *>      delimiters ZERO-fill a numeric receiver and N4 takes "34" -> 012 000 034; A1 is not acted
+      *>      delimiters ZERO-fill a numeric receiver and N4 takes "34" -> 12 0 34; A1 is not acted
       *>      upon (the sender is exhausted, GR11 g) and keeps "XXX".
       *> GR8A the same into A2 A3 AJ (A3 = "YYY" before) -> A2 "12 ", A3 spaces (GR8), AJ JUSTIFIED
       *>      RIGHT right-aligns "34" (14.9.25.4 GR6 c) -> "   34".
@@ -52,6 +51,11 @@
        01 G.
           05 G1 PIC X(2).
           05 G2 PIC X(3).
+       01  P-E PIC Z9.
+       01  N2-E PIC +999.
+       01  N1-E PIC ZZ9.
+       01  N3-E PIC ZZ9.
+       01  N4-E PIC ZZ9.
        PROCEDURE DIVISION.
        PB4305-LEAD.
            UNSTRING S INTO R(2:3) R(6:2)
@@ -59,16 +63,25 @@
                NOT ON OVERFLOW DISPLAY "RM1  [" R "] NO-OVF"
            END-UNSTRING
            UNSTRING S INTO R(1:4) WITH POINTER P
-               ON OVERFLOW DISPLAY "RM2  [" R "] " P " OVF"
-               NOT ON OVERFLOW DISPLAY "RM2  [" R "] " P " NO-OVF"
+               ON OVERFLOW
+               MOVE P TO P-E
+               DISPLAY "RM2  [" R "] " P-E " OVF"
+               NOT ON OVERFLOW
+               MOVE P TO P-E
+               DISPLAY "RM2  [" R "] " P-E " NO-OVF"
            END-UNSTRING
            UNSTRING S2 DELIMITED BY "," INTO R(2:3)
            DISPLAY "RM3  [" R "]"
            UNSTRING S3 INTO N2 X3
-               ON OVERFLOW DISPLAY "SEP  " N2 " [" X3 "] OVF"
+               ON OVERFLOW
+               MOVE N2 TO N2-E
+               DISPLAY "SEP  " N2-E " [" X3 "] OVF"
            END-UNSTRING
            UNSTRING S4 DELIMITED BY "," INTO N1 N3 N4 A1
-           DISPLAY "GR8  " N1 " " N3 " " N4 " [" A1 "]"
+           MOVE N1 TO N1-E
+           MOVE N3 TO N3-E
+           MOVE N4 TO N4-E
+           DISPLAY "GR8  " N1-E " " N3-E " " N4-E " [" A1 "]"
            UNSTRING S4 DELIMITED BY "," INTO A2 A3 AJ
            DISPLAY "GR8A [" A2 "] [" A3 "] [" AJ "]"
            UNSTRING S5 DELIMITED BY ";" INTO A2 DELIMITER IN R(8:1)

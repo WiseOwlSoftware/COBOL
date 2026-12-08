@@ -1,0 +1,35 @@
+# THE BASE-LIBRARY MEMBERS A CONVERTED FAMILY NAMES IN THE EMIT TREE (kb/Work PB6872; DESIGN-emit-tree.md section 4, "The runtime catalogue").
+# One canonical signature a line, the grammar of src/WiseOwl.Cobol.Backend.Cil/Catalog/base-library.members.txt (WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader's).
+# WiseOwl.Cobol.Compiler.SourceGen (RuntimeMembersGenerator) resolves each line against the Lowering compilation's references and writes it into RuntimeRefs
+# beside the runtime's [GeneratedCodeCallable] members, so a line naming a member no reference defines is a build error. RuntimeRefsDriftTests holds each
+# reference against the base library by reflection. Every line here is also a line of the CIL catalogue's list, which the IL printers resolve.
+#
+# The numeric MOVE (Verbs/NumericMove.cs): a long value enters CobolNum.Store's Int128 parameter through Int128's implicit operator, and the Int128 the store
+# returns narrows to a long carrier through its explicit operator (the conversions the text left to C#, written explicit where B2 requires it). An unsigned
+# 8-byte binary item's ulong crosses the same two ways; a literal past 18 digits is Int128.Parse of its digits (EmitText.IntLiteralCore's text).
+static ~[System.Runtime]System.Int128::op_Implicit(i8)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Implicit(u8)~[System.Runtime]System.Int128
+static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)i8
+static ~[System.Runtime]System.Int128::op_Explicit(~[System.Runtime]System.Int128)u8
+static ~[System.Runtime]System.Int128::Parse(string)~[System.Runtime]System.Int128
+#
+# DISPLAY (Verbs/DisplayNodes.cs, kb/Work PB6892): the standard display device is Console.Write or WriteLine of the operands' concatenated characters, and a
+# mnemonic bound to SYSERR writes the standard-error stream, Console.Error's TextWriter (§2023:14.9.11.3 SR2; with no UPON phrase the standard display device, §2023:14.9.11.4 GR8).
+# STOP literal (Verbs/TerminationNodes.cs, kb/Work PB6893): the X3.23-1985 operator message is one line written to the standard error stream
+# (the text's global::System.Console.Error.WriteLine(literal)), Console.Error's TextWriter::WriteLine below.
+static [System.Console]System.Console::get_Error()[System.Runtime]System.IO.TextWriter
+static [System.Console]System.Console::Write(string)void
+static [System.Console]System.Console::WriteLine(string)void
+instance [System.Runtime]System.IO.TextWriter::Write(string)void
+instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
+#
+# The program shell's dispatcher (kb/Work PB6906): the I-O hook's status class test reads the status's length and its first character (Verbs/IoStatusClass.cs), and
+# the USE re-entrancy diagnostic names the declarative's number (DispatchEmitter.RunUseBody), as the text's `"…" + __id + "…"` did.
+instance [System.Runtime]System.String::get_Chars(i4)char
+instance [System.Runtime]System.String::get_Length()i4
+instance [System.Runtime]System.Int32::ToString()string
+#
+# The USE selection tiers (UseTierEmitter, kb/Work PB6908): an object's file key is a field, so its case is a guard comparing the file name to it, and the
+# open-mode tier's outward walk excepts the files a non-GLOBAL USE names; string's == and != are the operator methods C# binds.
+static [System.Runtime]System.String::op_Equality(string,string)bool
+static [System.Runtime]System.String::op_Inequality(string,string)bool

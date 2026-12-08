@@ -87,5 +87,32 @@
   "evidence": "Attacked what the reader's probes left out: a phrase that is present but does NOT take precedence, a file in no mode, and successful statuses. Probe r5_use.cob at --std 85 (runs/r5_use-001), relative files: READ NEXT AT END on a file open OUTPUT -> '  U-OUT 47', AT END not run; random READ INVALID KEY in output mode -> '  U-OUT 47', INVALID KEY not run; WRITE INVALID KEY in input mode -> '  U-IN 48'; DELETE and REWRITE INVALID KEY in input mode -> '  U-IN 49' each; START with no phrase in I-O mode -> '  U-IO 23'; OPEN INPUT of an absent OPTIONAL file -> 05, no USE, then READ AT END 10 with the AT END taken; CLOSE of a never-opened file -> 42 and no mode declarative; READ AT END of a file opened OUTPUT and closed -> 47, neither AT END nor any mode declarative (the file is open in no mode). Each matches GR5 a-d and the precedence clause. cite.py: 'OK  §1985:VIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5'; 'OK  §1985:VIII.4.8.4 GR5b  (4.8.4 General Rules)  the text is in GR5b'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers",
+   "to": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers",
+   "digest": "70ce0542cb7865a9e76f64be0bc4a389cc9ab916c8268d453a920747e2af8304"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+   "to": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+   "digest": "2fc40d98175bd834d84b5d7015a59de41421951db76264e2dc41d5099310551e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+   "digest": "86d4a468f975fa5c60cc7d1bb1a9543aa8b6e91855e16d6d2b7a4b7224adeaae"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitRead",
+   "digest": "8eefa8a06ae3f587d1d330c5bebd3abedacee2e0a1ab801ac802e9dcdffb8a9e"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+   "digest": "a05bb9f5683071f2f4d7278148a955d242ac7180812904d1981b786911e7df25"
+  }
+ ]
 }

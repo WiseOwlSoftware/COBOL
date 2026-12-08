@@ -69,5 +69,12 @@
   "evidence": "r3two.cob (runs/r3two-001, --std 85): one file holding two reports (REPORTS ARE PA PB), one OPEN OUTPUT, INITIATE PA PB: 'PA LC 02 / PB LC 01', file 'PA PB PA'; then CLOSE, OPEN EXTEND (00), INITIATE PB appends 'PB' (file 'PA PB PA PB'). After a FAILED OPEN EXTEND of an absent non-OPTIONAL report file (35), INITIATE and GENERATE ran without corrupting the run ('AFTER GENERATE ON UNOPENED 35'), an outcome 1985 leaves undefined (XIII.4.5.4 GR2). cite.py: 'OK  §1985:XIII.4.5.4 GR3 ... the text is in GR3'. GR3 is a constraint on the program; every legal order works.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitOpen",
+   "digest": "aab6fd1cdc8595b5d7891a753a269092f7460e4e13a808d429eb5eb7e7dd4f4c"
+  }
+ ]
 }

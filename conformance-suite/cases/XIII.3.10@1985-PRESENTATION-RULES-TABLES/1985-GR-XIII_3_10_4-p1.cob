@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.4-p1, 1985-GR-XIII.3.10.4-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.4 p1; §1985:XIII.3.10.4 p2 (PRESENTATION RULES
       *> TABLES). An output test: the program must translate and run at
@@ -26,6 +25,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
        01  WS-PC PIC 99.
+       01  WS-PC-E PIC Z9.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -70,4 +71,6 @@
        SHOW.
            MOVE LINE-COUNTER TO WS-LC.
            MOVE PAGE-COUNTER TO WS-PC.
-           DISPLAY "PAGE " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "PAGE " WS-PC-E " LC " WS-LC-E.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.3.4 GR2 - no SOURCE-COMPUTER paragraph anywhere: the
       *> Configuration Section holds only OBJECT-COMPUTER, and the
@@ -20,9 +19,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 2.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY "NO SOURCE-COMPUTER " N.
+           MOVE N TO N-E
+           DISPLAY "NO SOURCE-COMPUTER " N-E.
            CALL "G85F05C3".
            STOP RUN.
        IDENTIFICATION DIVISION.

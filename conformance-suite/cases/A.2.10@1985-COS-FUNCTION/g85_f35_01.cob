@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.10.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.10.3 AR1 - "Argument-1 must be class numeric." The
       *> permitted form: COS takes a numeric argument, and

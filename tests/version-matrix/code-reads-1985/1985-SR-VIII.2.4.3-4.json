@@ -2,56 +2,44 @@
  "rule-id": "1985-SR-VIII.2.4.3-4",
  "rule-digest": "a2cabc116575",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-065",
+  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
+  "slice": "1985-r75-a",
   "sources": {
-   "reader": "66f332126c0c206103e030806e532fcfacdaf4b7490128589ff01dd02a46e1c6",
-   "refuter": "f825c12005b3e32f1ec902150273b86d6da02878634e3a8cde542efec0612be3"
+   "reader": "73775c0fc94d3cdea2332e11b62218f6646dba374d9b0d9271a45db8099ad2c2",
+   "refuter": "91375d53277b5f59769c893aac8537bbd7bf7fa8912eea01c0101be70cde4e9b"
   },
   "imported": {
-   "reader": "f85ab49d13d55c06bcb63046588ae7b87cb9579fd7540e15342ce8b91c5d4480",
-   "refuter": "60441f18fbdc272236b33c78de357db28a19dd33fe94d02712733b1a5b2a9650"
+   "reader": "1aca4a1f0f8d6a843704e992a559265883f2a7c16d2e89fd2fb6cf16e04e8b88",
+   "refuter": "6b577e1317aa698bb01243ae9925f4e423486494dec11dcf26a7a9b3a2e55e03"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VIII.2.4.3-4",
   "verdict": "CONFORMS",
-  "requirement": "A relative file named in the USING or GIVING phrase of a SORT or MERGE must not be described ACCESS MODE IS RANDOM (all four positions are refused); SEQUENTIAL and DYNAMIC relative files are legal there and must work.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortMapIoFiles",
-  "edition-consulted": [],
-  "edition-search": "grep DialectLevel in SortBinder.cs: the only hit is line 517 (rangeFailsStatement, the record-size screen), not SortMapIoFiles; the RANDOM test reads FileModel.AccessMode with no edition switch.",
+  "requirement": "At 1985 a relative file whose ACCESS MODE clause says RANDOM must be refused when its file-name appears in the USING or the GIVING phrase of a SORT or a MERGE statement (all four positions), while a relative file with SEQUENTIAL (written or implied) or DYNAMIC access is accepted there.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindSort; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+    "switches": "only the COBOL1757 message wording and citation (Edition.Cite / Edition.CiteRule: §1985:VIII.2.4.3 SR4 for a relative file, §1985:IX.2.4.3 SR1 for an indexed one); the FileAccessMode.Random test is edition-blind",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses use indexed files; relative files in all four positions, and the legal DYNAMIC and SEQUENTIAL relative files running through SORT, were not exercised",
+  "witnesses-cover": "part: the three witnesses cover MERGE USING, SORT USING and SORT GIVING; MERGE GIVING and the accepted SEQUENTIAL/DYNAMIC relative forms are not exercised by them",
   "probes": [
    {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p6a.cob (run p6a-001; at 2023 p6a-002)",
-    "printed": "COBOL1757 SORT USING/GIVING file 'RLA' is described with ACCESS MODE IS RANDOM (same at 2023)",
-    "expected": "refused: SORT USING a RANDOM relative file"
-   },
-   {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p6b.cob (run p6b-001)",
-    "printed": "COBOL1757 ... 'RLA' ... ACCESS MODE IS RANDOM",
-    "expected": "refused: SORT GIVING"
-   },
-   {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p6c.cob (run p6c-001)",
-    "printed": "COBOL1757 MERGE USING/GIVING file 'RLA' ... RANDOM",
-    "expected": "refused: MERGE USING"
-   },
-   {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p6d.cob (run p6d-002)",
-    "printed": "COBOL1757 MERGE USING/GIVING file 'RLA' ... RANDOM",
-    "expected": "refused: MERGE GIVING"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c5-refuse.cob",
+    "printed": "COBOL1757 ... is described with ACCESS MODE IS RANDOM ... (§1985:VIII.2.4.3 SR4) for SORT USING, SORT GIVING, MERGE USING and MERGE GIVING (four statements, four errors)",
+    "expected": "each of the four refused by SR4"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-065/src/p6e.cob (run p6e-001)",
-    "printed": "1=AAtwo / 2=BBthr / 3=CCone / D1=CCone",
-    "expected": "DYNAMIC relative USING and SEQUENTIAL relative GIVING, then the reverse, sort correctly"
+    "file": "E:/COBOL-coord/scratch/reread-1985-r75/out/work-1985-r75-a/src/c5-accept.cob",
+    "printed": "Q[CCC     ] Q[BBB     ] Q[AAA     ] exit 0",
+    "expected": "a DYNAMIC relative file as SORT USING, a SEQUENTIAL relative file as GIVING and then USING, an implied-SEQUENTIAL relative file as GIVING: accepted, and the records come back in descending order"
    }
   ],
   "citations": [
@@ -60,7 +48,7 @@
     "check": "OK  §1985:VIII.2.4.3 SR4  (2.4.3 Syntax Rules)  the text is in SR4"
    }
   ],
-  "notes": "SortMapIoFiles refuses any USING or GIVING file whose AccessMode is Random, for both verbs and both phrases, with no edition switch, and 1985's rule is the same as §2023:12.4.5.5.2 SR1. Relative files run through SORT in both directions. The check lives on the statement, so a RANDOM file that no SORT/MERGE names is correctly left alone.",
+  "notes": "SortMapIoFiles is the one mapper for USING and GIVING of both verbs, and it refuses any FD file whose access mode is RANDOM after ResolveFile and the SD screen. The edition only chooses the message text; the 1985 citation it prints is this rule.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -73,8 +61,8 @@
  "refuter": {
   "rule-id": "1985-SR-VIII.2.4.3-4",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "Read §1985:XI.4.4.2: USING and GIVING both take a list of file names. Probe r6a at --std 85: the RANDOM relative file last in a SORT USING list, last in a SORT GIVING list, last in a MERGE USING list, and last in a MERGE GIVING list were each refused COBOL1757; the SEQUENTIAL, default and DYNAMIC relative files in the same lists drew no finding. r6b: a contained program SORTing a GLOBAL RANDOM relative file of its container was refused COBOL1757. cite.py: OK §1985:VIII.2.4.3 SR4 (2.4.3 Syntax Rules) the text is in SR4.",
+  "classes": "b,c,e",
+  "evidence": "Read SortMergePhraseBinder.cs#SortMapIoFiles at 3a9a10a454: one mapper for SORT/MERGE USING and GIVING; it tests FileModel.AccessMode == Random after ResolveFile and the SD screen; the edition selects only message text and citation (Edition.Cite/CiteRule). Probe r3-random.cob --std 85 --compile-only, aimed at forms the reader did not try: a relative file written 'ACCESS RANDOM' (MODE and IS omitted) in a GLOBAL FD, named in MERGE USING inside a contained program, and a relative EXTERNAL file 'ACCESS MODE RANDOM' as SORT GIVING -> two COBOL1757 'described with ACCESS MODE IS RANDOM ... (§1985:VIII.2.4.3 SR4)' at lines 31 and 51. Reader covered all four USING/GIVING positions refused and SEQUENTIAL/implied/DYNAMIC accepted at run time. cite.py: OK  §1985:VIII.2.4.3 SR4  (2.4.3 Syntax Rules)  the text is in SR4.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.4.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.4.4 GR6 - no PROGRAM COLLATING SEQUENCE clause, so
       *> the program collating sequence is the native one: "If the

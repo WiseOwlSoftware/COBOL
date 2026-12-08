@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.7-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1003. The legal side of
       *>   pb1003-page-heading-on-first-detail-85: the page heading after
@@ -30,6 +29,7 @@
        FD PF1 REPORT IS R1.
        WORKING-STORAGE SECTION.
        01 WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD R1 PAGE LIMIT IS 12 LINES HEADING 2 FIRST DETAIL 5
            LAST DETAIL 9 FOOTING 9.
@@ -45,12 +45,14 @@
            USE BEFORE REPORTING PHG.
        PH-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE PH " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH " WS-LC-E.
        DE-USE SECTION.
            USE BEFORE REPORTING D1.
        DE-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE DE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE DE " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        P0.
@@ -59,6 +61,7 @@
            GENERATE D1.
            TERMINATE R1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "AFTER TERMINATE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER TERMINATE " WS-LC-E.
            CLOSE PF1.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3, GR-13.18.27.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.4.6.2.1 - a name duplicated across nested programs
       *> names the item of the NEAREST source element that declares
@@ -101,6 +100,7 @@
           05 LC PIC X VALUE "L".
              88 C VALUE "Q".
        01 IX PIC 9 VALUE 7.
+       01  IX-E PIC X.
        PROCEDURE DIVISION.
        P-MAIN.
            DISPLAY "I X=" X
@@ -109,7 +109,8 @@
            ELSE
                DISPLAY "I C=FALSE"
            END-IF
-           DISPLAY "I IX=" IX
+           MOVE IX TO IX-E
+           DISPLAY "I IX=" IX-E
            DISPLAY "I Y=" Y
            DISPLAY "I Z=" Z " W=" W
            DISPLAY "I XG=" X OF G

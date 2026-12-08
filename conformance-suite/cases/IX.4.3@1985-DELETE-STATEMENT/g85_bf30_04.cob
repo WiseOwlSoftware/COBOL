@@ -73,6 +73,7 @@
        01 RS PIC XX.
        01 DS PIC XX.
        01 WL PIC 9(2).
+       01  WL-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        R-ERR SECTION.
@@ -131,14 +132,16 @@
            MOVE "##K01###" TO D-REC.
            MOVE 6 TO WL.
            DELETE D RECORD INVALID KEY DISPLAY "DDEL1-IK".
-           DISPLAY "DDEL1=" DS " " D-REC "] " WL.
+           MOVE WL TO WL-E
+           DISPLAY "DDEL1=" DS " " D-REC "] " WL-E.
            READ D NEXT AT END DISPLAY "DN3-ATEND".
            DISPLAY "DN3=" DS " " D-REC.
       * Delete K03, the record at the indicator.
            MOVE "@@K03@@@" TO D-REC.
            MOVE 7 TO WL.
            DELETE D RECORD INVALID KEY DISPLAY "DDEL3-IK".
-           DISPLAY "DDEL3=" DS " " D-REC "] " WL.
+           MOVE WL TO WL-E
+           DISPLAY "DDEL3=" DS " " D-REC "] " WL-E.
            READ D NEXT AT END DISPLAY "DN4-ATEND".
            DISPLAY "DN4=" DS " " D-REC.
       * An absent key: the invalid key condition.
@@ -148,7 +151,8 @@
                INVALID KEY DISPLAY "DIK0=" DS
                NOT INVALID KEY DISPLAY "DIK0-NOT-IK"
            END-DELETE.
-           DISPLAY "DDEL0=" D-REC "] " WL.
+           MOVE WL TO WL-E
+           DISPLAY "DDEL0=" D-REC "] " WL-E.
            READ D NEXT AT END DISPLAY "DN5-ATEND".
            DISPLAY "DN5=" DS " " D-REC.
            READ D NEXT AT END DISPLAY "DEND=" DS.

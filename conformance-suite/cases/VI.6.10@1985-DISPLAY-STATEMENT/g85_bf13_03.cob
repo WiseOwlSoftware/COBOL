@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.10.4-1, 1985-GR-VI.6.10.4-4, 1985-GR-VI.6.10.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.10.4 GR1 - the operands are transferred in the order
       *> listed (line 1: literal, item, literal, item, literal).
@@ -22,9 +21,11 @@
        01  W-A                 PIC X(3) VALUE "ABC".
        01  W-N                 PIC 9(4) VALUE 42.
        01  W-B                 PIC X(5) VALUE "AB".
+       01  W-N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
-           DISPLAY "<" W-A ">" W-N "<".
+           MOVE W-N TO W-N-E
+           DISPLAY "<" W-A ">" W-N-E "<".
            DISPLAY "[" W-B "]".
            DISPLAY W-A.
            DISPLAY "X" WITH NO ADVANCING.

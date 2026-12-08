@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [TXT-16.cpy]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.1 GR14; §1985:IV.4.2.2.1.1 GR19 (COBOL Words).
       *> An output test: the program must translate and run at 85 and

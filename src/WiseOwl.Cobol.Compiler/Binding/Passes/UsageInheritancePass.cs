@@ -22,6 +22,9 @@ internal sealed class UsageInheritancePass : IDescriptionCompletion
     /// <inheritdoc/>
     public PassViews Views => PassViews.None;
 
+    /// <inheritdoc/>
+    public PassFacility Serves => PassFacility.Always;
+
     /// <summary>
     /// ⛔ THE USAGE-INHERITANCE PASS (P5.11e, DESIGN-data-model §2.7) — ISO §2023:13.18.60.4 GR1, run ONCE over the
     /// completed forest: <i>"If the USAGE clause is specified or implied at a group level, it applies only to

@@ -159,6 +159,19 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // subscript may be an arithmetic expression or an index-name, and neither has a value at data
             // bind. A REJECTED addend is skipped: its rule has already been named, and re-binding it would
             // report the same words twice under a second clause.
+            // ⛔ THE CLAUSE IS ONE OPERATION OF NATIVE OR STANDARD ARITHMETIC (§2002:8.8.1.3 names "the SUM clause"; kb/Work PB6730): decided
+            // over every addend, the rolled ones' source operands included, before any binds, so the addends bind and the emitter's
+            // addition renders under the one arithmetic.
+            var addends = s.Terms.SelectMany(t => t.Addends).Where(a => !a.Rejected).ToList();
+            s.NativeArithmetic = ctx.SumClauseArithmetic(
+                addends.Where(a => !a.Rolled).Select(a => (Antlr4.Runtime.Tree.IParseTree)a.Ctx),
+                addends.Where(a => a.Rolled).SelectMany(a => a.RolledFrom).Select(o => o.Source switch
+                {
+                    FieldReferenceSource reference => (Antlr4.Runtime.Tree.IParseTree?)reference.Ref,
+                    FieldComputeSource compute => compute.Ctx,
+                    _ => null,   // a counter, a VALUE literal: no native usage
+                }).OfType<Antlr4.Runtime.Tree.IParseTree>());
+            using var arithmetic = s.NativeArithmetic is { } native ? ctx.InOperationArithmetic(native) : (Scoped<bool>.RestoreScope?)null;
             foreach (var t in s.Terms)
                 foreach (var a in t.Addends)
                     if (!a.Rejected && !a.Rolled)   // a rolled total's value is its entry's (RolledValues), not an expression of its own
@@ -318,7 +331,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
                 + $"variable-length group '{item.CobolName ?? item.ClrName}', which a SOURCE clause shall not name "
-                + $"({ctx.Edition.Edition.CiteRule("§2023:13.18.53.3 SR8", "§2023:13.18.53.3 SR8", y2014: "§2014:13.18.53.2 SR8")})");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
             return true;
         }
         // §2023:14.9.25.3 SR1's sending half is part of "a MOVE statement is valid": an index, message-tag, object or
@@ -451,6 +464,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{verb.Word} '{rn.GetText()}': report-name-1 shall be defined by a report "
                     + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
                     + HidingOfReportName(rn.GetText()));
+            ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names (kb/Work PB6388)
             if (RejectContainedReportFile(r, $"{verb.Word} {r.Name}", verb.Contained) is { } notGlobal) return notGlobal;
             members.Add(bindOne(this, r));
         }
@@ -483,7 +497,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             if (summary.Controls.Count == 0)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNeedsControl, $"GENERATE {name}: the report-name form requires a CONTROL "
                     + "clause in the report description entry ("
-                    + ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR2", "§2023:14.9.16.3 SR2") + ")");
+                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR2") + ")");
             // §1985:XIII.3.20.3 SR6 — the report-name form needs a report description with no more than one detail report
             // group; COBOL-2002 and later keep only the CONTROL-clause condition above.
             if (!DialectBehaviors.IsActive(DialectBehavior.GenerateReportNameSingleDetail, ctx.Edition.DialectLevel) && summary.Groups.Count(g => g.Kind == ReportGroupKindModel.Detail) is > 1 and var details)
@@ -507,7 +521,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         {
             if (group!.Kind != ReportGroupKindModel.Detail)
                 ctx.Edition.Error(DiagnosticCatalog.ReportGenerateNotDetail, $"{where}: the named report group is not a "
-                    + "DETAIL group (" + ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR1", "§2023:14.9.16.3 SR1") + ")");
+                    + "DETAIL group (" + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1") + ")");
             // SR3's REPORT half ("the report description entry in which data-name-1 is specified ... shall contain a
             // GLOBAL clause") holds by construction — a container's non-GLOBAL report is not visible here at all,
             // so its groups resolve to nothing (§2023:13.18.27.4 GR2). The FILE half is asked here.
@@ -516,7 +530,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         }
         // Match.None is UNDIAGNOSED by contract ("leaves the 'this is not a report group' diagnostic to the
         // caller") — so this is the report, never a deferral (kb/Work PB909).
-        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.3.3 SR1", "§2023:14.9.16.3 SR1")}) "
+        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule, $"{where}: '{name}' names neither a detail report group ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.16.3 SR1")}) "
             + "nor a report description entry (SR2)" + (qualifier is null ? HidingOfReportName(name) : ""));
     }
 
@@ -567,7 +581,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (ctx.Enclosing.Declarative?.ReportGroup is not { } group)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ReportSuppressContext,
-                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRule("§1985:XIII.4.6.3 SR1", "§2023:14.9.45.3 SR1")})");
+                $"SUPPRESS PRINTING may appear only in a USE BEFORE REPORTING procedure ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.45.3 SR1")})");
         }
         var report = ctx.Data.State.Reports.Visible.First(r => r.Groups.Contains(group));
         return new BoundSuppress(report, group);
@@ -623,7 +637,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 $"{verb}: this statement is in USE BEFORE REPORTING declarative section "
                 + $"'{ctx.Enclosing.Declarative!.SectionName}' — \"The GENERATE, INITIATE, or TERMINATE statements "
                 + ctx.Edition.Edition.Cite("must", "shall") + " not appear in a paragraph within a USE BEFORE REPORTING procedure\" ("
-                + ctx.Edition.Edition.CiteRule("§1985:XIII.4.9.3 SR3", "§2023:14.9.49.3 SR10") + ")")
+                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.49.3 SR10") + ")")
             : null;
 
     /// <summary>ISO §2023:14.9.49.3 SR11 (kb/Work PB363): "A USE BEFORE REPORTING procedure shall not alter the value of
@@ -654,7 +668,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (!BoundStores.StoresInto(core, stored =>
             {
                 foreach (var c in controls)
-                    if (SameStorageLine(stored, c)) { hit = c; return true; }
+                    if (StorageExtent.SameStorageLine(stored, c)) { hit = c; return true; }
                 return false;
             }, ctx.Refs.Places.ConnectorStores))
             return false;
@@ -700,24 +714,6 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 return true;
             }
         return false;
-    }
-
-    /// <summary>Does a store through <paramref name="stored"/> alter the value of <paramref name="b"/>: does the storage the
-    /// store can reach share a byte with it (kb/Work PB5808)? The layout's <see cref="StorageExtent"/> answers, the same overlap
-    /// <c>ReportSectionBinder.ControlDataReferenceOf</c> asks (§1985:XIII.4.9.3 SR4), and it covers the item, a group holding it,
-    /// an item beneath it, a REDEFINES and a RENAMES. The storage is the occurrence and window the store names when both are
-    /// literals (<see cref="StorageExtent.OfStore"/>), so a store into a part of a record or REDEFINES that touches no byte of
-    /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent
-    /// chain and every occurrence, since the store may reach any of it. An unprovable control extent (a variable-length item)
-    /// is asked by the Parent chain alone.</summary>
-    private static bool SameStorageLine(Place stored, DataItem b)
-    {
-        var bExtent = StorageExtent.OfItem(b);
-        if (bExtent is { } control && StorageExtent.OfStore(stored) is { } exact) return exact.Overlaps(control);
-        var a = stored.Item;
-        for (var x = b; x is not null; x = x.Parent) if (ReferenceEquals(x, a)) return true;
-        for (var x = a.Parent; x is not null; x = x.Parent) if (ReferenceEquals(x, b)) return true;
-        return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
     }
 
     /// <summary>Intercept a LINE-COUNTER / PAGE-COUNTER data reference (ISO §2023:8.4.3.15) ahead of normal name

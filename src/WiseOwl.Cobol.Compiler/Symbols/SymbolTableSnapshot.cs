@@ -150,7 +150,7 @@ internal enum SymbolUse
 internal sealed record SymbolOccurrence(SymbolPosition At, int Length, SymbolUse Use, SymbolPosition Statement, string? Verb);
 
 /// <summary>The attributes of an entry: one record type per <see cref="NameClass"/>.</summary>
-internal abstract record SymbolAttributes;
+internal closed record SymbolAttributes;
 
 /// <summary>The attributes of an entry whose class no view of the listing reads attributes of (a procedure-name, a configuration-section
 /// name, a prototype-name, a DEBUG-ITEM register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is

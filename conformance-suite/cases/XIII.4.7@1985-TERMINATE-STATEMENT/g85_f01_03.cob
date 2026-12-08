@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.7.4-2, 1985-GR-XIII.4.7.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.7.4 GR3 - when the RWCS must advance to a new page
       *> to present a body group it processes the page footing and page
@@ -36,6 +35,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC                   PIC 99.
        01  WS-PC                   PIC 9.
+       01  WS-PC-E PIC X.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R1
            CONTROL IS FINAL
@@ -74,49 +75,65 @@
        U-PH1-P.
            MOVE PAGE-COUNTER OF R1 TO WS-PC.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 PH       " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 PH       " "PG " WS-PC-E " LC " WS-LC-E.
        U-DE1 SECTION.
            USE BEFORE REPORTING DE1.
        U-DE1-P.
            MOVE PAGE-COUNTER OF R1 TO WS-PC.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 DE       " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 DE       " "PG " WS-PC-E " LC " WS-LC-E.
        U-CFF SECTION.
            USE BEFORE REPORTING CFF.
        U-CFF-P.
            MOVE PAGE-COUNTER OF R1 TO WS-PC.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CF FINAL " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CF FINAL " "PG " WS-PC-E " LC " WS-LC-E.
        U-PF1 SECTION.
            USE BEFORE REPORTING PF1.
        U-PF1-P.
            MOVE PAGE-COUNTER OF R1 TO WS-PC.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 PF       " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 PF       " "PG " WS-PC-E " LC " WS-LC-E.
        U-PH2 SECTION.
            USE BEFORE REPORTING PH2.
        U-PH2-P.
            MOVE PAGE-COUNTER OF R2 TO WS-PC.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 PH       " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 PH       " "PG " WS-PC-E " LC " WS-LC-E.
        U-DE2 SECTION.
            USE BEFORE REPORTING DE2.
        U-DE2-P.
            MOVE PAGE-COUNTER OF R2 TO WS-PC.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 DE       " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 DE       " "PG " WS-PC-E " LC " WS-LC-E.
        U-CFF2 SECTION.
            USE BEFORE REPORTING CFF2.
        U-CFF2-P.
            MOVE PAGE-COUNTER OF R2 TO WS-PC.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 CF FINAL " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 CF FINAL " "PG " WS-PC-E " LC " WS-LC-E.
        U-PF2 SECTION.
            USE BEFORE REPORTING PF2.
        U-PF2-P.
            MOVE PAGE-COUNTER OF R2 TO WS-PC.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 PF       " "PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 PF       " "PG " WS-PC-E " LC " WS-LC-E.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -129,11 +146,15 @@
            TERMINATE R1.
            MOVE PAGE-COUNTER OF R1 TO WS-PC.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 TERMINATED PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 TERMINATED PG " WS-PC-E " LC " WS-LC-E.
            INITIATE R2.
            TERMINATE R2.
            MOVE PAGE-COUNTER OF R2 TO WS-PC.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 TERMINATED PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 TERMINATED PG " WS-PC-E " LC " WS-LC-E.
            CLOSE RPT-FILE RPT2-FILE.
            STOP RUN.

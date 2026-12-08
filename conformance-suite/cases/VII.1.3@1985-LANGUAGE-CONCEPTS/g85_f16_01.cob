@@ -54,6 +54,7 @@
            05 FS-2             PIC X.
        01  UCNT                PIC 9 VALUE 0.
        01  RL                  PIC 99.
+       01  UCNT-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SF SECTION.
@@ -109,5 +110,6 @@
            WRITE SVREC.
            DISPLAY "L44 " FS " KEY1 " FS-1.
            CLOSE SV.
-           DISPLAY "UCNT " UCNT.
+           MOVE UCNT TO UCNT-E
+           DISPLAY "UCNT " UCNT-E.
            STOP RUN.

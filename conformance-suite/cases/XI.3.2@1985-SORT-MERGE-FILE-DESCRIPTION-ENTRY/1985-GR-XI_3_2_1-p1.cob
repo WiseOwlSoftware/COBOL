@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.3.2.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.3.2.1 p1 (THE SORT-MERGE FILE DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -36,13 +35,15 @@
        01  OUT  PIC X(3) VALUE SPACES.
        01  KS   PIC X(5) VALUE SPACES.
        01  EOF  PIC X VALUE "N".
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P SECTION.
        M1.
            SORT SF ON ASCENDING KEY SA-KEY
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
-           DISPLAY "COUNT " N.
+           MOVE N TO N-E
+           DISPLAY "COUNT " N-E.
            DISPLAY OUT.
            DISPLAY "KEYS " KS.
            STOP RUN.

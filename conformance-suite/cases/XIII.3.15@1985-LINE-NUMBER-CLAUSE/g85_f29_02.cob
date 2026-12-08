@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.15.4-3, 1985-GR-XIII.3.15.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.15.4 GR3 - "An absolute line number specifies
       *> the line number on which the print line is presented."
@@ -51,6 +50,8 @@
        01  WS-LN           PIC 99    VALUE 0.
        01  WS-LC           PIC 99    VALUE 0.
        01  WS-LINE         PIC X(30) VALUE SPACES.
+       01  WS-LC-E PIC Z9.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  RPT PAGE LIMIT IS 30 LINES HEADING 1 FIRST DETAIL 4
            LAST DETAIL 20 FOOTING 25.
@@ -71,13 +72,16 @@
            INITIATE RPT.
            GENERATE DE-R.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE DE-A.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            GENERATE DE-R.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            TERMINATE RPT.
            CLOSE PRT.
            OPEN INPUT CHK.
@@ -104,7 +108,8 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "LINE " WS-LN " [" WS-LINE(1:23) "]"
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:23) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

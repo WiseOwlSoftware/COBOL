@@ -106,8 +106,8 @@ public sealed class RepositoryLocatorTests : WiseOwlCobolTestBase
         Put("OLD.dll", Module(1, Program("OLD")));
         var named = RepositoryLocator.Find(TempDir, RepositoryUnitKind.Program, "OLD");
         Assert.Null(named.Entry);
-        Assert.Contains("schema v1", named.Reason, StringComparison.Ordinal);
-        Assert.Contains($"reads v{CobolRepositoryAttribute.CurrentSchemaVersion}", named.Reason, StringComparison.Ordinal);
+        Assert.Contains("repository schema 1", named.Reason, StringComparison.Ordinal);
+        Assert.Contains($"reads schema {CobolRepositoryAttribute.CurrentSchemaVersion}", named.Reason, StringComparison.Ordinal);
         Assert.Contains("recompile", named.Reason, StringComparison.Ordinal);
 
         // Not named after the program, it is skipped by the scan like any other file that is no entry.

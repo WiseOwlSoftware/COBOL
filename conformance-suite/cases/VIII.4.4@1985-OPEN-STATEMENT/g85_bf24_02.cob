@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR2 - "If the file connector associated with
       *> file-name is an external file connector, there is only one

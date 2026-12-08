@@ -53,5 +53,12 @@
   "evidence": "cite.py: OK  §1985:VI.6.10.4 GR2. The devices a DISPLAY can reach are the rows of src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build with Output capability: CONSOLE, SYSOUT, SYSERR (SYSIN is input only), plus the standard device; docs/conformance/7/DOC-A.1-58.md defines the transfer size for exactly these four (unbounded), so no reachable device lacks a definition at --std 85. AcceptDisplayEmitter#EmitDisplay joins the operands and writes one Console.Write/WriteLine (Console.Error for SYSERR), no edition arm. refute-1985-192/src/dspxfr2.cob at --std 85: DISPLAY of 302 characters UPON a SYSERR mnemonic is one stderr line; DISPLAY of 921 characters (three X(300) plus an S9(18)) UPON a SYSOUT mnemonic is one stdout line. Reading: an 'unbounded' size is a definition the implementor may give; the entry cites only §2023:14.9.11 GR2, which is wording, not a missing definition.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+   "digest": "854cfa3ae8650cb518ff34639970218a79637507653d5a7af39af4d111d9d906"
+  }
+ ]
 }

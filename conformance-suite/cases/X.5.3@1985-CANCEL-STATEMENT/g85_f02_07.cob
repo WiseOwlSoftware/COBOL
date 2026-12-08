@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> After CANCEL "G85F02SK" it and its contained G85F02KA and
       *> G85F02KB restart (K1 A1 B1; §1985:X.5.2.4 GR5, context only:
@@ -33,10 +32,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-SK.
            ADD 1 TO N.
-           DISPLAY "K" N.
+           MOVE N TO N-E
+           DISPLAY "K" N-E.
            CALL "G85F02KA".
            CALL "G85F02KB".
            EXIT PROGRAM.
@@ -45,10 +46,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-KA.
            ADD 1 TO N.
-           DISPLAY "A" N.
+           MOVE N TO N-E
+           DISPLAY "A" N-E.
            EXIT PROGRAM.
        END PROGRAM G85F02KA.
        IDENTIFICATION DIVISION.
@@ -56,10 +59,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-KB.
            ADD 1 TO N.
-           DISPLAY "B" N.
+           MOVE N TO N-E
+           DISPLAY "B" N-E.
            EXIT PROGRAM.
        END PROGRAM G85F02KB.
        END PROGRAM G85F02SK.
@@ -68,9 +73,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-NV.
            ADD 1 TO N.
-           DISPLAY "NV " N.
+           MOVE N TO N-E
+           DISPLAY "NV " N-E.
            EXIT PROGRAM.
        END PROGRAM G85F02NV.

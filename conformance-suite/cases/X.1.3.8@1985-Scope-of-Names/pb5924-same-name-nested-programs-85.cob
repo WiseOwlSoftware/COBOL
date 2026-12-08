@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.1.3.8.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:X.1.3.8.1 (cite.py: OK): "at least one of those two programs must be directly or indirectly contained"
       *> Two nested programs named INNER, each in a different separately compiled program, are legal;

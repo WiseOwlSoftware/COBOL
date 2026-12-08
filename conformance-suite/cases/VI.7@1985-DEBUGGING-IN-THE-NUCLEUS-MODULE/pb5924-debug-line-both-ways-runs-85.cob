@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.7.3-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.7.3 (cite.py: OK): "a syntactically correct program is formed with or without the debugging lines"
       *> A debugging line that is a complete statement either way compiles;

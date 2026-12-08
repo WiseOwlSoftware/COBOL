@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB2532 - the COBOL-85 identification division prints
       *>   PROGRAM-ID, then AUTHOR, INSTALLATION, DATE-WRITTEN,

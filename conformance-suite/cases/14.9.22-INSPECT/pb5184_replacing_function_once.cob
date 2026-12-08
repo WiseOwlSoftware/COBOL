@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.22.4-6]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5184 - a function-identifier in the REPLACING half of a format 3 INSPECT is evaluated once, as the first
       *> operation, before the TALLYING half stores its counter.
@@ -28,6 +27,7 @@
        01  I   PIC 9.
        01  LIT-TABLE.
            05  LIT PIC X OCCURS 3 TIMES.
+       01  I-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "abb" TO LIT-TABLE.
@@ -35,10 +35,12 @@
            MOVE 1 TO I.
            INSPECT D4 TALLYING I FOR ALL "X"
                REPLACING ALL FUNCTION UPPER-CASE (LIT (I)) BY "Z".
-           DISPLAY "PATTERN " I " " D4.
+           MOVE I TO I-E
+           DISPLAY "PATTERN " I-E " " D4.
            MOVE "XAXB" TO D4.
            MOVE 1 TO I.
            INSPECT D4 TALLYING I FOR ALL "X"
                REPLACING ALL "X" BY FUNCTION UPPER-CASE (LIT (I)).
-           DISPLAY "REPLACEMENT " I " " D4.
+           MOVE I TO I-E
+           DISPLAY "REPLACEMENT " I-E " " D4.
            STOP RUN.

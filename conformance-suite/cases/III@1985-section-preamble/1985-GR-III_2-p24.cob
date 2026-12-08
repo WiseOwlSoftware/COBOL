@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p24]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p24 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,12 +21,15 @@
            05  A   PIC X(3) VALUE "ABC".
            05  B   PIC 9(2) VALUE 12.
        01  L   PIC 99.
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            COMPUTE L = FUNCTION LENGTH (G).
            IF L = 5 AND G = "ABC12"
-               DISPLAY "LEN " L " OK"
+               MOVE L TO L-E
+               DISPLAY "LEN " L-E " OK"
            ELSE
-               DISPLAY "LEN " L " BAD"
+               MOVE L TO L-E
+               DISPLAY "LEN " L-E " BAD"
            END-IF.
            STOP RUN.

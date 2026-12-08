@@ -5,6 +5,28 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
+      *> collating sequence (FUNCTION ORD) and fixes none: without a
+      *> PROGRAM COLLATING SEQUENCE clause "the program collating
+      *> sequence is the native collating sequence" (§1985:VI.4.4.4
+      *> GR6), which the implementor defines, so the value read (and
+      *> the order, where the function compares) is the implementor's
+      *> and no portable program observes it. FUNCTION ORD returns "the
+      *> ordinal position of argument-1 in the collating sequence for
+      *> the program" (§1989:A.2.31.4 RV1). the expected output reads
+      *> an item whose representation the implementor specifies: "Each
+      *> implementor specifies the precise effect of the USAGE IS
+      *> COMPUTATIONAL clause upon the alignment and representation"
+      *> (§1985:VI.5.14.4 GR4; BINARY GR3 and PACKED-DECIMAL GR9 say
+      *> the same), and the bytes it shows are read through another
+      *> description of the same storage, or copied with no conversion.
+      *> the expected output reads a signed item whose SIGN clause is
+      *> absent or not SEPARATE: "the implementor will define the
+      *> position and representation of the operational sign"
+      *> (§1985:VI.5.12.4 GR4), so what a DISPLAY, a REDEFINES view or
+      *> a byte copy shows of it is the implementor's. No portable
+      *> program observes the expected lines, so the test stays out of
+      *> the portable suite and WiseOwl alone runs it.
       *> §1985:VI.5.14.4 GR3 - USAGE IS BINARY: radix 2; the implementor
       *> specifies alignment and representation, sign included; and
       *> "Sufficient computer storage must be allocated by the
@@ -50,6 +72,8 @@
        01  O2   PIC 999.
        01  FLG  PIC X(3).
        01  FL2  PIC X(3).
+       01  O1-E PIC ZZ9.
+       01  O2-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "NO" TO FLG.
@@ -97,5 +121,7 @@
            DISPLAY "WIDTH=" FLG.
            COMPUTE O1 = FUNCTION ORD(XB(2:1)).
            COMPUTE O2 = FUNCTION ORD(XB(3:1)).
-           DISPLAY "BE=" O1 " " O2.
+           MOVE O1 TO O1-E
+           MOVE O2 TO O2-E
+           DISPLAY "BE=" O1-E " " O2-E.
            STOP RUN.

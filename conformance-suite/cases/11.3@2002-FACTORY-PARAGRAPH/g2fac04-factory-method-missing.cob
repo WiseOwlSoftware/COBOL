@@ -5,7 +5,7 @@
       *> portable: unverified
       *>---
       *> §2002:11.3.2 SR2 - refused: G2F4XC's factory implements G2F4XI
-      *> but neither writes nor inherits GETV; §2002:9.3.7.1.2 rule 1:
+      *> but neither writes nor inherits GETV; §2002:9.3.7.1.2 GR1:
       *> 'For every method in interface-2 there is a method in
       *> interface-1 with the same name' fails, so no conformance.
        IDENTIFICATION DIVISION.

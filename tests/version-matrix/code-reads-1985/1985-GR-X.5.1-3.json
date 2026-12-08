@@ -82,5 +82,17 @@
   "evidence": "lkc-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/lkc-001): the caller's S9(4) COMP 258 described by the callee as X(2): saved, LOW-VALUES, restored, so the caller sees +0258. The caller's S9(5) COMP-3 -12345 described as X(3) REDEFINED by S9(5) COMP-3: PR -12345, MOVE 999 gives +00999, restored, caller -12345. The caller's group (COMP item plus X(2)) described as two X(2): LB ZZ, a store into LB reaches the caller's G2 = QQ, and G1 stays +0007 after the LA round trip. cite: OK §1985:X.5.1 GR3 \"resolved in accordance with the description of the item given in the Linkage Section of the called program\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#EmitCallMethod",
+   "to": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
+   "digest": "0d5ec7304e4350551e2a54a5019ca147118217e6c94c70831438c5d3233e5a16"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#FormalAdopt",
+   "to": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt",
+   "digest": "becaee01a42aa48fe09d360ea3ce2d7f147a3629c76fb1adac6226f9ca46f623"
+  }
+ ]
 }

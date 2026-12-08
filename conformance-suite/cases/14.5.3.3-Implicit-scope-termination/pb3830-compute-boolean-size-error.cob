@@ -12,11 +12,12 @@
       *> statement prints it beside everything the statement already wrote.
       *> A COMPUTE whose right side is a boolean-expression is Format 2
       *> (boolean-compute, 14.9.8.2), which prints no SIZE ERROR phrase.
-      *> (Boolean operators are a COBOL 2002 introduction; at 85 the parse
-      *> refuses the phrase before the edition gate is asked.)
       *> No other statement is open, so the phrase may be syntactically
       *> associated with no statement: refused COBOL2269 (the
-      *> statement-format-shape code) at every edition.
+      *> statement-format-shape code) from 2002. (Boolean operators
+      *> are a COBOL 2002 introduction; 1985 prints no boolean
+      *> COMPUTE, so at 85 the operator's COBOL0900 is the refusal,
+      *> kb/Work PB6868: pb6868-compute-boolean-operator-size-error-85.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3830S4.
        DATA DIVISION.

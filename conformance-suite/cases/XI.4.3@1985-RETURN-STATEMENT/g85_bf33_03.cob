@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.3.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.3.4 GR3 - when no at end condition occurs, the
       *> record is made available and the INTO move is executed BEFORE

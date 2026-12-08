@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.1.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.1 GR2 (COBOL Words). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

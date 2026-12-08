@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XIII.3.19.2, 1985-SR-XIII.3.19.3-2, 1985-SR-XIII.3.19.3-4, 1985-SR-XIII.4.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5910 (review R1-1). The 1985 report-writer references that MAY be
       *>   qualified, each beside a RESET operand that may not and is written plain:
@@ -53,6 +52,9 @@
           02 WS-AMT PIC 9 VALUE 3.
        01 WS-OTHER.
           02 WS-AMT PIC 9 VALUE 7.
+       01  WS-KEY-E PIC X.
+       01  WS-SUB-E PIC X.
+       01  S1-E PIC +99.
        REPORT SECTION.
        RD R1 CONTROLS ARE WS-KEY OF WS-REC WS-SUB.
        01 D1 TYPE DE LINE PLUS 1.
@@ -65,7 +67,10 @@
        CF-USE SECTION.
            USE BEFORE REPORTING CF1.
        CF-USE-P.
-           DISPLAY "CF " WS-KEY " " WS-SUB " " S1.
+           MOVE WS-KEY TO WS-KEY-E
+           MOVE WS-SUB TO WS-SUB-E
+           MOVE S1 TO S1-E
+           DISPLAY "CF " WS-KEY-E " " WS-SUB-E " " S1-E.
        END DECLARATIVES.
        MAIN SECTION.
        P0.

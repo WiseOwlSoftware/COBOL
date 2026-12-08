@@ -7,7 +7,6 @@
       *>    1985-SR-XIII.4.9.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> THE OLDEST EDITION'S ARM of the same rule its 2023 twin (2023/pb365_report_group_qualified) proves.
       *> §2023:8.4.2.2 qualification and §2023:14.9.16.3 SR1's "It may be qualified by a report-name" are edition-invariant
@@ -30,6 +29,7 @@
        FD RB REPORT IS R-B.
        WORKING-STORAGE SECTION.
        01 WS-N   PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        REPORT SECTION.
        RD R-A PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
            LAST DETAIL 15.
@@ -63,5 +63,6 @@
            TERMINATE R-B.
            CLOSE RA.
            CLOSE RB.
-           DISPLAY "N=" WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "N=" WS-N-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XI.4.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.4.2 (THE SORT STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -28,6 +27,7 @@
            05  WS-ENT  PIC X(2) OCCURS 4 TIMES.
        01  WS-I    PIC 9.
        01  WS-EOF  PIC X VALUE "N".
+       01  SR-KEY-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -51,6 +51,8 @@
            GO TO OUT-EXIT.
        RET-PARA.
            RETURN SORT-FILE AT END MOVE "Y" TO WS-EOF.
-           IF WS-EOF = "N" DISPLAY SR-KEY SR-TAG.
+           IF WS-EOF = "N"
+           MOVE SR-KEY TO SR-KEY-E
+           DISPLAY SR-KEY-E SR-TAG.
        OUT-EXIT.
            EXIT.

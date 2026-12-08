@@ -9,16 +9,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-02",
@@ -27,16 +25,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-03",
@@ -45,16 +41,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-04",
@@ -63,16 +57,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-05",
@@ -81,16 +73,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-06",
@@ -99,16 +89,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-07",
@@ -117,16 +105,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   },
   {
    "unit": "F-DAYOFINT-08",
@@ -135,16 +121,14 @@
    ],
    "feature": "DAY-OF-INTEGER",
    "ansi": "See ref. A-42 2.13",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1989-FMT-A.2.13.2",
     "1989-AR-A.2.13.3-1",
     "1989-RV-A.2.13.4-1",
     "1989-RV-A.2.13.4-2"
    ],
-   "literal-agrees": true,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies FUNCTION DAY-OF-INTEGER, whose rules are the rows of A.2.13 of the 1989 amendment (NIST's reference names that section); decided on the program source between the previous unit and this one (PB4696)"
   }
  ]
 }

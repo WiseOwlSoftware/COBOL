@@ -1,0 +1,223 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+
+namespace WiseOwl.Cobol.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE ONE WAY A LOWERING MEMBER MAKES A NODE (kb/Work PB6838, PB6848; DESIGN-emit-tree.md §4): a per-unit context that allocates the unit's locals, labels and closure
+/// environments (unique ids) and stamps every node's <see cref="EmitNode.Origin"/> with the innermost open <see cref="Family"/> scope. Each statement visitor arm opens
+/// <c>using (b.Family(EmitFamily.Move))</c>; a renderer that makes another family's decision opens that family's scope around the nodes it builds, so cross-family use is
+/// recorded by the code that makes the decision, at the moment it makes it. A node built outside every scope is an error at once: <see cref="Current"/> throws.
+/// </summary>
+public sealed class EmitBuilder
+{
+    private readonly List<EmitFamily> _families = [];
+    private int _nextLocal, _nextLabel, _nextEnvironment;
+
+    /// <summary>Open <paramref name="family"/>'s scope: every node built until the scope is disposed has it as its <see cref="EmitNode.Origin"/>. Scopes nest, and
+    /// they close in the reverse of the order they opened.</summary>
+    public FamilyScope Family(EmitFamily family)
+    {
+        if (family == EmitFamily.None) throw new ArgumentException("a family scope names a family", nameof(family));
+        _families.Add(family);
+        return new FamilyScope(this, _families.Count);
+    }
+
+    /// <summary>The family of the innermost open scope.</summary>
+    /// <exception cref="InvalidOperationException">No scope is open: a node built here would carry no family.</exception>
+    public EmitFamily Current => _families.Count > 0 ? _families[^1] : throw new InvalidOperationException("a node was built outside every EmitBuilder.Family scope");
+
+    /// <summary>A scope closed by <see cref="IDisposable.Dispose"/>.</summary>
+    public readonly struct FamilyScope : IDisposable
+    {
+        private readonly EmitBuilder _builder;
+        private readonly int _depth;
+
+        internal FamilyScope(EmitBuilder builder, int depth) => (_builder, _depth) = (builder, depth);
+
+        /// <summary>Close the scope; one that is not the innermost open scope is a misnested use.</summary>
+        public void Dispose()
+        {
+            if (_builder._families.Count != _depth) throw new InvalidOperationException("family scopes were closed out of order");
+            _builder._families.RemoveAt(_depth - 1);
+        }
+    }
+
+    // ── identities ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>A new local with the next id of the unit; <paramref name="name"/> is the name <c>CsNames.Allocate</c> gave it.</summary>
+    public Local NewLocal(string name, EmitType type) => new(_nextLocal++, name, type);
+
+    /// <summary>A new label with the next id of the unit.</summary>
+    public LabelRef NewLabel(string name) => new(_nextLabel++, name);
+
+    /// <summary>The id of a new closure environment, for <see cref="DisplayClass"/>, <see cref="Lambda"/> and <see cref="Captured"/>.</summary>
+    public int NewEnvironment() => _nextEnvironment++;
+
+    /// <summary>Stamp a declaration (or any other node built by its constructor) with the current family.</summary>
+    public T Stamp<T>(T node) where T : EmitNode => (T)node.WithOrigin(Current);
+
+    // ── places ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>A local as a place.</summary>
+    public LocalPlace LocalAt(Local local) => new(local) { Origin = Current };
+    /// <summary>A parameter as a place: its index and its declared name.</summary>
+    public ParamPlace ParamAt(int index, string name, EmitType type) => new(index, name, type) { Origin = Current };
+    /// <summary><c>this</c> as a place.</summary>
+    public ThisPlace ThisAt(EmitType self) => new(self) { Origin = Current };
+    /// <summary>A field as a place; <paramref name="instance"/> is null for a static field.</summary>
+    public FieldPlace FieldAt(EmitExpr? instance, FieldRef field) => new(instance, field) { Origin = Current };
+    /// <summary>An array element as a place.</summary>
+    public ElementPlace ElementAt(EmitExpr array, EmitExpr index) => new(array, index) { Origin = Current };
+    /// <summary>The location a by-reference value refers to.</summary>
+    public DerefPlace DerefAt(EmitExpr byRef) => new(byRef) { Origin = Current };
+    /// <summary>A captured variable of environment <paramref name="environment"/>.</summary>
+    public CapturedPlace Captured(int environment, Local variable) => new(environment, variable) { Origin = Current };
+
+    // ── expressions ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>A constant.</summary>
+    public Constant Constant(EmitType type, object? value) => new(type, value) { Origin = Current };
+    /// <summary>A <c>default(T)</c>.</summary>
+    public DefaultValue Default(EmitType type) => new(type) { Origin = Current };
+    /// <summary>The value at a place.</summary>
+    public Load Load(EmitPlace place) => new(place) { Origin = Current };
+    /// <summary>The address of a place.</summary>
+    public AddressOf AddressOf(EmitPlace place, EmitRefKind kind = EmitRefKind.Ref) => new(place, kind) { Origin = Current };
+    /// <summary>An assignment.</summary>
+    public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
+    /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>
+    public Call Call(MethodTarget target, EmitExpr? receiver, params ImmutableArray<EmitExpr> args) => new(target, receiver, args) { Origin = Current };
+    /// <summary>A construction.</summary>
+    public New New(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
+    /// <summary>A new array.</summary>
+    public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
+    /// <summary>An array of its elements.</summary>
+    public ArrayInit ArrayInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
+    /// <summary>A property assignment of an initializer.</summary>
+    public PropertyInit PropertyInit(PropertyRef property, EmitExpr value) => new(property, value) { Origin = Current };
+    /// <summary>A field assignment of an initializer.</summary>
+    public FieldInit FieldInit(FieldRef field, EmitExpr value) => new(field, value) { Origin = Current };
+    /// <summary>A construction with member assignments.</summary>
+    public ObjectInit ObjectInit(New construction, params ImmutableArray<MemberInit> inits) => new(construction, inits) { Origin = Current };
+    /// <summary>A record copy with init setters called.</summary>
+    public CloneWith CloneWith(EmitExpr record, params ImmutableArray<PropertyInit> inits) => new(record, inits) { Origin = Current };
+    /// <summary>A conversion; <paramref name="userMethod"/> only for <see cref="ConversionKind.UserDefined"/>.</summary>
+    public Conversion Convert(EmitExpr operand, EmitType to, ConversionKind kind, bool isImplicit = false, MethodRef? userMethod = null) =>
+        new(operand, to, kind, isImplicit, userMethod) { Origin = Current };
+    /// <summary>A unary operator.</summary>
+    public Unary Unary(UnaryOp op, EmitExpr operand) => new(op, operand) { Origin = Current };
+    /// <summary>A binary operator.</summary>
+    public Binary Binary(BinaryOp op, EmitExpr left, EmitExpr right, bool isChecked = false) => new(op, left, right, isChecked) { Origin = Current };
+    /// <summary>A short-circuit operator.</summary>
+    public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => new(op, left, right) { Origin = Current };
+    /// <summary>A conditional expression.</summary>
+    public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
+    public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
+    public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
+    public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
+    public PropertySubpattern Subpattern(PropertyRef property, EmitPattern pattern) => new(property, pattern) { Origin = Current };
+    public NullConditionalGet NullConditionalGet(EmitExpr receiver, MethodRef getter) => new(receiver, getter) { Origin = Current };
+    public Coalesce Coalesce(EmitExpr left, EmitExpr right) => new(left, right) { Origin = Current };
+    public ThrowExpr ThrowExpr(EmitExpr exception, EmitType valueType) => new(exception, valueType) { Origin = Current };
+    /// <summary>A type test.</summary>
+    public IsType IsType(EmitExpr operand, EmitType tested) => new(operand, tested) { Origin = Current };
+    /// <summary><c>x is null</c>, or <c>x is not null</c> when <paramref name="negated"/>.</summary>
+    public IsNull IsNull(EmitExpr operand, bool negated = false) => new(operand, negated) { Origin = Current };
+    /// <summary>A safe cast.</summary>
+    public AsType AsType(EmitExpr operand, EmitType target) => new(operand, target) { Origin = Current };
+    /// <summary>A string concatenation.</summary>
+    public StringConcat Concat(params ImmutableArray<EmitExpr> parts) => new(parts) { Origin = Current };
+    /// <summary>A constant pattern.</summary>
+    public ConstantPattern ConstantPattern(Constant value) => new(value) { Origin = Current };
+    /// <summary>A relational pattern.</summary>
+    public RelationalPattern RelationalPattern(BinaryOp op, Constant bound) => new(op, bound) { Origin = Current };
+    /// <summary>A conjunction of two patterns.</summary>
+    public AndPattern AndPattern(EmitPattern left, EmitPattern right) => new(left, right) { Origin = Current };
+    /// <summary>A switch-expression arm.</summary>
+    public SwitchArm SwitchArm(EmitPattern pattern, EmitExpr value) => new(pattern, value) { Origin = Current };
+    /// <summary>A switch expression.</summary>
+    public SwitchExpr SwitchExpr(EmitExpr subject, ImmutableArray<SwitchArm> arms, EmitExpr @default) => new(subject, arms, @default) { Origin = Current };
+    /// <summary>A lambda.</summary>
+    public Lambda Lambda(int? environment, ImmutableArray<ParameterDecl> parameters, Block body, EmitType delegateType, bool isStatic) =>
+        new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
+    /// <summary>A static method as a delegate (<see cref="Tree.MethodGroup"/>).</summary>
+    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType) => new(method, delegateType) { Origin = Current };
+    /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
+    public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
+
+    /// <summary>⛔ UNCONVERTED TEXT AS AN OPERAND OF A CONVERTED NODE (kb/Work PB6863; the migration hatch's expression door): <paramref name="text"/>, which an emitter
+    /// that is not converted yet wrote or returned, becomes an <see cref="UnconvertedExpr"/> of type <paramref name="type"/> that replays it, its holes (<see cref="EmitHole"/>)
+    /// resolved. A text that is nothing but one hole is that node itself, so a node that crossed into text and back is not wrapped. Each call is a site of the ratchet
+    /// (<c>UnconvertedCSharpRatchetDriftTests</c>) and of the analyzer that keeps a Converted family's file free of raw text (WOCA0006): the number of them only falls.</summary>
+    public EmitExpr Text(string text, EmitType type, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    {
+        EmitHole.Check(text);
+        if (EmitHole.TryExpression(text, out var node)) return node;
+        var line = EmitHole.Has(text)
+            ? new RecordedOperation(RecordedKind.Line, EmitHole.Resolve(text, out var holes), Holes: holes)
+            : new RecordedOperation(RecordedKind.Line, text);
+        return UnconvertedExpr([line], SiteName.Of(file, member), type);
+    }
+
+    // ── statements ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>A block.</summary>
+    public Block Block(params ImmutableArray<EmitStmt> statements) => new(statements) { Origin = Current };
+    /// <summary>A local's declaration.</summary>
+    public LocalDecl LocalDecl(Local local, EmitExpr? init = null) => new(local, init) { Origin = Current };
+    /// <summary>An expression statement.</summary>
+    public ExprStmt Do(EmitExpr expr) => new(expr) { Origin = Current };
+    /// <summary>An <c>if</c>.</summary>
+    public If If(EmitExpr condition, Block then, Block? otherwise = null) => new(condition, then, otherwise) { Origin = Current };
+    /// <summary>A <c>while</c>.</summary>
+    public While While(EmitExpr condition, Block body) => new(condition, body) { Origin = Current };
+    public For For(LocalDecl init, EmitExpr condition, EmitExpr step, Block body) => new(init, condition, step, body) { Origin = Current };
+    /// <summary>A <c>do … while</c>.</summary>
+    public DoWhile DoWhile(Block body, EmitExpr condition) => new(body, condition) { Origin = Current };
+    /// <summary>An endless loop.</summary>
+    public Loop Loop(Block body) => new(body) { Origin = Current };
+    /// <summary>A section of an <c>int</c> switch.</summary>
+    public SwitchSection Section(ImmutableArray<int> values, Block body) => new(values, body) { Origin = Current };
+    /// <summary>An <c>int</c> switch.</summary>
+    public Switch Switch(EmitExpr value, ImmutableArray<SwitchSection> sections, Block? otherwise = null) => new(value, sections, otherwise) { Origin = Current };
+    /// <summary>A section of a string switch.</summary>
+    public StringSwitchSection StringSection(ImmutableArray<SwitchCase> cases, Block body) => new(cases, body) { Origin = Current };
+    /// <summary>A section of a string switch reached by constant values.</summary>
+    public StringSwitchSection StringSection(ImmutableArray<string> values, Block body) =>
+        StringSection([.. values.Select(v => (SwitchCase)Case(v))], body);
+    /// <summary><c>case "value":</c>.</summary>
+    public ConstantCase Case(string value) => new(Constant(new PrimitiveType(Primitive.String), value)) { Origin = Current };
+    /// <summary><c>case var _ when guard:</c>.</summary>
+    public GuardCase GuardCase(EmitExpr guard) => new(guard) { Origin = Current };
+    /// <summary>A string switch.</summary>
+    public StringSwitch StringSwitch(EmitExpr value, ImmutableArray<StringSwitchSection> sections, Block? otherwise = null) => new(value, sections, otherwise) { Origin = Current };
+    /// <summary>A label.</summary>
+    public Label Label(LabelRef target) => new(target) { Origin = Current };
+    /// <summary>A jump.</summary>
+    public Goto Goto(LabelRef target) => new(target) { Origin = Current };
+    /// <summary>A return.</summary>
+    public Return Return(EmitExpr? value = null) => new(value) { Origin = Current };
+    /// <summary>A throw.</summary>
+    public Throw Throw(EmitExpr exception) => new(exception) { Origin = Current };
+    /// <summary>A rethrow.</summary>
+    public Rethrow Rethrow() => new() { Origin = Current };
+    /// <summary>A catch clause.</summary>
+    public CatchClause Catch(EmitType exceptionType, Local? variable, EmitExpr? filter, Block body) => new(exceptionType, variable, filter, body) { Origin = Current };
+    /// <summary>An exception region.</summary>
+    public Try Try(Block body, ImmutableArray<CatchClause> catches, Block? @finally = null) => new(body, catches, @finally) { Origin = Current };
+    /// <summary>A COBOL statement boundary.</summary>
+    public StatementScope Statement(StatementSpan span, Block body) => new(span, body) { Origin = Current };
+    /// <summary>A closure environment around <paramref name="scope"/>.</summary>
+    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope) => new(id, fields, capturesThis, scope) { Origin = Current };
+    /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
+    public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
+
+    /// <summary>Attach a comment to a statement: a copy of the same kind. (Not generic: an open type parameter beside a string reads as a name lookup to
+    /// <c>NameTableOwnershipDriftTests</c> rule (3), and a comment is no COBOL name.)</summary>
+    public EmitStmt Commented(EmitStmt statement, string text, CommentPlacement placement = CommentPlacement.EndOfLine) =>
+        statement.WithComment(new Comment(text, placement) { Origin = Current });
+}

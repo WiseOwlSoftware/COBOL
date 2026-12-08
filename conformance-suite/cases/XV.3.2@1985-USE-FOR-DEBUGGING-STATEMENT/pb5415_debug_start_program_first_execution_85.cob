@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5415. §1985:XV.3.2.4 GR16: DEBUG-CONTENTS holds
       *> 'START PROGRAM' when "the first execution of the first

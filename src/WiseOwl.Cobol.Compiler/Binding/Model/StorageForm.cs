@@ -14,13 +14,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// construction so <see cref="ImageWidth"/> reproduces <c>DataItem.ImageWidth</c> from the form alone (the D0
 /// amendment, DEVLOG 749).</para>
 /// </summary>
-public abstract record StorageForm
+public closed record StorageForm
 {
-    /// <summary>Does this leaf contribute character positions to an enclosing group's image codec
-    /// (<c>AsImage()</c>/<c>FromImage()</c>, §2023:14.4)? (An item-level query short-circuits on OCCURS DYNAMIC and
-    /// recurses <c>Children.All</c> for a group — see <c>StorageFacts</c>.)</summary>
-    public abstract bool IsCharacterImage { get; }
-
     /// <summary>This item's per-occurrence character-image width.</summary>
     public abstract int ImageWidth { get; }
 
@@ -29,14 +24,12 @@ public abstract record StorageForm
     /// + separate-sign.</summary>
     public sealed record NativeInt(bool Wide, int Digits, int Width) : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => Width;
     }
 
     /// <summary>Native IEEE float (COMP-1/FLOAT-SHORT) or double (COMP-2). Never in a static record image.</summary>
     public sealed record NativeFloat(bool Single, int Width) : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => Width;
     }
 
@@ -47,7 +40,6 @@ public abstract record StorageForm
     /// sub-case (<c>Category is Numeric</c>) equals the legacy <c>StoreAsImage</c>.</summary>
     public sealed record CharImage(int Width, PicCategory Category) : StorageForm
     {
-        public override bool IsCharacterImage => true;
         public override int ImageWidth => Width;
     }
 
@@ -56,7 +48,6 @@ public abstract record StorageForm
     /// Tier-B numeric-DISPLAY/BINARY/PACKED leaf is <see cref="CharImage"/>(Numeric) instead.</summary>
     public sealed record TierBWindow(RedefinesClass Class, int Offset, int Width) : StorageForm
     {
-        public override bool IsCharacterImage => true;
         public override int ImageWidth => Width;
     }
 
@@ -70,7 +61,6 @@ public abstract record StorageForm
     /// character-image (an item-level query short-circuits on IsDynamicTable).</summary>
     public sealed record DynamicTable(StorageForm Element) : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => Element.ImageWidth;
     }
 
@@ -82,24 +72,21 @@ public abstract record StorageForm
     /// the LIMIT phrase (§2023:13.18.19.4 GR2), or -1 for the implementor-defined maximum (no explicit LIMIT).</summary>
     public sealed record DynamicString(PicCategory Category, int MaxSize) : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => 0;
     }
 
     /// <summary>A .NET object reference. Carries the WHOLE §2023:13.18.60.2 description (kind × FACTORY × ONLY ×
-    /// name) rather than a class name, so the storage form and <c>PicInfo.ClrType</c> derive the emitted type
+    /// name) rather than a class name, so the storage form and <c>PicInfo.Carrier</c> derive the emitted type
     /// from ONE place — <c>ObjectRefDescriptor.ClrTypeName</c> (kb/Work PB389; before it, the derivation was
     /// written twice and the FACTORY singleton type could not be spelled at all). Zero character positions.</summary>
     public sealed record ObjectRef(ObjectRefDescriptor Desc) : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => 0;
     }
 
     /// <summary>A data pointer (<c>ManagedPointer</c>). Zero character positions.</summary>
     public sealed record PointerRef : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => 0;
     }
 
@@ -108,7 +95,6 @@ public abstract record StorageForm
     /// implementation's is the managed identity carrier, never storage bytes).</summary>
     public sealed record ProgramPointerRef : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => 0;
     }
 
@@ -117,7 +103,6 @@ public abstract record StorageForm
     /// representation implementor-defined — this implementation's is the managed identity carrier).</summary>
     public sealed record FunctionPointerRef : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => 0;
     }
 
@@ -125,14 +110,12 @@ public abstract record StorageForm
     /// its function-pointer sibling (GR9 leaves the representation implementor-defined, DOC-A.1-212: the managed slot).</summary>
     public sealed record MessageTagRef : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => 0;
     }
 
     /// <summary>A USAGE INDEX cell (a <c>long</c> occurrence number). Zero character positions.</summary>
     public sealed record IndexCell(int Width) : StorageForm
     {
-        public override bool IsCharacterImage => false;
         public override int ImageWidth => Width;
     }
 }

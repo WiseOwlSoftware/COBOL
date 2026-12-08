@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.6-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.4.3.8.6 (cite.py: OK): "a condition-name must be unique or be made unique through qualification and/or subscripting"
       *> IS-ON made unique by qualification (conditional variable, or its record), E-ON by subscripting;

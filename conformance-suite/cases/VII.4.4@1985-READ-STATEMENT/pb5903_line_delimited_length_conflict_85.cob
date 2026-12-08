@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.4.4-13, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5903 - a sequential file whose records the line
       *> delimiter frames (RECORD DELIMITER IS LINE-SEQUENTIAL, Annex A.1
@@ -63,6 +62,7 @@
        01  FSR         PIC XX.
        01  OL          PIC 99.
        01  IL          PIC 99.
+       01  IL-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LW.
@@ -84,11 +84,14 @@
            READ LR AT END DISPLAY "EOF".
            DISPLAY "R1 " FSR " [" IREC "]".
            READ LR AT END DISPLAY "EOF".
-           DISPLAY "R2 " FSR " " IL " [" IREC (1:5) "]".
+           MOVE IL TO IL-E
+           DISPLAY "R2 " FSR " " IL-E " [" IREC (1:5) "]".
            READ LR AT END DISPLAY "EOF".
-           DISPLAY "R3 " FSR " " IL " [" IREC (1:IL) "]".
+           MOVE IL TO IL-E
+           DISPLAY "R3 " FSR " " IL-E " [" IREC (1:IL) "]".
            READ LR AT END DISPLAY "EOF".
-           DISPLAY "R4 " FSR " " IL " [" IREC (1:IL) "]".
+           MOVE IL TO IL-E
+           DISPLAY "R4 " FSR " " IL-E " [" IREC (1:IL) "]".
            READ LR AT END DISPLAY "R5 EOF " FSR.
            CLOSE LR.
            STOP RUN.

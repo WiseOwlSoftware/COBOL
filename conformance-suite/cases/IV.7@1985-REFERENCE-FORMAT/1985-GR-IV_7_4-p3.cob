@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.7.4-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.7.4 p3 (REFERENCE FORMAT). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its

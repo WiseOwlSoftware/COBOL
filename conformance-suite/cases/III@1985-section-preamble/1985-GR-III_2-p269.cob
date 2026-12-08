@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p269]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p269 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        WORKING-STORAGE SECTION.
        01 FAILS PIC 99 VALUE 0.
        01 HIT PIC X VALUE "N".
+       01  FAILS-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            CALL "NOSUCHPG"
@@ -36,7 +36,8 @@
            IF FAILS = 0
                DISPLAY "RESRC PASS"
            ELSE
-               DISPLAY "RESRC FAIL " FAILS.
+               MOVE FAILS TO FAILS-E
+               DISPLAY "RESRC FAIL " FAILS-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RESSUB.

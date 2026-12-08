@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Pipeline;
+using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
@@ -74,7 +75,7 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
     public void WithoutAListing_TheCompilationReturnsAndWritesNone()
     {
         var (options, _) = Write(listing: null);
-        var result = CompilerDriver.Compile(options);
+        var result = CompilerDriver.Compile(options, new RoslynBackend());
         Assert.True(result.Success, string.Join("\n", result.Errors));
         Assert.Null(result.Listing);
         Assert.DoesNotContain(result.OutputFiles, f => f.EndsWith(ListingOutput.Extension(ListingFormats.Text), StringComparison.Ordinal));
@@ -185,14 +186,14 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void WithoutTheCrossReference_TheBindRecordsNoOccurrence()
     {
-        var store = Bind(recordsSymbols: true).Session.OoClasses.Entries;
+        var store = Bind(recordsSymbols: true).Session.Elements.Entries;
         Assert.False(store.RecordsReferences);
         Assert.Empty(store.Occurrences());
         Assert.Equal(0, store.LinkMark);
         Assert.False(ListingFacts.ReadsReferences(new ListingRequest { Sections = ListingSectionSet.Of(ListingSection.DataMap) }));
         Assert.False(ListingFacts.ReadsReferences(new ListingRequest()));
 
-        var recorded = Bind(recordsSymbols: true, recordsReferences: true).Session.OoClasses.Entries;
+        var recorded = Bind(recordsSymbols: true, recordsReferences: true).Session.Elements.Entries;
         Assert.Equal(WiseOwl.Cobol.Compiler.Symbols.SymbolUse.Read, Assert.Single(recorded.Occurrences()).Occurrence.Use);
         Assert.True(ListingFacts.ReadsReferences(new ListingRequest { Sections = ListingSectionSet.Of(ListingSection.CrossReference) }));
     }

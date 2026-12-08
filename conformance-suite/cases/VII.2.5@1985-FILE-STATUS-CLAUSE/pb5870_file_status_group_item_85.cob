@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.2.5.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5870, item 1. §1985:VII.2.5.3 SR2: the FILE STATUS
       *> item must be "a two-character data item of the category

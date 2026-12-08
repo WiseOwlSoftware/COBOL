@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.3 GR5 - "The name of each data item which
       *> satisfies the above conditions must be unique after

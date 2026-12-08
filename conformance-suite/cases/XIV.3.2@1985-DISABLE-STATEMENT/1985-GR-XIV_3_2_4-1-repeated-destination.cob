@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.2.4-1, 1985-GR-XIV.3.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.2.4 GR1: "No action is taken when a DISABLE statement
       *> is executed which specifies a source or destination which is
@@ -46,11 +45,14 @@
            MOVE 2 TO OUT-CNT.
            MOVE "D3" TO OUT-DEST (1) OUT-DEST (2).
            DISABLE OUTPUT COUT.
-           DISPLAY "DIS D3 D3     " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
+           DISPLAY "DIS D3 D3     " OUT-STAT " "
+               OUT-ERR (1) OUT-ERR (2).
            DISABLE OUTPUT COUT.
-           DISPLAY "DIS D3 D3 AGN " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
+           DISPLAY "DIS D3 D3 AGN " OUT-STAT " "
+               OUT-ERR (1) OUT-ERR (2).
            ENABLE OUTPUT COUT.
-           DISPLAY "ENA D3 D3     " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
+           DISPLAY "ENA D3 D3     " OUT-STAT " "
+               OUT-ERR (1) OUT-ERR (2).
            MOVE 3 TO OUT-CNT.
            MOVE "D9" TO OUT-DEST (2).
            MOVE "D3" TO OUT-DEST (3).

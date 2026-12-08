@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.2-p1, 1989-GR-A.1.2.1-p1, 1989-GR-A.1.2.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.2 p1; §1989:A.1.2.1 p1; §1989:A.1.2.3 p1 (THE
       *> EVOLUTION OF CODASYL COBOL). An output test: the program must
@@ -29,22 +28,33 @@
        01  D   PIC X(8).
        01  ACC PIC X(5) VALUE SPACES.
        01  DG  PIC 9.
+       01  R-E PIC +9999.
        PROCEDURE DIVISION.
        M.
            MOVE FUNCTION CURRENT-DATE TO D.
            IF D IS NUMERIC DISPLAY "OK  ZERO ARGS"
            ELSE DISPLAY "BAD ZERO ARGS " D.
            COMPUTE R = FUNCTION MAX (7).
-           IF R = 7 DISPLAY "OK  ONE ARG" ELSE DISPLAY "BAD ONE " R.
+           IF R = 7 DISPLAY "OK  ONE ARG" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD ONE " R-E.
            COMPUTE R = FUNCTION MAX (A, 4, B + 20).
            IF R = 23 DISPLAY "OK  THREE ARGS EXPR"
-           ELSE DISPLAY "BAD THREE " R.
+           ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD THREE " R-E.
            COMPUTE R = FUNCTION MIN (9 8 A B 5).
-           IF R = 3 DISPLAY "OK  FIVE ARGS" ELSE DISPLAY "BAD FIVE " R.
+           IF R = 3 DISPLAY "OK  FIVE ARGS" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD FIVE " R-E.
            COMPUTE R = FUNCTION MOD (A, B).
-           IF R = 2 DISPLAY "OK  MOD A B" ELSE DISPLAY "BAD MOD A B " R.
+           IF R = 2 DISPLAY "OK  MOD A B" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD MOD A B " R-E.
            COMPUTE R = FUNCTION MOD (B, A).
-           IF R = 3 DISPLAY "OK  MOD B A" ELSE DISPLAY "BAD MOD B A " R.
+           IF R = 3 DISPLAY "OK  MOD B A" ELSE
+           MOVE R TO R-E
+           DISPLAY "BAD MOD B A " R-E.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
                COMPUTE R = FUNCTION MOD (I, 3)
                MOVE R TO DG

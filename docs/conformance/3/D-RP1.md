@@ -49,9 +49,9 @@
   so §2023:14.9.39.3 SR22 refuses a SET between their pointers (COBOL1959): the signature is compared as TEXT and has no fixed
   point to find. What a pointer may CONTAIN is still its prototype's signature (§2023:13.18.60.4 GR25 / GR26), spelled
   `PrototypeSignatures.Identity`, a hash of that signature's key.
-  GnuCOBOL, IBM and Micro Focus have no restricted prototype pointer. Implementing site: `ActivationRelations.RestrictedPointerTypeViolation` (BY REFERENCE, both the
-  CALL and the INVOKE lanes), `ActivationRelations.MatchViolation` / `ReturningConformance` over
-  `ActivationDescription.Clauses` (`PrototypeSignatures.NamedRestriction`), `ActivationRelations.SignatureDifference` (pair mode and the signature graph, over `Clauses`), `PrototypeSignatures.Identity` / `StampContentRestrictions`, `ActivationRelations.MaySet` over
+  GnuCOBOL, IBM and Micro Focus have no restricted prototype pointer. Implementing site: `ArgumentConformance.RestrictedPointerTypeViolation` (BY REFERENCE, both the
+  CALL and the INVOKE lanes), `ActivationMatch.MatchViolation` / `ReturningConformance.PairViolation` over
+  `ActivationDescription.Clauses` (`PrototypeSignatures.NamedRestriction`), `ActivationSignature.SignatureDifference` (pair mode and the signature graph, over `Clauses`), `PrototypeSignatures.Identity` / `StampContentRestrictions`, `ActivationClauses.MaySet` over
   `ActivationDescription.ContentRestriction` (`PrototypeSignatures.SignatureRestriction`), `StrongTypeModel.SameAnalyzedProfile`
   / `EssentialCharacteristicsKey` (`PrototypeSignatures.NamedRestriction`). Witnesses:
   `conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107_restricted_pointer_identity_and_signature`,

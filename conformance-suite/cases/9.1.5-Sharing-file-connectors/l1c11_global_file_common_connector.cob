@@ -3,7 +3,6 @@
       *> rules: [GR-9.1.5-2, 1985-GR-X.1.3.7-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.1.5 GR2 — a global file-name of a containing (or
       *>   indirectly containing) program names ONE common connector

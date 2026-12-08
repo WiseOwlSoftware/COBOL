@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.3 GR2 (1989-GR-A.2.3-2). An output test, the
       *> accepted half beside the refusal g85_x03: 'A numeric function

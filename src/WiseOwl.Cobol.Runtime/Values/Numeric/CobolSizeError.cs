@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// </list>
 /// <para>⛔ COBOL-85 has no fatal size error (kb/Work PB5484): an arithmetic statement with no ON SIZE ERROR phrase leaves
 /// "the values of the affected resultant identifiers" undefined and transfers control "to the end of the arithmetic
-/// statement" (§1985:VI.6.4.2 GR3), so at 85 such a statement takes the first disposition with no condition checked —
+/// statement" (§1985:VI.6.4.2 p3), so at 85 such a statement takes the first disposition with no condition checked —
 /// its catch takes every raise and the resultant keeps its content (<c>ArithmeticEmitter.EmitArith</c>,
 /// <c>DialectBehavior.UnphrasedSizeErrorIsFatal</c>). The raise itself does not depend on the edition.</para>
 /// <para><paramref name="ecName"/> is the precise Table 13 level-3 EC-SIZE-* name (§2023:14.6.13.1.6): a zero divisor is
@@ -38,17 +38,20 @@ namespace WiseOwl.Cobol.Runtime;
 /// (then <c>CobolNum.DivideOrThrow</c>) latched the wrong level-3 name, so a USE AFTER EC-SIZE-TRUNCATION declarative
 /// never saw it (kb/Work PB1147). Every raise site now says which Table 13 condition it is.</para>
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class CobolSizeError(string detail, string ecName) : CobolFatalException(ecName, detail)
 {
     /// <summary>⛔ THE COBOL-85 CONDITION WHOSE ARITHMETIC EXPRESSION RAISES A SIZE ERROR (kb/Work PB5501). A condition has no
     /// resultant identifier and no ON SIZE ERROR phrase, and COBOL-85 defines the size error condition only through "an
-    /// arithmetic statement" (§1985:VI.6.4.2 GR3) while the change record says "If a size error condition occurs and an ON SIZE
+    /// arithmetic statement" (§1985:VI.6.4.2 p3) while the change record says "If a size error condition occurs and an ON SIZE
     /// ERROR phrase has not been specified, the program will continue" (§1985:B.2.2 item 45). So the run goes on, and the
     /// 1985 text gives the relation no value: DETERMINATION (docs/CONFORMANCE.md DOC-A.1-70) — a relation or sign condition
     /// whose operand expression cannot be evaluated is FALSE (a relation that cannot be established, as an IEEE NaN comparison is). Evaluates <paramref name="condition"/>; a size error, the
     /// <see cref="OverflowException"/> a checked intermediate raises included (the same pair the no-phrase statement's catch
     /// takes, <c>ArithmeticEmitter.EmitArith</c>), answers false. Emitted only at an edition at which
     /// <c>DialectBehavior.UnphrasedSizeErrorIsFatal</c> is inactive.</summary>
+    [GeneratedCodeCallable]
     public static bool FalseWhenRaised(Func<bool> condition)
     {
         try { return condition(); }
@@ -61,6 +64,7 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// statement with no SIZE ERROR phrase and checking off filters on: there the resultant is left unchanged and
     /// execution continues (docs/CONFORMANCE.md DOC-A.1-70), while every OTHER size error such a statement meets keeps
     /// its own disposition.</summary>
+    [GeneratedCodeCallable]
     public bool IsProhibitedInexact { get; private init; }
 
     /// <summary>⛔ THE ONE RAISE OF §2023:14.7.4.3 RULE 7 (kb/Work PB3990): "If the PROHIBITED phrase is specified, and the
@@ -84,7 +88,7 @@ public sealed class CobolSizeError(string detail, string ecName) : CobolFatalExc
     /// With checking off and no SIZE ERROR phrase §2023:14.6.13.1.3 GR8 leaves that disposition to the implementor,
     /// and WiseOwl COBOL's (CONFORMANCE.md DOC-A.1-70) is that a quotient which cannot be formed has no value to store,
     /// so the run unit terminates abnormally naming the condition (kb/Work PB1605) — from 2002; at COBOL-85 the statement
-    /// ends and the program continues (§1985:VI.6.4.2 GR3, kb/Work PB5484). Until then the scaled lane
+    /// ends and the program continues (§1985:VI.6.4.2 p3, kb/Work PB5484). Until then the scaled lane
     /// answered 0 and the binary64 lane ±Infinity (or NaN), and the run went on with that value.</summary>
     public static CobolSizeError ZeroDivide() =>
         new("a zero divisor in a divide operation (ISO §2023:14.7.5 case 2)", "EC-SIZE-ZERO-DIVIDE");

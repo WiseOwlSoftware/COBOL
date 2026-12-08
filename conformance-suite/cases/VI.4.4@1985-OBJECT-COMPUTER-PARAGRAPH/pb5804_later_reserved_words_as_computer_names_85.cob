@@ -4,7 +4,6 @@
       *>     1985-SR-XVI.2.2.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5804. "Computer-name is a system-name."
       *> (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1,

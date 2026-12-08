@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.4.4 GR1 - "If the EXIT PROGRAM statement is executed
       *>   in a program which is not under the control of a calling

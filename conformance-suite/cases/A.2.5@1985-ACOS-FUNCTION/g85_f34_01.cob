@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.5.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.5.2 - FUNCTION ACOS ( argument-1 ), argument-1 as a
       *> literal, an identifier and an arithmetic expression

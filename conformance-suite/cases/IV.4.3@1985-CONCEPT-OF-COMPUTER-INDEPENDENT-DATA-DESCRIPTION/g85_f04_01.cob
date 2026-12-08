@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.6-1, 1985-GR-IV.4.3.6-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.6 GR1 - a numeric receiver: "The data is aligned by
       *> decimal point and is moved to the receiving digit positions with
@@ -42,6 +41,7 @@
        01  E2  PIC ZZ9.99.
        01  E3  PIC Z9.9.
        01  E4  PIC ZZZ.
+       01  N3-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 123.456 TO N1.
@@ -49,7 +49,8 @@
            MOVE 1.5 TO N2.
            DISPLAY "N2 " G-N2.
            MOVE 12.75 TO N3.
-           DISPLAY "N3 " N3.
+           MOVE N3 TO N3-E
+           DISPLAY "N3 " N3-E.
            MOVE S4 TO N1.
            DISPLAY "N4 " G-N1.
            MOVE 1.5 TO E1.

@@ -1,0 +1,201 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+
+namespace WiseOwl.Cobol.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE ROOT OF THE EMIT TREE (kb/Work PB6838, PB6848; docs/rearchitecture/DESIGN-emit-tree.md): the bound compilation lowered once into nodes that state
+/// .NET semantics (typed values, storage locations, exact member identity, explicit conversions, evaluation order, structured control, exception regions,
+/// closure environments and metadata declarations), neither C# in disguise nor IL. Every node is an immutable sealed record carrying the
+/// <see cref="EmitFamily"/> that decided it; build one through <see cref="EmitBuilder"/>, which stamps <see cref="Origin"/>.
+/// </summary>
+[EmitNode]
+public abstract record EmitNode
+{
+    /// <summary>The construct family whose lowering made this node: the innermost <see cref="EmitBuilder.Family"/> scope open when it was built.
+    /// <see cref="EmitFamily.None"/> only for a node built by hand, which <see cref="EmitTreeChecker"/> reports.</summary>
+    public EmitFamily Origin { get; init; }
+
+    /// <summary>This node with <paramref name="family"/> as its origin (a copy of the same kind).</summary>
+    public EmitNode WithOrigin(EmitFamily family) => this with { Origin = family };
+}
+
+// ── declarations ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>A declaration of the module: the assembly, a type or a member of one.</summary>
+[EmitNode]
+public abstract record EmitDecl : EmitNode;
+
+/// <summary>The assembly's one module: its types and its assembly attributes.</summary>
+public sealed record ModuleDecl(string Name, ImmutableArray<TypeDecl> Types, ImmutableArray<AttributeUse> AssemblyAttributes) : EmitDecl;
+
+/// <summary>Which kind of type a <see cref="TypeDecl"/> declares: the three the pilot's families declare (kb/Work PB6848, the narrowing decision; DESIGN-emit-tree.md
+/// §6). A kind is one value, not a kind plus modifier flags, so an abstract struct, a sealed static class or a record interface cannot be stated. A family that needs
+/// another kind (an open class, an interface, a delegate, a base type) adds it here together with its rules.</summary>
+public enum TypeDeclKind
+{
+    /// <summary>A sealed class with no base but <c>object</c> (ECMA-335 II.10.1.4 <c>sealed</c>): the program class.</summary>
+    SealedClass,
+    /// <summary>A C# static class (metadata: <c>abstract sealed</c>): every member static, no instance, no interface.</summary>
+    StaticClass,
+    /// <summary>A C# <c>record struct</c>: a value type whose <c>Equals</c>, <c>GetHashCode</c>, <c>ToString</c>, <c>PrintMembers</c>, <c>op_Equality</c>,
+    /// <c>op_Inequality</c> and <c>IEquatable&lt;T&gt;</c> the compiler synthesizes, so a printer that does not get them from its compiler synthesizes them.</summary>
+    RecordStruct,
+}
+
+/// <summary>Who may see a declaration. The module is one assembly, so only <see cref="Private"/> narrows what a body may name; <see cref="Internal"/> and
+/// <see cref="Public"/> differ to the assembly's users.</summary>
+public enum Visibility
+{
+    /// <summary>Private: the declaring type and the types nested in it.</summary>
+    Private,
+    /// <summary>Internal.</summary>
+    Internal,
+    /// <summary>Public.</summary>
+    Public,
+}
+
+/// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, an auto-implemented property, a nested type, or a run of members still written as text
+/// (<see cref="UnconvertedMembers"/>).</summary>
+[EmitNode]
+public abstract record EmitMember : EmitDecl;
+
+/// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces
+/// (the module declares none), each a non-generic <see cref="RuntimeType"/>.</summary>
+/// <param name="Members">⛔ THE MEMBERS IN DECLARATION ORDER (kb/Work PB6902): the order is part of what the type states, since C# numbers the members it synthesizes
+/// (a lambda's method and cache field, <c>&lt;.ctor&gt;b__1_0</c>) by the declaring member's position among all the type's members, and runs field initializers in
+/// textual order, so a printer writes them in this order and never by kind.</param>
+public sealed record TypeDecl(
+    string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<RuntimeType> Interfaces, ImmutableArray<EmitMember> Members,
+    ImmutableArray<AttributeUse> Attributes) : EmitMember
+{
+    /// <summary>The constants of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<ConstDecl> Constants => [.. Members.OfType<ConstDecl>()];
+    /// <summary>The fields of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<FieldDecl> Fields => [.. Members.OfType<FieldDecl>()];
+    /// <summary>The methods of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<MethodDecl> Methods => [.. Members.OfType<MethodDecl>()];
+    /// <summary>The properties of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<PropertyDecl> Properties => [.. Members.OfType<PropertyDecl>()];
+    /// <summary>The auto-implemented properties of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<AutoPropertyDecl> AutoProperties => [.. Members.OfType<AutoPropertyDecl>()];
+    /// <summary>The nested types of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<TypeDecl> Nested => [.. Members.OfType<TypeDecl>()];
+    /// <summary>The constructors of <see cref="Members"/>, in order.</summary>
+    public ImmutableArray<ConstructorDecl> Constructors => [.. Members.OfType<ConstructorDecl>()];
+    /// <summary>Whether some of the type's members are still text (<see cref="UnconvertedMembers"/>), which the checker cannot see.</summary>
+    public bool HasUnconvertedMembers => Members.Any(m => m is UnconvertedMembers);
+}
+
+/// <summary>⛔ THE CLASS-BODY DOOR (kb/Work PB6882 decision 2, PB6902): a run of a type's members that emitters not converted yet still write as text, recorded where it
+/// stands among the type's members; only the C# printer prints it (it replays the recording), and <see cref="Admission"/> refuses the type, as it refuses every recording.
+/// The checker cannot see the members it holds, so it does not refute a reference into its type, or an interface member the type does not declare as a node (rules D17 and
+/// B1). <see cref="Site"/> names the emitter that recorded it.</summary>
+public sealed record UnconvertedMembers(ImmutableArray<RecordedOperation> Recording, string Site) : EmitMember;
+
+/// <summary>A constant (C# <c>const</c>; ECMA-335 II.22.15 a <c>static literal</c> field): its type is its value's. It has no storage, so no body names it
+/// through a <see cref="FieldRef"/>: a use of it is the <see cref="Constant"/> itself.</summary>
+public sealed record ConstDecl(string Name, Visibility Visibility, Constant Value) : EmitMember;
+
+/// <summary>A field. A readonly instance field is stored to only by a constructor of its type, through <c>this</c> (rule B1). <paramref name="Initializer"/> is the value the field holds when its
+/// type's storage is created (C#: the field initializer; the IL printer runs it at the start of the type's static or instance constructor): an expression of the
+/// field's type that names no <c>this</c>, parameter or local (CS0236; kb/Work PB6879, rule D18), or null for the type's default.</summary>
+public sealed record FieldDecl(
+    string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes,
+    EmitExpr? Initializer = null) : EmitMember;
+
+/// <summary>A method with its body. A parameter is by value or by <c>ref</c> (<see cref="ParameterDecl.RefKind"/>); it is static or an instance method, never virtual (the node set declares no base and no
+/// overridable member). <paramref name="ExplicitInterface"/> is the interface whose member this method implements EXPLICITLY (C# <c>void ICobolProgram.Activate()</c>;
+/// ECMA-335 II.22.27 a MethodImpl, a private virtual final method): <paramref name="Name"/> is that member's name, the interface is one the type lists or one of its
+/// bases (rule D16), and the method has no access of its own (<see cref="Visibility.Private"/>). Null for an ordinary method (kb/Work PB6879).</summary>
+public sealed record MethodDecl(
+    string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
+    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember
+{
+    /// <summary>⛔ A READONLY INSTANCE MEMBER of a record struct (C# <c>readonly</c> on the method; ECMA-335 II.23.2.1 a by-ref <c>this</c> the method does not write through;
+    /// kb/Work PB6912 step 3: the published record's <c>__Land</c>, <c>__Put</c> and <c>AsImage</c>): its body stores to no instance field and calls no setter of an
+    /// auto-implemented property through <c>this</c> (rule D20). Only an instance method of a record struct is one.</summary>
+    public bool IsReadOnly { get; init; }
+
+    /// <summary>The custom attributes of the method's return value (C# <c>[return: …]</c>; ECMA-335 II.22.33 the Param row of sequence 0, which carries them; kb/Work PB6912:
+    /// the host entry's <c>Call</c> carries its RETURNING item's repository record there, DESIGN-external-repository §6.2 "Anchoring").</summary>
+    public ImmutableArray<AttributeUse> ReturnAttributes { get; init; } = [];
+}
+
+/// <summary>⛔ AN INSTANCE CONSTRUCTOR of a sealed class (kb/Work PB6902; C# <c>public C(Outer o) { … }</c>; ECMA-335 II.10.5.1 an <c>.ctor</c>, <c>specialname rtspecialname</c>): its
+/// parameters are by value and its body is an instance method's of no return, the one place a readonly instance field of its type is stored to (through <c>this</c>, rule
+/// B1). It calls no base constructor the tree states: the type's base is <c>object</c>, whose constructor each printer calls first. Declaring one removes the parameterless
+/// constructor C# would give the class, so a <c>new</c> of the type names one of its declared constructors (rule B1). A static class declares none. A record struct declares at
+/// most one, public and of no parameters (C# 10's explicit parameterless struct constructor, CS8958; kb/Work PB6912 step 3: the published record's <c>new R()</c> gives each
+/// member its initial value), which <c>new R()</c> runs and <c>default(R)</c> does not; a field its body leaves unassigned holds its type's default, so an IL printer zeroes the
+/// instance first, as C# 11 does (rule D19).</summary>
+public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, Visibility Visibility, Block Body) : EmitMember
+{
+    /// <summary>The constructor's metadata name.</summary>
+    public const string MetadataName = ".ctor";
+}
+
+/// <summary>A parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies. <paramref name="IsParams"/> marks a
+/// method's last parameter, a one-dimensional array, as its parameter array (C# <c>params T[]</c>; ECMA-335 II.21 <c>ParamArrayAttribute</c>), which a caller may pass as its elements
+/// (rule D12; kb/Work PB6906: the debugging reference trigger <c>__RunDebugRef</c> takes its subscripts so).</summary>
+/// <param name="Type">The type of the variable the parameter names: for a by-reference parameter the type it refers to (<c>long</c> for <c>ref long</c>), never a
+/// <see cref="ByRefType"/> (rule D10), so a <see cref="ParamPlace"/> of it is that variable, read and written through the reference.</param>
+/// <param name="RefKind">⛔ BY VALUE OR BY REFERENCE (kb/Work PB6912): <see cref="EmitRefKind.Ref"/> is a method's <c>ref</c> parameter (ECMA-335 II.23.2.10 a BYREF
+/// <c>Param</c>), the variable the caller passes by its address (<see cref="AddressOf"/>); its signature type is <see cref="SignatureType"/>. The node set declares no <c>in</c> or
+/// <c>in</c> parameter and no by-reference parameter of a lambda (rule D12): the host entry's <c>Call</c> takes each BY REFERENCE formal's variable by <c>ref</c>.
+/// <see cref="EmitRefKind.Out"/> is a method's <c>out</c> parameter (the same BYREF <c>Param</c> with the <c>Out</c> flag, ECMA-335 II.23.1.13): its variable is unassigned at
+/// entry, is read only after the body stores it, and is definitely assigned at every return (C# CS0269, CS0177; kb/Work PB6912 step 3: the published record's
+/// <c>__TryGet(…, out R __r)</c>).</param>
+public sealed record ParameterDecl(string Name, EmitType Type, Nullability Nullability, Constant? DefaultValue, bool IsParams = false, EmitRefKind RefKind = EmitRefKind.None) : EmitDecl
+{
+    /// <summary>The custom attributes of the parameter (C# <c>[A] T p</c>; ECMA-335 II.22.33 its Param row; kb/Work PB6912: the host entry's <c>Call</c> carries each formal's
+    /// repository record on its parameter, DESIGN-external-repository §6.2 "Anchoring").</summary>
+    public ImmutableArray<AttributeUse> Attributes { get; init; } = [];
+
+    /// <summary>The parameter's type in its method's signature: <see cref="Type"/>, or the <see cref="ByRefType"/> of it for a by-reference parameter, as a call's
+    /// <see cref="MethodRef.ParameterTypes"/> names it.</summary>
+    public EmitType SignatureType => RefKind == EmitRefKind.None ? Type : new ByRefType(Type, RefKind);
+}
+
+/// <summary>A get-only property: its getter is the method <c>get_</c><see cref="Name"/> of no parameters returning <see cref="Type"/>, with the property's staticness
+/// and visibility and <see cref="Getter"/> as its body. A body calls it as that method (<see cref="Getter"/> is the accessor's whole definition, so no accessor names
+/// another method). <paramref name="ExplicitInterface"/> is the interface whose property this implements explicitly (C# <c>bool ICobolProgram.IsCobol85 =&gt; true;</c>), as
+/// for <see cref="MethodDecl"/>; the property then has no access of its own and its getter is no member a body can name (kb/Work PB6879, rules D16, D17).</summary>
+public sealed record PropertyDecl(
+    string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility, Block Getter, RuntimeType? ExplicitInterface = null) : EmitMember
+{
+    /// <summary>The getter's metadata name.</summary>
+    public string GetterName => "get_" + Name;
+}
+
+/// <summary>⛔ AN AUTO-IMPLEMENTED PROPERTY with a getter and a setter (C# <c>public T Name { get; set; }</c>; kb/Work PB6912 step 3: the published record's members, the
+/// .NET face of each COBOL member a host reads and writes). Its storage is a private field the printer makes (C#: the compiler-generated backing field, ECMA-335 II.22.15),
+/// which no body names: a body reads it through <c>get_Name()</c> and writes it through <c>set_Name(T value)</c> (a <see cref="Call"/> of the accessor's
+/// <see cref="MethodRef"/>, roles <see cref="MethodRole.Getter"/> and <see cref="MethodRole.Setter"/>), and a member initializer through its <see cref="PropertyRef"/> (rule B1).
+/// In a record struct its getter is a readonly member (C# makes an auto getter of a struct readonly) and its backing field is an instance field of the layout (rule D9).</summary>
+public sealed record AutoPropertyDecl(string Name, EmitType Type, Nullability Nullability, bool IsStatic, Visibility Visibility) : EmitMember
+{
+    /// <summary>The getter's metadata name.</summary>
+    public string GetterName => "get_" + Name;
+    /// <summary>The setter's metadata name.</summary>
+    public string SetterName => "set_" + Name;
+}
+
+/// <summary>A custom attribute: its constructor, its positional arguments and its named ones. The values come from the compiler's <c>RepositoryAttributes</c>
+/// (<c>RepositoryAttributeNodes</c>). Each argument is a <see cref="Constant"/>, or a one-dimensional array of constants as an <see cref="ArrayInit"/> (ECMA-335 II.23.3: a
+/// FixedArg or a named argument is an elem, or an SZARRAY of them; kb/Work PB6912), held to the attribute argument types by rule D15.</summary>
+public sealed record AttributeUse(CtorRef Ctor, ImmutableArray<EmitExpr> PositionalArgs, ImmutableArray<NamedArg> NamedArgs) : EmitDecl;
+
+/// <summary>A named argument of an attribute: a field (<paramref name="IsField"/>) or a property; its value is an argument as <see cref="AttributeUse"/> states one.</summary>
+public sealed record NamedArg(string Name, bool IsField, EmitExpr Value) : EmitDecl;
+
+// ── closures ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/// <summary>
+/// A closure environment (the plan's section 2.1, closures): the lowering performed capture analysis once and states, on the block that owns the
+/// captured variables, which are captured (<paramref name="Fields"/>) and whether the lambdas capture <c>this</c>. A statement: it creates the
+/// environment at scope entry and runs <paramref name="Scope"/> in it. A captured variable is reached only through <see cref="CapturedPlace"/>.
+/// The IL printer lays out the nested class, its creation, the delegate and its method; the C# printer prints the variable's name and the lambda.
+/// </summary>
+public sealed record DisplayClassDecl(int Id, ImmutableArray<Local> Fields, bool CapturesThis, Block Scope) : EmitStmt;

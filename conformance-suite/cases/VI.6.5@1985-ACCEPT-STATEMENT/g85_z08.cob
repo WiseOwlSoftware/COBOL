@@ -4,7 +4,6 @@
       *>    1985-GR-VI.6.5.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> stdin: g85_z08.in
       *>---
       *> §1985:VI.6.5.4 GR2 - the implementor defines the transfer

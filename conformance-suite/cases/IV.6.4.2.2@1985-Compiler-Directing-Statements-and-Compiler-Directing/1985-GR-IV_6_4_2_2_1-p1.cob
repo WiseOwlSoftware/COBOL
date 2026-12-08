@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [P05CPY]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.2.1 p1 (Compiler Directing Statements and
       *> Compiler Directing Sentences). An output test: the program must

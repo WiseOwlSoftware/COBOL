@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.3-L2.1, 1985-GR-VI.6.3.3-L2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5784 - §1985:VI.6.3.3 GRL2.1: "If the word immediately
       *> following NOT is GREATER, >, LESS, <, EQUAL, =, then the NOT

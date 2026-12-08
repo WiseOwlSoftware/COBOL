@@ -25,6 +25,11 @@ internal sealed class LiveProcess : IDisposable
     private readonly string _command;
     private readonly BlockingCollection<string> _stdout = [];
 
+    /// <summary>The stderr pump (<see cref="StreamPump"/>). A wait for the program's end also waits for it, as
+    /// <c>Process.WaitForExit()</c> waited for the event reader it replaces, so <see cref="Stderr"/> after a wait holds
+    /// everything the program wrote (kb/Work PB6706).</summary>
+    private Task _stderrPump = Task.CompletedTask;
+
     private readonly HostCpuTimes? _hostAtStart = HostLoad.Sample();
 
     private LiveProcess(Process process, string command)
@@ -135,14 +140,27 @@ internal sealed class LiveProcess : IDisposable
         var process = Process.Start(psi)
                       ?? throw new HarnessNonObservationException($"Process.Start returned null for '{psi.FileName} {psi.Arguments}'");
         var live = new LiveProcess(process, $"{psi.FileName} {psi.Arguments}");
-        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (live._stderr) live._stderr.AppendLine(e.Data); };
-        process.BeginErrorReadLine();
-        _ = Task.Run(live.PumpStdout);
+        // Both streams are read on threads of their own, never the thread pool (kb/Work PB6641: a pool read waits behind
+        // the tests that block the pool, and the child hangs in a full pipe).
+        live._stderrPump = StreamPump.Run(live.PumpStderr, "live stderr");
+        _ = StreamPump.Run(live.PumpStdout, "live stdout");
         return live;
     }
 
     /// <summary>Reads the program's stdout into a queue for as long as it runs, so a line the test never asked for is still there to report when another step
     /// of the test finds nothing to observe (kb/Work PB6134: the diagnosis of a hang between two processes needs both processes' output).</summary>
+    private void PumpStderr()
+    {
+        try
+        {
+            while (_process.StandardError.ReadLine() is { } line) lock (_stderr) _stderr.AppendLine(line);
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            // the process was killed or disposed under the read: stderr is over
+        }
+    }
+
     private void PumpStdout()
     {
         try
@@ -205,6 +223,7 @@ internal sealed class LiveProcess : IDisposable
     {
         try { _process.StandardInput.Close(); } catch (IOException) { /* it exited first */ }
         _process.WaitForExit();
+        _stderrPump.GetAwaiter().GetResult();
         return _process.ExitCode;
     }
 
@@ -218,6 +237,7 @@ internal sealed class LiveProcess : IDisposable
             try { _process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* already gone */ }
         }
         _process.WaitForExit();
+        _stderrPump.GetAwaiter().GetResult();
     }
 
     public void Dispose()

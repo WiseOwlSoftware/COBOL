@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>WriteGroupImage</c> / <c>WriteFullGroupImage</c> state all four arms; every consumer routes through
 /// them.</para>
 /// <para><b>Why a SOURCE-LEVEL test.</b> The law was already written down and FOUR consumers spelled the call
-/// themselves anyway, each missing a different arm: <c>OperandText.AsStorageImage</c> had no RedefViewPlace arm
+/// themselves anyway, each missing a different arm: <c>StorageImage.Of</c> had no RedefViewPlace arm
 /// (CS1061 on <c>CobolStr.RefMod(...).AsImage()</c> — PB178), <c>NumericRenderer.FieldNumCore</c> had no ODO
 /// unwrap AND returned the maximum image instead of GR8's current extent (PB178's sibling),
 /// <c>OoEmitter.EmitMethod</c> had no arm and no capability guard at all (CS1061 on a method formal group with
@@ -30,10 +30,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class BoundaryImageChannelTests
 {
-    // The generated codec's DEFINITIONS live here (CodeGen/DataDivision) and are correct by definition — this is
-    // the emitter that WRITES the AsImage/FromImage/AsBits/FromBits members. PlaceRenderer (CodeGen/Roslyn) is
+    // The generated codec's DEFINITIONS live here (the back end's DataDivision) and are correct by definition — this is
+    // the emitter that WRITES the AsImage/FromImage/AsBits/FromBits members. PlaceRenderer (the back end's Roslyn) is
     // THE ONE READER/WRITER itself. Neither directory is scanned; only the CONSUMER directories are.
-    private static readonly string[] ConsumerDirs = ["CodeGen/Emit", "CodeGen/Verbs"];
+    private static readonly string[] ConsumerDirs = ["Emit", "Verbs"];
 
     /// <summary>The image-channel member names a consumer must never spell for itself. <c>AsImage</c>/
     /// <c>FromImage</c> are the character-image pair; <c>AsBits</c>/<c>FromBits</c> are the bit-group
@@ -61,7 +61,7 @@ public sealed class BoundaryImageChannelTests
         // and AsNat() for a GROUP-USAGE NATIONAL group (§2023:13.18.29.4 GR2b), each spelled twice (the two element
         // parameters). kb/Work PB678. (It was six while a GROUP-USAGE BIT group's AsBits() was a third face; a bit
         // group is a boolean operand and §2023:14.9.40.3 SR14c refuses boolean keys, kb/Work PB1173.)
-        ["CodeGen/Verbs/SortEmitter.cs"] = (4, "TableCompare compares struct rvalues, not Places"),
+        ["Verbs/SortEmitter.cs"] = (4, "TableCompare compares struct rvalues, not Places"),
         // ⛔ OperandText.FieldAsString's bit-group row IS GONE — routed, not re-justified. It read
         // `Read(p).AsBits()` for itself and was exempted on the promise "kb/Work PB173 gives the bit channel its
         // own Place subtype; when that lands this row is the next one to route". PB173 landed and the row was
@@ -92,7 +92,7 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void NoConsumerSpellsTheImageChannelItself()
     {
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
         var actual = new Dictionary<string, int>();
         foreach (string dir in ConsumerDirs)
         {
@@ -117,7 +117,7 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void PlaceRenderer_ReadAndWriteGroupImage_BothCarryEveryArm()
     {
-        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         foreach (string reader in new[] { "GroupImage", "WriteGroupImage" })
         {
             // The arm list is spelled inside each switch; both must name the window shape, the ODO wrapper and
@@ -146,7 +146,7 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void PlaceRenderer_Gr8DirectionLaw_IsOnePredicate_AndTheRefModArmsAskIt()
     {
-        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         Assert.DoesNotContain("DependingInside: false", src);
         Assert.Contains("dir == AccessDir.Sending || !o.DependingInside", src);
         Assert.Contains("GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Sending,", src);
@@ -172,7 +172,7 @@ public sealed class BoundaryImageChannelTests
     [Fact]
     public void PlaceRenderer_BitImagePlace_HasBothARead_AndAWriteArm()
     {
-        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Roslyn", "PlaceRenderer.cs"));
+        string src = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs"));
         Assert.Contains("BitImagePlace b => ElementaryAs(b.Inner, GroupValueChannel.Bits, AccessDir.Sending)", src);
         Assert.Contains("BitImagePlace b => ElementaryWrite(b.Inner, rhs, GroupValueChannel.Bits, AccessDir.Receiving)", src);
         // The bit and national channels share ONE direction-parameterized reader and writer (kb/Work PB6271; PB202 — the
@@ -199,13 +199,14 @@ public sealed class BoundaryImageChannelTests
         // the count from a PICTURE length (kb/Work PB3128: OperandPic?.Length was one position short of a SIGN
         // SEPARATE item and one position for both run-time-length shapes).
         Assert.DoesNotContain("r.Inner.Item.Pic is { Category: PicCategory.Boolean }", src);
-        string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "MoveEmitter.cs"));
+        string move = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
         // The figurative fill reads the slice's Table 2 CLASS (kb/Work PB442), through ClassOfPlace, which asks
         // RefModPlace.Category — the OperandPic reader — so a bit-group slice is still class boolean.
-        Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(slice)", move);
+        Assert.Contains("MoveClassifier.FillFor(fig, slice)", move);
+        Assert.Contains("IntrinsicArgumentRules.ClassOfPlace(receiver)", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Bound", "MoveClassifier.cs")));
         Assert.Contains("Inner.Item.OperandPic is { } ip", File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Binding", "Model", "Place.cs")));
         Assert.DoesNotContain("slice.Inner.Item.Pic?.Category", move);
-        string acc = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "AcceptDisplayEmitter.cs"));
+        string acc = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Lowering", "Verbs", "AcceptDisplayEmitter.cs"));
         Assert.Contains("PlaceRenderer.SliceLength(rm)", acc);
         Assert.DoesNotContain("Pic?.Length ??", acc);
         int slice = src.IndexOf("string SliceLength(", StringComparison.Ordinal);

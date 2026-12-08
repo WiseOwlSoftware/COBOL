@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.2.4 GR1 - a file description entry associates
       *> file-name-1 with a file connector. Two sequential FDs each get
@@ -33,6 +32,7 @@
        01  ST-B PIC XX.
        01  CNT PIC 9 VALUE 0.
        01  EOF PIC X VALUE "N".
+       01  CNT-E PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE "XX" TO ST-B.
@@ -48,11 +48,13 @@
            CLOSE SQ-A SQ-B.
            OPEN INPUT SQ-A SQ-B.
            PERFORM READ-A UNTIL EOF = "Y".
-           DISPLAY "A COUNT " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "A COUNT " CNT-E.
            MOVE 0 TO CNT.
            MOVE "N" TO EOF.
            PERFORM READ-B UNTIL EOF = "Y".
-           DISPLAY "B COUNT " CNT.
+           MOVE CNT TO CNT-E
+           DISPLAY "B COUNT " CNT-E.
            CLOSE SQ-A SQ-B.
            STOP RUN.
        READ-A.

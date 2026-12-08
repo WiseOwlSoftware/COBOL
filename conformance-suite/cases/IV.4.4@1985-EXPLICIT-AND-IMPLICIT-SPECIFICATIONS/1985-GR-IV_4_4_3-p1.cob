@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.4.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.4.3 p1 (EXPLICIT AND IMPLICIT SPECIFICATIONS). An
       *> output test: the program must translate and run at 85 and

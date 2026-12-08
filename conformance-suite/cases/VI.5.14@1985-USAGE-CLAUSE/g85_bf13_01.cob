@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.14.4-5, 1985-GR-VI.5.14.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.14.4 GR5 - USAGE IS DISPLAY, explicit at the
       *> elementary level (REC-E) and at the group level (REC-G), puts

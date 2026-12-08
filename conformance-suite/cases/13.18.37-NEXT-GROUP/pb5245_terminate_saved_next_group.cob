@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.37.4-4]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5245 - a saved absolute NEXT GROUP integer and the control footings TERMINATE produces. §2023:13.18.37.4 GR4a (cite.py: OK;
       *> the 2002 text, 13.16.35.3 GR4 a), the same): the integer placed in the save location "will have no effect at all if a TERMINATE is next
@@ -31,6 +30,8 @@
        WORKING-STORAGE SECTION.
        01  WS-P    PIC 99    VALUE 0.
        01  WS-L    PIC 99    VALUE 0.
+       01  WS-P-E PIC Z9.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROL IS FINAL PAGE LIMIT IS 20 LINES HEADING 1
            FIRST DETAIL 5 LAST DETAIL 12 FOOTING 16.
@@ -47,6 +48,8 @@
            TERMINATE RPT.
            MOVE PAGE-COUNTER OF RPT TO WS-P.
            MOVE LINE-COUNTER OF RPT TO WS-L.
-           DISPLAY "PAGE " WS-P " LINE " WS-L.
+           MOVE WS-P TO WS-P-E
+           MOVE WS-L TO WS-L-E
+           DISPLAY "PAGE " WS-P-E " LINE " WS-L-E.
            CLOSE PRT.
            STOP RUN.

@@ -2,71 +2,66 @@
  "rule-id": "1985-GR-IX.4.9.4-5",
  "rule-digest": "f9eda5730f43",
  "read": {
-  "pin": "d6154060822ed60ab891c9200bb97d2d2915558c",
-  "slice": "1985-02",
+  "pin": "ff0b1f8ae06ecdbd01bf7ed061c551464a75ae13",
+  "slice": "1985-p6720-d",
   "sources": {
-   "reader": "947391f858415b91571413850b8dfa4d67aafeca9bcd46000d5d84a7f2418a24",
-   "refuter": "907717b7e6c40c57a172ea394fbfbec32a5c3910046b2600f5383a0707419c6d"
+   "reader": "729fb1a4f2661d3c58391fdc3679d5d8ba94d6fb994cdb6e98c6c7f22abcde26",
+   "refuter": "24faad2c19c3254fe34090b9f9304373286d7818e00cc4b7e6a3585749715d3e"
   },
   "imported": {
-   "reader": "a33764de94154e267c135cc907b60cc7e6490492a4ba85642f4e9166f943e5d6",
-   "refuter": "64a894019bae26cfdbd341c025a8695963ae9fc9fedf965d69522ab560c0d00b"
+   "reader": "859e80e1541c7ae3d88bb043542e6e1876944be6b7c2adbbc88034007723ea91",
+   "refuter": "a2b60f737f56240083615306837e45a9c31e0c9b16e9cd5de6554a2aefd35cb2"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IX.4.9.4-5",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, a WRITE (successful or not) to an indexed file must leave the file position indicator, a key value of the current key of reference (IX.4.5.4 GR4), unchanged, so the next sequential READ selects relative to the pre-WRITE indicator: the newly written record is returned when its key falls after the indicator (>= after OPEN/START, > or later-duplicate after READ), and a 'no valid next record' or at-end state survives the WRITE ('46').",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteKeyed; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard",
+  "requirement": "At 1985 a WRITE to an indexed file (any open mode and access mode WRITE allows), successful or not, shall leave the file position indicator (the key value set by OPEN/START/READ, or its no-valid-next-record state) and the key of reference unchanged, so the next format 1 READ selects by §1985:IX.4.5.4 GR4 from the pre-WRITE indicator; the listed witness covers only a relative file, never an indexed one.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteSharedInStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteAnyOrg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",
-    "switches": "whether the file-sharing facility (record locks, store attach) is in effect; consulted at OPEN/attach (IndexedConnector store attach, FileRegistry sharing posture), not by the FPI logic of WRITE or READ NEXT",
+    "site": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord",
+    "switches": "DialectBehavior.IndexedReadPreviousAfterOpenAtEnd: READ PREVIOUS after OPEN only (a 2002+ phrase); not on the WRITE path and not reached by READ NEXT",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ProgramStatus",
+    "switches": "DialectBehavior.IoStatusValuesOutside1985Lists: at 85 the FILE STATUS item gets IoStatus1985.Report's projection of the runtime condition onto the module's 1985 list; from 2002 the condition itself",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep -n Edition over src/WiseOwl.Cobol.Runtime/IO/*.cs; IndexedConnector#Write (lines 669-760) has no Edition/DialectBehavior reference and never writes _fpiKey, _readOrdinal, _positioner, FpiValid or LastReadUnsuccessful (grep of those fields shows writers only in OPEN, ReadSequential, ReadRandom and StartSucceeded). ReadSequential's edition switches (IndexedReadPreviousAfterOpenAtEnd for READ PREVIOUS, IndexedDuplicateKeyStatusSequentialOnly for the '02') do not select the record.",
-  "behaviour-differs-by-edition": "no (for the FPI; the sharing facility differs at 85 but does not reach this rule)",
-  "witnesses-cover": "part: l1c37_write_keeps_fpi is a RELATIVE-file case only and says so ('No indexed leg'); the indexed rule IX.4.9.4 GR5 is wholly unexercised by it: WRITE after OPEN, after READ, of a lower key, of a duplicate alternate key, a failed WRITE, and WRITE after at-end or failed START.",
+  "edition-search": "grep DialectBehaviors.IsActive / Edition / CobolVersion over IndexedConnector.cs, KeyedConnector.cs, FileRegistry.cs and KeyedIoEmitter.cs: IndexedConnector#Write and FileRegistry#WriteSharedInStatement/WriteAnyOrg consult no edition; Write assigns none of _fpiKey, _readOrdinal, _positioner, _refKey, FpiValid or LastReadUnsuccessful (only _lastWrittenPrime, _lastWrittenPrimeId and Status).",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the listed witness l1c37_write_keeps_fpi exercises a RELATIVE file; the indexed WRITE (READ-, START- and OPEN-established indicators, an alternate key with duplicates, a failed WRITE, the no-valid-next-record state) is covered only by this read's probe",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-02/r2/p2.cob",
-    "printed": "A0=00 A1=00 0000 (WRITE after OPEN I-O, then READ NEXT returns it); A2=00 AAAA; WRITE BBBB and 0001 (A3=00 A4=00), failed WRITE CCCC (W6 INV, A5=22); A6=00 BBBB A7=00 CCCC",
-    "expected": "GR4c after OPEN selects >= the lowest value; GR4d after READ AAAA selects the first key > AAAA, i.e. the newly written BBBB, never 0001; the failed WRITE changes nothing"
+    "class": "b,d,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/ixfpi.cob",
+    "printed": "runs/ixfpi-002: T1 READ 10 then WRITE 05 and 15, READ NEXT -> 15, 20 (05 not returned); T2 START >= 35 (FPI 40), WRITE 35 and 33, READ NEXT -> 40; T3 WRITE dup 10 -> 22 INVALID KEY, READ NEXT -> AT END 10 (FPI 40 kept); T4 random READ 99 -> 23, WRITE 50 -> 00, READ NEXT -> USE 46; T5 START AK=A, READ -> 10A (02), WRITE 60A and 01A (02), READ NEXT -> 30A, 60A, 01A, 20B; T6 OPEN I-O, WRITE 00, READ NEXT -> 00",
+    "expected": "§1985:IX.4.9.4 GR5 with §1985:IX.4.5.4 GR4 c-e and GR12: every result above (the indicator survives each WRITE; a duplicate set is walked in release order; 46 persists across a successful WRITE)"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-02/r2/p2.cob",
-    "printed": "B1=00 CCCC M300 (alternate key of reference with DUPLICATES); WRITE DDDD M300 and DDD1 M400; B2=00 DDDD M300 B3=00 DDD1 M400 B4=00 EEEE M500",
-    "expected": "GR4e: the duplicate released after the record just read is next, then the larger alternate values"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/sample-shared/out/work-1985-02/r2/p2.cob",
-    "printed": "B5=10, WRITE ZZZZ, B6=46; C1=23 (failed START), WRITE ZZZY C2=00, C3=46",
-    "expected": "the at-end and no-valid-next-record states survive the WRITE: '46' (IX.1.3.4 status 46 items 1 and 3)"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-pb6720/out/work-1985-p6720-d/src/later.cob",
+    "printed": "runs/later-001 --compile-only: COBOL0900 'a record-lock phrase ... requires COBOL-2002' on WRITE WITH LOCK and REWRITE WITH NO LOCK; COBOL0900 'the RETRY phrase requires COBOL-2002' on DELETE ... RETRY 3 TIMES",
+    "expected": "the 1985 WRITE/REWRITE/DELETE formats have no lock or RETRY phrase: refused at --std 85"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.4.9.4 GR5",
-    "check": "OK  §1985:IX.4.9.4 GR5  (4.9.4 General Rules)  the text is in GR5"
+    "check": "OK  §1985:IX.4.9.4 GR5  -- python scripts/spec/cite.py --check \"§1985:IX.4.9.4 GR5\" \"The file position indicator is not affected by the execution of a WRITE statement.\""
    },
    {
-    "cite": "§1985:IX.4.5.4 GR4c",
-    "check": "OK  §1985:IX.4.5.4 GR4c  (4.5.4 General Rules)  the text is in GR4c"
+    "cite": "§1985:IX.1.3.3",
+    "check": "OK  §1985:IX.1.3.3  -- python scripts/spec/cite.py --check \"§1985:IX.1.3.3\" \"The setting of the file position indicator is affected only by the CLOSE, OPEN, READ\""
    },
    {
-    "cite": "§1985:IX.4.5.4 GR4d",
-    "check": "OK  §1985:IX.4.5.4 GR4d  (4.5.4 General Rules)  the text is in GR4d"
-   },
-   {
-    "cite": "§1985:IX.1.3.4",
-    "check": "OK  §1985:IX.1.3.4  (1.3.4 I-O Status)  the text is in the clause; it lies in GRL2.5e.3"
+    "cite": "§1985:IX.4.5.4 GR4",
+    "check": "OK  §1985:IX.4.5.4 GR4  -- python scripts/spec/cite.py --check \"§1985:IX.4.5.4 GR4\" \"the first existing record in the file whose key value is greater than or equal to the file position indicator is selected\""
    }
   ],
-  "notes": "The indexed FPI is a key value (_fpiKey) plus a duplicate ordinal and a validity bit, written only by OPEN, READ and START; WRITE never touches them, so READ NEXT after any WRITE selects from the pre-WRITE indicator. The witness was relative-only; the indexed probes, the rule's own subject, all matched the 1985 text.",
+  "notes": "The indexed FPI is a key value (_fpiKey) plus the prior READ's duplicate ordinal and a positioner; every sequential READ is a fresh seek from those values, so a WRITE that inserts below, at or above the indicator changes only which records exist, never the indicator. The failed-READ state (LastReadUnsuccessful) is cleared only by OPEN, START or a successful READ, so a WRITE does not re-establish a next record.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -80,8 +75,17 @@
   "rule-id": "1985-GR-IX.4.9.4-5",
   "refutation": "UPHELD",
   "classes": "b,c,d,e",
-  "evidence": "Read §1985:IX.1.3.3 (the FPI is affected only by CLOSE, OPEN, READ and START), IX.4.4.4 GR10 (OPEN sets the FPI to the lowest collating value), IX.4.5.4 GR4c-e (READ NEXT selects >= after OPEN/START, > after READ on a unique key, the next in arrival order within a duplicate set). Probe s2/w1.cob at --std 85, aimed at what the reader did not try (a WRITE whose key EQUALS the indicator, after the record that set it was deleted; a WRITE into the duplicate set the indicator stands in, after its record was deleted; ACCESS SEQUENTIAL OPEN I-O, where WRITE is not permitted (IX.4.4.4 GR4, Table 2)): dynamic: random READ BBBB P1=00, DELETE, WRITE FROM a new BBBB P2=00, READ NEXT P3=00 CCCCM300 (the new BBBB, key not greater than the indicator, skipped: GR4d); random READ KEY XA=M300 P4=02 CCCCM300, DELETE, WRITE FFFFM300 P5=02, READ NEXT P6=02 DDDDM300, P7=00 FFFFM300 (the order of the set kept: GR4e); sequential access I-O: READ Q1=00 AAAA, WRITE BBBB Q2=48 (USE ran), READ Q3=00 CCCC (the indicator survived the refused WRITE and nothing was written). Class c: WRITE ... WITH LOCK (2002) is refused at 85 (COBOL0900); OPEN EXTEND on a RANDOM file is refused (COBOL2372). cite.py: OK §1985:IX.4.9.4 GR5; OK §1985:IX.1.3.3; OK §1985:IX.4.5.4 GR4d; OK §1985:IX.4.5.4 GR4e; OK §1985:IX.4.4.4 GR4.",
-  "edition-sites-missed": [],
+  "evidence": "Read IndexedConnector.cs#Write (assigns only _lastWrittenPrime/_lastWrittenPrimeId/Status; never _fpiKey, _readOrdinal, _positioner, _refKey, FpiValid, LastReadUnsuccessful) and FileConnector.cs#SequentialReadGuard/#Unsuccessful/#ReadSucceeded. Probe E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/ixw2.cob at --std 85 (runs/ixw2-001): P1 READ to AT END (10), WRITE 50 (00), READ NEXT -> USE 46 (§1985:IX.4.5.4 GR12 + 46 e.3: AT END leaves no valid next record; WRITE does not re-establish one); P2 format-2 READ KEY IS AK='A' (02, 10A), WRITE 05A and 07B (02 each), READ NEXT -> 30A(02), 05A(00), 20B(02): duplicate set walked in release order from the READ-established FPI (GR4e); P3 failed START (23), WRITE 60Z, READ NEXT -> USE 46; P4 random READ 20, WRITE 25 and 21, READ NEXT -> 21; P5 OPTIONAL indexed file absent, OPEN I-O -> 05, WRITE 70 and 60, READ NEXT -> 60 then 70 (OPEN I-O sets the FPI to low values, §1985:IX.4.4.4 GR10, and the WRITEs leave it). Class c: E:/COBOL-coord/scratch/reread-1985-pb6720/out/refute-1985-p6720-d/src/later2.cob --compile-only (runs/later2-001): WRITE FILE / REWRITE FILE refused COBOL0900 'requires COBOL-2002', WRITE FROM literal refused COBOL0871. cite.py: OK §1985:IX.4.9.4 GR5 'The file position indicator is not affected by the execution of a WRITE statement.'; OK §1985:IX.4.5.4 GR12 'the file position indicator is set to indicate that no valid next record has been established'; OK §1985:IX.4.4.4 GR10 'the file position indicator is set to the characters that have the lowest ordinal position'; OK §1985:IX.4.5.4 GR4 'whose logical position within the set of duplicates is immediately after the record'.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom: DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly decides the 02 of a format-2 READ that establishes the FPI; it changes the status only, not the indicator the WRITE must leave (85 printed 02, the 1985 list's value)"
+  ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "to": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+   "digest": "366833909c9fa7f04e0942ce56b5b4991da1ceeab91eaba4a413ed4ca9901a29"
+  }
+ ]
 }

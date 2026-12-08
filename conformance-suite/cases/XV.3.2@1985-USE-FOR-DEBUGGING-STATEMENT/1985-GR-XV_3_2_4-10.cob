@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-10, 1985-GR-XV.1.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR10 (THE USE FOR DEBUGGING STATEMENT). An
       *> output test: the program must translate and run at 85 and
@@ -35,6 +34,7 @@
            02  W-S5   PIC X.
            02  W-REST PIC X(2).
        01  N PIC 9(4) VALUE 0.
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        DBG SECTION.
@@ -44,7 +44,8 @@
            DISPLAY "[" W-S1 W-NAME W-S2 W-SUB1 W-S3 W-SUB2 W-S4
                W-SUB3 W-S5 W-REST "]".
            ADD DEBUG-SUB-1 DEBUG-SUB-2 DEBUG-SUB-3 TO N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            IF DEBUG-LINE = W-LINE AND DEBUG-NAME = W-NAME
                DISPLAY "LINE AND NAME IN PLACE".
        END DECLARATIVES.

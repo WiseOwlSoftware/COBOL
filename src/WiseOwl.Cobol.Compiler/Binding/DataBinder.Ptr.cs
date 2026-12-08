@@ -116,7 +116,7 @@ public sealed partial class DataBinder
             item.Class = cls;
         }
 
-        var leaves = cls.Members.SelectMany(LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
         // ⛔ THE SAME gate as the main classifier — literally, now: ByteWindowResidueOf, ONE predicate for
         // both surfaces (kb/Work PB231). This site was a hand-written ALLOW-list facing ComputeTier's
         // hand-written DENY-list, and every widening had to be applied twice. It was not: the Step D arm-1
@@ -198,7 +198,7 @@ public sealed partial class DataBinder
     internal static bool CellCanCarry(DataItem root)
     {
         var members = root.Class?.Members ?? [root];
-        return CellResidueOf(members.SelectMany(LeavesOf)) is null;
+        return CellResidueOf(members.SelectMany(DataItem.LeavesOf)) is null;
     }
 
     /// <summary>Number <paramref name="node"/>'s variable-length COMPONENTS in its scope from ordinal
@@ -221,13 +221,13 @@ public sealed partial class DataBinder
             AssignClassOffsets(node, 0, node.Class!);   // the element's own layout, relative to its element cell
             (node.ClassOffset, node.ClassBitOffset) = (at, bit);   // the table keeps its reservation in its parent scope
             int inner = 0;
-            foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
+            foreach (var c in node.StorageChildren)
                 inner = AssignCellComponents(c, inner);
             return next + 1;
         }
         if (DynSlotWindow.CarriedBySlot(node)) return next + 1;
         int k = next;
-        foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
+        foreach (var c in node.StorageChildren)
             k = RecordLayout.ItemSize(RecordLayout.Plus(k, RecordLayout.Times(AssignCellComponents(c, k) - k, c)));
         return k;
     }

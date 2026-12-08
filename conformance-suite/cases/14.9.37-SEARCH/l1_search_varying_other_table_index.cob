@@ -3,7 +3,6 @@
       *> rules: [GR-14.9.37.4-3]
       *> accept: [85, 2002, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.37.4 GR3c 2 — "If index-name-1 is not one of the
       *> indexes specified in the INDEXED phrase in the OCCURS clause
@@ -34,6 +33,9 @@
        01 WS-A PIC 9 VALUE 0.
        01 WS-B PIC 9 VALUE 0.
        01 WS-C PIC 9 VALUE 0.
+       01  WS-A-E PIC X.
+       01  WS-B-E PIC X.
+       01  WS-C-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO WS-E (1).
@@ -57,7 +59,10 @@
            END-SEARCH.
            SET WS-B TO JX.
            SET WS-C TO IX2.
-           DISPLAY "L42-IX1=" WS-A.
-           DISPLAY "L42-JX=" WS-B.
-           DISPLAY "L42-IX2=" WS-C.
+           MOVE WS-A TO WS-A-E
+           DISPLAY "L42-IX1=" WS-A-E.
+           MOVE WS-B TO WS-B-E
+           DISPLAY "L42-JX=" WS-B-E.
+           MOVE WS-C TO WS-C-E
+           DISPLAY "L42-IX2=" WS-C-E.
            STOP RUN.

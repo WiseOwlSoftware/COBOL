@@ -269,7 +269,7 @@ the three consumers cannot disagree:
 
 | Edition | Mode | Why |
 |---|---|---|
-| 2002 | `CompileTimeArithmetic.Standard2002` — the 2002 standard intermediate data item: 32 significant digits, every operand and every `+ - * /` result TRUNCATED toward zero to 32 digits (carried on `CobolDec` with `CobolRounding.Truncation`, then `CobolDec.TruncateToSignificantDigits(32)`), magnitude 10^-999 through 10^1000 - 10^968 (a value outside it is the §2002:8.8.1.3.1 r2 size error, reported as the range diagnostic) | §2002:7.2.5.2 GR1 "Standard arithmetic shall be used for all arithmetic operations"; §2002:8.8.1.3.1.1, §2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5. |
+| 2002 | `CompileTimeArithmetic.Standard2002` — the 2002 standard intermediate data item: 32 significant digits, every operand and every `+ - * /` result TRUNCATED toward zero to 32 digits (carried on `CobolDec` with `CobolRounding.Truncation`, then `CobolDec.TruncateToSignificantDigits(32)`), magnitude 10^-999 through 10^1000 - 10^968 (a value outside it is the §2002:8.8.1.3.1 GR2 size error, reported as the range diagnostic) | §2002:7.2.5.2 GR1 "Standard arithmetic shall be used for all arithmetic operations"; §2002:8.8.1.3.1.1, §2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5. |
 | 2014 | `CompileTimeArithmetic.StandardDecimal` — the SDIDI (`CobolDec`, 34 digits, decimal128 range), NEAREST-AWAY-FROM-ZERO (§2023:11.9.11.2 GR3a | §2014:7.3.5.2 GR1 "as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time". |
 | 2023 | `CompileTimeArithmetic.SystemDecimal` — .NET `System.Decimal` (96-bit, 28–29 digits, ties to even; **not** decimal128) | E.2 6) makes the mode implementor-defined; the documented choice is CONFORMANCE.md DOC-A.1-29 (kept after a GnuCOBOL survey). |
 

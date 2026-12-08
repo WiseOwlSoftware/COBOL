@@ -10,6 +10,7 @@ from pathlib import Path
 from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing, synthetic_trx
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads (kb/Work PB2878)
+import printer_lanes  # noqa: E402  — the printer lanes the fake host plants (kb/Work PB6855)
 import sys
 import threading
 import time
@@ -227,6 +228,14 @@ class FakeHost(Host):
         return lane_classification.Lane("full", "planted: the full lane", tooling="tooling" in self.plant,
                                reads_tooling="tooling" in self.plant)
 
+    def printer_lanes(self, base, tree):
+        """The planted printer lanes: `printer-lane-red` plants a lane the gate cannot run (a family at its floor before its
+        per-program run exists); otherwise the cecil lane is triggered and selects 0. The decision itself is
+        scripts/printer_lanes.py's own self-test's."""
+        if "printer-lane-red" in self.plant:
+            return printer_lanes.Decision(texts=["cecil lane: NOT RUN (planted)"], red="planted: a family reached the cecil lane's floor")
+        return printer_lanes.Decision(texts=["cecil lane: 0 admitted under cecil (planted)"], admitted={"cecil": 0})
+
     def platform(self) -> str:
         return self.platform_name
 
@@ -365,6 +374,8 @@ class FakeHost(Host):
         for tag in OBSERVED:
             if f"exhausted-{tag}" in self.plant and asm == "Conformance":
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
+        if "starved-alone" in self.plant and asm == "RepoDrift":   # kb/Work PB6643: a non-observation, nothing beside it
+            return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:

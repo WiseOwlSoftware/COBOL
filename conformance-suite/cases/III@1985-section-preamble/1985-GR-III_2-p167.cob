@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p167, 1985-GR-III.2-p168]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p167; §1985:III.2 p168 ((section preamble)). An
       *> output test: the program must translate and run at 85 and
@@ -34,6 +33,7 @@
        01 ST PIC XX.
        01 SEQ PIC X(12) VALUE SPACES.
        01 FAILS PIC 99 VALUE 0.
+       01  FAILS-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RELF.
@@ -78,5 +78,6 @@
            IF FAILS = 0
                DISPLAY "MASS PASS"
            ELSE
-               DISPLAY "MASS FAIL " FAILS.
+               MOVE FAILS TO FAILS-E
+               DISPLAY "MASS FAIL " FAILS-E.
            STOP RUN.

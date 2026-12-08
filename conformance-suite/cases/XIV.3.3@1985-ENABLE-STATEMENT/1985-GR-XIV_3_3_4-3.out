@@ -1,6 +1,6 @@
-QA      000000
-QB      000000
+QA           0
+QB           0
 ENABLE  00
-QA      000001
-QB      000001
+QA           1
+QB           1
 ENABLE  15

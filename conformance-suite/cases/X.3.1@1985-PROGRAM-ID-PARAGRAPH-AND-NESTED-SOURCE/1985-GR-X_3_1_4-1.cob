@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.3.1.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.3.1.4 GR1 (THE PROGRAM-ID PARAGRAPH AND NESTED SOURCE
       *> PROGRAMS). An output test: the program must translate and run

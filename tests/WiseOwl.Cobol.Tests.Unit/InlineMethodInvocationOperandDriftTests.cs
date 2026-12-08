@@ -188,9 +188,13 @@ public sealed class InlineMethodInvocationOperandDriftTests
             "src", "WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolLexer.g4"));
         Assert.Matches(@"COLONCOLON\s*:\s*'::'", lexer);
 
-        // §2023:8.4.3.4.2's argument brace, all five forms (OMITTED is the one underlined word).
+        // §2023:8.4.3.4.2's argument brace, all five forms (OMITTED is the one underlined word): OMITTED here, and the
+        // other four in the ONE expressionArgument brace the INVOKE statement's operand shares (kb/Work PB6437).
         Assert.True(rules.TryGetValue("argument", out string? arg));
-        foreach (string form in new[] { "OMITTED", "booleanExpression", "literal", "arithmeticExpression" })
-            Assert.Contains(form, arg);
+        Assert.Contains("OMITTED", arg);
+        Assert.Contains("expressionArgument", arg);
+        Assert.True(rules.TryGetValue("expressionArgument", out string? operand));
+        foreach (string form in new[] { "addressIdentifier", "booleanExpression", "literal", "arithmeticExpression" })
+            Assert.Contains(form, operand);
     }
 }

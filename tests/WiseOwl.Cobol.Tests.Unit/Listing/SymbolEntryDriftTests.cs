@@ -496,7 +496,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     /// <summary>The same through a token of no static answer type (a list of classes of several types).</summary>
     private static SymbolId UntypedAnswer(SymbolTable table, ParserRuleContext written, NameClassOf @class) => @class switch
     {
-        NameClassOf<NationalAlphabetDef> c => Answer(table, written, c),
+        NameClassOf<AlphabetDef> c => Answer(table, written, c),
         NameClassOf<LocaleSymbol> c => Answer(table, written, c),
         NameClassOf<string> c => Answer(table, written, c),
         NameClassOf<DynamicLengthStructure> c => Answer(table, written, c),
@@ -605,8 +605,8 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
         BoundCompilation Compilation, BinderDriver Binder)
     {
-        /// <summary>The compilation group's entries (one store, <c>OoClassTable.Entries</c>).</summary>
-        public EntryStore Entries => Binder.Session.OoClasses.Entries;
+        /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>
+        public EntryStore Entries => Binder.Session.Elements.Entries;
 
         /// <summary>The symbol table of the program or function named <paramref name="unit"/>.</summary>
         public SymbolTable Table(string unit) =>

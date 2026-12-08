@@ -4,7 +4,6 @@
       *>    1985-GR-XIII.3.10.7-4, 1985-GR-XIII.3.10.7-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5789. A relative page heading after a report heading
       *>   whose NEXT GROUP leaves LINE-COUNTER at 4.
@@ -27,6 +26,7 @@
        FD PF1 REPORT IS R1.
        WORKING-STORAGE SECTION.
        01 WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD R1 PAGE LIMIT IS 12 LINES HEADING 3 FIRST DETAIL 6
            LAST DETAIL 8 FOOTING 9.
@@ -42,12 +42,14 @@
            USE BEFORE REPORTING PHG.
        PH-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE PH " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE PH " WS-LC-E.
        DE-USE SECTION.
            USE BEFORE REPORTING D1.
        DE-USE-P.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "BEFORE DE " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE DE " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        P0.

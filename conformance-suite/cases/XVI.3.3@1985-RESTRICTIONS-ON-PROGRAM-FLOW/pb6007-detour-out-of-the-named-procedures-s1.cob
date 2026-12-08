@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XVI.3.3.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6007 - the accepting control of
       *> pb6007-perform-reach-out-and-back-85. PERFORM A-SEC THRU C-SEC

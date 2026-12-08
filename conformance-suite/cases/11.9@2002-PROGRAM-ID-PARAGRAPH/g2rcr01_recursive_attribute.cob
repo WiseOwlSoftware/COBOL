@@ -19,7 +19,7 @@
       *> EXCEPTION phrase is specified in the CALL statement, control
       *> is transferred to imperative-statement-1" and NOT ON EXCEPTION
       *> is ignored.  cite.py OK (both)
-      *> §2002:8.4.5.2 rule 1 - a contained non-common program may be
+      *> §2002:8.4.5.2 SR1 - a contained non-common program may be
       *> referenced in its container "or, if the program possesses the
       *> recursive attribute, in the program itself".  cite.py OK
       *> §2002:8.6.3 - local-storage: "Each activated instance of the

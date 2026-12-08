@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.24.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: G85Z07.DAT, expected: g85_z07.exp}
       *>---
       *> §1985:VI.6.24.4 GR2 - STOP RUN executes an implicit CLOSE

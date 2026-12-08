@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.2.1.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:IV.2.1.3 (cite.py: OK): "those specific level-numbers are required"
       *> A RENAMES entry with the level-number 66 its format prints:

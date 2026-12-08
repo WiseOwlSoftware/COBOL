@@ -3,7 +3,6 @@
       *> rules: []
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5989. §1985:VI.6.3.2 (cite.py: OK): "The logical operators must be preceded by a space and followed by a space".
       *> AND, OR and NOT each set off by spaces, next to parentheses, compile and

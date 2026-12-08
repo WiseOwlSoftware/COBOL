@@ -4,7 +4,6 @@
       *>    GR-13.18.35.4-8, GR-13.18.39.4-1, GR-13.18.39.4-2]
       *> accept: [85, 2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ⛔ A REPORT LINE NUMBER IS A PAGE LINE NUMBER, AND LINE 1 IS THE FIRST LINE OF THE FILE
       *> (kb/Work PB484). Before this, every line of every report printed ONE LINE TOO LOW: the engine
@@ -72,6 +71,8 @@
        01  WS-LN   PIC 99    VALUE 0.
        01  WS-LC   PIC 9999  VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-LC-E PIC ZZZ9.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-FL.
        01  DET-A TYPE DE LINE PLUS 1.
@@ -104,7 +105,8 @@
            IF WS-I > 0
                PERFORM SHOW-LINE
            END-IF.
-           DISPLAY "LINE-COUNTER=[" WS-LC "]".
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LINE-COUNTER=[" WS-LC-E "]".
            STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A
@@ -117,6 +119,7 @@
            END-IF.
        SHOW-LINE.
            ADD 1 TO WS-LN.
-           DISPLAY "LINE " WS-LN " [" WS-LINE(1:6) "]".
+           MOVE WS-LN TO WS-LN-E
+           DISPLAY "LINE " WS-LN-E " [" WS-LINE(1:6) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

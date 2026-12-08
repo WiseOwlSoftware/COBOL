@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.4.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.4.4 GR11 - OPEN EXTEND positions a relative file
       *> immediately after its last logical record, the CURRENTLY
@@ -32,6 +31,7 @@
        01  WS-RK                PIC 9(4) VALUE 0.
        01  WS-FS                PIC XX.
        01  WS-EOF               PIC X VALUE "N".
+       01  WS-RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT REL-F.
@@ -46,7 +46,8 @@
            READ REL-F AT END DISPLAY "R1 END".
            READ REL-F AT END DISPLAY "R2 END".
            READ REL-F AT END DISPLAY "R3 END".
-           DISPLAY "DELETE " WS-RK " [" R-REC "]".
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "DELETE " WS-RK-E " [" R-REC "]".
            DELETE REL-F.
            DISPLAY "DELETE STATUS " WS-FS.
            CLOSE REL-F.
@@ -54,10 +55,12 @@
            DISPLAY "EXTEND STATUS " WS-FS.
            MOVE "NEW-A" TO R-REC.
            WRITE R-REC INVALID KEY DISPLAY "WA INVALID".
-           DISPLAY "WRITE NEW-A AT " WS-RK.
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "WRITE NEW-A AT " WS-RK-E.
            MOVE "NEW-B" TO R-REC.
            WRITE R-REC INVALID KEY DISPLAY "WB INVALID".
-           DISPLAY "WRITE NEW-B AT " WS-RK.
+           MOVE WS-RK TO WS-RK-E
+           DISPLAY "WRITE NEW-B AT " WS-RK-E.
            CLOSE REL-F.
            OPEN INPUT REL-F.
            PERFORM READ-F UNTIL WS-EOF = "Y".
@@ -69,5 +72,6 @@
                    MOVE "Y" TO WS-EOF
                    DISPLAY "END"
                NOT AT END
-                   DISPLAY "REC " WS-RK " [" R-REC "]"
+                   MOVE WS-RK TO WS-RK-E
+                   DISPLAY "REC " WS-RK-E " [" R-REC "]"
            END-READ.

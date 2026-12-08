@@ -96,7 +96,7 @@ public sealed class ArgOmittedConditionTests
                    IF X IS OMITTED DISPLAY "X-OMITTED" END-IF
                    DISPLAY "X=[" X "]".
         """), 2002);
-        Assert.False(ok, "a fatal condition with checking enabled and no USE ends the run unit (§2002:14.5.12.1.2 item 3)");
+        Assert.False(ok, "a fatal condition with checking enabled and no USE ends the run unit (§2002:14.5.12.1.2 GR3)");
         string all = stdout + detail;
         Assert.Contains("X-OMITTED", all);
         Assert.Contains("EC-PROGRAM-ARG-OMITTED", all);

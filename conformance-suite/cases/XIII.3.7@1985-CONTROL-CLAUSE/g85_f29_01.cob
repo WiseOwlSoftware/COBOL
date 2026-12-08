@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.7.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.7.3 SR1 - "Data-name-1 must not be defined in
       *> the Report Section. Data-name-1 may be qualified." The rule
@@ -41,6 +40,7 @@
            02  W-KEY       PIC X  VALUE "P".
            02  W-AMT       PIC 99 VALUE 0.
        01  WS-N            PIC 99 VALUE 0.
+       01  WS-N-E PIC Z9.
        REPORT SECTION.
        RD  RPT CONTROLS ARE F-KEY OF WRK-REC W-KEY IN WS-A.
        01  DE-G TYPE DE LINE PLUS 1.
@@ -58,7 +58,8 @@
            USE BEFORE REPORTING CF-W.
        D-CFW-P.
            MOVE TW TO WS-N.
-           DISPLAY "CFW " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "CFW " WS-N-E.
        D-CFF SECTION.
            USE BEFORE REPORTING CF-F.
        D-CFF-P.

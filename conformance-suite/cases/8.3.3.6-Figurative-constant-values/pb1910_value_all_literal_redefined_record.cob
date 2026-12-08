@@ -3,7 +3,6 @@
       *> rules: [GR-8.3.3.6.4-2]
       *> accept: [85, 2002, 2014, 2023]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1910VA.

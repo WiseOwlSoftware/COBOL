@@ -365,7 +365,7 @@ public sealed class IndexedConnector : KeyedConnector
     /// under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out, where a connector whose description omits a key the file records does
     /// not maintain that key's tree (IndexedStore): such an entry is not an access path to any record and is passed
     /// over. Null when the walk runs out.</summary>
-    private StoreStatus Resolve(BTree.Cursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
+    private StoreStatus Resolve(BTreeCursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
     {
         found = null;
         while (cursor.HasCurrent)
@@ -447,7 +447,7 @@ public sealed class IndexedConnector : KeyedConnector
         bool composite = _refKey >= 0;
         bool forward = !previous;
         StoreStatus status;
-        BTree.Cursor? cursor;
+        BTreeCursor? cursor;
         if (_positioner == 'O' && !previous)
             // §2023:14.9.27.4 GR14 — OPEN INPUT/I-O positions the FPI at the LOWEST record in the key of reference's
             // collating sequence, so the first READ NEXT yields it. The tree's first entry IS the lowest under its
@@ -712,11 +712,10 @@ public sealed class IndexedConnector : KeyedConnector
         }
         // The transactions' HOLDINGS (2.2.1.10): the identity and every unique value this WRITE would insert, after the
         // invalid key conditions (GR42, which ignore locks) and before the record is touched.
-        if (HoldingsGate(() => [TransactionKeys.Record(prime),
-                .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()], out bool reevaluate) is { } locked)
-            return Status = locked;   // '51' (RETRY: GR16)
-        if (reevaluate) return Write(originalImage, length, originalExtents);   // against the file a rollback restored
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        if (MutationGate(() => [TransactionKeys.Record(prime),
+                .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()],
+                () => Write(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
+            return ended;   // '51' (RETRY: GR16), '54' / '53'
         if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(originalImage, length, originalExtents));   // 2.2.2.14 (R1-2)
         // §2023:14.9.51.4 GR40 — the WRITE RELEASES the record, so it is positioned last in the duplicate set of
         // EVERY key at once: one fresh ordinal stamped into every slot (the prime slot doubles as the record's
@@ -752,12 +751,10 @@ public sealed class IndexedConnector : KeyedConnector
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null)
     {
         var (originalImage, originalExtents) = (image, extents);
-        bool wasRead = PrevOpWasSuccessfulRead;   // the terminal status assignment drops the gate (PB140)
-        if (MutationOpenModeGuard() is { } notIO) return Status = notIO;   // '49' §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1
         // §2023:14.9.35.4 GR18 — an indexed record's size MAY differ from the replaced record's; GR20 still bounds it.
-        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104; kb/Work PB2751): GR5's '43' is stated before GR20's '44'.
+        // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104; kb/Work PB2751): GR3's '49' and GR5's '43' are stated before GR20's '44'.
+        if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR22 vs. GR23 — the ACCESS MODE alone
-        if (sequential && !wasRead) return Status = FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite;   // '43' GR5
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
         var framed = Framed(stored, image, extents);
@@ -799,11 +796,10 @@ public sealed class IndexedConnector : KeyedConnector
         }
         // 2.2.1.10 (finding R2-4): the identity and each unique value this REWRITE inserts are tested against the
         // holdings; under commit control each unique value it frees becomes a holding of the transaction.
-        if (HoldingsGate(() => [TransactionKeys.Record(prime),
-                .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()], out bool reevaluate) is { } locked)
-            return Status = locked;   // '51
-        if (reevaluate) return Rewrite(originalImage, length, originalExtents);   // against the file a rollback restored
-        if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
+        if (MutationGate(() => [TransactionKeys.Record(prime),
+                .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()],
+                () => Rewrite(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
+            return ended;   // '51', '54' / '53'
         // §2023:14.9.35.4 GR24a — "When the value of a specific alternate record key is not changed, the order of
         // retrieval when that key is the key of reference remains unchanged" — so ONLY the keys this REWRITE
         // actually changed are re-stamped and moved; b) puts the record "last within the set of duplicate records" of
@@ -830,16 +826,10 @@ public sealed class IndexedConnector : KeyedConnector
     /// record.</summary>
     public string Delete(string keyedRecordImage, RecordExtents? areaExtents = null)
     {
-        bool wasRead = PrevOpWasSuccessfulRead;   // the terminal status assignment drops the gate (PB140)
-        if (MutationOpenModeGuard() is { } notIO) return Status = notIO;   // '49' §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1
-        byte[]? prime;
-        if (Access == KeyedAccess.Sequential)   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
-        {
-            if (!wasRead) return Status = FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite;
-            prime = _lastReadPrime;
-        }
-        else
-            prime = KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
+        if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
+        byte[]? prime = Access == KeyedAccess.Sequential   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
+            ? _lastReadPrime
+            : KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
         if (prime is null) return Status = FileStatusCode.RecordNotFound;
         if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
@@ -847,8 +837,8 @@ public sealed class IndexedConnector : KeyedConnector
         if (AlternateEntries(_st.FrameSlots, frame) is not { } entries) return Status = FileStatusCode.PermanentError;
         // 2.2.1.10: the record's identity is tested against the holdings after GR3's invalid key ('23'), and under commit
         // control the DELETE holds the identity (it stays held after the record is gone) and every unique value it frees.
-        if (HoldingsGate(() => [TransactionKeys.Record(prime)], out bool reevaluate) is { } locked) return Status = locked;   // '51'
-        if (reevaluate) return Delete(keyedRecordImage, areaExtents);   // against the file a rollback restored
+        if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), requestsRecordLock: false) is { } ended)
+            return ended;   // '51'
         var removed = _st.Remove(Entered, _orders, prime, entries, out bool done, TransactionFor(prime, frame,
             () => [.. entries.Select(e => UniqueValueHolding(e.Key, IndexedStore.Split(e.Entry).KeyPart)).OfType<byte[]>()]));
         if (Failed(removed) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too

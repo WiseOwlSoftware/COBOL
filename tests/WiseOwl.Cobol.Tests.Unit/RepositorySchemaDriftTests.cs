@@ -21,9 +21,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// property is a primitive, a <c>string</c>, an <c>int</c>-backed enum or a one-dimensional array of those — never a
 /// <c>System.Type</c> (ECMA-335 §II.23.3; a reader decodes it from metadata without loading the assembly, §6);</item>
 /// <item>every property of every attribute, settable or initialized by the constructor, is written by
-/// <c>RepositoryAttributeRenderer</c> and read by its reader (<c>RepositoryReader</c>, or <see cref="RepositoryIndex"/> for the
+/// <c>RepositoryAttributes</c> (the compiler's value layer; the C# back end only spells what it decides) and read by its reader (<c>RepositoryReader</c>, or <see cref="RepositoryIndex"/> for the
 /// assembly record) — a property only one half names is a fact one side drops (DESIGN-external-repository §6.2 "the ONE place
-/// attribute syntax is written … and the reader (the ONE decoder) are their two halves"); each constructor parameter initializes
+/// an attribute is decided … and the reader (the ONE decoder) are their two halves"); each constructor parameter initializes
 /// the get-only property of its name, by which both halves place it (<see cref="SchemaConstructor"/>, kb/Work PB6295), and the
 /// index, which reads the assembly record by position, returns each of its constructor arguments through that property;</item>
 /// <item>repository metadata is read only through the two halves of §7.4: no source file but <c>RepositoryIndex.cs</c> and
@@ -86,9 +86,9 @@ public sealed class RepositorySchemaDriftTests
     }
 
     [Fact]
-    public void EveryProperty_IsWrittenByTheRenderer_AndReadByItsReader()
+    public void EveryProperty_IsWrittenByRepositoryAttributes_AndReadByItsReader()
     {
-        var renderer = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "RepositoryAttributeRenderer.cs"));
+        var writer = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Backend", "RepositoryAttributes.cs"));
         var reader = NamesOf(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryReader.cs"));
         var index = NamesOf(TestRepo.Src("WiseOwl.Cobol.Runtime", "Repository", "RepositoryIndex.cs"));
         var missing = new List<string>();
@@ -103,8 +103,8 @@ public sealed class RepositorySchemaDriftTests
                 if (isPositional) positional++; else settable++;
                 // The property is named through the attribute or the class that declares it (the description and formal fields' bases).
                 string[] spellings = [$"{attribute.Name}.{property.Name}", $"{property.DeclaringType!.Name}.{property.Name}"];
-                if (!spellings.Any(renderer.Contains))
-                    missing.Add($"{attribute.Name}.{property.Name}: RepositoryAttributeRenderer never writes it");
+                if (!spellings.Any(writer.Contains))
+                    missing.Add($"{attribute.Name}.{property.Name}: RepositoryAttributes never writes it");
                 // The runtime's index reads the assembly record's constructor arguments without reflection, by position:
                 // TheAssemblyRecord_IsReadByTheIndex_AtEveryConstructorParameter holds that half by a round trip.
                 if (attribute == typeof(CobolRepositoryAttribute) && isPositional) continue;
@@ -190,5 +190,45 @@ public sealed class RepositorySchemaDriftTests
         }
         Assert.True(files > 500, $"only {files} source files were scanned — the scan measured nothing");
         Assert.Equal(halves, readers.Select(Path.GetFileName).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>⛔ THE LOCATED BUILD IS THE READ BUILD (kb/Work PB6296; DESIGN-external-repository §7.4, §7.5). The provider opens
+    /// a located entry a second time to decode its signatures (the locator keeps no handle), so that read compares the reopened
+    /// module version id with the located one and locates the file again on a difference; the hit's origin is the build that was
+    /// read (<c>Loaded.Entry</c>), never the entry the search first met.</summary>
+    [Fact]
+    public void TheProvider_ReadsTheBuildTheLocatorJudged()
+    {
+        string provider = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "MetadataRepositoryProvider.cs"));
+        Assert.Contains("else if (index.Mvid != entry.Mvid)", provider, StringComparison.Ordinal);
+        Assert.Contains("RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName, replacedBuild: entry.Mvid)", provider, StringComparison.Ordinal);
+        Assert.Contains("new RepositoryEntryOrigin(read.Path, read.Mvid,", provider, StringComparison.Ordinal);
+        Assert.Equal(1, provider.Split("RepositoryIndex.Open(entry.Path)").Length - 1);
+    }
+
+    /// <summary>⛔ WHETHER AN ENTRY IS USABLE BY THIS BUILD IS JUDGED IN ONE PLACE (kb/Work PB6297; DESIGN-external-repository §6.6,
+    /// §15.4): <c>RepositoryCompatibility</c>. The schema test used to be written in the locator, the compiler's reader and the
+    /// previous-build check, each with its own sentence, and the runtime and call-ABI test beside two of them; no other source
+    /// file compares a schema version with <see cref="CobolRepositoryAttribute.CurrentSchemaVersion"/> or asks
+    /// <c>RuntimeAbi.Skew</c> of an entry. The one other caller of <c>RuntimeAbi.Skew</c> judges a MODULE that registers itself
+    /// in the run unit (<c>ProgramCatalog.RegisterModule</c>), which carries no repository schema.</summary>
+    [Fact]
+    public void EntryCompatibility_IsJudgedInOnePlace()
+    {
+        var comparison = new Regex(@"SchemaVersion\s*[!=]=|[!=]=\s*CobolRepositoryAttribute\.CurrentSchemaVersion|RuntimeAbi\.Skew\(");
+        var sites = Directory.EnumerateFiles(TestRepo.At("src"), "*.cs", SearchOption.AllDirectories)
+            .Where(p => !p.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .SelectMany(p => File.ReadAllLines(p)
+                .Where(line => !line.TrimStart().StartsWith("///", StringComparison.Ordinal) && comparison.IsMatch(line))
+                .Select(line => $"{Path.GetFileName(p)}: {line.Trim()}"))
+            .ToList();
+        Assert.Equal(3, sites.Count);   // the schema half, the whole judgment's runtime half, and the module registration
+        Assert.Equal(2, sites.Count(s => s.StartsWith("RepositoryCompatibility.cs: ", StringComparison.Ordinal)));
+        Assert.Single(sites, s => s.StartsWith("ProgramCatalog.cs: if (RuntimeAbi.Skew(runtimeVersion, callAbi)", StringComparison.Ordinal));
+        Assert.Null(RepositoryCompatibility.Skew(CobolRepositoryAttribute.CurrentSchemaVersion,
+            WiseOwl.Cobol.Runtime.RuntimeAbi.Version.ToString(), WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi));
+        Assert.Contains("schema 1", RepositoryCompatibility.Skew(1, WiseOwl.Cobol.Runtime.RuntimeAbi.Version.ToString(),
+            WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi), StringComparison.Ordinal);
     }
 }

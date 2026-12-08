@@ -191,8 +191,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// surfaces reach it, rather than each carrying its own copy of SR21.</summary>
     internal BoundStatement BindSetEntry(Core.SetEntryStatementContext se)
     {
-        // The LAST dataReference is the ENTRY identifier operand when no literal is present — the grammar
-        // shape is `SET dataReference+ TO ENTRY (nonNumericLiteral | dataReference)`.
+        // `drefs` IS the receiving-operand list and nothing else: the grammar is `SET setReceivingIdentifier+ TO ENTRY
+        // (nonNumericLiteral | dataReference)`, so the ENTRY operand is the context's own dataReference, never a receiver.
         var drefs = SetFormatSelection.Receivers(se.setReceivingIdentifier());
         // ⛔ The words `TO ENTRY` occur nowhere in ISO/IEC 1989 (the grammar's own note; kb/Work PB549) — a Micro Focus /
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
@@ -201,14 +201,13 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         ProgramNameOperand? entryLiteral = se.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
             : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Expr, entryRef)
             : null;
-        int targetCount = drefs.Length;
-        if (targetCount < 1)
+        if (drefs.Length < 1)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ENTRY with no receiving operand (ISO §2023:14.9.39.2)");
-        if (BindProgramAddressTargets(drefs, targetCount, "SET … TO ENTRY") is not { } targets)
+        if (BindProgramAddressTargets(drefs, "SET … TO ENTRY") is not { } targets)
             return BoundRejected.Reported(ctx.Edition);
         // The receiving operands AS WRITTEN — a statement ECHO names them (kb/Work PB388); only the FORM
         // reference passed to BindProgramAddressTargets above keeps the general format's own `…`.
-        string written = SetFormatSelection.Written(drefs[..targetCount]);
+        string written = SetFormatSelection.Written(drefs);
         if (entryLiteral is { } lit)
         {
             // The ONE program-name reader the ISO surface uses (§2023:8.4.3.13.3 SR2): an alphanumeric or national literal
@@ -250,15 +249,15 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             + "establishes (ISO §2023:8.4.3.13.4 GR3)");
 
     /// <summary>§2023:14.9.39.3 SR21's receiving half — "Identifier-7 shall reference a data item of category
-    /// program-pointer" — over the first <paramref name="count"/> of <paramref name="drefs"/>. ONE screen for
+    /// program-pointer" — over every one of <paramref name="drefs"/>. ONE screen for
     /// the two surfaces that assign a program address (the ISO <c>ADDRESS OF PROGRAM</c> form and the vendor
     /// <c>TO ENTRY</c> form), so the rule cannot be enforced in one and forgotten in the other. Returns null
     /// having reported.</summary>
     private List<Place>? BindProgramAddressTargets(
-        Core.DataReferenceContext[] drefs, int count, string where)
+        Core.DataReferenceContext[] drefs, string where)
     {
-        var targets = new List<Place>(count);
-        for (int i = 0; i < count; i++)
+        var targets = new List<Place>(drefs.Length);
+        for (int i = 0; i < drefs.Length; i++)
         {
             if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp || tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
@@ -297,12 +296,12 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var operandRef = pai.dataReference();
         // ⚠ `drefs` IS the receiving-operand list and nothing else. The program-address-identifier is its own
         // grammar RULE (§2023:8.4.3.13.2 is an identifier format, not a statement phrase), so its operand lives
-        // under `pai`, not flattened into this context's dataReference list — unlike the FUNCTION twin, whose
-        // sender phrase is written inline in setFunctionAddressStatement and therefore has to drop the last
-        // element. Getting that wrong is silent: the last receiver is simply never screened or stored.
+        // under `pai`, not flattened into this context's dataReference list — as the FUNCTION twin's sender is under its
+        // own functionAddressIdentifier rule (setFunctionAddressStatement). Dropping a "last element" here would be
+        // silent: the last receiver would simply never be screened or stored.
         if (drefs.Length < 1)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ADDRESS OF PROGRAM with no receiving operand (ISO §2023:14.9.39.2)");
-        if (BindProgramAddressTargets(drefs, drefs.Length, "SET … TO ADDRESS OF PROGRAM") is not { } targets)
+        if (BindProgramAddressTargets(drefs, "SET … TO ADDRESS OF PROGRAM") is not { } targets)
             return BoundRejected.Reported(ctx.Edition);
         // The receiving operands AS WRITTEN — every echo of the statement below names them, and the two
         // helpers this arm delegates to take it as a parameter rather than re-eliding it (kb/Work PB388).

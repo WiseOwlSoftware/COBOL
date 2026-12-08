@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.1-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.1 GR2 (PROCEDURE DIVISION IN THE INTER-PROGRAM
       *> COMMUNICATION MODULE). An output test: the program must
@@ -21,20 +20,29 @@
        01  WS-NUM PIC 9(6) VALUE 654321.
        01  WS-X PIC X(6) IS GLOBAL VALUE "ABCDEF".
        77  WS-77 PIC X(3) VALUE "777".
+       01  WS-G-N-E PIC ZZZ9.
+       01  WS-NUM-E PIC ZZZZZ9.
        PROCEDURE DIVISION.
        MAIN-1.
            CALL "R85PD2S" USING WS-G WS-NUM
                BY REFERENCE WS-X WS-77.
-           DISPLAY "M OUT " WS-G-A " " WS-G-N " " WS-NUM " " WS-X
+           MOVE WS-G-N TO WS-G-N-E
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "M OUT " WS-G-A " " WS-G-N-E " " WS-NUM-E " " WS-X
                " " WS-77.
            CALL "R85PD2S" USING WS-G WS-NUM
                BY REFERENCE WS-X WS-77.
-           DISPLAY "M OUT " WS-G-A " " WS-G-N " " WS-NUM " " WS-X
+           MOVE WS-G-N TO WS-G-N-E
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY "M OUT " WS-G-A " " WS-G-N-E " " WS-NUM-E " " WS-X
                " " WS-77.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85PD2S.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LK-N-E PIC ZZZZZ9.
+       01  LK-G2-E PIC ZZ9.
        LINKAGE SECTION.
        01  LK-N PIC 9(6).
        01  LK-G.
@@ -47,7 +55,9 @@
        77  LK-77 PIC X(3).
        PROCEDURE DIVISION USING LK-N LK-G LK-P LK-77.
        SUB-1.
-           DISPLAY "S IN  " LK-N " " LK-G1 " " LK-G2 " " LK-P1 "/"
+           MOVE LK-N TO LK-N-E
+           MOVE LK-G2 TO LK-G2-E
+           DISPLAY "S IN  " LK-N-E " " LK-G1 " " LK-G2-E " " LK-P1 "/"
                LK-P2 "/" LK-P3 " " LK-77.
            ADD 1 TO LK-N.
            MOVE "987" TO LK-G1.

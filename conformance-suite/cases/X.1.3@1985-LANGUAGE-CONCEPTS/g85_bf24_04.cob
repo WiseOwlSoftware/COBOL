@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.7-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.7 GR1 - "An external file connector may be
       *> referenced from any program which describes that file

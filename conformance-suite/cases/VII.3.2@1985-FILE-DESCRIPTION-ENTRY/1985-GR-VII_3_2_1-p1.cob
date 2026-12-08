@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.2.1-p1, 1985-SR-VII.3.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.2.1 p1; §1985:VII.3.1.1 p1 (THE FILE DESCRIPTION
       *> ENTRY). An output test: the program must translate and run at
@@ -39,12 +38,14 @@
        01  SREC2 PIC X(6).
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
+       01  LINAGE-COUNTER-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SFILE.
            MOVE "ROW001" TO SREC.
            WRITE SREC.
-           DISPLAY "LINAGE-COUNTER " LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "LINAGE-COUNTER " LINAGE-COUNTER-E.
            CLOSE SFILE.
            DISPLAY "CLOSE " WS-STAT.
            STOP RUN.

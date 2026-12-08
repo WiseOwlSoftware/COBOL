@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XIII.3.13.2, 1985-GR-XIII.3.13.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.13.2 - the format GROUP INDICATE, only GROUP
       *> underlined (rendered page 624), so INDICATE is optional;

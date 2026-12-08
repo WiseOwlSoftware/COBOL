@@ -79,7 +79,17 @@ public sealed class ProcessObservationDriftTests
     public void Observe_ReportsATimeoutWithoutThrowing()
     {
         var obs = ProcessObserver.Observe(RunsForever(), null, OneSecond);
-        Assert.Equal(ProcessOutcome.TimedOut, obs.Outcome);
+        // Which of the two killed outcomes a real child gets is the host's, not the observer's (kb/Work PB6707): its exit
+        // seen within KillWaitMs of the kill is TimedOut, seen later is SurvivedKill, which carries the process so the retry
+        // waits for it. On a host 100 % busy a killed child outlived the 5 s wait, and this test went red with no
+        // regression. The arms are each pinned deterministically by the stand-ins below; here the kill must have ended
+        // the child, which a survivor proves by exiting within the wait the retry itself gives it (SurvivorWaitMs).
+        Assert.True(obs.Outcome is ProcessOutcome.TimedOut or ProcessOutcome.SurvivedKill, $"{obs.Outcome}: {obs.Detail}");
+        if (obs.Outcome == ProcessOutcome.SurvivedKill)
+            Assert.True(obs.Survivor!.WaitForExit(ProcessObserver.SurvivorWaitMs),
+                $"the killed process {obs.Survivor.Id} is still alive {ProcessObserver.SurvivorWaitMs} ms after its kill: {obs.Detail}");
+        else
+            Assert.Null(obs.Survivor);
         // ⛔ And it is EMPTY on purpose: the partial stdout of a killed run is exactly what must never reach a
         // comparison. If this ever starts returning content, the A12 defect is back.
         Assert.Equal("", obs.Stdout);
@@ -104,6 +114,26 @@ public sealed class ProcessObservationDriftTests
         Assert.Null(obs.Survivor);
         Assert.Equal([ProcessObserver.KillWaitMs], waits);
         Assert.Contains("did not exit within 1000 ms and was killed; measured", obs.Detail, StringComparison.Ordinal);
+    }
+
+    /// <summary>A killed process's output goes to the observation log as its tail (kb/Work PB6641): the last
+    /// <see cref="ProcessObserver.TailLines"/> non-blank lines of each stream, counted, a long line cut, so a hung build
+    /// names the target it stood in.</summary>
+    [Fact]
+    public void AKilledProcesssTail_KeepsTheLastLinesOfEachStream_Counted_AndKeepsALongLinesEnd()
+    {
+        string stdout = string.Join("\r\n", Enumerable.Range(1, 50).Select(i => $"line {i}")) + "\r\n\r\n";
+        string longLine = "first" + new string('x', ProcessObserver.TailLineChars) + "last";
+        string stderr = "\n" + longLine + "\n";
+        string tail = ProcessObserver.KilledTail(stdout, stderr);
+
+        Assert.Contains($"stdout ({stdout.Length} char(s); last {ProcessObserver.TailLines} of 50 line(s)): line 11 ⏎ line 12", tail,
+            StringComparison.Ordinal);
+        Assert.EndsWith($"⏎ line 50 || stderr ({stderr.Length} char(s); last 1 of 1 line(s)): …" + longLine[^ProcessObserver.TailLineChars..],
+            tail, StringComparison.Ordinal);
+        Assert.DoesNotContain("first", tail, StringComparison.Ordinal);
+        Assert.DoesNotContain("line 10 ", tail, StringComparison.Ordinal);
+        Assert.Equal("stdout: (nothing written) || stderr: (nothing written)", ProcessObserver.KilledTail("", " \n"));
     }
 
     /// <summary>Arm 2a: the process is still alive when the wait after its kill ends. The observation does not claim a
@@ -524,6 +554,7 @@ public sealed class ProcessObservationDriftTests
         Assert.Contains("budget  : 1000 ms for a probe (1 unit(s) of 1000 ms", ex.Message, StringComparison.Ordinal);
         Assert.Contains("of processor time itself", ex.Message, StringComparison.Ordinal);
         Assert.Contains("durable flush on the run volume:", ex.Message, StringComparison.Ordinal);
+        // child-budget-exempt: the expected text of HostLoad's report, sizes nothing.
         Assert.Contains($"host: {Environment.ProcessorCount} logical processor(s)", ex.Message, StringComparison.Ordinal);
         if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
             Assert.Contains("% busy across the attempt", ex.Message, StringComparison.Ordinal);

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.2.4 GR1 - each RELEASE releases the record named by
       *> record-name-1 to the initial phase of the sort: the input
@@ -29,12 +28,14 @@
        WORKING-STORAGE SECTION.
        01  EOF-SW        PIC X VALUE "N".
        01  REC-COUNT     PIC 9 VALUE 0.
+       01  REC-COUNT-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            SORT SF ON ASCENDING KEY SF-KEY
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
-           DISPLAY "COUNT " REC-COUNT.
+           MOVE REC-COUNT TO REC-COUNT-E
+           DISPLAY "COUNT " REC-COUNT-E.
            STOP RUN.
        IN-P.
            DISPLAY "INPUT".

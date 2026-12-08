@@ -86,7 +86,7 @@ public sealed record MoveCitations(string Space, string Zero, string Boolean, st
 /// <c>Table16Operand.Heading</c>), and the generated universal-dispatch switch asks them at RUN TIME, where §2023:9.3.6
 /// match rule 7 needs "may be a sending item in a MOVE statement" between a method's returning item and the
 /// invocation's — two descriptions compiled independently, so the question cannot be answered at either compile
-/// (<see cref="ActivationRelations.ReturningMatches"/>). Before, the run-time side asked only whether both items were
+/// (<see cref="ActivationMatch.ReturningMatches"/>). Before, the run-time side asked only whether both items were
 /// MOVE-class, and a method returning <c>PIC 9V99</c> matched an invocation returning <c>PIC X(4)</c>; a second copy
 /// of the table in the runtime would have been the next drift, so the table moved here and the compiler reads it.</para>
 /// <para>Every reason names its rule; the texts are the ones the compiler's MOVE diagnostics have always carried.</para>
@@ -207,7 +207,7 @@ public static class MoveValidity
     /// ALL literal is exempt only when every one of its characters is a boolean character.</item>
     /// </list>
     /// The ONE copy both the compiler's MOVE chain (<c>MoveTable16</c>) and the activation relations
-    /// (<see cref="ActivationRelations"/>, a figurative argument BY CONTENT, §2023:14.8.2.3.3 rule 2 d)) ask (kb/Work
+    /// (<see cref="ArgumentConformance"/>, a figurative argument BY CONTENT, §2023:14.8.2.3.3 rule 2 d)) ask (kb/Work
     /// PB3101).</summary>
     /// <param name="sender">Which of the figurative senders the rules tell apart.</param>
     /// <param name="receiver">The receiving operand's heading.</param>
