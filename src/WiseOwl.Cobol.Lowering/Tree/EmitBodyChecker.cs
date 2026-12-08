@@ -182,7 +182,27 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
-    Unit IEmitStmtVisitor<Unit>.Visit(ExprStmt n) { TypeArguments(n.Expr, n.Expr.Accept(this)); return default; }
+    Unit IEmitStmtVisitor<Unit>.Visit(ExprStmt n)
+    {
+        StatementExpression(n.Expr, "an expression statement");
+        TypeArguments(n.Expr, n.Expr.Accept(this));
+        return default;
+    }
+
+    /// <summary>⛔ B11 (kb/Work PB6914): C# admits as a statement, and as a <c>for</c>'s step, only an assignment, a call, an increment or decrement, an <c>await</c> and an object
+    /// creation (CS0201 otherwise). The tree's nodes that print as one: a <see cref="Store"/>, a <see cref="Call"/> of an ordinary method or a property's setter (a getter prints
+    /// as the bare property, an operator as an operator), a <see cref="New"/>, an <see cref="ObjectInit"/>, and an <see cref="UnconvertedExpr"/>, whose text the checker cannot read.
+    /// The tree has no increment, decrement or await node.</summary>
+    private void StatementExpression(EmitExpr expr, string where)
+    {
+        bool admitted = expr switch
+        {
+            Store or New or ObjectInit or UnconvertedExpr => true,
+            Call call => call.Target.Definition.Role is MethodRole.Ordinary or MethodRole.Setter,
+            _ => false,
+        };
+        if (!admitted) Report(expr, $"B11: {expr.GetType().Name} stands as {where}, where C# admits only an assignment, a call, an increment or decrement, an await or an object creation");
+    }
 
     Unit IEmitStmtVisitor<Unit>.Visit(If n)
     {
@@ -215,7 +235,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         Boolean(n, Value(n.Condition), "a for's condition");
         var exit = _flow.Copy();
         BlockBody(n.Body);
-        Value(n.Step);
+        StatementExpression(n.Step, "a for's step");
+        TypeArguments(n.Step, n.Step.Accept(this));       // a statement expression may be void: not a value
         _flow = exit;
         _localScopes.RemoveAt(_localScopes.Count - 1);
         return default;

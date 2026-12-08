@@ -65,7 +65,7 @@ public sealed class SwitchExprTests
     private static EmitModule Switching(Func<EmitBuilder, EmitExpr> expression, EmitType type)
     {
         var parameters = ImmutableArray.Create(new ParameterDecl("p", type, Nullability.Oblivious, null) { Origin = EmitFamily.Tables });
-        return Wrap(b => b.Block(b.Do(expression(b))), parameters: parameters);
+        return Wrap(b => b.Block(Use(b, expression(b))), parameters: parameters);
     }
 
     private static void AssertFinding(EmitModule module, string fragment)
