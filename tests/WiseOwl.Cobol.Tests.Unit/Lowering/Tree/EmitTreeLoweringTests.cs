@@ -118,6 +118,7 @@ public sealed class EmitTreeLoweringTests
                 .Concat(type.Members.SelectMany(m => m switch
                 {
                     FieldDecl f => [$"^private (static )?(readonly )?\\S+ {Regex.Escape(f.Name)};$"],
+                    ConstDecl c => [$"^private const \\S+ {Regex.Escape(c.Name)} = .+;$"],   // the dispatcher's __N (kb/Work PB6906)
                     MethodDecl method => new[] { $"^.*\\b{Regex.Escape(method.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(method.Body, selfType, module)).Append("^\\}$"),
                     PropertyDecl property => new[] { $"^.*\\b{Regex.Escape(property.Name)}$", "^\\{$", "^get$", "^\\{$" }.Concat(Body(property.Getter, selfType, module)).Concat(["^\\}$", "^\\}$"]),
                     ConstructorDecl ctor => new[] { $"^public {Regex.Escape(type.Name)}\\(.*\\)$", "^\\{$" }.Concat(Body(ctor.Body, selfType, module)).Append("^\\}$"),

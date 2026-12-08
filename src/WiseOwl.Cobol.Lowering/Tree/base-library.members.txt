@@ -22,3 +22,9 @@ static [System.Console]System.Console::Write(string)void
 static [System.Console]System.Console::WriteLine(string)void
 instance [System.Runtime]System.IO.TextWriter::Write(string)void
 instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
+#
+# The program shell's dispatcher (kb/Work PB6906): the I-O hook's status class test reads the status's length and its first character (Verbs/IoStatusClass.cs), and
+# the USE re-entrancy diagnostic names the declarative's number (DispatchEmitter.RunUseBody), as the text's `"…" + __id + "…"` did.
+instance [System.Runtime]System.String::get_Chars(i4)char
+instance [System.Runtime]System.String::get_Length()i4
+instance [System.Runtime]System.Int32::ToString()string
