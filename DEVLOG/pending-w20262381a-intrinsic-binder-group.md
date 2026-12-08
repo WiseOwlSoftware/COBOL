@@ -1,9 +1,9 @@
-## Wave 20262246 group B: two Table-16 and ref-mod defects, the sole-operand and operand-class homes, one LENGTH fold, the procedure-range rules
+## Waves 20262246 B and 20262381 A: two Table-16 and ref-mod defects, the sole-operand home, one LENGTH fold, the procedure-range rules, one tail for the phrase-bearing intrinsics
 
 Wave 20262246 group B (PB1754 campaign lane) took the intrinsic-binder group: PB6331, PB6375, PB6376, PB6377, PB6380, PB6381,
 PB6391, PB6392, PB6393, PB6423 and PB6538. The predecessor (w20262225g) had stopped at its first step, so the work started
 fresh on main 6b9d926a63. Nine notes landed or were discharged. PB6375 was built but held, because it owes 1985 code
-re-reads. PB6380 (the generic intrinsic tail) is open for a successor.
+re-reads. PB6380 (the generic intrinsic tail) landed with wave 20262381 group A, below.
 
 **PB6376 (defect).** Re-probe: a FUNCTION-ID returning an alphanumeric 01 group, `MOVE FUNCTION GRPF () (2:3) TO X`, was
 COBOL1629, because ResultRefMod read the category from `Item.Pic` and a group has no picture. ResultRefMod now asks the one
@@ -42,7 +42,7 @@ procedures, and it includes a refused statement's resolved procedures. Procedure
 program's procedures and closures are now built once. The one behaviour change is the disagreement PB6393 reported: a MERGE
 in a refused SORT's resolved input procedure is now COBOL1572 at 2023. Golden:
 `pb6393-merge-in-refused-sort-input-procedure`. DESIGN-architecture-review §8.3 (6) was amended, and the inline-comparison ratchet
-(6→5) and the two-arm-cite ratchet (663→662) were lowered.
+(6→5) was lowered. The two-arm-cite ratchet (681→680 on the replayed tree) fell with PB6423, whose report no longer cites §2023:8.9.
 
 **PB6392.** `LevelNumberCst.Value` is the one level-number reader; `088` reads as 88. It replaced about thirty token-text
 parses, including the six CA1806 discards. `InGatedDataEntry` now compares the value. A new drift test,
@@ -62,3 +62,27 @@ is identical. On f4d12b1b5e (with the since-reverted PB6375) the verdict was the
 **Self-review.** One mechanism per job: each moved member has one home and no forwarder. No year comparison was moved into
 a new type. The per-program caches are reference-keyed and built on demand, and the run-time paths gained no allocations.
 Targeted tests and their verdict lines are in the group's report.
+
+**Wave 20262381 group A: the replay, the train's two reds, PB6380, PB6581.** Group B's branch was gated in train
+20261201T122519Z, which went RED and bisected to it. Two of its reds were the branch's: `EditionGateArmDriftTests` read
+only VersionConformancePass as the bound arm, so `MergeInSortMergeProcRemoved2023`, whose gate PB6391 moved into
+ProcedureRangeRules, looked orphaned; and `name-comparisons.json` still named `VersionConformancePass.CalledFromRange`. The
+other four were host timeouts (MessagingPeerTests, ProcessObservationDriftTests, AnalyzerBuildsOnceDriftTests). Group A
+replayed the branch's commits onto main 6df66cac2e by cherry-pick (the PB6375 commit and its revert were left out as a
+net-empty pair). Thirteen files conflicted where main had reshaped `ConditionBinder.ReduceArgument` around the one
+`expressionArgument` brace (kb/Work PB6437); the moved reduction gained that overload as `ActivationArguments.Reduce`. The
+four conflicted inventory rows were re-sited by replaying the group's own record_verdicts records. The drift test now reads
+ProcedureRangeRules as bound arm (and lost a duplicated dictionary key), the name-comparison site was re-pointed, and the
+two ratchets were measured on the merged tree.
+
+**PB6380.** The phrase-bearing intrinsics (STANDARD-COMPARE, the LOCALE functions, the case functions' LOCALE phrase, TRIM,
+FIND-STRING, SUBSTITUTE, CONVERT, MODULE-NAME, NUMVAL-C / TEST-NUMVAL-C and the EXCEPTION-FILE file argument) each built
+their own node after their own copy of the §2023:15.3 screen. Each now ends in `PhraseCall`, the one tail: the class screen,
+the arm's rules that read the screened operands, the §15.x.1 result type and the node, with the phrase facts added through
+`with`. One row-arity screen, `RowArityRefused`, serves the generic path, STANDARD-COMPARE (which had hand-written the row's
+2..4) and the LOCALE functions. LENGTH and BYTE-LENGTH fold and build no call, so they screen directly. Two drift tests pin
+the shape. `compare_oracle.py --base 0fdfa18784` printed `=== ARCH-ORACLE: IDENTICAL — 24453 cases`.
+
+**PB6581.** It is measured, not fixed: the ten latest matrix merge groups took 10.1 to 15.9 min. The eight Windows shards
+set the wall, each paying a 192 s build before about 6 min of tests. The addendum names the next step: build the Windows
+leg once.
