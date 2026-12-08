@@ -1,4 +1,4 @@
-## Every intrinsic function call with constant arguments is folded at compile time, by the runtime's own body
+## Entry 4502 — 2026-12-07 19:55 PST — Every intrinsic function call with constant arguments is folded at compile time, by the runtime's own body
 
 Owner direction 2026-12-07: "for efficiency, the compiler should fold anything it can at compile time, rather than do it at runtime." Until now the binder folded
 only the ALGEBRAIC family and LENGTH/BYTE-LENGTH (from PICTURE metadata); `FUNCTION ABS(-5)`, `FUNCTION UPPER-CASE("abc")` and `FUNCTION MOD(17, 5)` ran at run time
@@ -36,3 +36,4 @@ Self-review (four lenses). Architecture: one mechanism at the one place the call
 essentials (identical, widening, user-defined implicit, expanded params the worse), a tie or no match declines, and the differential runs every function both ways, so a wrong
 resolution is a red test, not a silent value. Performance: a parse per call at compile time, one dynamic method per span-taking body (cached), nothing at run time. Duplication:
 none; the literal spelling lives in `ConstantFold.Render` beside the parser that reads it back.
+
