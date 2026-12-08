@@ -12,7 +12,8 @@ this gate's HARNESS KEY. Both are digests of inputs, never of names or time:
     (scripts/build_targets.json `differential`: the runtime, the harness, the build, the suite's adapters and profiles),
     the target's facets (platform, configuration, toolchain), the suite manifest's content that is no case's entry, and
     the differential's own inputs (the capture's host, this file, the classification). Any change there is a new harness
-    key, where no pass is recorded yet: the whole population runs.
+    key, where no pass is recorded yet: the whole population runs. An `uncarried` input (kb/Work PB6938: no carried case
+    reads it, only tests of no carried family, which always run) is in neither key.
   * the CASE DIGEST (`case_digests`) of one listed case of a carried family covers its theory and row (edition, id), its
     manifest entry as the generator wrote it, the blob of every file that entry names (source, data, expected output),
     and the oracle's three digests of the compile the theory performs (`WiseOwl.Cobol.ArchOracle digests`): the emitted
@@ -380,7 +381,7 @@ class Selection:
 
     def record(self) -> dict:
         return {"harness": self.harness, "stands": self.stands, "carried": sum(self.carried.values()),
-                "ran": dict(self.runs), "compiler": self.compiler,
+                "digested": len(self.digests.by_name), "ran": dict(self.runs), "compiler": self.compiler,
                 "compiles": {"reused": self.captured.reused, "compiled": self.captured.compiled} if self.captured else {}}
 
 
