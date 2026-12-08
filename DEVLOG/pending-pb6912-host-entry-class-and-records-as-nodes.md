@@ -27,3 +27,5 @@ addendum 2026-12-08-records-as-nodes).
   - Its text patterns now read the nested records' qualified names, `__fresh.Invoke()` and `RequireCapacity<T>`.
   - `EmitTreeLoweringTests` now expects the class's attribute line.
   - Cancel's single statement is read from its block body.
+
+**Re-recorded** (DESIGN-test-build-ci section 3.3, behaviour-neutral after the conversion oracle proved the IL identical): the 14 emitted C# snapshots `tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_{arithmetic,call,conditionals,group_move,initialize,intrinsics,move_basic,occurs,perform,redefines,renames,seq_file,string_ops}.85.g.cs.txt` and `char_typedef.2002.g.cs.txt`: the host entry class prints as its node (no doc comments, a block-bodied `Cancel`, the currency character as itself).
