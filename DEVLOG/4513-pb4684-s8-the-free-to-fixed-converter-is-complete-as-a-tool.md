@@ -1,4 +1,10 @@
-## NIST-85 crosswalk, Stage 4 first tranche: the 732 Intrinsic Function units adjudicated to rows
+## Entry 4513 — 2026-12-08 03:00 PST — PB4684: S8, the free-to-fixed converter, is complete as a tool; NIST-85 crosswalk, Stage 4 first tranche: the 732 Intrinsic Function units adjudicated to rows
+
+### PB4684: S8, the free-to-fixed converter, is complete as a tool
+
+Re-probe on this tree: `python scripts/self_tests.py --only conformance-suite/harness/selftests/reformat/test_reformat.py` GREEN. `reformat.py --dry-run` over all 4,812 case files headed `source-format: free` converts 4,246 and refuses 566 (532 `>>` directives; the rest undecided-line, past-margin-r, continuation, tab, comment-entry, library-text, unreadable), each naming its line; nothing written. The design's S8 bullet now states this measurement and that the converter's run over the mixed folders belongs to `group.py` (S5b, PB4685, blocked on PB4683), so no case is rewritten ahead of the grouping. PB4684 flips to landed; it closes no row (`closes_rows_reason` already written). No code changed.
+
+### NIST-85 crosswalk, Stage 4 first tranche: the 732 Intrinsic Function units adjudicated to rows
 
 kb/Work PB4696 (S17). The mechanical map (PB6049) left the IF module's 732 units `open`: 717 `ambiguous` (the function's section was
 a candidate but not trusted) and 15 `unmapped` (IF132A, RANGE, whose NIST reference `2.65` is a typing error). Re-probe on this tree:
@@ -21,3 +27,4 @@ so it is subsumed only when each is credited.
 What is left (note PB4696 stays open): 5,831 open units (NC 3,245, SQ 520, IX 572, SG 345, ST 313, DB 219 and the rest); the 16 `nist:`
 test-refs and the NIST axis. The two clerk leads: a NIST-to-held renumbering table for NC's 3,026 ambiguous units, and a by-feature map
 for the programs that set no ANSI-REFERENCE.
+
