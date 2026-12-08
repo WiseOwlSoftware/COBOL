@@ -82,7 +82,8 @@ was the **#1 work item of the pre-PIVOT byte-engine era. Do NOT do it now:** the
     pointers → managed references; OO → .NET classes; in-memory representation is decoupled from external encoding
     (`CODE-SET` is a boundary concern). ~~Cecil/CIL stays primary~~ **[SUPERSEDED — per the PIVOT the Roslyn C#
     backend is PRIMARY; a Cecil/CIL backend is future-additive behind `CodeGenBackend` with its own private
-    structure-to-branch lowering (no shared lowered IR).]**
+    structure-to-branch lowering (no shared branch-level IR; since kb/Work PB6838 both back ends print one
+    structured emit tree).]**
   - `docs/DATA_MODEL_REVIEW.md` — a ~57-agent adversarial review; verdict **proceed-with-changes**; all 4 high + 6
     medium findings already folded into the ADR.
 - **Execute the migration in the ADR's 7 stages (§10), guard-green at EVERY step, one rule at a time:** Stage 0
