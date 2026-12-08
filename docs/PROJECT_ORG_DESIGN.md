@@ -21,7 +21,7 @@
 | # | Project (assembly) | Kind | `RootNamespace` | `AssemblyName` | Purpose |
 |---|---|---|---|---|---|
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
-| P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol` | `WiseOwl.Cobol.Compiler` | Bind → backend-neutral bound tree → `CodeGenBackend` (three back ends, each its own assembly (DESIGN-backend-abstraction §3): RoslynBackend = primary/v1 C# source; CilBackend = future-additive, with its OWN private structure→branch lowering — NO shared lowered IR). The compiler proper, minus the CLI shell. |
+| P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol` | `WiseOwl.Cobol.Compiler` | Bind → backend-neutral bound tree → `CodeGenBackend` (three back ends, each its own assembly (DESIGN-backend-abstraction §3): RoslynBackend = primary/v1 C# source; the CIL back ends, with their OWN private structure→branch lowering; all print the one emit tree `WiseOwl.Cobol.Lowering` lowers, kb/Work PB6838 — NO shared branch-level IR). The compiler proper, minus the CLI shell. |
 | P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
 | P4 | **`WiseOwl.Cobol.Runtime`** | library | `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` | The typed-native runtime the *generated* programs call (`CobolNum`, `CobolString`, `NumProfile`, `ManagedPointer`, file/format helpers). |
 | T1 | **`WiseOwl.Cobol.Tests.Unit`** | xUnit | `WiseOwl.Cobol.Tests.Unit` | — | Unit tests for the new compiler + runtime. |
@@ -68,7 +68,8 @@ src/WiseOwl.Cobol.Compiler/
     Passes/        BindPipeline.cs, IBindPass.cs, GroupBindPass.cs, StorageFormPass.cs, UsageCollectionPass.cs
     Bound/         BoundTree.cs + the Bound*.cs node records, MoveClassifier.cs, and StatementBinder.cs (dispatch +
                    mark/drain wrap + composition root) — the backend-neutral bound tree. ALL semantics bind here; there
-                   is NO shared lowered IR (DESIGN §1.1) — any structure→branch lowering is PRIVATE to a backend.
+                   is NO shared branch-level IR (DESIGN §1.1): `WiseOwl.Cobol.Lowering` lowers the bound tree into
+                   one structured emit tree (kb/Work PB6838), and structure→branch lowering is PRIVATE to the IL printer.
     Procedure/     the decomposed statement binder: BinderContext.cs (the spine), ExpressionBinder.cs,
                    ProcedureTableBuilder.cs, PhraseBlocks.cs, MnemonicRegistry.cs, EcBindState.cs, OoMethodScope.cs,
                    SectionInfo.cs, and Verbs/*Binder.cs (one binder per statement family)
