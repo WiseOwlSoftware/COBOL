@@ -52,7 +52,7 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     private static bool IsAtom(EmitExpr expression, string text) => expression switch
     {
         Constant c => !IsNegativeNumber(c.Value),
-        DefaultValue or Load or Call or New or NewArray or ArrayInit or ObjectInit or ArrayLength => true,
+        DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength => true,
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
@@ -218,6 +218,9 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams))})";
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
+
+    /// <summary>A span of constants prints as the collection expression <c>[a, b]</c> the emitters wrote (kb/Work PB6912): its target, a <c>ReadOnlySpan&lt;T&gt;</c> parameter, types it.</summary>
+    string IEmitExprVisitor<string>.Visit(SpanInit n) => $"[{string.Join(", ", n.Elements.Select(Target))}]";
 
     string IEmitExprVisitor<string>.Visit(ArrayInit n) =>
         $"new {CSharpTypeText.Of(n.Element)}[] {{ {string.Join(", ", n.Elements.Select(Target))} }}";

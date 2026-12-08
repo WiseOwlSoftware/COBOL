@@ -73,7 +73,8 @@ public sealed record ModuleType(string QualifiedName) : EmitType;
 
 /// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
 /// states and an IL printer drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
-/// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, and only over a reference type.</summary>
+/// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, or as the element of an <see cref="ArrayType"/> (<c>CobolVarGroup[]?[]</c>, a published record's table of object references, kb/Work PB6912),
+/// and only over a reference type.</summary>
 public sealed record NullableType(EmitType Inner) : EmitType;
 
 /// <summary>A single-dimension zero-based array.</summary>
@@ -264,8 +265,20 @@ public static class EmitTypeText
         public string Visit(NullableType n) => Format(n.Inner) + "?";
     }
 
-    /// <summary>Whether two types are the same type: equal canonical text.</summary>
-    public static bool Same(EmitType a, EmitType b) => ReferenceEquals(a, b) || Format(a) == Format(b);
+    /// <summary>Whether two types are the same type: equal canonical text, a reference type's nullable annotation (<see cref="NullableType"/>, metadata no signature or IL
+    /// holds) aside, as C# converts <c>T?</c> and <c>T</c> by identity (kb/Work PB6912: a published record's <c>CobolVarGroup[]?[]</c> parameter takes the runtime's
+    /// <c>CobolVarGroup[][]</c>).</summary>
+    public static bool Same(EmitType a, EmitType b) => ReferenceEquals(a, b) || Format(a) == Format(b) || Format(Unannotated(a)) == Format(Unannotated(b));
+
+    /// <summary>The type with every nullable annotation removed.</summary>
+    private static EmitType Unannotated(EmitType t) => t switch
+    {
+        NullableType n => Unannotated(n.Inner),
+        ArrayType a => new ArrayType(Unannotated(a.Element)),
+        ByRefType r => new ByRefType(Unannotated(r.Element), r.Kind),
+        GenericInstance g => new GenericInstance(g.Definition, [.. g.Args.Select(Unannotated)]),
+        _ => t,
+    };
 
     /// <summary>The C# keyword of a primitive (<c>int</c>, <c>string</c>), which is also its canonical spelling; one per <see cref="Primitive"/>, in its order
     /// (<c>EmitTreeDumpTests.ThePrimitiveNames_AlignWithThePrimitiveEnum</c> holds the two aligned).</summary>
