@@ -12,7 +12,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// record locks and the run unit's transaction's liveness byte are held through (<see cref="HostRegionLocks"/>, kb/Work PB2936), and
 /// the access and share mode it was taken with. The connector's open handle (<c>KeyedConnector._storeHandle</c>) and the one a
 /// CLOSE under commit control kept (<see cref="KeptFile.Handle"/>) are the same object: a re-OPEN that takes the kept handle back
-/// adopts it whole, and a CLOSE keeps the open one whole, so the five facts never part.
+/// adopts it whole, and a CLOSE keeps the open one whole, so the five facts never part. A dead-owner settle takes one of its own for
+/// the length of its step (<see cref="DeadOwnerSettle.Settle"/>, kb/Work PB6431), so every keyed host handle is taken here.
 /// <para>The handle is taken once (<see cref="Take"/>) and given up once (<see cref="Close"/>), each rule written here next to the
 /// state it governs: the endpoint is made with the handle and disposed before it — every byte it holds unlocked while the
 /// handle is still open, since a byte left to the close outlives it wherever another copy of the handle lives (kb/Work PB3549).</para>
