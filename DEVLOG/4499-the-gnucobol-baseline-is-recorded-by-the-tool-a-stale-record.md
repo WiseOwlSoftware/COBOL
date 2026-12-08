@@ -1,4 +1,4 @@
-## The GnuCOBOL baseline is recorded by the tool: a stale record no longer stops the generator (PB6900)
+## Entry 4499 — 2026-12-07 16:42 PST — The GnuCOBOL baseline is recorded by the tool: a stale record no longer stops the generator (PB6900)
 
 PB6897 withdrew a test, `generate.py` then refused the whole tree because `baselines/gnucobol.json` still named it, wrote no
 `suites/`, and so neither `run.py --record-baseline` nor `measurements.py record` could run: the baseline was edited by hand.
@@ -18,3 +18,4 @@ GnuCOBOL accepts key 2 147 483 648 and writes a 25.8 GB file in 10 min 33 s. It 
 `pb317_open_no_rewind_85` and `pb235_same_record_area_close` cite §2002:12.3.4.2 SR5 on their 2002 legs. Re-recorded:
 `wiseowl/status-reads/85.json`, `2002.json`, `wiseowl/points-inputs.json` (the three headers changed; the intended change).
 `suite_status --edition 85` rows 791 before and after.
+
