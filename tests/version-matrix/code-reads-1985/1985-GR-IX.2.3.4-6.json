@@ -85,7 +85,7 @@
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
    "to": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations",
-   "digest": "b368fee1afbba6a930373f7707a5f51a12402d1cbc6ad1bd02799e2fa75a2fd7"
+   "digest": "f76b6232a8839de8b98ba2e393f7b93d957f52780341c71fddd41640324c6747"
   },
   {
    "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration",

@@ -102,10 +102,6 @@
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.CompilerTemps.ForSelf(string, bool)",
-      "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
-    },
-    {
       "member": "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand.BindConstantLength(string, bool, string, WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.DataReferenceContext, string, bool, bool, out bool)",
       "reason": "its strings are the constant entry being DEFINED and the words of its diagnostics (constant-name-1 as the entry writes it, the operand's specification, the site): the constant it gives is that entry's own value, and no name is looked up by a string (an operand is the parser context, identified through SymbolTable.Identify); one job of the constant-entry binder since kb/Work PB6446"
     },

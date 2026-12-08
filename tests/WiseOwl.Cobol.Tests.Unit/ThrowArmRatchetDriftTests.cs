@@ -33,7 +33,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Bound/NumericLanes.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/EcRaiseSite.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/FactSetKind.cs"] = 1,
