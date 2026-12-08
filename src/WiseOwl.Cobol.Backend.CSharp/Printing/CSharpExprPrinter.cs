@@ -265,12 +265,17 @@ internal sealed class CSharpExprPrinter(string? selfType) : IEmitExprVisitor<str
     string IEmitExprVisitor<string>.Visit(StringConcat n) => string.Join(" + ", n.Parts.Select(Operand));
 
     /// <summary>A lambda whose body is the one expression it returns prints expression-bodied (<c>(int p) =&gt; value</c>), a <c>static</c> one with the modifier; a <see cref="ParamPlace"/>
-    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements is not built yet.</summary>
+    /// inside it prints its own name, which the checker holds to the lambda's parameter at its index (kb/Work PB6893). A body of statements prints on the lambda's one line,
+    /// <c>(string v) =&gt; { stmt; … }</c>, each statement as <see cref="CSharpStmtPrinter.OneLine"/> writes it (kb/Work PB6912: the host entry's write-back closure
+    /// <c>__v =&gt; { cell.Ref = __v; }</c>). A lambda of an environment (<see cref="Lambda.EnvironmentId"/>) reads its captured variables by name (<see cref="CapturedPlace"/>):
+    /// C# makes the display class from what it captures.</summary>
     string IEmitExprVisitor<string>.Visit(Lambda n)
     {
-        if (n.EnvironmentId is not null || n.Body.Statements is not [Return { Value: { } value }]) throw Unbuilt(n);
         string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
-        return $"{(n.IsStatic ? "static " : "")}({parameters}) => {Target(value)}";
+        string head = $"{(n.IsStatic ? "static " : "")}({parameters}) => ";
+        return n.Body.Statements is [Return { Value: { } value }]
+            ? head + Target(value)
+            : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
     }
 
     /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>
