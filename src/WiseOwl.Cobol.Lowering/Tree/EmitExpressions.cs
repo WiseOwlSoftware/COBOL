@@ -291,6 +291,31 @@ public sealed record Conditional(EmitExpr Condition, EmitExpr WhenTrue, EmitExpr
     public override EmitType Type => WhenTrue.Type;
 }
 
+/// <summary>The length of a one-dimensional array, <c>a.Length</c> (kb/Work PB6912 step 3: the published record's walk over a table's occurrences): the CLI's <c>ldlen</c> and
+/// <c>conv.i4</c> (ECMA-335 III.4.12), never a call of <c>Array.Length</c>'s getter.</summary>
+public sealed record ArrayLength(EmitExpr Array) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => new PrimitiveType(Primitive.Int32);
+}
+
+/// <summary><c>a ?? b</c> (kb/Work PB6912 step 3: the published record's <c>__image ?? blank</c>): <paramref name="Left"/>, a value of a reference type, when it is not null, else
+/// <paramref name="Right"/>, of the same type or a <see cref="ThrowExpr"/>, evaluated only then. The IL is C#'s: the left once, <c>dup</c>, <c>brtrue</c> past the right.</summary>
+public sealed record Coalesce(EmitExpr Left, EmitExpr Right) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => Left.Type;
+}
+
+/// <summary>A <c>throw</c> as an expression (kb/Work PB6912 step 3: the published record's <c>__bad is null ? __r : throw __bad</c>): it stands only as an arm of a
+/// <see cref="Conditional"/> or the right of a <see cref="Coalesce"/> (C# CS8115), where its value type is the other operand's, <paramref name="ValueType"/>; control never
+/// leaves it but by the exception.</summary>
+public sealed record ThrowExpr(EmitExpr Exception, EmitType ValueType) : EmitExpr
+{
+    /// <inheritdoc/>
+    public override EmitType Type => ValueType;
+}
+
 /// <summary><c>x is T</c>.</summary>
 public sealed record IsType(EmitExpr Operand, EmitType Tested) : EmitExpr
 {

@@ -116,6 +116,9 @@ public sealed class EmitBuilder
     public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => new(op, left, right) { Origin = Current };
     /// <summary>A conditional expression.</summary>
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
+    public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
+    public Coalesce Coalesce(EmitExpr left, EmitExpr right) => new(left, right) { Origin = Current };
+    public ThrowExpr ThrowExpr(EmitExpr exception, EmitType valueType) => new(exception, valueType) { Origin = Current };
     /// <summary>A type test.</summary>
     public IsType IsType(EmitExpr operand, EmitType tested) => new(operand, tested) { Origin = Current };
     /// <summary><c>x is null</c>, or <c>x is not null</c> when <paramref name="negated"/>.</summary>
@@ -168,6 +171,7 @@ public sealed class EmitBuilder
     public If If(EmitExpr condition, Block then, Block? otherwise = null) => new(condition, then, otherwise) { Origin = Current };
     /// <summary>A <c>while</c>.</summary>
     public While While(EmitExpr condition, Block body) => new(condition, body) { Origin = Current };
+    public For For(LocalDecl init, EmitExpr condition, EmitExpr step, Block body) => new(init, condition, step, body) { Origin = Current };
     /// <summary>A <c>do … while</c>.</summary>
     public DoWhile DoWhile(Block body, EmitExpr condition) => new(body, condition) { Origin = Current };
     /// <summary>An endless loop.</summary>

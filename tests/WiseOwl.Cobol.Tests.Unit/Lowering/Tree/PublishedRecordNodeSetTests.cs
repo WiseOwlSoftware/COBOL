@@ -76,6 +76,55 @@ public sealed class PublishedRecordNodeSetTests
         Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
     }
 
+    /// <summary>The published record's expression shapes (kb/Work PB6912 step 3): <c>for (int i = 0; i &lt; a.Length; i = i + 1) a[i] = s ?? "";</c>, and
+    /// <c>return bad is null ? n : throw bad;</c>, clean and compiled.</summary>
+    [Fact]
+    public void AForLoop_ACoalesce_AndAThrowExpression_AreClean_AndCompile()
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var i = b.NewLocal("i", Int);
+        var a = new ArrayType(Str);
+        var fill = MethodOf(b, "Fill", isStatic: true, parameters: [ParamOf(b, "a", a), ParamOf(b, "s", Str)], body: b.Block(
+            b.For(b.LocalDecl(i, b.Constant(Int, 0)), b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), b.ArrayLength(b.Load(b.ParamAt(0, "a", a)))),
+                b.Store(b.LocalAt(i), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(i)), b.Constant(Int, 1))),
+                b.Block(b.Do(b.Store(b.ElementAt(b.Load(b.ParamAt(0, "a", a)), b.Load(b.LocalAt(i))), b.Coalesce(b.Load(b.ParamAt(1, "s", Str)), b.Constant(Str, ""))))))));
+        var pick = MethodOf(b, "Pick", Int, isStatic: true, parameters: [ParamOf(b, "bad", ExceptionT), ParamOf(b, "n", Int)], body: b.Block(
+            b.Return(b.Conditional(b.IsNull(b.Load(b.ParamAt(0, "bad", ExceptionT))), b.Load(b.ParamAt(1, "n", Int)), b.ThrowExpr(b.Load(b.ParamAt(0, "bad", ExceptionT)), Int)))));
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [fill, pick])], [])));
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Empty(CSharpErrors(text));
+        Assert.Contains("for (int i = 0; i < a.Length; i = i + 1)", text, StringComparison.Ordinal);
+        Assert.Contains("s ?? \"\"", text, StringComparison.Ordinal);
+        Assert.Contains(": throw bad;", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>A throw expression stands only as an arm of a conditional or the right of <c>??</c> (C# CS8115 elsewhere); the left of <c>??</c> is a reference (C# lifts a value
+    /// type's through <c>Nullable&lt;T&gt;</c>, which the node does not state: CS0019); a <c>for</c>'s variable is out of scope after the loop (CS0103); and an array length is an array's (CS1061).</summary>
+    [Theory]
+    [InlineData("throw", "a throw expression stands where C# admits none", "CS8115")]
+    [InlineData("coalesce", "the left of ?? is a value of type int, which is no reference", "CS0019")]
+    [InlineData("scope", "local 'i' is used outside the scope that declares it", "CS0103")]
+    [InlineData("length", "the length of a value of type int, which is no array", "CS1061")]
+    public void TheExpressionShapes_AreHeldToWhereCSharpAdmitsThem(string defect, string finding, string error)
+    {
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Repository);
+        var i = b.NewLocal("i", Int);
+        Block body = defect switch
+        {
+            "throw" => b.Block(b.Return(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.ThrowExpr(b.New(new CtorRef(ExceptionT, [])), Int)))),
+            "coalesce" => b.Block(b.Return(b.Coalesce(b.Constant(Int, 1), b.Constant(Int, 2)))),
+            "length" => b.Block(b.Return(b.ArrayLength(b.Constant(Int, 1)))),
+            _ => b.Block(b.For(b.LocalDecl(i, b.Constant(Int, 0)), b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), b.Constant(Int, 3)),
+                b.Store(b.LocalAt(i), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(i)), b.Constant(Int, 1))), b.Block()), b.Return(b.Load(b.LocalAt(i)))),
+        };
+        var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [MethodOf(b, "Run", Int, isStatic: true, body: body)])], [])));
+        Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.Contains(finding, StringComparison.Ordinal));
+        Assert.Contains(error, CSharpErrors(PrintDeclared(module)));
+    }
+
     /// <summary>An <c>out</c> argument assigns the caller's variable: a method that passes its own <c>out</c> parameter on as <c>out</c> has assigned it.</summary>
     [Fact]
     public void AnOutParameterPassedOnAsOut_IsAssigned()
