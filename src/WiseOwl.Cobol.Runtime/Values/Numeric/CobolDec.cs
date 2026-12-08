@@ -1295,7 +1295,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// CORRECTLY-ROUNDED double, through the ONE scaled→double conversion (kb/Work PB115: the former
     /// <c>(double)Sig * Math.Pow(10, Exp)</c> rounded twice over an inexact power and overshot at scale 25,
     /// independently of the emit lane's sibling defect).</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public double ToDouble() => CobolFloat.ScaledToDouble(Sig, -Exp);
 
     /// <summary>The CORRECTLY-ROUNDED binary32 of this value in one rounding — <see cref="CobolFloat.ScaledToSingle"/>

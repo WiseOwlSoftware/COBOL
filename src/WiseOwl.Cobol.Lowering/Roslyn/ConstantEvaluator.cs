@@ -78,7 +78,7 @@ internal static class ConstantEvaluator
         switch (node)
         {
             case ConstantNode.Literal l:
-                if (l.Value is double or float) throw new FoldDeclined("a binary64 constant depends on the machine's math library");
+                if (l.Value is float) throw new FoldDeclined("a binary32 constant has no literal this fold writes");
                 return new Typed(l.Value, l.Value?.GetType());
             case ConstantNode.Negate n: return Negate(Eval(n.Operand));
             case ConstantNode.Cast c: return CastTo(TypeOf(c.TypeParts), Eval(c.Operand));
@@ -115,7 +115,7 @@ internal static class ConstantEvaluator
                 var property = type.GetProperty(pr.Name, BindingFlags.Public | BindingFlags.Instance);
                 if (property is not { CanRead: true } || property.GetIndexParameters().Length != 0) throw new FoldDeclined($"{type.Name}.{pr.Name} is not a property");
                 var rt = property.PropertyType;
-                if (rt == typeof(double) || rt == typeof(float)) throw new FoldDeclined("a binary64 value depends on the machine's math library");
+                if (rt == typeof(double) || rt == typeof(float)) throw new FoldDeclined("a binary64 property is not marked correctly rounded");
                 return new Typed(property.GetValue(target.Value), rt);
             }
             default: throw new FoldDeclined("unsupported node");
@@ -227,8 +227,9 @@ internal static class ConstantEvaluator
         {
             var rt = method.ReturnType;
             if (rt == typeof(void)) throw new FoldDeclined("a procedure has no value");
-            if (rt == typeof(double) || rt == typeof(float))
-                throw new FoldDeclined("a binary64 value depends on the machine's math library");
+            // IEC 60559 fixes the bits of its basic operations on every platform; the platform math library (sin, log, exp, pow) does not (kb/Work PB6898 decision 5).
+            if ((rt == typeof(double) || rt == typeof(float)) && method.GetCustomAttribute<CorrectlyRoundedAttribute>() is null)
+                throw new FoldDeclined($"{display} returns binary64 and is not marked correctly rounded: its bits depend on the platform math library");
             return new Typed(Call(method, instance, bestArgs!), rt);
         }
         var ctor = (ConstructorInfo)best;
@@ -418,6 +419,7 @@ internal static class ConstantEvaluator
         int i when i != int.MinValue => new Typed(-i, typeof(int)),
         long l when l != long.MinValue => new Typed(-l, typeof(long)),
         decimal d => new Typed(-d, typeof(decimal)),
+        double r => new Typed(-r, typeof(double)),
         Int128 w when w != Int128.MinValue => new Typed(-w, typeof(Int128)),
         _ => throw new FoldDeclined("unsupported negation"),
     };

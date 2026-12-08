@@ -168,6 +168,12 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     [InlineData(2023, "FUNCTION SUBSTITUTE(\"abcabc\", \"b\", \"XX\")")]
     [InlineData(2023, "FUNCTION ORD(\"A\")")]
     [InlineData(2023, "FUNCTION DATE-TO-YYYYMMDD(240229, 50, 2024)")]
+    [InlineData(2023, "FUNCTION SQRT(2)")]
+    [InlineData(2023, "FUNCTION PI")]
+    [InlineData(2023, "FUNCTION E")]
+    [InlineData(2023, "FUNCTION SQRT(2.0E0)")]
+    [InlineData(2023, "FUNCTION INTEGER-PART(-2.5E0)")]
+    [InlineData(2023, "FUNCTION REM(7.5E0, 2.0E0)")]
     [InlineData(2002, "FUNCTION SIGN(-3)")]
     [InlineData(2002, "FUNCTION LENGTH(FUNCTION UPPER-CASE(\"abcd\"))")]
     public void AConstantCall_LeavesNoRuntimeBodyInTheGeneratedSource(int edition, string call)
@@ -191,7 +197,9 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     [InlineData(2023, "FUNCTION EXCEPTION-STATUS", "EcFunctions.Status")]
     [InlineData(2023, "FUNCTION YEAR-TO-YYYY(24)", "CobolDate.YearToYyyy")]
     [InlineData(2023, "FUNCTION SQRT(-1)", "CobolIntrinsics.Sqrt")]
-    [InlineData(2023, "FUNCTION SQRT(2)", "CobolIntrinsics.Sqrt")]
+    [InlineData(2023, "FUNCTION SIN(1.5)", "CobolIntrinsics.Sin")]
+    [InlineData(2023, "FUNCTION LOG(2)", "CobolIntrinsics.Log")]
+    [InlineData(2023, "FUNCTION EXP(1.5E0)", "CobolIntrinsics.Exp")]
     [InlineData(2023, "FUNCTION MOD(5, 0)", "CobolIntrinsics.Mod")]
     [InlineData(2023, "FUNCTION FACTORIAL(-1)", "CobolIntrinsics.Factorial")]
     [InlineData(2023, "FUNCTION CHAR(0)", "CobolIntrinsics.Char")]
@@ -202,6 +210,61 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         var folded = CompileAndRunAs(source, edition, "folded", fold: true);
         Assert.True(folded.Compiled, $"{call}: {folded.Detail}");
         Assert.Contains(body, File.ReadAllText(folded.GeneratedCs), StringComparison.Ordinal);
+    }
+
+    /// <summary>A folded call stands where the run-time call stood in every consumer: an IF condition, a reference modification, a MOVE to an alphanumeric, a national and a
+    /// numeric item that truncates, a ROUNDED COMPUTE, and a binary64 body folded to a literal (kb/Work PB6898 review R1-2).</summary>
+    [Fact]
+    public void AFoldedCall_StandsInEveryConsumerOfTheCall()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. FOLDCTX.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 N1 PIC S9(3)V9(2).
+                   01 N2 PIC 9(2).
+                   01 X1 PIC X(5).
+                   01 U1 PIC N(5).
+                   01 X2 PIC X(10) VALUE "abcdefghij".
+                   PROCEDURE DIVISION.
+                       MOVE FUNCTION UPPER-CASE("abcdefg") TO X1
+                       DISPLAY "[" X1 "]"
+                       MOVE FUNCTION REVERSE("ab") TO X1
+                       DISPLAY "[" X1 "]"
+                       MOVE FUNCTION NATIONAL-OF("abc") TO U1
+                       DISPLAY FUNCTION LENGTH(U1) " " FUNCTION DISPLAY-OF(U1)
+                       MOVE FUNCTION FACTORIAL(10) TO N2
+                       DISPLAY N2
+                       MOVE FUNCTION NUMVAL("-123.456") TO N1
+                       DISPLAY N1
+                       COMPUTE N1 ROUNDED = FUNCTION NUMVAL("1.235") * 2
+                       DISPLAY N1
+                       COMPUTE N1 = FUNCTION SQRT(2) * 100
+                       DISPLAY N1
+                       COMPUTE N1 = FUNCTION PI + FUNCTION E
+                       DISPLAY N1
+                       IF FUNCTION MOD(17, 5) = 2 DISPLAY "C1 T" ELSE DISPLAY "C1 F" END-IF
+                       IF FUNCTION UPPER-CASE("ab") = "AB  " DISPLAY "C2 T" ELSE DISPLAY "C2 F" END-IF
+                       IF FUNCTION SUM(1, 2.5) > 3.4 DISPLAY "C3 T" ELSE DISPLAY "C3 F" END-IF
+                       IF FUNCTION SQRT(16) = 4 DISPLAY "C4 T" ELSE DISPLAY "C4 F" END-IF
+                       IF FUNCTION INTEGER-OF-DATE(20240229) = 738945 DISPLAY "C5 T" ELSE DISPLAY "C5 F" END-IF
+                       DISPLAY X2(FUNCTION MOD(7, 4):FUNCTION ABS(-2))
+                       DISPLAY FUNCTION LENGTH(FUNCTION TRIM("  ab  "))
+                       DISPLAY FUNCTION MEAN(1, 2, 4)
+                       DISPLAY FUNCTION MAX(1.50, 22)
+                       DISPLAY FUNCTION MEDIAN(1, 2, 3, 4)
+                       DISPLAY FUNCTION SQRT(2) " " FUNCTION PI " " FUNCTION E
+                       STOP RUN.
+                   """;
+        foreach (int edition in new[] { 2014, 2023 })
+        {
+            var folded = CompileAndRunAs(source, edition, "folded", fold: true);
+            var baseline = CompileAndRunAs(source, edition, "baseline", fold: false);
+            Assert.True(folded.Ok && baseline.Ok, $"edition {edition}: {folded.Detail} / {baseline.Detail}");
+            Assert.Equal(baseline.Stdout, folded.Stdout);
+            Assert.NotEqual(File.ReadAllText(baseline.GeneratedCs), File.ReadAllText(folded.GeneratedCs));
+        }
     }
 
     // ── The harness ────────────────────────────────────────────────────────────────────────────────────────────
