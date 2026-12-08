@@ -1492,10 +1492,12 @@ String.op_Equality	static [System.Runtime]System.String::op_Equality(string,stri
 String.op_Inequality	static [System.Runtime]System.String::op_Inequality(string,string)bool
 StringBuilder.Append_Char	instance [System.Runtime]System.Text.StringBuilder::Append(char)[System.Runtime]System.Text.StringBuilder
 StringBuilder.Append_CharArray	instance [System.Runtime]System.Text.StringBuilder::Append(char[])[System.Runtime]System.Text.StringBuilder
+StringBuilder.Append_Char_Int32	instance [System.Runtime]System.Text.StringBuilder::Append(char,i4)[System.Runtime]System.Text.StringBuilder
 StringBuilder.Append_Object	instance [System.Runtime]System.Text.StringBuilder::Append(object)[System.Runtime]System.Text.StringBuilder
 StringBuilder.Append_String	instance [System.Runtime]System.Text.StringBuilder::Append(string)[System.Runtime]System.Text.StringBuilder
 StringBuilder.New_Int32	instance [System.Runtime]System.Text.StringBuilder::.ctor(i4)void
 StringBuilder.New_None	instance [System.Runtime]System.Text.StringBuilder::.ctor()void
+StringBuilder.ToString_	instance [System.Runtime]System.Text.StringBuilder::ToString()string
 TextWriter.Write	instance [System.Runtime]System.IO.TextWriter::Write(string)void
 TextWriter.WriteLine	instance [System.Runtime]System.IO.TextWriter::WriteLine(string)void
 Type.GetTypeFromHandle	static [System.Runtime]System.Type::GetTypeFromHandle(~[System.Runtime]System.RuntimeTypeHandle)[System.Runtime]System.Type

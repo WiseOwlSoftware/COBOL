@@ -692,6 +692,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary>B10 (kb/Work PB6912): a span of constants holds constants of its element type, a primitive integral type.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(SpanInit n)
+    {
+        if (n.Element is not PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 or Primitive.Byte or Primitive.Char })
+            Report(n, $"B10: a span of constants of {T(n.Element)}, which is no primitive integral type");
+        foreach (var element in n.Elements)
+        {
+            if (element is not Constant) Report(element, "B10: a span element is no constant");
+            Same(element, TargetValue(element), n.Element, "B10: a span element");
+        }
+        return n.Type;
+    }
+
     EmitType IEmitExprVisitor<EmitType>.Visit(ObjectInit n)
     {
         n.New.Accept(this);

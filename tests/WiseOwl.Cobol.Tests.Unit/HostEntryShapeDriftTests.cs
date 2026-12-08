@@ -137,7 +137,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                 Assert.All(fin.Block.Statements, s => Assert.Matches(
                     @"^(\{ if \(HostLanding\.TryDecode\(|\{ if \(\w+_Record\.__TryGet(Area)?\(|if \(__hc\d+ is not null\) \{ |\w+ = __hc\d+\.Value;)", s.ToString()));
             var cancel = entry.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Cancel");
-            Assert.StartsWith("ProgramRegistry.Cancel(", cancel.ExpressionBody!.Expression.ToString());
+            Assert.StartsWith("ProgramRegistry.Cancel(", Assert.Single(cancel.Body!.Statements).ToString());   // a declared method (kb/Work PB6912)
         }
 
         // The door rules are one function: each landed formal's storage comes from a HostLanding call, never an inline test.
@@ -190,7 +190,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                      && b.Parent is not ForStatementSyntax);
             var get = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__TryGet");
             Assert.All(get.Body!.DescendantNodes().OfType<IfStatementSyntax>(),
-                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|\w+_Record\.__TryGet\()", i.Condition.ToString()));
+                i => Assert.Matches(@"^(HostLanding\.TryDecode\(|HostLanding\.TryOccurrences\(|[\w.]+_Record\.__TryGet\()", i.Condition.ToString()));   // a nested record is named qualified (kb/Work PB6912)
         }
 
         // A VARIABLE-LENGTH group (ISO §2023:8.5.1.12) crosses as the CALL lane's variable-length carrier of its description: its
@@ -220,7 +220,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
                      && b.Parent is not ForStatementSyntax);
         }
         Assert.All(varRecords.Where(r => r.Identifier.Text is "L_V_Record" or "L_W_Record"), r => Assert.Contains(
-            "HostLanding.RequireCapacity(", r.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__PutDyn").Body!.ToString()));
+            "HostLanding.RequireCapacity", r.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__PutDyn").Body!.ToString()));
     }
 
     /// <summary>A strongly-typed group holding BOTH a dynamic-length item and a pointer, beside two units that publish a plain entry.</summary>
@@ -292,7 +292,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         // (2) the area: fresh cell, the carrier distributed into it, then the references
         var record = both.DescendantNodes().OfType<RecordDeclarationSyntax>().Single(r => r.Identifier.Text == "L_B_Record");
         string area = record.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "__Area").Body!.ToString().Replace("\r", "");
-        Assert.Matches(@"var __c = __fresh\(\);\s*__c\.StoreVarGroupAt\(.*__Var\(__parameter\).*\);\s*__PutSlots\(__c, 0, 0\);\s*return __c;", area);
+        Assert.Matches(@"StorageCell __c = __fresh\.Invoke\(\);\s*__c\.StoreVarGroupAt\(.*__Var\(__parameter\b.*\);\s*(this\.)?__PutSlots\(__c, 0, 0\);\s*return __c;", area);   // the record's methods are nodes (kb/Work PB6912)
 
         // (3) the argument states the area's shape and first component, and is passed the fresh cell
         string call = both.Members.OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.Text == "Call").Body!.ToString();

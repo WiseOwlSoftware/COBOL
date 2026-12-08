@@ -9,6 +9,8 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Compiler.Backend;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -58,10 +60,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     {
         var scope = CsNameScope.ModuleTypes(moduleTypes);
         foreach (var unit in entryUnits)
-        {
-            w.Line();
             EmitEntry(unit, CsNames.Allocate(DataItem.Sanitize(unit.Name), scope), w);
-        }
     }
 
     /// <summary>One formal (or the RETURNING item) as the entry handles it; <paramref name="CsType"/> is its host type's
@@ -77,7 +76,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         // type by its simple name, so a parameter spelled like one would shadow it (§2023:4.3 "Names"; review w1093b R1-1).
         var members = CsNameScope.HostEntry(className);
         int serial = 0;
-        var profiles = new List<(string Field, string Init)>();
+        var profiles = new List<(string Field, EmitExpr Init)>();
         var memberProfiles = new Dictionary<DataItem, string>(ReferenceEqualityComparer.Instance);
         // A numeric member of a published record: its description's profile, one field per member however often the
         // record's landing and decode name it.
@@ -86,21 +85,21 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (memberProfiles.TryGetValue(leaf, out var field)) return field;
             field = $"__hm{memberProfiles.Count}";
             memberProfiles.Add(leaf, field);
-            profiles.Add((field, EmitHole.Text(NumProfileTree.Of(leaf.Pic!, signEncoding))));
+            profiles.Add((field, NumProfileTree.Of(leaf.Pic!, signEncoding)));
             return field;
         }
         var records = new List<(DataItem Group, string Name)>();
         // The fresh cells of the records the host builds an AREA of that holds variable-length components (the description's
         // own factory: DataEmitter.FreshArea), and the numeric profiles the seeds name (a description's `_P_<uid>` fields,
         // declared once here as the program class declares them).
-        var seeds = new List<(string Field, string Factory)>();
+        var seeds = new List<(string Field, EmitExpr Factory)>();
         var seedProfiles = new HashSet<string>(StringComparer.Ordinal);
         Item Describe(DataItem description, ActivationDescription? activation, string name, bool byValue, bool optional)
         {
             int n = serial++;
             HostType type = HostSurface.TypeOf(description);
             string? profile = null;
-            if (CallEmitter.BoundaryProfile(description, signEncoding) is { } init)
+            if (CallEmitter.BoundaryProfileNode(description, signEncoding) is { } init)
             {
                 profile = $"__hp{n}";
                 profiles.Add((profile, init));
@@ -110,10 +109,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(description) && PublishedRecordEmitter.HoldsComponents(description))
             {
                 seed = $"__hs{n}";
-                seeds.Add((seed, EmitHole.Text(dataEmitterFor(unit.Data, className).FreshArea(description, description.ByteWidth, firstOrdinal: 0))));
+                seeds.Add((seed, dataEmitterFor(unit.Data, className).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
                 foreach (var leaf in DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }))
                     if (seedProfiles.Add(leaf.ProfileName))
-                        profiles.Add((leaf.ProfileName, EmitHole.Text(NumProfileTree.Of(leaf.Pic!, signEncoding))));
+                        profiles.Add((leaf.ProfileName, NumProfileTree.Of(leaf.Pic!, signEncoding)));
             }
             return new Item(description, activation, type, csType, name, $"__hc{n}", profile, byValue, optional, seed);
         }
@@ -138,52 +137,52 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             .ToList();
         Item? returning = unit.Data.Linkage.Returning is { } r ? Describe(r, unit.ReturningDescription, "__hr", false, false) : null;
         // The records render first, so every member profile they name is declared with the formals' own.
-        var recordText = new CodeWriter();
-        var published = new PublishedRecordEmitter(MemberProfile);
-        foreach (var (group, name) in records)
-        {
-            recordText.Line();
-            published.Emit(group, name, recordText);
-        }
+        var b = new EmitBuilder();
+        using var shell = b.Family(EmitFamily.ProgramShell);
+        var published = new PublishedRecordEmitter(b, className, MemberProfile);
+        var recordTypes = records.Select(r => published.Emit(r.Group, r.Name)).ToList();
 
-        string kind = unit.IsFunction ? "FUNCTION-ID" : "PROGRAM-ID";
-        w.Line($"/// <summary>{kind} {unit.Name} (ISO §2023:14.2.3 13), DESIGN-external-repository §4.3): activates the "
-            + $"{(unit.IsFunction ? "function" : "program")} through the run unit's activation boundary (§2023:14.9.4.4 3)) as "
-            + "a CALL statement naming it does, landing each argument exactly or refusing it.</summary>");
+        // ⛔ THE CLASS IS A DECLARED TYPE (kb/Work PB6912 step 4): its repository record, its profile and seed fields, its published records (nested
+        // record structs) and its Cancel are nodes; Call is a run of its emitter's text where it stands (the class-body door, DESIGN-emit-tree.md section 5).
+        var decl = ImmutableArray.CreateBuilder<EmitMember>();
+        foreach (var (field, init) in profiles)
+            decl.Add(b.Stamp(new FieldDecl(field, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], init)));
+        // the description's fresh cell (kb/Work PB3273)
+        foreach (var (field, factory) in seeds)
+            decl.Add(b.Stamp(new FieldDecl(field, CellFactoryType, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], factory)));
+        decl.AddRange(recordTypes);
         // The unit's repository record (DESIGN-external-repository §6.2 "Anchoring"): its identity always; with
         // --repository-update on, its signature too — the unit facts on [CobolUnit], the record's tables on the class,
         // each formal's tree on its own Call parameter (formals and records are both in LINKAGE order) and the RETURNING
         // item's on the return value.
         var record = unit.Record;
-        w.Line(RepositoryAttributeRenderer.UnitRecord(unit.RepositoryKind, unit.Name, unit.ExternalizedName, record));
+        var callRun = w.OpenMembers();
+        string returnType = returning is null ? "void" : returning.CsType;
+        string signature = string.Join(", ", formals.Select((f, i) =>
+            (record is null ? "" : RepositoryAttributeRenderer.FormalRecord(record.Formals[i]) + " ") + ParameterText(f)));
+        if (record?.Returning is { } returningRecord)
+            w.Line(RepositoryAttributeRenderer.ReturningRecord(returningRecord));
+        using (w.Block($"public static {returnType} Call({signature})"))
+            EmitCallBody(unit, formals, returning, w);
+        decl.Add(callRun.Close());
+        // A host's CANCEL is no COBOL statement of any edition, so it obeys the current GR5 (kb/Work PB5241): CANCEL the unit (ISO §2023:14.9.5) in the
+        // current run unit.
+        if (!unit.IsFunction)
+            decl.Add(b.Stamp(new MethodDecl("Cancel", [], Void, Nullability.Oblivious, IsStatic: true, Visibility.Public, b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null,
+                b.Constant(Str, unit.ExternalizedName), b.Constant(Str, null), b.Constant(BoolType, true)))), [])));
+        var attributes = ImmutableArray.CreateBuilder<AttributeUse>();
+        attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.UnitAttribute(unit.RepositoryKind, unit.Name, unit.ExternalizedName, record)));
         if (record is not null)
-            foreach (string attribute in RepositoryAttributeRenderer.TableRecords(record))
-                w.Line(attribute);
-        using (w.Block($"public static class {className}"))
-        {
-            foreach (var (field, init) in profiles)
-                w.Line($"private static readonly NumProfile {field} = {init};");
-            foreach (var (field, factory) in seeds)
-                w.Line($"private static readonly global::System.Func<StorageCell> {field} = {factory};   // the description's fresh cell (kb/Work PB3273)");
-            if (records.Count > 0)
-                foreach (string line in recordText.ToString().TrimEnd('\n').Split('\n'))
-                    w.Line(line);
-            string returnType = returning is null ? "void" : returning.CsType;
-            string signature = string.Join(", ", formals.Select((f, i) =>
-                (record is null ? "" : RepositoryAttributeRenderer.FormalRecord(record.Formals[i]) + " ") + ParameterText(f)));
-            if (record?.Returning is { } returningRecord)
-                w.Line(RepositoryAttributeRenderer.ReturningRecord(returningRecord));
-            using (w.Block($"public static {returnType} Call({signature})"))
-                EmitCallBody(unit, formals, returning, w);
-            if (!unit.IsFunction)
-            {
-                // A host's CANCEL is no COBOL statement of any edition, so it obeys the current GR5 (kb/Work PB5241).
-                w.Line($"/// <summary>CANCEL {unit.Name} (ISO §2023:14.9.5) in the current run unit.</summary>");
-                w.Line($"public static void Cancel() => {RuntimeApi.Access.ProgramRegistryCancel}({CsLiteral(unit.ExternalizedName)}, null, "
-                    + "refusesEveryActiveProgram: true);");
-            }
-        }
+            foreach (var table in RepositoryAttributes.TableAttributes(record))
+                attributes.Add(RepositoryAttributeNodes.Node(b, table));
+        w.Declare(b.Stamp(new TypeDecl(className, TypeDeclKind.StaticClass, Visibility.Public, [], decl.ToImmutable(), attributes.ToImmutable())));
     }
+
+    private static readonly EmitType Void = new PrimitiveType(Primitive.Void);
+    private static readonly EmitType BoolType = new PrimitiveType(Primitive.Boolean);
+    private static readonly EmitType Str = new PrimitiveType(Primitive.String);
+    /// <summary>A description's fresh-cell factory, <c>Func&lt;StorageCell&gt;</c> (<see cref="DataEmitter.FreshArea"/>).</summary>
+    private static readonly EmitType CellFactoryType = new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]);
 
     /// <summary>A formal's <c>Call</c> parameter: BY VALUE by value, BY REFERENCE by <c>ref</c> (the variable the
     /// activated program's stores reach, ISO §2023:14.2.3 GR8), and nullable when the formal is OPTIONAL (null is the omitted
@@ -447,6 +446,61 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             _ => throw new InvalidOperationException($"HostEntryEmitter.NumericDecode: {type.Kind} is not a fixed-point row"),
         };
         return $"{{ if ({tryDecode}) {target} = {convert};{onFail} }}";
+    }
+
+    /// <summary><c>HostLanding.Land(value, in profile, parameter, member)</c> (<see cref="HostLanding"/>): the overload of the value's host type, the one C# binds.</summary>
+    internal static EmitExpr Land(EmitBuilder b, EmitExpr value, EmitExpr profile, EmitExpr parameter, EmitExpr member) =>
+        b.Call(value.Type switch
+        {
+            PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.HostLanding.Land_Int64_RefNumProfile_String_String,
+            PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.HostLanding.Land_Int128_RefNumProfile_String_String,
+            PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.HostLanding.Land_UInt128_RefNumProfile_String_String,
+            PrimitiveType { Kind: Primitive.Decimal } => RuntimeRefs.HostLanding.Land_Decimal_RefNumProfile_String_String,
+            var t when EmitTypeText.Same(t, RuntimeRefs.Types.CobolDec) => RuntimeRefs.HostLanding.Land_CobolDec_RefNumProfile_String_String,
+            var t => throw new InvalidOperationException($"HostEntryEmitter.Land: no landing of a {EmitTypeText.Format(t)} host value"),   // partial function: the host value types the landing rows cover
+        }, null, value, profile, parameter, member);
+
+    /// <summary>The node form of <see cref="Unsigned16(PicInfo, string)"/>: an unsigned 16-byte item's landed <c>Int128</c> is its bits, read as <c>UInt128</c>.</summary>
+    internal static EmitExpr Unsigned16(EmitBuilder b, PicInfo pic, EmitExpr landed) =>
+        IsUnsigned16(pic) ? b.Convert(landed, new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128) : landed;
+
+    /// <summary><c>CobolNum.FormatImage(number, in profile)</c> of an <c>Int128</c> or, for an unsigned 16-byte item, a <c>UInt128</c> (<see cref="Unsigned16(EmitBuilder, PicInfo, EmitExpr)"/>).</summary>
+    internal static EmitExpr FormatImage(EmitBuilder b, EmitExpr number, EmitExpr profile) =>
+        b.Call(EmitTypeText.Is(number.Type, Primitive.UInt128) ? RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile : RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile,
+            null, number, profile);
+
+    /// <summary>The node form of <see cref="NumericDecode(HostType, PicInfo, string, string, string, string, string, string)"/>, the one numeric decode while the entry's
+    /// <c>Call</c> is still text (kb/Work PB6912): <c>{ Int128 __hu; if (HostLanding.TryDecode(image, in profile, name, ref failure, out __hu)) assign(convert); else onFail }</c>.</summary>
+    internal static EmitStmt NumericDecode(EmitBuilder b, HostType type, PicInfo pic, EmitExpr image, EmitExpr profile, Func<EmitExpr> name, Func<EmitExpr, EmitStmt> assign,
+        EmitPlace failure, EmitStmt? onFail)
+    {
+        var int128 = new PrimitiveType(Primitive.Int128);
+        var hu = b.NewLocal("__hu", int128);
+        EmitExpr Hu() => b.Load(b.LocalAt(hu));
+        var scale = b.Constant(new PrimitiveType(Primitive.Int32), pic.Scale);
+        var tryDecode = b.Call(RuntimeRefs.HostLanding.TryDecode, null, image, profile, name(), b.AddressOf(failure), b.AddressOf(b.LocalAt(hu), EmitRefKind.Out));
+        Block? otherwise = onFail is null ? null : b.Block(onFail);
+        if (type.Kind is HostTypeKind.Dec && IsUnsigned16(pic))
+        {
+            var hd = b.NewLocal("__hd", RuntimeRefs.Types.CobolDec);
+            return b.Block(b.LocalDecl(hu), b.LocalDecl(hd),
+                b.If(b.Logical(LogicalOp.AndAlso, tryDecode, b.Call(RuntimeRefs.HostLanding.TryDec, null, Unsigned16(b, pic, Hu()), scale, name(), b.AddressOf(failure),
+                    b.AddressOf(b.LocalAt(hd), EmitRefKind.Out))), b.Block(assign(b.Load(b.LocalAt(hd)))), otherwise));
+        }
+        EmitExpr convert = type.Kind switch
+        {
+            HostTypeKind.Integer => type.CsType switch
+            {
+                "UInt128" => b.Convert(Hu(), new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
+                "Int128" => b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale),
+                _ => b.Convert(b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale), new PrimitiveType(Primitive.Int64), ConversionKind.UserDefined, false,
+                    RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
+            },
+            HostTypeKind.Decimal => b.Call(RuntimeRefs.HostLanding.Decimal, null, Hu(), scale),
+            HostTypeKind.Dec => b.Call(RuntimeRefs.HostLanding.Dec, null, Hu(), scale),
+            _ => throw new InvalidOperationException($"HostEntryEmitter.NumericDecode: {type.Kind} is not a fixed-point row"),   // partial function: the fixed-point rows only, as the text twin
+        };
+        return b.Block(b.LocalDecl(hu), b.If(tryDecode, b.Block(assign(convert)), otherwise));
     }
 
     private static string Bool(bool b) => b ? "true" : "false";
