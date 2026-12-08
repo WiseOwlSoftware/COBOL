@@ -78,7 +78,9 @@ def owed(row: dict[str, Any]) -> tuple[str, ...]:
         determination the determination docs/CONFORMANCE.md carries, for a DOC row that enumerates no value
 
     A row of an older held edition's catalog has no row fields: its SR row owes an accepted test alone, and its FMT row an
-    accepted test and its points (a violation test at 85 is a diagnosis-layer test, §8). A kind this lacks is refused."""
+    accepted test and its points (a violation test at 85 is a diagnosis-layer test, §8). An AR row owes its accepted test
+    alone until the rows that set an exception condition are decided (§6.1 owes them one observing it from 2002: kb/Work
+    PB6925). A kind this lacks is refused."""
     kind = row.get("kind")
     if kind not in OBLIGATION:
         raise ValueError(f"{row.get('rule-id')}: row kind {kind!r} has no obligation in §6.1 (obligations.OBLIGATION)")

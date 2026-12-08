@@ -1013,7 +1013,8 @@ inventory.
 `,`-separated). The schema's `row-fields` object is their one rule: which kinds carry each (`restricts`, `restricts-by` and
 `identified-as` on SR and FMT, `enumerates` on DOC), the legal values and `restricts-by` present exactly when `restricts` is
 `yes`. The inventory view refuses a rule of such a kind whose field is not decided or is illegal (`Schema.row_field_errors`),
-so a regenerated catalog's new row is refused until a `record_verdicts` batch decides it; a record that names only row fields
+so a regenerated catalog's new row is refused until a `record_verdicts` batch decides it (`row_fields.py --batch`): a record
+that names only row fields is taken on a row with no verdict, which stays a GAP with them decided, and on an adjudicated row
 keeps the row's verdict, notes and witnesses (`ROW_FIELDS` are neither witnesses nor statements). `scripts/spec/row_fields.py`
 proposes the decisions: `restricts` from the first restricting form the rule's text carries (`shall`, `may ... only`,
 `cannot`, `only ... may`, an `except`, `neither`/`none of`/`no ... may`, `mutually exclusive`, a maximum), `identified-as`
@@ -1024,7 +1025,9 @@ syntax rules, so 1,151 SR rows and all 322 FMT rows owe a flagged test; 2 of the
 2002 catalogs carry no row fields, so their SR rows owe the accepted test alone (`obligations.owed`).
 
 The seed is the one reviewer pass of the 2023 rows; the independent refuter the design asks of each decision has not read
-them yet, so a count above is the seed's.
+them yet, so a count above is the seed's. That refuter, the one-by-one decision of the 65 SR rows outside a Syntax rules
+heading (the seed calls each a syntax rule exactly when it restricts) and the AR rows' exception-condition obligation from
+2002 (`obligations.owed` gives an AR row its accepted test alone) are kb/Work PB6925's (decision PB6924).
 
 **Size.** Until the fields are decided: at least 1,010 of 1,375 SR rows restrict (911 with "shall", plus the 99); all
 322 FMT rows owe flagged tests at every edition in band, plus the must-diagnose points; about 2,300 format alternatives

@@ -204,6 +204,13 @@ def is_witness_only(rec: dict, ed: Edition = NEWEST) -> bool:
     return not any(f in rec for f in ed.statements)
 
 
+def is_row_fields_only(rec: dict, ed: Edition = NEWEST) -> bool:
+    """Whether `rec` names its rule and row fields (the schema's `row-fields`, kb/Work PB4688) and nothing else: the one
+    record a rule with no verdict may take short of an adjudication (`validate`, branch review R1-1 of PB4688)."""
+    named = set(rec) - {"rule-id"}
+    return bool(named) and named <= set(ed.row_fields)
+
+
 def merged(row: dict, rec: dict, schema, ed: Edition = NEWEST) -> dict:
     """The adjudicated fields `row` carries after `rec` is applied — THE write rule, read by `validate` too.
 
@@ -351,6 +358,14 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
                 bad.append(f"{where}: no verdict and no witness — the record says nothing")
                 continue
             verdict = row.get("verdict") or ""
+            if not verdict and is_row_fields_only(rec, ed):
+                # THE ROW FIELDS OF A RULE NOT YET ADJUDICATED (kb/Work PB4688, branch review R1-1): facts of the rule's
+                # text, decided apart from its verdict, so a rule a regenerated catalog adds is given them before it is
+                # adjudicated (`row_fields.py --batch`) and the view's row-field refusal of it is cured; the row stays a GAP.
+                bad += [f"{where}: {why}" for why in schema.row_field_errors(catalog.get(rid, ""),
+                                                                            {**row, **merged(row, rec, schema, ed)},
+                                                                            ed.row_fields)]
+                continue
             if not verdict:
                 bad.append(f"{where}: a witness-only record (no verdict, no statement field) needs a row that "
                            f"is already adjudicated — '{rid}' has no verdict")
@@ -576,7 +591,8 @@ def main() -> int:
             added[f] += len(set(schema.split(row.get(f, ""), _sep(f, schema)))
                             - set(schema.split(before.get(f, "") or "", _sep(f, schema))))
         # A chained (KEPT) row of an older edition holds no verdict of its own: it is counted under its change record.
-        verdicts[verdict or f"next {(row.get('next') or {}).get('kind')}"] += 1
+        # A rule given its row fields alone (`is_row_fields_only`) holds no verdict either, and is counted as that.
+        verdicts[verdict or (f"next {row['next'].get('kind')}" if row.get("next") else "row fields only")] += 1
         if row["state"] == "OK":
             closed[verdict] += 1
             if row.get("derivation"):

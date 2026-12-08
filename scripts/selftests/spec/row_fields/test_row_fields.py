@@ -65,6 +65,29 @@ def case_04_the_seed_is_one_record_per_row_and_a_decision_overrides_it(expect):
                                                                              "identified-as": "syntax-rule"})
 
 
+def case_05_a_rule_with_no_verdict_takes_its_row_fields_alone(expect):
+    """Branch review R1-1 of PB4688: the view refuses a new SR rule until its row fields are decided, so the writer takes a
+    record of the row fields alone on a row with no verdict (what `--batch` writes for it), and the row stays a GAP."""
+    import pathlib  # noqa: PLC0415
+    import record_verdicts  # noqa: PLC0415  (the writer)
+    schema = T.inventory_schema.load_schema()
+    ed = T.inventory_schema.NEWEST
+    rid = "SR-99.1-1"
+    row = {"rule-id": rid, "kind": "SR", **ed.blank()}
+
+    def errors(rec):
+        return record_verdicts.validate([(pathlib.Path("b.json"), 0, rec)], schema, {rid: "SR"}, {rid: row}, ed, {})
+    seeded = T.seed([{"id": rid, "kind": "SR", "section": "99.1", "text": "X shall be Y."}], {}, {"99.1": "Syntax rules"}, {})
+    expect.equal("the seed's record of a new rule is written", errors(seeded[0]), [])
+    expect("it is a record of the row fields alone", record_verdicts.is_row_fields_only(seeded[0], ed))
+    expect("an illegal row field on it is still refused",
+           any("cite the words" in e for e in errors({"rule-id": rid, "restricts": "yes", "identified-as": "syntax-rule"})))
+    expect("a witness on a row with no verdict is still refused",
+           any("needs a row that is already adjudicated" in e for e in errors({"rule-id": rid, "test-ref": "conformance:cases/X/y"})))
+    expect("a row field with a witness is no row-fields-only record",
+           not record_verdicts.is_row_fields_only({**seeded[0], "test-ref": "conformance:cases/X/y"}, ed))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
